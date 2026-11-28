@@ -2613,6 +2613,1582 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.216 201785 Noluthando (G7) (Ravnos) — auto: handler + test
 - [ ] 4.217 201786 Saankaláxt (G6) (Tzimisce) — auto: handler + test
 
+
+## 6. Remaining cards from data/vtes-raw.json (all cards, including outside pool)
+
+This section covers every remaining card from `data/vtes-raw.json` not already listed in sections 3–4 (cards outside the V5 pool and any missed cards).
+
+For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.krcg.org rulings), compare to handler in `src/cards/effects/cards.ts`. **If a discrepancy or missing effect is found, repair the handler immediately in the same step and add scenario tests (positive + negative) — do not defer fixes to a later wave.** Then tick the card.
+
+- [ ] 6001.200102 Anna "Dictatrix11" Suljic (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6002.200181 Béatrice "Oracle171" Tremblay (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6003.200397 Earl "Shaka74" Deams (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6004.200432 Erick "Shophet125" Franco (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6005.200479 François "Warden" Loehr (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6006.200632 Inez "Nurse216" Villagrande (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6007.200656 Jack "Hannibal137" Harmon (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6008.200689 Jennie "Cassie247" Orne (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6009.200690 Jennifer "Flame61" Vidisania (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6010.200715 John "Cop90" O'Malley (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6011.200825 Leaf "Potter116" Pankowski (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6012.200846 Liz "Ticket312" Thornton (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6013.200886 Lupe "Cabbie22" Droin (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6014.200907 Maman Boumba (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6015.200934 Marion "Teacher193" Perks (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6016.201103 Paul "Sixofswords29" Moreton (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6017.201108 Pedro Cortez (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6018.201115 Peter "Outback295" Rophail (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6019.201386 Travis "Traveler72" Miller (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6020.201481 Xian "DziDzat155" Quan (Imbued) — verify printed text vs handler; add scenario tests (positive + negative)
+- [ ] 6024.200001 Aabbt Kindred (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6025.200002 Aaron Bathurst (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6026.200003 Aaron Duggan, Cameron's Toady (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6027.200004 Abd al-Rashid (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6028.200005 Abdelsobek (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6029.200006 Abebe (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6030.200007 Abid bin Haji, Scholar of Mirrors (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6031.200008 Abiku (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6032.201634 Abraham Mellon (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6033.200009 Abu Nuwasi (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6034.200010 Accorri Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6035.200011 Adana de Sforza (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6036.200012 Adelaide Davis (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6037.201635 Adelino Da Silva (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6038.200013 Adhiambo (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6039.201636 Adisa (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6040.200014 Adonai (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6041.200015 Adri, The Seeker (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6042.200016 Adrianne (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6043.200017 Aeron (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6044.200018 Afifa, The Herald (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6045.200019 Agaitas, The Scholar of Antiquities (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6046.200020 Agatha (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6047.200021 Ági (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6048.200022 Agrippina (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6049.200023 Agru Kabera (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6050.200024 Ahmose Chambers (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6051.200025 Aidan Lyle (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6052.200026 Aimee Laroux (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6053.200027 Aimery Methuin (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6054.200028 Aisata Swanou (G5) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6055.200029 Aisha (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6056.200030 Aisha az-Zahra (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6057.200031 Aisling Sturbridge (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6058.200032 Aiyana, The Wolfcatcher (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6059.200033 Akram (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6060.200034 Aksinya Daclau (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6061.200035 Al-Ashrad, Amr of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6062.200036 Al-Ashrad, Amr of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6063.200037 Al-Muntaquim, The Avenger (G4) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6064.200038 Al-Muntathir, God's Witness (G5) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6065.200039 Alabástrom (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6066.200040 Alan Sovereign (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6067.200041 Alan Sovereign (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6068.200042 Alcoan (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6069.200043 Aleister Crowley (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6070.200044 Alejandro Aguirre (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6071.200045 Aleph (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6072.200046 Alessandro Garcia (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6073.200047 Alex Camille (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6074.200048 Alex Wilkins (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6075.200049 Alexandra (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6076.200050 Alexis Sorokin (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6077.200051 Alfred Benezri (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6078.200052 Alfred Benezri (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6079.200053 Ali Kar (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6080.200054 Alicia Barrows (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6081.201575 Alicia Cortez (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6082.200055 Allanyan Serata (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6083.200056 Allison Maller (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6084.200057 Allonzo Montoya (G3) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6085.200058 Almiro Suarez (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6086.200059 Almodo Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6087.200060 Alonso Petrodon (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6088.200061 Alonzo Guillen (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6089.200062 Alu (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6090.200063 Alvaro, The Scion of Angelica (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6091.200064 Amadeo (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6092.200065 Amaravati (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6093.200066 Amavi (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6094.200067 Amber (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6095.200068 Ambrogino Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6096.200069 Ambrogino Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6097.200070 Ambrosio Luis Monçada, Plenipotentiary (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6098.200071 Amelia (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6099.200072 Amelia, The Blood Red Tears (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6100.200073 Amenophobis (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6101.201512 America Johnson (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6102.200074 Amisa (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6103.200075 Ana Rita Montaña (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6104.200076 Anarch Convert (GANY) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6105.200077 Anastasia Grey (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6106.200078 Anastasz di Zagreb (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6107.200079 Anatole, Prophet of Gehenna (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6108.200080 Andre LeRoux (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6109.200081 André the Manipulator (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6110.200082 Andrea Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6111.200083 Andreas, The Bard of Crete (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6112.200084 Andrei Puxon (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6113.200085 Andrew Emory (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6114.200086 Andrew Stuart (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6115.200087 Andy (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6116.200088 Angel (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6117.200089 Angel Chavarria (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6118.200090 Angela Decker (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6119.200091 Angela Preston (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6120.200092 Angelica, The Canonicus (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6121.200093 Angelique (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6122.200094 Angelo (G3) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6123.200095 Angus the Unruled (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6124.200096 Anisa Marianna Lopez (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6125.200097 Anjalika Underwood (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6126.200098 Anka, Priestess of Thorns (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6127.200099 Ankh-sen-Sutekh (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6128.200100 Ankla Hotep (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6129.200101 Ankou, The (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6130.200103 Annabelle Triabell (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6131.201693 Annabelle Triabell (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6132.200104 Annazir (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6133.200105 Anne-Marie Bourgeois, Inconnu Recruiter (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6134.200106 Anneke (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6135.200107 Anson (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6136.200108 Antara (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6137.200109 Antoine, The Lost (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6138.200110 Antoinette, She Who Watches (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6139.200111 Antoinette Dubois (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6140.200112 Antoinette DuChamp (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6141.200113 Anton (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6142.200114 Antón de Concepción (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6143.200115 Antonino (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6144.200116 Antonio d'Erlette (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6145.200117 Antonio Delgado (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6146.200118 Antonio Veradas (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6147.200119 Anu Diptinatpa (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6148.200120 Anvil (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6149.200121 Anwar (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6150.200122 Apache Jones (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6151.200123 Apolonia Czarnecki (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6152.200124 Appius Claudius Corvus (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6153.200125 Appolonius (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6154.200126 Appolonius (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6155.200127 Arcadian, The (G5) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6156.200128 Ardan Lane (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6157.200129 Aredhel (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6158.200130 Aren, Priest of Eshu (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6159.200131 Ariadne (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6160.200133 Arianne, The Conqueror (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6161.200134 Ariel (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6162.200135 Arika (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6163.200136 Arishat (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6164.200137 Aristotle de Laurent (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6165.200138 Armin Brenner (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6166.200139 Arnold Simpson (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6167.200140 Arnulf Jormungandrsson (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6168.200141 Arriette Sylla (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6169.200142 Art Morgan (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6170.200143 Artemis (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6171.200144 Arthur Denholm (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6172.200145 Asguresh (G5) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6173.200146 Ash Harrison (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6174.201620 Ashlesha (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6175.200147 Assad Salhoum (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6176.200148 Astrid Thomas (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6177.200149 Augustus Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6178.200150 Aurora Van Brande, Paladin (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6179.200151 Axel Von Anders (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6180.200152 Ayelea, The Manipulator (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6181.200153 Ayo Igoli (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6182.201637 Ayse Dhanial (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6183.200154 Azaneal (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6184.200155 Aziz, Dammar of Istanbul (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6185.200156 Azrael (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6186.200157 Baba Yaga, the Iron Hag (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6187.200158 Babalawo Alafin (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6188.200159 Badger (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6189.200160 Badr, Shadow of Granada (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6190.200161 Badr al-Budur (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6191.200162 Bajazet al-Nasir (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6192.200163 Bakr (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6193.200164 Baldesar Rossellini (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6194.200165 Banjoko (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6195.200166 Barbaro Lucchese (G3) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6196.200167 Baron, The (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6197.200168 Baron Dieudonne (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6198.200169 Baroque (G5) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6199.200170 Barry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6200.200171 Barth (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6201.200172 Bartholomew (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6202.200173 Basil (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6203.200174 Basilia (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6204.200175 Basir (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6205.200176 Batsheva (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6206.200177 Batsheva (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6207.200178 Bear Paw (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6208.200179 Beast, The Leatherface of Detroit (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6209.200180 Béatrice L'Angou (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6210.200182 Beauregard Krueller (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6211.200183 Beckett (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6212.200184 Beckett (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6213.200185 Beetleman (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6214.200186 Bela (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6215.200187 Bela Kardoza (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6216.200188 Belle Equitone (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6217.200189 Benedict Giovanni, Agent (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6218.201524 Benedito, a Lanterna (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6219.200190 Benjamin Rose (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6220.200191 Bernard, the Scourge (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6221.200192 Bertrand d'Anjou (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6222.200193 Beth Malcolm (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6223.200194 Bethany Ray (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6224.200195 Bez Dunsirn (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6225.200196 Bianca (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6226.200197 Bill Butler (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6227.200198 Billy (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6228.200199 Bindusara, Historian of the Kindred (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6229.201525 Bituin (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6230.200200 Black Annis (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6231.200201 Black Cat (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6232.200202 Black Lotus (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6233.200203 Black Wallace (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6234.200204 Blackhorse Tanner (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6235.200205 Blaise (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6236.200206 Blanche Hill (G2) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6237.200207 Blister (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6238.200208 Bloodfeud (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6239.200209 Bloody Mary (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6240.200210 Blythe Candeleria (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6241.200211 Bobby Lemon (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6242.201528 Bolesław Gutowski (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6243.200212 Boss Callihan (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6244.200213 Boss Callihan (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6245.200214 Bothwell (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6246.200215 Boy Toy (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6247.200216 Brachah (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6248.200217 Brazil (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6249.200218 Brian Thompson (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6250.200219 Brigitte Mandisa (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6251.200220 Bronwen (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6252.200221 Brooke (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6253.200222 Bruce de Guy (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6254.200223 Brunhilde (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6255.200224 Brunhilde (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6256.200225 Bryan Van Duesen (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6257.200226 Bulscu (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6258.200227 Bulscu (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6259.200228 Bupe Kuila (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6260.200229 Byzar (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6261.200230 C.J. (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6262.200231 Cagliostro, The Grand Copht (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6263.200232 Cailean (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6264.200233 Caitlin (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6265.200234 Calebos (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6266.200235 Calebros, The Martyr (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6267.200236 Caliban (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6268.200237 Callirus (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6269.200238 Calvin Cleaver (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6270.200239 Cameron (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6271.200240 Camille Devereux, The Raven (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6272.200241 Cao Nguyen (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6273.200242 Capuchin, The (G5) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6274.200243 Cardano (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6275.200244 Carlak (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6276.200245 Carlotta Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6277.200246 Carmen (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6278.200247 Carmine Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6279.200248 Carna, The Princess Witch (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6280.200249 Carolina Vález (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6281.200250 Caroline Bishops (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6282.200251 Carter (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6283.200252 Casino Reeds (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6284.200253 Cassandra, Magus Prime (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6285.200254 Cassandra Langely, The Waif (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6286.200255 Castiel (G3) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6287.200256 Catherine du Bois (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6288.200257 Cedric (G4) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6289.200258 Céleste, The Voice of a Secret (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6290.200259 Céleste Lamontagne (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6291.200260 Celine Chevalier (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6292.200261 César Holfield (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6293.200262 Cesewayo (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6294.200263 Cesewayo (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6295.200264 Chalcedony (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6296.200265 Chandler Hungerford (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6297.200266 Charice Fontaigne (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6298.201513 Charles Delmare (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6299.200267 Charlie Tyne (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6300.200268 Chas Giovanni Tello (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6301.200269 Chaundice (G4) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6302.200270 Chavi Oraczko (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6303.200271 Chester DuBois (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6304.200272 Christanius Lionel, The Mad Chronicler (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6305.200273 Christine Boscacci (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6306.200274 Christopher Houghton (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6307.201638 Chun Hei (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6308.200275 Cicatriz (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6309.200276 Clarissa Steinburgen (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6310.200277 Claudia (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6311.200278 Claudio Severino (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6312.200279 Claudio Severino (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6313.200280 Claus Wegener (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6314.200281 Claven (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6315.200282 Clea Auguste d'Holford (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6316.200283 Clifton Derrik (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6317.200284 Cock Robin (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6318.200285 Cohn Rose (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6319.200286 Colin Flynn (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6320.200287 Colonel, The (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6321.201514 Conchita Morales (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6322.200288 Conrad Adoula (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6323.200289 Constanza Vinti (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6324.200290 Corine Marcón (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6325.200291 Cornelius Ottavio (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6326.200292 Count Germaine (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6327.200293 Count Germaine (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6328.200294 Count Jocalo (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6329.200295 Count Ormonde (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6330.200296 Count Vladimir Rustovitch (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6331.200297 Count Zaroff (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6332.200298 Courtland Leighton (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6333.200299 Creamy Jade (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6334.200300 Cristobal Ghiberti (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6335.200301 Cristofero Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6336.200302 Cristos Mantigo (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6337.200304 Crusher (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6338.200305 Cybele (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6339.200306 Cynthia Ingold (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6340.200307 Cyscek (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6341.200308 Daliah (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6342.200309 Daliyah (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6343.200310 Damaskenos, Herald of Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6344.200311 Dame Hollerton (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6345.200312 Dan Murdock (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6346.200313 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6347.200314 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6348.200315 Dani (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6349.200316 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6350.200317 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6351.200318 Danny Larkshill (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6352.200319 Danylo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6353.201639 Daria (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6354.201640 Darius Shirazi (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6355.200320 Darius Styx (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6356.200321 Dark Selina (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6357.200322 Darlene Killian (G5) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6358.200323 Darrell Boyce, Consul (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6359.200324 Darva Felispa (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6360.200325 Darvag, The Butcher of Rus (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6361.200326 David Morgan, The Scourge (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6362.200327 De Sade (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6363.200328 Dedefra (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6364.200329 Dela Eden (G3) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6365.200330 Delilah Easton (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6366.200331 Delilah Monroe (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6367.200332 Delizbieta of the Dark Eyes (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6368.200333 Demdemeh (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6369.200334 Demetrius Slater (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6370.200335 Democritus (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6371.200336 Denette Stensen (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6372.200337 DeSalle (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6373.200338 Desiree Narayan, Anarch Historian (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6374.200339 Devin Bisley (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6375.200340 Devyn (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6376.200341 Dhita Choudhair (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6377.201694 Diana Iadanza (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6378.200342 Diana Vick (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6379.200343 Didi Meyers (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6380.200344 Diego Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6381.200345 Dieter Kleist (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6382.200346 Dimple (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6383.200347 Dirk (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6384.200348 Djuhah, The Bronze Bow (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6385.200349 Dmitra Ilyanova (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6386.200350 Dmitri Borodin (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6387.200351 Doctor Streck (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6388.200352 Dodd (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6389.200353 Dolie (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6390.200354 Dollface (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6391.200355 Dolphin Black (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6392.200356 Domenic Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6393.200357 Dominique (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6394.200358 Dominique (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6395.200359 Dominique Santo Paulo (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6396.200360 Don Caravelli (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6397.200361 Don Cerro (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6398.200362 Don Cruez, The Idealist (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6399.200363 Don Michael Antonio Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6400.200364 Dónal O'Connor (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6401.201695 Dónal O'Connor (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6402.200365 Donald Cargill (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6403.200366 Donatello Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6404.200367 Donatien (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6405.200368 Dorian Strack (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6406.200369 Doris McMillon (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6407.200370 Dorka (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6408.200371 Dovey Ebfwe (G6) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6409.200372 Doyle Fincher (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6410.200373 Dr. Allan Woodstock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6411.200374 Dr. Douglas Netchurch (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6412.200375 Dr. Jest (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6413.200376 Dr. John Casey (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6414.200377 Dr. John Dee (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6415.200378 Dr. Julius Sutphen (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6416.200379 Dr. Julius Sutphen (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6417.200380 Dr. Lawrence Mayhew (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6418.200381 Dr. Morrow, The Skindoctor (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6419.200382 Dr. Oliver Genet (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6420.200383 Dr. Solomon Grey (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6421.200384 Dr. Sutton Gassaway (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6422.200385 Dracon, The (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6423.200386 Dragos (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6424.200387 Dre, Leader of the Cold Dawn (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6425.200388 Droescher One-Eye (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6426.200389 Drozodny (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6427.200390 Drusilla Euphemia (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6428.200391 Duality (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6429.200392 Duck (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6430.200393 Durga Syn (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6431.200394 Dylan (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6432.200395 Dylan (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6433.200396 Earl (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6434.200398 Ebanezer Roush (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6435.200399 Echo (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6436.200400 Eddie Gaines (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6437.200401 Edith Blount (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6438.200402 Edward Neally (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6439.200403 Edward Vignes (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6440.200404 Effie Lowery (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6441.200405 Egothha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6442.200406 Ehrich Weiss (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6443.200407 Elena Gutierrez (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6444.200408 Elena Mendoza Vasquez (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6445.200409 Elihu (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6446.200410 Elimelech the Twice-Damned (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6447.200411 Eliott Sinclair, Virtuoso Thespian (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6448.200412 Elisabetta Romano (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6449.200413 Elizabeth Conde (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6450.200414 Elizabeth Dimitros (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6451.200415 Elizabeth Westcott (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6452.200416 Ellen Fence, the Tracker (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6453.200417 Ellison Humboldt (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6454.200418 Ember Wright (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6455.200419 Emerson Bridges (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6456.200420 Emerson Wilkershire III (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6457.200421 Emily Carson (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6458.200422 Enam (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6459.200423 Enid Blount (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6460.200424 Enkidu, The Noah (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6461.200425 Enzo Giovanni, Pentex Board of Directors (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6462.200426 Enzo Giovanni, Pentex Board of Directors (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6463.200427 Epikasta Rigatos (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6464.200428 Erebus (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6465.200429 Eric Kressida (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6466.200430 Eric Milliner (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6467.200431 Erichtho (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6468.200433 Erinyi (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6469.200434 Erlik (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6470.200435 Ermenegildo, The Rake (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6471.200436 Esau (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6472.200437 Esoara (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6473.200438 Ethan Locke (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6474.200439 Étienne Fauberge (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6475.200440 Etrius (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6476.200441 Eugene (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6477.200442 Eugenio Estevez (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6478.200443 Eurayle Gelasia Mylonas (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6479.200444 Evan Klein (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6480.200445 Evan Rogers (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6481.200446 Evangeline (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6482.200447 Evil Jensen (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6483.200448 Eze, The Demon Prince (G3) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6484.200449 Ezekiel, Lord of Montreal (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6485.200450 Ezmerelda (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6486.200451 Ezra Hawthorne (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6487.200452 Fabrizia Contreraz (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6488.200453 Fahd al-Zawba'a (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6489.200454 Fairuza (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6490.200455 Fakir al Sidi (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6491.200456 Falhu Shibaba (G3) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6492.200457 Faruq (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6493.200458 Father Juan Carlos (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6494.200459 Fatima al-Faqadi (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6495.200460 Federico di Padua (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6496.200461 Felicia Mostrom (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6497.200462 Feo Ramos (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6498.200463 Fergus Alexander (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6499.200464 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6500.200465 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6501.200466 Fida'i (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6502.200467 Fidus, The Shrunken Beast (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6503.201616 Fiorenza Savona (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6504.200468 Fish (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6505.200469 Flavia, Avenging Angel (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6506.200470 Fleurdumal (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6507.200471 Florentina Lengauer (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6508.200472 Fode Kourouma (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6509.200473 Foureyes (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6510.200474 Francesca Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6511.200475 Francis Milliner (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6512.200476 Francisco Domingo de Polonia (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6513.200477 Franciscus (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6514.200478 François Villon (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6515.201696 François Villon (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6516.200480 Frank Litzpar (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6517.200481 Frank Weisshadel (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6518.200482 Freddy Gage (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6519.200483 Frederick the Weak (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6520.200484 Frère Marc (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6521.200485 Frondator (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6522.200486 Fustuk (G5) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6523.200487 Gabi (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6524.200488 Gabriel de Cambrai (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6525.201527 Gabriel Tremblay (G6) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6526.200489 Gabrielle di Righetti (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6527.200490 Gabrin (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6528.200491 Gaël Pilet (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6529.200492 Ganesh (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6530.200493 Ganhuru (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6531.200494 Garret (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6532.200495 Gaspare Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6533.200496 Gatjil Munyarryun (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6534.200497 Gavrylo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6535.200498 Gem Ghastly (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6536.200499 Gemini (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6537.200500 General Perfidio Díos (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6538.200501 Genevieve (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6539.200502 Gengis (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6540.200503 Gengis (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6541.200504 Genina, The Red Poet (G3) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6542.200505 Gentha Shale (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6543.200506 George Frederick (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6544.200507 Gerald FitzGerald (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6545.200508 Gerald Windham (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6546.200509 Gerard (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6547.200510 Gerard Rafin (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6548.200511 Gharston Roland (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6549.200512 Ghede (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6550.200513 Ghivran Dalaal, The Dead God (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6551.200514 Giangaleazzo, The Traitor (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6552.200515 Gianmaria Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6553.200516 Gideon Fontaine (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6554.200517 Gilbert Duane (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6555.201617 Gilbert Duane (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6556.200518 Gillespi Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6557.200519 Gillian Krader (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6558.200520 Giotto Verducci (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6559.200521 Giovanni del Georgio (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6560.200522 Gisela Harden, The Winnower (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6561.200523 Gitane St. Claire (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6562.200524 Giuliano Vincenzi (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6563.200525 Gloria Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6564.200526 Glycon (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6565.200527 Gold Pan Dan (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6566.200528 Goratrix (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6567.200529 Goratrix (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6568.200530 Gotsdam, The Tired Warrior (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6569.200531 Gracetius (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6570.200532 Gracis Nostinus (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6571.200533 Graham Gottesman (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6572.200534 Gratiano (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6573.200535 Gravitnir (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6574.200536 Greensleeves (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6575.200537 Greer Worder (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6576.200538 Greger Anderssen (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6577.200539 Grendel the Worm-Eaten (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6578.200540 Greta Kircher (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6579.201522 Grimgroth (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6580.200541 Grotesque (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6581.200542 Gualtiero Ghiberti (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6582.201641 Guardian, The (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6583.200543 Guedado (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6584.201515 Guggenheim (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6585.200544 Guido Lucciano (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6586.200545 Guillaume Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6587.200546 Guillermo Arsuaga (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6588.200547 Gunnar (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6589.200548 Gunther, Beast Lord (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6590.200549 Gustaphe Brunnelle (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6591.200550 Gustav Breidenstein (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6592.200551 Gustav Mallenhous (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6593.200552 Gustavo Morales (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6594.200553 Gwen Brand (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6595.200554 Gwendolyn (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6596.200555 Gwendolyn Fleming (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6597.201642 Gwenllian Arwyn (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6598.200556 Gwyedd (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6599.200557 Haakon Mortensen (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6600.200558 Hadrian Garrick (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6601.200559 Hafsa, The Watcher (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6602.200560 Hagar Stone (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6603.200561 Halim Bey (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6604.200562 Hamid Mansour (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6605.200563 Handsome Dan (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6606.200564 Hanna Redmonds (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6607.200565 Hannibal (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6608.200566 Hannibal (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6609.200567 Hannigan (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6610.200568 Hardestadt (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6611.200569 Harika Guljan (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6612.200570 Harlan Graves (G6) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6613.200571 Harold Tanner (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6614.200572 Harold Zettler, Pentex Director (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6615.200573 Harrod (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6616.200574 Harry Reese (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6617.200575 Hartmut Stover (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6618.200576 Hasani (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6619.200577 Hasina Kesi (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6620.200578 Hazimel (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6621.200579 Heather Florent, The Opportunist (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6622.200580 Hecate (G5) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6623.200581 Hector Sosa (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6624.200582 Hector Trelane (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6625.200583 Heinrick Schlempt (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6626.200584 Hektor (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6627.200585 Helen Fairchild (G6) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6628.200586 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6629.200587 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6630.200588 Helena Casimir (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6631.200589 Henri Lavenant (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6632.200590 Henry Taylor (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6633.200591 Herbert Westin (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6634.200592 Hermana Hambrienta Mayor (G4) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6635.200593 Hermana Hambrienta Menor (G4) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6636.200594 Hesha Ruhadze (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6637.200595 Hester Reed (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6638.200596 Hezekiah Rutledge (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6639.200597 High Priest Angra Mainyu (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6640.200598 Hillanvale (G6) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6641.200599 Hiram "Hide" DeVries (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6642.200600 Homa (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6643.200601 Honest Abe (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6644.200602 Honorine Ateba (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6645.200603 Horatio (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6646.200604 Horatio Ballard (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6647.200605 Horde, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6648.200606 Horrock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6649.200607 Howler (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6650.200608 Hrothulf (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6651.200609 Huang, Blood Cultist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6652.200610 Hugo (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6653.200611 Huitzilopochtli (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6654.200612 Hukros (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6655.200613 Humo (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6656.200614 Husamettin (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6657.200615 Iago Castille (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6658.201697 Ian Carfax (G7) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6659.200616 Ian Forestal (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6660.200617 Ian Wallingford (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6661.200618 Ibn Khaldun, Scholar (G4) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6662.200619 Icarus, The Manchurian (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6663.200620 Idalia, Prophet of Guadalajara (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6664.200621 Idrissa (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6665.200622 Ignacio, The Black Priest (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6666.200623 Ignatius (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6667.200624 Ignazio Giovanni (G3) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6668.200625 Igo the Hungry (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6669.200626 Iliana (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6670.200627 Ilias cel Frumos (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6671.200628 Ilse (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6672.200629 Ilyana Ravidovich (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6673.200630 Imanna (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6674.200631 Imogen (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6675.200633 Ingram Frizer (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6676.200634 Ingrid Rossler (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6677.200635 Ingrid Russo (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6678.200636 Iniko, The Black Lion (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6679.200637 Intisar (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6680.200638 Inyanga (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6681.200639 Ira Rivers (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6682.200640 Irena (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6683.200641 Iris Bennett (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6684.200642 Isabel de Leon (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6685.200643 Isabel Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6686.200644 Isanwayen (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6687.200645 Ismitta (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6688.200646 Isouda de Blaise (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6689.200647 Itzahk Levine (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6690.200648 Ivan Krenyenko (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6691.200649 Ivan Krenyenko (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6692.200650 Izhim abd Azrael (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6693.200651 J. Oswald "Ozzy" Hyde-White (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6694.200652 Jack (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6695.200653 Jack Dawson (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6696.200654 Jack Dawson (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6697.200655 Jack Drake (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6698.200657 Jack Tredegar (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6699.200658 Jackie (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6700.200659 Jacko (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6701.200660 Jackson Asher (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6702.200661 Jacob, The Glitch (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6703.200662 Jacob Bragg (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6704.200663 Jacob Fermor (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6705.200664 Jacques Molay (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6706.201523 Jacques Rouge (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6707.200665 Jaggedy Andy (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6708.200666 Jalal Sayad (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6709.200667 Jalan-Aajav (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6710.200668 Jamal (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6711.200669 Jan Pieterzoon (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6712.200670 Jan Pieterzoon (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6713.200671 Jane Sims (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6714.200672 Janet Langer (G5) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6715.200673 Janey Pickman (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6716.200674 Janine (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6717.200675 Jann Berger (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6718.200676 Janni (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6719.200677 Jara Drory (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6720.200678 Jaroslav Pascek (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6721.200679 Jason, The World's Voice (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6722.200680 Javier Montoya (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6723.200681 Javier Montoya (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6724.200682 Jayakumar (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6725.200683 Jayne Jonestown (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6726.200684 Jazz Wentworth (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6727.200685 Jean Lisle (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6728.200686 Jefferson Foster (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6729.200687 Jeffrey Mullins (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6730.200688 Jenna Cross (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6731.200691 Jephta Hester (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6732.200692 Jeremiah Noble (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6733.200693 Jeremy MacNeil (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6734.200694 Jeremy MacNeil (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6735.200695 Jeremy Talbot (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6736.200696 Jeremy "Wix" Wyzchovsky (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6737.200697 Jerry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6738.200698 Jesse Menks (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6739.200699 Jessica (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6740.200700 Jessica (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6741.200701 Jesús Alcalá (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6742.200702 Jezebelle (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6743.200703 Jibade el-Bahrawi (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6744.200704 Jibade el-Bahrawi (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6745.200705 Jimmy Dunn (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6746.200706 Jing Wei (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6747.200707 João Bilé (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6748.200708 Joaquin Murietta (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6749.200709 Joaquina Amaya (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6750.200710 Joe "Boot" Hill (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6751.200711 Johan Wrede (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6752.200712 Johann Matheson (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6753.200713 Johannes Castelein (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6754.200714 Johannes Worringen (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6755.200716 John Paleologus (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6756.200717 Jonathan Gursel (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6757.200718 Jorge De La Muerte, The Agent (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6758.200719 Josef (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6759.200720 Josef von Bauren (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6760.200721 Joseph Cambridge (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6761.200722 Joseph DiGiaccomo (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6762.200723 Joseph Fischer (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6763.200724 Joseph O'Grady (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6764.200725 Josette (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6765.200726 Joshua Tarnopolski (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6766.200727 Jost Werner (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6767.200728 Jozz (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6768.200729 Juan Cali (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6769.200730 Juanita Santiago (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6770.200731 Jubal (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6771.200732 Judah (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6772.200733 Juggler (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6773.200734 Julia Prima (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6774.200735 Julian Sanders (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6775.201698 Juliet Parr (G7) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6776.200736 Julio Martinez (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6777.200737 Julius (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6778.200738 Juniper (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6779.200739 Justine, Elder of Dallas (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6780.200740 Justine Chen, Innocent (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6781.200741 Kabede Maru (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6782.200742 Kahina the Sorceress (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6783.200743 Kai Simmons (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6784.200744 Kalila (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6785.200745 Kalinda (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6786.200746 Kallista, Master Sculptor (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6787.200747 Kamaria (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6788.200748 Kamau Jafari (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6789.200749 Kamiri wa Itherero (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6790.200750 Kamiri wa Itherero (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6791.200751 Kanimana Belghazi (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6792.200752 Kanya Akhtar (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6793.200753 Karen Suadela (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6794.200754 Karif al Numair (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6795.200755 Karl (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6796.201621 Karl Schrekt (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6797.200756 Karmenita Yoryari (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6798.200757 Karsh (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6799.200758 Karsh (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6800.200759 Kashan (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6801.200760 Kassiym Malikhair (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6802.200761 Katarina (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6803.200762 Katarina Kornfeld (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6804.200763 Kateline Nadasdy (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6805.200764 Katherine Stoddard (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6806.200765 Kay Polerno (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6807.200766 Kazimir Savostin (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6808.201699 Kazuki Hanabira (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6809.200767 Keith Moody (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6810.200768 Keller Thiel (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6811.200769 Kemintiri (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6812.200770 Kemintiri (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6813.200771 Kendrick (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6814.200772 Kenyatta (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6815.200773 Kephamos, High Priest of Marrakech (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6816.200774 Kervos, The Lieutenant (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6817.200775 Kestrelle Hayes (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6818.200776 Khalid (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6819.200777 Khalil Anvari (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6820.200778 Khalil Ravana (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6821.200779 Khalu (G3) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6822.200780 Khay'tall, Snake of Eden (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6823.200781 Khurshid (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6824.200782 Kij Dansky (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6825.200783 Kikiyaon, The (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6826.200784 Kiradin (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6827.200785 Kisha Bhimji (G3) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6828.200786 Kite (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6829.200787 Klaus Konrecht (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6830.200788 Klaus van der Veken (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6831.200789 KoKo (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6832.200790 Konrad Fleischer (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6833.200791 Korah (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6834.200792 Kostantin, Baro of the Caravan (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6835.200793 Krassimir (G2) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6836.200794 Krid (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6837.200795 Kurt Densch (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6838.200796 Kurt Strauss (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6839.200797 Kyle Strathcona, Cardinal of Canada (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6840.200798 Kyoko Shinsegawa (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6841.200799 Kyrylo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6842.200800 L'Épuisette (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6843.200801 La Viuda Blanca (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6844.200802 Lachlan, Noddist (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6845.200803 Ladislas Toth, The Torch (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6846.200804 Lady Constancia (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6847.201643 Lady Scarlett Churchill (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6848.201516 Lady Vadislava (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6849.200805 Lady Zara Slatikov (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6850.200806 Laecanus (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6851.200807 Laika (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6852.200808 Lailah (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6853.200809 Lalitha (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6854.200810 Lambach (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6855.200811 Lambach (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6856.200812 Lana Butcher (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6857.200813 Langa (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6858.200814 Larry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6859.200815 Laszlo Mirac (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6860.200816 Laura Goldman (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6861.200817 Laurent de Valois (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6862.200818 Layla bint-Nadr (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6863.200819 Lázár Dobrescu (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6864.200820 Lazarus (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6865.200821 Lazarus (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6866.200822 Lazarus James (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6867.200823 Lazverinus, Thrall of Lambach (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6868.200824 Le Dinh Tho (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6869.200826 Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6870.200827 Lectora (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6871.200828 Legba (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6872.200829 Leila Monroe (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6873.201622 Len Konopka (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6874.200830 Lena Rowe (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6875.200831 Leo Washington (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6876.200832 Leon (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6877.200833 Lernean (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6878.200834 Lia Milliner (G3) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6879.200835 Lille Haake (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6880.200836 Lillian (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6881.200837 Lin Jun (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6882.200838 Lindsay Yates (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6883.200839 Lisa Noble (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6884.200840 Lisandro Giovanni (G3) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6885.200841 Lisé (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6886.200842 Lisette Vizquel (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6887.200843 Lithrac (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6888.200844 Little Tailor of Prague (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6889.200845 Little Willie (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6890.200847 Lizette (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6891.200848 Lodin (Olaf Holte) (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6892.200849 Lolita (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6893.200850 Lolita Houston (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6894.200851 Loonar (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6895.200852 Lord Aaron Wesley Wilkshire (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6896.200853 Lord Ashton (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6897.200854 Lord Ephraim Wainwright (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6898.200855 Lord Fianna (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6899.201517 Lord Leopold Valdemar (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6900.200856 Lord Tremere (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6901.200857 Lord Vauxhall (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6902.200858 Lorenzo Detuono (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6903.200859 Lorrie Dunsirn (G4) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6904.200860 Louhi (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6905.200861 Louis de Maisonneuve (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6906.200862 Louis Fortier (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6907.200863 Louis Fortier (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6908.200864 Luanda Magere (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6909.200865 Lubomira Hradok (G5) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6910.200866 Luc (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6911.200867 Luca Italicus (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6912.200868 Lucas Halton (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6913.200869 Luccia Paciola (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6914.200870 Lucian (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6915.200871 Lucian, the Perfect (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6916.200872 Lucina (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6917.200873 Lucinde, Alastor (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6918.201700 Lucinde, Alastor (G7) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6919.200874 Lucita (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6920.200875 Lucita (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6921.200876 Lucretia, Cess Queen (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6922.200877 Lucubratio (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6923.200878 Lucy Markowitz (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6924.200879 Ludmijla Rakoczy (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6925.200880 Lukas (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6926.200881 Luke Fellows (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6927.200882 Lula Burch (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6928.200883 Luma, Stone Beauty (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6929.200884 Lumumba (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6930.200885 Luna Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6931.200887 Lupo (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6932.200888 Lupo Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6933.200889 Luther (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6934.200890 Lutz von Hohenzollern (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6935.200891 Lydia, Grand Praetor (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6936.200892 Lydia Van Cuelen (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6937.200893 Lynn Thompson (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6938.200894 MacAlister Marshall (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6939.200895 Macoute (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6940.200896 Madame Guil (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6941.200897 Madeleine Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6942.200898 Magdelena Schaefer (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6943.201633 Maila (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6944.200899 Makarios, The Seducer (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6945.200900 Malabranca (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6946.200901 Malachai (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6947.200902 Malcolm (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6948.200903 Maldavis (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6949.200904 Maldavis (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6950.200905 Malgorzata (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6951.200906 Mamadou Keita (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6952.200908 Mambo Jeanne (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6953.200909 Marcel de Breau (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6954.200910 Marcellus (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6955.200911 March Halcyon (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6956.200912 Marcia Felicia Licinia (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6957.200913 Marciana Giovanni, Investigator (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6958.200914 Marconius (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6959.201702 Marcos Belegrad (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6960.200915 Marcus Vitel (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6961.200916 Marcus Vitel (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6962.200917 Margaret Milliner (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6963.200918 Margarite (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6964.200919 Marge Khan (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6965.200920 Marguerite Foccart (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6966.200921 Marguerite Foccart (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6967.200922 Maria Stone (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6968.200923 Maria Stone (G3) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6969.200924 Mariana Gilbert (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6970.200925 Marianna (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6971.200926 Mariano Pomposo (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6972.200927 Marie Faucigny (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6973.200928 Marie-Pierre (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6974.200929 Mariel, Lady Thunder (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6975.200930 Mariel St. John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6976.200931 Marino Reymundo Vásquez (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6977.200932 Mario Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6978.200933 Marion French (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6979.200935 Maris Streck (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6980.200936 Mark (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6981.200937 Mark Decker (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6982.200938 Marla Kenyon (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6983.200939 Marlena (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6984.200940 Marlene, The Infernalist (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6985.200941 Marta (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6986.200942 Marthe Dizier (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6987.200943 Martin Franckel (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6988.200944 Martino della Passaglia (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6989.200945 Marty Lechtansi (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6990.200946 Mary Anne Blaire (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6991.200947 Mary Johnson (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6992.200948 Mary the Black (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6993.200949 Masdela (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6994.200950 Masika (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6995.200951 Masika (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6996.200952 Masika St. John (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6997.200953 Maskini (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6998.200954 Massassi (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 6999.200955 Mata Hari (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7000.200956 Matasuntha (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7001.200957 Matata (G3) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7002.200958 Mateusz Gryzbowsky (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7003.200959 Mateusz Kazimirski, Biker of Blood (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7004.200960 Matteus, Flesh Sculptor (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7005.200961 Matthew (G6) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7006.200962 Matthew Romans (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7007.200963 Matthias (G2) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7008.200964 Maureen, Dark Priestess (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7009.200965 Max Lowell (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7010.200966 Maxwell (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7011.200967 Mazz (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7012.200968 Medic, The (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7013.200969 Melek (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7014.200970 Melinda Galbraith (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7015.200971 Melinda Galbraith (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7016.200972 Melisande (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7017.200973 Melissa Barton (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7018.200974 Mélusine d'Anjou (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7019.200975 Menele (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7020.200976 Menele (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7021.200977 Meno Ngari (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7022.200978 Mercy, Knight Inquisitor (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7023.200979 Merrill Molitor (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7024.200980 Meshenka (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7025.200981 Michael diCarlo (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7026.200982 Michael Luther (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7027.200983 Michaela (G5) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7028.201644 Mickey Wheeler (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7029.200984 Mictlantecuhtli (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7030.200985 Midget (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7031.200986 Miguel Cordovera (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7032.200987 Miguel Santo Domingo (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7033.200988 Mikael Birkholm (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7034.200989 Miller Delmardigan, Teacher of Bahari (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7035.200990 Milo, The Invisible Horror (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7036.200991 Mimir (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7037.200992 Mina Grotius (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7038.200993 Miranda Sanova (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7039.200994 Mirembe Kabbada (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7040.200995 Miriam Benyona (G2) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7041.200996 Misrak (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7042.200997 Missy Shillingford (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7043.200998 Mister Schwartz (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7044.200999 Mistress Fanchon (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7045.201000 Mitchell, The Headhunter (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7046.201001 Mithras (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7047.201645 Mithras (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7048.201002 Mitru the Hunter (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7049.201703 Modius (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7050.201704 Molly MacDonald (G7) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7051.201003 Monica Chang (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7052.201004 Monique (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7053.201005 Monique Kim (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7054.201006 Montano (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7055.201007 Montecalme (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7056.201008 Monty Coven (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7057.201009 Mordechai Ben-Nun (G5) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7058.201010 Morel (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7059.201011 Morlock (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7060.201012 Morrow the Sage (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7061.201013 Mosfair (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7062.201014 Mouse (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7063.201015 Mowgli (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7064.201016 Mr. Noir (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7065.201017 Muaziz, Archon of Ulugh Beg (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7066.201018 Mugur Sabau (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7067.201019 Muhandis (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7068.201020 Muhsin Samir (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7069.201021 Mukhtar Bey (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7070.201022 Murat (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7071.201023 Muricia (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7072.201024 Muriel Foucade (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7073.201025 Muse (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7074.201026 Mustafa, The Heir (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7075.201027 Mustafa Rahman (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7076.201028 Myrna Goldman (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7077.201029 Nadima (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7078.201030 Nahir (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7079.201031 Nahum Enosh (G6) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7080.201032 Nails (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7081.201033 Nakhthorheb (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7082.201034 Nakova, Advocate of Golconda (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7083.201035 Nana Buruku (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7084.201036 Nangila Were (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7085.201037 Natalia (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7086.201038 Natasha Volfchek (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7087.201039 Navar McClaren (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7088.201040 Nedal, The Careless (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7089.201041 Neel Ramanathan (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7090.201042 Nefertiti (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7091.201520 Nefertiti (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7092.201043 Neferu (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7093.201044 Nehemiah (G4) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7094.201045 Nehsi (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7095.201046 Neighbor John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7096.201047 Nepata (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7097.201048 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7098.201049 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7099.201050 Nestor Kaba (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7100.201051 Nettie Hale (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7101.201052 New Blood (GANY) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7102.201053 Ngozi Ekwensu (G5) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7103.201054 Nichodemus (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7104.201055 Nicholas Chang (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7105.201056 Nickolai, The Survivor (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7106.201057 Nicomedes (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7107.201058 Nigel the Shunned (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7108.201059 Nik (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7109.201060 Nikolaus Vermeulen (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7110.201705 Nikolaus Vermeulen (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7111.201061 Nitidas (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7112.201062 Nizzam al-Latif (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7113.201063 Nkechi (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7114.201064 Nkule Galadima (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7115.201065 Normal (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7116.201066 Nostoket (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7117.201067 Nu, The Pillar (G2) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7118.201068 Nunzio Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7119.201069 Nuriel (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7120.201070 Obaluaye (G5) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7121.201071 Obsidian (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7122.201072 Ogwon (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7123.201073 Ohanna (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7124.201618 Okulos (G7) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7125.201074 Old Neddacka (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7126.201075 Olga Triminov (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7127.201076 Oliver Thrace (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7128.201077 Olivia (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7129.201078 Olugbenga (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7130.201079 Omaya (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7131.201080 Omer (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7132.201081 Omme Enberbenight (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7133.201082 Onaedo (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7134.201083 Ondine "Boudicca" Sinclair (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7135.201084 Orlando Oriundus (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7136.201646 Oskar Anasov (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7137.201085 Osric Vladislav (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7138.201086 Otieno (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7139.201087 Owain Evans, The Wanderer (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7140.201088 Ox, Viceroy of the Hollows (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7141.201089 Ozmo (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7142.201090 Panagos Levidis (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7143.201091 Panya, The Wicked (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7144.201092 Paolo Sardenzo (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7145.201093 Papa Legba (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7146.201094 Pariah (G2) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7147.201095 Parmenides (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7148.201096 Parnassus (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7149.201097 Patrick (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7150.201098 Patrizia Giovanni, Collector of Secrets (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7151.201099 Paul Calderone (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7152.201100 Paul Cordwood (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7153.201101 Paul DiCarlo, The Alpha (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7154.201102 Paul Forrest, False Prophet (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7155.201104 Paulo de Castille (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7156.201105 Pavlo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7157.201106 Pearl (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7158.201107 Pedrag Hasek (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7159.201109 Pentweret (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7160.201518 Percival (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7161.201110 Persephone Tar-Anis (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7162.201111 Persia, The Beautiful Statue (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7163.201112 Petaniqua (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7164.201113 Petaniqua (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7165.201114 Peter Blaine (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7166.201116 Petra (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7167.201117 Petru Sipos (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7168.201118 Phaedyme (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7169.201119 Phagian (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7170.201120 Pherydima (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7171.201121 Philip van Vermeer IV (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7172.201122 Philippe de Marseilles (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7173.201123 Phillipe Rigaud (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7174.201124 Pieter (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7175.201125 Pieter van Dorn (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7176.201126 Piotr Andreikov (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7177.201127 Pochtli (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7178.201128 Polly Kay Fisher (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7179.201129 Porphyrion (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7180.201130 Porphyry (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7181.201131 Portia (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7182.201132 Prejudice (G4) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7183.201133 Preston Varrick (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7184.201134 Primo Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7185.201135 Pug Jackson (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7186.201136 Pugfar (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7187.201137 Qadir ul-Ghani (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7188.201138 Qawiyya el-Ghaduba (G5) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7189.201139 Queen Anne (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7190.201647 Queen Anne (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7191.201140 Quentin (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7192.201141 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7193.201142 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7194.201143 Qufur am-Heru (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7195.201144 Quincy, The Trapper (G3) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7196.201145 Quinton McDonnell (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7197.201146 Quira, The Bitch Queen (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7198.201147 Rabbat, The Sewer Goddess (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7199.201148 Rachel Brandywine (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7200.201149 Radeyah (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7201.201150 Radu Bistri (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7202.201151 Rafael de Corazon (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7203.201152 Rafaele Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7204.201153 Raful al-Zarqa (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7205.201154 Rain (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7206.201155 Rake (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7207.201156 Ramiel DuPre (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7208.201157 Ramiro (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7209.201158 Ramona (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7210.201159 Ramona (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7211.201160 Randall (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7212.201161 Randel, The Coward (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7213.201162 Ranjan Rishi, Camarilla Scholar (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7214.201163 Ransam, The Old Man (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7215.201164 Raphael Catarari (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7216.201165 Raphaela Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7217.201166 Rashid Stockton (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7218.201167 Rashiel (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7219.201168 Rathmere (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7220.201169 Raziya Samater (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7221.201170 Rebekah (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7222.201171 Rebekka, Chantry Elder of Munich (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7223.201172 Redbone McCray (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7224.201173 Reg Driscoll (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7225.201174 Regilio, The Seeker of Akhenaten (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7226.201648 Regina Blake (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7227.201175 Regina Giovanni, The Right Hand of Augustus (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7228.201176 Reginald Moore (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7229.201177 Reiner Stoschka (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7230.201178 Remilliard, Devout Crusader (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7231.201179 Renenet (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7232.201180 Reverend Adams (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7233.201181 Reverend Adams (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7234.201182 Reverend Blackwood (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7235.201183 Reverend Djoser Jones (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7236.201184 Rex, The Necronomist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7237.201185 Reza Fatir, The Dark Angel (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7238.201649 Richard de Worde (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7239.201186 Richard Tauber, Ayelea's Puppet (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7240.201187 Richter, The Templar of Du Mont (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7241.201188 Ricki Van Demsi (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7242.201189 Rico Loco (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7243.201190 Rigby, Crusade Vanguard (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7244.201191 Righteous Endeavor (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7245.201192 Robert Price (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7246.201193 Robin Withers (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7247.201194 Rocia (G4) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7248.201195 Roderick Phillips March (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7249.201196 Rodolfo (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7250.201197 Rodrigo (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7251.201198 Roger Farnsworth (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7252.201199 Roland Bishop (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7253.201200 Roland Loussarian (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7254.201201 Roman Alexander (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7255.201202 Roreca Quaid (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7256.201203 Rosa Hernández (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7257.201204 Rosa Martínez (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7258.201205 Rose, The (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7259.201650 Rose Abawi (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7260.201206 Rosemarie (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7261.201651 Rowena (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7262.201207 Roxanne, Rectrix of the 13th Floor (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7263.201208 Royce (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7264.201209 Rudolfo Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7265.201210 Rufina Soledad (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7266.201519 Rurik Rakoczy (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7267.201211 Rusticus (G5) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7268.201212 Ruth McGinley (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7269.201213 Rutor (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7270.201214 Ruxandra (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7271.201215 Ryder (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7272.201216 Ryszard (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7273.201217 Sabine Lafitte (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7274.201218 Sabrina (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7275.201219 Sadie (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7276.201220 Sahana (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7277.201221 Sahira Siraj (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7278.201222 Saiz (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7279.201223 Sajid al Misbah (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7280.201224 Salbatore Bokkengro (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7281.201225 Salinger (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7282.201226 Salvador Garcia (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7283.201227 Salvatore Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7284.201228 Samantha (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7285.201229 Samat Ramal-Ra, Archon (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7286.201230 Sammy (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7287.201231 Samson (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7288.201232 Sandra White (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7289.201233 Sanjay Chakrabarti (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7290.201234 Sanjo (G3) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7291.201235 Santaleous (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7292.201236 Saqqaf, Keeper of the Grand Temple of Set (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7293.201237 Sarah Brando (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7294.201238 Sarah Cobbler (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7295.201239 Sarah Raines (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7296.201240 Sargon (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7297.201241 Sarisha Veliku (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7298.201242 Sarrasine (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7299.201243 Sarrasine (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7300.201244 Sascha Vykos, The Angel of Caine (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7301.201245 Sascha Vykos, The Angel of Caine (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7302.201246 Sasha Miklos (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7303.201247 Saul Meira (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7304.201248 Saulot, The Wanderer (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7305.201249 Saxum, Master of Slaves (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7306.201250 Sayshila (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7307.201251 Scarlet Carson O'Toole (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7308.201252 Schuyler (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7309.201253 Scout Youngwood (G6) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7310.201254 Sean Andrews (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7311.201255 Sean Rycek (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7312.201256 Sebastian Marley (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7313.201257 Sébastien Goulet (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7314.201258 Sébastien Goulet (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7315.201259 Sela (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7316.201260 Sela (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7317.201261 Selena (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7318.201262 Selma the Repugnant (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7319.201263 Sennadurek (G4) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7320.201264 Sennuwy, The Promoter (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7321.201265 Seren Sukardi (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7322.201266 Serenna the White (G6) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7323.201267 Sergei Voshkov, The Eye (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7324.201268 Servius Marius Pustula (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7325.201269 Seterpenre (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7326.201270 Sha-Ennu (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7327.201271 Shaggydog (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7328.201272 Shahara al-Rashwa (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7329.201273 Shahid (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7330.201274 Shalmath (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7331.201275 Shane Grimald (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7332.201276 Shannon Price, the Whisperer (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7333.201277 Shasa Abu Badr (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7334.201278 Shawnda Dorrit (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7335.201279 Sheela Na Gig (G5) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7336.201280 Sheila Mezarin (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7337.201281 Sheldon, Lord of the Clog (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7338.201282 Shemti (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7339.201283 Sheva Carr (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7340.201284 Shiloh Marie, Vengeance (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7341.201285 Siamese, The (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7342.201286 Sigrid Bekker (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7343.201287 Silas (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7344.201288 Silvia Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7345.201706 Silvian Popescu (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7346.201289 Sir Henry Johnson (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7347.201290 Sir Marriot D'Urban (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7348.201291 Sir Ralph Hamilton (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7349.201292 Sir Walter Nash (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7350.201293 Sisocharis (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7351.201294 Sister Evelyn (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7352.201295 Skidmark (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7353.201296 Skryta Zyleta (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7354.201297 Skulk (G5) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7355.201298 Slag (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7356.201299 Smallpox Griet (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7357.201300 Smash (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7358.201301 Smudge the Ignored (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7359.201302 Sobayifa (G3) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7360.201303 Socrate Cidibe (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7361.201304 Soldat (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7362.201305 Solomon Batanea (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7363.201306 Sonja Blue (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7364.201307 Sophia Watson (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7365.201308 Spider (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7366.201309 Spider-Killer (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7367.201310 Spiridonas (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7368.201311 Spleen, Georgio Gutterpunk (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7369.201652 Sri Sansa (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7370.201312 Stanislava (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7371.201313 Stavros (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7372.201314 Stefano Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7373.201315 Stephen Bateson (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7374.201316 Stephen Milliner (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7375.201317 Steve Booth (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7376.201318 Stick (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7377.201319 Stravinsky (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7378.201320 Strohmann (G5) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7379.201321 Styles Margs (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7380.201322 Suhailah (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7381.201323 Sukainah (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7382.201324 Sundervere, The Devil Brahmin (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7383.201325 Sundown (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7384.201326 Sundown (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7385.201327 Sutekh, The Dark God (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7386.201328 Suzanne Kadim (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7387.201329 Sylvester Simms (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7388.201330 Sylvie Helgon (G6) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7389.201331 Synesios (G2) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7390.201332 Synner-G (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7391.201333 Szechenyi Jolán, Mother of Horrors (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7392.201334 T.J. (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7393.201335 Tabitha Fisk (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7394.201336 Talbot (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7395.201337 Talley, The Hound (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7396.201338 Tammy Walenski (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7397.201339 Tanginé (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7398.201340 Tansu Bekir (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7399.201341 Tara (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7400.201342 Tarautas (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7401.201343 Tarbaby Jack (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7402.201344 Tariq, The Silent (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7403.201345 Tariq, The Silent (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7404.201346 Tarrence Moore (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7405.201347 Tatiana Romanov (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7406.201348 Tatiana Stepanova, Alastor (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7407.201349 Tatu Sawosa (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7408.201350 Tayshawn Kearns (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7409.201351 Tears, The Dark Pierrot (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7410.201352 Tegyrius, Vizier (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7411.201353 Tegyrius, Vizier (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7412.201654 Tegyrius, Vizier (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7413.201354 Teresita, The Godmother (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7414.201355 Tereza Rostas (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7415.201356 Terrell Harding (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7416.201357 Terrence (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7417.201358 Terrifisto (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7418.201359 Terry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7419.201360 Thelonius (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7420.201361 Themistocles (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7421.201362 Theo Bell (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7422.201363 Theo Bell (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7423.201364 Theron (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7424.201365 Thetmes, Caliph of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7425.201366 Thomas De Lutrius (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7426.201367 Thomas Steed, The Angry (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7427.201368 Thomas Thorne (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7428.201369 Thomasso Ghiberti (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7429.201370 Thucimia (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7430.201371 Tiberius, The Scandalmonger (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7431.201372 Timothy Crowley (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7432.201373 Titi Camara (G5) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7433.201374 Titus Camille (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7434.201375 Tobias Smith (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7435.201376 Toby (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7436.201377 Tock (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7437.201378 Tom (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7438.201379 Tomaine (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7439.201380 Tommy (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7440.201381 Tony (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7441.201382 Topaz (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7442.201383 Tori Longwood (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7443.201384 Torvus Bloodbeard (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7444.201385 Toy (G5) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7445.201387 Troglodytia (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7446.201388 Troius (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7447.201389 Truman (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7448.201390 Tryphosa (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7449.201391 Tsigane (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7450.201392 Tsunda (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7451.201393 Tupdog (G3) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7452.201394 Tura Vaughn (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7453.201395 Tusk, The Talebearer (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7454.201396 Tusk, The Talebearer (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7455.201397 Tyler (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7456.201398 Tyler McGill (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7457.201399 Ubende (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7458.201400 Ublo-Satha (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7459.201401 Uchenna (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7460.201402 Ugadja (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7461.201403 Ulrike Rothbart (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7462.201404 Ulugh Beg, The Watcher (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7463.201405 Uma Hatch (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7464.201406 Umdava (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7465.201407 Una (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7466.201408 Uncle George (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7467.201409 Undele (G5) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7468.201410 Unmada (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7469.201411 unnamed, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7470.201412 Unre, Keeper of Golgotha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7471.201413 Ur-Shulgi, The Shepherd (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7472.201414 Urenna Bunu (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7473.201415 Uriah Winter (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7474.201416 Uriel (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7475.201417 Urraca (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7476.201418 Uta Kovacs (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7477.201419 Uzoma (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7478.201420 Vaclav Petalengro (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7479.201707 Valentina Osako (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7480.201653 Valerius (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7481.201421 Valerius Maior, Hell's Fool (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7482.201422 Valerius Maior, Hell's Fool (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7483.201423 Valkyrie (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7484.201424 Valois Sang, The Watcher (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7485.201425 Vanessa (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7486.201426 Vardar Vardarian (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7487.201427 Vasantasena (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7488.201428 Vasilis, The Traitor of Don Cruez (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7489.201429 Vasiliy Vasilevich (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7490.201430 Vasily (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7491.201431 Vassily Taltos (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7492.201432 Vedel Esbreno (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7493.201433 Veejay Vinod (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7494.201434 Velya, The Flayer (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7495.201435 Venere Carboni (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7496.201436 Verbruch (G5) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7497.201437 Vestgeir (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7498.201438 Victor Donaldson (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7499.201439 Victor Gerard (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7500.201440 Victor Pelletier (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7501.201441 Victor Revell, Loyalist (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7502.201442 Victor Tolliver (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7503.201443 Victoria (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7504.201444 Victoria Ash (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7505.201619 Victoria Ash (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7506.201445 Victorine Lafourcade (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7507.201446 Vidal Jarbeaux (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7508.201447 Viktor, The Night General (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7509.201448 Vincent Day, Paladin and Paragon (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7510.201449 Violet Tremain (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7511.201450 Violette Prentiss (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7512.201451 Virgil (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7513.201452 Virginie, Prodigy (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7514.201453 Viri (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7515.201454 Virstania, The Great Mother (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7516.201455 Vittorio Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7517.201456 Vlad Tepes (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7518.201457 Vliam Andor (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7519.201458 Volker, The Puppet Prince (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7520.201459 Volo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7521.201460 Vulture (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7522.201461 Wah Chun-Yuen (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7523.201462 Walker Grimes (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7524.201463 Wamukota (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7525.201464 Watenda (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7526.201465 Weirich Waldburg (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7527.201466 Wendy Wade (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7528.201467 White Lily (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7529.201468 Wilhelm Waldburg (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7530.201469 William Biltmore (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7531.201470 William Thorbecke (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7532.201471 Winterlich (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7533.201472 Wise Frog (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7534.201473 Wolf Valentine (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7535.201474 Wolfgang (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7536.201475 Wren (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7537.201476 Wynn (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7538.201477 Xaviar (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7539.201478 Xaviar (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7540.201479 Xendil Charmer (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7541.201480 Xeper, Sultan of Lepers (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7542.201482 Xipe Totec (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7543.201483 Yasmin the Black (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7544.201484 Yavu Matebo (G4) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7545.201485 Yazid Tamari (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7546.201486 Yazid Tamari (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7547.201487 Yitzak (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7548.201488 Yong-Sun, Harmonist (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7549.201489 Yong-Sun, Harmonist (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7550.201490 Yorik (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7551.201491 Ysador the Foul (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7552.201492 Yseult (G3) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7553.201493 Yuri, The Talon (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7554.201494 Yuri Kerezenski (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7555.201495 Yusuf, Scribe of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7556.201496 Yvette, The Hopeless (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7557.201497 Zachary (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7558.201498 Zack North (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7559.201499 Zack North (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7560.201500 Zahir, Hand of the Silsila (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7561.201501 Zane (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7562.201502 Zayyat, The Sandstorm (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7563.201503 Zebulon (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7564.201504 Zelios (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7565.201505 Zhara (G3) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7566.201506 Zhenga (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7567.201507 Zip (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7568.201508 Zizi (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7569.201509 Zöe (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7570.201510 Zubeida (G5) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [ ] 7571.201511 Zygodat (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+
 ## 5. Verification report
 
 - [ ] 5.1 Compile the consolidated verification report with per-rule and per-card status (correct / missing / discrepant / fixed), each with source citations. Verification: report file exists with all rules and cards listed.
