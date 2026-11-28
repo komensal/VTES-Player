@@ -18,18 +18,18 @@ an auditable baseline that **all** VTES game rules and **all** cards across
 
 **Goals:**
 - Verify every VTES game rule (combat, blocking, referendums, actions, unlock,
-  victory points, etc.) against the official rulebook and rulings.
-- Verify every supported card (library + crypt) against its printed text.
+  victory points, etc.) against **all VEKN.net rulebooks** and rulings.
+- Verify **every card in `data/vtes-raw.json`** (all 4,149 cards: library +
+  crypt, V5 pool and outside pool) against its printed text and rulings.
+- Gather and verify **all rulings players have asked about on usenet.krcg.org**
+  and cite them per card and per rule.
 - Produce a consolidated verification report with per-rule and per-card status.
 - Add tests for verified rules and cards.
-- Fix verified gaps and bugs found during verification.
+- Fix every discrepancy immediately when it is found, in the same step as verification and tests — do not batch fixes for later waves.
 - Bump version per wave of fixes; regenerate `docs/card-status-by-set.md`.
 
 **Non-Goals:**
-- Adding new cards to the pool (verification only, no pool widening).
 - Changing engine rules beyond what is necessary for correct card behavior.
-- Widening the crypt beyond V5 (`crypt-groups.json` remains `[]`).
-- Implementing Path cards or other out-of-scope cards.
 
 ## Decisions
 
@@ -39,9 +39,10 @@ OpenSpec change keeps the verification baseline auditable and lets the fix
 change continue independently.
 
 ### Wave-based verification
-Cards are verified in waves grouped by shared mechanic/primitive, consistent
-with the project's established card-wave rhythm. Each wave: verify → test →
-fix → bump version → regenerate docs.
+Cards are grouped in waves of 3–6 by shared mechanic/primitive, consistent
+with the project's card-wave rhythm. **For each card: verify → immediately fix
+any discrepancy → add tests.** Only after all cards in a wave are fixed and
+tested: bump version → regenerate docs.
 
 ### Report as the single source of truth
 The verification report (in `docs/`) is the consolidated record of all
@@ -50,14 +51,16 @@ fixed) are recorded there, with citations to rulebook sections, card IDs, and
 ruling IDs.
 
 ### Sources
-Card text is read from `data/vtes-raw.json` (the KRCG snapshot). Rule sources
-are the official rulebook and rulings database listed in
+
+Card text is read from `data/vtes-raw.json` (the KRCG snapshot — all 4,149
+cards). Rule sources are **all VEKN.net rulebooks** and **all rulings players
+have asked about on usenet.krcg.org**, as listed in
 `docs/rules-reference/README.md`. `npm run rules:lookup` is used for card
 rulings.
 
 ## Risks / Trade-offs
 
-[Large card pool] → 4,149 KRCG cards total, 2,581 in the supported pool.
+[Large card pool] → All 4,149 KRCG cards are in scope (V5 pool + outside pool).
 Verification is split into waves of 3–6 cards sharing a mechanic, so each wave
 is independently verifiable before moving to the next.
 

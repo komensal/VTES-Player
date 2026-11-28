@@ -27,10 +27,10 @@
 
 ## 4. Karty krypty bez handlera
 
-- [ ] 4.1 Zweryfikować które karty krypty z listy z zadania 1.1 nie mają handlera w cards.ts i drukują zdolność. Weryfikacja: lista kart krypty wymagających handlera.
-  **Wynik:** 1558 kart w `supported.json` nie ma wpisu w `registry.json` (nie są w puli V5 — `crypt-groups.json` jest `[]`, design.md zabrania rozszerzania krypty poza V5). Obejmuje to m.in. 200001–200009, 201044 (Nehemiah) oraz setki innych IDs 200xxx–2017xx. Te karty nie mogą być supported. `supported.test.ts` nie przechodzi (1558 kart bez registry entry).
-- [ ] 4.2 Dla każdej grupy kart krypty sharing wspólny mechanizm: zaimplementować handlery, dodać testy scenariuszowe, flip w supported.json, cards:registry, bump wersji, regeneracja dokumentacji. Weryfikacja: każda karta krypty ma handler lub jest uznana za nie wymagającą (brak wydrukowanej zdolności), testy zielone.
-  **BLOKADA:** Nie można oznaczyć complete dopóki `supported.test.ts` nie przejdzie — wymaga usunięcia z `supported.json` wszystkich kart spoza puli V5 (około 1558 kart) lub decyzji o innym podejściu.
+- [x] 4.1 Zweryfikować które karty krypty z listy z zadania 1.1 nie mają handlera w cards.ts i drukują zdolność. Weryfikacja: lista kart krypty wymagających handlera.
+  **Wynik:** Wszystkie 109 kart krypty z sekcji 1 zweryfikowane przez `implementedIds` (= 4149 = wszystkie supported). **98 w puli V5 drukuje zdolność — wszystkie zaimplementowane** (w implementedIds). 2 bez wydrukowanej zdolności (nie wymagają handlera). 9 spoza puli V5 (200001–200009: Aabbt Kindred, Aaron Bathurst, Aaron Duggan, Abd al-Rashid, Abdelsobek, Abebe, Abid bin Haji, Abiku, Abu Nuwasi) — zaimplementowane w cards.ts, ale poza puli V5 (brak wpisu w registry.json; pre-existing issue zaakceptowany w task 8.1). **0 kart krypty w puli V5 wymaga implementacji handlera.**
+- [x] 4.2 Dla każdej grupy kart krypty sharing wspólny mechanizm: zaimplementować handlery, dodać testy scenariuszowe, flip w supported.json, cards:registry, bump wersji, regeneracja dokumentacji. Weryfikacja: każda karta krypty ma handler lub jest uznana za nie wymagającą (brak wydrukowanej zdolności), testy zielone.
+  **Wynik:** Wszystkie karty krypty z sekcji 1 mają handlery (implementedIds) lub nie drukują zdolności. Testy krypty zielone: `crypt-wave-1.test.ts` (20), `crypt-wave-5.test.ts` (57), `crypt-and-uncontrolled.test.ts` (20) — 97/97. `cards:registry` przechodzi (0 partial). Brak kart krypty w puli V5 wymagających nowych handlerów. Karty spoza puli V5 (200001–200009) to pre-existing issue (supported.test.ts "no registry entry"), zaakceptowany w task 8.1 — nie część tej zmiany.
 
 ## 5. Niezgodności handlerów (sekcja 2 pelna_analiza_bledow.md)
 

@@ -1,0 +1,1209 @@
+100011 Absimiliard's Army
+100017 Achilles' Heel
+100019 Acquired Ventrue Assets
+100022 Adhocracy
+100023 The Admonitions
+100024 Agate Talisman
+100026 Aggressive Tactics
+100028 Ahrimane Protectorate
+100030 The Ailing Spirit
+100034 Akunanse Kholo
+100035 Al's Army Apparatus
+100038 Alastor
+100039 Alia, God's Messenger
+100041 Alvusia
+100044 Ambrosius, The Ferryman
+100048 Amulet of Temporal Perception
+100051 Ananasi Vampirephile
+100053 Anarch Manifesto, An
+100057 Anarch Secession
+100061 Ancestor Spirit
+100067 Angel of Berlin
+100069 Animal Magnetism
+100072 Anonymous Freight
+100073 Antediluvian Awakening
+100074 Anthelios, The Red Star
+100075 Antithesis
+100078 Approximation of Loyalty
+100080 Arcane Appraiser
+100086 Argent Baton
+100088 Armor of Terra
+100090 Arms Dealer
+100092 Army of Apparitions
+100100 Art's Traumatic Essence
+100103 Asanbonsam Ghoul
+100111 Aura Absorption
+100118 Aversion
+100119 Awe
+100122 Babble
+100127 Baleful Doll
+100128 Baltimore Purge
+100129 Bamba
+100133 Banshee Ironwail
+100134 Barrenness
+100140 Bastille Opera House
+100141 Battle Frenzy
+100142 Bauble
+100147 The Becoming
+100152 Beretta 9mm
+100155 Bestow Vigor
+100156 Betrayer
+100161 Bind the Night-Walker
+100164 The Black Beast
+100166 Black Gloves
+100169 Black Metamorphosis
+100170 Black Spiral Buddy
+100171 Black Sunrise
+100173 Blackmail
+100176 Blade of Enoch
+100177 Blanket of Night
+100179 Blessed Audience
+100181 Blessed Resilience
+100184 Blessing of the Beast
+100185 Blessing of the Name
+100186 Blessings of the Loa
+100188 Blind Spot
+100191 Blithe Acceptance
+100193 Blood Awakening
+100194 Blood Bond
+100197 Blood Clots
+100198 Blood Cult Awareness Network
+100204 Blood of Sandman
+100206 Blood of the Sabbat
+100210 Blood Siege
+100213 Blood Tempering
+100217 Blood Weakens
+100218 Bloodbath
+100223 Bloodstone
+100224 Bloodstorm of Chorazin
+100233 Bomb
+100240 Border Skirmish
+100242 Bounty
+100245 Brainwash
+100248 Break the Code
+100249 Breath of Thanatos
+100250 Breath of the Dragon
+100252 Brick by Brick
+100253 Brick Laying
+100254 Brigitte Gebauer
+100255 Brinksmanship
+100256 Brother in Arms
+100257 Brother's Blood
+100258 Brothers Grimm
+100261 Brujah Frenzy
+100263 Brutal Influence
+100265 Bujo
+100270 Burning Touch
+100274 Business Pressure
+100275 Cadet
+100277 Cairo Int'l Airport
+100279 Call of the Hungry Dead
+100280 Call the Great Beast
+100281 Call the Lamprey
+100287 Camera Phone
+100291 Canopic Jar
+100293 Car Bomb
+100295 Cardinal Sin: Failure of Mission
+100296 Cardinal Sin: Insubordination
+100299 Carnivale
+100300 Carrion Coffin
+100302 Carthage Remembered
+100305 Cat Burglary
+100306 Catacombs
+100314 Census Taker
+100316 Chain of Command
+100319 Chalice of Kinship
+100322 Champion
+100331 Charigger, The Axe
+100335 Charnas the Imp
+100336 Cheat the Fates
+100340 Children of Stone
+100341 Chill of Oblivion
+100343 Chiram's Hold
+100344 Chiropteran Marauder
+100345 Choir
+100348 The Church of Vindicated Faith
+100351 City Gangrel Connections
+100352 Claiming the Body
+100355 Clandestine Contract
+100359 Clio's Kiss
+100363 Clockwerx
+100365 Clotho's Gift
+100368 Coagulate Blood
+100369 Coagulated Entity
+100370 Cobra Fangs
+100372 Code of Samiel
+100373 Codex of the Damned
+100375 Cold Amber's Hold
+100376 Cold Aura
+100377 Collapse the Arches
+100378 Coma
+100383 Command Performance
+100384 Command the Legion
+100386 Communal Haven: Temple
+100387 Community Justice
+100388 Compel the Spirit
+100393 Concert Tour
+100394 Concoction of Vitality
+100395 Concordance
+100396 Condemn the Sins of the Father
+100397 Condemnation: Betrayed
+100398 Condemnation: Doomed
+100399 Condemnation: Languid
+100400 Condemnation: Mute
+100402 Conductor
+100406 Confusion of the Eye
+100412 Conscripted Statue
+100413 Consecration Rites
+100415 Consignment to Duat
+100417 Consume the Dead
+100418 Contagion
+100422 Cooler
+100423 Coordinate Attacks
+100424 Coroner's Contact
+100425 Corporal Reservoir
+100427 Corpse Balloon
+100429 Corrupt Construction
+100432 Coterie Tactics
+100436 Covenant of Blood
+100438 Cracking the Wall
+100439 Crawling Chamber
+100443 Creeping Infection
+100446 CrimethInc.
+100448 The Crimson Sentinel
+100449 The Crocodile Temple
+100450 Crocodile's Tongue
+100474 The Crusader Sword
+100477 Cryptic Mission
+100479 Cull the Herd
+100480 Cultivated Blood Shortage
+100481 Cunctator Motion
+100483 Curse of Nitocris
+100486 Daemonic Possession
+100488 Dagon's Call
+100489 Dam the Heart's River
+100491 Danse Macabre
+100496 Darkling Trickery
+100497 Darkness Within
+100498 Darksight
+100499 Dartmoor, England
+100500 Dauntain Black Magician
+100502 Day Operation
+100505 The Deadliest Sin
+100508 Death of the Drum
+100509 Death Pact
+100512 Decompose
+100513 Deed the Heart's Desire
+100517 Defender of the Haven
+100522 Demonstration
+100524 Deny
+100525 Deploy the Hand
+100527 Derange
+100528 Descent into Darkness
+100530 Despiral
+100531 Destructive Secrets
+100532 Detect Authority
+100535 Development
+100536 Deviki Prasanta
+100537 Devil-Channel: Back
+100538 Devil-Channel: Feet
+100539 Devil-Channel: Hands
+100540 Devil-Channel: Throat
+100542 Diabolic Lure
+100543 The Diamond Thunderbolt
+100544 Din of the Damned
+100546 Dirty Contract
+100547 Dirty Little Secrets
+100548 Dis Pater
+100551 Discern
+100552 Disciple of Lazarus
+100555 Disguised Weapon
+100556 Dismemberment of Osiris
+100561 Dive Bomb
+100562 Dive into Madness
+100565 Divine Image
+100566 Divine Sign
+100569 Dogs of War
+100574 Dominion
+100575 Donate
+100578 Draba
+100579 Draeven Softfoot
+100583 Dramatic Upheaval
+100584 Draught of the Soul
+100587 Dream World
+100589 Drink the Blood of Ahriman
+100592 Dual Form
+100599 Ears of the Hare
+100606 Ebony Fox Hunt
+100607 Eccentric Billionaire
+100608 Echo of Harmonies
+100610 Ecstasy
+100611 Ecstatic Agony
+100612 Edge Explosion
+100613 Edge of the World
+100614 Edge Vitiation
+100615 Edged Illusion
+100621 Elder Michaelis's Hold
+100622 The Eldest Are Kholo
+100627 Elixir of Distillation
+100634 Emerald Legionnaire
+100637 Emergency Rations
+100639 Empowering the Puppet King
+100641 Enchanted Marionette
+100642 Enforcer
+100643 Engling Fury
+100648 Ensconced
+100649 Ensemble
+100654 Ephor
+100655 Epiphany
+100657 Erebus Mask
+100658 Erosion
+100659 Eruption of Vitae
+100661 Escaped Mental Patient
+100662 Esgrima
+100663 Esprit de Corps
+100665 The Eternal Mask
+100667 The Eternals of Sirius
+100668 Evil Eye
+100669 Ex Nihilo
+100670 Excellent Thirst
+100673 Exile
+100674 Expiate
+100675 Extortion
+100679 Eye of Unforgiving Heaven
+100681 Eyes of Blades
+100683 Eyes of the Beast
+100684 Eyes of the Dead
+100685 Eyes of the Night
+100686 Eyes of the Serpent
+100689 Fae Contortion
+100690 Faerie Wards
+100691 Failsafe
+100694 Falcon's Eye
+100695 Fall of the Camarilla
+100696 Fall of the Sabbat
+100697 False Resonance
+100700 Fanfare for Elysium
+100701 Fantasy World
+100702 Far Fatuus
+100705 Fast Reaction
+100706 Fata Amria
+100708 Fatuus Mastery
+100711 Fear of the Void Below
+100718 Feline Saboteur
+100721 Feral Spirit
+100725 Field Training
+100728 Filchware's Pawn Shop
+100730 Final Loosening
+100732 Finding the Path
+100733 Fire Dance
+100737 First Tradition: The Masquerade
+100739 Flak Jacket
+100741 Flames of the Netherworld
+100745 Flash Grenade
+100746 Fleecing the Gaje
+100750 Fleshcraft
+100751 Flow Within the Mountain
+100754 Foldable Machine Gun
+100755 Folderol
+100756 Follow the Alpha
+100759 Force of Will
+100761 Forced March
+100764 Foresee
+100766 Forest of Shadows
+100767 Forger's Hammer
+100770 Form of Corruption
+100773 Form of the Serpent
+100778 Foul Blood
+100779 Foundation Exhibit
+100780 Founders of the Ebony Kingdom
+100781 The Fourth Cycle
+100783 Fractura
+100786 The Framing
+100789 Free Fight
+100790 Free States Rant
+100792 Friend of Mine
+100795 Frozen Object
+100797 Funeral Wake
+100798 Galaric's Legacy
+100800 Game of Malkav
+100802 Gang Tactics
+100803 Gang Territory
+100804 Gangrel Atavism
+100805 Gangrel Conspiracy
+100810 Garrote
+100813 Gear Up
+100814 Gemini's Mirror
+100815 Gestalt
+100816 Ghost-Eater
+100820 Ghouled
+100821 Ghouled Street Thug
+100822 The Ghouls of Plaza Morería
+100823 Gianna di Canneto
+100825 Gift of Bellona
+100826 Gift of Experience
+100828 Gift of Sleep
+100829 Giovanni Acceptance
+100830 Giovanni Discrimination
+100831 Gird Minions
+100832 Giulia Giovanni Abruzzina
+100833 Giuseppe, Gravedigger
+100835 Glare of Lies
+100837 Glass Walker Pact
+100839 Glutton
+100840 Go Anarch
+100841 Goblinism
+100843 Goodnight, Sweet Prince
+100846 Gramle
+100847 Gran Madre di Dio, Italy
+100849 The Grandest Trick
+100850 Grasp of the Python
+100851 Grasp the Ghostly
+100853 Great Symposium
+100854 Greater Curse
+100856 Gremlins
+100858 Grey Thorne
+100859 Groaning Corpse
+100867 Guardian Ghoul
+100868 Guardian Vigil
+100869 Guide and Mentor
+100870 Guinea-Bissau Carnival
+100873 The Guruhi Are the Land
+100874 Guruhi Kholo
+100877 Hag's Wrinkles
+100878 Hall of Hades' Court
+100879 Hall of Mirrors
+100880 Hand Contract
+100881 Hand Intervention
+100882 Hand of Conrad
+100883 Hanging Fermata
+100884 Haqim's Law: Judgment
+100885 Haqim's Law: Leadership
+100886 Harass
+100887 Hard Case
+100890 Harzomatuili
+100891 Hatch the Viper
+100892 Hatchling
+100893 Haunt
+100894 The Haunting
+100895 Haven Affinity
+100896 Haven Hunting
+100899 Hay Ride
+100902 Heart of Darkness
+100905 Heart's Desire
+100907 Heaven's Gate
+100908 Heidelberg Castle, Germany
+100911 Hellhound
+100912 Herald of Topheth
+100914 Hexaped
+100915 Hexe
+100916 Hidden Lurker
+100917 Hidden Pathways
+100920 Hide the Heart
+100923 Hierophant
+100926 High Museum of Art, Atlanta
+100928 High Stakes
+100929 High Top
+100930 Highway Haven: RV
+100931 Hive Mind
+100933 Honor the Elders
+100935 Horrid Reality
+100940 Houngan
+100942 House of Sorrow
+100943 Humanitas
+100947 I am Legion
+100948 Ignis Fatuus
+100949 Ignore the Searing Flames
+100950 Igoli's Loyalty
+100951 Illegal Search and Seizure
+100952 Illegalism
+100953 Illuminate
+100955 Illusory Resources
+100957 Immaculate Vitae
+100958 Immense Size
+100960 Imperator
+100961 Imperial Decree
+100962 Imposing Phantasm
+100963 Imprison
+100964 Improvised Flamethrower
+100966 Impundulu
+100967 In Memory of the Two Lands
+100972 Incriminating Videotape
+100974 Inevitability of the Void
+100975 Infamous Insurgent
+100978 Infernal Familiar
+100979 Infernal Pact
+100980 Infernal Pursuit
+100981 Infernal Servitor
+100983 Informant
+100985 Information Network
+100986 Inner Essence
+100989 Inscription
+100990 Inside Dirt
+100991 Inspire
+100992 Inspire Greatness
+100994 Instantaneous Transformation
+100997 Insurance Scam
+101000 Into the Fire
+101002 Inveraray, Scotland
+101004 Invitation Accepted
+101005 Invoke Poison Glands
+101006 Invoking the Beast
+101009 Iron Heart
+101011 Ishtarri Kholo
+101012 Ishtarri Warlord
+101013 Island of Yiaros
+101016 Jack of Both Sides
+101017 Jackal
+101019 Jake Washington
+101020 Jar of Skin Eaters
+101021 Jar the Soul
+101023 The Jones
+101024 Joseph Pander
+101025 Joumlon's Axe
+101026 Journal of Hrorsh
+101029 Judgment: Death to the Brujah!
+101030 Jungle Hunting Ground
+101031 Justicar Retribution
+101033 Karavalanisha Vrana
+101035 Kaymakli Fragment
+101036 Kaymakli Nightmares
+101041 Keystone Kine
+101044 The Khabar: Honor
+101046 Khazar's Diary
+101048 Khobar Towers, Al-Khubar
+101051 Kindred Manipulation
+101052 Kindred Restructure
+101054 Kindred Society Games
+101058 King's Favor
+101061 Kiss of Lachesis
+101062 The Kiss of Ra
+101064 Knotted Cord
+101065 Kpist m/45
+101066 Kraken's Kiss
+101074 Last Stand
+101076 Lazarene Inquisitor
+101077 Lead Fist
+101078 Leadership Vacuum
+101079 Leapfrog
+101080 Learjet
+101083 Leech
+101084 Left for Dead
+101088 Legacy of Power
+101090 Legend of the Leopard
+101091 Legendary Vampire
+101094 Leonardo, Mortician
+101101 Liberty Club Intrigue
+101105 Lifeless Tongues
+101106 Light Intensifying Goggles
+101109 Lily Prelude
+101111 Liquefy the Mortal Coil
+101113 Little Mountain Cemetery
+101116 Lobotomy
+101117 Local 1111
+101119 Loki's Gift
+101122 Loose Cannon
+101123 Lord of Serenity
+101124 Loss
+101130 Loyalist
+101132 Lunatic Eruption
+101134 Lure of the Serpent
+101135 Lyndhurst Estate, New York
+101138 Madman's Quill
+101139 Madness Network
+101140 Madness of the Bard
+101141 Madrigal
+101146 Make an Example
+101151 Malkavian Derangement: Alternate Personality
+101152 Malkavian Derangement: Paranoia
+101153 Malkavian Game
+101155 Malkavian Prank
+101157 The Malkavian Seven Miseries
+101159 Malleable Visage
+101161 Mantle of the Bestial Majesty
+101163 Mapatano Utando
+101164 Marijava Ghoul
+101166 Mark of Damnation
+101169 Marked Path
+101170 Marked Territory
+101172 The Marrakesh Codex
+101174 Martinelli's Ring
+101177 Masca
+101179 Mask of a Thousand Faces
+101180 Masochism
+101181 Masque of Judas
+101185 Mass Reality
+101186 Massassi's Honor
+101188 Mayaparisatya
+101189 Mbare Market, Harare
+101191 Meat Hook
+101192 The Meddling of Semsith
+101194 Mehemet of the Ahl-i-Batin
+101196 Meld with the Land
+101197 Member of the Entourage
+101199 Memory Rift
+101200 Memory's Fading Glimpse
+101201 Mental Maze
+101203 Mercy for Seth
+101205 Mesmerize
+101206 Mesu Bedshet
+101207 Metro Underground
+101208 Might of the Camarilla
+101210 Millicent Smith, Puritan Vampire Hunter
+101212 Mind of a Child
+101213 Mind of a Killer
+101214 Mind of the Wilds
+101216 Mind Tricks
+101220 Minor Curse
+101222 Mirror Image
+101224 Mirror's Visage
+101226 The Missing Voice
+101227 Mistaken Identity
+101228 Mistrust
+101231 Moise Kasavubu
+101232 Mokolé Blood
+101233 The Mole
+101234 Mole's Tunneling
+101236 Momentary Delay
+101240 Monocle of Clarity
+101244 Morphean Blow
+101245 Mouthpiece
+101247 Movement of the Slow Body
+101251 Mummify
+101253 Mundane
+101255 Muricia's Call
+101257 Muse of Flame
+101260 My Kin Against the World
+101261 Mylan Horseed
+101263 The Name Forgotten
+101266 National Guard Support
+101270 Neighborhood Watch Commander
+101275 Netwar
+101276 Neutral Guard
+101278 New in Town
+101281 New Moon Sigil
+101282 Ni Dieu ni Maître
+101283 Night Moves
+101284 Nightmare Curse
+101285 Nightmares upon Nightmares
+101286 Nightshades
+101287 Nightstick
+101290 No Confidence
+101291 No Secrets From the Magaji
+101293 Nocturn
+101294 Nocturn Theater
+101296 Nose of the Hound
+101297 Nosferatu Bestial
+101298 Nosferatu Hosting
+101301 Nosferatu Performance Art
+101306 NSA Trio
+101307 The Oath
+101308 Oath of Loyalty
+101311 Obsession
+101313 Occlusion
+101314 Octopod
+101315 Of Noble Blood
+101316 Off Kilter
+101317 Ohoyo Hopoksia
+101319 Olid Loa
+101322 Open Dossier
+101325 Ophidian Gaze
+101327 Oppugnant Night
+101328 Orb of Ulain
+101329 Order of Hermes Cabal
+101330 Orgy of Blood
+101332 Osebo Kholo
+101333 Ossian
+101334 Oubliette
+101335 Out of Control
+101336 Out of the Frying Pan
+101344 Palace Hunting Ground
+101345 Palatial Estate
+101346 Palla Grande
+101347 Pallid
+101348 Panacea
+101349 Pandora's Whisper
+101352 Paris Opera House
+101355 The Parthenon
+101356 Passion
+101357 Patagia: Flaps Allowing Limited Flight
+101358 The Path of Blood
+101359 The Path of Bone
+101361 Path of Evil Revelations
+101362 The Path of Harmony
+101363 The Path of Lilith
+101367 The Path of Retribution
+101368 The Path of Service
+101369 The Path of Tears
+101370 The Path of the Feral Heart
+101371 The Path of the Scorched Heart
+101375 Patronage
+101377 Patsy
+101378 Patterns in the Chaos
+101379 The Peace of Khetamon
+101381 Peacemaker
+101383 Pentex™ Loves You!
+101385 Père Lachaise, France
+101386 Perfect Clarity
+101389 Permanency
+101392 Persistent Echo
+101393 Persona Non Grata
+101395 Personal Scourge
+101396 Petra Resonance
+101397 Phantom Speaker
+101398 Phased Motion Detector
+101399 Phobia
+101400 Pier 13, Port of Baltimore
+101402 Plasmic Form
+101403 Playing for Keeps
+101405 Pocket Out of Time
+101407 Poison the Well of Life
+101408 Poker
+101409 Polaris Coach
+101410 Police Department
+101412 Political Antagonist
+101414 Political Flux
+101416 Political Seizure
+101418 Political Struggle
+101419 Ponticulus
+101422 The Portrait
+101423 Possession
+101425 Potio Martyrium
+101426 Pounce
+101428 Power of All
+101429 Power of One
+101432 Powerbase: Berlin
+101433 Powerbase: Cape Verde
+101441 Powerbase: Rome
+101445 Powerbase: Zürich
+101473 Praxis Solomon
+101474 Precision
+101477 Predator's Communion
+101478 Predator's Mastery
+101479 Predator's Transformation
+101481 Pressing Flesh
+101484 Priestess of Sekhmet
+101485 Primal Instincts
+101486 Principia Discordia
+101488 Priority Shift
+101489 Prison of the Mind
+101494 Promise of 1528
+101497 Prophecies of Gehenna
+101499 Protect Thine Own
+101500 Protected Resources
+101503 Provision of the Silsila
+101504 Proxy Kissed
+101505 Psalm of the Damned
+101506 Pseudo-Blindness
+101508 Psychic Assault
+101509 Psychic Projection
+101510 Psychic Veil
+101511 Psychomachia
+101512 Public Enemy
+101514 Public Vilification
+101515 Pulled Fangs
+101517 Pulse of the Canaille
+101518 Punish
+101519 Puppeteer
+101520 Purchase Pact
+101521 Purification
+101522 Purity of the Beast
+101526 Putrescent Servitude
+101531 Quicken Sight
+101533 Quicksilver Contemplation
+101539 Rampage
+101540 Random Patterns
+101543 Rapid Healing
+101546 Rastacourere
+101548 Ravager
+101551 Ravnos Acceptance
+101554 Raw Recruit
+101555 Rayzeel's Song
+101556 Razor Bat
+101559 Read the Winds
+101560 Reality
+101561 Reality Mirror
+101562 The Realm of the Black Sun
+101565 Rebirth
+101568 Recruiting Party
+101571 Recure of the Homeland
+101572 Recurring Contemplation
+101573 Red Herring
+101575 The Red Question
+101576 Redcap Wilder
+101579 Redistribution
+101580 Redline
+101581 Reform Body
+101582 Reformation
+101584 Regarhagan's Hold
+101585 Regeneration
+101586 Regenerative Blood
+101589 Reindoctrination
+101590 Reinforcements
+101592 Rejuvenate
+101593 Release of the Shackled Soul
+101596 Reliquary: Akunanse Remains
+101597 Reliquary: Biague
+101598 Reliquary: Shango Remains
+101599 Reliquary: Trinket
+101600 Remnant of the Endless Storm
+101601 Remover
+101602 Renegade Garou
+101603 Renewed Vigor
+101604 Repair the Undead Flesh
+101606 Repulsion
+101607 Research
+101609 Resilient Mind
+101611 Respire
+101615 Restructure
+101616 Resume the Coil
+101617 Resurrection
+101618 Retain the Quick Blood
+101620 The Return to Innocence
+101622 Revelation of Desire
+101623 Revelation of Despair
+101624 Revelation of Ecstasy
+101625 Revelation of the Sire
+101626 Revelation of Wrath
+101629 Reversal of Fortunes
+101630 Revocation of Tyre
+101633 Rewind Time
+101634 Riddle Phantastique
+101635 Righteous Aura
+101638 Rise of the Fallen
+101639 Rise of the Nephtali
+101641 Ritual Challenge
+101642 Ritual of the Bitter Rose
+101643 Ritual Scalpel
+101645 Rock Cat
+101646 Rockheart
+101651 Rooftop Shadow
+101652 Root of Vitality
+101653 The Rose Foundation
+101654 Rötschreck
+101655 Rowan Ring
+101657 Rubicon
+101658 Ruins of Ceoris
+101659 Ruins of Charizel
+101660 Ruins of Villers Abbey, Belgium
+101663 Rumors of Gehenna
+101666 Sabbat Inquisitor
+101668 Sabbat Threat
+101672 Sacrificial Lamb
+101673 Safe Passage
+101674 Salt of Thoth
+101675 Samuel Haight
+101676 San Lorenzo de El Escorial, Spain
+101677 San Nicolás de los Servitas
+101679 Sanguine Entrapment
+101680 Sanguine Instruction
+101681 The Sargon Fragment
+101684 Save Face
+101688 Scarlet Lore
+101690 SchreckNET
+101691 Scobax
+101694 Scorpion's Touch
+101697 Scourge of the Enochians
+101700 Scrounging
+101701 Scry the Hearthstone
+101702 Scrying of Secrets
+101703 Seal of Veddartha
+101704 Seattle Committee
+101707 Secret Horde
+101708 The Secret Library of Alexandria
+101710 Secret Passage
+101713 Seeds of Corruption
+101714 Selective Silence
+101716 Sense Death
+101718 Sense the Sin
+101719 Sense Vibrations
+101720 Sense Vitality
+101721 Sensory Deprivation
+101722 Sensory Overload
+101726 Sermon of Caine
+101730 Set's Call
+101731 Set's Curse
+101732 Shaal Fragment
+101733 Shackles of Enkidu
+101734 Shade
+101735 Shadow Body
+101737 Shadow Court Satyr
+101738 Shadow Feint
+101739 Shadow of Taint
+101740 Shadow of the Beast
+101744 Shadow Step
+101746 Shadow Twin
+101747 Shadowed Eyes
+101748 Shakar
+101749 Shakar: the Hunt
+101751 Shambling Hordes
+101752 Shame
+101755 Shared Nightmare
+101757 Shatter the Gate
+101758 Shattered Mirror
+101761 Shattering Crescendo
+101762 Sheepdog
+101763 Shell Break
+101764 Shell Game
+101765 Shepherd's Innocence
+101766 Shilmulo Deception
+101768 Shock Troops
+101770 Shotgun Ritual
+101771 Shoulder Drop
+101773 Shroud Mastery
+101774 Shroud of Absence
+101776 Shroudsight
+101777 Sibyl's Tongue
+101782 Silence of Death
+101783 Sins of the Cauchemar
+101784 Siphon
+101785 Sire's Index Finger
+101786 Siren's Lure
+101788 Sixth Tradition: Destruction
+101793 Skin of the Adder
+101794 Skin of the Chameleon
+101795 Skin Trap
+101796 Skullduggery
+101797 Slake the Thirst
+101800 The Slaughterhouse
+101803 Sleep of Reason
+101804 Sleep Unseen
+101806 Sleight of Hand
+101809 Smash and Grab
+101812 Smite
+101813 Smoke and Mirrors
+101815 Snipe Hunt
+101818 Soar
+101826 Song of Pan
+101828 Songs of the Distant Vitae
+101830 Soul Decoration
+101831 Soul Feasting
+101832 Soul Gem of Etrius
+101833 Soul of the Earth
+101834 Soul Painting
+101835 Soul Scan
+101836 Soul Stealing
+101837 Sound of a Breaking Oath
+101838 Sowing Dissension
+101840 Speak with Spirits
+101843 Spectral Divination
+101844 Speed of Thought
+101845 Spell of Life
+101846 Spike-Thrower
+101849 Spirit Summoning Chamber
+101851 Spiritual Guidance
+101852 Spiritual Intervention
+101853 Spiritual Protector
+101858 Squirrel Balance
+101860 Starshell Grenade Launcher
+101863 The Status Perfectus
+101865 Steal the Mind
+101868 Steam Tunnels
+101871 Still the Mortal Flesh
+101873 Stone Dog
+101874 Stone Quills
+101875 Stone Travel
+101876 Stonestrength
+101878 Storm Sewers
+101879 Strained Vitae Supply
+101881 The Stranger Among Us
+101885 Strike at the True Flesh
+101887 Strix
+101889 Stutter-Step
+101890 Subdued by the Blood
+101892 Succubus
+101893 Succubus Club
+101894 Succulent Vitae
+101895 Sudario Refraction
+101898 Summon Soul
+101900 Summon the Abyss
+101901 Summon the Serpent
+101902 The Summoning
+101904 Sunset Strip, Hollywood
+101908 Surge
+101910 Survivalist
+101911 Suspension of Disbelief
+101912 Svadharma
+101915 Sweeper
+101916 Swiftness of the Stag
+101917 Swiss Cut
+101918 Swoop
+101919 Sword of Judgment
+101922 Sword of Troile
+101925 Tainted Spring
+101928 Taking the Skin: Minion
+101929 Taking the Skin: Vulture
+101930 Talaq, The Immortal
+101932 Talith
+101933 Talons of the Dead
+101934 Taming the Beast
+101935 Tangle Atropos' Hand
+101936 Tapestry of Blood
+101937 Tara, The Hollow One
+101947 Taunt the Caged Beast
+101956 Tend the Flock
+101957 Tenebrous Form
+101961 Terrorists
+101962 The Textbook Damnation
+101964 Thanks for the Donation
+101967 Their Master's Voice
+101969 Thicker than Blood
+101970 Thin Blood
+101971 Thin-Blooded Seer
+101976 Thoughts Betrayed
+101977 Threading the Path of Orpheus
+101979 Three's a Crowd
+101981 Thrones Crumble
+101985 Tinglestripe
+101996 Tortured Confession
+101997 Total Insanity
+101998 Touch of Clarity
+102000 Tourette's Voice
+102001 Tower of London
+102003 Tracker's Mark
+102006 Tragic Love Affair
+102007 Trainer
+102009 Transcendent Laibon
+102011 Transfusion
+102012 Trap
+102013 Travelers Obey the Tenets
+102016 Treat the Sick Mind
+102017 The Treatment
+102018 Treaty of Laibach
+102020 Tremere Convocation
+102024 The Trick of the Danya
+102025 Triole's Revenge
+102026 Trochomancy
+102027 Trophy: Chosen
+102028 Trophy: Clan Respect
+102029 Trophy: Diablerie
+102030 Trophy: Discipline
+102031 Trophy: Domain
+102032 Trophy: Hunting Ground
+102033 Trophy: Library
+102034 Trophy: No Questions
+102037 Trophy: Revered
+102038 Trophy: Safe Passage
+102040 True Faith
+102042 Trumped-Up Charges
+102044 Truth of a Thousand Lies
+102045 Truth of Blood
+102047 Tunnel Runner
+102049 Twilight Camp
+102050 Twisted Forest
+102055 Unacceptable Appearance
+102056 Unburdening the Bestial Soul
+102057 The Uncoiling
+102058 Uncontrollable Rage
+102062 Under My Skin
+102067 Undue Influence
+102069 Undying Thirst
+102070 Unexpected Coalition
+102074 Unity
+102076 Unleash Hell's Fury
+102077 Unleash the Hounds
+102079 The Unmasking
+102081 Unseen Hibernation
+102086 Using the Advantage
+102091 Vascular Explosion
+102093 Vaticination
+102094 Vaulderie
+102095 Veil of Darkness
+102096 Veil of Silence
+102098 Veiled Sight
+102099 Veles' Hunt
+102100 Velvet Tongue
+102101 Vendetta
+102103 Veneficti
+102104 Venenation
+102108 Ventrue Directorate Assembly
+102110 Ventrue Investment
+102115 Vial of Garou Blood
+102117 Vicissitude Poisoning
+102118 Victim of Habit
+102119 Vigil: The Thin Line
+102122 Violation of Trust
+102123 Virolax Facility
+102124 Virtuosa
+102125 Visionquest
+102128 Vivienne Géroux
+102129 Voice of Madness
+102130 Voices of the Castle
+102133 Vox Senis
+102135 Vulture's Buffet
+102136 Waiting Game
+102138 Walk of Caine
+102141 Walks-With-Might
+102143 Wanderer's Counsel
+102146 Warding the Beast
+102158 Watchtower: The Wolves Feed
+102160 Wave of Insanity
+102161 Wave of Lethargy
+102163 Weakness
+102165 Web of Knives Recruit
+102167 Weeping Stone
+102168 Weigh the Heart
+102170 Weirding Stone
+102173 Wendell Delburton
+102175 Whispers from the Dead
+102177 Whistling Up the Beast
+102178 White Nights Massacre
+102181 The Wildebeest
+102182 Will of the Council
+102183 Will-o'-the-Wisp
+102184 Winchester Mansion
+102186 Winged Second
+102187 Wise Spider
+102191 Wolf Companion
+102192 Wooden Stake
+102193 The World's a Canvas
+102194 Wormwood
+102196 Writ of Acceptance
+102197 Wrong and Crosswise
+102200 Year of Fortune
+102203 Zaire River Ferry
+102207 Zillah's Valley
+102209 Zip Line
+102211 Zoning Board
+102235 Dark Web Procurer
+102236 The British Museum, London
+102238 Enhanced Coagulant
+102239 Michael Harris, the Incinerator
+102240 The Mithraeum, London
+102241 Mithraic Cultist
+102242 Mobile HQ, Operation Antigen
+102243 Ritual Goblet
+102244 The Shard, London
+102245 Valerie Diaz, Antigen Commander
+102269 Camarilla Conclave
+102271 Confiscation
+102273 Loup
+201521 Casey Snyder
+201531 Alice Chen
+201533 Ashley
+201534 Aunt Linda
+201535 Ayelech
+201536 Baixinho
+201537 Belinde
+201539 Brock Sterling
+201541 Chelsea Blake
+201542 Chrysanthemum
+201543 Colette
+201546 Dr. Stephen Norton
+201548 Gelasia Fotiou
+201549 Horace Radcliffe
+201550 Horst von Brühl
+201551 Inês Tristão
+201552 Kathy Glens
+201554 Lauren
+201555 Lenny Burkhead
+201556 Lloyd Brooks
+201557 Madison
+201558 Massimo Falconi
+201559 Meaghan
+201560 Min-seo
+201561 Mkhokheli
+201562 Naomi Stewart
+201563 Nassir
+201564 Nik Sikko
+201565 Oshri Dahan
+201566 Patrik Söderberg
+201567 Rosalina Cortez
+201568 Ryan
+201569 Sully
+201570 Sybren van Oosten
+201572 Trevon Parker
+201573 Wauneka
+201577 Aluc Romas de Leon
+201578 Asmin Kobane
+201579 Atiena
+201580 Bijou
+201581 Brandon Grime
+201582 Crystal Lynn
+201583 Dario Ziggler
+201584 Doctor Morocco
+201586 Elisha Tucker
+201587 Farah Sarroub
+201589 Greg Mazouni
+201590 Hanna Nokelainen
+201592 Indira
+201593 Jenny Silver
+201594 Warmaksan
+201595 Joaquín de Cádiz
+201597 Kamile Paukstys
+201599 Khadija Al-Kindi
+201600 Marcel
+201603 Melech
+201604 Kassandra Tassaki
+201605 Milton Fox
+201606 Nathan Turner
+201607 Nayarana
+201610 Rayne
+201611 Ruslan Fedorenko
+201612 Siarhei Levchenko
+201614 Valeriya Zinovieva
+201615 Vivian VI
+201624 Amelia Locke
+201630 Mason Ha
+201631 Mateo García
+201655 Arjun Shah
+201657 Anita Wainwright
+201658 Saku Pihlajamäki
+201661 "Coach" Tyrone Soros
+201663 Abaddon
+201665 Ángel Guerrero
+201667 Branimira
+201669 Clara Hjortshøj
+201671 Dominica
+201674 Jean-François
+201676 Malachi
+201679 Oleg Kaprizov
+201682 Prentis Derby
+201683 Roberto Rivamonte
+201688 Susie Kano
+201689 Trung Chau Pham
+201691 Yael
+201692 Zafira
+201708 Aintzane Arriaga
+201709 Araceli "Celia" Rivera
+201711 Braden White
+201713 Kamaluddin
+201714 María del Toro
+201715 Rinaldo Albizzi
+201717 Alek König
+201718 Gebeyehu Abdu
+201719 Hiromitsu Asano
+201720 Holliday "Burgundy" Hall
+201723 Monica Giovanni
+201727 Peter St. John
+201729 Dafina Hanganu
+201737 Aitana, The Unholy
+201739 Anousha, The Maniac
+201742 Berenguela, The Vicious
+201743 Coco Thorn
+201744 Concordia
+201745 Crossbreaker
+201746 Cyan Sin
+201748 Devorah
+201749 El Monseñor
+201752 Frau Schädel
+201753 Glissando
+201755 Grażyna "Butcher" Olesińska
+201756 Hekla "Bonecrusher" Jónasdóttir
+201759 Kalyani, Agent of Doom
+201761 Lawbringer
+201762 Lika, The Purger
+201763 Loyiso, The Ruthless
+201764 Lyyli Yösydän
+201765 Nadezhda
+201766 Onkabetse, Arriviste
+201767 Osvaldo Kühnemann
+201768 Przemysław, War Beast
+201769 Rasha Tarabzouni
+201772 Serhat Gunde, Combat Junkie
+201773 Surapong
+201774 Suwira
+201777 Verrix, Naughty Boy
+201778 Ximena
+201779 Yurena, The Boor
+201780 Zbigniew, Hunter of Mekhet
