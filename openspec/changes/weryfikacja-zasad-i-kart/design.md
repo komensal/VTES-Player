@@ -53,16 +53,29 @@ ruling IDs.
 ### Sources
 
 Card text is read from `data/vtes-raw.json` (the KRCG snapshot — all 4,149
-cards). Rule sources are **all VEKN.net rulebooks** and **all rulings players
-have asked about on usenet.krcg.org**, as listed in
-`docs/rules-reference/README.md`. `npm run rules:lookup` is used for card
-rulings.
+cards). Rule sources are **all VEKN.net rulebooks** (collected and stored in
+`docs/rules-reference/`), including the local Fifth Edition rulebook PDF which
+is converted to markdown in `docs/rules-reference/rulebook-fifth-edition.md`.
+Ruling sources are **all rulings players have asked about on usenet.krcg.org**
+(collected and stored in `docs/rules-reference/vtes-rulings/rulings.yaml` —
+2,294 rulings — plus any additional downloaded from usenet.krcg.org). Each rule
+and each ruling must be cited per card and per rule in the verification report.
+`npm run rules:lookup` is used for card rulings.
 
 ## Risks / Trade-offs
 
 [Large card pool] → All 4,149 KRCG cards are in scope (V5 pool + outside pool).
 Verification is split into waves of 3–6 cards sharing a mechanic, so each wave
 is independently verifiable before moving to the next.
+
+[Large ruling pool] → 2,294 rulings in `rulings.yaml` plus any additional from
+usenet.krcg.org. Each ruling gets its own task; verification is done per ruling
+against `src/engine/`, with immediate fix + test for any discrepancy.
+
+[PDF rulebook conversion] → The local Fifth Edition rulebook PDF (~20 MB) must
+be converted to markdown in `docs/rules-reference/rulebook-fifth-edition.md`.
+This PDF covers V5 rules only; older mechanics must be cross-checked against
+VEKN.net rulebooks.
 
 [Analysis from another branch] → Some cards may already have handlers under
 different names or IDs. Each card is verified individually before being

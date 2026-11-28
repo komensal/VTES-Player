@@ -13,10 +13,16 @@ current V5 pool.
 
 ## What Changes
 
+- Collect **all VTES rulebooks from VEKN.net** (all editions, all rulebook PDFs) and store them in `docs/rules-reference/`. Verification: list of rulebook files with URLs and dates exists.
+- Convert the local Fifth Edition rulebook PDF to markdown in `docs/rules-reference/rulebook-fifth-edition.md`. Verification: markdown file exists with all rulebook sections and section citations.
 - Create a verification change covering **all VTES game rules** (engine
   mechanics: combat, blocking, referendums, actions, unlock, victory points,
   etc.) from **all VEKN.net rulebooks**, with section citations for every rule
   group.
+- Collect **all rulings players have asked about on usenet.krcg.org** (all
+  rulings threads, LSJ, RTR, PIB, ANK, etc.) and store them locally.
+  Verification: downloaded rulings files exist with source URLs and dates.
+- Verify **every ruling** (2,294 rulings in `docs/rules-reference/vtes-rulings/rulings.yaml` plus any additional from usenet.krcg.org) against the engine implementation. Each ruling gets its own task with status (correct / missing / discrepant / fixed), engine location, and ruling ID citation.
 - Create a verification change covering **all 4,149 cards** in
   `data/vtes-raw.json` (library + crypt, V5 pool and outside pool) against
   their printed text and rulings.
@@ -60,4 +66,7 @@ None — no existing OpenSpec capabilities exist in this project.
 - `tests/cards/` and `tests/engine/` — new verification tests.
 - `docs/card-status-by-set.md` — regenerated after each wave.
 - `docs/partial-support.md` — updated if any partial support is found.
+- `docs/rules-reference/rulebook-fifth-edition.md` — markdown extract of the Fifth Edition rulebook PDF (V5 rules only).
+- `docs/rules-reference/vtes-rulings/rulings.yaml` — 2,294 rulings from usenet.krcg.org / VEKN, each verified against the engine.
+- `docs/rules-reference/vekn/` — downloaded VEKN.net pages (general-rulings, detailed-play-summary) if access is available.
 - `src/version.ts` and `package.json` — version bumped per wave of fixes.

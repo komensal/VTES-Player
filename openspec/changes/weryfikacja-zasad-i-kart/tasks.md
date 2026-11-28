@@ -12,6 +12,12 @@ scenario test (positive + negative) is green. Library waves close with
 - [ ] 1.1 Inventory all VTES game rules from the official rulebook (combat, blocking, referendums, actions, unlock, victory points, etc.) and list them with rulebook section citations. Verification: inventory document exists with section citations for every rule group. (see `rules-inventory.md`)
 - [ ] 1.2 Map each rule to its engine implementation in `src/engine/` or document it as out of scope. Verification: mapping table exists with engine location or exclusion reason per rule. (see `rules-inventory.md`)
 - [ ] 1.3 Add scenario tests in `tests/engine/` for each verified rule that lacks one. Verification: `npm test` passes for new rule tests.
+- [ ] 1.4 Collect all VTES rulebooks from VEKN.net (all editions, all rulebook PDFs). Verification: list of rulebook files with URLs and dates stored in `docs/rules-reference/`.
+- [ ] 1.5 Collect all rulings players have asked about on usenet.krcg.org (all rulings threads, LSJ, RTR, PIB, ANK, etc.). Verification: list of ruling IDs with sources stored in `docs/rules-reference/`.
+- [ ] 1.6 Verify every VTES game rule (from all VEKN.net rulebooks) against the engine implementation in `src/engine/`. Each rule must have: status (correct / missing / discrepant / fixed), engine location, and rulebook section citation. Verification: complete rule-to-engine mapping table exists.
+- [ ] 1.7 Verify every ruling from usenet.krcg.org against the engine implementation. Each ruling must have: status (correct / missing / discrepant / fixed), engine location, and ruling ID citation. Verification: complete ruling-to-engine mapping table exists.
+- [ ] 1.8 Convert the Fifth Edition rulebook PDF (`Vampire The Eternal Struggle Fifth Edition rulebook ENG.pdf`) to markdown in `docs/rules-reference/rulebook-fifth-edition.md`. Extract all rules text with section citations. Verification: markdown file exists with all rulebook sections.
+- [ ] 1.9 Download all rulings from usenet.krcg.org not already in `docs/rules-reference/vtes-rulings/rulings.yaml` and store them locally. Verification: downloaded rulings files exist with source URLs and dates.
 
 ## 2. Library card verification — wave 1 (Aim group)
 
@@ -4188,6 +4194,2306 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7569.201509 Zöe (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7570.201510 Zubeida (G5) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7571.201511 Zygodat (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+
+
+## 7. Rulings verification — every ruling from local database (usenet.krcg.org / VEKN)
+
+This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings.yaml`** (sourced from usenet.krcg.org / VEKN rulebook / rulings database). For each ruling: verify it against the engine implementation in `src/engine/`, cite the source URL(s), and record status (correct / missing / discrepant / fixed). If a discrepancy is found, repair the handler immediately in the same step and add scenario tests (positive + negative) — do not defer fixes to a later wave.
+
+- [ ] 7001.100001|.44 Magnum — verify ruling against engine: "Provides only one maneuver each combat, even if the bearer changes. [LSJ 19980302-2]" ([LSJ 19980302-2])
+- [ ] 7002.100002|419 Operation — verify ruling against engine: "You can burn the edge to burn the card if it has no counter. [ANK 20221011-3]" ([ANK 20221011-3])
+- [ ] 7003.100003|Aaron's Feeding Razor — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
+- [ ] 7004.100004|Abactor — verify ruling against engine: "'"Successful resolution" means the action must not be blocked and the vampire must have gained blood. If the vampire cannot"
+- [ ] 7005.100004|Abactor — verify ruling against engine: "This is not a diablerie. Neither {101565|Rebirth} nor {100298|Carlton Van Wyk}'s ability can be used. [LSJ 20090724] [ANK" ([LSJ 20090724])
+- [ ] 7006.100004|Abactor — verify ruling against engine: "'The Blood Hunt referendum is still a Blood Hunt: {101075|Lay Low} can be used, {102029|Trophy: Diablerie} would prevent"
+- [ ] 7007.100004|Abactor — verify ruling against engine: "The Blood Hunt referendum is part of the action resolution. Cards that are played "after a successful action" or "after"
+- [ ] 7008.100005|Abandoning the Flesh — verify ruling against engine: "Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]" ([LSJ 20070417])
+- [ ] 7009.100005|Abandoning the Flesh — verify ruling against engine: "Will not trigger the {101832|Soul Gem of Etrius} since the vampire is removed from the game instead of being burned. [LSJ"
+- [ ] 7010.100006|Abbot — verify ruling against engine: "The +1 intercept applies to actions directed at cards controlled by the controller. It does not apply to actions directed"
+- [ ] 7011.100007|Abjure — verify ruling against engine: "Can be used by an incapacitated Imbued. [LSJ 20081016]" ([LSJ 20081016])
+- [ ] 7012.100008|Ablative Skin — verify ruling against engine: "Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]" ([LSJ 19990216])
+- [ ] 7013.100009|Abombwe — verify ruling against engine: "The requirements are ignored if the card is not played in the normal fashion (eg. diablerie or {100160|Bima}). [LSJ 20051116-2]" ([LSJ 20051116-2])
+- [ ] 7014.100010|Abomination — verify ruling against engine: "Can be played by burning a werewolf that has been recruited the same turn. [RTR 20180303]" ([RTR 20180303])
+- [ ] 7015.100011|Absimiliard's Army — verify ruling against engine: "Putting the top card of your library in play as a ghoul does not count as playing the card. [LSJ 20040531]" ([LSJ 20040531])
+- [ ] 7016.100011|Absimiliard's Army — verify ruling against engine: "The card used to represent the ally is face up, but the name on that card is ignored if something goes looking for a card"
+- [ ] 7017.100011|Absimiliard's Army — verify ruling against engine: "A burned ghoul is removed from the game, but it is still burned (e.g. it triggers {101958|Tension in the Ranks}). However,"
+- [ ] 7018.100013|Absorb the Mind — verify ruling against engine: "Can be played against a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
+- [ ] 7019.100013|Absorb the Mind — verify ruling against engine: "'[MYT] cannot be used to steal a discipline that could not be played on the stealing vampire (e.g. Dominate is ineligible" ([MYT])
+- [ ] 7020.100014|Abyssal Hunter — verify ruling against engine: "Burns if ranged aggravated damage is inflicted on it at close range. [PIB 20110818]" ([PIB 20110818])
+- [ ] 7021.100014|Abyssal Hunter — verify ruling against engine: "If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
+- [ ] 7022.100018|Aching Beauty — verify ruling against engine: "Burn pool effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
+- [ ] 7023.100023|The Admonitions — verify ruling against engine: "Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [ ] 7024.100023|The Admonitions — verify ruling against engine: "If you are the only Methuselah to control a Sabbat vampire, you keep control of The Admonitions each turn. [LSJ 20031121]" ([LSJ 20031121])
+- [ ] 7025.100024|Agate Talisman — verify ruling against engine: "Can be equipped by a vampire with capacity less than 4, although they cannot lock it to get a vote. [LSJ 20030607]" ([LSJ 20030607])
+- [ ] 7026.100025|Agent of Power — verify ruling against engine: "Is unique and provides a discipline even when it was not played in the normal fashion (eg. diablerie, {100536|Deviki Prasanta},"
+- [ ] 7027.100025|Agent of Power — verify ruling against engine: "If used as a placeholder to represent something else, its text does not apply (including the "Unique" part). A {101768|Shock"
+- [ ] 7028.100025|Agent of Power — verify ruling against engine: "If you play Agent of Power on a vampire and that vampire plays a {100592|Dual Form} at superior [PRO], the Dual Form gains" ([PRO])
+- [ ] 7029.100027|Ahriman's Demesne — verify ruling against engine: "'[OBT] The opponent does not go to torpor, {102060|Undead Persistence} cannot be played. [LSJ 20040608] '" ([OBT], [LSJ 20040608])
+- [ ] 7030.100030|The Ailing Spirit — verify ruling against engine: "'[OBE] If one is ousted while having temporary control of a minion, the minion is removed from the game. [LSJ 20081105]'" ([OBE], [LSJ 20081105])
+- [ ] 7031.100038|Alastor — verify ruling against engine: "If the weapon retrieved costs blood, that cost is paid by the vampire chosen by the terms. [LSJ 20040518]" ([LSJ 20040518])
+- [ ] 7032.100038|Alastor — verify ruling against engine: "Finding equipment is optional. When no equipment is found, alastor is still attached. [LSJ 20050331-2]" ([LSJ 20050331-2])
+- [ ] 7033.100040|Alpha Glint — verify ruling against engine: "Cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae}, {100549|Disarm}). [RTR"
+- [ ] 7034.100048|Amulet of Temporal Perception — verify ruling against engine: "A second copy allows a second use in the same turn. [ANK 20230316]" ([ANK 20230316])
+- [ ] 7035.100050|Anachronism — verify ruling against engine: "All weapons that provide ranged strikes are considered "ranged weapons" (eg. {101039|Kerrie}). [LSJ 20060825]" ([LSJ 20060825])
+- [ ] 7036.100051|Ananasi Vampirephile — verify ruling against engine: "Can use {101342|Pack Alpha} to put a retainer requiring [ani] in play. [LSJ 20060417]" ([ani], [LSJ 20060417])
+- [ ] 7037.100052|The Anarch Free Press — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 7038.100052|The Anarch Free Press — verify ruling against engine: "Using it for the hunt bonus does not make the hunt an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
+- [ ] 7039.100055|Anarch Revolt — verify ruling against engine: "The cost is cumulative if they are multiple copies in play. [LSJ 19980225]" ([LSJ 19980225])
+- [ ] 7040.100055|Anarch Revolt — verify ruling against engine: "If a Methuselah controls no ready Anarch by the end of the unlock phase, they must burn 1 pool, even if they had a ready"
+- [ ] 7041.100058|Anarch Troublemaker — verify ruling against engine: "Can lock a vampire that is already locked. [PIB 20121031]" ([PIB 20121031])
+- [ ] 7042.100060|Anathema — verify ruling against engine: "Burns the target vampire when the target is reduced to zero blood in combat, regardless of the source of the loss. [RTR"
+- [ ] 7043.100060|Anathema — verify ruling against engine: "'Will not burn a vampire for entering a combat with zero blood: there must be an actual blood loss. [RTR 19980623]'" ([RTR 19980623])
+- [ ] 7044.100060|Anathema — verify ruling against engine: "Diablerie does not trigger Anathema. [LSJ 20021122-2] [ANK 20211112]" ([LSJ 20021122-2], [ANK 20211112])
+- [ ] 7045.100060|Anathema — verify ruling against engine: "Does not trigger if the vampire is burned by aggravated damage during damage resolution. [LSJ 20021120]" ([LSJ 20021120])
+- [ ] 7046.100060|Anathema — verify ruling against engine: "Damage done by combat effects after combat ends do not trigger Anathema. [LSJ 19980225]" ([LSJ 19980225])
+- [ ] 7047.100060|Anathema — verify ruling against engine: "Multiple Anathemas don't multiply the pool gain. Once one Anathema resolves it burns the vampire and the others are burned"
+- [ ] 7048.100060|Anathema — verify ruling against engine: "It is controlled by the controller of the minion it's on - it is not removed when another Methuselah is ousted. [PIB 20121028]" ([PIB 20121028])
+- [ ] 7049.100063|The Ancestor's Talisman — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
+- [ ] 7050.100064|Ancient Influence — verify ruling against engine: "Applies a pool gain then a pool loss. {101406|Poison Pill} register a 5 pool loss in all cases, a Methuselah cannot withdraw"
+- [ ] 7051.100066|Anesthetic Touch — verify ruling against engine: "Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]" ([LSJ 20011210-1])
+- [ ] 7052.100066|Anesthetic Touch — verify ruling against engine: "A dodge won't prevent combat from ending after strike resolution. [LSJ 20011210-2]" ([LSJ 20011210-2])
+- [ ] 7053.100066|Anesthetic Touch — verify ruling against engine: "Does not end combat until after strike resolution, so the damage can be prevented or healed as normal. [LSJ 20011210-3]" ([LSJ 20011210-3])
+- [ ] 7054.100067|Angel of Berlin — verify ruling against engine: "May be played after a block is successful before combat begins. [LSJ 20060410]" ([LSJ 20060410])
+- [ ] 7055.100068|Anima Gathering — verify ruling against engine: "Anima Gathering does not burn if the vampire moves through the uncontrolled region (via {100131|Banishment}, etc.) and"
+- [ ] 7056.100071|The Ankara Citadel, Turkey — verify ruling against engine: "Concerning the cost of the cards, multiplications and divisions are applied first, followed by additions and subtractions."
+- [ ] 7057.100076|Apparition — verify ruling against engine: "Can be played at any time in combat, even if there is no damage to prevent yet. [LSJ 20010315]" ([LSJ 20010315])
+- [ ] 7058.100078|Approximation of Loyalty — verify ruling against engine: "'[pre] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([pre])
+- [ ] 7059.100078|Approximation of Loyalty — verify ruling against engine: "'[pre] Replace the action card (if any) before playing it. [ANK 20181208]'" ([pre], [ANK 20181208])
+- [ ] 7060.100083|Arcanum Investigator — verify ruling against engine: "His action is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"" ([LSJ 20090324])
+- [ ] 7061.100084|Archon — verify ruling against engine: "'Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform"
+- [ ] 7062.100084|Archon — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
+- [ ] 7063.100084|Archon — verify ruling against engine: "A vampire with no blood can still block, they burn what they can. [LSJ 19970707]" ([LSJ 19970707])
+- [ ] 7064.100085|Archon Investigation — verify ruling against engine: "Must be played before action resolution, before any modifier or reaction played "as the action would be successful" are"
+- [ ] 7065.100085|Archon Investigation — verify ruling against engine: "Targets the bleeding vampire (eg. costs one more against {101711|Secure Haven}, cannot be played on {200991|Mimir}). [LSJ"
+- [ ] 7066.100088|Armor of Terra — verify ruling against engine: "'[vis], [VIS] Can be used by a non-slave Gargoyle. [LSJ 20011204-2]'" ([vis], [VIS], [LSJ 20011204-2])
+- [ ] 7067.100096|The Art of Love — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7068.100096|The Art of Love — verify ruling against engine: "Effects applied during the discard phase are applied before you return the ally. If you lose control of the ally before"
+- [ ] 7069.100097|The Art of Memory — verify ruling against engine: "The effect is applied after resolving the action, including after all combats. [LSJ 20031112]" ([LSJ 20031112])
+- [ ] 7070.100097|The Art of Memory — verify ruling against engine: "Can be used to retrieve the action card itself (if any). [LSJ 20041115]" ([LSJ 20041115])
+- [ ] 7071.100103|Asanbonsam Ghoul — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority (eg. {101858|Squirrel Balance} resolves before,"
+- [ ] 7072.100105|Ashes to Ashes — verify ruling against engine: "'[thn], [THN] The end of combat is triggered by the vampire going to torpor - this can be interrupted by cards such as" ([thn], [THN])
+- [ ] 7073.100105|Ashes to Ashes — verify ruling against engine: "'[thn], [THN] Cards that can be played at the end of combat (eg. {100043|Amaranth}, {100511|Decapitate}) can be played" ([thn], [THN])
+- [ ] 7074.100105|Ashes to Ashes — verify ruling against engine: "'[for] If played on a diablerie attempt (eg. {100043|Amaranth}), the diablerie is unsuccessful. Another {100043|Amaranth}" ([for])
+- [ ] 7075.100105|Ashes to Ashes — verify ruling against engine: "'[for] If played by an ally, the ally is burned instead of going to torpor. [ANK 20170412] [RBK allies]'" ([for], [ANK 20170412], [RBK allies])
+- [ ] 7076.100105|Ashes to Ashes — verify ruling against engine: "'[for] Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]'" ([for], [LSJ 20070417])
+- [ ] 7077.100106|Ashur Tablets — verify ruling against engine: "Can be played with no card in the ash heap. [PIB 20130119]" ([PIB 20130119])
+- [ ] 7078.100106|Ashur Tablets — verify ruling against engine: "'Is played without announcing targets: they are only chosen once the third copy get into play. [LSJ 20091030]'" ([LSJ 20091030])
+- [ ] 7079.100106|Ashur Tablets — verify ruling against engine: "You must show which one goes in hand. [LSJ 20081129]" ([LSJ 20081129])
+- [ ] 7080.100112|Aura of Invincibility — verify ruling against engine: "If the initial referendum does not pass, then the card is not put into play and the vampire playing it is not sent to"
+- [ ] 7081.100112|Aura of Invincibility — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the referendum passes, it has no effect. [ANK 20220805]" ([ANK 20220805])
+- [ ] 7082.100112|Aura of Invincibility — verify ruling against engine: "Can't be played for cycling if the minion already has one Aura of Invincibility [LSJ 20040730-2]" ([LSJ 20040730-2])
+- [ ] 7083.100117|Autonomic Mastery — verify ruling against engine: ""[DOM] Is a hand strike, and its resolution is simultaneous with the opponent's strike, unlike a normal combat ends strike.\" ([DOM])
+- [ ] 7084.100120|Aye — verify ruling against engine: "Any frenzy card that targets/selects/chooses/affects the minion when played, is considered being played on the minion."
+- [ ] 7085.100120|Aye — verify ruling against engine: "The cards effects do not apply if the vampire is not Laibon. [ANK 20221208]" ([ANK 20221208])
+- [ ] 7086.100121|Baal's Bloody Talons — verify ruling against engine: "The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). [LSJ 20100211-2]" ([LSJ 20100211-2])
+- [ ] 7087.100124|Backstab — verify ruling against engine: "Can be played at any time before strike resolution, including after both minions have selected their strikes. [LSJ 20000215]" ([LSJ 20000215])
+- [ ] 7088.100127|Baleful Doll — verify ruling against engine: "The bearer (if he unlocks normally) unlocks at the beginning of the unlock phase, before this effect can be used. [PIB"
+- [ ] 7089.100128|Baltimore Purge — verify ruling against engine: "There is no time to use other effects between the choosing of the vampires and those vampires going to torpor. [LSJ 20050111]" ([LSJ 20050111])
+- [ ] 7090.100128|Baltimore Purge — verify ruling against engine: "The effect during the unlock phase is not an action, you can choose a vampire with a {101711|Secure Haven} on them. [PIB"
+- [ ] 7091.100128|Baltimore Purge — verify ruling against engine: "If you control a ready Lasombra, the chosen vampires may not be older than the acting vampire. [ANK 20210529]" ([ANK 20210529])
+- [ ] 7092.100129|Bamba — verify ruling against engine: "You only fetch one discipline card in total, not one in each of hand, library and ash heap. [LSJ 20090528-1]" ([LSJ 20090528-1])
+- [ ] 7093.100131|Banishment — verify ruling against engine: "Is not directed (eg. {101711|Secure Haven} offers no protection). [ANK 20221019-3]" ([ANK 20221019-3])
+- [ ] 7094.100131|Banishment — verify ruling against engine: "A banished vampire can be re-influenced normally. Cards on the banished vampire that change their capacity do not apply"
+- [ ] 7095.100131|Banishment — verify ruling against engine: "A banished vampire will remember all effects applied to them if they are influenced back. This includes gained or lost"
+- [ ] 7096.100131|Banishment — verify ruling against engine: "The vampire and all cards on them come back unlocked. This is not unlocking (ie. for {100068|Anima Gathering}, {102088|Vampiric"
+- [ ] 7097.100131|Banishment — verify ruling against engine: ""The vampire is placed in their last permanent controller's uncontrolled region: it might not be the card owner. It is\"
+- [ ] 7098.100133|Banshee Ironwail — verify ruling against engine: "Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]" ([LSJ 19971215])
+- [ ] 7099.100133|Banshee Ironwail — verify ruling against engine: "If a block is successful, the blood is burned before any other effect can be used (eg. {101494|Promise of 1528}). REVERSAL"
+- [ ] 7100.100134|Barrenness — verify ruling against engine: "'[mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum" ([mal], [MAL])
+- [ ] 7101.100134|Barrenness — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
+- [ ] 7102.100135|The Barrens — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [ ] 7103.100137|Baseball Bat — verify ruling against engine: "If put into play in a special way (eg. using {100392|Concealed Weapon}), it is replaced immediately. [LSJ 20080702-2]" ([LSJ 20080702-2])
+- [ ] 7104.100137|Baseball Bat — verify ruling against engine: "If played normally, it is not replaced if {100825|Gift of Bellona} is played after being blocked. [ANK 20200517-3]" ([ANK 20200517-3])
+- [ ] 7105.100142|Bauble — verify ruling against engine: "If it is burned by another mean than its effect, the weapon is not burned. [LSJ 20090113-1]" ([LSJ 20090113-1])
+- [ ] 7106.100142|Bauble — verify ruling against engine: "It cannot be burned if the target equipment is not in play. [RTR 20080808]" ([RTR 20080808])
+- [ ] 7107.100142|Bauble — verify ruling against engine: "Still cannot be burned if the target equipment was burned and somehow returned to play. [LSJ 20040726] [ANK 20191031]" ([LSJ 20040726], [ANK 20191031])
+- [ ] 7108.100144|Bear-Baiting — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 7109.100144|Bear-Baiting — verify ruling against engine: "'{100323|Change of Target} can be played after Bear-Baiting (younger, older, or the same age). [LSJ 20040312]'" ([LSJ 20040312])
+- [ ] 7110.100144|Bear-Baiting — verify ruling against engine: "If the combat is canceled, the action is still blocked, {101179|Mask of a Thousand Faces} cannot be used to continue it,"
+- [ ] 7111.100146|Beast Meld — verify ruling against engine: "'[ani][pro] The damage prevention can only be used if the block is successful, and only in the resulting (block-induced)" ([ani], [pro])
+- [ ] 7112.100146|Beast Meld — verify ruling against engine: "'[ani][pro] The damage prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([ani], [pro], [PRO])
+- [ ] 7113.100146|Beast Meld — verify ruling against engine: "'[ANI][PRO] Cards and effects that are played "as the action is announced" must be played before playing "regular" action" ([ANI], [PRO])
+- [ ] 7114.100146|Beast Meld — verify ruling against engine: "'[ANI][PRO] Replace the action card (if any) before playing it. [ANK 20181208]'" ([ANI], [PRO], [ANK 20181208])
+- [ ] 7115.100147|The Becoming — verify ruling against engine: "Is a 1-capacity vampire if moved to the uncontrolled region (eg. {100131|Banishment}). [LSJ 20090625]" ([LSJ 20090625])
+- [ ] 7116.100153|Bestial Vengeance — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 7117.100153|Bestial Vengeance — verify ruling against engine: "Bestial Vengeance's damage is inflicted whether or not the opposing minion's strike burns the retainer. [LSJ 20090616]" ([LSJ 20090616])
+- [ ] 7118.100153|Bestial Vengeance — verify ruling against engine: "Damage is effective at long range [LSJ 20090610]" ([LSJ 20090610])
+- [ ] 7119.100156|Betrayer — verify ruling against engine: "The affected Methuselah is named when the card is played. [RTR 19980928]" ([RTR 19980928])
+- [ ] 7120.100156|Betrayer — verify ruling against engine: "Each of their turns, the person subjected to Betrayer can name a vampire. If the guess is correct, Betrayer is burned."
+- [ ] 7121.100156|Betrayer — verify ruling against engine: "'Is cumulative: a player can be damaged by multiple Betrayers each turn. A Methuselah targeted by more than one Betrayer"
+- [ ] 7122.100156|Betrayer — verify ruling against engine: "If the vampire chosen for Betrayer is burned, so is Betrayer. If the vampire chosen for Betrayer becomes contested, Betrayer"
+- [ ] 7123.100156|Betrayer — verify ruling against engine: "You select an uncontrolled vampire when you play the card. If you have a choice (more than one of your uncontrolled vampires"
+- [ ] 7124.100159|Big Game — verify ruling against engine: "'"that minion" refers to the target and "this minion" to the acting minion. [ANK 20180518]'" ([ANK 20180518])
+- [ ] 7125.100160|Bima — verify ruling against engine: "The discipline needs not be announced when Bima is played. The replacement card can be used if it is a discipline. [PIB"
+- [ ] 7126.100160|Bima — verify ruling against engine: "'"that Discipline" refers to the card on Bima. If the card is no longer there, then the effect cannot be used. [LSJ 20071006]'" ([LSJ 20071006])
+- [ ] 7127.100160|Bima — verify ruling against engine: "When putting {100025|Agent of Power} on Bima, its card text is applied as normal (Choose a discipline and burn it in your"
+- [ ] 7128.100161|Bind the Night-Walker — verify ruling against engine: "The action ends immediately, no other action modifier or reaction can be played afterwards. [RTR 20180719]" ([RTR 20180719])
+- [ ] 7129.100161|Bind the Night-Walker — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [ANK 20211015]" ([ANK 20211015])
+- [ ] 7130.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not prevent the acting vampire from playing the equipment/retainer/ally directly this turn if he unlocks (not the"
+- [ ] 7131.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the card requires an Anarch)."
+- [ ] 7132.100162|Biothaumaturgic Experiment — verify ruling against engine: "When choosing a card whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
+- [ ] 7133.100163|The Bitter and Sweet Story — verify ruling against engine: "When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]" ([ANK 20230527-2])
+- [ ] 7134.100165|Black Forest Base — verify ruling against engine: "Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]" ([LSJ 20091224])
+- [ ] 7135.100166|Black Gloves — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [ ] 7136.100172|The Black Throne — verify ruling against engine: "The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready"
+- [ ] 7137.100172|The Black Throne — verify ruling against engine: "The contract effect can be used if a minion with a contract leaves the ready region because his controller is ousted."
+- [ ] 7138.100174|Blade Clot — verify ruling against engine: "Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire,"
+- [ ] 7139.100174|Blade Clot — verify ruling against engine: "The controller of a vampire with a clot counter in torpor chooses whether they stay there or burn. Allies cannot go to"
+- [ ] 7140.100176|Blade of Enoch — verify ruling against engine: "Can be equipped by a vampire with capacity less than 6, although he cannot use it to strike and does not gain immunity"
+- [ ] 7141.100177|Blanket of Night — verify ruling against engine: "'[OBT] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([OBT], [LSJ 19990425])
+- [ ] 7142.100177|Blanket of Night — verify ruling against engine: "'[OBT] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBT], [ANK 20200515])
+- [ ] 7143.100180|Blessed Blade — verify ruling against engine: "A minion who maneuvers with a weapon (eg. {100175|Blade of Bellona}) may still use Blessed Blade to strike with that weapon"
+- [ ] 7144.100181|Blessed Resilience — verify ruling against engine: "Only a controlled vampire can be burned from play. Uncontrolled and contested vampires do not qualify. [ANK 20210813]" ([ANK 20210813])
+- [ ] 7145.100182|Blessing of Chaos — verify ruling against engine: "The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action,"
+- [ ] 7146.100183|Blessing of Durga Syn — verify ruling against engine: "Cannot be used if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
+- [ ] 7147.100184|Blessing of the Beast — verify ruling against engine: "The number of cards to put on it is announced when the card is played, they must be in hand before drawing the replacement"
+- [ ] 7148.100189|Bliss — verify ruling against engine: "'[dom][pre] [COMBAT] Can be used during a combat by a vampire in torpor. [LSJ 20020416]'" ([dom], [pre], [COMBAT], [LSJ 20020416])
+- [ ] 7149.100189|Bliss — verify ruling against engine: "'[dom][pre] [COMBAT][REACTION] Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]'" ([dom], [pre], [COMBAT], [REACTION], [ANK 20181101])
+- [ ] 7150.100190|Blissful Agony — verify ruling against engine: "'[val] Damage is environmental. [RTR 19970630]'" ([val], [RTR 19970630])
+- [ ] 7151.100190|Blissful Agony — verify ruling against engine: "'[val] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([val])
+- [ ] 7152.100190|Blissful Agony — verify ruling against engine: "'[VAL] If dodged, there is no new combat. [LSJ 20051020]'" ([VAL], [LSJ 20051020])
+- [ ] 7153.100190|Blissful Agony — verify ruling against engine: "'[VAL] Cannot be played against an ally. [PIB 20111105]'" ([VAL], [PIB 20111105])
+- [ ] 7154.100190|Blissful Agony — verify ruling against engine: "'[VAL] In the new combat, the opponent goes first. [LSJ 20011214-3] [LSJ 20031212]'" ([VAL], [LSJ 20011214-3], [LSJ 20031212])
+- [ ] 7155.100190|Blissful Agony — verify ruling against engine: "'[VAL] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]'" ([VAL], [RTR 20020501])
+- [ ] 7156.100190|Blissful Agony — verify ruling against engine: "'[VAL] Cannot be used to start a new combat with a vampire on his way to torpor. [LSJ 20100604-1]'" ([VAL], [LSJ 20100604-1])
+- [ ] 7157.100190|Blissful Agony — verify ruling against engine: "'[VAL] If both vampires play it, the acting Methuselah decides which resolves first. The other is lost. [PIB 20120225]" ([VAL], [PIB 20120225])
+- [ ] 7158.100190|Blissful Agony — verify ruling against engine: "'[ani] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([ani], [TOM 19960225])
+- [ ] 7159.100190|Blissful Agony — verify ruling against engine: "'[VAL] If the combat continues (e.g. {101950|Telepathic Tracking}), the card has no effect (no new combat occurs afterwards)." ([VAL])
+- [ ] 7160.100190|Blissful Agony — verify ruling against engine: "'[VAL] Queues a combat. No other combat can be queued afterwards (e.g. {101507|Psyche!} cannot be used). [LSJ 19971003]'" ([VAL], [LSJ 19971003])
+- [ ] 7161.100191|Blithe Acceptance — verify ruling against engine: "'[OBF] If a new combat begins (eg. {101507|Psyche!}), you need to burn 1 blood again (or the card). [ANK 20230527]'" ([OBF], [ANK 20230527])
+- [ ] 7162.100195|Blood Brother Ambush — verify ruling against engine: "Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity"
+- [ ] 7163.100195|Blood Brother Ambush — verify ruling against engine: "No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]" ([LSJ 20010806-2])
+- [ ] 7164.100195|Blood Brother Ambush — verify ruling against engine: "'The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent"
+- [ ] 7165.100198|Blood Cult Awareness Network — verify ruling against engine: "Affects actions that add counters to vampires in the uncontroled region conditionally (eg {102067|Undue Influence}, {102248|Feast"
+- [ ] 7166.100199|Blood Doll — verify ruling against engine: "Can be used when the vampire is in torpor. [PIB 20150522]" ([PIB 20150522])
+- [ ] 7167.100201|Blood Fury — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7168.100201|Blood Fury — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
+- [ ] 7169.100201|Blood Fury — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
+- [ ] 7170.100201|Blood Fury — verify ruling against engine: "A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]" ([LSJ 20040928])
+- [ ] 7171.100201|Blood Fury — verify ruling against engine: "Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring"
+- [ ] 7172.100203|Blood of Acid — verify ruling against engine: "Damage from Blood of Acid is environmental. [RTR 19970630] [LSJ 20020708]" ([RTR 19970630], [LSJ 20020708])
+- [ ] 7173.100203|Blood of Acid — verify ruling against engine: "Environmental damage is not counted by Blood of Acid. [RTR 19970630]" ([RTR 19970630])
+- [ ] 7174.100203|Blood of Acid — verify ruling against engine: "Damage is applied even if the wielder goes to torpor as a result of the opponent's strike. [PIB 20150426]" ([PIB 20150426])
+- [ ] 7175.100203|Blood of Acid — verify ruling against engine: "Proceed with strikes damage prevention (acting player first), then the target can prevent Blood of Acid damage, if any."
+- [ ] 7176.100203|Blood of Acid — verify ruling against engine: "'The damage is done after the strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) cannot"
+- [ ] 7177.100205|Blood of the Cobra — verify ruling against engine: "'[QUI] If the chosen strike says to make a hand strike or a melee weapon strike, then the strike is ranged, but the hand" ([QUI])
+- [ ] 7178.100208|Blood Rage — verify ruling against engine: "'[THA] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([THA], [TOM 19960225])
+- [ ] 7179.100208|Blood Rage — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
+- [ ] 7180.100208|Blood Rage — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
+- [ ] 7181.100209|Blood Shield — verify ruling against engine: "The blood is burned by the opponent when the owner prevents damage, immediately, before loosing blood to heal strike damage."
+- [ ] 7182.100214|Blood to Water — verify ruling against engine: "Must be played after range is chosen, can be played before or after strikes are chosen. [ANK 20200703] [LSJ 20031008]" ([ANK 20200703], [LSJ 20031008])
+- [ ] 7183.100215|Blood Trade — verify ruling against engine: "Does not prevent {100410|Consanguineous Boon} to be played. [LSJ 20040531-2]" ([LSJ 20040531-2])
+- [ ] 7184.100216|Blood Turnip — verify ruling against engine: "The transferred blood or life is converted to the fitting type (blood or life) depending on the opponent (vampire or ally)."
+- [ ] 7185.100216|Blood Turnip — verify ruling against engine: "When entering combat with an opposing Anarch, they get the blood and decide where Blood Turnip goes (the blood does not"
+- [ ] 7186.100217|Blood Weakens — verify ruling against engine: "You do not replace cards that require a discipline during any action. [ANK 20201015]" ([ANK 20201015])
+- [ ] 7187.100218|Bloodbath — verify ruling against engine: "The target does not get an extra vote if it already has or subsequently gains a title. If the target loses his title,"
+- [ ] 7188.100219|Bloodform — verify ruling against engine: "'[VIC] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([VIC], [LSJ 20010627], [LSJ 20010629])
+- [ ] 7189.100221|Blooding by the Code — verify ruling against engine: "Can be played on a vampire with superior Valeren [VAL]. [LSJ 20051012]" ([VAL], [LSJ 20051012])
+- [ ] 7190.100224|Bloodstorm of Chorazin — verify ruling against engine: "The action ends unsuccessfully immediately, no other action modifier or reaction can be played afterwards. [RTR 20180719]" ([RTR 20180719])
+- [ ] 7191.100229|Body Bag — verify ruling against engine: "Can be equipped by a non-Anarch and would still count as a haven, although the rest of his effect does not apply. [LSJ"
+- [ ] 7192.100231|Body of Sun — verify ruling against engine: "'[pro] Damage done to the striking minion is environmental. [LSJ 19970801]'" ([pro], [LSJ 19970801])
+- [ ] 7193.100232|Bollix — verify ruling against engine: "'[tha] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([tha], [TOM 19960225])
+- [ ] 7194.100232|Bollix — verify ruling against engine: "'[tha] Does not protect from weapons if played at long range. [ANK 20230823]'" ([tha], [ANK 20230823])
+- [ ] 7195.100233|Bomb — verify ruling against engine: "Using the provided action does not force the minion to strike with it if he is blocked. [LSJ 19971215]" ([LSJ 19971215])
+- [ ] 7196.100233|Bomb — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [ ] 7197.100233|Bomb — verify ruling against engine: "'When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat"
+- [ ] 7198.100234|Bond — verify ruling against engine: "The gain life effect is reminder text, it does not add to the life normally gained by an Imbued leaving the incapacited"
+- [ ] 7199.100235|Bond with the Mountain — verify ruling against engine: "'[vis] [VIS] The unlock effect takes place before the end of combat. [RTR 19970630]'" ([vis], [VIS], [RTR 19970630])
+- [ ] 7200.100235|Bond with the Mountain — verify ruling against engine: "'[vis] [VIS] The vampires still unlock if an effect continues the combat or begins a new combat. [RTR 20020501] [LSJ 20030717]'" ([vis], [VIS], [RTR 20020501], [LSJ 20030717])
+- [ ] 7201.100236|Bonding — verify ruling against engine: "'[DOM] Cannot be used if you do not need the stealth at the time you play it. [TOM 19951109]'" ([DOM], [TOM 19951109])
+- [ ] 7202.100236|Bonding — verify ruling against engine: "'[DOM] Cannot be used to increase the stealth of a non-bleed action. [LSJ 19980824] [RTR 19941109]'" ([DOM], [LSJ 19980824], [RTR 19941109])
+- [ ] 7203.100237|Bone Spur — verify ruling against engine: "Must be played before strike resolution and damage prevention in order to affect the current strike. (can be played after"
+- [ ] 7204.100238|Bonecraft — verify ruling against engine: "The rest of the effect applies if the damage is prevented, it does not if it is dodged. [LSJ 19990106-2]" ([LSJ 19990106-2])
+- [ ] 7205.100239|The Book of Going Forth by Night — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7206.100239|The Book of Going Forth by Night — verify ruling against engine: "Does not apply to Imbued getting incapacitated. [ANK 20220816]" ([ANK 20220816])
+- [ ] 7207.100241|Botched Move — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 7208.100241|Botched Move — verify ruling against engine: "Can be played against any combat card, even those played at the end of the round. [LSJ 20070214]" ([LSJ 20070214])
+- [ ] 7209.100241|Botched Move — verify ruling against engine: "Is not affected by a {100493|Dark Influences} in play. [LSJ 20081120-2]" ([LSJ 20081120-2])
+- [ ] 7210.100245|Brainwash — verify ruling against engine: "Only transfers are forbidden, other movements are not affected (eg. {100845|Govern the Unaligned} at superior [DOM])." ([DOM])
+- [ ] 7211.100245|Brainwash — verify ruling against engine: "You can only target a vampire by position, the target Methuselah can shuffle their crypt. If you have no clue (tokens,"
+- [ ] 7212.100245|Brainwash — verify ruling against engine: "A brainwashed advanced vampire can still merge with their base version in play. [LSJ 20030422]" ([LSJ 20030422])
+- [ ] 7213.100250|Breath of the Dragon — verify ruling against engine: "Damage done to the striking minion is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [ ] 7214.100253|Brick Laying — verify ruling against engine: ""[POT] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([POT])
+- [ ] 7215.100257|Brother's Blood — verify ruling against engine: "Can be played even if there is no damage yet, can be used to heal and prevent destruction at the same time. [LSJ 20100527]" ([LSJ 20100527])
+- [ ] 7216.100260|Brujah Debate — verify ruling against engine: "If more than one Brujah shares the highest capacity amount, the controller chooses which of them to lock during her master"
+- [ ] 7217.100260|Brujah Debate — verify ruling against engine: "Can lock a locked Brujah. [LSJ 20010508]" ([LSJ 20010508])
+- [ ] 7218.100261|Brujah Frenzy — verify ruling against engine: "Cannot be played if there is no suitable minion for the Brujah to enter combat with. [RTR 19980928]" ([RTR 19980928])
+- [ ] 7219.100261|Brujah Frenzy — verify ruling against engine: "There is no time to play further action modifiers or reactions before combat begins. [TOM 19950829]" ([TOM 19950829])
+- [ ] 7220.100261|Brujah Frenzy — verify ruling against engine: "'Only causes the affected Brujah to enter combat with a second minion: that minion is not considered to be blocking the"
+- [ ] 7221.100261|Brujah Frenzy — verify ruling against engine: "Must select a "ready, unlocked minion" to send the Brujah into combat with. It cannot be played if there are no such minions."
+- [ ] 7222.100261|Brujah Frenzy — verify ruling against engine: "Can only be played on a ready acting Brujah. [RTR 19980623]" ([RTR 19980623])
+- [ ] 7223.100263|Brutal Influence — verify ruling against engine: ""You may lock Orun cards the vampire has even if they're not Laibon: in this case none burns because of the bleed. [ANK\"
+- [ ] 7224.100264|Brute Force — verify ruling against engine: "The "make a melee strike" option can be used with {100267|Bundi} while {100959|Immortal Grapple} is in effect. [LSJ 20090114]" ([LSJ 20090114])
+- [ ] 7225.100265|Bujo — verify ruling against engine: "The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political"
+- [ ] 7226.100265|Bujo — verify ruling against engine: "Cannot choose a Political action that cannot be played anymore. (e.g. {102099|Veles' Hunt}) [LSJ 20050308]" ([LSJ 20050308])
+- [ ] 7227.100265|Bujo — verify ruling against engine: "When {100519|Delaying Tactics} is played during the referendum called by Bujo, the card is not returned to anyone's hand."
+- [ ] 7228.100267|Bundi — verify ruling against engine: "Preventing damage with it does not force the minion to strike with it. [LSJ 19971215]" ([LSJ 19971215])
+- [ ] 7229.100267|Bundi — verify ruling against engine: "Inherits all of the properties of the base hand strike. [TOM 19960225] [LSJ 20071020]" ([TOM 19960225], [LSJ 20071020])
+- [ ] 7230.100267|Bundi — verify ruling against engine: "Effects that affect or improve hand strikes can be used on its strike. [LSJ 20071020]" ([LSJ 20071020])
+- [ ] 7231.100267|Bundi — verify ruling against engine: "'Cannot be used with a strike card that reads: "Strike: make a hand strike." but can be use it with a strike card that"
+- [ ] 7232.100271|Burning Wrath — verify ruling against engine: "All the damage is aggravated. [LSJ 20020122]" ([LSJ 20020122])
+- [ ] 7233.100273|Burst of Sunlight — verify ruling against engine: "Damage done to the striking minion is environmental, it is inflicted regardless of the range. [LSJ 19970801] [ANK 20221212]" ([LSJ 19970801], [ANK 20221212])
+- [ ] 7234.100274|Business Pressure — verify ruling against engine: "Each Methuselah must decide how much pool to burn for it during the resolution of the effect. It does not give an ability"
+- [ ] 7235.100274|Business Pressure — verify ruling against engine: "Cannot be used before the terms are set. [RTR 20040501]" ([RTR 20040501])
+- [ ] 7236.100275|Cadet — verify ruling against engine: "The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]" ([LSJ 20070322])
+- [ ] 7237.100280|Call the Great Beast — verify ruling against engine: "The action to put the 11th counter on it is an action to put a vampire into play, a sterile vampire cannot do it (eg."
+- [ ] 7238.100280|Call the Great Beast — verify ruling against engine: "You cannot  play Call the Great Beast with an 11-capacity vampire if you already control a Call the Great Beast vampire."
+- [ ] 7239.100281|Call the Lamprey — verify ruling against engine: "'[OBT] Can be played against a vampire with no blood. [RTR 20010711]'" ([OBT], [RTR 20010711])
+- [ ] 7240.100282|Call the Wild Hunt — verify ruling against engine: "Does not render immune to a previously-played Frenzy card. [LSJ 20040210]" ([LSJ 20040210])
+- [ ] 7241.100282|Call the Wild Hunt — verify ruling against engine: "'[ANI][PRO] you choose X and then discard that many animals form your hand and cannot use any animals drawn to replace" ([ANI], [PRO])
+- [ ] 7242.100282|Call the Wild Hunt — verify ruling against engine: "'[ANI][PRO] The damage is environmental. [LSJ 20060217]'" ([ANI], [PRO], [LSJ 20060217])
+- [ ] 7243.100284|Camarilla Exemplary — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
+- [ ] 7244.100284|Camarilla Exemplary — verify ruling against engine: "A vampire with no blood can still block, they burn what they can. [LSJ 19970707]" ([LSJ 19970707])
+- [ ] 7245.100284|Camarilla Exemplary — verify ruling against engine: "The same vampire can be chosen multiple times if multiple copies are played. [LSJ 19970707]" ([LSJ 19970707])
+- [ ] 7246.100286|Camarilla Vitae Slave — verify ruling against engine: "Is neither a Ghoul nor a mortal, it has no subtype. [ANK 20230308]" ([ANK 20230308])
+- [ ] 7247.100286|Camarilla Vitae Slave — verify ruling against engine: "The vampire keeps his chosen Discipline at superior until his controller's next unlock phase even if the retainer is burned"
+- [ ] 7248.100289|Can't Take it with You — verify ruling against engine: "Each Methuselah burns 1 pool for each equipment, each location and each retainer. [LSJ 20071005-2]" ([LSJ 20071005-2])
+- [ ] 7249.100290|Canine Horde — verify ruling against engine: "'[ANI] Cannot be used if there is no equipment to destroy. [RTR 19980928]'" ([ANI], [RTR 19980928])
+- [ ] 7250.100292|Capitalist — verify ruling against engine: "Cards and effects that can be played "after resolution" (and only them) can be played after the gain blood effect. [ANK"
+- [ ] 7251.100293|Car Bomb — verify ruling against engine: "Is to be used when the action is announced. [PIB 20150820]" ([PIB 20150820])
+- [ ] 7252.100298|Carlton Van Wyk — verify ruling against engine: "He can use his ability to burn a vampire who has committed diablerie the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
+- [ ] 7253.100303|Carver's Meat Packing and Storage — verify ruling against engine: "The effect to burn a hostage counter can be done only once per turn. [ANK 20200729] [RBK wording-templates]" ([ANK 20200729], [RBK wording-templates])
+- [ ] 7254.100307|Catatonic Fear — verify ruling against engine: "'[PRE] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]'" ([PRE], [RTR 19970630], [LSJ 19990723])
+- [ ] 7255.100307|Catatonic Fear — verify ruling against engine: "'[PRE] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [LSJ 20070124]'" ([PRE], [LSJ 19980526], [RTR 20041202], [LSJ 20070124])
+- [ ] 7256.100308|Cats' Guidance — verify ruling against engine: "'[ani] Is played after all combats are handled. [RTR 19980623] [LSJ 20040219] [ANK 20221130]'" ([ani], [RTR 19980623], [LSJ 20040219], [ANK 20221130])
+- [ ] 7257.100308|Cats' Guidance — verify ruling against engine: "'[ani] Cannot be played if the vampire is in torpor, for example if he went into torpor during the combat resulting from" ([ani])
+- [ ] 7258.100309|Cauldron of Blood — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7259.100310|Cavalier — verify ruling against engine: "Cards and effects that can be played "after resolution" (and only them) can be played after the unlock effect. [ANK 20190113]" ([ANK 20190113])
+- [ ] 7260.100310|Cavalier — verify ruling against engine: "Takes the modified cost into account if it has been modified (eg. by {101807|The Slow Withering} or {100071|The Ankara"
+- [ ] 7261.100310|Cavalier — verify ruling against engine: "Applies even if the vampire it's on is not the one paying the cost (eg. rescuing from torpor). [LSJ 20100315]" ([LSJ 20100315])
+- [ ] 7262.100316|Chain of Command — verify ruling against engine: "Cannot bring more than one copy of a unique vampire out, by the rule prohibiting self-contesting. [LSJ 20040722]" ([LSJ 20040722])
+- [ ] 7263.100316|Chain of Command — verify ruling against engine: "If a commanded vampire is burned (eg. {100492|Daring the Dawn}), he is not brought back to the crypt. [LSJ 20040616]" ([LSJ 20040616])
+- [ ] 7264.100316|Chain of Command — verify ruling against engine: "If none of the vampires can bleed (eg. {200001|Aabbt Kindred}), they all go to the bottom of the crypt. [LSJ 20040518-2]" ([LSJ 20040518-2])
+- [ ] 7265.100320|Chameleon — verify ruling against engine: "'Cannot be used on a vampire who merged last turn: merging is not entering play. [PIB 20150728]'" ([PIB 20150728])
+- [ ] 7266.100320|Chameleon — verify ruling against engine: "Can be used on one of your own vampire to make it Anarch. [LSJ 20080803-2]" ([LSJ 20080803-2])
+- [ ] 7267.100322|Champion — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
+- [ ] 7268.100322|Champion — verify ruling against engine: "'[REACTION] The action still continues until the end of combat. The acting minion stays the same, effects applied during" ([REACTION])
+- [ ] 7269.100322|Champion — verify ruling against engine: "'[REACTION] The action fails: it might be continued (eg. {100771|Form of Mist}) but still fails anyway. [LSJ 20070214-2]'" ([REACTION], [LSJ 20070214-2])
+- [ ] 7270.100323|Change of Target — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709]" ([LSJ 20070709])
+- [ ] 7271.100323|Change of Target — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
+- [ ] 7272.100323|Change of Target — verify ruling against engine: "'Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion"
+- [ ] 7273.100323|Change of Target — verify ruling against engine: "Actions provided by different cards in play are not the same, even if the cards have the same name. [LSJ 20080725]" ([LSJ 20080725])
+- [ ] 7274.100323|Change of Target — verify ruling against engine: "Is played after a minion successfully blocks, before the blocker is locked and combat begins. It cannot be used if the"
+- [ ] 7275.100323|Change of Target — verify ruling against engine: "Effects triggered when the action is blocked are still applied (eg. {102076|Unleash Hell's Fury}, {102045|Truth of Blood},"
+- [ ] 7276.100323|Change of Target — verify ruling against engine: "'No other modifier or reaction can be played afterwards: the action has ended. [LSJ 20010803-1] [RTR 20180719]'" ([LSJ 20010803-1], [RTR 20180719])
+- [ ] 7277.100323|Change of Target — verify ruling against engine: "If the card prevents the acting minion from performing a mandatory action, he is stuck and cannot act. [LSJ 19980112]" ([LSJ 19980112])
+- [ ] 7278.100323|Change of Target — verify ruling against engine: "If used while leaving torpor, the blocker does not get an opportunity for diablerie. [LSJ 20050105-2]" ([LSJ 20050105-2])
+- [ ] 7279.100325|Changeling Skin Mask — verify ruling against engine: "The superior Obfuscate is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
+- [ ] 7280.100326|Chanjelin Ward — verify ruling against engine: "Applies to an action if any one of its targets would be enough to enable his effect. [LSJ 20080809-2] [RTR 20081119]" ([LSJ 20080809-2], [RTR 20081119])
+- [ ] 7281.100327|Channel 10 — verify ruling against engine: "Cannot be used if the first action was cancelled "as played" ({100545|Direct Intervention}) but can be used when the first"
+- [ ] 7282.100330|Charge of the Buffalo — verify ruling against engine: "'[spi]/[SPI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([spi], [SPI], [TOM 19960225])
+- [ ] 7283.100331|Charigger, The Axe — verify ruling against engine: "His replacement effect triggers before effects depending on the minion burning (eg. {101832|Soul Gem of Etrius}), but"
+- [ ] 7284.100334|Charming Lobby — verify ruling against engine: "The target Political Action card is announced when announcing the action. It must be in hand before replacing the Charming"
+- [ ] 7285.100334|Charming Lobby — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
+- [ ] 7286.100334|Charming Lobby — verify ruling against engine: "The next referendum (passing automatically) can be called by another Methuselah's vampire. [PIB 20110719]" ([PIB 20110719])
+- [ ] 7287.100334|Charming Lobby — verify ruling against engine: "Cannot be used on effects that allow to play a political action card "as if from hand" (eg. {100608|Echo of Harmonies})"
+- [ ] 7288.100334|Charming Lobby — verify ruling against engine: "'If used on a political action card in hand, that card must be announced and in hand when Charming Lobby is played, before"
+- [ ] 7289.100334|Charming Lobby — verify ruling against engine: "If used on a political action card in hand, that card is considered "played" when the action reaches successful resolution"
+- [ ] 7290.100334|Charming Lobby — verify ruling against engine: "If used on a political action card in hand, that card cannot be canceled as it is played (eg. by {100545|Direct Intervention})."
+- [ ] 7291.100334|Charming Lobby — verify ruling against engine: "If {100519|Delaying Tactics} is used, the chosen political action card (if any) goes back into its owner's hand, and other"
+- [ ] 7292.100334|Charming Lobby — verify ruling against engine: "The requirements and cost of the political action card (if any) apply. If the cost is X, X is chosen at resolution. [ANK"
+- [ ] 7293.100334|Charming Lobby — verify ruling against engine: "The cost of the political action card (if any) is not a cost of the action (eg. {101553|Ravnos Carnival} cannot be used"
+- [ ] 7294.100334|Charming Lobby — verify ruling against engine: "A bloodhunt referendum following a diablerie is not a referendum called by a vampire. [TOM 19950921]" ([TOM 19950921])
+- [ ] 7295.100334|Charming Lobby — verify ruling against engine: "If played by an ally "as a vampire", they can call a referendum listed on a political action card in hand. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7296.100334|Charming Lobby — verify ruling against engine: "Is a political action but not a "political action card" [POLITICAL ACTION] (eg. {200885|Luna Giovanni}'s ability cannot" ([POLITICAL ACTION])
+- [ ] 7297.100335|Charnas the Imp — verify ruling against engine: "Cannot be damaged by host, but does not stop host from using effects which would normally damage it. [RTR 19941109]" ([RTR 19941109])
+- [ ] 7298.100335|Charnas the Imp — verify ruling against engine: "'Is not burned if the controller of the vampire it is on is ousted: it is removed from the game. [ANK 20180408]'" ([ANK 20180408])
+- [ ] 7299.100337|Cheval de Bataille — verify ruling against engine: "May be played at any time during the voting process and, when votes are tallied, will cause the loss of blood to vampires"
+- [ ] 7300.100340|Children of Stone — verify ruling against engine: "'[tha] This is an equip action. [TOM 19960130]'" ([tha], [TOM 19960130])
+- [ ] 7301.100347|Church of the Order of St. Blaise — verify ruling against engine: "Can put counters on locations that use "blood" or "pool" counters. [PIB 20110712-1] [LSJ 20040518-2]" ([PIB 20110712-1], [LSJ 20040518-2])
+- [ ] 7302.100353|Clan Impersonation — verify ruling against engine: "Does not remove any slave status. [LSJ 20030511]" ([LSJ 20030511])
+- [ ] 7303.100353|Clan Impersonation — verify ruling against engine: "Does not changes the sect. [RTR 20201130]" ([RTR 20201130])
+- [ ] 7304.100353|Clan Impersonation — verify ruling against engine: "When removed, the vampire goes back to its underlying clan. [RTR 20201130] [ANK 20200415]" ([RTR 20201130], [ANK 20200415])
+- [ ] 7305.100353|Clan Impersonation — verify ruling against engine: "If the vampire changes clan to a clan inappropriate for his title, he loses its benefit until his clan is appropriate."
+- [ ] 7306.100353|Clan Impersonation — verify ruling against engine: "If another effect also changes the clan (eg. {100527|Derange}), the most recent one takes precedenced. [LSJ 20021209]" ([LSJ 20021209])
+- [ ] 7307.100354|Clan Loyalty — verify ruling against engine: "The blocking minion is not locked [ANK 20180321]" ([ANK 20180321])
+- [ ] 7308.100355|Clandestine Contract — verify ruling against engine: "The action to put the card in play and the one once the card is in play are different (a vampire can take both in the"
+- [ ] 7309.100358|Cleave — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7310.100358|Cleave — verify ruling against engine: "The effect lasts until the end of the action. [LSJ 20060412]" ([LSJ 20060412])
+- [ ] 7311.100358|Cleave — verify ruling against engine: "The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). The active Methuselah"
+- [ ] 7312.100358|Cleave — verify ruling against engine: "Is an equipment if put into play as a weapon. [LSJ 20060608]" ([LSJ 20060608])
+- [ ] 7313.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([OBF], [LSJ 19990425])
+- [ ] 7314.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Can be played by a locked vampire. [RTR 19941109] [LSJ 19980210]'" ([OBF], [RTR 19941109], [LSJ 19980210])
+- [ ] 7315.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBF], [ANK 20200515])
+- [ ] 7316.100366|Club Illusion — verify ruling against engine: "Does not make the action an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
+- [ ] 7317.100378|Coma — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
+- [ ] 7318.100378|Coma — verify ruling against engine: "The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]" ([LSJ 20090622-2])
+- [ ] 7319.100381|Command of the Beast — verify ruling against engine: "'[DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([DOM], [LSJ 20100218], [RTR 20180511-2])
+- [ ] 7320.100388|Compel the Spirit — verify ruling against engine: "Can only be played if the ally or retainer is in the ash heap, not if he was moved elsewhere. [RTR 19980928] [LSJ 19980929]" ([RTR 19980928], [LSJ 19980929])
+- [ ] 7321.100388|Compel the Spirit — verify ruling against engine: "The ally or retainer retrieved is considered a new ally or retainer for all game purposes. In particular, he is not bound"
+- [ ] 7322.100388|Compel the Spirit — verify ruling against engine: "Cannot be used if the ally in the ash heap was representing something else while in play (eg. {101046|Khazar's Diary (Endless"
+- [ ] 7323.100389|Compress — verify ruling against engine: "'[pot] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([pot], [TOM 19960225])
+- [ ] 7324.100389|Compress — verify ruling against engine: "'[thn], [THN] Not a hand strike. [LSJ 20020211]'" ([thn], [THN], [LSJ 20020211])
+- [ ] 7325.100391|Conceal — verify ruling against engine: "Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]" ([LSJ 20090324])
+- [ ] 7326.100392|Concealed Weapon — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike against a generic opponent."
+- [ ] 7327.100392|Concealed Weapon — verify ruling against engine: "Strength or other bonus from the minion or other cards in play are not counted for the damage limit. [LSJ 20020821] [LSJ" ([LSJ 20020821])
+- [ ] 7328.100392|Concealed Weapon — verify ruling against engine: "Cost modifications that are not limited to cards "played" are considered before checking for card cost (eg. {200201|Black"
+- [ ] 7329.100392|Concealed Weapon — verify ruling against engine: "Paying from another source (eg. {200041|Alan Sovereign (ADV)}) does not reduce the cost as seen by Concealed Weapon. [LSJ"
+- [ ] 7330.100392|Concealed Weapon — verify ruling against engine: "Conditional damage effects (e.g. {101408|Poker}'s aggravated damage against Kiasyd) are not considered when checking {100392|Concealed"
+- [ ] 7331.100394|Concoction of Vitality — verify ruling against engine: "Can be used after declaring an action using a discipline (eg. {100845|Govern the Unaligned}). [LSJ 20100402]" ([LSJ 20100402])
+- [ ] 7332.100395|Concordance — verify ruling against engine: "'[dai], [DAI] Once played, it continues to apply even if the vampire stops being Infernal (eg. {101962|The Textbook Damnation})" ([dai], [DAI])
+- [ ] 7333.100396|Condemn the Sins of the Father — verify ruling against engine: "Is directed at all Methuselah controlling one of the chosen targets. [RTR 20081119] [ANK 20180917]" ([RTR 20081119], [ANK 20180917])
+- [ ] 7334.100396|Condemn the Sins of the Father — verify ruling against engine: "Only affects votes, and not ballots. [PIB 20110802]" ([PIB 20110802])
+- [ ] 7335.100405|Confusion — verify ruling against engine: "'[DEM] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([DEM], [ANK 20171023], [RTR 19941109])
+- [ ] 7336.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is environmental. [RTR 19970630]'" ([vis], [RTR 19970630])
+- [ ] 7337.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([vis])
+- [ ] 7338.100412|Conscripted Statue — verify ruling against engine: "'[VIS] The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}, but" ([VIS])
+- [ ] 7339.100414|Conservative Agitation — verify ruling against engine: "Cannot allocate all X points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
+- [ ] 7340.100415|Consignment to Duat — verify ruling against engine: "'[ser] Can target a vampire with no blood. [RTR 20010711]'" ([ser], [RTR 20010711])
+- [ ] 7341.100415|Consignment to Duat — verify ruling against engine: ""[ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([ser])
+- [ ] 7342.100416|Constant Revolution — verify ruling against engine: "The cards are all discarded at once (no replace). One cannot discard more cards than they have in hand, the rest must"
+- [ ] 7343.100417|Consume the Dead — verify ruling against engine: "The burn option can only be used if you do not control a ready Nagaraja (no matter the presence or absence of a valid"
+- [ ] 7344.100418|Contagion — verify ruling against engine: "'[DAI] Stealing the minion is part of the strike resolution, it does not happen if the strike is not selected and it can" ([DAI])
+- [ ] 7345.100423|Coordinate Attacks — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [ ] 7346.100428|Corpse Minion — verify ruling against engine: "May be used any number of times during a single action. [TOM 19960109]" ([TOM 19960109])
+- [ ] 7347.100432|Coterie Tactics — verify ruling against engine: "The vampire who ceases to block is still considered to have blocked the action (e.g. they can play {100308|Cats' Guidance})."
+- [ ] 7348.100433|Council of Seraphim — verify ruling against engine: "The burn option cannot be used if all your Seraph are in torpor. [LSJ 20091204]" ([LSJ 20091204])
+- [ ] 7349.100434|Courier — verify ruling against engine: "Needs not be unlocked to let you look at a card. [LSJ 20001102]" ([LSJ 20001102])
+- [ ] 7350.100434|Courier — verify ruling against engine: "Multiple Courier can look at and discard the top library card in succession. [LSJ 20001102]" ([LSJ 20001102])
+- [ ] 7351.100434|Courier — verify ruling against engine: "One Courier only lets you look at the top library card once per bleed. [LSJ 20001102-2]" ([LSJ 20001102-2])
+- [ ] 7352.100435|The Coven — verify ruling against engine: "Can be locked during damage resolution, but not while healing damage or preventing destruction (you cannot take 2, lock"
+- [ ] 7353.100435|The Coven — verify ruling against engine: "The predator must take control of it when he gets the opportunity to play effects. If the controller declares his turn"
+- [ ] 7354.100439|Crawling Chamber — verify ruling against engine: "'[VIS] Damage is environmental. [RTR 19970630]'" ([VIS], [RTR 19970630])
+- [ ] 7355.100440|Create Gargoyle — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [ ] 7356.100441|Creation Rites — verify ruling against engine: "The decision to move blood on the Creation Rites or not is taken upon resolution. [PIB 20150418]" ([PIB 20150418])
+- [ ] 7357.100446|CrimethInc. — verify ruling against engine: "Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]" ([LSJ 20070411])
+- [ ] 7358.100446|CrimethInc. — verify ruling against engine: "An action requiring a Baron (eg. {101324|Open War}) is an action requiring an Anarch. [LSJ 20080603] [LSJ 20050128]" ([LSJ 20080603], [LSJ 20050128])
+- [ ] 7359.100449|The Crocodile Temple — verify ruling against engine: "Cannot be used if the action ousted you. [ANK 20180326]" ([ANK 20180326])
+- [ ] 7360.100474|The Crusader Sword — verify ruling against engine: "Can be equipped by a minion who cannot use it. [LSJ 20030607]" ([LSJ 20030607])
+- [ ] 7361.100475|Cry Wolf — verify ruling against engine: "His ability continues to apply fully if he is not a werewolf (eg. {101481|Pressing Flesh}). [LSJ 20100212]" ([LSJ 20100212])
+- [ ] 7362.100475|Cry Wolf — verify ruling against engine: "If he unlocks after having performed his mandatory action, he's free to take any action. [LSJ 20090226]" ([LSJ 20090226])
+- [ ] 7363.100475|Cry Wolf — verify ruling against engine: "If you manage to unlock it during the unlock phase, it does not need to burn. [LSJ 20031014]" ([LSJ 20031014])
+- [ ] 7364.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, the blocking minion is still locked. [LSJ 20080611] [ANK 20210131]" ([LSJ 20080611], [ANK 20210131])
+- [ ] 7365.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, reactions cards pertaining to that combat (eg. {101309|Obedience}) cannot be used afterwards."
+- [ ] 7366.100477|Cryptic Mission — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
+- [ ] 7367.100478|Cryptic Rider — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
+- [ ] 7368.100478|Cryptic Rider — verify ruling against engine: "Can be used after a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
+- [ ] 7369.100483|Curse of Nitocris — verify ruling against engine: "Only moves when a Methuselah gets the Edge who does not already have the Edge. [LSJ 19971006]" ([LSJ 19971006])
+- [ ] 7370.100485|Dabbler — verify ruling against engine: "Cannot be used if the action is canceled. [ANK 20220411]" ([ANK 20220411])
+- [ ] 7371.100485|Dabbler — verify ruling against engine: "Takes into account all the cards played, even if they are canceled. [ANK 20220411]" ([ANK 20220411])
+- [ ] 7372.100487|Dagger — verify ruling against engine: "Still allows to fetch a second Dagger if equipped in a non-standard way (eg. {100825|Gift of Bellona}). [LSJ 20100421]" ([LSJ 20100421])
+- [ ] 7373.100488|Dagon's Call — verify ruling against engine: "Both the strike and the environmental damage would get boosted by {100489|Dam the Heart's River}. [PIB 20150520]" ([PIB 20150520])
+- [ ] 7374.100488|Dagon's Call — verify ruling against engine: "'[QUI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([QUI], [TOM 19960225])
+- [ ] 7375.100489|Dam the Heart's River — verify ruling against engine: "The opponent is the one affected by frenzy (eg. for {100176|Blade of Enoch}). [ANK 20220409]" ([ANK 20220409])
+- [ ] 7376.100489|Dam the Heart's River — verify ruling against engine: "Applies to environmental damage inflicted to the opposing minion. [ANK 20181128]" ([ANK 20181128])
+- [ ] 7377.100489|Dam the Heart's River — verify ruling against engine: "Applies to damage played in combat that are resolved after combat (eg. {100307|Catatonic Fear}). [ANK 20170111] [LSJ 20071011]" ([ANK 20170111], [LSJ 20071011])
+- [ ] 7378.100490|The Damned — verify ruling against engine: "The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]" ([ANK 20180206])
+- [ ] 7379.100492|Daring the Dawn — verify ruling against engine: "If the action is blocked, damage is applied after combat [RTR 19980623]" ([RTR 19980623])
+- [ ] 7380.100492|Daring the Dawn — verify ruling against engine: "The damage is applied if the action reaches resolution, even if it ends before combat (eg. {101223|Mirror Walk}, {100323|Change"
+- [ ] 7381.100492|Daring the Dawn — verify ruling against engine: "The damage is not applied if the action is canceled before resolution (eg. {101935|Tangle Atropos' Hand}, {101062|The"
+- [ ] 7382.100496|Darkling Trickery — verify ruling against engine: "'[MYT] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([MYT])
+- [ ] 7383.100497|Darkness Within — verify ruling against engine: "'The blood is removed during strike resolution, before mending damage. It is not removed if a "strike: combat ends" resolves."
+- [ ] 7384.100497|Darkness Within — verify ruling against engine: "The effect is ordered against steal blood effects (eg. {101966|Theft of Vitae}) by the acting minion's controller. [LSJ"
+- [ ] 7385.100498|Darksight — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]" ([ANK 20220805])
+- [ ] 7386.100501|Dawn Operation — verify ruling against engine: "Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314] [PIB" ([LSJ 20020314])
+- [ ] 7387.100501|Dawn Operation — verify ruling against engine: "Applies to environmental and retainer damage too. [PIB 20150603-1]" ([PIB 20150603-1])
+- [ ] 7388.100502|Day Operation — verify ruling against engine: "When played together with post-resolution, aggravated damage effects (e.g. {100759|Force of Will}), the acting Methuselah"
+- [ ] 7389.100503|Dead Hand — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7390.100510|Death Seeker — verify ruling against engine: "If used to cancel a strike, another strike is chosen. [RBK cancel-a-card] [LSJ 20100206]" ([RBK cancel-a-card], [LSJ 20100206])
+- [ ] 7391.100510|Death Seeker — verify ruling against engine: "'Can be used to cancel a card played at the end of a round (eg. {100549|Disarm}) or "when combat would end" (eg. {101507|Psyche!}):"
+- [ ] 7392.100513|Deed the Heart's Desire — verify ruling against engine: "'[QUI] An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]'" ([QUI], [ANK 20231028])
+- [ ] 7393.100514|Deep Cover Agent — verify ruling against engine: "The burn option can be used if all your Seraphs are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [ ] 7394.100514|Deep Cover Agent — verify ruling against engine: "The burn option can only be used if you do not control a ready Seraph (no matter the presence or absence of a valid target)."
+- [ ] 7395.100515|Deep Song — verify ruling against engine: "'[ANI] The lock and enter combat effects are simultaneous. Both are lost if the action ends before that (eg. {101309|Obedience})." ([ANI])
+- [ ] 7396.100515|Deep Song — verify ruling against engine: "'[ANI] If another effect changes the acting minion in combat later on, it takes precedence (eg. {101264|Nar-Sheptha})." ([ANI])
+- [ ] 7397.100516|Deer Rifle — verify ruling against engine: "The optional maneuvers cannot be used if the strike cannot be used (eg. {100916|Hidden Lurker}). [LSJ 20021028]" ([LSJ 20021028])
+- [ ] 7398.100517|Defender of the Haven — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [ ] 7399.100519|Delaying Tactics — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
+- [ ] 7400.100519|Delaying Tactics — verify ruling against engine: "The acting minion is still considered to have taken a political action, so cannot perform another in the same turn. [RTR"
+- [ ] 7401.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum called by a {100334|Charming Lobby}, the political action card (if any) is retrieved and other"
+- [ ] 7402.100519|Delaying Tactics — verify ruling against engine: "Will only retrieve a political action card played from the hand (eg. it does not retrieve an in-play {101663|Rumors of"
+- [ ] 7403.100519|Delaying Tactics — verify ruling against engine: "It retrieves the political action card before it is burned (eg. if it was played from {100656|The Erciyes Fragments},"
+- [ ] 7404.100519|Delaying Tactics — verify ruling against engine: "The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]" ([LSJ 20010209])
+- [ ] 7405.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum provided by a card in play (eg. {100055|Anarch Revolt}), does not prevent referendums provided"
+- [ ] 7406.100527|Derange — verify ruling against engine: "The clan and sect assigned to Derange is set when the card is played and does not change when it is moved. [LSJ 20070707]" ([LSJ 20070707])
+- [ ] 7407.100527|Derange — verify ruling against engine: "If the target changes clan or sect to a clan or sect inappropriate for their title, they lose its benefit until their"
+- [ ] 7408.100527|Derange — verify ruling against engine: "When removed, the vampire goes back to its underlying clan and sect. [RTR 20201130] [ANK 20200415]" ([RTR 20201130], [ANK 20200415])
+- [ ] 7409.100527|Derange — verify ruling against engine: "Only requires one clan or the other (Malkavian or Malkavian antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [ ] 7410.100527|Derange — verify ruling against engine: "If another effect also changes the clan or sect (eg. {100353|Clan Impersonation}, {101000|Into the Fire}), the most recent"
+- [ ] 7411.100527|Derange — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if"
+- [ ] 7412.100528|Descent into Darkness — verify ruling against engine: "Breaks any temporary control effects, so the vampire is given, face down and out of play, to his current permanent controller,"
+- [ ] 7413.100528|Descent into Darkness — verify ruling against engine: "Damage inflicted after the action resolution (eg. {100492|Daring the Dawn}) are not applied. [LSJ 20040616]" ([LSJ 20040616])
+- [ ] 7414.100528|Descent into Darkness — verify ruling against engine: "If played by an ally, the ally can never come back. [LSJ 20060124]" ([LSJ 20060124])
+- [ ] 7415.100528|Descent into Darkness — verify ruling against engine: "All cards on the vampire come back unlocked. [LSJ 20060908]" ([LSJ 20060908])
+- [ ] 7416.100528|Descent into Darkness — verify ruling against engine: "The vampire will remember all effects that had been applied to him, just as contested vampires do. This includes gained"
+- [ ] 7417.100528|Descent into Darkness — verify ruling against engine: "Cards and effects targeting the vampire (eg. {101536|The Rack}) will resume if and when the vampire comes back into play."
+- [ ] 7418.100528|Descent into Darkness — verify ruling against engine: "If any card on the vampire was contested, it goes out of the contest until the vampire comes back. [LSJ 20080816]" ([LSJ 20080816])
+- [ ] 7419.100532|Detect Authority — verify ruling against engine: "'[ani] Not usable against actions targeting an equipment or retainer, they do not target the minion. [LSJ 20090324]'" ([ani], [LSJ 20090324])
+- [ ] 7420.100536|Deviki Prasanta — verify ruling against engine: "Cannot put a Discipline card on a vampire if it could normally not be put on him (eg. because he already has the superior"
+- [ ] 7421.100541|Día de los Muertos — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
+- [ ] 7422.100542|Diabolic Lure — verify ruling against engine: "'[DAI] The opponent burns pool whether or not the pact counters reach capacity. [LSJ 20100205-2] [ANK 20221007]'" ([DAI], [LSJ 20100205-2], [ANK 20221007])
+- [ ] 7423.100543|The Diamond Thunderbolt — verify ruling against engine: "If used to cancel a card that has a "Do Not Replace Until" clause on it, that clause is canceled as well and the card"
+- [ ] 7424.100543|The Diamond Thunderbolt — verify ruling against engine: "'If used to cancel the change of control of a {100430|Corruption} action, only the control change is prevented: the corruption"
+- [ ] 7425.100543|The Diamond Thunderbolt — verify ruling against engine: "The cost of the change of control effect is still paid. Any bids made are paid. Any counters burned are still burned."
+- [ ] 7426.100543|The Diamond Thunderbolt — verify ruling against engine: "Will not extend temporary change of control effects when they expire. [LSJ 20040518] [LSJ 20040518-2]" ([LSJ 20040518], [LSJ 20040518-2])
+- [ ] 7427.100547|Dirty Little Secrets — verify ruling against engine: "If the Methuselah you are bleeding does not burn any pool due to another effect, then she does not burn any cards from"
+- [ ] 7428.100548|Dis Pater — verify ruling against engine: "Only effects played "when the action is/would be successful" can be played afterwards. (eg. {100518|Deflection}, {100085|Archon"
+- [ ] 7429.100549|Disarm — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [ ] 7430.100549|Disarm — verify ruling against engine: "Environmental damages (eg. {100301|Carrion Crows}) do not count. [LSJ 20010812]" ([LSJ 20010812])
+- [ ] 7431.100549|Disarm — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
+- [ ] 7432.100550|Disarming Presence — verify ruling against engine: "Locking is a side effect, not a cost. Locked vampires can still vote. [RTR 19941109]" ([RTR 19941109])
+- [ ] 7433.100550|Disarming Presence — verify ruling against engine: "Vampires are locked when they cast their votes. [RTR 19970425]" ([RTR 19970425])
+- [ ] 7434.100551|Discern — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
+- [ ] 7435.100555|Disguised Weapon — verify ruling against engine: "If used to equip and contest a unique weapon already in play, neither weapon is available for use during the combat. If"
+- [ ] 7436.100557|Disputed Territory — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7437.100557|Disputed Territory — verify ruling against engine: "If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller."
+- [ ] 7438.100557|Disputed Territory — verify ruling against engine: "If used to "change" the control of a location or equipment representing a location to the same Methuselah, the location"
+- [ ] 7439.100559|Distant Friend — verify ruling against engine: "Cannot be burned during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
+- [ ] 7440.100562|Dive into Madness — verify ruling against engine: "'[dem] can be played by a vampire with superior Dementation [DEM]. [PIB 20130311]'" ([dem], [DEM], [PIB 20130311])
+- [ ] 7441.100563|Diversion — verify ruling against engine: "'[tha] can target a vampire with no blood. [RTR 20010711]'" ([tha], [RTR 20010711])
+- [ ] 7442.100565|Divine Image — verify ruling against engine: "'[SER] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([SER], [LSJ 20100218], [RTR 20180511-2])
+- [ ] 7443.100568|Dog Pack — verify ruling against engine: ""If put on a minion after an opponent as declared a \"strike: combat ends\" (eg. using {101342|Pack Alpha} or {101899|Summon\"
+- [ ] 7444.100570|Domain Challenge — verify ruling against engine: "Locked minions are counted after the referendum is completed. [RTR 19941109]" ([RTR 19941109])
+- [ ] 7445.100571|Domain of Evernight — verify ruling against engine: "'[tem] Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314]" ([tem], [LSJ 20020314])
+- [ ] 7446.100571|Domain of Evernight — verify ruling against engine: "'[TEM] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after" ([TEM])
+- [ ] 7447.100573|Dominate Kine — verify ruling against engine: "'[DOM] If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller." ([DOM])
+- [ ] 7448.100575|Donate — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
+- [ ] 7449.100576|Donnybrook — verify ruling against engine: "'[ser] can target a minion with less than 2 blood or life. [RTR 20010711]'" ([ser], [RTR 20010711])
+- [ ] 7450.100580|Dragon's Breath Rounds — verify ruling against engine: "'Does not burn the gun if combat ends before the strike resolves (eg. {101654|Rötschreck} or if the opponent uses a "strike:"
+- [ ] 7451.100580|Dragon's Breath Rounds — verify ruling against engine: "Does not make the gun base damage aggravated. [LSJ 20030419-2]" ([LSJ 20030419-2])
+- [ ] 7452.100582|Drain Essence — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])
+- [ ] 7453.100584|Draught of the Soul — verify ruling against engine: "'[COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]'" ([COMBAT], [LSJ 20090922])
+- [ ] 7454.100584|Draught of the Soul — verify ruling against engine: ""[ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count\" ([ACTION MODIFIER])
+- [ ] 7455.100584|Draught of the Soul — verify ruling against engine: "'[ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but must" ([ACTION MODIFIER])
+- [ ] 7456.100585|Drawing Out the Beast — verify ruling against engine: "'[ANI] The additional damage done during the press step is environmental. [RTR 19970630]'" ([ANI], [RTR 19970630])
+- [ ] 7457.100585|Drawing Out the Beast — verify ruling against engine: "Cannot be played against an ally. [PIB 20121028]" ([PIB 20121028])
+- [ ] 7458.100588|Dreams of the Sphinx — verify ruling against engine: "Cannot move blood to Imbued in the uncontrolled region. [LSJ 20070516]" ([LSJ 20070516])
+- [ ] 7459.100588|Dreams of the Sphinx — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [ ] 7460.100588|Dreams of the Sphinx — verify ruling against engine: "Cards that are not replaced count against the hand size. [ANK 20180318]" ([ANK 20180318])
+- [ ] 7461.100588|Dreams of the Sphinx — verify ruling against engine: "The hand size bonus (as well as other "at the end of the turn" effects) ends at the end of the discard phase, that is"
+- [ ] 7462.100588|Dreams of the Sphinx — verify ruling against engine: "You cannot lock the card "in response to" another copy being played (in order to use it before it becomes contested)."
+- [ ] 7463.100589|Drink the Blood of Ahriman — verify ruling against engine: "During the unlock phase, the controller chooses between burning 1 blood or the card. Reversal of previous rulings. [ANK"
+- [ ] 7464.100591|Drum of Xipe Totec — verify ruling against engine: "The minion cannot use the discipline nor the maneuver provided if some effect prevents him to use the equipment (eg. {100585|Drawing"
+- [ ] 7465.100592|Dual Form — verify ruling against engine: ""[PRO] A vampire's capacity can never be reduced below one. [RTR 19990712]"" ([PRO], [RTR 19990712])
+- [ ] 7466.100592|Dual Form — verify ruling against engine: "'[PRO] The disciplines are copied when the action resolves, including any additional disciplines (eg. {101703|Seal of" ([PRO])
+- [ ] 7467.100592|Dual Form — verify ruling against engine: "'[PRO] Only the clan, sect, capacity and disciplines are copied. Titles and other traits like Infernal or Scarce are not." ([PRO])
+- [ ] 7468.100592|Dual Form — verify ruling against engine: "'[PRO] The reduction in capacity happens first: the copy also has a reduced capacity. [LSJ 20050116]'" ([PRO], [LSJ 20050116])
+- [ ] 7469.100592|Dual Form — verify ruling against engine: ""[PRO] If one of the pair leaves the ready region, the other is burned. That burning of the other won't cause the first\" ([PRO])
+- [ ] 7470.100592|Dual Form — verify ruling against engine: "'[PRO] If they are more than two Dual Forms of the same vampires, all the others are burned when one leaves the ready" ([PRO])
+- [ ] 7471.100592|Dual Form — verify ruling against engine: "'[PRO] If more than one go to torpor at the same time (eg. from {100615|Edged Illusion}), the controller chooses which" ([PRO])
+- [ ] 7472.100592|Dual Form — verify ruling against engine: "'[PRO] The reduction in capacity is permanent, even if the Dual Form is burned. It still applies in the uncontrolled region" ([PRO])
+- [ ] 7473.100597|Dust Up — verify ruling against engine: "'[ani] [pot] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([ani], [pot], [TOM 19960225])
+- [ ] 7474.100597|Dust Up — verify ruling against engine: "'[cel] The additional strike is not optional: you cannot play it for the dodge only if you already played it for a (limited)" ([cel])
+- [ ] 7475.100598|Eagle's Sight — verify ruling against engine: "'[AUS] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements" ([AUS])
+- [ ] 7476.100598|Eagle's Sight — verify ruling against engine: "'[AUS] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another" ([AUS])
+- [ ] 7477.100601|Earth Meld — verify ruling against engine: "'[PRO] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]'" ([PRO], [RTR 20020501])
+- [ ] 7478.100604|Earthshock — verify ruling against engine: "Can be used at long range to target a retainer, even if their employer has flight [FLIGHT]. [LSJ 20060509]" ([FLIGHT], [LSJ 20060509])
+- [ ] 7479.100607|Eccentric Billionaire — verify ruling against engine: "The "lock to reduce the cost" effect can be used when the action is announced or when the cost is paid. [LSJ 20090705]" ([LSJ 20090705])
+- [ ] 7480.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([mel], [MEL], [LSJ 19990425])
+- [ ] 7481.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Can be played by a locked vampire. [LSJ 19980210]'" ([mel], [MEL], [LSJ 19980210])
+- [ ] 7482.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([mel], [MEL], [ANK 20200515])
+- [ ] 7483.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] Cannot be used if no political action card was played or if it is not in the ash heap (eg. cannot retrieve a {101266|National" ([MEL])
+- [ ] 7484.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] The effect is lost if the political action card is not in the ash heap when it resolves (eg. if {100519|Delaying" ([MEL])
+- [ ] 7485.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] When the retained political action is played, requirements must be met, it provides 1 vote and can be canceled" ([MEL])
+- [ ] 7486.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] The retained political action cannot be played with {100334|Charming Lobby}. [ANK 20201029]'" ([MEL], [ANK 20201029])
+- [ ] 7487.100610|Ecstasy — verify ruling against engine: "'[SER] The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]'" ([SER], [ANK 20180206])
+- [ ] 7488.100615|Edged Illusion — verify ruling against engine: "'[CHI] If some minions cannot be targeted because of another effect, the action will simply have no effect on the things" ([CHI])
+- [ ] 7489.100615|Edged Illusion — verify ruling against engine: "'[CHI] Targets each ready minion(s) of the chosen methuselah [LSJ 20071024]'" ([CHI], [LSJ 20071024])
+- [ ] 7490.100618|Elder Intervention — verify ruling against engine: "Can be used during any bleed attempt made against you, not just ones declared against you. [RTR 19960530]" ([RTR 19960530])
+- [ ] 7491.100620|Elder Library — verify ruling against engine: "If there is another copy in play, it enters contest without modifying the hand size. [ANK 20221028]" ([ANK 20221028])
+- [ ] 7492.100623|The Eldest Command Undeath — verify ruling against engine: "If you play {102131|Voter Captivation} on the referendum, you can move up to 2 counters to your pool, and 0 to your vampire."
+- [ ] 7493.100627|Elixir of Distillation — verify ruling against engine: "Does not burn if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]" ([LSJ 20001127-2], [LSJ 20010806-1], [LSJ 19981006])
+- [ ] 7494.100627|Elixir of Distillation — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
+- [ ] 7495.100634|Emerald Legionnaire — verify ruling against engine: "His ability cannot be used from the ash heap, he needs to be ready. [ANK 20180511-1]" ([ANK 20180511-1])
+- [ ] 7496.100634|Emerald Legionnaire — verify ruling against engine: "When using his ability to put another one into play, it does not require a ready Harbinger, the pool cost of the new one"
+- [ ] 7497.100635|Emergency Powers — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [ ] 7498.100639|Empowering the Puppet King — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [ ] 7499.100641|Enchanted Marionette — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
+- [ ] 7500.100645|Enkil Cog — verify ruling against engine: "If locked to take an action and the action is canceled as it is played (not if it is canceled after, eg. with {101935|Tangle"
+- [ ] 7501.100646|Ennoia's Theater — verify ruling against engine: "Only requires one clan or the other (Gangrel or Gangrel antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [ ] 7502.100646|Ennoia's Theater — verify ruling against engine: "Can be used at any moment during the influence phase to get the additional transfer. [RTR 20180303]" ([RTR 20180303])
+- [ ] 7503.100647|Enrage — verify ruling against engine: "'[PRE] If the vampire cannot burn 2 blood, he cannot attempt an action other than hunt or enter combat. [ANK 20180327]'" ([PRE], [ANK 20180327])
+- [ ] 7504.100647|Enrage — verify ruling against engine: "'[PRE] If the vampire it is on attempts an action and it is canceled (eg. {100545|Direct Intervention}) they do not burn" ([PRE])
+- [ ] 7505.100648|Ensconced — verify ruling against engine: "'[VIS][REACTION] The action still continues until the end of combat. The acting minion stays the same, effects applied" ([VIS], [REACTION])
+- [ ] 7506.100648|Ensconced — verify ruling against engine: "'The action fails: it might be continued (eg. Form of Mist) but still fails anyway. [LSJ 20070214-2]'" ([LSJ 20070214-2])
+- [ ] 7507.100650|Enticement — verify ruling against engine: "Is directed at your prey. [LSJ 20010807]" ([LSJ 20010807])
+- [ ] 7508.100650|Enticement — verify ruling against engine: "If the edge is lost during the action (eg. {200597|High Priest Angra Mainyu}), the prey takes no damage but you still"
+- [ ] 7509.100651|Entombment — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
+- [ ] 7510.100651|Entombment — verify ruling against engine: "'[OBT] The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBT], [LSJ 20090622-2])
+- [ ] 7511.100656|The Erciyes Fragments — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [ ] 7512.100656|The Erciyes Fragments — verify ruling against engine: "If used to play a political action and {100519|Delaying Tactics} is played, the political action card goes to its owner's"
+- [ ] 7513.100656|The Erciyes Fragments — verify ruling against engine: "All other players can see which card is selected from the ash heap. [ANK 20200523]" ([ANK 20200523])
+- [ ] 7514.100658|Erosion — verify ruling against engine: "Erosion resets a minion's base strength. Any modifiers, including inherent modifiers, are applied to the new base. If"
+- [ ] 7515.100661|Escaped Mental Patient — verify ruling against engine: "Must choose when declaring strike between a normal hand strike or the aggravated hand strike his ability gives him. [ANK"
+- [ ] 7516.100661|Escaped Mental Patient — verify ruling against engine: "Does not burn at the end of combat if another effect let him make a hand strike at +1 damage. "If he does so" only applies"
+- [ ] 7517.100661|Escaped Mental Patient — verify ruling against engine: "'Does not burn at the end of combat if his strike does not resolve (eg. if his opponent uses a strike: combat ends or"
+- [ ] 7518.100661|Escaped Mental Patient — verify ruling against engine: "If his strike resolves, he cannot be saved from burning (with eg. {100907|Heaven's Gate} of {101084|Left for Dead}). [LSJ"
+- [ ] 7519.100665|The Eternal Mask — verify ruling against engine: "You cannot use the effect to burn the card and the vampire if the vampire is no longer in play to be burned. [LSJ 20070928-1]" ([LSJ 20070928-1])
+- [ ] 7520.100665|The Eternal Mask — verify ruling against engine: "You still cannot burn it if the vampire that was brought back was burned and later returned to play. [LSJ 20040726] [ANK" ([LSJ 20040726])
+- [ ] 7521.100665|The Eternal Mask — verify ruling against engine: "If The Eternal Mask is burned by something else than its own effect (including when the vampire it is on is burned), the"
+- [ ] 7522.100667|The Eternals of Sirius — verify ruling against engine: "Pay the cost at the same time you gain pool from it, you do not get ousted in between (ie. can be played when at 4 pool)."
+- [ ] 7523.100667|The Eternals of Sirius — verify ruling against engine: "You must be able to pay the cost to play it (ie. cannot be played when at 3 pool). [ANK 20210714-2]" ([ANK 20210714-2])
+- [ ] 7524.100668|Evil Eye — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
+- [ ] 7525.100669|Ex Nihilo — verify ruling against engine: "During the master phase, the controller chooses between paying the blood or burning the vampire. Reversal of previous"
+- [ ] 7526.100669|Ex Nihilo — verify ruling against engine: "If the owner treats aggravated damage as normal, he is immune to them too. [LSJ 20040120]" ([LSJ 20040120])
+- [ ] 7527.100673|Exile — verify ruling against engine: ""[PRE] You may lock Orun cards the vampire has even if they're not Laibon. [ANK 20221208]"" ([PRE], [ANK 20221208])
+- [ ] 7528.100676|Extremis Boon — verify ruling against engine: "The pool of the highest bidder goes to the target Methuselah. The loosers do not lose pool. [LSJ 20031121-1]" ([LSJ 20031121-1])
+- [ ] 7529.100676|Extremis Boon — verify ruling against engine: "The starting bid must be enough to keep the target into play. [ANK 20190827]" ([ANK 20190827])
+- [ ] 7530.100683|Eyes of the Beast — verify ruling against engine: "'[PRO] The maneuver is only available during the action in which Eyes of the Beast was played. [ANK 20191108]'" ([PRO], [ANK 20191108])
+- [ ] 7531.100683|Eyes of the Beast — verify ruling against engine: "'[PRO] If the action is blocked but continues after combat (eg. with {100771|Form of Mist}) and the reacting vampire blocks" ([PRO])
+- [ ] 7532.100687|Faceless Night — verify ruling against engine: "'[OBF] A minion attempting to block before it is played cannot back out. [LSJ 20081202]'" ([OBF], [LSJ 20081202])
+- [ ] 7533.100687|Faceless Night — verify ruling against engine: "'[OBF] A minion that has attempted to block but failed before it was played is not affected. [ANK 20190509] [LSJ 20020101]'" ([OBF], [ANK 20190509], [LSJ 20020101])
+- [ ] 7534.100687|Faceless Night — verify ruling against engine: "'[OBF] The aspirant blocker is locked at resolution. He can play {100518|Deflection} before that, and even attempt to" ([OBF])
+- [ ] 7535.100694|Falcon's Eye — verify ruling against engine: "'[SPI] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements" ([SPI])
+- [ ] 7536.100694|Falcon's Eye — verify ruling against engine: "'[SPI] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another" ([SPI])
+- [ ] 7537.100695|Fall of the Camarilla — verify ruling against engine: "Cards that change a vampire's sect to Camarilla can still be played, but he becomes Independent until the Fall is removed"
+- [ ] 7538.100695|Fall of the Camarilla — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence, but if a more recent"
+- [ ] 7539.100695|Fall of the Camarilla — verify ruling against engine: "Vampires with a Camarilla title lose the benefit from it until they becomre Camarilla again. They immediately yield the"
+- [ ] 7540.100695|Fall of the Camarilla — verify ruling against engine: "An "impersonator" (eg. {201456|Vlad Tepes}) can still play cards requiring Camarilla or a Camarilla title. [LSJ 20050124]" ([LSJ 20050124])
+- [ ] 7541.100696|Fall of the Sabbat — verify ruling against engine: "Cards that change a vampire's sect to Sabbat can still be played, but he becomes Independent until the Fall is removed"
+- [ ] 7542.100696|Fall of the Sabbat — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence, but if a more recent"
+- [ ] 7543.100696|Fall of the Sabbat — verify ruling against engine: "Vampires with a Sabbat title lose the benefit from it until they becomre Sabbat again. They immediately yield the title"
+- [ ] 7544.100696|Fall of the Sabbat — verify ruling against engine: "An "impersonator" (eg. {201456|Vlad Tepes}) can still play cards requiring Sabbat or a Sabbat title. [LSJ 20050124] [ANK" ([LSJ 20050124])
+- [ ] 7545.100697|False Resonance — verify ruling against engine: "'[CHI] Cannot be used to get stealth then cancel the [aus] card that provided intercept to the blocking minion. [ANK 20180201]'" ([CHI], [aus], [ANK 20180201])
+- [ ] 7546.100698|Fame — verify ruling against engine: "Paying a pool during the unlock phase can be ordered with other unlock effects by the acting Methuselah, but must be handled"
+- [ ] 7547.100699|Familial Bond — verify ruling against engine: "Cannot be played if intercept is not required (as per the rules, section 6.2.2). [ANK 20200329]" ([ANK 20200329])
+- [ ] 7548.100699|Familial Bond — verify ruling against engine: "A locked vampire cannot use the "lock to fight" effect, even if he uses a wake effect. [PIB 20121107]" ([PIB 20121107])
+- [ ] 7549.100703|Far Mastery — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7550.100704|Fast Hands — verify ruling against engine: "Cannot be used if there is no weapon to steal. [RTR 19980928]" ([RTR 19980928])
+- [ ] 7551.100705|Fast Reaction — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
+- [ ] 7552.100705|Fast Reaction — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7553.100706|Fata Amria — verify ruling against engine: "The target can burn it at unlock even if they're already unlocked, but cannot burn it if they do not unlock as normal"
+- [ ] 7554.100709|FBI Special Affairs Division — verify ruling against engine: "Does not trigger if the ally is saved by {101084|Left for Dead}. [PIB 20121028]" ([PIB 20121028])
+- [ ] 7555.100709|FBI Special Affairs Division — verify ruling against engine: "Does not trigger if the ally is considered the acting minion during the combat (eg. {101264|Nar-Sheptha}). [ANK 20180913-2]" ([ANK 20180913-2])
+- [ ] 7556.100709|FBI Special Affairs Division — verify ruling against engine: "Does trigger if the ally burns by himself at the end of combat (eg. {100661|Escaped Mental Patient}). [LSJ 20100527]" ([LSJ 20100527])
+- [ ] 7557.100710|Fear of Mekhet — verify ruling against engine: "Can be moved (not played) on a vampire in torpor. [ANK 20210109]" ([ANK 20210109])
+- [ ] 7558.100711|Fear of the Void Below — verify ruling against engine: "'[dai], [DAI] Affects the range immediately (eg. {101338|Outside the Hourglass} and {100040|Alpha Glint} could be played," ([dai], [DAI])
+- [ ] 7559.100718|Feline Saboteur — verify ruling against engine: "'[ANI][OBF] The chosen Methuselah discards, then burn 4 cards, then replace the discarded card. [ANK 20180725]'" ([ANI], [OBF], [ANK 20180725])
+- [ ] 7560.100722|Ferraille — verify ruling against engine: "Do not vote if the cost ousts you. [LSJ 20081105]" ([LSJ 20081105])
+- [ ] 7561.100723|Festivo dello Estinto — verify ruling against engine: "The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR"
+- [ ] 7562.100723|Festivo dello Estinto — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 7563.100725|Field Training — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
+- [ ] 7564.100725|Field Training — verify ruling against engine: "The acting vampire must have a superior discipline to choose from. [ANK 20180731-2]" ([ANK 20180731-2])
+- [ ] 7565.100728|Filchware's Pawn Shop — verify ruling against engine: "Cannot be used to replay a card that can be played only once in a game. [LSJ 20040518]" ([LSJ 20040518])
+- [ ] 7566.100733|Fire Dance — verify ruling against engine: "The target vampire is chosen when the action is announced. [RTR 19970425]" ([RTR 19970425])
+- [ ] 7567.100733|Fire Dance — verify ruling against engine: "The decision to skip the turn is made before the unlock phase. If the turn is not skipped, other unlock effects (eg. using"
+- [ ] 7568.100733|Fire Dance — verify ruling against engine: "One or the other condition must be met fully for it to be burned. It is not burned if the controller skips two turns and"
+- [ ] 7569.100733|Fire Dance — verify ruling against engine: "The burn pool effect is cumulative with other copies (if there are two of them, you burn 4 pool to play your turn), the"
+- [ ] 7570.100740|Flames of Insurrection — verify ruling against engine: "If two Anarchs are in combat and both go to torpor, both controllers can benefit from the effect. [ANK 20180627-2]" ([ANK 20180627-2])
+- [ ] 7571.100743|Flaming Candle — verify ruling against engine: "Is not burned if another effect make the vampire burn 1 blood upon action declaration. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7572.100743|Flaming Candle — verify ruling against engine: "If it has been equipped or played already, an effect can still "put it into play" provided it is not an "equip" action"
+- [ ] 7573.100743|Flaming Candle — verify ruling against engine: "Once in play, it can be moved (eg. {100908|Heidelberg Castle, Germany}), or equipped by another minion from the minion"
+- [ ] 7574.100745|Flash Grenade — verify ruling against engine: "If the opponent dodges, the "is locked and does not unlock as normal" effect do not apply, but it still burns. [RTR 20041202]" ([RTR 20041202])
+- [ ] 7575.100745|Flash Grenade — verify ruling against engine: "'Still burns when used if the opponent uses a "strike: combat ends" too. It does not if combat ends before strike resolution"
+- [ ] 7576.100749|Flesh of Marble — verify ruling against engine: "'[pro] Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin" ([pro])
+- [ ] 7577.100749|Flesh of Marble — verify ruling against engine: "'[PRO] The vampire preventing the damage can choose which one of the damage he does not prevent, normal or aggravated." ([PRO])
+- [ ] 7578.100750|Fleshcraft — verify ruling against engine: "The action to burn Fleshcraft suffers the -1 stealth penalty as well, so is usually at zero stealth to start (or -1 stealth"
+- [ ] 7579.100750|Fleshcraft — verify ruling against engine: "The rest of the effect applies if the damage is prevented, it does not if it is dodged. [LSJ 19990106-2]" ([LSJ 19990106-2])
+- [ ] 7580.100756|Follow the Alpha — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
+- [ ] 7581.100756|Follow the Alpha — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7582.100758|Force of Personality — verify ruling against engine: "'[PRE] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing" ([PRE], [ACTION MODIFIER])
+- [ ] 7583.100758|Force of Personality — verify ruling against engine: "'[PRE] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([PRE], [ACTION MODIFIER], [ANK 20181208])
+- [ ] 7584.100759|Force of Will — verify ruling against engine: "The damage is applied if the action reaches resolution, even if it ends before combat (eg. {101223|Mirror Walk}, {100323|Change"
+- [ ] 7585.100759|Force of Will — verify ruling against engine: "The damage is not applied if the action is canceled before resolution (eg. {101935|Tangle Atropos' Hand}, {101062|The"
+- [ ] 7586.100759|Force of Will — verify ruling against engine: "'{101179|Mask of a Thousand Faces} cannot be used to take over, since it requires an unlocked vampire and the action requires"
+- [ ] 7587.100759|Force of Will — verify ruling against engine: "Cards usable after action resolution (eg. {100788|Freak Drive}) can be played before or after the damage is taken. [LSJ"
+- [ ] 7588.100760|Forced Awakening — verify ruling against engine: "If he fails to block, the vampire only burns a blood when the action begins to resolve (successfully or not). He can pay"
+- [ ] 7589.100760|Forced Awakening — verify ruling against engine: "The vampire needs not pay a blood if he successfully blocks, even if the action continues as if unblocked after the block"
+- [ ] 7590.100760|Forced Awakening — verify ruling against engine: "Does not consider blocks made before the card was played (if the action has been continued with eg. {100771|Form of Mist})."
+- [ ] 7591.100761|Forced March — verify ruling against engine: "'[cel][for] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after" ([cel], [for])
+- [ ] 7592.100761|Forced March — verify ruling against engine: "Can be used to unlock if the action is successful, even if it has no effect due to lack of a suitable target. [LSJ 20070411]" ([LSJ 20070411])
+- [ ] 7593.100765|Foreshadowing Destruction — verify ruling against engine: "'[DOM] Can be played against a target with 10 or more pool and does not count against the limit in this case: it will" ([DOM])
+- [ ] 7594.100765|Foreshadowing Destruction — verify ruling against engine: "'[DOM] If the bleed bonus is lost during the action (eg. {100518|Deflection} to another target), it does not count against" ([DOM])
+- [ ] 7595.100766|Forest of Shadows — verify ruling against engine: "May be used anytime it is unlocked, even if it has been used previously during the same action (it must be unlocked by"
+- [ ] 7596.100778|Foul Blood — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 7597.100784|Fractured Armament — verify ruling against engine: "Cannot be used if there is no equipment to destroy. [RTR 19980928]" ([RTR 19980928])
+- [ ] 7598.100784|Fractured Armament — verify ruling against engine: "'[pot] Is not a damaging strike. [LSJ 19970225]'" ([pot], [LSJ 19970225])
+- [ ] 7599.100784|Fractured Armament — verify ruling against engine: "'[POT] Is a damaging strike. [LSJ 19970225]'" ([POT], [LSJ 19970225])
+- [ ] 7600.100785|Fragment of the Book of Nod — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [ ] 7601.100788|Freak Drive — verify ruling against engine: "'[FOR] Cannot be played if the action "failed" unless there was a successful block attempt. [RTR 20180719]'" ([FOR], [RTR 20180719])
+- [ ] 7602.100788|Freak Drive — verify ruling against engine: "'[FOR] Cannot be played if the action was "ended." [RTR 20180719]'" ([FOR], [RTR 20180719])
+- [ ] 7603.100790|Free States Rant — verify ruling against engine: "If there are insuffient targets to which to allocate all of the points allowed, then the card cannot be played. [LSJ 20010810]" ([LSJ 20010810])
+- [ ] 7604.100791|Frenzy — verify ruling against engine: "Only prevents the use of equipment after it is played - it will not cancel the effects of equipment used before it is"
+- [ ] 7605.100791|Frenzy — verify ruling against engine: "Can be played on a minion that cannot play or use presses (eg. Mukhtar Bey) and does provide the presses, the minion is"
+- [ ] 7606.100793|From a Sinking Ship — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7607.100794|Frontal Assault — verify ruling against engine: "If you play more than one, you gain and loose pool for all of them (they stack). [LSJ 20061018]" ([LSJ 20061018])
+- [ ] 7608.100798|Galaric's Legacy — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
+- [ ] 7609.100799|Gambit Accepted — verify ruling against engine: "If the controller of a Gambit in play withdraws, his or her predator gets a VP from the Gambit (the Methuselah who withdraws"
+- [ ] 7610.100801|Games of Instinct — verify ruling against engine: "The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses"
+- [ ] 7611.100802|Gang Tactics — verify ruling against engine: "If blocked, no other effect can be used to reset the range, but other pre-range effects can be played. [RTR 19970630]" ([RTR 19970630])
+- [ ] 7612.100802|Gang Tactics — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority (eg. {100103|Asanbonsam Ghoul} and {101276|Neutral"
+- [ ] 7613.100805|Gangrel Conspiracy — verify ruling against engine: "Can only be played if a Blood Hunt referendum succeeds, after votes and ballots have been cast. [LSJ 20081203-2]" ([LSJ 20081203-2])
+- [ ] 7614.100808|Gargoyle Slave — verify ruling against engine: "Does not count as a "slave" nor as a "Gargoyle" for game purposes. He is just an ally. [LSJ 20011210-4]" ([LSJ 20011210-4])
+- [ ] 7615.100809|Garibaldi-Meucci Museum — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
+- [ ] 7616.100809|Garibaldi-Meucci Museum — verify ruling against engine: "Can only retrieve cards whose requirements explicitly include Anarch (e.g. {101567|Reckless Agitation}) or Baron (e.g."
+- [ ] 7617.100810|Garrote — verify ruling against engine: "The ability to burn an opponent going to torpor is not part of the strike. It can be used if the opponent dodges the strike"
+- [ ] 7618.100812|Gather — verify ruling against engine: "Only usable to move the target vampire from your uncontrolled region to your ready region. It cannot rescue a vampire"
+- [ ] 7619.100812|Gather — verify ruling against engine: "Can be used (if unlocked) during any Methuselah's influence phase. [ANK 20240118]" ([ANK 20240118])
+- [ ] 7620.100813|Gear Up — verify ruling against engine: "'[nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]'" ([nec], [LSJ 20010627])
+- [ ] 7621.100814|Gemini's Mirror — verify ruling against engine: "Does not protect the minion's equipment, retainers, or any other cards on him. Just him and his blood. [LSJ 20031118]" ([LSJ 20031118])
+- [ ] 7622.100817|Ghoul Escort — verify ruling against engine: "Cannot be used if blocked when leaving torpor, as no combat would happen. [ANK 20181122-1]" ([ANK 20181122-1])
+- [ ] 7623.100819|Ghoul Retainer — verify ruling against engine: "The 1 Damage is not inflicted at long range. [ANK 20210929]" ([ANK 20210929])
+- [ ] 7624.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul is not the bearer of the weapon, the employer is (eg. using {100810|Garrote} does not allow the bearer to burn"
+- [ ] 7625.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul uses weapon as if making the strike, including all side-effects (eg. {102208|Zip Gun}'s damage, {102169|Weighted"
+- [ ] 7626.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul cannot play ammo cards (not even with a {101142|Magazine}), although it can benefit from ammo cards played by"
+- [ ] 7627.100820|Ghouled — verify ruling against engine: "The ally is recruited as a mortal and changed to a ghoul afterwards (eg. {101904|Sunset Strip, Hollywood} can be used"
+- [ ] 7628.100820|Ghouled — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the action succeeds, it has no effect. [ANK 20220805]" ([ANK 20220805])
+- [ ] 7629.100823|Gianna di Canneto — verify ruling against engine: "She can use her ability to burn an equipment an opponent has commited to use as a strike (eg. by using the maneuver of"
+- [ ] 7630.100823|Gianna di Canneto — verify ruling against engine: "'She cannot use her ability to inflict damage if a "Strike: combat ends" was used, or if combat ends due to first strike"
+- [ ] 7631.100824|Giant's Blood — verify ruling against engine: "Cannot target an uncontrolled vampire. [LSJ 20061109]" ([LSJ 20061109])
+- [ ] 7632.100825|Gift of Bellona — verify ruling against engine: "'[val] Can be used when fetching a weapon from another minion, even if other equipments are also retrieved. [ANK 20170326]'" ([val], [ANK 20170326])
+- [ ] 7633.100827|Gift of Proteus — verify ruling against engine: "The number of cards to put on it is announced when the action is declared, they must be in hand before drawing the replacement"
+- [ ] 7634.100827|Gift of Proteus — verify ruling against engine: "At action resolution, the number of cards declared must be put on the card. If there are less cards available (eg. {100771|Form"
+- [ ] 7635.100836|Glaser Rounds — verify ruling against engine: "Must wait until the second time a given gun is used in a given combat to play it. [RTR 19941109]" ([RTR 19941109])
+- [ ] 7636.100836|Glaser Rounds — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7637.100839|Glutton — verify ruling against engine: "Can be used to unlock a ready Ishtarri with no blood. [LSJ 19970707]" ([LSJ 19970707])
+- [ ] 7638.100840|Go Anarch — verify ruling against engine: "Is not the default action, no blood is paid to become Anarch. [ANK 20181017]" ([ANK 20181017])
+- [ ] 7639.100840|Go Anarch — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
+- [ ] 7640.100841|Goblinism — verify ruling against engine: "'[pot] The action is directed at the Methuselah controlling the location, undirected if you control it. [RBK who-may-attempt-to-block]" ([pot], [RBK who-may-attempt-to-block])
+- [ ] 7641.100843|Goodnight, Sweet Prince — verify ruling against engine: "Can be used on your own crypt. [TOM 19960419]" ([TOM 19960419])
+- [ ] 7642.100844|Goth Band — verify ruling against engine: "The counter moved to your master card by Goth Band is transformed into the type of counter normally used by the target"
+- [ ] 7643.100844|Goth Band — verify ruling against engine: "Your Goth Band cannot move a counter from a card you control. [RTR 19980707]" ([RTR 19980707])
+- [ ] 7644.100845|Govern the Unaligned — verify ruling against engine: "'[DOM] You do not reveal the target vampire. [LSJ 20010108]'" ([DOM], [LSJ 20010108])
+- [ ] 7645.100847|Gran Madre di Dio, Italy — verify ruling against engine: "Is a unique equipment while not in play. [RTR 20111202] [LSJ 20020726]" ([RTR 20111202], [LSJ 20020726])
+- [ ] 7646.100849|The Grandest Trick — verify ruling against engine: "The vampire as an ally has no "starting life" trait so {102087|Vagabond Mystic} cannot give him life. [LSJ 20011214-1]" ([LSJ 20011214-1])
+- [ ] 7647.100849|The Grandest Trick — verify ruling against engine: "If the vampire has an ability to play Discipline-requiring cards "as if" he has that Discipline ({200616|Ian Forestal},"
+- [ ] 7648.100849|The Grandest Trick — verify ruling against engine: "'{101084|Left for Dead} can be used on the vampire. [LSJ 20100527]'" ([LSJ 20100527])
+- [ ] 7649.100851|Grasp the Ghostly — verify ruling against engine: "If the equipment is burned before it runs out of pathos counters, it goes to its owner's ash heap and is not removed from"
+- [ ] 7650.100853|Great Symposium — verify ruling against engine: "Search the crypt for only one Kiasyd, not any number. [ANK 20210304]" ([ANK 20210304])
+- [ ] 7651.100853|Great Symposium — verify ruling against engine: "The search can fail, you still get to distribute 3 blood. [LSJ 20100306]" ([LSJ 20100306])
+- [ ] 7652.100855|Gregory Winter — verify ruling against engine: "Can use his action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
+- [ ] 7653.100856|Gremlins — verify ruling against engine: ""[myt] Is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"" ([myt], [LSJ 20090324])
+- [ ] 7654.100857|Grenade — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [ ] 7655.100857|Grenade — verify ruling against engine: "Does not burn nor inflict damage if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]" ([LSJ 20001127-2], [LSJ 20010806-1], [LSJ 19981006])
+- [ ] 7656.100858|Grey Thorne — verify ruling against engine: "Can play cards requiring [cel] or [pot] but not both. [ANK 20180731-1]" ([cel], [pot], [ANK 20180731-1])
+- [ ] 7657.100858|Grey Thorne — verify ruling against engine: "Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]" ([RBK allies], [ANK 20230417])
+- [ ] 7658.100861|Groundfighting — verify ruling against engine: "Can cancel cards preventing the use of equipment if the target has a weapon. [LSJ 20050221]" ([LSJ 20050221])
+- [ ] 7659.100861|Groundfighting — verify ruling against engine: "Cannot cancel maneuvering, setting the range or strikes that "cannot be dodge". [LSJ 20050221]" ([LSJ 20050221])
+- [ ] 7660.100861|Groundfighting — verify ruling against engine: "Cannot cancel a card that prevents additional strikes or removes the ability to strike completely. [LSJ 20050221]" ([LSJ 20050221])
+- [ ] 7661.100861|Groundfighting — verify ruling against engine: "Can cancel superior {101976|Thoughts Betrayed} and {101754|Shape Mastery} (when the latter is used to cancel a strike)."
+- [ ] 7662.100861|Groundfighting — verify ruling against engine: "Cannot cancel a card that destroys or steals an equipment or weapon. [LSJ 20050221]" ([LSJ 20050221])
+- [ ] 7663.100861|Groundfighting — verify ruling against engine: "Cannot cancel a card restricting the use of disciplines. [LSJ 20050221]" ([LSJ 20050221])
+- [ ] 7664.100863|Guard Dogs — verify ruling against engine: "'[ANI] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([ANI])
+- [ ] 7665.100863|Guard Dogs — verify ruling against engine: "'[ANI] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([ANI], [PRO])
+- [ ] 7666.100864|Guard Duty — verify ruling against engine: "Cannot be used to unlock if the vampire cannot attempt to block the action (eg. {100492|Daring the Dawn}). [LSJ 20010714-2]" ([LSJ 20010714-2])
+- [ ] 7667.100864|Guard Duty — verify ruling against engine: "When used to block, does not ignore the normal prey, predator or target restrictions. [ANK 20180623]" ([ANK 20180623])
+- [ ] 7668.100864|Guard Duty — verify ruling against engine: "If used to unlock, the block attempt and subsequent combat still happen if the action lacks a suitable target because"
+- [ ] 7669.100868|Guardian Vigil — verify ruling against engine: "Must be played before block is successful, but can be played after the acting Methuselah declined to add stealth. [ANK"
+- [ ] 7670.100868|Guardian Vigil — verify ruling against engine: "All effects apply for the duration of the action. They still apply if the action "continues as if unblocked" (eg. [PRO]" ([PRO])
+- [ ] 7671.100868|Guardian Vigil — verify ruling against engine: "'[aus] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([aus])
+- [ ] 7672.100869|Guide and Mentor — verify ruling against engine: "A vampire may use Guide and Mentor to search and gain a blood even if that vampire already has an archetype [PIB 20110914]" ([PIB 20110914])
+- [ ] 7673.100871|Gurchon Hall — verify ruling against engine: "You need two ready vampires to gain blood. [PIB 20130221]" ([PIB 20130221])
+- [ ] 7674.100872|Guru — verify ruling against engine: "The blood is gained after the referendum effects are applied. [LSJ 20090115-2]" ([LSJ 20090115-2])
+- [ ] 7675.100876|Hackerspace — verify ruling against engine: "A counter is added when {200076|Anarch Convert} enters play, before using his ability. If he uses his ability to make"
+- [ ] 7676.100882|Hand of Conrad — verify ruling against engine: "The minion cannot use the discipline provided if some effect prevents him to use the equipment (eg. {100585|Drawing Out"
+- [ ] 7677.100886|Harass — verify ruling against engine: "If the action is not blocked and the target has now more then 3 blood and is unlocked, the action "fizzles" (cost, if"
+- [ ] 7678.100887|Hard Case — verify ruling against engine: "The block needs to be successful, so the blocking minion is locked. [ANK 20190708]" ([ANK 20190708])
+- [ ] 7679.100892|Hatchling — verify ruling against engine: "The created vampire is not unique. [LSJ 20100221]" ([LSJ 20100221])
+- [ ] 7680.100893|Haunt — verify ruling against engine: "'[NEC] The action is directed at the Methuselah controlling the location, undirected if you control it. [RBK who-may-attempt-to-block]" ([NEC], [RBK who-may-attempt-to-block])
+- [ ] 7681.100896|Haven Hunting — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
+- [ ] 7682.100896|Haven Hunting — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7683.100899|Hay Ride — verify ruling against engine: "Must be played after combat if the action is blocked [RTR 19980623]" ([RTR 19980623])
+- [ ] 7684.100899|Hay Ride — verify ruling against engine: "Ignores all "do not replace" clauses and special replacement effects on cards played from it. [LSJ 20081126]" ([LSJ 20081126])
+- [ ] 7685.100900|Haymaker — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7686.100901|Healing Touch — verify ruling against engine: "'[OBE] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([OBE], [ANK 20181017])
+- [ ] 7687.100907|Heaven's Gate — verify ruling against engine: ""[obe], [OBE] Forbids any combat with the ally afterwards. Cards that would start a new combat cannot be played (eg. {101507|Psyche!},\" ([obe], [OBE])
+- [ ] 7688.100907|Heaven's Gate — verify ruling against engine: "'[obe], [OBE] Can be played before another replacement effect triggers (eg. {100331|Charigger, The Axe}), depending on" ([obe], [OBE])
+- [ ] 7689.100908|Heidelberg Castle, Germany — verify ruling against engine: "'May not be locked "in response" to an effect: all effects are instantaneous except for actions and certain combat effects."
+- [ ] 7690.100908|Heidelberg Castle, Germany — verify ruling against engine: "Cannot be used to put a card on a vampire who is prohibited to have it (eg. an equipment on {200424|Enkidu, The Noah})."
+- [ ] 7691.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used before damage is inflicted after action resolution (eg. {100759|Force of Will}, {100492|Daring the Dawn}):"
+- [ ] 7692.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used after a diablerie or an {100004|Abactor} resolution and before the Blood Hunt: the Blood Hunt is part"
+- [ ] 7693.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Can be used to move more blood than the target can hold: the excess goes to the blood bank. [ANK 20170804]'" ([ANK 20170804])
+- [ ] 7694.100908|Heidelberg Castle, Germany — verify ruling against engine: "Can be used between two actions during another Methuselah's turn. [ANK 20210608]" ([ANK 20210608])
+- [ ] 7695.100909|Helicopter — verify ruling against engine: "If directly put (and not equipped) on the vampire, it is not locked (eg. using {100038|Alastor}). [LSJ 20090415] [LSJ" ([LSJ 20090415])
+- [ ] 7696.100909|Helicopter — verify ruling against engine: "It comes locked if it is equipped, even in an non-standard fashion (eg. {101143|Magic of the Smith}). [LSJ 20100119]" ([LSJ 20100119])
+- [ ] 7697.100910|Hell-for-Leather — verify ruling against engine: "'[cel] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]'" ([cel], [LSJ 20001206], [ANK 20211124])
+- [ ] 7698.100912|Herald of Topheth — verify ruling against engine: "Can use {100334|Charming Lobby} to call a referendum "as a vampire". [RTR 20020501]" ([RTR 20020501])
+- [ ] 7699.100913|Heroic Might — verify ruling against engine: "The strikes it provides are Potence [pot] strikes (eg. they benefit from {100971|Increased Strength}). [LSJ 20081120-2]" ([pot], [LSJ 20081120-2])
+- [ ] 7700.100916|Hidden Lurker — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
+- [ ] 7701.100916|Hidden Lurker — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7702.100916|Hidden Lurker — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [ ] 7703.100916|Hidden Lurker — verify ruling against engine: "Cannot be used to enter combat with a vampire on his way to torpor. [LSJ 20100604-1]" ([LSJ 20100604-1])
+- [ ] 7704.100918|Hidden Strength — verify ruling against engine: "The 'X' in card text refers to the cost of the card. [LSJ 19970224]" ([LSJ 19970224])
+- [ ] 7705.100918|Hidden Strength — verify ruling against engine: "Prevents up to X+1 damage, it can prevent less (X can be higher than strictly needed). [RTR 20041202] [PIB 20121202]" ([RTR 20041202], [PIB 20121202])
+- [ ] 7706.100918|Hidden Strength — verify ruling against engine: "Cannot be used if there is no damage to prevent (X cannot be negative). [LSJ 20001114] [LSJ 20030121]" ([LSJ 20001114], [LSJ 20030121])
+- [ ] 7707.100919|Hide — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
+- [ ] 7708.100919|Hide — verify ruling against engine: "'[REACTION] Modifiers and reactions that can be used at the end/after an action can still be used afterwards. [LSJ 20041022]" ([REACTION], [LSJ 20041022])
+- [ ] 7709.100919|Hide — verify ruling against engine: "'[REACTION] The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20180719] [ANK" ([REACTION], [RTR 20180719])
+- [ ] 7710.100919|Hide — verify ruling against engine: "'[ACTION MODIFIER] [1 CONVICTION] Effects that are used "as the action is announced" must be used before playing "regular"" ([ACTION MODIFIER], [1 CONVICTION])
+- [ ] 7711.100920|Hide the Heart — verify ruling against engine: "'[val] An ally has life, not blood, he cannot pay. [LSJ 20050216] [ANK 20190701]'" ([val], [LSJ 20050216], [ANK 20190701])
+- [ ] 7712.100920|Hide the Heart — verify ruling against engine: "'[VAL] To reduce a bleed against another Methuselah, you need to be unlocked. [RBK wording-templates] [ANK 20230817]'" ([VAL], [RBK wording-templates], [ANK 20230817])
+- [ ] 7713.100921|Hide the Mind — verify ruling against engine: "Cannot be used to cancel a card that could be played with [aus] but has not been (eg. {100066|Anesthetic Touch} played" ([aus])
+- [ ] 7714.100924|High Aye — verify ruling against engine: "The discard effect happens after action resolution (and all combats, if any). [LSJ 20060426]" ([LSJ 20060426])
+- [ ] 7715.100925|High Ground — verify ruling against engine: "When setting the range for the round, no other effect can be used to reset the range. Skip the determine range step this"
+- [ ] 7716.100927|High Orun — verify ruling against engine: "Applies to the current action card, if any. [LSJ 20091002]" ([LSJ 20091002])
+- [ ] 7717.100927|High Orun — verify ruling against engine: "The burn option cannot be used if control a Laibon with three Orun, even if they are in torpor. [ANK 20240610]" ([ANK 20240610])
+- [ ] 7718.100935|Horrid Reality — verify ruling against engine: "If no weapon can be found, the cost is still paid. [TOM 19951212-1]" ([TOM 19951212-1])
+- [ ] 7719.100935|Horrid Reality — verify ruling against engine: "If the weapon retrieved has requirements that the vampire does not meet, then it is burned. [RTR 20010711]" ([RTR 20010711])
+- [ ] 7720.100935|Horrid Reality — verify ruling against engine: "The weapon is burned or returned to the library if it is still in play, even if it is not on the minion anymore (eg. {101655|Rowan"
+- [ ] 7721.100937|Horseshoes — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
+- [ ] 7722.100938|Hospital Food — verify ruling against engine: "The action is successful even if no blood is gained. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 7723.100939|Hostile Takeover — verify ruling against engine: "The bidding is conducted in an open format, similar to a referendum. The player who played the card conducts the auction."
+- [ ] 7724.100939|Hostile Takeover — verify ruling against engine: "A Methuselah must be able to pay for their bid. Since the controller pays a reduce cost, they can bid up to twice their"
+- [ ] 7725.100944|Hunger Moon — verify ruling against engine: "If the vampire gains no blood from their hunt, it's not successful, so Hunger Moon's effect does not apply. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 7726.100947|I am Legion — verify ruling against engine: "'[DAI][OBF] Can be used to gain a pool after a successful action, without cancelling an [aus] card. [LSJ 20100902-2]'" ([DAI], [OBF], [aus], [LSJ 20100902-2])
+- [ ] 7727.100949|Ignore the Searing Flames — verify ruling against engine: "'[DAI] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([DAI], [LSJ 20010627], [LSJ 20010629])
+- [ ] 7728.100950|Igoli's Loyalty — verify ruling against engine: "The acting Methuselah participates, and a Methuselah can pass as many times as they want. If only the acting Methuselah"
+- [ ] 7729.100951|Illegal Search and Seizure — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a"
+- [ ] 7730.100951|Illegal Search and Seizure — verify ruling against engine: "Cost modifications that are not limited to cards "played" are considered before checking for card cost. [ANK 20181215]" ([ANK 20181215])
+- [ ] 7731.100954|Illusions of the Kindred — verify ruling against engine: "If the combat continues nonetheless (eg. {101950|Telepathic Tracking}), the card has no effect (no crypt card is drawn,"
+- [ ] 7732.100954|Illusions of the Kindred — verify ruling against engine: "Queues a combat. No other combat can be queued afterwards (eg. {101507|Psyche!} cannot be used). [LSJ 19971003]" ([LSJ 19971003])
+- [ ] 7733.100954|Illusions of the Kindred — verify ruling against engine: "Cannot be used if there is already another combat queued. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7734.100954|Illusions of the Kindred — verify ruling against engine: "If the illusionary vampire does not enter combat, then they are removed from the game at the end of the current action."
+- [ ] 7735.100954|Illusions of the Kindred — verify ruling against engine: "If the illusionary vampire is burned in combat (aggravated damage or blood hunt referendum after an {100043|Amaranth}),"
+- [ ] 7736.100954|Illusions of the Kindred — verify ruling against engine: "Even if they have the same name as a vampire in play, the illusionary vampire is considered different for all purposes"
+- [ ] 7737.100954|Illusions of the Kindred — verify ruling against engine: "If the illusionary vampire has a title, they can use the votes (eg. in a Blood Hunt referendum) even if there is another"
+- [ ] 7738.100954|Illusions of the Kindred — verify ruling against engine: "If the card drawn is an imbued, the imbued would briefly come into play, become incapacitated, and then be removed from"
+- [ ] 7739.100954|Illusions of the Kindred — verify ruling against engine: "If the vampire playing it goes to torpor (eg. {101338|Outside the Hourglass}), the new combat still occurs. [ANK 20180104]" ([ANK 20180104])
+- [ ] 7740.100954|Illusions of the Kindred — verify ruling against engine: "The effect is resolved fully (including the blood gain) before resolving other effects tied to the illusionary vampire"
+- [ ] 7741.100956|Ilomba — verify ruling against engine: "His effect applies to each point of damage. (eg. if 3 damage is done to him, the minion it is on burns 3). [ANK 20180525]" ([ANK 20180525])
+- [ ] 7742.100956|Ilomba — verify ruling against engine: "If damage is done simultaneously to Ilomba and its owner, the controller chooses the order of resolution. [LSJ 20090617-2]" ([LSJ 20090617-2])
+- [ ] 7743.100957|Immaculate Vitae — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 7744.100959|Immortal Grapple — verify ruling against engine: "If a minion is committed to a strike other than a hand strike (e.g. used a maneuver from a gun), then he gets no strike."
+- [ ] 7745.100959|Immortal Grapple — verify ruling against engine: "Is still considered played if it is canceled as it is played (eg. {100333|Charismatic Aura}). A second one cannot be played"
+- [ ] 7746.100962|Imposing Phantasm — verify ruling against engine: "The opposing minion get their blood back even if they changed controller. [ANK 20220525]" ([ANK 20220525])
+- [ ] 7747.100964|Improvised Flamethrower — verify ruling against engine: "If any ranged damage is inflicted at long range, even if it is prevented or ignored, the Flamethrower will burn and inflict"
+- [ ] 7748.100964|Improvised Flamethrower — verify ruling against engine: "When range was set to long (e.g. {101276|Neutral Guard}, {101816|Sniper Rifle}), or the range default is long (e.g. [dai]{100711|Fear" ([dai])
+- [ ] 7749.100965|Improvised Tactics — verify ruling against engine: "'[pot] Is a strike that requires Potence, so would be enhanced by {100971|Increased Strength}. [LSJ 20030611]'" ([pot], [LSJ 20030611])
+- [ ] 7750.100966|Impundulu — verify ruling against engine: "Can use his action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
+- [ ] 7751.100966|Impundulu — verify ruling against engine: "If he uses his ability to steal blood or life from one of his controller's minions, the action is undirected. [ANK 20180917]" ([ANK 20180917])
+- [ ] 7752.100968|Inbase Discotek, Frankfurt — verify ruling against engine: "The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR"
+- [ ] 7753.100968|Inbase Discotek, Frankfurt — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 7754.100969|Inceptor — verify ruling against engine: "The cards can be played using the inferior version of the discipline. [LSJ 20090508]" ([LSJ 20090508])
+- [ ] 7755.100971|Increased Strength — verify ruling against engine: "The additional damage is the same type as the strike's damage. [RTR 19970630]" ([RTR 19970630])
+- [ ] 7756.100972|Incriminating Videotape — verify ruling against engine: "The target is chosen when the card is played, and does not change. If stolen, the chosen minion is unable to block the"
+- [ ] 7757.100972|Incriminating Videotape — verify ruling against engine: "If it is not equipped but merely put into play (eg. {100038|Alastor}), no minion is chosen. One is if it is equipped (eg."
+- [ ] 7758.100975|Infamous Insurgent — verify ruling against engine: "It does not require an anarch so it cannot be played on vampires that can fake requirements for you (eg. {200955|Mata"
+- [ ] 7759.100977|Infection — verify ruling against engine: "'[THA] Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]'" ([THA], [RTR 20030519])
+- [ ] 7760.100978|Infernal Familiar — verify ruling against engine: "No counter is added if the vampire uses another game effect (eg. {200616|Ian Forestal}, another {100978|Infernal Familiar})"
+- [ ] 7761.100978|Infernal Familiar — verify ruling against engine: "A counter is added if the card is canceled as it is played (eg. {100545|Direct Intervention}). [LSJ 20000424]" ([LSJ 20000424])
+- [ ] 7762.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] The card you discard need not be one of the cards that you just drew. [TOM 19950924]'" ([CEL], [TOM 19950924])
+- [ ] 7763.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] If canceled as it is played, its effect is not applied and only one card is drawn as a replacement. [LSJ 20021022]'" ([CEL], [LSJ 20021022])
+- [ ] 7764.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] Once successfully played, if a subsequent combat card played by this minion gets canceled as it is played, an additional" ([CEL])
+- [ ] 7765.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] If an effect would force you to replace more than 1 card (e.g. {201057|Nicomedes}, {100217|Blood Weakens}), replace" ([CEL])
+- [ ] 7766.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] Effects that make you discard (eg. {201057|Nicomedes}) are subject to Infernal Pursuit. [ANK 20180925-1]'" ([CEL], [ANK 20180925-1])
+- [ ] 7767.100980|Infernal Pursuit — verify ruling against engine: "'[CEL] When played multiple times, each time you replace a card, draw all additional cards at once then discard down to" ([CEL])
+- [ ] 7768.100989|Inscription — verify ruling against engine: "The vampire receiving the card need not meet any of the requirements of the card to receive the Inscription, but must"
+- [ ] 7769.100989|Inscription — verify ruling against engine: "If the card put on it has any "Do not replace" effect, it is ignored both when Inscription is played and when it is burned"
+- [ ] 7770.100989|Inscription — verify ruling against engine: "When burned, the card put on it is not considered to be played normally (if it is an action modifier or reaction the vampire"
+- [ ] 7771.100989|Inscription — verify ruling against engine: "The card inscribed with Inscription can only be used when the card could be played (an inscribed {101664|Rutor's Hand}"
+- [ ] 7772.100989|Inscription — verify ruling against engine: "The vampire playing Inscription need not meet any of the requirements, other than the [tha]Blood Sorcery needed to play" ([tha])
+- [ ] 7773.100992|Inspire Greatness — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [ ] 7774.100992|Inspire Greatness — verify ruling against engine: "Can be played by a locked vampire. [LSJ 19980210]" ([LSJ 19980210])
+- [ ] 7775.100992|Inspire Greatness — verify ruling against engine: "Multiple copies can be played by different minions on the same action. [ANK 20200515]" ([ANK 20200515])
+- [ ] 7776.100992|Inspire Greatness — verify ruling against engine: "Effects, modifiers and reaction to modify stealth or intercept can be plated afterwards. [ANK 20210926]" ([ANK 20210926])
+- [ ] 7777.100994|Instantaneous Transformation — verify ruling against engine: "'[CEL][PRO] Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]'" ([CEL], [PRO], [LSJ 20070411])
+- [ ] 7778.100995|Instinctive Reaction — verify ruling against engine: "'[ANI] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([ANI])
+- [ ] 7779.100995|Instinctive Reaction — verify ruling against engine: "'[ANI] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([ANI], [PRO])
+- [ ] 7780.100998|Internal Recursion — verify ruling against engine: "Is played before the combat begins. [LSJ 20020204]" ([LSJ 20020204])
+- [ ] 7781.100998|Internal Recursion — verify ruling against engine: "'[pre] The blocking vampire do not unlock if the vampire uses another effect to end combat as a strike. [RTR 20020501]'" ([pre], [RTR 20020501])
+- [ ] 7782.101000|Into the Fire — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]" ([LSJ 20100811])
+- [ ] 7783.101000|Into the Fire — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
+- [ ] 7784.101005|Invoke Poison Glands — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7785.101009|Iron Heart — verify ruling against engine: "Cannot be used to cancel a card that could be played with [pre] (or [dom]) but has not been (eg. {102124|Virtuosa} play" ([pre], [dom])
+- [ ] 7786.101013|Island of Yiaros — verify ruling against engine: "Provides no additional strength to a Priscus for his ballots. [RTR 19970630]" ([RTR 19970630])
+- [ ] 7787.101019|Jake Washington — verify ruling against engine: "Is not an ally in the ash heap (eg. {100388|Compel the Spirit} cannot be played on him). [LSJ 20071014] [LSJ 20020115]" ([LSJ 20071014], [LSJ 20020115])
+- [ ] 7788.101019|Jake Washington — verify ruling against engine: "His "starting life amount" is 1 ({102087|Vagabond Mystic} cannot give hime more life). [LSJ 20030520-2]" ([LSJ 20030520-2])
+- [ ] 7789.101020|Jar of Skin Eaters — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [ ] 7790.101020|Jar of Skin Eaters — verify ruling against engine: "Using the Jar action does not force the minion to strike with it if he is blocked. [LSJ 19971215]" ([LSJ 19971215])
+- [ ] 7791.101020|Jar of Skin Eaters — verify ruling against engine: "'{100819|Ghoul Retainer} is not the bearer so he can use the Jar even if it has no counter on it. [ANK 20171003]'" ([ANK 20171003])
+- [ ] 7792.101020|Jar of Skin Eaters — verify ruling against engine: "'When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat"
+- [ ] 7793.101021|Jar the Soul — verify ruling against engine: "'Does not damage vampires: an empty vampire will simply attempt to burn blood and fail. [TOM 19951212-2]'" ([TOM 19951212-2])
+- [ ] 7794.101021|Jar the Soul — verify ruling against engine: ""[SER] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([SER])
+- [ ] 7795.101026|Journal of Hrorsh — verify ruling against engine: "Equipping it does not put a counter on it [LSJ 20100207-2]" ([LSJ 20100207-2])
+- [ ] 7796.101026|Journal of Hrorsh — verify ruling against engine: "If multiple copies of the card are in play, one must pay for each of them (they stack). [ANK 20200703-4]" ([ANK 20200703-4])
+- [ ] 7797.101026|Journal of Hrorsh — verify ruling against engine: "The effect must be applied during the unlock phase, but other effects can be applied before. If an effect applied before"
+- [ ] 7798.101031|Justicar Retribution — verify ruling against engine: "Counts the bleed amount that each vampire would have when attempting to bleed his prey. [RTR 19980623]" ([RTR 19980623])
+- [ ] 7799.101035|Kaymakli Fragment — verify ruling against engine: "'Does not make the vampire Sabbat nor infernal: it merely gives the option to such vampires. [PIB 20150809]'" ([PIB 20150809])
+- [ ] 7800.101036|Kaymakli Nightmares — verify ruling against engine: "'"Any crypt cards" means all of them. [LSJ 20080229]'" ([LSJ 20080229])
+- [ ] 7801.101039|Kerrie — verify ruling against engine: "The damage done from the ranged strike is damage from the weapon, so it can be modified by effects that modify melee weapon"
+- [ ] 7802.101040|Kevlar Vest — verify ruling against engine: "Can be used to prevent the damage from two separated gun strikes doing one damage each. [LSJ 20081210]" ([LSJ 20081210])
+- [ ] 7803.101041|Keystone Kine — verify ruling against engine: "'[obf] The ally is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]'" ([obf], [ANK 20240706], [LSJ 20080608])
+- [ ] 7804.101041|Keystone Kine — verify ruling against engine: "'[obf] This counts as a Ⓓ action burning the ally (eg. for trophies). [LSJ 20080608]'" ([obf], [LSJ 20080608])
+- [ ] 7805.101041|Keystone Kine — verify ruling against engine: "'[obf] The cost of an imbued is their starting life (cost to influence). Note this is not a cost to recruit (see {101053|Kindred" ([obf])
+- [ ] 7806.101041|Keystone Kine — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7807.101046|Khazar's Diary (Endless Night) — verify ruling against engine: "Wraiths minions can act the turn they are put into play. [LSJ 20080426]" ([LSJ 20080426])
+- [ ] 7808.101046|Khazar's Diary (Endless Night) — verify ruling against engine: "Minions put into play by the Diary go back to their owner's ash heap when burned. They do not count has allies burned"
+- [ ] 7809.101048|Khobar Towers, Al-Khubar — verify ruling against engine: "If used on an ally with a cost of X, X pool are gained. The value of X is the one set when the ally was recruited . [ANK"
+- [ ] 7810.101048|Khobar Towers, Al-Khubar — verify ruling against engine: "The effect is ordered as the acting Methuselah wishes during his unlock phase (eg. can be used on {101293|Nocturn} before"
+- [ ] 7811.101049|Kindred Coercion — verify ruling against engine: "'[dom] Can force a vampire who has not voted yet to keep abstaining. [RTR 19991001]'" ([dom], [RTR 19991001])
+- [ ] 7812.101049|Kindred Coercion — verify ruling against engine: "'[DOM] Playable on an abstaining vampire: it does not force them to vote, but restricts their choice if they do. [RTR" ([DOM])
+- [ ] 7813.101051|Kindred Manipulation — verify ruling against engine: "'Playable on an abstaining vampire: it does not force them to vote, but restricts their choice if they do. [RTR 19991001]" ([RTR 19991001])
+- [ ] 7814.101053|Kindred Segregation — verify ruling against engine: "Only requires the pool cost to be paid in order to keep the ally. Allies with blood costs can be kept by paying 0 pool."
+- [ ] 7815.101053|Kindred Segregation — verify ruling against engine: "Can be called even if there are no allies in play. [RTR 20010711]" ([RTR 20010711])
+- [ ] 7816.101053|Kindred Segregation — verify ruling against engine: "One can decide to burn an ally with no pool cost (not paying zero). [ANK 20190724]" ([ANK 20190724])
+- [ ] 7817.101053|Kindred Segregation — verify ruling against engine: "Imbued can be kept by paying 0 pool, as they have a "pool cost to recruit" of zero. [LSJ 20060409]" ([LSJ 20060409])
+- [ ] 7818.101054|Kindred Society Games — verify ruling against engine: "If a vampire has two copies of Kindred Society Games, each copy exerts its own effect. Unlocking the vampire normally"
+- [ ] 7819.101056|Kine Resources Contested — verify ruling against engine: "Cannot allocate 4 points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
+- [ ] 7820.101057|King of the Mountain — verify ruling against engine: "'[FOR] Damage dealt to the opponent is environmental. [RTR 19970630] [LSJ 19970801]'" ([FOR], [RTR 19970630], [LSJ 19970801])
+- [ ] 7821.101062|The Kiss of Ra — verify ruling against engine: "When used by an acting vampire in torpor, there is no opportunity to diablerize the acting vampire, as the action is ended"
+- [ ] 7822.101062|The Kiss of Ra — verify ruling against engine: "The action has not reached resolution, it is effectively canceled. The same vampire can undertake the same action again,"
+- [ ] 7823.101062|The Kiss of Ra — verify ruling against engine: "The action was still taken (eg. counts against {100645|Enkil Cog} or [OBF] {102097|Veil the Legions}). [ANK 20210124]" ([OBF], [ANK 20210124])
+- [ ] 7824.101066|Kraken's Kiss — verify ruling against engine: "Does not count the damage inflicted before the card was played. [LSJ 20010610]" ([LSJ 20010610])
+- [ ] 7825.101066|Kraken's Kiss — verify ruling against engine: "'[VIC] The strike to steal 2 blood can be used on a minion with less than 2 blood or life. [RTR 20010711]'" ([VIC], [RTR 20010711])
+- [ ] 7826.101072|Lapse — verify ruling against engine: "'[TEM] The opponent cannot play or use the maneuver from a strike (eg. {100001|.44 Magnum}, {101982|Thrown Gate}), since" ([TEM])
+- [ ] 7827.101074|Last Stand — verify ruling against engine: "When an oust occurs, effects (eg. {101388|Perfectionist}) and Action Modifiers (eg. {100788|Freak Drive}) can be played"
+- [ ] 7828.101074|Last Stand — verify ruling against engine: "When an oust occurs, the current minion phase ends (eg. {201393|Tupdog} burns). [LSJ 20090731]" ([LSJ 20090731])
+- [ ] 7829.101074|Last Stand — verify ruling against engine: "'When an oust occurs, there is no discard phase: the new turns begins immediately (eg. {102079|The Unmasking} is not replaced)."
+- [ ] 7830.101075|Lay Low — verify ruling against engine: "The anarch can return to play when it again has blood >= capacity on it at the end of its Methuselah's influence phase."
+- [ ] 7831.101075|Lay Low — verify ruling against engine: "The anarch will remember all effects that had been applied to him, just as contested vampires do. This includes gained"
+- [ ] 7832.101075|Lay Low — verify ruling against engine: "'"for the rest of the game" effects pointing at the anarch from other sources will resume if and when the vampire comes"
+- [ ] 7833.101075|Lay Low — verify ruling against engine: ""\"breaking any temporary control effects\" means the anarch is placed in his last permanent controller's uncontrolled\"
+- [ ] 7834.101075|Lay Low — verify ruling against engine: "If the vampire is permanently controlled by a Methuselah other than his owner, it goes to that Methuselah uncontrolled"
+- [ ] 7835.101077|Lead Fist — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7836.101078|Leadership Vacuum — verify ruling against engine: "The votes include bonus votes from cards or ability (eg. {200448|Eze, The Demon Prince}, {101091|Legendary Vampire}) but"
+- [ ] 7837.101078|Leadership Vacuum — verify ruling against engine: "Priscus ballots are not taken into account. [ANK 20211009] [LSJ 20041025]" ([ANK 20211009], [LSJ 20041025])
+- [ ] 7838.101078|Leadership Vacuum — verify ruling against engine: "Changing the numbers on counters on the card does not change the X value (eg. {100844|Goth Band}). [ANK 20221024]" ([ANK 20221024])
+- [ ] 7839.101080|Learjet — verify ruling against engine: "If a card played by the minion with Learjet has a delayed replacement, the additional card is drawn when the replacement"
+- [ ] 7840.101080|Learjet — verify ruling against engine: "The additional replacement is optionnal, you get to see the normal replacement before you decide to draw the additional"
+- [ ] 7841.101083|Leech — verify ruling against engine: "Can target a vampire with no blood [RTR 20010711]" ([RTR 20010711])
+- [ ] 7842.101084|Left for Dead — verify ruling against engine: "Effects to begin a new combat cannot be used on the Left for Dead ally as he is not ready. [LSJ 20020509]" ([LSJ 20020509])
+- [ ] 7843.101085|Legacy — verify ruling against engine: "The burn option can be used if all your unmerged advanced vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [ ] 7844.101087|Legacy of Pander — verify ruling against engine: "Multiple copies in play give only 1 vote in total to non-titled Panders. [LSJ 20010819] [PIB 20130723]" ([LSJ 20010819], [PIB 20130723])
+- [ ] 7845.101088|Legacy of Power — verify ruling against engine: "May be used if one of your vampires is in combat with an ally. In this case, your vampire goes into torpor and the ally"
+- [ ] 7846.101088|Legacy of Power — verify ruling against engine: "Is played during combat. [ANK 20200109]" ([ANK 20200109])
+- [ ] 7847.101088|Legacy of Power — verify ruling against engine: "If the combat continues or a new combat begins (eg. {101507|Psyche!}), the vampires do not go into torpor. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7848.101090|Legend of the Leopard — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7849.101091|Legendary Vampire — verify ruling against engine: "'Cannot be used on a vampire who merged last turn: merging is not entering play. [LSJ 20030519-2]'" ([LSJ 20030519-2])
+- [ ] 7850.101095|Lesser Boon — verify ruling against engine: "Effects that depend on the successful block do not see the block as successful. [RTR 20080808]" ([RTR 20080808])
+- [ ] 7851.101098|Leverage — verify ruling against engine: "A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]" ([LSJ 20100218], [RTR 20180511-2])
+- [ ] 7852.101100|Libertas — verify ruling against engine: "The additional cost does not apply once the minion has failed to block, so it does not apply to the cost of the action"
+- [ ] 7853.101103|Life Boon — verify ruling against engine: "If a player is saved more than once by Life Boon, the various Boons reserve a series of victory points, rather than competing"
+- [ ] 7854.101103|Life Boon — verify ruling against engine: "If a player has gone to negative pool, or has to pay more than he has, the Life Boon player must give her enough pool"
+- [ ] 7855.101103|Life Boon — verify ruling against engine: "If the target receives half of a victory point, then the Methuselah who played the Boon receives that half. The Boon is"
+- [ ] 7856.101103|Life Boon — verify ruling against engine: "If the effect ousting the target simultaneously ousts the target's prey (eg. {101056|Kine Resources Contested}), the victory"
+- [ ] 7857.101103|Life Boon — verify ruling against engine: "If you played a Life Boon on your predator, you will not get the VP when you are ousted.  (Reversal of RTR 19990712) [RTR"
+- [ ] 7858.101110|The Line — verify ruling against engine: "Can reduce the cost in blood (not in pool) of any action (ally, retainer, equipment, political). [ANK 20181007]" ([ANK 20181007])
+- [ ] 7859.101110|The Line — verify ruling against engine: "Cannot be used by an ally acting "as a vampire". [ANK 20200605]" ([ANK 20200605])
+- [ ] 7860.101112|Liquidation — verify ruling against engine: "Is not playable if you have less than 7 cards in your library. [LSJ 20070901]" ([LSJ 20070901])
+- [ ] 7861.101114|Living Manse — verify ruling against engine: "An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ"
+- [ ] 7862.101114|Living Manse — verify ruling against engine: "May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]" ([RTR 19960112])
+- [ ] 7863.101118|Lock — verify ruling against engine: "Once in play, applies to an action if any one of its targets would be enough to enable his effect. [LSJ 20080809-2] [RTR" ([LSJ 20080809-2])
+- [ ] 7864.101119|Loki's Gift — verify ruling against engine: "'[PRO] The blood burned is not affected by effects modifying the hunt amount (eg. {200131|Ariadne}). [ANK 20220809]'" ([PRO], [ANK 20220809])
+- [ ] 7865.101121|Loner — verify ruling against engine: "Only considers the minions controlled during the influence phase. It does not care if minions you no longer control acted"
+- [ ] 7866.101123|Lord of Serenity — verify ruling against engine: "'[for] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([for], [ANK 20181017])
+- [ ] 7867.101124|Loss — verify ruling against engine: ""[qui] Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]"" ([qui], [LSJ 20090324])
+- [ ] 7868.101126|Lost in Translation — verify ruling against engine: "Must be played before action resolution, ie. before any modifier or reaction played "as the action/bleed would be successful""
+- [ ] 7869.101126|Lost in Translation — verify ruling against engine: "'Can be played when failing to block because of stealth: it is still declining to block. [ANK 20211003]'" ([ANK 20211003])
+- [ ] 7870.101127|The Louvre, Paris — verify ruling against engine: "Can be used at any time, even between two actions, during another Methuselah's turn. [ANK 20210608]" ([ANK 20210608])
+- [ ] 7871.101128|Loving Agony — verify ruling against engine: "'[ani] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([ani], [TOM 19960225])
+- [ ] 7872.101128|Loving Agony — verify ruling against engine: "'[val] [VAL] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]'" ([val], [VAL], [RTR 19970630], [LSJ 19990723])
+- [ ] 7873.101128|Loving Agony — verify ruling against engine: "'[val] [VAL] If the combat continues or a new combat begins, no damage is done. The vampire can still burn 1 blood to" ([val], [VAL])
+- [ ] 7874.101128|Loving Agony — verify ruling against engine: "'[val] [VAL] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [PIB 20130319]'" ([val], [VAL], [LSJ 19980526], [RTR 20041202], [PIB 20130319])
+- [ ] 7875.101128|Loving Agony — verify ruling against engine: "'[VAL] The blood to unlock can be paid until the end of combat, including after other effects that are played at the end" ([VAL])
+- [ ] 7876.101131|Lucky Blow — verify ruling against engine: "You cannot use another strike card as the hand strike for Lucky Blow. [LSJ 20010627]" ([LSJ 20010627])
+- [ ] 7877.101132|Lunatic Eruption — verify ruling against engine: "The mandatory attack action must be taken before any non-mandatory actions. [LSJ 20001127]" ([LSJ 20001127])
+- [ ] 7878.101132|Lunatic Eruption — verify ruling against engine: "If the minion it is on has entered combat and unlocks, he is free to take any other action. [LSJ 20090226] [ANK 20200227]" ([LSJ 20090226], [ANK 20200227])
+- [ ] 7879.101132|Lunatic Eruption — verify ruling against engine: "If a minion has two of those, he is stuck and cannot act. [LSJ 20041103]" ([LSJ 20041103])
+- [ ] 7880.101132|Lunatic Eruption — verify ruling against engine: "The action to burn it is directed at the Methuselah who controls the minion it is on. It is undirected if it is yourself."
+- [ ] 7881.101134|Lure of the Serpent — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7882.101136|Maabara — verify ruling against engine: "All other players can see which card is selected from the ash heap. [ANK 20200523]" ([ANK 20200523])
+- [ ] 7883.101137|Machine Blitz — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a"
+- [ ] 7884.101137|Machine Blitz — verify ruling against engine: "The "current damage" amount is set when Machine Blitz is announced. [LSJ 19970224]" ([LSJ 19970224])
+- [ ] 7885.101137|Machine Blitz — verify ruling against engine: "'Does not count as using the weapon: no restriction nor side-effect apply (eg. {100233|Bomb} is not burned, {101685|Sawed-Off"
+- [ ] 7886.101137|Machine Blitz — verify ruling against engine: "Does not inflict aggravated damage if the target weapon does. [LSJ 20010806-1]" ([LSJ 20010806-1])
+- [ ] 7887.101139|Madness Network — verify ruling against engine: "Malkavians do not have to be ready to take an action via the Network. (i.e. a Malkavian in torpor could attempt to Leave"
+- [ ] 7888.101139|Madness Network — verify ruling against engine: "A non-Malkavian cannot use {101179|Mask of a Thousand Faces} to assume the action of a Malkavian on someone else's turn."
+- [ ] 7889.101139|Madness Network — verify ruling against engine: "If a Malkavian has no blood, he may declare an action during another Methuselah's turn but, if he does, that action must"
+- [ ] 7890.101139|Madness Network — verify ruling against engine: "Any locked Malkavian on the table can use a wake effect to attempt to block the action to burn the Madness Network. [LSJ"
+- [ ] 7891.101141|Madrigal — verify ruling against engine: ""[MEL] Will have no effect if the vampire who played it abstains, even if he is forced to abstain. The effect operates\" ([MEL])
+- [ ] 7892.101141|Madrigal — verify ruling against engine: "'[MEL] When used as an action modifier, the acting vampire gains one blood if he does not abstain, as he can only vote" ([MEL])
+- [ ] 7893.101143|Magic of the Smith — verify ruling against engine: "The equipment need not be declared, it is chosen upon resolution. [RBK search]" ([RBK search])
+- [ ] 7894.101143|Magic of the Smith — verify ruling against engine: "Can fetch an equipment that is a location when in play. [LSJ 19971001-2]" ([LSJ 19971001-2])
+- [ ] 7895.101144|Majesty — verify ruling against engine: "'[PRE] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]'" ([PRE], [RTR 20020501])
+- [ ] 7896.101145|Major Boon — verify ruling against engine: "Only modifiers and reactions that can be played "when the action/bleed would be successful" can be played after Major"
+- [ ] 7897.101145|Major Boon — verify ruling against engine: "Cannot be played in succession. The loss from the play of a Major Boon is due to a card effect, not a bleed. So a second"
+- [ ] 7898.101145|Major Boon — verify ruling against engine: "Multiple Major Boons in play cannot be burned on the same bleed action - after the first is burned, "you" are no longer"
+- [ ] 7899.101146|Make an Example — verify ruling against engine: "Can be used by a locked vampire. [PIB 20150720] [RTR 19941109]" ([PIB 20150720], [RTR 19941109])
+- [ ] 7900.101146|Make an Example — verify ruling against engine: "Cannot be used by a vampire in torpor. [PIB 20150720] [RTR 19970306]" ([PIB 20150720], [RTR 19970306])
+- [ ] 7901.101150|Malkavian Dementia — verify ruling against engine: "The effect ends at the start of the next unlock phase, before unlocking or deciding on contests. This cannot be ordered"
+- [ ] 7902.101150|Malkavian Dementia — verify ruling against engine: "It makes no difference if the target changes clan afterwards. [ANK 20221208-2]" ([ANK 20221208-2])
+- [ ] 7903.101156|Malkavian Rider Clause — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
+- [ ] 7904.101158|Malkavian Time Auction — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7905.101158|Malkavian Time Auction — verify ruling against engine: "Bidding continues until noone wants to bid. You do not participate in the bid. [LSJ 20030604]" ([LSJ 20030604])
+- [ ] 7906.101158|Malkavian Time Auction — verify ruling against engine: "If an equipment, retainer or location on a minion changes controller, the new controller chooses a new target they control"
+- [ ] 7907.101159|Malleable Visage — verify ruling against engine: "Does not change the acting minion (for purposes of the "No Repeat Actions" rule, among other things) and may be played"
+- [ ] 7908.101159|Malleable Visage — verify ruling against engine: "Requires a ready, unlocked vampire. [RTR 20010711]" ([RTR 20010711])
+- [ ] 7909.101160|Manstopper Rounds — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7910.101169|Marked Path — verify ruling against engine: "If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire is not"
+- [ ] 7911.101174|Martinelli's Ring — verify ruling against engine: "The bearer cannot use [ser] or [dem] cards on themselves (eg. {101251|Mummify}). [LSJ 20080212]" ([ser], [dem], [LSJ 20080212])
+- [ ] 7912.101175|Martyr's Resilience — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
+- [ ] 7913.101175|Martyr's Resilience — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
+- [ ] 7914.101175|Martyr's Resilience — verify ruling against engine: "'[AUS][FOR] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {201407|Una}). The card" ([AUS], [FOR])
+- [ ] 7915.101179|Mask of a Thousand Faces — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [ ] 7916.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to take over an action granted by an equipment the masked minion has, even if the masking vampire also"
+- [ ] 7917.101179|Mask of a Thousand Faces — verify ruling against engine: "The action remains the same. All action modifiers remain in effect, but inherent modifiers (a minion's inherent +1 bleed"
+- [ ] 7918.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to mask an action if the masking vampire is not capable of taking that action, nor if any effect (modifier,"
+- [ ] 7919.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used after the action is blocked and before the block resolution (eg. {102104|Venenation} can be played both before"
+- [ ] 7920.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used after blocks are declined if the masked minion was benefiting from an effect that made him unblockable, even"
+- [ ] 7921.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to take over an action requiring a locked minion like {100759|Force of Will}, since Mask requires an unlocked"
+- [ ] 7922.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used during the resolution of an action, like during a referendum or during combat. [LSJ 19980825]" ([LSJ 19980825])
+- [ ] 7923.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used to take over a mandatory action that was not mandatory for the masker, but that he could perform (eg. a hunt)."
+- [ ] 7924.101179|Mask of a Thousand Faces — verify ruling against engine: "A minion attempting to block before is still attempting to block after. [LSJ 19990106]" ([LSJ 19990106])
+- [ ] 7925.101179|Mask of a Thousand Faces — verify ruling against engine: "The masking vampire can play a modifier already played by the masked minion. He cannot use a limited effect (ie. bleed"
+- [ ] 7926.101179|Mask of a Thousand Faces — verify ruling against engine: "Multiple copies can be played by different vampires on the same action. [ANK 20200515]" ([ANK 20200515])
+- [ ] 7927.101180|Masochism — verify ruling against engine: "'[FOR] The additional counter is added after the presses are handled. It is added if the round ends prematurely and conditions" ([FOR])
+- [ ] 7928.101183|Masquerade Endangered — verify ruling against engine: "Multiple copies may be played by different Methuselahs after a single action, but all would be burned during the vampire's"
+- [ ] 7929.101183|Masquerade Endangered — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 7930.101184|Masquerade Enforcement — verify ruling against engine: "Does not affect merging (base with advanced vampire cards). [LSJ 20030527]" ([LSJ 20030527])
+- [ ] 7931.101185|Mass Reality — verify ruling against engine: "Multiple copies stack their bonuses. [LSJ 20020904]" ([LSJ 20020904])
+- [ ] 7932.101192|The Meddling of Semsith — verify ruling against engine: "Stays in play and still reduces your handsize when the target is ousted. [LSJ 20021008]" ([LSJ 20021008])
+- [ ] 7933.101192|The Meddling of Semsith — verify ruling against engine: "Is removed from play and its effect cancelled if the Methuselah who played it is ousted. [LSJ 20021008]" ([LSJ 20021008])
+- [ ] 7934.101192|The Meddling of Semsith — verify ruling against engine: "The "do not replace" effect stacks with whatever "do not replace" clause the card itself has, so that the longest one"
+- [ ] 7935.101192|The Meddling of Semsith — verify ruling against engine: "Cards that are not replaced count against the hand size (eg. successive combats against {101545|Raptor} stack the non-replaced"
+- [ ] 7936.101195|Melange — verify ruling against engine: "Once in play, must be burned when attempting a bleed, before its resolution (eg. {100085|Archon Investigation} can be"
+- [ ] 7937.101195|Melange — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]" ([ANK 20220805])
+- [ ] 7938.101196|Meld with the Land — verify ruling against engine: "'[vic] The unlock effect occurs when the strike resolves, before the combat ends. [RTR 19970630] [RTR 20020501]'" ([vic], [RTR 19970630], [RTR 20020501])
+- [ ] 7939.101196|Meld with the Land — verify ruling against engine: "'[vic] The opponent still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501] [LSJ 20030717]'" ([vic], [RTR 20020501], [LSJ 20030717])
+- [ ] 7940.101200|Memory's Fading Glimpse — verify ruling against engine: "Any cards on the target minion are burned. [SFC 19960919]" ([SFC 19960919])
+- [ ] 7941.101201|Mental Maze — verify ruling against engine: "Can be played if the requirement was met at the time of block, even if an older slave replaced the acting vampire since."
+- [ ] 7942.101204|Mercy for the Weak — verify ruling against engine: "The blood gain takes place after the end of combat. [RTR 19970630]" ([RTR 19970630])
+- [ ] 7943.101204|Mercy for the Weak — verify ruling against engine: "The blood is not gained if an effect continues the combat or begins a new combat. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7944.101205|Mesmerize — verify ruling against engine: "Cannot be used if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
+- [ ] 7945.101214|Mind of the Wilds — verify ruling against engine: "'The blocking minion is prohibited to strike: combat ends for the duration of the action (during any round of any combat)."
+- [ ] 7946.101215|Puppet Master — verify ruling against engine: "'[DOM] Can be played on a locked vampire. [PIB 20150412]'" ([DOM], [PIB 20150412])
+- [ ] 7947.101217|Minion Tap — verify ruling against engine: "Pay the cost (if any, eg. {101711|Secure Haven} or {102121|Villein} on the target) at the same time you gain pool from"
+- [ ] 7948.101217|Minion Tap — verify ruling against engine: "If the target has less blood at resolution than the amount announced, you take what you can. [LSJ 20100216]" ([LSJ 20100216])
+- [ ] 7949.101218|Ministry — verify ruling against engine: "The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The"
+- [ ] 7950.101219|Minor Boon — verify ruling against engine: "A bleed from this vampire cannot be redirected to you either. [PIB 20130711]" ([PIB 20130711])
+- [ ] 7951.101219|Minor Boon — verify ruling against engine: "Is played after the combat ends, keeping the vampire out of torpor. [RTR 19950509-2]" ([RTR 19950509-2])
+- [ ] 7952.101220|Minor Curse — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
+- [ ] 7953.101223|Mirror Walk — verify ruling against engine: ""[THA] The would be blocker is locked even if he benefits from an effect that prevents him to lock when he blocks. He\" ([THA])
+- [ ] 7954.101223|Mirror Walk — verify ruling against engine: "'[THA] If the action is blocked and it was leaving torpor, the blocker does not get an opportunity to diablerize. [PIB" ([THA])
+- [ ] 7955.101230|Mob Rule — verify ruling against engine: "Each Methuselah must decide how much blood to burn for it during the resolution. It does not give an ability for the rest"
+- [ ] 7956.101232|Mokolé Blood — verify ruling against engine: "If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]" ([ANK 20221028], [LSJ 20090428-1])
+- [ ] 7957.101232|Mokolé Blood — verify ruling against engine: "If it is not equipped but merely put into play (eg. {100038|Alastor}), it does not get cards. It does is if it is equipped"
+- [ ] 7958.101235|Molotov Cocktail — verify ruling against engine: "'If the opponent strikes: combat ends, this strike is not resolved and the Cocktail is not put on this minion, even if"
+- [ ] 7959.101236|Momentary Delay — verify ruling against engine: "Can be used if a Slave locked to enter combat instead of the blocking minion, if the other conditions are met. [ANK 20200114]" ([ANK 20200114])
+- [ ] 7960.101236|Momentary Delay — verify ruling against engine: "Is played after resolution, but still during the action. Cards and effects that played "after resolution" (eg. {100788|Freak"
+- [ ] 7961.101240|Monocle of Clarity — verify ruling against engine: "The answer must be "yes" or "no", to the best of the player's knowledge. [LSJ 20021122-4]" ([LSJ 20021122-4])
+- [ ] 7962.101240|Monocle of Clarity — verify ruling against engine: "The owner and target Methuselah have to agree on the meanings of the terms of the question (eg. "bounce" card). In case"
+- [ ] 7963.101240|Monocle of Clarity — verify ruling against engine: "The answer may be inexact when pertaining to an unverifiable element, such as the deck's content. A judge cannot be called"
+- [ ] 7964.101240|Monocle of Clarity — verify ruling against engine: "The owner must indicate that they are using the Monocle to ask the question, by whatever method passes for such an indication."
+- [ ] 7965.101240|Monocle of Clarity — verify ruling against engine: "You can ask a question about multiple things using conjunctions, as long as the question as a whole can be answered by"
+- [ ] 7966.101241|Monomancy — verify ruling against engine: "The card is not put on the target vampire if he or she uses another effect than Monomancy to end combat. [RTR 20020501]" ([RTR 20020501])
+- [ ] 7967.101242|Monster — verify ruling against engine: "Is used after combat effectively ends and can be order against other cards and effects played after combat (eg. {101503|Provision"
+- [ ] 7968.101244|Morphean Blow — verify ruling against engine: "'[val] If the combat continues or a new combat begins, the card is not put on the opposing minion, he can act and block." ([val])
+- [ ] 7969.101244|Morphean Blow — verify ruling against engine: "'[val] If the strike is dodged, the card is not put on the opposing minion. [RTR 20041202]'" ([val], [RTR 20041202])
+- [ ] 7970.101245|Mouthpiece — verify ruling against engine: "'[DOM] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([DOM], [LSJ 19990425])
+- [ ] 7971.101245|Mouthpiece — verify ruling against engine: "'[DOM] Can be played by a locked vampire. [LSJ 19980210]'" ([DOM], [LSJ 19980210])
+- [ ] 7972.101245|Mouthpiece — verify ruling against engine: "'[DOM] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([DOM], [ANK 20200515])
+- [ ] 7973.101245|Mouthpiece — verify ruling against engine: "'[DOM] Cannot be used to let the target play a [dom] action card. [LSJ 20100527]'" ([DOM], [dom], [LSJ 20100527])
+- [ ] 7974.101248|Mozambique Allure — verify ruling against engine: "Cannot be played if the vampire is Laibon and your crypt is empty. [LSJ 20070411-2] [RTR 20000501]" ([LSJ 20070411-2], [RTR 20000501])
+- [ ] 7975.101251|Mummify — verify ruling against engine: "The unlock effect takes place before the end of combat. The rest of the effect takes place after the end of combat. [RTR"
+- [ ] 7976.101251|Mummify — verify ruling against engine: "If combat continues or a new combat begins, the vampire unlocks but does not go to torpor. [RTR 20020501] [LSJ 20020505]" ([RTR 20020501], [LSJ 20020505])
+- [ ] 7977.101254|Murder of Crows — verify ruling against engine: "Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]" ([ANK 20200203-2], [LSJ 20060515])
+- [ ] 7978.101258|Mustajib — verify ruling against engine: "The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]" ([LSJ 20070322])
+- [ ] 7979.101261|Mylan Horseed — verify ruling against engine: "His action to unlock is undirected if the target is a vampire controlled by it's controller, directed otherwise. [PIB"
+- [ ] 7980.101263|The Name Forgotten — verify ruling against engine: "Each Methuselah must find as many copies of the vampire as possible when searching. [LSJ 20050611]" ([LSJ 20050611])
+- [ ] 7981.101264|Nar-Sheptha — verify ruling against engine: "If burned in combat, her effect ceases immediately and the acting minion returns to normal for the rest of the combat."
+- [ ] 7982.101264|Nar-Sheptha — verify ruling against engine: "Supersedes previous effects that changed the acting minion for the combat (eg. {100515|Deep Song}). [ANK 20211022]" ([ANK 20211022])
+- [ ] 7983.101264|Nar-Sheptha — verify ruling against engine: "If combat ends and a new combat start (eg. [CEL] {101507|Psyche!}), the opponent redraws and discard again. [LSJ 20030530]" ([CEL], [LSJ 20030530])
+- [ ] 7984.101268|Necrosis — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 7985.101268|Necrosis — verify ruling against engine: "'[THN] If the strike is dodged, environmental damage is not applied. [ANK 20200517]'" ([THN], [ANK 20200517])
+- [ ] 7986.101268|Necrosis — verify ruling against engine: "'[THN] The environmental damage is not strike damage (eg. {101942|Target Vitals} does not add to the environmental damage)." ([THN])
+- [ ] 7987.101272|Nephandus — verify ruling against engine: "His life total can exceed his starting life capacity (it is the case for all allies). [ANK 20171109]" ([ANK 20171109])
+- [ ] 7988.101272|Nephandus — verify ruling against engine: "Damage reduction applies to damage done outside of or after combat if it comes from a strike (eg. {100307|Catatonic Fear})."
+- [ ] 7989.101272|Nephandus — verify ruling against engine: "Damage reduction does not apply to environmental damage (eg. {100301|Carrion Crows}). [PIB 20111017] [LSJ 20010626]" ([PIB 20111017], [LSJ 20010626])
+- [ ] 7990.101272|Nephandus — verify ruling against engine: "Damage reduction applies to unpreventable damage. [LSJ 20100519]" ([LSJ 20100519])
+- [ ] 7991.101272|Nephandus — verify ruling against engine: "Additional damage provided by Aim cards are not reduced separately. [LSJ 20091123-2]" ([LSJ 20091123-2])
+- [ ] 7992.101272|Nephandus — verify ruling against engine: "Damage done by a weapon is reduced if it is wielded by the opposing minion. [LSJ 20091123-2]" ([LSJ 20091123-2])
+- [ ] 7993.101275|Netwar — verify ruling against engine: "'[aus] If another Methuselah is the target, he must declare whether he attempts or declines to block before Netwar can" ([aus])
+- [ ] 7994.101276|Neutral Guard — verify ruling against engine: "No other effect can be used to reset the range, but other pre-range effects can be played. [RTR 19970630] [ANK 20180720]" ([RTR 19970630], [ANK 20180720])
+- [ ] 7995.101276|Neutral Guard — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority (eg. {101858|Squirrel Balance} and {100103|Asanbonsam"
+- [ ] 7996.101279|The New Inquisition — verify ruling against engine: "When a vampire goes to torpor, the card is replaced before any other effect (eg. before losing pool to {100698|Fame})."
+- [ ] 7997.101280|New Management — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 7998.101280|New Management — verify ruling against engine: "Can be used on one of your own location. [LSJ 20080803-2]" ([LSJ 20080803-2])
+- [ ] 7999.101285|Nightmares upon Nightmares — verify ruling against engine: "You can handle the effect by locking an already locked minion, then use his Infernal trait to unlock them. [ANK 20210322-2]" ([ANK 20210322-2])
+- [ ] 8000.101285|Nightmares upon Nightmares — verify ruling against engine: "Mortal allies are not affected, and vampires with capacity above the number of Gehenna cards in play are not affected."
+- [ ] 8001.101285|Nightmares upon Nightmares — verify ruling against engine: "The effect only triggers once each unlock phase. Any minions put into play after the effect is resolved are unaffected"
+- [ ] 8002.101287|Nightstick — verify ruling against engine: "The prevent is effective at long range <REVERSAL> [ANK 20260522]" ([ANK 20260522])
+- [ ] 8003.101290|No Confidence — verify ruling against engine: "Is not a card requiring an Anarch. [LSJ 20080812]" ([LSJ 20080812])
+- [ ] 8004.101290|No Confidence — verify ruling against engine: "'"loses the benefit" means he gets no vote, is not considered titled, and yields the title immediately if it would contest."
+- [ ] 8005.101291|No Secrets From the Magaji — verify ruling against engine: "It still burns if a block is attempted and then an effect prevents the block (eg. {100492|Daring the Dawn}, {101505|Psalm"
+- [ ] 8006.101291|No Secrets From the Magaji — verify ruling against engine: "It does not provide the ability to play reaction cards while locked (this is not a wake). [LSJ 20070208]" ([LSJ 20070208])
+- [ ] 8007.101295|Nod — verify ruling against engine: "Choose for each equipment which minion will receive it, then transfer all the equipment accordingly. [ANK 20190617-1]" ([ANK 20190617-1])
+- [ ] 8008.101297|Nosferatu Bestial — verify ruling against engine: "When employing an retainer whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
+- [ ] 8009.101302|Nosferatu Putrescence — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
+- [ ] 8010.101302|Nosferatu Putrescence — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
+- [ ] 8011.101305|NRA PAC — verify ruling against engine: "Does not affect equip actions performed prior to its arrival in play. [LSJ 20061218]" ([LSJ 20061218])
+- [ ] 8012.101305|NRA PAC — verify ruling against engine: "The minions who performed an equip action when it was in play unlock at the end of turn regardless of whether NRA PAC"
+- [ ] 8013.101306|NSA Trio — verify ruling against engine: "Only applies once each turn for the first eligible combat. [LSJ 20050215]" ([LSJ 20050215])
+- [ ] 8014.101309|Obedience — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709]" ([LSJ 20070709])
+- [ ] 8015.101309|Obedience — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
+- [ ] 8016.101309|Obedience — verify ruling against engine: "'Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion"
+- [ ] 8017.101309|Obedience — verify ruling against engine: "Actions provided by cards in play are not the same if the card is not the same, even if the cards have the same name."
+- [ ] 8018.101309|Obedience — verify ruling against engine: "Can be played by an unlocked older vampire to avoid a new combat queued after a preceding combat, if the opponent is still"
+- [ ] 8019.101309|Obedience — verify ruling against engine: "Cannot be played if the opponent is not the acting vampire, for example if a slave took his place. [ANK 20171212]" ([ANK 20171212])
+- [ ] 8020.101315|Of Noble Blood — verify ruling against engine: "Is a directed action if a vampire controlled by another Methuselah is chosen. [ANK 20190606]" ([ANK 20190606])
+- [ ] 8021.101317|Ohoyo Hopoksia (Bastet) — verify ruling against engine: "If her ability is used when a minion blocks an action, the blocking minion still locks for the block. [ANK 20200714]" ([ANK 20200714])
+- [ ] 8022.101322|Open Dossier — verify ruling against engine: "Does not give the ability to play reaction cards as if unlocked. [LSJ 20080605]" ([LSJ 20080605])
+- [ ] 8023.101322|Open Dossier — verify ruling against engine: "The block attempt only applies to one block attempt (the +2 intercept remains for the entire action). If the action later"
+- [ ] 8024.101325|Ophidian Gaze — verify ruling against engine: "'[SER][PRE] Can be used to cancel an action modifier player "after the action/referendum is successful" (eg. {102131|Voter" ([SER], [PRE])
+- [ ] 8025.101330|Orgy of Blood — verify ruling against engine: "Can be used by a vampire going to torpor or about to be burned. [LSJ 20100721]" ([LSJ 20100721])
+- [ ] 8026.101331|Orun — verify ruling against engine: "A vampire with multiple Oruns will only burn one if he successfully bleeds for more than 2. [LSJ 20090603]" ([LSJ 20090603])
+- [ ] 8027.101331|Orun — verify ruling against engine: "The capacity bonus stacks (2 per Orun), the votes do not (1 per 3 Oruns altogether). [LSJ 20051204] [LSJ 20060407] [LSJ" ([LSJ 20051204], [LSJ 20060407])
+- [ ] 8028.101331|Orun — verify ruling against engine: "The capacity bonus applies to cards played before the Orun was played (eg. {100079|Aranthebes, The Immortal}). [LSJ 20051110]" ([LSJ 20051110])
+- [ ] 8029.101331|Orun — verify ruling against engine: "The effects do not apply if the vampire is not Laibon. [ANK 20221208]" ([ANK 20221208])
+- [ ] 8030.101331|Orun — verify ruling against engine: "If the Laibon performs a Ⓓ action to enter combat, they burn one Orun only after combat. [ANK 20240809]" ([ANK 20240809])
+- [ ] 8031.101333|Ossian — verify ruling against engine: "His life total can exceed his starting life capacity (it is the case for all allies). [ANK 20171109]" ([ANK 20171109])
+- [ ] 8032.101333|Ossian — verify ruling against engine: "The life is gained after the presses are handled. It is gained if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [ ] 8033.101333|Ossian — verify ruling against engine: "The Auspex [aus] special applies to whatever the current action is, not just to his special enter combat action. [LSJ" ([aus])
+- [ ] 8034.101333|Ossian — verify ruling against engine: "If Auspex [aus] was used to block him, the blocker can use an effect to set the range, but not a {101816|Sniper Rifle}" ([aus])
+- [ ] 8035.101333|Ossian — verify ruling against engine: "If no Auspex [aus] was used previously, an Auspex [aus] strike can be used (eg. {100333|Charismatic Aura}). [ANK 20210614]" ([aus], [aus], [ANK 20210614])
+- [ ] 8036.101334|Oubliette — verify ruling against engine: "'[OBT] If the combat continues or a new combat begins, no blood is burned. [RTR 20020501]'" ([OBT], [RTR 20020501])
+- [ ] 8037.101334|Oubliette — verify ruling against engine: "'[OBT] If the strike is dodged, no blood is burned. [LSJ 19980526] [RTR 20041202]'" ([OBT], [LSJ 19980526], [RTR 20041202])
+- [ ] 8038.101334|Oubliette — verify ruling against engine: "'[OBT] Does not inflict damage (eg. does not benefit from {101942|Target Vitals}). [LSJ 20080226]'" ([OBT], [LSJ 20080226])
+- [ ] 8039.101336|Out of the Frying Pan — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]" ([LSJ 20100811])
+- [ ] 8040.101336|Out of the Frying Pan — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
+- [ ] 8041.101338|Outside the Hourglass — verify ruling against engine: "The damage is inflicted by the minion (not environmental). [PIB 20120426]" ([PIB 20120426])
+- [ ] 8042.101338|Outside the Hourglass — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. {100954|Illusions of the Kindred}) [ANK 20180104] [LSJ" ([ANK 20180104])
+- [ ] 8043.101342|Pack Alpha — verify ruling against engine: "Cost reductions apply. [RTR 20070707] [ANK 20230824]" ([RTR 20070707], [ANK 20230824])
+- [ ] 8044.101348|Panacea — verify ruling against engine: "'[aus] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {200587|Helena (ADV)}). The" ([aus])
+- [ ] 8045.101349|Pandora's Whisper — verify ruling against engine: "The card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
+- [ ] 8046.101353|Parity Shift — verify ruling against engine: "The pool awarded can be used to play {101103|Life Boon} to save the target from an oust. [LSJ 20100527]" ([LSJ 20100527])
+- [ ] 8047.101353|Parity Shift — verify ruling against engine: "If the target has less than 3 pool when referendum passes, the Methuselah calling the referendum chooses how to distribute"
+- [ ] 8048.101353|Parity Shift — verify ruling against engine: "Changes in pool during the referendum (after terms are chosen) do not affect the outcome. [LSJ 20041004]" ([LSJ 20041004])
+- [ ] 8049.101353|Parity Shift — verify ruling against engine: "Can only be used when the vampire its on is in combat himself. [ANK 20221021]" ([ANK 20221021])
+- [ ] 8050.101360|Path of Death and the Soul — verify ruling against engine: "You cannot choose a Discipline card that all your vampires already have at superior. [LSJ 20031209]" ([LSJ 20031209])
+- [ ] 8051.101360|Path of Death and the Soul — verify ruling against engine: "If you fail to find a Discipline card, you still get the blood. [LSJ 20031209]" ([LSJ 20031209])
+- [ ] 8052.101380|Peace Treaty — verify ruling against engine: "Only requires that the pool cost be paid in order to keep the weapon. Blood costs, if any, need not be repaid to keep"
+- [ ] 8053.101380|Peace Treaty — verify ruling against engine: "Can be called even if there are no weapons in play. [RTR 20010711]" ([RTR 20010711])
+- [ ] 8054.101380|Peace Treaty — verify ruling against engine: "One can decide to burn a weapon with no pool cost (not paying zero). [ANK 20190724]" ([ANK 20190724])
+- [ ] 8055.101385|Père Lachaise, France — verify ruling against engine: "The vampire retrieved need only be in your ash heap. It does not have to be a vampire that you had first controlled. [LSJ"
+- [ ] 8056.101385|Père Lachaise, France — verify ruling against engine: "The crypt card on it is out of play and should be face down. [LSJ 20040812]" ([LSJ 20040812])
+- [ ] 8057.101386|Perfect Clarity — verify ruling against engine: "Does prevent bleed redirection (eg. {100518|Deflection}). [LSJ 20010621] [LSJ 20010830]" ([LSJ 20010621], [LSJ 20010830])
+- [ ] 8058.101388|Perfectionist — verify ruling against engine: "'No blood can be gained if a reaction card is played and canceled as it is played: it has still been played. [LSJ 20070330]'" ([LSJ 20070330])
+- [ ] 8059.101388|Perfectionist — verify ruling against engine: "Cards and effects that can be played "after resolution" can be played after the gain blood effect. [ANK 20190113]" ([ANK 20190113])
+- [ ] 8060.101388|Perfectionist — verify ruling against engine: "The blood can be gained if the action is unblocked even if it has no effect (due to lack of a suitable target, for example)."
+- [ ] 8061.101392|Persistent Echo — verify ruling against engine: "A vampire can use any effect on the stored card, if they otherwise fulfill its requirements (e.g. [chi] on {101397|Phantom" ([chi])
+- [ ] 8062.101395|Personal Scourge — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
+- [ ] 8063.101395|Personal Scourge — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
+- [ ] 8064.101398|Phased Motion Detector — verify ruling against engine: "Can provide intercept only once during each action. [RBK wording-templates] [ANK 20230116]" ([RBK wording-templates], [ANK 20230116])
+- [ ] 8065.101398|Phased Motion Detector — verify ruling against engine: "Grants intercept even if the bearer is not blocking yet. [LSJ 20100329]" ([LSJ 20100329])
+- [ ] 8066.101401|Piper — verify ruling against engine: "When used to recruit an ally, the ally cannot act this turn. [RBK recruit-ally]" ([RBK recruit-ally])
+- [ ] 8067.101401|Piper — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to"
+- [ ] 8068.101405|Pocket Out of Time — verify ruling against engine: "'[TEM] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]'" ([TEM], [RTR 20020501])
+- [ ] 8069.101405|Pocket Out of Time — verify ruling against engine: "'[TEM] Cannot be used to start a new combat if the opponent is not ready. [ANK 20220429]'" ([TEM], [ANK 20220429])
+- [ ] 8070.101406|Poison Pill — verify ruling against engine: "Any decrease in pool (burning, paying, ...) is considered "losing pool". [ANK 20180719-2]" ([ANK 20180719-2])
+- [ ] 8071.101406|Poison Pill — verify ruling against engine: "Gaining pool does not count as a negative loss. If the effects of the referendum results in both gain and loss (eg. {100064|Ancient"
+- [ ] 8072.101416|Political Seizure — verify ruling against engine: "If you yield the Political Seizure, the location it was contesting does not come into play under your control. [LSJ 19980223]" ([LSJ 19980223])
+- [ ] 8073.101418|Political Struggle — verify ruling against engine: "The acting vampire gains X votes if the vampire with this card is burned, no matter how that vampire is burned. [LSJ 19990119]" ([LSJ 19990119])
+- [ ] 8074.101418|Political Struggle — verify ruling against engine: "If the victim is burned by diablerie, the votes gained from Political Struggle are gained before the blood hunt referendum."
+- [ ] 8075.101418|Political Struggle — verify ruling against engine: "The votes include bonus votes from cards or ability (eg. {200448|Eze, The Demon Prince}, {101091|Legendary Vampire}) but"
+- [ ] 8076.101418|Political Struggle — verify ruling against engine: "Priscus ballots are not taken into account. [ANK 20211009] [LSJ 20041025]" ([ANK 20211009], [LSJ 20041025])
+- [ ] 8077.101420|Port Authority — verify ruling against engine: "'The cards are replaced before unlocking cards: other unlock effects cannot be ordered before. [ANK 20200629-2] [LSJ 20091208]'" ([ANK 20200629-2], [LSJ 20091208])
+- [ ] 8078.101422|The Portrait — verify ruling against engine: "If the revealed vampire is between 7 and 10 capacity and the acting vampire has bled this turn already, he simply unlocks"
+- [ ] 8079.101423|Possession — verify ruling against engine: "Any continuous effect having been applied to the vampire before is lost when they go in the ash heap. [LSJ 20040726]" ([LSJ 20040726])
+- [ ] 8080.101425|Potio Martyrium — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [ ] 8081.101425|Potio Martyrium — verify ruling against engine: "The damage is done during combat, the opponent can use combat cards to prevent it. [LSJ 20100205]" ([LSJ 20100205])
+- [ ] 8082.101425|Potio Martyrium — verify ruling against engine: "The damage does not depend on range. [ANK 20181024]" ([ANK 20181024])
+- [ ] 8083.101426|Pounce — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 8084.101426|Pounce — verify ruling against engine: "Damage done to the striking minion is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [ ] 8085.101426|Pounce — verify ruling against engine: "Minions can (uselessly) gain additional strikes even if they cannot strike. [LSJ 19970814-2]" ([LSJ 19970814-2])
+- [ ] 8086.101426|Pounce — verify ruling against engine: "If used with First Strike (e.g. Shadow Feint) it prevents the opponents normal non-dodge non-combat ends strike from resolving"
+- [ ] 8087.101429|Power of One — verify ruling against engine: "'[pre] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([pre], [ANK 20171023], [RTR 19941109])
+- [ ] 8088.101429|Power of One — verify ruling against engine: "'[pot] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([pot], [LSJ 20100218], [RTR 20180511-2])
+- [ ] 8089.101430|Power Structure — verify ruling against engine: "Cannot be used during a Blood Hunt referendum, since there is no political action. [ANK 20190606-2]" ([ANK 20190606-2])
+- [ ] 8090.101430|Power Structure — verify ruling against engine: "'{100347|Church of the Order of St. Blaise} may be used to add a counter to it before it burns if it has zero counters."
+- [ ] 8091.101430|Power Structure — verify ruling against engine: "Blood moved to it by a Ventrue action comes from the Ventrue. [LSJ 19970414]" ([LSJ 19970414])
+- [ ] 8092.101430|Power Structure — verify ruling against engine: "The action to move blood to this card is considered to be an action requiring Ventrue. [LSJ 20080604]" ([LSJ 20080604])
+- [ ] 8093.101430|Power Structure — verify ruling against engine: "A card requiring a Baron (eg. {101324|Open War}) is a card requiring an Anarch. [LSJ 20050128] [LSJ 20080603]" ([LSJ 20050128], [LSJ 20080603])
+- [ ] 8094.101430|Power Structure — verify ruling against engine: "The action to steal the blood from your powerbase cannot be attempted by your own vampires. [RTR 19980928]" ([RTR 19980928])
+- [ ] 8095.101430|Power Structure — verify ruling against engine: "Takes into account effects that change who is considered the acting vampire in combat (eg.{100515|Deep Song}). [ANK 20230814]" ([ANK 20230814])
+- [ ] 8096.101430|Power Structure — verify ruling against engine: "The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]" ([ANK 20221102])
+- [ ] 8097.101475|Precognition — verify ruling against engine: "'[AUS] The damage prevention can only be used if the block is successful, and only in the resulting (block-induced) combat." ([AUS])
+- [ ] 8098.101475|Precognition — verify ruling against engine: "'[AUS] The prevention does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010819-2]'" ([AUS], [CEL], [LSJ 20010819-2])
+- [ ] 8099.101475|Precognition — verify ruling against engine: "'[AUS] The prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of" ([AUS], [PRO])
+- [ ] 8100.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Any directed action that ends up burning an ally counts as a directed action burning an ally" ([abo], [ACTION MODIFIER])
+- [ ] 8101.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing" ([abo], [ACTION MODIFIER])
+- [ ] 8102.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([abo], [ACTION MODIFIER], [ANK 20181208])
+- [ ] 8103.101481|Pressing Flesh — verify ruling against engine: "Can be used on an Imbued, it comes back as a zombie ally and is not an Imbued anymore. It has no Creed and cannot use"
+- [ ] 8104.101481|Pressing Flesh — verify ruling against engine: "A card burned while representing something else (eg. an ally raised by {101046|Khazar's Diary (Endless Night)}) is not"
+- [ ] 8105.101482|Preternatural Evasion — verify ruling against engine: "'[CEL] The blood is burned when playing the card. [ANK 20200703-2]'" ([CEL], [ANK 20200703-2])
+- [ ] 8106.101485|Primal Instincts — verify ruling against engine: "If the strike is canceled, the rest of the effect is also canceled. [RTR 20040501]" ([RTR 20040501])
+- [ ] 8107.101486|Principia Discordia — verify ruling against engine: "'[qui] can target a vampire with no blood. [RTR 20010711]'" ([qui], [RTR 20010711])
+- [ ] 8108.101486|Principia Discordia — verify ruling against engine: "'[ser] can target a vampire with no blood.[RTR 20010711]'" ([ser], [RTR 20010711])
+- [ ] 8109.101486|Principia Discordia — verify ruling against engine: ""[aus] is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"" ([aus], [LSJ 20090324])
+- [ ] 8110.101487|Priority Contract — verify ruling against engine: "Can be burned to get 3 pool when a minion leaves the ready region because his controller is ousted. [ANK 20180129-2]" ([ANK 20180129-2])
+- [ ] 8111.101493|Projectile — verify ruling against engine: "A minion who maneuvers with a gun may still use Projectile to shoot with that gun as his initial strike that round. [LSJ"
+- [ ] 8112.101493|Projectile — verify ruling against engine: "Cannot be used to strike with a weapon whose strike isn't ranged. [LSJ 20050224-3]" ([LSJ 20050224-3])
+- [ ] 8113.101500|Protected Resources — verify ruling against engine: "All cards which modify the bleed amount are applied before Protected Resources's effect. [TOM 19960413]" ([TOM 19960413])
+- [ ] 8114.101500|Protected Resources — verify ruling against engine: "'Does not alter the bleed amount: it merely limits the maximum amount of pool the target of the bleed burns for the successful"
+- [ ] 8115.101500|Protected Resources — verify ruling against engine: "If you perform a bleed action that resolves as a bleed for 0, you don't burn your Protected Resources. [LSJ 20030701-1]" ([LSJ 20030701-1])
+- [ ] 8116.101501|Protection Racket — verify ruling against engine: "The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The"
+- [ ] 8117.101503|Provision of the Silsila — verify ruling against engine: "Can be used even if the target is burned of if the contract is burned when the target leaves the ready region (eg. {101487|Priority"
+- [ ] 8118.101503|Provision of the Silsila — verify ruling against engine: "Is used after combat effectively ends and can be order before or after other cards and effects played after combat (eg."
+- [ ] 8119.101504|Proxy Kissed — verify ruling against engine: "Can be played on a vampire who already has a Proxy Kissed (and was moved to uncontrolled and re-influenced). [LSJ 20050720-1]" ([LSJ 20050720-1])
+- [ ] 8120.101504|Proxy Kissed — verify ruling against engine: "Is played during your turn in the influence phase, counts against the master phase of your next turn and prohibits you"
+- [ ] 8121.101505|Psalm of the Damned — verify ruling against engine: "'[mal], [MAL] An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]'" ([mal], [MAL], [ANK 20231028])
+- [ ] 8122.101507|Psyche! — verify ruling against engine: "'[CEL] Effects that end combat and then do something else after combat (include continuing the action as if unblocked)" ([CEL])
+- [ ] 8123.101507|Psyche! — verify ruling against engine: "'[CEL] Cannot be played if there is already a combat queued. [RTR 20020501]'" ([CEL], [RTR 20020501])
+- [ ] 8124.101507|Psyche! — verify ruling against engine: "'[CEL] Replacements effects that are played when a combat "would end" (eg. {101950|Telepathic Tracking}) cannot be play" ([CEL])
+- [ ] 8125.101507|Psyche! — verify ruling against engine: "'[CEL] Can be played before of after effects that are played "at the end of combat". [LSJ 20021113] [ANK 20191219] [ANK" ([CEL], [LSJ 20021113], [ANK 20191219])
+- [ ] 8126.101507|Psyche! — verify ruling against engine: "'[CEL] Cards that are only replaced after combat (eg. {101131|Lucky Blow}) are replaced before the new combat. [LSJ 20001122]'" ([CEL], [LSJ 20001122])
+- [ ] 8127.101507|Psyche! — verify ruling against engine: "'[CEL] The new combat is still part of the current action: that action can be continued (eg. {100771|Form of Mist}, {101222|Mirror" ([CEL])
+- [ ] 8128.101511|Psychomachia — verify ruling against engine: "The blocker is not locked. [LSJ 20030902-1]" ([LSJ 20030902-1])
+- [ ] 8129.101511|Psychomachia — verify ruling against engine: "'[pre]: The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20020501] [LSJ 20070709]'" ([pre], [RTR 20020501], [LSJ 20070709])
+- [ ] 8130.101513|Public Trust — verify ruling against engine: "'[PRE] The target uncontrolled vampire is chosen upon declaration. [ANK 20240706]'" ([PRE], [ANK 20240706])
+- [ ] 8131.101514|Public Vilification — verify ruling against engine: "If the target has less than 3 blood when referendum passes, the Methuselah calling the referendum chooses how to distribute"
+- [ ] 8132.101515|Pulled Fangs — verify ruling against engine: "Counts up damage successfully inflicted during the round by the minions, retainers and environmental damage do not count."
+- [ ] 8133.101515|Pulled Fangs — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [ ] 8134.101515|Pulled Fangs — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
+- [ ] 8135.101515|Pulled Fangs — verify ruling against engine: "'A total of two actions must be performed (by whomever) to remove it. Vampires A and B can both take the action, then"
+- [ ] 8136.101525|Putrefaction — verify ruling against engine: "'[THN] Damage is environmental. [RTR 19970630]'" ([THN], [RTR 19970630])
+- [ ] 8137.101525|Putrefaction — verify ruling against engine: "'[thn] [THN] It can still be burned if the vampire is already prevented from unlocking as normal by another effect. [RTR" ([thn], [THN])
+- [ ] 8138.101525|Putrefaction — verify ruling against engine: ""[THN] You can't use the option to not strike, if you are commited to a strike from another effect (eg. {100001|.44 Magnum})\" ([THN])
+- [ ] 8139.101526|Putrescent Servitude — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 8140.101529|Quick Jab — verify ruling against engine: "Only one damage is inflicted means only one damage needs be prevented. [LSJ 20071117]" ([LSJ 20071117])
+- [ ] 8141.101532|Quickness — verify ruling against engine: "'[CEL] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]'" ([CEL], [LSJ 20001206], [ANK 20211124])
+- [ ] 8142.101533|Quicksilver Contemplation — verify ruling against engine: "'[aus][tem] [ACTION MODIFIER][REACTION] Cannot be burned during a referendum that is automatically passing. [PIB 20150105]" ([aus], [tem], [ACTION MODIFIER], [REACTION], [PIB 20150105])
+- [ ] 8143.101533|Quicksilver Contemplation — verify ruling against engine: "'[AUS][TEM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([AUS], [TEM], [LSJ 20100218], [RTR 20180511-2])
+- [ ] 8144.101536|The Rack — verify ruling against engine: "May not select a new target just for falling out of contention. [RTR 19960112]" ([RTR 19960112])
+- [ ] 8145.101536|The Rack — verify ruling against engine: "Will not target a new copy of the same vampire if the original is burned or yielded. [TOM 19960122]" ([TOM 19960122])
+- [ ] 8146.101536|The Rack — verify ruling against engine: "Can provide blood if the target is in torpor, not if it is not controlled (eg. after a {100131|Banishment}). [PIB 20150522]" ([PIB 20150522])
+- [ ] 8147.101536|The Rack — verify ruling against engine: "'Tracks the target if it leaves the game by contesting or {100131|Banishment}: if the target gets back into play, The"
+- [ ] 8148.101536|The Rack — verify ruling against engine: "If the target is stolen, the new controller chooses if the vampires gains blood during The Rack controllers unlock phase."
+- [ ] 8149.101543|Rapid Healing — verify ruling against engine: "Is not the default action, no blood is paid to leave torpor. [ANK 20181017]" ([ANK 20181017])
+- [ ] 8150.101543|Rapid Healing — verify ruling against engine: "Is a "leave torpor" action. [LSJ 19980126]" ([LSJ 19980126])
+- [ ] 8151.101545|Raptor — verify ruling against engine: "If combat ends and a new combat start (eg. [CEL] {101507|Psyche!}), the opponent redraws and discard again. [LSJ 20030530]" ([CEL], [LSJ 20030530])
+- [ ] 8152.101546|Rastacourere — verify ruling against engine: "Does not affect the Prisci sub-referendum. [LSJ 20041202]" ([LSJ 20041202])
+- [ ] 8153.101552|Ravnos Cache — verify ruling against engine: "The blood may be used in place of pool or blood, as appropriate to the cost of the equipment. [RTR 19960112]" ([RTR 19960112])
+- [ ] 8154.101553|Ravnos Carnival — verify ruling against engine: "A Ravnos can attempt an action that he cannot pay for himself if the cost can be paid with the Carnival's help. [LSJ 20050408]" ([LSJ 20050408])
+- [ ] 8155.101553|Ravnos Carnival — verify ruling against engine: "How many counters are used from the Carnival must be announced as part of the terms of the action. [RTR 20111202]" ([RTR 20111202])
+- [ ] 8156.101553|Ravnos Carnival — verify ruling against engine: "Cannot be used to pay for the cost of a cardless action or of an action provided by a card in play. [ANK 20180109] [LSJ" ([ANK 20180109])
+- [ ] 8157.101554|Raw Recruit — verify ruling against engine: "The created vampire is not unique. [LSJ 20100221]" ([LSJ 20100221])
+- [ ] 8158.101554|Raw Recruit — verify ruling against engine: "Blood, equipments and other cards on the initial target are burned. [LSJ 20100302-2]" ([LSJ 20100302-2])
+- [ ] 8159.101554|Raw Recruit — verify ruling against engine: "The action "to remove that vampire from the game" is an action to put a vampire into play, a sterile vampire cannot do"
+- [ ] 8160.101555|Rayzeel's Song — verify ruling against engine: "'[ani] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {200386|Dragos}). The card" ([ani])
+- [ ] 8161.101557|React with Conviction — verify ruling against engine: "If used to cancel an action, the action is not performed, the minion stays unlocked (and can try the same action again)."
+- [ ] 8162.101557|React with Conviction — verify ruling against engine: "If used to cancel a {100430|Corruption} action, then the action is canceled in its entirety and the corruption counters"
+- [ ] 8163.101557|React with Conviction — verify ruling against engine: "If the canceled card had a "Do Not Replace Until" clause on it, that clause is canceled as well and the card is replaced"
+- [ ] 8164.101557|React with Conviction — verify ruling against engine: "Can be used to cancel all action cards, including employ retainer, recruit ally and political action. [ANK 20200813-2]" ([ANK 20200813-2])
+- [ ] 8165.101561|Reality Mirror — verify ruling against engine: "Cannot be used to bypass restrictions (like Clan restriction or any other play restriction). [LSJ 20020426]" ([LSJ 20020426])
+- [ ] 8166.101563|Reanimated Corpse — verify ruling against engine: "Looses all its pathos counters if it is burned. If it is brought back with X being zero (eg. {100388|Compel the Spirit}),"
+- [ ] 8167.101565|Rebirth — verify ruling against engine: "Cannot be used following an {100043|Amaranth} or an {100004|Abactor} as they are not diablerie actions. [ANK 20190701]" ([ANK 20190701])
+- [ ] 8168.101567|Reckless Agitation — verify ruling against engine: "Cannot allocate 6 points to a single Methuselah, nor any point to yourself. Cannot be played if there is only one opponent"
+- [ ] 8169.101571|Recure of the Homeland — verify ruling against engine: "Is not the default action, no blood is paid to leave torpor. [ANK 20181017]" ([ANK 20181017])
+- [ ] 8170.101573|Red Herring — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709] [ANK 20221011-2]" ([LSJ 20070709], [ANK 20221011-2])
+- [ ] 8171.101573|Red Herring — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
+- [ ] 8172.101573|Red Herring — verify ruling against engine: "'Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion"
+- [ ] 8173.101573|Red Herring — verify ruling against engine: "Actions provided by cards in play are not the same if the card is not the same, even if the cards have the same name."
+- [ ] 8174.101575|The Red Question — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
+- [ ] 8175.101575|The Red Question — verify ruling against engine: "Does not make the action an action that "makes this vampire anarch" (eg. {100446|CrimethInc.} cannot be played). [ANK"
+- [ ] 8176.101575|The Red Question — verify ruling against engine: "The burn option cannot be used if you have a non-titled, non-Anarch vampire in torpor. [LSJ 20091204]" ([LSJ 20091204])
+- [ ] 8177.101575|The Red Question — verify ruling against engine: "If the action required another (non-Anarch) sect and is not blocked, the action fizzles (is successful but has no effect)."
+- [ ] 8178.101579|Redistribution — verify ruling against engine: "Cannot target an uncontrolled Blood Brother. [LSJ 20061109]" ([LSJ 20061109])
+- [ ] 8179.101581|Reform Body — verify ruling against engine: "If the vampire saves himself from diablerie, the diablerie is considered unsuccessful. The diablerist gets nothing from"
+- [ ] 8180.101581|Reform Body — verify ruling against engine: "Cannot be played by vampires who aren't controlled. [LSJ 19970224]" ([LSJ 19970224])
+- [ ] 8181.101581|Reform Body — verify ruling against engine: "Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20010814-4] [LSJ 20070417]" ([LSJ 20010814-4], [LSJ 20070417])
+- [ ] 8182.101582|Reformation — verify ruling against engine: "'[chi] Cannot be used if there is no equipment to destroy. [RTR 19980928]'" ([chi], [RTR 19980928])
+- [ ] 8183.101589|Reindoctrination — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [ ] 8184.101591|Reins of Power — verify ruling against engine: "Applies a pool gain then a pool loss. {101406|Poison Pill} ignores the gain and only takes the loss into account, a Methuselah"
+- [ ] 8185.101603|Renewed Vigor — verify ruling against engine: "'[obe], [OBE]: Is undirected if you control the target, directed at the controller of the target otherwise. [PIB 20121210]'" ([obe], [OBE], [PIB 20121210])
+- [ ] 8186.101605|Repo Man — verify ruling against engine: "Paying for the equipment found is not optional if a ready minion meet the requirements. If paying the cost will oust the"
+- [ ] 8187.101606|Repulsion — verify ruling against engine: "'[OBE] Can be used even if the stealth is not currently needed. [LSJ 20011214-2]'" ([OBE], [LSJ 20011214-2])
+- [ ] 8188.101606|Repulsion — verify ruling against engine: "'[pre] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([pre])
+- [ ] 8189.101606|Repulsion — verify ruling against engine: "'[pre] Replace the action card (if any) before playing it. [ANK 20181208]'" ([pre], [ANK 20181208])
+- [ ] 8190.101609|Resilient Mind — verify ruling against engine: "Can be used when a {100770|Form of Corruption} is put into play to protect that vampire from that {100770|Form of Corruption}."
+- [ ] 8191.101615|Restructure — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 8192.101616|Resume the Coil — verify ruling against engine: "Is not the default action, no blood is paid to leave torpor or rescue from torpor. [ANK 20181017]" ([ANK 20181017])
+- [ ] 8193.101617|Resurrection — verify ruling against engine: "Can only resurrect allies or retainers burned from play. Discards and blocked actions do not qualify. [LSJ 20011216-1]" ([LSJ 20011216-1])
+- [ ] 8194.101623|Revelation of Despair — verify ruling against engine: "'[SER] When the acting minion gets stolen, the block still happens and the blocking minion locks. [ANK 20220127]'" ([SER], [ANK 20220127])
+- [ ] 8195.101624|Revelation of Ecstasy — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 8196.101624|Revelation of Ecstasy — verify ruling against engine: "Can target a locked minion. [ANK 20170303]" ([ANK 20170303])
+- [ ] 8197.101626|Revelation of Wrath — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [ ] 8198.101626|Revelation of Wrath — verify ruling against engine: "Does not count environmental damage. [ANK 20200925]" ([ANK 20200925])
+- [ ] 8199.101626|Revelation of Wrath — verify ruling against engine: "Can be played by a vampire going to torpor. Can be played by a vampire who is about to burn. [ANK 20201122] [ANK 20200926]" ([ANK 20201122], [ANK 20200926])
+- [ ] 8200.101626|Revelation of Wrath — verify ruling against engine: "Does not allow to take control of the opponent. [ANK 20200925] [ANK 20211105]" ([ANK 20200925], [ANK 20211105])
+- [ ] 8201.101627|Revelations — verify ruling against engine: "'[aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]'" ([aus], [LSJ 20100119], [PIB 20121031])
+- [ ] 8202.101631|Revolutionary Council — verify ruling against engine: "Unlocked Anarchs are chosen when choosing terms. They still count if they get locked during the vote. [LSJ 20081203]" ([LSJ 20081203])
+- [ ] 8203.101634|Riddle Phantastique — verify ruling against engine: "If put into play with no counters, it burns immediately. [LSJ 20070307]" ([LSJ 20070307])
+- [ ] 8204.101634|Riddle Phantastique — verify ruling against engine: "The burn option can only be used if you do not control a ready Kiasyd (no matter the presence or absence of a valid target)."
+- [ ] 8205.101635|Righteous Aura — verify ruling against engine: "The card is burned before the vampire leaves the ready region (eg. it is burned if {100131|Banishment} is used on the"
+- [ ] 8206.101636|Rigor Mortis — verify ruling against engine: "'[THN] Canceling a maneuver provided by a strike does not cancel the strike (eg. {100029|Aid from Bats}, {100001|.44 Magnum})." ([THN])
+- [ ] 8207.101636|Rigor Mortis — verify ruling against engine: "'[THN] Canceling a maneuver that provides a press does cancel the press. [ANK 20230114]'" ([THN], [ANK 20230114])
+- [ ] 8208.101637|Riposte — verify ruling against engine: "'[cel] [CEL] The damage is only dealt if the strike was resolved at close range. [LSJ 19970915]'" ([cel], [CEL], [LSJ 19970915])
+- [ ] 8209.101637|Riposte — verify ruling against engine: "'[cel] [CEL] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202]'" ([cel], [CEL], [LSJ 19980526], [RTR 20041202])
+- [ ] 8210.101637|Riposte — verify ruling against engine: ""[cel] [CEL] Is a damage dealing strike and can be modified by other effects like {101942|Target Vitals} or {100489|Dam\" ([cel], [CEL])
+- [ ] 8211.101639|Rise of the Nephtali — verify ruling against engine: "The title stays in play when the event is removed (eg {102057|The Uncoiling}) but can't be claimed any more with the action."
+- [ ] 8212.101640|The Rising — verify ruling against engine: "Anything that would increase the pool amount is considered "gaining pool". [ANK 20181105]" ([ANK 20181105])
+- [ ] 8213.101640|The Rising — verify ruling against engine: "Methuselahs do not gain the pool granted by a bleed action (eg. {101055|Kindred Spirits}) if they do not have the edge"
+- [ ] 8214.101640|The Rising — verify ruling against engine: "Methuselahs gain the pool granted by an effect after a successful bleed action (eg. {201411|The unnamed}), since they"
+- [ ] 8215.101640|The Rising — verify ruling against engine: "When ousting their prey, Methuselahs decide if they gain the VP before or after gaining the pool. [LSJ 20100208]" ([LSJ 20100208])
+- [ ] 8216.101640|The Rising — verify ruling against engine: ""{101316|Off Kilter}'s additional pool cannot be gained if you do not have a VP (edge is burned before pool is gained).\"
+- [ ] 8217.101642|Ritual of the Bitter Rose — verify ruling against engine: "Can be played after a diablerie, before the blood hunt. [ANK 20201228]" ([ANK 20201228])
+- [ ] 8218.101646|Rockheart — verify ruling against engine: "'[VIS] Superior still prevents only half of the current strike. [PIB 20120116]'" ([VIS], [PIB 20120116])
+- [ ] 8219.101652|Root of Vitality — verify ruling against engine: "'[vic] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([vic], [ANK 20181017])
+- [ ] 8220.101654|Rötschreck — verify ruling against engine: "Is played on the vampire that would receive the aggravated damage. [RTR 19980623]" ([RTR 19980623])
+- [ ] 8221.101654|Rötschreck — verify ruling against engine: "Can only be played after declaration of a strike, before resolution. It can be played before or after the opponent's strike"
+- [ ] 8222.101654|Rötschreck — verify ruling against engine: "Cannot be played if a non-strike effect would inflict aggravated damage (eg. {101338|Outside the Hourglass} with {100571|Domain"
+- [ ] 8223.101654|Rötschreck — verify ruling against engine: "Cannot be played if the damage is not effective at the current range [RTR 19980928] [ANK 20211102]" ([RTR 19980928], [ANK 20211102])
+- [ ] 8224.101654|Rötschreck — verify ruling against engine: "'Can be played and is effective even if the opponent has announced a Strike: Dodge or Strike: Combat Ends. [LSJ 20011005]" ([LSJ 20011005])
+- [ ] 8225.101654|Rötschreck — verify ruling against engine: "Can be played and is effective even if the opponent treats aggravated damage as normal. [ANK 20200130-1]" ([ANK 20200130-1])
+- [ ] 8226.101654|Rötschreck — verify ruling against engine: "'Combat ends immediately, strikes are not resolved (including strike: combat ends), damage prevention cannot be played,"
+- [ ] 8227.101654|Rötschreck — verify ruling against engine: "Ends combat with both minions still ready, so cards and effects usable "when the opposing vampire is going to torpor /"
+- [ ] 8228.101654|Rötschreck — verify ruling against engine: "If the combat continues or a new combat begins, the card is put on the vampire, he is not locked and does not go to torpor."
+- [ ] 8229.101654|Rötschreck — verify ruling against engine: "The "does not unlock as normal" effect stops if Rötschreck is burned or removed. [ANK 20191025]" ([ANK 20191025])
+- [ ] 8230.101655|Rowan Ring — verify ruling against engine: "Adding damage to the Ring strike will not deal damage. [RTR 19960221]" ([RTR 19960221])
+- [ ] 8231.101655|Rowan Ring — verify ruling against engine: "Only usable at close range. Damage prevention cannot be used against it. [LSJ 19980219]" ([LSJ 19980219])
+- [ ] 8232.101655|Rowan Ring — verify ruling against engine: "If the opponent dodges or ends combat, they avoid the effect and the ring stays. [LSJ 19980219] [ANK 20220923]'" ([LSJ 19980219], [ANK 20220923])
+- [ ] 8233.101655|Rowan Ring — verify ruling against engine: "If the strike is inflicted, the opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat)."
+- [ ] 8234.101655|Rowan Ring — verify ruling against engine: "If placed on a minion that cannot have equipment, the Ring is burned. The "does not unlock as normal" effect still applies."
+- [ ] 8235.101655|Rowan Ring — verify ruling against engine: "The "does not unlock as normal" effect continues to apply if the Ring is burned or moved. [LSJ 19980831]" ([LSJ 19980831])
+- [ ] 8236.101659|Ruins of Charizel — verify ruling against engine: "Only works when unlocking minions using their Infernal ability (eg. not with {101361|Path of Evil Revelations} nor {101207|Metro"
+- [ ] 8237.101664|Rutor's Hand — verify ruling against engine: "If the vampire is stolen before "your next turn", the Hand will not allow the vampire an extra unlock until a Methuselah"
+- [ ] 8238.101667|Sabbat Priest — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
+- [ ] 8239.101667|Sabbat Priest — verify ruling against engine: "A vampire with no blood can still block, he burns what he can. [LSJ 19970707]" ([LSJ 19970707])
+- [ ] 8240.101667|Sabbat Priest — verify ruling against engine: "The same vampire can be chosen multiple times if multiple copies are played. [LSJ 19970707]" ([LSJ 19970707])
+- [ ] 8241.101668|Sabbat Threat — verify ruling against engine: "You can gain pool from the Edge before burning it to remove the threat counters, and loose no pool to the threat counters."
+- [ ] 8242.101671|Sacrifice — verify ruling against engine: ""Does not require a specific clan: vampires that can play cards as if they were of a required clan (eg. {200955|Mata Hari})\"
+- [ ] 8243.101672|Sacrificial Lamb — verify ruling against engine: "If the target has a {101832|Soul Gem of Etrius}, the Gem effect applies and it cannot be transferred. [LSJ 19970516]" ([LSJ 19970516])
+- [ ] 8244.101672|Sacrificial Lamb — verify ruling against engine: "If the target does not burn (eg. {200229|Byzar}'s ability) then no blood is gained and no equipment transferred. [LSJ"
+- [ ] 8245.101673|Safe Passage — verify ruling against engine: "'[obe] The additional cost does not apply to reaction powers [POWER][REACTION]. [ANK 20180805]'" ([obe], [POWER], [REACTION], [ANK 20180805])
+- [ ] 8246.101675|Samuel Haight — verify ruling against engine: "He cannot "steal equipment as a strike" if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
+- [ ] 8247.101681|The Sargon Fragment — verify ruling against engine: "When using the provided action, the card to retrieve must be named when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
+- [ ] 8248.101681|The Sargon Fragment — verify ruling against engine: "Upon resolution, any copy of the named card in the ash heap can be fetched. [LSJ 20050228]" ([LSJ 20050228])
+- [ ] 8249.101683|Savannah Runner — verify ruling against engine: "'[cel] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {100927|High Orun}). The" ([cel])
+- [ ] 8250.101684|Save Face — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
+- [ ] 8251.101684|Save Face — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
+- [ ] 8252.101684|Save Face — verify ruling against engine: "The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses"
+- [ ] 8253.101688|Scarlet Lore — verify ruling against engine: "'[nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]'" ([nec], [LSJ 20010627])
+- [ ] 8254.101689|Scattershot — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 8255.101692|Scorn of Adonis — verify ruling against engine: "May be played at any time during the voting process and, when votes are tallied, will cause the loss of pool to Methuselahs"
+- [ ] 8256.101692|Scorn of Adonis — verify ruling against engine: "Each Scorn played may only cause the loss of one pool to a given Methuselah, regardless of how may 'no' votes that Methuselah"
+- [ ] 8257.101693|Scorpion Sting — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 8258.101694|Scorpion's Touch — verify ruling against engine: "If it is declared with first strike and if the opposing minion declared a strike based on strength, that minion’s strength"
+- [ ] 8259.101694|Scorpion's Touch — verify ruling against engine: "You cannot play another strike card to serve as the hand strike for Scorpion's Touch. [LSJ 20010627]" ([LSJ 20010627])
+- [ ] 8260.101697|Scourge of the Enochians — verify ruling against engine: "If the option to burn a vampire is used, the card goes to the predator immediately, even if there is still a mandatory"
+- [ ] 8261.101701|Scry the Hearthstone — verify ruling against engine: "'[vis] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([vis])
+- [ ] 8262.101701|Scry the Hearthstone — verify ruling against engine: "'[vis] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([vis], [PRO])
+- [ ] 8263.101702|Scrying of Secrets — verify ruling against engine: "Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425] [ANK 20190113]" ([ANK 20190425], [ANK 20190113])
+- [ ] 8264.101703|Seal of Veddartha — verify ruling against engine: "Accumulates the four counters regardless of the owner's disciplines. The first two provide Dominate levels, the last two"
+- [ ] 8265.101703|Seal of Veddartha — verify ruling against engine: "'Can be equipped by a vampire with capacity less than 6: he cannot use it to bleed but the disciplines bonus applies."
+- [ ] 8266.101707|Secret Horde — verify ruling against engine: "If put into play with no counters (X=0), it burns immediately. [LSJ 20070308]" ([LSJ 20070308])
+- [ ] 8267.101710|Secret Passage — verify ruling against engine: "When burned to make an action fail, the action has reached resolution, so is subject to NRA (Non Repeatable Action) rules."
+- [ ] 8268.101711|Secure Haven — verify ruling against engine: "All Methuselahs, including the target vampire's controller, must pay one extra pool when playing Master cards on the target"
+- [ ] 8269.101711|Secure Haven — verify ruling against engine: "'Choosing is targeting: cards that "choose" the vampire like {101536|The Rack}, {101989|Toreador Grand Ball}, {101401|Piper}"
+- [ ] 8270.101711|Secure Haven — verify ruling against engine: "Actions that target retainers, equipment, or other cards on the minion are allowed, as are actions that target cards not"
+- [ ] 8271.101711|Secure Haven — verify ruling against engine: "There is no additional cost for using the effects of cards already in play (eg. {101067|KRCG News Radio}). [ANK 20221120]" ([ANK 20221120])
+- [ ] 8272.101711|Secure Haven — verify ruling against engine: "Can be played on a vampire in torpor. [LSJ 20010610]" ([LSJ 20010610])
+- [ ] 8273.101711|Secure Haven — verify ruling against engine: "If contested, it will not be burned when the target (vampire) goes to torpor, nor will it be burned if it enters play"
+- [ ] 8274.101720|Sense Vitality — verify ruling against engine: "'[val], [VAL] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([val], [VAL], [ANK 20181017])
+- [ ] 8275.101721|Sensory Deprivation — verify ruling against engine: "Can target an unlocked minion, does not prevent a minion to wake or unlock in a non-normal way (eg. {100788|Freak Drive},"
+- [ ] 8276.101724|Seraph's Second — verify ruling against engine: "Can be used to unlock a vampire who has just successfully resolved an action to become Black Hand. [LSJ 20070702]" ([LSJ 20070702])
+- [ ] 8277.101727|Serpent's Numbing Kiss — verify ruling against engine: "'[PRE][SER] The additional effect takes place after the end of combat, including the blood burn. [RTR 19970630] [ANK 20180420-1]" ([PRE], [SER], [RTR 19970630], [ANK 20180420-1])
+- [ ] 8278.101727|Serpent's Numbing Kiss — verify ruling against engine: "'[PRE][SER] If the strike is dodged, the card is not put on the opposing minion and he is not locked. [RTR 20041202]'" ([PRE], [SER], [RTR 20041202])
+- [ ] 8279.101727|Serpent's Numbing Kiss — verify ruling against engine: "'[PRE][SER] Burning 1 blood is mandatory, not a choice. [ANK 20180420-2]'" ([PRE], [SER], [ANK 20180420-2])
+- [ ] 8280.101730|Set's Call — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [ ] 8281.101730|Set's Call — verify ruling against engine: "The acting vampire's controller is the one who makes the choices pertaining to the ally or retainer entry in play. [LSJ"
+- [ ] 8282.101731|Set's Curse — verify ruling against engine: "Can be used on a target that cannot be burned (eg. {100956|Ilomba}), but then it is not put into play. [ANK 20190422]" ([ANK 20190422])
+- [ ] 8283.101731|Set's Curse — verify ruling against engine: "Can be used on a target that is shuffled in library after it is burned (eg. {101047|Kherebutu}), both effects are applied"
+- [ ] 8284.101731|Set's Curse — verify ruling against engine: "Once in play, is an ally with a cost of zero. [LSJ 20080804]" ([LSJ 20080804])
+- [ ] 8285.101733|Shackles of Enkidu — verify ruling against engine: "If placed on a minion that cannot have equipment or weapon, the Shackles are burned. [LSJ 19980831]" ([LSJ 19980831])
+- [ ] 8286.101733|Shackles of Enkidu — verify ruling against engine: "'"The shackled minion" refers to the minion the card is placed upon (not the Gangrel the card is put on with the equip"
+- [ ] 8287.101733|Shackles of Enkidu — verify ruling against engine: "Once placed on a minion, even as a result of diablerie or theft, the Shackles will harm the minion they are on. [LSJ 19990602]" ([LSJ 19990602])
+- [ ] 8288.101733|Shackles of Enkidu — verify ruling against engine: "An ally does not suffer the "burn 2 blood" effect from being shackled. [RTR 19971201]" ([RTR 19971201])
+- [ ] 8289.101733|Shackles of Enkidu — verify ruling against engine: "Are controlled by the Methuselah who controls the vampire who used it; changing the controller of the vampire changes"
+- [ ] 8290.101733|Shackles of Enkidu — verify ruling against engine: "Are still considered as an equipment after they are "activated". [LSJ 20100527]" ([LSJ 20100527])
+- [ ] 8291.101736|Shadow Boxing — verify ruling against engine: "'[OBF][POT][ACTION MODIFIER] Cannot be used by a Slave that entered combat instead of the acting minion. [ANK 20200114]'" ([OBF], [POT], [ACTION MODIFIER], [ANK 20200114])
+- [ ] 8292.101736|Shadow Boxing — verify ruling against engine: "'[OBF][POT][ACTION MODIFIER] Is used after combat effectively ends and can be order against other cards and effects played" ([OBF], [POT], [ACTION MODIFIER])
+- [ ] 8293.101737|Shadow Court Satyr — verify ruling against engine: "Can choose to use any single discipline effect of a split discipline card, each time he uses it. [LSJ 20021210-2]" ([LSJ 20021210-2])
+- [ ] 8294.101737|Shadow Court Satyr — verify ruling against engine: "Can only use the combat card when he is in combat. [LSJ 20060502]" ([LSJ 20060502])
+- [ ] 8295.101737|Shadow Court Satyr — verify ruling against engine: "If the card combat card is moved, the Satyr cannot use it as if played from your hand anymore, even if it was moved on"
+- [ ] 8296.101737|Shadow Court Satyr — verify ruling against engine: "The card on him cannot be canceled as it is played when he plays it as if from your hand (eg. {100545|Direct Intervention}),"
+- [ ] 8297.101737|Shadow Court Satyr — verify ruling against engine: "The card put on him is not into play. [ANK 20190629]" ([ANK 20190629])
+- [ ] 8298.101737|Shadow Court Satyr — verify ruling against engine: "'He can play any card "as a vampire" even if it does not require a discipline (eg. {101945|Taste of Vitae}). REVERSAL"
+- [ ] 8299.101738|Shadow Feint — verify ruling against engine: "'[CEL][OBF] Does not prevent the opponent from dodging, the dodge just has no effect. [LSJ 20030902-2] [LSJ 20060808-1]'" ([CEL], [OBF], [LSJ 20030902-2], [LSJ 20060808-1])
+- [ ] 8300.101741|Shadow of the Wolf — verify ruling against engine: "The +1 damage only applies to the additional strike. [LSJ 19970331]" ([LSJ 19970331])
+- [ ] 8301.101746|Shadow Twin — verify ruling against engine: "'[OBT] has no additional effect on a retainer. [LSJ 20010503]'" ([OBT], [LSJ 20010503])
+- [ ] 8302.101751|Shambling Hordes — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Shambling"
+- [ ] 8303.101751|Shambling Hordes — verify ruling against engine: "The damage the strike does is determined when the strike resolution begins, before the Hordes loses life from any opposing"
+- [ ] 8304.101752|Shame — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8305.101757|Shatter the Gate — verify ruling against engine: "The counters stay active after the acting Methuselah is ousted. [LSJ 20100206-2]" ([LSJ 20100206-2])
+- [ ] 8306.101760|Shattering Blow — verify ruling against engine: "Cannot be used if there is no equipment to destroy. [RTR 19980928]" ([RTR 19980928])
+- [ ] 8307.101761|Shattering Crescendo — verify ruling against engine: "'[mel], [MEL] Requires to have the second in hand to play it. [LSJ 20100208-2] [LSJ 20100823]'" ([mel], [MEL], [LSJ 20100208-2], [LSJ 20100823])
+- [ ] 8308.101765|Shepherd's Innocence — verify ruling against engine: "'[ANI] Is directed at all Methuselahs controlling a card requiring Animalism [ani]. [RBK who-may-attempt-to-block]'" ([ANI], [ani], [RBK who-may-attempt-to-block])
+- [ ] 8309.101765|Shepherd's Innocence — verify ruling against engine: "'[ANI] Retainers and equipments you control are also affected. You *must* put them on vampires you control (it can be" ([ANI])
+- [ ] 8310.101767|Shilmulo Tarot — verify ruling against engine: "There is no limit to the number of cards it can store. [PIB 20110712-2]" ([PIB 20110712-2])
+- [ ] 8311.101767|Shilmulo Tarot — verify ruling against engine: "If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]" ([ANK 20221028], [LSJ 20090428-1])
+- [ ] 8312.101767|Shilmulo Tarot — verify ruling against engine: "If it is not equipped but merely put into play (eg. {100038|Alastor}), it does not get 2 cards. It does is if it is equipped"
+- [ ] 8313.101771|Shoulder Drop — verify ruling against engine: "Is played and inflicts damage after the strikes have been resolved and inflicted damage, before any other pair of strikes"
+- [ ] 8314.101773|Shroud Mastery — verify ruling against engine: "'[NEC] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([NEC])
+- [ ] 8315.101773|Shroud Mastery — verify ruling against engine: "'[NEC] Replace the action card (if any) before playing it. [ANK 20181208]'" ([NEC], [ANK 20181208])
+- [ ] 8316.101781|The Signet of King Saul — verify ruling against engine: ""{102076|Unleash Hell's Fury} cannot block the bearer. [ANK 20190501]"" ([ANK 20190501])
+- [ ] 8317.101783|Sins of the Cauchemar — verify ruling against engine: "'[AUS] Can be played even if no block attempt is made, several minions can play it on the same action. [LSJ 19990611]'" ([AUS], [LSJ 19990611])
+- [ ] 8318.101784|Siphon — verify ruling against engine: "Vampires with no blood can be chosen [RTR 20010711] [PIB 20110725]" ([RTR 20010711], [PIB 20110725])
+- [ ] 8319.101784|Siphon — verify ruling against engine: "The cards are chosen when the action is successful, not as part of the terms of the action. [PIB 20110725]" ([PIB 20110725])
+- [ ] 8320.101784|Siphon — verify ruling against engine: "'The Siphon card of the current action cannot be moved back in hand: it is in limbo (not in the ash heap) when resolving."
+- [ ] 8321.101785|Sire's Index Finger — verify ruling against engine: "Losing the use of the Finger won't make the vampire vulnerable to a previously-played Frenzy card, and gaining it won't"
+- [ ] 8322.101786|Siren's Lure — verify ruling against engine: "'[mel]/[MEL] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([mel], [MEL], [LSJ 19990425])
+- [ ] 8323.101786|Siren's Lure — verify ruling against engine: "'[mel]/[MEL] Other effects that queue a combat cannot be used until the new combat begins. [LSJ 20021121]'" ([mel], [MEL], [LSJ 20021121])
+- [ ] 8324.101786|Siren's Lure — verify ruling against engine: "'[mel]/[MEL] Combat does not occur if the action ends prematurely. [LSJ 20090826]'" ([mel], [MEL], [LSJ 20090826])
+- [ ] 8325.101786|Siren's Lure — verify ruling against engine: "'[mel]/[MEL] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between" ([mel], [MEL])
+- [ ] 8326.101794|Skin of the Chameleon — verify ruling against engine: "'[tha] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([tha])
+- [ ] 8327.101794|Skin of the Chameleon — verify ruling against engine: "'[tha] Replace the action card (if any) before playing it. [ANK 20181208]'" ([tha], [ANK 20181208])
+- [ ] 8328.101797|Slake the Thirst — verify ruling against engine: "If multiple effects make you gain blood, even due to a single card (eg. {101579|Redistribution}), you choose on which"
+- [ ] 8329.101797|Slake the Thirst — verify ruling against engine: "'[san] Can be played multiple times on the same blood gain (eg. {101945|Taste of Vitae}). [LSJ 20100206-2]'" ([san], [LSJ 20100206-2])
+- [ ] 8330.101797|Slake the Thirst — verify ruling against engine: "Can be played after a diablerie, before the blood hunt ([san] after {100043|Amaranth}, [SAN] after a normal diablerie)." ([san], [SAN])
+- [ ] 8331.101797|Slake the Thirst — verify ruling against engine: "'[SAN] Can be played at any time blood is gained during an action, including after action resolution (eg. {100801|Games" ([SAN])
+- [ ] 8332.101798|Slam — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 8333.101803|Sleep of Reason — verify ruling against engine: "If the action is not blocked and the target has 2 or more blood, the action "fizzles" (cost, if any, is paid, and it is"
+- [ ] 8334.101805|The Sleeping Mind — verify ruling against engine: ""[DOM] Does not prevent wake effects to be played (eg. {102137|Wake with Evening's Freshness}), but does prevent unlock\" ([DOM])
+- [ ] 8335.101806|Sleight of Hand — verify ruling against engine: "This is an "equip action" [TOM 19960130]" ([TOM 19960130])
+- [ ] 8336.101807|The Slow Withering — verify ruling against engine: "The additional cost is paid at the same time the normal cost is paid. [ANK 20190625]" ([ANK 20190625])
+- [ ] 8337.101809|Smash and Grab — verify ruling against engine: ""[ani] If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's\" ([ani])
+- [ ] 8338.101811|Smiling Jack, The Anarch — verify ruling against engine: "Each other player must burn a pool or a vampire blood for each counter on Jack. Failing to burn a blood from an empty"
+- [ ] 8339.101811|Smiling Jack, The Anarch — verify ruling against engine: "Other Methuselah can pay with any combination of pool and different vampires to meet the total number of counters. [ANK"
+- [ ] 8340.101813|Smoke and Mirrors — verify ruling against engine: "'[chi] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([chi])
+- [ ] 8341.101813|Smoke and Mirrors — verify ruling against engine: "'[chi] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([chi], [PRO])
+- [ ] 8342.101814|Smoke Grenade — verify ruling against engine: "'Still burns when used if the opponent uses a "strike: combat ends" too. It does not burn if combat ends before strike"
+- [ ] 8343.101814|Smoke Grenade — verify ruling against engine: "Still burns if the combat continues or a new combat begins. [RTR 20020501] [LSJ 20040602]" ([RTR 20020501], [LSJ 20040602])
+- [ ] 8344.101816|Sniper Rifle — verify ruling against engine: "The bearer is not commited to use it if he or she uses another effect to set the range. [RTR 20020501]" ([RTR 20020501])
+- [ ] 8345.101816|Sniper Rifle — verify ruling against engine: "If a new combat occurs due to an effect like {101507|Psyche!}, the Rifle cannot be used to set the range. [LSJ 20010814]" ([LSJ 20010814])
+- [ ] 8346.101816|Sniper Rifle — verify ruling against engine: "If a Slave locks to enter combat instead of a blocked minion, the opponent cannot use the Rifle to set the range [ANK"
+- [ ] 8347.101816|Sniper Rifle — verify ruling against engine: "The ability to set the range can only be used if the weapon was equipped when blocking (eg. not when using {100555|Disguised"
+- [ ] 8348.101816|Sniper Rifle — verify ruling against engine: "When used to set range, you may choose not to strike if another card gives the option not to strike (e.g. {200871|Lucian,"
+- [ ] 8349.101820|Social Ladder — verify ruling against engine: "Can be played with no older vampire in the uncontrolled region, though the ready vampire would be removed and his blood"
+- [ ] 8350.101828|Songs of the Distant Vitae — verify ruling against engine: "'[QUI] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]'" ([QUI], [LSJ 20050720-2])
+- [ ] 8351.101829|Soul Burn — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
+- [ ] 8352.101829|Soul Burn — verify ruling against engine: "A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]" ([LSJ 20040928])
+- [ ] 8353.101829|Soul Burn — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
+- [ ] 8354.101829|Soul Burn — verify ruling against engine: "Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring"
+- [ ] 8355.101832|Soul Gem of Etrius — verify ruling against engine: "If the new vampire is the same as the one who burned, he is still considered a new vampire for all purposes. (eg. he can"
+- [ ] 8356.101832|Soul Gem of Etrius — verify ruling against engine: "'Does not trigger if the bearer is removed from the game (eg. {100842|Golconda: Inner Peace}) [LSJ 20000113]'" ([LSJ 20000113])
+- [ ] 8357.101832|Soul Gem of Etrius — verify ruling against engine: "Functions even if the bearer (now burned) was prohibited from using equipments (eg. because of {100585|Drawing Out the"
+- [ ] 8358.101832|Soul Gem of Etrius — verify ruling against engine: "If the drawn vampire (B) is younger and would be put into play with Gem but is burned instead (self-contesting, for example),"
+- [ ] 8359.101832|Soul Gem of Etrius — verify ruling against engine: "Can grab an imbued. In that case, the imbued is either placed in the uncontrolled region or placed empty into the incapacitated"
+- [ ] 8360.101832|Soul Gem of Etrius — verify ruling against engine: "Still produces its full effect if the new younger vampire cannot use equipment (eg. {200179|Beast, The Leatherface of"
+- [ ] 8361.101833|Soul of the Earth — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [ ] 8362.101833|Soul of the Earth — verify ruling against engine: "Reduction applies to allies or retainers recruited in a non-normal way (eg. {101401|Piper}). [ANK 20210928]" ([ANK 20210928])
+- [ ] 8363.101836|Soul Stealing — verify ruling against engine: "'[COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]'" ([COMBAT], [LSJ 20090922])
+- [ ] 8364.101836|Soul Stealing — verify ruling against engine: ""[ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count\" ([ACTION MODIFIER])
+- [ ] 8365.101836|Soul Stealing — verify ruling against engine: "'[ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but must" ([ACTION MODIFIER])
+- [ ] 8366.101845|Spell of Life — verify ruling against engine: "The copies you burn need not be ones you control. [LSJ 20090428]" ([LSJ 20090428])
+- [ ] 8367.101845|Spell of Life — verify ruling against engine: "The mummies put into play are unique by card name. The name is "in play" for anything that cares. They contest unique"
+- [ ] 8368.101845|Spell of Life — verify ruling against engine: "The mummies do not contest non-unique vampires (eg. {200001|Aabbt Kindred}), but two mummies made of the same non-unique"
+- [ ] 8369.101845|Spell of Life — verify ruling against engine: "If one of the mummy is burned, the card goes to the ash heap where it counts as a vampire (eg. {101423|Possession} can"
+- [ ] 8370.101845|Spell of Life — verify ruling against engine: "The mummies are not affected by {102194|Wormwood}. [LSJ 20100716]" ([LSJ 20100716])
+- [ ] 8371.101847|Spirit Claws — verify ruling against engine: "'[SPI][PRO] The [pro] and [spi][pro] versions do not contest with it. [ANK 20180629]'" ([SPI], [PRO], [pro], [spi], [pro], [ANK 20180629])
+- [ ] 8372.101848|Spirit Marionette — verify ruling against engine: "'[OBE] Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]'" ([OBE], [TOM 19960226-1])
+- [ ] 8373.101848|Spirit Marionette — verify ruling against engine: "'[OBE] The mandatory bleed action must be performed before any non-mandatory actions. [LSJ 20011216-2]'" ([OBE], [LSJ 20011216-2])
+- [ ] 8374.101848|Spirit Marionette — verify ruling against engine: "'[OBE] The mandatory bleed can be performed by playing a card (eg. {100390|Computer Hacking}). [LSJ 20021121-2]'" ([OBE], [LSJ 20021121-2])
+- [ ] 8375.101848|Spirit Marionette — verify ruling against engine: "'[OBE] If the bleed is canceled, the vampire still returns to its original controller. [RTR 20020501]'" ([OBE], [RTR 20020501])
+- [ ] 8376.101848|Spirit Marionette — verify ruling against engine: "'[OBE] "After resolution" effects are applied before the target vampire is returned to his or her previous controller." ([OBE])
+- [ ] 8377.101850|Spirit's Touch — verify ruling against engine: "'[AUS] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([AUS])
+- [ ] 8378.101850|Spirit's Touch — verify ruling against engine: "'[AUS] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([AUS], [PRO])
+- [ ] 8379.101853|Spiritual Protector — verify ruling against engine: "Does not restrict the opposing minion if no block occurred. [TOM 19951208-2]" ([TOM 19951208-2])
+- [ ] 8380.101853|Spiritual Protector — verify ruling against engine: "Does not restrict the ability of retainers to use equipment. [RTR 19960112]" ([RTR 19960112])
+- [ ] 8381.101857|Spying Mission — verify ruling against engine: "'[OBF] Cards and effects (e.g. {100085|Archon Investigation}) cannot be played or used after one or more Spying Missions" ([OBF])
+- [ ] 8382.101857|Spying Mission — verify ruling against engine: "'[OBF] Is played when a bleed is about to be successful, just before its resolution. Other modifiers and reactions cannot" ([OBF])
+- [ ] 8383.101857|Spying Mission — verify ruling against engine: "'[OBF] If it is cancelled (eg. {100545|Direct Intervention}), it is too late for the target to play reactions. If the" ([OBF])
+- [ ] 8384.101857|Spying Mission — verify ruling against engine: "'[OBF] A minion can have multiple spying missions against the same Methuselah. They all burn at once as soon as a bleed" ([OBF])
+- [ ] 8385.101858|Squirrel Balance — verify ruling against engine: "'[cel] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([cel])
+- [ ] 8386.101858|Squirrel Balance — verify ruling against engine: "'[cel] Replace the action card (if any) before playing it. [ANK 20181208]'" ([cel], [ANK 20181208])
+- [ ] 8387.101858|Squirrel Balance — verify ruling against engine: "'[cel] If another effect also sets the range, the first to resolve has priority (eg. {100103|Asanbonsam Ghoul} and {101276|Neutral" ([cel])
+- [ ] 8388.101860|Starshell Grenade Launcher — verify ruling against engine: "Using the Launcher to reduce stealth does not force the minion to strike with it if he blocks. [LSJ 19971215]" ([LSJ 19971215])
+- [ ] 8389.101860|Starshell Grenade Launcher — verify ruling against engine: "Can be used to reduce stealth multiple times in the same action if the bearer manages to unlock. [LSJ 20011023-2]" ([LSJ 20011023-2])
+- [ ] 8390.101862|Static Virtue — verify ruling against engine: "'For a Laibon moved into the ready region in the last influence phase, you must retrieve Aye and Orun in pairs: the same"
+- [ ] 8391.101877|Storage Annex — verify ruling against engine: "If it is stolen, the card on it goes with it and the new controller will be able to take it in hand. The card is returned"
+- [ ] 8392.101877|Storage Annex — verify ruling against engine: "Cannot be played if it is the only card in your hand. [LSJ 20100527]" ([LSJ 20100527])
+- [ ] 8393.101877|Storage Annex — verify ruling against engine: "The card on it goes to the controller's hand, regardless of where the new card comes from (eg. {200019|Agaitas, The Scholar"
+- [ ] 8394.101878|Storm Sewers — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority. [PIB 20120214]" ([PIB 20120214])
+- [ ] 8395.101879|Strained Vitae Supply — verify ruling against engine: "The effect only applies to the default hunt action provided by the rulebook. [PIB 20120204]" ([PIB 20120204])
+- [ ] 8396.101881|The Stranger Among Us — verify ruling against engine: "Shuffle your crypt afterwards. [LSJ 20020304-1]" ([LSJ 20020304-1])
+- [ ] 8397.101882|Street Cred — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [ ] 8398.101882|Street Cred — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
+- [ ] 8399.101886|Strike with Conviction — verify ruling against engine: "If the action to bleed is blocked or canceled, Strike with Conviction is not burned. [LSJ 20060421] [RTR 20111202]" ([LSJ 20060421], [RTR 20111202])
+- [ ] 8400.101887|Strix — verify ruling against engine: "'[STR] The bleed is considered successful and the Edge gained. The action is resolved before entering combat, effects" ([STR])
+- [ ] 8401.101887|Strix — verify ruling against engine: "The burn option can be used if all your vampires with [str] are in torpor. [LSJ 20091203]" ([str], [LSJ 20091203])
+- [ ] 8402.101889|Stutter-Step — verify ruling against engine: "It is both a hand strike and a dodge. It cannot be used if only hand strikes or only dodges are allowed. [LSJ 20010919]" ([LSJ 20010919])
+- [ ] 8403.101889|Stutter-Step — verify ruling against engine: "The dodge part protects from the opponent's strike (even if done with First Strike), the hand strike part inflicts damage"
+- [ ] 8404.101892|Succubus — verify ruling against engine: "Can use her action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
+- [ ] 8405.101892|Succubus — verify ruling against engine: "If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
+- [ ] 8406.101894|Succulent Vitae — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 8407.101895|Sudario Refraction — verify ruling against engine: "The chosen cards are named when the action is declared. The current Sudario cannot be part of them. [LSJ 20050422] [LSJ" ([LSJ 20050422])
+- [ ] 8408.101895|Sudario Refraction — verify ruling against engine: "Any copy of the named card can be fetched upon resolution, except the current Sudario Refraction. [LSJ 20090722] [ANK" ([LSJ 20090722])
+- [ ] 8409.101895|Sudario Refraction — verify ruling against engine: "If no copy of a named card is in the ash heap upon resolution (eg. {100656|The Erciyes Fragments} was used to take it),"
+- [ ] 8410.101895|Sudario Refraction — verify ruling against engine: "If the library is empty and the hand is not full, you draw the returned cards up to hand size before discarding at random."
+- [ ] 8411.101896|Sudden Reversal — verify ruling against engine: "Can only cancel master cards that are played from the hand in the normal fashion. [RTR 20001020]" ([RTR 20001020])
+- [ ] 8412.101896|Sudden Reversal — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [LSJ 20090626]" ([LSJ 20090626])
+- [ ] 8413.101897|Summon History — verify ruling against engine: "You must decide the value of X (blood cost) when playing the card. [LSJ 20100314]" ([LSJ 20100314])
+- [ ] 8414.101897|Summon History — verify ruling against engine: "If used to fetch a card with a variable cost of X, X is zero (eg. {101563|Reanimated Corpse}), whatever cost was announced"
+- [ ] 8415.101898|Summon Soul — verify ruling against engine: "'[NEC] Is removed from play as part of the resolution, it cannot be retrieved by {101776|Shroudsight}. [ANK 20170331]'" ([NEC], [ANK 20170331])
+- [ ] 8416.101902|The Summoning — verify ruling against engine: "'[PRE] The ally cannot act this turn. [RBK recruit-ally]'" ([PRE], [RBK recruit-ally])
+- [ ] 8417.101902|The Summoning — verify ruling against engine: ""[PRE] The ally card itself cannot be cancelled (eg. {200860|Louhi}'s ability cannot cancel it). [ANK 20201229]"" ([PRE], [ANK 20201229])
+- [ ] 8418.101902|The Summoning — verify ruling against engine: "'[PRE] Is not an action to recruit a specific type of ally (i.e. {102300|Paths in Two Worlds} or {101773|Shroud Mastery} cannot" ([PRE])
+- [ ] 8419.101906|Supernatural Resistance — verify ruling against engine: "If used to cancel the opposing minion's strike, that minion must still choose a strike and could play the same one again."
+- [ ] 8420.101907|Suppressing Fire — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [ ] 8421.101907|Suppressing Fire — verify ruling against engine: "Multiple copies can be played by different minions on the same action. [ANK 20200515]" ([ANK 20200515])
+- [ ] 8422.101908|Surge — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
+- [ ] 8423.101914|Swarm — verify ruling against engine: "If the action to employ the Swarm is blocked, the Swarm goes on the acting minion immediately, before combat, if any."
+- [ ] 8424.101919|Sword of Judgment — verify ruling against engine: "You get the additional strike even if you don't use the weapon's strike [LSJ 20030213-2]" ([LSJ 20030213-2])
+- [ ] 8425.101920|Sword of Nuln — verify ruling against engine: "If the target has only one blood left, he pays what he can, still fails to heal the damage and goes to torpor empty. [LSJ"
+- [ ] 8426.101920|Sword of Nuln — verify ruling against engine: "Aggravated damage are not healed by default, so they are not doubled. If the target can heal them (eg. {101604|Repair"
+- [ ] 8427.101920|Sword of Nuln — verify ruling against engine: "If the wielder uses {101945|Taste of Vitae}, he gains as much blood as the opponent has lost. [PIB 20130415]" ([PIB 20130415])
+- [ ] 8428.101925|Tainted Spring — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 8429.101926|Tainted Vitae — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 8430.101926|Tainted Vitae — verify ruling against engine: "'[abo] [COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]'" ([abo], [COMBAT], [LSJ 20090922])
+- [ ] 8431.101926|Tainted Vitae — verify ruling against engine: ""[abo] [ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does\" ([abo], [ACTION MODIFIER])
+- [ ] 8432.101926|Tainted Vitae — verify ruling against engine: "'[abo] [ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but" ([abo], [ACTION MODIFIER])
+- [ ] 8433.101930|Talaq, The Immortal — verify ruling against engine: "While he can play cards that require [qui] or [tha], he does not actually have those Disciplines. He does not benefit" ([qui], [tha])
+- [ ] 8434.101931|Talbot's Chainsaw — verify ruling against engine: "Using the Chainsaw action to enter combat or preventing damage with it does not force the minion to strike with it. [LSJ"
+- [ ] 8435.101931|Talbot's Chainsaw — verify ruling against engine: "The damage inflicted during the unlock phase is weapon damage, it is neither inflicted by the wearer nor environmental."
+- [ ] 8436.101932|Talith — verify ruling against engine: "'The "strike: destroy weapon" cannot be chosen if there is no weapon to destroy. [RTR 19980928]'" ([RTR 19980928])
+- [ ] 8437.101934|Taming the Beast — verify ruling against engine: "'[abo] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([abo], [TOM 19960225])
+- [ ] 8438.101935|Tangle Atropos' Hand — verify ruling against engine: "'No reaction or modifier can be played afterwards: the action ends immediately. [RTR 20180719]'" ([RTR 20180719])
+- [ ] 8439.101935|Tangle Atropos' Hand — verify ruling against engine: "The action has not reached resolution. The same vampire can undertake the same action again, but not if it was blocked"
+- [ ] 8440.101935|Tangle Atropos' Hand — verify ruling against engine: "The action was still taken (eg. counts against {100645|Enkil Cog} or [OBF] {102097|Veil the Legions}). [ANK 20210124]" ([OBF], [ANK 20210124])
+- [ ] 8441.101938|Target Hand — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [ ] 8442.101938|Target Hand — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8443.101939|Target Head — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [ ] 8444.101939|Target Head — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8445.101939|Target Head — verify ruling against engine: "Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221]" ([RTR 19960221])
+- [ ] 8446.101940|Target Leg — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [ ] 8447.101940|Target Leg — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8448.101941|Target Retainer — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [ ] 8449.101941|Target Retainer — verify ruling against engine: "If it is canceled, the strike resolves with the default target. [ANK 20200311]" ([ANK 20200311])
+- [ ] 8450.101941|Target Retainer — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8451.101942|Target Vitals — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [ ] 8452.101942|Target Vitals — verify ruling against engine: "The additional damage is the same type as the strike's damage. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8453.101942|Target Vitals — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8454.101942|Target Vitals — verify ruling against engine: "Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221]" ([RTR 19960221])
+- [ ] 8455.101945|Taste of Vitae — verify ruling against engine: "Cannot be played against an ally. [PIB 20121028]" ([PIB 20121028])
+- [ ] 8456.101945|Taste of Vitae — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20001020] [LSJ 20001024]" ([RTR 20001020], [LSJ 20001024])
+- [ ] 8457.101945|Taste of Vitae — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
+- [ ] 8458.101945|Taste of Vitae — verify ruling against engine: "Can be played if the opponent was burned. [LSJ 20031201-2]" ([LSJ 20031201-2])
+- [ ] 8459.101946|Tattoo Signal — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [ ] 8460.101946|Tattoo Signal — verify ruling against engine: "You cannot use the burn option if you have a ready Seraph, even if they already have a Tattoo Signal. [LSJ 20070410]" ([LSJ 20070410])
+- [ ] 8461.101947|Taunt the Caged Beast — verify ruling against engine: "'[ANI] The prey goes first in the combat (for declaring maneuvers, strikes, presses). [LSJ 20070319]'" ([ANI], [LSJ 20070319])
+- [ ] 8462.101948|Telepathic Counter — verify ruling against engine: "Must be played before the bleed can be considered successful (eg. before [OBF] {101857|Spying Mission}), but can be played" ([OBF])
+- [ ] 8463.101951|Telepathic Vote Counting — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
+- [ ] 8464.101951|Telepathic Vote Counting — verify ruling against engine: "'[aus] The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]'" ([aus], [LSJ 20010209])
+- [ ] 8465.101952|Templar — verify ruling against engine: "'Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform"
+- [ ] 8466.101954|Temptation — verify ruling against engine: "If played on one of your own vampires, the action is undirected. Its effect can be used to unlock the vampire. [LSJ 20010828]" ([LSJ 20010828])
+- [ ] 8467.101954|Temptation — verify ruling against engine: "Multiple Temptations on the same minion are handled separately. Counters from one Temptation do not affect counters on"
+- [ ] 8468.101954|Temptation — verify ruling against engine: "There is no stack in VTES; no effect can be used in response to the decision to burn the counters (e.g. {201274|Shalmath}"
+- [ ] 8469.101954|Temptation — verify ruling against engine: "If Temptation has 0 counters, you may still burn all counters to unlock and take control of a vampire with 0 blood. [LSJ"
+- [ ] 8470.101956|Tend the Flock — verify ruling against engine: "The blood comes from the blood bank. [ANK 20190311]" ([ANK 20190311])
+- [ ] 8471.101958|Tension in the Ranks — verify ruling against engine: "Pool is not paid when an imbued is incapacitated. [LSJ 20060409-2]" ([LSJ 20060409-2])
+- [ ] 8472.101958|Tension in the Ranks — verify ruling against engine: "When several minions burn or enter Torpor simultaneously, the acting Methuselah sets the order in wich the pool is burned."
+- [ ] 8473.101960|Terror Frenzy — verify ruling against engine: "'[ANI] Also affects the cost of combat cards played at then of a round or combat (eg. {100549|Disarm}, {101950|Telepathic" ([ANI])
+- [ ] 8474.101964|Thanks for the Donation — verify ruling against engine: "If your prey cannot afford to contest, she pays what she has, she is ousted, and you still yield. [RTR 20010711]" ([RTR 20010711])
+- [ ] 8475.101966|Theft of Vitae — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])
+- [ ] 8476.101966|Theft of Vitae — verify ruling against engine: "'If both opponents play Theft of Vitae, they resolve simultaneously: blood amounts are adjusted by the total of gain and"
+- [ ] 8477.101968|Therbold Realty — verify ruling against engine: "The reduction applies to equipments that are locations (eg. {101345|Palatial Estate}). [LSJ 20080107]" ([LSJ 20080107])
+- [ ] 8478.101969|Thicker than Blood — verify ruling against engine: "The vampire coming out of uncontrolled keeps the cards and blood he has, if any. [LSJ 20100206-2]" ([LSJ 20100206-2])
+- [ ] 8479.101971|Thin-Blooded Seer — verify ruling against engine: "When computing the cost of a card, multiplications and divisions are applied first, followed by additions and subtractions."
+- [ ] 8480.101971|Thin-Blooded Seer — verify ruling against engine: "The decision to move blood on the Progeny or not is taken upon resolution. [PIB 20150418]" ([PIB 20150418])
+- [ ] 8481.101974|Thirst — verify ruling against engine: "The hunt need not be successful for a vampire to avoid the effect. [LSJ 20050727]" ([LSJ 20050727])
+- [ ] 8482.101976|Thoughts Betrayed — verify ruling against engine: "'[dom] Damage is environmental. [RTR 19970630] [ANK 20200422]'" ([dom], [RTR 19970630], [ANK 20200422])
+- [ ] 8483.101976|Thoughts Betrayed — verify ruling against engine: "'[dom] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([dom])
+- [ ] 8484.101976|Thoughts Betrayed — verify ruling against engine: "'[DOM] Cards that merely provide the ability to strike (eg. {100001|.44 Magnum}), are allowed. [ANK 20210928-2]'" ([DOM], [ANK 20210928-2])
+- [ ] 8485.101976|Thoughts Betrayed — verify ruling against engine: "'[DOM] Strike cards that are played during the Determine Range step because they provide a maneuver (eg. {100029|Aid from" ([DOM])
+- [ ] 8486.101988|Tongue of the Serpent — verify ruling against engine: "Can target a minion with less blood than the amount stolen. [RTR 20010711]" ([RTR 20010711])
+- [ ] 8487.101989|Toreador Grand Ball — verify ruling against engine: "The same vampire can serve as the "second Toreador" for multiple Toreador Grand Balls. [TOM 19960528]" ([TOM 19960528])
+- [ ] 8488.101989|Toreador Grand Ball — verify ruling against engine: "The first Toreador chosen for the Toreador Grand Ball is unblockable on all non-bleed actions. This remains true even"
+- [ ] 8489.101993|Torn Signpost — verify ruling against engine: "Sets base strength. It can reduce the base strength of a minion (eg. {101645|Rock Cat}). [PIB 20130303]" ([PIB 20130303])
+- [ ] 8490.101993|Torn Signpost — verify ruling against engine: "Any "+X strength" effect adds to it. [LSJ 20100813]" ([LSJ 20100813])
+- [ ] 8491.101996|Tortured Confession — verify ruling against engine: "Not usable by vampires burned in combat, either. [RTR 19950622]" ([RTR 19950622])
+- [ ] 8492.101998|Touch of Clarity — verify ruling against engine: "Can be used as an action modifier by a non-acting ready unlocked minion controlled by the controller of the acting minion."
+- [ ] 8493.102003|Tracker's Mark — verify ruling against engine: "The action to enter combat is considered to be an action requiring Salubri antitribu. [LSJ 20080604]" ([LSJ 20080604])
+- [ ] 8494.102009|Transcendent Laibon — verify ruling against engine: "The burn option can only be used if there is no Laibon with at least three Aye and three Orun. [LSJ 20110611-2]" ([LSJ 20110611-2])
+- [ ] 8495.102011|Transfusion — verify ruling against engine: "'[THN] Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]'" ([THN], [TOM 19960226-1])
+- [ ] 8496.102011|Transfusion — verify ruling against engine: "'[THN] Environmental damage do not qualify, only damage inflicted by the acting vampire. [ANK 20200517]'" ([THN], [ANK 20200517])
+- [ ] 8497.102012|Trap — verify ruling against engine: "A minion that cannot play or use presses (eg. {201021|Mukhtar Bey}) can play it and does provide the presses, the minion"
+- [ ] 8498.102013|Travelers Obey the Tenets — verify ruling against engine: "The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]" ([ANK 20180206])
+- [ ] 8499.102014|Treachery — verify ruling against engine: "'[pre] The pool is burned after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]'" ([pre], [LSJ 20090115-2])
+- [ ] 8500.102014|Treachery — verify ruling against engine: "'[PRE] The pool is burned when the votes are tallied, before applying the referendum effects. [RTR 20010711]'" ([PRE], [RTR 20010711])
+- [ ] 8501.102017|The Treatment — verify ruling against engine: "Does nothing to the target Prince if the Prince is in Torpor with zero blood. [TOM 19960423]" ([TOM 19960423])
+- [ ] 8502.102017|The Treatment — verify ruling against engine: "Will cease functioning if the vampire it is on loses his Prince title. It will resume working if the vampire becomes a"
+- [ ] 8503.102018|Treaty of Laibach — verify ruling against engine: "A Minister who has a higher level of [tha] Blood Sorcery than [ser] Serpentis (eg {201615|Vivian VI}) has their level" ([tha], [ser])
+- [ ] 8504.102023|Tribute to the Master — verify ruling against engine: "Can be played with no ready vampire. [ANK 20210717]" ([ANK 20210717])
+- [ ] 8505.102025|Triole's Revenge — verify ruling against engine: "The Ventrue is burned only if the hunt isn't blocked, he still burns if the benefit of the hunt is reduced to zero. [TOM"
+- [ ] 8506.102026|Trochomancy — verify ruling against engine: "The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]" ([LSJ 20090710])
+- [ ] 8507.102026|Trochomancy — verify ruling against engine: "The cards are removed immediately. [PIB 20120525]" ([PIB 20120525])
+- [ ] 8508.102026|Trochomancy — verify ruling against engine: "If the recipient of the Trophy chooses to burn it, there is no other effect. He does not unlock and does not gain the"
+- [ ] 8509.102026|Trochomancy — verify ruling against engine: "'May be retrieved when diablerizing a Red List vampire prior to the blood hunt referendum: it protects the vampire in"
+- [ ] 8510.102026|Trochomancy — verify ruling against engine: "Is a non-derivative hunting ground (ie. taken into account by {101404|Poacher's Hunting Ground}), even if not active yet."
+- [ ] 8511.102026|Trochomancy — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to"
+- [ ] 8512.102044|Truth of a Thousand Lies — verify ruling against engine: "'[SER] Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425]'" ([SER], [ANK 20190425])
+- [ ] 8513.102047|Tunnel Runner — verify ruling against engine: "Damage done from stealing blood to the Runner is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8514.102047|Tunnel Runner — verify ruling against engine: "'Damage done from stealing blood is done at the same time strike damage is done: a single instantaneous prevention card"
+- [ ] 8515.102055|Unacceptable Appearance — verify ruling against engine: "The action to enter combat with this vampire is considered to be an action requiring Nosferatu antitribu. [LSJ 20080604]" ([LSJ 20080604])
+- [ ] 8516.102058|Uncontrollable Rage — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [ ] 8517.102058|Uncontrollable Rage — verify ruling against engine: "All the damage is aggravated. [LSJ 20011204]" ([LSJ 20011204])
+- [ ] 8518.102060|Undead Persistence — verify ruling against engine: "'[for] Cannot be used twice by the same vampire during the same combat: because of the first, the vampire is not going" ([for])
+- [ ] 8519.102060|Undead Persistence — verify ruling against engine: "'[for] If an effect causes a new combat to occur at the end of combat, then the "go to torpor" effect will be delayed" ([for])
+- [ ] 8520.102063|Under Siege — verify ruling against engine: "Can be used for intercept even if the vampire is already unlocked. [PIB 20150216]" ([PIB 20150216])
+- [ ] 8521.102065|Underbridge Stray — verify ruling against engine: "He can burn 1 life to give a minion you control a press the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
+- [ ] 8522.102067|Undue Influence — verify ruling against engine: "Cannot be played with no vampire in the uncontrolled region. [LSJ 20060623]" ([LSJ 20060623])
+- [ ] 8523.102069|Undying Thirst — verify ruling against engine: "If the vampire is empty, he must either hunt or diablerize, this is a mandatory action. [LSJ 20081213-2]" ([LSJ 20081213-2])
+- [ ] 8524.102069|Undying Thirst — verify ruling against engine: "Has no effect on a vampire that cannot commit diablerie (eg. because of {100943|Humanitas}). [LSJ 20050324-2]" ([LSJ 20050324-2])
+- [ ] 8525.102072|Unholy Penance — verify ruling against engine: "'[PRE] The additional effect takes place after the end of combat. [RTR 19970630]'" ([PRE], [RTR 19970630])
+- [ ] 8526.102074|Unity — verify ruling against engine: "You can cut however you want (eg. count cards, cut only one or two). [LSJ 20060413]" ([LSJ 20060413])
+- [ ] 8527.102076|Unleash Hell's Fury — verify ruling against engine: "If the action is blocked, no other effect can be used (e.g. {100476|Crypt's Sons}, {100323|Change of Target}) before burning"
+- [ ] 8528.102076|Unleash Hell's Fury — verify ruling against engine: "If the block is successful, the aggravated damage is inflicted and the card burned even if the action is ended (e.g. {101223|Mirror"
+- [ ] 8529.102076|Unleash Hell's Fury — verify ruling against engine: "If {101062|The Kiss of Ra} or {100617|Elder Impersonation} are used, the block does not happen. [LSJ 20100210]" ([LSJ 20100210])
+- [ ] 8530.102076|Unleash Hell's Fury — verify ruling against engine: "Unleash Hell's Fury is not locked if {100687|Faceless Night} was played. Also, it can attempt to block even if locked."
+- [ ] 8531.102076|Unleash Hell's Fury — verify ruling against engine: ""It is a Vampire with 0 blood while attempting to block.\nIt cannot pay blood costs to play cards (eg {100618|Elder Intervention}).\n\"
+- [ ] 8532.102076|Unleash Hell's Fury — verify ruling against engine: "Once it is attempting to block, its intercept can be affected by other cards normally (e.g. {101067|KRCG News Radio})."
+- [ ] 8533.102076|Unleash Hell's Fury — verify ruling against engine: "Is not a minion when it burns (e.g. does not trigger {101958|Tension in the Ranks}). [ANK 20230317]" ([ANK 20230317])
+- [ ] 8534.102076|Unleash Hell's Fury — verify ruling against engine: "The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [ ] 8535.102076|Unleash Hell's Fury — verify ruling against engine: "Is considered the same minion for every block attempt. Cards that prevent future block attempts by the same minion (e.g."
+- [ ] 8536.102078|Unlicensed Taxicab — verify ruling against engine: "Offers the additional stealth on actions to equip it from another friendly minion as well, even with other equipment in"
+- [ ] 8537.102082|Unwholesome Bond — verify ruling against engine: "Can be used by {200094|Angelo} or {201052|New Blood} on a uncontrolled vampire with no circle designation, even another"
+- [ ] 8538.102087|Vagabond Mystic — verify ruling against engine: "His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]" ([LSJ 20001111])
+- [ ] 8539.102088|Vampiric Disease — verify ruling against engine: "At the beginning of the unlock phase, an afflicted vampires unlocks and burns a blood before effects that are applied"
+- [ ] 8540.102088|Vampiric Disease — verify ruling against engine: "Unlocking an already unlocked vampire does not trigger the effect. [ANK 20170227] [LSJ 20020408]" ([ANK 20170227], [LSJ 20020408])
+- [ ] 8541.102088|Vampiric Disease — verify ruling against engine: "Any unlock, even one costing blood already, triggers the burning blood effect (eg. {100788|Freak Drive}, {100527|Derange})."
+- [ ] 8542.102088|Vampiric Disease — verify ruling against engine: "The counter is placed before strikes are chosen (i.e. after range is determined, in the same step as {100959|Immortal"
+- [ ] 8543.102092|Vast Wealth — verify ruling against engine: "The provided action is an "equip action" [TOM 19960130] [RTR 19960124]" ([TOM 19960130], [RTR 19960124])
+- [ ] 8544.102092|Vast Wealth — verify ruling against engine: "You only search your library if the action is successful. [TOM 19951107]" ([TOM 19951107])
+- [ ] 8545.102092|Vast Wealth — verify ruling against engine: "Paying for the equipment found is not optional. If paying the cost will oust the controlling Methuselah, then she is ousted."
+- [ ] 8546.102092|Vast Wealth — verify ruling against engine: "If the equipment cannot be legally placed on the vampire (e.g. a second vehicle or a second {101073|Laptop Computer}),"
+- [ ] 8547.102092|Vast Wealth — verify ruling against engine: "Vast Wealth's ability is not usable if the vampire does not share the same controller as Vast Wealth. [RTR 19951017]" ([RTR 19951017])
+- [ ] 8548.102092|Vast Wealth — verify ruling against engine: "You do not show cards when you search. [PIB 20121028]" ([PIB 20121028])
+- [ ] 8549.102093|Vaticination — verify ruling against engine: "You do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8550.102095|Veil of Darkness — verify ruling against engine: "The card that has no effect still counts as played, if it was an action, the vampire is not locked and can perform another"
+- [ ] 8551.102095|Veil of Darkness — verify ruling against engine: "Does not affect allies who play cards requiring a Discipline "as a vampire". [LSJ 20050606]" ([LSJ 20050606])
+- [ ] 8552.102095|Veil of Darkness — verify ruling against engine: "The effect needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct"
+- [ ] 8553.102097|Veil the Legions — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [ ] 8554.102097|Veil the Legions — verify ruling against engine: ""[OBF] If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention})\" ([OBF])
+- [ ] 8555.102098|Veiled Sight — verify ruling against engine: "'[CHI] The strike can be used on a minion with no blood. [RTR 20010711]'" ([CHI], [RTR 20010711])
+- [ ] 8556.102098|Veiled Sight — verify ruling against engine: "'[CHI] The strike is not ranged. [TOM 19951215-2]'" ([CHI], [TOM 19951215-2])
+- [ ] 8557.102099|Veles' Hunt — verify ruling against engine: "Modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation}, {100519|Delaying"
+- [ ] 8558.102100|Velvet Tongue — verify ruling against engine: "'[ser] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([ser], [ANK 20200925], [ANK 20211105])
+- [ ] 8559.102103|Veneficti — verify ruling against engine: "The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [ ] 8560.102104|Venenation — verify ruling against engine: "Modifiers that are played before block resolution like {100323|Change of Target} can be played after Venenation. [ANK"
+- [ ] 8561.102104|Venenation — verify ruling against engine: "If the combat is canceled by Venenation, the action is still blocked, the blocking minion locks. {101179|Mask of a Thousand"
+- [ ] 8562.102113|Vessel — verify ruling against engine: "Can be used when the vampire is in torpor. [PIB 20150522]" ([PIB 20150522])
+- [ ] 8563.102118|Victim of Habit — verify ruling against engine: "You can lock the card to remove less than three copies, but then the prey does not burn pool. [LSJ 20050408-2]" ([LSJ 20050408-2])
+- [ ] 8564.102118|Victim of Habit — verify ruling against engine: "Once the prey is ousted, the chosen card does not change, but the effect can be used on the new prey. [ANK 20230103]" ([ANK 20230103])
+- [ ] 8565.102120|Vigilance — verify ruling against engine: "'[REACTION] [1 CONVICTION] Can be used only when reactions can be used (during an action). It does not count as playing" ([REACTION], [1 CONVICTION])
+- [ ] 8566.102120|Vigilance — verify ruling against engine: "'[ACTION MODIFIER] Cards and effects that can be played "after resolution" (and only them) can be played after its use." ([ACTION MODIFIER])
+- [ ] 8567.102121|Villein — verify ruling against engine: "Pay the cost (if any) at the same time you gain pool from it, you do not get ousted in between. [LSJ 20020620]" ([LSJ 20020620])
+- [ ] 8568.102121|Villein — verify ruling against engine: "You must be able to pay the cost to play it (eg. cannot play a third Villein with only 1 pool). [ANK 20210714]" ([ANK 20210714])
+- [ ] 8569.102121|Villein — verify ruling against engine: "If the target has less blood at resolution than the amount announced, you take what you can. [LSJ 20100216] [ANK 20180512-2]" ([LSJ 20100216], [ANK 20180512-2])
+- [ ] 8570.102124|Virtuosa — verify ruling against engine: "'[MEL] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([MEL])
+- [ ] 8571.102124|Virtuosa — verify ruling against engine: "'[MEL] Replace the action card (if any) before playing it. [ANK 20181208]'" ([MEL], [ANK 20181208])
+- [ ] 8572.102126|Visit from the Capuchin — verify ruling against engine: "Cannot be played if you have another one, even if it has only one counter left. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8573.102126|Visit from the Capuchin — verify ruling against engine: "If another effect offers an alternative for card replacement (eg. {101869|Steely Tenacity}), you choose which to apply."
+- [ ] 8574.102128|Vivienne Géroux — verify ruling against engine: "Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]" ([RBK allies], [ANK 20230417])
+- [ ] 8575.102133|Vox Senis — verify ruling against engine: "May still be "canceled as it is played" when used as an out-of-turn master. [LSJ 20031201]" ([LSJ 20031201])
+- [ ] 8576.102135|Vulture's Buffet — verify ruling against engine: "Is a hunt action. [ANK 20200421]" ([ANK 20200421])
+- [ ] 8577.102136|Waiting Game — verify ruling against engine: "If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention})"
+- [ ] 8578.102141|Walks-With-Might — verify ruling against engine: "Only affects the cost of masters played by his controller. [LSJ 20081124-1]" ([LSJ 20081124-1])
+- [ ] 8579.102143|Wanderer's Counsel — verify ruling against engine: "'[ACTION MODIFIER] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]'" ([ACTION MODIFIER], [LSJ 20050720-2])
+- [ ] 8580.102143|Wanderer's Counsel — verify ruling against engine: "'[ACTION MODIFIER][REACTION] Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]'" ([ACTION MODIFIER], [REACTION], [PIB 20150105], [LSJ 19980107])
+- [ ] 8581.102144|War Ghoul — verify ruling against engine: "Can use its ability to "lock and burn to burn a location" during an action that would steal it (eg. [PRE] {100652|Entrancement})." ([PRE])
+- [ ] 8582.102146|Warding the Beast — verify ruling against engine: "'[val] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([val], [ANK 20181017])
+- [ ] 8583.102149|Warsaw Station — verify ruling against engine: "'Can be burned after the announcement of a diablerie action to bring the target Nosferatu out of torpor. The action will"
+- [ ] 8584.102149|Warsaw Station — verify ruling against engine: "Can be burned during an action to bring back a vampire that was put into torpor during that action, but the action ends"
+- [ ] 8585.102149|Warsaw Station — verify ruling against engine: "The unlock effect is applied after the action is resolved and the referendum (if any) concluded. If the acting vampire"
+- [ ] 8586.102149|Warsaw Station — verify ruling against engine: "The unlock applies on a successful action even if Warsaw Station is not in play when the action resolves [ANK 20250120]" ([ANK 20250120])
+- [ ] 8587.102151|Wash — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [ANK 20170124]" ([ANK 20170124])
+- [ ] 8588.102151|Wash — verify ruling against engine: "The additional Master Phase Action it provides does not count as a Trifle bonus, the target can get yet an additional"
+- [ ] 8589.102151|Wash — verify ruling against engine: "If used to cancel an out-of-turn master, that Methuselah still cannot play another out-of-turn master against the same"
+- [ ] 8590.102152|Wasserschloss Anif, Austria — verify ruling against engine: "Can only receive blood from one Tremere on any given turn. [RTR 19960221]" ([RTR 19960221])
+- [ ] 8591.102153|Waste Management Operation — verify ruling against engine: "If the library is empty and the hand not full, you draw immediately after using it. [ANK 20211201]" ([ANK 20211201])
+- [ ] 8592.102160|Wave of Insanity — verify ruling against engine: "'[DEM] Is directed at all Methuselah controlling an ally. [LSJ 20080809-1] [RTR 20081119]'" ([DEM], [LSJ 20080809-1], [RTR 20081119])
+- [ ] 8593.102161|Wave of Lethargy — verify ruling against engine: "Card text was changed in 2007, previous rulings do not apply. [ANK 20200408-1]" ([ANK 20200408-1])
+- [ ] 8594.102162|Waxen Poetica — verify ruling against engine: "'Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2]" ([LSJ 20001127-2])
+- [ ] 8595.102164|Weather Control — verify ruling against engine: "The damage is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8596.102164|Weather Control — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. by {200929|Mariel, Lady Thunder}, {100040|Alpha Glint})."
+- [ ] 8597.102164|Weather Control — verify ruling against engine: "Both minions have the opportunity to play prevention and non-prevention pre-range effects before mending the damage. If"
+- [ ] 8598.102165|Web of Knives Recruit — verify ruling against engine: "It is not an action to put a vampire in play (eg. {100198|Blood Cult Awareness Network} does not give it -1 stealth)."
+- [ ] 8599.102168|Weigh the Heart — verify ruling against engine: "'[AUS][SER] Cards and effects that are played "as the action is announced" must be played before playing "regular" action" ([AUS], [SER])
+- [ ] 8600.102168|Weigh the Heart — verify ruling against engine: "'[AUS][SER] If the action targets multiple Methuselah, you choose one minion, which must be controlled by one of the target" ([AUS], [SER])
+- [ ] 8601.102168|Weigh the Heart — verify ruling against engine: "'[AUS][SER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([AUS], [SER], [ANK 20181208])
+- [ ] 8602.102169|Weighted Walking Stick — verify ruling against engine: "If the damage is reduced (eg. {101272|Nephandus}) or not inflicted (eg. {100201|Blood Fury}), the corresponding token"
+- [ ] 8603.102169|Weighted Walking Stick — verify ruling against engine: "Full damage is applied if there are any counter left, even just 1. [ANK 20201229-2]" ([ANK 20201229-2])
+- [ ] 8604.102175|Whispers from the Dead — verify ruling against engine: "The card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
+- [ ] 8605.102179|White Phosphorus Grenade — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [ ] 8606.102179|White Phosphorus Grenade — verify ruling against engine: "'Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2]" ([LSJ 20001127-2])
+- [ ] 8607.102180|Wider View — verify ruling against engine: "Cards removed from the game are public. [LSJ 20080314]" ([LSJ 20080314])
+- [ ] 8608.102183|Will-o'-the-Wisp — verify ruling against engine: "'[CHI] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([CHI])
+- [ ] 8609.102183|Will-o'-the-Wisp — verify ruling against engine: "'[CHI] Replace the action card (if any) before playing it. [ANK 20181208]'" ([CHI], [ANK 20181208])
+- [ ] 8610.102186|Winged Second — verify ruling against engine: "The "Second" is not in combat, none of their or their rertainers combat-related abilities apply (eg. {201076|Oliver Thrace},"
+- [ ] 8611.102188|Withering — verify ruling against engine: "Does not apply to the current strike of the opponent. [LSJ 20020211]" ([LSJ 20020211])
+- [ ] 8612.102189|WMRH Talk Radio — verify ruling against engine: "Does not consider blocks made before the effect was used (if the action has been continued with eg. {100771|Form of Mist})."
+- [ ] 8613.102192|Wooden Stake — verify ruling against engine: "If placed on a minion that cannot have equipment, the Stake is burned. The "does not unlock as normal" effect still applies."
+- [ ] 8614.102192|Wooden Stake — verify ruling against engine: "The "does not unlock as normal" effect continues to apply if the Stake is burned or moved. [LSJ 19980831]" ([LSJ 19980831])
+- [ ] 8615.102194|Wormwood — verify ruling against engine: "Ceils the vampire's capacity, including effects that have changed it, to X. {101331|Orun} adds to that X, or the vampire's"
+- [ ] 8616.102194|Wormwood — verify ruling against engine: "When a vampire is influenced, the excess blood drains off before entering contest (if any) and before playing "as played/as"
+- [ ] 8617.102196|Writ of Acceptance — verify ruling against engine: "The effect is not optional. [RTR 19980707]" ([RTR 19980707])
+- [ ] 8618.102196|Writ of Acceptance — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if"
+- [ ] 8619.102196|Writ of Acceptance — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
+- [ ] 8620.102198|XTC-Laced Blood — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [ ] 8621.102199|Yawp Court — verify ruling against engine: "Damage inflicted at the end of combat is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8622.102199|Yawp Court — verify ruling against engine: "If the acting minion is not ready after the combat, then the action ends and no referendum is conducted. [LSJ 20060902]" ([LSJ 20060902])
+- [ ] 8623.102199|Yawp Court — verify ruling against engine: "The action cost, if any, is paid before Yawp Court gets locked. [LSJ 20080201]" ([LSJ 20080201])
+- [ ] 8624.102199|Yawp Court — verify ruling against engine: "If the acting vampire gets out of torpor immediately (eg. {102149|Warsaw Station}), the action ends and no referendum"
+- [ ] 8625.102199|Yawp Court — verify ruling against engine: "If {101654|Rötschreck} is played against the acting vampire, the Sabbat vampire takes 2 damage (combat ends before torpor),"
+- [ ] 8626.102199|Yawp Court — verify ruling against engine: "The effect is applied after cards that are played "at the end of the round (eg. {100549|Disarm}) or "when combat would"
+- [ ] 8627.102200|Year of Fortune — verify ruling against engine: "The bonus disappears if the card is burned (either burned by a referendum or if the controller is ousted). [PIB 20121028]" ([PIB 20121028])
+- [ ] 8628.102202|Young Bloods — verify ruling against engine: "They may use their built-in action against a vampire with only 1 blood. If successful, that vampire burns his 1 blood."
+- [ ] 8629.102202|Young Bloods — verify ruling against engine: "If they are burned by a strike, the blood gained from burning them is awarded after strike resolution (it cannot normally"
+- [ ] 8630.102204|Zapaderin — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [ ] 8631.102204|Zapaderin — verify ruling against engine: "Multiple copies can be played by different minions on the same action. [ANK 20200515]" ([ANK 20200515])
+- [ ] 8632.102205|Zephyr — verify ruling against engine: "Can be played if the action "failed" [RTR 20180719]" ([RTR 20180719])
+- [ ] 8633.102205|Zephyr — verify ruling against engine: "Cannot be played if the action "fizzles" (is unblocked at resolution, but has no effect because some requirement cannot"
+- [ ] 8634.102208|Zip Gun — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [ ] 8635.102208|Zip Gun — verify ruling against engine: "No damage is done to the bearer if he does not strike with the gun (eg. if it is destroyed with first strike). [LSJ 20100310]" ([LSJ 20100310])
+- [ ] 8636.102223|Form of the Bat — verify ruling against engine: "The maneuver, and equipment restriction, apply only in the combat resulting from a successful block. They do not carry"
+- [ ] 8637.102223|Form of the Bat — verify ruling against engine: "The maneuver, and equipment restriction, apply again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([PRO])
+- [ ] 8638.102223|Form of the Bat — verify ruling against engine: ""Can only be used once per action (multiple Haqim's Law: Retribution can each be used once). [ANK 20221102-2]"" ([ANK 20221102-2])
+- [ ] 8639.102223|Form of the Bat — verify ruling against engine: "If used by a Banu Haqim and another takes the action over with {101179|Mask of a Thousand Faces}, they cannot use it again."
+- [ ] 8640.102223|Form of the Bat — verify ruling against engine: "Can only be used by an acting bleeding minion. [ANK 20220502]" ([ANK 20220502])
+- [ ] 8641.102227|Hunger of Marduk — verify ruling against engine: "The provided strike can be chosen and used more than once during the round. [ANK 20220207]" ([ANK 20220207])
+- [ ] 8642.102232|The Platinum Protocol — verify ruling against engine: "'[pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ" ([pro], [ANK 20240706])
+- [ ] 8643.102232|The Platinum Protocol — verify ruling against engine: "'[pro] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([pro], [ANK 20200925], [ANK 20211105])
+- [ ] 8644.102233|Revelation of the Serpent — verify ruling against engine: "'[PRE][PRO] Cannot be used to unlock if the target is ousted by the bleed. [ANK 20220210]'" ([PRE], [PRO], [ANK 20220210])
+- [ ] 8645.102236|The British Museum, London — verify ruling against engine: "Checks the card type in hand, reduction and unlock apply to equipments that are locations when in play. [ANK 20220824]" ([ANK 20220824])
+- [ ] 8646.102236|The British Museum, London — verify ruling against engine: "The reduction applies to all valid equipments, even without using the unlock or not equipping from hand. [ANK 20221026]" ([ANK 20221026])
+- [ ] 8647.102238|Enhanced Coagulant — verify ruling against engine: "The card stays there if the strike is dodged [ANK 20220923]" ([ANK 20220923])
+- [ ] 8648.102238|Enhanced Coagulant — verify ruling against engine: "Cannot be used against an ally. [ANK 20220818] [ANK 20221102]" ([ANK 20220818], [ANK 20221102])
+- [ ] 8649.102238|Enhanced Coagulant — verify ruling against engine: "Once used, it becomes a typeless card and cannot be used as a weapon anymore. [ANK 20220818]" ([ANK 20220818])
+- [ ] 8650.102242|Mobile HQ, Operation Antigen — verify ruling against engine: "The card is locked if used to enter combat, even if that action fails. [ANK 20221102]" ([ANK 20221102])
+- [ ] 8651.102244|The Shard, London — verify ruling against engine: "The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]" ([ANK 20221102])
+- [ ] 8652.102244|The Shard, London — verify ruling against engine: "Can allow allies to play cards that otherwise cost blood (eg. {101491|Procurer}), if they do not otherwise require a vampire"
+- [ ] 8653.102247|Break the Bonds — verify ruling against engine: "'[pre] There must be an uncontrolled vampire, and it is chosen upon declaration. [ANK 20240706]'" ([pre], [ANK 20240706])
+- [ ] 8654.102247|Break the Bonds — verify ruling against engine: "'[obf] The prey needs not control a minion, the target is chosen upon resolution. [ANK 20240706]'" ([obf], [ANK 20240706])
+- [ ] 8655.102248|Feast of the Soul's Secrets — verify ruling against engine: "'[DOM] The target vampire is chosen when the card is played. [ANK 20240628-2]'" ([DOM], [ANK 20240628-2])
+- [ ] 8656.102248|Feast of the Soul's Secrets — verify ruling against engine: "'[DOM] Is affected by {100198|Blood Cult Awareness Network}, when choosing a younger vampire in your uncontrolled region." ([DOM])
+- [ ] 8657.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends can only be used in the combat resulting from a successful block. It does not carry" ([OBF], [PRE])
+- [ ] 8658.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([OBF], [PRE], [PRO])
+- [ ] 8659.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction only applies in the combat resulting from a successful block. It does not carry over to" ([PRO])
+- [ ] 8660.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form" ([PRO], [PRO])
+- [ ] 8661.102263|Unleashing the Bestial Soul — verify ruling against engine: "An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]" ([ANK 20231028])
+- [ ] 8662.102270|Camarilla's Iron Fist — verify ruling against engine: "Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there"
+- [ ] 8663.102273|Loup — verify ruling against engine: "Can be used even if the stealth is not currently needed. [LSJ 20011214-2]" ([LSJ 20011214-2])
+- [ ] 8664.102280|Shadow Cast — verify ruling against engine: "'[OBL] If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire" ([OBL])
+- [ ] 8665.102283|Touch of Oblivion — verify ruling against engine: "'[OBL] an opposing vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBL], [LSJ 20090622-2])
+- [ ] 8666.102293|Bone Shambler — verify ruling against engine: "A copy that was recruited this turn can be locked to grant the bleed bonus. [ANK 20180517]" ([ANK 20180517])
+- [ ] 8667.102295|Shroud of Decay — verify ruling against engine: "'[OBL] The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]'" ([OBL], [LSJ 20090710])
+- [ ] 8668.102304|Rotting Behemoth — verify ruling against engine: "When paying their last life for the action, the action is still considerd succesful, but combat immediately ends. [LSJ"
+- [ ] 8669.102304|Rotting Behemoth — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Rotting Behemoth."
+- [ ] 8670.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Other effects that queue a combat cannot be used until the new combat begins. [LSJ 20021121]'" ([for], [pre], [LSJ 20021121])
+- [ ] 8671.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Combat does not occur if the action ends prematurely. [LSJ 20090826]'" ([for], [pre], [LSJ 20090826])
+- [ ] 8672.102328|Hedonism — verify ruling against engine: "'[for]/[pre] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between" ([for], [pre])
+- [ ] 8673.102329|Hunting the Quarry — verify ruling against engine: "'[cel]/[tha] effects that are played when a combat "would end" (eg. {101950|Telepathic Tracking}) cannot be play afterwards." ([cel], [tha])
+- [ ] 8674.102330|Kiss of Cathari — verify ruling against engine: "'[PRE] If the strike is dodged, the opposing minion is not stunned. [LSJ 20070124]'" ([PRE], [LSJ 20070124])
+- [ ] 8675.200011|Adana de Sforza — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])
+- [ ] 8676.200017|Aeron — verify ruling against engine: "The damage inflicted by his ability is environmental. [RTR 19970630] [LSJ 20070328]" ([RTR 19970630], [LSJ 20070328])
+- [ ] 8677.200017|Aeron — verify ruling against engine: "His ability to get a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
+- [ ] 8678.200019|Agaitas, The Scholar of Antiquities — verify ruling against engine: "Additional draws are not subject to his ability (eg. {100980|Infernal Pursuit}, {100113|Aura Reading}, {101080|Learjet})."
+- [ ] 8679.200019|Agaitas, The Scholar of Antiquities — verify ruling against engine: "If Agaitas is burned while cards owned by your prey are still face-up in front of you, you can still play and discard"
+- [ ] 8680.200019|Agaitas, The Scholar of Antiquities — verify ruling against engine: "Cards from his ability that go into an ash heap, hand, or library always go into their owner's ash heap, hand, or library"
+- [ ] 8681.200019|Agaitas, The Scholar of Antiquities — verify ruling against engine: "A weapon available from his ability can be chosen for a {100392|Concealed Weapon}. [LSJ 20050913]" ([LSJ 20050913])
+- [ ] 8682.200019|Agaitas, The Scholar of Antiquities — verify ruling against engine: "His ability only applies when the card is played. Any delay in the replacement prevents it (eg. {101192|The Meddling of"
+- [ ] 8683.200033|Akram — verify ruling against engine: "If his ability is used to start a new combat, effects that end combat and then do something else after combat (include"
+- [ ] 8684.200033|Akram — verify ruling against engine: "His ability cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
+- [ ] 8685.200034|Aksinya Daclau — verify ruling against engine: "Her ability can only be used after blocks are declined. [LSJ 20000507]" ([LSJ 20000507])
+- [ ] 8686.200044|Alejandro Aguirre — verify ruling against engine: "If a card transforms the damage he inflicts to aggravated (eg. {102040|True Faith}), this includes the damage from his"
+- [ ] 8687.200049|Alexandra — verify ruling against engine: "Can use her unlock ability at any point during the turn, including during a political action. [TOM 19960214]" ([TOM 19960214])
+- [ ] 8688.200063|Alvaro, The Scion of Angelica — verify ruling against engine: "He gains blood if he casts no vote, even if he has lost his title or is in torpor. [LSJ 20010326]" ([LSJ 20010326])
+- [ ] 8689.200070|Ambrosio Luis Monçada, Plenipotentiary — verify ruling against engine: "Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ"
+- [ ] 8690.200072|Amelia, The Blood Red Tears — verify ruling against engine: "Her ability triggers after combat if she's still in play, even in torpor. If she is burned during combat, it does not"
+- [ ] 8691.200072|Amelia, The Blood Red Tears — verify ruling against engine: "If multiple combats occur in the same action, the opposing minion burns 1 blood or life each time the combat ends. [ANK"
+- [ ] 8692.200072|Amelia, The Blood Red Tears — verify ruling against engine: "In the case of {100789|Free Fight}, the last opposing minion burns the blood. [ANK 20200420-1]" ([ANK 20200420-1])
+- [ ] 8693.200076|Anarch Convert — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest if there is another one in play. This is not self-contesting."
+- [ ] 8694.200076|Anarch Convert — verify ruling against engine: "Can "convert" an already anarch vampire if he is not titled. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8695.200080|Andre LeRoux — verify ruling against engine: "His ability can be used only once per successful bleed, but can be used multiple times on different bleeds during the"
+- [ ] 8696.200080|Andre LeRoux — verify ruling against engine: "It is used in the "would/about to be successful" window like {101857|Spying Mission}. [LSJ 20081123]" ([LSJ 20081123])
+- [ ] 8697.200080|Andre LeRoux — verify ruling against engine: "Only modifiers and reactions that can be played "when the action/bleed would be successful" can be played after it. [LSJ"
+- [ ] 8698.200080|Andre LeRoux — verify ruling against engine: "He can use his ability on his own bleed to get (-1 +2) = +1 bleed. [LSJ 20081124-2]" ([LSJ 20081124-2])
+- [ ] 8699.200080|Andre LeRoux — verify ruling against engine: "His ability cannot be used after {101857|Spying Mission}. If his ability reduces a bleed to zero, it is no longer successful"
+- [ ] 8700.200086|Andrew Stuart — verify ruling against engine: "His ability needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct"
+- [ ] 8701.200091|Angela Preston — verify ruling against engine: "When she is influenced out, her ability to unlock a vampire can be used during the ongoing influence phase. [RTR 20180303]" ([RTR 20180303])
+- [ ] 8702.200092|Angelica, The Canonicus — verify ruling against engine: "Can only use her ability once per action if she needs intercept, but she can get more than she needs. [RBK wording-templates]" ([RBK wording-templates])
+- [ ] 8703.200092|Angelica, The Canonicus — verify ruling against engine: "The cards must all be burned at once. No further burning can be done once they're replaced. [LSJ 19981005]" ([LSJ 19981005])
+- [ ] 8704.200094|Angelo — verify ruling against engine: "A vampire with no circle designation is in his own unique circle of one. [LSJ 20020609] [ANK 20211113]" ([LSJ 20020609], [ANK 20211113])
+- [ ] 8705.200094|Angelo — verify ruling against engine: "Angelo can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled Angelo"
+- [ ] 8706.200094|Angelo — verify ruling against engine: "He cannot attempt an action to employ a retainer, nor strike to steal a retainer. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
+- [ ] 8707.200103|Annabelle Triabell — verify ruling against engine: "Her ability applies to all Toreadors, not just the ones in play at the time the action resolved. [LSJ 20030811]" ([LSJ 20030811])
+- [ ] 8708.200104|Annazir — verify ruling against engine: "He cannot perform the action provided by his ability twice in the same turn. [ANK 20220615]" ([ANK 20220615])
+- [ ] 8709.200104|Annazir — verify ruling against engine: "The action provided by his ability is directed against the Methuselah controlling the equipment or location, not the minion"
+- [ ] 8710.200106|Anneke — verify ruling against engine: "Her ability only affects the rule restricting who gets to block an action. She must still meet all other requirements"
+- [ ] 8711.200116|Antonio d'Erlette — verify ruling against engine: "'Cost reductions apply (eg. {101443|Powerbase: Tshwane}), except if they require an action (eg. {100332|Charisma}). [LSJ"
+- [ ] 8712.200119|Anu Diptinatpa — verify ruling against engine: "Her ability can only be used on an acting bleeding minion. [ANK 20220502]" ([ANK 20220502])
+- [ ] 8713.200135|Arika — verify ruling against engine: "Arika's prey can use a location during her unlock phase before burning it. [ANK 20200629]" ([ANK 20200629])
+- [ ] 8714.200135|Arika — verify ruling against engine: "The effect only triggers once each unlock phase. Any Locations put into play after the effect is resolved are unaffected"
+- [ ] 8715.200136|Arishat — verify ruling against engine: "Her ability applies to Priscus votes and ballots. [LSJ 19971001]" ([LSJ 19971001])
+- [ ] 8716.200136|Arishat — verify ruling against engine: "Her ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]" ([LSJ 20100311])
+- [ ] 8717.200138|Armin Brenner — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]" ([LSJ 20090115-2])
+- [ ] 8718.200145|Asguresh — verify ruling against engine: "If his ability is used to cancel a strike, another strike is chosen. [LSJ 20100206]" ([LSJ 20100206])
+- [ ] 8719.200145|Asguresh — verify ruling against engine: "If a canceled card had a "Do Not Replace Until" clause on it (or alternate replacement like {101869|Steely Tenacity}),"
+- [ ] 8720.200145|Asguresh — verify ruling against engine: "If his ability is used to cancel a limited effect (additional strike), then the limit is not triggered and another limited"
+- [ ] 8721.200145|Asguresh — verify ruling against engine: "Can only cancel minion cards played from the hand in the normal fashion (eg. not weapons played via {100555|Disguised"
+- [ ] 8722.200148|Astrid Thomas — verify ruling against engine: "Her ability triggers when votes are tallied. [RTR 20001020]" ([RTR 20001020])
+- [ ] 8723.200148|Astrid Thomas — verify ruling against engine: "Tremere who have not yet voted can choose to abstain. [RTR 19941006]" ([RTR 19941006])
+- [ ] 8724.200148|Astrid Thomas — verify ruling against engine: "If her votes are canceled, the other Tremere votes are unaffected by her ability. [RTR 19960530]" ([RTR 19960530])
+- [ ] 8725.200157|Baba Yaga, the Iron Hag — verify ruling against engine: "Her ability applies when she recruits or employs a retainer or ally in a non-normal way (eg. {101342|Pack Alpha}). [PIB"
+- [ ] 8726.200167|The Baron — verify ruling against engine: "Cannot play cards requiring a Baron. [PIB 20151116]" ([PIB 20151116])
+- [ ] 8727.200168|Baron Dieudonne — verify ruling against engine: "Cannot play cards requiring a Baron. [PIB 20151116]" ([PIB 20151116])
+- [ ] 8728.200179|Beast, The Leatherface of Detroit — verify ruling against engine: "He cannot attempt an action to equip or employ, nor strike to steal an equipment or retainer. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
+- [ ] 8729.200179|Beast, The Leatherface of Detroit — verify ruling against engine: "He can equip with an equipment that is a location when in play, but not by playing the card normally as it is an action"
+- [ ] 8730.200191|Bernard, the Scourge — verify ruling against engine: "When using his ability, modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation},"
+- [ ] 8731.200199|Bindusara, Historian of the Kindred — verify ruling against engine: "He cannot perform his special action twice in the same turn, even to fetch different cards. [ANK 20200810]" ([ANK 20200810])
+- [ ] 8732.200199|Bindusara, Historian of the Kindred — verify ruling against engine: "When using his special ability, requirements do not apply (eg. {100081|Arcane Library} is put into play even if you have"
+- [ ] 8733.200201|Black Cat — verify ruling against engine: "The reduction applies for other effects that check the "cost" of equipment on her. [RTR 19941109]" ([RTR 19941109])
+- [ ] 8734.200201|Black Cat — verify ruling against engine: "If she is equipped with something and that equipment is transferred to another minion, then it regains its normal pool"
+- [ ] 8735.200224|Brunhilde — verify ruling against engine: "'[MERGED] Is Anarch Baron. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [ ] 8736.200229|Byzar — verify ruling against engine: "His ability will make a diablerie unsuccessful (blood and equipment stay on him). [LSJ 20100228]" ([LSJ 20100228])
+- [ ] 8737.200229|Byzar — verify ruling against engine: "When he burns from aggravated damage, additional damage is lost. [ANK 20210424]" ([ANK 20210424])
+- [ ] 8738.200229|Byzar — verify ruling against engine: "If {100043|Amaranth} burns him and he comes back in torpor, another {100043|Amaranth} can be played. [ANK 20210424]" ([ANK 20210424])
+- [ ] 8739.200229|Byzar — verify ruling against engine: "His ability does not apply if he's not controlled (ie. uncontrolled or yielded in a contest). [LSJ 20100423]" ([LSJ 20100423])
+- [ ] 8740.200229|Byzar — verify ruling against engine: "'His ability is a replacement effect. It prevents any effect triggering after the vampire burns (eg. {101672|Sacrificial"
+- [ ] 8741.200232|Cailean — verify ruling against engine: "When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can"
+- [ ] 8742.200242|The Capuchin — verify ruling against engine: "If he burns, he looses all cards and counters on him, all cards and effects lose track of him and he is considered a new"
+- [ ] 8743.200242|The Capuchin — verify ruling against engine: "If his controller is not his original owner and he burns, he goes to his original owner ash heap, breaking all control"
+- [ ] 8744.200247|Carmine Giovanni — verify ruling against engine: "Her additional life ability applies and her stealth ability can be used when she is in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
+- [ ] 8745.200249|Carolina Vález — verify ruling against engine: "She is immune to unlock damage from allies like {100014|Abyssal Hunter} and {102173|Wendell Delburton} [ANK 20210228]" ([ANK 20210228])
+- [ ] 8746.200269|Chaundice — verify ruling against engine: "Can use her ability to prevent 4 damage on a single strike. [LSJ 20100708]" ([LSJ 20100708])
+- [ ] 8747.200288|Conrad Adoula — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
+- [ ] 8748.200297|Count Zaroff — verify ruling against engine: "His ability can be used more than once each turn. [RTR 20180511]" ([RTR 20180511])
+- [ ] 8749.200314|Dancin' Dana — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [ ] 8750.200319|Danylo — verify ruling against engine: "Cannot fetch equipments that are locations while in play (locquipments). [LSJ 20080114] [ANK 20221210]" ([LSJ 20080114], [ANK 20221210])
+- [ ] 8751.200320|Darius Styx — verify ruling against engine: "If the equipment cannot be legally placed on the vampire (e.g. a second vehicle or a second {101073|Laptop Computer}),"
+- [ ] 8752.200327|De Sade — verify ruling against engine: "His ability applies only to the first time a vampire casts hist votes, not if they change afterwards (eg. {101051|Kindred"
+- [ ] 8753.200333|Demdemeh — verify ruling against engine: "The animal retainers turned into allies keep their current life counters and remember their original "starting life","
+- [ ] 8754.200335|Democritus — verify ruling against engine: "Does not affect the cost to contest titles, since it is paid in vampire blood, not pool. [RTR 19950509]" ([RTR 19950509])
+- [ ] 8755.200357|Dominique — verify ruling against engine: "If a location costs X blood, it would take X vandal counters to burn it. [LSJ 20001118]" ([LSJ 20001118])
+- [ ] 8756.200360|Don Caravelli — verify ruling against engine: "His ability to give a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
+- [ ] 8757.200364|Dónal O'Connor — verify ruling against engine: "An empty blocking vampire may still block and will try and fail to burn a blood if the block is successful. [TOM 19951215-1]" ([TOM 19951215-1])
+- [ ] 8758.200364|Dónal O'Connor — verify ruling against engine: "The blocking vampire burns 1 blood immediately upon successfully blocking Donal, regardless of whether combat begins."
+- [ ] 8759.200365|Donald Cargill — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]" ([LSJ 20090115-2])
+- [ ] 8760.200365|Donald Cargill — verify ruling against engine: "His ability is still applied if the predator is ousted by the referendum effects. [LSJ 20090115-2]" ([LSJ 20090115-2])
+- [ ] 8761.200381|Dr. Morrow, The Skindoctor — verify ruling against engine: "Multiple graft counters may be placed on the same minion, but they have no additional effect. A minion with one or more"
+- [ ] 8762.200383|Dr. Solomon Grey — verify ruling against engine: "You burn one pool before he enters contest if there is another one in play. [LSJ 20080526]" ([LSJ 20080526])
+- [ ] 8763.200386|Dragos — verify ruling against engine: "A "burn blood" effect on a combat card (eg. {100344|Chiropteran Marauder}) is not a card cost, but an effect cost, and"
+- [ ] 8764.200389|Drozodny — verify ruling against engine: "When using his ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
+- [ ] 8765.200401|Edith Blount — verify ruling against engine: "Edith may burn a blood to give {200423|Enid Blount} stealth multiple times each action. [LSJ 20040617]" ([LSJ 20040617])
+- [ ] 8766.200402|Edward Neally — verify ruling against engine: "Hand size can be increased more than once per turn (in case of multiple master phase actions). [LSJ 20020814]" ([LSJ 20020814])
+- [ ] 8767.200417|Ellison Humboldt — verify ruling against engine: "Can use his ability only once per referendum. [ANK 20180307-2] [RBK wording-templates]" ([ANK 20180307-2], [RBK wording-templates])
+- [ ] 8768.200423|Enid Blount — verify ruling against engine: "'{200401|Edith Blount} may burn a blood to give Enid stealth multiple times each action. [LSJ 20040617]'" ([LSJ 20040617])
+- [ ] 8769.200424|Enkidu, The Noah — verify ruling against engine: "He cannot attempt an action to equip nor strike to steal an equipment. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
+- [ ] 8770.200424|Enkidu, The Noah — verify ruling against engine: "He can equip with an equipment that is a location when in play. [LSJ 20050315]" ([LSJ 20050315])
+- [ ] 8771.200427|Epikasta Rigatos — verify ruling against engine: "Can only retrieve a card played during that same action. [ANK 20180628]" ([ANK 20180628])
+- [ ] 8772.200427|Epikasta Rigatos — verify ruling against engine: "Can only retrieve cards played the normal way, ie. not put into play as a result of another card (eg. {100392|Concealed"
+- [ ] 8773.200434|Erlik — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest (not after) if there is another one in play. [LSJ"
+- [ ] 8774.200438|Ethan Locke — verify ruling against engine: "Ethan's action is directed at the controller of the skill card, not the controller of the vampire. [LSJ 19970224]" ([LSJ 19970224])
+- [ ] 8775.200438|Ethan Locke — verify ruling against engine: "When he steals a master Discipline card, his controller becomes the controller of the Discipline card. [LSJ 19990709]" ([LSJ 19990709])
+- [ ] 8776.200439|Étienne Fauberge — verify ruling against engine: "Allies have no blood, they cannot take directed actions against him, except if they are acting as a vampire. [LSJ 20030815]" ([LSJ 20030815])
+- [ ] 8777.200443|Eurayle Gelasia Mylonas — verify ruling against engine: "Her ability is undirect if you control the target, directed to the controller of the target otherwise. [PIB 20121210]" ([PIB 20121210])
+- [ ] 8778.200448|Eze, The Demon Prince — verify ruling against engine: "His unlock ability is mandatory, it is applied even if the action unlocks him already. [LSJ 20051211]" ([LSJ 20051211])
+- [ ] 8779.200452|Fabrizia Contreraz — verify ruling against engine: "She only gets her votes if your prey controls a ready Camarilla vampire. [PIB 20150713]" ([PIB 20150713])
+- [ ] 8780.200459|Fatima al-Faqadi — verify ruling against engine: "Can only use her ability when she is in combat herself. [ANK 20221021]" ([ANK 20221021])
+- [ ] 8781.200500|General Perfidio Díos — verify ruling against engine: "Can use his ability multiple times during the same action. [LSJ 20030605]" ([LSJ 20030605])
+- [ ] 8782.200501|Genevieve — verify ruling against engine: "Her votes and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]" ([RBK gaining-votes], [LSJ 20051113-2])
+- [ ] 8783.200503|Gengis — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [ ] 8784.200504|Genina, The Red Poet — verify ruling against engine: "She cannot play {101075|Lay Low}. [ANK 20220810]" ([ANK 20220810])
+- [ ] 8785.200508|Gerald Windham — verify ruling against engine: "His ability gives him votes but no title. [ANK 20190725]" ([ANK 20190725])
+- [ ] 8786.200521|Giovanni del Georgio — verify ruling against engine: "His special is an undirected action [ANK 20180202] [LSJ 20010627]" ([ANK 20180202], [LSJ 20010627])
+- [ ] 8787.200528|Goratrix — verify ruling against engine: "Can steal 2 blood or life. [ANK 20190701]" ([ANK 20190701])
+- [ ] 8788.200529|Goratrix — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8789.200534|Gratiano — verify ruling against engine: "If Gratino looses (eg. {100696|Fall of the Sabbat}) or changes his title, he still gets one ballot to cast in the Prisi"
+- [ ] 8790.200534|Gratiano — verify ruling against engine: "The vampire's votes (if any) and ballots must be cast on the same side (for or against). [RBK gaining-votes] [LSJ 20051113-2]" ([RBK gaining-votes], [LSJ 20051113-2])
+- [ ] 8791.200541|Grotesque — verify ruling against engine: "If Grotesque enters play when you control no locations (or no selectable locations), it immediately removes itself from"
+- [ ] 8792.200545|Guillaume Giovanni — verify ruling against engine: "His ability is not triggered when playing a Unique Location for contest. [LSJ 20080107]" ([LSJ 20080107])
+- [ ] 8793.200560|Hagar Stone — verify ruling against engine: "The "do not replace" effect stacks with whatever "do not replace" clause the card itself has, so that the longest one"
+- [ ] 8794.200560|Hagar Stone — verify ruling against engine: "'The "do not replace" effect effectively reduces the hand size: additional draws (eg. {100106|Ashur Tablets}) require"
+- [ ] 8795.200582|Hector Trelane — verify ruling against engine: "The opponent gains pool if he's burned because of a bloodhunt during combat (eg. after {100043|Amaranth}). [LSJ 20091210]" ([LSJ 20091210])
+- [ ] 8796.200585|Helen Fairchild — verify ruling against engine: "She cannot attempt an action to equip nor strike to steal an equipment. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
+- [ ] 8797.200585|Helen Fairchild — verify ruling against engine: "She can equip with an equipment that is a location when in play. [LSJ 20050315]" ([LSJ 20050315])
+- [ ] 8798.200587|Helena — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8799.200587|Helena — verify ruling against engine: "'[MERGED] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([MERGED], [LSJ 20010627], [LSJ 20010629])
+- [ ] 8800.200587|Helena — verify ruling against engine: "Can choose any number for X for [aus] and [dom] reaction cards that cost X (e.g. {101049|Kindred Coercion}), and still" ([aus], [dom])
+- [ ] 8801.200590|Henry Taylor — verify ruling against engine: "A card with multiple types (eg. {101913|Swallowed by the Night}) needs to have been played as a combat card to be eligible."
+- [ ] 8802.200592|Hermana Hambrienta Mayor — verify ruling against engine: "If influenced with more blood than her capacity, the blood drain off before her ability forces her to burn 2. [LSJ 20051126]" ([LSJ 20051126])
+- [ ] 8803.200592|Hermana Hambrienta Mayor — verify ruling against engine: "If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual"
+- [ ] 8804.200593|Hermana Hambrienta Menor — verify ruling against engine: "If influenced with more blood than her capacity, the blood drain off before her ability forces her to burn 2. [LSJ 20051126]" ([LSJ 20051126])
+- [ ] 8805.200593|Hermana Hambrienta Menor — verify ruling against engine: "If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual"
+- [ ] 8806.200604|Horatio Ballard — verify ruling against engine: "Cannot use his special ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]" ([LSJ 20030202])
+- [ ] 8807.200606|Horrock — verify ruling against engine: "Card with disciplines choices (eg. [pro]/[obf]) are considered of the discipline they are played as. [PIB 20150924-2]" ([pro], [obf], [PIB 20150924-2])
+- [ ] 8808.200607|Howler — verify ruling against engine: "She can have and equip weapons, but not use them. [LSJ 20100321]" ([LSJ 20100321])
+- [ ] 8809.200607|Howler — verify ruling against engine: "A {100819|Ghoul Retainer} on her can use a weapon she is holding [LSJ 20040607]" ([LSJ 20040607])
+- [ ] 8810.200608|Hrothulf — verify ruling against engine: "Only burns the Edge if the action is successful. [LSJ 20030519]" ([LSJ 20030519])
+- [ ] 8811.200612|Hukros — verify ruling against engine: "He can accumulate as many cards as he likes with his special, at the rate of one each unlock. [LSJ 20070320-2]" ([LSJ 20070320-2])
+- [ ] 8812.200625|Igo the Hungry — verify ruling against engine: "His ability only applies to the default rulebook hunt action (eg. he gets {101119|Loki's Gift} +1 stealth). [PIB 20150820-2]" ([PIB 20150820-2])
+- [ ] 8813.200632|Inez "Nurse216" Villagrande — verify ruling against engine: "Her "as she enters play" ability can be used before she enters contest if there is another one in play. [LSJ 20080526]" ([LSJ 20080526])
+- [ ] 8814.200634|Ingrid Rossler — verify ruling against engine: "When she is influenced out, her bonus transfers do not apply for the ongoing influence phase. [RTR 20180303]" ([RTR 20180303])
+- [ ] 8815.200649|Ivan Krenyenko — verify ruling against engine: "The reduction applies for other effects that check the "cost" of equipment on him. [RTR 19941109]" ([RTR 19941109])
+- [ ] 8816.200665|Jaggedy Andy — verify ruling against engine: "If he goes to torpor and their controller cannot discard two cards, they discard as many as they can. [ANK 20211010]" ([ANK 20211010])
+- [ ] 8817.200666|Jalal Sayad — verify ruling against engine: "If his ability is used to start a new combat, effects that end combat and then do something else after combat (include"
+- [ ] 8818.200666|Jalal Sayad — verify ruling against engine: "His ability cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
+- [ ] 8819.200670|Jan Pieterzoon — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8820.200671|Jane Sims — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])
+- [ ] 8821.200675|Jann Berger — verify ruling against engine: "When an effect that increases the cost to strike is in effect (eg. {200871|Lucian, the Perfect}) his cost reduction only"
+- [ ] 8822.200678|Jaroslav Pascek — verify ruling against engine: "When using the action provided by his ability, if some minions cannot be targeted because of another effect, the action"
+- [ ] 8823.200688|Jenna Cross — verify ruling against engine: "If a cost reduction applies (eg. {201226|Salvador Garcia}), the controller can choose to apply it first so that her ability"
+- [ ] 8824.200703|Jibade el-Bahrawi — verify ruling against engine: "Gets +1 stealth when using {101902|The Summoning} at superior [PRE]. [LSJ 20091207]" ([PRE], [LSJ 20091207])
+- [ ] 8825.200704|Jibade el-Bahrawi — verify ruling against engine: "Jihade's special can be used multiple times each combat. [LSJ 20040617]" ([LSJ 20040617])
+- [ ] 8826.200705|Jimmy Dunn — verify ruling against engine: "Can be influenced out if you already control one. [RTR 20180303]" ([RTR 20180303])
+- [ ] 8827.200705|Jimmy Dunn — verify ruling against engine: "If a second Jimmy Dunn is brought out during an action, and the first Jimmy (if he has Vicissitude) plays {101581|Reform"
+- [ ] 8828.200705|Jimmy Dunn — verify ruling against engine: "If a second Jimmy Dunn is brought out during an action, the acting vampire is not considered to be "burning" the first"
+- [ ] 8829.200705|Jimmy Dunn — verify ruling against engine: "If a non-contesting second copy of Jimmy enters play (via {100954|Illusions of the Kindred}, for example), the first Jimmy"
+- [ ] 8830.200720|Josef von Bauren — verify ruling against engine: "His ability can be used multiple times if one has multiple discard phase actions. [ANK 20190725]" ([ANK 20190725])
+- [ ] 8831.200736|Julio Martinez — verify ruling against engine: "His special can be used multiple times each action [LSJ 20040617]" ([LSJ 20040617])
+- [ ] 8832.200742|Kahina the Sorceress — verify ruling against engine: "Her ability inflicts a total of one damage to a minion with one or more corruption counters. [LSJ 20030820]" ([LSJ 20030820])
+- [ ] 8833.200753|Karen Suadela — verify ruling against engine: ""She can't take actions provided by Gehenna events in play ({101279|The New Inquisition}, {100248|Break the Code}, {101614|Restricted\"
+- [ ] 8834.200753|Karen Suadela — verify ruling against engine: ""She can be chosen for the effects of a Gehenna event, but stays unaffected: she can be chosen for {101566|Recalled to\"
+- [ ] 8835.200753|Karen Suadela — verify ruling against engine: "'Her immunity does not extend to other things affected by events: Allies still benefit from {102079|The Unmasking} intercept"
+- [ ] 8836.200754|Karif al Numair — verify ruling against engine: "His ability applies when he is in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
+- [ ] 8837.200758|Karsh — verify ruling against engine: "'[MERGED] Imperator is a unique Camarilla title worth 3 votes, it is the same as the one granted by {100960|Imperator}." ([MERGED])
+- [ ] 8838.200763|Kateline Nadasdy — verify ruling against engine: "Her ability applies to Priscus votes and ballots. [LSJ 19971001]" ([LSJ 19971001])
+- [ ] 8839.200763|Kateline Nadasdy — verify ruling against engine: "Her ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]" ([LSJ 20100311])
+- [ ] 8840.200770|Kemintiri — verify ruling against engine: ""[MERGED] If she plays a political action requiring a Justicar, she is not seen as such by other cards or effects during\" ([MERGED])
+- [ ] 8841.200770|Kemintiri — verify ruling against engine: "'[MERGED] Does not enable you to play master cards, it only enables her to play certain minion cards. [LSJ 20050721]'" ([MERGED], [LSJ 20050721])
+- [ ] 8842.200770|Kemintiri — verify ruling against engine: "'[MERGED] When considered a Justicar, she is also implicitly considered Camarilla. [LSJ 20050128]'" ([MERGED], [LSJ 20050128])
+- [ ] 8843.200775|Kestrelle Hayes — verify ruling against engine: "Gets +1 stealth on actions directed at multiple Methuselahs if one or more of the targets control no ready Sabbat vampire."
+- [ ] 8844.200780|Khay'tall, Snake of Eden — verify ruling against engine: "If a minion gains a corruption counter after they cast their votes (eg. [ser] {102100|Velvet Tongue}), their votes are" ([ser])
+- [ ] 8845.200793|Krassimir — verify ruling against engine: "When he cancels an action, it has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20011202-2]" ([LSJ 20011202-2])
+- [ ] 8846.200811|Lambach — verify ruling against engine: "The provided action is an "equip action" [TOM 19960130]" ([TOM 19960130])
+- [ ] 8847.200811|Lambach — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8848.200819|Lázár Dobrescu — verify ruling against engine: "Cannot use his special ability if his controller has no vampires in her uncontrolled region. [LSJ 19990215]" ([LSJ 19990215])
+- [ ] 8849.200821|Lazarus — verify ruling against engine: "'[MERGED] His ability to get a press can only be used during the press step. [PIB 20150121]'" ([MERGED], [PIB 20150121])
+- [ ] 8850.200824|Le Dinh Tho — verify ruling against engine: "When using his ability, you do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
+- [ ] 8851.200826|Leandro — verify ruling against engine: "Choice is mandatory, there is no default. If all players forget, forcing one choice or the other on the victim is not"
+- [ ] 8852.200826|Leandro — verify ruling against engine: "'When a Methuselah decides to get no transfer, he can still use other effects that put blood on his uncontrolled vampires"
+- [ ] 8853.200840|Lisandro Giovanni — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
+- [ ] 8854.200840|Lisandro Giovanni — verify ruling against engine: "Cannot be treated as a Ventrue antitribu nor a Samedi while uncontrolled or in the crypt (eg. {100424|Coroner's Contact}"
+- [ ] 8855.200844|Little Tailor of Prague — verify ruling against engine: "His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])
+- [ ] 8856.200852|Lord Aaron Wesley Wilkshire — verify ruling against engine: "The methusalem playing the frenzy card chooses if the cost is paid in blood or pool. [LSJ 20060831]" ([LSJ 20060831])
+- [ ] 8857.200856|Lord Tremere — verify ruling against engine: "His unlocking ability can be used when he is in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
+- [ ] 8858.200858|Lorenzo Detuono — verify ruling against engine: "Cannot use his ability after {100043|Amaranth} resolves. [ANK 20210705]" ([ANK 20210705])
+- [ ] 8859.200859|Lorrie Dunsirn — verify ruling against engine: "Her press and additional strike are mandatory. [LSJ 20051016] [LSJ 20051017]" ([LSJ 20051016], [LSJ 20051017])
+- [ ] 8860.200859|Lorrie Dunsirn — verify ruling against engine: "She cannot attempt an action to equip or employ, nor strike to steal an equipment or retainer. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
+- [ ] 8861.200859|Lorrie Dunsirn — verify ruling against engine: "She can equip with an equipment that is a location when in play. [LSJ 20050315]" ([LSJ 20050315])
+- [ ] 8862.200863|Louis Fortier — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [ ] 8863.200865|Lubomira Hradok — verify ruling against engine: "Lubomira is the one not to unlock as normal. [PIB 20110915-1]" ([PIB 20110915-1])
+- [ ] 8864.200870|Lucian — verify ruling against engine: "Cannot attempt to steal a piece of equipment that he is prohibited from having (eg. a second {101081|Leather Jacket})."
+- [ ] 8865.200870|Lucian — verify ruling against engine: "The stolen equipment cannot be used until the next round. [LSJ 19980206] [RBK steal-equipment]" ([LSJ 19980206], [RBK steal-equipment])
+- [ ] 8866.200871|Lucian, the Perfect — verify ruling against engine: "Strikes that deal damage after combat are affected (eg. [PRE] {100307|Catatonic Fear}). [LSJ 20031118]" ([PRE], [LSJ 20031118])
+- [ ] 8867.200871|Lucian, the Perfect — verify ruling against engine: "Strikes that target cards on him, are not affected (eg. {101941|Target Retainer}, {100290|Canine Horde}). [LSJ 20090528-2]" ([LSJ 20090528-2])
+- [ ] 8868.200871|Lucian, the Perfect — verify ruling against engine: "When using a card that locks you into a strike (eg {100001|.44 Magnum} s maneuver) you cannot chose not to strike [LSJ"
+- [ ] 8869.200885|Luna Giovanni — verify ruling against engine: "Her ability does not apply to the political action card played for a current action (it is in limbo). [LSJ 20070927]" ([LSJ 20070927])
+- [ ] 8870.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [ANK 20220808]" ([ANK 20220808])
+- [ ] 8871.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK"
+- [ ] 8872.200913|Marciana Giovanni, Investigator — verify ruling against engine: "The beneficiary of her ability can choose to burn a blood for intercept for the duration of the action. [LSJ 20100604-2]" ([LSJ 20100604-2])
+- [ ] 8873.200913|Marciana Giovanni, Investigator — verify ruling against engine: "Her ability to give intercept can be used when she is in torpor. [LSJ 20010813-2]" ([LSJ 20010813-2])
+- [ ] 8874.200916|Marcus Vitel — verify ruling against engine: "'[MERGED] Is Sabbat. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token," ([MERGED])
+- [ ] 8875.200921|Marguerite Foccart — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [ ] 8876.200927|Marie Faucigny — verify ruling against engine: "The reduction applies to equipments that are locations (eg. {101345|Palatial Estate}). [LSJ 20080109]" ([LSJ 20080109])
+- [ ] 8877.200928|Marie-Pierre — verify ruling against engine: "Her ability must be used after combat has ended, cards that are played "when the combat would end" or "when combat is"
+- [ ] 8878.200928|Marie-Pierre — verify ruling against engine: "When using her ability to enter combat she is not acting and cannot play action modifiers. {101309|Obedience} cannot be"
+- [ ] 8879.200928|Marie-Pierre — verify ruling against engine: "When using her ability to enter combat, effects that end combat and then do something else after combat (include continuing"
+- [ ] 8880.200929|Mariel, Lady Thunder — verify ruling against engine: "If she locks to end combat, the damage is applied just after the combat ends. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8881.200935|Maris Streck — verify ruling against engine: "Can use her ability multiple times each action. [LSJ 20020814] [ANK 20180307-2]" ([LSJ 20020814], [ANK 20180307-2])
+- [ ] 8882.200935|Maris Streck — verify ruling against engine: "Can use her ability while locked. [ANK 20220705]" ([ANK 20220705])
+- [ ] 8883.200942|Marthe Dizier — verify ruling against engine: "Her ability can only move cards from the ash heap that were played in the normal manner. If the card was put in play in"
+- [ ] 8884.200942|Marthe Dizier — verify ruling against engine: "A card canceled as it is played is still considered played, she can retrieve it. [LSJ 19980212] [ANK 20190701]" ([LSJ 19980212], [ANK 20190701])
+- [ ] 8885.200942|Marthe Dizier — verify ruling against engine: "If another combat is queued after a combat she is part of, she can use her ability between combats to retrieve a card"
+- [ ] 8886.200942|Marthe Dizier — verify ruling against engine: "Her special can only be used once each combat [LSJ 20040617]" ([LSJ 20040617])
+- [ ] 8887.200945|Marty Lechtansi — verify ruling against engine: "His ability to get a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
+- [ ] 8888.200955|Mata Hari — verify ruling against engine: "If a contract chooses her when played (eg. {100546|Dirty Contract}), she is "chosen for the contract" for other cards"
+- [ ] 8889.200955|Mata Hari — verify ruling against engine: "When playing a card requiring a sect, her title makes her a titled vampire of that sect (eg. she can play {100881|Hand"
+- [ ] 8890.200955|Mata Hari — verify ruling against engine: "Orun and Aye cards cannot be placed on her as long as she's not a Laibon. [LSJ 20110611]" ([LSJ 20110611])
+- [ ] 8891.200955|Mata Hari — verify ruling against engine: "If her capacity is above 10 when playing {100280|Call the Great Beast}, she burns and it is put into play. If her capacity"
+- [ ] 8892.200955|Mata Hari — verify ruling against engine: "You can still use the burn options of cards with a requirement she could meet when you play them, but does not meet while"
+- [ ] 8893.200960|Matteus, Flesh Sculptor — verify ruling against engine: "Can use his ability to get intercept multiple times during the same action. [ANK 20180307-2]" ([ANK 20180307-2])
+- [ ] 8894.200966|Maxwell — verify ruling against engine: "Cannot use his ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]" ([LSJ 20030202])
+- [ ] 8895.200976|Menele — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8896.200979|Merrill Molitor — verify ruling against engine: "The damage he treats as normal is handled before any aggravated damage that is being treated as aggravated damage. [LSJ"
+- [ ] 8897.200979|Merrill Molitor — verify ruling against engine: "If an aggravated damage is inflicted with {101942|Target Vitals}, the additional damages are still aggravated. [LSJ 20100527]" ([LSJ 20100527])
+- [ ] 8898.200981|Michael diCarlo — verify ruling against engine: "When setting the range for the round, no other effect can be used to reset the range, but other pre-range effects can"
+- [ ] 8899.200982|Michael Luther — verify ruling against engine: "His ability is only usable once each referendum, even if he unlocks somehow during the referendum. [LSJ 20041207]" ([LSJ 20041207])
+- [ ] 8900.200983|Michaela — verify ruling against engine: "Can only use her ability when she is in combat herself. [ANK 20221021]" ([ANK 20221021])
+- [ ] 8901.200988|Mikael Birkholm — verify ruling against engine: "The "first" aim implies working down from the top of the library. [LSJ 20100511]" ([LSJ 20100511])
+- [ ] 8902.200988|Mikael Birkholm — verify ruling against engine: "Mikael must meet the requirement of the aim card, but does not pay its cost. [LSJ 20100511]" ([LSJ 20100511])
+- [ ] 8903.200988|Mikael Birkholm — verify ruling against engine: "His ability cannot be used if he has already played or used another aim that was cancelled. [LSJ 20100511]" ([LSJ 20100511])
+- [ ] 8904.200988|Mikael Birkholm — verify ruling against engine: "Aims that are used with his ability can be moved to a {101106|Light Intensifying Goggles} on him. [LSJ 20100209]" ([LSJ 20100209])
+- [ ] 8905.201006|Montano — verify ruling against engine: "His ability to provide stealth can be used while locked or in torpor. [ANK 20220705] [LSJ 20100705]" ([ANK 20220705], [LSJ 20100705])
+- [ ] 8906.201017|Muaziz, Archon of Ulugh Beg — verify ruling against engine: "Her ability does not apply to the {100202|Blood Hunt} card. [TOM 19960604]" ([TOM 19960604])
+- [ ] 8907.201021|Mukhtar Bey — verify ruling against engine: "He can play {102012|Trap} and it provides presses. [LSJ 20040521]" ([LSJ 20040521])
+- [ ] 8908.201026|Mustafa, The Heir — verify ruling against engine: "If two Methuselahs want to use abilities to alter Mustafa's votes at the same time, whoever uses the ability first has"
+- [ ] 8909.201030|Nahir — verify ruling against engine: "The hand size is still +X if Nahir is in torpor. [ANK 20191218]" ([ANK 20191218])
+- [ ] 8910.201030|Nahir — verify ruling against engine: "Can use her ability multiple times during the same master phase if there are multiple master phase actions. [ANK 20191218]" ([ANK 20191218])
+- [ ] 8911.201033|Nakhthorheb — verify ruling against engine: "If the block succeeds and the blocking minion gets a corruption counter (eg. {102104|Venenation}), Nakhthorheb is still"
+- [ ] 8912.201043|Neferu — verify ruling against engine: "Cannot use her ability to force an abstaining vampire to vote. [ANK 20190731]" ([ANK 20190731])
+- [ ] 8913.201048|Nergal — verify ruling against engine: "If he plays a action he can only pay for with his ability, he has to use his ability when the action resolves (even if"
+- [ ] 8914.201048|Nergal — verify ruling against engine: "If he lost a blood during the course of an action that he could have paid for when announced, he can choose whether or"
+- [ ] 8915.201048|Nergal — verify ruling against engine: "If he cannot pay for the action even with his ability, his ability is not considered used for the action (even if it was"
+- [ ] 8916.201048|Nergal — verify ruling against engine: "If a card he plays is cancelled as it played and no cost is paid, his ability is not considered used for the turn. [LSJ"
+- [ ] 8917.201049|Nergal — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
+- [ ] 8918.201052|New Blood — verify ruling against engine: "A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609] [ANK 20211113]" ([LSJ 20020609], [ANK 20211113])
+- [ ] 8919.201052|New Blood — verify ruling against engine: "New Blood can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled New"
+- [ ] 8920.201052|New Blood — verify ruling against engine: "Cannot choose to be part of the "Inner Circle" and get the title. The Inner Circle title and a Blood Brothers circle are"
+- [ ] 8921.201067|Nu, The Pillar — verify ruling against engine: "He can unlock during an action, for instance during the polling step of a {100570|Domain Challenge} so that their controller"
+- [ ] 8922.201085|Osric Vladislav — verify ruling against engine: "His ability can be used more than once during an action, but only if he is acting and stealth is needed. [LSJ 20020814]" ([LSJ 20020814])
+- [ ] 8923.201087|Owain Evans, The Wanderer — verify ruling against engine: "His ability can only be used once each unlock, even if control of Owain changes during that unlock phase. [LSJ 20040127]" ([LSJ 20040127])
+- [ ] 8924.201087|Owain Evans, The Wanderer — verify ruling against engine: "His ability can only be used when his controller has the opportunity to play effects. The acting player has to apply all"
+- [ ] 8925.201094|Pariah — verify ruling against engine: "Can use card-provided undirected hunt actions (eg. {102135|Vulture's Buffet}). [ANK 20180202]" ([ANK 20180202])
+- [ ] 8926.201094|Pariah — verify ruling against engine: "His ability still applies when in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
+- [ ] 8927.201095|Parmenides — verify ruling against engine: "He comes back as the unlock phase begins and unlocks as normal. [LSJ 20010622]" ([LSJ 20010622])
+- [ ] 8928.201095|Parmenides — verify ruling against engine: "If two are influenced in the same turn, the second is burned (self-contesting on the predator's end). [LSJ 20010623-2]" ([LSJ 20010623-2])
+- [ ] 8929.201095|Parmenides — verify ruling against engine: "If the owner is ousted before Parmenides comes back, the predator keeps control of him indefinitely. [LSJ 20021111]" ([LSJ 20021111])
+- [ ] 8930.201098|Patrizia Giovanni, Collector of Secrets — verify ruling against engine: "When using her ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
+- [ ] 8931.201102|Paul Forrest, False Prophet — verify ruling against engine: "His ability can be used while locked or in torpor. [ANK 20220705] [LSJ 20100705]" ([ANK 20220705], [LSJ 20100705])
+- [ ] 8932.201103|Paul "Sixofswords29" Moreton — verify ruling against engine: "When he is influenced out, his ability can be used during the ongoing influence phase. [RTR 20180303]" ([RTR 20180303])
+- [ ] 8933.201112|Petaniqua — verify ruling against engine: "Additional damage done before range by her ability is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8934.201113|Petaniqua — verify ruling against engine: "You can still use the burn options of cards with a requirement she could meet when you play them, but does not meet while"
+- [ ] 8935.201113|Petaniqua — verify ruling against engine: "Her ability to get a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
+- [ ] 8936.201113|Petaniqua — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8937.201123|Phillipe Rigaud — verify ruling against engine: "'If he cannot commit diablerie, then his card text does not force him to: he is not "stuck", he is free to take any other"
+- [ ] 8938.201123|Phillipe Rigaud — verify ruling against engine: "As long as there is an opportunity for diablerie, he must attempt it, even if he did so already and unlocked. [ANK 20211010]" ([ANK 20211010])
+- [ ] 8939.201127|Pochtli — verify ruling against engine: "When using his ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
+- [ ] 8940.201129|Porphyrion — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]" ([LSJ 20080526])
+- [ ] 8941.201132|Prejudice — verify ruling against engine: "Can only use his ability when he is bleeding. [ANK 20180514]" ([ANK 20180514])
+- [ ] 8942.201136|Pugfar — verify ruling against engine: "His ability to give a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
+- [ ] 8943.201138|Qawiyya el-Ghaduba — verify ruling against engine: "Her ability can be used only once per minion phase. [ANK 20190207] [RBK wording-templates]" ([ANK 20190207], [RBK wording-templates])
+- [ ] 8944.201144|Quincy, The Trapper — verify ruling against engine: "His ability means he must perform the same action twice in two different turns. Tokens can be used to keep track of it"
+- [ ] 8945.201147|Rabbat, The Sewer Goddess — verify ruling against engine: "Her hunt ability may be used even when she is at full capacity. One blood goes to your pool directly even if it would"
+- [ ] 8946.201147|Rabbat, The Sewer Goddess — verify ruling against engine: "If she strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to"
+- [ ] 8947.201148|Rachel Brandywine — verify ruling against engine: "When using her ability, make all discards and redraws first, then shuffle the discards back into the library. [RTR 20030519]" ([RTR 20030519])
+- [ ] 8948.201164|Raphael Catarari — verify ruling against engine: "'Unlocking is the first thing to do in the unlock phase: if he is odd, gaining one blood later in the unlock phase will"
+- [ ] 8949.201173|Reg Driscoll — verify ruling against engine: "His ability is activated after he equips with the equipment. He cannot use his ability to move the {100678|Eye of Hazimel},"
+- [ ] 8950.201173|Reg Driscoll — verify ruling against engine: "You may move all or none the equipment he gets to just one minion, but you cannot split. [LSJ 20050217] [LSJ 20090622]" ([LSJ 20050217], [LSJ 20090622])
+- [ ] 8951.201181|Reverend Adams — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8952.201184|Rex, The Necronomist — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])
+- [ ] 8953.201189|Rico Loco — verify ruling against engine: "The damage he takes during the master phase from his ability is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8954.201214|Ruxandra — verify ruling against engine: "The cards must all be discarded at once, then replaced. [LSJ 19981005] [ANK 20230404]" ([LSJ 19981005], [ANK 20230404])
+- [ ] 8955.201226|Salvador Garcia — verify ruling against engine: "A card requiring a Baron (eg. {101324|Open War}) is a card requiring an Anarch. [LSJ 20050128] [LSJ 20080603]" ([LSJ 20050128], [LSJ 20080603])
+- [ ] 8956.201235|Santaleous — verify ruling against engine: "Can use his ability to cancel a master card multiple times each turn. [ANK 20200420-2]" ([ANK 20200420-2])
+- [ ] 8957.201235|Santaleous — verify ruling against engine: "When using his ability, the cost of the canceled card must still be paid. [LSJ 20090601-2]" ([LSJ 20090601-2])
+- [ ] 8958.201240|Sargon — verify ruling against engine: "His controller gets the Edge after the action resolves. If it is a referendum, he gets the Edge after the referendum is"
+- [ ] 8959.201243|Sarrasine — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8960.201243|Sarrasine — verify ruling against engine: "'[MERGED] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([MERGED], [ANK 20200925], [ANK 20211105])
+- [ ] 8961.201245|Sascha Vykos, The Angel of Caine — verify ruling against engine: "When using his ability to draw, discard afterwards. [ANK 20190606-2]" ([ANK 20190606-2])
+- [ ] 8962.201253|Scout Youngwood — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
+- [ ] 8963.201257|Sébastien Goulet — verify ruling against engine: "His ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])
+- [ ] 8964.201260|Sela — verify ruling against engine: "'[MERGED] Is Sabbat Archbishop of Rome. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [ ] 8965.201265|Seren Sukardi — verify ruling against engine: "If he strikes to send a vampire to torpor, that vampire is wounded (if they play {102068|Undying Tenacity}, they go to"
+- [ ] 8966.201267|Sergei Voshkov, The Eye — verify ruling against engine: "When using his ability, you do not get to see the card drawn as replacement. [ANK 20211020] [PIB 20121031]" ([ANK 20211020], [PIB 20121031])
+- [ ] 8967.201269|Seterpenre — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]" ([LSJ 20080526])
+- [ ] 8968.201282|Shemti — verify ruling against engine: "The damage inflicted by his ability is environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8969.201282|Shemti — verify ruling against engine: "The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]" ([ANK 20180206])
+- [ ] 8970.201299|Smallpox Griet — verify ruling against engine: "Damages from pox counters are environmental. [RTR 19970630]" ([RTR 19970630])
+- [ ] 8971.201299|Smallpox Griet — verify ruling against engine: "The opponent gets a pox counter every time Smallpox successfully inflicts hand damage in consecutive rounds. [PIB 20141210]" ([PIB 20141210])
+- [ ] 8972.201306|Sonja Blue — verify ruling against engine: "'"block as an ally" only affects the "who can block this action" check. She can play cards that require Disicplines when"
+- [ ] 8973.201306|Sonja Blue — verify ruling against engine: "'{102079|The Unmasking} will not give her intercept. [LSJ 20060503]'" ([LSJ 20060503])
+- [ ] 8974.201306|Sonja Blue — verify ruling against engine: "When contesting her, the new copy provides 4 pool, then the old copy is removed from the game (for leaving play due to"
+- [ ] 8975.201310|Spiridonas — verify ruling against engine: "'His special ability is treated as an action modifier as far as timing goes: it can be used after the block attempts are"
+- [ ] 8976.201326|Sundown — verify ruling against engine: "'[MERGED] His ability to force a vampire to abstain applies to Priscus votes and ballots. [LSJ 19971001]'" ([MERGED], [LSJ 19971001])
+- [ ] 8977.201326|Sundown — verify ruling against engine: "'[MERGED] His ability to force a vampire to abstain can cancel the votes and ballots of the vampire. [LSJ 20100311]'" ([MERGED], [LSJ 20100311])
+- [ ] 8978.201326|Sundown — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [ ] 8979.201326|Sundown — verify ruling against engine: "'[MERGED] Can use his ability while locked. [ANK 20220705]'" ([MERGED], [ANK 20220705])
+- [ ] 8980.201331|Synesios — verify ruling against engine: "'His ability do not allow his owner to play more than one Master: Out of Turn between two master phases. [ANK 20191004]'" ([ANK 20191004])
+- [ ] 8981.201332|Synner-G — verify ruling against engine: "His ability applies when equipping in a non-normal way (eg. {101400|Pier 13, Port of Baltimore}). [PIB 20150105-2]" ([PIB 20150105-2])
+- [ ] 8982.201334|T.J. — verify ruling against engine: "Must be unlocked with at least 2 blood to use his ability. [ANK 20200508-2] [RBK wording-templates]" ([ANK 20200508-2], [RBK wording-templates])
+- [ ] 8983.201337|Talley, The Hound — verify ruling against engine: "Gets his +1 intercept if an action has any one target that would be enough to enable his effect. [RTR 20080808] [RTR 20081119]" ([RTR 20080808], [RTR 20081119])
+- [ ] 8984.201344|Tariq, The Silent — verify ruling against engine: "His capacity is reduced immediately when he get controlled, before it can be merged with the advanced version. [ANK 20190522]" ([ANK 20190522])
+- [ ] 8985.201345|Tariq, The Silent — verify ruling against engine: "His capacity is reduced immediately when he get controlled, before it can be merged with the base version. [ANK 20190522]" ([ANK 20190522])
+- [ ] 8986.201345|Tariq, The Silent — verify ruling against engine: "'[MERGED] When he merges (in whatever way), he becomes independent and any Anarch token is burned. [ANK 20180523]'" ([MERGED], [ANK 20180523])
+- [ ] 8987.201352|Tegyrius, Vizier — verify ruling against engine: "Allegiance counters continue to function even if Tegyrius leaves play. [LSJ 20010616] [LSJ 20030522-1]" ([LSJ 20010616], [LSJ 20030522-1])
+- [ ] 8988.201352|Tegyrius, Vizier — verify ruling against engine: "'The allegiance counter is a continuous effect: an Assamite with it stays Camarilla even if he changes his underlying"
+- [ ] 8989.201354|Teresita, The Godmother — verify ruling against engine: "She gains or looses intercept if the acting vampire changes sect during the action (eg. with {101575|The Red Question}"
+- [ ] 8990.201355|Tereza Rostas — verify ruling against engine: "She cannot steal the Edge if it is uncontrolled. [TOM 19951214-2]" ([TOM 19951214-2])
+- [ ] 8991.201355|Tereza Rostas — verify ruling against engine: "If the target of the action burns the Edge during the action, her controller still gets the Edge if the action succeeds."
+- [ ] 8992.201359|Terry — verify ruling against engine: "Her ability to get a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
+- [ ] 8993.201363|Theo Bell — verify ruling against engine: "'[MERGED] Is Independent. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 8994.201376|Toby — verify ruling against engine: "His ability can be used while locked or in torpor. [ANK 20220705] [LSJ 20100705]" ([ANK 20220705], [LSJ 20100705])
+- [ ] 8995.201382|Topaz — verify ruling against engine: "Her ability applies when equipping in a non-normal way (eg. {100392|Concealed Weapon}). [PIB 20150105-2]" ([PIB 20150105-2])
+- [ ] 8996.201382|Topaz — verify ruling against engine: "When using her ability, pay only for the original equipment. Neither costs nor requirements apply for the one taken from"
+- [ ] 8997.201383|Tori Longwood — verify ruling against engine: "Her ability still applies when in torpor. [LSJ 20011022] [LSJ 20100902-2]" ([LSJ 20011022], [LSJ 20100902-2])
+- [ ] 8998.201386|Travis "Traveler72" Miller — verify ruling against engine: "Must announce which conviction he burns as part of the terms of the action granted by his ability. [RTR 20111202]" ([RTR 20111202])
+- [ ] 8999.201387|Troglodytia — verify ruling against engine: "If the master card is not replaced immediately (eg. {102151|Wash}), you look at then hand without the replacement card."
+- [ ] 9000.201390|Tryphosa — verify ruling against engine: "The additional blood cost is not paid if the action does not succeed. [PIB 20121031]" ([PIB 20121031])
+- [ ] 9001.201393|Tupdog — verify ruling against engine: "Card with disciplines choices (eg. [vis]/[tha]) are considered of the discipline they are played as. [PIB 20150924-2]" ([vis], [tha], [PIB 20150924-2])
+- [ ] 9002.201409|Undele — verify ruling against engine: "Undele's ability returns cards by name (i.e. if there is more than 1 copy of the same card in your ash heap, it will return"
+- [ ] 9003.201415|Uriah Winter — verify ruling against engine: "Can still defect if in torpor, and will remain in torpor if he does so. [RTR 19941109]" ([RTR 19941109])
+- [ ] 9004.201422|Valerius Maior, Hell's Fool — verify ruling against engine: "The prohibition to play certain cards applies from the moment he attempts to block until the end of the action, even if"
+- [ ] 9005.201434|Velya, The Flayer — verify ruling against engine: "His ability to get a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
+- [ ] 9006.201436|Verbruch — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest if there is another one in play. [LSJ 20080526]" ([LSJ 20080526])
+- [ ] 9007.201440|Victor Pelletier — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest (not after) if there is another one in play. [LSJ"
+- [ ] 9008.201446|Vidal Jarbeaux — verify ruling against engine: "When meeting a requirement to play a card, he is treated as such for all the effects of the card, and only them, including"
+- [ ] 9009.201446|Vidal Jarbeaux — verify ruling against engine: "He can meet the requirements for his controller to play any card, including Master cards. [LSJ 20091015] [PIB 20130128]" ([LSJ 20091015], [PIB 20130128])
+- [ ] 9010.201446|Vidal Jarbeaux — verify ruling against engine: "If a card he plays is canceled as it is played, he is still considered having used the requirement, if any. [ANK 20200710]" ([ANK 20200710])
+- [ ] 9011.201446|Vidal Jarbeaux — verify ruling against engine: "'Vampire traits: titles, "Red List", "Flight", non-requirements (eg. non-Red List) are vampire traits. Mortal, unlocked,"
+- [ ] 9012.201446|Vidal Jarbeaux — verify ruling against engine: "'Titles: When meeting a title requirement, he is considered a member of the underlying sect. He can meet a given generic"
+- [ ] 9013.201446|Vidal Jarbeaux — verify ruling against engine: "If a contract chooses him when played (eg. {100546|Dirty Contract}), he is "chosen for the contract" for other cards (eg."
+- [ ] 9014.201446|Vidal Jarbeaux — verify ruling against engine: "Orun and Aye cards cannot be placed on him as long as he's not a Laibon. [LSJ 20110611]" ([LSJ 20110611])
+- [ ] 9015.201446|Vidal Jarbeaux — verify ruling against engine: "If his capacity is above 10 when playing {100280|Call the Great Beast}, he burns and it is put into play. If his capacity"
+- [ ] 9016.201446|Vidal Jarbeaux — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
+- [ ] 9017.201446|Vidal Jarbeaux — verify ruling against engine: "His ability do not let him fulfill card requirements if they are not played normally, like when using {100392|Concealed"
+- [ ] 9018.201449|Violet Tremain — verify ruling against engine: "Capacity reduction happens at end of combat even if {101507|Psyche!} Is used [LSJ 20020915]" ([LSJ 20020915])
+- [ ] 9019.201449|Violet Tremain — verify ruling against engine: "Strikes for 2 or more made with a {100267|Bundi} are hand strikes and her capacity reduction special applies. [LSJ 20090902]" ([LSJ 20090902])
+- [ ] 9020.201456|Vlad Tepes — verify ruling against engine: "When playing a card requiring a title or a sect, he is treated as a such for all effects of the card, including duration"
+- [ ] 9021.201456|Vlad Tepes — verify ruling against engine: "He can use {101291|No Secrets From the Magaji} to attempt to block a vampire acting with no stealth. REVERSAL from previous"
+- [ ] 9022.201456|Vlad Tepes — verify ruling against engine: "When meeting a title requirement, he is considered as a vampire of the underlying sect. [LSJ 20050128]" ([LSJ 20050128])
+- [ ] 9023.201456|Vlad Tepes — verify ruling against engine: "When meeting a requirement, the controller can choose how he meets it (eg. he can play {100057|Anarch Secession} as a"
+- [ ] 9024.201456|Vlad Tepes — verify ruling against engine: "He can use a card requiring a sect or titled to be played (eg. use {100006|Abbot} intercept bonus as a Sabbat vampire,"
+- [ ] 9025.201456|Vlad Tepes — verify ruling against engine: "'He cannot use a card as a vampire of a sect or with a title if the card does not require the sect or title to be played."
+- [ ] 9026.201456|Vlad Tepes — verify ruling against engine: "'If Vlad gains a title via a title card (eg. {100716|Fee Stake: Perth}), as long as Vlad is not the correct sect, the"
+- [ ] 9027.201460|Vulture — verify ruling against engine: "His ability applies when equipping in a non-normal way (eg. {101400|Pier 13, Port of Baltimore}). [PIB 20150105-2]" ([PIB 20150105-2])
+- [ ] 9028.201462|Walker Grimes — verify ruling against engine: "His special ability only affects the cost of masters played by his controller. [LSJ 20081124-1]" ([LSJ 20081124-1])
+- [ ] 9029.201463|Wamukota — verify ruling against engine: "If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining"
+- [ ] 9030.201463|Wamukota — verify ruling against engine: "If the action continues "as if unblocked", Methuselah that had declined to block before do not get another opportunity"
+- [ ] 9031.201463|Wamukota — verify ruling against engine: "'"continue as if unblocked" moves the action card from the ash heap (where it went when the action was blocked) to limbo"
+- [ ] 9032.201463|Wamukota — verify ruling against engine: "His ability to end combat can be used when he is in torpor. [LSJ 20011022]" ([LSJ 20011022])
+- [ ] 9033.201464|Watenda — verify ruling against engine: "The cost he pays takes into account any cost modification that applies for the opposing minion. [LSJ 20091124]" ([LSJ 20091124])
+- [ ] 9034.201464|Watenda — verify ruling against engine: "When canceling a card, he pays any pool cost in blood. [LSJ 20071015-2]" ([LSJ 20071015-2])
+- [ ] 9035.201464|Watenda — verify ruling against engine: "Can use his ability even if he's going to torpor. [LSJ 20021007]" ([LSJ 20021007])
+- [ ] 9036.201464|Watenda — verify ruling against engine: "Can only use his ability when he is in combat himself. [ANK 20221021]" ([ANK 20221021])
+- [ ] 9037.201467|White Lily — verify ruling against engine: "Can only use her ability when she is in combat herself. [ANK 20221021]" ([ANK 20221021])
+- [ ] 9038.201471|Winterlich — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
+- [ ] 9039.201478|Xaviar — verify ruling against engine: "'[MERGED] Is Camarilla. If the base version was the one in play, it changes sect as it is merged. If it had an anarch" ([MERGED])
+- [ ] 9040.201480|Xeper, Sultan of Lepers — verify ruling against engine: "Is not titled. If he gets a title, his additional votes are added to the ones provided by the title. [LSJ 20100601]" ([LSJ 20100601])
+- [ ] 9041.201486|Yazid Tamari — verify ruling against engine: "'[MERGED] Is Anarch Black Hand Seraph. If the base version was the one in play, it changes sect as it is merged. [ANK" ([MERGED])
+- [ ] 9042.201499|Zack North — verify ruling against engine: "'[MERGED] Is Anarch. If the base version was the one in play, it changes sect as it is merged. [ANK 20180524]'" ([MERGED], [ANK 20180524])
+- [ ] 9043.201506|Zhenga — verify ruling against engine: "She can choose the order in which the allies brought by her ability come into play (e.g. bring a first ally, then {102144|War"
+- [ ] 9044.201506|Zhenga — verify ruling against engine: "The allies brought into play by her ability are not "played in the normal way" (eg. {100545|Direct Intervention} cannot"
+- [ ] 9045.201506|Zhenga — verify ruling against engine: "Her ability does not work with {101401|Piper} (not an action). [LSJ 20090115-1] [ANK 20170309]" ([LSJ 20090115-1], [ANK 20170309])
+- [ ] 9046.201574|Kuyén — verify ruling against engine: "Their ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])
+- [ ] 9047.201576|Aline Gädeke — verify ruling against engine: "Can unlock after a vampire performs an action to become Anarch. [ANK 20220814]" ([ANK 20220814])
+- [ ] 9048.201585|Elen Kamjian — verify ruling against engine: "If she unlocks after having performed her mandatory bleed, she is free to take any action. [LSJ 20090226] [ANK 20211009-2]" ([LSJ 20090226], [ANK 20211009-2])
+- [ ] 9049.201585|Elen Kamjian — verify ruling against engine: "Another bleed action (eg. {100752|Flurry of Action}) does not count as the bleed action her ability forces her to take."
+- [ ] 9050.201585|Elen Kamjian — verify ruling against engine: "If her ability makes a bleed mandatory but she has performed a bleed already this turn, she is stuck and cannot act. [ANK"
+- [ ] 9051.201608|Nonu Dis — verify ruling against engine: "His ability can be used only once per master phase. [ANK 20220617]" ([ANK 20220617])
+- [ ] 9052.201613|Theo Bell — verify ruling against engine: "Can be merged with {201363|Theo Bell (G2 ADV)} if you get to control one (eg. {100852|Graverobbing}). [ANK 20220805-2]" ([ANK 20220805-2])
+- [ ] 9053.201621|Karl Schrekt — verify ruling against engine: "If Karl changes sect, he is still considered Camarilla when playing a card requiring a Justicar.  (e.g. he can vote when"
+- [ ] 9054.201621|Karl Schrekt — verify ruling against engine: "When he changes Sects, he can't play votes that "requires a titled camarilla Vampire" (e.g. {102270|Camarilla's Iron Fist})"
+- [ ] 9055.201627|Evan Klein — verify ruling against engine: "Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ"
+- [ ] 9056.201633|Maila — verify ruling against engine: "Her ability can only be used once during each of your turns. [RBK wording-templates] [ANK 20230122]" ([RBK wording-templates], [ANK 20230122])
+- [ ] 9057.201641|The Guardian — verify ruling against engine: "When using his ability, the opponent is the acting minion and play their combat effects first. [ANK 20221102]" ([ANK 20221102])
+- [ ] 9058.201648|Regina Blake — verify ruling against engine: "She can use her ability to pay for equipments that are locations while in play (eg. {101345|Palatial Estate}). [LSJ 20080107]" ([LSJ 20080107])
+- [ ] 9059.201726|Parijat, the Dark Oracle — verify ruling against engine: "'If a card forces a block attempt (eg, {101706|Second Tradition: Domain}), burning the top of their library is part of"
+- [ ] 9060.201726|Parijat, the Dark Oracle — verify ruling against engine: "If you cannot burn a card from the top of your library (e.g., your library is empty), you cannot attempt to block wraith"
+- [ ] 9061.201776|Věnceslava, The Implacable — verify ruling against engine: "Their ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK"
+- [ ] 9062.201776|Věnceslava, The Implacable — verify ruling against engine: "If one is ousted while having temporary control of a minion, the minion is removed from the game.  (Reversal of Previous"
+- [ ] 9063.201776|Věnceslava, The Implacable — verify ruling against engine: "The stolen minion is removed from the game when he should return to a Methuselah who has been ousted. [ANK 20181110]" ([ANK 20181110])
+- [ ] 9064.201776|Věnceslava, The Implacable — verify ruling against engine: "The stolen minion returns to his previous controller even if he is in torpor/incapacitated (but stays in torpor/incapacitated)."
+- [ ] 9065.201776|Věnceslava, The Implacable — verify ruling against engine: "Crypt cards cannot be put in the library and library cards cannot be put in the crypt. [LSJ 20041201]" ([LSJ 20041201])
+- [ ] 9066.201776|Věnceslava, The Implacable — verify ruling against engine: "A vampire with no circle designation is in his own unique circle. Vampires with the same name (eg. {100633|The Embrace},"
+- [ ] 9067.201776|Věnceslava, The Implacable — verify ruling against engine: "The hunt bonus applies to non-standard hunt actions, blood comes from the target of the hunt. [RTR 20030519] [RTR 20180511]" ([RTR 20030519], [RTR 20180511])
+- [ ] 9068.201776|Věnceslava, The Implacable — verify ruling against engine: "The "does not unlock as normal" effect is redundant with being infernal. If the minion is infernal, his controller can"
+- [ ] 9069.201776|Věnceslava, The Implacable — verify ruling against engine: "Is played after resolution, after all combats (if any) are handled, but still during the action. Action modifiers and"
+- [ ] 9070.201776|Věnceslava, The Implacable — verify ruling against engine: "Is played after all combats are handled. Can be played from torpor. [LSJ 20030130] [ANK 20181219] [ANK 20180906]" ([LSJ 20030130], [ANK 20181219], [ANK 20180906])
+- [ ] 9071.201776|Věnceslava, The Implacable — verify ruling against engine: "Is not replaced until the condition is met, even if it is burned. [LSJ 20080805]" ([LSJ 20080805])
+- [ ] 9072.201776|Věnceslava, The Implacable — verify ruling against engine: "The "other Gehenna cards in play" requirement is only checked when playing the card. [PIB 20121031]" ([PIB 20121031])
+- [ ] 9073.201776|Věnceslava, The Implacable — verify ruling against engine: "'"Since your last turn" means between the end of your last turn and now. Your last turn does not qualify, your current"
+- [ ] 9074.201776|Věnceslava, The Implacable — verify ruling against engine: "If they use their last life to play an action modifier, the action fails. If they use their last life to play a strike,"
+- [ ] 9075.201776|Věnceslava, The Implacable — verify ruling against engine: "If they takes aggravated damage from a card they plays as a vampire (eg. {100273|Burst of Sunlight}), they lose one life"
+- [ ] 9076.201776|Věnceslava, The Implacable — verify ruling against engine: "If they use their last life to pay for an action, the action still resolves fully. If that leads to an oust, the oust"
+- [ ] 9077.201776|Věnceslava, The Implacable — verify ruling against engine: "If a card they play as a vampire sends them to torpor (eg. {101581|Reform Body}), they burn. REVERSAL of previous rulings."
+- [ ] 9078.201776|Věnceslava, The Implacable — verify ruling against engine: "They cannot use a card to commit diablerie (eg. {100043|Amaranth}) [RTR 19970630] [LSJ 20080717]" ([RTR 19970630], [LSJ 20080717])
+- [ ] 9079.201776|Věnceslava, The Implacable — verify ruling against engine: "Black Hand is not a title, it is a trait unrelated to any sect. The trait is not lost if the vampire changes sect. [LSJ"
+- [ ] 9080.201776|Věnceslava, The Implacable — verify ruling against engine: "Once in play, can be equipped from the minion it's on (rulebook action) by another minion that does not meet the requirements."
+- [ ] 9081.201776|Věnceslava, The Implacable — verify ruling against engine: ""\"Once each turn\" means once during each player's turn. [ANK 20180719-4]"" ([ANK 20180719-4])
+- [ ] 9082.201776|Věnceslava, The Implacable — verify ruling against engine: "If multiple ousts happen, players whose prey gets ousted get a victory point, even if they are being ousted themselves."
+- [ ] 9083.201776|Věnceslava, The Implacable — verify ruling against engine: "The damage is environmental, the retainer is the damage source. Immunity to retainer or retainer type works against it."
+- [ ] 9084.201776|Věnceslava, The Implacable — verify ruling against engine: "'Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will a combattant"
+- [ ] 9085.201776|Věnceslava, The Implacable — verify ruling against engine: "The discipline level used to recruit it decides which version it is (inferior or superior). This does not change once"
+- [ ] 9086.201776|Věnceslava, The Implacable — verify ruling against engine: "Is neither a mortal nor a monster. [ANK 20200203-2] [LSJ 20060515]" ([ANK 20200203-2], [LSJ 20060515])
+- [ ] 9087.201776|Věnceslava, The Implacable — verify ruling against engine: "Is not replaced if the action is blocked; it is replaced when the action ends, after all combats. [LSJ 20001120]" ([LSJ 20001120])
+- [ ] 9088.201776|Věnceslava, The Implacable — verify ruling against engine: "The card is replaced after all "after resolution" cards and effects (e.g. {100788|Freak Drive}). No more cards can be"
+- [ ] 9089.201776|Věnceslava, The Implacable — verify ruling against engine: "The votes provided by the Priscii sub-referendum are not affected. [ANK 20180307-1]" ([ANK 20180307-1])
+- [ ] 9090.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
+- [ ] 9091.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used during an action, when the controller has the opportunity to play an effect. [ANK 20200616]" ([ANK 20200616])
+- [ ] 9092.201776|Věnceslava, The Implacable — verify ruling against engine: "The optional maneuver cannot be used if the strike cannot be used (eg. {100916|Hidden Lurker}). [LSJ 20021028]" ([LSJ 20021028])
+- [ ] 9093.201776|Věnceslava, The Implacable — verify ruling against engine: "'Is replaced before unlocking cards: other unlock effects cannot be ordered before. [ANK 20200629-2] [LSJ 20091208] [RTR" ([ANK 20200629-2], [LSJ 20091208])
+- [ ] 9094.201776|Věnceslava, The Implacable — verify ruling against engine: "Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629] [LSJ 20090304-1]" ([LSJ 20010627], [LSJ 20010629], [LSJ 20090304-1])
+- [ ] 9095.201776|Věnceslava, The Implacable — verify ruling against engine: "The ability can be used when in torpor. [LSJ 20011022]" ([LSJ 20011022])
+- [ ] 9096.201776|Věnceslava, The Implacable — verify ruling against engine: "If it leaves play, the card on it is burned. [LSJ 20021128]" ([LSJ 20021128])
+- [ ] 9097.201776|Věnceslava, The Implacable — verify ruling against engine: "Does not gain additional strikes from its owner. [RTR 19941109]" ([RTR 19941109])
+- [ ] 9098.201776|Věnceslava, The Implacable — verify ruling against engine: "Burning the card for a vote is not considered playing it. [ANK 20210309-2]" ([ANK 20210309-2])
+- [ ] 9099.201776|Věnceslava, The Implacable — verify ruling against engine: "X can be zero, but not less than zero. [LSJ 20030502]" ([LSJ 20030502])
+- [ ] 9100.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin of Night})."
+- [ ] 9101.201776|Věnceslava, The Implacable — verify ruling against engine: "Only a Camarilla vampire can be chosen, it cannot be played without a valid target. [LSJ 20041026]" ([LSJ 20041026])
+- [ ] 9102.201776|Věnceslava, The Implacable — verify ruling against engine: "The two actions provided are not cross-restrictive. Each can be performed once during the same turn by the same minion."
+- [ ] 9103.201776|Věnceslava, The Implacable — verify ruling against engine: "An action directed at a card controlled by another Methuselah is directed at that Methuselah. [RBK who-may-attempt-to-block]" ([RBK who-may-attempt-to-block])
+- [ ] 9104.201776|Věnceslava, The Implacable — verify ruling against engine: "'Counts as requiring an Anarch (for eg. {101435|Powerbase: Los Angeles}). [LSJ 20080603] [LSJ 20050128]'" ([LSJ 20080603], [LSJ 20050128])
+- [ ] 9105.201776|Věnceslava, The Implacable — verify ruling against engine: "The additional capacity is lost if the title is lost. [TOM 19960210]" ([TOM 19960210])
+- [ ] 9106.201776|Věnceslava, The Implacable — verify ruling against engine: "The ability can be used while locked or in torpor, only once per referendum. [ANK 20220705] [LSJ 20100705] [LSJ 20011022]" ([ANK 20220705], [LSJ 20100705], [LSJ 20011022])
+- [ ] 9107.201776|Věnceslava, The Implacable — verify ruling against engine: "The ability can be used while locked, only once per referendum. [ANK 20220705]" ([ANK 20220705])
+- [ ] 9108.201776|Věnceslava, The Implacable — verify ruling against engine: "Can use a multi-discipline card with a potential (unused) Celerity [cel] effect. [LSJ 20050322-2]" ([cel], [LSJ 20050322-2])
+- [ ] 9109.201776|Věnceslava, The Implacable — verify ruling against engine: "If the title is contested, the card is turned face down out of play and the provided action cannot be used. [LSJ 20070808-2]" ([LSJ 20070808-2])
+- [ ] 9110.201776|Věnceslava, The Implacable — verify ruling against engine: "The scarce penalty considers the apparent clan while controlled (in case of {100353|Clan Impersonation} and {100131|Banishment})."
+- [ ] 9111.201776|Věnceslava, The Implacable — verify ruling against engine: "Ghouls are monsters, not mortal. [ANK 20200203-2] [LSJ 20060515]" ([ANK 20200203-2], [LSJ 20060515])
+- [ ] 9112.201776|Věnceslava, The Implacable — verify ruling against engine: "A second copy allows a second use in the same combat. [ANK 20230316]" ([ANK 20230316])
+- [ ] 9113.201776|Věnceslava, The Implacable — verify ruling against engine: "A second copy allows a second use in the same round. [ANK 20230316]" ([ANK 20230316])
+- [ ] 9114.201776|Věnceslava, The Implacable — verify ruling against engine: "May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]" ([RTR 19960112])
+- [ ] 9115.201776|Věnceslava, The Implacable — verify ruling against engine: "An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ"
+- [ ] 9116.201776|Věnceslava, The Implacable — verify ruling against engine: "Is an equipment while in hand, library or ash heap, both equipment and location when played (eg. for cost-related effects),"
+- [ ] 9117.201776|Věnceslava, The Implacable — verify ruling against engine: "'"Before resolution" means after strikes have been declared but before they resolve. [RTR 19990105]'" ([RTR 19990105])
+- [ ] 9118.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be played on an opponent's weapon. [LSJ 20020425]" ([LSJ 20020425])
+- [ ] 9119.201776|Věnceslava, The Implacable — verify ruling against engine: "Must be played (as well as other "as the action is announced" action modifiers) before action modifiers that are not explicitly"
+- [ ] 9120.201776|Věnceslava, The Implacable — verify ruling against engine: "Replace the action card (if any) before playing it. [ANK 20181208]" ([ANK 20181208])
+- [ ] 9121.201776|Věnceslava, The Implacable — verify ruling against engine: "Is not a vampire in the ash heap (eg. {101423|Possession} cannot target it). [LSJ 20020115]" ([LSJ 20020115])
+- [ ] 9122.201776|Věnceslava, The Implacable — verify ruling against engine: "If moved to the uncontrolled region (eg. by {100131|Banishment}), it stays a vampire and can be influenced. [RTR 19990712]" ([RTR 19990712])
+- [ ] 9123.201776|Věnceslava, The Implacable — verify ruling against engine: "If it would be put into the crypt for any reason, it is burned instead [LSJ 20041201-2]" ([LSJ 20041201-2])
+- [ ] 9124.201776|Věnceslava, The Implacable — verify ruling against engine: "If burned and shuffled into the library, other effects that apply when it is burned still apply (eg. {101731|Set's Curse}"
+- [ ] 9125.201776|Věnceslava, The Implacable — verify ruling against engine: "Is not shuffled into the library when it is discarded. [RTR 20010711]" ([RTR 20010711])
+- [ ] 9126.201776|Věnceslava, The Implacable — verify ruling against engine: "'Cards are not replaced during the "as played" window. The cancelation must be played immediately: no other effects can"
+- [ ] 9127.201776|Věnceslava, The Implacable — verify ruling against engine: "If the canceled card had a "do not replace until" clause (or alternate replacement like {101869|Steely Tenacity}), that"
+- [ ] 9128.201776|Věnceslava, The Implacable — verify ruling against engine: "The canceled card has still been played. The same reaction or modifier cannot be played again by the same minion. Any"
+- [ ] 9129.201776|Věnceslava, The Implacable — verify ruling against engine: "If a limited effect is canceled (bleed, additional strike), then the limit is not triggered and another limited effect"
+- [ ] 9130.201776|Věnceslava, The Implacable — verify ruling against engine: "A card played "as if from hand" can be canceled "as played" [LSJ 20060106]" ([LSJ 20060106])
+- [ ] 9131.201776|Věnceslava, The Implacable — verify ruling against engine: "'[abo] [REFLEX] Any frenzy card that targets/selects/chooses/affects the minion when played, is considered being played" ([abo], [REFLEX])
+- [ ] 9132.201776|Věnceslava, The Implacable — verify ruling against engine: "If an action is canceled, it is not performed and the minion is free to attempt the same action again. [RBK cancel-a-card]" ([RBK cancel-a-card])
+- [ ] 9133.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot cancel cards that are not played from the hand in the normal fashion (e.g. can't cancel allies played via {101401|Piper})."
+- [ ] 9134.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used to cancel all action cards, including employ retainer, recruit ally and political action. [ANK 20200813-2]" ([ANK 20200813-2])
+- [ ] 9135.201776|Věnceslava, The Implacable — verify ruling against engine: "'Cancelation must be immediate: a wake can be used in the "as played" window, but a reaction to "unlock and attempt to"
+- [ ] 9136.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used if there is no action, but that allowance does not extend to other reactions (eg. wake effects). [PIB 20120808]" ([PIB 20120808])
+- [ ] 9137.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be played during combat. [LSJ 20080618]" ([LSJ 20080618])
+- [ ] 9138.201776|Věnceslava, The Implacable — verify ruling against engine: "A minion can only perform this special hunt once per turn. [RBK action-card-or-card-in-play]" ([RBK action-card-or-card-in-play])
+- [ ] 9139.201776|Věnceslava, The Implacable — verify ruling against engine: "The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {200011|Adana de Sforza}). [ANK"
+- [ ] 9140.201776|Věnceslava, The Implacable — verify ruling against engine: "'Changing the controller of a location has no other effect, unless specified by card text. Exception: A location "on""
+- [ ] 9141.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used when stealth is not yet needed. Any stealth that would be gained is not gained (as no stealth is needed)."
+- [ ] 9142.201776|Věnceslava, The Implacable — verify ruling against engine: "Keeps their title and votes if they changes sects. [LSJ 20010714]" ([LSJ 20010714])
+- [ ] 9143.201776|Věnceslava, The Implacable — verify ruling against engine: "When meeting a title requirement for a political action, the vampire does not get the title's votes for the subsequent"
+- [ ] 9144.201776|Věnceslava, The Implacable — verify ruling against engine: "Can meet a sect-specific title (e.g. Justicar) requirement even if the sect does not exist anymore (eg. {100695|Fall of"
+- [ ] 9145.201776|Věnceslava, The Implacable — verify ruling against engine: ""If the combat continues or a new combat begins, the after combat effect does not happen/is not usable (e.g. {101507|Psyche!},\"
+- [ ] 9146.201776|Věnceslava, The Implacable — verify ruling against engine: "The ability ability cannot be used to fulfill card requirements if they are not played normally, like when using {100392|Concealed"
+- [ ] 9147.201776|Věnceslava, The Implacable — verify ruling against engine: "'When meeting a requirement to play a card, the vampire is treated as such for all the effects of that card, and only"
+- [ ] 9148.201776|Věnceslava, The Implacable — verify ruling against engine: "If an opponent then plays an effect that grants a strike (e.g, {100029|Aid from Bats}), they pay the additional cost."
+- [ ] 9149.201776|Věnceslava, The Implacable — verify ruling against engine: "Strikes are paid at declaration. If an ally spends their last life on a strike, combat ends before strike resolution."
+- [ ] 9150.201776|Věnceslava, The Implacable — verify ruling against engine: "The discount applies to the action, regardless of who pays. [PIB 20110918] [LSJ 20020304-2]" ([PIB 20110918], [LSJ 20020304-2])
+- [ ] 9151.201776|Věnceslava, The Implacable — verify ruling against engine: "Is affected by {100198|Blood Cult Awareness Network} [ANK 20240118-2] [LSJ 20060414]" ([ANK 20240118-2], [LSJ 20060414])
+- [ ] 9152.201776|Věnceslava, The Implacable — verify ruling against engine: "The after action resolution effect can be used if the action "fizzles" (is unblocked at resolution, but has no effect"
+- [ ] 9153.201776|Věnceslava, The Implacable — verify ruling against engine: "If the action is unblocked when it resolves and the target is unlocked, the action "fizzles" (cost, if any, is paid, and"
+- [ ] 9154.201776|Věnceslava, The Implacable — verify ruling against engine: "When the acting vampire leaves torpor before the action resolves (e.g. {102149|Warsaw Station}) the action immediately"
+- [ ] 9155.201776|Věnceslava, The Implacable — verify ruling against engine: "overrides:"
+- [ ] 9156.201776|Věnceslava, The Implacable — verify ruling against engine: "If the action is unblocked when it resolves and the target is locked, the action "fizzles" (cost, if any, is paid, and"
+- [ ] 9157.201776|Věnceslava, The Implacable — verify ruling against engine: "You still gain the trifle master phase action, even if this card contests when played. [RBK contested-cards]" ([RBK contested-cards])
+- [ ] 9158.201776|Věnceslava, The Implacable — verify ruling against engine: "Does not stack with similar effects (or another copy of itself) to provide superior version of the discipline(s) (e.g."
+- [ ] 9159.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used to meet one (but not more than one) of the normal Discipline requirements of a multi-Discipline card. [LSJ"
+- [ ] 9160.201776|Věnceslava, The Implacable — verify ruling against engine: "While a minion has an effect that allows them to play cards that require Discipline(s), they do not actually have those"
+- [ ] 9161.201776|Věnceslava, The Implacable — verify ruling against engine: "Multiple similar effects (e.g. two {100978|Infernal Familiar}, or {200616|Ian Forestal} with an {100978|Infernal Familiar})"
+- [ ] 9162.201776|Věnceslava, The Implacable — verify ruling against engine: "While using their ability to meet a discipline requirement, they also meet that requirement for any other cards associated"
+- [ ] 9163.201776|Věnceslava, The Implacable — verify ruling against engine: "When played, a multi-Disciplines card counts as requiring the Discipline(s) being used. In the hand, library, or ash heap,"
+- [ ] 9164.201776|Věnceslava, The Implacable — verify ruling against engine: "Is played after the referendum is resolved. If the effect of the referendum ousts the acting Methuselah, there is no time"
+- [ ] 9165.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used after a referendum that is automatically passing, but the vote is considered to have passed by 0 votes. [LSJ"
+- [ ] 9166.201776|Věnceslava, The Implacable — verify ruling against engine: "A minion previously attempting to block can resign his attempt and pay no blood. [LSJ 20031121-2]" ([LSJ 20031121-2])
+- [ ] 9167.201776|Věnceslava, The Implacable — verify ruling against engine: "The card must be present in the ash heap to be redrawn. [RBK targeting-of-cards]" ([RBK targeting-of-cards])
+- [ ] 9168.201776|Věnceslava, The Implacable — verify ruling against engine: "If the card is cancelled, the self-replacing clause is also cancelled. [LSJ 20080630]" ([LSJ 20080630])
+- [ ] 9169.201776|Věnceslava, The Implacable — verify ruling against engine: "If an effect delays when the redraw occurs (e.g. {101192|The Meddling of Semsith}), you can still redraw this card from"
+- [ ] 9170.201776|Věnceslava, The Implacable — verify ruling against engine: "If an effect prevents replacement ({102126|Visit from the Capuchin}), then there is no opportunity to use the cards replacement"
+- [ ] 9171.201776|Věnceslava, The Implacable — verify ruling against engine: "Any blood loss occurs after combat (and will not trigger {100060|Anathema} or be available for {101945|Taste of Vitae},"
+- [ ] 9172.201776|Věnceslava, The Implacable — verify ruling against engine: "Damage is applied after combat, so cannot be prevented by combat cards. [LSJ 20100204-2]" ([LSJ 20100204-2])
+- [ ] 9173.201776|Věnceslava, The Implacable — verify ruling against engine: "Is a damage dealing effect and can be modified by other effects like {100489|Dam the Heart's River}. [ANK 20170111] [PIB" ([ANK 20170111])
+- [ ] 9174.201776|Věnceslava, The Implacable — verify ruling against engine: "The fact it is Unique has no bearing on the burn option. You cannot use the burn option if you meet the requirement, even"
+- [ ] 9175.201776|Věnceslava, The Implacable — verify ruling against engine: "Minions that cannot strike, cannot play or use the maneuver from a strike (e.g. {100001|.44 Magnum}, {101982|Thrown Gate})."
+- [ ] 9176.201776|Věnceslava, The Implacable — verify ruling against engine: "Minions can (uselessly) gain additional strikes even if they cannot strike. [LSJ 19970814-2]" ([LSJ 19970814-2])
+- [ ] 9177.201776|Věnceslava, The Implacable — verify ruling against engine: "The option to place the card on another minion can only be used when playing the card normally; for any other action or"
+- [ ] 9178.201776|Věnceslava, The Implacable — verify ruling against engine: "The type of the action (equip/employ) does not change regardless of the target. [ANK 20230408] [LSJ 20050313]" ([ANK 20230408], [LSJ 20050313])
+- [ ] 9179.201776|Věnceslava, The Implacable — verify ruling against engine: "Ignores all "do not replace" clauses and special replacement effects on cards played from it. [LSJ 20081126]" ([LSJ 20081126])
+- [ ] 9180.201776|Věnceslava, The Implacable — verify ruling against engine: "The card on it cannot be discarded or burned to satisfy another effect (eg. {101958|Tension in the Ranks} or using political"
+- [ ] 9181.201776|Věnceslava, The Implacable — verify ruling against engine: "A card played "as if from hand" can be canceled "as played" [LSJ 20060106]" ([LSJ 20060106])
+- [ ] 9182.201776|Věnceslava, The Implacable — verify ruling against engine: "The optional press can only be used during the current round. [TOM 19960521]" ([TOM 19960521])
+- [ ] 9183.201776|Věnceslava, The Implacable — verify ruling against engine: "The card cannot be played if the minion cannot afford to burn the blood. [ANK 20210226]" ([ANK 20210226])
+- [ ] 9184.201776|Věnceslava, The Implacable — verify ruling against engine: "An action cannot continue "as if unblocked" after a combat resulting from a successful action (e.g. {100266|Bum's Rush})."
+- [ ] 9185.201776|Věnceslava, The Implacable — verify ruling against engine: "If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining"
+- [ ] 9186.201776|Věnceslava, The Implacable — verify ruling against engine: "If the action continues "as if unblocked", any Methuselahs that have declined to block before do not get another opportunity"
+- [ ] 9187.201776|Věnceslava, The Implacable — verify ruling against engine: "For actions resulting from an action card, "continue as if unblocked" moves the action card from the ash heap (where it"
+- [ ] 9188.201776|Věnceslava, The Implacable — verify ruling against engine: "The provided press is applied before any other press. Another press cannot be used to continue (eg. {100244|Boxed In},"
+- [ ] 9189.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be played any time during the action before resolution; a block attempt is not required. [LSJ 20020612]" ([LSJ 20020612])
+- [ ] 9190.201776|Věnceslava, The Implacable — verify ruling against engine: "Sequencing rules apply. You must gain the impulse to be able to use the reaction, or use the effect (whichever is applicable).  Other"
+- [ ] 9191.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be played/used any time during the action before resolution; a block attempt is not required. [LSJ 20020612]" ([LSJ 20020612])
+- [ ] 9192.201776|Věnceslava, The Implacable — verify ruling against engine: "overrides:"
+- [ ] 9193.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used after a block attempt fails (after declining to block). [ANK 20211003] [REMINDER]" ([ANK 20211003], [REMINDER])
+- [ ] 9194.201776|Věnceslava, The Implacable — verify ruling against engine: "Must be used before action resolution, ie. before any modifier or reaction played "as the action/bleed would be successful""
+- [ ] 9195.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used to direct a bleed to a Methuselah who would be an invalid target for a bleed. [PIB 20130711]" ([PIB 20130711])
+- [ ] 9196.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used before all blocks have been declined. [LSJ 20061213] [REMINDER]" ([LSJ 20061213], [REMINDER])
+- [ ] 9197.201776|Věnceslava, The Implacable — verify ruling against engine: "No blocks can be attempted if it is canceled as it is played (as blocks have been declined) unless another effect subsequently"
+- [ ] 9198.201776|Věnceslava, The Implacable — verify ruling against engine: "The passive ability applies even if the vampire is in torpor. [LSJ 20011022]" ([LSJ 20011022])
+- [ ] 9199.201776|Věnceslava, The Implacable — verify ruling against engine: "If used to steal a vampire in combat, combat ends. Any damage yet to resolve still resolves before the change of control."
+- [ ] 9200.201776|Věnceslava, The Implacable — verify ruling against engine: "If used to steal a minion attempting to block, if the block attempt becomes illegal, the block attempt fails. [LSJ 20080326]" ([LSJ 20080326])
+- [ ] 9201.201776|Věnceslava, The Implacable — verify ruling against engine: "If used to steal a minion during an action, Methuselahs who declined to block are still declining to block. The new controller,"
+- [ ] 9202.201776|Věnceslava, The Implacable — verify ruling against engine: "If used to steal a minion targeted by an action, the action continues with the same target. Methuselahs who declined to"
+- [ ] 9203.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used to take control of the target at any point during the appropriate minion phase. It does not have to be done"
+- [ ] 9204.201776|Věnceslava, The Implacable — verify ruling against engine: "Does not prevent the opponent from dodging, the dodge just has no effect. [LSJ 20030902-2] [LSJ 20060808-1]" ([LSJ 20030902-2], [LSJ 20060808-1])
+- [ ] 9205.201776|Věnceslava, The Implacable — verify ruling against engine: "Cards requiring a discipline come in play at the inferior version. [RBK equip] [RBK recruit-ally] [RBK employ-retainer]" ([RBK equip], [RBK recruit-ally], [RBK employ-retainer])
+- [ ] 9206.201776|Věnceslava, The Implacable — verify ruling against engine: "Requirements do not apply. If the cost is X (e.g. {101563|Reanimated Corpse}), X is zero. If the effect puts/moves a minion"
+- [ ] 9207.201776|Věnceslava, The Implacable — verify ruling against engine: "The ally counts as "independent" when playing cards as a vampire [LSJ 20020503] [LSJ 20060126]" ([LSJ 20020503], [LSJ 20060126])
+- [ ] 9208.201776|Věnceslava, The Implacable — verify ruling against engine: "The ability to make the damage from the vampire's strikes aggravated that round must be used before strike resolution"
+- [ ] 9209.201776|Věnceslava, The Implacable — verify ruling against engine: "If an {100025|Agent of Power} is choosen its card text is not appled. The created vampire has no dsiciplines, is still"
+- [ ] 9210.201776|Věnceslava, The Implacable — verify ruling against engine: "'The effect in the press step does not happen if the combat ends prematurely (e.g. from torpor or "strike: combat ends")."
+- [ ] 9211.201776|Věnceslava, The Implacable — verify ruling against engine: "'The minion need not attempt to block nor play further reaction cards: that is merely an option. [TOM 19951129]'" ([TOM 19951129])
+- [ ] 9212.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be played or used after action resolution (e.g. to use a reaction card like {100705|Fast Reaction} after combat)."
+- [ ] 9213.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be played or used during the “as a card is played” window, except in combat, or when there is no action. [ANK 20210817]" ([ANK 20210817])
+- [ ] 9214.201776|Věnceslava, The Implacable — verify ruling against engine: "If an acting minion leaves the ready region before block resolution, the action ends immediately and the blocking minion"
+- [ ] 9215.201776|Věnceslava, The Implacable — verify ruling against engine: "The ability to increase bleed can only be used during a bleed action before Action Resolution. [ANK 20231124] [LSJ 19970718]" ([ANK 20231124], [LSJ 19970718])
+- [ ] 9216.201776|Věnceslava, The Implacable — verify ruling against engine: "The "can act the turn it is recruited" text does not let him act during an opponent's turn if it was recruited then (eg."
+- [ ] 9217.201776|Věnceslava, The Implacable — verify ruling against engine: "They can lock to use their ability the turn they where recruited. [ANK 20180517]" ([ANK 20180517])
+- [ ] 9218.201776|Věnceslava, The Implacable — verify ruling against engine: "'Other non-standard hunt actions are still permitted (e.g. {100004|Abactor}). When performing such actions, their text"
+- [ ] 9219.201776|Věnceslava, The Implacable — verify ruling against engine: "This special hunt cannot steal more blood than the target has. It can target a vampire with no blood. If no blood is stolen,"
+- [ ] 9220.201776|Věnceslava, The Implacable — verify ruling against engine: "The blood stolen by this special hunt goes to the blood bank if it cannot be gained by the vampire. [LSJ 20010809-1]" ([LSJ 20010809-1])
+- [ ] 9221.201776|Věnceslava, The Implacable — verify ruling against engine: "This special hunt must be directed at a vampire, even if none has any blood. It cannot be performed if there are no other"
+- [ ] 9222.201776|Věnceslava, The Implacable — verify ruling against engine: "Is affected by Hunt value. All blood that is gained from the Hunt is taken from the target minion. ({100723|Festivo dello"
+- [ ] 9223.201776|Věnceslava, The Implacable — verify ruling against engine: "Is an undirected action, even when targeting another Methuselah's ash heap. [LSJ 20010627] [ANK 20180202]" ([LSJ 20010627], [ANK 20180202])
+- [ ] 9224.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be played if no target is available in any Methuselah's ash heap. [ANK 20200420-3]" ([ANK 20200420-3])
+- [ ] 9225.201776|Věnceslava, The Implacable — verify ruling against engine: "If the action lacks a suitable target because of the unlock (e.g. {100046|Ambush}), the block attempt still happens, as"
+- [ ] 9226.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be used by a vampire who is already attempting to block. [ANK 20181122-2]" ([ANK 20181122-2])
+- [ ] 9227.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used if the vampire cannot attempt to block the action (eg. {100492|Daring the Dawn}). [LSJ 20010714-2]" ([LSJ 20010714-2])
+- [ ] 9228.201776|Věnceslava, The Implacable — verify ruling against engine: "Does not ignore the normal prey, predator or target restrictions. [ANK 20180623]" ([ANK 20180623])
+- [ ] 9229.201776|Věnceslava, The Implacable — verify ruling against engine: "Both the card in the ash heap and the card in hand have to be named when announcing the action or effect. [LSJ 20000222]" ([LSJ 20000222])
+- [ ] 9230.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be played when the target crypt is empty. [RTR 20000501] [LSJ 20070411-2]" ([RTR 20000501], [LSJ 20070411-2])
+- [ ] 9231.201776|Věnceslava, The Implacable — verify ruling against engine: "Once the range is set, no other effect can be used to reset the range that round, but other pre-range effects can be played"
+- [ ] 9232.201776|Věnceslava, The Implacable — verify ruling against engine: "If another effect was already setting that round's range (e.g. {101276|Neutral Guard}), that effect has priority. [PIB"
+- [ ] 9233.201776|Věnceslava, The Implacable — verify ruling against engine: "The equipment or retainer must be announced by name, and in hand, when the card or effect is declared (before the card,"
+- [ ] 9234.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot select cards that are "playable as if in hand" (e.g. from {100656|The Erciyes Fragments}) [LSJ 20050913]" ([LSJ 20050913])
+- [ ] 9235.201776|Věnceslava, The Implacable — verify ruling against engine: "If the round ends before range is determined (e.g. {100040|Alpha Glint}) Range is assumed to be at default (usually close,"
+- [ ] 9236.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be locked to reduce the cost at any point before resolution, from when the action is announced to just before the"
+- [ ] 9237.201776|Věnceslava, The Implacable — verify ruling against engine: "Can reduce the cost of an action card even if it is not played as an action (e.g. a weapon played with {100392|Concealed"
+- [ ] 9238.201776|Věnceslava, The Implacable — verify ruling against engine: "Allows to play a card that could otherwise not be afforded, in which case, it must be locked when the action is announced."
+- [ ] 9239.201776|Věnceslava, The Implacable — verify ruling against engine: "Requirements apply but do not count as requirements for the action (eg. you cannot use CrimethInc. if the card requires"
+- [ ] 9240.201776|Věnceslava, The Implacable — verify ruling against engine: "This does not count as performing the action to employ/recruit/equip this retainer/ally/equipment in respect to section"
+- [ ] 9241.201776|Věnceslava, The Implacable — verify ruling against engine: "This is not an action, so cost reductions referring to an action do not apply.  (e.g. {100332|Charisma}, {200431|Erichtho})"
+- [ ] 9242.201776|Věnceslava, The Implacable — verify ruling against engine: "The card is not "played" by the minion (e.g. {200860|Louhi}'s ability cannot cancel it). [ANK 20201229]" ([ANK 20201229])
+- [ ] 9243.201776|Věnceslava, The Implacable — verify ruling against engine: "Cost reductions that are not referring to an action apply . [ANK 20230824] [RTR 20070707]" ([ANK 20230824], [RTR 20070707])
+- [ ] 9244.201776|Věnceslava, The Implacable — verify ruling against engine: "Does not prevent the acting vampire from playing the equipment/retainer/ally directly this turn if he unlocks (not the"
+- [ ] 9245.201776|Věnceslava, The Implacable — verify ruling against engine: "Requirements apply but do not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the chosen"
+- [ ] 9246.201776|Věnceslava, The Implacable — verify ruling against engine: "When choosing a card whose effect depend on Discipline level, the vampire decides in respect to his disciplines the normal"
+- [ ] 9247.201776|Věnceslava, The Implacable — verify ruling against engine: "Is an action of the appropriate type for the chosen card (recruit/employ/equip). [TOM 19960130]" ([TOM 19960130])
+- [ ] 9248.201776|Věnceslava, The Implacable — verify ruling against engine: "Does not prevent the acting ally from playing the equipment directly this turn if he unlocks (not the same action). [ANK"
+- [ ] 9249.201776|Věnceslava, The Implacable — verify ruling against engine: "Their special is an equip action. [TOM 19960130]" ([TOM 19960130])
+- [ ] 9250.201776|Věnceslava, The Implacable — verify ruling against engine: "Requirements apply. [ANK 20180817] [LSJ 20100303] [LSJ 20100725]" ([ANK 20180817], [LSJ 20100303], [LSJ 20100725])
+- [ ] 9251.201776|Věnceslava, The Implacable — verify ruling against engine: "The additional strike is mandatory. [PIB 20121028]" ([PIB 20121028])
+- [ ] 9252.201776|Věnceslava, The Implacable — verify ruling against engine: "Can allocate more points than a Methuselah has pool. [LSJ 20020819]" ([LSJ 20020819])
+- [ ] 9253.201776|Věnceslava, The Implacable — verify ruling against engine: "If a minion who is attempting to block is locked, then that block will fail, unless they woke earlier during the action."
+- [ ] 9254.201776|Věnceslava, The Implacable — verify ruling against engine: ""The affected minion cannot play a card that provides an additional strike, even if just to benefit from another effect\"
+- [ ] 9255.201776|Věnceslava, The Implacable — verify ruling against engine: "The action provided by this card is considered to be an action requiring the listed clan/sect/capacity/title (e.g. the"
+- [ ] 9256.201776|Věnceslava, The Implacable — verify ruling against engine: "The action provided by the equipment to the attached minion fizzles (resolves successfully for no effect) if the equipment"
+- [ ] 9257.201776|Věnceslava, The Implacable — verify ruling against engine: "Requirements apply but do not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the chosen"
+- [ ] 9258.201776|Věnceslava, The Implacable — verify ruling against engine: "The opponent cannot play prevention cards of that discipline (eg. for cycling). [LSJ 20050628]" ([LSJ 20050628])
+- [ ] 9259.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be played before of after effects that are played "at the end of combat". [LSJ 20021113] [ANK 20191219] [ANK 20180910-1]" ([LSJ 20021113], [ANK 20191219], [ANK 20180910-1])
+- [ ] 9260.201776|Věnceslava, The Implacable — verify ruling against engine: "If the opponent unlocks before combat ends (eg. {101144|Majesty}), the effect locks them again after it ends. [LSJ 20040601]" ([LSJ 20040601])
+- [ ] 9261.201776|Věnceslava, The Implacable — verify ruling against engine: "It affects card costs, cost reductions from other effects do apply. [LSJ 20070829-1]" ([LSJ 20070829-1])
+- [ ] 9262.201776|Věnceslava, The Implacable — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
+- [ ] 9263.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be played after [CEL] {101507|Psyche!}. When played before, combat continues and Psyche! can only be played at" ([CEL])
+- [ ] 9264.201776|Věnceslava, The Implacable — verify ruling against engine: "Must be played after presses, can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [ ] 9265.201776|Věnceslava, The Implacable — verify ruling against engine: "A vampire can have net negative votes, but net negative votes do not subtract from the total when votes are tallied. [ANK"
+- [ ] 9266.201776|Věnceslava, The Implacable — verify ruling against engine: "The ability to fail an action must be used before action modifiers or reactions that are not explicitly played "as the"
+- [ ] 9267.201776|Věnceslava, The Implacable — verify ruling against engine: "The acting player has the opportunity to play "as announced" effects first (eg. Seduction). [LSJ 20081105]" ([LSJ 20081105])
+- [ ] 9268.201776|Věnceslava, The Implacable — verify ruling against engine: "Adding damage to a strike that does not deal damage has no effect, so the strike still will not do damage. [RTR 19960221]" ([RTR 19960221])
+- [ ] 9269.201776|Věnceslava, The Implacable — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [RTR 19970630] [TOM 19960225]" ([RTR 19970630], [TOM 19960225])
+- [ ] 9270.201776|Věnceslava, The Implacable — verify ruling against engine: "Sequencing rules apply, and if played first, effects that stop a vampire from going to torpor would prevent the use of"
+- [ ] 9271.201776|Věnceslava, The Implacable — verify ruling against engine: "The enter play effect happens regardless of how it comes into play (e.g, {101481|Pressing Flesh}). [ANK 20170309-2]" ([ANK 20170309-2])
+- [ ] 9272.201776|Věnceslava, The Implacable — verify ruling against engine: "An ally or retainer must be burned when it comes into play, regardless of how it enters play (e.g, {101481|Pressing Flesh})."
+- [ ] 9273.201776|Věnceslava, The Implacable — verify ruling against engine: "If you have no other allies or retainers in play when it enters play, it must burn itself. [RTR 19961113]" ([RTR 19961113])
+- [ ] 9274.201776|Věnceslava, The Implacable — verify ruling against engine: "If the opponent has played an effect that grants a strike before (e.g, {101816|Sniper Rifle}), they may choose not to"
+- [ ] 9275.201776|Věnceslava, The Implacable — verify ruling against engine: "If fewer points of (preventable) damage are being resolved, then the effect prevents all of those points. [RTR 20041202]" ([RTR 20041202])
+- [ ] 9276.201776|Věnceslava, The Implacable — verify ruling against engine: "Unused prevention points can't be carried over unless optional ('can/may prevent'). [ANK 20200318] [LSJ 20001114]" ([ANK 20200318], [LSJ 20001114])
+- [ ] 9277.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used if there is no damage to prevent. [LSJ 20001114]" ([LSJ 20001114])
+- [ ] 9278.201776|Věnceslava, The Implacable — verify ruling against engine: "The cost for a canceled non-action-card is still paid, including additional and alternative cost (e.g. to play {100598|Eagle's"
+- [ ] 9279.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used while a block is being attempted, or has already been successful. [ANK 20260316] [LSJ 20041022]" ([ANK 20260316], [LSJ 20041022])
+- [ ] 9280.201776|Věnceslava, The Implacable — verify ruling against engine: "If the action fails, modifiers and reactions that can be used at the end/after an action can still be used afterwards"
+- [ ] 9281.201776|Věnceslava, The Implacable — verify ruling against engine: "If the action fails, the action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [ANK 20211015]" ([ANK 20211015])
+- [ ] 9282.201776|Věnceslava, The Implacable — verify ruling against engine: "If an action fails, it was not blocked. Cards/effects depending on a block (e.g. {101222|Mirror Image}, [FOR] {100788|Freak" ([FOR])
+- [ ] 9283.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used or played if the conditions for the terms of the referendum cannot be met (e.g. no legal selection, insufficient"
+- [ ] 9284.201776|Věnceslava, The Implacable — verify ruling against engine: "If a minion who has gained the votes provided against the referendum, is subsequently forced to vote in favor, the provided"
+- [ ] 9285.201776|Věnceslava, The Implacable — verify ruling against engine: "Cannot be used by a minion who is voting in favor of the referendum. [LSJ 20031115]" ([LSJ 20031115])
+- [ ] 9286.201776|Věnceslava, The Implacable — verify ruling against engine: "Gaining the provided votes immediately forces the minion to vote against the referendum, if they are not already doing"
+- [ ] 9287.201776|Věnceslava, The Implacable — verify ruling against engine: "You can draw more cards than are in the library or crypt (even from an empty library or crypt); draw as much as you can."
+- [ ] 9288.201776|Věnceslava, The Implacable — verify ruling against engine: "overrides:"
+- [ ] 9289.201776|Věnceslava, The Implacable — verify ruling against engine: "Can be played on a minion with zero or negative stealth, leaving the stealth unchanged. [LSJ 20021211]" ([LSJ 20021211])
+- [ ] 9290.201776|Věnceslava, The Implacable — verify ruling against engine: "Effectively gives a -X stealth modifier to the action, where X is the amount of stealth that was reduced when this card"
+- [ ] 9291.201776|Věnceslava, The Implacable — verify ruling against engine: "Any effect that gives a vampire more blood counts as gaining blood (e.g. moving blood with {100908|Heidelberg Castle,"
+- [ ] 9292.201776|Věnceslava, The Implacable — verify ruling against engine: "Both minions can play prevention and non-prevention pre-range effects before mending the damage. If another pre-range"
+- [ ] 9293.201776|Věnceslava, The Implacable — verify ruling against engine: ""Is a Directed Action against all (other) Methuselah.\n(Actions which target another player's hand, uncontrolled region,\"
+- [ ] 9294.201776|Věnceslava, The Implacable — verify ruling against engine: "overrides:"
 
 ## 5. Verification report
 
