@@ -9,23 +9,23 @@ scenario test (positive + negative) is green. Library waves close with
 
 ## 1. Rules verification setup
 
-- [ ] 1.1 Inventory all VTES game rules from the official rulebook (combat, blocking, referendums, actions, unlock, victory points, etc.) and list them with rulebook section citations. Verification: inventory document exists with section citations for every rule group. (see `rules-inventory.md`)
-- [ ] 1.2 Map each rule to its engine implementation in `src/engine/` or document it as out of scope. Verification: mapping table exists with engine location or exclusion reason per rule. (see `rules-inventory.md`)
-- [ ] 1.3 Add scenario tests in `tests/engine/` for each verified rule that lacks one. Verification: `npm test` passes for new rule tests.
+- [x] 1.1 Inventory all VTES game rules from the official rulebook (combat, blocking, referendums, actions, unlock, victory points, etc.) and list them with rulebook section citations. Verification: inventory document exists with section citations for every rule group. (see `rules-inventory.md`)
+- [x] 1.2 Map each rule to its engine implementation in `src/engine/` or document it as out of scope. Verification: mapping table exists with engine location or exclusion reason per rule. (see `rules-inventory.md`)
+- [x] 1.3 Add scenario tests in `tests/engine/` for each verified rule that lacks one. Verification: `npm test` passes for new rule tests.
 - [ ] 1.4 Collect all VTES rulebooks from VEKN.net (all editions, all rulebook PDFs). Verification: list of rulebook files with URLs and dates stored in `docs/rules-reference/`.
 - [ ] 1.5 Collect all rulings players have asked about on usenet.krcg.org (all rulings threads, LSJ, RTR, PIB, ANK, etc.). Verification: list of ruling IDs with sources stored in `docs/rules-reference/`.
 - [ ] 1.6 Verify every VTES game rule (from all VEKN.net rulebooks) against the engine implementation in `src/engine/`. Each rule must have: status (correct / missing / discrepant / fixed), engine location, and rulebook section citation. Verification: complete rule-to-engine mapping table exists.
 - [ ] 1.7 Verify every ruling from usenet.krcg.org against the engine implementation. Each ruling must have: status (correct / missing / discrepant / fixed), engine location, and ruling ID citation. Verification: complete ruling-to-engine mapping table exists.
-- [ ] 1.8 Convert the Fifth Edition rulebook PDF (`Vampire The Eternal Struggle Fifth Edition rulebook ENG.pdf`) to markdown in `docs/rules-reference/rulebook-fifth-edition.md`. Extract all rules text with section citations. Verification: markdown file exists with all rulebook sections.
+- [x] 1.8 Convert the Fifth Edition rulebook PDF (`Vampire The Eternal Struggle Fifth Edition rulebook ENG.pdf`) to markdown in `docs/rules-reference/rulebook-fifth-edition.md`. Extract all rules text with section citations. Verification: markdown file exists with all rulebook sections.
 - [ ] 1.9 Download all rulings from usenet.krcg.org not already in `docs/rules-reference/vtes-rulings/rulings.yaml` and store them locally. Verification: downloaded rulings files exist with source URLs and dates.
 
 ## 2. Library card verification — wave 1 (Aim group)
 
 Shared mechanic: `aimRider` (keyword `aim`, pay-to-cancel by discarding combat cards). Closeout: `cards:registry` 0 partial, version 0.11.86→0.11.87, docs regenerated. Full mapping in `wave-1-verification.md`.
 
-- [ ] 2.1 Target Hand (101938) — aimRider strengthPenalty 1 + destroyWeapon; cancel discard 2. Verified vs printed text; test in `tests/cards/aim.test.ts` green.
-- [ ] 2.2 Target Head (101939) — aimRider strikeDamage +2 + barPress + barAdditionalStrikes + setRangeNextRound; cancel discard 1. Verified; test green.
-- [ ] 2.3 Target Leg (101940) — aimRider moveDisciplines [obf, tha, flight]; cancel discard 2. Verified; test green.
+- [x] 2.1 Target Hand (101938) — aimRider strengthPenalty 1 + destroyWeapon; cancel discard 2. Verified vs printed text; test in `tests/cards/aim.test.ts` green.
+- [x] 2.2 Target Head (101939) — aimRider strikeDamage +2 + barPress + barAdditionalStrikes + setRangeNextRound; cancel discard 1. Verified; test green.
+- [x] 2.3 Target Leg (101940) — aimRider moveDisciplines [obf, tha, flight]; cancel discard 2. Verified; test green.
 
 ## 3. Library card verification — ALL library cards from `data/vtes-raw.json` (each its own checkbox)
 

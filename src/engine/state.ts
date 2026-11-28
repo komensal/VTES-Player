@@ -591,6 +591,7 @@ export type DelayedDrawCondition =
   | "vampireLeavesTorpor"
   | "diablerie"
   | "preyOusted"
+  | "anyMethuselahOusted"
   | "titledVampireTorpor"
   /** "…until a vampire SUCCESSFULLY HUNTS" (Restricted Vitae) — released by
    *  `payHunt`, the one place a hunt is known to have gained blood.

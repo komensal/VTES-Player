@@ -7891,7 +7891,11 @@ export class VtesEngine implements EngineOps {
       }
       // "…until your PREY is ousted": the ring is read here, before the
       // oust is applied and the seating closes up around the gap.
-      return ev.type === "Ousted" && preyOf(this.state, w.seat) === ev.seat;
+      if (w.until === "preyOusted")
+        return ev.type === "Ousted" && preyOf(this.state, w.seat) === ev.seat;
+      // "…until ANY Methuselah is ousted": any oust releases the replacement.
+      if (w.until === "anyMethuselahOusted") return ev.type === "Ousted";
+      return false;
     };
     const due = waiting.filter(met);
     if (due.length === 0) return;
