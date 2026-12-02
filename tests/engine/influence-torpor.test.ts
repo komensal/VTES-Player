@@ -226,3 +226,39 @@ describe("leave torpor", () => {
     expect(resolved).toMatchObject({ success: false });
   });
 });
+
+describe("vampire-entry timing context", () => {
+  it("passes whether a vampire entered during its controller's influence phase to card hooks", () => {
+    const seen: boolean[] = [];
+    const registry = {
+      ...testRegistry,
+      "Influence observer": {
+        onVampireEnteredPlay: (_entry, _owner, _vampire, _ops, duringInfluence) => {
+          seen.push(duringInfluence === true);
+        },
+      },
+    };
+
+    for (const phase of ["influence", "minion"] as const) {
+      const state = threeSeatGame();
+      const turn = state.frames[0]!;
+      if (turn.kind !== "turn") throw new Error("fixture");
+      turn.phase = phase;
+      state.seats[0]!.permanents.push({
+        card: { id: `observer-${phase}`, name: "Influence observer" },
+        locked: false,
+        usedThisPhase: false,
+        statics: {},
+        tags: [],
+      });
+      state.seats[0]!.uncontrolled.push({
+        card: makeMinion(`X-${phase}`, "Alice", { blood: 0, capacity: 1 }),
+        counters: 1,
+      });
+      const engine = new VtesEngine(state, registry);
+      engine.moveUncontrolledToReady("Alice", `X-${phase}`);
+    }
+
+    expect(seen).toEqual([true, false]);
+  });
+});

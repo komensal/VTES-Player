@@ -681,7 +681,15 @@ export class VtesEngine implements EngineOps {
           const handler = this.registry[entry.card.name];
           if (ev.type === "MinionSectChanged") {
             if (vampire.sect !== previousSect) handler?.onVampireSectChanged?.(entry, owner, vampire, previousSect, this);
-          } else handler?.onVampireEnteredPlay?.(entry, owner, vampire, this);
+          } else {
+            handler?.onVampireEnteredPlay?.(
+              entry,
+              owner,
+              vampire,
+              this,
+              ev.type === "VampireEnteredPlay" && ev.duringInfluence === true,
+            );
+          }
         }
       }
     }
@@ -8307,6 +8315,10 @@ export class VtesEngine implements EngineOps {
       type: "VampireEnteredPlay",
       seat: seatId,
       minion,
+      // The card-entry hook needs to distinguish an influence-out from a
+      // vampire entering play by some other effect; Alvusia is one such
+      // phase-bound counter trigger.
+      duringInfluence,
       // Counters become blood; the excess drains immediately (p. 36).
       blood: Math.min(entry.counters, capacityOf(entry.card)),
     });
