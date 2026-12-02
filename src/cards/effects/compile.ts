@@ -18148,10 +18148,60 @@ function addAllyBurnRules(spec: CardSpec, handler: CardHandler): void {
       const mine = cf.acting === owner.minion ? cf.opposing : cf.acting;
       if (mine !== info.minion) return;
       const me = findMinion(ops.state, owner.minion);
-      // "…CAN gain 1 life": optional, but a gain that is already capped at
-      // starting life has no downside, and an option list nobody would
-      // ever decline is what `docs/futile-options-design.md` is about.
-      if (me && canGainBlood(me)) ops.emit({ type: "BloodGained", minion: me.id, amount: gain });
+      if (!me || !canGainBlood(me)) return;
+      // "CAN gain" is an actual optional choice, not an automatic rider.
+      // Do not ask when the ally is already at its starting life: that
+      // would be a futile option with no possible effect.
+      ops.raiseChoice({
+        seat: entry.controller ?? owner.seat,
+        cardName: spec.name,
+        cardId: entry.card.id,
+        key: "opposingBurnedGainLife",
+        params: { minion: me.id },
+        optional: true,
+      });
+    };
+
+    // Compose with the handler's existing choice dispatcher: ally abilities
+    // can coexist with other spec-level ChoiceFrames on the same card.
+    const priorOptions = handler.choiceOptions?.bind(handler);
+    handler.choiceOptions = (frame, state, registry) => {
+      if (frame.key !== "opposingBurnedGainLife") {
+        return priorOptions?.(frame, state, registry) ?? [];
+      }
+      const me = findMinion(state, frame.params["minion"] ?? "");
+      if (
+        !me ||
+        me.controller !== frame.seat ||
+        !me.attached.some((p) => p.card.id === frame.cardId) ||
+        !canGainBlood(me)
+      ) {
+        return [];
+      }
+      return [{
+        id: `choice:${spec.name}:${frame.cardId}:opposingBurnedGainLife:gain`,
+        kind: "answerChoice" as const,
+        label: `${spec.name}: gain ${gain} life`,
+        params: {},
+      }];
+    };
+    const priorApply = handler.applyChoice?.bind(handler);
+    handler.applyChoice = (frame, choice, ops) => {
+      if (frame.key !== "opposingBurnedGainLife") {
+        priorApply?.(frame, choice, ops);
+        return;
+      }
+      const me = findMinion(ops.state, frame.params["minion"] ?? "");
+      // Re-read both the bearer and its life at the answer; never pay a
+      // stale choice into a minion which has left play or reached capacity.
+      if (
+        me &&
+        me.controller === frame.seat &&
+        me.attached.some((p) => p.card.id === frame.cardId) &&
+        canGainBlood(me)
+      ) {
+        ops.emit({ type: "BloodGained", minion: me.id, amount: gain });
+      }
     };
   }
 

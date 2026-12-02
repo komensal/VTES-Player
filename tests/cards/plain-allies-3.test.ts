@@ -141,6 +141,21 @@ describe("Gregory Winter (100855) — the first card with TWO granted actions", 
   });
 });
 
+function amamInCombat(life: number): { state: GameState; amam: MinionState; engine: VtesEngine } {
+  const state = threeSeatGame();
+  const amam = allyInPlay(state, "Alice", "am", "Amam the Devourer", 3);
+  amam.blood = life;
+  const engine = new VtesEngine(state, testRegistry);
+  runTrace(engine, [
+    ["Alice", `bleed:${amam.id}`],
+    ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ["Alice", "pass"], ["Bob", "block:W"],
+    ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+  ]);
+  if (!state.frames.some((f) => f.kind === "combat")) throw new Error("Amam test did not enter combat");
+  return { state, amam, engine };
+}
+
 describe("Amam the Devourer (100042)", () => {
   it("is SHUFFLED into its owner's library when burned, not sent to the ash heap", () => {
     const state = threeSeatGame();
@@ -150,5 +165,35 @@ describe("Amam the Devourer (100042)", () => {
     expect(find(state, "am")).toBeUndefined();
     expect(state.seats[0]!.library.some((c) => c.id === "am")).toBe(true);
     expect((state.seats[0]!.ashHeap ?? []).some((c) => c.id === "am")).toBe(false);
+  });
+
+  it("offers its opposing-burned life gain as an optional choice, then gains 1 life when accepted", () => {
+    const { state, amam, engine } = amamInCombat(2);
+    engine.burnMinion("W");
+    const dp = engine.decision();
+    expect(dp?.seat).toBe("Alice");
+    const gain = dp?.options.find((o) => o.id === "choice:Amam the Devourer:am:opposingBurnedGainLife:gain");
+    expect(gain).toBeDefined();
+    expect(dp?.options.some((o) => o.id === "pass")).toBe(true);
+    runTrace(engine, [["Alice", gain!.id]]);
+    expect(find(state, "am")!.blood).toBe(3);
+    expect( find(state, "W") ).toBeUndefined();
+  });
+
+  it("allows the controller to decline the optional life gain", () => {
+    const { state, amam, engine } = amamInCombat(2);
+    engine.burnMinion("W");
+    expect(engine.decision()?.options.some((o) => o.id === "pass")).toBe(true);
+    runTrace(engine, [["Alice", "pass"]]);
+    expect(find(state, "am")!.blood).toBe(2);
+    expect(find(state, "W")).toBeUndefined();
+    expect(amam.blood).toBe(2);
+  });
+
+  it("does not ask for a life gain when Amam is already at full life", () => {
+    const { state, engine } = amamInCombat(3);
+    engine.burnMinion("W");
+    expect(state.frames.some((f) => f.kind === "choice" && f.key === "opposingBurnedGainLife")).toBe(false);
+    expect(find(state, "am")!.blood).toBe(3);
   });
 });
