@@ -193,6 +193,43 @@ describe("Abbot (100006)", () => {
     expect(v.locked).toBe(false);
   });
 
+  it("applies intercept to an action targeting a permanent controlled by the bearer", () => {
+    const state = threeSeatGame();
+    const bearer = find(state, "M");
+    attach(bearer, "ab", "Abbot", { conditional: [{ intercept: 1, directedAtController: true }] });
+    attach(bearer, "gear", "Test Equipment", {});
+    const engine = new VtesEngine(state, testRegistry);
+    engine.emit({
+      type: "ActionAnnounced",
+      actionId: "action-permanent",
+      actionKind: "cardEffect",
+      acting: "V1",
+      seat: "Alice",
+      target: null,
+      directed: true,
+      targetPermanent: "gear",
+    });
+    expect(currentIntercept(state, "action-permanent", "M")).toBe(1);
+  });
+
+  it("does not apply intercept to a permanent controlled by another Methuselah", () => {
+    const state = threeSeatGame();
+    attach(find(state, "M"), "ab", "Abbot", { conditional: [{ intercept: 1, directedAtController: true }] });
+    attach(find(state, "N"), "gear", "Test Equipment", {});
+    const engine = new VtesEngine(state, testRegistry);
+    engine.emit({
+      type: "ActionAnnounced",
+      actionId: "action-other-permanent",
+      actionKind: "cardEffect",
+      acting: "V1",
+      seat: "Alice",
+      target: null,
+      directed: true,
+      targetPermanent: "gear",
+    });
+    expect(currentIntercept(state, "action-other-permanent", "M")).toBe(0);
+  });
+
   it("its intercept covers ANY action directed at the controller, not just bleeds", () => {
     const state = threeSeatGame();
     attach(find(state, "M"), "ab", "Abbot", {

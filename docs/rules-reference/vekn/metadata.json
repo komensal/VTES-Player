@@ -1,0 +1,60 @@
+{
+  "collectedAt": "2026-11-28T14:12:00Z",
+  "source": "https://www.blackchantry.com/utilities/rulebook/",
+  "rulebooks": [
+    {
+      "name": "VTES Fifth Edition Rulebook (English)",
+      "file": "VTES-Fifth-Edition-ENG.pdf",
+      "url": "https://blackchantry.com/Vampire%20The%20Eternal%20Struggle%20Fifth%20Edition%20rulebook%20ENG.pdf",
+      "language": "en",
+      "version": "1.1"
+    },
+    {
+      "name": "VTES Fifth Edition Rulebook (Spanish)",
+      "file": "VTES-Fifth-Edition-ES.pdf",
+      "url": "https://blackchantry.com/Vampire%20The%20Eternal%20Struggle%20Fifth%20Edition%20rulebook%20ES.pdf",
+      "language": "es",
+      "version": "1.1"
+    },
+    {
+      "name": "VTES Fifth Edition Rulebook (French)",
+      "file": "VTES-Fifth-Edition-FR.pdf",
+      "url": "https://blackchantry.com/Vampire%20The%20Eternal%20Struggle%20Fifth%20Edition%20rulebook%20FR.pdf",
+      "language": "fr",
+      "version": "1.0"
+    },
+    {
+      "name": "VTES Fifth Edition Rulebook (Brazilian Portuguese)",
+      "file": "VTES-Fifth-Edition-PT-BR.pdf",
+      "url": "https://blackchantry.com/Vampire%20The%20Eternal%20Struggle%20Fifth%20Edition%20rulebook%20PT-BR.pdf",
+      "language": "pt-BR"
+    },
+    {
+      "name": "VTES Fifth Edition Rulebook (Italian)",
+      "file": "VTES-Fifth-Edition-IT.pdf",
+      "url": "https://blackchantry.com/Vampire%20The%20Eternal%20Struggle%20Fifth%20Edition%20rulebook%20IT.pdf",
+      "language": "it"
+    },
+    {
+      "name": "VTES Fifth Edition Rulebook (Japanese)",
+      "file": "VTES-Fifth-Edition-JP.pdf",
+      "url": "https://blackchantry.com/Vampire%20The%20Eternal%20Struggle%20Fifth%20Edition%20rulebook%20JP.pdf",
+      "language": "ja"
+    },
+    {
+      "name": "VTES Fifth Edition Rulebook (Latin)",
+      "file": "VTES-Fifth-Edition-LATIN.pdf",
+      "url": "https://blackchantry.com/Vampire%20The%20Eternal%20Struggle%20Fifth%20Edition%20rulebook%20LATIN.pdf",
+      "language": "la",
+      "version": "1.0"
+    },
+    {
+      "name": "VTES Imbued Rules (Appendix)",
+      "file": "VTES-Imbued-rules.pdf",
+      "url": "https://blackchantry.com/Vampire%20The%20Eternal%20Struggle%20Imbued%20rules.pdf",
+      "language": "en",
+      "note": "Appendix with Imbued rules"
+    }
+  ],
+  "notes": "Only Fifth Edition rulebooks available from Black Chantry. Older rulebooks (Jyhad, VTES, Sabbat, Third Edition) are not published as PDFs on this site. For older mechanics, consult usenet.krcg.org rulings database and VEKN General Rulings."
+}

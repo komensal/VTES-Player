@@ -67,7 +67,7 @@ export function influenceMovePoolBurn(state: GameState, seat: SeatId, m: MinionS
  * which stays as the printed value, like `MinionState.strength` does.
  */
 export function capacityOf(m: MinionState): number {
-  let capacity = m.capacity;
+  let capacity = Math.max(1, m.capacity + (m.permanentCapacityDelta ?? 0));
   for (const p of m.attached) {
     capacity += p.statics.capacityBonus ?? 0;
     // "If the prince is Tremere, his or her capacity increases by 1" (the
@@ -386,35 +386,39 @@ function bleedOf(
   // For a PROSPECTIVE bleed there is no announcement to look up, so one is
   // synthesized from what announcing would fix (p. 25). A built-in bleed
   // plays no card, so it requires no card types, and a bleed is directed.
-  bleed += conditionalStaticFor(
-    state,
-    actionId === null
-      ? {
-          type: "ActionAnnounced",
-          actionId: "",
+  const announced: Extract<GameEvent, { type: "ActionAnnounced" }> = actionId === null
+    ? {
+        type: "ActionAnnounced",
+        actionId: "",
+        seat: acting.controller,
+        acting: acting.id,
+        actionKind,
+        target,
+        directed: true,
+      }
+    : {
+        ...((state.eventLog.find(
+          (ev) => ev.type === "ActionAnnounced" && ev.actionId === actionId,
+        ) as Extract<GameEvent, { type: "ActionAnnounced" }> | undefined) ?? {
+          type: "ActionAnnounced" as const,
+          actionId,
           seat: acting.controller,
           acting: acting.id,
           actionKind,
-          target,
-          directed: true,
-        }
-      : {
-          ...((state.eventLog.find(
-            (ev) => ev.type === "ActionAnnounced" && ev.actionId === actionId,
-          ) as Extract<GameEvent, { type: "ActionAnnounced" }> | undefined) ?? {
-            type: "ActionAnnounced" as const,
-            actionId,
-            seat: acting.controller,
-            acting: acting.id,
-            actionKind,
-            directed: target !== null,
-          }),
-          // Redirects change the live action target, not its announcement.
-          target,
-        },
-    acting,
-    "bleed",
-  );
+          directed: target !== null,
+        }),
+        // Redirects change the live action target, not its announcement.
+        target,
+      };
+  bleed += conditionalStaticFor(state, announced, acting, "bleed");
+  // Achilles' Heel sits on a minion controlled by the bleed's TARGET, not
+  // on the actor. Only statics explicitly marked for that side are read
+  // here; the target's own conditional bleed must never help its attacker.
+  if (actionKind === "bleed" && target !== null) {
+    for (const bearer of getSeat(state, target).minions) {
+      bleed += conditionalStaticFor(state, announced, bearer, "bleed", true);
+    }
+  }
   // Only a real action has modifiers played on it.
   if (actionId !== null) {
     for (const ev of state.eventLog) {
@@ -811,6 +815,7 @@ export function bleedAnnounceTax(m: MinionState, target: SeatId | null): number 
  */
 /** Turn-scoped restriction follows the minion's current controller. */
 export function cannotAttemptBleed(state: GameState, minion: MinionState): boolean {
+  if (minion.attached.some((p) => p.statics.cannotBleed === true)) return true;
   const turn = state.frames.find(f => f.kind === "turn");
   return turn?.kind === "turn" && (turn.cannotBleedSeats?.includes(minion.controller) ?? false);
 }
@@ -916,10 +921,30 @@ function conditionHolds(
       const types = announced.cardTypes ?? [];
       if (!c.actionCardTypes.some((t) => types.includes(t))) return false;
     }
-    // "…directed at their controller" — the action names a seat (p. 25)
-    // and that seat is the one this static's bearer answers to.
+    // "…directed at their controller" includes actions aimed at a card
+    // controlled by that Methuselah, not only at the Methuselah itself
+    // [LSJ 20061222]. Read current control for minion/permanent targets.
     if (c.directedAtController) {
-      if (!announced.directed || announced.target !== bearer.controller) return false;
+      if (!announced.directed) return false;
+      const seatTarget = announced.target === bearer.controller;
+      const minionTarget = announced.targetMinion !== undefined && announced.targetMinion !== null &&
+        findMinion(state, announced.targetMinion)?.controller === bearer.controller;
+      let permanentTarget = false;
+      if (announced.targetPermanent) {
+        for (const seat of state.seats) {
+          for (const entry of seat.permanents) {
+            if (entry.card.id === announced.targetPermanent &&
+                (entry.controller ?? seat.id) === bearer.controller) permanentTarget = true;
+          }
+          for (const m of seat.minions) {
+            for (const entry of m.attached) {
+              if (entry.card.id === announced.targetPermanent &&
+                  (entry.controller ?? m.controller) === bearer.controller) permanentTarget = true;
+            }
+          }
+        }
+      }
+      if (!seatTarget && !minionTarget && !permanentTarget) return false;
     }
     // "…during directed / undirected actions": only whether the action
     // names a seat, not which one.
@@ -938,6 +963,9 @@ function conditionHolds(
       if (f.sect !== undefined && (a.kind !== "vampire" || a.sect !== f.sect)) return false;
       if (f.kind !== undefined && a.kind !== f.kind) return false;
       if (f.maxCapacity !== undefined && capacityOf(a) > f.maxCapacity) return false;
+      if (c.actingCircle !== undefined && vampireCircle(a) !== c.actingCircle) return false;
+      if (c.targetMinionInTorpor !== undefined &&
+          bearer.inTorpor !== c.targetMinionInTorpor) return false;
       // Relative to the BEARER's DERIVED capacity, so a granted point
       // counts on both sides.
       if (f.younger === true && capacityOf(a) >= capacityOf(bearer)) return false;
@@ -1054,10 +1082,12 @@ export function conditionalStaticFor(
   announced: Extract<GameEvent, { type: "ActionAnnounced" }>,
   minion: MinionState,
   field: "stealth" | "intercept" | "bleed" | "strength" | "votes",
+  fromBleedTarget = false,
 ): number {
   let total = 0;
   for (const p of minion.attached) {
     for (const c of p.statics.conditional ?? []) {
+      if ((c.fromBleedTarget === true) !== fromBleedTarget) continue;
       if (c[field] === undefined) continue;
       if (conditionHolds(c, announced, minion, state)) total += c[field]!;
     }
@@ -1136,7 +1166,8 @@ export function auraBlocksHunt(state: GameState, minion: MinionState): boolean {
  *  helper rather than beside it: the pair above and below this one drifted
  *  by exactly one filter the last time they were copied. */
 export function auraBlocksPolitical(state: GameState, minion: MinionState): boolean {
-  return auraFlag(state, minion, "cannotActPolitical");
+  return minion.attached.some((p) => p.statics.cannotActPolitical === true) ||
+    auraFlag(state, minion, "cannotActPolitical");
 }
 
 /** "Sabbat vampires successfully hunting gain enough blood from the blood
@@ -1232,6 +1263,7 @@ export function minionTags(m: MinionState): string[] {
  * prohibitions (such as those on Humanitas and Alastor, not yet modeled). */
 export function canCommitDiablerie(state: GameState, m: MinionState): boolean {
   if (m.kind !== "vampire" || !isReady(m)) return false;
+  if (m.attached.some((p) => p.statics.cannotDiablerie === true)) return false;
   return m.bloodCursed !== true || (m.clan !== null &&
     (state.bloodCurseDiablerieExceptions ?? []).includes(m.clan));
 }
@@ -1307,6 +1339,8 @@ export function titleContestKey(m: MinionState): string | null {
       return m.clan ? `${claim.title}:${m.clan.toLowerCase()}` : null;
     case "regent":
       return "regent";
+    case "akunanseKholo":
+      return "akunanseKholo";
     default:
       return null;
   }
@@ -1348,9 +1382,17 @@ export function actingMinionOf(state: GameState, actionId: ActionId): MinionStat
 export function blockerMatchesFilter(
   blocker: MinionState,
   actor: MinionState | null,
-  filter: { kinds?: MinionState["kind"][]; youngerThan?: MinionId; sects?: string[] },
+  filter: {
+    kinds?: MinionState["kind"][];
+    youngerThan?: MinionId;
+    sects?: string[];
+    disciplines?: string[];
+    tags?: string[];
+  },
 ): boolean {
   if ((filter.kinds ?? []).includes(blocker.kind)) return true;
+  if ((filter.disciplines ?? []).some((discipline) => disciplinesOf(blocker)[discipline] !== undefined)) return true;
+  if ((filter.tags ?? []).length > 0 && minionHasTag(blocker, ...(filter.tags ?? []))) return true;
   // "ANARCHS get −1 intercept during this action" (Fiendish Tongue) — a
   // third arm of the same union.
   if (blocker.sect !== null && (filter.sects ?? []).includes(blocker.sect)) return true;

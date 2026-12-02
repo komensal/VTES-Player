@@ -109,8 +109,9 @@ export type VampireTitle =
   | "priscus"
   | "cardinal"
   | "regent"
-  // Laibon title (p. 42): magaji is not unique and cannot be contested.
+  // Laibon titles: magaji is not unique; Akunanse Kholo is unique.
   | "magaji"
+  | "akunanseKholo"
   // Personal titles are not sect-bound or contestable. The number is the
   // title's votes, not a vote bonus; gaining another title replaces it.
   | "personal1"
@@ -149,6 +150,7 @@ export const TITLE_SECT: Partial<Record<VampireTitle, Sect>> = {
   regent: "sabbat",
   // Laibon title (p. 42): magaji is held only by Laibon.
   magaji: "laibon",
+  akunanseKholo: "laibon",
 };
 
 /**
@@ -278,8 +280,9 @@ export const TITLE_VOTES: Record<VampireTitle, number> = {
   personal1: 1,
   personal2: 2,
   personal3: 3,
-  // Laibon title (p. 42): magaji carries two votes.
+  // Laibon titles carry two votes.
   magaji: 2,
+  akunanseKholo: 2,
 };
 
 /** V5 sects (p. 39). A minion's sect and clan are static facts, set by
@@ -310,6 +313,9 @@ export interface MinionState {
   /** Vampire capacity; for allies, the printed starting life (reference —
    *  not a cap). */
   capacity: number;
+  /** Permanent printed-capacity adjustment (Dual Form). Unlike an attached
+   *  bonus, this survives the creating card and travel to uncontrolled. */
+  permanentCapacityDelta?: number;
   /** Pool cost as printed — recorded for allies, whose "cost" is what
    *  effects compare against (Cave of Apples: "…equals or exceeds their
    *  capacity or cost"). Undefined for vampires, who use `capacity`. */
@@ -344,6 +350,12 @@ export interface MinionState {
   /** "Red List minion" — the Red List action's chosen minion (Big Game's
    *  rider). Set by the Red List payoff; absent otherwise. */
   redList?: boolean;
+  /** Imbued are mortal allies with virtues and Conviction, not vampires.
+   *  The flag distinguishes them from other allies without introducing a
+   *  third MinionKind through every vampire/ally gate. */
+  imbued?: boolean;
+  /** Controlled but not ready (Imbued rules §5). */
+  incapacitated?: boolean;
   /** "None of your other minions attempted any actions this turn" (Loner).
    *  Set when an action is announced by this minion; reset at its turn start. */
   attemptedActionThisTurn?: boolean;
@@ -570,6 +582,8 @@ export type PlayCostCardType =
   | "politicalAction"
   /** Conviction is a printed library card type, not combat or reaction. */
   | "conviction"
+  /** Imbued Power is likewise a printed type, not equipment. */
+  | "power"
   /** An EVENT (p. 37). Nothing in the pool prices one today, but the type
    *  is printed and `central-queries` requires every library card to name
    *  one — the cost vocabulary is the printed type line, not the set of
@@ -782,6 +796,13 @@ export interface ConditionalStatic {
     older?: boolean;
     maxCapacity?: number;
   };
+  /** Evaluate this static from attachments on the bleed target's minions,
+   *  rather than from the acting minion's attachments (Achilles' Heel). */
+  fromBleedTarget?: boolean;
+  /** The acting vampire's Blood Brother circle (Achilles' Heel). */
+  actingCircle?: string;
+  /** The attachment's bearer is in torpor (Achilles' Heel). */
+  targetMinionInTorpor?: boolean;
   /** "…in combat WITH a Brujah" (Kevin Jackson), "with an ally or younger
    *  vampire" (Ragnar), "with titled vampires" (Roy) — a condition on the
    *  minion on the other side of the live combat.
@@ -1086,6 +1107,11 @@ export interface PermanentStatics {
   stealth?: number;
   /** Persistent bonus to the bearer's bleed amount (Heart of the City). */
   bleed?: number;
+  /** The bearer cannot attempt bleeds or political actions (Shock Troops). */
+  cannotBleed?: boolean;
+  cannotActPolitical?: boolean;
+  /** The bearer cannot commit diablerie (Alastor). */
+  cannotDiablerie?: boolean;
   /** "The bearer gets +N hunt" (Aaron's Feeding Razor) — the BEARER's own
    *  static, as against the `PermanentAura` `hunt`, which radiates onto
    *  other minions ("Sabbat vampires you control get +1 hunt"). Both are
@@ -1203,6 +1229,9 @@ export interface PermanentStatics {
    *  `pressPerCombat`, granted at combat start. The aura already had this
    *  field (Brujah Debate radiates it); an attached card did not. */
   maneuverPerCombat?: number;
+  /** Mandatory additional strikes granted each round (Abomination). Uses the
+   *  limited source slot automatically rather than offering a decline. */
+  additionalStrikesPerRound?: number;
   /** "Minions in combat with the employer cannot strike: combat ends"
    *  (Dog Pack) — gates the opposing minion's combat-ends strikes.
    *
@@ -1285,6 +1314,8 @@ export interface PermanentStatics {
    *  blood" (Chanjelin Ward). Carried by the TARGET and charged to the ACTOR
    *  when an action names this minion and its controller is another seat. */
   targetedActionBloodTax?: number;
+  /** Other Methuselahs' actions targeting this minion cost +N pool (Alia). */
+  targetedActionPoolTax?: number;
   /** "This vampire must burn 2 blood to attempt any action EXCEPT HUNTS AND
    *  ACTIONS TO ENTER COMBAT" (Enrage superior). Charged at announcement by
    *  the one helper all three announce paths call, and gated where the
@@ -1606,6 +1637,9 @@ export interface PermanentInPlay {
    *  declining an optional offer does not spend the turn's use. Optional:
    *  undefined reads as false, leaving existing fixtures untouched. */
   usedThisTurn?: boolean;
+  /** Absimiliard's Army: turnNumber of this seat's one ghoul creation per
+   *  unlock phase. Each Methuselah has an independent allowance. */
+  absimiliardUses?: Partial<Record<SeatId, number>>;
   statics: PermanentStatics;
   tags: string[];
   /** Statics this card radiates onto other minions (Gangrel Revel). */
@@ -1633,6 +1667,8 @@ export interface PermanentInPlay {
   /** "The chosen vampire" — an answer to a ChoiceFrame that a later
    *  clause on the same card reads back (The Rack). */
   chosen?: MinionId;
+  /** The Blood Brother circle selected for Achilles' Heel. */
+  circle?: string;
   /** "Choose a location" — the CARD answer of the same kind (Guard Duty).
    *  docs/master-intercept-design.md §4 */
   chosenCard?: CardInstanceId;
@@ -1941,7 +1977,7 @@ export type GameEvent =
    *  card-driven action read as "V1 takes an action" and the log never
    *  said which — the commonest line in the game, saying the least
    *  (owner report). */
-  | { type: "ActionAnnounced"; actionId: ActionId; actionKind: ActionKind; acting: MinionId; seat: SeatId; target: SeatId | null; directed: boolean; targetMinion?: MinionId | null; cardName?: string; cardTypes?: PlayCostCardType[]; cardTags?: string[] }
+  | { type: "ActionAnnounced"; actionId: ActionId; actionKind: ActionKind; acting: MinionId; seat: SeatId; target: SeatId | null; directed: boolean; targetMinion?: MinionId | null; targetPermanent?: CardInstanceId | null; cardName?: string; cardTypes?: PlayCostCardType[]; cardTags?: string[] }
   | {
       type: "CardPlayed";
       cardId: CardInstanceId;
@@ -2078,7 +2114,14 @@ export type GameEvent =
        *  sets, not an intersection: a minion qualifies by being one of
        *  `kinds` OR by being younger than `youngerThan`.
        *  docs/opposing-statics-design.md §1 */
-      filter?: { kinds?: MinionKind[]; youngerThan?: MinionId; sects?: Sect[] };
+      filter?: {
+        kinds?: MinionKind[];
+        youngerThan?: MinionId;
+        sects?: Sect[];
+        /** Additional union arms: Dementation, mortal or mage. */
+        disciplines?: string[];
+        tags?: string[];
+      };
     }
   /** "Minions must burn 1 blood to attempt to block this action" (Seeds of
    *  Terror, Where the Veil Thins, Unthinkable Humiliation). */
@@ -2305,7 +2348,7 @@ export type GameEvent =
   /** `disciplines`: "plays cards requiring \<X\> as a vampire" (p. 11) —
    *  optional, so every existing fixture and saved log is untouched.
    *  docs/vozhd-allies-design.md §3 */
-  | { type: "AllyEnteredPlay"; seat: SeatId; minion: MinionId; cardId: CardInstanceId; name: string; life: number; strength: number; bleed: number; recruited: boolean; cost?: number; disciplines?: Record<string, DisciplineLevel> }
+  | { type: "AllyEnteredPlay"; seat: SeatId; minion: MinionId; cardId: CardInstanceId; name: string; life: number; strength: number; bleed: number; recruited: boolean; cost?: number; disciplines?: Record<string, DisciplineLevel>; nonUnique?: boolean }
   /** "Put this card in play. It becomes a 1-capacity vampire" (Waters of
    *  Duat, Childe of the Revolution) — a LIBRARY card that becomes a
    *  vampire minion, which is the ally machinery with `kind: "vampire"`.
@@ -2329,6 +2372,17 @@ export type GameEvent =
        *  burned (Childe of the Revolution). When absent, it goes to ash heap
        *  like a normal library card (Waters of Duat). */
       crypt?: boolean;
+      /** Blood transferred on arrival (Abomination); default 0. */
+      blood?: number;
+      /** Dual Form enters play locked. */
+      locked?: boolean;
+      /** Printed base strength; default 1. */
+      strength?: number;
+      /** Most tokens are non-unique; Abomination is unique. */
+      nonUnique?: boolean;
+      /** Static abilities on the self-attached card text. */
+      statics?: PermanentStatics;
+      tags?: string[];
     }
   | { type: "MinionBurned"; minion: MinionId }
   /** "Remove a vampire from the game" (Golconda: Inner Peace) — p. 16
@@ -3238,9 +3292,14 @@ export interface PendingDamage {
   /** This packet is damage from a minion's strike, not environmental,
    *  retainer, or other damage that happens during strike resolution. */
   fromStrike?: boolean;
+  /** Ranged strike packet, retained for Abyssal Hunter's burn even if the
+   *  strike has already left the frame by prevention time. */
+  ranged?: boolean;
   /** Aggravated damage can't be mended and burns a wounded vampire
    *  (p. 34). */
   aggravated: boolean;
+  /** Ahriman's Demesne superior replaces this packet's torpor with a burn. */
+  burnInsteadOfTorpor?: boolean;
   /** "This damage cannot be prevented by cards requiring Fortitude
    *  [for]" (Blood Fury, Soul Burn) — KRCG discipline abbreviations. A
    *  prevention card whose chosen mode requires any of these is not
@@ -3348,6 +3407,8 @@ export interface Strike {
   pressStepDamageOnClose?: { amount: number; vampireOnly: boolean };
   /** Damage this strike inflicts is aggravated (p. 34). */
   aggravated: boolean;
+  /** Ahriman's Demesne superior replaces torpor with a burn. */
+  burnInsteadOfTorpor?: boolean;
   /** This strike's damage cannot be prevented. */
   unpreventable?: boolean;
   /** "This strike CANNOT BE DODGED" (Dust Up) — a property of the blow,
@@ -3363,6 +3424,9 @@ export interface Strike {
   /** "Strike: steal N blood" — moves N blood/life from the victim to the
    *  striker instead of dealing damage (p. 33); ranged. 0 = not a steal. */
   stealBlood: number;
+  /** "Steal 1 master: Discipline card from the opposing vampire" (Absorb
+   *  the Mind superior). Resolved by a ChoiceFrame when several are legal. */
+  stealDiscipline?: boolean;
   /** "Strike: put this card on the opposing minion with N counters"
    *  (Touch of Oblivion) — the played card becomes an entry on the
    *  victim when the strike resolves (docs/counter-sinks-design.md). */
@@ -4565,6 +4629,43 @@ export interface DiablerieInterruptFrame {
    *  still considered successful (so the normal DiablerieCommitted event
    *  and blood hunt still happen, with the diablerist burned in addition). */
   burnBoth?: boolean;
+  /** True only for a successful diablerise ACTION, not for a diablerie
+   *  offered after a blocked leave-torpor action or queued by another card. */
+  fromSuccessfulAction?: boolean;
+}
+
+/** A successful diablerise action has completed, but its blood hunt has not
+ *  yet been called. Rebirth is played in this window. The frame survives in
+ *  the saved stack, so passing or playing the card resumes the same referendum
+ *  decision rather than committing the diablerie again. */
+export interface DiablerieSuccessFrame {
+  kind: "diablerieSuccess";
+  diablerist: MinionId;
+  victim: MinionId;
+  offerSeat: SeatId;
+  cycle: ImpulseCycle;
+  /** Another card already prevents the referendum (for example Fueled by
+   *  Heart's Blood). Preserved across the Rebirth window. */
+  bloodHuntShielded: boolean;
+  /** Set by Rebirth: no blood hunt may be called. */
+  noBloodHunt?: boolean;
+}
+
+/** A vampire would be burned. Abandoning the Flesh can replace the burn;
+ *  Blood Hunt never opens this frame. A diablerie continuation is held here
+ *  so declining performs the ordinary burn and resumes its remaining steps,
+ *  while using the card cancels the diablerie before DiablerieCommitted. */
+export interface MinionBurnFrame {
+  kind: "minionBurn";
+  minion: MinionId;
+  offerSeat: SeatId;
+  cycle: ImpulseCycle;
+  replacementUsed?: boolean;
+  diablerie?: {
+    diablerist: MinionId;
+    victim: MinionId;
+    fromSuccessfulAction: boolean;
+  };
 }
 
 /**
@@ -4716,6 +4817,8 @@ export type Frame =
   | ReferendumFrame
   | DiablerieOfferFrame
   | DiablerieInterruptFrame
+  | DiablerieSuccessFrame
+  | MinionBurnFrame
   | ChoiceFrame
   | OustFrame
   | TorporFrame;
@@ -4751,6 +4854,10 @@ export interface GameState {
    *  cancelled referendum is never tallied and leaves none (owner ruling
    *  2026-10-24). docs/vampire-votes-design.md §4.6 */
   lastReferendum?: { turnNumber: number; votesByMinion: Record<MinionId, number> };
+  /** Successful diablerie actions awaiting their end-of-action cleanup.
+   *  Trophy: Diablerie burns every copy on these diablerists, including a
+   *  trophy retrieved from a zone during this same resolution. */
+  completedDiablerieActions?: MinionId[];
   /** Charming Lobby: the next political referendum called by ANY vampire
    *  passes automatically. Consumed when that referendum is created. */
   autoPassNextReferendum?: boolean;
@@ -4893,7 +5000,7 @@ export function isReady(m: MinionState): boolean {
   // A vampire GOING to torpor has left the ready region already — the
   // combat it was in ends — even though it has not arrived (Minor Boon's
   // window). docs/boons-design.md §4
-  return !m.inTorpor && !m.torporPending;
+  return !m.inTorpor && !m.torporPending && m.incapacitated !== true;
 }
 
 /** May act/block/react without a wake: ready and unlocked. With a wake, a

@@ -61,4 +61,43 @@ describe("Alamut (100037)", () => {
     expect(resolved).toMatchObject({ passed: true, votesFor: 2 });
     expect(state.seats[0]!.permanents.find((p) => p.card.id === "al1")!.counters).toBe(1); // 3 − 2
   });
+
+  it("does not gain counters for another clan's successful bleed", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.minions[0]!.clan = "Ventrue";
+    state.seats[0]!.permanents.push(alamut(0));
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(state.seats[0]!.permanents.find((p) => p.card.id === "al1")!.counters).toBe(0);
+  });
+
+  it("offers X only up to the available counters and nothing at zero", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.permanents.push(alamut(2));
+    state.seats[0]!.hand.push({ id: "krc1", name: "Kine Resources Contested" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ...politicalActionTrace("play:Kine Resources Contested"),
+      ["Alice", "terms:Bob=2,Carol=2"],
+    ]);
+    const ids = engine.decision()!.options.map((option) => option.id);
+    expect(ids).toContain("ability:Alamut:al1:votes:V1:1");
+    expect(ids).toContain("ability:Alamut:al1:votes:V1:2");
+    expect(ids).not.toContain("ability:Alamut:al1:votes:V1:3");
+
+    const empty = threeSeatGame();
+    empty.seats[0]!.permanents.push(alamut(0));
+    empty.seats[0]!.hand.push({ id: "krc1", name: "Kine Resources Contested" });
+    const emptyEngine = new VtesEngine(empty, testRegistry);
+    runTrace(emptyEngine, [
+      ...politicalActionTrace("play:Kine Resources Contested"),
+      ["Alice", "terms:Bob=2,Carol=2"],
+    ]);
+    expect(emptyEngine.decision()!.options.some((option) => option.id.startsWith("ability:Alamut"))).toBe(false);
+  });
 });

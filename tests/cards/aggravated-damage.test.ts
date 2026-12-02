@@ -284,6 +284,16 @@ describe("Adaptability (100021) — taking the flag back off", () => {
     expect(ids.some((x) => x.startsWith("play:Adaptability"))).toBe(false);
   });
 
+  it("superior is not offered when there is no damage to prevent [LSJ 20001114]", () => {
+    const a = underAggravatedHit();
+    walkTo(a.engine, "combat.damageResolution");
+    const cf = a.state.frames.find((frame) => frame.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat");
+    cf.pendingDamage.length = 0;
+    const ids = a.engine.decision()!.options.map((option) => option.id);
+    expect(ids.some((id) => id.startsWith("play:Adaptability:superior"))).toBe(false);
+  });
+
   it("does NOT clear the aggravated flag, so non-aggravated prevention still cannot touch it", () => {
     // The ruling carried over from wave 72: "[FOR] Cannot be used to prevent
     // aggravated damage, EVEN IF the minion treats them as normal damage"

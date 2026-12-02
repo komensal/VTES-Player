@@ -98,8 +98,8 @@ describe("Gurchon Hall (100871) — the TWO OLDEST, fixed", () => {
     const { state, engine } = game(6);
     state.seats[0]!.permanents.push(ground("ahg", "Academic Hunting Ground"));
     const first = unlockOptions(engine, "Alice");
-    expect(first).toContain("ability:Academic Hunting Ground:ahg:OA");
-    engine.choose("ability:Academic Hunting Ground:ahg:OA");
+    expect(first).toContain("ability:Academic Hunting Ground:ahg:gain:OA");
+    engine.choose("ability:Academic Hunting Ground:ahg:gain:OA");
     expect(find(state, "OA").blood).toBe(3);
     const ids = unlockOptions(engine, "Alice").filter((o) => o.startsWith("ability:Gurchon Hall"));
     // Still V1 and OA — the recipients are fixed; the younger OB does NOT step

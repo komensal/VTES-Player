@@ -9,10 +9,10 @@ import { VtesEngine } from "../../src/engine/index.ts";
 import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 describe("Aire of Elation (100031)", () => {
-  function playAireBleed(clan: string | null): number {
+  function playAireBleed(clan: string | null, mode: "basic" | "superior" = "basic"): number {
     const state = threeSeatGame();
     const v1 = state.seats[0]!.minions[0]!;
-    v1.disciplines = { pre: "basic" };
+    v1.disciplines = { pre: mode };
     v1.clan = clan;
     v1.blood = 3;
     const bobStart = state.seats[1]!.pool;
@@ -22,7 +22,7 @@ describe("Aire of Elation (100031)", () => {
     runTrace(engine, [
       ["Alice", "bleed:V1"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // announce
-      ["Alice", "play:Aire of Elation:basic:V1"],
+      ["Alice", `play:Aire of Elation:${mode}:V1`],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // its as-played
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // effects
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // resolve
@@ -36,6 +36,43 @@ describe("Aire of Elation (100031)", () => {
 
   it("omits the bonus for a non-Toreador: base 1 + 1 = 2", () => {
     expect(playAireBleed("Ventrue")).toBe(2);
+  });
+
+  it("superior adds 2, plus 1 for Toreador: base 1 + 2 + 1 = 4", () => {
+    expect(playAireBleed("Toreador", "superior")).toBe(4);
+  });
+
+  it("superior without Toreador: base 1 + 2 = 3", () => {
+    expect(playAireBleed("Ventrue", "superior")).toBe(3);
+  });
+
+  it("does not offer a second limited modifier or any mode outside a bleed", () => {
+    const state = threeSeatGame();
+    const v1 = state.seats[0]!.minions[0]!;
+    v1.disciplines = { pre: "basic" };
+    v1.blood = 3;
+    state.seats[0]!.hand.push(
+      { id: "ae1", name: "Aire of Elation" },
+      { id: "ae2", name: "Aire of Elation" },
+    );
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "play:Aire of Elation:basic:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(engine.decision()!.options.some((option) => option.id.startsWith("play:Aire of Elation"))).toBe(false);
+
+    const hunt = threeSeatGame();
+    hunt.seats[0]!.minions[0]!.disciplines = { pre: "basic" };
+    hunt.seats[0]!.hand.push({ id: "ae", name: "Aire of Elation" });
+    const huntEngine = new VtesEngine(hunt, testRegistry);
+    runTrace(huntEngine, [
+      ["Alice", "hunt:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(huntEngine.decision()!.options.some((option) => option.id.startsWith("play:Aire of Elation"))).toBe(false);
   });
 });
 

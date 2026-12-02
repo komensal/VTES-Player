@@ -65,6 +65,11 @@ export type WindowId =
    *  it is usable by a locked vampire and by a vampire in torpor, so the
    *  usual ready/unlocked checks are bypassed here. */
   | "diablerie.beingDiablerized"
+  /** A diablerie action has succeeded and Rebirth may be played before the
+   *  blood hunt is called. */
+  | "diablerie.afterSuccess"
+  /** A vampire would be burned; Abandoning the Flesh may replace that burn. */
+  | "minion.wouldBurn"
   /** A card asking one Methuselah a question (docs/choice-frames-design.md). */
   | "choice";
 

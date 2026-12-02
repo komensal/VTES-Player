@@ -1,0 +1,20 @@
+{
+  "downloadedAt": "2026-11-28T15:12:18Z",
+  "source": "https://usenet.krcg.org/archive.json.gz",
+  "sourceAbout": "https://usenet.krcg.org/about/",
+  "sourceRepository": "https://github.com/vtes-biased/newsgroup-archive",
+  "file": "archive.json.gz",
+  "lastModified": "2026-11-25T14:26:01Z",
+  "lastPost": "2026-11-25T12:17:00",
+  "sha256": "C388DAC8BA0398E0DF3127F50D85C197EA5225F252555719ADCC9FBC301F8EEC",
+  "compressedBytes": 57023067,
+  "uncompressedBytes": 212088968,
+  "threads": 14465,
+  "messages": 176753,
+  "threadsWithSourceUrl": 14465,
+  "messagesWithDate": 176753,
+  "curatedReferencesResolvedToArchiveThreads": 1406,
+  "curatedReferencesOutsideThreadArchive": 13,
+  "archiveThreadsBeyondCuratedCitations": 13176,
+  "coverageNote": "Complete archive snapshot, not only the curated rulings.yaml subset. Each thread has ThreadId, Url, Title and Messages; each message has Author, Date and Body. The 13 references outside the thread archive are nine rulebook sections and four RTR publications, not missing Usenet threads."
+}

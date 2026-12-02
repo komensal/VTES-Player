@@ -171,7 +171,7 @@ describe("Absorb the Mind", () => {
   it("offers distinct basic options when the vampire has both Disciplines", () => {
     const a = combatGame("Absorb the Mind", "myt", "long");
     a.actor.disciplines.dom = "basic";
-    const opts = walk(a.engine, "combat.chooseStrike").options.filter((o) => o.id.startsWith("play:Absorb the Mind:"));
+    const opts = walk(a.engine, "combat.chooseStrike").options.filter((o) => o.id.startsWith("play:Absorb the Mind:basic:"));
     expect(opts).toHaveLength(2);
     expect(new Set(opts.map((o) => o.id)).size).toBe(2);
     expect(opts.some((o) => o.id.includes(":myt"))).toBe(true);

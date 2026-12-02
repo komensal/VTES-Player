@@ -17,6 +17,8 @@ saves/
 
 # Local reference materials and scratch files
 *.pdf
+docs/rules-reference/usenet-krcg/archive.json.gz
+docs/rules-reference/usenet-krcg/archive.json
 rulebook_text.txt
 extract_pdf.py
 impl_ids.ts

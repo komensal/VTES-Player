@@ -144,6 +144,26 @@ describe("a withdrawal that is broken", () => {
     ).toBe(true);
   });
 
+  it("fails when pool is spent on an uncontrolled vampire", () => {
+    const engine = announced();
+    const state = engine.state;
+    const alice = state.seats[0]!;
+    alice.uncontrolled.push({
+      card: { ...alice.minions[0]!, id: "X", name: "X", blood: 0, capacity: 2 },
+      counters: 0,
+    });
+    const tf = state.frames[0]!;
+    if (tf.kind !== "turn") throw new Error("no turn");
+    tf.phase = "influence";
+    tf.transfersLeft = 1;
+    engine.choose("inf:add:X");
+
+    expect(alice.pool).toBe(9);
+    expect(alice.uncontrolled[0]!.counters).toBe(1);
+    expect(alice.withdrawing).toBe(false);
+    expect(state.eventLog.some((event) => event.type === "WithdrawalFailed" && event.seat === "Alice")).toBe(true);
+  });
+
   it("fails when a minion loses blood", () => {
     const engine = announced();
     engine.emit({ type: "BloodBurned", minion: "V1", amount: 1 });

@@ -41,6 +41,7 @@ import {
   currentIntercept,
   currentStealth,
   defendersFor,
+  disciplinesOf,
   handSizeOf,
   auraBlocksHunt,
   actionKeyOf,
@@ -101,6 +102,7 @@ import type {
   HandSizeGrant,
   MinionKind,
   MinionId,
+  MinionBurnFrame,
   RushRiders,
   MinionState,
   SeatState,
@@ -176,6 +178,9 @@ const HAND_SIZE_DOWN = "handSizeDown";
  *  ENGINE-owned choice key like the discard-down — it is a rule of the
  *  game, and no card is involved in it at all. */
 const DIABLERIE_DISCIPLINE = "diablerieDiscipline";
+/** Diablerie step 5 (p. 34): the Red List-victim Trophy gain, before the
+ *  blood hunt so Trophy: Diablerie can prevent it [LSJ 20050222]. */
+const DIABLERIE_TROPHY = "diablerieTrophy";
 /** "Choose X minions" (Bloodlust): the picks a play makes BEFORE it is
  *  announced (`CardHandler.prePlayPicks`). Engine-owned because the card is
  *  still in hand — there is no play frame yet for a handler to answer
@@ -1557,6 +1562,7 @@ export class VtesEngine implements EngineOps {
           bledThisTurn: false,
           calledPoliticalThisTurn: false,
           title: null, // only vampires hold the p. 28 titles
+          nonUnique: ev.nonUnique === true,
           clan: null, // allies are not vampires; no clan/sect
           sect: null,
           cannotActThisTurn: ev.recruited,
@@ -1576,14 +1582,13 @@ export class VtesEngine implements EngineOps {
           kind: "vampire",
           controller: ev.seat,
           owner: ev.seat, // p. 16 — ownership never moves
-          // 0 blood: the card says it must hunt, and a vampire that
-          // arrived with blood would have no reason to (§3).
-          blood: 0,
+          // 0 blood by default; Abomination transfers up to 4 on arrival.
+          blood: ev.blood ?? 0,
           capacity: ev.capacity,
           cost: 0,
-          strength: 1,
+          strength: ev.strength ?? 1,
           bleedAmount: 1,
-          locked: false,
+          locked: ev.locked === true,
           awake: false,
           inTorpor: false,
           disciplines: { ...(ev.disciplines ?? {}) },
@@ -1594,7 +1599,7 @@ export class VtesEngine implements EngineOps {
           // vampires in the game that never contest, which matters now
           // that "all crypt cards represent unique minions" (p. 17) is
           // modelled. Both cards print the word.
-          nonUnique: true,
+          nonUnique: ev.nonUnique === true,
           clan: ev.clan,
           sect: ev.sect,
           // "…and cannot perform actions this turn" (Creation Rites) — the
@@ -1793,6 +1798,26 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** Burn every Trophy: Diablerie only when control is back at the turn
+   *  frame. This waits out the diablerie-success window, any referendum and
+   *  every card-play/choice frame they create. A trophy retrieved during the
+   *  diablerie is included, not only copies present at DiablerieCommitted. */
+  private burnCompletedDiablerieTrophies(): boolean {
+    if (this.top()?.kind !== "turn") return false;
+    for (const diablerist of this.state.completedDiablerieActions ?? []) {
+      const m = findMinion(this.state, diablerist);
+      const trophy = m?.attached.find((entry) => entry.card.name === "Trophy: Diablerie");
+      if (trophy) {
+        this.burnPermanent(trophy.card.id);
+        return true;
+      }
+      this.state.completedDiablerieActions = (this.state.completedDiablerieActions ?? [])
+        .filter((id) => id !== diablerist);
+      return true;
+    }
+    return false;
+  }
+
   // -- settle: transitions that need no decision ----------------------------
 
   private settle(): void {
@@ -1804,6 +1829,14 @@ export class VtesEngine implements EngineOps {
       // p. 31–32) — checked before any frame transition so a combat with a
       // burned combatant ends before its next step.
       if (this.burnDepleted()) continue;
+
+      let stateChecked = false;
+      for (const { entry, owner } of this.allEntries()) {
+        if (this.registry[entry.card.name]?.onStateCheck?.(entry, owner, this)) {
+          stateChecked = true;
+        }
+      }
+      if (stateChecked) continue;
 
       // "A vampire cannot have more blood than their capacity; the excess
       // is always moved to the blood bank immediately" (p. 11). Capacity is
@@ -1836,6 +1869,10 @@ export class VtesEngine implements EngineOps {
       // of them opens is part of the effect too.
       // docs/referendum-outcomes-design.md §4.1
       if (this.closeReferendumAftermath()) continue;
+
+      // Trophy: Diablerie stays in play through the blood hunt it prevents,
+      // then burns when the whole successful diablerie action is complete.
+      if (this.burnCompletedDiablerieTrophies()) continue;
 
       // Revelation's post-bleed payment is only available after the
       // bleed's oust (including the Life Boon rescue window). In particular
@@ -1887,6 +1924,30 @@ export class VtesEngine implements EngineOps {
       if (top.kind === "diablerieInterrupt" && cycleQuiescent(top.cycle)) {
         this.pop();
         this.resolveDiablerieInterrupt(top);
+        continue;
+      }
+
+      if (top.kind === "minionBurn" && cycleQuiescent(top.cycle)) {
+        const frame = top;
+        this.pop();
+        if (frame.replacementUsed !== true) {
+          if (frame.diablerie) {
+            this.completeDiablerieAfterBurnDecision(
+              frame.diablerie.diablerist,
+              frame.diablerie.victim,
+              frame.diablerie.fromSuccessfulAction,
+            );
+          } else {
+            this.burnMinionNow(frame.minion);
+          }
+        }
+        continue;
+      }
+
+      if (top.kind === "diablerieSuccess" && cycleQuiescent(top.cycle)) {
+        const { diablerist, bloodHuntShielded, noBloodHunt } = top;
+        this.pop();
+        if (!bloodHuntShielded && noBloodHunt !== true) this.pushBloodHunt(diablerist);
         continue;
       }
 
@@ -2415,18 +2476,52 @@ export class VtesEngine implements EngineOps {
     return true;
   }
 
-  burnMinion(minionId: MinionId): void {
+  burnMinion(minionId: MinionId, cause: "bloodHunt" | "other" = "other"): void {
+    const m = getMinion(this.state, minionId);
+    // Blood Hunt is not an action: no combat, modifier or reaction card can
+    // answer it [LSJ 20070417]. Every other burn first offers Abandoning.
+    if (cause !== "bloodHunt" && this.offerAbandoningTheFlesh(m)) return;
+    this.burnMinionNow(minionId);
+  }
+
+  /** The actual burn after any replacement decision has been declined. */
+  private burnMinionNow(minionId: MinionId): void {
     const m = getMinion(this.state, minionId);
     // "About to leave the ready region" — cards get their say first
     // (docs/granted-rush-design.md §6); a minion already in torpor is not
     // leaving the ready region, it left when it went there.
     if (!m.inTorpor) this.notifyLeaveReady(minionId, "burned");
     // Attached cards (equipment, retainers, the ally's own card entry)
-    // burn with the minion (p. 11).
+    // burn with the minion (p. 11). Read the nameless marker before those
+    // events remove the self-entry it lives on.
+    const nameless = minionHasTag(m, "nameless");
     for (const p of [...m.attached]) {
-      this.emit({ type: "PermanentBurned", cardId: p.card.id, name: p.card.name });
+      this.emit({
+        type: "PermanentBurned",
+        cardId: p.card.id,
+        name: p.card.name,
+        ...(nameless ? { removed: true as const } : {}),
+      });
     }
     this.emit({ type: "MinionBurned", minion: minionId });
+    // Absimiliard's nameless ghouls are burned first (Tension still sees
+    // that burn), then removed rather than filed in an ash heap.
+    if (nameless) this.emit({ type: "MinionRemovedFromGame", minion: minionId });
+  }
+
+  private offerAbandoningTheFlesh(m: MinionState, diablerie?: MinionBurnFrame["diablerie"]): boolean {
+    if (m.kind !== "vampire" || disciplinesOf(m)["dem"] === undefined) return false;
+    const seat = getSeat(this.state, m.controller);
+    if (seat.permanents.some((entry) => entry.card.name === "Abandoning the Flesh")) return false;
+    if (!seat.hand.some((card) => card.name === "Abandoning the Flesh")) return false;
+    this.state.frames.push({
+      kind: "minionBurn",
+      minion: m.id,
+      offerSeat: m.controller,
+      cycle: newCycle([m.controller]),
+      ...(diablerie ? { diablerie } : {}),
+    });
+    return true;
   }
 
   /**
@@ -2458,6 +2553,21 @@ export class VtesEngine implements EngineOps {
       });
     }
     this.emit({ type: "MinionRemovedFromGame", minion: minionId });
+  }
+
+  abandonFleshInsteadOfBurn(play: CardPlayFrame): void {
+    const frame = this.state.frames.find((f) => f.kind === "minionBurn" && f.minion === play.minion);
+    if (frame?.kind !== "minionBurn" || !play.minion || !findMinion(this.state, play.minion)) return;
+    frame.replacementUsed = true;
+    this.removeMinionFromGame(play.minion);
+    this.putPermanentInPlay({
+      card: play.card,
+      seat: play.seat,
+      controller: play.seat,
+      attachTo: null,
+      statics: {},
+      tags: ["abandoningTheFlesh"],
+    });
   }
 
   burnRetainerLife(cardId: string, amount: number): void {
@@ -2514,6 +2624,7 @@ export class VtesEngine implements EngineOps {
 
     switch (ev.type) {
       case "PoolBurned":
+      case "PoolMovedToUncontrolled":
         fail(ev.seat, "lost pool");
         break;
       case "BloodBurned": {
@@ -2588,7 +2699,7 @@ export class VtesEngine implements EngineOps {
     this.emit({ type: "VictoryPointGained", seat: seatId });
   }
 
-  commitDiablerie(diablerist: MinionId, victim: MinionId): void {
+  commitDiablerie(diablerist: MinionId, victim: MinionId, fromSuccessfulAction = false): void {
     // Recheck at commitment: a restriction can change after announcement.
     const d = findMinion(this.state, diablerist);
     if (!d || !canCommitDiablerie(this.state, d)) return;
@@ -2601,9 +2712,26 @@ export class VtesEngine implements EngineOps {
     // 2. The diablerist takes the victim's equipment — BEFORE the burn,
     //    or there would be nothing left to take.
     this.takeDiablerieEquipment(diablerist, v);
-    // 5. Red List trophies: Red List is unmodelled, and no V5 card grants
-    //    it — still deferred (docs/diablerie-design.md §6).
+    // Abandoning the Flesh replaces the burn BEFORE DiablerieCommitted and
+    // cancels the diablerie. Declining resumes the ordinary sequence without
+    // duplicating blood or equipment movement from steps 1–2 above.
+    if (this.offerAbandoningTheFlesh(v, { diablerist, victim, fromSuccessfulAction })) return;
+    this.completeDiablerieAfterBurnDecision(diablerist, victim, fromSuccessfulAction);
+  }
+
+  private completeDiablerieAfterBurnDecision(
+    diablerist: MinionId,
+    victim: MinionId,
+    fromSuccessfulAction: boolean,
+  ): void {
+    const v = getMinion(this.state, victim);
     this.emit({ type: "DiablerieCommitted", diablerist, victim });
+    if (fromSuccessfulAction) {
+      this.state.completedDiablerieActions ??= [];
+      if (!this.state.completedDiablerieActions.includes(diablerist)) {
+        this.state.completedDiablerieActions.push(diablerist);
+      }
+    }
     // "Vampires who commit diablerie ignore this effect until a Gehenna
     // event is played" (The Slow Withering) — a mark on the vampire, not
     // on the card, because it outlives the card that granted it.
@@ -2624,13 +2752,14 @@ export class VtesEngine implements EngineOps {
     }
     // 3. The victim is burned; its cards and counters go with it.
     const victimCapacity = capacityOf(v);
-    this.burnMinion(victim);
+    this.burnMinionNow(victim);
     // 4. "If the victim was older, the diablerist may gain a master
     //    Discipline card." A search, so it is a question — and unlike the
     //    equipment it has nothing to race: step 4 comes after the burn, so
     //    the deferred queue asking it once the action settles is exactly
     //    the right moment.
     this.offerDiablerieDiscipline(diablerist, victimCapacity);
+    this.offerDiablerieTrophy(diablerist, v.redList === true);
     // "Blood hunts cannot be called on vampires with capacity GREATER THAN
     // the number of counters on this card who diablerize a YOUNGER
     // vampire" (Fueled by Heart's Blood). Read here, where both capacities
@@ -2644,16 +2773,35 @@ export class VtesEngine implements EngineOps {
           (p) => p.statics.barsBloodHuntAboveCounters && capacityOf(dm) > (p.counters ?? 0),
         ),
       );
+    // Rebirth is played after a successful diablerie ACTION, before the
+    // automatic referendum (p. 35). Other ways of committing diablerie do
+    // not open this window. Avoid an empty decision when no legal Rebirth
+    // is available; the ordinary path remains exactly as before.
+    const rebirthAvailable = fromSuccessfulAction && dm?.redList === true &&
+      !dm.playedSinceUnlock.includes("Rebirth") &&
+      getSeat(this.state, dm.controller).hand.some((card) => card.name === "Rebirth");
+    if (rebirthAvailable && dm) {
+      const offerSeat = dm.controller;
+      this.state.frames.push({
+        kind: "diablerieSuccess",
+        diablerist,
+        victim,
+        offerSeat,
+        cycle: newCycle([offerSeat]),
+        bloodHuntShielded: shielded,
+      });
+      return;
+    }
     // The blood hunt: an automatic, immediate referendum (p. 35).
     if (!shielded) this.pushBloodHunt(diablerist);
   }
 
-  private startDiablerieWithInterrupt(diablerist: MinionId, victim: MinionId): void {
+  private startDiablerieWithInterrupt(diablerist: MinionId, victim: MinionId, fromSuccessfulAction = false): void {
     const actor = findMinion(this.state, diablerist);
     if (!actor || !canCommitDiablerie(this.state, actor)) return;
     const victimMinion = findMinion(this.state, victim);
     if (!victimMinion) {
-      this.commitDiablerie(diablerist, victim);
+      this.commitDiablerie(diablerist, victim, fromSuccessfulAction);
       return;
     }
     const offerSeat = victimMinion.controller;
@@ -2667,7 +2815,7 @@ export class VtesEngine implements EngineOps {
     const seat = getSeat(this.state, offerSeat);
     const hasCrimson = seat.hand.some((c) => c.name === "Crimson Fury");
     if (!hasCrimson) {
-      this.commitDiablerie(diablerist, victim);
+      this.commitDiablerie(diablerist, victim, fromSuccessfulAction);
       return;
     }
     // Push the interrupt frame — the window where Crimson Fury is playable.
@@ -2683,11 +2831,12 @@ export class VtesEngine implements EngineOps {
       victim,
       offerSeat,
       cycle: newCycle([offerSeat]),
+      fromSuccessfulAction,
     } as import("./state.ts").DiablerieInterruptFrame);
   }
 
   private resolveDiablerieInterrupt(frame: import("./state.ts").DiablerieInterruptFrame): void {
-    const { diablerist, victim, cancelBurn, burnBoth } = frame;
+    const { diablerist, victim, cancelBurn, burnBoth, fromSuccessfulAction } = frame;
     const actor = findMinion(this.state, diablerist);
     if (!actor || !canCommitDiablerie(this.state, actor)) return;
     if (cancelBurn !== undefined) {
@@ -2710,13 +2859,13 @@ export class VtesEngine implements EngineOps {
     if (burnBoth) {
       // "[ANI] Burn both the diablerist and this vampire. (The diablerie is still considered successful.)"
       // The normal commit will burn the victim and emit DiablerieCommitted; we then also burn the diablerist.
-      this.commitDiablerie(diablerist, victim);
+      this.commitDiablerie(diablerist, victim, fromSuccessfulAction);
       const d = findMinion(this.state, diablerist);
       if (d) this.burnMinion(d.id);
       return;
     }
     // No card played: normal diablerie.
-    this.commitDiablerie(diablerist, victim);
+    this.commitDiablerie(diablerist, victim, fromSuccessfulAction);
   }
 
   /**
@@ -2777,6 +2926,22 @@ export class VtesEngine implements EngineOps {
       cardName: DIABLERIE_DISCIPLINE,
       cardId: diablerist,
       key: DIABLERIE_DISCIPLINE,
+      params: { minion: diablerist },
+    });
+  }
+
+  /** Step 5 (p. 34): a Red List victim lets the diablerist search their
+   *  library, hand and ash heap for a Trophy. This is resolved before the
+   *  referendum, so Trophy: Diablerie prevents it [LSJ 20050222]. */
+  private offerDiablerieTrophy(diablerist: MinionId, redListVictim: boolean): void {
+    if (!redListVictim) return;
+    const m = findMinion(this.state, diablerist);
+    if (!m) return;
+    this.raiseChoice({
+      seat: m.controller,
+      cardName: DIABLERIE_TROPHY,
+      cardId: diablerist,
+      key: DIABLERIE_TROPHY,
       params: { minion: diablerist },
     });
   }
@@ -3517,6 +3682,7 @@ export class VtesEngine implements EngineOps {
             cf.additionalStrikes = { acting: 0, opposing: 0 };
             cf.usedLimitedAddl = { acting: false, opposing: false };
             cf.additionalStrikesGranted = false; // new round, new grant window
+            this.grantMandatoryAdditionalStrikes(cf);
             cf.presses = { acting: 0, opposing: 0 }; // per-round credits
             cf.usedThisRound = []; // "each round" abilities recharge
             cf.playedThisRound = []; // "one X each round" resets
@@ -3884,7 +4050,7 @@ export class VtesEngine implements EngineOps {
       // region by now, so there is nobody to burn.
       if (rf.bloodHuntTarget && findMinion(this.state, rf.bloodHuntTarget)) {
         this.emit({ type: "BloodHuntCalled", diablerist: rf.bloodHuntTarget });
-        this.burnMinion(rf.bloodHuntTarget);
+        this.burnMinion(rf.bloodHuntTarget, "bloodHunt");
       }
       return;
     }
@@ -4667,6 +4833,7 @@ export class VtesEngine implements EngineOps {
       directed,
       cardName: play.card.name,
       ...(params.targetMinion ? { targetMinion: params.targetMinion } : {}),
+      ...(params.targetPermanent ? { targetPermanent: params.targetPermanent } : {}),
       ...(announcedTypes.length > 0 ? { cardTypes: announcedTypes } : {}),
       ...(announcedTags.length > 0 ? { cardTags: announcedTags } : {}),
     });
@@ -5505,6 +5672,25 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** "The BLOCKING MINION'S CONTROLLER burns 1 pool before block
+   *  resolution" (Aching Beauty). Also due when an effect ends the action
+   *  at that point: the block would have succeeded [RTR 19991206]. */
+  private chargeBlockedPoolTolls(af: ActionFrame, blocker: MinionId): void {
+    const actor = findMinion(this.state, af.acting);
+    const blockerMinion = findMinion(this.state, blocker);
+    if (!actor || !blockerMinion) return;
+    for (const p of actor.attached) {
+      const toll = p.statics.blockedPoolToll;
+      if (!toll) continue;
+      // A penalty, not a price: a Methuselah with less pool than the toll
+      // pays what they have rather than being barred.
+      const owed = Math.min(getSeat(this.state, blockerMinion.controller).pool, toll.amount);
+      if (owed > 0) {
+        this.emit({ type: "PoolBurned", seat: blockerMinion.controller, amount: owed });
+      }
+    }
+  }
+
   private resolveBlockAttempt(ba: BlockAttemptFrame): void {
     const af = this.action();
     if (!af) throw new Error("block attempt without an action");
@@ -5610,26 +5796,9 @@ export class VtesEngine implements EngineOps {
             }
           }
         }
-        // The mirror: "the BLOCKING MINION'S CONTROLLER burns 1 pool before
-        // block resolution" (Terrifying Visage). Same moment, other side of
-        // the block, and paid in pool — hence its own static rather than a
-        // payer flag on the one above (docs/path-cards-design.md §3).
-        const blockerMinion = findMinion(this.state, ba.blocker);
-        if (blockerMinion) {
-          for (const p of actor.attached) {
-            const toll = p.statics.blockedPoolToll;
-            if (!toll) continue;
-            // A penalty, not a price: a Methuselah with less pool than the
-            // toll pays what they have rather than being barred.
-            const owed = Math.min(
-              getSeat(this.state, blockerMinion.controller).pool,
-              toll.amount,
-            );
-            if (owed > 0) {
-              this.emit({ type: "PoolBurned", seat: blockerMinion.controller, amount: owed });
-            }
-          }
-        }
+        // The mirror of the bearer's blood toll above, paid by the
+        // blocking minion's controller in pool.
+        this.chargeBlockedPoolTolls(af, ba.blocker);
       }
       this.lockBlockerForBlocking(ba.blocker, af.acting);
       af.blockedBy = ba.blocker;
@@ -5728,27 +5897,11 @@ export class VtesEngine implements EngineOps {
         if (own.combatAggravated) cf.allDamageAggravated = true;
       }
     } else {
-      // A failed attempt does not lock the blocker; back to state A; the
-      // same Methuselah may attempt again with ANOTHER minion (p. 25,
-      // p. 27 B.4).
-      //
-      // But not with THIS one. Stealth persists for the whole action, so a
-      // second attempt by the same minion faces the same numbers and fails
-      // the same way — and the option was live in every window, so a walker
-      // that kept re-declaring it never left state A: the dealt-game test
-      // ran 20,000 steps of block → fail → block. This is the `forceFail`
-      // path's own bookkeeping (Enchanting Gaze), applied to the ordinary
-      // failure beside it.
-      //
-      // RECORDED READING, for the owner: the alternative is that a minion
-      // may re-attempt within one action, which only matters if their
-      // intercept has risen since — and then the first attempt was thrown
-      // away for nothing. One line either way.
-      // docs/lock-as-price-design.md §5
+      // A failed attempt does not lock the blocker; back to state A. The
+      // same minion may retry as often as its Methuselah wishes (p. 25),
+      // including after raising intercept. Only forceFail (Enchanting
+      // Gaze) adds the blocker to cannotBlock.
       this.emit({ type: "BlockFailed", actionId: ba.actionId, blocker: ba.blocker });
-      if (!af.blockRestrictions.cannotBlock.includes(ba.blocker)) {
-        af.blockRestrictions.cannotBlock.push(ba.blocker);
-      }
       af.step = "A";
       cycleRewind(af.cycle);
     }
@@ -5951,6 +6104,7 @@ export class VtesEngine implements EngineOps {
         cf.skipRangeNextRound = true;
       }
     }
+    this.grantMandatoryAdditionalStrikes(this.state.frames[this.state.frames.length - 1] as CombatFrame);
     this.spreadVampiricDisease(this.state.frames[this.state.frames.length - 1] as CombatFrame);
   }
 
@@ -6194,6 +6348,10 @@ export class VtesEngine implements EngineOps {
         cf.pressStepDamage ??= { acting: 0, opposing: 0 };
         cf.pressStepDamage[targetSide] += strike.pressStepDamageOnClose.amount;
       }
+      // Absorb the Mind superior also steals a master: Discipline card.
+      // Resolve it before the blood steal's early return; a dodge still
+      // cancels both, just as it cancels the strike's other effects.
+      if (strike.stealDiscipline) this.offerDisciplineSteal(strike, source, victim);
       // A steal is a strike effect, so it CAN be dodged, but it is not
       // damage and cannot be prevented as damage. It resolves before the
       // mend step, and only reaches long range if the strike is ranged.
@@ -6410,6 +6568,8 @@ export class VtesEngine implements EngineOps {
           source,
           aggravated,
           fromStrike: true,
+          ranged: strike.ranged,
+          ...(strike.burnInsteadOfTorpor ? { burnInsteadOfTorpor: true } : {}),
           ...(strike.unpreventable ? { unpreventable: true } : {}),
           ...(strike.noPreventBy?.length ? { noPreventBy: strike.noPreventBy } : {}),
           ...(this.isGunStrike(strike) ? { fromGun: true } : {}),
@@ -6432,6 +6592,7 @@ export class VtesEngine implements EngineOps {
           source,
           aggravated: true,
           fromStrike: true,
+          ranged: strike.ranged,
           strikePhase: cf.strikePhaseId,
           ...(strike.noPreventBy?.length ? { noPreventBy: strike.noPreventBy } : {}),
           ...(this.isGunStrike(strike) ? { fromGun: true } : {}),
@@ -6738,6 +6899,28 @@ export class VtesEngine implements EngineOps {
     cf.step = "damageResolution";
   }
 
+  /** Offer the legal master: Discipline cards for Absorb the Mind superior.
+   *  One legal card moves automatically; several raise a saved choice. */
+  private offerDisciplineSteal(strike: Strike, striker: MinionId, victim: MinionId): void {
+    if (!strike.name) return;
+    const frame: ChoiceFrame = {
+      kind: "choice",
+      seat: getMinion(this.state, striker).controller,
+      cardName: strike.name,
+      cardId: strike.name,
+      key: "stealDiscipline",
+      params: { from: victim, to: striker },
+      optional: false,
+    };
+    const handler = this.registry[strike.name];
+    const options = handler?.choiceOptions?.(frame, this.state, this.registry) ?? [];
+    if (options.length === 1 && options[0]!.kind === "answerChoice") {
+      handler?.applyChoice?.(frame, options[0]!, this);
+    } else if (options.length > 1) {
+      this.raiseChoice(frame);
+    }
+  }
+
   // -- combat-card operations (EngineOps) -----------------------------------
 
   chooseAbilityDamageStrike(minion: MinionId, name: string, damage: number, ranged: boolean, aggravated: boolean): void {
@@ -6746,6 +6929,15 @@ export class VtesEngine implements EngineOps {
     if (this.nextStriker(cf) !== side || cf.strikes[side] !== null) throw new Error("not this minion's strike");
     cf.strikes[side] = { source: "ability", name, handBonus: 0, damage, ranged, aggravated,
       combatEnds: false, unlockSelf: false, dodge: false, stealBlood: 0 };
+    this.emit({ type: "StrikeChosen", minion, strike: name });
+  }
+
+  chooseAbilityDodgeStrike(minion: MinionId, name: string): void {
+    const cf = this.requireCombat();
+    const side = this.sideOf(cf, minion);
+    if (this.nextStriker(cf) !== side || cf.strikes[side] !== null) throw new Error("not this minion's strike");
+    cf.strikes[side] = { source: "ability", name, handBonus: 0, damage: 0, ranged: true,
+      aggravated: false, combatEnds: false, unlockSelf: false, dodge: true, stealBlood: 0 };
     this.emit({ type: "StrikeChosen", minion, strike: name });
   }
 
@@ -6808,8 +7000,10 @@ export class VtesEngine implements EngineOps {
       unlockSelf: strike.unlockSelf ?? false,
       dodge: strike.dodge ?? false,
       aggravated: strike.aggravated ?? false,
+      ...(strike.burnInsteadOfTorpor ? { burnInsteadOfTorpor: true } : {}),
       ...(strike.unpreventable ? { unpreventable: true } : {}),
       stealBlood: strike.stealBlood ?? 0,
+      ...(strike.stealDiscipline ? { stealDiscipline: true } : {}),
       ...(strike.undodgeable ? { undodgeable: true } : {}),
           ...(strike.firstStrike ? { firstStrike: true } : {}),
           ...(strike.capDamage !== undefined ? { capDamage: strike.capDamage } : {}),
@@ -7032,6 +7226,20 @@ export class VtesEngine implements EngineOps {
     const side = this.sideOf(cf, minion);
     cf.optionalAdditionalStrike = { ...(cf.optionalAdditionalStrike ?? { acting: false, opposing: false }), [side]: true };
     return true;
+  }
+
+  /** Abomination's additional strike is mandatory [PIB 20121028]. Grant it
+   *  at the start of every round, consuming the limited slot automatically. */
+  private grantMandatoryAdditionalStrikes(cf: CombatFrame): void {
+    for (const side of ["acting", "opposing"] as const) {
+      if (cf.noAdditionalStrikes?.[side]) continue;
+      const minion = findMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
+      if (!minion) continue;
+      const count = minion.attached.reduce((n, p) => n + (p.statics.additionalStrikesPerRound ?? 0), 0);
+      if (count <= 0) continue;
+      cf.additionalStrikes[side] += count;
+      cf.usedLimitedAddl[side] = true;
+    }
   }
 
   grantAdditionalStrikeTo(minion: MinionId, count: number, limited: boolean): boolean {
@@ -7348,6 +7556,7 @@ export class VtesEngine implements EngineOps {
       directed,
       cardName: entry.card.name,
       ...(targetMinion !== null ? { targetMinion } : {}),
+      ...(targetPermanent !== null ? { targetPermanent } : {}),
       // A political action is a type of action whatever provided it
       // (p. 24), and `cardTypes` is what the conditional statics ask
       // (Oluwafunmilayo's "+1 intercept against political actions").
@@ -7946,6 +8155,10 @@ export class VtesEngine implements EngineOps {
     }
     if (gained <= 0) return;
     if (victim) this.emit({ type: "BloodBurned", minion: victim.id, amount: gained });
+    // A disease counter prevents the HUNTER from gaining blood by hunting.
+    // A steal still moves the victim's blood to the bank; it does not make
+    // the hunt successful and never calls Abactor's blood hunt [LSJ 20090411].
+    if ((hunter.counters?.["disease"] ?? 0) > 0) return;
     // "The blood stolen goes to the blood bank if it cannot be gained"
     // [LSJ 20010809-1] — which is what BloodGained over capacity does.
     this.emit({ type: "BloodGained", minion: hunter.id, amount: gained });
@@ -8540,6 +8753,12 @@ export class VtesEngine implements EngineOps {
     tf.discardActionsLeft = Math.max(0, (tf.discardActionsLeft ?? 1) + n);
   }
 
+  spendDiscardPhaseAction(): void {
+    const tf = this.state.frames.find((f) => f.kind === "turn");
+    if (tf?.kind !== "turn" || tf.phase !== "discard" || (tf.discardActionsLeft ?? 1) <= 0) return;
+    tf.discardActionsLeft = (tf.discardActionsLeft ?? 1) - 1;
+  }
+
   gainMasterActions(seat: SeatId, n: number, when: "now" | "next"): void {
     if (when === "next") {
       const s = getSeat(this.state, seat);
@@ -9026,6 +9245,11 @@ export class VtesEngine implements EngineOps {
     if (!af) return;
     const ba = this.blockAttempt();
     if (ba) {
+      // Aching Beauty's trigger is not undone by ending the action here;
+      // it applies whenever this block would have succeeded.
+      if (blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
+        this.chargeBlockedPoolTolls(af, ba.blocker);
+      }
       // "Contrary to Change of Target, Mirror Walk explicitly locks the
       // blocking minion" (p. 49) — the one difference between the two. It is
       // still a lock FOR BLOCKING, so it goes through the same helper as the
@@ -9400,6 +9624,9 @@ export class VtesEngine implements EngineOps {
       kinds?: Array<"vampire" | "ally">;
       younger?: boolean;
       sects?: Sect[];
+      /** Union arms: Dementation, mortal or mage. */
+      disciplines?: string[];
+      tags?: string[];
       /** Whom "younger" is measured against, when it is not the acting
        *  minion (Zapaderin: "younger than this modifying Ravnos"). */
       youngerThan?: MinionId;
@@ -9418,6 +9645,8 @@ export class VtesEngine implements EngineOps {
           ? { youngerThan: filter.youngerThan ?? af.acting }
           : {}),
         ...(filter.sects ? { sects: filter.sects } : {}),
+        ...(filter.disciplines ? { disciplines: filter.disciplines } : {}),
+        ...(filter.tags ? { tags: filter.tags } : {}),
       },
     });
   }
@@ -10689,6 +10918,35 @@ export class VtesEngine implements EngineOps {
    * "cannot act the turn it is recruited" never applies.
    * docs/no-combat-design.md §3
    */
+  putNamelessGhoulFromLibrary(seatId: SeatId): void {
+    const seat = getSeat(this.state, seatId);
+    const card = seat.library[0];
+    if (!card) return;
+    this.emit({ type: "CardLeftZone", seat: seatId, cardId: card.id, name: card.name, zone: "library" });
+    this.emit({
+      type: "AllyEnteredPlay",
+      seat: seatId,
+      minion: card.id,
+      cardId: card.id,
+      name: "Ghoul",
+      life: 2,
+      strength: 2,
+      bleed: 1,
+      recruited: false,
+      cost: 0,
+      nonUnique: true,
+    });
+    this.emit({
+      type: "PermanentEnteredPlay",
+      seat: seatId,
+      cardId: card.id,
+      name: "Ghoul",
+      attachedTo: card.id,
+      statics: {},
+      tags: ["ghoul", "nameless", "textless"],
+    });
+  }
+
   putAllyFromCardInPlay(play: CardPlayFrame, mode: DisciplineLevel | null): MinionId | null {
     const handler = this.registry[play.card.name];
     const ally = handler?.allyEntry?.(mode ?? "basic");
@@ -10810,7 +11068,8 @@ export class VtesEngine implements EngineOps {
       // when the vampire is burned (p. 16); without it the card would
       // vanish. docs/token-vampire-design.md §2
       const actor = findMinion(this.state, af.acting);
-      const token = handler.becomesVampireOnSuccess(af.card.mode, actor);
+      if (handler.beforeVampireTokenEnteredPlay?.(af, this) === false) return false;
+      const token = handler.becomesVampireOnSuccess(af.card.mode, actor, af);
       if (token) {
         const card = af.card.instance;
         this.emit({
@@ -10826,6 +11085,12 @@ export class VtesEngine implements EngineOps {
           ...(token.cannotActThisTurn ? { cannotActThisTurn: true } : {}),
           ...(token.mustHuntThisTurn ? { mustHuntThisTurn: true } : {}),
           ...(token.crypt ? { crypt: true } : {}),
+          ...(token.blood !== undefined ? { blood: token.blood } : {}),
+          ...(token.locked !== undefined ? { locked: token.locked } : {}),
+          ...(token.strength !== undefined ? { strength: token.strength } : {}),
+          ...(token.nonUnique !== undefined ? { nonUnique: token.nonUnique } : {}),
+          ...(token.statics !== undefined ? { statics: token.statics } : {}),
+          ...(token.tags !== undefined ? { tags: token.tags } : {}),
         });
         this.emit({
           type: "PermanentEnteredPlay",
@@ -10833,8 +11098,8 @@ export class VtesEngine implements EngineOps {
           cardId: card.id,
           name: card.name,
           attachedTo: card.id,
-          statics: {},
-          tags: ["vampire"],
+          statics: token.statics ?? {},
+          tags: token.tags ?? ["vampire"],
         });
         this.notifyEnterPlay(card.id);
         return true;
@@ -10963,7 +11228,7 @@ export class VtesEngine implements EngineOps {
     cost: number;
   }): boolean {
     const { card, handler, mode, seat, bearer } = args;
-    if (handler.isEquipment || handler.isRetainer) {
+    if (handler.isEquipment || handler.isRetainer || handler.isPowerCard) {
       // The mode chosen at announcement fixes which printed version
       // enters play (p. 22).
       const entry = handler.permanentEntry?.(mode) ?? {
@@ -10991,6 +11256,8 @@ export class VtesEngine implements EngineOps {
       if (entry.statics.locksOnEquip) {
         this.emit({ type: "PermanentLocked", cardId: card.id });
       }
+      // A successful Power action unlocks the Imbued (Imbued rules §3).
+      if (handler.isPowerCard) this.emit({ type: "MinionUnlocked", minion: bearer });
       return true;
     }
     if (handler.isAlly && handler.allyEntry) {
@@ -11128,6 +11395,11 @@ export class VtesEngine implements EngineOps {
     const rf = this.state.frames.find((f) => f.kind === "referendum");
     if (rf?.kind !== "referendum" || rf.variant !== "bloodHunt") return;
     rf.bloodHuntCanceled = true;
+  }
+
+  suppressDiablerieBloodHunt(): void {
+    const frame = this.state.frames.find((f) => f.kind === "diablerieSuccess");
+    if (frame?.kind === "diablerieSuccess") frame.noBloodHunt = true;
   }
 
   /** "…the anarch gains an additional blood" if the announced hunt succeeds
@@ -11758,7 +12030,7 @@ export class VtesEngine implements EngineOps {
       const actor = findMinion(this.state, af.acting);
       const victim = findMinion(this.state, af.targetMinion);
       if (actor && isReady(actor) && victim && victim.inTorpor) {
-        this.startDiablerieWithInterrupt(af.acting, af.targetMinion);
+        this.startDiablerieWithInterrupt(af.acting, af.targetMinion, true);
       }
     }
     // A successful rush enters combat with its target — if the target is
@@ -11988,6 +12260,21 @@ export class VtesEngine implements EngineOps {
         return this.dp(seat, "diablerie.beingDiablerized", [
           passOption(`Let ${diablerist.name} diablerize ${victim.name}`),
           ...this.handlerOptions(seat, "diablerie.beingDiablerized"),
+        ]);
+      }
+      case "minionBurn": {
+        const seat = cycleSeat(top.cycle);
+        const minion = findMinion(this.state, top.minion);
+        return this.dp(seat, "minion.wouldBurn", [
+          passOption(`Burn ${minion?.name ?? top.minion}`),
+          ...this.handlerOptions(seat, "minion.wouldBurn"),
+        ]);
+      }
+      case "diablerieSuccess": {
+        const seat = cycleSeat(top.cycle);
+        return this.dp(seat, "diablerie.afterSuccess", [
+          passOption("Call the blood hunt"),
+          ...this.handlerOptions(seat, "diablerie.afterSuccess"),
         ]);
       }
     }
@@ -12676,12 +12963,24 @@ export class VtesEngine implements EngineOps {
     return toll === 0 || m.blood >= toll + cost;
   }
 
+  private canAffordTargetedPoolTax(o: LegalOption, m: MinionState): boolean {
+    const targetId = ("targetMinion" in o ? o.targetMinion : undefined) ??
+      ("params" in o ? o.params?.["target"] : undefined);
+    if (!targetId) return true;
+    const target = findMinion(this.state, targetId);
+    if (!target || target.controller === m.controller) return true;
+    const tax = target.attached.reduce((n, p) => n + (p.statics.targetedActionPoolTax ?? 0), 0);
+    // A pool cost cannot oust the actor (p. 6).
+    return getSeat(this.state, m.controller).pool > tax;
+  }
+
   /** The toll gate for one minion-phase option: what kind of action it
    *  would announce and what blood it costs, read from the option. */
   private affordsActionToll(o: LegalOption): boolean {
     if (o.kind === "takeAction") {
       const m = findMinion(this.state, o.minion);
       if (!m) return true;
+      if (!this.canAffordTargetedPoolTax(o, m)) return false;
       if (o.action === "hunt") return true;
       let cost = 0;
       if (o.action === "bleed") cost = bleedAnnounceTax(m, preyOf(this.state, m.controller));
@@ -12700,6 +12999,7 @@ export class VtesEngine implements EngineOps {
       const h = this.registry[o.name];
       const m = o.minion ? findMinion(this.state, o.minion) : null;
       if (!m || !h?.isActionCard) return true;
+      if (!this.canAffordTargetedPoolTax(o, m)) return false;
       const kind = h.huntAction ? "hunt" : h.entersCombat?.(o.mode) ? "enterCombat" : "other";
       // "Cost: X blood" (Bloodlust) rides in the option beside the printed cost.
       const cost = (o.cost?.blood ?? 0) + Number(o.params["xBlood"] ?? "0");
@@ -12708,6 +13008,7 @@ export class VtesEngine implements EngineOps {
     if (o.kind === "useEntryAction") {
       const m = findMinion(this.state, o.minion);
       if (!m) return true;
+      if (!this.canAffordTargetedPoolTax(o, m)) return false;
       const kind = o.huntAction ? "hunt" : o.entersCombat ? "enterCombat" : "other";
       return this.tollAffordable(m, kind, o.cost?.blood ?? 0);
     }
@@ -13877,6 +14178,8 @@ export class VtesEngine implements EngineOps {
       case "oust":
       case "torpor":
       case "diablerieInterrupt":
+      case "diablerieSuccess":
+      case "minionBurn":
         cyclePass(top.cycle);
         return;
       case "choice":
@@ -14161,6 +14464,10 @@ export class VtesEngine implements EngineOps {
    * them would make the log say something the card does not.
    */
   private pushPendingDamage(cf: CombatFrame, pd: PendingDamage): void {
+    // Effects that apply even if the packet is prevented run first. Registry
+    // keys are card names, not minion IDs.
+    const minionName = findMinion(this.state, pd.minion)?.name;
+    if (minionName) this.registry[minionName]?.onPendingDamage?.(pd.minion, pd, this);
     // "Any damage this vampire inflicts on allies is reduced to 0" (Memories
     // of Mortality): the striking minion's packet, aimed at an ally, does
     // nothing. Checked before any other prevention so the packet is spent.
@@ -14450,7 +14757,7 @@ export class VtesEngine implements EngineOps {
     const m = findMinion(this.state, pdIn.minion);
     if (!m) return;
     // A card on the victim may take some of each packet off (Nephandus).
-    const reduce = this.registry[m.name]?.incomingDamageReduction?.(m, pdIn, this.state) ?? 0;
+    const reduce = this.registry[m.name]?.incomingDamageReduction?.(m, pdIn, this.state, this) ?? 0;
     const pd: PendingDamage = reduce > 0 ? { ...pdIn, amount: Math.max(0, pdIn.amount - reduce) } : pdIn;
     if (pd.amount <= 0) return;
     if (m.kind === "ally") {
@@ -14497,6 +14804,13 @@ export class VtesEngine implements EngineOps {
           this.notifyCombatLeave(m.id, pd.source);
         }
       } else {
+        // Ahriman's Demesne superior replaces the entire torpor transition;
+        // no Undead Persistence window opens [LSJ 20040608].
+        if (pd.burnInsteadOfTorpor) {
+          this.burnMinion(m.id);
+          this.notifyCombatLeave(m.id, pd.source);
+          return;
+        }
         // The FIRST point wounds; every point after it lands on a wounded
         // vampire, who "must burn 1 blood to prevent their destruction"
         // (p. 32: Tamoszius, on 2 blood, takes 3 aggravated — "wounded by
@@ -14520,7 +14834,14 @@ export class VtesEngine implements EngineOps {
       this.emit({ type: "BloodBurned", minion: m.id, amount: mendable });
       this.emit({ type: "DamageMended", minion: m.id, amount: mendable });
     }
-    if (pd.amount > mendable) this.vampireToTorpor(m.id, pd.source);
+    if (pd.amount > mendable) {
+      if (pd.burnInsteadOfTorpor) {
+        this.burnMinion(m.id);
+        this.notifyCombatLeave(m.id, pd.source);
+      } else {
+        this.vampireToTorpor(m.id, pd.source);
+      }
+    }
   }
 
   /**
@@ -14551,6 +14872,11 @@ export class VtesEngine implements EngineOps {
           m.blood,
         );
         if (tax > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: tax });
+        const poolTax = t.attached.reduce((n, p) => n + (p.statics.targetedActionPoolTax ?? 0), 0);
+        if (poolTax > 0) {
+          const seat = getSeat(this.state, m.controller);
+          this.emit({ type: "PoolBurned", seat: seat.id, amount: Math.min(poolTax, seat.pool) });
+        }
       }
     }
     // "DIRECTED actions cost this vampire an additional blood" (Kaymakli
@@ -15467,6 +15793,8 @@ export class VtesEngine implements EngineOps {
       case "diablerieOffer":
         return top.offerSeat;
       case "diablerieInterrupt":
+      case "diablerieSuccess":
+      case "minionBurn":
         return top.offerSeat;
       case "choice":
         return top.seat;
@@ -15713,6 +16041,37 @@ export class VtesEngine implements EngineOps {
       });
       return out.map((o) => this.withPickedCardName(o));
     }
+    // Diablerie's Red List-victim Trophy gain (p. 34), also engine-owned.
+    if (frame.key === DIABLERIE_TROPHY) {
+      const minion = frame.params["minion"] ?? "";
+      if (!findMinion(this.state, minion)) return [];
+      const seat = getSeat(this.state, frame.seat);
+      const zones: Array<["library" | "hand" | "ashHeap", CardInstance[]]> = [
+        ["library", seat.library],
+        ["hand", seat.hand],
+        ["ashHeap", seat.ashHeap ?? []],
+      ];
+      const out: LegalOption[] = [];
+      for (const [zone, pile] of zones) {
+        for (const c of pile) {
+          const tags = this.registry[c.name]?.permanentTags ?? [];
+          if (!tags.some((tag) => tag === "trophy" || tag.startsWith("Trophy:"))) continue;
+          out.push({
+            id: `choice:${DIABLERIE_TROPHY}:${frame.cardId}:${DIABLERIE_TROPHY}:${zone}:${c.id}`,
+            kind: "answerChoice" as const,
+            label: `Gain ${c.name} (${zone})`,
+            params: { card: c.id, zone },
+          });
+        }
+      }
+      out.push({
+        id: `choice:${DIABLERIE_TROPHY}:${frame.cardId}:${DIABLERIE_TROPHY}:none`,
+        kind: "answerChoice" as const,
+        label: "Gain no Trophy",
+        params: { card: "none" },
+      });
+      return out.map((o) => this.withPickedCardName(o));
+    }
     const options =
       this.handler(frame.cardName).choiceOptions?.(frame, this.state, this.registry) ?? [];
     return options.map((o) => this.withPickedCardName(o));
@@ -15858,6 +16217,18 @@ export class VtesEngine implements EngineOps {
       }
       // "If you search your library … you must shuffle it afterwards"
       // (p. 14) — either way, because the searcher looked at it.
+      this.shuffleLibrary(frame.seat);
+      return;
+    }
+    if (frame.key === DIABLERIE_TROPHY) {
+      const card = option.params["card"];
+      const zone = option.params["zone"] as "library" | "hand" | "ashHeap" | undefined;
+      const minion = frame.params["minion"];
+      if (card && card !== "none" && zone && minion && findMinion(this.state, minion)) {
+        this.attachFromZone({ seat: frame.seat, cardId: card, zone, attachTo: minion });
+      }
+      // Looking through the library always shuffles it, even when the
+      // diablerist declines every Trophy or there are none to find.
       this.shuffleLibrary(frame.seat);
       return;
     }

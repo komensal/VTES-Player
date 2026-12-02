@@ -15,7 +15,7 @@ describe("Alacrity (100036) — CONFIRMED_BUG audit", () => {
     expect(stealthEffects[0]).toMatchObject({ amount: 1 });
   });
 
-  it("has superior mode with +1 stealth and maneuverNextRound", () => {
+  it("has superior mode with +1 stealth and a first-round actor combat maneuver", () => {
     const superior = spec!.modes.find((m) => m.level === "superior");
     expect(superior).toBeDefined();
     const stealthEffects = superior!.effects.filter(
@@ -24,9 +24,9 @@ describe("Alacrity (100036) — CONFIRMED_BUG audit", () => {
     expect(stealthEffects).toHaveLength(1);
     expect(stealthEffects[0]).toMatchObject({ amount: 1 });
     const maneuverEffects = superior!.effects.filter(
-      (e) => e.kind === "maneuverNextRound"
+      (e) => e.kind === "actorCombatRider"
     );
     expect(maneuverEffects).toHaveLength(1);
-    expect((maneuverEffects[0] as any).count).toBe(1);
+    expect((maneuverEffects[0] as any).maneuver).toBe(1);
   });
 });

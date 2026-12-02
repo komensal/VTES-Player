@@ -115,6 +115,33 @@ describe("leave torpor", () => {
     expect(v1.locked).toBe(true); // locked by taking the action
   });
 
+  it("lets the same minion retry a failed block after gaining intercept (p. 25)", () => {
+    const state = threeSeatGame();
+    const v1 = state.seats[0]!.minions[0]!;
+    v1.inTorpor = true;
+    v1.blood = 3;
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "leave:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(state.eventLog.some((event) => event.type === "BlockFailed")).toBe(true);
+    const af = state.frames.find((frame) => frame.kind === "action");
+    if (af?.kind !== "action") throw new Error("no action after failed block");
+    engine.choose("pass"); // impulse returns to the acting Methuselah first
+    expect(engine.decision()!.options.some((option) => option.id === "block:M")).toBe(true);
+
+    engine.emit({ type: "InterceptModified", actionId: af.actionId, minion: "M", delta: 1, source: "test" });
+    engine.choose("block:M");
+    runTrace(engine, [
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Bob", "pass"], // decline the offered diablerie
+    ]);
+    expect(state.eventLog.some((event) => event.type === "BlockSucceeded" && event.blocker === "M")).toBe(true);
+  });
+
   it("blocked: no combat, no cost, the vampire stays in torpor", () => {
     const state = threeSeatGame();
     const v1 = state.seats[0]!.minions[0]!;

@@ -64,7 +64,7 @@ describe("the legacy hunting grounds", () => {
       const state = unlockState();
       state.seats[0]!.permanents.push(hg("hg1", name));
       const engine = new VtesEngine(state, testRegistry);
-      runTrace(engine, [["Alice", `ability:${name}:hg1:V1`]]);
+      runTrace(engine, [["Alice", `ability:${name}:hg1:${name === "Morgue Hunting Ground" ? "" : "gain:"}V1`]]);
       expect(state.seats[0]!.minions[0]!.blood).toBe(3);
       expect(state.seats[0]!.minions[0]!.usedHuntingGroundThisTurn).toBe(true);
     });
@@ -81,11 +81,11 @@ describe("the legacy hunting grounds", () => {
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [["Alice", "ability:Morgue Hunting Ground:hg1:V1"]]);
     const opts = engine.decision()?.options.map((o) => o.id) ?? [];
-    expect(opts.some((o) => o.startsWith("ability:Academic Hunting Ground:hg2:V1"))).toBe(false);
+    expect(opts.some((o) => o.startsWith("ability:Academic Hunting Ground:hg2:gain:V1"))).toBe(false);
     // …and the V5 card is not simply dead: it still offers the OTHER
     // vampire, so the line above is the per-vampire limit rather than a
     // legacy card poisoning everything after it.
-    expect(opts.some((o) => o.startsWith("ability:Academic Hunting Ground:hg2:V2"))).toBe(true);
+    expect(opts.some((o) => o.startsWith("ability:Academic Hunting Ground:hg2:gain:V2"))).toBe(true);
   });
 });
 

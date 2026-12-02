@@ -132,8 +132,8 @@ describe("Tabriz Assembly requirements and blood", () => {
     const e = new VtesEngine(state, testRegistry);
     e.choose("ability:Tabriz Assembly:tab:V1");
     expect(m.usedHuntingGroundThisTurn).toBe(false);
-    expect(e.decision()!.options.some(o => o.id === "ability:Academic Hunting Ground:hg:V1")).toBe(true);
-    e.choose("ability:Academic Hunting Ground:hg:V1");
+    expect(e.decision()!.options.some(o => o.id === "ability:Academic Hunting Ground:hg:gain:V1")).toBe(true);
+    e.choose("ability:Academic Hunting Ground:hg:gain:V1");
     expect(m.blood).toBe(3);
   });
 });

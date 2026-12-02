@@ -70,7 +70,23 @@ describe("strike cards with optional maneuver riders", () => {
 
     expect(combat(state).strikes.acting?.name).toBe("Aid from Bats");
     expect(combat(state).maneuverCredits.acting).toBe(1);
+    // [TOM 19960521]: the optional press is for THIS round, not combat-long.
     expect(combat(state).presses.acting).toBe(1);
+    expect(combat(state).pressesCombat.acting).toBe(0);
+  });
+
+  it("offers neither the strike nor its maneuver when the strike is barred [LSJ 20021028]", () => {
+    const state = threeSeatGame();
+    const v1 = state.seats[0]!.minions[0]!;
+    v1.disciplines = { ani: "basic" };
+    v1.blood = 5;
+    state.seats[0]!.hand.push({ id: "aid", name: "Aid from Bats" });
+    const engine = new VtesEngine(state, testRegistry);
+    enterCombat(engine);
+    engine.banDisciplineCardsThisCombat("V1", ["ani"]);
+    const options = aliceRangeOptions(engine);
+    expect(options.some((id) => id.startsWith("play:Aid from Bats"))).toBe(false);
+    expect(combat(state).maneuverCredits.acting).toBe(0);
   });
 
   it("Aid from Bats can be chosen as a strike after declining its optional maneuver", () => {

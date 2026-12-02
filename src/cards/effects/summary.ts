@@ -411,6 +411,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   refMoveLocation: "steal",
   stealMinionOnSuccess: "steal",
   strikeStealBlood: "steal",
+  strikeStealDiscipline: "steal",
 
   // Putting something on the table that lasts.
   afterResolutionAttach: "board",

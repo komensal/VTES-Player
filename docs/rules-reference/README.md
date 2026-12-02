@@ -40,6 +40,16 @@ aktywne, a migawka może być starsza niż nowsze orzeczenie.
 4. Jeśli zmiana może wpływać na wcześniejsze ustalenia, ponownie zweryfikuj
    odnośne karty i zapisz źródła w `docs/card-audit/manual-findings.json`.
 
+## Pełne archiwum wątków regułowych
+
+`usenet-krcg/` zawiera lokalną migawkę kompletnego archiwum
+[usenet.krcg.org](https://usenet.krcg.org/): 14 465 wątków i 176 753
+wiadomości, z adresami źródłowymi wątków i datami wiadomości. Jest szersza niż
+kuratowane `vtes-rulings/rulings.yaml` i służy do kontroli interpretacji,
+których nie ujęto w tej bazie. Źródło pobrania, data migawki, suma SHA-256,
+zakres oraz sposób odczytu są opisane w `usenet-krcg/README.md` i
+`usenet-krcg/metadata.json`.
+
 ## Pozostałe źródła
 
 - [Oficjalny rulebook VEKN](https://www.vekn.net/rulebook) oraz
@@ -62,12 +72,11 @@ npm run rules:fetch-vekn
 ```
 
 Skrypt zapisuje pliki `docs/rules-reference/vekn/general-rulings.html` i
-`detailed-play-summary.html` oraz `metadata.json` z adresami, czasem pobrania
-i sumami SHA-256. Wymaga dostępu do `www.vekn.net`. W obecnym środowisku
-agenta bezpośrednie połączenia z tą domeną są zablokowane, więc tych kopii
-**jeszcze tu nie ma**; uruchom polecenie na komputerze z dostępem do strony
-lub udostępnij zapisane pliki. Pobrane pliki są migawką, a nie automatycznie
-aktualizowanym źródłem; mogą zawierać odnośniki i zasoby wymagające internetu.
+`detailed-play-summary.html` oraz `metadata.json` z adresami i czasem pobrania.
+Wymaga dostępu do `www.vekn.net`. W bieżącej kopii roboczej oba pliki HTML są
+już pobrane; katalog zawiera też lokalne PDF-y rulebooków. Wszystkie te pliki
+są migawkami, a nie automatycznie aktualizowanymi źródłami, i mogą zawierać
+odnośniki oraz zasoby wymagające internetu.
 Prywatny użytek nie oznacza automatycznie zezwolenia na dalszą publikację:
 przed udostępnieniem kopii sprawdź warunki prawne źródła.
 

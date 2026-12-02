@@ -66,6 +66,29 @@ function inPlay(id: string, name: string, controller: string): PermanentInPlay {
 // ---------------------------------------------------------------------------
 
 describe("Aching Beauty (100018)", () => {
+  it("costs 2 pool and can be put on any Toreador, but not another clan", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { clan: "Toreador", blood: 3 });
+    Object.assign(find(state, "W"), { clan: "Toreador" });
+    find(state, "M").clan = "Ventrue";
+    seatOf(state, "Alice").hand.push({ id: "ab-play", name: "Aching Beauty" });
+    const tf = state.frames[0]!;
+    if (tf.kind === "turn") {
+      tf.phase = "master";
+      tf.masterActionsLeft = 1;
+    }
+    const engine = new VtesEngine(state, testRegistry);
+    const plays = engine.decision()!.options.flatMap((option) =>
+      option.kind === "playCard" && option.card === "ab-play" ? [option] : []);
+    expect(plays.map((option) => option.params["target"]).sort()).toEqual(["V1", "W"]);
+    runTrace(engine, [
+      ["Alice", plays.find((option) => option.params["target"] === "W")!.id],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(seatOf(state, "Alice").pool).toBe(8);
+    expect(find(state, "W").attached.some((entry) => entry.card.id === "ab-play")).toBe(true);
+  });
+
   it("charges the blocking minion's controller 1 pool before block resolution", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { clan: "Toreador", blood: 3 });
@@ -99,6 +122,41 @@ describe("Aching Beauty (100018)", () => {
     // "IF this Toreador is blocked" — a penalty for a block, not a toll for
     // the attempt.
     expect(seatOf(state, "Bob").pool).toBe(bobPool);
+  });
+
+  it("accumulates multiple copies [LSJ 19980225]", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { clan: "Toreador", blood: 3 });
+    find(state, "V1").attached.push(
+      inPlay("ab1", "Aching Beauty", "Alice"),
+      inPlay("ab2", "Aching Beauty", "Alice"),
+    );
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(seatOf(state, "Bob").pool).toBe(8);
+  });
+
+  it("still charges when Change of Target ends an action whose block would succeed [RTR 19991206] [LSJ 20091125]", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { clan: "Toreador", blood: 3 });
+    find(state, "V1").attached.push(inPlay("ab", "Aching Beauty", "Alice"));
+    seatOf(state, "Alice").hand.push({ id: "ct", name: "Change of Target" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "play:Change of Target:basic:V1:ct"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    drainAction(engine, state);
+    expect(seatOf(state, "Bob").pool).toBe(9);
+    expect(state.frames.some((frame) => frame.kind === "combat")).toBe(false);
   });
 });
 

@@ -107,6 +107,8 @@ export interface EngineOps {
   chooseCardStrike(play: CardPlayFrame, strike: CardStrikeParams): void;
   /** Declare a strike from a minion's inherent ability (not a played card). */
   chooseAbilityDamageStrike(minion: MinionId, name: string, damage: number, ranged: boolean, aggravated: boolean): void;
+  /** Declare a defensive dodge strike from an in-play ally (Carlton Van Wyk). */
+  chooseAbilityDodgeStrike(minion: MinionId, name: string): void;
   /** Toggle range; the opponent gets the next maneuver opportunity. */
   applyManeuver(play: CardPlayFrame): void;
   /** Use a press: continue combat, or cancel a standing press to
@@ -444,6 +446,8 @@ export interface EngineOps {
   banDisciplineCardsThisCombat(minion: MinionId, disciplines: string[]): void;
   /** "You get +N discard phase actions" (Sreelekha). */
   addDiscardPhaseActions(n: number): void;
+  /** Spend the current Methuselah's discard phase action (Carlton Van Wyk). */
+  spendDiscardPhaseAction(): void;
   /** "+1 master phase action" — `now` adds to the running master phase if
    *  it is `seat`'s turn (a master cancelled during it, Wash; Not to Be from
    *  `onMasterPhase`); `next` books it for that seat's next master phase.
@@ -691,7 +695,14 @@ export interface EngineOps {
   modifyFilteredIntercept(
     delta: number,
     source: string,
-    filter: { kinds?: Array<"vampire" | "ally">; younger?: boolean; sects?: Sect[] },
+    filter: {
+      kinds?: Array<"vampire" | "ally">;
+      younger?: boolean;
+      sects?: Sect[];
+      /** Union arms: Dementation, mortal or mage (The Ailing Spirit). */
+      disciplines?: string[];
+      tags?: string[];
+    },
   ): void;
   /** "If this vampire is blocked, they get X in the resulting combat"
    *  (Beast Meld, Invigorate) — the acting-minion mirror of
@@ -994,6 +1005,9 @@ export interface EngineOps {
    *  names it as a fate distinct from burning, so a card keyed on
    *  `how: "burned"` does not fire. docs/cross-table-masters-design.md §3 */
   removeMinionFromGame(minion: MinionId): void;
+  /** Abandoning the Flesh: replace the pending burn with removal from the
+   *  game and put the played card in play as a seat permanent. */
+  abandonFleshInsteadOfBurn(play: CardPlayFrame): void;
   /** "Remove a card in <somebody's> ash heap from the game" — it leaves
    *  the state entirely (p. 16: it "cannot be retrieved or affected in
    *  any way"). docs/ash-heap-design.md §4 */
@@ -1019,6 +1033,9 @@ export interface EngineOps {
    *  (Summon History, 101897). Not recruited, so it may act this turn
    *  (LSJ 20100302-1). The ally is a minion of its own, not an attachment. */
   putAllyFromZone(args: { seat: SeatId; cardId: CardInstanceId; zone: "library" | "ashHeap" }): void;
+  /** Absimiliard's Army: put the top library card in play as a nameless,
+   *  textless, non-unique ghoul. This is not playing that card. */
+  putNamelessGhoulFromLibrary(seat: SeatId): void;
   /** Move a card OUT of an ash heap and into a hand (Garibaldi-Meucci
    *  Museum's exchange). */
   takeFromAshHeap(seat: SeatId, cardId: CardInstanceId): void;
@@ -1058,6 +1075,9 @@ export interface EngineOps {
    *  after-resolution impulse of a passed blood hunt, the one moment a vampire
    *  is "about to be burned" by one. docs/blood-hunt-answers-design.md §2 */
   cancelBloodHunt(): void;
+  /** "No blood hunt may be called" (Rebirth), answered in the successful
+   *  diablerie-action window before the referendum exists. */
+  suppressDiablerieBloodHunt(): void;
   /** "+2 hand size until the end of the turn" (Dreams of the Sphinx),
    *  "this combat, you get +1 hand size" (Rage of Apedemak). The grant is
    *  recorded on the turn or combat frame whose lifetime it shares, so the
@@ -1170,10 +1190,14 @@ export interface CardStrikeParams {
   damage?: number;
   ranged?: boolean;
   aggravated?: boolean;
+  /** If the opposing vampire would go to torpor, burn them instead. */
+  burnInsteadOfTorpor?: boolean;
   /** "This strike's damage cannot be prevented." */
   unpreventable?: boolean;
   /** "Strike: steal N blood" (Theft of Vitae). */
   stealBlood?: number;
+  /** "Steal 1 master: Discipline card from the opposing vampire". */
+  stealDiscipline?: boolean;
   /** "Damage from this strike cannot be prevented by cards requiring
    *  Fortitude [for]" (Blood Fury, Soul Burn, Soulgrinder superior).
    *  docs/discipline-filtered-design.md §3 */
@@ -1454,6 +1478,9 @@ export interface CardHandler {
   /** Retainer: played as an employ retainer action (undirected, +1
    *  stealth, p. 22); attaches to the acting minion with life on success. */
   isRetainer?: boolean;
+  /** Imbued Power: a minion card gained with +1 stealth; success attaches
+   *  it and unlocks the Imbued. Distinct from equipment. */
+  isPowerCard?: boolean;
   /** Ally: played as a recruit ally action (undirected, +1 stealth,
    *  p. 22); becomes a minion with life on success, cannot act this turn. */
   isAlly?: boolean;
@@ -1745,6 +1772,7 @@ export interface CardHandler {
   becomesVampireOnSuccess?(
     mode: DisciplineLevel | null,
     actor: MinionState | null,
+    af?: ActionFrame,
   ): {
     capacity: number;
     clan: string | null;
@@ -1753,7 +1781,17 @@ export interface CardHandler {
     cannotActThisTurn?: boolean;
     mustHuntThisTurn?: boolean;
     crypt?: boolean;
+    blood?: number;
+    /** Dual Form enters play locked. */
+    locked?: boolean;
+    strength?: number;
+    nonUnique?: boolean;
+    statics?: PermanentStatics;
+    tags?: string[];
   } | null;
+  /** Runs at successful action resolution before the token event. Used for
+   *  printed costs such as burning a werewolf and moving blood (Abomination). */
+  beforeVampireTokenEnteredPlay?(af: ActionFrame, ops: EngineOps): boolean;
   /** A vampire has entered play, after its entity is installed. */
   onVampireEnteredPlay?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, vampire: MinionState, ops: EngineOps): void;
   /** A vampire's sect changed; previous is captured before mutation. */
@@ -2056,6 +2094,14 @@ export interface CardHandler {
     },
     ops: EngineOps,
   ): void;
+  /** Derived-state repair checked by settle. Return true only when the hook
+   *  changed something; false leaves the engine free to continue. Used by
+   *  attachments whose text moves them whenever a better bearer exists. */
+  onStateCheck?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    ops: EngineOps,
+  ): boolean;
   /** "During your discard phase, your predator takes control of this
    *  card" (The Coven) — the third sibling of `onMasterPhase` and
    *  `onInfluencePhase`, fired for every card in play as a discard phase
@@ -2212,10 +2258,18 @@ export interface CardHandler {
    *  minion in combat inflicts N less damage" (Nephandus). Returns how much
    *  of an incoming damage packet this card takes off; 0 when it does not
    *  apply. Asked once, in `applyResolvedDamage`, before the damage lands. */
+  /** Called as a new packet enters the damage queue, before every form of
+   *  prevention. For effects that still apply even if damage is prevented. */
+  onPendingDamage?(
+    minion: MinionId,
+    pd: PendingDamage,
+    ops: EngineOps,
+  ): void;
   incomingDamageReduction?(
     victim: MinionState,
     pd: PendingDamage,
     state: GameState,
+    ops?: EngineOps,
   ): number;
   onLeavePlay?(
     entry: PermanentInPlay,

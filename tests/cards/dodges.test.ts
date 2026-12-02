@@ -296,6 +296,17 @@ describe("Acrobatics (100020) — the mirror: the BASIC has no dodge", () => {
     expect(a.v1.blood).toBe(before - 2);
   });
 
+  it("uses the one limited additional-strike source, so a second copy is not offered", () => {
+    const a = inCombat(["Acrobatics", "Acrobatics"], { cel: "superior" });
+    const ids = walkTo(a.engine, "combat.grantAdditionalStrikes");
+    a.engine.choose(ids.find((x) => x.startsWith("play:Acrobatics:basic"))!);
+    settle(a.engine);
+    expect(combat(a.state).additionalStrikes.acting).toBe(1);
+    const after = walkTo(a.engine, "combat.grantAdditionalStrikes");
+    expect(after).toContain("pass");
+    expect(after.some((x) => x.startsWith("play:Acrobatics:basic"))).toBe(false);
+  });
+
   it("superior dodges AND grants the additional strike", () => {
     const a = inCombat(["Acrobatics"], { cel: "superior" });
     const before = a.v1.blood;

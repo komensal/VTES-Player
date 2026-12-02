@@ -78,6 +78,16 @@ describe("Abactor", () => {
     expect(actor.locked).toBe(false);
   });
 
+  it("does not gain blood or call a blood hunt with a disease counter [LSJ 20090411]", () => {
+    const { state, actor, engine } = table();
+    actor.counters = { disease: 1 };
+    announce(engine);
+    advanceUntil(engine, () => !action(state));
+    expect(actor.blood).toBe(1);
+    expect(referendum(state)).toBeUndefined();
+    expect(state.eventLog.some((event) => event.type === "BloodGained" && event.minion === actor.id)).toBe(false);
+  });
+
   it("does not call a blood hunt when Masquerade Endangered prevents gaining blood", () => {
     const { state, actor, engine } = table();
     state.seats[1]!.hand.push({ id: "me", name: "Masquerade Endangered" });
@@ -99,6 +109,34 @@ describe("Abactor", () => {
     expect(actor.blood).toBe(1);
   });
 
+  it("does not offer Rebirth because the blood hunt is not diablerie [LSJ 20090724] [ANK 20180129-1]", () => {
+    const { state, actor, engine } = table();
+    actor.redList = true;
+    state.seats[0]!.hand.push({ id: "rebirth", name: "Rebirth" });
+    const blocker = state.seats[1]!.minions.find((minion) => minion.id === "M")!;
+    blocker.attached.push(entry("int", "intercept", { intercept: 1 }));
+    announce(engine);
+    advanceUntil(engine, () => engine.decision()?.options.some((option) => option.id === "block:M") === true);
+    engine.choose("block:M");
+    const dp = engine.decision()!;
+    expect(dp.window).toBe("action.effects");
+    expect(state.frames.some((frame) => frame.kind === "blockAttempt")).toBe(true);
+    expect(dp.options.some((option) => option.id.startsWith("play:Rebirth"))).toBe(false);
+    expect(state.eventLog.some((event) => event.type === "DiablerieCommitted")).toBe(false);
+    expect(actor.lastDiablerieTurn).toBeUndefined();
+  });
+
+  it("does not call a blood hunt against a vampire with Trophy: Diablerie", () => {
+    const { state, actor, engine } = table();
+    actor.attached.push(entry("trophy", "Trophy: Diablerie",
+      testRegistry["Trophy: Diablerie"]!.permanentStatics!));
+    announce(engine);
+    advanceUntil(engine, () => !action(state));
+    expect(referendum(state)).toBeUndefined();
+    expect(actor.attached.some((permanent) => permanent.card.id === "trophy")).toBe(true);
+    expect(state.eventLog.some((event) => event.type === "DiablerieCommitted")).toBe(false);
+  });
+
   it("no blood hunt can be called on a protected vampire", () => {
     const { state, actor, engine } = table();
     actor.attached.push(entry("shield", "shield", { noBloodHunt: true }));
@@ -117,6 +155,36 @@ describe("Abactor", () => {
     actor.attached.push(entry("bar", "bar", { cannotHunt: true }));
     opts = engine.decision()!.options.map((o) => o.id);
     expect(opts.some((o) => o.startsWith("play:Abactor:"))).toBe(false);
+  });
+
+  it("allows Lay Low in its blood hunt referendum [LSJ 20091026]", () => {
+    const { state, actor, engine } = table(2);
+    actor.sect = "anarch";
+    state.seats[0]!.hand.push({ id: "lay-low", name: "Lay Low" });
+    state.seats[2]!.minions[0]!.title = "prince";
+    announce(engine);
+    advanceUntil(engine, () => !!referendum(state));
+    let tookLayLow = false;
+    for (let i = 0; i < 80 && action(state); i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      const layLow = dp.options.find((option) => option.id.startsWith("play:Lay Low"));
+      if (layLow) tookLayLow = true;
+      const pick = layLow ?? dp.options.find((option) => option.id.endsWith(":for")) ??
+        dp.options.find((option) => option.id === "pass");
+      if (!pick) throw new Error(`no response in ${dp.window}`);
+      engine.choose(pick.id);
+    }
+    expect(tookLayLow).toBe(true);
+    expect(state.seats[0]!.uncontrolled.some((vampire) => vampire.card.id === actor.id)).toBe(true);
+    expect(state.eventLog.some((event) => event.type === "MinionBurned" && event.minion === actor.id)).toBe(false);
+  });
+
+  it("does not offer the special hunt again in the same turn", () => {
+    const { state, engine } = table();
+    announce(engine);
+    advanceUntil(engine, () => !action(state));
+    expect(engine.decision()!.options.some((option) => option.id.startsWith("play:Abactor:"))).toBe(false);
   });
 
   it("burns the hunter when the referendum passes and then closes the action", () => {

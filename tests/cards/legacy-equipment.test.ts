@@ -103,6 +103,27 @@ describe("Aaron's Feeding Razor (100003) — +1 hunt", () => {
     ]);
     expect(find(state, "V1").blood).toBe(3); // 1 + 2, not 1 + 1
   });
+
+  it("adds its mandatory bonus to a non-standard hunt [RTR 20030519] [RTR 20180511]", () => {
+    const state = threeSeatGame();
+    const actor = find(state, "V1");
+    Object.assign(actor, { blood: 1, capacity: 10, disciplines: { for: "basic" } });
+    state.seats[0]!.hand.push({ id: "ab", name: "Abactor" });
+    equip(state, "V1", "afr", "Aaron's Feeding Razor");
+    const engine = new VtesEngine(state, testRegistry);
+    const play = engine.decision()!.options.find((option) =>
+      option.id.startsWith("play:Abactor:") && option.id.includes(":V1:"));
+    expect(play).toBeDefined();
+    runTrace(engine, [["Alice", play!.id]]);
+    for (let i = 0; i < 40 && actor.blood !== 7; i++) {
+      const dp = engine.decision()!;
+      const pass = dp.options.find((option) => option.id === "pass");
+      if (!pass) throw new Error(`no pass before Abactor resolution (${dp.window})`);
+      runTrace(engine, [[dp.seat, pass.id]]);
+    }
+    // Abactor hunts at +4: 1 initial + (1 base + 4 card + 1 Razor).
+    expect(actor.blood).toBe(7);
+  });
 });
 
 describe("the per-combat credits", () => {

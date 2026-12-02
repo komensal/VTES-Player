@@ -297,6 +297,73 @@ describe(".44 Magnum (100001)", () => {
     const range = state.eventLog.find((e) => e.type === "RangeSet")!;
     expect(range).toMatchObject({ range: "long" });
   });
+
+  it.each([
+    {
+      label: "the bearer cannot strike this round",
+      restrict: (cf: Extract<GameState["frames"][number], { kind: "combat" }>) => {
+        cf.cannotStrikeRound = { acting: false, opposing: true };
+      },
+    },
+    {
+      label: "only hand strikes are usable",
+      restrict: (cf: Extract<GameState["frames"][number], { kind: "combat" }>) => {
+        cf.handStrikesOnly = true;
+      },
+    },
+  ])("does not offer the optional maneuver when $label [LSJ 20021028]", ({ restrict }) => {
+    const state = threeSeatGame();
+    const m = state.seats[1]!.minions.find((x) => x.id === "M")!;
+    m.attached.push(entry("gun1", ".44 Magnum", { tags: ["weapon", "gun"] }));
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    const cf = state.frames.find((frame) => frame.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat frame");
+    restrict(cf);
+
+    let rangeOptions: string[] | undefined;
+    for (let i = 0; i < 20 && !rangeOptions; i++) {
+      const dp = engine.decision()!;
+      if (dp.window === "combat.range" && dp.seat === "Bob") {
+        rangeOptions = dp.options.map((option) => option.id);
+        break;
+      }
+      runTrace(engine, [[dp.seat, dp.options.find((option) => option.id === "pass")!.id]]);
+    }
+    expect(rangeOptions).toBeDefined();
+    expect(rangeOptions!.some((id) => id.startsWith("ability:.44 Magnum:gun1:maneuver"))).toBe(false);
+  });
+
+  it("does not refresh its one maneuver when the bearer changes [LSJ 19980302-2]", () => {
+    const state = threeSeatGame();
+    const m = state.seats[1]!.minions.find((x) => x.id === "M")!;
+    const w = state.seats[1]!.minions.find((x) => x.id === "W")!;
+    m.attached.push(entry("gun1", ".44 Magnum", { tags: ["weapon", "gun"] }));
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "ability:.44 Magnum:gun1:maneuver"],
+    ]);
+    const cf = state.frames.find((frame) => frame.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat frame");
+    w.attached.push(m.attached.shift()!);
+    cf.opposing = w.id;
+    cf.awaiting = "opposing";
+    cf.declines = 0;
+
+    const dp = engine.decision()!;
+    expect(dp).toMatchObject({ seat: "Bob", window: "combat.range" });
+    expect(dp.options.some((option) => option.id.startsWith("ability:.44 Magnum:gun1:maneuver"))).toBe(false);
+  });
 });
 
 describe("blood mover regression coverage", () => {

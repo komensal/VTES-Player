@@ -305,7 +305,13 @@ export function meetsRequirements(m: MinionState, spec: CardSpec): boolean {
   if (spec.requiresBlackHand && m.blackHand !== true) return false;
   if (spec.requiresSeraph && m.seraph !== true) return false;
   if (spec.requiresReady && !isReady(m)) return false;
-  if (spec.requiresSect && (m.sect === null || !spec.requiresSect.includes(m.sect))) {
+  // An ally without a specified sect counts as independent WHEN PLAYING
+  // CARDS AS A VAMPIRE [LSJ 20020503] [LSJ 20060126]. Their disciplines
+  // are what lets them take that role; this does not assign a sect to the
+  // ally for unrelated board filters.
+  const requiredSect = m.sect ??
+    (m.kind === "ally" && Object.keys(m.disciplines).length > 0 ? "independent" : null);
+  if (spec.requiresSect && (requiredSect === null || !spec.requiresSect.includes(requiredSect))) {
     return false;
   }
   // Mozambique Allure: titled Laibon OR any non-titled vampire. An ally
@@ -1536,6 +1542,9 @@ function enumerateActionTargets(
       for (const m of s.minions) {
         if (e.who.kind !== undefined && m.kind !== e.who.kind) continue;
         if (e.who.clan !== undefined && m.clan !== e.who.clan) continue;
+        const alternatives = [...(e.who.clans ?? []), ...(e.who.tags ?? [])];
+        if (alternatives.length > 0 &&
+            !(e.who.clans?.includes(m.clan ?? "") || minionHasTag(m, ...(e.who.tags ?? [])))) continue;
         if (e.who.ready === true && !isReady(m)) continue;
         if (e.who.unlocked === true && m.locked) continue;
         if (untargetableBy(m, seatId, actor)) continue;
@@ -2374,6 +2383,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (e.kind === "modifyFilteredIntercept") {
           ops.modifyFilteredIntercept(e.amount, spec.name, {
             ...(e.kinds ? { kinds: e.kinds } : {}),
+            ...(e.disciplines ? { disciplines: e.disciplines } : {}),
+            ...(e.tags ? { tags: e.tags } : {}),
             ...(e.younger ? { younger: true } : {}),
             ...(e.sects ? { sects: e.sects } : {}),
           });
@@ -2861,8 +2872,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
             const who = af.targetMinion;
             const m2 = who ? findMinion(ops.state, who) : null;
             if (!m2 || m2.locked || m2.controller === af.actingSeat) break;
-            if (e.until === "endOfNextAction") {
-              ops.borrowMinion(m2.id, af.actingSeat, "endOfNextAction", {
+            if (e.until === "permanent") {
+              ops.changeMinionControl(m2.id, af.actingSeat);
+            } else {
+              ops.borrowMinion(m2.id, af.actingSeat, e.until, {
                 mustBleedOnLoan: e.mustBleedPrey === true,
               });
             }
@@ -3531,6 +3544,10 @@ function combatWindowFor(mode: CardMode): WindowId | null {
     switch (e.kind) {
       case "strikeHandBonus":
       case "strikeCombatEnds":
+        if (mode.usable?.includes("onlyBeforeRange")) {
+          return "combat.beforeRange";
+        }
+        return "combat.chooseStrike";
       case "strikeDodge":
       case "strikeDamage":
       case "strikeDamageCapacityDiff":
@@ -3540,6 +3557,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "strikeStealEquipment":
       case "strikePreventHandStrike":
       case "strikeStealBlood":
+      case "strikeStealDiscipline":
       case "strikeAttachToVictim":
       case "strikeAttachSelfWeapon":
       case "strikeIncapacitate":
@@ -4107,6 +4125,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         if (mode.usable?.includes("onlyAgainstVampire")) {
           const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
           if (!foe || foe.kind !== "vampire") continue;
+        }
+        if (mode.usable?.includes("onlyAgainstYounger")) {
+          const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+          if (!foe || foe.kind !== "vampire" || capacityOf(foe) > capacityOf(m)) continue;
         }
         // "Only usable in combat with an ALLY" (Bloodform [vic]).
         if (mode.usable?.includes("onlyAgainstAlly")) {
@@ -5103,6 +5125,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                 damage: e.amount + x,
                 ranged: e.ranged,
                 aggravated: e.aggravated,
+                ...(mode.effects.some((effect) => effect.kind === "burnInsteadOfTorpor")
+                  ? { burnInsteadOfTorpor: true }
+                  : {}),
                 ...(e.unpreventable ? { unpreventable: true } : {}),
                 ...(e.undodgeable ? { undodgeable: true } : {}),
               });
@@ -5112,6 +5137,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               damage: e.amount,
               ranged: e.ranged,
               aggravated: e.aggravated,
+              ...(mode.effects.some((effect) => effect.kind === "burnInsteadOfTorpor")
+                ? { burnInsteadOfTorpor: true }
+                : {}),
               ...(e.unpreventable ? { unpreventable: true } : {}),
               ...(e.undodgeable ? { undodgeable: true } : {}),
               ...(play.params["weapon"] ? { useWeapon: play.params["weapon"] } : {}),
@@ -5276,6 +5304,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           }
           case "combatBloodStore":
             ops.storeCombatBlood(play, Number(play.params["x"] ?? "0"));
+            break;
+          case "strikeStealDiscipline":
+            ops.chooseCardStrike(play, { stealDiscipline: true, stealBlood: e.stealBlood ?? 0, ranged: true });
             break;
           case "strikeStealBlood":
             ops.chooseCardStrike(play, { stealBlood: e.amount, ranged: e.ranged ?? true });
@@ -6069,6 +6100,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             mode.effects.some(
               (e) => POLLING_ONLY_EFFECTS.has(e.kind) && e.kind !== "restrictVotes",
             ) &&
+            !(!referendumOpenToPlay(ref) && mode.effects.some((e) =>
+              e.kind === "modifyVotes" && e.notWhenAutoPassing)) &&
             // A rider that charges or joins "the vampire calling the
             // referendum" has nothing to act on without one — a blood hunt
             // has no calling vampire (docs/referendum-outcomes-design.md §2).
@@ -7345,6 +7378,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             // (docs/opposing-statics-design.md §1).
             ops.modifyFilteredIntercept(e.amount, spec.name, {
               ...(e.kinds ? { kinds: e.kinds } : {}),
+              ...(e.disciplines ? { disciplines: e.disciplines } : {}),
+              ...(e.tags ? { tags: e.tags } : {}),
               ...(e.younger ? { younger: true } : {}),
               ...(e.sects ? { sects: e.sects } : {}),
               // "…younger than this MODIFYING Ravnos" (§2).
@@ -8808,6 +8843,10 @@ function compileMasterCard(spec: CardSpec): CardHandler {
           // left the game (p. 36). Read at play, fixed thereafter.
           // docs/investments-design.md §2
           args.counters = ops.state.seats.filter((s) => !s.ousted).length;
+        } else if (start && "perControlledClan" in start) {
+          args.counters = getSeat(ops.state, play.seat).minions.filter(
+            (m) => m.kind === "vampire" && m.clan === start.perControlledClan,
+          ).length;
         } else if (start) {
           const w = start.capacityOfReady;
           const sizes = getSeat(ops.state, play.seat)
@@ -10230,6 +10269,9 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
       const maneuverLimit = w.maneuversPerCombat ?? (w.maneuverPerCombat ? 1 : 0);
       if (maneuverLimit > 0 && ctx.window === "combat.range") {
         if (cf.awaiting !== side || !canUseCombatManeuver(cf, side)) return [];
+        // The optional maneuver cannot be used when this weapon's strike
+        // cannot be used [LSJ 20021028].
+        if (cf.cannotStrikeRound?.[side] || cf.handStrikesOnly) return [];
         // One weapon per side, but that weapon may have more than one.
         const spentByThis = cf.weaponManeuversUsed?.[entry.card.id] ?? 0;
         const sideSlot = cf.usedWeaponManeuver[side];
@@ -19853,7 +19895,8 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
           // docs/stores-you-fill-design.md §2
           if (held <= 0) continue;
           for (const m of seat.minions) {
-            if (m.kind !== "vampire" || !isReady(m) || !canGainBlood(m)) continue;
+            if (m.kind !== "vampire" || (o.readyOnly !== false && !isReady(m)) || !canGainBlood(m)) continue;
+            if (o.clan !== undefined && m.clan !== o.clan) continue;
             if (isHuntingGround && m.usedHuntingGroundThisTurn) continue;
             out.push({
               id: `ability:${spec.name}:${entry.card.id}:store:${i}:${m.id}`,

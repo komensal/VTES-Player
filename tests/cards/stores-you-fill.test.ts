@@ -92,7 +92,7 @@ describe("Threestar Cab Company (101980) — lock to fill, lock to spend", () =>
     engine.choose("ability:Threestar Cab Company:tc:store:2:V1");
     expect(find(state, "V1").blood).toBe(3);
     // The ordinary hunting ground can no longer feed V1 this turn.
-    expect(optionIds(engine)).not.toContain("ability:Academic Hunting Ground:ahg:V1");
+    expect(optionIds(engine)).not.toContain("ability:Academic Hunting Ground:ahg:gain:V1");
   });
 
   it("NEGATIVE SPACE: a vampire that already fed from a ground is not offered it", () => {
@@ -104,7 +104,7 @@ describe("Threestar Cab Company (101980) — lock to fill, lock to spend", () =>
       loc("ahg", "Academic Hunting Ground", { tags: ["location", "huntingGround"] }),
     );
     const engine = new VtesEngine(state, testRegistry);
-    engine.choose("ability:Academic Hunting Ground:ahg:V1");
+    engine.choose("ability:Academic Hunting Ground:ahg:gain:V1");
     expect(optionIds(engine)).not.toContain("ability:Threestar Cab Company:tc:store:2:V1");
     // …while the pool branch is still there.
     expect(optionIds(engine)).toContain("ability:Threestar Cab Company:tc:store:1");

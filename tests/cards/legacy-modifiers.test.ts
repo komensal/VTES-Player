@@ -18,7 +18,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { GameState } from "../../src/engine/index.ts";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { currentIntercept, VtesEngine } from "../../src/engine/index.ts";
 import { makeMinion, runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 import registry from "../../src/cards/registry.json";
 import type { CardRegistry } from "../../src/cards/types.ts";
@@ -142,6 +142,16 @@ describe("Acheron Vortex (100016) — −1 intercept, with an exemption", () => 
         (e) => e.type === "ActionInterceptModified" && e.source === "Acheron Vortex",
       ),
     ).toBe(true);
+  });
+
+  it.each([[null, -1], ["nec", 0], ["obt", 0]] as const)("evaluates intercept after the play with and without the exemption", (discipline, expected) => {
+    const { state, engine } = hunting("Acheron Vortex", (s) => {
+      s.seats[1]!.minions.find((m) => m.id === "M")!.disciplines = discipline ? { [discipline]: "basic" } : {};
+    });
+    playThen(engine, "Acheron Vortex", []);
+    const af = state.frames.find((f) => f.kind === "action");
+    if (af?.kind !== "action") throw new Error("no action");
+    expect(currentIntercept(state, af.actionId, "M")).toBe(expected);
   });
 
   it("spares a minion that HAS one of them", () => {

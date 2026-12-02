@@ -99,91 +99,91 @@
     "id": 100017,
     "name": "Achilles' Heel",
     "status": "FIXED_TARGETED",
-    "evidence": "Zamiast dołączenia do cudzego wampira, wyboru circle, warunkowego bonusu i możliwości spalenia karta ma tylko modifyBleed. Tekst: src/cards/registry.json, ID 100017; implementacja: src/cards/effects/cards.ts. Aktualizacja: przekazano drukowaną cechę Unique do efektywnego handlera i wspólnej obsługi duplikatów/kontestowania (tests/cards/printed-unique-cards.test.ts). Wcześniejsze twierdzenie o braku tej cechy jest nieaktualne; test indywidualny sprawdza metadane, nie komplet efektów karty. Pozostałe wcześniej opisane problemy lub nierozstrzygnięcia nadal są otwarte."
+    "evidence": "Naprawiono pełny handler: dołączenie do wampira innego Methuselah, wybór named/individual circle, +1 bleed tylko dla Blood Brothers wybranego kręgu przeciw kontrolerowi nosiciela w torpor oraz Ⓓ burn dostępny dla ready minionu tylko w jego turze. Warunek jest odczytywany z karty na minionie celu bleed, nie z attachmentów aktora. tests/cards/achilles-heel.test.ts (4/4) obejmuje przypadki pozytywne i negatywne oraz odrębne individual circles wampirów non-unique [LSJ 20020609]. Unique pochodzi z drukowanego tekstu i ma pokrycie w tests/cards/printed-unique-cards.test.ts."
   },
   {
     "id": 100018,
     "name": "Aching Beauty",
-    "status": "REVIEWED_NO_ISSUE_FOUND",
-    "evidence": "attach any Toreador i blockedPoolToll 1; block-taxes.test.ts sprawdza zapłatę kontrolera blockera i brak zapłaty po niezablokowanym bleed, nie pełną macierz attach. Ograniczony zakres."
+    "status": "FIXED_TARGETED",
+    "evidence": "Potwierdzono koszt 2 pool i attach na dowolnego Toreadora z odrzuceniem innego klanu. Naprawiono utratę blockedPoolToll, gdy Change of Target kończy akcję przed rozstrzygnięciem blokady, która by się powiodła [RTR 19991206] [LSJ 20091125]; wspólna ścieżka zapobiega podwójnemu naliczeniu przy zwykłej blokadzie. tests/cards/block-taxes.test.ts obejmuje 5 scenariuszy karty: zagranie, opłatę kontrolera blockera, brak opłaty bez bloku, kumulację kopii [LSJ 19980225] i Change of Target; 14/14 całego pliku oraz testy end-action i avoiding-the-block przechodzą."
   },
   {
     "id": 100019,
     "name": "Acquired Ventrue Assets",
-    "status": "CONFIRMED_BUG",
-    "evidence": "Zamiast magazynu krwi dla Giovanni i akcji spalenia master daje tylko gainPool. Tekst: src/cards/registry.json, ID 100019; implementacja: src/cards/effects/cards.ts."
+    "status": "FIXED_TARGETED",
+    "evidence": "Usunięto pusty efekt i podłączono pełny bloodStore: 1 blood za każdego kontrolowanego Giovanni przy wejściu, jeden przelew 1 blood do kontrolowanego Giovanni (także w torpor) podczas master phase, burn po opróżnieniu oraz Ⓓ burn dla non-Ventrue. Wymóg nadrukowanej ikony Giovanni zachowany. tests/cards/acquired-ventrue-assets.test.ts (4/4) obejmuje start, brak zagrania bez Giovanni, filtry odbiorców i limit fazy, ostatni blood oraz akcję burn z przypadkiem negatywnym Ventrue; testy pozostałych bloodStore 23/23 przechodzą."
   },
   {
     "id": 100020,
     "name": "Acrobatics",
     "status": "FIXED_TARGETED",
-    "evidence": "Basic i superior mają odpowiednie efekty, a dodges.test.ts sprawdza basic grant oraz superior dodge z grantem. compile.ts oferuje tryb superior także w grantAdditionalStrikes; docs/additional-strike-followups.md wskazuje timing strike-plus-additional jako wymagający osobnego przeglądu. Bez nowego scenariusza nie rozstrzygnięto całego przypadku. [2026-11-27: spec + handler implemented, card added to implementedIds, supported.test.ts passes]"
+    "evidence": "Basic daje wyłącznie additional strike (limited), superior łączy strike: dodge z additional strike (limited). tests/cards/dodges.test.ts obejmuje oba przypadki pozytywne, udowadnia brak dodge w basic przez trafiający strike przeciwnika oraz sprawdza, że po użyciu jednego limited druga kopia nie jest oferowana; 19/19 całego pliku przechodzi. Zagranie superior w chooseStrike uruchamia grant w właściwym oknie, więc wcześniejsza uwaga o nierozstrzygniętym timingu została domknięta scenariuszem."
   },
   {
     "id": 100021,
     "name": "Adaptability",
     "status": "REVIEWED_NO_ISSUE_FOUND",
-    "evidence": "Obie opcje pro: treatOpposingStrikeAsNormal i preventAllAggravated; aggravated-damage.test.ts sprawdza trafienia aggravated, odmowę przy normal oraz interakcję z Resilience. Ograniczony zakres."
+    "evidence": "Obie opcje pro: treatOpposingStrikeAsNormal i preventAllAggravated. tests/cards/aggravated-damage.test.ts sprawdza zamianę obrażeń i mend, pełne zapobiegnięcie bez mend, brak opcji przy normal damage, brak superior przy pustym pendingDamage [LSJ 20001114] oraz zachowanie flagi aggravated dla Resilience; 11/11 całego pliku przechodzi."
   },
   {
     "id": 100022,
     "name": "Adhocracy",
-    "status": "CONFIRMED_BUG",
-    "evidence": "Trzy tryby ani/chi/pot mają ten sam bleed + strength; brakuje głosów chi i właściwego ridera pot po bloku. Tekst: src/cards/registry.json, ID 100022; implementacja: src/cards/effects/cards.ts."
+    "status": "FIXED_TARGETED",
+    "evidence": "Rozdzielono trzy błędnie identyczne tryby: [ani] +1 bleed limited tylko podczas bleed, [chi] +3 votes w polling z zakazem auto-pass [PIB 20150105] [LSJ 19980107], [pot] actorCombatRider +1 strength wyłącznie w combat po bloku. Dodano requiresSect anarch i odrębne varianty multi-discipline; CardPlayed zapisuje wybraną dyscyplinę [LSJ 20011204-3] [PIB 20130704]. tests/cards/adhocracy.test.ts (5/5) obejmuje wszystkie tryby, limited, auto-pass, wymóg Anarch i filtrowanie dyscyplin; powiązane actor-riders i referendum 14/14 przechodzą."
   },
   {
     "id": 100023,
     "name": "The Admonitions",
     "status": "FIXED_TARGETED",
-    "evidence": "Zamiast unikalnego mastera i zdolności dobrania/odrzucenia oraz przekazania w discard karta daje gainPool. Tekst: src/cards/registry.json, ID 100023; implementacja: src/cards/effects/cards.ts. Aktualizacja: przekazano drukowaną cechę Unique do efektywnego handlera i wspólnej obsługi duplikatów/kontestowania (tests/cards/printed-unique-cards.test.ts). Wcześniejsze twierdzenie o braku tej cechy jest nieaktualne; test indywidualny sprawdza metadane, nie komplet efektów karty. Pozostałe wcześniej opisane problemy lub nierozstrzygnięcia nadal są otwarte."
+    "evidence": "Dodano pełny bespoke handler unique master: lock do wybranego discard bez replacement przy ready Sabbat, lock do draw 2 przy ready Black Hand (także przy pustej bibliotece [LSJ 20060620]), zakaz draw w card.asPlayed [RTR 20040501] oraz automatyczne przekazanie counter-clockwise w discard do pierwszego kontrolera ready Sabbat. Przy jedynym uprawnionym karta zostaje [LSJ 20031121], przy braku jakiegokolwiek ready Sabbat jest burned. tests/cards/the-admonitions.test.ts (7/7) i cross-table-masters.test.ts (15/15) przechodzą."
   },
   {
     "id": 100024,
     "name": "Agate Talisman",
     "status": "FIXED_TARGETED",
-    "evidence": "Equipment bez pól dla ograniczenia capacity >=4, lock za vote i limitu jednej kopii na vampire; compileEquipment nie otrzymuje tych warunków. Statyczne porównanie tekstu, spec i wyszukanych handlerów, bez nowego testu scenariuszowego."
+    "evidence": "Dodano requiresCapacity 4 dla zwykłego equip, exclusiveKey jednej kopii na vampire oraz bespoke referendum ability: lock przed oddaniem głosów daje nosicielowi +1 vote. Ability niezależnie sprawdza derived capacity >=4, więc wampir <4 może trzymać equipment otrzymany przez efekt omijający wymagania, ale nie głosuje [LSJ 20030607]. tests/cards/agate-talisman.test.ts (4/4) obejmuje equip 4/3, drugą kopię, przed/po głosach i niską capacity; permanents i politics-locations 34/34 przechodzą."
   },
   {
     "id": 100025,
     "name": "Agent of Power",
     "status": "FIXED_TARGETED",
-    "evidence": "Naprawiono: ręczny handler mistrza Discipline (unique, trifle), zagrywany tylko na własny vampire z wyborem dyscypliny w opcji zagrania; disciplineBoost daje +1 poziom; spalenie w abilityOptions w turn.discard kontrolera. Test: tests/cards/agent-of-power.test.ts (3/3)."
+    "evidence": "Zweryfikowano normalne zagranie i nietypowe wejście z zachowaniem unique/discipline [LSJ 20071001-1] [LSJ 20100422], burn w discard oraz trifle przy kontestowaniu [RBK contested-cards]. Dual Form zapisuje disciplinesOf przy resolution i zachowuje kopię po burn Agent of Power [LSJ 20071005-1]. Shock Troops traktuje Agent of Power jako placeholder: non-unique clanless Sabbat 1 cap bez dyscyplin i bez discard burn [LSJ 20071001-1]. tests/cards/agent-of-power.test.ts (7/7); powiązane tokeny i master cards 7/7 przechodzą. Pełne audyty Dual Form i Shock Troops pozostają osobnymi zadaniami."
   },
   {
     "id": 100026,
     "name": "Aggressive Tactics",
     "status": "CONFIRMED_BUG",
-    "evidence": "Zamiast karty w grze z wyborem Methuselah, redukcją hand size i akcją spalenia master daje gainPool. Tekst: src/cards/registry.json, ID 100026; implementacja: src/cards/effects/cards.ts."
+    "evidence": "Dodano koszt 2 pool, wybór dowolnego standing Methuselah, seat permanent handSize -1 z zachowanym controllerem zagrywającego oraz Ⓓ burn dla dowolnego vampire (ally nie ma opcji). tests/cards/aggressive-tactics.test.ts sprawdza wszystkie cele, koszt, wpływ tylko na wybrany seat i przywrócenie hand size po burn; temporary-hand-size i block-taxes 21/21 przechodzą."
   },
   {
     "id": 100027,
     "name": "Ahriman's Demesne",
     "status": "CONFIRMED_BUG",
-    "evidence": "Spec daje wyłącznie maneuver, bez wymogu long range i późniejszej rundy, bez aggravated strike i superior burn. src/cards/effects/cards.ts: Ahriman's Demesne; src/cards/registry.json: 100027."
+    "evidence": "Dodano onlyAtLongRange i onlyAfterFirstRound dla obu poziomów. Strike 1R aggravated przenosi teraz burnInsteadOfTorpor przez CardStrikeParams/Strike/PendingDamage; superior przy przejściu do torpor wywołuje burn zamiast vampireToTorpor, więc Undead Persistence nie dostaje okna [LSJ 20040608]. Basic nadal prowadzi do torpor. tests/cards/ahrimans-demesne.test.ts (2/2) oraz torpor-delay i aggravated-damage 16/16 przechodzą."
   },
   {
     "id": 100028,
     "name": "Ahrimane Protectorate",
     "status": "FIXED_TARGETED",
-    "evidence": "Action ma modifyIntercept i actionStealth, lecz bez wymagania Ahrimane, unique permanent, zapłaty blood za unlock oraz obydwu opcji burn protectorate. Statyczne porównanie tekstu, spec i wyszukanych handlerów, bez nowego testu scenariuszowego. Aktualizacja: naprawiono wymaganie nadrukowanej ikony klanu dla wampira zagrywającego kartę (tests/cards/library-clan-icons.test.ts); wcześniejsze wzmianki o jego braku są już nieaktualne. Inne ustalenia powyżej i nieweryfikowane interakcje pozostają otwarte. Aktualizacja: przekazano drukowaną cechę Unique do efektywnego handlera i wspólnej obsługi duplikatów/kontestowania (tests/cards/printed-unique-cards.test.ts). Wcześniejsze twierdzenie o braku tej cechy jest nieaktualne; test indywidualny sprawdza metadane, nie komplet efektów karty. Pozostałe wcześniej opisane problemy lub nierozstrzygnięcia nadal są otwarte."
+    "evidence": "Zastąpiono błędny modifier pełną +1 stealth action z putInPlayOnSuccess. Po akcji oferowany jest unlockAfterResolution za 1 blood. Overlay dodaje burn-to-fail wyłącznie dla akcji przeciw własnemu ally/location oraz burn dla wybranego gotowego Ahrimane +1 intercept podczas akcji przeciw kontrolerowi i gdy intercept jest potrzebny. Nadrukowane wymaganie Ahrimane i Unique pozostają zachowane. tests/cards/ahrimane-protectorate.test.ts (4/4) obejmuje przypadki pozytywne i negatywne; wraith-zombie 45/45 przechodzi."
   },
   {
     "id": 100029,
     "name": "Aid from Bats",
     "status": "REVIEWED_NO_ISSUE_FOUND",
-    "evidence": "Spec ma 1R, maneuver i superior press; strike-maneuver-cards.test.ts bada kredyty superior oraz zagranie basic jako strike po odmowie maneuver. Ograniczony zakres."
+    "evidence": "Spec ma 1R, maneuver i superior press. tests/cards/strike-maneuver-cards.test.ts (6/6) potwierdza kredyty superior, basic po odmowie maneuver, zachowanie strike przy Terror Frenzy, brak strike i maneuver przy zakazie dyscypliny [LSJ 20021028] oraz press w per-round `presses`, nie combat-long `pressesCombat` [TOM 19960521]. thrown-objects i last-combat 21/21 przechodzą."
   },
   {
     "id": 100030,
     "name": "The Ailing Spirit",
     "status": "CONFIRMED_BUG",
-    "evidence": "Action ma tylko modifyBleed i actionStealth w trybach podstawowych; brak nadrukowanych trybów bleed i superior przejęcia kontroli. Tekst: src/cards/registry.json, ID 100030; implementacja: src/cards/effects/cards.ts."
+    "evidence": "Rozdzielono trzy tryby multi-discipline: [dom] actionBleed +1, [obe] actionBleed +1 z action-wide -1 intercept wyłącznie dla dem/mortal/mage, [OBE] +1 stealth i borrowMinion do endOfTurn dla Malkavian/Malkavian antitribu/mortal/mage. takeControlOfMinion obsługuje teraz wszystkie duration, nie tylko endOfNextAction. Zwrot usuwa miniona, jeśli pierwotny właściciel jest ousted [LSJ 20081105]. tests/cards/ailing-spirit.test.ts (4/4) sprawdza dyscypliny, filtry negatywne, cele, stealth, zwrot i oust; borrowed-minions i legacy-modifiers 24/24 przechodzą."
   },
   {
     "id": 100031,
     "name": "Aire of Elation",
     "status": "REVIEWED_NO_ISSUE_FOUND",
-    "evidence": "Obie wartości bleed ograniczone do bleed action i bonus Toreador; conditional-modifiers.test.ts sprawdza basic dla Toreador i Ventrue, nie osobny superior. Ograniczony zakres."
+    "evidence": "Basic +1 i superior +2 bleed z dodatkowym +1 dla Toreador, wszystkie limited i tylko podczas bleed. tests/cards/conditional-modifiers.test.ts obejmuje basic 2/3, superior 3/4 dla non-Toreador/Toreador, zakaz drugiego limited i brak opcji podczas hunt; cały plik 7/7 przechodzi."
   },
   {
     "id": 100032,
@@ -195,25 +195,25 @@
     "id": 100033,
     "name": "Akhenaten, The Sun Pharaoh",
     "status": "FIXED_TARGETED",
-    "evidence": "allDamageAggravatedVsClan odczytywane jest w engine.ts tylko w gałęzi rozliczania strike, chociaż tekst obejmuje wszelkie damage inflicted w walce z Follower of Set. mummies-2.test.ts bada samą statykę, nie damage spoza strike; testuje też oddzielnie akcję burn i shuffle. Statyczne porównanie tekstu, spec i wyszukanych handlerów, bez nowego testu scenariuszowego."
+    "evidence": "Zweryfikowano aggravated w rzeczywistym combat z Ministry, directed burn z shuffle, brak shuffle przy discard oraz MinionBurned mimo wcześniejszego shuffle [ANK 20200813]. meetsRequirements traktuje ally z dyscyplinami jako independent przy zagrywaniu jako vampire [LSJ 20020503] [LSJ 20060126]; ally nie diableruje i jest burned zamiast torpor [LSJ 20060409]. tests/cards/akhenaten.test.ts (4/4), mummies-2, vozhd-allies i wraith-zombie 71/71 przechodzą."
   },
   {
     "id": 100034,
     "name": "Akunanse Kholo",
     "status": "FIXED_TARGETED",
-    "evidence": "Zamiast tytułu, 2 głosów, ograniczeń starszeństwa i przenoszenia tytułu karta daje modifyIntercept. Tekst: src/cards/registry.json, ID 100034; implementacja: src/cards/effects/cards.ts. Aktualizacja: naprawiono wymaganie nadrukowanej ikony klanu dla wampira zagrywającego kartę (tests/cards/library-clan-icons.test.ts); wcześniejsze wzmianki o jego braku są już nieaktualne. Inne ustalenia powyżej i nieweryfikowane interakcje pozostają otwarte."
+    "evidence": "Dodano referendum-only title attachment playable przez locked vampire na najstarszego legalnego Laibon Akunanse, z zakazem auto-pass [PIB 20150105] [LSJ 19980107]. Nowy tytuł akunanseKholo ma 2 głosy i podlega contest. Hook onStateCheck przenosi kartę i tytuł do najstarszego ready untitled Akunanse, zachowując ją przy braku odbiorcy. tests/cards/akunanse-kholo.test.ts (3/3) obejmuje locked/oldest/votes, auto-pass, przeniesienia i brak odbiorcy; vampire-votes 19/19 przechodzi."
   },
   {
     "id": 100035,
     "name": "Al's Army Apparatus",
     "status": "FIXED_TARGETED",
-    "evidence": "Zamiast unikalnej lokacji, lock i wyszukania broni karta daje gainPool. Tekst: src/cards/registry.json, ID 100035; implementacja: src/cards/effects/cards.ts. Aktualizacja: przekazano drukowaną cechę Unique do efektywnego handlera i wspólnej obsługi duplikatów/kontestowania (tests/cards/printed-unique-cards.test.ts). Wcześniejsze twierdzenie o braku tej cechy jest nieaktualne; test indywidualny sprawdza metadane, nie komplet efektów karty. Pozostałe wcześniej opisane problemy lub nierozstrzygnięcia nadal są otwarte."
+    "evidence": "Dodano unique location z nadrukowanym wymaganiem Brujah, lock w minion phase oraz choice wyszukiwania wyłącznie kart z weaponProfile do ręki. Find nothing jest zawsze legalne, a discardDownToHandSize wykonuje shuffle po wyszukaniu. tests/cards/als-army-apparatus.test.ts (3/3) obejmuje Brujah, weapon-only choice, lock, shuffle i find nothing; library-search 31/31 przechodzi."
   },
   {
     "id": 100036,
     "name": "Alacrity",
     "status": "CONFIRMED_BUG",
-    "evidence": "Jest tylko basic cel z dwoma modifyStealth; brak osobnego superior i opcjonalnego maneuver w pierwszej rundzie po bloku. Tekst: src/cards/registry.json, ID 100036; implementacja: src/cards/effects/cards.ts."
+    "evidence": "Zastąpiono maneuverNextRound prymitywem actorCombatRider.maneuver, dzięki czemu superior po skutecznym bloku daje opcjonalny maneuver w pierwszej rundzie resulting combat. Basic i superior kosztują 2 blood i dają +1 stealth, a basic nie daje maneuver. tests/cards/alacrity.test.ts (2/2), alacrity-audit.test.ts (2/2) i actor-riders.test.ts (10/10) przechodzą."
   },
   {
     "id": 100037,
@@ -224,20 +224,20 @@
   {
     "id": 100038,
     "name": "Alastor",
-    "status": "CONFIRMED_BUG",
-    "evidence": "Political action ma tylko modifyStealth; nie wybiera celu ani nie realizuje nagrody referendum, ekwipunku i dołączanego Alastor. Tekst: src/cards/registry.json, ID 100038; implementacja: src/cards/effects/cards.ts."
+    "status": "FIXED_TARGETED",
+    "evidence": "Dodano justicar/Inner Circle political action z legalnym wyborem ready Camarilla w terms i blokadą zagrania bez celu [LSJ 20100129]. Na pass Alastor attachuje się przed wyborem equipment; find nothing go zostawia [LSJ 20050331-2]. Equipment wchodzi w wersji basic z ignorowaniem wymagań, za połowę kosztu blood/pool, blood płaci wybrany vampire [LSJ 20040518]. Dodano exclusiveKey, +1 stealth rushGrant i cannotDiablerie. tests/cards/alastor.test.ts (4/4) i powiązane 28/28 przechodzą."
   },
   {
     "id": 100039,
     "name": "Alia, God's Messenger",
     "status": "FIXED_TARGETED",
-    "evidence": "Spec zawiera tylko ogólne statystyki ally i actionStealth, brak unique, wymogu dwóch Gehenna events, gry kart aus/obe jak vampire, rescue action, kosztu directed action przeciw niej i subtype dhampir. Statyczne porównanie tekstu, spec i wyszukanych handlerów, bez nowego testu scenariuszowego. Aktualizacja: przekazano drukowaną cechę Unique do efektywnego handlera i wspólnej obsługi duplikatów/kontestowania (tests/cards/printed-unique-cards.test.ts). Wcześniejsze twierdzenie o braku tej cechy jest nieaktualne; test indywidualny sprawdza metadane, nie komplet efektów karty. Pozostałe wcześniej opisane problemy lub nierozstrzygnięcia nadal są otwarte. Aktualizacja: poprawiono drukowany podtyp w metadanych i karcie wchodzącej do gry (tests/cards/printed-subtypes.test.ts); wcześniejsze wzmianki o braku tego podtypu są już nieaktualne. Pozostałe wskazane błędy i niezweryfikowane interakcje pozostają otwarte."
+    "evidence": "Dodano Gehenna gate 2 events, dhampir 2 life/1 strength/0 bleed, basic aus/obe z independent, +1 stealth rescue własnego vampire z torpor oraz targetedActionPoolTax +1 z kontrolą affordability. tests/cards/alia.test.ts (3/3) obejmuje rekrutację, rescue, pool tax i brak akcji przy 1 pool; vozhd-allies i bearer-rush-grants 57/57 przechodzą. Unique i subtype pozostają zachowane."
   },
   {
     "id": 100040,
     "name": "Alpha Glint",
-    "status": "CONFIRMED_BUG",
-    "evidence": "Dostępne są osobne basic ani i for zamiast kombinacji dyscyplin, brak ograniczenia przeciwnika i superior before-range. Tekst: src/cards/registry.json, ID 100040; implementacja: src/cards/effects/cards.ts."
+    "status": "FIXED_TARGETED",
+    "evidence": "Oba tryby wymagają łącznie ani+for i ograniczają przeciwnika do vampire nie starszego niż aktor (onlyAgainstYounger). Superior ma onlyBeforeRange i combatWindowFor przenosi strikeCombatEnds do beforeRange; po range nie jest oferowany. Basic kończy combat przy strike resolution, zgodnie z end-of-round rulings [RTR 20001020] [LSJ 20001024]. tests/cards/alpha-glint.test.ts (3/3) oraz dodges/round-end 42/42 przechodzą."
   },
   {
     "id": 100041,

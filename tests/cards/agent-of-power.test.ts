@@ -4,9 +4,9 @@
  * of that Discipline. Burn this card during your discard phase."
  */
 import { describe, expect, it } from "vitest";
-import type { GameState, MinionState } from "../../src/engine/index.ts";
-import { VtesEngine, disciplinesOf } from "../../src/engine/index.ts";
-import { testRegistry, threeSeatGame } from "../engine/fixtures.ts";
+import type { CardPlayFrame, GameState, MinionState } from "../../src/engine/index.ts";
+import { auraBlocksPolitical, cannotAttemptBleed, VtesEngine, disciplinesOf } from "../../src/engine/index.ts";
+import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function find(state: GameState, id: string): MinionState {
   const m = state.seats.flatMap((s) => s.minions).find((x) => x.id === id);
@@ -61,5 +61,89 @@ describe("Agent of Power (100025)", () => {
     expect(passUntil(engine, (ids) => ids.includes("ability:Agent of Power:ap:burn"))).toBe(true);
     engine.choose("ability:Agent of Power:ap:burn");
     expect(find(state, "V1").attached.some((p) => p.card.name === "Agent of Power")).toBe(false);
+  });
+
+  it("keeps its Discipline and uniqueness when put into play outside the normal master play [LSJ 20071001-1]", () => {
+    const { state, engine } = setup();
+    const play = {
+      card: { id: "ap", name: "Agent of Power" },
+      seat: "Alice",
+      minion: null,
+      mode: null,
+      params: { target: "V1", discipline: "ani" },
+    } as unknown as CardPlayFrame;
+    testRegistry["Agent of Power"]!.resolve!(play, engine);
+    expect(testRegistry["Agent of Power"]!.isUnique).toBe(true);
+    expect(disciplinesOf(find(state, "V1")).ani).toBe("basic");
+  });
+
+  it("Dual Form keeps the copied Discipline after Agent of Power burns [LSJ 20071005-1]", () => {
+    const { state, engine } = setup();
+    engine.choose("play:Agent of Power:-:V1:ap:ani");
+    expect(passUntil(engine, (ids) => ids.includes("bleed:V1"))).toBe(true);
+    const actor = find(state, "V1");
+    actor.disciplines = { pro: "superior" };
+    state.seats[0]!.hand.push({ id: "df", name: "Dual Form" });
+    engine.choose("play:Dual Form:superior:V1:df");
+    expect(passUntil(engine, () => state.seats[0]!.minions.some((m) => m.id === "df"))).toBe(true);
+    const copy = find(state, "df");
+    expect(copy.locked).toBe(true);
+    expect(disciplinesOf(copy).ani).toBe("basic");
+    expect(disciplinesOf(copy).pro).toBe("superior");
+    engine.burnPermanent("ap");
+    expect(disciplinesOf(copy).ani).toBe("basic");
+    expect(disciplinesOf(actor).ani).toBeUndefined();
+  });
+
+  it("is only a placeholder for Shock Troops: no Discipline, unique text or discard burn [LSJ 20071001-1]", () => {
+    const { state, engine } = setup();
+    find(state, "V1").title = "archbishop";
+    state.seats[0]!.hand.push({ id: "st", name: "Shock Troops" });
+    const play = engine.decision()!.options.find((option) =>
+      option.kind === "playCard" && option.card === "st" && option.params["cards"] === "ap");
+    expect(play).toBeDefined();
+    runTrace(engine, [
+      ["Alice", play!.id],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    const token = find(state, "ap");
+    expect(token).toMatchObject({ capacity: 1, clan: null, sect: "sabbat", nonUnique: true });
+    expect(disciplinesOf(token)).toEqual({});
+    expect(cannotAttemptBleed(state, token)).toBe(true);
+    expect(auraBlocksPolitical(state, token)).toBe(true);
+    const entry = token.attached.find((p) => p.card.id === "ap")!;
+    const options = testRegistry["Agent of Power"]!.abilityOptions!(entry, { seat: "Alice", minion: token.id }, {
+      state,
+      seat: "Alice",
+      turnSeat: "Alice",
+      window: "turn.discard",
+      action: null,
+      blockAttempt: null,
+      inBlockAttempt: false,
+      combat: null,
+      pendingCard: null,
+      referendum: null,
+      registry: testRegistry,
+    });
+    expect(options).toEqual([]);
+  });
+
+  it("still grants the trifle master action when it contests [RBK contested-cards]", () => {
+    const { state, engine } = setup();
+    engine.putPermanentInPlay({
+      card: { id: "other-ap", name: "Agent of Power" },
+      seat: "Bob",
+      attachTo: "W",
+      statics: { disciplineBoost: "dom" },
+      tags: ["discipline"],
+    });
+    engine.choose("play:Agent of Power:-:V1:ap:ani");
+    runTrace(engine, [
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    const turn = state.frames[0]!;
+    if (turn.kind !== "turn") throw new Error("turn fixture");
+    expect(turn.masterActionsLeft).toBe(1);
+    expect(turn.trifleGained).toBe(true);
   });
 });

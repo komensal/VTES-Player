@@ -53,6 +53,16 @@ describe("Abombwe — card audit", () => {
     expect(engine.decision()!.options.some((o) => o.id === "play:Abombwe:-:V1:abo1")).toBe(false);
   });
 
+  it("ignores Laibon/Protean requirements when another effect puts it in play [LSJ 20051116-2]", () => {
+    const { state, engine } = setup();
+    const target = state.seats[0]!.minions[0]!;
+    Object.assign(target, { sect: "camarilla", disciplines: {} });
+    engine.attachFromZone({ seat: "Alice", cardId: "abo1", zone: "hand", attachTo: target.id });
+    expect(target.attached.some((permanent) => permanent.card.id === "abo1")).toBe(true);
+    expect(disciplinesOf(target).abo).toBe("basic");
+    expect(capacityOf(target)).toBe(target.capacity + 1);
+  });
+
   it("is a trifle, stacks none to basic to superior, and cannot give a third level", () => {
     const { state, engine } = setup();
     const v = state.seats[0]!.minions[0]!;

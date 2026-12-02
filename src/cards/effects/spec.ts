@@ -104,7 +104,14 @@ export type EffectPrimitive =
    *  `direction` for the card that prints one — "+3 votes AGAINST the
    *  referendum" (Protected District) is a defensive card and cannot be
    *  cast for. Omitted is the ordinary case: the seat aims the votes. */
-  | { kind: "modifyVotes"; amount: number; direction?: "for" | "against" }
+  | {
+      kind: "modifyVotes";
+      amount: number;
+      direction?: "for" | "against";
+      /** Adhocracy [chi]: not during an automatically passing referendum
+       *  [PIB 20150105] [LSJ 19980107]. */
+      notWhenAutoPassing?: boolean;
+    }
   /** "Vampires who do not follow the Path of \<x\> get −1 vote" (Absolute
    *  Tyranny superior) — a modifier on EVERY vampire's vote count for this
    *  referendum, not a bonus to the player. `exceptPath` names the Path
@@ -1665,6 +1672,9 @@ export type EffectPrimitive =
       ranged?: boolean;
       riders?: { maneuver?: number; maneuverOnlyToClose?: boolean; press?: number };
     }
+  /** "Strike: ranged. Steal 1 master: Discipline card from the opposing
+   *  vampire and put it on the striker" (Absorb the Mind superior). */
+  | { kind: "strikeStealDiscipline"; stealBlood?: number }
   /**
    * "Choose a weapon possessed by the opposing minion. Strike: ranged; X
    * damage, where X is the amount of damage the chosen weapon would inflict
@@ -2452,6 +2462,10 @@ export type EffectPrimitive =
       who: {
         kind?: "vampire" | "ally";
         clan?: string;
+        /** Alternative clans and printed sub-types (The Ailing Spirit):
+         *  Malkavian, Malkavian antitribu, mortal or mage form a union. */
+        clans?: string[];
+        tags?: string[];
         ready?: boolean;
         /** "…a ready UNLOCKED minion" (Spirit Marionette). */
         unlocked?: boolean;
@@ -2508,6 +2522,9 @@ export type EffectPrimitive =
       kind: "modifyFilteredIntercept";
       amount: number;
       kinds?: Array<"vampire" | "ally">;
+      /** Union with the other filters: Dementation, mortal or mage. */
+      disciplines?: string[];
+      tags?: string[];
       younger?: boolean;
       /** "…younger than THIS MODIFYING RAVNOS" (Zapaderin) — the yardstick
        *  is the minion PLAYING the card, who is explicitly not the acting
@@ -2942,7 +2959,15 @@ export type BloodStoreOffer = {
    *  (Threestar Cab Company). On a card that is also a HUNTING GROUND, the
    *  one-ground-per-vampire rule binds it: the recipient must not have fed
    *  from a ground this turn, and now has. §2 */
-  | { kind: "cardToVampire"; amount: number }
+  | {
+      kind: "cardToVampire";
+      amount: number;
+      /** Restrict recipients to this clan (Acquired Ventrue Assets). */
+      clan?: string;
+      /** Most stores feed only ready vampires; Acquired Ventrue Assets does
+       *  not print that restriction, so torpor recipients are legal too. */
+      readyOnly?: boolean;
+    }
   /** "…move 1 counter FROM YOUR POOL to this card" (Grand Temple of Set) —
    *  pool in, one for one; no bank match (compare `poolToCardMatched`). §3 */
   | { kind: "poolToCard"; amount: number }
@@ -3083,6 +3108,8 @@ export type UsabilityRule =
   | "onlyIfMoreBloodThanFoe"
   /** Only playable when the opposing combatant is a vampire. */
   | "onlyAgainstVampire"
+  /** Only against a vampire who is not older than the acting minion. */
+  | "onlyAgainstYounger"
   | "onlyBeforeRange"
   /** "+1 stealth, EVEN IF stealth is not yet needed" (Form of the Cobra)
    *  — overrides the p. 26 "only when needed" gate for this mode. */
@@ -3675,7 +3702,10 @@ export interface CardSpec {
         | { capacityOfReady: { sect?: Sect; clan?: string } }
         /** "…with X blood where X is the number of Methuselahs in the game"
          *  (Slave Auction) — the standing ones, at play. */
-        | { perMethuselah: true };
+        | { perMethuselah: true }
+        /** One blood for each controlled vampire of this clan, counted when
+         *  the card enters play (Acquired Ventrue Assets). */
+        | { perControlledClan: string };
       /** What the controller may do with the store, and in which window. */
       offers?: BloodStoreOffer[];
       /** "During each of your unlock phases, move N blood from this card
