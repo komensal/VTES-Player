@@ -2242,7 +2242,7 @@ export type GameEvent =
   | { type: "UncontrolledRemovedFromGame"; seat: SeatId; minion: MinionId }
   /** A circle chosen as a vampire enters, recorded before contesting. */
   | { type: "VampireCircleChosen"; seat: SeatId; minion: MinionId; circle: string }
-  | { type: "VampireEnteredPlay"; seat: SeatId; minion: MinionId; blood: number }
+  | { type: "VampireEnteredPlay"; seat: SeatId; minion: MinionId; blood: number; duringInfluence?: boolean }
   | { type: "MinionSectChanged"; minion: MinionId; sect: Sect }
   | { type: "LeftTorpor"; minion: MinionId }
   /** A vampire is going to torpor and a Minor Boon could still stop it
