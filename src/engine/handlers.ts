@@ -1793,7 +1793,13 @@ export interface CardHandler {
    *  printed costs such as burning a werewolf and moving blood (Abomination). */
   beforeVampireTokenEnteredPlay?(af: ActionFrame, ops: EngineOps): boolean;
   /** A vampire has entered play, after its entity is installed. */
-  onVampireEnteredPlay?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, vampire: MinionState, ops: EngineOps): void;
+  onVampireEnteredPlay?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    vampire: MinionState,
+    ops: EngineOps,
+    duringInfluence?: boolean,
+  ): void;
   /** A vampire's sect changed; previous is captured before mutation. */
   onVampireSectChanged?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, vampire: MinionState, previous: Sect | null, ops: EngineOps): void;
   /** Automatic consequence when counters on this in-play card change. */
