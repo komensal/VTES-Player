@@ -73,8 +73,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.38 100038 Alastor (Political Action) — legal terms, optional equipment half-cost and attached rush/no-diablerie; tests green
 - [x] 3.39 100039 Alia, God's Messenger (Ally) — Gehenna gate, Aus/Obe, rescue and targeted pool tax; tests green
 - [x] 3.40 100040 Alpha Glint (Combat) — combined disciplines, younger-only and superior before-range; tests green
-- [ ] 3.41 100041 Alvusia (Master)
-- [ ] 3.42 100042 Amam the Devourer (Ally) — auto: handler + test
+- [ ] 3.41 100041 Alvusia (Master) — partial: counter logic, influence entry and paid slave-Gargoyle bleed/strength; Create Gargoyle/Reindoctrination now establish and reassign slave status; Raw Recruit and remaining Create Gargoyle clauses still open; runtime validation pending
+- [ ] 3.42 100042 Amam the Devourer (Ally) — shuffle-on-burn and optional opposing-burn life gain implemented with 4 scenarios; runtime validation pending
 - [ ] 3.43 100043 Amaranth (Combat) — auto: handler + test
 - [ ] 3.44 100044 Ambrosius, The Ferryman (Ally)
 - [ ] 3.45 100045 Ambulance (Equipment) — auto: handler + test

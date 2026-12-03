@@ -1070,6 +1070,14 @@ export class VtesEngine implements EngineOps {
         if (minion) minion.sect = ev.sect;
         break;
       }
+      case "VampireEnslavementChanged": {
+        const minion = findMinion(this.state, ev.minion);
+        if (minion) {
+          if (ev.clan === null) delete minion.enslavedToClan;
+          else minion.enslavedToClan = ev.clan;
+        }
+        break;
+      }
       case "LeftTorpor":
         getMinion(this.state, ev.minion).inTorpor = false;
         break;
@@ -1610,6 +1618,7 @@ export class VtesEngine implements EngineOps {
           nonUnique: ev.nonUnique === true,
           clan: ev.clan,
           sect: ev.sect,
+          ...(ev.enslavedToClan !== undefined ? { enslavedToClan: ev.enslavedToClan } : {}),
           // "…and cannot perform actions this turn" (Creation Rites) — the
           // flag recruited allies already use, cleared at the end of the turn.
           // The separate printed hunt obligation survives gaining blood.
@@ -11104,6 +11113,7 @@ export class VtesEngine implements EngineOps {
           ...(token.locked !== undefined ? { locked: token.locked } : {}),
           ...(token.strength !== undefined ? { strength: token.strength } : {}),
           ...(token.nonUnique !== undefined ? { nonUnique: token.nonUnique } : {}),
+          ...(token.enslavedToClan !== undefined ? { enslavedToClan: token.enslavedToClan } : {}),
           ...(token.statics !== undefined ? { statics: token.statics } : {}),
           ...(token.tags !== undefined ? { tags: token.tags } : {}),
         });

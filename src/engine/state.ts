@@ -2247,6 +2247,8 @@ export type GameEvent =
   | { type: "VampireCircleChosen"; seat: SeatId; minion: MinionId; circle: string }
   | { type: "VampireEnteredPlay"; seat: SeatId; minion: MinionId; blood: number; duringInfluence?: boolean }
   | { type: "MinionSectChanged"; minion: MinionId; sect: Sect }
+  /** A Gargoyle loses its former slave status and becomes enslaved to a new clan. */
+  | { type: "VampireEnslavementChanged"; minion: MinionId; clan: string | null }
   | { type: "LeftTorpor"; minion: MinionId }
   /** A vampire is going to torpor and a Minor Boon could still stop it
    *  (`MinionState.torporPending`). docs/boons-design.md §4 */
@@ -2383,6 +2385,8 @@ export type GameEvent =
       strength?: number;
       /** Most tokens are non-unique; Abomination is unique. */
       nonUnique?: boolean;
+      /** A created Gargoyle's enslaving clan; independent of clan: Gargoyle. */
+      enslavedToClan?: string;
       /** Static abilities on the self-attached card text. */
       statics?: PermanentStatics;
       tags?: string[];

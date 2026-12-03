@@ -1787,6 +1787,8 @@ export interface CardHandler {
     locked?: boolean;
     strength?: number;
     nonUnique?: boolean;
+    /** Slave Gargoyles retain the enslaving clan independently from their own clan. */
+    enslavedToClan?: string;
     statics?: PermanentStatics;
     tags?: string[];
   } | null;

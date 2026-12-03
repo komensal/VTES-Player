@@ -28026,6 +28026,9 @@ export const cardSpecs: CardSpec[] = [
     cardType: "action",
     bloodCost: 0,
     poolCost: 2,
+    requiresVampire: true,
+    requiresNonSterile: true,
+    requiresClan: ["Tremere", "Tremere antitribu"],
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
@@ -31630,6 +31633,8 @@ export const cardSpecs: CardSpec[] = [
     name: "Reindoctrination",
     cardType: "action",
     bloodCost: 2,
+    requiresVampire: true,
+    requiresClan: ["Tremere", "Tremere antitribu"],
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
@@ -47606,6 +47611,99 @@ const alvusia: CardHandler = {
   },
 };
 
+
+/** Create Gargoyle (100440): build the token as a real Gargoyle vampire and
+ *  retain the acting Tremere clan as its separate slave relationship.
+ *  The remaining optional master search and blood transfer are still open.
+ */
+const createGargoyle: CardHandler = {
+  ...compileSpec(specByName("Create Gargoyle")),
+  becomesVampireOnSuccess(_mode, actor) {
+    if (
+      !actor ||
+      actor.kind !== "vampire" ||
+      !actor.clan ||
+      (actor.clan !== "Tremere" && actor.clan !== "Tremere antitribu")
+    ) return null;
+    return {
+      capacity: 2,
+      clan: "Gargoyle",
+      sect: actor.sect,
+      disciplines: { vis: "basic" },
+      cannotActThisTurn: true,
+      nonUnique: true,
+      enslavedToClan: actor.clan,
+      tags: ["vampire", "gargoyle", "flight"],
+    };
+  },
+};
+
+/** Reindoctrination (101589): replace the slave clan, take control, return
+ *  the chosen younger Gargoyle to the ready region and unlock it.
+ */
+const reindoctrinationBase = compileSpec(specByName("Reindoctrination"));
+const reindoctrination: CardHandler = {
+  ...reindoctrinationBase,
+  options(card, ctx) {
+    const baseOptions = reindoctrinationBase.options(card, ctx);
+    const targets = ctx.state.seats.flatMap((seat) => seat.minions)
+      .filter((target) => target.kind === "vampire" && target.clan === "Gargoyle");
+    const out: LegalOption[] = [];
+    for (const option of baseOptions) {
+      if (option.kind !== "playCard") continue;
+      const actor = findMinion(ctx.state, option.minion);
+      if (!actor || actor.kind !== "vampire" || !actor.clan) continue;
+      for (const target of targets) {
+        if (capacityOf(target) >= capacityOf(actor)) continue;
+        out.push({
+          ...option,
+          id: playOptionId(this.name, option.mode, actor.id, target.id, card.id),
+          label: `${actor.name}: Reindoctrination — ${target.name}`,
+          params: { ...option.params, target: target.id },
+        });
+      }
+    }
+    return out;
+  },
+  resolve(play, ops) {
+    const target = play.params["target"];
+    if (!target) return;
+    ops.announceCardAction(play, {
+      actionKind: "cardEffect",
+      targetMinion: target,
+      stealth: 1,
+    });
+  },
+  resolveCardAction(af, ops) {
+    const actor = findMinion(ops.state, af.acting);
+    const target = af.targetMinion ? findMinion(ops.state, af.targetMinion) : null;
+    if (
+      !actor ||
+      !target ||
+      actor.kind !== "vampire" ||
+      actor.controller !== af.actingSeat ||
+      !actor.clan ||
+      target.kind !== "vampire" ||
+      target.clan !== "Gargoyle" ||
+      capacityOf(target) >= capacityOf(actor)
+    ) return;
+
+    ops.emit({
+      type: "VampireEnslavementChanged",
+      minion: target.id,
+      clan: actor.clan,
+    });
+    if (target.controller !== af.actingSeat) {
+      ops.changeMinionControl(target.id, af.actingSeat);
+    }
+    const controlled = findMinion(ops.state, target.id);
+    // Taking control can burn an incoming unique copy on a forced contest.
+    if (!controlled || controlled.controller !== af.actingSeat) return;
+    if (controlled.inTorpor) ops.emit({ type: "LeftTorpor", minion: controlled.id });
+    if (controlled.locked) ops.emit({ type: "MinionUnlocked", minion: controlled.id });
+  },
+};
+
 /** The convert's as-enter choice must precede state-based contesting. */
 const anarchConvert: CardHandler = {
   ...compileSpec(cryptSpecs.find((s) => s.name === "Anarch Convert (ANY)")!),
@@ -51247,6 +51345,8 @@ export function buildHandlerRegistry(): HandlerRegistry {
     ashurTablets,
     hackerspace,
     alvusia,
+    createGargoyle,
+    reindoctrination,
     eyeOfHazimel,
     cryWolf,
     anarchConvert,
