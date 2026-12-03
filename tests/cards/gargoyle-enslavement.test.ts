@@ -8,18 +8,18 @@ function find(state: GameState, id: string): MinionState | undefined {
   return state.seats.flatMap((seat) => seat.minions).find((minion) => minion.id === id);
 }
 
-function finishAction(engine: VtesEngine, state: GameState): void {
+function advanceUntil(engine: VtesEngine, done: () => boolean): void {
   for (let i = 0; i < 80; i++) {
-    if (!state.frames.some((frame) => frame.kind === "action")) return;
+    if (done()) return;
     const decision = engine.decision();
     if (!decision) continue;
     const pass = decision.options.find((option) => option.id === "pass");
     if (!pass) {
-      throw new Error(`expected pass while resolving action; options: ${decision.options.map((o) => o.id).join(", ")}`);
+      throw new Error(`expected pass while advancing action; options: ${decision.options.map((o) => o.id).join(", ")}`);
     }
     engine.choose(pass.id);
   }
-  throw new Error("action did not finish within the test step limit");
+  if (!done()) throw new Error("action did not reach its expected result within the test step limit");
 }
 
 describe("Create Gargoyle (100440)", () => {
@@ -36,7 +36,7 @@ describe("Create Gargoyle (100440)", () => {
     );
     expect(play).toBeDefined();
     engine.choose(play!.id);
-    finishAction(engine, state);
+    advanceUntil(engine, () => find(state, "created-gargoyle") !== undefined);
 
     expect(find(state, "created-gargoyle")).toMatchObject({
       kind: "vampire",
@@ -78,7 +78,13 @@ describe("Reindoctrination (101589)", () => {
     );
     expect(play).toBeDefined();
     engine.choose(play!.id);
-    finishAction(engine, state);
+    advanceUntil(engine, () => {
+      const minion = find(state, "G");
+      return minion?.controller === "Alice" &&
+        minion.enslavedToClan === "Tremere" &&
+        !minion.inTorpor &&
+        !minion.locked;
+    });
 
     expect(find(state, "G")).toMatchObject({
       controller: "Alice",

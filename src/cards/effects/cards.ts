@@ -47622,6 +47622,7 @@ const createGargoyle: CardHandler = {
     if (
       !actor ||
       actor.kind !== "vampire" ||
+      actor.sterile === true ||
       !actor.clan ||
       (actor.clan !== "Tremere" && actor.clan !== "Tremere antitribu")
     ) return null;
