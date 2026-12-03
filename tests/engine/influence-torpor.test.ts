@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { VtesEngine } from "../../src/engine/index.ts";
+import type { HandlerRegistry } from "../../src/engine/handlers.ts";
 import { makeMinion, runTrace, testRegistry, threeSeatGame } from "./fixtures.ts";
 
 describe("influence phase", () => {
@@ -230,7 +231,7 @@ describe("leave torpor", () => {
 describe("vampire-entry timing context", () => {
   it("passes whether a vampire entered during its controller's influence phase to card hooks", () => {
     const seen: boolean[] = [];
-    const registry = {
+    const registry: HandlerRegistry = {
       ...testRegistry,
       "Influence observer": {
         onVampireEnteredPlay: (_entry, _owner, _vampire, _ops, duringInfluence) => {
