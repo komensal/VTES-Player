@@ -26,7 +26,7 @@ describe("Create Gargoyle (100440)", () => {
   it("creates a 2-capacity Gargoyle vampire enslaved to the acting Tremere clan", () => {
     const state = threeSeatGame();
     const actor = find(state, "V1")!;
-    Object.assign(actor, { clan: "Tremere", sect: "sabbat", capacity: 6 });
+    Object.assign(actor, { clan: "Tremere antitribu", sect: "sabbat", capacity: 6 });
     state.seats[0]!.hand.push({ id: "created-gargoyle", name: "Create Gargoyle" });
     const engine = new VtesEngine(state, testRegistry);
     const play = engine.decision()!.options.find((option) =>
@@ -43,7 +43,7 @@ describe("Create Gargoyle (100440)", () => {
       clan: "Gargoyle",
       sect: "sabbat",
       capacity: 2,
-      enslavedToClan: "Tremere",
+      enslavedToClan: "Tremere antitribu",
       cannotActThisTurn: true,
       nonUnique: true,
       disciplines: { vis: "basic" },
@@ -90,6 +90,29 @@ describe("Create Gargoyle (100440): Discipline search and blood transfer", () =>
     if (engine.decision()?.window !== "choice") throw new Error("Create Gargoyle did not reach the Discipline search");
     return { state, engine };
   }
+
+  it("requires one eligible clan and a non-sterile actor", () => {
+    for (const actorSetup of [
+      { clan: "Brujah", sterile: false, expected: false },
+      { clan: "Tremere", sterile: true, expected: false },
+      { clan: "Tremere", sterile: false, expected: true },
+      { clan: "Tremere antitribu", sterile: false, expected: true },
+    ]) {
+      const state = threeSeatGame();
+      const actor = find(state, "V1")!;
+      Object.assign(actor, {
+        clan: actorSetup.clan,
+        sterile: actorSetup.sterile,
+        capacity: 6,
+      });
+      state.seats[0]!.hand.push({ id: "created-gargoyle", name: "Create Gargoyle" });
+      const engine = new VtesEngine(state, testRegistry);
+      const plays = engine.decision()!.options.filter((option) =>
+        option.kind === "playCard" && option.name === "Create Gargoyle",
+      );
+      expect(plays.length > 0).toBe(actorSetup.expected);
+    }
+  });
 
   it("searches library, hand and ash heap for Discipline masters, then offers up to 3 blood after the capacity boost", () => {
     const { state, engine } = toSearch();
