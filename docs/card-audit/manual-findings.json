@@ -243,7 +243,7 @@
     "id": 100041,
     "name": "Alvusia",
     "status": "PARTIAL_FIX",
-    "evidence": "Zweryfikowano tekst src/cards/registry.json i ruling grupowy [ANK 20231124; LSJ 19970718]. Handler Alvusia nalicza początkowe countery za kontrolowanych Tremere/Gargoyle, dodaje je wyłącznie po wejściu takiego wampira podczas własnej fazy wpływów i oferuje płatne +1 bleed / +1 strength dla kontrolowanego slave Gargoyle w odpowiednich oknach. Dodano event-sourced MinionState.enslavedToClan, tworzenie tokena przez Create Gargoyle oraz zmianę statusu/kontroli przez Reindoctrination. Scenariusze w tests/cards/alvusia.test.ts i tests/cards/gargoyle-enslavement.test.ts obejmują istniejące i nowe ścieżki. PARTIAL_FIX: Raw Recruit nie jest zaimplementowany, a Create Gargoyle nie wykonuje jeszcze wyszukania Master: Discipline ani transferu do 3 blood. Runtime tests i typecheck pending."
+    "evidence": "Zweryfikowano tekst src/cards/registry.json i ruling grupowy [ANK 20231124; LSJ 19970718]. Handler Alvusia nalicza początkowe countery za kontrolowanych Tremere/Gargoyle, dodaje je wyłącznie po wejściu takiego wampira podczas własnej fazy wpływów i oferuje płatne +1 bleed / +1 strength dla kontrolowanego slave Gargoyle w odpowiednich oknach. Dodano event-sourced MinionState.enslavedToClan, tworzenie tokena przez Create Gargoyle (w tym wyszukiwanie Master: Discipline w bibliotece/ręce/ash heap i transfer do 3 krwi po wyszukaniu) oraz zmianę statusu/kontroli przez Reindoctrination. tests/cards/alvusia.test.ts i tests/cards/gargoyle-enslavement.test.ts pokrywają te ścieżki. PARTIAL_FIX pozostaje z powodu Raw Recruit: jego out-of-play capture, usunięcie uwięzionego wampira i późniejsza transformacja w Gargoyle nadal nie są zaimplementowane. Runtime tests i typecheck pending."
   },
   {
     "id": 100042,
@@ -2636,8 +2636,8 @@
   {
     "id": 100440,
     "name": "Create Gargoyle",
-    "status": "PARTIAL_FIX",
-    "evidence": "Tekst KRCG 100440 i ruling [ANK 20190203] (wymóg jednego z klanów Tremere/Tremere antitribu) porównano z handlerem. Create Gargoyle tworzy teraz token-wampira o capacity 2, tej samej sect, basic Visceratika, flight, non-unique, bez możliwości działania w tej turze i z enslavedToClan aktora; wymaga non-sterile vampire Tremere lub Tremere antitribu. tests/cards/gargoyle-enslavement.test.ts pokrywa utworzenie i relację slave. PARTIAL_FIX: optional search hand/library/ash heap for master: Discipline oraz transfer do 3 blood pozostają niezaimplementowane; runtime tests/typecheck pending."
+    "status": "FIXED_TARGETED",
+    "evidence": "Tekst KRCG 100440 i ruling [ANK 20190203] (wymóg jednego z klanów Tremere/Tremere antitribu) porównano z handlerem. Create Gargoyle tworzy token-wampira o capacity 2, tej samej sect, basic Visceratika, flight, non-unique, bez możliwości działania w tej turze i z enslavedToClan aktora; wymaga non-sterile vampire Tremere lub Tremere antitribu. Wykorzystuje współdzielony mechanizm Discipline search w bibliotece/ręce/ash heap, zawsze oferuje odpowiedź find nothing i tasuje bibliotekę po przeszukaniu; po wyniku wyszukiwania oferuje wybór 0..3 blood, ograniczony krwią aktora i wolnym capacity po masterze. tests/cards/gargoyle-enslavement.test.ts obejmuje pozytywne/negatywne ścieżki, wybór z ręki, odrzucenie wyszukiwania, shuffle i transfer. Runtime validation/typecheck pending; status FIXED_TARGETED dotyczy opisanych klauzul, nie każdej możliwej interakcji."
   },
   {
     "id": 100441,

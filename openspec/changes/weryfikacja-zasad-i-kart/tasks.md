@@ -73,7 +73,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.38 100038 Alastor (Political Action) — legal terms, optional equipment half-cost and attached rush/no-diablerie; tests green
 - [x] 3.39 100039 Alia, God's Messenger (Ally) — Gehenna gate, Aus/Obe, rescue and targeted pool tax; tests green
 - [x] 3.40 100040 Alpha Glint (Combat) — combined disciplines, younger-only and superior before-range; tests green
-- [ ] 3.41 100041 Alvusia (Master) — partial: counter logic, influence entry and paid slave-Gargoyle bleed/strength; Create Gargoyle/Reindoctrination now establish and reassign slave status; Raw Recruit and remaining Create Gargoyle clauses still open; runtime validation pending
+- [ ] 3.41 100041 Alvusia (Master) — partial: counter logic, influence entry and paid slave-Gargoyle bleed/strength; Create Gargoyle and Reindoctrination now establish/reassign slave status, including Discipline search and up-to-3 blood transfer; Raw Recruit's out-of-play/transform path remains open; runtime validation pending
 - [ ] 3.42 100042 Amam the Devourer (Ally) — shuffle-on-burn and optional opposing-burn life gain implemented with 4 scenarios; runtime validation pending
 - [ ] 3.43 100043 Amaranth (Combat) — auto: handler + test
 - [ ] 3.44 100044 Ambrosius, The Ferryman (Ally)
@@ -472,7 +472,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.437 100437 Covincraft (Reaction) — auto: handler + test
 - [ ] 3.438 100438 Cracking the Wall (Master)
 - [ ] 3.439 100439 Crawling Chamber (Combat)
-- [ ] 3.440 100440 Create Gargoyle (Action) — partial: creates a 2-capacity non-unique slave Gargoyle with the acting vampire's sect, basic Visceratika and flight; non-sterile Tremere/Tremere antitribu requirement. Master: Discipline search and optional blood transfer remain open; scenario test added, runtime validation pending
+- [ ] 3.440 100440 Create Gargoyle (Action) — implemented, validation pending: non-sterile Tremere/Tremere antitribu requirement; creates 2-capacity non-unique slave Gargoyle with same sect, basic Visceratika and flight, unable to act this turn; optional Master: Discipline search across library/hand/ash heap (including find-nothing shuffle) followed by a choice to move up to 3 blood; tests/cards/gargoyle-enslavement.test.ts covers creation/search/blood. Runtime validation pending
 - [ ] 3.441 100441 Creation Rites (Action) — auto: handler + test
 - [ ] 3.442 100442 Creep Show (Master) — auto: handler + test
 - [ ] 3.443 100443 Creeping Infection (Combat)
