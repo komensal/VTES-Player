@@ -170,6 +170,27 @@ describe("Alvusia (100041)", () => {
     expect(combat?.kind === "combat" ? combat.strengthBonus.acting : 0).toBe(1);
   });
 
+  it("can spend a counter during the resulting combat to increase a combatant's strength", () => {
+    const state = threeSeatGame();
+    addSlaveGargoyle(state, "Alice", "G");
+    addAlvusia(state, "Alice", "alv", 1);
+    const engine = new VtesEngine(state, testRegistry);
+
+    startBleed(engine, "Alice", "G", ["Bob", "Carol"]);
+    runTrace(engine, [
+      ["Alice", "pass"],
+      ["Bob", "block:W"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+
+    const combat = state.frames.find((frame) => frame.kind === "combat");
+    expect(combat?.kind).toBe("combat");
+    engine.choose(option(engine, "ability:Alvusia:alv:strength:G"));
+    const updatedCombat = state.frames.find((frame) => frame.kind === "combat");
+    expect(updatedCombat?.kind === "combat" ? updatedCombat.strengthBonus.acting : 0).toBe(1);
+    expect(state.seats[0]!.permanents.some((p) => p.card.id === "alv")).toBe(false);
+  });
+
   it("carries a blocking Gargoyle's +1 strength into the opposing combat side", () => {
     const state = threeSeatGame();
     const bob = state.seats.find((seat) => seat.id === "Bob")!;

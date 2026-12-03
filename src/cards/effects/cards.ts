@@ -47481,6 +47481,7 @@ const alvusia: CardHandler = {
     const count = getSeat(ops.state, controller).minions.filter(
       (minion) =>
         minion.kind === "vampire" &&
+        minion.controller === controller &&
         (minion.clan === "Tremere" || minion.clan === "Gargoyle"),
     ).length;
     if (count > 0) ops.addCounters(entry.card.id, count);
