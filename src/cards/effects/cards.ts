@@ -47657,7 +47657,7 @@ const reindoctrination: CardHandler = {
         if (capacityOf(target) >= capacityOf(actor)) continue;
         out.push({
           ...option,
-          id: playOptionId(this.name, option.mode, actor.id, target.id, card.id),
+          id: `${option.id}:target:${target.id}`,
           label: `${actor.name}: Reindoctrination — ${target.name}`,
           params: { ...option.params, target: target.id },
         });
@@ -47671,7 +47671,7 @@ const reindoctrination: CardHandler = {
     ops.announceCardAction(play, {
       actionKind: "cardEffect",
       targetMinion: target,
-      stealth: 1,
+      inherentStealth: 1,
     });
   },
   resolveCardAction(af, ops) {
@@ -47682,7 +47682,7 @@ const reindoctrination: CardHandler = {
       !target ||
       actor.kind !== "vampire" ||
       actor.controller !== af.actingSeat ||
-      !actor.clan ||
+      (actor.clan !== "Tremere" && actor.clan !== "Tremere antitribu") ||
       target.kind !== "vampire" ||
       target.clan !== "Gargoyle" ||
       capacityOf(target) >= capacityOf(actor)
