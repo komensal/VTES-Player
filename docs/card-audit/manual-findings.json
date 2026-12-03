@@ -243,13 +243,13 @@
     "id": 100041,
     "name": "Alvusia",
     "status": "PARTIAL_FIX",
-    "evidence": "Porównano tekst src/cards/registry.json (ID 100041) i ruling [ANK 20231124; LSJ 19970718]. Usunięto błędne darmowe modifyBleed/addStrength; dodano seat-level master z licznikiem za kontrolowanych Tremere/Gargoyle, przyrostem wyłącznie po wejściu takiego wampira podczas własnej fazy wpływów, płatnym +1 bleed dla acting slave Gargoyle w bleed action przed Action Resolution oraz +1 strength dla aktora, blokującego lub walczącego Gargoyle. Dodano MinionState.enslavedToClan i blocker strength rider. tests/cards/alvusia.test.ts obejmuje count, phase gate, eligibility, bleed, strength actor/blocker/combat oraz burn na 0. Status pozostaje PARTIAL_FIX: ścieżki tworzenia/zmiany slave status (m.in. Create Gargoyle, Raw Recruit, Reindoctrination) nie są jeszcze podpięte; testy i typecheck nie zostały uruchomione w tym środowisku."
+    "evidence": "Zweryfikowano tekst src/cards/registry.json i ruling grupowy [ANK 20231124; LSJ 19970718]. Handler Alvusia nalicza początkowe countery za kontrolowanych Tremere/Gargoyle, dodaje je wyłącznie po wejściu takiego wampira podczas własnej fazy wpływów i oferuje płatne +1 bleed / +1 strength dla kontrolowanego slave Gargoyle w odpowiednich oknach. Dodano event-sourced MinionState.enslavedToClan, tworzenie tokena przez Create Gargoyle oraz zmianę statusu/kontroli przez Reindoctrination. Scenariusze w tests/cards/alvusia.test.ts i tests/cards/gargoyle-enslavement.test.ts obejmują istniejące i nowe ścieżki. PARTIAL_FIX: Raw Recruit nie jest zaimplementowany, a Create Gargoyle nie wykonuje jeszcze wyszukania Master: Discipline ani transferu do 3 blood. Runtime tests i typecheck pending."
   },
   {
     "id": 100042,
     "name": "Amam the Devourer",
     "status": "FIXED_TARGETED",
-    "evidence": "Amam ma ally.subtype mortal mimo drukowanego mummy; allyTags przenosi także tag mortal. Dodatkowo opposingBurnedGainLife automatycznie emituje zysk life, choć tekst daje wybór. plain-allies-3.test.ts sprawdza shuffle, nie te rozbieżności. Statyczne porównanie tekstu, spec i wyszukanych handlerów, bez nowego testu scenariuszowego. Aktualizacja: poprawiono drukowany podtyp w metadanych i karcie wchodzącej do gry (tests/cards/printed-subtypes.test.ts); wcześniejsze wzmianki o braku tego podtypu są już nieaktualne. Pozostałe wskazane błędy i niezweryfikowane interakcje pozostają otwarte. Błędny tag mortal usunięto; Amam zachowuje prawidłowy mummy."
+    "evidence": "Amam zachowuje drukowany podtyp mummy i tasowanie do biblioteki właściciela po spaleniu. Dodatkowo tekst opposingBurnedGainLife interpretuje CAN gain 1 life jako rzeczywisty ChoiceFrame optional, a nie automatyczny efekt; opcja nie jest oferowana przy pełnym life i ponownie waliduje obecność bearer/life przy odpowiedzi. tests/cards/plain-allies-3.test.ts obejmuje shuffle, accept, decline i full-life (4 scenariusze). Kod i testy dodano; runtime validation/typecheck nie zostały uruchomione w tym środowisku, a inne interakcje pozostają poza tym celowanym ustaleniem."
   },
   {
     "id": 100043,
@@ -2636,8 +2636,8 @@
   {
     "id": 100440,
     "name": "Create Gargoyle",
-    "status": "FIXED_TARGETED",
-    "evidence": "Brak wymogu non-sterile i tworzenia Gargoyle z Dyscypliną, wyszukania master, przekazania krwi i zakazu akcji. Porównano src/cards/registry.json, src/cards/effects/cards.ts i odnośne handlery. Aktualizacja: naprawiono wymaganie nadrukowanej ikony klanu dla wampira zagrywającego kartę (tests/cards/library-clan-icons.test.ts); wcześniejsze wzmianki o jego braku są już nieaktualne. Inne ustalenia powyżej i nieweryfikowane interakcje pozostają otwarte."
+    "status": "PARTIAL_FIX",
+    "evidence": "Tekst KRCG 100440 i ruling [ANK 20190203] (wymóg jednego z klanów Tremere/Tremere antitribu) porównano z handlerem. Create Gargoyle tworzy teraz token-wampira o capacity 2, tej samej sect, basic Visceratika, flight, non-unique, bez możliwości działania w tej turze i z enslavedToClan aktora; wymaga non-sterile vampire Tremere lub Tremere antitribu. tests/cards/gargoyle-enslavement.test.ts pokrywa utworzenie i relację slave. PARTIAL_FIX: optional search hand/library/ash heap for master: Discipline oraz transfer do 3 blood pozostają niezaimplementowane; runtime tests/typecheck pending."
   },
   {
     "id": 100441,
@@ -9320,8 +9320,8 @@
   {
     "id": 101554,
     "name": "Raw Recruit",
-    "status": "FIXED_TARGETED",
-    "evidence": "Action ma tylko stealth zamiast przeniesienia vampire w torpor poza grę i późniejszego tworzenia Gargoyle; brak wymogu slave. Porównano tekst i spec oraz wyszukano osobne implementacje; bez nowego testu odtwarzającego. Aktualizacja: naprawiono wymaganie nadrukowanej ikony klanu dla wampira zagrywającego kartę (tests/cards/library-clan-icons.test.ts); wcześniejsze wzmianki o jego braku są już nieaktualne. Inne ustalenia powyżej i nieweryfikowane interakcje pozostają otwarte."
+    "status": "CODE_DISCREPANCY",
+    "evidence": "Tekst KRCG 101554 i rulings [LSJ 20100221], [LSJ 20100302-2], [LSJ 20011212], [LSJ 20060815] wymagają dwuetapowego efektu: przeniesienia wampira z torporu na kartę poza grą, a następnie usunięcia go z gry przez enslaving vampire i przekształcenia Raw Recruit w Gargoyle z jego capacity/Disciplines/sect oraz nowym slave clan. Obecna implementacja nadal zawiera jedynie bazowy +1 stealth action; brak magazynowania out-of-play miniona, czyszczenia jego attachments i drugiej akcji transformacji. Znana rozbieżność kodu bez nowego testu scenariuszowego; pozostaje otwarta."
   },
   {
     "id": 101555,
@@ -9531,7 +9531,7 @@
     "id": 101589,
     "name": "Reindoctrination",
     "status": "FIXED_TARGETED",
-    "evidence": "Action ma tylko stealth zamiast zmiany enslave, przejęcia i unlock młodszego Gargoyle. Porównano tekst i spec oraz wyszukano osobne implementacje; bez nowego testu odtwarzającego. Aktualizacja: naprawiono wymaganie nadrukowanej ikony klanu dla wampira zagrywającego kartę (tests/cards/library-clan-icons.test.ts); wcześniejsze wzmianki o jego braku są już nieaktualne. Inne ustalenia powyżej i nieweryfikowane interakcje pozostają otwarte."
+    "evidence": "Tekst KRCG 101589 i ruling [ANK 20190203] wymagają jednego z klanów Tremere/Tremere antitribu, wyboru młodszego Gargoyle, zmiany jego slave clan, przejęcia kontroli jeśli trzeba, przeniesienia z torporu do ready region i unlock. Handler dodaje wymagania klanu/wampira, opcję dla każdego legalnego młodszego Gargoyle, directed +1 stealth action, event VampireEnslavementChanged, control transfer, LeftTorpor i MinionUnlocked. tests/cards/gargoyle-enslavement.test.ts obejmuje sukces na torporowanym, kontrolowanym przez przeciwnika Gargoyle oraz negatywne targety równych capacity i nie-Gargoyle. Runtime validation/typecheck pending; pełna poprawność innych interakcji wymaga dalszych testów."
   },
   {
     "id": 101590,
