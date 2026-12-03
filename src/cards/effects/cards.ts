@@ -47651,7 +47651,7 @@ const reindoctrination: CardHandler = {
       .filter((target) => target.kind === "vampire" && target.clan === "Gargoyle");
     const out: LegalOption[] = [];
     for (const option of baseOptions) {
-      if (option.kind !== "playCard") continue;
+      if (option.kind !== "playCard" || option.minion === null) continue;
       const actor = findMinion(ctx.state, option.minion);
       if (!actor || actor.kind !== "vampire" || !actor.clan) continue;
       for (const target of targets) {
