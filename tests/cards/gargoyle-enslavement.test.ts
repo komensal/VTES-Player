@@ -1,7 +1,7 @@
 /** Real creation and reassignment paths for slave Gargoyle vampires. */
 import { describe, expect, it } from "vitest";
 import type { GameState, MinionState } from "../../src/engine/index.ts";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { VtesEngine, capacityOf } from "../../src/engine/index.ts";
 import { makeMinion, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function find(state: GameState, id: string): MinionState | undefined {
@@ -103,7 +103,7 @@ describe("Create Gargoyle (100440): Discipline search and blood transfer", () =>
     runTrace(engine, [["Alice", "choice:Create Gargoyle:created-gargoyle:searchDiscipline:hand:potence-hand"]]);
     const gargoyle = find(state, "created-gargoyle")!;
     expect(gargoyle.attached.some((entry) => entry.card.id === "potence-hand")).toBe(true);
-    expect(gargoyle.capacity).toBe(3);
+    expect(capacityOf(gargoyle)).toBe(3);
     expect(state.seats[0]!.hand.some((card) => card.id === "potence-hand")).toBe(false);
     expect(state.eventLog.some((event) => event.type === "LibraryShuffled" && event.seat === "Alice")).toBe(true);
 
