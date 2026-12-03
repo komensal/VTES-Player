@@ -472,7 +472,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.437 100437 Covincraft (Reaction) — auto: handler + test
 - [ ] 3.438 100438 Cracking the Wall (Master)
 - [ ] 3.439 100439 Crawling Chamber (Combat)
-- [ ] 3.440 100440 Create Gargoyle (Action) — auto: handler + test
+- [ ] 3.440 100440 Create Gargoyle (Action) — partial: creates a 2-capacity non-unique slave Gargoyle with the acting vampire's sect, basic Visceratika and flight; non-sterile Tremere/Tremere antitribu requirement. Master: Discipline search and optional blood transfer remain open; scenario test added, runtime validation pending
 - [ ] 3.441 100441 Creation Rites (Action) — auto: handler + test
 - [ ] 3.442 100442 Creep Show (Master) — auto: handler + test
 - [ ] 3.443 100443 Creeping Infection (Combat)
@@ -1586,7 +1586,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1551 101551 Ravnos Acceptance (Political Action)
 - [ ] 3.1552 101552 Ravnos Cache (Master) — auto: handler + test
 - [ ] 3.1553 101553 Ravnos Carnival (Master) — auto: handler + test
-- [ ] 3.1554 101554 Raw Recruit (Action)
+- [ ] 3.1554 101554 Raw Recruit (Action) — open: two-stage out-of-play vampire storage/conversion, attachment cleanup and slave-clan conversion not implemented
 - [ ] 3.1555 101555 Rayzeel's Song (Action)
 - [ ] 3.1556 101556 Razor Bat (Retainer)
 - [ ] 3.1557 101557 React with Conviction () — auto: handler + test
@@ -1621,7 +1621,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1586 101586 Regenerative Blood (Master)
 - [ ] 3.1587 101587 Regent (Master) — auto: handler + test
 - [ ] 3.1588 101588 Rego Motum (Combat) — auto: handler + test
-- [ ] 3.1589 101589 Reindoctrination (Action)
+- [ ] 3.1589 101589 Reindoctrination (Action) — partial: younger Gargoyle targeting, slave-clan reassignment, control transfer, torpor recovery and unlock; scenario tests added, runtime validation pending
 - [ ] 3.1590 101590 Reinforcements (Political Action)
 - [ ] 3.1591 101591 Reins of Power (Political Action) — auto: handler + test
 - [ ] 3.1592 101592 Rejuvenate ()
