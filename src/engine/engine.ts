@@ -5864,6 +5864,7 @@ export class VtesEngine implements EngineOps {
         if (cf) {
           cf.maneuverCredits.opposing += rider.maneuver;
           cf.pressesCombat.opposing += rider.press;
+          if (rider.strength) cf.strengthBonus.opposing += rider.strength;
           // "If they block, neither combatant strikes the first round."
           if (rider.noStrikeFirstRound) cf.suppressStrikesRound = cf.round;
           // "Strike cards cost the acting minion +1 blood or life during
@@ -8887,6 +8888,7 @@ export class VtesEngine implements EngineOps {
     riders: {
       maneuver?: number;
       press?: number;
+      strength?: number;
       noStrikeFirstRound?: boolean;
       playCostMod?: PlayCostMod;
       prevent?: number;
@@ -8903,6 +8905,7 @@ export class VtesEngine implements EngineOps {
     const cur = af.blockerCombatRiders[minion] ?? { maneuver: 0, press: 0 };
     cur.maneuver += riders.maneuver ?? 0;
     cur.press += riders.press ?? 0;
+    if (riders.strength) cur.strength = (cur.strength ?? 0) + riders.strength;
     if (riders.noStrikeFirstRound) cur.noStrikeFirstRound = true;
     if (riders.prevent) cur.prevent = (cur.prevent ?? 0) + riders.prevent;
     if (riders.noEquipment) cur.noEquipment = true;

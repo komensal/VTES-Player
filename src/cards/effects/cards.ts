@@ -33645,16 +33645,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Alvusia [100041] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // "Put this card in play with 1 counter for each Tremere and Gargoyle
+    // you control." Its dynamic count and the two paid abilities live in
+    // the bespoke handler below; the empty mode must not grant free stats.
     krcgId: 100041,
     name: "Alvusia",
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    permanent: {
+      where: "seat",
+      statics: { burnWhenCountersEmpty: true },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "addStrength", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Ambrosius, The Ferryman [100044] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -47456,6 +47460,151 @@ const hackerspace: CardHandler = {
   },
 };
 
+/** Does this minion have the printed "slave Gargoyle" relationship?
+ *  Its clan is still Gargoyle; enslavedToClan is a distinct relationship. */
+function isAlvusiaSlaveGargoyle(minion: MinionState, controller: SeatId): boolean {
+  return (
+    minion.kind === "vampire" &&
+    minion.controller === controller &&
+    minion.clan === "Gargoyle" &&
+    typeof minion.enslavedToClan === "string" &&
+    minion.enslavedToClan.length > 0
+  );
+}
+
+const alvusiaBase = compileSpec(specByName("Alvusia"));
+const alvusia: CardHandler = {
+  ...alvusiaBase,
+
+  onEnterPlay(entry, owner, ops) {
+    const controller = entry.controller ?? owner.seat;
+    const count = getSeat(ops.state, controller).minions.filter(
+      (minion) =>
+        minion.kind === "vampire" &&
+        (minion.clan === "Tremere" || minion.clan === "Gargoyle"),
+    ).length;
+    if (count > 0) ops.addCounters(entry.card.id, count);
+  },
+
+  onVampireEnteredPlay(entry, owner, vampire, ops, duringInfluence) {
+    const controller = entry.controller ?? owner.seat;
+    if (
+      duringInfluence === true &&
+      vampire.controller === controller &&
+      vampire.kind === "vampire" &&
+      (vampire.clan === "Tremere" || vampire.clan === "Gargoyle")
+    ) {
+      ops.addCounters(entry.card.id, 1);
+    }
+  },
+
+  abilityOptions(entry, owner, ctx) {
+    const out = [...(alvusiaBase.abilityOptions?.(entry, owner, ctx) ?? [])];
+    const controller = entry.controller ?? owner.seat;
+    const action = ctx.action;
+    if (ctx.seat !== controller || !action || (entry.counters ?? 0) <= 0) return out;
+
+    const combatWindow = ctx.window.startsWith("combat.");
+    for (const minion of getSeat(ctx.state, controller).minions) {
+      if (!isAlvusiaSlaveGargoyle(minion, controller)) continue;
+
+      const isActor = action.acting === minion.id;
+      const isBlocker = ctx.blockAttempt?.blocker === minion.id;
+      const isCombatant =
+        ctx.combat !== null &&
+        (ctx.combat.acting === minion.id || ctx.combat.opposing === minion.id);
+
+      // "The ability to increase bleed can only be used during a bleed
+      // action before Action Resolution" [ANK 20231124; LSJ 19970718].
+      if (
+        ctx.window === "action.effects" &&
+        action.actionKind === "bleed" &&
+        isActor
+      ) {
+        out.push({
+          id: `ability:Alvusia:${entry.card.id}:bleed:${minion.id}`,
+          kind: "useAbility",
+          label: `Alvusia: burn 1 counter to give ${minion.name} +1 bleed`,
+          source: entry.card.id,
+          params: { alvusia: "1", grant: "bleed", minion: minion.id },
+        });
+      }
+
+      // Before combat exists, remember the bonus on the action frame so it
+      // is applied only if the acting Gargoyle is blocked, or if the chosen
+      // Gargoyle successfully blocks. Once combat exists, modify its live
+      // combat-long strength directly.
+      if (
+        (ctx.window === "action.effects" && (isActor || isBlocker)) ||
+        (combatWindow && isCombatant)
+      ) {
+        out.push({
+          id: `ability:Alvusia:${entry.card.id}:strength:${minion.id}`,
+          kind: "useAbility",
+          label: `Alvusia: burn 1 counter to give ${minion.name} +1 strength`,
+          source: entry.card.id,
+          params: { alvusia: "1", grant: "strength", minion: minion.id },
+        });
+      }
+    }
+    return out;
+  },
+
+  useAbility(entry, owner, choice, ops) {
+    if (choice.params["alvusia"] !== "1") {
+      alvusiaBase.useAbility?.(entry, owner, choice, ops);
+      return;
+    }
+
+    const controller = entry.controller ?? owner.seat;
+    const minionId = choice.params["minion"];
+    const grant = choice.params["grant"];
+    const minion = minionId ? findMinion(ops.state, minionId) : null;
+    const action = ops.action();
+    if (
+      !action ||
+      !minion ||
+      (entry.counters ?? 0) <= 0 ||
+      !isAlvusiaSlaveGargoyle(minion, controller)
+    ) {
+      return;
+    }
+
+    if (grant === "bleed") {
+      if (action.actionKind !== "bleed" || action.acting !== minion.id) return;
+      ops.addCounters(entry.card.id, -1);
+      ops.emit({
+        type: "BleedAmountModified",
+        actionId: action.actionId,
+        delta: 1,
+        source: "Alvusia",
+        limited: false,
+      });
+      return;
+    }
+
+    if (grant !== "strength") return;
+    const blockAttempt = [...ops.state.frames].reverse().find((frame) => frame.kind === "blockAttempt");
+    const combat = [...ops.state.frames].reverse().find((frame) => frame.kind === "combat");
+    const isCombatant =
+      combat?.kind === "combat" &&
+      (combat.acting === minion.id || combat.opposing === minion.id);
+    const isBlocker =
+      blockAttempt?.kind === "blockAttempt" && blockAttempt.blocker === minion.id;
+    const isActor = action.acting === minion.id;
+    if (!isCombatant && !isBlocker && !isActor) return;
+
+    ops.addCounters(entry.card.id, -1);
+    if (isCombatant) {
+      ops.addCombatStrengthTo(minion.id, 1);
+    } else if (isBlocker) {
+      ops.grantBlockerCombatRider(minion.id, { strength: 1 });
+    } else {
+      ops.grantActorCombatRider({ strength: 1 });
+    }
+  },
+};
+
 /** The convert's as-enter choice must precede state-based contesting. */
 const anarchConvert: CardHandler = {
   ...compileSpec(cryptSpecs.find((s) => s.name === "Anarch Convert (ANY)")!),
@@ -51096,6 +51245,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     mobConnections,
     ashurTablets,
     hackerspace,
+    alvusia,
     eyeOfHazimel,
     cryWolf,
     anarchConvert,

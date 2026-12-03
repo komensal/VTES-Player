@@ -306,6 +306,9 @@ export interface MinionState {
   /** Clan changes in chronological order. Source-less changes are permanent;
    *  card-sourced changes overlay them while that card is in play. */
   clanChanges?: Array<{ clan: string | null; source?: CardInstanceId }>;
+  /** A Gargoyle enslaved to the named clan. Its own clan remains "Gargoyle";
+   *  this is a separate relationship used by cards that name slave Gargoyles. */
+  enslavedToClan?: string;
   /** Blood counters for vampires; life for allies (the rulebook says ally
    *  life IS blood counters from the bank, p. 22). An ally at 0 is burned;
    *  ally life may exceed `capacity` and does not drain off (p. 11). */
@@ -2960,6 +2963,8 @@ export interface ActionFrame {
     {
       maneuver: number;
       press: number;
+      /** "+N strength in the resulting combat" (Alvusia). */
+      strength?: number;
       noStrikeFirstRound?: boolean;
       /** "Strike cards cost the acting minion +1 blood or life during
        *  the resulting combat" (Ensnare a Beast superior) — conditional

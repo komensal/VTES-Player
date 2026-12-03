@@ -566,6 +566,7 @@ export interface EngineOps {
     riders: {
       maneuver?: number;
       press?: number;
+      strength?: number;
       noStrikeFirstRound?: boolean;
       playCostMod?: PlayCostMod;
       prevent?: number;
