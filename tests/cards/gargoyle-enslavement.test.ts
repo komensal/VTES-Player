@@ -53,6 +53,82 @@ describe("Create Gargoyle (100440)", () => {
   });
 });
 
+describe("Create Gargoyle (100440): Discipline search and blood transfer", () => {
+  function toSearch(): { state: GameState; engine: VtesEngine } {
+    const state = threeSeatGame();
+    const actor = find(state, "V1")!;
+    Object.assign(actor, { clan: "Tremere", sect: "sabbat", capacity: 6, blood: 5 });
+    state.seats[0]!.hand.push({ id: "created-gargoyle", name: "Create Gargoyle" });
+    state.seats[0]!.hand.push({ id: "potence-hand", name: "Potence" });
+    state.seats[0]!.library = [
+      { id: "replacement", name: "Conditioning" },
+      { id: "celerity-library", name: "Celerity" },
+    ];
+    state.seats[0]!.ashHeap = [{ id: "dominate-ash", name: "Dominate" }];
+    const engine = new VtesEngine(state, testRegistry);
+    for (let i = 0; i < 30; i++) {
+      const dp = engine.decision();
+      if (!dp) throw new Error("no decision while looking for Create Gargoyle");
+      const play = dp.options.find((option) =>
+        option.kind === "playCard" && option.name === "Create Gargoyle",
+      );
+      if (play) {
+        engine.choose(play.id);
+        break;
+      }
+      const pass = dp.options.find((option) => option.id === "pass");
+      if (!pass) throw new Error(`cannot advance to Create Gargoyle: ${dp.options.map((o) => o.id).join(", ")}`);
+      engine.choose(pass.id);
+    }
+    for (let i = 0; i < 40 && engine.decision()?.window !== "choice"; i++) {
+      const dp = engine.decision();
+      if (!dp) throw new Error("no decision while resolving Create Gargoyle");
+      const pass = dp.options.find((option) => option.id === "pass");
+      if (!pass) throw new Error(`cannot resolve Create Gargoyle: ${dp.options.map((o) => o.id).join(", ")}`);
+      engine.choose(pass.id);
+    }
+    if (engine.decision()?.window !== "choice") throw new Error("Create Gargoyle did not reach the Discipline search");
+    return { state, engine };
+  }
+
+  it("searches library, hand and ash heap for Discipline masters, then offers up to 3 blood after the capacity boost", () => {
+    const { state, engine } = toSearch();
+    const options = engine.decision()!.options.map((option) => option.id);
+    expect(options).toContain("choice:Create Gargoyle:created-gargoyle:searchDiscipline:library:celerity-library");
+    expect(options).toContain("choice:Create Gargoyle:created-gargoyle:searchDiscipline:hand:potence-hand");
+    expect(options).toContain("choice:Create Gargoyle:created-gargoyle:searchDiscipline:ashHeap:dominate-ash");
+    expect(options).toContain("choice:Create Gargoyle:created-gargoyle:searchDiscipline:none");
+    expect(options.some((id) => id.includes("replacement"))).toBe(false);
+
+    runTrace(engine, [["Alice", "choice:Create Gargoyle:created-gargoyle:searchDiscipline:hand:potence-hand"]]);
+    const gargoyle = find(state, "created-gargoyle")!;
+    expect(gargoyle.attached.some((entry) => entry.card.id === "potence-hand")).toBe(true);
+    expect(gargoyle.capacity).toBe(3);
+    expect(state.seats[0]!.hand.some((card) => card.id === "potence-hand")).toBe(false);
+    expect(state.eventLog.some((event) => event.type === "LibraryShuffled" && event.seat === "Alice")).toBe(true);
+
+    const bloodOptions = engine.decision()!.options.map((option) => option.id);
+    expect(bloodOptions).toContain("choice:Create Gargoyle:created-gargoyle:tokenBlood:0");
+    expect(bloodOptions).toContain("choice:Create Gargoyle:created-gargoyle:tokenBlood:3");
+    runTrace(engine, [["Alice", "choice:Create Gargoyle:created-gargoyle:tokenBlood:3"]]);
+    expect(gargoyle.blood).toBe(3);
+    expect(find(state, "V1")!.blood).toBe(2);
+  });
+
+  it("finds nothing without skipping the mandatory library shuffle or the blood question", () => {
+    const { state, engine } = toSearch();
+    runTrace(engine, [["Alice", "choice:Create Gargoyle:created-gargoyle:searchDiscipline:none"]]);
+    expect(state.eventLog.some((event) => event.type === "LibraryShuffled" && event.seat === "Alice")).toBe(true);
+    const options = engine.decision()!.options.map((option) => option.id);
+    expect(options).toContain("choice:Create Gargoyle:created-gargoyle:tokenBlood:0");
+    // Without a capacity-increasing master, the 2-capacity token cannot hold 3.
+    expect(options).not.toContain("choice:Create Gargoyle:created-gargoyle:tokenBlood:3");
+    runTrace(engine, [["Alice", "choice:Create Gargoyle:created-gargoyle:tokenBlood:2"]]);
+    expect(find(state, "created-gargoyle")!.blood).toBe(2);
+    expect(find(state, "V1")!.blood).toBe(3);
+  });
+});
+
 describe("Reindoctrination (101589)", () => {
   it("reassigns slave status, takes control, rescues from torpor and unlocks a younger Gargoyle", () => {
     const state = threeSeatGame();
