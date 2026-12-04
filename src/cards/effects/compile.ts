@@ -3877,7 +3877,8 @@ function compileCombatCard(spec: CardSpec): CardHandler {
       if (ctx.window === "torpor") {
         const torporOptions: LegalOption[] = [];
         for (const mode of spec.modes) {
-          if (!mode.effects.some((effect) => effect.kind === "burnTorporOpponent")) continue;
+          const amaranth = mode.effects.some((effect) => effect.kind === "amaranthInsteadOfTorpor");
+          if (!mode.effects.some((effect) => effect.kind === "burnTorporOpponent") && !amaranth) continue;
           for (const seat of ctx.state.seats) {
             for (const target of seat.minions) {
               if (target.kind !== "vampire" || !target.torporPending) continue;
@@ -3888,6 +3889,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                 !actor || actor.controller !== ctx.seat || actor.kind !== "vampire" ||
                 !isReady(actor) || actor.controller === target.controller
               ) continue;
+              if (amaranth && !canCommitDiablerie(ctx.state, actor)) continue;
               if (actor.blood < costOf(spec, ctx, actor, mode).blood) continue;
               if (!meetsRequirements(actor, spec) || !canPlayMode(actor, mode, spec)) continue;
               torporOptions.push(makeOption(spec, card, actor, mode, { target: target.id }));
@@ -4910,6 +4912,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           }
           case "strikeDodge":
             ops.chooseCardStrike(play, { dodge: true });
+            if (mode.effects.some((effect) => effect.kind === "press")) ops.grantPress(play);
             for (let i = 0; i < (e.riders?.press ?? 0); i++) ops.grantPress(play);
             for (let i = 0; i < (e.riders?.maneuver ?? 0); i++) {
               ops.grantManeuverCredit(play, e.riders?.maneuverOnlyToClose, modeDisciplines(mode));
@@ -5259,6 +5262,18 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               target.torporPending?.other === actor.id && target.controller !== actor.controller
             ) {
               ops.burnMinion(target.id);
+            }
+            break;
+          }
+          case "amaranthInsteadOfTorpor": {
+            const targetId = play.params["target"];
+            const actor = play.minion ? findMinion(ops.state, play.minion) : null;
+            const target = targetId ? findMinion(ops.state, targetId) : null;
+            if (actor && target && canCommitDiablerie(ops.state, actor) &&
+                target.torporPending?.other === actor.id && target.controller !== actor.controller) {
+              // Combat effect, not a successful diablerie ACTION: Rebirth
+              // must not be offered [RTR 20010711].
+              ops.commitDiablerie(actor.id, target.id);
             }
             break;
           }

@@ -124,6 +124,8 @@ describe("Ambush (100046) — enter combat with a LOCKED minion", () => {
     });
     resolve(engine, "Ambush");
     expect(combatLive(state)).toBe(true);
+    const cf = state.frames.find((frame) => frame.kind === "combat");
+    expect(cf?.kind === "combat" && cf.maneuverCredits.acting).toBe(1);
   });
 });
 

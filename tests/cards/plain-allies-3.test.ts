@@ -151,4 +151,46 @@ describe("Amam the Devourer (100042)", () => {
     expect(state.seats[0]!.library.some((c) => c.id === "am")).toBe(true);
     expect((state.seats[0]!.ashHeap ?? []).some((c) => c.id === "am")).toBe(false);
   });
+
+  it("allows its rush and torpor burn in the same turn [LSJ 20100909]", () => {
+    const state = threeSeatGame();
+    allyInPlay(state, "Alice", "am", "Amam the Devourer", 3);
+    Object.assign(find(state, "M")!, { inTorpor: true });
+    const engine = new VtesEngine(state, testRegistry);
+    const burn = ids(engine).find((option) => option.startsWith("act:Amam the Devourer") && option.endsWith(":M"));
+    expect(burn).toBeDefined();
+    expect(ids(engine).some((option) => option.startsWith("act:Amam the Devourer") && option.endsWith(":W"))).toBe(true);
+    engine.choose(burn!);
+    settle(engine, state);
+    expect(find(state, "M")).toBeUndefined();
+    expect(find(state, "am")!.blood).toBe(4);
+    find(state, "am")!.locked = false;
+    const rush = ids(engine).find((option) => option.startsWith("act:Amam the Devourer") && option.endsWith(":W"));
+    expect(rush).toBeDefined();
+  });
+
+  it("can gain 1 life when its opposing minion is burned in combat", () => {
+    const state = threeSeatGame();
+    const amam = allyInPlay(state, "Alice", "am", "Amam the Devourer", 3);
+    amam.blood = 2;
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:am"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(state.frames.some((frame) => frame.kind === "combat")).toBe(true);
+    engine.burnMinion("M");
+    expect(amam.blood).toBe(3);
+  });
+
+  it("does not shuffle when discarded [RTR 20010711]", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.hand.push({ id: "am", name: "Amam the Devourer" });
+    const engine = new VtesEngine(state, testRegistry);
+    engine.discardFromHand("Alice", "am", false);
+    expect(state.seats[0]!.ashHeap?.some((card) => card.id === "am")).toBe(true);
+    expect(state.seats[0]!.library.some((card) => card.id === "am")).toBe(false);
+  });
 });

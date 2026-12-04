@@ -2030,7 +2030,18 @@ export class VtesEngine implements EngineOps {
           continue;
         }
         if (top.step === "C" && cycleQuiescent(top.cycle)) {
-          this.resolveAction(top, true);
+          if (top.reopenBlocks) {
+            top.reopenBlocks = false;
+            const entered = this.applySuccessEffects(top);
+            if (top.pendingSuccessChoices) {
+              top.pendingSuccessChoices.entered = entered;
+              top.pendingSuccessChoices.continued = true;
+            } else {
+              this.finishContinuedAction(top);
+            }
+          } else {
+            this.resolveAction(top, true);
+          }
           continue;
         }
         if (top.step === "blocked") {
@@ -5803,6 +5814,12 @@ export class VtesEngine implements EngineOps {
       this.lockBlockerForBlocking(ba.blocker, af.acting);
       af.blockedBy = ba.blocker;
       af.step = "blocked";
+      if (af.reopenBlocks) {
+        const actor = findMinion(this.state, af.acting);
+        for (const p of [...(actor?.attached ?? [])]) {
+          if (p.statics.burnIfActionBlockedAgain) this.burnPermanent(p.card.id);
+        }
+      }
       // "If this vampire blocks, put this card on the acting minion; you
       // still control it" (Melange) — a seat-level permanent of the blocker,
       // tagged with the actor it sits on.
@@ -5895,6 +5912,10 @@ export class VtesEngine implements EngineOps {
         // Symmetric, and combat-long: "all damage inflicted on vampires
         // during the resulting combat is aggravated" (Dawn Operation).
         if (own.combatAggravated) cf.allDamageAggravated = true;
+        for (const rider of af.combatStrengthRiders ?? []) {
+          if (rider.minion === cf.acting) cf.strengthBonus.acting += rider.amount;
+          else if (rider.minion === cf.opposing) cf.strengthBonus.opposing += rider.amount;
+        }
       }
     } else {
       // A failed attempt does not lock the blocker; back to state A. The
@@ -7789,6 +7810,9 @@ export class VtesEngine implements EngineOps {
     const start = found.entry.statics.startsWithCounters ?? 0;
     if (start > 0 && (found.entry.counters ?? 0) === 0) this.addCounters(cardId, start);
     this.registry[found.entry.card.name]?.onEnterPlay?.(found.entry, found.owner, this);
+    for (const { entry, owner } of this.allEntries()) {
+      this.registry[entry.card.name]?.onAnyEnterPlay?.(entry, owner, { cardId }, this);
+    }
   }
 
   raiseChoice(args: {
@@ -7918,6 +7942,12 @@ export class VtesEngine implements EngineOps {
       name: entry.card.name,
       seat,
     });
+  }
+
+  /** Play a handler-generated option through the normal decision path. */
+  playCardOption(option: LegalOption): void {
+    this.injectedOptions.push(option);
+    this.choose(option.id);
   }
 
   /**
@@ -9680,10 +9710,11 @@ export class VtesEngine implements EngineOps {
     af.afterResolutionDamage.push({ minion, amount, aggravated, ...(optOut ? { optOut } : {}) });
   }
 
-  continueActionAsUnblocked(): void {
+  continueActionAsUnblocked(opts: { reopenBlocks?: boolean } = {}): void {
     const af = this.action();
     if (!af) throw new Error("continueActionAsUnblocked outside an action");
     af.continueUnblocked = true;
+    if (opts.reopenBlocks) af.reopenBlocks = true;
   }
 
   resolveBlockAsUnblocked(): void {
@@ -11892,6 +11923,13 @@ export class VtesEngine implements EngineOps {
     af.continueUnblocked = false;
     af.blockedBy = null;
     this.emit({ type: "ActionContinued", actionId: af.actionId, acting: af.acting });
+    if (af.reopenBlocks) {
+      // Ambulance reopens block declarations instead of resolving now.
+      // Earlier declines stay final [ANK 20190116].
+      af.step = "A";
+      cycleRewind(af.cycle);
+      return;
+    }
     const entered = this.applySuccessEffects(af);
     if (af.pendingSuccessChoices) {
       af.pendingSuccessChoices.entered = entered;
@@ -13142,7 +13180,13 @@ export class VtesEngine implements EngineOps {
         }
       }
     }
-    return options;
+    const disciplineBar = this.action()?.barDisciplines === true;
+    if (!disciplineBar) return options;
+    return options.filter((option) => {
+      if (option.kind !== "playCard") return true;
+      const required = this.registry[option.name]?.requiresDisciplines?.(option.mode, option.params["variant"]) ?? [];
+      return required.length === 0;
+    });
   }
 
   /**
@@ -13549,7 +13593,8 @@ export class VtesEngine implements EngineOps {
   choose(optionId: string): void {
     const dp = this.decision();
     if (!dp) throw new Error("no decision pending");
-    const option = dp.options.find((o) => o.id === optionId);
+    const injected = this.injectedOptions.splice(0);
+    const option = injected.find((o) => o.id === optionId) ?? dp.options.find((o) => o.id === optionId);
     if (!option) {
       throw new Error(
         `illegal option "${optionId}" for ${dp.seat} in ${dp.window}; ` +
@@ -13584,6 +13629,7 @@ export class VtesEngine implements EngineOps {
    * docs/victory-points-design.md §5
    */
   private chooser: SeatId | null = null;
+  private injectedOptions: LegalOption[] = [];
 
   private applyOption(option: LegalOption): void {
     const top = this.top();

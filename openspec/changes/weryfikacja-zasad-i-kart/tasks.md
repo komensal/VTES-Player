@@ -73,13 +73,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.38 100038 Alastor (Political Action) — legal terms, optional equipment half-cost and attached rush/no-diablerie; tests green
 - [x] 3.39 100039 Alia, God's Messenger (Ally) — Gehenna gate, Aus/Obe, rescue and targeted pool tax; tests green
 - [x] 3.40 100040 Alpha Glint (Combat) — combined disciplines, younger-only and superior before-range; tests green
-- [ ] 3.41 100041 Alvusia (Master)
-- [ ] 3.42 100042 Amam the Devourer (Ally) — auto: handler + test
-- [ ] 3.43 100043 Amaranth (Combat) — auto: handler + test
-- [ ] 3.44 100044 Ambrosius, The Ferryman (Ally)
-- [ ] 3.45 100045 Ambulance (Equipment) — auto: handler + test
-- [ ] 3.46 100046 Ambush (Action) — auto: handler + test
-- [ ] 3.47 100047 Amria (Combat) — auto: handler + test
+- [x] 3.41 100041 Alvusia (Master) — Tremere/Gargoyle counters, action bleed/strength and burn-when-empty; tests green
+- [x] 3.42 100042 Amam the Devourer (Ally) — independent rush/burn actions, optional life and burn shuffle; tests green
+- [x] 3.43 100043 Amaranth (Combat) — diablerie replacing torpor with sequencing and eligibility negatives; tests green
+- [x] 3.44 100044 Ambrosius, The Ferryman (Ally) — pathos retrieval/upkeep and non-aggravated immunity; tests green
+- [x] 3.45 100045 Ambulance (Equipment) — continue with renewed blocks and incapacitated imbued burn; tests green
+- [x] 3.46 100046 Ambush (Action) — locked target, unlock fizzle and resulting-combat maneuver; tests green
+- [x] 3.47 100047 Amria (Combat) — close-to-long maneuver and superior dodge with end-only press; tests green
 - [ ] 3.48 100048 Amulet of Temporal Perception (Equipment)
 - [ ] 3.49 100049 Amusement Park Hunting Ground (Master) — auto: handler + test
 - [ ] 3.50 100050 Anachronism (Master) — auto: handler + test

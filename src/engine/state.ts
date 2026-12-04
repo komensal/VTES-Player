@@ -1112,6 +1112,11 @@ export interface PermanentStatics {
   cannotActPolitical?: boolean;
   /** The bearer cannot commit diablerie (Alastor). */
   cannotDiablerie?: boolean;
+  /** Burn this equipment if the continued action is blocked again (Ambulance). */
+  burnIfActionBlockedAgain?: boolean;
+  /** Pathos counters are burned during the controller's unlock phase;
+   *  the retainer is removed from the game at zero (Ambrosius). */
+  pathos?: boolean;
   /** "The bearer gets +N hunt" (Aaron's Feeding Razor) — the BEARER's own
    *  static, as against the `PermanentAura` `hunt`, which radiates onto
    *  other minions ("Sabbat vampires you control get +1 hunt"). Both are
@@ -2794,7 +2799,13 @@ export interface ActionFrame {
    *  which the action's success effects can still be run without
    *  repeating its tail (docs/ledger-closeout.md §11). */
   continueUnblocked?: boolean;
-  /** "Minions who attempt to block this action and fail become locked
+  /** Ambulance: continuation reopens block declarations, preserving prior
+   *  declines. A later successful block burns the equipment. */
+  reopenBlocks?: boolean;
+  /** Cheat the Fates [tem]: the acting vampire cannot play other cards
+   *  requiring any Discipline during this action. */
+  barDisciplines?: boolean;
+  /** Minions who attempt to block this action and fail become locked
    *  before action resolution" (Faceless Night). Set when the card
    *  resolves; every `BlockFailed` from THAT MOMENT appends to
    *  `failedBlockersToLock`, because p. 48 says the card does not lock
@@ -3011,6 +3022,9 @@ export interface ActionFrame {
      *  docs/blocker-riders-design.md §2 */
     noEquipment?: boolean;
   };
+  /** Strength granted to any minion during the combat resulting from this
+   *  action (Alvusia). */
+  combatStrengthRiders?: Array<{ minion: MinionId; amount: number }>;
   /** "This vampire unlocks and attempts to block" (Sense the Savage Way) —
    *  a reaction records the forced block here; the settle loop converts it
    *  into a normal block attempt when control returns to the action. */

@@ -243,13 +243,13 @@
     "id": 100041,
     "name": "Alvusia",
     "status": "FIXED_TARGETED",
-    "evidence": "Master ma modifyBleed i addStrength zamiast unikalnej karty z licznikami, ich wydawaniem i odnawianiem. Tekst: src/cards/registry.json, ID 100041; implementacja: src/cards/effects/cards.ts. Aktualizacja: przekazano drukowaną cechę Unique do efektywnego handlera i wspólnej obsługi duplikatów/kontestowania (tests/cards/printed-unique-cards.test.ts). Wcześniejsze twierdzenie o braku tej cechy jest nieaktualne; test indywidualny sprawdza metadane, nie komplet efektów karty. Pozostałe wcześniej opisane problemy lub nierozstrzygnięcia nadal są otwarte."
+    "evidence": "Dodano unique counter store: start za każdego Tremere/Gargoyle, +1 bleed tylko przed action resolution [ANK 20231124] [LSJ 19970718], +1 strength przenoszone na resulting combat, counter przy wejściu Tremere/Gargoyle w influence oraz burn-when-empty. tests/cards/alvusia.test.ts (4/4) i powiązane blood stores 23/23 przechodzą."
   },
   {
     "id": 100042,
     "name": "Amam the Devourer",
     "status": "FIXED_TARGETED",
-    "evidence": "Amam ma ally.subtype mortal mimo drukowanego mummy; allyTags przenosi także tag mortal. Dodatkowo opposingBurnedGainLife automatycznie emituje zysk life, choć tekst daje wybór. plain-allies-3.test.ts sprawdza shuffle, nie te rozbieżności. Statyczne porównanie tekstu, spec i wyszukanych handlerów, bez nowego testu scenariuszowego. Aktualizacja: poprawiono drukowany podtyp w metadanych i karcie wchodzącej do gry (tests/cards/printed-subtypes.test.ts); wcześniejsze wzmianki o braku tego podtypu są już nieaktualne. Pozostałe wskazane błędy i niezweryfikowane interakcje pozostają otwarte. Błędny tag mortal usunięto; Amam zachowuje prawidłowy mummy."
+    "evidence": "Rush i burn torpor są niezależne i po odblokowaniu dostępne w tej samej turze [LSJ 20100909]. opposingBurnedGainLife daje korzystny +1 life tylko przy realnym opposing burn w combat i nie wymusza wyboru. Burn shuffle zachowuje MinionBurned [ANK 20200813], discard nie tasuje [RTR 20010711]. tests/cards/plain-allies-3.test.ts (10/10) oraz mummies/subtypes 144/144 przechodzą; subtype mummy zachowany bez mortal."
   },
   {
     "id": 100043,

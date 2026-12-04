@@ -20856,7 +20856,7 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "basic",
         discipline: "chi",
-        usable: ["onlyAtLongRange"],
+        usable: ["onlyAtCloseRange"],
         effects: [{ kind: "maneuver" }],
       },
       {
@@ -21200,12 +21200,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Amulet of Temporal Perception [100048] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Amulet of Temporal Perception [100048] — unique equipment whose copy
+    // once per turn supplies basic Temporis for 1 blood.
     krcgId: 100048,
     name: "Amulet of Temporal Perception",
     cardType: "equipment",
     bloodCost: 0,
     unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [] },
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [] }
@@ -27660,8 +27662,9 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 3,
     usable: [],
     modes: [
-      { level: "basic", discipline: "tem", effects: [{ kind: "modifyBleed", amount: 2, limited: true }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyBleed", amount: 2, limited: true }] }
+      { level: "basic", discipline: "tem", effects: [{ kind: "actionBleed", bonus: 0 }] },
+      { level: "basic", discipline: "pre", effects: [{ kind: "actionBleed", bonus: 2 }] },
+      { level: "superior", discipline: "tem", effects: [{ kind: "actionBleed", bonus: 0 }, { kind: "unlockActor" }] }
     ],
   },
   {
@@ -33645,41 +33648,52 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Alvusia [100041] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Alvusia [100041] — unique Tremere/Gargoyle counter store with
+    // action-scoped bleed/strength payouts and burn-when-empty.
     krcgId: 100041,
     name: "Alvusia",
     cardType: "master",
     bloodCost: 0,
     unique: true,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "addStrength", amount: 1 }] }
-    ],
-  },
-  {
-    // Ambrosius, The Ferryman [100044] — fala 49 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 100044,
-    name: "Ambrosius, The Ferryman",
-    cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 0 },
-    bloodCost: 0,
-    poolCost: 3,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["Alvusia"] },
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [] }
     ],
   },
   {
-    // Ambulance [100045] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Ambrosius, The Ferryman [100044] — wraith who retrieves a retainer
+    // with 3 pathos counters and is immune to non-aggravated damage.
+    krcgId: 100044,
+    name: "Ambrosius, The Ferryman",
+    cardType: "ally",
+    ally: { life: 2, strength: 1, bleed: 0, subtype: "wraith" },
+    bloodCost: 0,
+    poolCost: 3,
+    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["wraith"] },
+    usable: [],
+    modes: [
+      { level: "basic", discipline: null, effects: [] }
+    ],
+  },
+  {
+    // Ambulance [100045] — vehicle that continues a blocked action with a
+    // renewed block window and burns if blocked again.
     krcgId: 100045,
     name: "Ambulance",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: {
+      where: "bearer",
+      statics: { burnIfActionBlockedAgain: true },
+      tags: ["vehicle"],
+      exclusiveKey: "vehicle",
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] }
     ],
   },
   {
@@ -40836,6 +40850,250 @@ function alastorTargets(state: GameState): MinionState[] {
     .filter((minion) => minion.kind === "vampire" && minion.sect === "camarilla" && isReady(minion) &&
       !minion.attached.some((entry) => entry.card.name === "Alastor"));
 }
+
+const cheatTheFates: CardHandler = {
+  ...compileSpec(specByName("Cheat the Fates")),
+  resolve(play, ops) {
+    ops.announceCardAction(play, { actionKind: "bleed" });
+    const af = ops.action();
+    if (!af) return;
+    for (const minion of ops.state.seats.flatMap((seat) => seat.minions)) {
+      if (disciplinesOf(minion).tem === undefined && !af.blockRestrictions.cannotBlock.includes(minion.id)) {
+        af.blockRestrictions.cannotBlock.push(minion.id);
+      }
+    }
+    if (play.mode === "basic") af.barDisciplines = true;
+  },
+};
+
+function amuletBasicOptions(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, ctx: PlayContext): LegalOption[] {
+  if (entry.usedThisTurn || owner.minion === null) return [];
+  const bearer = findMinion(ctx.state, owner.minion);
+  if (!bearer || bearer.blood < 1) return [];
+  const asIfTemporis = { ...bearer, disciplines: { ...bearer.disciplines, tem: "basic" as const } };
+  const stateWithTemporis: GameState = {
+    ...ctx.state,
+    seats: ctx.state.seats.map((seat) => ({
+      ...seat,
+      minions: seat.minions.map((minion) => minion.id === bearer.id ? asIfTemporis : minion),
+    })),
+  };
+  const optionCtx: PlayContext = { ...ctx, state: stateWithTemporis };
+  const out: LegalOption[] = [];
+  for (const card of getSeat(ctx.state, owner.seat).hand) {
+    const handler = ctx.registry[card.name];
+    if (!handler?.options) continue;
+    if (!(handler.modesPlayableBy?.(asIfTemporis, false) ?? []).includes("basic")) continue;
+    for (const option of handler.options(card, optionCtx) ?? []) {
+      if (option.kind !== "playCard" || option.mode !== "basic") continue;
+      const required = handler.requiresDisciplines?.(option.mode, option.params["variant"]) ?? [];
+      if (required.includes("tem")) out.push(option);
+    }
+  }
+  return out;
+}
+
+const amuletOfTemporalPerception: CardHandler = {
+  ...compileSpec(specByName("Amulet of Temporal Perception")),
+  abilityOptions(entry, owner, ctx) {
+    return amuletBasicOptions(entry, owner, ctx).map((option, index) => ({
+      id: `ability:Amulet of Temporal Perception:${entry.card.id}:${index}`,
+      kind: "useAbility" as const,
+      label: `${option.label} (Amulet: 1 blood, basic Temporis)`,
+      source: entry.card.id,
+      params: { index: String(index), window: ctx.window },
+    }));
+  },
+  useAbility(entry, owner, choice, ops) {
+    const options = amuletBasicOptions(entry, owner, {
+      state: ops.state,
+      seat: owner.seat,
+      turnSeat: ops.state.frames.find((frame) => frame.kind === "turn")?.seat ?? owner.seat,
+      window: choice.params["window"] as PlayContext["window"],
+      action: ops.action(),
+      blockAttempt: ops.state.frames.find((frame) => frame.kind === "blockAttempt") ?? null,
+      inBlockAttempt: ops.state.frames.some((frame) => frame.kind === "blockAttempt"),
+      combat: ops.state.frames.find((frame) => frame.kind === "combat") ?? null,
+      pendingCard: ops.state.frames.find((frame) => frame.kind === "cardPlay") ?? null,
+      referendum: ops.state.frames.find((frame) => frame.kind === "referendum") ?? null,
+      registry: ops.registry,
+    });
+    const option = options[Number(choice.params["index"] ?? "-1")];
+    if (!option) return;
+    entry.usedThisTurn = true;
+    ops.emit({ type: "BloodBurned", minion: owner.minion!, amount: 1 });
+    ops.playCardOption(option);
+  },
+};
+
+const ambulance: CardHandler = {
+  ...compileSpec(specByName("Ambulance")),
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "action.afterResolution" || owner.minion === null || entry.locked) return [];
+    const af = ctx.action;
+    if (!af || af.acting !== owner.minion || af.blockedBy === null) return [];
+    // An action card continues only from its ash heap to limbo [LSJ 20070808-1].
+    if (af.card && !(getSeat(ctx.state, af.actingSeat).ashHeap ?? [])
+      .some((card) => card.id === af.card!.instance.id)) return [];
+    return [{
+      id: `ability:Ambulance:${entry.card.id}:continue`,
+      kind: "useAbility",
+      label: "Ambulance: lock to continue the action as if unblocked",
+      source: entry.card.id,
+      params: {},
+    }];
+  },
+  useAbility(entry, _owner, _choice, ops) {
+    ops.lockPermanent(entry.card.id);
+    ops.continueActionAsUnblocked({ reopenBlocks: true });
+  },
+  actionOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.minion" || ctx.seat !== owner.seat || owner.minion === null || entry.locked) return [];
+    const actor = findMinion(ctx.state, owner.minion);
+    if (!actor || !canAct(actor)) return [];
+    return ctx.state.seats.flatMap((seat) => seat.minions)
+      .filter((target) => target.imbued === true && target.incapacitated === true)
+      .map((target) => ({
+        id: `act:Ambulance:${entry.card.id}:burn:${target.id}`,
+        kind: "useEntryAction" as const,
+        label: `${actor.name}: burn ${target.name} (+1 stealth)`,
+        source: entry.card.id,
+        minion: actor.id,
+        params: { target: target.id },
+      }));
+  },
+  useActionOption(entry, _owner, choice, ops) {
+    const target = choice.params["target"];
+    if (!target) throw new Error("Ambulance: no imbued target");
+    ops.announceEntryAction(entry, choice.minion, {
+      targetMinion: target,
+      stealth: 1,
+      effect: { key: "burnImbued" },
+    });
+  },
+  resolveGrantedAction(_entry, af, ops) {
+    if (af.grantedEffect?.key !== "burnImbued" || !af.targetMinion) return;
+    const target = findMinion(ops.state, af.targetMinion);
+    if (target?.imbued === true && target.incapacitated === true) ops.burnMinion(target.id);
+  },
+};
+
+const ambrosius: CardHandler = {
+  ...compileSpec(specByName("Ambrosius, The Ferryman")),
+  incomingDamageReduction: (_victim, pd) => pd.aggravated || pd.amount <= 0 ? 0 : pd.amount,
+  actionOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.minion" || ctx.seat !== owner.seat || owner.minion === null) return [];
+    const actor = findMinion(ctx.state, owner.minion);
+    if (!actor || !canAct(actor)) return [];
+    const seat = getSeat(ctx.state, owner.seat);
+    const retainers = (seat.ashHeap ?? []).filter((card) => ctx.registry[card.name]?.isRetainer);
+    const vampires = seat.minions.filter((minion) => minion.kind === "vampire" && isReady(minion));
+    return retainers.flatMap((retainer) => vampires.map((target) => ({
+      id: `act:Ambrosius, The Ferryman:${entry.card.id}:retrieve:${retainer.id}:${target.id}`,
+      kind: "useEntryAction" as const,
+      label: `${actor.name}: retrieve ${retainer.name} on ${target.name} with 3 pathos`,
+      source: entry.card.id,
+      minion: actor.id,
+      params: { target: target.id, retainer: retainer.id },
+    })));
+  },
+  useActionOption(entry, _owner, choice, ops) {
+    const target = choice.params["target"];
+    const retainer = choice.params["retainer"];
+    if (!target || !retainer) throw new Error("Ambrosius: no target or retainer");
+    ops.announceEntryAction(entry, choice.minion, {
+      targetMinion: target,
+      effect: { key: "retrieve", params: { retainer } },
+    });
+  },
+  resolveGrantedAction(_entry, af, ops) {
+    if (af.grantedEffect?.key !== "retrieve" || !af.targetMinion) return;
+    const target = findMinion(ops.state, af.targetMinion);
+    const retainerId = af.grantedEffect.params["retainer"];
+    if (!target || !isReady(target) || !retainerId) return;
+    const card = getSeat(ops.state, af.actingSeat).ashHeap?.find((candidate) => candidate.id === retainerId);
+    if (!card) return;
+    ops.attachFromZone({ seat: af.actingSeat, cardId: retainerId, zone: "ashHeap", attachTo: target.id });
+    const entry = target.attached.find((candidate) => candidate.card.id === retainerId);
+    if (!entry) return;
+    const basic = ops.registry[card.name]?.permanentEntry?.("basic");
+    if (basic) {
+      entry.statics = basic.statics;
+      entry.tags = [...basic.tags];
+    }
+    entry.statics.pathos = true;
+    ops.addCounters(retainerId, 3);
+  },
+};
+
+function isSlaveGargoyle(m: MinionState): boolean {
+  return m.clan === "Gargoyle" || m.name === "Gargoyle Slave";
+}
+
+const alvusia: CardHandler = {
+  ...compileSpec(specByName("Alvusia")),
+  resolve(play, ops) {
+    const counters = getSeat(ops.state, play.seat).minions.filter((m) =>
+      m.clan === "Tremere" || isSlaveGargoyle(m)).length;
+    ops.putPermanentInPlay({
+      card: play.card,
+      seat: play.seat,
+      attachTo: null,
+      statics: {},
+      tags: ["Alvusia"],
+      counters,
+    });
+    if (counters === 0) ops.burnPermanent(play.card.id);
+  },
+  onAnyEnterPlay(entry, owner, info, ops) {
+    const tf = ops.state.frames.find((frame) => frame.kind === "turn");
+    if (tf?.kind !== "turn" || tf.phase !== "influence" || tf.seat !== owner.seat) return;
+    if (info.cardId === entry.card.id) return;
+    const minion = findMinion(ops.state, info.cardId);
+    if (minion && (minion.clan === "Tremere" || isSlaveGargoyle(minion))) {
+      ops.addCounters(entry.card.id, 1);
+    }
+  },
+  onCountersChanged(entry, ops) {
+    if ((entry.counters ?? 0) <= 0) ops.burnPermanent(entry.card.id);
+  },
+  abilityOptions(entry, owner, ctx) {
+    if (!ctx.action || ctx.seat !== owner.seat || (entry.counters ?? 0) <= 0 ||
+        ctx.action.step === "afterResolution") return [];
+    const options: LegalOption[] = [];
+    for (const minion of getSeat(ctx.state, owner.seat).minions) {
+      if (!isSlaveGargoyle(minion)) continue;
+      if (ctx.action.actionKind === "bleed") {
+        options.push({
+          id: `ability:Alvusia:${entry.card.id}:bleed:${minion.id}`,
+          kind: "useAbility",
+          label: `Alvusia: burn 1 counter for ${minion.name} +1 bleed`,
+          source: entry.card.id,
+          params: { do: "bleed", target: minion.id },
+        });
+      }
+      options.push({
+        id: `ability:Alvusia:${entry.card.id}:strength:${minion.id}`,
+        kind: "useAbility",
+        label: `Alvusia: burn 1 counter for ${minion.name} +1 strength`,
+        source: entry.card.id,
+        params: { do: "strength", target: minion.id },
+      });
+    }
+    return options;
+  },
+  useAbility(entry, _owner, choice, ops) {
+    const target = choice.params["target"];
+    const af = ops.action();
+    if (!target || !af) return;
+    ops.removeCounters(entry.card.id, 1);
+    if (choice.params["do"] === "bleed") {
+      ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: 1, source: "Alvusia", limited: false });
+    } else {
+      (af.combatStrengthRiders ??= []).push({ minion: target, amount: 1 });
+    }
+  },
+};
 
 const aliaBase = compileSpec(specByName("Alia, God's Messenger"));
 
@@ -50934,6 +51192,23 @@ export function buildHandlerRegistry(): HandlerRegistry {
   for (const spec of cryptSpecs) {
     registry[spec.name] = compileSpec(spec);
   }
+  // Ambrosius's pathos counters are a retainer-scoped upkeep, independent
+  // of which card the retainer is. Preserve each card's own hooks.
+  for (const handler of Object.values(registry)) {
+    const priorUnlock = handler.onControllerUnlock?.bind(handler);
+    handler.onControllerUnlock = (entry, owner, ops) => {
+      priorUnlock?.(entry, owner, ops);
+      if (!entry.statics.pathos) return;
+      ops.removeCounters(entry.card.id, 1);
+    };
+    const priorCounters = handler.onCountersChanged?.bind(handler);
+    handler.onCountersChanged = (entry, ops) => {
+      priorCounters?.(entry, ops);
+      if (entry.statics.pathos && (entry.counters ?? 0) <= 0) {
+        ops.emit({ type: "PermanentBurned", cardId: entry.card.id, name: entry.card.name, removed: true });
+      }
+    };
+  }
   // Damage-taking abilities of minion cards. Added to the COMPILED handlers,
   // not as bespoke overlays: an overlay rebuilt from the raw spec would drop
   // the printed clan requirement (Nephandus, caught by library-clan-icons).
@@ -50951,6 +51226,8 @@ export function buildHandlerRegistry(): HandlerRegistry {
     // "Tye Cooper is immune to non-aggravated damage." Aggravated damage
     // still lands, so the whole non-aggravated packet is taken off.
     "Tye Cooper": (_victim, pd) => (pd.aggravated || pd.amount <= 0 ? 0 : pd.amount),
+    // Ambrosius is immune too, including unpreventable environmental damage.
+    "Ambrosius, The Ferryman": (_victim, pd) => (pd.aggravated || pd.amount <= 0 ? 0 : pd.amount),
   };
   for (const [name, reduce] of Object.entries(incomingDamage)) {
     registry[name]!.incomingDamageReduction = reduce;
@@ -51008,6 +51285,11 @@ export function buildHandlerRegistry(): HandlerRegistry {
     ahrimaneProtectorate,
     akunanseKholo,
     alsArmyApparatus,
+    cheatTheFates,
+    amuletOfTemporalPerception,
+    ambulance,
+    ambrosius,
+    alvusia,
     alia,
     alastor,
     aggressiveTactics,
