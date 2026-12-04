@@ -9,8 +9,8 @@ scenario test (positive + negative) is green. Library waves close with
 
 ## 1. Rules verification setup
 
-- [ ] 1.1 Inventory all VTES game rules from the official rulebook (combat, blocking, referendums, actions, unlock, victory points, etc.) and list them with rulebook section citations. Verification: inventory document exists with section citations for every rule group. (see `rules-inventory.md`)
-- [ ] 1.2 Map each rule to its engine implementation in `src/engine/` or document it as out of scope. Verification: mapping table exists with engine location or exclusion reason per rule. (see `rules-inventory.md`)
+- [ ] 1.1 Inventory all VTES game rules from the official rulebook (combat, blocking, referendums, actions, unlock, victory points, etc.) and list them with rulebook section citations. Verification: inventory document exists with section citations for every rule group.
+- [ ] 1.2 Map each rule to its engine implementation in `src/engine/` or document it as out of scope. Verification: mapping table exists with engine location or exclusion reason per rule.
 - [ ] 1.3 Add scenario tests in `tests/engine/` for each verified rule that lacks one. Verification: `npm test` passes for new rule tests.
 - [ ] 1.4 Collect all VTES rulebooks from VEKN.net (all editions, all rulebook PDFs). Verification: list of rulebook files with URLs and dates stored in `docs/rules-reference/`.
 - [ ] 1.5 Collect all rulings players have asked about on usenet.krcg.org (all rulings threads, LSJ, RTR, PIB, ANK, etc.). Verification: list of ruling IDs with sources stored in `docs/rules-reference/`.
@@ -21,11 +21,9 @@ scenario test (positive + negative) is green. Library waves close with
 
 ## 2. Library card verification — wave 1 (Aim group)
 
-Shared mechanic: `aimRider` (keyword `aim`, pay-to-cancel by discarding combat cards). Closeout: `cards:registry` 0 partial, version 0.11.86→0.11.87, docs regenerated. Full mapping in `wave-1-verification.md`.
-
-- [ ] 2.1 Target Hand (101938) — aimRider strengthPenalty 1 + destroyWeapon; cancel discard 2. Verified vs printed text; test in `tests/cards/aim.test.ts` green.
-- [ ] 2.2 Target Head (101939) — aimRider strikeDamage +2 + barPress + barAdditionalStrikes + setRangeNextRound; cancel discard 1. Verified; test green.
-- [ ] 2.3 Target Leg (101940) — aimRider moveDisciplines [obf, tha, flight]; cancel discard 2. Verified; test green.
+- [ ] 2.1 Target Hand (101938)
+- [ ] 2.2 Target Head (101939)
+- [ ] 2.3 Target Leg (101940)
 
 ## 3. Library card verification — ALL library cards from `data/vtes-raw.json` (each its own checkbox)
 
@@ -33,257 +31,257 @@ This section covers **every library card in `data/vtes-raw.json`** (Master, Acti
 
 For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.krcg.org rulings), compare to handler in `src/cards/effects/cards.ts`. **If a discrepancy or missing effect is found, repair the handler immediately in the same step and add scenario tests (positive + negative) — do not defer fixes to a later wave.** Then tick the card. Close each wave of 3–6 cards with `cards:registry`, version bump, and docs.
 
-- [ ] 3.1 100001 .44 Magnum (Equipment) — bespoke magnum44 (strike 2R + maneuver); tests green
-- [ ] 3.2 100002 419 Operation (Action) — actionStealth + putInPlayOnSuccess + overlay pool store/prey burn-Edge; tests green
-- [ ] 3.3 100003 Aaron's Feeding Razor (Equipment) — permanent hunt:1, unique; tests green
-- [ ] 3.4 100004 Abactor (Action) — actionStealth + actionHunt:5 (+4) + bloodHuntAfterSuccess; tests green
-- [ ] 3.5 100005 Abandoning the Flesh (Combat/Reaction) — auto: handler + test
-- [ ] 3.6 100006 Abbot (Action) — actionStealth + attachSelf unlockActor + conditional intercept directedAtController; tests green
-- [ ] 3.7 100007 Abjure () — auto: handler + test
-- [ ] 3.8 100008 Ablative Skin (Action) — auto: handler + test
-- [ ] 3.9 100009 Abombwe (Master) — auto: handler + test
-- [ ] 3.10 100010 Abomination (Action) — auto: handler + test
+- [ ] 3.1 100001 .44 Magnum (Equipment)
+- [ ] 3.2 100002 419 Operation (Action)
+- [ ] 3.3 100003 Aaron's Feeding Razor (Equipment)
+- [ ] 3.4 100004 Abactor (Action)
+- [ ] 3.5 100005 Abandoning the Flesh (Combat/Reaction)
+- [ ] 3.6 100006 Abbot (Action)
+- [ ] 3.7 100007 Abjure ()
+- [ ] 3.8 100008 Ablative Skin (Action)
+- [ ] 3.9 100009 Abombwe (Master)
+- [ ] 3.10 100010 Abomination (Action)
 - [ ] 3.11 100011 Absimiliard's Army (Event)
-- [ ] 3.12 100012 Absolution of the Diabolist (Master) — auto: handler + test
-- [ ] 3.13 100013 Absorb the Mind (Combat) — auto: handler + test
-- [ ] 3.14 100014 Abyssal Hunter (Ally) — auto: handler + test
-- [ ] 3.15 100015 Academic Hunting Ground (Master) — auto: handler + test
-- [ ] 3.16 100016 Acheron Vortex (Action Modifier) — auto: handler + test
-- [ ] 3.17 100017 Achilles' Heel (Master) — circle/torpor bleed and Ⓓ burn; tests green
-- [ ] 3.18 100018 Aching Beauty (Master) — cumulative blocked pool toll, including Change of Target ruling; tests green
-- [ ] 3.19 100019 Acquired Ventrue Assets (Master) — Giovanni blood store, master-phase transfer and non-Ventrue Ⓓ burn; tests green
-- [ ] 3.20 100020 Acrobatics (Combat) — basic/limited and superior dodge verified; tests green
-- [ ] 3.21 100021 Adaptability (Combat) — aggravated conversion/prevention and empty-damage ruling verified; tests green
-- [ ] 3.22 100022 Adhocracy (Action Modifier) — separate ani/chi/pot modes and auto-pass ruling; tests green
-- [ ] 3.23 100023 The Admonitions (Master) — lock draw/discard and counter-clockwise discard-phase control; tests green
-- [ ] 3.24 100024 Agate Talisman (Equipment) — capacity-gated equip/vote, pre-vote lock and one-per-vampire; tests green
-- [ ] 3.25 100025 Agent of Power (Master) — discipline, discard burn and all placeholder/Dual Form/trifle rulings; tests green
-- [ ] 3.26 100026 Aggressive Tactics (Master) — chosen-seat hand-size penalty and vampire Ⓓ burn; tests green
-- [ ] 3.27 100027 Ahriman's Demesne (Combat) — round/range gates and superior torpor-to-burn replacement; tests green
-- [ ] 3.28 100028 Ahrimane Protectorate (Action) — permanent action, paid unlock and both burn abilities; tests green
-- [ ] 3.29 100029 Aid from Bats (Combat) — ranged strike/maneuver and current-round press rulings verified; tests green
-- [ ] 3.30 100030 The Ailing Spirit (Action) — dom/obe bleed modes and superior temporary control with oust ruling; tests green
-- [ ] 3.31 100031 Aire of Elation (Action Modifier) — basic/superior Toreador bonus and limited/bleed gates verified; tests green
-- [ ] 3.32 100032 AK-47 (Equipment) — gun strike/maneuver and committed limited additional strike verified; tests green
-- [ ] 3.33 100033 Akhenaten, The Sun Pharaoh (Ally) — Necromancy/independent, aggravated, burn/shuffle and ally rulings; tests green
-- [ ] 3.34 100034 Akunanse Kholo (Action Modifier/Reaction) — referendum title and automatic oldest-bearer movement; tests green
-- [ ] 3.35 100035 Al's Army Apparatus (Master) — Brujah weapon search to hand with lock/shuffle; tests green
-- [ ] 3.36 100036 Alacrity (Action Modifier) — basic/superior stealth and first-round blocked-action maneuver; tests green
-- [ ] 3.37 100037 Alamut (Master) — bleed counters and polling X votes with negative cases; tests green
-- [ ] 3.38 100038 Alastor (Political Action) — legal terms, optional equipment half-cost and attached rush/no-diablerie; tests green
-- [ ] 3.39 100039 Alia, God's Messenger (Ally) — Gehenna gate, Aus/Obe, rescue and targeted pool tax; tests green
-- [ ] 3.40 100040 Alpha Glint (Combat) — combined disciplines, younger-only and superior before-range; tests green
-- [ ] 3.41 100041 Alvusia (Master) — Tremere/Gargoyle counters, action bleed/strength and burn-when-empty; tests green
-- [ ] 3.42 100042 Amam the Devourer (Ally) — independent rush/burn actions, optional life and burn shuffle; tests green
-- [ ] 3.43 100043 Amaranth (Combat) — diablerie replacing torpor with sequencing and eligibility negatives; tests green
-- [ ] 3.44 100044 Ambrosius, The Ferryman (Ally) — pathos retrieval/upkeep and non-aggravated immunity; tests green
-- [ ] 3.45 100045 Ambulance (Equipment) — continue with renewed blocks and incapacitated imbued burn; tests green
-- [ ] 3.46 100046 Ambush (Action) — locked target, unlock fizzle and resulting-combat maneuver; tests green
-- [ ] 3.47 100047 Amria (Combat) — close-to-long maneuver and superior dodge with end-only press; tests green
+- [ ] 3.12 100012 Absolution of the Diabolist (Master)
+- [ ] 3.13 100013 Absorb the Mind (Combat)
+- [ ] 3.14 100014 Abyssal Hunter (Ally)
+- [ ] 3.15 100015 Academic Hunting Ground (Master)
+- [ ] 3.16 100016 Acheron Vortex (Action Modifier)
+- [ ] 3.17 100017 Achilles' Heel (Master)
+- [ ] 3.18 100018 Aching Beauty (Master)
+- [ ] 3.19 100019 Acquired Ventrue Assets (Master)
+- [ ] 3.20 100020 Acrobatics (Combat)
+- [ ] 3.21 100021 Adaptability (Combat)
+- [ ] 3.22 100022 Adhocracy (Action Modifier)
+- [ ] 3.23 100023 The Admonitions (Master)
+- [ ] 3.24 100024 Agate Talisman (Equipment)
+- [ ] 3.25 100025 Agent of Power (Master)
+- [ ] 3.26 100026 Aggressive Tactics (Master)
+- [ ] 3.27 100027 Ahriman's Demesne (Combat)
+- [ ] 3.28 100028 Ahrimane Protectorate (Action)
+- [ ] 3.29 100029 Aid from Bats (Combat)
+- [ ] 3.30 100030 The Ailing Spirit (Action)
+- [ ] 3.31 100031 Aire of Elation (Action Modifier)
+- [ ] 3.32 100032 AK-47 (Equipment)
+- [ ] 3.33 100033 Akhenaten, The Sun Pharaoh (Ally)
+- [ ] 3.34 100034 Akunanse Kholo (Action Modifier/Reaction)
+- [ ] 3.35 100035 Al's Army Apparatus (Master)
+- [ ] 3.36 100036 Alacrity (Action Modifier)
+- [ ] 3.37 100037 Alamut (Master)
+- [ ] 3.38 100038 Alastor (Political Action)
+- [ ] 3.39 100039 Alia, God's Messenger (Ally)
+- [ ] 3.40 100040 Alpha Glint (Combat)
+- [ ] 3.41 100041 Alvusia (Master)
+- [ ] 3.42 100042 Amam the Devourer (Ally)
+- [ ] 3.43 100043 Amaranth (Combat)
+- [ ] 3.44 100044 Ambrosius, The Ferryman (Ally)
+- [ ] 3.45 100045 Ambulance (Equipment)
+- [ ] 3.46 100046 Ambush (Action)
+- [ ] 3.47 100047 Amria (Combat)
 - [ ] 3.48 100048 Amulet of Temporal Perception (Equipment)
-- [ ] 3.49 100049 Amusement Park Hunting Ground (Master) — auto: handler + test
-- [ ] 3.50 100050 Anachronism (Master) — auto: handler + test
+- [ ] 3.49 100049 Amusement Park Hunting Ground (Master)
+- [ ] 3.50 100050 Anachronism (Master)
 - [ ] 3.51 100051 Ananasi Vampirephile (Ally)
-- [ ] 3.52 100052 The Anarch Free Press (Master) — auto: handler + test
+- [ ] 3.52 100052 The Anarch Free Press (Master)
 - [ ] 3.53 100053 Anarch Manifesto, An (Equipment)
-- [ ] 3.54 100054 Anarch Railroad (Master) — auto: handler + test
-- [ ] 3.55 100055 Anarch Revolt (Master) — auto: handler + test
-- [ ] 3.56 100056 Anarch Salon (Political Action) — auto: handler + test
+- [ ] 3.54 100054 Anarch Railroad (Master)
+- [ ] 3.55 100055 Anarch Revolt (Master)
+- [ ] 3.56 100056 Anarch Salon (Political Action)
 - [ ] 3.57 100057 Anarch Secession (Action)
-- [ ] 3.58 100058 Anarch Troublemaker (Master) — auto: handler + test
-- [ ] 3.59 100059 Anarchist Uprising (Political Action) — auto: handler + test
-- [ ] 3.60 100060 Anathema (Political Action) — auto: handler + test
+- [ ] 3.58 100058 Anarch Troublemaker (Master)
+- [ ] 3.59 100059 Anarchist Uprising (Political Action)
+- [ ] 3.60 100060 Anathema (Political Action)
 - [ ] 3.61 100061 Ancestor Spirit (Master)
-- [ ] 3.62 100062 Ancestor's Insight (Action Modifier/Reaction) — auto: handler + test
-- [ ] 3.63 100063 The Ancestor's Talisman (Equipment) — auto: handler + test
-- [ ] 3.64 100064 Ancient Influence (Political Action) — auto: handler + test
-- [ ] 3.65 100065 Ancilla Empowerment (Political Action) — auto: handler + test
-- [ ] 3.66 100066 Anesthetic Touch (Combat) — auto: handler + test
+- [ ] 3.62 100062 Ancestor's Insight (Action Modifier/Reaction)
+- [ ] 3.63 100063 The Ancestor's Talisman (Equipment)
+- [ ] 3.64 100064 Ancient Influence (Political Action)
+- [ ] 3.65 100065 Ancilla Empowerment (Political Action)
+- [ ] 3.66 100066 Anesthetic Touch (Combat)
 - [ ] 3.67 100067 Angel of Berlin (Master)
-- [ ] 3.68 100068 Anima Gathering (Action) — auto: handler + test
+- [ ] 3.68 100068 Anima Gathering (Action)
 - [ ] 3.69 100069 Animal Magnetism (Action Modifier)
-- [ ] 3.70 100070 Animalism (Master) — auto: handler + test
-- [ ] 3.71 100071 The Ankara Citadel, Turkey (Equipment) — auto: handler + test
+- [ ] 3.70 100070 Animalism (Master)
+- [ ] 3.71 100071 The Ankara Citadel, Turkey (Equipment)
 - [ ] 3.72 100072 Anonymous Freight (Action)
 - [ ] 3.73 100073 Antediluvian Awakening (Master)
 - [ ] 3.74 100074 Anthelios, The Red Star (Event)
 - [ ] 3.75 100075 Antithesis (Action)
-- [ ] 3.76 100076 Apparition (Combat) — auto: handler + test
-- [ ] 3.77 100077 Apportation (Combat) — auto: handler + test
+- [ ] 3.76 100076 Apparition (Combat)
+- [ ] 3.77 100077 Apportation (Combat)
 - [ ] 3.78 100078 Approximation of Loyalty (Action Modifier)
-- [ ] 3.79 100079 Aranthebes, The Immortal (Action) — auto: handler + test
+- [ ] 3.79 100079 Aranthebes, The Immortal (Action)
 - [ ] 3.80 100080 Arcane Appraiser (Ally)
-- [ ] 3.81 100081 Arcane Library (Master) — auto: handler + test
-- [ ] 3.82 100082 Arcanum Chapterhouse, Alexandria (Master) — auto: handler + test
-- [ ] 3.83 100083 Arcanum Investigator (Ally) — auto: handler + test
-- [ ] 3.84 100084 Archon (Political Action) — auto: handler + test
-- [ ] 3.85 100085 Archon Investigation (Master) — auto: handler + test
+- [ ] 3.81 100081 Arcane Library (Master)
+- [ ] 3.82 100082 Arcanum Chapterhouse, Alexandria (Master)
+- [ ] 3.83 100083 Arcanum Investigator (Ally)
+- [ ] 3.84 100084 Archon (Political Action)
+- [ ] 3.85 100085 Archon Investigation (Master)
 - [ ] 3.86 100086 Argent Baton (Equipment)
-- [ ] 3.87 100087 Armor of Caine's Fury (Combat) — auto: handler + test
+- [ ] 3.87 100087 Armor of Caine's Fury (Combat)
 - [ ] 3.88 100088 Armor of Terra (Action)
-- [ ] 3.89 100089 Armor of Vitality (Combat) — auto: handler + test
+- [ ] 3.89 100089 Armor of Vitality (Combat)
 - [ ] 3.90 100090 Arms Dealer (Ally)
-- [ ] 3.91 100091 Arms of the Abyss (Combat) — auto: handler + test
+- [ ] 3.91 100091 Arms of the Abyss (Combat)
 - [ ] 3.92 100092 Army of Apparitions (Reaction)
-- [ ] 3.93 100093 Army of Rats (Action) — auto: handler + test
-- [ ] 3.94 100094 Arson (Action) — auto: handler + test
-- [ ] 3.95 100095 Art Museum (Master) — auto: handler + test
-- [ ] 3.96 100096 The Art of Love (Master) — auto: handler + test
-- [ ] 3.97 100097 The Art of Memory (Action Modifier) — auto: handler + test
-- [ ] 3.98 100098 The Art of Pain (Master) — auto: handler + test
-- [ ] 3.99 100099 Art Scam (Action) — auto: handler + test
+- [ ] 3.93 100093 Army of Rats (Action)
+- [ ] 3.94 100094 Arson (Action)
+- [ ] 3.95 100095 Art Museum (Master)
+- [ ] 3.96 100096 The Art of Love (Master)
+- [ ] 3.97 100097 The Art of Memory (Action Modifier)
+- [ ] 3.98 100098 The Art of Pain (Master)
+- [ ] 3.99 100099 Art Scam (Action)
 - [ ] 3.100 100100 Art's Traumatic Essence (Action)
-- [ ] 3.101 100101 Artistically Inept (Master) — auto: handler + test
-- [ ] 3.102 100102 As the Crow (Action Modifier) — auto: handler + test
+- [ ] 3.101 100101 Artistically Inept (Master)
+- [ ] 3.102 100102 As the Crow (Action Modifier)
 - [ ] 3.103 100103 Asanbonsam Ghoul (Ally)
-- [ ] 3.104 100104 Ascendance (Master) — auto: handler + test
-- [ ] 3.105 100105 Ashes to Ashes (Combat) — auto: handler + test
-- [ ] 3.106 100106 Ashur Tablets (Master) — auto: handler + test
-- [ ] 3.107 100107 Assault Rifle (Equipment) — auto: handler + test
-- [ ] 3.108 100108 Asylum Hunting Ground (Master) — auto: handler + test
-- [ ] 3.109 100109 Atonement (Action) — auto: handler + test
-- [ ] 3.110 100110 Augur (Action) — auto: handler + test
+- [ ] 3.104 100104 Ascendance (Master)
+- [ ] 3.105 100105 Ashes to Ashes (Combat)
+- [ ] 3.106 100106 Ashur Tablets (Master)
+- [ ] 3.107 100107 Assault Rifle (Equipment)
+- [ ] 3.108 100108 Asylum Hunting Ground (Master)
+- [ ] 3.109 100109 Atonement (Action)
+- [ ] 3.110 100110 Augur (Action)
 - [ ] 3.111 100111 Aura Absorption (Action Modifier/Reaction)
-- [ ] 3.112 100112 Aura of Invincibility (Action Modifier) — auto: handler + test
-- [ ] 3.113 100113 Aura Reading (Combat) — auto: handler + test
-- [ ] 3.114 100114 Auspex (Master) — auto: handler + test
-- [ ] 3.115 100115 Autarkis Persecution (Political Action) — auto: handler + test
-- [ ] 3.116 100116 Auto-da-fé (Political Action) — auto: handler + test
-- [ ] 3.117 100117 Autonomic Mastery (Combat) — auto: handler + test
+- [ ] 3.112 100112 Aura of Invincibility (Action Modifier)
+- [ ] 3.113 100113 Aura Reading (Combat)
+- [ ] 3.114 100114 Auspex (Master)
+- [ ] 3.115 100115 Autarkis Persecution (Political Action)
+- [ ] 3.116 100116 Auto-da-fé (Political Action)
+- [ ] 3.117 100117 Autonomic Mastery (Combat)
 - [ ] 3.118 100118 Aversion (Reaction)
 - [ ] 3.119 100119 Awe (Action Modifier)
-- [ ] 3.120 100120 Aye (Master) — auto: handler + test
-- [ ] 3.121 100121 Baal's Bloody Talons (Combat) — auto: handler + test
+- [ ] 3.120 100120 Aye (Master)
+- [ ] 3.121 100121 Baal's Bloody Talons (Combat)
 - [ ] 3.122 100122 Babble (Reaction)
-- [ ] 3.123 100123 Backflip (Combat) — auto: handler + test
-- [ ] 3.124 100124 Backstab (Combat) — auto: handler + test
-- [ ] 3.125 100125 Backstep (Combat) — auto: handler + test
-- [ ] 3.126 100126 Backways (Master) — auto: handler + test
+- [ ] 3.123 100123 Backflip (Combat)
+- [ ] 3.124 100124 Backstab (Combat)
+- [ ] 3.125 100125 Backstep (Combat)
+- [ ] 3.126 100126 Backways (Master)
 - [ ] 3.127 100127 Baleful Doll (Equipment)
 - [ ] 3.128 100128 Baltimore Purge (Action)
 - [ ] 3.129 100129 Bamba (Action)
-- [ ] 3.130 100130 Bang Nakh — auto: handler + test
-- [ ] 3.131 100131 Banishment (Political Action) — auto: handler + test
-- [ ] 3.132 100132 Banner of Neutrality (Reaction) — auto: handler + test
+- [ ] 3.130 100130 Bang Nakh
+- [ ] 3.131 100131 Banishment (Political Action)
+- [ ] 3.132 100132 Banner of Neutrality (Reaction)
 - [ ] 3.133 100133 Banshee Ironwail (Equipment)
 - [ ] 3.134 100134 Barrenness (Action)
-- [ ] 3.135 100135 The Barrens (Master) — auto: handler + test
-- [ ] 3.136 100136 Base Hunting Ground (Master) — auto: handler + test
-- [ ] 3.137 100137 Baseball Bat (Equipment) — auto: handler + test
-- [ ] 3.138 100138 Basilisk's Touch (Combat) — auto: handler + test
-- [ ] 3.139 100139 Bastard Sword (Equipment) — auto: handler + test
+- [ ] 3.135 100135 The Barrens (Master)
+- [ ] 3.136 100136 Base Hunting Ground (Master)
+- [ ] 3.137 100137 Baseball Bat (Equipment)
+- [ ] 3.138 100138 Basilisk's Touch (Combat)
+- [ ] 3.139 100139 Bastard Sword (Equipment)
 - [ ] 3.140 100140 Bastille Opera House (Master)
 - [ ] 3.141 100141 Battle Frenzy (Master)
 - [ ] 3.142 100142 Bauble (Action)
-- [ ] 3.143 100143 Bay and Howl (Master) — auto: handler + test
-- [ ] 3.144 100144 Bear-Baiting (Action Modifier) — auto: handler + test
-- [ ] 3.145 100145 Bear's Skin (Combat) — auto: handler + test
-- [ ] 3.146 100146 Beast Meld (Action Modifier) — auto: handler + test
+- [ ] 3.143 100143 Bay and Howl (Master)
+- [ ] 3.144 100144 Bear-Baiting (Action Modifier)
+- [ ] 3.145 100145 Bear's Skin (Combat)
+- [ ] 3.146 100146 Beast Meld (Action Modifier)
 - [ ] 3.147 100147 The Becoming (Action)
-- [ ] 3.148 100148 Becoming of Ennoia (Event) — auto: handler + test
-- [ ] 3.149 100149 Behind You! (Combat) — auto: handler + test
-- [ ] 3.150 100150 Belonging Grants Protection (Action) — auto: handler + test
-- [ ] 3.151 100151 Benefit Performance (Political Action) — auto: handler + test
+- [ ] 3.148 100148 Becoming of Ennoia (Event)
+- [ ] 3.149 100149 Behind You! (Combat)
+- [ ] 3.150 100150 Belonging Grants Protection (Action)
+- [ ] 3.151 100151 Benefit Performance (Political Action)
 - [ ] 3.152 100152 Beretta 9mm (Equipment)
-- [ ] 3.153 100153 Bestial Vengeance (Combat) — auto: handler + test
-- [ ] 3.154 100154 Bestial Visage (Master) — auto: handler + test
+- [ ] 3.153 100153 Bestial Vengeance (Combat)
+- [ ] 3.154 100154 Bestial Visage (Master)
 - [ ] 3.155 100155 Bestow Vigor (Action)
 - [ ] 3.156 100156 Betrayer (Master)
-- [ ] 3.157 100157 Bewitching Oration (Action Modifier) — auto: handler + test
-- [ ] 3.158 100158 Beyond Reproach (Political Action) — auto: handler + test
-- [ ] 3.159 100159 Big Game (Action) — auto: handler + test
-- [ ] 3.160 100160 Bima (Ally) — auto: handler + test
+- [ ] 3.157 100157 Bewitching Oration (Action Modifier)
+- [ ] 3.158 100158 Beyond Reproach (Political Action)
+- [ ] 3.159 100159 Big Game (Action)
+- [ ] 3.160 100160 Bima (Ally)
 - [ ] 3.161 100161 Bind the Night-Walker (Reaction)
-- [ ] 3.162 100162 Biothaumaturgic Experiment (Action) — auto: handler + test
-- [ ] 3.163 100163 The Bitter and Sweet Story (Event) — auto: handler + test
+- [ ] 3.162 100162 Biothaumaturgic Experiment (Action)
+- [ ] 3.163 100163 The Bitter and Sweet Story (Event)
 - [ ] 3.164 100164 The Black Beast (Combat)
-- [ ] 3.165 100165 Black Forest Base (Master) — auto: handler + test
+- [ ] 3.165 100165 Black Forest Base (Master)
 - [ ] 3.166 100166 Black Gloves (Equipment)
-- [ ] 3.167 100167 Black Hand Emissary (Action) — auto: handler + test
-- [ ] 3.168 100168 Black Hand Ritual (Action) — auto: handler + test
+- [ ] 3.167 100167 Black Hand Emissary (Action)
+- [ ] 3.168 100168 Black Hand Ritual (Action)
 - [ ] 3.169 100169 Black Metamorphosis (Action)
 - [ ] 3.170 100170 Black Spiral Buddy (Ally)
 - [ ] 3.171 100171 Black Sunrise (Reaction)
-- [ ] 3.172 100172 The Black Throne (Master) — auto: handler + test
+- [ ] 3.172 100172 The Black Throne (Master)
 - [ ] 3.173 100173 Blackmail (Action)
-- [ ] 3.174 100174 Blade Clot (Action Modifier/Combat) — auto: handler + test
-- [ ] 3.175 100175 Blade of Bellona (Equipment) — auto: handler + test
+- [ ] 3.174 100174 Blade Clot (Action Modifier/Combat)
+- [ ] 3.175 100175 Blade of Bellona (Equipment)
 - [ ] 3.176 100176 Blade of Enoch (Equipment)
 - [ ] 3.177 100177 Blanket of Night (Action Modifier)
-- [ ] 3.178 100178 Bleeding the Vine (Master) — auto: handler + test
+- [ ] 3.178 100178 Bleeding the Vine (Master)
 - [ ] 3.179 100179 Blessed Audience (Action)
-- [ ] 3.180 100180 Blessed Blade (Combat) — auto: handler + test
+- [ ] 3.180 100180 Blessed Blade (Combat)
 - [ ] 3.181 100181 Blessed Resilience (Master)
-- [ ] 3.182 100182 Blessing of Chaos (Action) — auto: handler + test
-- [ ] 3.183 100183 Blessing of Durga Syn (Combat) — auto: handler + test
+- [ ] 3.182 100182 Blessing of Chaos (Action)
+- [ ] 3.183 100183 Blessing of Durga Syn (Combat)
 - [ ] 3.184 100184 Blessing of the Beast (Master)
 - [ ] 3.185 100185 Blessing of the Name (Action)
 - [ ] 3.186 100186 Blessings of the Loa (Master)
-- [ ] 3.187 100187 Blight (Combat) — auto: handler + test
+- [ ] 3.187 100187 Blight (Combat)
 - [ ] 3.188 100188 Blind Spot (Master)
-- [ ] 3.189 100189 Bliss (Combat/Reaction) — auto: handler + test
-- [ ] 3.190 100190 Blissful Agony (Combat) — auto: handler + test
+- [ ] 3.189 100189 Bliss (Combat/Reaction)
+- [ ] 3.190 100190 Blissful Agony (Combat)
 - [ ] 3.191 100191 Blithe Acceptance (Action)
-- [ ] 3.192 100192 Blood Agony (Combat) — auto: handler + test
+- [ ] 3.192 100192 Blood Agony (Combat)
 - [ ] 3.193 100193 Blood Awakening (Action Modifier/Reaction)
 - [ ] 3.194 100194 Blood Bond (Action)
-- [ ] 3.195 100195 Blood Brother Ambush (Action Modifier) — auto: handler + test
-- [ ] 3.196 100196 Blood Buff (Master) — auto: handler + test
+- [ ] 3.195 100195 Blood Brother Ambush (Action Modifier)
+- [ ] 3.196 100196 Blood Buff (Master)
 - [ ] 3.197 100197 Blood Clots (Action)
 - [ ] 3.198 100198 Blood Cult Awareness Network (Event)
-- [ ] 3.199 100199 Blood Doll (Master) — auto: handler + test
-- [ ] 3.200 100200 Blood Feast (Action) — auto: handler + test
-- [ ] 3.201 100201 Blood Fury (Combat) — auto: handler + test
-- [ ] 3.202 100202 Blood Hunt (Action) — auto: handler + test
-- [ ] 3.203 100203 Blood of Acid (Combat) — auto: handler + test
+- [ ] 3.199 100199 Blood Doll (Master)
+- [ ] 3.200 100200 Blood Feast (Action)
+- [ ] 3.201 100201 Blood Fury (Combat)
+- [ ] 3.202 100202 Blood Hunt (Action)
+- [ ] 3.203 100203 Blood of Acid (Combat)
 - [ ] 3.204 100204 Blood of Sandman (Action)
-- [ ] 3.205 100205 Blood of the Cobra (Combat) — auto: handler + test
+- [ ] 3.205 100205 Blood of the Cobra (Combat)
 - [ ] 3.206 100206 Blood of the Sabbat (Action)
-- [ ] 3.207 100207 Blood Puppy (Master) — auto: handler + test
-- [ ] 3.208 100208 Blood Rage (Combat) — auto: handler + test
-- [ ] 3.209 100209 Blood Shield (Equipment) — auto: handler + test
+- [ ] 3.207 100207 Blood Puppy (Master)
+- [ ] 3.208 100208 Blood Rage (Combat)
+- [ ] 3.209 100209 Blood Shield (Equipment)
 - [ ] 3.210 100210 Blood Siege (Political Action)
-- [ ] 3.211 100211 Blood Sweat (Combat) — auto: handler + test
-- [ ] 3.212 100212 Blood Tears of Kephran (Equipment) — auto: handler + test
+- [ ] 3.211 100211 Blood Sweat (Combat)
+- [ ] 3.212 100212 Blood Tears of Kephran (Equipment)
 - [ ] 3.213 100213 Blood Tempering (Action)
-- [ ] 3.214 100214 Blood to Water (Combat) — auto: handler + test
-- [ ] 3.215 100215 Blood Trade (Event) — auto: handler + test
-- [ ] 3.216 100216 Blood Turnip (Master) — auto: handler + test
+- [ ] 3.214 100214 Blood to Water (Combat)
+- [ ] 3.215 100215 Blood Trade (Event)
+- [ ] 3.216 100216 Blood Turnip (Master)
 - [ ] 3.217 100217 Blood Weakens (Event)
 - [ ] 3.218 100218 Bloodbath (Action)
-- [ ] 3.219 100219 Bloodform (Combat) — auto: handler + test
-- [ ] 3.220 100220 Blooding (Action) — auto: handler + test
-- [ ] 3.221 100221 Blooding by the Code (Master) — auto: handler + test
-- [ ] 3.222 100222 Bloodlust (Action) — auto: handler + test
+- [ ] 3.219 100219 Bloodform (Combat)
+- [ ] 3.220 100220 Blooding (Action)
+- [ ] 3.221 100221 Blooding by the Code (Master)
+- [ ] 3.222 100222 Bloodlust (Action)
 - [ ] 3.223 100223 Bloodstone (Equipment)
 - [ ] 3.224 100224 Bloodstorm of Chorazin (Reaction)
-- [ ] 3.225 100225 Bloodwork (Action) — auto: handler + test
-- [ ] 3.226 100226 Blow Torch (Equipment) — auto: handler + test
-- [ ] 3.227 100227 Blur (Combat) — auto: handler + test
-- [ ] 3.228 100228 Body Arsenal (Combat) — auto: handler + test
-- [ ] 3.229 100229 Body Bag (Equipment) — auto: handler + test
-- [ ] 3.230 100230 Body Flare (Combat) — auto: handler + test
-- [ ] 3.231 100231 Body of Sun (Combat) — auto: handler + test
-- [ ] 3.232 100232 Bollix (Combat) — auto: handler + test
+- [ ] 3.225 100225 Bloodwork (Action)
+- [ ] 3.226 100226 Blow Torch (Equipment)
+- [ ] 3.227 100227 Blur (Combat)
+- [ ] 3.228 100228 Body Arsenal (Combat)
+- [ ] 3.229 100229 Body Bag (Equipment)
+- [ ] 3.230 100230 Body Flare (Combat)
+- [ ] 3.231 100231 Body of Sun (Combat)
+- [ ] 3.232 100232 Bollix (Combat)
 - [ ] 3.233 100233 Bomb (Equipment)
-- [ ] 3.234 100234 Bond (Action) — auto: handler + test
-- [ ] 3.235 100235 Bond with the Mountain (Combat) — auto: handler + test
-- [ ] 3.236 100236 Bonding (Action Modifier) — auto: handler + test
-- [ ] 3.237 100237 Bone Spur (Combat) — auto: handler + test
-- [ ] 3.238 100238 Bonecraft (Combat) — auto: handler + test
-- [ ] 3.239 100239 The Book of Going Forth by Night (Equipment) — auto: handler + test
+- [ ] 3.234 100234 Bond (Action)
+- [ ] 3.235 100235 Bond with the Mountain (Combat)
+- [ ] 3.236 100236 Bonding (Action Modifier)
+- [ ] 3.237 100237 Bone Spur (Combat)
+- [ ] 3.238 100238 Bonecraft (Combat)
+- [ ] 3.239 100239 The Book of Going Forth by Night (Equipment)
 - [ ] 3.240 100240 Border Skirmish (Action)
-- [ ] 3.241 100241 Botched Move (Combat) — auto: handler + test
+- [ ] 3.241 100241 Botched Move (Combat)
 - [ ] 3.242 100242 Bounty (Master)
-- [ ] 3.243 100243 Bowl of Convergence (Equipment) — auto: handler + test
-- [ ] 3.244 100244 Boxed In (Combat) — auto: handler + test
+- [ ] 3.243 100243 Bowl of Convergence (Equipment)
+- [ ] 3.244 100244 Boxed In (Combat)
 - [ ] 3.245 100245 Brainwash (Master)
-- [ ] 3.246 100246 Brass Knuckles (Equipment) — auto: handler + test
-- [ ] 3.247 100247 Bravo (Master) — auto: handler + test
+- [ ] 3.246 100246 Brass Knuckles (Equipment)
+- [ ] 3.247 100247 Bravo (Master)
 - [ ] 3.248 100248 Break the Code (Event)
 - [ ] 3.249 100249 Breath of Thanatos (Action Modifier/Combat)
 - [ ] 3.250 100250 Breath of the Dragon (Combat)
-- [ ] 3.251 100251 Bribes (Action Modifier) — auto: handler + test
+- [ ] 3.251 100251 Bribes (Action Modifier)
 - [ ] 3.252 100252 Brick by Brick (Combat)
 - [ ] 3.253 100253 Brick Laying (Action)
 - [ ] 3.254 100254 Brigitte Gebauer (Ally)
@@ -291,140 +289,140 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.256 100256 Brother in Arms (Action)
 - [ ] 3.257 100257 Brother's Blood (Combat)
 - [ ] 3.258 100258 Brothers Grimm (Master)
-- [ ] 3.259 100259 The Bruisers (Ally) — auto: handler + test
-- [ ] 3.260 100260 Brujah Debate (Master) — auto: handler + test
+- [ ] 3.259 100259 The Bruisers (Ally)
+- [ ] 3.260 100260 Brujah Debate (Master)
 - [ ] 3.261 100261 Brujah Frenzy (Master)
-- [ ] 3.262 100262 Brujah Justicar (Political Action) — auto: handler + test
+- [ ] 3.262 100262 Brujah Justicar (Political Action)
 - [ ] 3.263 100263 Brutal Influence (Action)
-- [ ] 3.264 100264 Brute Force (Combat) — auto: handler + test
+- [ ] 3.264 100264 Brute Force (Combat)
 - [ ] 3.265 100265 Bujo (Action)
-- [ ] 3.266 100266 Bum's Rush (Action) — auto: handler + test
-- [ ] 3.267 100267 Bundi (Equipment) — auto: handler + test
-- [ ] 3.268 100268 Burden the Mind (Master) — auto: handler + test
-- [ ] 3.269 100269 Bureaucratic Overload (Master) — auto: handler + test
+- [ ] 3.266 100266 Bum's Rush (Action)
+- [ ] 3.267 100267 Bundi (Equipment)
+- [ ] 3.268 100268 Burden the Mind (Master)
+- [ ] 3.269 100269 Bureaucratic Overload (Master)
 - [ ] 3.270 100270 Burning Touch (Action Modifier/Combat)
-- [ ] 3.271 100271 Burning Wrath (Combat) — auto: handler + test
-- [ ] 3.272 100272 Burnt Offerings (Reaction) — auto: handler + test
-- [ ] 3.273 100273 Burst of Sunlight (Combat) — auto: handler + test
+- [ ] 3.271 100271 Burning Wrath (Combat)
+- [ ] 3.272 100272 Burnt Offerings (Reaction)
+- [ ] 3.273 100273 Burst of Sunlight (Combat)
 - [ ] 3.274 100274 Business Pressure (Action Modifier)
 - [ ] 3.275 100275 Cadet (Master)
-- [ ] 3.276 100276 Caiaphas Smith (Ally) — auto: handler + test
+- [ ] 3.276 100276 Caiaphas Smith (Ally)
 - [ ] 3.277 100277 Cairo Int'l Airport (Master)
-- [ ] 3.278 100278 The Call (Action) — auto: handler + test
+- [ ] 3.278 100278 The Call (Action)
 - [ ] 3.279 100279 Call of the Hungry Dead (Action Modifier)
 - [ ] 3.280 100280 Call the Great Beast (Action)
 - [ ] 3.281 100281 Call the Lamprey (Combat)
-- [ ] 3.282 100282 Call the Wild Hunt (Combat) — auto: handler + test
-- [ ] 3.283 100283 Camaraderie (Reaction) — auto: handler + test
-- [ ] 3.284 100284 Camarilla Exemplary (Political Action) — auto: handler + test
-- [ ] 3.285 100285 Camarilla Threat (Political Action) — auto: handler + test
-- [ ] 3.286 100286 Camarilla Vitae Slave (Retainer) — auto: handler + test
+- [ ] 3.282 100282 Call the Wild Hunt (Combat)
+- [ ] 3.283 100283 Camaraderie (Reaction)
+- [ ] 3.284 100284 Camarilla Exemplary (Political Action)
+- [ ] 3.285 100285 Camarilla Threat (Political Action)
+- [ ] 3.286 100286 Camarilla Vitae Slave (Retainer)
 - [ ] 3.287 100287 Camera Phone (Equipment)
-- [ ] 3.288 100288 Campground Hunting Ground (Master) — auto: handler + test
-- [ ] 3.289 100289 Can't Take it with You (Political Action) — auto: handler + test
-- [ ] 3.290 100290 Canine Horde (Combat) — auto: handler + test
+- [ ] 3.288 100288 Campground Hunting Ground (Master)
+- [ ] 3.289 100289 Can't Take it with You (Political Action)
+- [ ] 3.290 100290 Canine Horde (Combat)
 - [ ] 3.291 100291 Canopic Jar (Equipment)
-- [ ] 3.292 100292 Capitalist (Master) — auto: handler + test
+- [ ] 3.292 100292 Capitalist (Master)
 - [ ] 3.293 100293 Car Bomb (Reaction)
-- [ ] 3.294 100294 Cardinal Benediction (Political Action) — auto: handler + test
+- [ ] 3.294 100294 Cardinal Benediction (Political Action)
 - [ ] 3.295 100295 Cardinal Sin: Failure of Mission (Reaction)
 - [ ] 3.296 100296 Cardinal Sin: Insubordination (Reaction)
-- [ ] 3.297 100297 Carfax Abbey (Master) — auto: handler + test
-- [ ] 3.298 100298 Carlton Van Wyk (Ally) — auto: handler + test
+- [ ] 3.297 100297 Carfax Abbey (Master)
+- [ ] 3.298 100298 Carlton Van Wyk (Ally)
 - [ ] 3.299 100299 Carnivale (Master)
 - [ ] 3.300 100300 Carrion Coffin (Action)
-- [ ] 3.301 100301 Carrion Crows (Combat) — auto: handler + test
+- [ ] 3.301 100301 Carrion Crows (Combat)
 - [ ] 3.302 100302 Carthage Remembered (Master)
-- [ ] 3.303 100303 Carver's Meat Packing and Storage (Master) — auto: handler + test
-- [ ] 3.304 100304 Caseless Rounds (Combat) — auto: handler + test
+- [ ] 3.303 100303 Carver's Meat Packing and Storage (Master)
+- [ ] 3.304 100304 Caseless Rounds (Combat)
 - [ ] 3.305 100305 Cat Burglary (Action)
 - [ ] 3.306 100306 Catacombs (Equipment)
-- [ ] 3.307 100307 Catatonic Fear (Combat) — auto: handler + test
-- [ ] 3.308 100308 Cats' Guidance (Reaction) — auto: handler + test
-- [ ] 3.309 100309 Cauldron of Blood (Combat) — auto: handler + test
-- [ ] 3.310 100310 Cavalier (Master) — auto: handler + test
-- [ ] 3.311 100311 Cave of Apples (Master) — auto: handler + test
-- [ ] 3.312 100312 Celerity (Master) — auto: handler + test
-- [ ] 3.313 100313 Celestial Harmony (Action) — auto: handler + test
+- [ ] 3.307 100307 Catatonic Fear (Combat)
+- [ ] 3.308 100308 Cats' Guidance (Reaction)
+- [ ] 3.309 100309 Cauldron of Blood (Combat)
+- [ ] 3.310 100310 Cavalier (Master)
+- [ ] 3.311 100311 Cave of Apples (Master)
+- [ ] 3.312 100312 Celerity (Master)
+- [ ] 3.313 100313 Celestial Harmony (Action)
 - [ ] 3.314 100314 Census Taker (Master)
-- [ ] 3.315 100315 Centralized Background Check (Master) — auto: handler + test
+- [ ] 3.315 100315 Centralized Background Check (Master)
 - [ ] 3.316 100316 Chain of Command (Action)
-- [ ] 3.317 100317 Chainsaw (Equipment) — auto: handler + test
-- [ ] 3.318 100318 Chair of Hades (Action) — auto: handler + test
+- [ ] 3.317 100317 Chainsaw (Equipment)
+- [ ] 3.318 100318 Chair of Hades (Action)
 - [ ] 3.319 100319 Chalice of Kinship (Equipment)
-- [ ] 3.320 100320 Chameleon (Action) — auto: handler + test
-- [ ] 3.321 100321 Chameleon's Colors (Combat) — auto: handler + test
+- [ ] 3.320 100320 Chameleon (Action)
+- [ ] 3.321 100321 Chameleon's Colors (Combat)
 - [ ] 3.322 100322 Champion ()
-- [ ] 3.323 100323 Change of Target (Action Modifier) — auto: handler + test
-- [ ] 3.324 100324 Changeling (Action Modifier) — auto: handler + test
-- [ ] 3.325 100325 Changeling Skin Mask (Equipment) — auto: handler + test
-- [ ] 3.326 100326 Chanjelin Ward (Master) — auto: handler + test
-- [ ] 3.327 100327 Channel 10 (Master) — auto: handler + test
-- [ ] 3.328 100328 Channeling the Beast (Combat) — auto: handler + test
-- [ ] 3.329 100329 Chantry (Master) — auto: handler + test
-- [ ] 3.330 100330 Charge of the Buffalo (Action) — auto: handler + test
+- [ ] 3.323 100323 Change of Target (Action Modifier)
+- [ ] 3.324 100324 Changeling (Action Modifier)
+- [ ] 3.325 100325 Changeling Skin Mask (Equipment)
+- [ ] 3.326 100326 Chanjelin Ward (Master)
+- [ ] 3.327 100327 Channel 10 (Master)
+- [ ] 3.328 100328 Channeling the Beast (Combat)
+- [ ] 3.329 100329 Chantry (Master)
+- [ ] 3.330 100330 Charge of the Buffalo (Action)
 - [ ] 3.331 100331 Charigger, The Axe (Retainer)
-- [ ] 3.332 100332 Charisma (Master) — auto: handler + test
-- [ ] 3.333 100333 Charismatic Aura (Combat) — auto: handler + test
-- [ ] 3.334 100334 Charming Lobby (Action) — auto: handler + test
+- [ ] 3.332 100332 Charisma (Master)
+- [ ] 3.333 100333 Charismatic Aura (Combat)
+- [ ] 3.334 100334 Charming Lobby (Action)
 - [ ] 3.335 100335 Charnas the Imp (Retainer)
 - [ ] 3.336 100336 Cheat the Fates (Action)
-- [ ] 3.337 100337 Cheval de Bataille (Action Modifier) — auto: handler + test
-- [ ] 3.338 100338 Childling Muse (Retainer) — auto: handler + test
-- [ ] 3.339 100339 Children of Osiris (Master) — auto: handler + test
+- [ ] 3.337 100337 Cheval de Bataille (Action Modifier)
+- [ ] 3.338 100338 Childling Muse (Retainer)
+- [ ] 3.339 100339 Children of Osiris (Master)
 - [ ] 3.340 100340 Children of Stone (Action)
 - [ ] 3.341 100341 Chill of Oblivion (Action)
-- [ ] 3.342 100342 Chimerstry (Master) — auto: handler + test
+- [ ] 3.342 100342 Chimerstry (Master)
 - [ ] 3.343 100343 Chiram's Hold (Combat)
 - [ ] 3.344 100344 Chiropteran Marauder (Combat)
 - [ ] 3.345 100345 Choir (Action)
-- [ ] 3.346 100346 Chronicle of the Lost Tribe (Action) — auto: handler + test
-- [ ] 3.347 100347 Church of the Order of St. Blaise (Master) — auto: handler + test
+- [ ] 3.346 100346 Chronicle of the Lost Tribe (Action)
+- [ ] 3.347 100347 Church of the Order of St. Blaise (Master)
 - [ ] 3.348 100348 The Church of Vindicated Faith (Master)
-- [ ] 3.349 100349 Circle (Combat) — auto: handler + test
-- [ ] 3.350 100350 Circumspect Revelation (Action Modifier) — auto: handler + test
+- [ ] 3.349 100349 Circle (Combat)
+- [ ] 3.350 100350 Circumspect Revelation (Action Modifier)
 - [ ] 3.351 100351 City Gangrel Connections (Master)
 - [ ] 3.352 100352 Claiming the Body (Action Modifier)
-- [ ] 3.353 100353 Clan Impersonation (Action) — auto: handler + test
-- [ ] 3.354 100354 Clan Loyalty (Action Modifier) — auto: handler + test
+- [ ] 3.353 100353 Clan Impersonation (Action)
+- [ ] 3.354 100354 Clan Loyalty (Action Modifier)
 - [ ] 3.355 100355 Clandestine Contract (Action)
-- [ ] 3.356 100356 Claws of the Dead (Combat) — auto: handler + test
-- [ ] 3.357 100357 Cleansing Ritual (Action) — auto: handler + test
-- [ ] 3.358 100358 Cleave (Combat) — auto: handler + test
+- [ ] 3.356 100356 Claws of the Dead (Combat)
+- [ ] 3.357 100357 Cleansing Ritual (Action)
+- [ ] 3.358 100358 Cleave (Combat)
 - [ ] 3.359 100359 Clio's Kiss (Action)
-- [ ] 3.360 100360 Cloak of Blood (Action) — auto: handler + test
-- [ ] 3.361 100361 Cloak of the Abalone (Equipment) — auto: handler + test
-- [ ] 3.362 100362 Cloak the Gathering (Action Modifier) — auto: handler + test
+- [ ] 3.360 100360 Cloak of Blood (Action)
+- [ ] 3.361 100361 Cloak of the Abalone (Equipment)
+- [ ] 3.362 100362 Cloak the Gathering (Action Modifier)
 - [ ] 3.363 100363 Clockwerx (Combat)
-- [ ] 3.364 100364 Closed Session (Action Modifier) — auto: handler + test
+- [ ] 3.364 100364 Closed Session (Action Modifier)
 - [ ] 3.365 100365 Clotho's Gift (Action)
-- [ ] 3.366 100366 Club Illusion (Master) — auto: handler + test
-- [ ] 3.367 100367 Club Zombie (Master) — auto: handler + test
+- [ ] 3.366 100366 Club Illusion (Master)
+- [ ] 3.367 100367 Club Zombie (Master)
 - [ ] 3.368 100368 Coagulate Blood (Combat)
 - [ ] 3.369 100369 Coagulated Entity (Action)
 - [ ] 3.370 100370 Cobra Fangs (Combat)
-- [ ] 3.371 100371 Code of Milan Suspended (Political Action) — auto: handler + test
+- [ ] 3.371 100371 Code of Milan Suspended (Political Action)
 - [ ] 3.372 100372 Code of Samiel (Master)
 - [ ] 3.373 100373 Codex of the Damned (Equipment)
-- [ ] 3.374 100374 Codex of the Edenic Groundskeepers (Equipment) — auto: handler + test
+- [ ] 3.374 100374 Codex of the Edenic Groundskeepers (Equipment)
 - [ ] 3.375 100375 Cold Amber's Hold (Action)
 - [ ] 3.376 100376 Cold Aura (Combat)
 - [ ] 3.377 100377 Collapse the Arches (Combat)
 - [ ] 3.378 100378 Coma (Combat)
-- [ ] 3.379 100379 Combat Shotgun (Equipment) — auto: handler + test
-- [ ] 3.380 100380 Command (Action Modifier) — auto: handler + test
-- [ ] 3.381 100381 Command of the Beast (Action Modifier) — auto: handler + test
-- [ ] 3.382 100382 Command of the Harpies (Political Action) — auto: handler + test
+- [ ] 3.379 100379 Combat Shotgun (Equipment)
+- [ ] 3.380 100380 Command (Action Modifier)
+- [ ] 3.381 100381 Command of the Beast (Action Modifier)
+- [ ] 3.382 100382 Command of the Harpies (Political Action)
 - [ ] 3.383 100383 Command Performance (Master)
 - [ ] 3.384 100384 Command the Legion (Action)
-- [ ] 3.385 100385 Communal Haven: Cathedral (Master) — auto: handler + test
+- [ ] 3.385 100385 Communal Haven: Cathedral (Master)
 - [ ] 3.386 100386 Communal Haven: Temple (Master)
 - [ ] 3.387 100387 Community Justice (Action)
 - [ ] 3.388 100388 Compel the Spirit (Action)
-- [ ] 3.389 100389 Compress (Combat) — auto: handler + test
-- [ ] 3.390 100390 Computer Hacking (Action) — auto: handler + test
-- [ ] 3.391 100391 Conceal (Action) — auto: handler + test
-- [ ] 3.392 100392 Concealed Weapon (Combat) — auto: handler + test
+- [ ] 3.389 100389 Compress (Combat)
+- [ ] 3.390 100390 Computer Hacking (Action)
+- [ ] 3.391 100391 Conceal (Action)
+- [ ] 3.392 100392 Concealed Weapon (Combat)
 - [ ] 3.393 100393 Concert Tour (Action)
 - [ ] 3.394 100394 Concoction of Vitality (Equipment)
 - [ ] 3.395 100395 Concordance (Action)
@@ -433,482 +431,482 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.398 100398 Condemnation: Doomed (Action)
 - [ ] 3.399 100399 Condemnation: Languid (Action)
 - [ ] 3.400 100400 Condemnation: Mute (Action)
-- [ ] 3.401 100401 Conditioning (Action Modifier) — auto: handler + test
+- [ ] 3.401 100401 Conditioning (Action Modifier)
 - [ ] 3.402 100402 Conductor (Master)
-- [ ] 3.403 100403 Conflagration (Combat) — auto: handler + test
-- [ ] 3.404 100404 Conflict of Interests (Reaction) — auto: handler + test
-- [ ] 3.405 100405 Confusion (Action Modifier) — auto: handler + test
+- [ ] 3.403 100403 Conflagration (Combat)
+- [ ] 3.404 100404 Conflict of Interests (Reaction)
+- [ ] 3.405 100405 Confusion (Action Modifier)
 - [ ] 3.406 100406 Confusion of the Eye (Reaction)
-- [ ] 3.407 100407 Conniver (Master) — auto: handler + test
-- [ ] 3.408 100408 Conquer the Beast (Combat) — auto: handler + test
-- [ ] 3.409 100409 Conquest of Humanity (Event) — auto: handler + test
-- [ ] 3.410 100410 Consanguineous Boon (Political Action) — auto: handler + test
-- [ ] 3.411 100411 Consanguineous Condemnation (Political Action) — auto: handler + test
+- [ ] 3.407 100407 Conniver (Master)
+- [ ] 3.408 100408 Conquer the Beast (Combat)
+- [ ] 3.409 100409 Conquest of Humanity (Event)
+- [ ] 3.410 100410 Consanguineous Boon (Political Action)
+- [ ] 3.411 100411 Consanguineous Condemnation (Political Action)
 - [ ] 3.412 100412 Conscripted Statue (Action Modifier)
 - [ ] 3.413 100413 Consecration Rites (Action)
-- [ ] 3.414 100414 Conservative Agitation (Political Action) — auto: handler + test
+- [ ] 3.414 100414 Conservative Agitation (Political Action)
 - [ ] 3.415 100415 Consignment to Duat (Action)
-- [ ] 3.416 100416 Constant Revolution (Action) — auto: handler + test
+- [ ] 3.416 100416 Constant Revolution (Action)
 - [ ] 3.417 100417 Consume the Dead (Action/Reaction)
 - [ ] 3.418 100418 Contagion (Action)
-- [ ] 3.419 100419 Contingency Planning (Master) — auto: handler + test
-- [ ] 3.420 100420 Contract (Master) — auto: handler + test
-- [ ] 3.421 100421 Convergence (Master) — auto: handler + test
+- [ ] 3.419 100419 Contingency Planning (Master)
+- [ ] 3.420 100420 Contract (Master)
+- [ ] 3.421 100421 Convergence (Master)
 - [ ] 3.422 100422 Cooler (Equipment)
 - [ ] 3.423 100423 Coordinate Attacks (Combat)
 - [ ] 3.424 100424 Coroner's Contact (Master)
 - [ ] 3.425 100425 Corporal Reservoir (Master)
-- [ ] 3.426 100426 Corporate Hunting Ground (Master) — auto: handler + test
+- [ ] 3.426 100426 Corporate Hunting Ground (Master)
 - [ ] 3.427 100427 Corpse Balloon (Retainer)
-- [ ] 3.428 100428 Corpse Minion (Retainer) — auto: handler + test
+- [ ] 3.428 100428 Corpse Minion (Retainer)
 - [ ] 3.429 100429 Corrupt Construction (Ally)
-- [ ] 3.430 100430 Corruption (Action) — auto: handler + test
-- [ ] 3.431 100431 Corruption's Purge (Political Action) — auto: handler + test
+- [ ] 3.430 100430 Corruption (Action)
+- [ ] 3.431 100431 Corruption's Purge (Political Action)
 - [ ] 3.432 100432 Coterie Tactics (Reaction)
-- [ ] 3.433 100433 Council of Seraphim (Action Modifier) — auto: handler + test
-- [ ] 3.434 100434 Courier (Ally) — auto: handler + test
-- [ ] 3.435 100435 The Coven (Master) — auto: handler + test
+- [ ] 3.433 100433 Council of Seraphim (Action Modifier)
+- [ ] 3.434 100434 Courier (Ally)
+- [ ] 3.435 100435 The Coven (Master)
 - [ ] 3.436 100436 Covenant of Blood (Action)
-- [ ] 3.437 100437 Covincraft (Reaction) — auto: handler + test
+- [ ] 3.437 100437 Covincraft (Reaction)
 - [ ] 3.438 100438 Cracking the Wall (Master)
 - [ ] 3.439 100439 Crawling Chamber (Combat)
-- [ ] 3.440 100440 Create Gargoyle (Action) — auto: handler + test
-- [ ] 3.441 100441 Creation Rites (Action) — auto: handler + test
-- [ ] 3.442 100442 Creep Show (Master) — auto: handler + test
+- [ ] 3.440 100440 Create Gargoyle (Action)
+- [ ] 3.441 100441 Creation Rites (Action)
+- [ ] 3.442 100442 Creep Show (Master)
 - [ ] 3.443 100443 Creeping Infection (Combat)
-- [ ] 3.444 100444 Creepshow Casino (Master) — auto: handler + test
-- [ ] 3.445 100445 Crematorium (Master) — auto: handler + test
+- [ ] 3.444 100444 Creepshow Casino (Master)
+- [ ] 3.445 100445 Crematorium (Master)
 - [ ] 3.446 100446 CrimethInc. (Action Modifier)
-- [ ] 3.447 100447 Crimson Fury (Combat/Reaction) — auto: handler + test
+- [ ] 3.447 100447 Crimson Fury (Combat/Reaction)
 - [ ] 3.448 100448 The Crimson Sentinel (Equipment)
 - [ ] 3.449 100449 The Crocodile Temple (Master)
 - [ ] 3.450 100450 Crocodile's Tongue (Action Modifier)
-- [ ] 3.451 100451 Crusade: Amsterdam (Political Action) — auto: handler + test
-- [ ] 3.452 100452 Crusade: Aragon (Political Action) — auto: handler + test
-- [ ] 3.453 100453 Crusade: Atlanta (Political Action) — auto: handler + test
-- [ ] 3.454 100454 Crusade: Barcelona (Political Action) — auto: handler + test
-- [ ] 3.455 100455 Crusade: Berlin (Political Action) — auto: handler + test
-- [ ] 3.456 100456 Crusade: Brussels (Political Action) — auto: handler + test
-- [ ] 3.457 100457 Crusade: Chicago (Political Action) — auto: handler + test
-- [ ] 3.458 100458 Crusade: Detroit (Political Action) — auto: handler + test
-- [ ] 3.459 100459 Crusade: Dublin (Political Action) — auto: handler + test
-- [ ] 3.460 100460 Crusade: Frankfurt (Political Action) — auto: handler + test
-- [ ] 3.461 100461 Crusade: Geneva (Political Action) — auto: handler + test
-- [ ] 3.462 100462 Crusade: Houston (Political Action) — auto: handler + test
-- [ ] 3.463 100463 Crusade: Istanbul (Political Action) — auto: handler + test
-- [ ] 3.464 100464 Crusade: London (Political Action) — auto: handler + test
-- [ ] 3.465 100465 Crusade: Mexico City (Political Action) — auto: handler + test
-- [ ] 3.466 100466 Crusade: Miami (Political Action) — auto: handler + test
-- [ ] 3.467 100467 Crusade: New York (Political Action) — auto: handler + test
-- [ ] 3.468 100468 Crusade: Paris (Political Action) — auto: handler + test
-- [ ] 3.469 100469 Crusade: Philadelphia (Political Action) — auto: handler + test
-- [ ] 3.470 100470 Crusade: Pittsburgh (Political Action) — auto: handler + test
-- [ ] 3.471 100471 Crusade: Rome (Political Action) — auto: handler + test
-- [ ] 3.472 100472 Crusade: Toronto (Political Action) — auto: handler + test
-- [ ] 3.473 100473 Crusade: Washington, D.C. (Political Action) — auto: handler + test
+- [ ] 3.451 100451 Crusade: Amsterdam (Political Action)
+- [ ] 3.452 100452 Crusade: Aragon (Political Action)
+- [ ] 3.453 100453 Crusade: Atlanta (Political Action)
+- [ ] 3.454 100454 Crusade: Barcelona (Political Action)
+- [ ] 3.455 100455 Crusade: Berlin (Political Action)
+- [ ] 3.456 100456 Crusade: Brussels (Political Action)
+- [ ] 3.457 100457 Crusade: Chicago (Political Action)
+- [ ] 3.458 100458 Crusade: Detroit (Political Action)
+- [ ] 3.459 100459 Crusade: Dublin (Political Action)
+- [ ] 3.460 100460 Crusade: Frankfurt (Political Action)
+- [ ] 3.461 100461 Crusade: Geneva (Political Action)
+- [ ] 3.462 100462 Crusade: Houston (Political Action)
+- [ ] 3.463 100463 Crusade: Istanbul (Political Action)
+- [ ] 3.464 100464 Crusade: London (Political Action)
+- [ ] 3.465 100465 Crusade: Mexico City (Political Action)
+- [ ] 3.466 100466 Crusade: Miami (Political Action)
+- [ ] 3.467 100467 Crusade: New York (Political Action)
+- [ ] 3.468 100468 Crusade: Paris (Political Action)
+- [ ] 3.469 100469 Crusade: Philadelphia (Political Action)
+- [ ] 3.470 100470 Crusade: Pittsburgh (Political Action)
+- [ ] 3.471 100471 Crusade: Rome (Political Action)
+- [ ] 3.472 100472 Crusade: Toronto (Political Action)
+- [ ] 3.473 100473 Crusade: Washington, D.C. (Political Action)
 - [ ] 3.474 100474 The Crusader Sword (Equipment)
-- [ ] 3.475 100475 Cry Wolf (Ally) — auto: handler + test
-- [ ] 3.476 100476 Crypt's Sons (Retainer) — auto: handler + test
+- [ ] 3.475 100475 Cry Wolf (Ally)
+- [ ] 3.476 100476 Crypt's Sons (Retainer)
 - [ ] 3.477 100477 Cryptic Mission (Action)
-- [ ] 3.478 100478 Cryptic Rider (Action Modifier) — auto: handler + test
+- [ ] 3.478 100478 Cryptic Rider (Action Modifier)
 - [ ] 3.479 100479 Cull the Herd (Action)
 - [ ] 3.480 100480 Cultivated Blood Shortage (Master)
 - [ ] 3.481 100481 Cunctator Motion (Political Action)
-- [ ] 3.482 100482 Curmudgeon (Master) — auto: handler + test
+- [ ] 3.482 100482 Curmudgeon (Master)
 - [ ] 3.483 100483 Curse of Nitocris (Master)
-- [ ] 3.484 100484 D'habi Revenant (Retainer) — auto: handler + test
-- [ ] 3.485 100485 Dabbler (Master) — auto: handler + test
+- [ ] 3.484 100484 D'habi Revenant (Retainer)
+- [ ] 3.485 100485 Dabbler (Master)
 - [ ] 3.486 100486 Daemonic Possession (Action)
-- [ ] 3.487 100487 Dagger (Equipment) — auto: handler + test
+- [ ] 3.487 100487 Dagger (Equipment)
 - [ ] 3.488 100488 Dagon's Call (Combat)
 - [ ] 3.489 100489 Dam the Heart's River (Combat)
-- [ ] 3.490 100490 The Damned (Master) — auto: handler + test
+- [ ] 3.490 100490 The Damned (Master)
 - [ ] 3.491 100491 Danse Macabre (Master)
-- [ ] 3.492 100492 Daring the Dawn (Action Modifier) — auto: handler + test
-- [ ] 3.493 100493 Dark Influences (Master) — auto: handler + test
-- [ ] 3.494 100494 Dark Mirror of the Mind (Action) — auto: handler + test
-- [ ] 3.495 100495 Dark Steel (Combat) — auto: handler + test
+- [ ] 3.492 100492 Daring the Dawn (Action Modifier)
+- [ ] 3.493 100493 Dark Influences (Master)
+- [ ] 3.494 100494 Dark Mirror of the Mind (Action)
+- [ ] 3.495 100495 Dark Steel (Combat)
 - [ ] 3.496 100496 Darkling Trickery (Combat)
 - [ ] 3.497 100497 Darkness Within (Combat)
 - [ ] 3.498 100498 Darksight (Reaction)
 - [ ] 3.499 100499 Dartmoor, England (Equipment)
 - [ ] 3.500 100500 Dauntain Black Magician (Ally)
-- [ ] 3.501 100501 Dawn Operation (Action Modifier) — auto: handler + test
+- [ ] 3.501 100501 Dawn Operation (Action Modifier)
 - [ ] 3.502 100502 Day Operation (Action Modifier)
-- [ ] 3.503 100503 Dead Hand (Combat) — auto: handler + test
-- [ ] 3.504 100504 Dead-End Alley (Combat) — auto: handler + test
+- [ ] 3.503 100503 Dead Hand (Combat)
+- [ ] 3.504 100504 Dead-End Alley (Combat)
 - [ ] 3.505 100505 The Deadliest Sin (Reaction)
-- [ ] 3.506 100506 Deal with the Devil (Master) — auto: handler + test
-- [ ] 3.507 100507 The Death of My Conscience (Combat) — auto: handler + test
+- [ ] 3.506 100506 Deal with the Devil (Master)
+- [ ] 3.507 100507 The Death of My Conscience (Combat)
 - [ ] 3.508 100508 Death of the Drum (Combat)
 - [ ] 3.509 100509 Death Pact (Action)
-- [ ] 3.510 100510 Death Seeker (Combat) — auto: handler + test
-- [ ] 3.511 100511 Decapitate (Combat) — auto: handler + test
+- [ ] 3.510 100510 Death Seeker (Combat)
+- [ ] 3.511 100511 Decapitate (Combat)
 - [ ] 3.512 100512 Decompose (Action)
 - [ ] 3.513 100513 Deed the Heart's Desire (Action Modifier)
-- [ ] 3.514 100514 Deep Cover Agent (Action) — auto: handler + test
-- [ ] 3.515 100515 Deep Song (Action) — auto: handler + test
-- [ ] 3.516 100516 Deer Rifle (Equipment) — auto: handler + test
+- [ ] 3.514 100514 Deep Cover Agent (Action)
+- [ ] 3.515 100515 Deep Song (Action)
+- [ ] 3.516 100516 Deer Rifle (Equipment)
 - [ ] 3.517 100517 Defender of the Haven (Action)
-- [ ] 3.518 100518 Deflection (Reaction) — auto: handler + test
-- [ ] 3.519 100519 Delaying Tactics (Reaction) — auto: handler + test
-- [ ] 3.520 100520 Delivery Truck (Equipment) — auto: handler + test
-- [ ] 3.521 100521 Dementation (Master) — auto: handler + test
+- [ ] 3.518 100518 Deflection (Reaction)
+- [ ] 3.519 100519 Delaying Tactics (Reaction)
+- [ ] 3.520 100520 Delivery Truck (Equipment)
+- [ ] 3.521 100521 Dementation (Master)
 - [ ] 3.522 100522 Demonstration (Master)
-- [ ] 3.523 100523 Denial of Aphrodite's Favor (Combat/Reaction) — auto: handler + test
+- [ ] 3.523 100523 Denial of Aphrodite's Favor (Combat/Reaction)
 - [ ] 3.524 100524 Deny (Action Modifier/Combat)
 - [ ] 3.525 100525 Deploy the Hand (Political Action)
-- [ ] 3.526 100526 Depravity (Master) — auto: handler + test
+- [ ] 3.526 100526 Depravity (Master)
 - [ ] 3.527 100527 Derange (Action)
 - [ ] 3.528 100528 Descent into Darkness (Action)
-- [ ] 3.529 100529 Desert Eagle (Equipment) — auto: handler + test
+- [ ] 3.529 100529 Desert Eagle (Equipment)
 - [ ] 3.530 100530 Despiral (Action)
 - [ ] 3.531 100531 Destructive Secrets (Action)
 - [ ] 3.532 100532 Detect Authority (Reaction)
-- [ ] 3.533 100533 Detection (Master) — auto: handler + test
-- [ ] 3.534 100534 Determine (Reaction) — auto: handler + test
+- [ ] 3.533 100533 Detection (Master)
+- [ ] 3.534 100534 Determine (Reaction)
 - [ ] 3.535 100535 Development (Master)
 - [ ] 3.536 100536 Deviki Prasanta (Ally)
 - [ ] 3.537 100537 Devil-Channel: Back (Combat)
 - [ ] 3.538 100538 Devil-Channel: Feet (Combat)
 - [ ] 3.539 100539 Devil-Channel: Hands (Combat)
 - [ ] 3.540 100540 Devil-Channel: Throat (Action Modifier)
-- [ ] 3.541 100541 Día de los Muertos (Master) — auto: handler + test
+- [ ] 3.541 100541 Día de los Muertos (Master)
 - [ ] 3.542 100542 Diabolic Lure (Reaction)
 - [ ] 3.543 100543 The Diamond Thunderbolt (Master)
 - [ ] 3.544 100544 Din of the Damned (Action Modifier)
-- [ ] 3.545 100545 Direct Intervention (Master) — auto: handler + test
+- [ ] 3.545 100545 Direct Intervention (Master)
 - [ ] 3.546 100546 Dirty Contract (Master)
 - [ ] 3.547 100547 Dirty Little Secrets (Action Modifier)
 - [ ] 3.548 100548 Dis Pater (Master)
-- [ ] 3.549 100549 Disarm (Combat) — auto: handler + test
-- [ ] 3.550 100550 Disarming Presence (Action Modifier) — auto: handler + test
+- [ ] 3.549 100549 Disarm (Combat)
+- [ ] 3.550 100550 Disarming Presence (Action Modifier)
 - [ ] 3.551 100551 Discern ()
 - [ ] 3.552 100552 Disciple of Lazarus (Action)
-- [ ] 3.553 100553 Disease (Combat) — auto: handler + test
-- [ ] 3.554 100554 Disengage (Combat) — auto: handler + test
+- [ ] 3.553 100553 Disease (Combat)
+- [ ] 3.554 100554 Disengage (Combat)
 - [ ] 3.555 100555 Disguised Weapon (Combat)
 - [ ] 3.556 100556 Dismemberment of Osiris (Action)
-- [ ] 3.557 100557 Disputed Territory (Political Action) — auto: handler + test
-- [ ] 3.558 100558 Dissolution (Combat) — auto: handler + test
-- [ ] 3.559 100559 Distant Friend (Action) — auto: handler + test
-- [ ] 3.560 100560 Distraction (Action) — auto: handler + test
+- [ ] 3.557 100557 Disputed Territory (Political Action)
+- [ ] 3.558 100558 Dissolution (Combat)
+- [ ] 3.559 100559 Distant Friend (Action)
+- [ ] 3.560 100560 Distraction (Action)
 - [ ] 3.561 100561 Dive Bomb (Action)
 - [ ] 3.562 100562 Dive into Madness (Action)
-- [ ] 3.563 100563 Diversion (Combat) — auto: handler + test
-- [ ] 3.564 100564 Diversity (Political Action) — auto: handler + test
+- [ ] 3.563 100563 Diversion (Combat)
+- [ ] 3.564 100564 Diversity (Political Action)
 - [ ] 3.565 100565 Divine Image (Action Modifier)
 - [ ] 3.566 100566 Divine Sign (Action)
-- [ ] 3.567 100567 Dodge (Combat) — auto: handler + test
-- [ ] 3.568 100568 Dog Pack (Retainer) — auto: handler + test
+- [ ] 3.567 100567 Dodge (Combat)
+- [ ] 3.568 100568 Dog Pack (Retainer)
 - [ ] 3.569 100569 Dogs of War (Political Action)
-- [ ] 3.570 100570 Domain Challenge (Political Action) — auto: handler + test
-- [ ] 3.571 100571 Domain of Evernight (Action Modifier) — auto: handler + test
-- [ ] 3.572 100572 Dominate (Master) — auto: handler + test
-- [ ] 3.573 100573 Dominate Kine (Action) — auto: handler + test
+- [ ] 3.570 100570 Domain Challenge (Political Action)
+- [ ] 3.571 100571 Domain of Evernight (Action Modifier)
+- [ ] 3.572 100572 Dominate (Master)
+- [ ] 3.573 100573 Dominate Kine (Action)
 - [ ] 3.574 100574 Dominion (Master)
 - [ ] 3.575 100575 Donate ()
-- [ ] 3.576 100576 Donnybrook (Combat) — auto: handler + test
-- [ ] 3.577 100577 Dr. Marisa Fletcher, CDC (Event) — auto: handler + test
+- [ ] 3.576 100576 Donnybrook (Combat)
+- [ ] 3.577 100577 Dr. Marisa Fletcher, CDC (Event)
 - [ ] 3.578 100578 Draba (Action/Reaction)
 - [ ] 3.579 100579 Draeven Softfoot (Ally)
-- [ ] 3.580 100580 Dragon's Breath Rounds (Combat) — auto: handler + test
-- [ ] 3.581 100581 Dragonbound (Event) — auto: handler + test
-- [ ] 3.582 100582 Drain Essence (Combat) — auto: handler + test
+- [ ] 3.580 100580 Dragon's Breath Rounds (Combat)
+- [ ] 3.581 100581 Dragonbound (Event)
+- [ ] 3.582 100582 Drain Essence (Combat)
 - [ ] 3.583 100583 Dramatic Upheaval (Political Action)
 - [ ] 3.584 100584 Draught of the Soul (Action Modifier/Combat)
-- [ ] 3.585 100585 Drawing Out the Beast (Combat) — auto: handler + test
-- [ ] 3.586 100586 Dread Gaze (Reaction) — auto: handler + test
+- [ ] 3.585 100585 Drawing Out the Beast (Combat)
+- [ ] 3.586 100586 Dread Gaze (Reaction)
 - [ ] 3.587 100587 Dream World (Action)
-- [ ] 3.588 100588 Dreams of the Sphinx (Master) — auto: handler + test
+- [ ] 3.588 100588 Dreams of the Sphinx (Master)
 - [ ] 3.589 100589 Drink the Blood of Ahriman (Action)
-- [ ] 3.590 100590 Drop Point Network (Master) — auto: handler + test
-- [ ] 3.591 100591 Drum of Xipe Totec (Equipment) — auto: handler + test
+- [ ] 3.590 100590 Drop Point Network (Master)
+- [ ] 3.591 100591 Drum of Xipe Totec (Equipment)
 - [ ] 3.592 100592 Dual Form (Action)
-- [ ] 3.593 100593 Duma Rafiki (Retainer) — auto: handler + test
-- [ ] 3.594 100594 Dummy Corporation (Master) — auto: handler + test
-- [ ] 3.595 100595 Dusk Work (Action Modifier) — auto: handler + test
-- [ ] 3.596 100596 Dust to Dust (Combat) — auto: handler + test
-- [ ] 3.597 100597 Dust Up (Combat) — auto: handler + test
-- [ ] 3.598 100598 Eagle's Sight (Reaction) — auto: handler + test
+- [ ] 3.593 100593 Duma Rafiki (Retainer)
+- [ ] 3.594 100594 Dummy Corporation (Master)
+- [ ] 3.595 100595 Dusk Work (Action Modifier)
+- [ ] 3.596 100596 Dust to Dust (Combat)
+- [ ] 3.597 100597 Dust Up (Combat)
+- [ ] 3.598 100598 Eagle's Sight (Reaction)
 - [ ] 3.599 100599 Ears of the Hare (Reaction)
-- [ ] 3.600 100600 Earth Control (Action Modifier) — auto: handler + test
-- [ ] 3.601 100601 Earth Meld (Combat) — auto: handler + test
-- [ ] 3.602 100602 Earth Swords (Combat) — auto: handler + test
-- [ ] 3.603 100603 Earth-Feeder (Action) — auto: handler + test
-- [ ] 3.604 100604 Earthshock (Combat) — auto: handler + test
-- [ ] 3.605 100605 Eat the Rich (Political Action) — auto: handler + test
+- [ ] 3.600 100600 Earth Control (Action Modifier)
+- [ ] 3.601 100601 Earth Meld (Combat)
+- [ ] 3.602 100602 Earth Swords (Combat)
+- [ ] 3.603 100603 Earth-Feeder (Action)
+- [ ] 3.604 100604 Earthshock (Combat)
+- [ ] 3.605 100605 Eat the Rich (Political Action)
 - [ ] 3.606 100606 Ebony Fox Hunt (Master)
 - [ ] 3.607 100607 Eccentric Billionaire (Ally)
 - [ ] 3.608 100608 Echo of Harmonies (Action Modifier)
-- [ ] 3.609 100609 Ecoterrorists (Master) — auto: handler + test
+- [ ] 3.609 100609 Ecoterrorists (Master)
 - [ ] 3.610 100610 Ecstasy (Reaction)
 - [ ] 3.611 100611 Ecstatic Agony (Action)
 - [ ] 3.612 100612 Edge Explosion (Event)
 - [ ] 3.613 100613 Edge of the World (Action Modifier)
 - [ ] 3.614 100614 Edge Vitiation (Action)
 - [ ] 3.615 100615 Edged Illusion (Action)
-- [ ] 3.616 100616 Effective Management (Master) — auto: handler + test
-- [ ] 3.617 100617 Elder Impersonation (Action Modifier) — auto: handler + test
-- [ ] 3.618 100618 Elder Intervention (Reaction) — auto: handler + test
-- [ ] 3.619 100619 Elder Kindred Network (Reaction) — auto: handler + test
-- [ ] 3.620 100620 Elder Library (Master) — auto: handler + test
+- [ ] 3.616 100616 Effective Management (Master)
+- [ ] 3.617 100617 Elder Impersonation (Action Modifier)
+- [ ] 3.618 100618 Elder Intervention (Reaction)
+- [ ] 3.619 100619 Elder Kindred Network (Reaction)
+- [ ] 3.620 100620 Elder Library (Master)
 - [ ] 3.621 100621 Elder Michaelis's Hold (Reaction)
 - [ ] 3.622 100622 The Eldest Are Kholo (Action Modifier/Reaction)
-- [ ] 3.623 100623 The Eldest Command Undeath (Political Action) — auto: handler + test
-- [ ] 3.624 100624 Eldritch Glimmer (Combat) — auto: handler + test
-- [ ] 3.625 100625 Elemental Stoicism (Action/Combat) — auto: handler + test
-- [ ] 3.626 100626 Elephant Guardian (Retainer) — auto: handler + test
+- [ ] 3.623 100623 The Eldest Command Undeath (Political Action)
+- [ ] 3.624 100624 Eldritch Glimmer (Combat)
+- [ ] 3.625 100625 Elemental Stoicism (Action/Combat)
+- [ ] 3.626 100626 Elephant Guardian (Retainer)
 - [ ] 3.627 100627 Elixir of Distillation (Equipment)
-- [ ] 3.628 100628 Eluding the Arms of Morpheus (Reaction) — auto: handler + test
-- [ ] 3.629 100629 Elysian Fields (Master) — auto: handler + test
-- [ ] 3.630 100630 Elysium: Sforzesco Castle (Master) — auto: handler + test
-- [ ] 3.631 100631 Elysium: The Arboretum (Master) — auto: handler + test
-- [ ] 3.632 100632 Elysium: The Palace of Versailles (Master) — auto: handler + test
-- [ ] 3.633 100633 The Embrace (Action) — auto: handler + test
+- [ ] 3.628 100628 Eluding the Arms of Morpheus (Reaction)
+- [ ] 3.629 100629 Elysian Fields (Master)
+- [ ] 3.630 100630 Elysium: Sforzesco Castle (Master)
+- [ ] 3.631 100631 Elysium: The Arboretum (Master)
+- [ ] 3.632 100632 Elysium: The Palace of Versailles (Master)
+- [ ] 3.633 100633 The Embrace (Action)
 - [ ] 3.634 100634 Emerald Legionnaire (Ally)
-- [ ] 3.635 100635 Emergency Powers (Action) — auto: handler + test
-- [ ] 3.636 100636 Emergency Preparations (Master) — auto: handler + test
+- [ ] 3.635 100635 Emergency Powers (Action)
+- [ ] 3.636 100636 Emergency Preparations (Master)
 - [ ] 3.637 100637 Emergency Rations (Action)
-- [ ] 3.638 100638 Emissary (Action Modifier) — auto: handler + test
+- [ ] 3.638 100638 Emissary (Action Modifier)
 - [ ] 3.639 100639 Empowering the Puppet King (Action Modifier)
-- [ ] 3.640 100640 Enchant Kindred (Action) — auto: handler + test
+- [ ] 3.640 100640 Enchant Kindred (Action)
 - [ ] 3.641 100641 Enchanted Marionette (Equipment)
 - [ ] 3.642 100642 Enforcer (Action)
 - [ ] 3.643 100643 Engling Fury (Action)
-- [ ] 3.644 100644 Enhanced Senses (Reaction) — auto: handler + test
-- [ ] 3.645 100645 Enkil Cog (Action Modifier) — auto: handler + test
-- [ ] 3.646 100646 Ennoia's Theater (Master) — auto: handler + test
-- [ ] 3.647 100647 Enrage (Action) — auto: handler + test
+- [ ] 3.644 100644 Enhanced Senses (Reaction)
+- [ ] 3.645 100645 Enkil Cog (Action Modifier)
+- [ ] 3.646 100646 Ennoia's Theater (Master)
+- [ ] 3.647 100647 Enrage (Action)
 - [ ] 3.648 100648 Ensconced (Action/Reaction)
 - [ ] 3.649 100649 Ensemble (Action Modifier)
-- [ ] 3.650 100650 Enticement (Action) — auto: handler + test
-- [ ] 3.651 100651 Entombment (Combat) — auto: handler + test
-- [ ] 3.652 100652 Entrancement (Action) — auto: handler + test
-- [ ] 3.653 100653 Entrenching (Action) — auto: handler + test
+- [ ] 3.650 100650 Enticement (Action)
+- [ ] 3.651 100651 Entombment (Combat)
+- [ ] 3.652 100652 Entrancement (Action)
+- [ ] 3.653 100653 Entrenching (Action)
 - [ ] 3.654 100654 Ephor (Master)
 - [ ] 3.655 100655 Epiphany (Action)
-- [ ] 3.656 100656 The Erciyes Fragments (Master) — auto: handler + test
+- [ ] 3.656 100656 The Erciyes Fragments (Master)
 - [ ] 3.657 100657 Erebus Mask (Equipment)
 - [ ] 3.658 100658 Erosion (Action)
 - [ ] 3.659 100659 Eruption of Vitae (Combat)
-- [ ] 3.660 100660 Esbat (Action) — auto: handler + test
+- [ ] 3.660 100660 Esbat (Action)
 - [ ] 3.661 100661 Escaped Mental Patient (Ally)
 - [ ] 3.662 100662 Esgrima (Master)
 - [ ] 3.663 100663 Esprit de Corps (Action)
-- [ ] 3.664 100664 Esteem (Action Modifier) — auto: handler + test
+- [ ] 3.664 100664 Esteem (Action Modifier)
 - [ ] 3.665 100665 The Eternal Mask (Action)
-- [ ] 3.666 100666 Eternal Vigilance (Action) — auto: handler + test
+- [ ] 3.666 100666 Eternal Vigilance (Action)
 - [ ] 3.667 100667 The Eternals of Sirius (Master)
 - [ ] 3.668 100668 Evil Eye (Combat/Reaction)
 - [ ] 3.669 100669 Ex Nihilo (Action)
 - [ ] 3.670 100670 Excellent Thirst (Action Modifier)
-- [ ] 3.671 100671 Exclusion Principle (Political Action) — auto: handler + test
-- [ ] 3.672 100672 Excommunication (Political Action) — auto: handler + test
+- [ ] 3.671 100671 Exclusion Principle (Political Action)
+- [ ] 3.672 100672 Excommunication (Political Action)
 - [ ] 3.673 100673 Exile (Action)
 - [ ] 3.674 100674 Expiate (Combat)
 - [ ] 3.675 100675 Extortion (Reaction)
-- [ ] 3.676 100676 Extremis Boon (Master) — auto: handler + test
-- [ ] 3.677 100677 Exuding Blood (Combat) — auto: handler + test
-- [ ] 3.678 100678 Eye of Hazimel (Equipment) — auto: handler + test
+- [ ] 3.676 100676 Extremis Boon (Master)
+- [ ] 3.677 100677 Exuding Blood (Combat)
+- [ ] 3.678 100678 Eye of Hazimel (Equipment)
 - [ ] 3.679 100679 Eye of Unforgiving Heaven (Combat)
-- [ ] 3.680 100680 Eyes of Argus (Reaction) — auto: handler + test
+- [ ] 3.680 100680 Eyes of Argus (Reaction)
 - [ ] 3.681 100681 Eyes of Blades (Combat)
-- [ ] 3.682 100682 Eyes of Chaos (Action Modifier) — auto: handler + test
+- [ ] 3.682 100682 Eyes of Chaos (Action Modifier)
 - [ ] 3.683 100683 Eyes of the Beast (Reaction)
 - [ ] 3.684 100684 Eyes of the Dead (Reaction)
 - [ ] 3.685 100685 Eyes of the Night (Reaction)
 - [ ] 3.686 100686 Eyes of the Serpent (Action Modifier/Combat)
-- [ ] 3.687 100687 Faceless Night (Action Modifier) — auto: handler + test
-- [ ] 3.688 100688 Fade from View (Combat) — auto: handler + test
+- [ ] 3.687 100687 Faceless Night (Action Modifier)
+- [ ] 3.688 100688 Fade from View (Combat)
 - [ ] 3.689 100689 Fae Contortion (Action Modifier/Combat)
 - [ ] 3.690 100690 Faerie Wards (Reaction)
 - [ ] 3.691 100691 Failsafe (Master)
-- [ ] 3.692 100692 Faithful Servant (Retainer) — auto: handler + test
-- [ ] 3.693 100693 Fake Out (Combat) — auto: handler + test
+- [ ] 3.692 100692 Faithful Servant (Retainer)
+- [ ] 3.693 100693 Fake Out (Combat)
 - [ ] 3.694 100694 Falcon's Eye (Reaction)
 - [ ] 3.695 100695 Fall of the Camarilla (Event)
 - [ ] 3.696 100696 Fall of the Sabbat (Event)
 - [ ] 3.697 100697 False Resonance (Action Modifier)
-- [ ] 3.698 100698 Fame (Master) — auto: handler + test
-- [ ] 3.699 100699 Familial Bond (Reaction) — auto: handler + test
+- [ ] 3.698 100698 Fame (Master)
+- [ ] 3.699 100699 Familial Bond (Reaction)
 - [ ] 3.700 100700 Fanfare for Elysium (Political Action)
 - [ ] 3.701 100701 Fantasy World (Action)
 - [ ] 3.702 100702 Far Fatuus (Combat)
-- [ ] 3.703 100703 Far Mastery (Action) — auto: handler + test
-- [ ] 3.704 100704 Fast Hands (Combat) — auto: handler + test
+- [ ] 3.703 100703 Far Mastery (Action)
+- [ ] 3.704 100704 Fast Hands (Combat)
 - [ ] 3.705 100705 Fast Reaction (Reaction)
 - [ ] 3.706 100706 Fata Amria (Combat/Reaction)
-- [ ] 3.707 100707 Fata Morgana (Action Modifier) — auto: handler + test
+- [ ] 3.707 100707 Fata Morgana (Action Modifier)
 - [ ] 3.708 100708 Fatuus Mastery (Action)
-- [ ] 3.709 100709 FBI Special Affairs Division (Event) — auto: handler + test
-- [ ] 3.710 100710 Fear of Mekhet (Master) — auto: handler + test
+- [ ] 3.709 100709 FBI Special Affairs Division (Event)
+- [ ] 3.710 100710 Fear of Mekhet (Master)
 - [ ] 3.711 100711 Fear of the Void Below (Combat)
-- [ ] 3.712 100712 Fee Stake: Boston (Action) — auto: handler + test
-- [ ] 3.713 100713 Fee Stake: Corte (Action) — auto: handler + test
-- [ ] 3.714 100714 Fee Stake: Los Angeles (Action) — auto: handler + test
-- [ ] 3.715 100715 Fee Stake: New York (Action) — auto: handler + test
-- [ ] 3.716 100716 Fee Stake: Perth (Action) — auto: handler + test
-- [ ] 3.717 100717 Fee Stake: Seattle (Action) — auto: handler + test
+- [ ] 3.712 100712 Fee Stake: Boston (Action)
+- [ ] 3.713 100713 Fee Stake: Corte (Action)
+- [ ] 3.714 100714 Fee Stake: Los Angeles (Action)
+- [ ] 3.715 100715 Fee Stake: New York (Action)
+- [ ] 3.716 100716 Fee Stake: Perth (Action)
+- [ ] 3.717 100717 Fee Stake: Seattle (Action)
 - [ ] 3.718 100718 Feline Saboteur (Action)
-- [ ] 3.719 100719 Felix "Fix" Hessian (Ally) — auto: handler + test
-- [ ] 3.720 100720 Femur of Toomler (Equipment) — auto: handler + test
+- [ ] 3.719 100719 Felix "Fix" Hessian (Ally)
+- [ ] 3.720 100720 Femur of Toomler (Equipment)
 - [ ] 3.721 100721 Feral Spirit (Master)
-- [ ] 3.722 100722 Ferraille (Master) — auto: handler + test
-- [ ] 3.723 100723 Festivo dello Estinto (Master) — auto: handler + test
-- [ ] 3.724 100724 Fetish Club Hunting Ground (Master) — auto: handler + test
+- [ ] 3.722 100722 Ferraille (Master)
+- [ ] 3.723 100723 Festivo dello Estinto (Master)
+- [ ] 3.724 100724 Fetish Club Hunting Ground (Master)
 - [ ] 3.725 100725 Field Training (Action)
-- [ ] 3.726 100726 Fiendish Tongue (Action) — auto: handler + test
-- [ ] 3.727 100727 Fifth Tradition: Hospitality (Action) — auto: handler + test
+- [ ] 3.726 100726 Fiendish Tongue (Action)
+- [ ] 3.727 100727 Fifth Tradition: Hospitality (Action)
 - [ ] 3.728 100728 Filchware's Pawn Shop (Master)
-- [ ] 3.729 100729 Fillip (Reaction) — auto: handler + test
+- [ ] 3.729 100729 Fillip (Reaction)
 - [ ] 3.730 100730 Final Loosening (Reaction)
-- [ ] 3.731 100731 The Final Nights (Political Action) — auto: handler + test
+- [ ] 3.731 100731 The Final Nights (Political Action)
 - [ ] 3.732 100732 Finding the Path (Political Action)
 - [ ] 3.733 100733 Fire Dance (Action)
-- [ ] 3.734 100734 Fire in the Blood (Combat) — auto: handler + test
-- [ ] 3.735 100735 Fire on the Mountain (Action) — auto: handler + test
-- [ ] 3.736 100736 Firebrand (Political Action) — auto: handler + test
+- [ ] 3.734 100734 Fire in the Blood (Combat)
+- [ ] 3.735 100735 Fire on the Mountain (Action)
+- [ ] 3.736 100736 Firebrand (Political Action)
 - [ ] 3.737 100737 First Tradition: The Masquerade (Political Action)
-- [ ] 3.738 100738 Fists of Death (Combat) — auto: handler + test
+- [ ] 3.738 100738 Fists of Death (Combat)
 - [ ] 3.739 100739 Flak Jacket (Equipment)
-- [ ] 3.740 100740 Flames of Insurrection (Master) — auto: handler + test
+- [ ] 3.740 100740 Flames of Insurrection (Master)
 - [ ] 3.741 100741 Flames of the Netherworld (Combat)
-- [ ] 3.742 100742 Flamethrower (Equipment) — auto: handler + test
-- [ ] 3.743 100743 Flaming Candle (Equipment) — auto: handler + test
-- [ ] 3.744 100744 Flash (Combat) — auto: handler + test
+- [ ] 3.742 100742 Flamethrower (Equipment)
+- [ ] 3.743 100743 Flaming Candle (Equipment)
+- [ ] 3.744 100744 Flash (Combat)
 - [ ] 3.745 100745 Flash Grenade (Equipment)
 - [ ] 3.746 100746 Fleecing the Gaje (Action)
-- [ ] 3.747 100747 Fleetness (Action) — auto: handler + test
-- [ ] 3.748 100748 Flesh Bond (Combat) — auto: handler + test
-- [ ] 3.749 100749 Flesh of Marble (Combat) — auto: handler + test
+- [ ] 3.747 100747 Fleetness (Action)
+- [ ] 3.748 100748 Flesh Bond (Combat)
+- [ ] 3.749 100749 Flesh of Marble (Combat)
 - [ ] 3.750 100750 Fleshcraft (Combat)
 - [ ] 3.751 100751 Flow Within the Mountain (Combat)
-- [ ] 3.752 100752 Flurry of Action (Action) — auto: handler + test
-- [ ] 3.753 100753 Focus the Blood (Combat) — auto: handler + test
+- [ ] 3.752 100752 Flurry of Action (Action)
+- [ ] 3.753 100753 Focus the Blood (Combat)
 - [ ] 3.754 100754 Foldable Machine Gun (Equipment)
 - [ ] 3.755 100755 Folderol (Reaction)
 - [ ] 3.756 100756 Follow the Alpha (Action Modifier)
-- [ ] 3.757 100757 Follow the Blood (Reaction) — auto: handler + test
-- [ ] 3.758 100758 Force of Personality (Action Modifier/Combat) — auto: handler + test
+- [ ] 3.757 100757 Follow the Blood (Reaction)
+- [ ] 3.758 100758 Force of Personality (Action Modifier/Combat)
 - [ ] 3.759 100759 Force of Will (Action)
-- [ ] 3.760 100760 Forced Awakening (Reaction) — auto: handler + test
+- [ ] 3.760 100760 Forced Awakening (Reaction)
 - [ ] 3.761 100761 Forced March (Action Modifier)
-- [ ] 3.762 100762 Forced Vigilance (Reaction) — auto: handler + test
-- [ ] 3.763 100763 Forearm Block (Combat) — auto: handler + test
+- [ ] 3.762 100762 Forced Vigilance (Reaction)
+- [ ] 3.763 100763 Forearm Block (Combat)
 - [ ] 3.764 100764 Foresee ()
-- [ ] 3.765 100765 Foreshadowing Destruction (Action Modifier) — auto: handler + test
+- [ ] 3.765 100765 Foreshadowing Destruction (Action Modifier)
 - [ ] 3.766 100766 Forest of Shadows (Master)
 - [ ] 3.767 100767 Forger's Hammer (Action Modifier)
-- [ ] 3.768 100768 Forgery (Action) — auto: handler + test
-- [ ] 3.769 100769 Forgotten Labyrinth (Action Modifier) — auto: handler + test
+- [ ] 3.768 100768 Forgery (Action)
+- [ ] 3.769 100769 Forgotten Labyrinth (Action Modifier)
 - [ ] 3.770 100770 Form of Corruption (Action)
-- [ ] 3.771 100771 Form of Mist (Combat) — auto: handler + test
-- [ ] 3.772 100772 Form of the Ghost (Combat) — auto: handler + test
+- [ ] 3.771 100771 Form of Mist (Combat)
+- [ ] 3.772 100772 Form of the Ghost (Combat)
 - [ ] 3.773 100773 Form of the Serpent (Action Modifier/Combat)
-- [ ] 3.774 100774 Fortitude (Master) — auto: handler + test
-- [ ] 3.775 100775 Fortschritt Library (Master) — auto: handler + test
-- [ ] 3.776 100776 Fortune Teller (Retainer) — auto: handler + test
-- [ ] 3.777 100777 Fortune Teller Shop (Master) — auto: handler + test
+- [ ] 3.774 100774 Fortitude (Master)
+- [ ] 3.775 100775 Fortschritt Library (Master)
+- [ ] 3.776 100776 Fortune Teller (Retainer)
+- [ ] 3.777 100777 Fortune Teller Shop (Master)
 - [ ] 3.778 100778 Foul Blood (Reaction)
 - [ ] 3.779 100779 Foundation Exhibit (Master)
 - [ ] 3.780 100780 Founders of the Ebony Kingdom (Action)
 - [ ] 3.781 100781 The Fourth Cycle (Event)
-- [ ] 3.782 100782 Fourth Tradition: The Accounting (Action) — auto: handler + test
+- [ ] 3.782 100782 Fourth Tradition: The Accounting (Action)
 - [ ] 3.783 100783 Fractura (Combat)
-- [ ] 3.784 100784 Fractured Armament (Combat) — auto: handler + test
-- [ ] 3.785 100785 Fragment of the Book of Nod (Master) — auto: handler + test
+- [ ] 3.784 100784 Fractured Armament (Combat)
+- [ ] 3.785 100785 Fragment of the Book of Nod (Master)
 - [ ] 3.786 100786 The Framing (Action)
-- [ ] 3.787 100787 Framing an Ancient Grudge (Master) — auto: handler + test
-- [ ] 3.788 100788 Freak Drive (Action Modifier) — auto: handler + test
+- [ ] 3.787 100787 Framing an Ancient Grudge (Master)
+- [ ] 3.788 100788 Freak Drive (Action Modifier)
 - [ ] 3.789 100789 Free Fight (Combat)
 - [ ] 3.790 100790 Free States Rant (Political Action)
-- [ ] 3.791 100791 Frenzy (Master) — auto: handler + test
+- [ ] 3.791 100791 Frenzy (Master)
 - [ ] 3.792 100792 Friend of Mine (Reaction)
-- [ ] 3.793 100793 From a Sinking Ship (Master) — auto: handler + test
-- [ ] 3.794 100794 Frontal Assault (Master) — auto: handler + test
+- [ ] 3.793 100793 From a Sinking Ship (Master)
+- [ ] 3.794 100794 Frontal Assault (Master)
 - [ ] 3.795 100795 Frozen Object (Action)
-- [ ] 3.796 100796 Fueled by Heart's Blood (Event) — auto: handler + test
+- [ ] 3.796 100796 Fueled by Heart's Blood (Event)
 - [ ] 3.797 100797 Funeral Wake (Reaction)
 - [ ] 3.798 100798 Galaric's Legacy (Master)
-- [ ] 3.799 100799 Gambit Accepted (Master) — auto: handler + test
+- [ ] 3.799 100799 Gambit Accepted (Master)
 - [ ] 3.800 100800 Game of Malkav (Master)
-- [ ] 3.801 100801 Games of Instinct (Action) — auto: handler + test
+- [ ] 3.801 100801 Games of Instinct (Action)
 - [ ] 3.802 100802 Gang Tactics (Action Modifier)
 - [ ] 3.803 100803 Gang Territory (Master)
 - [ ] 3.804 100804 Gangrel Atavism (Master)
 - [ ] 3.805 100805 Gangrel Conspiracy (Master)
-- [ ] 3.806 100806 Gangrel Justicar (Political Action) — auto: handler + test
-- [ ] 3.807 100807 Gangrel Revel (Master) — auto: handler + test
-- [ ] 3.808 100808 Gargoyle Slave (Ally) — auto: handler + test
-- [ ] 3.809 100809 Garibaldi-Meucci Museum (Master) — auto: handler + test
+- [ ] 3.806 100806 Gangrel Justicar (Political Action)
+- [ ] 3.807 100807 Gangrel Revel (Master)
+- [ ] 3.808 100808 Gargoyle Slave (Ally)
+- [ ] 3.809 100809 Garibaldi-Meucci Museum (Master)
 - [ ] 3.810 100810 Garrote (Equipment)
-- [ ] 3.811 100811 Gas-Powered Chainsaw (Equipment) — auto: handler + test
-- [ ] 3.812 100812 Gather (Action) — auto: handler + test
+- [ ] 3.811 100811 Gas-Powered Chainsaw (Equipment)
+- [ ] 3.812 100812 Gather (Action)
 - [ ] 3.813 100813 Gear Up (Action)
 - [ ] 3.814 100814 Gemini's Mirror (Combat)
 - [ ] 3.815 100815 Gestalt (Reaction)
 - [ ] 3.816 100816 Ghost-Eater (Action)
-- [ ] 3.817 100817 Ghoul Escort (Retainer) — auto: handler + test
-- [ ] 3.818 100818 Ghoul Messenger (Retainer) — auto: handler + test
-- [ ] 3.819 100819 Ghoul Retainer (Retainer) — auto: handler + test
+- [ ] 3.817 100817 Ghoul Escort (Retainer)
+- [ ] 3.818 100818 Ghoul Messenger (Retainer)
+- [ ] 3.819 100819 Ghoul Retainer (Retainer)
 - [ ] 3.820 100820 Ghouled (Action Modifier)
 - [ ] 3.821 100821 Ghouled Street Thug (Ally)
 - [ ] 3.822 100822 The Ghouls of Plaza Morería (Ally)
 - [ ] 3.823 100823 Gianna di Canneto (Ally)
-- [ ] 3.824 100824 Giant's Blood (Master) — auto: handler + test
+- [ ] 3.824 100824 Giant's Blood (Master)
 - [ ] 3.825 100825 Gift of Bellona (Action Modifier)
 - [ ] 3.826 100826 Gift of Experience (Master)
-- [ ] 3.827 100827 Gift of Proteus (Action) — auto: handler + test
+- [ ] 3.827 100827 Gift of Proteus (Action)
 - [ ] 3.828 100828 Gift of Sleep (Action Modifier/Reaction)
 - [ ] 3.829 100829 Giovanni Acceptance (Political Action)
 - [ ] 3.830 100830 Giovanni Discrimination (Master)
 - [ ] 3.831 100831 Gird Minions (Master)
 - [ ] 3.832 100832 Giulia Giovanni Abruzzina (Ally)
 - [ ] 3.833 100833 Giuseppe, Gravedigger (Retainer)
-- [ ] 3.834 100834 Glancing Blow (Combat) — auto: handler + test
+- [ ] 3.834 100834 Glancing Blow (Combat)
 - [ ] 3.835 100835 Glare of Lies (Reaction)
-- [ ] 3.836 100836 Glaser Rounds (Combat) — auto: handler + test
+- [ ] 3.836 100836 Glaser Rounds (Combat)
 - [ ] 3.837 100837 Glass Walker Pact (Master)
-- [ ] 3.838 100838 Gleam of Red Eyes (Combat) — auto: handler + test
+- [ ] 3.838 100838 Gleam of Red Eyes (Combat)
 - [ ] 3.839 100839 Glutton (Master)
 - [ ] 3.840 100840 Go Anarch (Action)
 - [ ] 3.841 100841 Goblinism (Action)
-- [ ] 3.842 100842 Golconda: Inner Peace (Master) — auto: handler + test
+- [ ] 3.842 100842 Golconda: Inner Peace (Master)
 - [ ] 3.843 100843 Goodnight, Sweet Prince (Master)
-- [ ] 3.844 100844 Goth Band (Ally) — auto: handler + test
-- [ ] 3.845 100845 Govern the Unaligned (Action) — auto: handler + test
+- [ ] 3.844 100844 Goth Band (Ally)
+- [ ] 3.845 100845 Govern the Unaligned (Action)
 - [ ] 3.846 100846 Gramle (Action)
 - [ ] 3.847 100847 Gran Madre di Dio, Italy (Equipment)
-- [ ] 3.848 100848 Grand Temple of Set (Master) — auto: handler + test
+- [ ] 3.848 100848 Grand Temple of Set (Master)
 - [ ] 3.849 100849 The Grandest Trick (Action Modifier)
 - [ ] 3.850 100850 Grasp of the Python (Combat)
 - [ ] 3.851 100851 Grasp the Ghostly (Action)
-- [ ] 3.852 100852 Graverobbing (Action) — auto: handler + test
+- [ ] 3.852 100852 Graverobbing (Action)
 - [ ] 3.853 100853 Great Symposium (Master)
 - [ ] 3.854 100854 Greater Curse (Action)
-- [ ] 3.855 100855 Gregory Winter (Ally) — auto: handler + test
+- [ ] 3.855 100855 Gregory Winter (Ally)
 - [ ] 3.856 100856 Gremlins (Action)
-- [ ] 3.857 100857 Grenade (Equipment) — auto: handler + test
+- [ ] 3.857 100857 Grenade (Equipment)
 - [ ] 3.858 100858 Grey Thorne (Ally)
 - [ ] 3.859 100859 Groaning Corpse (Combat)
-- [ ] 3.860 100860 Grooming the Protégé (Master) — auto: handler + test
-- [ ] 3.861 100861 Groundfighting (Combat) — auto: handler + test
-- [ ] 3.862 100862 Growing Fury (Combat) — auto: handler + test
-- [ ] 3.863 100863 Guard Dogs (Reaction) — auto: handler + test
-- [ ] 3.864 100864 Guard Duty (Action) — auto: handler + test
-- [ ] 3.865 100865 Guarded Rubrics (Equipment) — auto: handler + test
-- [ ] 3.866 100866 Guardian Angel (Master) — auto: handler + test
+- [ ] 3.860 100860 Grooming the Protégé (Master)
+- [ ] 3.861 100861 Groundfighting (Combat)
+- [ ] 3.862 100862 Growing Fury (Combat)
+- [ ] 3.863 100863 Guard Dogs (Reaction)
+- [ ] 3.864 100864 Guard Duty (Action)
+- [ ] 3.865 100865 Guarded Rubrics (Equipment)
+- [ ] 3.866 100866 Guardian Angel (Master)
 - [ ] 3.867 100867 Guardian Ghoul (Ally)
 - [ ] 3.868 100868 Guardian Vigil (Reaction)
 - [ ] 3.869 100869 Guide and Mentor (Master)
 - [ ] 3.870 100870 Guinea-Bissau Carnival (Master)
-- [ ] 3.871 100871 Gurchon Hall (Master) — auto: handler + test
-- [ ] 3.872 100872 Guru (Master) — auto: handler + test
+- [ ] 3.871 100871 Gurchon Hall (Master)
+- [ ] 3.872 100872 Guru (Master)
 - [ ] 3.873 100873 The Guruhi Are the Land (Action Modifier)
 - [ ] 3.874 100874 Guruhi Kholo (Action Modifier/Reaction)
-- [ ] 3.875 100875 Gypsies (Ally) — auto: handler + test
-- [ ] 3.876 100876 Hackerspace (Master) — auto: handler + test
+- [ ] 3.875 100875 Gypsies (Ally)
+- [ ] 3.876 100876 Hackerspace (Master)
 - [ ] 3.877 100877 Hag's Wrinkles (Action Modifier)
 - [ ] 3.878 100878 Hall of Hades' Court (Action Modifier/Reaction)
 - [ ] 3.879 100879 Hall of Mirrors (Combat)
@@ -920,8 +918,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.885 100885 Haqim's Law: Leadership (Action)
 - [ ] 3.886 100886 Harass (Action)
 - [ ] 3.887 100887 Hard Case (Reaction)
-- [ ] 3.888 100888 Harmony (Action) — auto: handler + test
-- [ ] 3.889 100889 Harvest Rites (Action) — auto: handler + test
+- [ ] 3.888 100888 Harmony (Action)
+- [ ] 3.889 100889 Harvest Rites (Action)
 - [ ] 3.890 100890 Harzomatuili (Ally)
 - [ ] 3.891 100891 Hatch the Viper (Retainer)
 - [ ] 3.892 100892 Hatchling (Action)
@@ -929,56 +927,56 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.894 100894 The Haunting (Action)
 - [ ] 3.895 100895 Haven Affinity (Master)
 - [ ] 3.896 100896 Haven Hunting (Action)
-- [ ] 3.897 100897 Haven Uncovered (Master) — auto: handler + test
-- [ ] 3.898 100898 Hawg (Equipment) — auto: handler + test
+- [ ] 3.897 100897 Haven Uncovered (Master)
+- [ ] 3.898 100898 Hawg (Equipment)
 - [ ] 3.899 100899 Hay Ride (Action Modifier)
-- [ ] 3.900 100900 Haymaker (Combat) — auto: handler + test
-- [ ] 3.901 100901 Healing Touch (Action) — auto: handler + test
+- [ ] 3.900 100900 Haymaker (Combat)
+- [ ] 3.901 100901 Healing Touch (Action)
 - [ ] 3.902 100902 Heart of Darkness (Action)
-- [ ] 3.903 100903 Heart of Nizchetus (Equipment) — auto: handler + test
-- [ ] 3.904 100904 Heart of the City (Action) — auto: handler + test
+- [ ] 3.903 100903 Heart of Nizchetus (Equipment)
+- [ ] 3.904 100904 Heart of the City (Action)
 - [ ] 3.905 100905 Heart's Desire (Action Modifier)
-- [ ] 3.906 100906 Heartblood of the Clan (Master) — auto: handler + test
+- [ ] 3.906 100906 Heartblood of the Clan (Master)
 - [ ] 3.907 100907 Heaven's Gate (Combat)
 - [ ] 3.908 100908 Heidelberg Castle, Germany (Master)
-- [ ] 3.909 100909 Helicopter (Equipment) — auto: handler + test
-- [ ] 3.910 100910 Hell-for-Leather (Combat) — auto: handler + test
+- [ ] 3.909 100909 Helicopter (Equipment)
+- [ ] 3.910 100910 Hell-for-Leather (Combat)
 - [ ] 3.911 100911 Hellhound (Ally)
 - [ ] 3.912 100912 Herald of Topheth (Ally)
-- [ ] 3.913 100913 Heroic Might (Action) — auto: handler + test
+- [ ] 3.913 100913 Heroic Might (Action)
 - [ ] 3.914 100914 Hexaped (Ally)
 - [ ] 3.915 100915 Hexe (Combat)
 - [ ] 3.916 100916 Hidden Lurker (Action Modifier)
 - [ ] 3.917 100917 Hidden Pathways (Action)
-- [ ] 3.918 100918 Hidden Strength (Combat) — auto: handler + test
-- [ ] 3.919 100919 Hide () — auto: handler + test
+- [ ] 3.918 100918 Hidden Strength (Combat)
+- [ ] 3.919 100919 Hide ()
 - [ ] 3.920 100920 Hide the Heart (Reaction)
-- [ ] 3.921 100921 Hide the Mind (Action Modifier/Combat) — auto: handler + test
-- [ ] 3.922 100922 Hiding in the Open (Political Action) — auto: handler + test
+- [ ] 3.921 100921 Hide the Mind (Action Modifier/Combat)
+- [ ] 3.922 100922 Hiding in the Open (Political Action)
 - [ ] 3.923 100923 Hierophant (Political Action)
-- [ ] 3.924 100924 High Aye (Action Modifier) — auto: handler + test
-- [ ] 3.925 100925 High Ground (Combat) — auto: handler + test
+- [ ] 3.924 100924 High Aye (Action Modifier)
+- [ ] 3.925 100925 High Ground (Combat)
 - [ ] 3.926 100926 High Museum of Art, Atlanta (Master)
-- [ ] 3.927 100927 High Orun (Action Modifier/Reaction) — auto: handler + test
+- [ ] 3.927 100927 High Orun (Action Modifier/Reaction)
 - [ ] 3.928 100928 High Stakes (Political Action)
 - [ ] 3.929 100929 High Top (Ally)
 - [ ] 3.930 100930 Highway Haven: RV (Equipment)
 - [ ] 3.931 100931 Hive Mind (Action)
-- [ ] 3.932 100932 Homunculus (Retainer) — auto: handler + test
+- [ ] 3.932 100932 Homunculus (Retainer)
 - [ ] 3.933 100933 Honor the Elders (Political Action)
-- [ ] 3.934 100934 Horrid Form (Combat) — auto: handler + test
+- [ ] 3.934 100934 Horrid Form (Combat)
 - [ ] 3.935 100935 Horrid Reality (Combat)
-- [ ] 3.936 100936 Horrific Countenance (Action Modifier) — auto: handler + test
-- [ ] 3.937 100937 Horseshoes (Action) — auto: handler + test
-- [ ] 3.938 100938 Hospital Food (Master) — auto: handler + test
-- [ ] 3.939 100939 Hostile Takeover (Master) — auto: handler + test
+- [ ] 3.936 100936 Horrific Countenance (Action Modifier)
+- [ ] 3.937 100937 Horseshoes (Action)
+- [ ] 3.938 100938 Hospital Food (Master)
+- [ ] 3.939 100939 Hostile Takeover (Master)
 - [ ] 3.940 100940 Houngan (Master)
-- [ ] 3.941 100941 Hourglass of the Mind (Action) — auto: handler + test
+- [ ] 3.941 100941 Hourglass of the Mind (Action)
 - [ ] 3.942 100942 House of Sorrow (Master)
 - [ ] 3.943 100943 Humanitas (Master)
-- [ ] 3.944 100944 Hunger Moon (Event) — auto: handler + test
-- [ ] 3.945 100945 The Hungry Coyote (Master) — auto: handler + test
-- [ ] 3.946 100946 The Hunt Club (Master) — auto: handler + test
+- [ ] 3.944 100944 Hunger Moon (Event)
+- [ ] 3.945 100945 The Hungry Coyote (Master)
+- [ ] 3.946 100946 The Hunt Club (Master)
 - [ ] 3.947 100947 I am Legion (Action Modifier)
 - [ ] 3.948 100948 Ignis Fatuus (Reaction)
 - [ ] 3.949 100949 Ignore the Searing Flames (Combat)
@@ -986,333 +984,333 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.951 100951 Illegal Search and Seizure (Master)
 - [ ] 3.952 100952 Illegalism (Action)
 - [ ] 3.953 100953 Illuminate ()
-- [ ] 3.954 100954 Illusions of the Kindred (Combat) — auto: handler + test
+- [ ] 3.954 100954 Illusions of the Kindred (Combat)
 - [ ] 3.955 100955 Illusory Resources (Action)
-- [ ] 3.956 100956 Ilomba (Retainer) — auto: handler + test
+- [ ] 3.956 100956 Ilomba (Retainer)
 - [ ] 3.957 100957 Immaculate Vitae (Reaction)
 - [ ] 3.958 100958 Immense Size (Combat)
-- [ ] 3.959 100959 Immortal Grapple (Combat) — auto: handler + test
+- [ ] 3.959 100959 Immortal Grapple (Combat)
 - [ ] 3.960 100960 Imperator (Political Action)
 - [ ] 3.961 100961 Imperial Decree (Action)
 - [ ] 3.962 100962 Imposing Phantasm (Combat)
 - [ ] 3.963 100963 Imprison (Combat)
 - [ ] 3.964 100964 Improvised Flamethrower (Equipment)
-- [ ] 3.965 100965 Improvised Tactics (Combat) — auto: handler + test
+- [ ] 3.965 100965 Improvised Tactics (Combat)
 - [ ] 3.966 100966 Impundulu (Ally)
 - [ ] 3.967 100967 In Memory of the Two Lands (Master)
-- [ ] 3.968 100968 Inbase Discotek, Frankfurt (Master) — auto: handler + test
-- [ ] 3.969 100969 Inceptor (Master) — auto: handler + test
-- [ ] 3.970 100970 Inconnu Tutelage (Event) — auto: handler + test
-- [ ] 3.971 100971 Increased Strength (Combat) — auto: handler + test
+- [ ] 3.968 100968 Inbase Discotek, Frankfurt (Master)
+- [ ] 3.969 100969 Inceptor (Master)
+- [ ] 3.970 100970 Inconnu Tutelage (Event)
+- [ ] 3.971 100971 Increased Strength (Combat)
 - [ ] 3.972 100972 Incriminating Videotape (Equipment)
-- [ ] 3.973 100973 Indomitability (Combat) — auto: handler + test
+- [ ] 3.973 100973 Indomitability (Combat)
 - [ ] 3.974 100974 Inevitability of the Void (Action Modifier)
 - [ ] 3.975 100975 Infamous Insurgent (Master)
-- [ ] 3.976 100976 Infamous Warlock (Master) — auto: handler + test
-- [ ] 3.977 100977 Infection (Combat) — auto: handler + test
+- [ ] 3.976 100976 Infamous Warlock (Master)
+- [ ] 3.977 100977 Infection (Combat)
 - [ ] 3.978 100978 Infernal Familiar (Retainer)
 - [ ] 3.979 100979 Infernal Pact (Master)
 - [ ] 3.980 100980 Infernal Pursuit (Combat)
 - [ ] 3.981 100981 Infernal Servitor (Ally)
-- [ ] 3.982 100982 Inflict (Combat) — auto: handler + test
+- [ ] 3.982 100982 Inflict (Combat)
 - [ ] 3.983 100983 Informant (Ally)
-- [ ] 3.984 100984 Information Highway (Master) — auto: handler + test
+- [ ] 3.984 100984 Information Highway (Master)
 - [ ] 3.985 100985 Information Network (Master)
 - [ ] 3.986 100986 Inner Essence (Combat)
-- [ ] 3.987 100987 Innocent Bystander (Action Modifier) — auto: handler + test
-- [ ] 3.988 100988 Inquisition (Action) — auto: handler + test
+- [ ] 3.987 100987 Innocent Bystander (Action Modifier)
+- [ ] 3.988 100988 Inquisition (Action)
 - [ ] 3.989 100989 Inscription (Equipment)
 - [ ] 3.990 100990 Inside Dirt (Action)
 - [ ] 3.991 100991 Inspire ()
 - [ ] 3.992 100992 Inspire Greatness (Action Modifier)
-- [ ] 3.993 100993 Instability (Master) — auto: handler + test
+- [ ] 3.993 100993 Instability (Master)
 - [ ] 3.994 100994 Instantaneous Transformation (Action Modifier)
-- [ ] 3.995 100995 Instinctive Reaction (Reaction) — auto: handler + test
-- [ ] 3.996 100996 Institution Hunting Ground (Master) — auto: handler + test
+- [ ] 3.995 100995 Instinctive Reaction (Reaction)
+- [ ] 3.996 100996 Institution Hunting Ground (Master)
 - [ ] 3.997 100997 Insurance Scam (Master)
-- [ ] 3.998 100998 Internal Recursion (Reaction) — auto: handler + test
-- [ ] 3.999 100999 Intimidation (Action) — auto: handler + test
+- [ ] 3.998 100998 Internal Recursion (Reaction)
+- [ ] 3.999 100999 Intimidation (Action)
 - [ ] 3.1000 101000 Into the Fire (Master)
-- [ ] 3.1001 101001 Into Thin Air (Action Modifier) — auto: handler + test
+- [ ] 3.1001 101001 Into Thin Air (Action Modifier)
 - [ ] 3.1002 101002 Inveraray, Scotland (Equipment)
-- [ ] 3.1003 101003 Investiture (Political Action) — auto: handler + test
+- [ ] 3.1003 101003 Investiture (Political Action)
 - [ ] 3.1004 101004 Invitation Accepted (Political Action)
 - [ ] 3.1005 101005 Invoke Poison Glands (Combat)
 - [ ] 3.1006 101006 Invoking the Beast (Combat)
-- [ ] 3.1007 101007 IR Goggles (Equipment) — auto: handler + test
-- [ ] 3.1008 101008 Iron Glare (Action Modifier) — auto: handler + test
+- [ ] 3.1007 101007 IR Goggles (Equipment)
+- [ ] 3.1008 101008 Iron Glare (Action Modifier)
 - [ ] 3.1009 101009 Iron Heart (Reaction)
-- [ ] 3.1010 101010 Irregular Protocol (Reaction) — auto: handler + test
+- [ ] 3.1010 101010 Irregular Protocol (Reaction)
 - [ ] 3.1011 101011 Ishtarri Kholo (Action Modifier/Reaction)
 - [ ] 3.1012 101012 Ishtarri Warlord (Master)
 - [ ] 3.1013 101013 Island of Yiaros (Master)
-- [ ] 3.1014 101014 Ivory Bow (Equipment) — auto: handler + test
-- [ ] 3.1015 101015 J. S. Simmons, Esq. (Retainer) — auto: handler + test
+- [ ] 3.1014 101014 Ivory Bow (Equipment)
+- [ ] 3.1015 101015 J. S. Simmons, Esq. (Retainer)
 - [ ] 3.1016 101016 Jack of Both Sides (Action)
 - [ ] 3.1017 101017 Jackal (Retainer)
-- [ ] 3.1018 101018 Jackie Therman (Retainer) — auto: handler + test
+- [ ] 3.1018 101018 Jackie Therman (Retainer)
 - [ ] 3.1019 101019 Jake Washington (Master)
 - [ ] 3.1020 101020 Jar of Skin Eaters (Equipment)
 - [ ] 3.1021 101021 Jar the Soul (Action)
-- [ ] 3.1022 101022 Jericho Founding (Political Action) — auto: handler + test
+- [ ] 3.1022 101022 Jericho Founding (Political Action)
 - [ ] 3.1023 101023 The Jones (Combat)
 - [ ] 3.1024 101024 Joseph Pander (Master)
 - [ ] 3.1025 101025 Joumlon's Axe (Equipment)
 - [ ] 3.1026 101026 Journal of Hrorsh (Equipment)
-- [ ] 3.1027 101027 Jua Vema (Combat) — auto: handler + test
-- [ ] 3.1028 101028 Judgment: Camarilla Segregation (Action) — auto: handler + test
+- [ ] 3.1027 101027 Jua Vema (Combat)
+- [ ] 3.1028 101028 Judgment: Camarilla Segregation (Action)
 - [ ] 3.1029 101029 Judgment: Death to the Brujah! (Action)
 - [ ] 3.1030 101030 Jungle Hunting Ground (Master)
 - [ ] 3.1031 101031 Justicar Retribution (Political Action)
-- [ ] 3.1032 101032 Kali's Fang (Equipment) — auto: handler + test
+- [ ] 3.1032 101032 Kali's Fang (Equipment)
 - [ ] 3.1033 101033 Karavalanisha Vrana (Equipment)
-- [ ] 3.1034 101034 Kaymakli Barrier (Action) — auto: handler + test
+- [ ] 3.1034 101034 Kaymakli Barrier (Action)
 - [ ] 3.1035 101035 Kaymakli Fragment (Equipment)
 - [ ] 3.1036 101036 Kaymakli Nightmares (Master)
-- [ ] 3.1037 101037 Kduva's Mask (Equipment) — auto: handler + test
-- [ ] 3.1038 101038 Keep it Simple (Reaction) — auto: handler + test
-- [ ] 3.1039 101039 Kerrie (Equipment) — auto: handler + test
-- [ ] 3.1040 101040 Kevlar Vest (Equipment) — auto: handler + test
+- [ ] 3.1037 101037 Kduva's Mask (Equipment)
+- [ ] 3.1038 101038 Keep it Simple (Reaction)
+- [ ] 3.1039 101039 Kerrie (Equipment)
+- [ ] 3.1040 101040 Kevlar Vest (Equipment)
 - [ ] 3.1041 101041 Keystone Kine (Action)
-- [ ] 3.1042 101042 The Khabar: Community (Master) — auto: handler + test
-- [ ] 3.1043 101043 Khabar: Glory (Action) — auto: handler + test
+- [ ] 3.1042 101042 The Khabar: Community (Master)
+- [ ] 3.1043 101043 Khabar: Glory (Action)
 - [ ] 3.1044 101044 The Khabar: Honor (Combat)
-- [ ] 3.1045 101045 Khabar: Loyalty (Action) — auto: handler + test
+- [ ] 3.1045 101045 Khabar: Loyalty (Action)
 - [ ] 3.1046 101046 Khazar's Diary (Endless Night) (Action)
-- [ ] 3.1047 101047 Kherebutu (Ally) — auto: handler + test
+- [ ] 3.1047 101047 Kherebutu (Ally)
 - [ ] 3.1048 101048 Khobar Towers, Al-Khubar (Master)
-- [ ] 3.1049 101049 Kindred Coercion (Reaction) — auto: handler + test
-- [ ] 3.1050 101050 Kindred Intelligence (Action) — auto: handler + test
+- [ ] 3.1049 101049 Kindred Coercion (Reaction)
+- [ ] 3.1050 101050 Kindred Intelligence (Action)
 - [ ] 3.1051 101051 Kindred Manipulation (Action Modifier)
 - [ ] 3.1052 101052 Kindred Restructure (Political Action)
-- [ ] 3.1053 101053 Kindred Segregation (Political Action) — auto: handler + test
+- [ ] 3.1053 101053 Kindred Segregation (Political Action)
 - [ ] 3.1054 101054 Kindred Society Games (Master)
-- [ ] 3.1055 101055 Kindred Spirits (Action) — auto: handler + test
-- [ ] 3.1056 101056 Kine Resources Contested (Political Action) — auto: handler + test
-- [ ] 3.1057 101057 King of the Mountain (Combat) — auto: handler + test
+- [ ] 3.1055 101055 Kindred Spirits (Action)
+- [ ] 3.1056 101056 Kine Resources Contested (Political Action)
+- [ ] 3.1057 101057 King of the Mountain (Combat)
 - [ ] 3.1058 101058 King's Favor (Reaction)
-- [ ] 3.1059 101059 King's Rising (Master) — auto: handler + test
-- [ ] 3.1060 101060 Kingston Penitentiary, Ontario (Master) — auto: handler + test
+- [ ] 3.1059 101059 King's Rising (Master)
+- [ ] 3.1060 101060 Kingston Penitentiary, Ontario (Master)
 - [ ] 3.1061 101061 Kiss of Lachesis (Action)
 - [ ] 3.1062 101062 The Kiss of Ra (Action Modifier)
-- [ ] 3.1063 101063 The Knights (Ally) — auto: handler + test
+- [ ] 3.1063 101063 The Knights (Ally)
 - [ ] 3.1064 101064 Knotted Cord (Action Modifier/Reaction)
 - [ ] 3.1065 101065 Kpist m/45 (Equipment)
 - [ ] 3.1066 101066 Kraken's Kiss (Combat)
-- [ ] 3.1067 101067 KRCG News Radio (Master) — auto: handler + test
-- [ ] 3.1068 101068 Kumpania (Master) — auto: handler + test
-- [ ] 3.1069 101069 Kuta (Political Action) — auto: handler + test
-- [ ] 3.1070 101070 The Labyrinth (Master) — auto: handler + test
-- [ ] 3.1071 101071 Lam Into (Combat) — auto: handler + test
-- [ ] 3.1072 101072 Lapse (Combat) — auto: handler + test
-- [ ] 3.1073 101073 Laptop Computer (Equipment) — auto: handler + test
+- [ ] 3.1067 101067 KRCG News Radio (Master)
+- [ ] 3.1068 101068 Kumpania (Master)
+- [ ] 3.1069 101069 Kuta (Political Action)
+- [ ] 3.1070 101070 The Labyrinth (Master)
+- [ ] 3.1071 101071 Lam Into (Combat)
+- [ ] 3.1072 101072 Lapse (Combat)
+- [ ] 3.1073 101073 Laptop Computer (Equipment)
 - [ ] 3.1074 101074 Last Stand (Master)
-- [ ] 3.1075 101075 Lay Low (Action Modifier/Combat) — auto: handler + test
+- [ ] 3.1075 101075 Lay Low (Action Modifier/Combat)
 - [ ] 3.1076 101076 Lazarene Inquisitor (Master)
 - [ ] 3.1077 101077 Lead Fist (Combat)
 - [ ] 3.1078 101078 Leadership Vacuum (Master)
 - [ ] 3.1079 101079 Leapfrog (Combat)
 - [ ] 3.1080 101080 Learjet (Equipment)
-- [ ] 3.1081 101081 Leather Jacket (Equipment) — auto: handler + test
-- [ ] 3.1082 101082 Leathery Hide (Combat) — auto: handler + test
+- [ ] 3.1081 101081 Leather Jacket (Equipment)
+- [ ] 3.1082 101082 Leathery Hide (Combat)
 - [ ] 3.1083 101083 Leech (Action)
 - [ ] 3.1084 101084 Left for Dead (Master)
-- [ ] 3.1085 101085 Legacy (Action) — auto: handler + test
-- [ ] 3.1086 101086 Legacy of Caine (Master) — auto: handler + test
-- [ ] 3.1087 101087 Legacy of Pander (Political Action) — auto: handler + test
+- [ ] 3.1085 101085 Legacy (Action)
+- [ ] 3.1086 101086 Legacy of Caine (Master)
+- [ ] 3.1087 101087 Legacy of Pander (Political Action)
 - [ ] 3.1088 101088 Legacy of Power (Reaction)
-- [ ] 3.1089 101089 Legal Manipulations (Action) — auto: handler + test
+- [ ] 3.1089 101089 Legal Manipulations (Action)
 - [ ] 3.1090 101090 Legend of the Leopard (Action)
 - [ ] 3.1091 101091 Legendary Vampire (Master)
-- [ ] 3.1092 101092 Legion (Action) — auto: handler + test
-- [ ] 3.1093 101093 Legwork (Reaction) — auto: handler + test
+- [ ] 3.1092 101092 Legion (Action)
+- [ ] 3.1093 101093 Legwork (Reaction)
 - [ ] 3.1094 101094 Leonardo, Mortician (Ally)
-- [ ] 3.1095 101095 Lesser Boon (Master) — auto: handler + test
-- [ ] 3.1096 101096 Lessons in the Steel (Combat) — auto: handler + test
-- [ ] 3.1097 101097 Letter from Vienna (Master) — auto: handler + test
-- [ ] 3.1098 101098 Leverage (Action Modifier) — auto: handler + test
-- [ ] 3.1099 101099 Lextalionis (Political Action) — auto: handler + test
-- [ ] 3.1100 101100 Libertas (Master) — auto: handler + test
+- [ ] 3.1095 101095 Lesser Boon (Master)
+- [ ] 3.1096 101096 Lessons in the Steel (Combat)
+- [ ] 3.1097 101097 Letter from Vienna (Master)
+- [ ] 3.1098 101098 Leverage (Action Modifier)
+- [ ] 3.1099 101099 Lextalionis (Political Action)
+- [ ] 3.1100 101100 Libertas (Master)
 - [ ] 3.1101 101101 Liberty Club Intrigue (Action)
-- [ ] 3.1102 101102 Library Hunting Ground (Master) — auto: handler + test
-- [ ] 3.1103 101103 Life Boon (Master) — auto: handler + test
-- [ ] 3.1104 101104 Life in the City (Master) — auto: handler + test
+- [ ] 3.1102 101102 Library Hunting Ground (Master)
+- [ ] 3.1103 101103 Life Boon (Master)
+- [ ] 3.1104 101104 Life in the City (Master)
 - [ ] 3.1105 101105 Lifeless Tongues (Action)
 - [ ] 3.1106 101106 Light Intensifying Goggles (Equipment)
-- [ ] 3.1107 101107 Lightning Reflexes (Combat) — auto: handler + test
-- [ ] 3.1108 101108 Lilith's Blessing (Master) — auto: handler + test
+- [ ] 3.1107 101107 Lightning Reflexes (Combat)
+- [ ] 3.1108 101108 Lilith's Blessing (Master)
 - [ ] 3.1109 101109 Lily Prelude (Political Action)
-- [ ] 3.1110 101110 The Line (Master) — auto: handler + test
+- [ ] 3.1110 101110 The Line (Master)
 - [ ] 3.1111 101111 Liquefy the Mortal Coil (Combat)
-- [ ] 3.1112 101112 Liquidation (Master) — auto: handler + test
+- [ ] 3.1112 101112 Liquidation (Master)
 - [ ] 3.1113 101113 Little Mountain Cemetery (Action)
-- [ ] 3.1114 101114 Living Manse (Equipment) — auto: handler + test
-- [ ] 3.1115 101115 Living Wood Staff (Equipment) — auto: handler + test
+- [ ] 3.1114 101114 Living Manse (Equipment)
+- [ ] 3.1115 101115 Living Wood Staff (Equipment)
 - [ ] 3.1116 101116 Lobotomy (Action Modifier)
 - [ ] 3.1117 101117 Local 1111 (Equipment)
-- [ ] 3.1118 101118 Lock (Action) — auto: handler + test
+- [ ] 3.1118 101118 Lock (Action)
 - [ ] 3.1119 101119 Loki's Gift (Action)
-- [ ] 3.1120 101120 London Evening Star, Tabloid Newspaper (Master) — auto: handler + test
-- [ ] 3.1121 101121 Loner (Master) — auto: handler + test
+- [ ] 3.1120 101120 London Evening Star, Tabloid Newspaper (Master)
+- [ ] 3.1121 101121 Loner (Master)
 - [ ] 3.1122 101122 Loose Cannon (Action Modifier)
 - [ ] 3.1123 101123 Lord of Serenity (Action)
 - [ ] 3.1124 101124 Loss (Action)
-- [ ] 3.1125 101125 Lost in Crowds (Action Modifier) — auto: handler + test
-- [ ] 3.1126 101126 Lost in Translation (Reaction) — auto: handler + test
-- [ ] 3.1127 101127 The Louvre, Paris (Master) — auto: handler + test
-- [ ] 3.1128 101128 Loving Agony (Combat) — auto: handler + test
-- [ ] 3.1129 101129 Loyal Street Gang (Ally) — auto: handler + test
+- [ ] 3.1125 101125 Lost in Crowds (Action Modifier)
+- [ ] 3.1126 101126 Lost in Translation (Reaction)
+- [ ] 3.1127 101127 The Louvre, Paris (Master)
+- [ ] 3.1128 101128 Loving Agony (Combat)
+- [ ] 3.1129 101129 Loyal Street Gang (Ally)
 - [ ] 3.1130 101130 Loyalist (Reaction)
-- [ ] 3.1131 101131 Lucky Blow (Combat) — auto: handler + test
+- [ ] 3.1131 101131 Lucky Blow (Combat)
 - [ ] 3.1132 101132 Lunatic Eruption (Action)
-- [ ] 3.1133 101133 Lupine Assault (Master) — auto: handler + test
+- [ ] 3.1133 101133 Lupine Assault (Master)
 - [ ] 3.1134 101134 Lure of the Serpent (Action)
 - [ ] 3.1135 101135 Lyndhurst Estate, New York (Equipment)
-- [ ] 3.1136 101136 Maabara (Master) — auto: handler + test
-- [ ] 3.1137 101137 Machine Blitz (Combat) — auto: handler + test
+- [ ] 3.1136 101136 Maabara (Master)
+- [ ] 3.1137 101137 Machine Blitz (Combat)
 - [ ] 3.1138 101138 Madman's Quill (Action)
 - [ ] 3.1139 101139 Madness Network (Master)
 - [ ] 3.1140 101140 Madness of the Bard (Master)
 - [ ] 3.1141 101141 Madrigal (Action Modifier/Reaction)
-- [ ] 3.1142 101142 Magazine (Combat) — auto: handler + test
-- [ ] 3.1143 101143 Magic of the Smith (Action) — auto: handler + test
-- [ ] 3.1144 101144 Majesty (Combat) — auto: handler + test
-- [ ] 3.1145 101145 Major Boon (Master) — auto: handler + test
+- [ ] 3.1142 101142 Magazine (Combat)
+- [ ] 3.1143 101143 Magic of the Smith (Action)
+- [ ] 3.1144 101144 Majesty (Combat)
+- [ ] 3.1145 101145 Major Boon (Master)
 - [ ] 3.1146 101146 Make an Example (Action Modifier)
-- [ ] 3.1147 101147 Make the Misere (Action) — auto: handler + test
-- [ ] 3.1148 101148 Malajit Chandramouli (Retainer) — auto: handler + test
-- [ ] 3.1149 101149 Maleficia (Master) — auto: handler + test
-- [ ] 3.1150 101150 Malkavian Dementia (Master) — auto: handler + test
+- [ ] 3.1147 101147 Make the Misere (Action)
+- [ ] 3.1148 101148 Malajit Chandramouli (Retainer)
+- [ ] 3.1149 101149 Maleficia (Master)
+- [ ] 3.1150 101150 Malkavian Dementia (Master)
 - [ ] 3.1151 101151 Malkavian Derangement: Alternate Personality (Master)
 - [ ] 3.1152 101152 Malkavian Derangement: Paranoia (Master)
 - [ ] 3.1153 101153 Malkavian Game (Master)
-- [ ] 3.1154 101154 Malkavian Justicar (Political Action) — auto: handler + test
+- [ ] 3.1154 101154 Malkavian Justicar (Political Action)
 - [ ] 3.1155 101155 Malkavian Prank (Master)
-- [ ] 3.1156 101156 Malkavian Rider Clause (Reaction) — auto: handler + test
+- [ ] 3.1156 101156 Malkavian Rider Clause (Reaction)
 - [ ] 3.1157 101157 The Malkavian Seven Miseries (Master)
-- [ ] 3.1158 101158 Malkavian Time Auction (Master) — auto: handler + test
+- [ ] 3.1158 101158 Malkavian Time Auction (Master)
 - [ ] 3.1159 101159 Malleable Visage (Action Modifier)
-- [ ] 3.1160 101160 Manstopper Rounds (Combat) — auto: handler + test
+- [ ] 3.1160 101160 Manstopper Rounds (Combat)
 - [ ] 3.1161 101161 Mantle of the Bestial Majesty (Action)
-- [ ] 3.1162 101162 Mantle of the Moon (Action Modifier) — auto: handler + test
+- [ ] 3.1162 101162 Mantle of the Moon (Action Modifier)
 - [ ] 3.1163 101163 Mapatano Utando (Master)
 - [ ] 3.1164 101164 Marijava Ghoul (Retainer)
-- [ ] 3.1165 101165 Marijava Thuggee (Ally) — auto: handler + test
+- [ ] 3.1165 101165 Marijava Thuggee (Ally)
 - [ ] 3.1166 101166 Mark of Damnation (Action)
-- [ ] 3.1167 101167 Mark of the Damned (Political Action) — auto: handler + test
-- [ ] 3.1168 101168 Mark V (Equipment) — auto: handler + test
+- [ ] 3.1167 101167 Mark of the Damned (Political Action)
+- [ ] 3.1168 101168 Mark V (Equipment)
 - [ ] 3.1169 101169 Marked Path (Action Modifier)
 - [ ] 3.1170 101170 Marked Territory (Action)
-- [ ] 3.1171 101171 Market Square (Master) — auto: handler + test
+- [ ] 3.1171 101171 Market Square (Master)
 - [ ] 3.1172 101172 The Marrakesh Codex (Master)
-- [ ] 3.1173 101173 Martial Ritus (Action) — auto: handler + test
+- [ ] 3.1173 101173 Martial Ritus (Action)
 - [ ] 3.1174 101174 Martinelli's Ring (Equipment)
-- [ ] 3.1175 101175 Martyr's Resilience (Combat) — auto: handler + test
-- [ ] 3.1176 101176 Masai Blood Milk (Action) — auto: handler + test
+- [ ] 3.1175 101175 Martyr's Resilience (Combat)
+- [ ] 3.1176 101176 Masai Blood Milk (Action)
 - [ ] 3.1177 101177 Masca (Action Modifier)
-- [ ] 3.1178 101178 Mask Empathy (Combat) — auto: handler + test
+- [ ] 3.1178 101178 Mask Empathy (Combat)
 - [ ] 3.1179 101179 Mask of a Thousand Faces (Action Modifier)
 - [ ] 3.1180 101180 Masochism (Action)
 - [ ] 3.1181 101181 Masque of Judas (Combat)
-- [ ] 3.1182 101182 Masquer (Retainer) — auto: handler + test
-- [ ] 3.1183 101183 Masquerade Endangered (Master) — auto: handler + test
-- [ ] 3.1184 101184 Masquerade Enforcement (Political Action) — auto: handler + test
+- [ ] 3.1182 101182 Masquer (Retainer)
+- [ ] 3.1183 101183 Masquerade Endangered (Master)
+- [ ] 3.1184 101184 Masquerade Enforcement (Political Action)
 - [ ] 3.1185 101185 Mass Reality (Action)
 - [ ] 3.1186 101186 Massassi's Honor (Action Modifier)
-- [ ] 3.1187 101187 The Mausoleum, Venice (Master) — auto: handler + test
+- [ ] 3.1187 101187 The Mausoleum, Venice (Master)
 - [ ] 3.1188 101188 Mayaparisatya (Combat)
 - [ ] 3.1189 101189 Mbare Market, Harare (Master)
-- [ ] 3.1190 101190 Meat Cleaver (Equipment) — auto: handler + test
+- [ ] 3.1190 101190 Meat Cleaver (Equipment)
 - [ ] 3.1191 101191 Meat Hook (Equipment)
 - [ ] 3.1192 101192 The Meddling of Semsith (Political Action)
-- [ ] 3.1193 101193 Media Influence (Action) — auto: handler + test
+- [ ] 3.1193 101193 Media Influence (Action)
 - [ ] 3.1194 101194 Mehemet of the Ahl-i-Batin (Ally)
-- [ ] 3.1195 101195 Melange (Reaction) — auto: handler + test
+- [ ] 3.1195 101195 Melange (Reaction)
 - [ ] 3.1196 101196 Meld with the Land (Combat)
 - [ ] 3.1197 101197 Member of the Entourage (Ally)
-- [ ] 3.1198 101198 Memories of Mortality (Master) — auto: handler + test
+- [ ] 3.1198 101198 Memories of Mortality (Master)
 - [ ] 3.1199 101199 Memory Rift (Action Modifier)
 - [ ] 3.1200 101200 Memory's Fading Glimpse (Action)
 - [ ] 3.1201 101201 Mental Maze (Reaction)
-- [ ] 3.1202 101202 Mercury's Arrow (Combat) — auto: handler + test
+- [ ] 3.1202 101202 Mercury's Arrow (Combat)
 - [ ] 3.1203 101203 Mercy for Seth (Combat)
-- [ ] 3.1204 101204 Mercy for the Weak (Combat) — auto: handler + test
+- [ ] 3.1204 101204 Mercy for the Weak (Combat)
 - [ ] 3.1205 101205 Mesmerize (Action)
 - [ ] 3.1206 101206 Mesu Bedshet (Action)
 - [ ] 3.1207 101207 Metro Underground (Master)
 - [ ] 3.1208 101208 Might of the Camarilla (Political Action)
-- [ ] 3.1209 101209 Mighty Grapple (Combat) — auto: handler + test
+- [ ] 3.1209 101209 Mighty Grapple (Combat)
 - [ ] 3.1210 101210 Millicent Smith, Puritan Vampire Hunter (Master)
-- [ ] 3.1211 101211 Mind Numb (Action) — auto: handler + test
+- [ ] 3.1211 101211 Mind Numb (Action)
 - [ ] 3.1212 101212 Mind of a Child (Action)
 - [ ] 3.1213 101213 Mind of a Killer (Action)
 - [ ] 3.1214 101214 Mind of the Wilds (Action Modifier)
-- [ ] 3.1215 101215 Puppet Master (Action) — auto: handler + test
+- [ ] 3.1215 101215 Puppet Master (Action)
 - [ ] 3.1216 101216 Mind Tricks (Action Modifier)
-- [ ] 3.1217 101217 Minion Tap (Master) — auto: handler + test
-- [ ] 3.1218 101218 Ministry (Reaction) — auto: handler + test
-- [ ] 3.1219 101219 Minor Boon (Master) — auto: handler + test
+- [ ] 3.1217 101217 Minion Tap (Master)
+- [ ] 3.1218 101218 Ministry (Reaction)
+- [ ] 3.1219 101219 Minor Boon (Master)
 - [ ] 3.1220 101220 Minor Curse (Action)
-- [ ] 3.1221 101221 Minor Irritation (Reaction) — auto: handler + test
+- [ ] 3.1221 101221 Minor Irritation (Reaction)
 - [ ] 3.1222 101222 Mirror Image (Action Modifier/Combat)
-- [ ] 3.1223 101223 Mirror Walk (Action Modifier) — auto: handler + test
+- [ ] 3.1223 101223 Mirror Walk (Action Modifier)
 - [ ] 3.1224 101224 Mirror's Visage (Action Modifier)
-- [ ] 3.1225 101225 Misdirection (Master) — auto: handler + test
+- [ ] 3.1225 101225 Misdirection (Master)
 - [ ] 3.1226 101226 The Missing Voice (Action Modifier)
 - [ ] 3.1227 101227 Mistaken Identity (Reaction)
 - [ ] 3.1228 101228 Mistrust (Master)
-- [ ] 3.1229 101229 Mob Connections (Master) — auto: handler + test
-- [ ] 3.1230 101230 Mob Rule (Action Modifier/Reaction) — auto: handler + test
+- [ ] 3.1229 101229 Mob Connections (Master)
+- [ ] 3.1230 101230 Mob Rule (Action Modifier/Reaction)
 - [ ] 3.1231 101231 Moise Kasavubu (Ally)
 - [ ] 3.1232 101232 Mokolé Blood (Equipment)
 - [ ] 3.1233 101233 The Mole (Reaction)
 - [ ] 3.1234 101234 Mole's Tunneling (Action Modifier)
-- [ ] 3.1235 101235 Molotov Cocktail (Combat) — auto: handler + test
+- [ ] 3.1235 101235 Molotov Cocktail (Combat)
 - [ ] 3.1236 101236 Momentary Delay (Action Modifier)
-- [ ] 3.1237 101237 Momentum's Edge (Master) — auto: handler + test
-- [ ] 3.1238 101238 Monastery of Shadows (Master) — auto: handler + test
-- [ ] 3.1239 101239 Monkey Wrench (Action Modifier) — auto: handler + test
+- [ ] 3.1237 101237 Momentum's Edge (Master)
+- [ ] 3.1238 101238 Monastery of Shadows (Master)
+- [ ] 3.1239 101239 Monkey Wrench (Action Modifier)
 - [ ] 3.1240 101240 Monocle of Clarity (Equipment)
-- [ ] 3.1241 101241 Monomancy (Action) — auto: handler + test
-- [ ] 3.1242 101242 Monster (Master) — auto: handler + test
-- [ ] 3.1243 101243 Morgue Hunting Ground (Master) — auto: handler + test
+- [ ] 3.1241 101241 Monomancy (Action)
+- [ ] 3.1242 101242 Monster (Master)
+- [ ] 3.1243 101243 Morgue Hunting Ground (Master)
 - [ ] 3.1244 101244 Morphean Blow (Combat)
 - [ ] 3.1245 101245 Mouthpiece (Action Modifier)
-- [ ] 3.1246 101246 Movement of the Mind (Combat) — auto: handler + test
+- [ ] 3.1246 101246 Movement of the Mind (Combat)
 - [ ] 3.1247 101247 Movement of the Slow Body (Action)
-- [ ] 3.1248 101248 Mozambique Allure (Action) — auto: handler + test
-- [ ] 3.1249 101249 Mr. Winthrop (Retainer) — auto: handler + test
-- [ ] 3.1250 101250 Muddled Vampire Hunter (Ally) — auto: handler + test
+- [ ] 3.1248 101248 Mozambique Allure (Action)
+- [ ] 3.1249 101249 Mr. Winthrop (Retainer)
+- [ ] 3.1250 101250 Muddled Vampire Hunter (Ally)
 - [ ] 3.1251 101251 Mummify (Combat)
-- [ ] 3.1252 101252 Mummy's Tongue (Equipment) — auto: handler + test
+- [ ] 3.1252 101252 Mummy's Tongue (Equipment)
 - [ ] 3.1253 101253 Mundane (Master)
-- [ ] 3.1254 101254 Murder of Crows (Retainer) — auto: handler + test
+- [ ] 3.1254 101254 Murder of Crows (Retainer)
 - [ ] 3.1255 101255 Muricia's Call (Action)
-- [ ] 3.1256 101256 Murmur of the False Will (Action Modifier/Reaction) — auto: handler + test
+- [ ] 3.1256 101256 Murmur of the False Will (Action Modifier/Reaction)
 - [ ] 3.1257 101257 Muse of Flame (Action)
-- [ ] 3.1258 101258 Mustajib (Action) — auto: handler + test
-- [ ] 3.1259 101259 My Enemy's Enemy (Reaction) — auto: handler + test
+- [ ] 3.1258 101258 Mustajib (Action)
+- [ ] 3.1259 101259 My Enemy's Enemy (Reaction)
 - [ ] 3.1260 101260 My Kin Against the World (Political Action)
 - [ ] 3.1261 101261 Mylan Horseed (Ally)
-- [ ] 3.1262 101262 Mythic Form (Combat) — auto: handler + test
+- [ ] 3.1262 101262 Mythic Form (Combat)
 - [ ] 3.1263 101263 The Name Forgotten (Action)
-- [ ] 3.1264 101264 Nar-Sheptha (Retainer) — auto: handler + test
-- [ ] 3.1265 101265 Narrow Minds (Event) — auto: handler + test
+- [ ] 3.1264 101264 Nar-Sheptha (Retainer)
+- [ ] 3.1265 101265 Narrow Minds (Event)
 - [ ] 3.1266 101266 National Guard Support (Political Action)
-- [ ] 3.1267 101267 Necromancy (Master) — auto: handler + test
-- [ ] 3.1268 101268 Necrosis (Combat) — auto: handler + test
-- [ ] 3.1269 101269 Neebi (Combat) — auto: handler + test
+- [ ] 3.1267 101267 Necromancy (Master)
+- [ ] 3.1268 101268 Necrosis (Combat)
+- [ ] 3.1269 101269 Neebi (Combat)
 - [ ] 3.1270 101270 Neighborhood Watch Commander (Ally)
-- [ ] 3.1271 101271 Neonate Breach (Political Action) — auto: handler + test
-- [ ] 3.1272 101272 Nephandus (Ally) — auto: handler + test
-- [ ] 3.1273 101273 Nephren-Ka (Ally) — auto: handler + test
-- [ ] 3.1274 101274 Nest of Eagles (Reaction) — auto: handler + test
+- [ ] 3.1271 101271 Neonate Breach (Political Action)
+- [ ] 3.1272 101272 Nephandus (Ally)
+- [ ] 3.1273 101273 Nephren-Ka (Ally)
+- [ ] 3.1274 101274 Nest of Eagles (Reaction)
 - [ ] 3.1275 101275 Netwar (Reaction)
 - [ ] 3.1276 101276 Neutral Guard (Action Modifier)
-- [ ] 3.1277 101277 New Carthage (Master) — auto: handler + test
+- [ ] 3.1277 101277 New Carthage (Master)
 - [ ] 3.1278 101278 New in Town (Master)
-- [ ] 3.1279 101279 The New Inquisition (Event) — auto: handler + test
-- [ ] 3.1280 101280 New Management (Action) — auto: handler + test
+- [ ] 3.1279 101279 The New Inquisition (Event)
+- [ ] 3.1280 101280 New Management (Action)
 - [ ] 3.1281 101281 New Moon Sigil (Action)
 - [ ] 3.1282 101282 Ni Dieu ni Maître (Action Modifier)
 - [ ] 3.1283 101283 Night Moves (Action)
@@ -1320,314 +1318,314 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1285 101285 Nightmares upon Nightmares (Event)
 - [ ] 3.1286 101286 Nightshades (Action Modifier)
 - [ ] 3.1287 101287 Nightstick (Equipment)
-- [ ] 3.1288 101288 Nimble Feet (Combat) — auto: handler + test
-- [ ] 3.1289 101289 Nkishi (Equipment) — auto: handler + test
+- [ ] 3.1288 101288 Nimble Feet (Combat)
+- [ ] 3.1289 101289 Nkishi (Equipment)
 - [ ] 3.1290 101290 No Confidence (Action Modifier)
 - [ ] 3.1291 101291 No Secrets From the Magaji (Action)
-- [ ] 3.1292 101292 No Trace (Combat) — auto: handler + test
+- [ ] 3.1292 101292 No Trace (Combat)
 - [ ] 3.1293 101293 Nocturn (Ally)
 - [ ] 3.1294 101294 Nocturn Theater (Master)
-- [ ] 3.1295 101295 Nod (Master) — auto: handler + test
+- [ ] 3.1295 101295 Nod (Master)
 - [ ] 3.1296 101296 Nose of the Hound (Action)
 - [ ] 3.1297 101297 Nosferatu Bestial (Action)
 - [ ] 3.1298 101298 Nosferatu Hosting (Master)
-- [ ] 3.1299 101299 Nosferatu Justicar (Political Action) — auto: handler + test
-- [ ] 3.1300 101300 Nosferatu Kingdom (Master) — auto: handler + test
+- [ ] 3.1299 101299 Nosferatu Justicar (Political Action)
+- [ ] 3.1300 101300 Nosferatu Kingdom (Master)
 - [ ] 3.1301 101301 Nosferatu Performance Art (Action)
-- [ ] 3.1302 101302 Nosferatu Putrescence (Combat) — auto: handler + test
-- [ ] 3.1303 101303 Not to Be (Master) — auto: handler + test
-- [ ] 3.1304 101304 Notorious Brutality (Action Modifier) — auto: handler + test
-- [ ] 3.1305 101305 NRA PAC (Event) — auto: handler + test
+- [ ] 3.1302 101302 Nosferatu Putrescence (Combat)
+- [ ] 3.1303 101303 Not to Be (Master)
+- [ ] 3.1304 101304 Notorious Brutality (Action Modifier)
+- [ ] 3.1305 101305 NRA PAC (Event)
 - [ ] 3.1306 101306 NSA Trio (Event)
 - [ ] 3.1307 101307 The Oath (Combat/Reaction)
 - [ ] 3.1308 101308 Oath of Loyalty (Master)
-- [ ] 3.1309 101309 Obedience (Reaction) — auto: handler + test
-- [ ] 3.1310 101310 Obfuscate (Master) — auto: handler + test
+- [ ] 3.1309 101309 Obedience (Reaction)
+- [ ] 3.1310 101310 Obfuscate (Master)
 - [ ] 3.1311 101311 Obsession (Master)
-- [ ] 3.1312 101312 Obtenebration (Master) — auto: handler + test
+- [ ] 3.1312 101312 Obtenebration (Master)
 - [ ] 3.1313 101313 Occlusion (Action Modifier/Combat)
 - [ ] 3.1314 101314 Octopod (Combat)
 - [ ] 3.1315 101315 Of Noble Blood (Action)
 - [ ] 3.1316 101316 Off Kilter (Action)
 - [ ] 3.1317 101317 Ohoyo Hopoksia (Bastet) (Ally)
-- [ ] 3.1318 101318 Old Friends (Action Modifier) — auto: handler + test
+- [ ] 3.1318 101318 Old Friends (Action Modifier)
 - [ ] 3.1319 101319 Olid Loa (Combat)
-- [ ] 3.1320 101320 Omael Kuman (Retainer) — auto: handler + test
-- [ ] 3.1321 101321 On the Qui Vive (Reaction) — auto: handler + test
+- [ ] 3.1320 101320 Omael Kuman (Retainer)
+- [ ] 3.1321 101321 On the Qui Vive (Reaction)
 - [ ] 3.1322 101322 Open Dossier (Reaction)
-- [ ] 3.1323 101323 Open Grate (Combat) — auto: handler + test
-- [ ] 3.1324 101324 Open War (Action) — auto: handler + test
+- [ ] 3.1323 101323 Open Grate (Combat)
+- [ ] 3.1324 101324 Open War (Action)
 - [ ] 3.1325 101325 Ophidian Gaze (Reaction)
-- [ ] 3.1326 101326 Opium Den (Master) — auto: handler + test
+- [ ] 3.1326 101326 Opium Den (Master)
 - [ ] 3.1327 101327 Oppugnant Night (Action)
 - [ ] 3.1328 101328 Orb of Ulain (Equipment)
 - [ ] 3.1329 101329 Order of Hermes Cabal (Ally)
 - [ ] 3.1330 101330 Orgy of Blood (Combat)
-- [ ] 3.1331 101331 Orun (Master) — auto: handler + test
+- [ ] 3.1331 101331 Orun (Master)
 - [ ] 3.1332 101332 Osebo Kholo (Action Modifier/Reaction)
 - [ ] 3.1333 101333 Ossian (Ally)
 - [ ] 3.1334 101334 Oubliette (Combat)
 - [ ] 3.1335 101335 Out of Control (Master)
 - [ ] 3.1336 101336 Out of the Frying Pan (Master)
-- [ ] 3.1337 101337 Outcast Mage (Ally) — auto: handler + test
-- [ ] 3.1338 101338 Outside the Hourglass (Combat) — auto: handler + test
-- [ ] 3.1339 101339 Overseer (Political Action) — auto: handler + test
-- [ ] 3.1340 101340 Owl Companion (Retainer) — auto: handler + test
-- [ ] 3.1341 101341 Oxford University, England (Master) — auto: handler + test
-- [ ] 3.1342 101342 Pack Alpha (Combat) — auto: handler + test
-- [ ] 3.1343 101343 Pack Tactics (Reaction) — auto: handler + test
+- [ ] 3.1337 101337 Outcast Mage (Ally)
+- [ ] 3.1338 101338 Outside the Hourglass (Combat)
+- [ ] 3.1339 101339 Overseer (Political Action)
+- [ ] 3.1340 101340 Owl Companion (Retainer)
+- [ ] 3.1341 101341 Oxford University, England (Master)
+- [ ] 3.1342 101342 Pack Alpha (Combat)
+- [ ] 3.1343 101343 Pack Tactics (Reaction)
 - [ ] 3.1344 101344 Palace Hunting Ground (Master)
 - [ ] 3.1345 101345 Palatial Estate (Equipment)
 - [ ] 3.1346 101346 Palla Grande (Master)
 - [ ] 3.1347 101347 Pallid (Master)
 - [ ] 3.1348 101348 Panacea (Action)
 - [ ] 3.1349 101349 Pandora's Whisper (Action)
-- [ ] 3.1350 101350 Papillon (Master) — auto: handler + test
-- [ ] 3.1351 101351 Paragon (Master) — auto: handler + test
+- [ ] 3.1350 101350 Papillon (Master)
+- [ ] 3.1351 101351 Paragon (Master)
 - [ ] 3.1352 101352 Paris Opera House (Master)
-- [ ] 3.1353 101353 Parity Shift (Political Action) — auto: handler + test
-- [ ] 3.1354 101354 Park Hunting Ground (Master) — auto: handler + test
+- [ ] 3.1353 101353 Parity Shift (Political Action)
+- [ ] 3.1354 101354 Park Hunting Ground (Master)
 - [ ] 3.1355 101355 The Parthenon (Master)
 - [ ] 3.1356 101356 Passion (Action)
 - [ ] 3.1357 101357 Patagia: Flaps Allowing Limited Flight (Action)
 - [ ] 3.1358 101358 The Path of Blood (Master)
 - [ ] 3.1359 101359 The Path of Bone (Master)
-- [ ] 3.1360 101360 Path of Death and the Soul (Master) — auto: handler + test
+- [ ] 3.1360 101360 Path of Death and the Soul (Master)
 - [ ] 3.1361 101361 Path of Evil Revelations (Master)
 - [ ] 3.1362 101362 The Path of Harmony (Master)
 - [ ] 3.1363 101363 The Path of Lilith (Master)
-- [ ] 3.1364 101364 The Path of Metamorphosis (Master) — auto: handler + test
-- [ ] 3.1365 101365 The Path of Night (Master) — auto: handler + test
-- [ ] 3.1366 101366 The Path of Paradox (Master) — auto: handler + test
+- [ ] 3.1364 101364 The Path of Metamorphosis (Master)
+- [ ] 3.1365 101365 The Path of Night (Master)
+- [ ] 3.1366 101366 The Path of Paradox (Master)
 - [ ] 3.1367 101367 The Path of Retribution (Master)
 - [ ] 3.1368 101368 The Path of Service (Master)
 - [ ] 3.1369 101369 The Path of Tears (Master)
 - [ ] 3.1370 101370 The Path of the Feral Heart (Master)
 - [ ] 3.1371 101371 The Path of the Scorched Heart (Action)
-- [ ] 3.1372 101372 Path of the Void (Master) — auto: handler + test
-- [ ] 3.1373 101373 The Path of Typhon (Master) — auto: handler + test
-- [ ] 3.1374 101374 Patrol (Reaction) — auto: handler + test
+- [ ] 3.1372 101372 Path of the Void (Master)
+- [ ] 3.1373 101373 The Path of Typhon (Master)
+- [ ] 3.1374 101374 Patrol (Reaction)
 - [ ] 3.1375 101375 Patronage (Action)
-- [ ] 3.1376 101376 Patshiv (Action) — auto: handler + test
+- [ ] 3.1376 101376 Patshiv (Action)
 - [ ] 3.1377 101377 Patsy (Political Action)
 - [ ] 3.1378 101378 Patterns in the Chaos (Action Modifier)
 - [ ] 3.1379 101379 The Peace of Khetamon (Political Action)
-- [ ] 3.1380 101380 Peace Treaty (Political Action) — auto: handler + test
+- [ ] 3.1380 101380 Peace Treaty (Political Action)
 - [ ] 3.1381 101381 Peacemaker (Reaction)
-- [ ] 3.1382 101382 Penitent Resilience (Action Modifier/Combat) — auto: handler + test
+- [ ] 3.1382 101382 Penitent Resilience (Action Modifier/Combat)
 - [ ] 3.1383 101383 Pentex™ Loves You! (Master)
-- [ ] 3.1384 101384 Pentex™ Subversion (Master) — auto: handler + test
+- [ ] 3.1384 101384 Pentex™ Subversion (Master)
 - [ ] 3.1385 101385 Père Lachaise, France (Master)
 - [ ] 3.1386 101386 Perfect Clarity (Action Modifier)
-- [ ] 3.1387 101387 Perfect Paragon (Action Modifier) — auto: handler + test
-- [ ] 3.1388 101388 Perfectionist (Master) — auto: handler + test
+- [ ] 3.1387 101387 Perfect Paragon (Action Modifier)
+- [ ] 3.1388 101388 Perfectionist (Master)
 - [ ] 3.1389 101389 Permanency (Action Modifier)
-- [ ] 3.1390 101390 Permanent Vacation (Political Action) — auto: handler + test
-- [ ] 3.1391 101391 Perpetual Care (Political Action) — auto: handler + test
+- [ ] 3.1390 101390 Permanent Vacation (Political Action)
+- [ ] 3.1391 101391 Perpetual Care (Political Action)
 - [ ] 3.1392 101392 Persistent Echo (Action)
 - [ ] 3.1393 101393 Persona Non Grata (Political Action)
-- [ ] 3.1394 101394 Personal Involvement (Master) — auto: handler + test
+- [ ] 3.1394 101394 Personal Involvement (Master)
 - [ ] 3.1395 101395 Personal Scourge (Combat)
 - [ ] 3.1396 101396 Petra Resonance (Action)
 - [ ] 3.1397 101397 Phantom Speaker (Action Modifier)
 - [ ] 3.1398 101398 Phased Motion Detector (Equipment)
 - [ ] 3.1399 101399 Phobia (Action)
 - [ ] 3.1400 101400 Pier 13, Port of Baltimore (Equipment)
-- [ ] 3.1401 101401 Piper (Master) — auto: handler + test
+- [ ] 3.1401 101401 Piper (Master)
 - [ ] 3.1402 101402 Plasmic Form (Action Modifier/Combat)
 - [ ] 3.1403 101403 Playing for Keeps (Master)
-- [ ] 3.1404 101404 Poacher's Hunting Ground (Master) — auto: handler + test
+- [ ] 3.1404 101404 Poacher's Hunting Ground (Master)
 - [ ] 3.1405 101405 Pocket Out of Time (Action Modifier)
-- [ ] 3.1406 101406 Poison Pill (Reaction) — auto: handler + test
+- [ ] 3.1406 101406 Poison Pill (Reaction)
 - [ ] 3.1407 101407 Poison the Well of Life (Action)
 - [ ] 3.1408 101408 Poker (Equipment)
 - [ ] 3.1409 101409 Polaris Coach (Equipment)
 - [ ] 3.1410 101410 Police Department (Master)
-- [ ] 3.1411 101411 Political Ally (Ally) — auto: handler + test
+- [ ] 3.1411 101411 Political Ally (Ally)
 - [ ] 3.1412 101412 Political Antagonist (Ally)
-- [ ] 3.1413 101413 Political Backlash (Reaction) — auto: handler + test
+- [ ] 3.1413 101413 Political Backlash (Reaction)
 - [ ] 3.1414 101414 Political Flux (Political Action)
-- [ ] 3.1415 101415 Political Hunting Ground (Master) — auto: handler + test
+- [ ] 3.1415 101415 Political Hunting Ground (Master)
 - [ ] 3.1416 101416 Political Seizure (Master)
-- [ ] 3.1417 101417 Political Stranglehold (Political Action) — auto: handler + test
+- [ ] 3.1417 101417 Political Stranglehold (Political Action)
 - [ ] 3.1418 101418 Political Struggle (Action)
 - [ ] 3.1419 101419 Ponticulus (Ally)
-- [ ] 3.1420 101420 Port Authority (Event) — auto: handler + test
-- [ ] 3.1421 101421 Port Hunting Ground (Master) — auto: handler + test
+- [ ] 3.1420 101420 Port Authority (Event)
+- [ ] 3.1421 101421 Port Hunting Ground (Master)
 - [ ] 3.1422 101422 The Portrait (Action)
 - [ ] 3.1423 101423 Possession (Action)
-- [ ] 3.1424 101424 Potence (Master) — auto: handler + test
+- [ ] 3.1424 101424 Potence (Master)
 - [ ] 3.1425 101425 Potio Martyrium (Action)
 - [ ] 3.1426 101426 Pounce (Combat)
-- [ ] 3.1427 101427 Powder of Rigidity (Equipment) — auto: handler + test
+- [ ] 3.1427 101427 Powder of Rigidity (Equipment)
 - [ ] 3.1428 101428 Power of All (Reaction)
 - [ ] 3.1429 101429 Power of One (Action Modifier)
-- [ ] 3.1430 101430 Power Structure (Master) — auto: handler + test
-- [ ] 3.1431 101431 Powerbase: Barranquilla (Master) — auto: handler + test
+- [ ] 3.1430 101430 Power Structure (Master)
+- [ ] 3.1431 101431 Powerbase: Barranquilla (Master)
 - [ ] 3.1432 101432 Powerbase: Berlin (Master)
 - [ ] 3.1433 101433 Powerbase: Cape Verde (Master)
-- [ ] 3.1434 101434 Powerbase: Chicago (Master) — auto: handler + test
-- [ ] 3.1435 101435 Powerbase: Los Angeles (Master) — auto: handler + test
-- [ ] 3.1436 101436 Powerbase: Luanda (Master) — auto: handler + test
-- [ ] 3.1437 101437 Powerbase: Madrid (Master) — auto: handler + test
-- [ ] 3.1438 101438 Powerbase: Mexico City (Master) — auto: handler + test
-- [ ] 3.1439 101439 Powerbase: Montreal (Master) — auto: handler + test
-- [ ] 3.1440 101440 Powerbase: New York (Master) — auto: handler + test
+- [ ] 3.1434 101434 Powerbase: Chicago (Master)
+- [ ] 3.1435 101435 Powerbase: Los Angeles (Master)
+- [ ] 3.1436 101436 Powerbase: Luanda (Master)
+- [ ] 3.1437 101437 Powerbase: Madrid (Master)
+- [ ] 3.1438 101438 Powerbase: Mexico City (Master)
+- [ ] 3.1439 101439 Powerbase: Montreal (Master)
+- [ ] 3.1440 101440 Powerbase: New York (Master)
 - [ ] 3.1441 101441 Powerbase: Rome (Master)
-- [ ] 3.1442 101442 Powerbase: Savannah (Master) — auto: handler + test
-- [ ] 3.1443 101443 Powerbase: Tshwane (Master) — auto: handler + test
-- [ ] 3.1444 101444 Powerbase: Washington, D.C. (Master) — auto: handler + test
+- [ ] 3.1442 101442 Powerbase: Savannah (Master)
+- [ ] 3.1443 101443 Powerbase: Tshwane (Master)
+- [ ] 3.1444 101444 Powerbase: Washington, D.C. (Master)
 - [ ] 3.1445 101445 Powerbase: Zürich (Master)
-- [ ] 3.1446 101446 Praetorian Backer (Action) — auto: handler + test
-- [ ] 3.1447 101447 Praxis Seizure: Amsterdam (Political Action) — auto: handler + test
-- [ ] 3.1448 101448 Praxis Seizure: Athens (Political Action) — auto: handler + test
-- [ ] 3.1449 101449 Praxis Seizure: Atlanta (Political Action) — auto: handler + test
-- [ ] 3.1450 101450 Praxis Seizure: Barcelona (Political Action) — auto: handler + test
-- [ ] 3.1451 101451 Praxis Seizure: Berlin (Political Action) — auto: handler + test
-- [ ] 3.1452 101452 Praxis Seizure: Boston (Political Action) — auto: handler + test
-- [ ] 3.1453 101453 Praxis Seizure: Brussels (Political Action) — auto: handler + test
-- [ ] 3.1454 101454 Praxis Seizure: Cairo (Political Action) — auto: handler + test
-- [ ] 3.1455 101455 Praxis Seizure: Chicago (Political Action) — auto: handler + test
-- [ ] 3.1456 101456 Praxis Seizure: Cleveland (Political Action) — auto: handler + test
-- [ ] 3.1457 101457 Praxis Seizure: Dallas (Political Action) — auto: handler + test
-- [ ] 3.1458 101458 Praxis Seizure: Dublin (Political Action) — auto: handler + test
-- [ ] 3.1459 101459 Praxis Seizure: Frankfurt (Political Action) — auto: handler + test
-- [ ] 3.1460 101460 Praxis Seizure: Geneva (Political Action) — auto: handler + test
-- [ ] 3.1461 101461 Praxis Seizure: Glasgow (Political Action) — auto: handler + test
-- [ ] 3.1462 101462 Praxis Seizure: Houston (Political Action) — auto: handler + test
-- [ ] 3.1463 101463 Praxis Seizure: Istanbul (Political Action) — auto: handler + test
-- [ ] 3.1464 101464 Praxis Seizure: London (Political Action) — auto: handler + test
-- [ ] 3.1465 101465 Praxis Seizure: Miami (Political Action) — auto: handler + test
-- [ ] 3.1466 101466 Praxis Seizure: Monaco (Political Action) — auto: handler + test
-- [ ] 3.1467 101467 Praxis Seizure: Paris (Political Action) — auto: handler + test
-- [ ] 3.1468 101468 Praxis Seizure: Rome (Political Action) — auto: handler + test
-- [ ] 3.1469 101469 Praxis Seizure: Seattle (Political Action) — auto: handler + test
-- [ ] 3.1470 101470 Praxis Seizure: Stockholm (Political Action) — auto: handler + test
-- [ ] 3.1471 101471 Praxis Seizure: Venice (Political Action) — auto: handler + test
-- [ ] 3.1472 101472 Praxis Seizure: Washington, D.C. (Political Action) — auto: handler + test
+- [ ] 3.1446 101446 Praetorian Backer (Action)
+- [ ] 3.1447 101447 Praxis Seizure: Amsterdam (Political Action)
+- [ ] 3.1448 101448 Praxis Seizure: Athens (Political Action)
+- [ ] 3.1449 101449 Praxis Seizure: Atlanta (Political Action)
+- [ ] 3.1450 101450 Praxis Seizure: Barcelona (Political Action)
+- [ ] 3.1451 101451 Praxis Seizure: Berlin (Political Action)
+- [ ] 3.1452 101452 Praxis Seizure: Boston (Political Action)
+- [ ] 3.1453 101453 Praxis Seizure: Brussels (Political Action)
+- [ ] 3.1454 101454 Praxis Seizure: Cairo (Political Action)
+- [ ] 3.1455 101455 Praxis Seizure: Chicago (Political Action)
+- [ ] 3.1456 101456 Praxis Seizure: Cleveland (Political Action)
+- [ ] 3.1457 101457 Praxis Seizure: Dallas (Political Action)
+- [ ] 3.1458 101458 Praxis Seizure: Dublin (Political Action)
+- [ ] 3.1459 101459 Praxis Seizure: Frankfurt (Political Action)
+- [ ] 3.1460 101460 Praxis Seizure: Geneva (Political Action)
+- [ ] 3.1461 101461 Praxis Seizure: Glasgow (Political Action)
+- [ ] 3.1462 101462 Praxis Seizure: Houston (Political Action)
+- [ ] 3.1463 101463 Praxis Seizure: Istanbul (Political Action)
+- [ ] 3.1464 101464 Praxis Seizure: London (Political Action)
+- [ ] 3.1465 101465 Praxis Seizure: Miami (Political Action)
+- [ ] 3.1466 101466 Praxis Seizure: Monaco (Political Action)
+- [ ] 3.1467 101467 Praxis Seizure: Paris (Political Action)
+- [ ] 3.1468 101468 Praxis Seizure: Rome (Political Action)
+- [ ] 3.1469 101469 Praxis Seizure: Seattle (Political Action)
+- [ ] 3.1470 101470 Praxis Seizure: Stockholm (Political Action)
+- [ ] 3.1471 101471 Praxis Seizure: Venice (Political Action)
+- [ ] 3.1472 101472 Praxis Seizure: Washington, D.C. (Political Action)
 - [ ] 3.1473 101473 Praxis Solomon (Political Action)
 - [ ] 3.1474 101474 Precision (Action)
-- [ ] 3.1475 101475 Precognition (Reaction) — auto: handler + test
-- [ ] 3.1476 101476 Precognizant Mobility (Action) — auto: handler + test
+- [ ] 3.1475 101475 Precognition (Reaction)
+- [ ] 3.1476 101476 Precognizant Mobility (Action)
 - [ ] 3.1477 101477 Predator's Communion (Reaction)
 - [ ] 3.1478 101478 Predator's Mastery (Action Modifier)
 - [ ] 3.1479 101479 Predator's Transformation (Action Modifier/Combat)
-- [ ] 3.1480 101480 Presence (Master) — auto: handler + test
+- [ ] 3.1480 101480 Presence (Master)
 - [ ] 3.1481 101481 Pressing Flesh (Action)
-- [ ] 3.1482 101482 Preternatural Evasion (Combat) — auto: handler + test
-- [ ] 3.1483 101483 Preternatural Strength (Action) — auto: handler + test
+- [ ] 3.1482 101482 Preternatural Evasion (Combat)
+- [ ] 3.1483 101483 Preternatural Strength (Action)
 - [ ] 3.1484 101484 Priestess of Sekhmet (Retainer)
 - [ ] 3.1485 101485 Primal Instincts (Combat)
 - [ ] 3.1486 101486 Principia Discordia (Action)
-- [ ] 3.1487 101487 Priority Contract (Master) — auto: handler + test
+- [ ] 3.1487 101487 Priority Contract (Master)
 - [ ] 3.1488 101488 Priority Shift (Action)
 - [ ] 3.1489 101489 Prison of the Mind (Action)
-- [ ] 3.1490 101490 Private Audience (Action Modifier) — auto: handler + test
-- [ ] 3.1491 101491 Procurer (Ally) — auto: handler + test
-- [ ] 3.1492 101492 Project () — auto: handler + test
-- [ ] 3.1493 101493 Projectile (Combat) — auto: handler + test
+- [ ] 3.1490 101490 Private Audience (Action Modifier)
+- [ ] 3.1491 101491 Procurer (Ally)
+- [ ] 3.1492 101492 Project ()
+- [ ] 3.1493 101493 Projectile (Combat)
 - [ ] 3.1494 101494 Promise of 1528 (Action Modifier/Reaction)
-- [ ] 3.1495 101495 Propaganda (Action) — auto: handler + test
-- [ ] 3.1496 101496 Propaganda of the Deed (Action Modifier) — auto: handler + test
+- [ ] 3.1495 101495 Propaganda (Action)
+- [ ] 3.1496 101496 Propaganda of the Deed (Action Modifier)
 - [ ] 3.1497 101497 Prophecies of Gehenna (Master)
-- [ ] 3.1498 101498 Protean (Master) — auto: handler + test
+- [ ] 3.1498 101498 Protean (Master)
 - [ ] 3.1499 101499 Protect Thine Own (Political Action)
 - [ ] 3.1500 101500 Protected Resources (Master)
-- [ ] 3.1501 101501 Protection Racket (Reaction) — auto: handler + test
-- [ ] 3.1502 101502 Protracted Investment (Master) — auto: handler + test
+- [ ] 3.1501 101501 Protection Racket (Reaction)
+- [ ] 3.1502 101502 Protracted Investment (Master)
 - [ ] 3.1503 101503 Provision of the Silsila (Action Modifier/Reaction)
 - [ ] 3.1504 101504 Proxy Kissed (Master)
 - [ ] 3.1505 101505 Psalm of the Damned (Action Modifier)
 - [ ] 3.1506 101506 Pseudo-Blindness (Reaction)
-- [ ] 3.1507 101507 Psyche! (Combat) — auto: handler + test
+- [ ] 3.1507 101507 Psyche! (Combat)
 - [ ] 3.1508 101508 Psychic Assault (Combat)
 - [ ] 3.1509 101509 Psychic Projection (Action)
 - [ ] 3.1510 101510 Psychic Veil (Action)
 - [ ] 3.1511 101511 Psychomachia (Action Modifier)
 - [ ] 3.1512 101512 Public Enemy (Action)
-- [ ] 3.1513 101513 Public Trust (Action) — auto: handler + test
+- [ ] 3.1513 101513 Public Trust (Action)
 - [ ] 3.1514 101514 Public Vilification (Political Action)
 - [ ] 3.1515 101515 Pulled Fangs (Combat)
-- [ ] 3.1516 101516 Pulling Strings (Reaction) — auto: handler + test
+- [ ] 3.1516 101516 Pulling Strings (Reaction)
 - [ ] 3.1517 101517 Pulse of the Canaille (Action)
 - [ ] 3.1518 101518 Punish (Action/Combat)
 - [ ] 3.1519 101519 Puppeteer (Ally)
 - [ ] 3.1520 101520 Purchase Pact (Master)
 - [ ] 3.1521 101521 Purification (Action/Reaction)
 - [ ] 3.1522 101522 Purity of the Beast (Action)
-- [ ] 3.1523 101523 Pursuit (Combat) — auto: handler + test
-- [ ] 3.1524 101524 Pushing the Limit (Combat) — auto: handler + test
-- [ ] 3.1525 101525 Putrefaction (Combat) — auto: handler + test
+- [ ] 3.1523 101523 Pursuit (Combat)
+- [ ] 3.1524 101524 Pushing the Limit (Combat)
+- [ ] 3.1525 101525 Putrefaction (Combat)
 - [ ] 3.1526 101526 Putrescent Servitude (Action)
-- [ ] 3.1527 101527 Qetu the Evil Doer (Ally) — auto: handler + test
-- [ ] 3.1528 101528 Quick Exit (Combat) — auto: handler + test
-- [ ] 3.1529 101529 Quick Jab (Combat) — auto: handler + test
-- [ ] 3.1530 101530 Quick Meld (Combat) — auto: handler + test
+- [ ] 3.1527 101527 Qetu the Evil Doer (Ally)
+- [ ] 3.1528 101528 Quick Exit (Combat)
+- [ ] 3.1529 101529 Quick Jab (Combat)
+- [ ] 3.1530 101530 Quick Meld (Combat)
 - [ ] 3.1531 101531 Quicken Sight (Reaction)
-- [ ] 3.1532 101532 Quickness (Combat) — auto: handler + test
+- [ ] 3.1532 101532 Quickness (Combat)
 - [ ] 3.1533 101533 Quicksilver Contemplation (Action Modifier/Reaction)
-- [ ] 3.1534 101534 Quietus (Master) — auto: handler + test
-- [ ] 3.1535 101535 Rabble Razing (Political Action) — auto: handler + test
-- [ ] 3.1536 101536 The Rack (Master) — auto: handler + test
-- [ ] 3.1537 101537 Rafastio Ghoul (Ally) — auto: handler + test
-- [ ] 3.1538 101538 Raking Talons (Combat) — auto: handler + test
+- [ ] 3.1534 101534 Quietus (Master)
+- [ ] 3.1535 101535 Rabble Razing (Political Action)
+- [ ] 3.1536 101536 The Rack (Master)
+- [ ] 3.1537 101537 Rafastio Ghoul (Ally)
+- [ ] 3.1538 101538 Raking Talons (Combat)
 - [ ] 3.1539 101539 Rampage (Action)
 - [ ] 3.1540 101540 Random Patterns (Action Modifier/Reaction)
-- [ ] 3.1541 101541 Rant! (Action Modifier) — auto: handler + test
-- [ ] 3.1542 101542 Rapid Change (Action Modifier/Combat) — auto: handler + test
+- [ ] 3.1541 101541 Rant! (Action Modifier)
+- [ ] 3.1542 101542 Rapid Change (Action Modifier/Combat)
 - [ ] 3.1543 101543 Rapid Healing (Action)
-- [ ] 3.1544 101544 Rapid Thought (Combat) — auto: handler + test
-- [ ] 3.1545 101545 Raptor (Retainer) — auto: handler + test
+- [ ] 3.1544 101544 Rapid Thought (Combat)
+- [ ] 3.1545 101545 Raptor (Retainer)
 - [ ] 3.1546 101546 Rastacourere (Action)
-- [ ] 3.1547 101547 Rat's Warning (Reaction) — auto: handler + test
+- [ ] 3.1547 101547 Rat's Warning (Reaction)
 - [ ] 3.1548 101548 Ravager (Master)
-- [ ] 3.1549 101549 Rave (Action) — auto: handler + test
-- [ ] 3.1550 101550 Raven Spy (Retainer) — auto: handler + test
+- [ ] 3.1549 101549 Rave (Action)
+- [ ] 3.1550 101550 Raven Spy (Retainer)
 - [ ] 3.1551 101551 Ravnos Acceptance (Political Action)
-- [ ] 3.1552 101552 Ravnos Cache (Master) — auto: handler + test
-- [ ] 3.1553 101553 Ravnos Carnival (Master) — auto: handler + test
+- [ ] 3.1552 101552 Ravnos Cache (Master)
+- [ ] 3.1553 101553 Ravnos Carnival (Master)
 - [ ] 3.1554 101554 Raw Recruit (Action)
 - [ ] 3.1555 101555 Rayzeel's Song (Action)
 - [ ] 3.1556 101556 Razor Bat (Retainer)
-- [ ] 3.1557 101557 React with Conviction () — auto: handler + test
-- [ ] 3.1558 101558 Read Intentions (Combat) — auto: handler + test
+- [ ] 3.1557 101557 React with Conviction ()
+- [ ] 3.1558 101558 Read Intentions (Combat)
 - [ ] 3.1559 101559 Read the Winds (Reaction)
 - [ ] 3.1560 101560 Reality (Action)
 - [ ] 3.1561 101561 Reality Mirror (Combat)
 - [ ] 3.1562 101562 The Realm of the Black Sun (Master)
-- [ ] 3.1563 101563 Reanimated Corpse (Ally) — auto: handler + test
-- [ ] 3.1564 101564 Rebel (Master) — auto: handler + test
+- [ ] 3.1563 101563 Reanimated Corpse (Ally)
+- [ ] 3.1564 101564 Rebel (Master)
 - [ ] 3.1565 101565 Rebirth (Action Modifier)
-- [ ] 3.1566 101566 Recalled to the Founder (Event) — auto: handler + test
-- [ ] 3.1567 101567 Reckless Agitation (Political Action) — auto: handler + test
+- [ ] 3.1566 101566 Recalled to the Founder (Event)
+- [ ] 3.1567 101567 Reckless Agitation (Political Action)
 - [ ] 3.1568 101568 Recruiting Party (Action)
-- [ ] 3.1569 101569 Recruitment (Master) — auto: handler + test
-- [ ] 3.1570 101570 Recruitment Exercise (Action) — auto: handler + test
+- [ ] 3.1569 101569 Recruitment (Master)
+- [ ] 3.1570 101570 Recruitment Exercise (Action)
 - [ ] 3.1571 101571 Recure of the Homeland (Action)
 - [ ] 3.1572 101572 Recurring Contemplation (Action Modifier)
 - [ ] 3.1573 101573 Red Herring (Action Modifier)
-- [ ] 3.1574 101574 Red List (Action) — auto: handler + test
+- [ ] 3.1574 101574 Red List (Action)
 - [ ] 3.1575 101575 The Red Question (Action Modifier)
 - [ ] 3.1576 101576 Redcap Wilder (Retainer)
-- [ ] 3.1577 101577 Redeem the Lost Soul (Master) — auto: handler + test
-- [ ] 3.1578 101578 Redirection (Reaction) — auto: handler + test
+- [ ] 3.1577 101577 Redeem the Lost Soul (Master)
+- [ ] 3.1578 101578 Redirection (Reaction)
 - [ ] 3.1579 101579 Redistribution (Action)
 - [ ] 3.1580 101580 Redline (Master)
 - [ ] 3.1581 101581 Reform Body (Combat/Reaction)
 - [ ] 3.1582 101582 Reformation (Action)
-- [ ] 3.1583 101583 Regaining the Upper Hand (Political Action) — auto: handler + test
+- [ ] 3.1583 101583 Regaining the Upper Hand (Political Action)
 - [ ] 3.1584 101584 Regarhagan's Hold (Master)
 - [ ] 3.1585 101585 Regeneration (Action)
 - [ ] 3.1586 101586 Regenerative Blood (Master)
-- [ ] 3.1587 101587 Regent (Master) — auto: handler + test
-- [ ] 3.1588 101588 Rego Motum (Combat) — auto: handler + test
+- [ ] 3.1587 101587 Regent (Master)
+- [ ] 3.1588 101588 Rego Motum (Combat)
 - [ ] 3.1589 101589 Reindoctrination (Action)
 - [ ] 3.1590 101590 Reinforcements (Political Action)
-- [ ] 3.1591 101591 Reins of Power (Political Action) — auto: handler + test
+- [ ] 3.1591 101591 Reins of Power (Political Action)
 - [ ] 3.1592 101592 Rejuvenate ()
 - [ ] 3.1593 101593 Release of the Shackled Soul (Action)
-- [ ] 3.1594 101594 Relentless Pursuit (Combat) — auto: handler + test
-- [ ] 3.1595 101595 Relentless Reaper (Combat) — auto: handler + test
+- [ ] 3.1594 101594 Relentless Pursuit (Combat)
+- [ ] 3.1595 101595 Relentless Reaper (Combat)
 - [ ] 3.1596 101596 Reliquary: Akunanse Remains (Equipment)
 - [ ] 3.1597 101597 Reliquary: Biague (Equipment)
 - [ ] 3.1598 101598 Reliquary: Shango Remains (Equipment)
@@ -1637,231 +1635,231 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1602 101602 Renegade Garou (Ally)
 - [ ] 3.1603 101603 Renewed Vigor (Action)
 - [ ] 3.1604 101604 Repair the Undead Flesh (Action)
-- [ ] 3.1605 101605 Repo Man (Ally) — auto: handler + test
+- [ ] 3.1605 101605 Repo Man (Ally)
 - [ ] 3.1606 101606 Repulsion (Action Modifier)
 - [ ] 3.1607 101607 Research (Master)
-- [ ] 3.1608 101608 Resilience (Combat) — auto: handler + test
+- [ ] 3.1608 101608 Resilience (Combat)
 - [ ] 3.1609 101609 Resilient Mind (Action)
-- [ ] 3.1610 101610 Resist Earth's Grasp (Action Modifier/Combat) — auto: handler + test
+- [ ] 3.1610 101610 Resist Earth's Grasp (Action Modifier/Combat)
 - [ ] 3.1611 101611 Respire ()
-- [ ] 3.1612 101612 Resplendent Protector (Retainer) — auto: handler + test
-- [ ] 3.1613 101613 Restoration (Action) — auto: handler + test
-- [ ] 3.1614 101614 Restricted Vitae (Event) — auto: handler + test
+- [ ] 3.1612 101612 Resplendent Protector (Retainer)
+- [ ] 3.1613 101613 Restoration (Action)
+- [ ] 3.1614 101614 Restricted Vitae (Event)
 - [ ] 3.1615 101615 Restructure (Action)
 - [ ] 3.1616 101616 Resume the Coil (Action)
 - [ ] 3.1617 101617 Resurrection (Action)
 - [ ] 3.1618 101618 Retain the Quick Blood (Action)
-- [ ] 3.1619 101619 Retribution (Master) — auto: handler + test
+- [ ] 3.1619 101619 Retribution (Master)
 - [ ] 3.1620 101620 The Return to Innocence (Action)
-- [ ] 3.1621 101621 Reunion Kamut (Action) — auto: handler + test
+- [ ] 3.1621 101621 Reunion Kamut (Action)
 - [ ] 3.1622 101622 Revelation of Desire (Action Modifier)
 - [ ] 3.1623 101623 Revelation of Despair (Reaction)
 - [ ] 3.1624 101624 Revelation of Ecstasy (Action)
 - [ ] 3.1625 101625 Revelation of the Sire (Action)
 - [ ] 3.1626 101626 Revelation of Wrath (Combat)
-- [ ] 3.1627 101627 Revelations (Action) — auto: handler + test
-- [ ] 3.1628 101628 Revenant (Retainer) — auto: handler + test
+- [ ] 3.1627 101627 Revelations (Action)
+- [ ] 3.1628 101628 Revenant (Retainer)
 - [ ] 3.1629 101629 Reversal of Fortunes (Political Action)
 - [ ] 3.1630 101630 Revocation of Tyre (Political Action)
-- [ ] 3.1631 101631 Revolutionary Council (Political Action) — auto: handler + test
-- [ ] 3.1632 101632 Rewilding (Action) — auto: handler + test
+- [ ] 3.1631 101631 Revolutionary Council (Political Action)
+- [ ] 3.1632 101632 Rewilding (Action)
 - [ ] 3.1633 101633 Rewind Time (Reaction)
 - [ ] 3.1634 101634 Riddle Phantastique (Action)
 - [ ] 3.1635 101635 Righteous Aura (Combat)
-- [ ] 3.1636 101636 Rigor Mortis (Combat) — auto: handler + test
-- [ ] 3.1637 101637 Riposte (Combat) — auto: handler + test
+- [ ] 3.1636 101636 Rigor Mortis (Combat)
+- [ ] 3.1637 101637 Riposte (Combat)
 - [ ] 3.1638 101638 Rise of the Fallen (Action)
 - [ ] 3.1639 101639 Rise of the Nephtali (Event)
-- [ ] 3.1640 101640 The Rising (Event) — auto: handler + test
+- [ ] 3.1640 101640 The Rising (Event)
 - [ ] 3.1641 101641 Ritual Challenge (Action)
 - [ ] 3.1642 101642 Ritual of the Bitter Rose (Action Modifier/Combat)
 - [ ] 3.1643 101643 Ritual Scalpel (Equipment)
-- [ ] 3.1644 101644 Robert Carter (Retainer) — auto: handler + test
+- [ ] 3.1644 101644 Robert Carter (Retainer)
 - [ ] 3.1645 101645 Rock Cat (Ally)
 - [ ] 3.1646 101646 Rockheart (Combat)
-- [ ] 3.1647 101647 Rogue (Master) — auto: handler + test
-- [ ] 3.1648 101648 Roll (Combat) — auto: handler + test
-- [ ] 3.1649 101649 Rolling with the Punches (Combat) — auto: handler + test
-- [ ] 3.1650 101650 Rom Gypsy (Ally) — auto: handler + test
+- [ ] 3.1647 101647 Rogue (Master)
+- [ ] 3.1648 101648 Roll (Combat)
+- [ ] 3.1649 101649 Rolling with the Punches (Combat)
+- [ ] 3.1650 101650 Rom Gypsy (Ally)
 - [ ] 3.1651 101651 Rooftop Shadow (Reaction)
 - [ ] 3.1652 101652 Root of Vitality (Action)
 - [ ] 3.1653 101653 The Rose Foundation (Master)
 - [ ] 3.1654 101654 Rötschreck (Master)
 - [ ] 3.1655 101655 Rowan Ring (Equipment)
-- [ ] 3.1656 101656 RPG Launcher (Equipment) — auto: handler + test
+- [ ] 3.1656 101656 RPG Launcher (Equipment)
 - [ ] 3.1657 101657 Rubicon (Action)
 - [ ] 3.1658 101658 Ruins of Ceoris (Equipment)
 - [ ] 3.1659 101659 Ruins of Charizel (Master)
 - [ ] 3.1660 101660 Ruins of Villers Abbey, Belgium (Equipment)
-- [ ] 3.1661 101661 Rumble (Action) — auto: handler + test
-- [ ] 3.1662 101662 The Rumor Mill, Tabloid Newspaper (Master) — auto: handler + test
+- [ ] 3.1661 101661 Rumble (Action)
+- [ ] 3.1662 101662 The Rumor Mill, Tabloid Newspaper (Master)
 - [ ] 3.1663 101663 Rumors of Gehenna (Political Action)
-- [ ] 3.1664 101664 Rutor's Hand (Action) — auto: handler + test
-- [ ] 3.1665 101665 Saatet-ta (Ally) — auto: handler + test
+- [ ] 3.1664 101664 Rutor's Hand (Action)
+- [ ] 3.1665 101665 Saatet-ta (Ally)
 - [ ] 3.1666 101666 Sabbat Inquisitor (Political Action)
-- [ ] 3.1667 101667 Sabbat Priest (Political Action) — auto: handler + test
+- [ ] 3.1667 101667 Sabbat Priest (Political Action)
 - [ ] 3.1668 101668 Sabbat Threat (Political Action)
-- [ ] 3.1669 101669 Sacrament of Carnage (Combat) — auto: handler + test
-- [ ] 3.1670 101670 Sacré-Cœur Cathedral, France (Equipment) — auto: handler + test
-- [ ] 3.1671 101671 Sacrifice (Political Action) — auto: handler + test
+- [ ] 3.1669 101669 Sacrament of Carnage (Combat)
+- [ ] 3.1670 101670 Sacré-Cœur Cathedral, France (Equipment)
+- [ ] 3.1671 101671 Sacrifice (Political Action)
 - [ ] 3.1672 101672 Sacrificial Lamb (Action)
 - [ ] 3.1673 101673 Safe Passage (Action Modifier)
 - [ ] 3.1674 101674 Salt of Thoth (Reaction)
 - [ ] 3.1675 101675 Samuel Haight (Ally)
 - [ ] 3.1676 101676 San Lorenzo de El Escorial, Spain (Equipment)
 - [ ] 3.1677 101677 San Nicolás de los Servitas (Equipment)
-- [ ] 3.1678 101678 Sanguinary Wind (Combat) — auto: handler + test
+- [ ] 3.1678 101678 Sanguinary Wind (Combat)
 - [ ] 3.1679 101679 Sanguine Entrapment (Combat)
 - [ ] 3.1680 101680 Sanguine Instruction (Action)
 - [ ] 3.1681 101681 The Sargon Fragment (Equipment)
-- [ ] 3.1682 101682 Saturday-Night Special (Equipment) — auto: handler + test
-- [ ] 3.1683 101683 Savannah Runner (Reaction) — auto: handler + test
+- [ ] 3.1682 101682 Saturday-Night Special (Equipment)
+- [ ] 3.1683 101683 Savannah Runner (Reaction)
 - [ ] 3.1684 101684 Save Face (Combat)
-- [ ] 3.1685 101685 Sawed-Off Shotgun (Equipment) — auto: handler + test
-- [ ] 3.1686 101686 Scalpel Tongue (Action Modifier/Reaction) — auto: handler + test
-- [ ] 3.1687 101687 Scapelli, The Family "Mechanic" (Ally) — auto: handler + test
+- [ ] 3.1685 101685 Sawed-Off Shotgun (Equipment)
+- [ ] 3.1686 101686 Scalpel Tongue (Action Modifier/Reaction)
+- [ ] 3.1687 101687 Scapelli, The Family "Mechanic" (Ally)
 - [ ] 3.1688 101688 Scarlet Lore (Action)
-- [ ] 3.1689 101689 Scattershot (Combat) — auto: handler + test
+- [ ] 3.1689 101689 Scattershot (Combat)
 - [ ] 3.1690 101690 SchreckNET (Action)
 - [ ] 3.1691 101691 Scobax (Reaction)
-- [ ] 3.1692 101692 Scorn of Adonis (Action Modifier) — auto: handler + test
-- [ ] 3.1693 101693 Scorpion Sting (Combat) — auto: handler + test
+- [ ] 3.1692 101692 Scorn of Adonis (Action Modifier)
+- [ ] 3.1693 101693 Scorpion Sting (Combat)
 - [ ] 3.1694 101694 Scorpion's Touch (Combat)
-- [ ] 3.1695 101695 Scourge (Political Action) — auto: handler + test
-- [ ] 3.1696 101696 Scourge of Alecto (Combat) — auto: handler + test
+- [ ] 3.1695 101695 Scourge (Political Action)
+- [ ] 3.1696 101696 Scourge of Alecto (Combat)
 - [ ] 3.1697 101697 Scourge of the Enochians (Event)
-- [ ] 3.1698 101698 Scouting Mission (Action) — auto: handler + test
-- [ ] 3.1699 101699 Screw the Masquerade! (Political Action) — auto: handler + test
+- [ ] 3.1698 101698 Scouting Mission (Action)
+- [ ] 3.1699 101699 Screw the Masquerade! (Political Action)
 - [ ] 3.1700 101700 Scrounging (Action)
 - [ ] 3.1701 101701 Scry the Hearthstone (Reaction)
 - [ ] 3.1702 101702 Scrying of Secrets (Action Modifier)
 - [ ] 3.1703 101703 Seal of Veddartha (Equipment)
 - [ ] 3.1704 101704 Seattle Committee (Master)
-- [ ] 3.1705 101705 Second Sight () — auto: handler + test
-- [ ] 3.1706 101706 Second Tradition: Domain (Reaction) — auto: handler + test
+- [ ] 3.1705 101705 Second Sight ()
+- [ ] 3.1706 101706 Second Tradition: Domain (Reaction)
 - [ ] 3.1707 101707 Secret Horde (Master)
 - [ ] 3.1708 101708 The Secret Library of Alexandria (Master)
-- [ ] 3.1709 101709 The Secret Must Be Kept (Political Action) — auto: handler + test
+- [ ] 3.1709 101709 The Secret Must Be Kept (Political Action)
 - [ ] 3.1710 101710 Secret Passage (Master)
-- [ ] 3.1711 101711 Secure Haven (Master) — auto: handler + test
-- [ ] 3.1712 101712 Seduction (Action Modifier) — auto: handler + test
+- [ ] 3.1711 101711 Secure Haven (Master)
+- [ ] 3.1712 101712 Seduction (Action Modifier)
 - [ ] 3.1713 101713 Seeds of Corruption (Action)
 - [ ] 3.1714 101714 Selective Silence (Combat)
-- [ ] 3.1715 101715 Sengir Dagger (Equipment) — auto: handler + test
+- [ ] 3.1715 101715 Sengir Dagger (Equipment)
 - [ ] 3.1716 101716 Sense Death (Action)
-- [ ] 3.1717 101717 Sense the Savage Way (Reaction) — auto: handler + test
+- [ ] 3.1717 101717 Sense the Savage Way (Reaction)
 - [ ] 3.1718 101718 Sense the Sin (Action Modifier/Reaction)
 - [ ] 3.1719 101719 Sense Vibrations (Master)
 - [ ] 3.1720 101720 Sense Vitality (Action)
 - [ ] 3.1721 101721 Sensory Deprivation (Action)
 - [ ] 3.1722 101722 Sensory Overload (Action)
-- [ ] 3.1723 101723 Seraph (Political Action) — auto: handler + test
-- [ ] 3.1724 101724 Seraph's Second (Action Modifier) — auto: handler + test
-- [ ] 3.1725 101725 Serenading the Kami (Action Modifier) — auto: handler + test
+- [ ] 3.1723 101723 Seraph (Political Action)
+- [ ] 3.1724 101724 Seraph's Second (Action Modifier)
+- [ ] 3.1725 101725 Serenading the Kami (Action Modifier)
 - [ ] 3.1726 101726 Sermon of Caine (Master)
-- [ ] 3.1727 101727 Serpent's Numbing Kiss (Combat) — auto: handler + test
-- [ ] 3.1728 101728 Serpentis (Master) — auto: handler + test
-- [ ] 3.1729 101729 Servitor of Irad (Master) — auto: handler + test
+- [ ] 3.1727 101727 Serpent's Numbing Kiss (Combat)
+- [ ] 3.1728 101728 Serpentis (Master)
+- [ ] 3.1729 101729 Servitor of Irad (Master)
 - [ ] 3.1730 101730 Set's Call (Reaction)
 - [ ] 3.1731 101731 Set's Curse (Action)
 - [ ] 3.1732 101732 Shaal Fragment (Equipment)
 - [ ] 3.1733 101733 Shackles of Enkidu (Equipment)
 - [ ] 3.1734 101734 Shade (Retainer)
 - [ ] 3.1735 101735 Shadow Body (Combat)
-- [ ] 3.1736 101736 Shadow Boxing (Action Modifier/Combat) — auto: handler + test
+- [ ] 3.1736 101736 Shadow Boxing (Action Modifier/Combat)
 - [ ] 3.1737 101737 Shadow Court Satyr (Ally)
 - [ ] 3.1738 101738 Shadow Feint (Combat)
 - [ ] 3.1739 101739 Shadow of Taint (Action)
 - [ ] 3.1740 101740 Shadow of the Beast (Action)
-- [ ] 3.1741 101741 Shadow of the Wolf (Combat) — auto: handler + test
-- [ ] 3.1742 101742 Shadow Parasite (Combat) — auto: handler + test
-- [ ] 3.1743 101743 Shadow Play (Action Modifier) — auto: handler + test
+- [ ] 3.1741 101741 Shadow of the Wolf (Combat)
+- [ ] 3.1742 101742 Shadow Parasite (Combat)
+- [ ] 3.1743 101743 Shadow Play (Action Modifier)
 - [ ] 3.1744 101744 Shadow Step (Combat)
-- [ ] 3.1745 101745 Shadow Strike (Combat) — auto: handler + test
+- [ ] 3.1745 101745 Shadow Strike (Combat)
 - [ ] 3.1746 101746 Shadow Twin (Action)
 - [ ] 3.1747 101747 Shadowed Eyes (Action)
 - [ ] 3.1748 101748 Shakar (Master)
 - [ ] 3.1749 101749 Shakar: the Hunt (Master)
-- [ ] 3.1750 101750 Shaman (Retainer) — auto: handler + test
+- [ ] 3.1750 101750 Shaman (Retainer)
 - [ ] 3.1751 101751 Shambling Hordes (Ally)
 - [ ] 3.1752 101752 Shame ()
-- [ ] 3.1753 101753 Shanty Town Hunting Ground (Master) — auto: handler + test
-- [ ] 3.1754 101754 Shape Mastery (Combat/Reaction) — auto: handler + test
+- [ ] 3.1753 101753 Shanty Town Hunting Ground (Master)
+- [ ] 3.1754 101754 Shape Mastery (Combat/Reaction)
 - [ ] 3.1755 101755 Shared Nightmare (Action)
-- [ ] 3.1756 101756 Shared Strength (Combat) — auto: handler + test
+- [ ] 3.1756 101756 Shared Strength (Combat)
 - [ ] 3.1757 101757 Shatter the Gate (Action)
 - [ ] 3.1758 101758 Shattered Mirror (Reaction)
-- [ ] 3.1759 101759 Shattering (Action) — auto: handler + test
-- [ ] 3.1760 101760 Shattering Blow (Combat) — auto: handler + test
+- [ ] 3.1759 101759 Shattering (Action)
+- [ ] 3.1760 101760 Shattering Blow (Combat)
 - [ ] 3.1761 101761 Shattering Crescendo (Action)
 - [ ] 3.1762 101762 Sheepdog (Action)
 - [ ] 3.1763 101763 Shell Break (Action)
 - [ ] 3.1764 101764 Shell Game (Action Modifier)
 - [ ] 3.1765 101765 Shepherd's Innocence (Action)
 - [ ] 3.1766 101766 Shilmulo Deception (Reaction)
-- [ ] 3.1767 101767 Shilmulo Tarot (Equipment) — auto: handler + test
+- [ ] 3.1767 101767 Shilmulo Tarot (Equipment)
 - [ ] 3.1768 101768 Shock Troops (Master)
-- [ ] 3.1769 101769 Short-Term Investment (Master) — auto: handler + test
+- [ ] 3.1769 101769 Short-Term Investment (Master)
 - [ ] 3.1770 101770 Shotgun Ritual (Combat)
 - [ ] 3.1771 101771 Shoulder Drop (Combat)
-- [ ] 3.1772 101772 Show of Force (Action) — auto: handler + test
+- [ ] 3.1772 101772 Show of Force (Action)
 - [ ] 3.1773 101773 Shroud Mastery (Action Modifier)
 - [ ] 3.1774 101774 Shroud of Absence (Action Modifier)
-- [ ] 3.1775 101775 Shroud of Night (Action Modifier) — auto: handler + test
+- [ ] 3.1775 101775 Shroud of Night (Action Modifier)
 - [ ] 3.1776 101776 Shroudsight (Action Modifier)
 - [ ] 3.1777 101777 Sibyl's Tongue (Action)
-- [ ] 3.1778 101778 Side Strike (Combat) — auto: handler + test
-- [ ] 3.1779 101779 Sideslip (Combat) — auto: handler + test
-- [ ] 3.1780 101780 Sight Beyond Sight (Master) — auto: handler + test
-- [ ] 3.1781 101781 The Signet of King Saul (Equipment) — auto: handler + test
+- [ ] 3.1778 101778 Side Strike (Combat)
+- [ ] 3.1779 101779 Sideslip (Combat)
+- [ ] 3.1780 101780 Sight Beyond Sight (Master)
+- [ ] 3.1781 101781 The Signet of King Saul (Equipment)
 - [ ] 3.1782 101782 Silence of Death (Combat)
 - [ ] 3.1783 101783 Sins of the Cauchemar (Reaction)
 - [ ] 3.1784 101784 Siphon (Action)
 - [ ] 3.1785 101785 Sire's Index Finger (Equipment)
 - [ ] 3.1786 101786 Siren's Lure (Action Modifier)
-- [ ] 3.1787 101787 Sires Command, Childer Inherit (Action) — auto: handler + test
+- [ ] 3.1787 101787 Sires Command, Childer Inherit (Action)
 - [ ] 3.1788 101788 Sixth Tradition: Destruction (Action)
-- [ ] 3.1789 101789 Skaald (Action) — auto: handler + test
-- [ ] 3.1790 101790 Skin of Night (Combat) — auto: handler + test
-- [ ] 3.1791 101791 Skin of Rock (Combat) — auto: handler + test
-- [ ] 3.1792 101792 Skin of Steel (Combat) — auto: handler + test
+- [ ] 3.1789 101789 Skaald (Action)
+- [ ] 3.1790 101790 Skin of Night (Combat)
+- [ ] 3.1791 101791 Skin of Rock (Combat)
+- [ ] 3.1792 101792 Skin of Steel (Combat)
 - [ ] 3.1793 101793 Skin of the Adder (Combat)
 - [ ] 3.1794 101794 Skin of the Chameleon (Action Modifier)
 - [ ] 3.1795 101795 Skin Trap (Combat)
 - [ ] 3.1796 101796 Skullduggery (Action)
 - [ ] 3.1797 101797 Slake the Thirst (Action Modifier/Combat)
-- [ ] 3.1798 101798 Slam (Combat) — auto: handler + test
-- [ ] 3.1799 101799 The Slashers (Ally) — auto: handler + test
+- [ ] 3.1798 101798 Slam (Combat)
+- [ ] 3.1799 101799 The Slashers (Ally)
 - [ ] 3.1800 101800 The Slaughterhouse (Master)
-- [ ] 3.1801 101801 Slaughtering the Herd (Action) — auto: handler + test
-- [ ] 3.1802 101802 Slave Auction (Master) — auto: handler + test
+- [ ] 3.1801 101801 Slaughtering the Herd (Action)
+- [ ] 3.1802 101802 Slave Auction (Master)
 - [ ] 3.1803 101803 Sleep of Reason (Action)
 - [ ] 3.1804 101804 Sleep Unseen (Action Modifier)
-- [ ] 3.1805 101805 The Sleeping Mind (Action Modifier) — auto: handler + test
+- [ ] 3.1805 101805 The Sleeping Mind (Action Modifier)
 - [ ] 3.1806 101806 Sleight of Hand (Action)
-- [ ] 3.1807 101807 The Slow Withering (Event) — auto: handler + test
-- [ ] 3.1808 101808 Slum Hunting Ground (Master) — auto: handler + test
+- [ ] 3.1807 101807 The Slow Withering (Event)
+- [ ] 3.1808 101808 Slum Hunting Ground (Master)
 - [ ] 3.1809 101809 Smash and Grab (Action)
-- [ ] 3.1810 101810 Smear Campaign (Master) — auto: handler + test
-- [ ] 3.1811 101811 Smiling Jack, The Anarch (Master) — auto: handler + test
+- [ ] 3.1810 101810 Smear Campaign (Master)
+- [ ] 3.1811 101811 Smiling Jack, The Anarch (Master)
 - [ ] 3.1812 101812 Smite (Combat)
 - [ ] 3.1813 101813 Smoke and Mirrors (Action Modifier)
-- [ ] 3.1814 101814 Smoke Grenade (Equipment) — auto: handler + test
+- [ ] 3.1814 101814 Smoke Grenade (Equipment)
 - [ ] 3.1815 101815 Snipe Hunt (Political Action)
-- [ ] 3.1816 101816 Sniper Rifle (Equipment) — auto: handler + test
-- [ ] 3.1817 101817 Soak (Combat) — auto: handler + test
+- [ ] 3.1816 101816 Sniper Rifle (Equipment)
+- [ ] 3.1817 101817 Soak (Combat)
 - [ ] 3.1818 101818 Soar (Action Modifier)
-- [ ] 3.1819 101819 Social Charm (Action) — auto: handler + test
-- [ ] 3.1820 101820 Social Ladder (Master) — auto: handler + test
-- [ ] 3.1821 101821 Society Hunting Ground (Master) — auto: handler + test
-- [ ] 3.1822 101822 Society of Leopold (Master) — auto: handler + test
-- [ ] 3.1823 101823 Sociopath (Master) — auto: handler + test
-- [ ] 3.1824 101824 Sonar (Reaction) — auto: handler + test
-- [ ] 3.1825 101825 Song in the Dark (Combat) — auto: handler + test
+- [ ] 3.1819 101819 Social Charm (Action)
+- [ ] 3.1820 101820 Social Ladder (Master)
+- [ ] 3.1821 101821 Society Hunting Ground (Master)
+- [ ] 3.1822 101822 Society of Leopold (Master)
+- [ ] 3.1823 101823 Sociopath (Master)
+- [ ] 3.1824 101824 Sonar (Reaction)
+- [ ] 3.1825 101825 Song in the Dark (Combat)
 - [ ] 3.1826 101826 Song of Pan (Action)
-- [ ] 3.1827 101827 Song of Serenity (Combat) — auto: handler + test
+- [ ] 3.1827 101827 Song of Serenity (Combat)
 - [ ] 3.1828 101828 Songs of the Distant Vitae (Action)
-- [ ] 3.1829 101829 Soul Burn (Combat) — auto: handler + test
+- [ ] 3.1829 101829 Soul Burn (Combat)
 - [ ] 3.1830 101830 Soul Decoration (Action)
 - [ ] 3.1831 101831 Soul Feasting (Action)
 - [ ] 3.1832 101832 Soul Gem of Etrius (Equipment)
@@ -1871,188 +1869,188 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1836 101836 Soul Stealing (Action Modifier/Combat)
 - [ ] 3.1837 101837 Sound of a Breaking Oath (Action/Reaction)
 - [ ] 3.1838 101838 Sowing Dissension (Action)
-- [ ] 3.1839 101839 The Spawning Pool (Master) — auto: handler + test
+- [ ] 3.1839 101839 The Spawning Pool (Master)
 - [ ] 3.1840 101840 Speak with Spirits (Reaction)
-- [ ] 3.1841 101841 Special Report (Master) — auto: handler + test
-- [ ] 3.1842 101842 Specialization (Master) — auto: handler + test
+- [ ] 3.1841 101841 Special Report (Master)
+- [ ] 3.1842 101842 Specialization (Master)
 - [ ] 3.1843 101843 Spectral Divination (Action Modifier/Reaction)
 - [ ] 3.1844 101844 Speed of Thought (Action)
 - [ ] 3.1845 101845 Spell of Life (Action)
 - [ ] 3.1846 101846 Spike-Thrower (Equipment)
-- [ ] 3.1847 101847 Spirit Claws (Action/Combat) — auto: handler + test
-- [ ] 3.1848 101848 Spirit Marionette (Action) — auto: handler + test
+- [ ] 3.1847 101847 Spirit Claws (Action/Combat)
+- [ ] 3.1848 101848 Spirit Marionette (Action)
 - [ ] 3.1849 101849 Spirit Summoning Chamber (Master)
-- [ ] 3.1850 101850 Spirit's Touch (Reaction) — auto: handler + test
+- [ ] 3.1850 101850 Spirit's Touch (Reaction)
 - [ ] 3.1851 101851 Spiritual Guidance (Combat)
 - [ ] 3.1852 101852 Spiritual Intervention (Combat)
 - [ ] 3.1853 101853 Spiritual Protector (Retainer)
-- [ ] 3.1854 101854 Spoils of War (Action Modifier) — auto: handler + test
-- [ ] 3.1855 101855 Spontaneous Power (Master) — auto: handler + test
-- [ ] 3.1856 101856 Sport Bike (Equipment) — auto: handler + test
-- [ ] 3.1857 101857 Spying Mission (Action Modifier) — auto: handler + test
+- [ ] 3.1854 101854 Spoils of War (Action Modifier)
+- [ ] 3.1855 101855 Spontaneous Power (Master)
+- [ ] 3.1856 101856 Sport Bike (Equipment)
+- [ ] 3.1857 101857 Spying Mission (Action Modifier)
 - [ ] 3.1858 101858 Squirrel Balance (Action Modifier)
-- [ ] 3.1859 101859 Staredown (Combat) — auto: handler + test
+- [ ] 3.1859 101859 Staredown (Combat)
 - [ ] 3.1860 101860 Starshell Grenade Launcher (Equipment)
-- [ ] 3.1861 101861 Starvation of Marena (Combat) — auto: handler + test
-- [ ] 3.1862 101862 Static Virtue (Master) — auto: handler + test
+- [ ] 3.1861 101861 Starvation of Marena (Combat)
+- [ ] 3.1862 101862 Static Virtue (Master)
 - [ ] 3.1863 101863 The Status Perfectus (Action)
-- [ ] 3.1864 101864 Steadfastness (Reaction) — auto: handler + test
+- [ ] 3.1864 101864 Steadfastness (Reaction)
 - [ ] 3.1865 101865 Steal the Mind (Action)
-- [ ] 3.1866 101866 Stealing Years (Action) — auto: handler + test
-- [ ] 3.1867 101867 Stealth Ritus (Action Modifier) — auto: handler + test
+- [ ] 3.1866 101866 Stealing Years (Action)
+- [ ] 3.1867 101867 Stealth Ritus (Action Modifier)
 - [ ] 3.1868 101868 Steam Tunnels (Master)
-- [ ] 3.1869 101869 Steely Tenacity (Action/Combat) — auto: handler + test
-- [ ] 3.1870 101870 Stiff Contempt (Action Modifier) — auto: handler + test
+- [ ] 3.1869 101869 Steely Tenacity (Action/Combat)
+- [ ] 3.1870 101870 Stiff Contempt (Action Modifier)
 - [ ] 3.1871 101871 Still the Mortal Flesh (Combat)
-- [ ] 3.1872 101872 Stolen Police Cruiser (Equipment) — auto: handler + test
+- [ ] 3.1872 101872 Stolen Police Cruiser (Equipment)
 - [ ] 3.1873 101873 Stone Dog (Retainer)
 - [ ] 3.1874 101874 Stone Quills (Combat)
 - [ ] 3.1875 101875 Stone Travel (Action Modifier)
 - [ ] 3.1876 101876 Stonestrength (Combat)
-- [ ] 3.1877 101877 Storage Annex (Master) — auto: handler + test
+- [ ] 3.1877 101877 Storage Annex (Master)
 - [ ] 3.1878 101878 Storm Sewers (Master)
 - [ ] 3.1879 101879 Strained Vitae Supply (Master)
-- [ ] 3.1880 101880 Strange Day (Action Modifier) — auto: handler + test
+- [ ] 3.1880 101880 Strange Day (Action Modifier)
 - [ ] 3.1881 101881 The Stranger Among Us (Master)
-- [ ] 3.1882 101882 Street Cred (Combat) — auto: handler + test
-- [ ] 3.1883 101883 Strength of the Bear (Combat) — auto: handler + test
-- [ ] 3.1884 101884 Striga (Master) — auto: handler + test
+- [ ] 3.1882 101882 Street Cred (Combat)
+- [ ] 3.1883 101883 Strength of the Bear (Combat)
+- [ ] 3.1884 101884 Striga (Master)
 - [ ] 3.1885 101885 Strike at the True Flesh (Combat)
-- [ ] 3.1886 101886 Strike with Conviction () — auto: handler + test
+- [ ] 3.1886 101886 Strike with Conviction ()
 - [ ] 3.1887 101887 Strix (Reaction)
-- [ ] 3.1888 101888 Stunt Cycle (Combat) — auto: handler + test
+- [ ] 3.1888 101888 Stunt Cycle (Combat)
 - [ ] 3.1889 101889 Stutter-Step (Combat)
 - [ ] 3.1890 101890 Subdued by the Blood (Master)
-- [ ] 3.1891 101891 Submachine Gun (Equipment) — auto: handler + test
+- [ ] 3.1891 101891 Submachine Gun (Equipment)
 - [ ] 3.1892 101892 Succubus (Ally)
 - [ ] 3.1893 101893 Succubus Club (Master)
 - [ ] 3.1894 101894 Succulent Vitae (Action Modifier)
 - [ ] 3.1895 101895 Sudario Refraction (Action)
-- [ ] 3.1896 101896 Sudden Reversal (Master) — auto: handler + test
-- [ ] 3.1897 101897 Summon History (Action) — auto: handler + test
+- [ ] 3.1896 101896 Sudden Reversal (Master)
+- [ ] 3.1897 101897 Summon History (Action)
 - [ ] 3.1898 101898 Summon Soul (Action)
-- [ ] 3.1899 101899 Summon Spirit Beast (Combat/Reaction) — auto: handler + test
+- [ ] 3.1899 101899 Summon Spirit Beast (Combat/Reaction)
 - [ ] 3.1900 101900 Summon the Abyss (Action)
 - [ ] 3.1901 101901 Summon the Serpent (Action)
 - [ ] 3.1902 101902 The Summoning (Action)
-- [ ] 3.1903 101903 Sunrise Service (Action) — auto: handler + test
+- [ ] 3.1903 101903 Sunrise Service (Action)
 - [ ] 3.1904 101904 Sunset Strip, Hollywood (Master)
-- [ ] 3.1905 101905 Superior Mettle (Combat) — auto: handler + test
-- [ ] 3.1906 101906 Supernatural Resistance (Combat/Reaction) — auto: handler + test
-- [ ] 3.1907 101907 Suppressing Fire (Action Modifier) — auto: handler + test
+- [ ] 3.1905 101905 Superior Mettle (Combat)
+- [ ] 3.1906 101906 Supernatural Resistance (Combat/Reaction)
+- [ ] 3.1907 101907 Suppressing Fire (Action Modifier)
 - [ ] 3.1908 101908 Surge ()
-- [ ] 3.1909 101909 Surprise Influence (Reaction) — auto: handler + test
+- [ ] 3.1909 101909 Surprise Influence (Reaction)
 - [ ] 3.1910 101910 Survivalist (Ally)
 - [ ] 3.1911 101911 Suspension of Disbelief (Action)
 - [ ] 3.1912 101912 Svadharma (Master)
-- [ ] 3.1913 101913 Swallowed by the Night (Action Modifier/Combat) — auto: handler + test
-- [ ] 3.1914 101914 Swarm (Retainer) — auto: handler + test
+- [ ] 3.1913 101913 Swallowed by the Night (Action Modifier/Combat)
+- [ ] 3.1914 101914 Swarm (Retainer)
 - [ ] 3.1915 101915 Sweeper (Political Action)
 - [ ] 3.1916 101916 Swiftness of the Stag (Action Modifier/Combat)
 - [ ] 3.1917 101917 Swiss Cut (Master)
 - [ ] 3.1918 101918 Swoop (Combat)
 - [ ] 3.1919 101919 Sword of Judgment (Equipment)
-- [ ] 3.1920 101920 Sword of Nuln (Equipment) — auto: handler + test
-- [ ] 3.1921 101921 Sword of the Righteous (Combat) — auto: handler + test
+- [ ] 3.1920 101920 Sword of Nuln (Equipment)
+- [ ] 3.1921 101921 Sword of the Righteous (Combat)
 - [ ] 3.1922 101922 Sword of Troile (Equipment)
-- [ ] 3.1923 101923 Sympathetic Agony (Combat) — auto: handler + test
-- [ ] 3.1924 101924 Tabriz Assembly (Master) — auto: handler + test
+- [ ] 3.1923 101923 Sympathetic Agony (Combat)
+- [ ] 3.1924 101924 Tabriz Assembly (Master)
 - [ ] 3.1925 101925 Tainted Spring (Action Modifier)
-- [ ] 3.1926 101926 Tainted Vitae (Reaction) — auto: handler + test
-- [ ] 3.1927 101927 Tajdid (Master) — auto: handler + test
+- [ ] 3.1926 101926 Tainted Vitae (Reaction)
+- [ ] 3.1927 101927 Tajdid (Master)
 - [ ] 3.1928 101928 Taking the Skin: Minion (Action Modifier/Combat)
 - [ ] 3.1929 101929 Taking the Skin: Vulture (Reaction)
 - [ ] 3.1930 101930 Talaq, The Immortal (Ally)
-- [ ] 3.1931 101931 Talbot's Chainsaw (Equipment) — auto: handler + test
+- [ ] 3.1931 101931 Talbot's Chainsaw (Equipment)
 - [ ] 3.1932 101932 Talith (Equipment)
 - [ ] 3.1933 101933 Talons of the Dead (Master)
 - [ ] 3.1934 101934 Taming the Beast (Combat)
 - [ ] 3.1935 101935 Tangle Atropos' Hand (Action Modifier)
 - [ ] 3.1936 101936 Tapestry of Blood (Equipment)
 - [ ] 3.1937 101937 Tara, The Hollow One (Ally)
-- [ ] 3.1938 101941 Target Retainer (Combat) — auto: handler + test
-- [ ] 3.1939 101942 Target Vitals (Combat) — auto: handler + test
-- [ ] 3.1940 101943 Tasha Morgan (Retainer) — auto: handler + test
-- [ ] 3.1941 101944 Taste of Death (Combat) — auto: handler + test
-- [ ] 3.1942 101945 Taste of Vitae (Combat) — auto: handler + test
-- [ ] 3.1943 101946 Tattoo Signal (Action) — auto: handler + test
+- [ ] 3.1938 101941 Target Retainer (Combat)
+- [ ] 3.1939 101942 Target Vitals (Combat)
+- [ ] 3.1940 101943 Tasha Morgan (Retainer)
+- [ ] 3.1941 101944 Taste of Death (Combat)
+- [ ] 3.1942 101945 Taste of Vitae (Combat)
+- [ ] 3.1943 101946 Tattoo Signal (Action)
 - [ ] 3.1944 101947 Taunt the Caged Beast (Action)
-- [ ] 3.1945 101948 Telepathic Counter (Reaction) — auto: handler + test
-- [ ] 3.1946 101949 Telepathic Misdirection (Reaction) — auto: handler + test
-- [ ] 3.1947 101950 Telepathic Tracking (Combat) — auto: handler + test
-- [ ] 3.1948 101951 Telepathic Vote Counting (Action Modifier) — auto: handler + test
-- [ ] 3.1949 101952 Templar (Political Action) — auto: handler + test
-- [ ] 3.1950 101953 Temple Hunting Ground (Master) — auto: handler + test
-- [ ] 3.1951 101954 Temptation (Action) — auto: handler + test
-- [ ] 3.1952 101955 Temptation of Greater Power (Master) — auto: handler + test
+- [ ] 3.1945 101948 Telepathic Counter (Reaction)
+- [ ] 3.1946 101949 Telepathic Misdirection (Reaction)
+- [ ] 3.1947 101950 Telepathic Tracking (Combat)
+- [ ] 3.1948 101951 Telepathic Vote Counting (Action Modifier)
+- [ ] 3.1949 101952 Templar (Political Action)
+- [ ] 3.1950 101953 Temple Hunting Ground (Master)
+- [ ] 3.1951 101954 Temptation (Action)
+- [ ] 3.1952 101955 Temptation of Greater Power (Master)
 - [ ] 3.1953 101956 Tend the Flock (Master)
 - [ ] 3.1954 101957 Tenebrous Form (Action Modifier)
-- [ ] 3.1955 101958 Tension in the Ranks (Master) — auto: handler + test
-- [ ] 3.1956 101959 Terra Incognita (Reaction) — auto: handler + test
-- [ ] 3.1957 101960 Terror Frenzy (Combat) — auto: handler + test
+- [ ] 3.1955 101958 Tension in the Ranks (Master)
+- [ ] 3.1956 101959 Terra Incognita (Reaction)
+- [ ] 3.1957 101960 Terror Frenzy (Combat)
 - [ ] 3.1958 101961 Terrorists (Ally)
 - [ ] 3.1959 101962 The Textbook Damnation (Equipment)
-- [ ] 3.1960 101963 Thadius Zho (Ally) — auto: handler + test
+- [ ] 3.1960 101963 Thadius Zho (Ally)
 - [ ] 3.1961 101964 Thanks for the Donation (Action)
-- [ ] 3.1962 101965 Thaumaturgy (Master) — auto: handler + test
-- [ ] 3.1963 101966 Theft of Vitae (Combat) — auto: handler + test
+- [ ] 3.1962 101965 Thaumaturgy (Master)
+- [ ] 3.1963 101966 Theft of Vitae (Combat)
 - [ ] 3.1964 101967 Their Master's Voice (Reaction)
-- [ ] 3.1965 101968 Therbold Realty (Master) — auto: handler + test
+- [ ] 3.1965 101968 Therbold Realty (Master)
 - [ ] 3.1966 101969 Thicker than Blood (Master)
 - [ ] 3.1967 101970 Thin Blood (Combat)
 - [ ] 3.1968 101971 Thin-Blooded Seer (Action)
-- [ ] 3.1969 101972 Thing (Action) — auto: handler + test
-- [ ] 3.1970 101973 Third Tradition: Progeny (Action) — auto: handler + test
-- [ ] 3.1971 101974 Thirst (Event) — auto: handler + test
-- [ ] 3.1972 101975 Those Who Endure Judge (Action Modifier) — auto: handler + test
+- [ ] 3.1969 101972 Thing (Action)
+- [ ] 3.1970 101973 Third Tradition: Progeny (Action)
+- [ ] 3.1971 101974 Thirst (Event)
+- [ ] 3.1972 101975 Those Who Endure Judge (Action Modifier)
 - [ ] 3.1973 101976 Thoughts Betrayed (Combat)
 - [ ] 3.1974 101977 Threading the Path of Orpheus (Action)
-- [ ] 3.1975 101978 Threats (Action Modifier) — auto: handler + test
+- [ ] 3.1975 101978 Threats (Action Modifier)
 - [ ] 3.1976 101979 Three's a Crowd (Combat)
-- [ ] 3.1977 101980 Threestar Cab Company (Master) — auto: handler + test
+- [ ] 3.1977 101980 Threestar Cab Company (Master)
 - [ ] 3.1978 101981 Thrones Crumble (Action)
-- [ ] 3.1979 101982 Thrown Gate (Combat) — auto: handler + test
-- [ ] 3.1980 101983 Thrown Sewer Lid (Combat) — auto: handler + test
-- [ ] 3.1981 101984 Tier of Souls (Action) — auto: handler + test
+- [ ] 3.1979 101982 Thrown Gate (Combat)
+- [ ] 3.1980 101983 Thrown Sewer Lid (Combat)
+- [ ] 3.1981 101984 Tier of Souls (Action)
 - [ ] 3.1982 101985 Tinglestripe (Equipment)
-- [ ] 3.1983 101986 Tithings (Political Action) — auto: handler + test
-- [ ] 3.1984 101987 Tomb of Rameses III (Master) — auto: handler + test
-- [ ] 3.1985 101988 Tongue of the Serpent (Combat) — auto: handler + test
-- [ ] 3.1986 101989 Toreador Grand Ball (Master) — auto: handler + test
-- [ ] 3.1987 101990 Toreador Justicar (Political Action) — auto: handler + test
-- [ ] 3.1988 101991 Toreador's Bane (Combat) — auto: handler + test
-- [ ] 3.1989 101992 Torment the Soul (Combat) — auto: handler + test
-- [ ] 3.1990 101993 Torn Signpost (Combat) — auto: handler + test
-- [ ] 3.1991 101994 Torpid Blood (Event) — auto: handler + test
-- [ ] 3.1992 101995 Torrent (Combat) — auto: handler + test
+- [ ] 3.1983 101986 Tithings (Political Action)
+- [ ] 3.1984 101987 Tomb of Rameses III (Master)
+- [ ] 3.1985 101988 Tongue of the Serpent (Combat)
+- [ ] 3.1986 101989 Toreador Grand Ball (Master)
+- [ ] 3.1987 101990 Toreador Justicar (Political Action)
+- [ ] 3.1988 101991 Toreador's Bane (Combat)
+- [ ] 3.1989 101992 Torment the Soul (Combat)
+- [ ] 3.1990 101993 Torn Signpost (Combat)
+- [ ] 3.1991 101994 Torpid Blood (Event)
+- [ ] 3.1992 101995 Torrent (Combat)
 - [ ] 3.1993 101996 Tortured Confession (Combat)
 - [ ] 3.1994 101997 Total Insanity (Action)
 - [ ] 3.1995 101998 Touch of Clarity (Action Modifier/Reaction)
-- [ ] 3.1996 101999 Touch of Pain (Reaction) — auto: handler + test
+- [ ] 3.1996 101999 Touch of Pain (Reaction)
 - [ ] 3.1997 102000 Tourette's Voice (Reaction)
 - [ ] 3.1998 102001 Tower of London (Master)
-- [ ] 3.1999 102002 Toy Chest Test (Master) — auto: handler + test
+- [ ] 3.1999 102002 Toy Chest Test (Master)
 - [ ] 3.2000 102003 Tracker's Mark (Combat)
-- [ ] 3.2001 102004 Tradition Upheld (Political Action) — auto: handler + test
-- [ ] 3.2002 102005 Traditionalist (Master) — auto: handler + test
+- [ ] 3.2001 102004 Tradition Upheld (Political Action)
+- [ ] 3.2002 102005 Traditionalist (Master)
 - [ ] 3.2003 102006 Tragic Love Affair (Master)
 - [ ] 3.2004 102007 Trainer (Action)
-- [ ] 3.2005 102008 Tranquility (Combat) — auto: handler + test
+- [ ] 3.2005 102008 Tranquility (Combat)
 - [ ] 3.2006 102009 Transcendent Laibon (Master)
-- [ ] 3.2007 102010 Transfer of Power (Political Action) — auto: handler + test
+- [ ] 3.2007 102010 Transfer of Power (Political Action)
 - [ ] 3.2008 102011 Transfusion (Action Modifier)
 - [ ] 3.2009 102012 Trap (Combat)
 - [ ] 3.2010 102013 Travelers Obey the Tenets (Action)
-- [ ] 3.2011 102014 Treachery (Reaction) — auto: handler + test
-- [ ] 3.2012 102015 Treasured Samadji (Equipment) — auto: handler + test
+- [ ] 3.2011 102014 Treachery (Reaction)
+- [ ] 3.2012 102015 Treasured Samadji (Equipment)
 - [ ] 3.2013 102016 Treat the Sick Mind (Action/Reaction)
 - [ ] 3.2014 102017 The Treatment (Master)
 - [ ] 3.2015 102018 Treaty of Laibach (Master)
-- [ ] 3.2016 102019 Treaty of Tyre Enforced (Political Action) — auto: handler + test
+- [ ] 3.2016 102019 Treaty of Tyre Enforced (Political Action)
 - [ ] 3.2017 102020 Tremere Convocation (Master)
-- [ ] 3.2018 102021 Tremere Justicar (Political Action) — auto: handler + test
-- [ ] 3.2019 102022 Tribunal Judgment (Political Action) — auto: handler + test
-- [ ] 3.2020 102023 Tribute to the Master (Master) — auto: handler + test
+- [ ] 3.2018 102021 Tremere Justicar (Political Action)
+- [ ] 3.2019 102022 Tribunal Judgment (Political Action)
+- [ ] 3.2020 102023 Tribute to the Master (Master)
 - [ ] 3.2021 102024 The Trick of the Danya (Action)
 - [ ] 3.2022 102025 Triole's Revenge (Action)
 - [ ] 3.2023 102026 Trochomancy (Action Modifier)
@@ -2064,209 +2062,209 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2029 102032 Trophy: Hunting Ground (Master)
 - [ ] 3.2030 102033 Trophy: Library (Master)
 - [ ] 3.2031 102034 Trophy: No Questions (Master)
-- [ ] 3.2032 102035 Trophy: Progeny (Master) — auto: handler + test
-- [ ] 3.2033 102036 Trophy: Retainers (Master) — auto: handler + test
+- [ ] 3.2032 102035 Trophy: Progeny (Master)
+- [ ] 3.2033 102036 Trophy: Retainers (Master)
 - [ ] 3.2034 102037 Trophy: Revered (Master)
 - [ ] 3.2035 102038 Trophy: Safe Passage (Master)
-- [ ] 3.2036 102039 Trophy: Wealth (Master) — auto: handler + test
+- [ ] 3.2036 102039 Trophy: Wealth (Master)
 - [ ] 3.2037 102040 True Faith (Master)
-- [ ] 3.2038 102041 True Love's Face (Action Modifier) — auto: handler + test
+- [ ] 3.2038 102041 True Love's Face (Action Modifier)
 - [ ] 3.2039 102042 Trumped-Up Charges (Political Action)
-- [ ] 3.2040 102043 Truth in Ink (Reaction) — auto: handler + test
+- [ ] 3.2040 102043 Truth in Ink (Reaction)
 - [ ] 3.2041 102044 Truth of a Thousand Lies (Action Modifier)
 - [ ] 3.2042 102045 Truth of Blood (Action)
-- [ ] 3.2043 102046 Tumnimos (Action) — auto: handler + test
+- [ ] 3.2043 102046 Tumnimos (Action)
 - [ ] 3.2044 102047 Tunnel Runner (Ally)
-- [ ] 3.2045 102048 Tutu the Doubly Evil One (Ally) — auto: handler + test
+- [ ] 3.2045 102048 Tutu the Doubly Evil One (Ally)
 - [ ] 3.2046 102049 Twilight Camp (Master)
 - [ ] 3.2047 102050 Twisted Forest (Master)
-- [ ] 3.2048 102051 Twisting the Knife (Combat) — auto: handler + test
-- [ ] 3.2049 102052 Two Wrongs (Master) — auto: handler + test
-- [ ] 3.2050 102053 Tye Cooper (Ally) — auto: handler + test
-- [ ] 3.2051 102054 Typhonic Beast (Combat) — auto: handler + test
+- [ ] 3.2048 102051 Twisting the Knife (Combat)
+- [ ] 3.2049 102052 Two Wrongs (Master)
+- [ ] 3.2050 102053 Tye Cooper (Ally)
+- [ ] 3.2051 102054 Typhonic Beast (Combat)
 - [ ] 3.2052 102055 Unacceptable Appearance (Master)
 - [ ] 3.2053 102056 Unburdening the Bestial Soul (Action)
 - [ ] 3.2054 102057 The Uncoiling (Event)
 - [ ] 3.2055 102058 Uncontrollable Rage (Action Modifier)
-- [ ] 3.2056 102059 Uncontrolled Impulse (Action Modifier) — auto: handler + test
-- [ ] 3.2057 102060 Undead Persistence (Combat) — auto: handler + test
-- [ ] 3.2058 102061 Undead Strength (Combat) — auto: handler + test
+- [ ] 3.2056 102059 Uncontrolled Impulse (Action Modifier)
+- [ ] 3.2057 102060 Undead Persistence (Combat)
+- [ ] 3.2058 102061 Undead Strength (Combat)
 - [ ] 3.2059 102062 Under My Skin (Action Modifier)
-- [ ] 3.2060 102063 Under Siege (Action) — auto: handler + test
-- [ ] 3.2061 102064 Under the Skin (Action Modifier) — auto: handler + test
-- [ ] 3.2062 102065 Underbridge Stray (Ally) — auto: handler + test
-- [ ] 3.2063 102066 Underworld Hunting Ground (Master) — auto: handler + test
+- [ ] 3.2060 102063 Under Siege (Action)
+- [ ] 3.2061 102064 Under the Skin (Action Modifier)
+- [ ] 3.2062 102065 Underbridge Stray (Ally)
+- [ ] 3.2063 102066 Underworld Hunting Ground (Master)
 - [ ] 3.2064 102067 Undue Influence (Action)
-- [ ] 3.2065 102068 Undying Tenacity (Combat) — auto: handler + test
+- [ ] 3.2065 102068 Undying Tenacity (Combat)
 - [ ] 3.2066 102069 Undying Thirst (Reaction)
 - [ ] 3.2067 102070 Unexpected Coalition (Action Modifier/Reaction)
-- [ ] 3.2068 102071 Unflinching Persistence (Combat) — auto: handler + test
-- [ ] 3.2069 102072 Unholy Penance (Combat) — auto: handler + test
-- [ ] 3.2070 102073 Unholy Radiance (Action Modifier/Reaction) — auto: handler + test
+- [ ] 3.2068 102071 Unflinching Persistence (Combat)
+- [ ] 3.2069 102072 Unholy Penance (Combat)
+- [ ] 3.2070 102073 Unholy Radiance (Action Modifier/Reaction)
 - [ ] 3.2071 102074 Unity (Master)
-- [ ] 3.2072 102075 University Hunting Ground (Master) — auto: handler + test
+- [ ] 3.2072 102075 University Hunting Ground (Master)
 - [ ] 3.2073 102076 Unleash Hell's Fury (Action)
 - [ ] 3.2074 102077 Unleash the Hounds (Action Modifier)
-- [ ] 3.2075 102078 Unlicensed Taxicab (Equipment) — auto: handler + test
+- [ ] 3.2075 102078 Unlicensed Taxicab (Equipment)
 - [ ] 3.2076 102079 The Unmasking (Event)
-- [ ] 3.2077 102080 Unnatural Disaster (Master) — auto: handler + test
+- [ ] 3.2077 102080 Unnatural Disaster (Master)
 - [ ] 3.2078 102081 Unseen Hibernation (Reaction)
-- [ ] 3.2079 102082 Unwholesome Bond (Action) — auto: handler + test
-- [ ] 3.2080 102083 Up Yours! (Combat) — auto: handler + test
-- [ ] 3.2081 102084 Uptown Hunting Ground (Master) — auto: handler + test
-- [ ] 3.2082 102085 Urban Jungle (Event) — auto: handler + test
+- [ ] 3.2079 102082 Unwholesome Bond (Action)
+- [ ] 3.2080 102083 Up Yours! (Combat)
+- [ ] 3.2081 102084 Uptown Hunting Ground (Master)
+- [ ] 3.2082 102085 Urban Jungle (Event)
 - [ ] 3.2083 102086 Using the Advantage (Master)
-- [ ] 3.2084 102087 Vagabond Mystic (Ally) — auto: handler + test
-- [ ] 3.2085 102088 Vampiric Disease (Master) — auto: handler + test
-- [ ] 3.2086 102089 Vampiric Speed (Combat) — auto: handler + test
-- [ ] 3.2087 102090 Vanish from the Mind's Eye (Combat) — auto: handler + test
+- [ ] 3.2084 102087 Vagabond Mystic (Ally)
+- [ ] 3.2085 102088 Vampiric Disease (Master)
+- [ ] 3.2086 102089 Vampiric Speed (Combat)
+- [ ] 3.2087 102090 Vanish from the Mind's Eye (Combat)
 - [ ] 3.2088 102091 Vascular Explosion (Combat)
-- [ ] 3.2089 102092 Vast Wealth (Master) — auto: handler + test
+- [ ] 3.2089 102092 Vast Wealth (Master)
 - [ ] 3.2090 102093 Vaticination (Action)
 - [ ] 3.2091 102094 Vaulderie (Action)
 - [ ] 3.2092 102095 Veil of Darkness (Event)
 - [ ] 3.2093 102096 Veil of Silence (Reaction)
-- [ ] 3.2094 102097 Veil the Legions (Action Modifier) — auto: handler + test
+- [ ] 3.2094 102097 Veil the Legions (Action Modifier)
 - [ ] 3.2095 102098 Veiled Sight (Reaction)
 - [ ] 3.2096 102099 Veles' Hunt (Political Action)
 - [ ] 3.2097 102100 Velvet Tongue (Action Modifier/Reaction)
 - [ ] 3.2098 102101 Vendetta (Reaction)
-- [ ] 3.2099 102102 Veneficorum Artum Sanguis (Equipment) — auto: handler + test
+- [ ] 3.2099 102102 Veneficorum Artum Sanguis (Equipment)
 - [ ] 3.2100 102103 Veneficti (Ally)
 - [ ] 3.2101 102104 Venenation (Action Modifier)
-- [ ] 3.2102 102105 Venetian Conference (Reaction) — auto: handler + test
-- [ ] 3.2103 102106 Vengeance of Samiel (Combat) — auto: handler + test
-- [ ] 3.2104 102107 Vengeful Spirit (Retainer) — auto: handler + test
+- [ ] 3.2102 102105 Venetian Conference (Reaction)
+- [ ] 3.2103 102106 Vengeance of Samiel (Combat)
+- [ ] 3.2104 102107 Vengeful Spirit (Retainer)
 - [ ] 3.2105 102108 Ventrue Directorate Assembly (Master)
-- [ ] 3.2106 102109 Ventrue Headquarters (Master) — auto: handler + test
+- [ ] 3.2106 102109 Ventrue Headquarters (Master)
 - [ ] 3.2107 102110 Ventrue Investment (Master)
-- [ ] 3.2108 102111 Ventrue Justicar (Political Action) — auto: handler + test
-- [ ] 3.2109 102112 Vermin Channel (Action) — auto: handler + test
-- [ ] 3.2110 102113 Vessel (Master) — auto: handler + test
-- [ ] 3.2111 102114 Vial of Elder Vitae (Equipment) — auto: handler + test
+- [ ] 3.2108 102111 Ventrue Justicar (Political Action)
+- [ ] 3.2109 102112 Vermin Channel (Action)
+- [ ] 3.2110 102113 Vessel (Master)
+- [ ] 3.2111 102114 Vial of Elder Vitae (Equipment)
 - [ ] 3.2112 102115 Vial of Garou Blood (Equipment)
-- [ ] 3.2113 102116 Vicissitude (Master) — auto: handler + test
+- [ ] 3.2113 102116 Vicissitude (Master)
 - [ ] 3.2114 102117 Vicissitude Poisoning (Master)
 - [ ] 3.2115 102118 Victim of Habit (Action)
 - [ ] 3.2116 102119 Vigil: The Thin Line (Master)
-- [ ] 3.2117 102120 Vigilance () — auto: handler + test
-- [ ] 3.2118 102121 Villein (Master) — auto: handler + test
+- [ ] 3.2117 102120 Vigilance ()
+- [ ] 3.2118 102121 Villein (Master)
 - [ ] 3.2119 102122 Violation of Trust (Action)
 - [ ] 3.2120 102123 Virolax Facility (Master)
 - [ ] 3.2121 102124 Virtuosa (Action Modifier)
 - [ ] 3.2122 102125 Visionquest (Action)
-- [ ] 3.2123 102126 Visit from the Capuchin (Master) — auto: handler + test
-- [ ] 3.2124 102127 Vitae Block (Combat) — auto: handler + test
+- [ ] 3.2123 102126 Visit from the Capuchin (Master)
+- [ ] 3.2124 102127 Vitae Block (Combat)
 - [ ] 3.2125 102128 Vivienne Géroux (Ally)
 - [ ] 3.2126 102129 Voice of Madness (Reaction)
 - [ ] 3.2127 102130 Voices of the Castle (Reaction)
-- [ ] 3.2128 102131 Voter Captivation (Action Modifier) — auto: handler + test
-- [ ] 3.2129 102132 Vox Domini (Master) — auto: handler + test
+- [ ] 3.2128 102131 Voter Captivation (Action Modifier)
+- [ ] 3.2129 102132 Vox Domini (Master)
 - [ ] 3.2130 102133 Vox Senis (Master)
-- [ ] 3.2131 102134 Vulnerability (Master) — auto: handler + test
+- [ ] 3.2131 102134 Vulnerability (Master)
 - [ ] 3.2132 102135 Vulture's Buffet (Action)
 - [ ] 3.2133 102136 Waiting Game (Event)
-- [ ] 3.2134 102137 Wake with Evening's Freshness (Reaction) — auto: handler + test
+- [ ] 3.2134 102137 Wake with Evening's Freshness (Reaction)
 - [ ] 3.2135 102138 Walk of Caine (Action Modifier)
-- [ ] 3.2136 102139 Walk of Flame (Combat) — auto: handler + test
-- [ ] 3.2137 102140 Walk through Arcadia (Action Modifier) — auto: handler + test
+- [ ] 3.2136 102139 Walk of Flame (Combat)
+- [ ] 3.2137 102140 Walk through Arcadia (Action Modifier)
 - [ ] 3.2138 102141 Walks-With-Might (Ally)
-- [ ] 3.2139 102142 Wall Street Night, Financial Newspaper (Master) — auto: handler + test
+- [ ] 3.2139 102142 Wall Street Night, Financial Newspaper (Master)
 - [ ] 3.2140 102143 Wanderer's Counsel (Action Modifier/Reaction)
-- [ ] 3.2141 102144 War Ghoul (Ally) — auto: handler + test
-- [ ] 3.2142 102145 War Party (Action) — auto: handler + test
+- [ ] 3.2141 102144 War Ghoul (Ally)
+- [ ] 3.2142 102145 War Party (Action)
 - [ ] 3.2143 102146 Warding the Beast (Action)
-- [ ] 3.2144 102147 Warning Sirens (Master) — auto: handler + test
-- [ ] 3.2145 102148 Warrant (Political Action) — auto: handler + test
-- [ ] 3.2146 102149 Warsaw Station (Master) — auto: handler + test
-- [ ] 3.2147 102150 Warzone Hunting Ground (Master) — auto: handler + test
-- [ ] 3.2148 102151 Wash (Master) — auto: handler + test
-- [ ] 3.2149 102152 Wasserschloss Anif, Austria (Master) — auto: handler + test
-- [ ] 3.2150 102153 Waste Management Operation (Master) — auto: handler + test
-- [ ] 3.2151 102154 Watch Commander (Reaction) — auto: handler + test
-- [ ] 3.2152 102155 Watchtower: Chosen are Called (Master) — auto: handler + test
-- [ ] 3.2153 102156 Watchtower: Four Ride Forth (Master) — auto: handler + test
-- [ ] 3.2154 102157 Watchtower: Greatest Fall (Political Action) — auto: handler + test
+- [ ] 3.2144 102147 Warning Sirens (Master)
+- [ ] 3.2145 102148 Warrant (Political Action)
+- [ ] 3.2146 102149 Warsaw Station (Master)
+- [ ] 3.2147 102150 Warzone Hunting Ground (Master)
+- [ ] 3.2148 102151 Wash (Master)
+- [ ] 3.2149 102152 Wasserschloss Anif, Austria (Master)
+- [ ] 3.2150 102153 Waste Management Operation (Master)
+- [ ] 3.2151 102154 Watch Commander (Reaction)
+- [ ] 3.2152 102155 Watchtower: Chosen are Called (Master)
+- [ ] 3.2153 102156 Watchtower: Four Ride Forth (Master)
+- [ ] 3.2154 102157 Watchtower: Greatest Fall (Political Action)
 - [ ] 3.2155 102158 Watchtower: The Wolves Feed (Master)
-- [ ] 3.2156 102159 Waters of Duat (Action) — auto: handler + test
+- [ ] 3.2156 102159 Waters of Duat (Action)
 - [ ] 3.2157 102160 Wave of Insanity (Action)
 - [ ] 3.2158 102161 Wave of Lethargy (Combat)
-- [ ] 3.2159 102162 Waxen Poetica (Equipment) — auto: handler + test
+- [ ] 3.2159 102162 Waxen Poetica (Equipment)
 - [ ] 3.2160 102163 Weakness (Combat)
-- [ ] 3.2161 102164 Weather Control (Combat) — auto: handler + test
+- [ ] 3.2161 102164 Weather Control (Combat)
 - [ ] 3.2162 102165 Web of Knives Recruit (Action)
-- [ ] 3.2163 102166 Week of Nightmares (Master) — auto: handler + test
+- [ ] 3.2163 102166 Week of Nightmares (Master)
 - [ ] 3.2164 102167 Weeping Stone (Master)
 - [ ] 3.2165 102168 Weigh the Heart (Action Modifier)
-- [ ] 3.2166 102169 Weighted Walking Stick (Combat) — auto: handler + test
+- [ ] 3.2166 102169 Weighted Walking Stick (Combat)
 - [ ] 3.2167 102170 Weirding Stone (Equipment)
-- [ ] 3.2168 102171 Well-Aimed Car (Combat) — auto: handler + test
-- [ ] 3.2169 102172 Well-Marked (Action) — auto: handler + test
+- [ ] 3.2168 102171 Well-Aimed Car (Combat)
+- [ ] 3.2169 102172 Well-Marked (Action)
 - [ ] 3.2170 102173 Wendell Delburton (Ally)
-- [ ] 3.2171 102174 Werewolf Pack (Ally) — auto: handler + test
+- [ ] 3.2171 102174 Werewolf Pack (Ally)
 - [ ] 3.2172 102175 Whispers from the Dead (Action)
-- [ ] 3.2173 102176 Whispers of the Nictuku (Master) — auto: handler + test
+- [ ] 3.2173 102176 Whispers of the Nictuku (Master)
 - [ ] 3.2174 102177 Whistling Up the Beast (Combat)
 - [ ] 3.2175 102178 White Nights Massacre (Event)
-- [ ] 3.2176 102179 White Phosphorus Grenade (Equipment) — auto: handler + test
-- [ ] 3.2177 102180 Wider View (Master) — auto: handler + test
+- [ ] 3.2176 102179 White Phosphorus Grenade (Equipment)
+- [ ] 3.2177 102180 Wider View (Master)
 - [ ] 3.2178 102181 The Wildebeest (Action)
 - [ ] 3.2179 102182 Will of the Council (Action)
 - [ ] 3.2180 102183 Will-o'-the-Wisp (Action Modifier)
 - [ ] 3.2181 102184 Winchester Mansion (Equipment)
-- [ ] 3.2182 102185 Wind Dance (Combat) — auto: handler + test
+- [ ] 3.2182 102185 Wind Dance (Combat)
 - [ ] 3.2183 102186 Winged Second (Reaction)
 - [ ] 3.2184 102187 Wise Spider (Action)
-- [ ] 3.2185 102188 Withering (Combat) — auto: handler + test
-- [ ] 3.2186 102189 WMRH Talk Radio (Master) — auto: handler + test
-- [ ] 3.2187 102190 Wolf Claws (Combat) — auto: handler + test
+- [ ] 3.2185 102188 Withering (Combat)
+- [ ] 3.2186 102189 WMRH Talk Radio (Master)
+- [ ] 3.2187 102190 Wolf Claws (Combat)
 - [ ] 3.2188 102191 Wolf Companion (Retainer)
 - [ ] 3.2189 102192 Wooden Stake (Equipment)
 - [ ] 3.2190 102193 The World's a Canvas (Action)
 - [ ] 3.2191 102194 Wormwood (Event)
-- [ ] 3.2192 102195 Wrath of the Inner Circle (Political Action) — auto: handler + test
+- [ ] 3.2192 102195 Wrath of the Inner Circle (Political Action)
 - [ ] 3.2193 102196 Writ of Acceptance (Equipment)
 - [ ] 3.2194 102197 Wrong and Crosswise (Reaction)
-- [ ] 3.2195 102198 XTC-Laced Blood (Master) — auto: handler + test
-- [ ] 3.2196 102199 Yawp Court (Master) — auto: handler + test
+- [ ] 3.2195 102198 XTC-Laced Blood (Master)
+- [ ] 3.2196 102199 Yawp Court (Master)
 - [ ] 3.2197 102200 Year of Fortune (Political Action)
-- [ ] 3.2198 102201 Yoruba Shrine (Master) — auto: handler + test
-- [ ] 3.2199 102202 Young Bloods (Ally) — auto: handler + test
+- [ ] 3.2198 102201 Yoruba Shrine (Master)
+- [ ] 3.2199 102202 Young Bloods (Ally)
 - [ ] 3.2200 102203 Zaire River Ferry (Equipment)
-- [ ] 3.2201 102204 Zapaderin (Action Modifier) — auto: handler + test
-- [ ] 3.2202 102205 Zephyr (Action Modifier) — auto: handler + test
-- [ ] 3.2203 102206 Zillah's Tears (Action) — auto: handler + test
+- [ ] 3.2201 102204 Zapaderin (Action Modifier)
+- [ ] 3.2202 102205 Zephyr (Action Modifier)
+- [ ] 3.2203 102206 Zillah's Tears (Action)
 - [ ] 3.2204 102207 Zillah's Valley (Master)
-- [ ] 3.2205 102208 Zip Gun (Combat) — auto: handler + test
+- [ ] 3.2205 102208 Zip Gun (Combat)
 - [ ] 3.2206 102209 Zip Line (Action)
-- [ ] 3.2207 102210 Zombie (Retainer) — auto: handler + test
+- [ ] 3.2207 102210 Zombie (Retainer)
 - [ ] 3.2208 102211 Zoning Board (Master)
-- [ ] 3.2209 102212 Zoo Hunting Ground (Master) — auto: handler + test
-- [ ] 3.2210 102213 Creeping Sabotage (Action) — auto: handler + test
-- [ ] 3.2211 102214 Protected District (Reaction) — auto: handler + test
-- [ ] 3.2212 102215 Roundhouse (Combat) — auto: handler + test
-- [ ] 3.2213 102216 The Warrens (Reaction) — auto: handler + test
-- [ ] 3.2214 102217 47th Street Royals (Ally) — auto: handler + test
-- [ ] 3.2215 102218 Bait and Switch (Reaction) — auto: handler + test
-- [ ] 3.2216 102219 Deep Ecology (Reaction) — auto: handler + test
-- [ ] 3.2217 102220 Double Deuce (Ally) — auto: handler + test
-- [ ] 3.2218 102221 Enchanting Gaze (Action Modifier) — auto: handler + test
-- [ ] 3.2219 102222 Eyes of the Wild (Reaction) — auto: handler + test
-- [ ] 3.2220 102223 Form of the Bat (Action Modifier/Reaction) — auto: handler + test
-- [ ] 3.2221 102224 Form of the Cobra (Action Modifier/Combat) — auto: handler + test
-- [ ] 3.2222 102225 Form of the Wolf (Combat) — auto: handler + test
-- [ ] 3.2223 102226 Haqim's Law: Retribution (Master) — auto: handler + test
-- [ ] 3.2224 102227 Hunger of Marduk (Combat) — auto: handler + test
-- [ ] 3.2225 102228 Hunter's Mark (Action) — auto: handler + test
-- [ ] 3.2226 102229 Line Brawl (Action) — auto: handler + test
-- [ ] 3.2227 102230 Organized Resistance (Reaction) — auto: handler + test
-- [ ] 3.2228 102231 Party Out Of Bounds (Reaction) — auto: handler + test
-- [ ] 3.2229 102232 The Platinum Protocol (Action) — auto: handler + test
-- [ ] 3.2230 102233 Revelation of the Serpent (Action Modifier) — auto: handler + test
-- [ ] 3.2231 102234 City Star Taxi (Ally) — auto: handler + test
+- [ ] 3.2209 102212 Zoo Hunting Ground (Master)
+- [ ] 3.2210 102213 Creeping Sabotage (Action)
+- [ ] 3.2211 102214 Protected District (Reaction)
+- [ ] 3.2212 102215 Roundhouse (Combat)
+- [ ] 3.2213 102216 The Warrens (Reaction)
+- [ ] 3.2214 102217 47th Street Royals (Ally)
+- [ ] 3.2215 102218 Bait and Switch (Reaction)
+- [ ] 3.2216 102219 Deep Ecology (Reaction)
+- [ ] 3.2217 102220 Double Deuce (Ally)
+- [ ] 3.2218 102221 Enchanting Gaze (Action Modifier)
+- [ ] 3.2219 102222 Eyes of the Wild (Reaction)
+- [ ] 3.2220 102223 Form of the Bat (Action Modifier/Reaction)
+- [ ] 3.2221 102224 Form of the Cobra (Action Modifier/Combat)
+- [ ] 3.2222 102225 Form of the Wolf (Combat)
+- [ ] 3.2223 102226 Haqim's Law: Retribution (Master)
+- [ ] 3.2224 102227 Hunger of Marduk (Combat)
+- [ ] 3.2225 102228 Hunter's Mark (Action)
+- [ ] 3.2226 102229 Line Brawl (Action)
+- [ ] 3.2227 102230 Organized Resistance (Reaction)
+- [ ] 3.2228 102231 Party Out Of Bounds (Reaction)
+- [ ] 3.2229 102232 The Platinum Protocol (Action)
+- [ ] 3.2230 102233 Revelation of the Serpent (Action Modifier)
+- [ ] 3.2231 102234 City Star Taxi (Ally)
 - [ ] 3.2232 102235 Dark Web Procurer (Ally)
 - [ ] 3.2233 102236 The British Museum, London (Master)
-- [ ] 3.2234 102237 ECTU Operative (Ally) — auto: handler + test
+- [ ] 3.2234 102237 ECTU Operative (Ally)
 - [ ] 3.2235 102238 Enhanced Coagulant (Equipment)
 - [ ] 3.2236 102239 Michael Harris, the Incinerator (Ally)
 - [ ] 3.2237 102240 The Mithraeum, London (Master)
@@ -2275,125 +2273,125 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2240 102243 Ritual Goblet (Equipment)
 - [ ] 3.2241 102244 The Shard, London (Master)
 - [ ] 3.2242 102245 Valerie Diaz, Antigen Commander (Ally)
-- [ ] 3.2243 102246 Childe of the Revolution (Action) — auto: handler + test
-- [ ] 3.2244 102247 Break the Bonds (Action) — auto: handler + test
-- [ ] 3.2245 102248 Feast of the Soul's Secrets (Action) — auto: handler + test
-- [ ] 3.2246 102249 Feral Hound (Retainer) — auto: handler + test
-- [ ] 3.2247 102250 Forced Confessional (Action Modifier) — auto: handler + test
-- [ ] 3.2248 102251 Invigorate (Action Modifier) — auto: handler + test
-- [ ] 3.2249 102252 Meditative Grove (Master) — auto: handler + test
-- [ ] 3.2250 102253 Monstrous Form (Action/Combat) — auto: handler + test
-- [ ] 3.2251 102254 Night Terrors (Reaction) — auto: handler + test
-- [ ] 3.2252 102255 Obedient Flesh (Action Modifier/Combat) — auto: handler + test
-- [ ] 3.2253 102256 One With the Land (Reaction) — auto: handler + test
-- [ ] 3.2254 102257 Saulot's Avenging Fist (Master) — auto: handler + test
-- [ ] 3.2255 102258 Saulot's Guiding Wisdom (Master) — auto: handler + test
-- [ ] 3.2256 102259 Saulot's Healing Touch (Master) — auto: handler + test
-- [ ] 3.2257 102260 Sculpt the Flesh (Combat) — auto: handler + test
-- [ ] 3.2258 102261 Sword of the Archangel (Equipment) — auto: handler + test
-- [ ] 3.2259 102262 Touch of Valeren (Action/Combat) — auto: handler + test
-- [ ] 3.2260 102263 Unleashing the Bestial Soul (Action Modifier) — auto: handler + test
-- [ ] 3.2261 102264 Visions of Gehenna (Action Modifier) — auto: handler + test
-- [ ] 3.2262 102265 Visions of Zapathasura (Reaction) — auto: handler + test
-- [ ] 3.2263 102266 Voracious Vermin (Combat) — auto: handler + test
-- [ ] 3.2264 102267 The Vozhd of Sofia (Ally) — auto: handler + test
-- [ ] 3.2265 102268 Banu Haqim Justicar (Political Action) — auto: handler + test
+- [ ] 3.2243 102246 Childe of the Revolution (Action)
+- [ ] 3.2244 102247 Break the Bonds (Action)
+- [ ] 3.2245 102248 Feast of the Soul's Secrets (Action)
+- [ ] 3.2246 102249 Feral Hound (Retainer)
+- [ ] 3.2247 102250 Forced Confessional (Action Modifier)
+- [ ] 3.2248 102251 Invigorate (Action Modifier)
+- [ ] 3.2249 102252 Meditative Grove (Master)
+- [ ] 3.2250 102253 Monstrous Form (Action/Combat)
+- [ ] 3.2251 102254 Night Terrors (Reaction)
+- [ ] 3.2252 102255 Obedient Flesh (Action Modifier/Combat)
+- [ ] 3.2253 102256 One With the Land (Reaction)
+- [ ] 3.2254 102257 Saulot's Avenging Fist (Master)
+- [ ] 3.2255 102258 Saulot's Guiding Wisdom (Master)
+- [ ] 3.2256 102259 Saulot's Healing Touch (Master)
+- [ ] 3.2257 102260 Sculpt the Flesh (Combat)
+- [ ] 3.2258 102261 Sword of the Archangel (Equipment)
+- [ ] 3.2259 102262 Touch of Valeren (Action/Combat)
+- [ ] 3.2260 102263 Unleashing the Bestial Soul (Action Modifier)
+- [ ] 3.2261 102264 Visions of Gehenna (Action Modifier)
+- [ ] 3.2262 102265 Visions of Zapathasura (Reaction)
+- [ ] 3.2263 102266 Voracious Vermin (Combat)
+- [ ] 3.2264 102267 The Vozhd of Sofia (Ally)
+- [ ] 3.2265 102268 Banu Haqim Justicar (Political Action)
 - [ ] 3.2266 102269 Camarilla Conclave (Master)
-- [ ] 3.2267 102270 Camarilla's Iron Fist (Political Action) — auto: handler + test
+- [ ] 3.2267 102270 Camarilla's Iron Fist (Political Action)
 - [ ] 3.2268 102271 Confiscation (Political Action)
-- [ ] 3.2269 102272 Lasombra Justicar (Political Action) — auto: handler + test
+- [ ] 3.2269 102272 Lasombra Justicar (Political Action)
 - [ ] 3.2270 102273 Loup (Action Modifier)
-- [ ] 3.2271 102274 Amici Noctis (Action Modifier) — auto: handler + test
-- [ ] 3.2272 102275 Arms of Ahriman (Combat) — auto: handler + test
-- [ ] 3.2273 102276 Expulsion (Political Action) — auto: handler + test
-- [ ] 3.2274 102277 Oblivion (Master) — auto: handler + test
-- [ ] 3.2275 102278 Ominous Chorus (Action Modifier/Reaction) — auto: handler + test
-- [ ] 3.2276 102279 Pass Through Shadow (Combat) — auto: handler + test
-- [ ] 3.2277 102280 Shadow Cast (Action Modifier) — auto: handler + test
-- [ ] 3.2278 102281 Shadow Cloak (Action Modifier) — auto: handler + test
-- [ ] 3.2279 102282 Stygian Shroud (Action Modifier) — auto: handler + test
-- [ ] 3.2280 102283 Touch of Oblivion (Combat) — auto: handler + test
-- [ ] 3.2281 102284 Truth in Darkness (Reaction) — auto: handler + test
-- [ ] 3.2282 102285 Where the Veil Thins (Action Modifier) — auto: handler + test
-- [ ] 3.2283 102286 Aggressive Corpse (Ally) — auto: handler + test
-- [ ] 3.2284 102287 Biotech Company Hunting Ground (Master) — auto: handler + test
-- [ ] 3.2285 102288 Consign to Oblivion (Action Modifier) — auto: handler + test
-- [ ] 3.2286 102289 Family Gathering (Master) — auto: handler + test
-- [ ] 3.2287 102290 The Gate of Acheron (Action) — auto: handler + test
-- [ ] 3.2288 102291 Pit of Contemplation (Action) — auto: handler + test
-- [ ] 3.2289 102292 Screamer (Ally) — auto: handler + test
-- [ ] 3.2290 102293 Bone Shambler (Ally) — auto: handler + test
-- [ ] 3.2291 102294 Shadow Sentinel (Reaction) — auto: handler + test
-- [ ] 3.2292 102295 Shroud of Decay (Action) — auto: handler + test
-- [ ] 3.2293 102296 Spectral Servitor (Ally) — auto: handler + test
-- [ ] 3.2294 102297 Split the Veil (Action) — auto: handler + test
-- [ ] 3.2295 102298 Cappadocian Crypt (Master) — auto: handler + test
-- [ ] 3.2296 102299 Dead Pool (Master) — auto: handler + test
-- [ ] 3.2297 102300 Paths in Two Worlds (Action Modifier) — auto: handler + test
-- [ ] 3.2298 102301 Powerbase: Munich (Master) — auto: handler + test
-- [ ] 3.2299 102302 Psychophagia (Action) — auto: handler + test
-- [ ] 3.2300 102303 Raising the Portcullis (Political Action) — auto: handler + test
-- [ ] 3.2301 102304 Rotting Behemoth (Ally) — auto: handler + test
-- [ ] 3.2302 102305 Shadow Shift (Combat) — auto: handler + test
-- [ ] 3.2303 102306 Umbrous Clutch (Action) — auto: handler + test
-- [ ] 3.2304 102307 Praxis Seizure: York (Political Action) — auto: handler + test
-- [ ] 3.2305 102308 Absolute Tyranny (Action Modifier/Reaction) — auto: handler + test
-- [ ] 3.2306 102309 Abuse of Power (Action) — auto: handler + test
-- [ ] 3.2307 102310 Augury of Doom (Action) — auto: handler + test
-- [ ] 3.2308 102311 Burial Site Hunting Ground (Master) — auto: handler + test
-- [ ] 3.2309 102312 Cold War (Political Action) — auto: handler + test
-- [ ] 3.2310 102313 Cursed Abattoir (Master) — auto: handler + test
-- [ ] 3.2311 102314 Dance of the Dead (Action) — auto: handler + test
-- [ ] 3.2312 102315 Dance with the Devil (Combat) — auto: handler + test
-- [ ] 3.2313 102316 Dominant Personality (Action Modifier) — auto: handler + test
-- [ ] 3.2314 102317 Dread Mastiff (Retainer) — auto: handler + test
-- [ ] 3.2315 102318 Empires Fall (Political Action) — auto: handler + test
-- [ ] 3.2316 102319 Ensnare a Beast (Reaction) — auto: handler + test
-- [ ] 3.2317 102320 Enthrall (Action) — auto: handler + test
-- [ ] 3.2318 102321 Fever Pitch (Action Modifier) — auto: handler + test
-- [ ] 3.2319 102322 Fiorella, Empty One (Ally) — auto: handler + test
-- [ ] 3.2320 102323 Forward Momentum (Master) — auto: handler + test
-- [ ] 3.2321 102324 Freakish Conglomeration (Ally) — auto: handler + test
-- [ ] 3.2322 102325 Gifts From Hereafter (Action Modifier) — auto: handler + test
-- [ ] 3.2323 102326 Gravebound Drone (Ally) — auto: handler + test
-- [ ] 3.2324 102327 Heartrender (Ally) — auto: handler + test
-- [ ] 3.2325 102328 Hedonism (Action Modifier) — auto: handler + test
-- [ ] 3.2326 102329 Hunting the Quarry (Combat) — auto: handler + test
-- [ ] 3.2327 102330 Kiss of Cathari (Combat) — auto: handler + test
-- [ ] 3.2328 102331 Magnetic Authority (Action Modifier) — auto: handler + test
-- [ ] 3.2329 102332 Morbidity (Combat) — auto: handler + test
-- [ ] 3.2330 102333 Pillars Fall (Action) — auto: handler + test
-- [ ] 3.2331 102334 Privileged Position (Master) — auto: handler + test
-- [ ] 3.2332 102335 Putrescent Sustenance (Action) — auto: handler + test
-- [ ] 3.2333 102336 Rage of Apedemak (Combat) — auto: handler + test
-- [ ] 3.2334 102337 Relentlessness (Action Modifier) — auto: handler + test
-- [ ] 3.2335 102338 Seeds of Terror (Action Modifier) — auto: handler + test
-- [ ] 3.2336 102339 Sentry Signal (Reaction) — auto: handler + test
-- [ ] 3.2337 102340 Soulgrinder (Combat) — auto: handler + test
-- [ ] 3.2338 102341 Subversion (Action Modifier) — auto: handler + test
-- [ ] 3.2339 102342 Swift Cover (Action Modifier/Combat) — auto: handler + test
-- [ ] 3.2340 102343 Terrifying Visage (Master) — auto: handler + test
-- [ ] 3.2341 102344 Twisted Bloodhound (Retainer) — auto: handler + test
-- [ ] 3.2342 102345 Unholy Sacrament (Master) — auto: handler + test
-- [ ] 3.2343 102346 Unthinkable Humiliation (Action Modifier) — auto: handler + test
-- [ ] 3.2344 102347 Wall of Filth (Combat) — auto: handler + test
-- [ ] 3.2345 102348 War of Ages (Political Action) — auto: handler + test
-- [ ] 3.2346 102349 Angel's Gift (Combat) — auto: handler + test
-- [ ] 3.2347 102350 Anticipation (Combat) — auto: handler + test
-- [ ] 3.2348 102351 Black Market Cache (Master) — auto: handler + test
-- [ ] 3.2349 102352 Contraband (Combat) — auto: handler + test
-- [ ] 3.2350 102353 Dogged Pursuit (Reaction) — auto: handler + test
-- [ ] 3.2351 102354 Fleshforge Chamber (Master) — auto: handler + test
-- [ ] 3.2352 102355 Go-getter (Action Modifier) — auto: handler + test
-- [ ] 3.2353 102356 Hunting the Beast (Action) — auto: handler + test
-- [ ] 3.2354 102358 Phantasmagoria (Action) — auto: handler + test
-- [ ] 3.2355 102359 Righteous Blade (Equipment) — auto: handler + test
-- [ ] 3.2356 102360 Szlachta Assistant (Retainer) — auto: handler + test
-- [ ] 3.2357 102361 Szlachta Bodyguard (Retainer) — auto: handler + test
-- [ ] 3.2358 102362 Tranquility Shield (Combat) — auto: handler + test
-- [ ] 3.2359 102363 The Vozhd of Gravesend (Ally) — auto: handler + test
-- [ ] 3.2360 102364 The Vozhd of Juiz de Fora (Ally) — auto: handler + test
-- [ ] 3.2361 102365 The Vozhd of Szczecin (Ally) — auto: handler + test
+- [ ] 3.2271 102274 Amici Noctis (Action Modifier)
+- [ ] 3.2272 102275 Arms of Ahriman (Combat)
+- [ ] 3.2273 102276 Expulsion (Political Action)
+- [ ] 3.2274 102277 Oblivion (Master)
+- [ ] 3.2275 102278 Ominous Chorus (Action Modifier/Reaction)
+- [ ] 3.2276 102279 Pass Through Shadow (Combat)
+- [ ] 3.2277 102280 Shadow Cast (Action Modifier)
+- [ ] 3.2278 102281 Shadow Cloak (Action Modifier)
+- [ ] 3.2279 102282 Stygian Shroud (Action Modifier)
+- [ ] 3.2280 102283 Touch of Oblivion (Combat)
+- [ ] 3.2281 102284 Truth in Darkness (Reaction)
+- [ ] 3.2282 102285 Where the Veil Thins (Action Modifier)
+- [ ] 3.2283 102286 Aggressive Corpse (Ally)
+- [ ] 3.2284 102287 Biotech Company Hunting Ground (Master)
+- [ ] 3.2285 102288 Consign to Oblivion (Action Modifier)
+- [ ] 3.2286 102289 Family Gathering (Master)
+- [ ] 3.2287 102290 The Gate of Acheron (Action)
+- [ ] 3.2288 102291 Pit of Contemplation (Action)
+- [ ] 3.2289 102292 Screamer (Ally)
+- [ ] 3.2290 102293 Bone Shambler (Ally)
+- [ ] 3.2291 102294 Shadow Sentinel (Reaction)
+- [ ] 3.2292 102295 Shroud of Decay (Action)
+- [ ] 3.2293 102296 Spectral Servitor (Ally)
+- [ ] 3.2294 102297 Split the Veil (Action)
+- [ ] 3.2295 102298 Cappadocian Crypt (Master)
+- [ ] 3.2296 102299 Dead Pool (Master)
+- [ ] 3.2297 102300 Paths in Two Worlds (Action Modifier)
+- [ ] 3.2298 102301 Powerbase: Munich (Master)
+- [ ] 3.2299 102302 Psychophagia (Action)
+- [ ] 3.2300 102303 Raising the Portcullis (Political Action)
+- [ ] 3.2301 102304 Rotting Behemoth (Ally)
+- [ ] 3.2302 102305 Shadow Shift (Combat)
+- [ ] 3.2303 102306 Umbrous Clutch (Action)
+- [ ] 3.2304 102307 Praxis Seizure: York (Political Action)
+- [ ] 3.2305 102308 Absolute Tyranny (Action Modifier/Reaction)
+- [ ] 3.2306 102309 Abuse of Power (Action)
+- [ ] 3.2307 102310 Augury of Doom (Action)
+- [ ] 3.2308 102311 Burial Site Hunting Ground (Master)
+- [ ] 3.2309 102312 Cold War (Political Action)
+- [ ] 3.2310 102313 Cursed Abattoir (Master)
+- [ ] 3.2311 102314 Dance of the Dead (Action)
+- [ ] 3.2312 102315 Dance with the Devil (Combat)
+- [ ] 3.2313 102316 Dominant Personality (Action Modifier)
+- [ ] 3.2314 102317 Dread Mastiff (Retainer)
+- [ ] 3.2315 102318 Empires Fall (Political Action)
+- [ ] 3.2316 102319 Ensnare a Beast (Reaction)
+- [ ] 3.2317 102320 Enthrall (Action)
+- [ ] 3.2318 102321 Fever Pitch (Action Modifier)
+- [ ] 3.2319 102322 Fiorella, Empty One (Ally)
+- [ ] 3.2320 102323 Forward Momentum (Master)
+- [ ] 3.2321 102324 Freakish Conglomeration (Ally)
+- [ ] 3.2322 102325 Gifts From Hereafter (Action Modifier)
+- [ ] 3.2323 102326 Gravebound Drone (Ally)
+- [ ] 3.2324 102327 Heartrender (Ally)
+- [ ] 3.2325 102328 Hedonism (Action Modifier)
+- [ ] 3.2326 102329 Hunting the Quarry (Combat)
+- [ ] 3.2327 102330 Kiss of Cathari (Combat)
+- [ ] 3.2328 102331 Magnetic Authority (Action Modifier)
+- [ ] 3.2329 102332 Morbidity (Combat)
+- [ ] 3.2330 102333 Pillars Fall (Action)
+- [ ] 3.2331 102334 Privileged Position (Master)
+- [ ] 3.2332 102335 Putrescent Sustenance (Action)
+- [ ] 3.2333 102336 Rage of Apedemak (Combat)
+- [ ] 3.2334 102337 Relentlessness (Action Modifier)
+- [ ] 3.2335 102338 Seeds of Terror (Action Modifier)
+- [ ] 3.2336 102339 Sentry Signal (Reaction)
+- [ ] 3.2337 102340 Soulgrinder (Combat)
+- [ ] 3.2338 102341 Subversion (Action Modifier)
+- [ ] 3.2339 102342 Swift Cover (Action Modifier/Combat)
+- [ ] 3.2340 102343 Terrifying Visage (Master)
+- [ ] 3.2341 102344 Twisted Bloodhound (Retainer)
+- [ ] 3.2342 102345 Unholy Sacrament (Master)
+- [ ] 3.2343 102346 Unthinkable Humiliation (Action Modifier)
+- [ ] 3.2344 102347 Wall of Filth (Combat)
+- [ ] 3.2345 102348 War of Ages (Political Action)
+- [ ] 3.2346 102349 Angel's Gift (Combat)
+- [ ] 3.2347 102350 Anticipation (Combat)
+- [ ] 3.2348 102351 Black Market Cache (Master)
+- [ ] 3.2349 102352 Contraband (Combat)
+- [ ] 3.2350 102353 Dogged Pursuit (Reaction)
+- [ ] 3.2351 102354 Fleshforge Chamber (Master)
+- [ ] 3.2352 102355 Go-getter (Action Modifier)
+- [ ] 3.2353 102356 Hunting the Beast (Action)
+- [ ] 3.2354 102358 Phantasmagoria (Action)
+- [ ] 3.2355 102359 Righteous Blade (Equipment)
+- [ ] 3.2356 102360 Szlachta Assistant (Retainer)
+- [ ] 3.2357 102361 Szlachta Bodyguard (Retainer)
+- [ ] 3.2358 102362 Tranquility Shield (Combat)
+- [ ] 3.2359 102363 The Vozhd of Gravesend (Ally)
+- [ ] 3.2360 102364 The Vozhd of Juiz de Fora (Ally)
+- [ ] 3.2361 102365 The Vozhd of Szczecin (Ally)
 
 ## 4. Crypt card verification — ALL crypt cards from `data/vtes-raw.json` (each its own checkbox)
 
@@ -2401,35 +2399,35 @@ This section covers **every crypt card in `data/vtes-raw.json`** (all generation
 
 For each crypt card: if it prints an ability, verify the ability against its handler (and rulings from VEKN.net rulebooks and usenet.krcg.org) and add a scenario test; if it prints only sect/title/clan text (no ability), confirm no handler is needed. Tick when done.
 
-- [ ] 4.1 200132 Ariane (G5) (Brujah) — auto: handler + test
-- [ ] 4.2 200303 Crow (G5) (Gangrel) — auto: handler + test
+- [ ] 4.1 200132 Ariane (G5) (Brujah)
+- [ ] 4.2 200303 Crow (G5) (Gangrel)
 - [ ] 4.3 201521 Casey Snyder (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.4 201526 Leumeah (G6) (Brujah) — auto: handler + test
-- [ ] 4.5 201529 Alexa Draper (G6) (Ventrue) — auto: handler + test
-- [ ] 4.6 201530 Alexander Silverson (G6) (Malkavian) — auto: handler + test
+- [ ] 4.4 201526 Leumeah (G6) (Brujah)
+- [ ] 4.5 201529 Alexa Draper (G6) (Ventrue)
+- [ ] 4.6 201530 Alexander Silverson (G6) (Malkavian)
 - [ ] 4.7 201531 Alice Chen (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.8 201532 Andi Liu (G6) (Malkavian) — auto: handler + test
+- [ ] 4.8 201532 Andi Liu (G6) (Malkavian)
 - [ ] 4.9 201533 Ashley (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.10 201534 Aunt Linda (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.11 201535 Ayelech (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.12 201536 Baixinho (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.13 201537 Belinde (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.14 201538 Bret Stryker (G6) (Toreador) — auto: handler + test
+- [ ] 4.14 201538 Bret Stryker (G6) (Toreador)
 - [ ] 4.15 201539 Brock Sterling (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.16 201540 Catalina Vega (G6) (Toreador) — auto: handler + test
+- [ ] 4.16 201540 Catalina Vega (G6) (Toreador)
 - [ ] 4.17 201541 Chelsea Blake (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.18 201542 Chrysanthemum (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.19 201543 Colette (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.20 201544 Donny Kowalczyk (G6) (Malkavian) — auto: handler + test
-- [ ] 4.21 201545 The Dowager (G6) (Nosferatu) — auto: handler + test
+- [ ] 4.20 201544 Donny Kowalczyk (G6) (Malkavian)
+- [ ] 4.21 201545 The Dowager (G6) (Nosferatu)
 - [ ] 4.22 201546 Dr. Stephen Norton (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.23 201547 Flávio Gonçalves (G6) (Toreador) — auto: handler + test
+- [ ] 4.23 201547 Flávio Gonçalves (G6) (Toreador)
 - [ ] 4.24 201548 Gelasia Fotiou (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.25 201549 Horace Radcliffe (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.26 201550 Horst von Brühl (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.27 201551 Inês Tristão (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.28 201552 Kathy Glens (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.29 201553 Larissa Moreira (G6) (Nosferatu) — auto: handler + test
+- [ ] 4.29 201553 Larissa Moreira (G6) (Nosferatu)
 - [ ] 4.30 201554 Lauren (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.31 201555 Lenny Burkhead (G6) (Nosferatu) — printed ability to verify
 - [ ] 4.32 201556 Lloyd Brooks (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
@@ -2447,11 +2445,11 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.44 201568 Ryan (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.45 201569 Sully (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.46 201570 Sybren van Oosten (G6) (Ventrue) — printed ability to verify
-- [ ] 4.47 201571 Tamoszius (G6) (Toreador) — auto: handler + test
+- [ ] 4.47 201571 Tamoszius (G6) (Toreador)
 - [ ] 4.48 201572 Trevon Parker (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.49 201573 Wauneka (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.50 201574 Kuyén (G6) (Gangrel) — auto: handler + test
-- [ ] 4.51 201576 Aline Gädeke (G6) (Brujah) — auto: handler + test
+- [ ] 4.50 201574 Kuyén (G6) (Gangrel)
+- [ ] 4.51 201576 Aline Gädeke (G6) (Brujah)
 - [ ] 4.52 201577 Aluc Romas de Leon (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.53 201578 Asmin Kobane (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.54 201579 Atiena (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
@@ -2460,138 +2458,138 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.57 201582 Crystal Lynn (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.58 201583 Dario Ziggler (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.59 201584 Doctor Morocco (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.60 201585 Elen Kamjian (G6) (Brujah) — auto: handler + test
+- [ ] 4.60 201585 Elen Kamjian (G6) (Brujah)
 - [ ] 4.61 201586 Elisha Tucker (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.62 201587 Farah Sarroub (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.63 201588 Faruq Abd al-Qadir (G6) (Ministry) — auto: handler + test
+- [ ] 4.63 201588 Faruq Abd al-Qadir (G6) (Ministry)
 - [ ] 4.64 201589 Greg Mazouni (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.65 201590 Hanna Nokelainen (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.66 201591 Hesha Ruhadze (G6) (Ministry) — auto: handler + test
+- [ ] 4.66 201591 Hesha Ruhadze (G6) (Ministry)
 - [ ] 4.67 201592 Indira (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.68 201593 Jenny Silver (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.69 201594 Warmaksan (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.70 201595 Joaquín de Cádiz (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.71 201596 Kalinda (G6) (Banu Haqim) — auto: handler + test
+- [ ] 4.71 201596 Kalinda (G6) (Banu Haqim)
 - [ ] 4.72 201597 Kamile Paukstys (G6) (Gangrel) — printed ability to verify
-- [ ] 4.73 201598 Kasim Bayar (G6) (Banu Haqim) — auto: handler + test
+- [ ] 4.73 201598 Kasim Bayar (G6) (Banu Haqim)
 - [ ] 4.74 201599 Khadija Al-Kindi (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.75 201600 Marcel (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.76 201601 Martina Srnankova (G6) (Gangrel) — auto: handler + test
-- [ ] 4.77 201602 Massimiliano (G6) (Gangrel) — auto: handler + test
+- [ ] 4.76 201601 Martina Srnankova (G6) (Gangrel)
+- [ ] 4.77 201602 Massimiliano (G6) (Gangrel)
 - [ ] 4.78 201603 Melech (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.79 201604 Kassandra Tassaki (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.80 201605 Milton Fox (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.81 201606 Nathan Turner (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.82 201607 Nayarana (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.83 201608 Nonu Dis (G6) (Ministry) — auto: handler + test
-- [ ] 4.84 201609 Octane (G6) (Brujah) — auto: handler + test
+- [ ] 4.83 201608 Nonu Dis (G6) (Ministry)
+- [ ] 4.84 201609 Octane (G6) (Brujah)
 - [ ] 4.85 201610 Rayne (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.86 201611 Ruslan Fedorenko (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.87 201612 Siarhei Levchenko (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.88 201613 Theo Bell (G6) (Brujah) — auto: handler + test
+- [ ] 4.88 201613 Theo Bell (G6) (Brujah)
 - [ ] 4.89 201614 Valeriya Zinovieva (G6) (Brujah) — printed ability to verify
 - [ ] 4.90 201615 Vivian VI (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.91 201623 Abraham DuSable (G6) (Tremere) — auto: handler + test
+- [ ] 4.91 201623 Abraham DuSable (G6) (Tremere)
 - [ ] 4.92 201624 Amelia Locke (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.93 201625 Carmelita Neillson (G7) (Toreador) — auto: handler + test
-- [ ] 4.94 201626 Cedrick Calhoun (G6) (Nosferatu) — auto: handler + test
-- [ ] 4.95 201627 Evan Klein (G6) (Malkavian) — auto: handler + test
-- [ ] 4.96 201628 Jason "Son" Newberry (G6) (Malkavian) — auto: handler + test
-- [ ] 4.97 201629 Kevin Jackson (G7) (Ventrue) — auto: handler + test
+- [ ] 4.93 201625 Carmelita Neillson (G7) (Toreador)
+- [ ] 4.94 201626 Cedrick Calhoun (G6) (Nosferatu)
+- [ ] 4.95 201627 Evan Klein (G6) (Malkavian)
+- [ ] 4.96 201628 Jason "Son" Newberry (G6) (Malkavian)
+- [ ] 4.97 201629 Kevin Jackson (G7) (Ventrue)
 - [ ] 4.98 201630 Mason Ha (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.99 201631 Mateo García (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.100 201632 Nathaniel Bordruff (G6) (Nosferatu) — auto: handler + test
+- [ ] 4.100 201632 Nathaniel Bordruff (G6) (Nosferatu)
 - [ ] 4.101 201655 Arjun Shah (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.102 201656 Oluwafunmilayo (G6) (Banu Haqim) — auto: handler + test
+- [ ] 4.102 201656 Oluwafunmilayo (G6) (Banu Haqim)
 - [ ] 4.103 201657 Anita Wainwright (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.104 201658 Saku Pihlajamäki (G6) (Brujah) — printed ability to verify
-- [ ] 4.105 201659 Keegan (G6) (Gangrel) — auto: handler + test
-- [ ] 4.106 201660 Ragnar Nordstrom (G6) (Gangrel) — auto: handler + test
+- [ ] 4.105 201659 Keegan (G6) (Gangrel)
+- [ ] 4.106 201660 Ragnar Nordstrom (G6) (Gangrel)
 - [ ] 4.107 201661 "Coach" Tyrone Soros (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.108 201662 Sergio Bueno (G6) (Ministry) — auto: handler + test
+- [ ] 4.108 201662 Sergio Bueno (G6) (Ministry)
 - [ ] 4.109 201663 Abaddon (G7) (Salubri) — printed ability to verify
-- [ ] 4.110 201664 Adrino Manauara (G6) (Tzimisce) — auto: handler + test
+- [ ] 4.110 201664 Adrino Manauara (G6) (Tzimisce)
 - [ ] 4.111 201665 Ángel Guerrero (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.112 201666 Aniel (G7) (Salubri) — auto: handler + test
+- [ ] 4.112 201666 Aniel (G7) (Salubri)
 - [ ] 4.113 201667 Branimira (G6) (Tzimisce) — printed ability to verify
-- [ ] 4.114 201668 Castellan (G7) (Salubri) — auto: handler + test
+- [ ] 4.114 201668 Castellan (G7) (Salubri)
 - [ ] 4.115 201669 Clara Hjortshøj (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.116 201670 Doc Martina (G7) (Ravnos) — auto: handler + test
+- [ ] 4.116 201670 Doc Martina (G7) (Ravnos)
 - [ ] 4.117 201671 Dominica (G7) (Salubri) — printed ability to verify
-- [ ] 4.118 201672 Gathii (G7) (Ravnos) — auto: handler + test
-- [ ] 4.119 201673 Ilonka (G7) (Salubri) — auto: handler + test
+- [ ] 4.118 201672 Gathii (G7) (Ravnos)
+- [ ] 4.119 201673 Ilonka (G7) (Salubri)
 - [ ] 4.120 201674 Jean-François (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.121 201675 Luciano Carvalho (G7) (Ravnos) — auto: handler + test
+- [ ] 4.121 201675 Luciano Carvalho (G7) (Ravnos)
 - [ ] 4.122 201676 Malachi (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.123 201677 Marialena (G6) (Tzimisce) — auto: handler + test
-- [ ] 4.124 201678 Neserian (G6) (Tzimisce) — auto: handler + test
+- [ ] 4.123 201677 Marialena (G6) (Tzimisce)
+- [ ] 4.124 201678 Neserian (G6) (Tzimisce)
 - [ ] 4.125 201679 Oleg Kaprizov (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.126 201680 Opikun (G7) (Salubri) — auto: handler + test
-- [ ] 4.127 201681 Phaibun (G7) (Ravnos) — auto: handler + test
+- [ ] 4.126 201680 Opikun (G7) (Salubri)
+- [ ] 4.127 201681 Phaibun (G7) (Ravnos)
 - [ ] 4.128 201682 Prentis Derby (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.129 201683 Roberto Rivamonte (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.130 201684 Roy (G7) (Ravnos) — auto: handler + test
-- [ ] 4.131 201685 Sakhar (G7) (Salubri) — auto: handler + test
-- [ ] 4.132 201686 Seraphina (G7) (Salubri) — auto: handler + test
-- [ ] 4.133 201687 Sreelekha (G7) (Ravnos) — auto: handler + test
+- [ ] 4.130 201684 Roy (G7) (Ravnos)
+- [ ] 4.131 201685 Sakhar (G7) (Salubri)
+- [ ] 4.132 201686 Seraphina (G7) (Salubri)
+- [ ] 4.133 201687 Sreelekha (G7) (Ravnos)
 - [ ] 4.134 201688 Susie Kano (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.135 201689 Trung Chau Pham (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.136 201690 Whisper (G6) (Tzimisce) — auto: handler + test
+- [ ] 4.136 201690 Whisper (G6) (Tzimisce)
 - [ ] 4.137 201691 Yael (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.138 201692 Zafira (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.139 201708 Aintzane Arriaga (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.140 201709 Araceli "Celia" Rivera (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.141 201710 Azucena (G6) (Lasombra) — auto: handler + test
+- [ ] 4.141 201710 Azucena (G6) (Lasombra)
 - [ ] 4.142 201711 Braden White (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.143 201712 Gnaeus Aemilius Augustinus (G6) (Lasombra) — auto: handler + test
+- [ ] 4.143 201712 Gnaeus Aemilius Augustinus (G6) (Lasombra)
 - [ ] 4.144 201713 Kamaluddin (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.145 201714 María del Toro (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.146 201715 Rinaldo Albizzi (G6) (Lasombra) — printed ability to verify
-- [ ] 4.147 201716 Yewon Ong (G6) (Lasombra) — auto: handler + test
+- [ ] 4.147 201716 Yewon Ong (G6) (Lasombra)
 - [ ] 4.148 201717 Alek König (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.149 201718 Gebeyehu Abdu (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.150 201719 Hiromitsu Asano (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.151 201720 Holliday "Burgundy" Hall (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.152 201721 Lenelle, Mambo of Birmingham (G6) (Hecata) — auto: handler + test
-- [ ] 4.153 201722 Marchesa Liliana (G6) (Hecata) — auto: handler + test
+- [ ] 4.152 201721 Lenelle, Mambo of Birmingham (G6) (Hecata)
+- [ ] 4.153 201722 Marchesa Liliana (G6) (Hecata)
 - [ ] 4.154 201723 Monica Giovanni (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.155 201724 Mora, the Death Seer (G6) (Hecata) — auto: handler + test
-- [ ] 4.156 201725 "Mother" Anja Giovanni (G6) (Hecata) — auto: handler + test
-- [ ] 4.157 201726 Parijat, the Dark Oracle (G6) (Hecata) — auto: handler + test
+- [ ] 4.155 201724 Mora, the Death Seer (G6) (Hecata)
+- [ ] 4.156 201725 "Mother" Anja Giovanni (G6) (Hecata)
+- [ ] 4.157 201726 Parijat, the Dark Oracle (G6) (Hecata)
 - [ ] 4.158 201727 Peter St. John (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.159 201728 Tommaso Sforza (G6) (Hecata) — auto: handler + test
+- [ ] 4.159 201728 Tommaso Sforza (G6) (Hecata)
 - [ ] 4.160 201729 Dafina Hanganu (G6) (Lasombra) — printed ability to verify
-- [ ] 4.161 201730 Egidia Arrú (G6) (Lasombra) — auto: handler + test
-- [ ] 4.162 201731 Hel-Blá (G6) (Hecata) — auto: handler + test
-- [ ] 4.163 201732 Roger de Camden (G6) (Hecata) — auto: handler + test
-- [ ] 4.164 201733 Aaradhya, The Callous Tyrant (G6) (Ventrue) — auto: handler + test
-- [ ] 4.165 201734 Abderrahim, Death's Hand (G6) (Lasombra) — auto: handler + test
-- [ ] 4.166 201735 Aelswith, The Irresistible (G6) (Malkavian) — auto: handler + test
-- [ ] 4.167 201736 Agnieszka, Tempter of Legions (G6) (Ministry) — auto: handler + test
+- [ ] 4.161 201730 Egidia Arrú (G6) (Lasombra)
+- [ ] 4.162 201731 Hel-Blá (G6) (Hecata)
+- [ ] 4.163 201732 Roger de Camden (G6) (Hecata)
+- [ ] 4.164 201733 Aaradhya, The Callous Tyrant (G6) (Ventrue)
+- [ ] 4.165 201734 Abderrahim, Death's Hand (G6) (Lasombra)
+- [ ] 4.166 201735 Aelswith, The Irresistible (G6) (Malkavian)
+- [ ] 4.167 201736 Agnieszka, Tempter of Legions (G6) (Ministry)
 - [ ] 4.168 201737 Aitana, The Unholy (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.169 201738 Algirdas, The Solar Prophet (G6) (Banu Haqim) — auto: handler + test
+- [ ] 4.169 201738 Algirdas, The Solar Prophet (G6) (Banu Haqim)
 - [ ] 4.170 201739 Anousha, The Maniac (G6) (Tzimisce) — printed ability to verify
-- [ ] 4.171 201740 Anxo Vilela (G6) (Tremere) — auto: handler + test
-- [ ] 4.172 201741 Ashur-uballit, Son of the Abyss (G6) (Hecata) — auto: handler + test
+- [ ] 4.171 201740 Anxo Vilela (G6) (Tremere)
+- [ ] 4.172 201741 Ashur-uballit, Son of the Abyss (G6) (Hecata)
 - [ ] 4.173 201742 Berenguela, The Vicious (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.174 201743 Coco Thorn (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.175 201744 Concordia (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.176 201745 Crossbreaker (G6) (Nosferatu) — printed ability to verify
 - [ ] 4.177 201746 Cyan Sin (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.178 201747 Damian (G6) (Lasombra) — auto: handler + test
+- [ ] 4.178 201747 Damian (G6) (Lasombra)
 - [ ] 4.179 201748 Devorah (G6) (Brujah) — printed ability to verify
 - [ ] 4.180 201749 El Monseñor (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.181 201750 Eulogio Sánchez de los Reyes (G6) (Tremere) — auto: handler + test
-- [ ] 4.182 201751 Fotini Katsikaris (G6) (Malkavian) — auto: handler + test
+- [ ] 4.181 201750 Eulogio Sánchez de los Reyes (G6) (Tremere)
+- [ ] 4.182 201751 Fotini Katsikaris (G6) (Malkavian)
 - [ ] 4.183 201752 Frau Schädel (G6) (Tremere) — printed ability to verify
 - [ ] 4.184 201753 Glissando (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.185 201754 Gostoso (G6) (Ministry) — auto: handler + test
+- [ ] 4.185 201754 Gostoso (G6) (Ministry)
 - [ ] 4.186 201755 Grażyna "Butcher" Olesińska (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.187 201756 Hekla "Bonecrusher" Jónasdóttir (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.188 201757 Huldu, The Desecrator (G6) (Hecata) — auto: handler + test
-- [ ] 4.189 201758 Jürgen, The Libertine (G6) (Toreador) — auto: handler + test
+- [ ] 4.188 201757 Huldu, The Desecrator (G6) (Hecata)
+- [ ] 4.189 201758 Jürgen, The Libertine (G6) (Toreador)
 - [ ] 4.190 201759 Kalyani, Agent of Doom (G6) (Banu Haqim) — printed ability to verify
-- [ ] 4.191 201760 Khin Aye (G6) (Ventrue) — auto: handler + test
+- [ ] 4.191 201760 Khin Aye (G6) (Ventrue)
 - [ ] 4.192 201761 Lawbringer (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.193 201762 Lika, The Purger (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.194 201763 Loyiso, The Ruthless (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
@@ -2601,23 +2599,23 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.198 201767 Osvaldo Kühnemann (G6) (Brujah) — printed ability to verify
 - [ ] 4.199 201768 Przemysław, War Beast (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.200 201769 Rasha Tarabzouni (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.201 201770 Rexton "Savage" Abernathy (G6) (Brujah) — auto: handler + test
-- [ ] 4.202 201771 Sakura, The Merciless (G6) (Lasombra) — auto: handler + test
+- [ ] 4.201 201770 Rexton "Savage" Abernathy (G6) (Brujah)
+- [ ] 4.202 201771 Sakura, The Merciless (G6) (Lasombra)
 - [ ] 4.203 201772 Serhat Gunde, Combat Junkie (G6) (Nosferatu) — printed ability to verify
 - [ ] 4.204 201773 Surapong (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.205 201774 Suwira (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.206 201775 Üresség (G6) (Brujah) — auto: handler + test
-- [ ] 4.207 201776 Věnceslava, The Implacable (G6) (Brujah) — auto: handler + test
+- [ ] 4.206 201775 Üresség (G6) (Brujah)
+- [ ] 4.207 201776 Věnceslava, The Implacable (G6) (Brujah)
 - [ ] 4.208 201777 Verrix, Naughty Boy (G6) (Ministry) — printed ability to verify
 - [ ] 4.209 201778 Ximena (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.210 201779 Yurena, The Boor (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.211 201780 Zbigniew, Hunter of Mekhet (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.212 201781 Barachiel (G7) (Salubri) — auto: handler + test
-- [ ] 4.213 201782 Djeneba (G7) (Salubri) — auto: handler + test
-- [ ] 4.214 201783 Hafthor Thorsteinsson (G7) (Ravnos) — auto: handler + test
-- [ ] 4.215 201784 Máddji, Mistress of Szlachtas (G6) (Tzimisce) — auto: handler + test
-- [ ] 4.216 201785 Noluthando (G7) (Ravnos) — auto: handler + test
-- [ ] 4.217 201786 Saankaláxt (G6) (Tzimisce) — auto: handler + test
+- [ ] 4.212 201781 Barachiel (G7) (Salubri)
+- [ ] 4.213 201782 Djeneba (G7) (Salubri)
+- [ ] 4.214 201783 Hafthor Thorsteinsson (G7) (Ravnos)
+- [ ] 4.215 201784 Máddji, Mistress of Szlachtas (G6) (Tzimisce)
+- [ ] 4.216 201785 Noluthando (G7) (Ravnos)
+- [ ] 4.217 201786 Saankaláxt (G6) (Tzimisce)
 
 
 ## 6. Remaining cards from data/vtes-raw.json (all cards, including outside pool)
