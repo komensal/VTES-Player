@@ -1,5 +1,28 @@
 # Proposal
 
+## Primary Goal
+
+**Make the game consistent with the original VTES rules — not with the notes of
+an earlier developer.**
+
+Authority comes only from official sources: official card text and errata (the
+Golden Rule: card text overrides the rulebook), official rulings, and official
+rulebooks.
+
+The following are **not evidence** that behaviour is correct. They may help to
+locate code, and every claim in them is re-verified against an official source:
+
+- earlier developer notes: `docs/*-design.md`, `docs/partial-support.md`,
+  `docs/card-audit/`, code comments, archived changes and this change's
+  `archiwum/` folder;
+- factual claims about rules or card behaviour in `CLAUDE.md` (its working
+  rules, such as architecture, testing and versioning, remain binding);
+- existing passing tests. A test that asserts behaviour contrary to an official
+  source is corrected.
+
+Recorded "known deviations" and out-of-scope notes are not accepted
+automatically: each one is re-checked and put to the owner.
+
 ## Why
 
 The VTES-Player platform claims every card does everything it prints

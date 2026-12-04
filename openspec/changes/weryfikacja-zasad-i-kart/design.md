@@ -8,10 +8,10 @@ cards as data + primitives in `src/cards/effects/cards.ts`, a registry in
 scenario tests in `tests/cards/` plus kernel/fuzz tests in `tests/engine/`.
 The "no partial cards" rule is enforced by `tests/cards/no-partial-cards.test.ts`.
 
-The existing `naprawa-blednych-kart` OpenSpec change fixes individual wrong
-cards (18/20 tasks done). This verification change is separate: it establishes
-an auditable baseline that **all** VTES game rules and **all** cards across
-**all** editions are correctly implemented against official rule sources
+The earlier `naprawa-blednych-kart` OpenSpec change (archived) fixed individual
+cards based on earlier audit notes. This verification change is separate: it
+establishes an auditable baseline that **all** VTES game rules and **all** cards
+across **all** editions are correctly implemented against official rule sources
 (usenet.krcg.org / VEKN rulebook and rulings).
 
 ## Goals / Non-Goals
@@ -29,14 +29,23 @@ an auditable baseline that **all** VTES game rules and **all** cards across
 - Bump version per wave of fixes; regenerate `docs/card-status-by-set.md`.
 
 **Non-Goals:**
-- Changing engine rules beyond what is necessary for correct card behavior.
+- Changing engine rules beyond what is necessary to match official sources.
 
 ## Decisions
 
+### Official sources outrank earlier developer notes
+The primary goal is consistency with the original VTES rules. Official card text
+and errata, official rulings and official rulebooks are the only authority.
+Earlier developer notes (design docs, ledgers, audit files, code comments,
+archives, factual claims in `CLAUDE.md`) and existing passing tests are not
+evidence; each claim is re-verified. A test contrary to an official source is
+corrected. Recorded deviations are re-checked and put to the owner. The working
+rules in `CLAUDE.md` remain binding.
+
 ### Separate change from `naprawa-blednych-kart`
 Verification is a distinct concern from fixing individual cards. A separate
-OpenSpec change keeps the verification baseline auditable and lets the fix
-change continue independently.
+OpenSpec change keeps the verification baseline auditable; the results of the
+earlier fix change are verified again like any other code.
 
 ### Wave-based verification
 Cards are grouped in waves of 3–6 by shared mechanic/primitive, consistent

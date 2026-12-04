@@ -1,5 +1,10 @@
 # Tasks
 
+**Primary goal:** make the game consistent with the original VTES rules.
+Verify against official sources only (card text and errata, rulings,
+rulebooks). Earlier developer notes, code comments, `archiwum/` and existing
+passing tests are not evidence.
+
 Every supported card is listed as its own checkbox. Tick a card when its
 printed text (from `data/vtes-raw.json`) and rulings (`npm run rules:lookup`)
 have been compared to its engine handler, any discrepancy fixed, and a

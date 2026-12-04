@@ -32,6 +32,19 @@ section, card ID, ruling ID, or KRCG data).
 - **WHEN** a card finding is recorded
 - **THEN** it includes the card ID and printed text reference
 
+### Requirement: Findings rest on official sources only
+Every status in the verification report SHALL be established against an official
+source (card text and errata, ruling, or rulebook). Earlier developer notes and
+existing passing tests SHALL NOT be accepted as evidence on their own.
+
+#### Scenario: Project note is not enough
+- **WHEN** only a project note or an existing test supports a behavior
+- **THEN** the item stays unverified until it is checked against an official source
+
+#### Scenario: Test contradicts a source
+- **WHEN** an existing test asserts behavior contrary to an official source
+- **THEN** the test and the implementation are corrected to match the source
+
 ### Requirement: Report is regenerated after each wave
 The verification report SHALL be updated after each wave of fixes and
 re-verified against `npm run typecheck`, `npm test`, `npx vite build`, and
