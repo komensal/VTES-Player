@@ -9,23 +9,23 @@ scenario test (positive + negative) is green. Library waves close with
 
 ## 1. Rules verification setup
 
-- [x] 1.1 Inventory all VTES game rules from the official rulebook (combat, blocking, referendums, actions, unlock, victory points, etc.) and list them with rulebook section citations. Verification: inventory document exists with section citations for every rule group. (see `rules-inventory.md`)
-- [x] 1.2 Map each rule to its engine implementation in `src/engine/` or document it as out of scope. Verification: mapping table exists with engine location or exclusion reason per rule. (see `rules-inventory.md`)
-- [x] 1.3 Add scenario tests in `tests/engine/` for each verified rule that lacks one. Verification: `npm test` passes for new rule tests.
-- [x] 1.4 Collect all VTES rulebooks from VEKN.net (all editions, all rulebook PDFs). Verification: list of rulebook files with URLs and dates stored in `docs/rules-reference/`.
-- [x] 1.5 Collect all rulings players have asked about on usenet.krcg.org (all rulings threads, LSJ, RTR, PIB, ANK, etc.). Verification: list of ruling IDs with sources stored in `docs/rules-reference/`.
+- [ ] 1.1 Inventory all VTES game rules from the official rulebook (combat, blocking, referendums, actions, unlock, victory points, etc.) and list them with rulebook section citations. Verification: inventory document exists with section citations for every rule group. (see `rules-inventory.md`)
+- [ ] 1.2 Map each rule to its engine implementation in `src/engine/` or document it as out of scope. Verification: mapping table exists with engine location or exclusion reason per rule. (see `rules-inventory.md`)
+- [ ] 1.3 Add scenario tests in `tests/engine/` for each verified rule that lacks one. Verification: `npm test` passes for new rule tests.
+- [ ] 1.4 Collect all VTES rulebooks from VEKN.net (all editions, all rulebook PDFs). Verification: list of rulebook files with URLs and dates stored in `docs/rules-reference/`.
+- [ ] 1.5 Collect all rulings players have asked about on usenet.krcg.org (all rulings threads, LSJ, RTR, PIB, ANK, etc.). Verification: list of ruling IDs with sources stored in `docs/rules-reference/`.
 - [ ] 1.6 Verify every VTES game rule (from all VEKN.net rulebooks) against the engine implementation in `src/engine/`. Each rule must have: status (correct / missing / discrepant / fixed), engine location, and rulebook section citation. Verification: complete rule-to-engine mapping table exists.
 - [ ] 1.7 Verify every ruling from usenet.krcg.org against the engine implementation. Each ruling must have: status (correct / missing / discrepant / fixed), engine location, and ruling ID citation. Verification: complete ruling-to-engine mapping table exists.
-- [x] 1.8 Convert the Fifth Edition rulebook PDF (`Vampire The Eternal Struggle Fifth Edition rulebook ENG.pdf`) to markdown in `docs/rules-reference/rulebook-fifth-edition.md`. Extract all rules text with section citations. Verification: markdown file exists with all rulebook sections.
-- [x] 1.9 Download all rulings from usenet.krcg.org not already in `docs/rules-reference/vtes-rulings/rulings.yaml` and store them locally. Verification: downloaded rulings files exist with source URLs and dates.
+- [ ] 1.8 Convert the Fifth Edition rulebook PDF (`Vampire The Eternal Struggle Fifth Edition rulebook ENG.pdf`) to markdown in `docs/rules-reference/rulebook-fifth-edition.md`. Extract all rules text with section citations. Verification: markdown file exists with all rulebook sections.
+- [ ] 1.9 Download all rulings from usenet.krcg.org not already in `docs/rules-reference/vtes-rulings/rulings.yaml` and store them locally. Verification: downloaded rulings files exist with source URLs and dates.
 
 ## 2. Library card verification — wave 1 (Aim group)
 
 Shared mechanic: `aimRider` (keyword `aim`, pay-to-cancel by discarding combat cards). Closeout: `cards:registry` 0 partial, version 0.11.86→0.11.87, docs regenerated. Full mapping in `wave-1-verification.md`.
 
-- [x] 2.1 Target Hand (101938) — aimRider strengthPenalty 1 + destroyWeapon; cancel discard 2. Verified vs printed text; test in `tests/cards/aim.test.ts` green.
-- [x] 2.2 Target Head (101939) — aimRider strikeDamage +2 + barPress + barAdditionalStrikes + setRangeNextRound; cancel discard 1. Verified; test green.
-- [x] 2.3 Target Leg (101940) — aimRider moveDisciplines [obf, tha, flight]; cancel discard 2. Verified; test green.
+- [ ] 2.1 Target Hand (101938) — aimRider strengthPenalty 1 + destroyWeapon; cancel discard 2. Verified vs printed text; test in `tests/cards/aim.test.ts` green.
+- [ ] 2.2 Target Head (101939) — aimRider strikeDamage +2 + barPress + barAdditionalStrikes + setRangeNextRound; cancel discard 1. Verified; test green.
+- [ ] 2.3 Target Leg (101940) — aimRider moveDisciplines [obf, tha, flight]; cancel discard 2. Verified; test green.
 
 ## 3. Library card verification — ALL library cards from `data/vtes-raw.json` (each its own checkbox)
 
@@ -33,53 +33,53 @@ This section covers **every library card in `data/vtes-raw.json`** (Master, Acti
 
 For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.krcg.org rulings), compare to handler in `src/cards/effects/cards.ts`. **If a discrepancy or missing effect is found, repair the handler immediately in the same step and add scenario tests (positive + negative) — do not defer fixes to a later wave.** Then tick the card. Close each wave of 3–6 cards with `cards:registry`, version bump, and docs.
 
-- [x] 3.1 100001 .44 Magnum (Equipment) — bespoke magnum44 (strike 2R + maneuver); tests green
-- [x] 3.2 100002 419 Operation (Action) — actionStealth + putInPlayOnSuccess + overlay pool store/prey burn-Edge; tests green
-- [x] 3.3 100003 Aaron's Feeding Razor (Equipment) — permanent hunt:1, unique; tests green
-- [x] 3.4 100004 Abactor (Action) — actionStealth + actionHunt:5 (+4) + bloodHuntAfterSuccess; tests green
-- [x] 3.5 100005 Abandoning the Flesh (Combat/Reaction) — auto: handler + test
-- [x] 3.6 100006 Abbot (Action) — actionStealth + attachSelf unlockActor + conditional intercept directedAtController; tests green
-- [x] 3.7 100007 Abjure () — auto: handler + test
-- [x] 3.8 100008 Ablative Skin (Action) — auto: handler + test
-- [x] 3.9 100009 Abombwe (Master) — auto: handler + test
-- [x] 3.10 100010 Abomination (Action) — auto: handler + test
-- [x] 3.11 100011 Absimiliard's Army (Event)
-- [x] 3.12 100012 Absolution of the Diabolist (Master) — auto: handler + test
-- [x] 3.13 100013 Absorb the Mind (Combat) — auto: handler + test
-- [x] 3.14 100014 Abyssal Hunter (Ally) — auto: handler + test
-- [x] 3.15 100015 Academic Hunting Ground (Master) — auto: handler + test
-- [x] 3.16 100016 Acheron Vortex (Action Modifier) — auto: handler + test
-- [x] 3.17 100017 Achilles' Heel (Master) — circle/torpor bleed and Ⓓ burn; tests green
-- [x] 3.18 100018 Aching Beauty (Master) — cumulative blocked pool toll, including Change of Target ruling; tests green
-- [x] 3.19 100019 Acquired Ventrue Assets (Master) — Giovanni blood store, master-phase transfer and non-Ventrue Ⓓ burn; tests green
-- [x] 3.20 100020 Acrobatics (Combat) — basic/limited and superior dodge verified; tests green
-- [x] 3.21 100021 Adaptability (Combat) — aggravated conversion/prevention and empty-damage ruling verified; tests green
-- [x] 3.22 100022 Adhocracy (Action Modifier) — separate ani/chi/pot modes and auto-pass ruling; tests green
-- [x] 3.23 100023 The Admonitions (Master) — lock draw/discard and counter-clockwise discard-phase control; tests green
-- [x] 3.24 100024 Agate Talisman (Equipment) — capacity-gated equip/vote, pre-vote lock and one-per-vampire; tests green
-- [x] 3.25 100025 Agent of Power (Master) — discipline, discard burn and all placeholder/Dual Form/trifle rulings; tests green
-- [x] 3.26 100026 Aggressive Tactics (Master) — chosen-seat hand-size penalty and vampire Ⓓ burn; tests green
-- [x] 3.27 100027 Ahriman's Demesne (Combat) — round/range gates and superior torpor-to-burn replacement; tests green
-- [x] 3.28 100028 Ahrimane Protectorate (Action) — permanent action, paid unlock and both burn abilities; tests green
-- [x] 3.29 100029 Aid from Bats (Combat) — ranged strike/maneuver and current-round press rulings verified; tests green
-- [x] 3.30 100030 The Ailing Spirit (Action) — dom/obe bleed modes and superior temporary control with oust ruling; tests green
-- [x] 3.31 100031 Aire of Elation (Action Modifier) — basic/superior Toreador bonus and limited/bleed gates verified; tests green
-- [x] 3.32 100032 AK-47 (Equipment) — gun strike/maneuver and committed limited additional strike verified; tests green
-- [x] 3.33 100033 Akhenaten, The Sun Pharaoh (Ally) — Necromancy/independent, aggravated, burn/shuffle and ally rulings; tests green
-- [x] 3.34 100034 Akunanse Kholo (Action Modifier/Reaction) — referendum title and automatic oldest-bearer movement; tests green
-- [x] 3.35 100035 Al's Army Apparatus (Master) — Brujah weapon search to hand with lock/shuffle; tests green
-- [x] 3.36 100036 Alacrity (Action Modifier) — basic/superior stealth and first-round blocked-action maneuver; tests green
-- [x] 3.37 100037 Alamut (Master) — bleed counters and polling X votes with negative cases; tests green
-- [x] 3.38 100038 Alastor (Political Action) — legal terms, optional equipment half-cost and attached rush/no-diablerie; tests green
-- [x] 3.39 100039 Alia, God's Messenger (Ally) — Gehenna gate, Aus/Obe, rescue and targeted pool tax; tests green
-- [x] 3.40 100040 Alpha Glint (Combat) — combined disciplines, younger-only and superior before-range; tests green
-- [x] 3.41 100041 Alvusia (Master) — Tremere/Gargoyle counters, action bleed/strength and burn-when-empty; tests green
-- [x] 3.42 100042 Amam the Devourer (Ally) — independent rush/burn actions, optional life and burn shuffle; tests green
-- [x] 3.43 100043 Amaranth (Combat) — diablerie replacing torpor with sequencing and eligibility negatives; tests green
-- [x] 3.44 100044 Ambrosius, The Ferryman (Ally) — pathos retrieval/upkeep and non-aggravated immunity; tests green
-- [x] 3.45 100045 Ambulance (Equipment) — continue with renewed blocks and incapacitated imbued burn; tests green
-- [x] 3.46 100046 Ambush (Action) — locked target, unlock fizzle and resulting-combat maneuver; tests green
-- [x] 3.47 100047 Amria (Combat) — close-to-long maneuver and superior dodge with end-only press; tests green
+- [ ] 3.1 100001 .44 Magnum (Equipment) — bespoke magnum44 (strike 2R + maneuver); tests green
+- [ ] 3.2 100002 419 Operation (Action) — actionStealth + putInPlayOnSuccess + overlay pool store/prey burn-Edge; tests green
+- [ ] 3.3 100003 Aaron's Feeding Razor (Equipment) — permanent hunt:1, unique; tests green
+- [ ] 3.4 100004 Abactor (Action) — actionStealth + actionHunt:5 (+4) + bloodHuntAfterSuccess; tests green
+- [ ] 3.5 100005 Abandoning the Flesh (Combat/Reaction) — auto: handler + test
+- [ ] 3.6 100006 Abbot (Action) — actionStealth + attachSelf unlockActor + conditional intercept directedAtController; tests green
+- [ ] 3.7 100007 Abjure () — auto: handler + test
+- [ ] 3.8 100008 Ablative Skin (Action) — auto: handler + test
+- [ ] 3.9 100009 Abombwe (Master) — auto: handler + test
+- [ ] 3.10 100010 Abomination (Action) — auto: handler + test
+- [ ] 3.11 100011 Absimiliard's Army (Event)
+- [ ] 3.12 100012 Absolution of the Diabolist (Master) — auto: handler + test
+- [ ] 3.13 100013 Absorb the Mind (Combat) — auto: handler + test
+- [ ] 3.14 100014 Abyssal Hunter (Ally) — auto: handler + test
+- [ ] 3.15 100015 Academic Hunting Ground (Master) — auto: handler + test
+- [ ] 3.16 100016 Acheron Vortex (Action Modifier) — auto: handler + test
+- [ ] 3.17 100017 Achilles' Heel (Master) — circle/torpor bleed and Ⓓ burn; tests green
+- [ ] 3.18 100018 Aching Beauty (Master) — cumulative blocked pool toll, including Change of Target ruling; tests green
+- [ ] 3.19 100019 Acquired Ventrue Assets (Master) — Giovanni blood store, master-phase transfer and non-Ventrue Ⓓ burn; tests green
+- [ ] 3.20 100020 Acrobatics (Combat) — basic/limited and superior dodge verified; tests green
+- [ ] 3.21 100021 Adaptability (Combat) — aggravated conversion/prevention and empty-damage ruling verified; tests green
+- [ ] 3.22 100022 Adhocracy (Action Modifier) — separate ani/chi/pot modes and auto-pass ruling; tests green
+- [ ] 3.23 100023 The Admonitions (Master) — lock draw/discard and counter-clockwise discard-phase control; tests green
+- [ ] 3.24 100024 Agate Talisman (Equipment) — capacity-gated equip/vote, pre-vote lock and one-per-vampire; tests green
+- [ ] 3.25 100025 Agent of Power (Master) — discipline, discard burn and all placeholder/Dual Form/trifle rulings; tests green
+- [ ] 3.26 100026 Aggressive Tactics (Master) — chosen-seat hand-size penalty and vampire Ⓓ burn; tests green
+- [ ] 3.27 100027 Ahriman's Demesne (Combat) — round/range gates and superior torpor-to-burn replacement; tests green
+- [ ] 3.28 100028 Ahrimane Protectorate (Action) — permanent action, paid unlock and both burn abilities; tests green
+- [ ] 3.29 100029 Aid from Bats (Combat) — ranged strike/maneuver and current-round press rulings verified; tests green
+- [ ] 3.30 100030 The Ailing Spirit (Action) — dom/obe bleed modes and superior temporary control with oust ruling; tests green
+- [ ] 3.31 100031 Aire of Elation (Action Modifier) — basic/superior Toreador bonus and limited/bleed gates verified; tests green
+- [ ] 3.32 100032 AK-47 (Equipment) — gun strike/maneuver and committed limited additional strike verified; tests green
+- [ ] 3.33 100033 Akhenaten, The Sun Pharaoh (Ally) — Necromancy/independent, aggravated, burn/shuffle and ally rulings; tests green
+- [ ] 3.34 100034 Akunanse Kholo (Action Modifier/Reaction) — referendum title and automatic oldest-bearer movement; tests green
+- [ ] 3.35 100035 Al's Army Apparatus (Master) — Brujah weapon search to hand with lock/shuffle; tests green
+- [ ] 3.36 100036 Alacrity (Action Modifier) — basic/superior stealth and first-round blocked-action maneuver; tests green
+- [ ] 3.37 100037 Alamut (Master) — bleed counters and polling X votes with negative cases; tests green
+- [ ] 3.38 100038 Alastor (Political Action) — legal terms, optional equipment half-cost and attached rush/no-diablerie; tests green
+- [ ] 3.39 100039 Alia, God's Messenger (Ally) — Gehenna gate, Aus/Obe, rescue and targeted pool tax; tests green
+- [ ] 3.40 100040 Alpha Glint (Combat) — combined disciplines, younger-only and superior before-range; tests green
+- [ ] 3.41 100041 Alvusia (Master) — Tremere/Gargoyle counters, action bleed/strength and burn-when-empty; tests green
+- [ ] 3.42 100042 Amam the Devourer (Ally) — independent rush/burn actions, optional life and burn shuffle; tests green
+- [ ] 3.43 100043 Amaranth (Combat) — diablerie replacing torpor with sequencing and eligibility negatives; tests green
+- [ ] 3.44 100044 Ambrosius, The Ferryman (Ally) — pathos retrieval/upkeep and non-aggravated immunity; tests green
+- [ ] 3.45 100045 Ambulance (Equipment) — continue with renewed blocks and incapacitated imbued burn; tests green
+- [ ] 3.46 100046 Ambush (Action) — locked target, unlock fizzle and resulting-combat maneuver; tests green
+- [ ] 3.47 100047 Amria (Combat) — close-to-long maneuver and superior dodge with end-only press; tests green
 - [ ] 3.48 100048 Amulet of Temporal Perception (Equipment)
 - [ ] 3.49 100049 Amusement Park Hunting Ground (Master) — auto: handler + test
 - [ ] 3.50 100050 Anachronism (Master) — auto: handler + test
@@ -330,7 +330,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.295 100295 Cardinal Sin: Failure of Mission (Reaction)
 - [ ] 3.296 100296 Cardinal Sin: Insubordination (Reaction)
 - [ ] 3.297 100297 Carfax Abbey (Master) — auto: handler + test
-- [x] 3.298 100298 Carlton Van Wyk (Ally) — auto: handler + test
+- [ ] 3.298 100298 Carlton Van Wyk (Ally) — auto: handler + test
 - [ ] 3.299 100299 Carnivale (Master)
 - [ ] 3.300 100300 Carrion Coffin (Action)
 - [ ] 3.301 100301 Carrion Crows (Combat) — auto: handler + test
@@ -1597,7 +1597,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1562 101562 The Realm of the Black Sun (Master)
 - [ ] 3.1563 101563 Reanimated Corpse (Ally) — auto: handler + test
 - [ ] 3.1564 101564 Rebel (Master) — auto: handler + test
-- [x] 3.1565 101565 Rebirth (Action Modifier)
+- [ ] 3.1565 101565 Rebirth (Action Modifier)
 - [ ] 3.1566 101566 Recalled to the Founder (Event) — auto: handler + test
 - [ ] 3.1567 101567 Reckless Agitation (Political Action) — auto: handler + test
 - [ ] 3.1568 101568 Recruiting Party (Action)
@@ -2058,7 +2058,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2023 102026 Trochomancy (Action Modifier)
 - [ ] 3.2024 102027 Trophy: Chosen (Master)
 - [ ] 3.2025 102028 Trophy: Clan Respect (Master)
-- [x] 3.2026 102029 Trophy: Diablerie (Master)
+- [ ] 3.2026 102029 Trophy: Diablerie (Master)
 - [ ] 3.2027 102030 Trophy: Discipline (Master)
 - [ ] 3.2028 102031 Trophy: Domain (Master)
 - [ ] 3.2029 102032 Trophy: Hunting Ground (Master)
@@ -4200,27 +4200,27 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 
 This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings.yaml`** (sourced from usenet.krcg.org / VEKN rulebook / rulings database). For each ruling: verify it against the engine implementation in `src/engine/`, cite the source URL(s), and record status (correct / missing / discrepant / fixed). If a discrepancy is found, repair the handler immediately in the same step and add scenario tests (positive + negative) — do not defer fixes to a later wave.
 
-- [x] 7001.100001|.44 Magnum — verify ruling against engine: "Provides only one maneuver each combat, even if the bearer changes. [LSJ 19980302-2]" ([LSJ 19980302-2])
-- [x] 7002.100002|419 Operation — verify ruling against engine: "You can burn the edge to burn the card if it has no counter. [ANK 20221011-3]" ([ANK 20221011-3])
-- [x] 7003.100003|Aaron's Feeding Razor — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
-- [x] 7004.100004|Abactor — verify ruling against engine: "'"Successful resolution" means the action must not be blocked and the vampire must have gained blood. If the vampire cannot"
-- [x] 7005.100004|Abactor — verify ruling against engine: "This is not a diablerie. Neither {101565|Rebirth} nor {100298|Carlton Van Wyk}'s ability can be used. [LSJ 20090724] [ANK" ([LSJ 20090724])
-- [x] 7006.100004|Abactor — verify ruling against engine: "'The Blood Hunt referendum is still a Blood Hunt: {101075|Lay Low} can be used, {102029|Trophy: Diablerie} would prevent"
-- [x] 7007.100004|Abactor — verify ruling against engine: "The Blood Hunt referendum is part of the action resolution. Cards that are played "after a successful action" or "after"
-- [x] 7008.100005|Abandoning the Flesh — verify ruling against engine: "Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]" ([LSJ 20070417])
-- [x] 7009.100005|Abandoning the Flesh — verify ruling against engine: "Will not trigger the {101832|Soul Gem of Etrius} since the vampire is removed from the game instead of being burned. [LSJ"
-- [x] 7010.100006|Abbot — verify ruling against engine: "The +1 intercept applies to actions directed at cards controlled by the controller. It does not apply to actions directed"
-- [x] 7011.100007|Abjure — verify ruling against engine: "Can be used by an incapacitated Imbued. [LSJ 20081016]" ([LSJ 20081016])
-- [x] 7012.100008|Ablative Skin — verify ruling against engine: "Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]" ([LSJ 19990216])
-- [x] 7013.100009|Abombwe — verify ruling against engine: "The requirements are ignored if the card is not played in the normal fashion (eg. diablerie or {100160|Bima}). [LSJ 20051116-2]" ([LSJ 20051116-2])
-- [x] 7014.100010|Abomination — verify ruling against engine: "Can be played by burning a werewolf that has been recruited the same turn. [RTR 20180303]" ([RTR 20180303])
-- [x] 7015.100011|Absimiliard's Army — verify ruling against engine: "Putting the top card of your library in play as a ghoul does not count as playing the card. [LSJ 20040531]" ([LSJ 20040531])
-- [x] 7016.100011|Absimiliard's Army — verify ruling against engine: "The card used to represent the ally is face up, but the name on that card is ignored if something goes looking for a card"
-- [x] 7017.100011|Absimiliard's Army — verify ruling against engine: "A burned ghoul is removed from the game, but it is still burned (e.g. it triggers {101958|Tension in the Ranks}). However,"
-- [x] 7018.100013|Absorb the Mind — verify ruling against engine: "Can be played against a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
-- [x] 7019.100013|Absorb the Mind — verify ruling against engine: "'[MYT] cannot be used to steal a discipline that could not be played on the stealing vampire (e.g. Dominate is ineligible" ([MYT])
-- [x] 7020.100014|Abyssal Hunter — verify ruling against engine: "Burns if ranged aggravated damage is inflicted on it at close range. [PIB 20110818]" ([PIB 20110818])
-- [x] 7021.100014|Abyssal Hunter — verify ruling against engine: "If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
+- [ ] 7001.100001|.44 Magnum — verify ruling against engine: "Provides only one maneuver each combat, even if the bearer changes. [LSJ 19980302-2]" ([LSJ 19980302-2])
+- [ ] 7002.100002|419 Operation — verify ruling against engine: "You can burn the edge to burn the card if it has no counter. [ANK 20221011-3]" ([ANK 20221011-3])
+- [ ] 7003.100003|Aaron's Feeding Razor — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
+- [ ] 7004.100004|Abactor — verify ruling against engine: "'"Successful resolution" means the action must not be blocked and the vampire must have gained blood. If the vampire cannot"
+- [ ] 7005.100004|Abactor — verify ruling against engine: "This is not a diablerie. Neither {101565|Rebirth} nor {100298|Carlton Van Wyk}'s ability can be used. [LSJ 20090724] [ANK" ([LSJ 20090724])
+- [ ] 7006.100004|Abactor — verify ruling against engine: "'The Blood Hunt referendum is still a Blood Hunt: {101075|Lay Low} can be used, {102029|Trophy: Diablerie} would prevent"
+- [ ] 7007.100004|Abactor — verify ruling against engine: "The Blood Hunt referendum is part of the action resolution. Cards that are played "after a successful action" or "after"
+- [ ] 7008.100005|Abandoning the Flesh — verify ruling against engine: "Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]" ([LSJ 20070417])
+- [ ] 7009.100005|Abandoning the Flesh — verify ruling against engine: "Will not trigger the {101832|Soul Gem of Etrius} since the vampire is removed from the game instead of being burned. [LSJ"
+- [ ] 7010.100006|Abbot — verify ruling against engine: "The +1 intercept applies to actions directed at cards controlled by the controller. It does not apply to actions directed"
+- [ ] 7011.100007|Abjure — verify ruling against engine: "Can be used by an incapacitated Imbued. [LSJ 20081016]" ([LSJ 20081016])
+- [ ] 7012.100008|Ablative Skin — verify ruling against engine: "Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]" ([LSJ 19990216])
+- [ ] 7013.100009|Abombwe — verify ruling against engine: "The requirements are ignored if the card is not played in the normal fashion (eg. diablerie or {100160|Bima}). [LSJ 20051116-2]" ([LSJ 20051116-2])
+- [ ] 7014.100010|Abomination — verify ruling against engine: "Can be played by burning a werewolf that has been recruited the same turn. [RTR 20180303]" ([RTR 20180303])
+- [ ] 7015.100011|Absimiliard's Army — verify ruling against engine: "Putting the top card of your library in play as a ghoul does not count as playing the card. [LSJ 20040531]" ([LSJ 20040531])
+- [ ] 7016.100011|Absimiliard's Army — verify ruling against engine: "The card used to represent the ally is face up, but the name on that card is ignored if something goes looking for a card"
+- [ ] 7017.100011|Absimiliard's Army — verify ruling against engine: "A burned ghoul is removed from the game, but it is still burned (e.g. it triggers {101958|Tension in the Ranks}). However,"
+- [ ] 7018.100013|Absorb the Mind — verify ruling against engine: "Can be played against a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
+- [ ] 7019.100013|Absorb the Mind — verify ruling against engine: "'[MYT] cannot be used to steal a discipline that could not be played on the stealing vampire (e.g. Dominate is ineligible" ([MYT])
+- [ ] 7020.100014|Abyssal Hunter — verify ruling against engine: "Burns if ranged aggravated damage is inflicted on it at close range. [PIB 20110818]" ([PIB 20110818])
+- [ ] 7021.100014|Abyssal Hunter — verify ruling against engine: "If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
 - [ ] 7022.100018|Aching Beauty — verify ruling against engine: "Burn pool effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
 - [ ] 7023.100023|The Admonitions — verify ruling against engine: "Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
 - [ ] 7024.100023|The Admonitions — verify ruling against engine: "If you are the only Methuselah to control a Sabbat vampire, you keep control of The Admonitions each turn. [LSJ 20031121]" ([LSJ 20031121])
@@ -4451,7 +4451,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7249.100290|Canine Horde — verify ruling against engine: "'[ANI] Cannot be used if there is no equipment to destroy. [RTR 19980928]'" ([ANI], [RTR 19980928])
 - [ ] 7250.100292|Capitalist — verify ruling against engine: "Cards and effects that can be played "after resolution" (and only them) can be played after the gain blood effect. [ANK"
 - [ ] 7251.100293|Car Bomb — verify ruling against engine: "Is to be used when the action is announced. [PIB 20150820]" ([PIB 20150820])
-- [x] 7252.100298|Carlton Van Wyk — verify ruling against engine: "He can use his ability to burn a vampire who has committed diablerie the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
+- [ ] 7252.100298|Carlton Van Wyk — verify ruling against engine: "He can use his ability to burn a vampire who has committed diablerie the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
 - [ ] 7253.100303|Carver's Meat Packing and Storage — verify ruling against engine: "The effect to burn a hostage counter can be done only once per turn. [ANK 20200729] [RBK wording-templates]" ([ANK 20200729], [RBK wording-templates])
 - [ ] 7254.100307|Catatonic Fear — verify ruling against engine: "'[PRE] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]'" ([PRE], [RTR 19970630], [LSJ 19990723])
 - [ ] 7255.100307|Catatonic Fear — verify ruling against engine: "'[PRE] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [LSJ 20070124]'" ([PRE], [LSJ 19980526], [RTR 20041202], [LSJ 20070124])
@@ -5366,7 +5366,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8164.101557|React with Conviction — verify ruling against engine: "Can be used to cancel all action cards, including employ retainer, recruit ally and political action. [ANK 20200813-2]" ([ANK 20200813-2])
 - [ ] 8165.101561|Reality Mirror — verify ruling against engine: "Cannot be used to bypass restrictions (like Clan restriction or any other play restriction). [LSJ 20020426]" ([LSJ 20020426])
 - [ ] 8166.101563|Reanimated Corpse — verify ruling against engine: "Looses all its pathos counters if it is burned. If it is brought back with X being zero (eg. {100388|Compel the Spirit}),"
-- [x] 8167.101565|Rebirth — verify ruling against engine: "Cannot be used following an {100043|Amaranth} or an {100004|Abactor} as they are not diablerie actions. [ANK 20190701]" ([ANK 20190701])
+- [ ] 8167.101565|Rebirth — verify ruling against engine: "Cannot be used following an {100043|Amaranth} or an {100004|Abactor} as they are not diablerie actions. [ANK 20190701]" ([ANK 20190701])
 - [ ] 8168.101567|Reckless Agitation — verify ruling against engine: "Cannot allocate 6 points to a single Methuselah, nor any point to yourself. Cannot be played if there is only one opponent"
 - [ ] 8169.101571|Recure of the Homeland — verify ruling against engine: "Is not the default action, no blood is paid to leave torpor. [ANK 20181017]" ([ANK 20181017])
 - [ ] 8170.101573|Red Herring — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709] [ANK 20221011-2]" ([LSJ 20070709], [ANK 20221011-2])
@@ -5708,7 +5708,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8506.102026|Trochomancy — verify ruling against engine: "The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]" ([LSJ 20090710])
 - [ ] 8507.102026|Trochomancy — verify ruling against engine: "The cards are removed immediately. [PIB 20120525]" ([PIB 20120525])
 - [ ] 8508.102026|Trochomancy — verify ruling against engine: "If the recipient of the Trophy chooses to burn it, there is no other effect. He does not unlock and does not gain the"
-- [x] 8509.102029|Trophy: Diablerie — verify ruling against engine: "'May be retrieved when diablerizing a Red List vampire prior to the blood hunt referendum: it protects the vampire in"
+- [ ] 8509.102029|Trophy: Diablerie — verify ruling against engine: "'May be retrieved when diablerizing a Red List vampire prior to the blood hunt referendum: it protects the vampire in"
 - [ ] 8510.102026|Trochomancy — verify ruling against engine: "Is a non-derivative hunting ground (ie. taken into account by {101404|Poacher's Hunting Ground}), even if not active yet."
 - [ ] 8511.102026|Trochomancy — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to"
 - [ ] 8512.102044|Truth of a Thousand Lies — verify ruling against engine: "'[SER] Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425]'" ([SER], [ANK 20190425])
