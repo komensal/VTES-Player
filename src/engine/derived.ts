@@ -9,6 +9,7 @@ import type {
   ActionFrame,
   ActionId,
   ActionKind,
+  CombatFoe,
   CombatFrame,
   ConditionalStatic,
   DisciplineLevel,
@@ -67,7 +68,7 @@ export function influenceMovePoolBurn(state: GameState, seat: SeatId, m: MinionS
  * which stays as the printed value, like `MinionState.strength` does.
  */
 export function capacityOf(m: MinionState): number {
-  let capacity = Math.max(1, m.capacity + (m.permanentCapacityDelta ?? 0));
+  let capacity = Math.max(1, m.capacity + (m.permanentCapacityDelta ?? 0) - (m.capacityDrain ?? 0));
   for (const p of m.attached) {
     capacity += p.statics.capacityBonus ?? 0;
     // "If the prince is Tremere, his or her capacity increases by 1" (the
@@ -78,6 +79,7 @@ export function capacityOf(m: MinionState): number {
     const ifClan = p.statics.capacityBonusIfClan;
     if (ifClan !== undefined && m.clan === ifClan.clan) capacity += ifClan.amount;
   }
+  if (m.capacityCeiling !== undefined) capacity = Math.min(capacity, m.capacityCeiling);
   return capacity;
 }
 
@@ -161,13 +163,18 @@ export function disciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
   // the minion until the controller's unlock sweep clears it
   // (docs/burn-the-equipment-design.md §3).
   if (m.disciplineBoostUntilUnlock) boosts.push(m.disciplineBoostUntilUnlock);
+  if (m.disciplineBoostUntilMaster) boosts.push(m.disciplineBoostUntilMaster.discipline);
+  for (const p of m.attached) {
+    if (p.statics.counterDisciplines) boosts.push(...p.statics.counterDisciplines.slice(0, p.counters ?? 0));
+  }
   // "…HAS superior Celerity [CEL]" — a grant at a level, not a step up
   // (docs/discipline-granting-equipment-design.md §1).
   const grants = m.attached.flatMap((p) => [
     ...(p.statics.disciplineGrant ? [p.statics.disciplineGrant] : []),
     ...(p.statics.disciplineGrants ?? []),
   ]);
-  if (boosts.length === 0 && grants.length === 0) return m.disciplines;
+  const raises = m.attached.flatMap((p) => (p.statics.disciplineRaise ? [p.statics.disciplineRaise] : []));
+  if (boosts.length === 0 && grants.length === 0 && raises.length === 0) return m.disciplines;
   const out: Record<string, DisciplineLevel> = { ...m.disciplines };
   for (const d of boosts) {
     out[d] = out[d] === undefined ? "basic" : "superior";
@@ -178,6 +185,7 @@ export function disciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
   for (const g of grants) {
     if (out[g.discipline] !== "superior") out[g.discipline] = g.level;
   }
+  for (const d of raises) if (out[d] !== undefined) out[d] = "superior";
   return out;
 }
 
@@ -297,7 +305,8 @@ export function currentBleed(state: GameState, af: ActionFrame): number {
   // bonuses TO a bleed, and there is no longer a bleed to add them to.
   const acting = findMinion(state, af.acting);
   if (!acting) return 0;
-  return bleedOf(state, acting, af.actionKind, af.target, af.actionId);
+  const link = af.actionKind === "bleed" && af.target && acting.linkedSeats?.includes(af.target) ? 1 : 0;
+  return bleedOf(state, acting, af.actionKind, af.target, af.actionId) + link;
 }
 
 /**
@@ -337,7 +346,13 @@ function bleedOf(
     bleed += (turn.bleedBonuses ?? []).filter(b => b.minion === acting.id).reduce((sum, b) => sum + b.amount, 0);
   }
   // Persistent +bleed statics from attached cards (Heart of the City).
-  for (const p of acting.attached) bleed += p.statics.bleed ?? 0;
+  const liveAction = actionId === null ? undefined : state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+  const noEquipment = liveAction?.kind === "action" && liveAction.noEquipmentBleed === true;
+  for (const p of acting.attached) {
+    if (noEquipment && p.tags.includes("equipment")) continue;
+    bleed += p.statics.bleed ?? 0;
+    if (p.statics.bleedPerCounter) bleed += p.counters ?? 0;
+  }
   // "If you control a locked minion, Elen must bleed WITH +1 BLEED" — the
   // compulsion and the bonus are one sentence, so this reads the same
   // condition the mandatory-action gate does. Applying it while she is
@@ -376,6 +391,15 @@ function bleedOf(
       const n = p.statics.bleedAgainstPrey;
       if (!n) continue;
       if (af.target === preyOf(state, p.controller ?? acting.controller)) bleed += n;
+    }
+  }
+  // "…+1 bleed against your prey for each vampire in torpor they control"
+  // (Blessings of the Loa).
+  if (af.actionKind === "bleed" && af.target !== null && af.target === preyOf(state, acting.controller)) {
+    const torpid = getSeat(state, af.target).minions.filter((m) => m.kind === "vampire" && m.inTorpor).length;
+    for (const p of getSeat(state, acting.controller).permanents) {
+      const q = p.statics.preyTorporBleed;
+      if (q && acting.clan === q.clan && capacityOf(acting) >= q.minCapacity) bleed += torpid;
     }
   }
   // "Ravnos get +1 bleed" — a clan-wide aura from a card in play.
@@ -471,6 +495,22 @@ export function handSizeOf(state: GameState, seatId: SeatId): number {
   // seat, against THEIR OWN victory points. The loop above sees only this
   // seat's own permanents, which is right for every other hand-size
   // static and wrong for this one (docs/events-design.md §2).
+  for (const s of state.seats) {
+    if (s.ousted) continue;
+    for (const m of s.minions) {
+      for (const p of m.attached) {
+        const above = p.statics.tableHandSizeAboveCapacity;
+        if (above !== undefined) {
+          size += getSeat(state, seatId).minions.filter((x) => isReady(x) && x.kind === "vampire" && capacityOf(x) > above).length;
+        }
+        const prey = p.statics.preyHandSizeIfSect;
+        if (prey && s.id !== seatId && isReady(m) && preyOf(state, s.id) === seatId &&
+            getSeat(state, seatId).minions.some((x) => isReady(x) && x.kind === "vampire" && x.sect === prey.sect)) {
+          size += prey.amount;
+        }
+      }
+    }
+  }
   const vps = getSeat(state, seatId).victoryPoints;
   if (vps > 0) {
     for (const s of state.seats) {
@@ -493,6 +533,10 @@ export function handSizeOf(state: GameState, seatId: SeatId): number {
     // is not a seat permanent, and gated on the bearer being ready.
     for (const p of m.attached) {
       if (p.statics.handSizePerCounter) size += p.counters ?? 0;
+      if (p.statics.handSizePerLocation) {
+        size += p.statics.handSizePerLocation *
+          getSeat(state, seatId).permanents.filter((x) => x.tags.includes("location")).length;
+      }
     }
   }
   // "While the employer is in combat, the opposing minion's controller
@@ -546,6 +590,44 @@ export function opposingCombatantOf(
   return null;
 }
 
+/** Does `foe` satisfy a vampire ability's filter, read against `bearer`? */
+export function foeMatches(bearer: MinionState, foe: MinionState, f: CombatFoe): boolean {
+  if (f.kind !== undefined && foe.kind !== f.kind) return false;
+  if (f.clans !== undefined && (foe.clan === null || !f.clans.includes(foe.clan))) return false;
+  if (f.tag !== undefined && !minionHasTag(foe, f.tag)) return false;
+  if (f.titled === true && foe.title === null) return false;
+  if (f.sect !== undefined && (foe.kind !== "vampire" || foe.sect !== f.sect)) return false;
+  if (f.maxCapacity !== undefined && capacityOf(foe) > f.maxCapacity) return false;
+  // Age compares vampires only (p. 5): an ally is neither older nor younger.
+  if (f.younger === true && !(foe.kind === "vampire" && capacityOf(foe) < capacityOf(bearer))) return false;
+  if (f.older === true && !(foe.kind === "vampire" && capacityOf(foe) > capacityOf(bearer))) return false;
+  return true;
+}
+
+/** "The opposing minion cannot strike: dodge / combat ends this round",
+ *  and the first-round bar a combatant's own text sets (Gabi). */
+export function strikeBarredThisRound(
+  cf: CombatFrame, side: "acting" | "opposing", kind: "dodge" | "combatEnds", foe: MinionState | null,
+): boolean {
+  if (cf.roundStrikeBar?.[side].includes(kind)) return true;
+  if (kind === "dodge" && cf.round === 1 && cf.noDodgeFirstRound?.[side]) return true;
+  return kind === "dodge" && cf.round === 1 &&
+    !!foe?.attached.some((p) => p.statics.opposingNoDodgeFirstRound);
+}
+
+/** "Cannot strike: combat ends" — from either combatant's cards in play. */
+export function combatEndsBarred(me: MinionState, opponent: MinionState): boolean {
+  if (me.attached.some((p) => p.statics.cannotStrikeCombatEnds)) return true;
+  return opponent.attached.some((p) => {
+    const bar = p.statics.opposingCannotCombatEnds;
+    if (bar === undefined || bar === false) return false;
+    if (bar === true) return true;
+    if ("clans" in bar) return me.clan !== null && bar.clans.includes(me.clan);
+    // "YOUR corruption counters" is the CARD's controller (p. 16).
+    return p.controller !== undefined && (me.corruption?.[p.controller] ?? 0) > 0;
+  });
+}
+
 /**
  * "\<Clan\> get +N strength in combat with \<this vampire\>" (Kevin
  * Jackson's second half) — a bonus a combatant grants to whoever is
@@ -559,6 +641,8 @@ export function opposingGrantedStrength(state: GameState, m: MinionState): numbe
     const g = p.statics.opposingStrengthBonus;
     if (!g) continue;
     if (g.clan !== undefined && m.clan !== g.clan) continue;
+    if (g.titled && (m.kind !== "vampire" || m.title === null)) continue;
+    if (g.notSect !== undefined && (m.kind !== "vampire" || m.sect === g.notSect)) continue;
     total += g.amount;
   }
   return total;
@@ -651,7 +735,9 @@ export function auraBonus(
     | "strength"
     | "bleedStealth"
     | "huntStealth"
+    | "defaultHuntStealth"
     | "maneuverPerCombat"
+    | "politicalStealth"
     | "bleed"
     | "hunt"
     | "votes",
@@ -667,6 +753,7 @@ export function auraBonus(
       if (aura.clan !== undefined && minion.clan !== aura.clan) continue;
       if (aura.sect !== undefined && minion.sect !== aura.sect) continue;
       if (aura.titledOnly && minion.title === null) continue;
+      if (aura.untitledOnly && minion.title !== null) continue;
       // "PRIMOGEN … get one less vote" — one named title.
       if (aura.title !== undefined && minion.title !== aura.title) continue;
       // "WHILE your prey controls a vampire in torpor" (Raising the
@@ -893,12 +980,37 @@ function conditionHolds(
     c.targetReady !== undefined ||
     c.actionCardTypes !== undefined ||
     c.directedAtController !== undefined ||
+    c.targetSeat !== undefined ||
     c.actionDirected !== undefined ||
     c.actingMinion !== undefined ||
-    c.controller?.targetControlsClan !== undefined;
+    c.controller?.targetControlsClan !== undefined ||
+    c.controller?.targetHasEdge !== undefined ||
+    c.targetMinion !== undefined ||
+    c.actionRequiresDiscipline !== undefined ||
+    c.targetsLocation !== undefined ||
+    c.actionRequiresSect !== undefined ||
+    c.builtInOnly !== undefined;
+  if (c.bearerSect !== undefined && (bearer.kind !== "vampire" || bearer.sect !== c.bearerSect)) return false;
   if (needsAction && !announced) return false;
   if (announced) {
+    if (c.actionRequiresSect !== undefined && !announced.cardSects?.includes(c.actionRequiresSect)) return false;
     if (c.actionKinds && !c.actionKinds.includes(announced.actionKind)) return false;
+    if (c.builtInOnly && announced.cardName !== undefined) return false;
+    if (c.controller?.targetHasEdge === true &&
+        !(announced.directed && announced.target !== null && state.edge === announced.target)) return false;
+    if (c.targetMinion) {
+      const t = announced.targetMinion ? findMinion(state, announced.targetMinion) : null;
+      const f = c.targetMinion;
+      if (!announced.directed || !t) return false;
+      if (f.controlledByBearer && t.controller !== bearer.controller) return false;
+      if (f.notBearer && t.id === bearer.id) return false;
+      if (f.clans && !(t.clan !== null && f.clans.includes(t.clan))) return false;
+    }
+    if (c.actionRequiresDiscipline &&
+        !c.actionRequiresDiscipline.some((d) => announced.cardDisciplines?.includes(d))) return false;
+    if (c.targetsLocation && !(announced.directed && announced.targetPermanent &&
+        state.seats.some((s) => [...s.permanents, ...s.minions.flatMap((m) => m.attached)]
+          .some((p) => p.card.id === announced.targetPermanent && p.tags.includes("location"))))) return false;
     if (c.excludedActionKinds?.includes(announced.actionKind)) return false;
     if (c.targetReady) {
       if (!announced.directed || announced.target === null) return false;
@@ -924,6 +1036,7 @@ function conditionHolds(
     // "…directed at their controller" includes actions aimed at a card
     // controlled by that Methuselah, not only at the Methuselah itself
     // [LSJ 20061222]. Read current control for minion/permanent targets.
+    if (c.targetSeat !== undefined && !(announced.directed && announced.target === c.targetSeat)) return false;
     if (c.directedAtController) {
       if (!announced.directed) return false;
       const seatTarget = announced.target === bearer.controller;
@@ -1000,8 +1113,14 @@ function conditionHolds(
     if (f.sect !== undefined && (foe.kind !== "vampire" || foe.sect !== f.sect)) return false;
     if (f.kind !== undefined && foe.kind !== f.kind) return false;
     if (f.maxCapacity !== undefined && capacityOf(foe) > f.maxCapacity) return false;
+    if (!foeMatches(bearer, foe, f.tag === undefined ? {} : { tag: f.tag })) return false;
     if (f.younger === true && capacityOf(foe) >= capacityOf(bearer)) return false;
     if (f.older === true && capacityOf(foe) <= capacityOf(bearer)) return false;
+  }
+  if (c.combatRound) {
+    const cf = state.frames.find((x) => x.kind === "combat" && (x.acting === bearer.id || x.opposing === bearer.id));
+    if (cf?.kind !== "combat") return false;
+    if ((c.combatRound === "first") !== (cf.round === 1)) return false;
   }
   // Crypt names in game state include a group/advanced suffix used by the
   // catalog; the printed name on another card does not. A named vampire
@@ -1019,6 +1138,14 @@ function conditionHolds(
     if (!seat) return false;
     if (cc.poolAtMost !== undefined && seat.pool > cc.poolAtMost) return false;
     if (cc.hasEdge === true && state.edge !== bearer.controller) return false;
+    if (cc.preyControlsReadyClans !== undefined) {
+      const prey = state.seats.find((s) => s.id === preyOf(state, bearer.controller));
+      if (!prey?.minions.some((m) => m.kind === "vampire" && isReady(m) && m.clan !== null && cc.preyControlsReadyClans!.includes(m.clan))) return false;
+    }
+    if (cc.preyControlsNoReady !== undefined) {
+      const prey = state.seats.find((s) => s.id === preyOf(state, bearer.controller));
+      if (!prey || prey.minions.some((m) => m.kind === "vampire" && isReady(m) && m.sect === cc.preyControlsNoReady)) return false;
+    }
     if (cc.controlsReadyTitle) {
       const has = seat.minions.some(
         (m) =>
@@ -1130,7 +1257,25 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
   if (announced && announced.type === "ActionAnnounced") {
     const acting = findMinion(state, announced.acting);
     if (acting) {
+      stealth += acting.turnStealth ?? 0;
       for (const p of acting.attached) stealth += p.statics.stealth ?? 0;
+      if (announced.actionKind === "bleed" && announced.target && acting.linkedSeats?.includes(announced.target)) stealth += 1;
+      if (announced.actionKind === "rescue") {
+        for (const p of acting.attached) stealth += p.statics.rescueStealth ?? 0;
+      }
+      if (acting.kind === "vampire") {
+        for (const s of state.seats) {
+          if (s.ousted || s.id === acting.controller) continue;
+          if (acting.controller !== preyOf(state, s.id) && acting.controller !== predatorOf(state, s.id)) continue;
+          for (const m of s.minions) {
+            if (!isReady(m) || m.locked) continue;
+            for (const p of m.attached) {
+              const n = p.statics.neighbourStealthPenalty;
+              if (n && capacityOf(acting) <= n.maxCapacity) stealth -= n.amount;
+            }
+          }
+        }
+      }
       // "…+1 stealth during diablerie actions" (Depravity), "−2 stealth
       // during bleed actions" (Codex) — signed, and conditioned on the
       // action (docs/conditional-statics-design.md §3).
@@ -1145,6 +1290,15 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
       // docs/hunt-payouts-design.md §3
       if (announced.actionKind === "hunt") {
         stealth += auraBonus(state, acting, "huntStealth");
+        // "Vampires do not get the normal +1 stealth when hunting" — the
+        // rulebook's own hunt only [PIB 20120204].
+        const hunt = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+        if (hunt?.kind === "action" && !hunt.card && !hunt.grantedEffect) {
+          stealth += auraBonus(state, acting, "defaultHuntStealth");
+        }
+      }
+      if (state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.political)) {
+        stealth += auraBonus(state, acting, "politicalStealth");
       }
     }
   }
@@ -1197,6 +1351,7 @@ function auraFlag(
         if (aura.clan !== undefined && minion.clan !== aura.clan) continue;
         if (aura.sect !== undefined && minion.sect !== aura.sect) continue;
         if (aura.titledOnly && minion.title === null) continue;
+      if (aura.untitledOnly && minion.title !== null) continue;
         if (aura.title !== undefined && minion.title !== aura.title) continue;
         return true;
       }
@@ -1385,12 +1540,17 @@ export function blockerMatchesFilter(
   filter: {
     kinds?: MinionState["kind"][];
     youngerThan?: MinionId;
+    capacityAtMost?: number;
     sects?: string[];
     disciplines?: string[];
     tags?: string[];
+    corrupted?: boolean;
   },
 ): boolean {
+  if (filter.corrupted && Object.values(blocker.corruption ?? {}).some((n) => n > 0)) return true;
   if ((filter.kinds ?? []).includes(blocker.kind)) return true;
+  if (filter.capacityAtMost !== undefined && blocker.kind === "vampire" &&
+      capacityOf(blocker) <= filter.capacityAtMost) return true;
   if ((filter.disciplines ?? []).some((discipline) => disciplinesOf(blocker)[discipline] !== undefined)) return true;
   if ((filter.tags ?? []).length > 0 && minionHasTag(blocker, ...(filter.tags ?? []))) return true;
   // "ANARCHS get −1 intercept during this action" (Fiendish Tongue) — a
@@ -1406,7 +1566,35 @@ export function blockerMatchesFilter(
   return false;
 }
 
+/** Does an attempting blocker match "a Sabbat vampire / an ally / an ally
+ *  or younger vampire attempts to block"? */
+export function blockerFits(
+  filter: { kind?: string; sect?: string; notSect?: string; allyOrYounger?: boolean; notOlder?: boolean } | undefined,
+  blocker: MinionState,
+  actor: MinionState | null,
+): boolean {
+  if (!filter) return true;
+  if (filter.notOlder && blocker.kind === "vampire" && actor?.kind === "vampire" && capacityOf(blocker) > capacityOf(actor)) return false;
+  if (filter.kind !== undefined && blocker.kind !== filter.kind) return false;
+  if (filter.sect !== undefined && blocker.sect !== filter.sect) return false;
+  if (filter.notSect !== undefined && blocker.kind === "vampire" && blocker.sect === filter.notSect) return false;
+  if (filter.allyOrYounger && blocker.kind !== "ally" &&
+      !(actor && actor.kind === "vampire" && capacityOf(blocker) < capacityOf(actor))) return false;
+  return true;
+}
+
 export function currentIntercept(
+  state: GameState,
+  actionId: ActionId,
+  minion: MinionId,
+): number {
+  const total = uncappedIntercept(state, actionId, minion);
+  // "X can never have more than 1 intercept".
+  const caps = findMinion(state, minion)?.attached.flatMap((p) => p.statics.interceptCap ?? []) ?? [];
+  return caps.length > 0 ? Math.min(total, ...caps) : total;
+}
+
+function uncappedIntercept(
   state: GameState,
   actionId: ActionId,
   minion: MinionId,
@@ -1418,12 +1606,29 @@ export function currentIntercept(
   const holder = findMinion(state, minion);
   for (const p of holder?.attached ?? []) {
     intercept += p.statics.intercept ?? 0;
+    if (p.statics.interceptDirected &&
+        state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.directed)) {
+      intercept += p.statics.interceptDirected;
+    }
+    const om = p.statics.interceptOnModifier;
+    if (om) {
+      const live = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+      if (live?.kind === "action" && om.disciplines.some((d) => live.modifierDisciplines?.includes(d))) intercept += om.amount;
+    }
   }
   // "+1 intercept during actions directed at their controller" (Abbot),
   // "…during bleed actions directed at you" (Guardian Angel) — unlike the
   // unconditional statics above, these need to know what the action IS,
   // which this function did not previously ask (§3).
   if (holder) intercept += conditionalStatic(state, actionId, holder, "intercept");
+  if (holder && holder.kind === "vampire") {
+    const af = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+    const aimed = af?.kind === "action" && af.targetMinion ? findMinion(state, af.targetMinion) : null;
+    if (aimed && aimed.controller === holder.controller && aimed.sect === holder.sect &&
+        getSeat(state, holder.controller).permanents.some((p) => p.statics.sectShield === holder.sect)) {
+      intercept += 1;
+    }
+  }
   // "Allies and younger vampires get −1 intercept against this Anarch"
   // (Stolen Police Cruiser) — a PERSISTENT penalty on the ACTING minion,
   // so it holds for every action they take. The action-scoped twin is
@@ -1440,6 +1645,21 @@ export function currentIntercept(
         })
       ) {
         intercept -= pen.amount;
+      }
+    }
+  }
+  if (holder && actor && holder.kind === "vampire") {
+    for (const p of actor.attached) {
+      for (const mod of p.statics.blockerInterceptMods ?? []) {
+        if (mod.actionKinds) {
+          const live = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+          if (live?.kind !== "action" || !mod.actionKinds.includes(live.actionKind)) continue;
+        }
+        if (mod.clans && !(holder.clan !== null && mod.clans.includes(holder.clan))) continue;
+        if (mod.sect && holder.sect !== mod.sect) continue;
+        if (mod.titled && holder.title === null) continue;
+        if (mod.younger && capacityOf(holder) >= capacityOf(actor)) continue;
+        intercept += mod.amount;
       }
     }
   }
@@ -1477,7 +1697,7 @@ export function currentIntercept(
         const exempt =
           holder !== undefined &&
           holder !== null &&
-          (ev.exemptDisciplines ?? []).some((disc) => disciplinesOf(holder)[disc]);
+          (ev.exemptDisciplines ?? []).some((disc) => disciplinesOf(holder)[disc] || (disc === "flight" && hasFlight(holder)));
         if (!exempt) intercept += ev.delta;
       }
     }
@@ -1509,6 +1729,7 @@ export function rescueDiscountFor(
     const rd = p.statics.rescueDiscount;
     if (!rd) continue;
     if (rd.notClan !== undefined && victim.clan === rd.notClan) continue;
+    if (rd.olderOnly && capacityOf(victim) <= capacityOf(actor)) continue;
     discount += rd.amount;
     bonusBlood += rd.bonusBlood ?? 0;
   }
@@ -1568,12 +1789,26 @@ export function blockTollFor(
     return null;
   }
   let toll = 0;
+  // "Any Giovanni burns 1 additional blood when attempting to block."
+  if (state) {
+    for (const s of state.seats) {
+      for (const p of s.permanents) {
+        const c = p.statics.clanBlockSurcharge;
+        if (c && minion.kind === "vampire" && minion.clan === c.clan) toll += c.amount;
+      }
+    }
+  }
+  for (const p of minion.attached) {
+    const own = p.statics.ownBlockToll;
+    if (own && (!own.olderOnly || (actor && capacityOf(actor) > capacityOf(minion)))) toll += own.amount;
+  }
   const costs: ActionFrame["blockCosts"] = [
     ...af.blockCosts,
     ...(actor?.attached ?? []).flatMap((p) => {
       const t = p.statics.blockToll;
       if (!t) return [];
       if (t.youngerOnly && (!actor || minion.kind !== "vampire" || capacityOf(minion) >= capacityOf(actor))) return [];
+      if (t.maxCapacity !== undefined && (minion.kind !== "vampire" || capacityOf(minion) > t.maxCapacity)) return [];
       // "Minions with 1 or more of YOUR corruption counters must burn 1
       // blood or life to attempt to block Sergio" — "your" is the CARD's
       // controller, which is not always the bearer's (p. 16).
@@ -1607,6 +1842,7 @@ export function blockTollFor(
  *  it is denormalized onto the handler already, so this is a plain
  *  description rather than a registry lookup. */
 export interface PricedCard {
+  providesManeuverOrPress?: boolean;
   name: string;
   bloodCost: number;
   poolCost: number;
@@ -1646,7 +1882,8 @@ export function activePlayCostMods(
   const mods: PlayCostMod[] = [...(af?.playCostMods ?? []), ...(cf?.playCostMods ?? [])].filter(
     // "…costs the OPPOSING vampire +1 blood" (Terror Frenzy superior):
     // a frame-scoped modifier can name exactly one payer.
-    (mod) => mod.minionId === undefined || mod.minionId === minion?.id,
+    (mod) => (mod.minionId === undefined || mod.minionId === minion?.id) &&
+      (mod.round === undefined || mod.round === cf?.round),
   );
   /** "…while this Anarch is acting, attempting to block or in combat"
    *  (Libertas). */
@@ -1663,7 +1900,9 @@ export function activePlayCostMods(
     // card in play — the card that granted it burned itself to do so
     // (Szlachta Assistant). It charges only its own seat.
     if (payerSeat === undefined || payerSeat === seat.id) {
-      mods.push(...(seat.playCostMods ?? []));
+      const turn = state.frames[0];
+      mods.push(...(seat.playCostMods ?? []).filter(
+        (mod) => mod.untilTurn === undefined || (turn?.kind === "turn" && turn.turnNumber === mod.untilTurn)));
     }
     for (const p of seat.permanents) {
       for (const mod of [p.statics.playCostMod, ...(p.statics.playCostMods ?? [])]) {
@@ -1681,6 +1920,11 @@ export function activePlayCostMods(
           if (!mod) continue;
           if (mod.minions === "bearer" && m.id !== minion?.id) continue;
           if (mod.minions === "others" && m.id === minion?.id) continue;
+          if (mod.whileBearer === "ready" && !isReady(m)) continue;
+          if (mod.whileBearer === "acting" && af?.acting !== m.id) continue;
+          if (mod.whileBearerReady && !isReady(m)) continue;
+          if (mod.payerClan !== undefined && minion?.clan !== mod.payerClan) continue;
+          if (mod.payerYounger && !(minion?.kind === "vampire" && capacityOf(minion) < capacityOf(m))) continue;
           if (mod.whileBearerEngaged && !engaged(m.id)) continue;
           if (mod.whileBearerActing && (!af || af.acting !== m.id || af.step === "afterResolution" || af.step === "blocked")) continue;
           // "Strike cards cost THE OPPOSING MINION +1 blood" (Djeneba,
@@ -1720,7 +1964,10 @@ export function playCostModApplies(mod: PlayCostMod, card: PricedCard): boolean 
   if (mod.actionOnly && card.outsideAction) return false;
   if (mod.cardName !== undefined && mod.cardName !== card.name) return false;
   if (mod.cardTypes && !mod.cardTypes.some((t) => card.types.includes(t))) return false;
+  if (mod.lockDiscount && !(card.types.includes("equipment") || (card.tags ?? []).includes("location"))) return false;
   if (mod.redirectsBleed && card.redirectsBleed !== true) return false;
+  if (mod.anyDiscipline && card.requires.length === 0) return false;
+  if (mod.providesManeuverOrPress && card.providesManeuverOrPress !== true) return false;
   // "Cards requiring 1 or more Disciplines AT THE SUPERIOR LEVEL" — the
   // superior half is a fact about the mode being played, so a card with a
   // superior printing charges nothing while its basic mode is chosen.
@@ -1742,6 +1989,10 @@ export function playCostModApplies(mod: PlayCostMod, card: PricedCard): boolean 
     if (mod.requiresClan && !byClan) return false;
   }
   if (mod.tags && !mod.tags.some((t) => (card.tags ?? []).includes(t))) return false;
+  if (mod.excludeCardTypes?.some((t) => card.types.includes(t))) return false;
+  if (mod.excludeTags?.some((t) => (card.tags ?? []).includes(t))) return false;
+  if (mod.excludeDiscipline?.some((d) => card.requires.includes(d))) return false;
+  if (mod.onlyBloodCost && card.bloodCost <= 0) return false;
   return true;
 }
 
@@ -1766,10 +2017,12 @@ export function playCostFor(
   target?: MinionId | null,
   payerSeat?: SeatId | null,
 ): { blood: number; pool: number } {
-  let blood = card.bloodCost;
+  let blood = card.bloodCost + (minion?.cardSurcharge?.[card.name] ?? 0);
   let pool = card.poolCost;
-  for (const mod of activePlayCostMods(state, minion, af, cf, target, payerSeat)) {
-    if (!playCostModApplies(mod, card)) continue;
+  const mods = activePlayCostMods(state, minion, af, cf, target, payerSeat).filter((m) => playCostModApplies(m, card));
+  // Multiplication and division first, then addition and subtraction.
+  for (const mod of mods) if (mod.halve) blood = Math.floor(blood / 2);
+  for (const mod of mods) {
     // "Vampires who commit diablerie IGNORE THIS EFFECT until a Gehenna
     // event is played" (The Slow Withering) — a per-minion exemption, so
     // it is asked here where the payer is known and not in
@@ -1814,6 +2067,8 @@ export function untargetableBy(
 ): boolean {
   if (target.controller === actorSeat) return false;
   if (target.attached.some((p) => p.statics.untargetableByOthers)) return true;
+  if (actor && target.attached.some((p) => p.statics.untargetableByWeak !== undefined &&
+      (actor.kind === "ally" || capacityOf(actor) <= p.statics.untargetableByWeak))) return true;
   if (cardDisciplines && cardDisciplines.length > 0) {
     const barred = target.attached.flatMap((p) => p.statics.untargetableByDisciplines ?? []);
     if (barred.some((d) => cardDisciplines.includes(d))) return true;
@@ -1849,6 +2104,7 @@ export function unlockSuppressed(state: GameState, minion: MinionId): boolean {
   // the minion and every seat's play area is asked
   // (docs/pay-to-unlock-design.md §2).
   const who = findMinion(state, minion);
+  if (who?.noUnlockWhileTorpor && who.inTorpor) return true;
   // The clan bar is compared FIELD-PRESENT first: a card with no
   // `clanDoesNotUnlock` and a minion with no clan are both `undefined`, and
   // `undefined === undefined` suppressed every clanless minion's unlock —
@@ -1864,6 +2120,8 @@ export function unlockSuppressed(state: GameState, minion: MinionId): boolean {
     for (const p of seat.permanents) {
       if (p.preventsUnlock === minion) return true;
       if (clanBarred(p)) return true;
+      const below = p.statics.noUnlockBelowCapacity;
+      if (below !== undefined && who?.kind === "vampire" && capacityOf(who) < below) return true;
     }
     for (const m of seat.minions) {
       for (const p of m.attached) {
@@ -1906,6 +2164,12 @@ export function actionUnblockable(state: GameState, af: ActionFrame): boolean {
  * [LSJ 20010714-2]. Seat eligibility (prey, predator, target) is
  * `blockEligibleSeats`, asked separately. docs/master-intercept-design.md §1
  */
+/** Blind Spot: this minion cannot block or react while that vampire acts. */
+export function blindSpotted(state: GameState, af: ActionFrame, minion: MinionId): boolean {
+  const tf = state.frames[0];
+  return tf?.kind === "turn" && (tf.blindSpots ?? []).some((b) => b.acting === af.acting && b.minion === minion);
+}
+
 export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionState): boolean {
   if (actionUnblockable(state, af)) return false;
   const actor = findMinion(state, af.acting);
@@ -1915,6 +2179,10 @@ export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionStat
   const noAllies = br.noAllies || !!actor?.attached.some((p) => p.statics.alliesCannotBlock);
   // "This minion cannot block" (Pentex™ Subversion).
   if (m.attached.some((p) => p.statics.cannotBlock)) return false;
+  // "…cannot block this acting vampire" (Blood Bond, Blackmail).
+  if (m.attached.some((p) => p.statics.cannotBlockLinked && p.linkedMinion === af.acting)) return false;
+  // "The chosen minion cannot block the minion with this equipment."
+  if (actor?.attached.some((p) => p.statics.chosenCannotBlock && p.chosenMinion === m.id)) return false;
   // "…cannot block VAMPIRES" (Vagabond Mystic).
   if (actor && m.attached.some((p) => p.statics.cannotBlockKind === actor.kind)) return false;
   // "This vampire cannot block UNDIRECTED actions" (Kaymakli Barrier).
@@ -1949,10 +2217,30 @@ export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionStat
   ) {
     return false;
   }
+  // "<This vampire> cannot block older / titled / non-Camarilla vampires".
+  if (actor && m.attached.some((p) => {
+    const f = p.statics.cannotBlockActors;
+    if (!f || actor.kind !== "vampire") return false;
+    if (f.older && capacityOf(actor) <= capacityOf(m)) return false;
+    if (f.minCapacity !== undefined && capacityOf(actor) < f.minCapacity) return false;
+    if (f.clans && !(actor.clan !== null && f.clans.includes(actor.clan))) return false;
+    if (f.titled && actor.title === null) return false;
+    if (f.titles && !(actor.title !== null && f.titles.includes(actor.title))) return false;
+    return !(f.notSect && actor.sect === f.notSect);
+  })) return false;
+  // "Younger Tremere cannot block <the actor>", "/Hesha/ cannot block her".
+  if (actor && actor.attached.some((p) => (p.statics.blockerBars ?? []).some((b) => {
+    if (b.younger && !(m.kind === "vampire" && capacityOf(m) < capacityOf(actor))) return false;
+    if (b.clans && !(m.clan !== null && b.clans.includes(m.clan))) return false;
+    return !b.names || b.names.includes(m.name.replace(/\s*\(G[^)]*\)$/i, ""));
+  }))) return false;
   if (noAllies && m.kind === "ally") return false;
   if (br.noVampires && m.kind === "vampire") return false;
   if (br.noTitled && m.kind === "vampire" && m.title !== null) return false;
-  if (br.cannotBlock.includes(m.id)) return false;
+  if (br.cannotBlock.includes(m.id) || br.barredSeats?.includes(m.controller)) return false;
+  if (blindSpotted(state, af, m.id)) return false;
+  if (af.actionKind === "hunt" && !af.directed && !m.attached.some((p) => p.tags.includes("changeling")) &&
+      actor?.attached.some((p) => p.statics.undirectedHuntUnblockableByNonChangeling)) return false;
   // "No vampires of that CLAN may block the acting vampire for the
   // remainder of the TURN" (Clan Loyalty) — read off the turn frame.
   const turn = state.frames.find((f) => f.kind === "turn") as
@@ -2013,7 +2301,21 @@ export function vampireVotes(
   // Votes come from a printed title AND from cards that grant them
   // (Saulot's Guiding Wisdom represents "a unique Independent title worth
   // 2 votes", which is not one of the eleven VampireTitles).
-  const cardVotes = m.attached.reduce((n, p) => n + (p.statics.votes ?? 0), 0);
+  // Conductor: while its bearer is unlocked or acting, each unlocked or
+  // acting vampire of that clan gets +1 vote.
+  const singing = (x: MinionState) => !x.locked || rf.callingMinion === x.id;
+  const choir = state.seats.flatMap((s) => s.minions).reduce((n, b) =>
+    n + (singing(b) && isReady(b)
+      ? b.attached.filter((p) => p.statics.choirVotes !== undefined && p.statics.choirVotes === m.clan && singing(m)).length
+      : 0), 0);
+  const caller = rf.callingMinion ? findMinion(state, rf.callingMinion) : null;
+  const elder = caller && capacityOf(caller) < capacityOf(m)
+    ? m.attached.reduce((n, p) => n + (p.statics.votesVsYoungerCaller ?? 0), 0)
+    : 0;
+  const cardVotes = choir + elder + m.attached.reduce(
+    (n, p) => n + (p.statics.votes ?? 0) + (m.title === null ? (p.statics.votesIfUntitled ?? 0) : 0),
+    0,
+  );
   // Orun's vote is one per group of THREE cards on the Laibon, not one
   // per Orun that prints the sentence. Locked cards and cards played by
   // another Methuselah still count. Read live so a burned card stops counting.
@@ -2036,6 +2338,8 @@ export function vampireVotes(
     // what keeps a negative from handing anyone votes against.
     if (v.titledOnly && m.title == null) return n;
     if (v.notSect !== undefined && m.sect === v.notSect) return n;
+    if (v.clan !== undefined && m.clan !== v.clan) return n;
+    if (v.sect !== undefined && m.sect !== v.sect) return n;
     return n + v.amount;
   }, 0);
   // "While this Anarch is Toreador, they get +1 vote during
@@ -2115,6 +2419,8 @@ export function vampireMayVote(rf: ReferendumFrame, m: MinionState): boolean {
   if (rf.abstaining?.includes(m.id)) return false;
   // "…or cast votes or ballots this turn" (Expulsion).
   if (m.expelledThisTurn) return false;
+  const barred = rf.callerBans;
+  if (barred && m.clan !== null && barred.clans.includes(m.clan) && m.controller !== barred.exceptSeat) return false;
   // "This vampire cannot cast votes or ballots" (Detection) — the same
   // bar with no expiry, carried by a card on the vampire
   // (docs/pay-to-unlock-design.md §4).
@@ -2138,6 +2444,7 @@ export function vampireMayVote(rf: ReferendumFrame, m: MinionState): boolean {
   // Like it, it bars VAMPIRES casting; the Edge, the calling card and a
   // Methuselah's card-granted votes are untouched.
   if (rf.voteBan && m.sect === rf.voteBan.sect) return false;
+  if (rf.banCorrupted && Object.values(m.corruption ?? {}).some((n) => n > 0)) return false;
   return true;
 }
 

@@ -37,6 +37,8 @@ describe("printed Sabbat vampire requirements", () => {
     Object.assign(alice.minions[0]!, { sect: "sabbat", blood: 9 });
     alice.minions.push(makeMinion("wrong", "Alice", { sect: "camarilla", blood: 9 }));
     alice.hand.push({ id: "card", name });
+    // Code of Milan Suspended also needs a legal term: someone holds the Edge.
+    state.edge = "Bob";
     const options = new VtesEngine(state, testRegistry).decision()!.options.filter(o => o.kind === "playCard" && o.card === "card");
     expect(options.some(o => o.kind === "playCard" && o.minion === "V1")).toBe(true);
     expect(options.some(o => o.kind === "playCard" && o.minion === "wrong")).toBe(false);

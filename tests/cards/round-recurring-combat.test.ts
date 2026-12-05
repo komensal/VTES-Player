@@ -622,10 +622,15 @@ describe("frenzy classification (docs/round-recurring-combat-design.md §6)", ()
     // docs/last-buildable-design.md §3
     const combatFrenzy = frenzy.filter((s) => s.cardType === "combat");
     expect(combatFrenzy.map((s) => s.name).sort()).toEqual([
+      "Dam the Heart's River",
+      "Devil-Channel: Back",
+      "Devil-Channel: Feet",
+      "Devil-Channel: Hands",
       "Drawing Out the Beast",
       "Rage of Apedemak",
       "Scourge of Alecto",
       "Terror Frenzy",
+      "Whistling Up the Beast",
     ]);
     // …and the non-combat ones are named too, so a new frenzy card of
     // either kind still has to be looked at deliberately. The ACTION ones

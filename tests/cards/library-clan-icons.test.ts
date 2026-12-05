@@ -26,14 +26,14 @@ describe("191 missing printed vampire-clan requirements", () => {
     expect(handler.requiresClans!()).toEqual(clans);
     const disciplines = disciplinesFor(spec.modes);
     for (const clan of clans) {
-      const eligible = makeMinion("v", "Alice", { clan, disciplines });
+      const eligible = makeMinion("v", "Alice", { clan, disciplines, ...(spec.requiresInfernal ? { infernal: true } : {}) });
       expect(handler.modesPlayableBy!(eligible), `${name} ${clan}`).not.toEqual([]);
       // The same printed requirement cannot be met by a different vampire
       // controlled by the same Methuselah, or by a fictitious clan-bearing ally.
       const ally = makeAlly("a", "Alice", 4, { clan, disciplines });
       expect(handler.modesPlayableBy!(ally), `${name} ally`).toEqual([]);
     }
-    const wrong = makeMinion("wrong", "Alice", { clan: "__not_this_clan__", disciplines });
+    const wrong = makeMinion("wrong", "Alice", { clan: "__not_this_clan__", disciplines, ...(spec.requiresInfernal ? { infernal: true } : {}) });
     expect(handler.modesPlayableBy!(wrong), `${name} wrong clan`).toEqual([]);
     // A source that explicitly ignores requirements may waive the icon too.
     expect(handler.modesPlayableBy!(wrong, true), `${name} ignore requirements`).not.toEqual([]);
@@ -110,7 +110,8 @@ describe("the acting minion is gated in real play", () => {
       blocker.clan = clan;
       state.seats[1]!.hand = [{ id: "cv", name: "Covincraft" }];
       const engine = new VtesEngine(state, testRegistry);
-      runTrace(engine, [["Alice", "hunt:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], ["Alice", "pass"], ["Bob", "block:M"], ["Alice", "pass"]]);
+      // Covincraft reduces a bleed against its player, so the action is one.
+      runTrace(engine, [["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], ["Alice", "pass"], ["Bob", "block:M"], ["Alice", "pass"]]);
       const decision = engine.decision()!;
       expect(decision.seat).toBe("Bob");
       return decision.options.some((o) => o.kind === "playCard" && o.name === "Covincraft" && o.minion === "M");
@@ -127,7 +128,7 @@ describe("the acting minion is gated in real play", () => {
       const engine = new VtesEngine(state, testRegistry);
       runTrace(engine, [["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], ["Alice", "pass"], ["Bob", "block:M"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
       expect(state.frames.some((f) => f.kind === "combat")).toBe(true);
-      runTrace(engine, [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
+      // "Only usable before range is determined": the first combat window.
       return engine.decision()!.options.some((o) => o.kind === "playCard" && o.name === "Raking Talons");
     }
     expect(canPlay("Gargoyle")).toBe(true);

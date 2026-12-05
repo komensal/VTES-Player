@@ -26,9 +26,9 @@ scenario test (positive + negative) is green. Library waves close with
 
 ## 2. Library card verification — wave 1 (Aim group)
 
-- [ ] 2.1 Target Hand (101938)
-- [ ] 2.2 Target Head (101939)
-- [ ] 2.3 Target Leg (101940)
+- [x] 2.1 Target Hand (101938)
+- [x] 2.2 Target Head (101939)
+- [x] 2.3 Target Leg (101940)
 
 ## 3. Library card verification — ALL library cards from `data/vtes-raw.json` (each its own checkbox)
 
@@ -54,14 +54,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.16 100016 Acheron Vortex (Action Modifier)
 - [ ] 3.17 100017 Achilles' Heel (Master)
 - [ ] 3.18 100018 Aching Beauty (Master)
-- [ ] 3.19 100019 Acquired Ventrue Assets (Master)
+- [x] 3.19 100019 Acquired Ventrue Assets (Master)
 - [ ] 3.20 100020 Acrobatics (Combat)
 - [ ] 3.21 100021 Adaptability (Combat)
-- [ ] 3.22 100022 Adhocracy (Action Modifier)
-- [ ] 3.23 100023 The Admonitions (Master)
-- [ ] 3.24 100024 Agate Talisman (Equipment)
+- [x] 3.22 100022 Adhocracy (Action Modifier)
+- [x] 3.23 100023 The Admonitions (Master)
+- [x] 3.24 100024 Agate Talisman (Equipment)
 - [ ] 3.25 100025 Agent of Power (Master)
-- [ ] 3.26 100026 Aggressive Tactics (Master)
+- [x] 3.26 100026 Aggressive Tactics (Master)
 - [ ] 3.27 100027 Ahriman's Demesne (Combat)
 - [ ] 3.28 100028 Ahrimane Protectorate (Action)
 - [ ] 3.29 100029 Aid from Bats (Combat)
@@ -70,8 +70,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.32 100032 AK-47 (Equipment)
 - [ ] 3.33 100033 Akhenaten, The Sun Pharaoh (Ally)
 - [ ] 3.34 100034 Akunanse Kholo (Action Modifier/Reaction)
-- [ ] 3.35 100035 Al's Army Apparatus (Master)
-- [ ] 3.36 100036 Alacrity (Action Modifier)
+- [x] 3.35 100035 Al's Army Apparatus (Master)
+- [x] 3.36 100036 Alacrity (Action Modifier)
 - [ ] 3.37 100037 Alamut (Master)
 - [ ] 3.38 100038 Alastor (Political Action)
 - [ ] 3.39 100039 Alia, God's Messenger (Ally)
@@ -86,9 +86,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.48 100048 Amulet of Temporal Perception (Equipment)
 - [ ] 3.49 100049 Amusement Park Hunting Ground (Master)
 - [ ] 3.50 100050 Anachronism (Master)
-- [ ] 3.51 100051 Ananasi Vampirephile (Ally)
+- [x] 3.51 100051 Ananasi Vampirephile (Ally)
 - [ ] 3.52 100052 The Anarch Free Press (Master)
-- [ ] 3.53 100053 Anarch Manifesto, An (Equipment)
+- [x] 3.53 100053 Anarch Manifesto, An (Equipment)
 - [ ] 3.54 100054 Anarch Railroad (Master)
 - [ ] 3.55 100055 Anarch Revolt (Master)
 - [ ] 3.56 100056 Anarch Salon (Political Action)
@@ -96,49 +96,49 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.58 100058 Anarch Troublemaker (Master)
 - [ ] 3.59 100059 Anarchist Uprising (Political Action)
 - [ ] 3.60 100060 Anathema (Political Action)
-- [ ] 3.61 100061 Ancestor Spirit (Master)
-- [ ] 3.62 100062 Ancestor's Insight (Action Modifier/Reaction)
-- [ ] 3.63 100063 The Ancestor's Talisman (Equipment)
+- [x] 3.61 100061 Ancestor Spirit (Master)
+- [x] 3.62 100062 Ancestor's Insight (Action Modifier/Reaction)
+- [x] 3.63 100063 The Ancestor's Talisman (Equipment)
 - [ ] 3.64 100064 Ancient Influence (Political Action)
 - [ ] 3.65 100065 Ancilla Empowerment (Political Action)
 - [ ] 3.66 100066 Anesthetic Touch (Combat)
 - [ ] 3.67 100067 Angel of Berlin (Master)
 - [ ] 3.68 100068 Anima Gathering (Action)
-- [ ] 3.69 100069 Animal Magnetism (Action Modifier)
+- [x] 3.69 100069 Animal Magnetism (Action Modifier)
 - [ ] 3.70 100070 Animalism (Master)
-- [ ] 3.71 100071 The Ankara Citadel, Turkey (Equipment)
+- [x] 3.71 100071 The Ankara Citadel, Turkey (Equipment)
 - [ ] 3.72 100072 Anonymous Freight (Action)
-- [ ] 3.73 100073 Antediluvian Awakening (Master)
-- [ ] 3.74 100074 Anthelios, The Red Star (Event)
+- [x] 3.73 100073 Antediluvian Awakening (Master)
+- [x] 3.74 100074 Anthelios, The Red Star (Event)
 - [ ] 3.75 100075 Antithesis (Action)
 - [ ] 3.76 100076 Apparition (Combat)
 - [ ] 3.77 100077 Apportation (Combat)
-- [ ] 3.78 100078 Approximation of Loyalty (Action Modifier)
+- [x] 3.78 100078 Approximation of Loyalty (Action Modifier)
 - [ ] 3.79 100079 Aranthebes, The Immortal (Action)
-- [ ] 3.80 100080 Arcane Appraiser (Ally)
+- [x] 3.80 100080 Arcane Appraiser (Ally)
 - [ ] 3.81 100081 Arcane Library (Master)
 - [ ] 3.82 100082 Arcanum Chapterhouse, Alexandria (Master)
 - [ ] 3.83 100083 Arcanum Investigator (Ally)
 - [ ] 3.84 100084 Archon (Political Action)
 - [ ] 3.85 100085 Archon Investigation (Master)
-- [ ] 3.86 100086 Argent Baton (Equipment)
+- [x] 3.86 100086 Argent Baton (Equipment)
 - [ ] 3.87 100087 Armor of Caine's Fury (Combat)
 - [ ] 3.88 100088 Armor of Terra (Action)
 - [ ] 3.89 100089 Armor of Vitality (Combat)
-- [ ] 3.90 100090 Arms Dealer (Ally)
+- [x] 3.90 100090 Arms Dealer (Ally)
 - [ ] 3.91 100091 Arms of the Abyss (Combat)
-- [ ] 3.92 100092 Army of Apparitions (Reaction)
+- [x] 3.92 100092 Army of Apparitions (Reaction)
 - [ ] 3.93 100093 Army of Rats (Action)
 - [ ] 3.94 100094 Arson (Action)
 - [ ] 3.95 100095 Art Museum (Master)
 - [ ] 3.96 100096 The Art of Love (Master)
 - [ ] 3.97 100097 The Art of Memory (Action Modifier)
-- [ ] 3.98 100098 The Art of Pain (Master)
+- [x] 3.98 100098 The Art of Pain (Master)
 - [ ] 3.99 100099 Art Scam (Action)
 - [ ] 3.100 100100 Art's Traumatic Essence (Action)
 - [ ] 3.101 100101 Artistically Inept (Master)
-- [ ] 3.102 100102 As the Crow (Action Modifier)
-- [ ] 3.103 100103 Asanbonsam Ghoul (Ally)
+- [x] 3.102 100102 As the Crow (Action Modifier)
+- [x] 3.103 100103 Asanbonsam Ghoul (Ally)
 - [ ] 3.104 100104 Ascendance (Master)
 - [ ] 3.105 100105 Ashes to Ashes (Combat)
 - [ ] 3.106 100106 Ashur Tablets (Master)
@@ -146,39 +146,39 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.108 100108 Asylum Hunting Ground (Master)
 - [ ] 3.109 100109 Atonement (Action)
 - [ ] 3.110 100110 Augur (Action)
-- [ ] 3.111 100111 Aura Absorption (Action Modifier/Reaction)
+- [x] 3.111 100111 Aura Absorption (Action Modifier/Reaction)
 - [ ] 3.112 100112 Aura of Invincibility (Action Modifier)
 - [ ] 3.113 100113 Aura Reading (Combat)
 - [ ] 3.114 100114 Auspex (Master)
 - [ ] 3.115 100115 Autarkis Persecution (Political Action)
-- [ ] 3.116 100116 Auto-da-fé (Political Action)
+- [x] 3.116 100116 Auto-da-fé (Political Action)
 - [ ] 3.117 100117 Autonomic Mastery (Combat)
-- [ ] 3.118 100118 Aversion (Reaction)
-- [ ] 3.119 100119 Awe (Action Modifier)
+- [x] 3.118 100118 Aversion (Reaction)
+- [x] 3.119 100119 Awe (Action Modifier)
 - [ ] 3.120 100120 Aye (Master)
 - [ ] 3.121 100121 Baal's Bloody Talons (Combat)
-- [ ] 3.122 100122 Babble (Reaction)
+- [x] 3.122 100122 Babble (Reaction)
 - [ ] 3.123 100123 Backflip (Combat)
 - [ ] 3.124 100124 Backstab (Combat)
 - [ ] 3.125 100125 Backstep (Combat)
 - [ ] 3.126 100126 Backways (Master)
-- [ ] 3.127 100127 Baleful Doll (Equipment)
+- [x] 3.127 100127 Baleful Doll (Equipment)
 - [ ] 3.128 100128 Baltimore Purge (Action)
-- [ ] 3.129 100129 Bamba (Action)
+- [x] 3.129 100129 Bamba (Action)
 - [ ] 3.130 100130 Bang Nakh
 - [ ] 3.131 100131 Banishment (Political Action)
 - [ ] 3.132 100132 Banner of Neutrality (Reaction)
-- [ ] 3.133 100133 Banshee Ironwail (Equipment)
+- [x] 3.133 100133 Banshee Ironwail (Equipment)
 - [ ] 3.134 100134 Barrenness (Action)
 - [ ] 3.135 100135 The Barrens (Master)
 - [ ] 3.136 100136 Base Hunting Ground (Master)
 - [ ] 3.137 100137 Baseball Bat (Equipment)
 - [ ] 3.138 100138 Basilisk's Touch (Combat)
 - [ ] 3.139 100139 Bastard Sword (Equipment)
-- [ ] 3.140 100140 Bastille Opera House (Master)
+- [x] 3.140 100140 Bastille Opera House (Master)
 - [ ] 3.141 100141 Battle Frenzy (Master)
 - [ ] 3.142 100142 Bauble (Action)
-- [ ] 3.143 100143 Bay and Howl (Master)
+- [x] 3.143 100143 Bay and Howl (Master)
 - [ ] 3.144 100144 Bear-Baiting (Action Modifier)
 - [ ] 3.145 100145 Bear's Skin (Combat)
 - [ ] 3.146 100146 Beast Meld (Action Modifier)
@@ -186,52 +186,52 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.148 100148 Becoming of Ennoia (Event)
 - [ ] 3.149 100149 Behind You! (Combat)
 - [ ] 3.150 100150 Belonging Grants Protection (Action)
-- [ ] 3.151 100151 Benefit Performance (Political Action)
-- [ ] 3.152 100152 Beretta 9mm (Equipment)
+- [x] 3.151 100151 Benefit Performance (Political Action)
+- [x] 3.152 100152 Beretta 9mm (Equipment)
 - [ ] 3.153 100153 Bestial Vengeance (Combat)
-- [ ] 3.154 100154 Bestial Visage (Master)
+- [x] 3.154 100154 Bestial Visage (Master)
 - [ ] 3.155 100155 Bestow Vigor (Action)
 - [ ] 3.156 100156 Betrayer (Master)
 - [ ] 3.157 100157 Bewitching Oration (Action Modifier)
 - [ ] 3.158 100158 Beyond Reproach (Political Action)
 - [ ] 3.159 100159 Big Game (Action)
-- [ ] 3.160 100160 Bima (Ally)
+- [x] 3.160 100160 Bima (Ally)
 - [ ] 3.161 100161 Bind the Night-Walker (Reaction)
 - [ ] 3.162 100162 Biothaumaturgic Experiment (Action)
 - [ ] 3.163 100163 The Bitter and Sweet Story (Event)
 - [ ] 3.164 100164 The Black Beast (Combat)
 - [ ] 3.165 100165 Black Forest Base (Master)
-- [ ] 3.166 100166 Black Gloves (Equipment)
+- [x] 3.166 100166 Black Gloves (Equipment)
 - [ ] 3.167 100167 Black Hand Emissary (Action)
 - [ ] 3.168 100168 Black Hand Ritual (Action)
-- [ ] 3.169 100169 Black Metamorphosis (Action)
-- [ ] 3.170 100170 Black Spiral Buddy (Ally)
-- [ ] 3.171 100171 Black Sunrise (Reaction)
+- [x] 3.169 100169 Black Metamorphosis (Action)
+- [x] 3.170 100170 Black Spiral Buddy (Ally)
+- [x] 3.171 100171 Black Sunrise (Reaction)
 - [ ] 3.172 100172 The Black Throne (Master)
-- [ ] 3.173 100173 Blackmail (Action)
+- [x] 3.173 100173 Blackmail (Action)
 - [ ] 3.174 100174 Blade Clot (Action Modifier/Combat)
 - [ ] 3.175 100175 Blade of Bellona (Equipment)
-- [ ] 3.176 100176 Blade of Enoch (Equipment)
-- [ ] 3.177 100177 Blanket of Night (Action Modifier)
+- [x] 3.176 100176 Blade of Enoch (Equipment)
+- [x] 3.177 100177 Blanket of Night (Action Modifier)
 - [ ] 3.178 100178 Bleeding the Vine (Master)
 - [ ] 3.179 100179 Blessed Audience (Action)
 - [ ] 3.180 100180 Blessed Blade (Combat)
-- [ ] 3.181 100181 Blessed Resilience (Master)
+- [x] 3.181 100181 Blessed Resilience (Master)
 - [ ] 3.182 100182 Blessing of Chaos (Action)
 - [ ] 3.183 100183 Blessing of Durga Syn (Combat)
 - [ ] 3.184 100184 Blessing of the Beast (Master)
 - [ ] 3.185 100185 Blessing of the Name (Action)
-- [ ] 3.186 100186 Blessings of the Loa (Master)
+- [x] 3.186 100186 Blessings of the Loa (Master)
 - [ ] 3.187 100187 Blight (Combat)
-- [ ] 3.188 100188 Blind Spot (Master)
+- [x] 3.188 100188 Blind Spot (Master)
 - [ ] 3.189 100189 Bliss (Combat/Reaction)
 - [ ] 3.190 100190 Blissful Agony (Combat)
-- [ ] 3.191 100191 Blithe Acceptance (Action)
+- [x] 3.191 100191 Blithe Acceptance (Action)
 - [ ] 3.192 100192 Blood Agony (Combat)
-- [ ] 3.193 100193 Blood Awakening (Action Modifier/Reaction)
-- [ ] 3.194 100194 Blood Bond (Action)
+- [x] 3.193 100193 Blood Awakening (Action Modifier/Reaction)
+- [x] 3.194 100194 Blood Bond (Action)
 - [ ] 3.195 100195 Blood Brother Ambush (Action Modifier)
-- [ ] 3.196 100196 Blood Buff (Master)
+- [x] 3.196 100196 Blood Buff (Master)
 - [ ] 3.197 100197 Blood Clots (Action)
 - [ ] 3.198 100198 Blood Cult Awareness Network (Event)
 - [ ] 3.199 100199 Blood Doll (Master)
@@ -241,25 +241,25 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.203 100203 Blood of Acid (Combat)
 - [ ] 3.204 100204 Blood of Sandman (Action)
 - [ ] 3.205 100205 Blood of the Cobra (Combat)
-- [ ] 3.206 100206 Blood of the Sabbat (Action)
-- [ ] 3.207 100207 Blood Puppy (Master)
+- [x] 3.206 100206 Blood of the Sabbat (Action)
+- [x] 3.207 100207 Blood Puppy (Master)
 - [ ] 3.208 100208 Blood Rage (Combat)
-- [ ] 3.209 100209 Blood Shield (Equipment)
+- [x] 3.209 100209 Blood Shield (Equipment)
 - [ ] 3.210 100210 Blood Siege (Political Action)
 - [ ] 3.211 100211 Blood Sweat (Combat)
 - [ ] 3.212 100212 Blood Tears of Kephran (Equipment)
 - [ ] 3.213 100213 Blood Tempering (Action)
 - [ ] 3.214 100214 Blood to Water (Combat)
 - [ ] 3.215 100215 Blood Trade (Event)
-- [ ] 3.216 100216 Blood Turnip (Master)
+- [x] 3.216 100216 Blood Turnip (Master)
 - [ ] 3.217 100217 Blood Weakens (Event)
-- [ ] 3.218 100218 Bloodbath (Action)
+- [x] 3.218 100218 Bloodbath (Action)
 - [ ] 3.219 100219 Bloodform (Combat)
-- [ ] 3.220 100220 Blooding (Action)
+- [x] 3.220 100220 Blooding (Action)
 - [ ] 3.221 100221 Blooding by the Code (Master)
 - [ ] 3.222 100222 Bloodlust (Action)
 - [ ] 3.223 100223 Bloodstone (Equipment)
-- [ ] 3.224 100224 Bloodstorm of Chorazin (Reaction)
+- [x] 3.224 100224 Bloodstorm of Chorazin (Reaction)
 - [ ] 3.225 100225 Bloodwork (Action)
 - [ ] 3.226 100226 Blow Torch (Equipment)
 - [ ] 3.227 100227 Blur (Combat)
@@ -268,7 +268,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.230 100230 Body Flare (Combat)
 - [ ] 3.231 100231 Body of Sun (Combat)
 - [ ] 3.232 100232 Bollix (Combat)
-- [ ] 3.233 100233 Bomb (Equipment)
+- [x] 3.233 100233 Bomb (Equipment)
 - [ ] 3.234 100234 Bond (Action)
 - [ ] 3.235 100235 Bond with the Mountain (Combat)
 - [ ] 3.236 100236 Bonding (Action Modifier)
@@ -284,16 +284,16 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.246 100246 Brass Knuckles (Equipment)
 - [ ] 3.247 100247 Bravo (Master)
 - [ ] 3.248 100248 Break the Code (Event)
-- [ ] 3.249 100249 Breath of Thanatos (Action Modifier/Combat)
-- [ ] 3.250 100250 Breath of the Dragon (Combat)
+- [x] 3.249 100249 Breath of Thanatos (Action Modifier/Combat)
+- [x] 3.250 100250 Breath of the Dragon (Combat)
 - [ ] 3.251 100251 Bribes (Action Modifier)
-- [ ] 3.252 100252 Brick by Brick (Combat)
+- [x] 3.252 100252 Brick by Brick (Combat)
 - [ ] 3.253 100253 Brick Laying (Action)
-- [ ] 3.254 100254 Brigitte Gebauer (Ally)
+- [x] 3.254 100254 Brigitte Gebauer (Ally)
 - [ ] 3.255 100255 Brinksmanship (Political Action)
 - [ ] 3.256 100256 Brother in Arms (Action)
 - [ ] 3.257 100257 Brother's Blood (Combat)
-- [ ] 3.258 100258 Brothers Grimm (Master)
+- [x] 3.258 100258 Brothers Grimm (Master)
 - [ ] 3.259 100259 The Bruisers (Ally)
 - [ ] 3.260 100260 Brujah Debate (Master)
 - [ ] 3.261 100261 Brujah Frenzy (Master)
@@ -302,7 +302,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.264 100264 Brute Force (Combat)
 - [ ] 3.265 100265 Bujo (Action)
 - [ ] 3.266 100266 Bum's Rush (Action)
-- [ ] 3.267 100267 Bundi (Equipment)
+- [x] 3.267 100267 Bundi (Equipment)
 - [ ] 3.268 100268 Burden the Mind (Master)
 - [ ] 3.269 100269 Bureaucratic Overload (Master)
 - [ ] 3.270 100270 Burning Touch (Action Modifier/Combat)
@@ -311,18 +311,18 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.273 100273 Burst of Sunlight (Combat)
 - [ ] 3.274 100274 Business Pressure (Action Modifier)
 - [ ] 3.275 100275 Cadet (Master)
-- [ ] 3.276 100276 Caiaphas Smith (Ally)
-- [ ] 3.277 100277 Cairo Int'l Airport (Master)
-- [ ] 3.278 100278 The Call (Action)
-- [ ] 3.279 100279 Call of the Hungry Dead (Action Modifier)
+- [x] 3.276 100276 Caiaphas Smith (Ally)
+- [x] 3.277 100277 Cairo Int'l Airport (Master)
+- [x] 3.278 100278 The Call (Action)
+- [x] 3.279 100279 Call of the Hungry Dead (Action Modifier)
 - [ ] 3.280 100280 Call the Great Beast (Action)
-- [ ] 3.281 100281 Call the Lamprey (Combat)
+- [x] 3.281 100281 Call the Lamprey (Combat)
 - [ ] 3.282 100282 Call the Wild Hunt (Combat)
 - [ ] 3.283 100283 Camaraderie (Reaction)
 - [ ] 3.284 100284 Camarilla Exemplary (Political Action)
 - [ ] 3.285 100285 Camarilla Threat (Political Action)
-- [ ] 3.286 100286 Camarilla Vitae Slave (Retainer)
-- [ ] 3.287 100287 Camera Phone (Equipment)
+- [x] 3.286 100286 Camarilla Vitae Slave (Retainer)
+- [x] 3.287 100287 Camera Phone (Equipment)
 - [ ] 3.288 100288 Campground Hunting Ground (Master)
 - [ ] 3.289 100289 Can't Take it with You (Political Action)
 - [ ] 3.290 100290 Canine Horde (Combat)
@@ -334,14 +334,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.296 100296 Cardinal Sin: Insubordination (Reaction)
 - [ ] 3.297 100297 Carfax Abbey (Master)
 - [ ] 3.298 100298 Carlton Van Wyk (Ally)
-- [ ] 3.299 100299 Carnivale (Master)
+- [x] 3.299 100299 Carnivale (Master)
 - [ ] 3.300 100300 Carrion Coffin (Action)
 - [ ] 3.301 100301 Carrion Crows (Combat)
-- [ ] 3.302 100302 Carthage Remembered (Master)
+- [x] 3.302 100302 Carthage Remembered (Master)
 - [ ] 3.303 100303 Carver's Meat Packing and Storage (Master)
 - [ ] 3.304 100304 Caseless Rounds (Combat)
-- [ ] 3.305 100305 Cat Burglary (Action)
-- [ ] 3.306 100306 Catacombs (Equipment)
+- [x] 3.305 100305 Cat Burglary (Action)
+- [x] 3.306 100306 Catacombs (Equipment)
 - [ ] 3.307 100307 Catatonic Fear (Combat)
 - [ ] 3.308 100308 Cats' Guidance (Reaction)
 - [ ] 3.309 100309 Cauldron of Blood (Combat)
@@ -349,19 +349,19 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.311 100311 Cave of Apples (Master)
 - [ ] 3.312 100312 Celerity (Master)
 - [ ] 3.313 100313 Celestial Harmony (Action)
-- [ ] 3.314 100314 Census Taker (Master)
+- [x] 3.314 100314 Census Taker (Master)
 - [ ] 3.315 100315 Centralized Background Check (Master)
 - [ ] 3.316 100316 Chain of Command (Action)
 - [ ] 3.317 100317 Chainsaw (Equipment)
 - [ ] 3.318 100318 Chair of Hades (Action)
-- [ ] 3.319 100319 Chalice of Kinship (Equipment)
+- [x] 3.319 100319 Chalice of Kinship (Equipment)
 - [ ] 3.320 100320 Chameleon (Action)
 - [ ] 3.321 100321 Chameleon's Colors (Combat)
 - [ ] 3.322 100322 Champion ()
 - [ ] 3.323 100323 Change of Target (Action Modifier)
-- [ ] 3.324 100324 Changeling (Action Modifier)
+- [x] 3.324 100324 Changeling (Action Modifier)
 - [ ] 3.325 100325 Changeling Skin Mask (Equipment)
-- [ ] 3.326 100326 Chanjelin Ward (Master)
+- [x] 3.326 100326 Chanjelin Ward (Master)
 - [ ] 3.327 100327 Channel 10 (Master)
 - [ ] 3.328 100328 Channeling the Beast (Combat)
 - [ ] 3.329 100329 Chantry (Master)
@@ -379,14 +379,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.341 100341 Chill of Oblivion (Action)
 - [ ] 3.342 100342 Chimerstry (Master)
 - [ ] 3.343 100343 Chiram's Hold (Combat)
-- [ ] 3.344 100344 Chiropteran Marauder (Combat)
+- [x] 3.344 100344 Chiropteran Marauder (Combat)
 - [ ] 3.345 100345 Choir (Action)
 - [ ] 3.346 100346 Chronicle of the Lost Tribe (Action)
-- [ ] 3.347 100347 Church of the Order of St. Blaise (Master)
+- [x] 3.347 100347 Church of the Order of St. Blaise (Master)
 - [ ] 3.348 100348 The Church of Vindicated Faith (Master)
-- [ ] 3.349 100349 Circle (Combat)
-- [ ] 3.350 100350 Circumspect Revelation (Action Modifier)
-- [ ] 3.351 100351 City Gangrel Connections (Master)
+- [x] 3.349 100349 Circle (Combat)
+- [x] 3.350 100350 Circumspect Revelation (Action Modifier)
+- [x] 3.351 100351 City Gangrel Connections (Master)
 - [ ] 3.352 100352 Claiming the Body (Action Modifier)
 - [ ] 3.353 100353 Clan Impersonation (Action)
 - [ ] 3.354 100354 Clan Loyalty (Action Modifier)
@@ -403,33 +403,33 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.365 100365 Clotho's Gift (Action)
 - [ ] 3.366 100366 Club Illusion (Master)
 - [ ] 3.367 100367 Club Zombie (Master)
-- [ ] 3.368 100368 Coagulate Blood (Combat)
+- [x] 3.368 100368 Coagulate Blood (Combat)
 - [ ] 3.369 100369 Coagulated Entity (Action)
-- [ ] 3.370 100370 Cobra Fangs (Combat)
-- [ ] 3.371 100371 Code of Milan Suspended (Political Action)
-- [ ] 3.372 100372 Code of Samiel (Master)
-- [ ] 3.373 100373 Codex of the Damned (Equipment)
+- [x] 3.370 100370 Cobra Fangs (Combat)
+- [x] 3.371 100371 Code of Milan Suspended (Political Action)
+- [x] 3.372 100372 Code of Samiel (Master)
+- [x] 3.373 100373 Codex of the Damned (Equipment)
 - [ ] 3.374 100374 Codex of the Edenic Groundskeepers (Equipment)
 - [ ] 3.375 100375 Cold Amber's Hold (Action)
-- [ ] 3.376 100376 Cold Aura (Combat)
-- [ ] 3.377 100377 Collapse the Arches (Combat)
-- [ ] 3.378 100378 Coma (Combat)
+- [x] 3.376 100376 Cold Aura (Combat)
+- [x] 3.377 100377 Collapse the Arches (Combat)
+- [x] 3.378 100378 Coma (Combat)
 - [ ] 3.379 100379 Combat Shotgun (Equipment)
-- [ ] 3.380 100380 Command (Action Modifier)
-- [ ] 3.381 100381 Command of the Beast (Action Modifier)
+- [x] 3.380 100380 Command (Action Modifier)
+- [x] 3.381 100381 Command of the Beast (Action Modifier)
 - [ ] 3.382 100382 Command of the Harpies (Political Action)
-- [ ] 3.383 100383 Command Performance (Master)
+- [x] 3.383 100383 Command Performance (Master)
 - [ ] 3.384 100384 Command the Legion (Action)
 - [ ] 3.385 100385 Communal Haven: Cathedral (Master)
-- [ ] 3.386 100386 Communal Haven: Temple (Master)
+- [x] 3.386 100386 Communal Haven: Temple (Master)
 - [ ] 3.387 100387 Community Justice (Action)
 - [ ] 3.388 100388 Compel the Spirit (Action)
 - [ ] 3.389 100389 Compress (Combat)
 - [ ] 3.390 100390 Computer Hacking (Action)
 - [ ] 3.391 100391 Conceal (Action)
 - [ ] 3.392 100392 Concealed Weapon (Combat)
-- [ ] 3.393 100393 Concert Tour (Action)
-- [ ] 3.394 100394 Concoction of Vitality (Equipment)
+- [x] 3.393 100393 Concert Tour (Action)
+- [x] 3.394 100394 Concoction of Vitality (Equipment)
 - [ ] 3.395 100395 Concordance (Action)
 - [ ] 3.396 100396 Condemn the Sins of the Father (Action)
 - [ ] 3.397 100397 Condemnation: Betrayed (Action)
@@ -437,10 +437,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.399 100399 Condemnation: Languid (Action)
 - [ ] 3.400 100400 Condemnation: Mute (Action)
 - [ ] 3.401 100401 Conditioning (Action Modifier)
-- [ ] 3.402 100402 Conductor (Master)
+- [x] 3.402 100402 Conductor (Master)
 - [ ] 3.403 100403 Conflagration (Combat)
 - [ ] 3.404 100404 Conflict of Interests (Reaction)
-- [ ] 3.405 100405 Confusion (Action Modifier)
+- [x] 3.405 100405 Confusion (Action Modifier)
 - [ ] 3.406 100406 Confusion of the Eye (Reaction)
 - [ ] 3.407 100407 Conniver (Master)
 - [ ] 3.408 100408 Conquer the Beast (Combat)
@@ -456,25 +456,25 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.418 100418 Contagion (Action)
 - [ ] 3.419 100419 Contingency Planning (Master)
 - [ ] 3.420 100420 Contract (Master)
-- [ ] 3.421 100421 Convergence (Master)
-- [ ] 3.422 100422 Cooler (Equipment)
+- [x] 3.421 100421 Convergence (Master)
+- [x] 3.422 100422 Cooler (Equipment)
 - [ ] 3.423 100423 Coordinate Attacks (Combat)
-- [ ] 3.424 100424 Coroner's Contact (Master)
-- [ ] 3.425 100425 Corporal Reservoir (Master)
+- [x] 3.424 100424 Coroner's Contact (Master)
+- [x] 3.425 100425 Corporal Reservoir (Master)
 - [ ] 3.426 100426 Corporate Hunting Ground (Master)
-- [ ] 3.427 100427 Corpse Balloon (Retainer)
+- [x] 3.427 100427 Corpse Balloon (Retainer)
 - [ ] 3.428 100428 Corpse Minion (Retainer)
-- [ ] 3.429 100429 Corrupt Construction (Ally)
+- [x] 3.429 100429 Corrupt Construction (Ally)
 - [ ] 3.430 100430 Corruption (Action)
 - [ ] 3.431 100431 Corruption's Purge (Political Action)
 - [ ] 3.432 100432 Coterie Tactics (Reaction)
-- [ ] 3.433 100433 Council of Seraphim (Action Modifier)
-- [ ] 3.434 100434 Courier (Ally)
+- [x] 3.433 100433 Council of Seraphim (Action Modifier)
+- [x] 3.434 100434 Courier (Ally)
 - [ ] 3.435 100435 The Coven (Master)
 - [ ] 3.436 100436 Covenant of Blood (Action)
-- [ ] 3.437 100437 Covincraft (Reaction)
+- [x] 3.437 100437 Covincraft (Reaction)
 - [ ] 3.438 100438 Cracking the Wall (Master)
-- [ ] 3.439 100439 Crawling Chamber (Combat)
+- [x] 3.439 100439 Crawling Chamber (Combat)
 - [ ] 3.440 100440 Create Gargoyle (Action)
 - [ ] 3.441 100441 Creation Rites (Action)
 - [ ] 3.442 100442 Creep Show (Master)
@@ -483,11 +483,11 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.445 100445 Crematorium (Master)
 - [ ] 3.446 100446 CrimethInc. (Action Modifier)
 - [ ] 3.447 100447 Crimson Fury (Combat/Reaction)
-- [ ] 3.448 100448 The Crimson Sentinel (Equipment)
-- [ ] 3.449 100449 The Crocodile Temple (Master)
-- [ ] 3.450 100450 Crocodile's Tongue (Action Modifier)
+- [x] 3.448 100448 The Crimson Sentinel (Equipment)
+- [x] 3.449 100449 The Crocodile Temple (Master)
+- [x] 3.450 100450 Crocodile's Tongue (Action Modifier)
 - [ ] 3.451 100451 Crusade: Amsterdam (Political Action)
-- [ ] 3.452 100452 Crusade: Aragon (Political Action)
+- [x] 3.452 100452 Crusade: Aragon (Political Action)
 - [ ] 3.453 100453 Crusade: Atlanta (Political Action)
 - [ ] 3.454 100454 Crusade: Barcelona (Political Action)
 - [ ] 3.455 100455 Crusade: Berlin (Political Action)
@@ -515,40 +515,40 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.477 100477 Cryptic Mission (Action)
 - [ ] 3.478 100478 Cryptic Rider (Action Modifier)
 - [ ] 3.479 100479 Cull the Herd (Action)
-- [ ] 3.480 100480 Cultivated Blood Shortage (Master)
+- [x] 3.480 100480 Cultivated Blood Shortage (Master)
 - [ ] 3.481 100481 Cunctator Motion (Political Action)
 - [ ] 3.482 100482 Curmudgeon (Master)
-- [ ] 3.483 100483 Curse of Nitocris (Master)
-- [ ] 3.484 100484 D'habi Revenant (Retainer)
+- [x] 3.483 100483 Curse of Nitocris (Master)
+- [x] 3.484 100484 D'habi Revenant (Retainer)
 - [ ] 3.485 100485 Dabbler (Master)
 - [ ] 3.486 100486 Daemonic Possession (Action)
-- [ ] 3.487 100487 Dagger (Equipment)
-- [ ] 3.488 100488 Dagon's Call (Combat)
-- [ ] 3.489 100489 Dam the Heart's River (Combat)
+- [x] 3.487 100487 Dagger (Equipment)
+- [x] 3.488 100488 Dagon's Call (Combat)
+- [x] 3.489 100489 Dam the Heart's River (Combat)
 - [ ] 3.490 100490 The Damned (Master)
-- [ ] 3.491 100491 Danse Macabre (Master)
+- [x] 3.491 100491 Danse Macabre (Master)
 - [ ] 3.492 100492 Daring the Dawn (Action Modifier)
 - [ ] 3.493 100493 Dark Influences (Master)
 - [ ] 3.494 100494 Dark Mirror of the Mind (Action)
 - [ ] 3.495 100495 Dark Steel (Combat)
-- [ ] 3.496 100496 Darkling Trickery (Combat)
+- [x] 3.496 100496 Darkling Trickery (Combat)
 - [ ] 3.497 100497 Darkness Within (Combat)
-- [ ] 3.498 100498 Darksight (Reaction)
-- [ ] 3.499 100499 Dartmoor, England (Equipment)
-- [ ] 3.500 100500 Dauntain Black Magician (Ally)
+- [x] 3.498 100498 Darksight (Reaction)
+- [x] 3.499 100499 Dartmoor, England (Equipment)
+- [x] 3.500 100500 Dauntain Black Magician (Ally)
 - [ ] 3.501 100501 Dawn Operation (Action Modifier)
-- [ ] 3.502 100502 Day Operation (Action Modifier)
-- [ ] 3.503 100503 Dead Hand (Combat)
+- [x] 3.502 100502 Day Operation (Action Modifier)
+- [x] 3.503 100503 Dead Hand (Combat)
 - [ ] 3.504 100504 Dead-End Alley (Combat)
-- [ ] 3.505 100505 The Deadliest Sin (Reaction)
+- [x] 3.505 100505 The Deadliest Sin (Reaction)
 - [ ] 3.506 100506 Deal with the Devil (Master)
 - [ ] 3.507 100507 The Death of My Conscience (Combat)
-- [ ] 3.508 100508 Death of the Drum (Combat)
+- [x] 3.508 100508 Death of the Drum (Combat)
 - [ ] 3.509 100509 Death Pact (Action)
 - [ ] 3.510 100510 Death Seeker (Combat)
 - [ ] 3.511 100511 Decapitate (Combat)
 - [ ] 3.512 100512 Decompose (Action)
-- [ ] 3.513 100513 Deed the Heart's Desire (Action Modifier)
+- [x] 3.513 100513 Deed the Heart's Desire (Action Modifier)
 - [ ] 3.514 100514 Deep Cover Agent (Action)
 - [ ] 3.515 100515 Deep Song (Action)
 - [ ] 3.516 100516 Deer Rifle (Equipment)
@@ -557,9 +557,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.519 100519 Delaying Tactics (Reaction)
 - [ ] 3.520 100520 Delivery Truck (Equipment)
 - [ ] 3.521 100521 Dementation (Master)
-- [ ] 3.522 100522 Demonstration (Master)
+- [x] 3.522 100522 Demonstration (Master)
 - [ ] 3.523 100523 Denial of Aphrodite's Favor (Combat/Reaction)
-- [ ] 3.524 100524 Deny (Action Modifier/Combat)
+- [x] 3.524 100524 Deny (Action Modifier/Combat)
 - [ ] 3.525 100525 Deploy the Hand (Political Action)
 - [ ] 3.526 100526 Depravity (Master)
 - [ ] 3.527 100527 Derange (Action)
@@ -567,28 +567,28 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.529 100529 Desert Eagle (Equipment)
 - [ ] 3.530 100530 Despiral (Action)
 - [ ] 3.531 100531 Destructive Secrets (Action)
-- [ ] 3.532 100532 Detect Authority (Reaction)
+- [x] 3.532 100532 Detect Authority (Reaction)
 - [ ] 3.533 100533 Detection (Master)
 - [ ] 3.534 100534 Determine (Reaction)
 - [ ] 3.535 100535 Development (Master)
-- [ ] 3.536 100536 Deviki Prasanta (Ally)
-- [ ] 3.537 100537 Devil-Channel: Back (Combat)
-- [ ] 3.538 100538 Devil-Channel: Feet (Combat)
-- [ ] 3.539 100539 Devil-Channel: Hands (Combat)
+- [x] 3.536 100536 Deviki Prasanta (Ally)
+- [x] 3.537 100537 Devil-Channel: Back (Combat)
+- [x] 3.538 100538 Devil-Channel: Feet (Combat)
+- [x] 3.539 100539 Devil-Channel: Hands (Combat)
 - [ ] 3.540 100540 Devil-Channel: Throat (Action Modifier)
 - [ ] 3.541 100541 Día de los Muertos (Master)
 - [ ] 3.542 100542 Diabolic Lure (Reaction)
 - [ ] 3.543 100543 The Diamond Thunderbolt (Master)
 - [ ] 3.544 100544 Din of the Damned (Action Modifier)
 - [ ] 3.545 100545 Direct Intervention (Master)
-- [ ] 3.546 100546 Dirty Contract (Master)
-- [ ] 3.547 100547 Dirty Little Secrets (Action Modifier)
-- [ ] 3.548 100548 Dis Pater (Master)
+- [x] 3.546 100546 Dirty Contract (Master)
+- [x] 3.547 100547 Dirty Little Secrets (Action Modifier)
+- [x] 3.548 100548 Dis Pater (Master)
 - [ ] 3.549 100549 Disarm (Combat)
 - [ ] 3.550 100550 Disarming Presence (Action Modifier)
 - [ ] 3.551 100551 Discern ()
-- [ ] 3.552 100552 Disciple of Lazarus (Action)
-- [ ] 3.553 100553 Disease (Combat)
+- [x] 3.552 100552 Disciple of Lazarus (Action)
+- [x] 3.553 100553 Disease (Combat)
 - [ ] 3.554 100554 Disengage (Combat)
 - [ ] 3.555 100555 Disguised Weapon (Combat)
 - [ ] 3.556 100556 Dismemberment of Osiris (Action)
@@ -600,21 +600,21 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.562 100562 Dive into Madness (Action)
 - [ ] 3.563 100563 Diversion (Combat)
 - [ ] 3.564 100564 Diversity (Political Action)
-- [ ] 3.565 100565 Divine Image (Action Modifier)
+- [x] 3.565 100565 Divine Image (Action Modifier)
 - [ ] 3.566 100566 Divine Sign (Action)
 - [ ] 3.567 100567 Dodge (Combat)
 - [ ] 3.568 100568 Dog Pack (Retainer)
 - [ ] 3.569 100569 Dogs of War (Political Action)
 - [ ] 3.570 100570 Domain Challenge (Political Action)
-- [ ] 3.571 100571 Domain of Evernight (Action Modifier)
+- [x] 3.571 100571 Domain of Evernight (Action Modifier)
 - [ ] 3.572 100572 Dominate (Master)
 - [ ] 3.573 100573 Dominate Kine (Action)
-- [ ] 3.574 100574 Dominion (Master)
+- [x] 3.574 100574 Dominion (Master)
 - [ ] 3.575 100575 Donate ()
 - [ ] 3.576 100576 Donnybrook (Combat)
 - [ ] 3.577 100577 Dr. Marisa Fletcher, CDC (Event)
 - [ ] 3.578 100578 Draba (Action/Reaction)
-- [ ] 3.579 100579 Draeven Softfoot (Ally)
+- [x] 3.579 100579 Draeven Softfoot (Ally)
 - [ ] 3.580 100580 Dragon's Breath Rounds (Combat)
 - [ ] 3.581 100581 Dragonbound (Event)
 - [ ] 3.582 100582 Drain Essence (Combat)
@@ -625,84 +625,84 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.587 100587 Dream World (Action)
 - [ ] 3.588 100588 Dreams of the Sphinx (Master)
 - [ ] 3.589 100589 Drink the Blood of Ahriman (Action)
-- [ ] 3.590 100590 Drop Point Network (Master)
+- [x] 3.590 100590 Drop Point Network (Master)
 - [ ] 3.591 100591 Drum of Xipe Totec (Equipment)
 - [ ] 3.592 100592 Dual Form (Action)
-- [ ] 3.593 100593 Duma Rafiki (Retainer)
+- [x] 3.593 100593 Duma Rafiki (Retainer)
 - [ ] 3.594 100594 Dummy Corporation (Master)
 - [ ] 3.595 100595 Dusk Work (Action Modifier)
-- [ ] 3.596 100596 Dust to Dust (Combat)
+- [x] 3.596 100596 Dust to Dust (Combat)
 - [ ] 3.597 100597 Dust Up (Combat)
 - [ ] 3.598 100598 Eagle's Sight (Reaction)
-- [ ] 3.599 100599 Ears of the Hare (Reaction)
+- [x] 3.599 100599 Ears of the Hare (Reaction)
 - [ ] 3.600 100600 Earth Control (Action Modifier)
 - [ ] 3.601 100601 Earth Meld (Combat)
 - [ ] 3.602 100602 Earth Swords (Combat)
 - [ ] 3.603 100603 Earth-Feeder (Action)
 - [ ] 3.604 100604 Earthshock (Combat)
 - [ ] 3.605 100605 Eat the Rich (Political Action)
-- [ ] 3.606 100606 Ebony Fox Hunt (Master)
-- [ ] 3.607 100607 Eccentric Billionaire (Ally)
+- [x] 3.606 100606 Ebony Fox Hunt (Master)
+- [x] 3.607 100607 Eccentric Billionaire (Ally)
 - [ ] 3.608 100608 Echo of Harmonies (Action Modifier)
 - [ ] 3.609 100609 Ecoterrorists (Master)
-- [ ] 3.610 100610 Ecstasy (Reaction)
+- [x] 3.610 100610 Ecstasy (Reaction)
 - [ ] 3.611 100611 Ecstatic Agony (Action)
 - [ ] 3.612 100612 Edge Explosion (Event)
 - [ ] 3.613 100613 Edge of the World (Action Modifier)
 - [ ] 3.614 100614 Edge Vitiation (Action)
-- [ ] 3.615 100615 Edged Illusion (Action)
+- [x] 3.615 100615 Edged Illusion (Action)
 - [ ] 3.616 100616 Effective Management (Master)
 - [ ] 3.617 100617 Elder Impersonation (Action Modifier)
 - [ ] 3.618 100618 Elder Intervention (Reaction)
 - [ ] 3.619 100619 Elder Kindred Network (Reaction)
 - [ ] 3.620 100620 Elder Library (Master)
 - [ ] 3.621 100621 Elder Michaelis's Hold (Reaction)
-- [ ] 3.622 100622 The Eldest Are Kholo (Action Modifier/Reaction)
+- [x] 3.622 100622 The Eldest Are Kholo (Action Modifier/Reaction)
 - [ ] 3.623 100623 The Eldest Command Undeath (Political Action)
 - [ ] 3.624 100624 Eldritch Glimmer (Combat)
 - [ ] 3.625 100625 Elemental Stoicism (Action/Combat)
-- [ ] 3.626 100626 Elephant Guardian (Retainer)
-- [ ] 3.627 100627 Elixir of Distillation (Equipment)
+- [x] 3.626 100626 Elephant Guardian (Retainer)
+- [x] 3.627 100627 Elixir of Distillation (Equipment)
 - [ ] 3.628 100628 Eluding the Arms of Morpheus (Reaction)
 - [ ] 3.629 100629 Elysian Fields (Master)
 - [ ] 3.630 100630 Elysium: Sforzesco Castle (Master)
 - [ ] 3.631 100631 Elysium: The Arboretum (Master)
 - [ ] 3.632 100632 Elysium: The Palace of Versailles (Master)
 - [ ] 3.633 100633 The Embrace (Action)
-- [ ] 3.634 100634 Emerald Legionnaire (Ally)
+- [x] 3.634 100634 Emerald Legionnaire (Ally)
 - [ ] 3.635 100635 Emergency Powers (Action)
 - [ ] 3.636 100636 Emergency Preparations (Master)
 - [ ] 3.637 100637 Emergency Rations (Action)
 - [ ] 3.638 100638 Emissary (Action Modifier)
-- [ ] 3.639 100639 Empowering the Puppet King (Action Modifier)
+- [x] 3.639 100639 Empowering the Puppet King (Action Modifier)
 - [ ] 3.640 100640 Enchant Kindred (Action)
-- [ ] 3.641 100641 Enchanted Marionette (Equipment)
-- [ ] 3.642 100642 Enforcer (Action)
-- [ ] 3.643 100643 Engling Fury (Action)
+- [x] 3.641 100641 Enchanted Marionette (Equipment)
+- [x] 3.642 100642 Enforcer (Action)
+- [x] 3.643 100643 Engling Fury (Action)
 - [ ] 3.644 100644 Enhanced Senses (Reaction)
 - [ ] 3.645 100645 Enkil Cog (Action Modifier)
 - [ ] 3.646 100646 Ennoia's Theater (Master)
 - [ ] 3.647 100647 Enrage (Action)
 - [ ] 3.648 100648 Ensconced (Action/Reaction)
-- [ ] 3.649 100649 Ensemble (Action Modifier)
+- [x] 3.649 100649 Ensemble (Action Modifier)
 - [ ] 3.650 100650 Enticement (Action)
-- [ ] 3.651 100651 Entombment (Combat)
+- [x] 3.651 100651 Entombment (Combat)
 - [ ] 3.652 100652 Entrancement (Action)
 - [ ] 3.653 100653 Entrenching (Action)
-- [ ] 3.654 100654 Ephor (Master)
+- [x] 3.654 100654 Ephor (Master)
 - [ ] 3.655 100655 Epiphany (Action)
 - [ ] 3.656 100656 The Erciyes Fragments (Master)
-- [ ] 3.657 100657 Erebus Mask (Equipment)
+- [x] 3.657 100657 Erebus Mask (Equipment)
 - [ ] 3.658 100658 Erosion (Action)
-- [ ] 3.659 100659 Eruption of Vitae (Combat)
+- [x] 3.659 100659 Eruption of Vitae (Combat)
 - [ ] 3.660 100660 Esbat (Action)
-- [ ] 3.661 100661 Escaped Mental Patient (Ally)
-- [ ] 3.662 100662 Esgrima (Master)
+- [x] 3.661 100661 Escaped Mental Patient (Ally)
+- [x] 3.662 100662 Esgrima (Master)
 - [ ] 3.663 100663 Esprit de Corps (Action)
 - [ ] 3.664 100664 Esteem (Action Modifier)
 - [ ] 3.665 100665 The Eternal Mask (Action)
 - [ ] 3.666 100666 Eternal Vigilance (Action)
-- [ ] 3.667 100667 The Eternals of Sirius (Master)
+- [x] 3.667 100667 The Eternals of Sirius (Master)
 - [ ] 3.668 100668 Evil Eye (Combat/Reaction)
 - [ ] 3.669 100669 Ex Nihilo (Action)
 - [ ] 3.670 100670 Excellent Thirst (Action Modifier)
@@ -712,41 +712,41 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.674 100674 Expiate (Combat)
 - [ ] 3.675 100675 Extortion (Reaction)
 - [ ] 3.676 100676 Extremis Boon (Master)
-- [ ] 3.677 100677 Exuding Blood (Combat)
+- [x] 3.677 100677 Exuding Blood (Combat)
 - [ ] 3.678 100678 Eye of Hazimel (Equipment)
 - [ ] 3.679 100679 Eye of Unforgiving Heaven (Combat)
 - [ ] 3.680 100680 Eyes of Argus (Reaction)
 - [ ] 3.681 100681 Eyes of Blades (Combat)
-- [ ] 3.682 100682 Eyes of Chaos (Action Modifier)
-- [ ] 3.683 100683 Eyes of the Beast (Reaction)
-- [ ] 3.684 100684 Eyes of the Dead (Reaction)
-- [ ] 3.685 100685 Eyes of the Night (Reaction)
-- [ ] 3.686 100686 Eyes of the Serpent (Action Modifier/Combat)
+- [x] 3.682 100682 Eyes of Chaos (Action Modifier)
+- [x] 3.683 100683 Eyes of the Beast (Reaction)
+- [x] 3.684 100684 Eyes of the Dead (Reaction)
+- [x] 3.685 100685 Eyes of the Night (Reaction)
+- [x] 3.686 100686 Eyes of the Serpent (Action Modifier/Combat)
 - [ ] 3.687 100687 Faceless Night (Action Modifier)
 - [ ] 3.688 100688 Fade from View (Combat)
-- [ ] 3.689 100689 Fae Contortion (Action Modifier/Combat)
-- [ ] 3.690 100690 Faerie Wards (Reaction)
-- [ ] 3.691 100691 Failsafe (Master)
+- [x] 3.689 100689 Fae Contortion (Action Modifier/Combat)
+- [x] 3.690 100690 Faerie Wards (Reaction)
+- [x] 3.691 100691 Failsafe (Master)
 - [ ] 3.692 100692 Faithful Servant (Retainer)
 - [ ] 3.693 100693 Fake Out (Combat)
-- [ ] 3.694 100694 Falcon's Eye (Reaction)
+- [x] 3.694 100694 Falcon's Eye (Reaction)
 - [ ] 3.695 100695 Fall of the Camarilla (Event)
 - [ ] 3.696 100696 Fall of the Sabbat (Event)
-- [ ] 3.697 100697 False Resonance (Action Modifier)
+- [x] 3.697 100697 False Resonance (Action Modifier)
 - [ ] 3.698 100698 Fame (Master)
 - [ ] 3.699 100699 Familial Bond (Reaction)
 - [ ] 3.700 100700 Fanfare for Elysium (Political Action)
 - [ ] 3.701 100701 Fantasy World (Action)
-- [ ] 3.702 100702 Far Fatuus (Combat)
+- [x] 3.702 100702 Far Fatuus (Combat)
 - [ ] 3.703 100703 Far Mastery (Action)
 - [ ] 3.704 100704 Fast Hands (Combat)
 - [ ] 3.705 100705 Fast Reaction (Reaction)
 - [ ] 3.706 100706 Fata Amria (Combat/Reaction)
-- [ ] 3.707 100707 Fata Morgana (Action Modifier)
+- [x] 3.707 100707 Fata Morgana (Action Modifier)
 - [ ] 3.708 100708 Fatuus Mastery (Action)
 - [ ] 3.709 100709 FBI Special Affairs Division (Event)
-- [ ] 3.710 100710 Fear of Mekhet (Master)
-- [ ] 3.711 100711 Fear of the Void Below (Combat)
+- [x] 3.710 100710 Fear of Mekhet (Master)
+- [x] 3.711 100711 Fear of the Void Below (Combat)
 - [ ] 3.712 100712 Fee Stake: Boston (Action)
 - [ ] 3.713 100713 Fee Stake: Corte (Action)
 - [ ] 3.714 100714 Fee Stake: Los Angeles (Action)
@@ -767,54 +767,54 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.729 100729 Fillip (Reaction)
 - [ ] 3.730 100730 Final Loosening (Reaction)
 - [ ] 3.731 100731 The Final Nights (Political Action)
-- [ ] 3.732 100732 Finding the Path (Political Action)
+- [x] 3.732 100732 Finding the Path (Political Action)
 - [ ] 3.733 100733 Fire Dance (Action)
 - [ ] 3.734 100734 Fire in the Blood (Combat)
 - [ ] 3.735 100735 Fire on the Mountain (Action)
 - [ ] 3.736 100736 Firebrand (Political Action)
 - [ ] 3.737 100737 First Tradition: The Masquerade (Political Action)
 - [ ] 3.738 100738 Fists of Death (Combat)
-- [ ] 3.739 100739 Flak Jacket (Equipment)
+- [x] 3.739 100739 Flak Jacket (Equipment)
 - [ ] 3.740 100740 Flames of Insurrection (Master)
-- [ ] 3.741 100741 Flames of the Netherworld (Combat)
+- [x] 3.741 100741 Flames of the Netherworld (Combat)
 - [ ] 3.742 100742 Flamethrower (Equipment)
 - [ ] 3.743 100743 Flaming Candle (Equipment)
 - [ ] 3.744 100744 Flash (Combat)
-- [ ] 3.745 100745 Flash Grenade (Equipment)
+- [x] 3.745 100745 Flash Grenade (Equipment)
 - [ ] 3.746 100746 Fleecing the Gaje (Action)
 - [ ] 3.747 100747 Fleetness (Action)
 - [ ] 3.748 100748 Flesh Bond (Combat)
 - [ ] 3.749 100749 Flesh of Marble (Combat)
-- [ ] 3.750 100750 Fleshcraft (Combat)
-- [ ] 3.751 100751 Flow Within the Mountain (Combat)
+- [x] 3.750 100750 Fleshcraft (Combat)
+- [x] 3.751 100751 Flow Within the Mountain (Combat)
 - [ ] 3.752 100752 Flurry of Action (Action)
 - [ ] 3.753 100753 Focus the Blood (Combat)
-- [ ] 3.754 100754 Foldable Machine Gun (Equipment)
-- [ ] 3.755 100755 Folderol (Reaction)
+- [x] 3.754 100754 Foldable Machine Gun (Equipment)
+- [x] 3.755 100755 Folderol (Reaction)
 - [ ] 3.756 100756 Follow the Alpha (Action Modifier)
 - [ ] 3.757 100757 Follow the Blood (Reaction)
 - [ ] 3.758 100758 Force of Personality (Action Modifier/Combat)
-- [ ] 3.759 100759 Force of Will (Action)
+- [x] 3.759 100759 Force of Will (Action)
 - [ ] 3.760 100760 Forced Awakening (Reaction)
-- [ ] 3.761 100761 Forced March (Action Modifier)
+- [x] 3.761 100761 Forced March (Action Modifier)
 - [ ] 3.762 100762 Forced Vigilance (Reaction)
 - [ ] 3.763 100763 Forearm Block (Combat)
 - [ ] 3.764 100764 Foresee ()
 - [ ] 3.765 100765 Foreshadowing Destruction (Action Modifier)
-- [ ] 3.766 100766 Forest of Shadows (Master)
+- [x] 3.766 100766 Forest of Shadows (Master)
 - [ ] 3.767 100767 Forger's Hammer (Action Modifier)
 - [ ] 3.768 100768 Forgery (Action)
 - [ ] 3.769 100769 Forgotten Labyrinth (Action Modifier)
 - [ ] 3.770 100770 Form of Corruption (Action)
 - [ ] 3.771 100771 Form of Mist (Combat)
 - [ ] 3.772 100772 Form of the Ghost (Combat)
-- [ ] 3.773 100773 Form of the Serpent (Action Modifier/Combat)
+- [x] 3.773 100773 Form of the Serpent (Action Modifier/Combat)
 - [ ] 3.774 100774 Fortitude (Master)
 - [ ] 3.775 100775 Fortschritt Library (Master)
 - [ ] 3.776 100776 Fortune Teller (Retainer)
 - [ ] 3.777 100777 Fortune Teller Shop (Master)
 - [ ] 3.778 100778 Foul Blood (Reaction)
-- [ ] 3.779 100779 Foundation Exhibit (Master)
+- [x] 3.779 100779 Foundation Exhibit (Master)
 - [ ] 3.780 100780 Founders of the Ebony Kingdom (Action)
 - [ ] 3.781 100781 The Fourth Cycle (Event)
 - [ ] 3.782 100782 Fourth Tradition: The Accounting (Action)
@@ -822,30 +822,30 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.784 100784 Fractured Armament (Combat)
 - [ ] 3.785 100785 Fragment of the Book of Nod (Master)
 - [ ] 3.786 100786 The Framing (Action)
-- [ ] 3.787 100787 Framing an Ancient Grudge (Master)
+- [x] 3.787 100787 Framing an Ancient Grudge (Master)
 - [ ] 3.788 100788 Freak Drive (Action Modifier)
 - [ ] 3.789 100789 Free Fight (Combat)
 - [ ] 3.790 100790 Free States Rant (Political Action)
 - [ ] 3.791 100791 Frenzy (Master)
-- [ ] 3.792 100792 Friend of Mine (Reaction)
+- [x] 3.792 100792 Friend of Mine (Reaction)
 - [ ] 3.793 100793 From a Sinking Ship (Master)
 - [ ] 3.794 100794 Frontal Assault (Master)
 - [ ] 3.795 100795 Frozen Object (Action)
 - [ ] 3.796 100796 Fueled by Heart's Blood (Event)
-- [ ] 3.797 100797 Funeral Wake (Reaction)
-- [ ] 3.798 100798 Galaric's Legacy (Master)
+- [x] 3.797 100797 Funeral Wake (Reaction)
+- [x] 3.798 100798 Galaric's Legacy (Master)
 - [ ] 3.799 100799 Gambit Accepted (Master)
 - [ ] 3.800 100800 Game of Malkav (Master)
 - [ ] 3.801 100801 Games of Instinct (Action)
-- [ ] 3.802 100802 Gang Tactics (Action Modifier)
-- [ ] 3.803 100803 Gang Territory (Master)
-- [ ] 3.804 100804 Gangrel Atavism (Master)
-- [ ] 3.805 100805 Gangrel Conspiracy (Master)
-- [ ] 3.806 100806 Gangrel Justicar (Political Action)
+- [x] 3.802 100802 Gang Tactics (Action Modifier)
+- [x] 3.803 100803 Gang Territory (Master)
+- [x] 3.804 100804 Gangrel Atavism (Master)
+- [x] 3.805 100805 Gangrel Conspiracy (Master)
+- [x] 3.806 100806 Gangrel Justicar (Political Action)
 - [ ] 3.807 100807 Gangrel Revel (Master)
-- [ ] 3.808 100808 Gargoyle Slave (Ally)
+- [x] 3.808 100808 Gargoyle Slave (Ally)
 - [ ] 3.809 100809 Garibaldi-Meucci Museum (Master)
-- [ ] 3.810 100810 Garrote (Equipment)
+- [x] 3.810 100810 Garrote (Equipment)
 - [ ] 3.811 100811 Gas-Powered Chainsaw (Equipment)
 - [ ] 3.812 100812 Gather (Action)
 - [ ] 3.813 100813 Gear Up (Action)
@@ -856,77 +856,77 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.818 100818 Ghoul Messenger (Retainer)
 - [ ] 3.819 100819 Ghoul Retainer (Retainer)
 - [ ] 3.820 100820 Ghouled (Action Modifier)
-- [ ] 3.821 100821 Ghouled Street Thug (Ally)
-- [ ] 3.822 100822 The Ghouls of Plaza Morería (Ally)
-- [ ] 3.823 100823 Gianna di Canneto (Ally)
+- [x] 3.821 100821 Ghouled Street Thug (Ally)
+- [x] 3.822 100822 The Ghouls of Plaza Morería (Ally)
+- [x] 3.823 100823 Gianna di Canneto (Ally)
 - [ ] 3.824 100824 Giant's Blood (Master)
 - [ ] 3.825 100825 Gift of Bellona (Action Modifier)
 - [ ] 3.826 100826 Gift of Experience (Master)
 - [ ] 3.827 100827 Gift of Proteus (Action)
 - [ ] 3.828 100828 Gift of Sleep (Action Modifier/Reaction)
-- [ ] 3.829 100829 Giovanni Acceptance (Political Action)
-- [ ] 3.830 100830 Giovanni Discrimination (Master)
-- [ ] 3.831 100831 Gird Minions (Master)
-- [ ] 3.832 100832 Giulia Giovanni Abruzzina (Ally)
-- [ ] 3.833 100833 Giuseppe, Gravedigger (Retainer)
+- [x] 3.829 100829 Giovanni Acceptance (Political Action)
+- [x] 3.830 100830 Giovanni Discrimination (Master)
+- [x] 3.831 100831 Gird Minions (Master)
+- [x] 3.832 100832 Giulia Giovanni Abruzzina (Ally)
+- [x] 3.833 100833 Giuseppe, Gravedigger (Retainer)
 - [ ] 3.834 100834 Glancing Blow (Combat)
 - [ ] 3.835 100835 Glare of Lies (Reaction)
 - [ ] 3.836 100836 Glaser Rounds (Combat)
-- [ ] 3.837 100837 Glass Walker Pact (Master)
+- [x] 3.837 100837 Glass Walker Pact (Master)
 - [ ] 3.838 100838 Gleam of Red Eyes (Combat)
-- [ ] 3.839 100839 Glutton (Master)
+- [x] 3.839 100839 Glutton (Master)
 - [ ] 3.840 100840 Go Anarch (Action)
 - [ ] 3.841 100841 Goblinism (Action)
 - [ ] 3.842 100842 Golconda: Inner Peace (Master)
-- [ ] 3.843 100843 Goodnight, Sweet Prince (Master)
+- [x] 3.843 100843 Goodnight, Sweet Prince (Master)
 - [ ] 3.844 100844 Goth Band (Ally)
 - [ ] 3.845 100845 Govern the Unaligned (Action)
 - [ ] 3.846 100846 Gramle (Action)
-- [ ] 3.847 100847 Gran Madre di Dio, Italy (Equipment)
+- [x] 3.847 100847 Gran Madre di Dio, Italy (Equipment)
 - [ ] 3.848 100848 Grand Temple of Set (Master)
 - [ ] 3.849 100849 The Grandest Trick (Action Modifier)
-- [ ] 3.850 100850 Grasp of the Python (Combat)
+- [x] 3.850 100850 Grasp of the Python (Combat)
 - [ ] 3.851 100851 Grasp the Ghostly (Action)
 - [ ] 3.852 100852 Graverobbing (Action)
-- [ ] 3.853 100853 Great Symposium (Master)
+- [x] 3.853 100853 Great Symposium (Master)
 - [ ] 3.854 100854 Greater Curse (Action)
 - [ ] 3.855 100855 Gregory Winter (Ally)
 - [ ] 3.856 100856 Gremlins (Action)
 - [ ] 3.857 100857 Grenade (Equipment)
-- [ ] 3.858 100858 Grey Thorne (Ally)
-- [ ] 3.859 100859 Groaning Corpse (Combat)
+- [x] 3.858 100858 Grey Thorne (Ally)
+- [x] 3.859 100859 Groaning Corpse (Combat)
 - [ ] 3.860 100860 Grooming the Protégé (Master)
 - [ ] 3.861 100861 Groundfighting (Combat)
 - [ ] 3.862 100862 Growing Fury (Combat)
 - [ ] 3.863 100863 Guard Dogs (Reaction)
 - [ ] 3.864 100864 Guard Duty (Action)
-- [ ] 3.865 100865 Guarded Rubrics (Equipment)
+- [x] 3.865 100865 Guarded Rubrics (Equipment)
 - [ ] 3.866 100866 Guardian Angel (Master)
-- [ ] 3.867 100867 Guardian Ghoul (Ally)
-- [ ] 3.868 100868 Guardian Vigil (Reaction)
+- [x] 3.867 100867 Guardian Ghoul (Ally)
+- [x] 3.868 100868 Guardian Vigil (Reaction)
 - [ ] 3.869 100869 Guide and Mentor (Master)
 - [ ] 3.870 100870 Guinea-Bissau Carnival (Master)
 - [ ] 3.871 100871 Gurchon Hall (Master)
 - [ ] 3.872 100872 Guru (Master)
-- [ ] 3.873 100873 The Guruhi Are the Land (Action Modifier)
+- [x] 3.873 100873 The Guruhi Are the Land (Action Modifier)
 - [ ] 3.874 100874 Guruhi Kholo (Action Modifier/Reaction)
 - [ ] 3.875 100875 Gypsies (Ally)
 - [ ] 3.876 100876 Hackerspace (Master)
-- [ ] 3.877 100877 Hag's Wrinkles (Action Modifier)
+- [x] 3.877 100877 Hag's Wrinkles (Action Modifier)
 - [ ] 3.878 100878 Hall of Hades' Court (Action Modifier/Reaction)
-- [ ] 3.879 100879 Hall of Mirrors (Combat)
-- [ ] 3.880 100880 Hand Contract (Master)
-- [ ] 3.881 100881 Hand Intervention (Political Action)
-- [ ] 3.882 100882 Hand of Conrad (Equipment)
+- [x] 3.879 100879 Hall of Mirrors (Combat)
+- [x] 3.880 100880 Hand Contract (Master)
+- [x] 3.881 100881 Hand Intervention (Political Action)
+- [x] 3.882 100882 Hand of Conrad (Equipment)
 - [ ] 3.883 100883 Hanging Fermata (Master)
 - [ ] 3.884 100884 Haqim's Law: Judgment (Master)
 - [ ] 3.885 100885 Haqim's Law: Leadership (Action)
 - [ ] 3.886 100886 Harass (Action)
-- [ ] 3.887 100887 Hard Case (Reaction)
+- [x] 3.887 100887 Hard Case (Reaction)
 - [ ] 3.888 100888 Harmony (Action)
 - [ ] 3.889 100889 Harvest Rites (Action)
-- [ ] 3.890 100890 Harzomatuili (Ally)
-- [ ] 3.891 100891 Hatch the Viper (Retainer)
+- [x] 3.890 100890 Harzomatuili (Ally)
+- [x] 3.891 100891 Hatch the Viper (Retainer)
 - [ ] 3.892 100892 Hatchling (Action)
 - [ ] 3.893 100893 Haunt (Action)
 - [ ] 3.894 100894 The Haunting (Action)
@@ -940,141 +940,141 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.902 100902 Heart of Darkness (Action)
 - [ ] 3.903 100903 Heart of Nizchetus (Equipment)
 - [ ] 3.904 100904 Heart of the City (Action)
-- [ ] 3.905 100905 Heart's Desire (Action Modifier)
+- [x] 3.905 100905 Heart's Desire (Action Modifier)
 - [ ] 3.906 100906 Heartblood of the Clan (Master)
 - [ ] 3.907 100907 Heaven's Gate (Combat)
-- [ ] 3.908 100908 Heidelberg Castle, Germany (Master)
+- [x] 3.908 100908 Heidelberg Castle, Germany (Master)
 - [ ] 3.909 100909 Helicopter (Equipment)
 - [ ] 3.910 100910 Hell-for-Leather (Combat)
-- [ ] 3.911 100911 Hellhound (Ally)
-- [ ] 3.912 100912 Herald of Topheth (Ally)
+- [x] 3.911 100911 Hellhound (Ally)
+- [x] 3.912 100912 Herald of Topheth (Ally)
 - [ ] 3.913 100913 Heroic Might (Action)
-- [ ] 3.914 100914 Hexaped (Ally)
-- [ ] 3.915 100915 Hexe (Combat)
+- [x] 3.914 100914 Hexaped (Ally)
+- [x] 3.915 100915 Hexe (Combat)
 - [ ] 3.916 100916 Hidden Lurker (Action Modifier)
 - [ ] 3.917 100917 Hidden Pathways (Action)
 - [ ] 3.918 100918 Hidden Strength (Combat)
 - [ ] 3.919 100919 Hide ()
-- [ ] 3.920 100920 Hide the Heart (Reaction)
+- [x] 3.920 100920 Hide the Heart (Reaction)
 - [ ] 3.921 100921 Hide the Mind (Action Modifier/Combat)
 - [ ] 3.922 100922 Hiding in the Open (Political Action)
-- [ ] 3.923 100923 Hierophant (Political Action)
+- [x] 3.923 100923 Hierophant (Political Action)
 - [ ] 3.924 100924 High Aye (Action Modifier)
 - [ ] 3.925 100925 High Ground (Combat)
-- [ ] 3.926 100926 High Museum of Art, Atlanta (Master)
+- [x] 3.926 100926 High Museum of Art, Atlanta (Master)
 - [ ] 3.927 100927 High Orun (Action Modifier/Reaction)
 - [ ] 3.928 100928 High Stakes (Political Action)
-- [ ] 3.929 100929 High Top (Ally)
+- [x] 3.929 100929 High Top (Ally)
 - [ ] 3.930 100930 Highway Haven: RV (Equipment)
 - [ ] 3.931 100931 Hive Mind (Action)
 - [ ] 3.932 100932 Homunculus (Retainer)
-- [ ] 3.933 100933 Honor the Elders (Political Action)
-- [ ] 3.934 100934 Horrid Form (Combat)
-- [ ] 3.935 100935 Horrid Reality (Combat)
+- [x] 3.933 100933 Honor the Elders (Political Action)
+- [x] 3.934 100934 Horrid Form (Combat)
+- [x] 3.935 100935 Horrid Reality (Combat)
 - [ ] 3.936 100936 Horrific Countenance (Action Modifier)
 - [ ] 3.937 100937 Horseshoes (Action)
 - [ ] 3.938 100938 Hospital Food (Master)
 - [ ] 3.939 100939 Hostile Takeover (Master)
-- [ ] 3.940 100940 Houngan (Master)
+- [x] 3.940 100940 Houngan (Master)
 - [ ] 3.941 100941 Hourglass of the Mind (Action)
-- [ ] 3.942 100942 House of Sorrow (Master)
-- [ ] 3.943 100943 Humanitas (Master)
+- [x] 3.942 100942 House of Sorrow (Master)
+- [x] 3.943 100943 Humanitas (Master)
 - [ ] 3.944 100944 Hunger Moon (Event)
 - [ ] 3.945 100945 The Hungry Coyote (Master)
 - [ ] 3.946 100946 The Hunt Club (Master)
-- [ ] 3.947 100947 I am Legion (Action Modifier)
-- [ ] 3.948 100948 Ignis Fatuus (Reaction)
-- [ ] 3.949 100949 Ignore the Searing Flames (Combat)
+- [x] 3.947 100947 I am Legion (Action Modifier)
+- [x] 3.948 100948 Ignis Fatuus (Reaction)
+- [x] 3.949 100949 Ignore the Searing Flames (Combat)
 - [ ] 3.950 100950 Igoli's Loyalty (Action Modifier)
-- [ ] 3.951 100951 Illegal Search and Seizure (Master)
+- [x] 3.951 100951 Illegal Search and Seizure (Master)
 - [ ] 3.952 100952 Illegalism (Action)
 - [ ] 3.953 100953 Illuminate ()
 - [ ] 3.954 100954 Illusions of the Kindred (Combat)
 - [ ] 3.955 100955 Illusory Resources (Action)
 - [ ] 3.956 100956 Ilomba (Retainer)
 - [ ] 3.957 100957 Immaculate Vitae (Reaction)
-- [ ] 3.958 100958 Immense Size (Combat)
+- [x] 3.958 100958 Immense Size (Combat)
 - [ ] 3.959 100959 Immortal Grapple (Combat)
 - [ ] 3.960 100960 Imperator (Political Action)
 - [ ] 3.961 100961 Imperial Decree (Action)
-- [ ] 3.962 100962 Imposing Phantasm (Combat)
+- [x] 3.962 100962 Imposing Phantasm (Combat)
 - [ ] 3.963 100963 Imprison (Combat)
-- [ ] 3.964 100964 Improvised Flamethrower (Equipment)
+- [x] 3.964 100964 Improvised Flamethrower (Equipment)
 - [ ] 3.965 100965 Improvised Tactics (Combat)
-- [ ] 3.966 100966 Impundulu (Ally)
+- [x] 3.966 100966 Impundulu (Ally)
 - [ ] 3.967 100967 In Memory of the Two Lands (Master)
 - [ ] 3.968 100968 Inbase Discotek, Frankfurt (Master)
 - [ ] 3.969 100969 Inceptor (Master)
 - [ ] 3.970 100970 Inconnu Tutelage (Event)
 - [ ] 3.971 100971 Increased Strength (Combat)
-- [ ] 3.972 100972 Incriminating Videotape (Equipment)
+- [x] 3.972 100972 Incriminating Videotape (Equipment)
 - [ ] 3.973 100973 Indomitability (Combat)
-- [ ] 3.974 100974 Inevitability of the Void (Action Modifier)
+- [x] 3.974 100974 Inevitability of the Void (Action Modifier)
 - [ ] 3.975 100975 Infamous Insurgent (Master)
-- [ ] 3.976 100976 Infamous Warlock (Master)
+- [x] 3.976 100976 Infamous Warlock (Master)
 - [ ] 3.977 100977 Infection (Combat)
 - [ ] 3.978 100978 Infernal Familiar (Retainer)
 - [ ] 3.979 100979 Infernal Pact (Master)
 - [ ] 3.980 100980 Infernal Pursuit (Combat)
-- [ ] 3.981 100981 Infernal Servitor (Ally)
+- [x] 3.981 100981 Infernal Servitor (Ally)
 - [ ] 3.982 100982 Inflict (Combat)
-- [ ] 3.983 100983 Informant (Ally)
+- [x] 3.983 100983 Informant (Ally)
 - [ ] 3.984 100984 Information Highway (Master)
-- [ ] 3.985 100985 Information Network (Master)
-- [ ] 3.986 100986 Inner Essence (Combat)
+- [x] 3.985 100985 Information Network (Master)
+- [x] 3.986 100986 Inner Essence (Combat)
 - [ ] 3.987 100987 Innocent Bystander (Action Modifier)
 - [ ] 3.988 100988 Inquisition (Action)
 - [ ] 3.989 100989 Inscription (Equipment)
 - [ ] 3.990 100990 Inside Dirt (Action)
 - [ ] 3.991 100991 Inspire ()
-- [ ] 3.992 100992 Inspire Greatness (Action Modifier)
+- [x] 3.992 100992 Inspire Greatness (Action Modifier)
 - [ ] 3.993 100993 Instability (Master)
-- [ ] 3.994 100994 Instantaneous Transformation (Action Modifier)
+- [x] 3.994 100994 Instantaneous Transformation (Action Modifier)
 - [ ] 3.995 100995 Instinctive Reaction (Reaction)
 - [ ] 3.996 100996 Institution Hunting Ground (Master)
-- [ ] 3.997 100997 Insurance Scam (Master)
+- [x] 3.997 100997 Insurance Scam (Master)
 - [ ] 3.998 100998 Internal Recursion (Reaction)
 - [ ] 3.999 100999 Intimidation (Action)
-- [ ] 3.1000 101000 Into the Fire (Master)
-- [ ] 3.1001 101001 Into Thin Air (Action Modifier)
-- [ ] 3.1002 101002 Inveraray, Scotland (Equipment)
+- [x] 3.1000 101000 Into the Fire (Master)
+- [x] 3.1001 101001 Into Thin Air (Action Modifier)
+- [x] 3.1002 101002 Inveraray, Scotland (Equipment)
 - [ ] 3.1003 101003 Investiture (Political Action)
-- [ ] 3.1004 101004 Invitation Accepted (Political Action)
-- [ ] 3.1005 101005 Invoke Poison Glands (Combat)
-- [ ] 3.1006 101006 Invoking the Beast (Combat)
+- [x] 3.1004 101004 Invitation Accepted (Political Action)
+- [x] 3.1005 101005 Invoke Poison Glands (Combat)
+- [x] 3.1006 101006 Invoking the Beast (Combat)
 - [ ] 3.1007 101007 IR Goggles (Equipment)
 - [ ] 3.1008 101008 Iron Glare (Action Modifier)
-- [ ] 3.1009 101009 Iron Heart (Reaction)
+- [x] 3.1009 101009 Iron Heart (Reaction)
 - [ ] 3.1010 101010 Irregular Protocol (Reaction)
 - [ ] 3.1011 101011 Ishtarri Kholo (Action Modifier/Reaction)
-- [ ] 3.1012 101012 Ishtarri Warlord (Master)
+- [x] 3.1012 101012 Ishtarri Warlord (Master)
 - [ ] 3.1013 101013 Island of Yiaros (Master)
 - [ ] 3.1014 101014 Ivory Bow (Equipment)
 - [ ] 3.1015 101015 J. S. Simmons, Esq. (Retainer)
 - [ ] 3.1016 101016 Jack of Both Sides (Action)
-- [ ] 3.1017 101017 Jackal (Retainer)
+- [x] 3.1017 101017 Jackal (Retainer)
 - [ ] 3.1018 101018 Jackie Therman (Retainer)
-- [ ] 3.1019 101019 Jake Washington (Master)
+- [x] 3.1019 101019 Jake Washington (Master)
 - [ ] 3.1020 101020 Jar of Skin Eaters (Equipment)
 - [ ] 3.1021 101021 Jar the Soul (Action)
 - [ ] 3.1022 101022 Jericho Founding (Political Action)
-- [ ] 3.1023 101023 The Jones (Combat)
-- [ ] 3.1024 101024 Joseph Pander (Master)
-- [ ] 3.1025 101025 Joumlon's Axe (Equipment)
-- [ ] 3.1026 101026 Journal of Hrorsh (Equipment)
+- [x] 3.1023 101023 The Jones (Combat)
+- [x] 3.1024 101024 Joseph Pander (Master)
+- [x] 3.1025 101025 Joumlon's Axe (Equipment)
+- [x] 3.1026 101026 Journal of Hrorsh (Equipment)
 - [ ] 3.1027 101027 Jua Vema (Combat)
 - [ ] 3.1028 101028 Judgment: Camarilla Segregation (Action)
 - [ ] 3.1029 101029 Judgment: Death to the Brujah! (Action)
-- [ ] 3.1030 101030 Jungle Hunting Ground (Master)
-- [ ] 3.1031 101031 Justicar Retribution (Political Action)
+- [x] 3.1030 101030 Jungle Hunting Ground (Master)
+- [x] 3.1031 101031 Justicar Retribution (Political Action)
 - [ ] 3.1032 101032 Kali's Fang (Equipment)
-- [ ] 3.1033 101033 Karavalanisha Vrana (Equipment)
+- [x] 3.1033 101033 Karavalanisha Vrana (Equipment)
 - [ ] 3.1034 101034 Kaymakli Barrier (Action)
 - [ ] 3.1035 101035 Kaymakli Fragment (Equipment)
-- [ ] 3.1036 101036 Kaymakli Nightmares (Master)
-- [ ] 3.1037 101037 Kduva's Mask (Equipment)
+- [x] 3.1036 101036 Kaymakli Nightmares (Master)
+- [x] 3.1037 101037 Kduva's Mask (Equipment)
 - [ ] 3.1038 101038 Keep it Simple (Reaction)
-- [ ] 3.1039 101039 Kerrie (Equipment)
+- [x] 3.1039 101039 Kerrie (Equipment)
 - [ ] 3.1040 101040 Kevlar Vest (Equipment)
 - [ ] 3.1041 101041 Keystone Kine (Action)
 - [ ] 3.1042 101042 The Khabar: Community (Master)
@@ -1083,13 +1083,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1045 101045 Khabar: Loyalty (Action)
 - [ ] 3.1046 101046 Khazar's Diary (Endless Night) (Action)
 - [ ] 3.1047 101047 Kherebutu (Ally)
-- [ ] 3.1048 101048 Khobar Towers, Al-Khubar (Master)
+- [x] 3.1048 101048 Khobar Towers, Al-Khubar (Master)
 - [ ] 3.1049 101049 Kindred Coercion (Reaction)
 - [ ] 3.1050 101050 Kindred Intelligence (Action)
 - [ ] 3.1051 101051 Kindred Manipulation (Action Modifier)
 - [ ] 3.1052 101052 Kindred Restructure (Political Action)
 - [ ] 3.1053 101053 Kindred Segregation (Political Action)
-- [ ] 3.1054 101054 Kindred Society Games (Master)
+- [x] 3.1054 101054 Kindred Society Games (Master)
 - [ ] 3.1055 101055 Kindred Spirits (Action)
 - [ ] 3.1056 101056 Kine Resources Contested (Political Action)
 - [ ] 3.1057 101057 King of the Mountain (Combat)
@@ -1097,10 +1097,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1059 101059 King's Rising (Master)
 - [ ] 3.1060 101060 Kingston Penitentiary, Ontario (Master)
 - [ ] 3.1061 101061 Kiss of Lachesis (Action)
-- [ ] 3.1062 101062 The Kiss of Ra (Action Modifier)
+- [x] 3.1062 101062 The Kiss of Ra (Action Modifier)
 - [ ] 3.1063 101063 The Knights (Ally)
-- [ ] 3.1064 101064 Knotted Cord (Action Modifier/Reaction)
-- [ ] 3.1065 101065 Kpist m/45 (Equipment)
+- [x] 3.1064 101064 Knotted Cord (Action Modifier/Reaction)
+- [x] 3.1065 101065 Kpist m/45 (Equipment)
 - [ ] 3.1066 101066 Kraken's Kiss (Combat)
 - [ ] 3.1067 101067 KRCG News Radio (Master)
 - [ ] 3.1068 101068 Kumpania (Master)
@@ -1111,11 +1111,11 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1073 101073 Laptop Computer (Equipment)
 - [ ] 3.1074 101074 Last Stand (Master)
 - [ ] 3.1075 101075 Lay Low (Action Modifier/Combat)
-- [ ] 3.1076 101076 Lazarene Inquisitor (Master)
-- [ ] 3.1077 101077 Lead Fist (Combat)
+- [x] 3.1076 101076 Lazarene Inquisitor (Master)
+- [x] 3.1077 101077 Lead Fist (Combat)
 - [ ] 3.1078 101078 Leadership Vacuum (Master)
-- [ ] 3.1079 101079 Leapfrog (Combat)
-- [ ] 3.1080 101080 Learjet (Equipment)
+- [x] 3.1079 101079 Leapfrog (Combat)
+- [x] 3.1080 101080 Learjet (Equipment)
 - [ ] 3.1081 101081 Leather Jacket (Equipment)
 - [ ] 3.1082 101082 Leathery Hide (Combat)
 - [ ] 3.1083 101083 Leech (Action)
@@ -1126,10 +1126,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1088 101088 Legacy of Power (Reaction)
 - [ ] 3.1089 101089 Legal Manipulations (Action)
 - [ ] 3.1090 101090 Legend of the Leopard (Action)
-- [ ] 3.1091 101091 Legendary Vampire (Master)
+- [x] 3.1091 101091 Legendary Vampire (Master)
 - [ ] 3.1092 101092 Legion (Action)
 - [ ] 3.1093 101093 Legwork (Reaction)
-- [ ] 3.1094 101094 Leonardo, Mortician (Ally)
+- [x] 3.1094 101094 Leonardo, Mortician (Ally)
 - [ ] 3.1095 101095 Lesser Boon (Master)
 - [ ] 3.1096 101096 Lessons in the Steel (Combat)
 - [ ] 3.1097 101097 Letter from Vienna (Master)
@@ -1144,19 +1144,19 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1106 101106 Light Intensifying Goggles (Equipment)
 - [ ] 3.1107 101107 Lightning Reflexes (Combat)
 - [ ] 3.1108 101108 Lilith's Blessing (Master)
-- [ ] 3.1109 101109 Lily Prelude (Political Action)
+- [x] 3.1109 101109 Lily Prelude (Political Action)
 - [ ] 3.1110 101110 The Line (Master)
 - [ ] 3.1111 101111 Liquefy the Mortal Coil (Combat)
 - [ ] 3.1112 101112 Liquidation (Master)
-- [ ] 3.1113 101113 Little Mountain Cemetery (Action)
+- [x] 3.1113 101113 Little Mountain Cemetery (Action)
 - [ ] 3.1114 101114 Living Manse (Equipment)
 - [ ] 3.1115 101115 Living Wood Staff (Equipment)
 - [ ] 3.1116 101116 Lobotomy (Action Modifier)
-- [ ] 3.1117 101117 Local 1111 (Equipment)
+- [x] 3.1117 101117 Local 1111 (Equipment)
 - [ ] 3.1118 101118 Lock (Action)
 - [ ] 3.1119 101119 Loki's Gift (Action)
 - [ ] 3.1120 101120 London Evening Star, Tabloid Newspaper (Master)
-- [ ] 3.1121 101121 Loner (Master)
+- [x] 3.1121 101121 Loner (Master)
 - [ ] 3.1122 101122 Loose Cannon (Action Modifier)
 - [ ] 3.1123 101123 Lord of Serenity (Action)
 - [ ] 3.1124 101124 Loss (Action)
@@ -1165,49 +1165,49 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1127 101127 The Louvre, Paris (Master)
 - [ ] 3.1128 101128 Loving Agony (Combat)
 - [ ] 3.1129 101129 Loyal Street Gang (Ally)
-- [ ] 3.1130 101130 Loyalist (Reaction)
+- [x] 3.1130 101130 Loyalist (Reaction)
 - [ ] 3.1131 101131 Lucky Blow (Combat)
 - [ ] 3.1132 101132 Lunatic Eruption (Action)
 - [ ] 3.1133 101133 Lupine Assault (Master)
 - [ ] 3.1134 101134 Lure of the Serpent (Action)
-- [ ] 3.1135 101135 Lyndhurst Estate, New York (Equipment)
+- [x] 3.1135 101135 Lyndhurst Estate, New York (Equipment)
 - [ ] 3.1136 101136 Maabara (Master)
 - [ ] 3.1137 101137 Machine Blitz (Combat)
 - [ ] 3.1138 101138 Madman's Quill (Action)
 - [ ] 3.1139 101139 Madness Network (Master)
 - [ ] 3.1140 101140 Madness of the Bard (Master)
-- [ ] 3.1141 101141 Madrigal (Action Modifier/Reaction)
+- [x] 3.1141 101141 Madrigal (Action Modifier/Reaction)
 - [ ] 3.1142 101142 Magazine (Combat)
 - [ ] 3.1143 101143 Magic of the Smith (Action)
 - [ ] 3.1144 101144 Majesty (Combat)
 - [ ] 3.1145 101145 Major Boon (Master)
-- [ ] 3.1146 101146 Make an Example (Action Modifier)
+- [x] 3.1146 101146 Make an Example (Action Modifier)
 - [ ] 3.1147 101147 Make the Misere (Action)
 - [ ] 3.1148 101148 Malajit Chandramouli (Retainer)
-- [ ] 3.1149 101149 Maleficia (Master)
+- [x] 3.1149 101149 Maleficia (Master)
 - [ ] 3.1150 101150 Malkavian Dementia (Master)
-- [ ] 3.1151 101151 Malkavian Derangement: Alternate Personality (Master)
-- [ ] 3.1152 101152 Malkavian Derangement: Paranoia (Master)
+- [x] 3.1151 101151 Malkavian Derangement: Alternate Personality (Master)
+- [x] 3.1152 101152 Malkavian Derangement: Paranoia (Master)
 - [ ] 3.1153 101153 Malkavian Game (Master)
 - [ ] 3.1154 101154 Malkavian Justicar (Political Action)
 - [ ] 3.1155 101155 Malkavian Prank (Master)
 - [ ] 3.1156 101156 Malkavian Rider Clause (Reaction)
-- [ ] 3.1157 101157 The Malkavian Seven Miseries (Master)
+- [x] 3.1157 101157 The Malkavian Seven Miseries (Master)
 - [ ] 3.1158 101158 Malkavian Time Auction (Master)
 - [ ] 3.1159 101159 Malleable Visage (Action Modifier)
 - [ ] 3.1160 101160 Manstopper Rounds (Combat)
 - [ ] 3.1161 101161 Mantle of the Bestial Majesty (Action)
 - [ ] 3.1162 101162 Mantle of the Moon (Action Modifier)
-- [ ] 3.1163 101163 Mapatano Utando (Master)
-- [ ] 3.1164 101164 Marijava Ghoul (Retainer)
-- [ ] 3.1165 101165 Marijava Thuggee (Ally)
+- [x] 3.1163 101163 Mapatano Utando (Master)
+- [x] 3.1164 101164 Marijava Ghoul (Retainer)
+- [x] 3.1165 101165 Marijava Thuggee (Ally)
 - [ ] 3.1166 101166 Mark of Damnation (Action)
 - [ ] 3.1167 101167 Mark of the Damned (Political Action)
 - [ ] 3.1168 101168 Mark V (Equipment)
 - [ ] 3.1169 101169 Marked Path (Action Modifier)
 - [ ] 3.1170 101170 Marked Territory (Action)
 - [ ] 3.1171 101171 Market Square (Master)
-- [ ] 3.1172 101172 The Marrakesh Codex (Master)
+- [x] 3.1172 101172 The Marrakesh Codex (Master)
 - [ ] 3.1173 101173 Martial Ritus (Action)
 - [ ] 3.1174 101174 Martinelli's Ring (Equipment)
 - [ ] 3.1175 101175 Martyr's Resilience (Combat)
@@ -1216,60 +1216,60 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1178 101178 Mask Empathy (Combat)
 - [ ] 3.1179 101179 Mask of a Thousand Faces (Action Modifier)
 - [ ] 3.1180 101180 Masochism (Action)
-- [ ] 3.1181 101181 Masque of Judas (Combat)
-- [ ] 3.1182 101182 Masquer (Retainer)
+- [x] 3.1181 101181 Masque of Judas (Combat)
+- [x] 3.1182 101182 Masquer (Retainer)
 - [ ] 3.1183 101183 Masquerade Endangered (Master)
 - [ ] 3.1184 101184 Masquerade Enforcement (Political Action)
 - [ ] 3.1185 101185 Mass Reality (Action)
 - [ ] 3.1186 101186 Massassi's Honor (Action Modifier)
 - [ ] 3.1187 101187 The Mausoleum, Venice (Master)
-- [ ] 3.1188 101188 Mayaparisatya (Combat)
-- [ ] 3.1189 101189 Mbare Market, Harare (Master)
+- [x] 3.1188 101188 Mayaparisatya (Combat)
+- [x] 3.1189 101189 Mbare Market, Harare (Master)
 - [ ] 3.1190 101190 Meat Cleaver (Equipment)
-- [ ] 3.1191 101191 Meat Hook (Equipment)
+- [x] 3.1191 101191 Meat Hook (Equipment)
 - [ ] 3.1192 101192 The Meddling of Semsith (Political Action)
 - [ ] 3.1193 101193 Media Influence (Action)
-- [ ] 3.1194 101194 Mehemet of the Ahl-i-Batin (Ally)
+- [x] 3.1194 101194 Mehemet of the Ahl-i-Batin (Ally)
 - [ ] 3.1195 101195 Melange (Reaction)
-- [ ] 3.1196 101196 Meld with the Land (Combat)
-- [ ] 3.1197 101197 Member of the Entourage (Ally)
+- [x] 3.1196 101196 Meld with the Land (Combat)
+- [x] 3.1197 101197 Member of the Entourage (Ally)
 - [ ] 3.1198 101198 Memories of Mortality (Master)
-- [ ] 3.1199 101199 Memory Rift (Action Modifier)
+- [x] 3.1199 101199 Memory Rift (Action Modifier)
 - [ ] 3.1200 101200 Memory's Fading Glimpse (Action)
-- [ ] 3.1201 101201 Mental Maze (Reaction)
+- [x] 3.1201 101201 Mental Maze (Reaction)
 - [ ] 3.1202 101202 Mercury's Arrow (Combat)
-- [ ] 3.1203 101203 Mercy for Seth (Combat)
+- [x] 3.1203 101203 Mercy for Seth (Combat)
 - [ ] 3.1204 101204 Mercy for the Weak (Combat)
 - [ ] 3.1205 101205 Mesmerize (Action)
 - [ ] 3.1206 101206 Mesu Bedshet (Action)
-- [ ] 3.1207 101207 Metro Underground (Master)
-- [ ] 3.1208 101208 Might of the Camarilla (Political Action)
-- [ ] 3.1209 101209 Mighty Grapple (Combat)
-- [ ] 3.1210 101210 Millicent Smith, Puritan Vampire Hunter (Master)
+- [x] 3.1207 101207 Metro Underground (Master)
+- [x] 3.1208 101208 Might of the Camarilla (Political Action)
+- [x] 3.1209 101209 Mighty Grapple (Combat)
+- [x] 3.1210 101210 Millicent Smith, Puritan Vampire Hunter (Master)
 - [ ] 3.1211 101211 Mind Numb (Action)
 - [ ] 3.1212 101212 Mind of a Child (Action)
 - [ ] 3.1213 101213 Mind of a Killer (Action)
-- [ ] 3.1214 101214 Mind of the Wilds (Action Modifier)
+- [x] 3.1214 101214 Mind of the Wilds (Action Modifier)
 - [ ] 3.1215 101215 Puppet Master (Action)
-- [ ] 3.1216 101216 Mind Tricks (Action Modifier)
+- [x] 3.1216 101216 Mind Tricks (Action Modifier)
 - [ ] 3.1217 101217 Minion Tap (Master)
-- [ ] 3.1218 101218 Ministry (Reaction)
+- [x] 3.1218 101218 Ministry (Reaction)
 - [ ] 3.1219 101219 Minor Boon (Master)
 - [ ] 3.1220 101220 Minor Curse (Action)
 - [ ] 3.1221 101221 Minor Irritation (Reaction)
-- [ ] 3.1222 101222 Mirror Image (Action Modifier/Combat)
+- [x] 3.1222 101222 Mirror Image (Action Modifier/Combat)
 - [ ] 3.1223 101223 Mirror Walk (Action Modifier)
-- [ ] 3.1224 101224 Mirror's Visage (Action Modifier)
+- [x] 3.1224 101224 Mirror's Visage (Action Modifier)
 - [ ] 3.1225 101225 Misdirection (Master)
-- [ ] 3.1226 101226 The Missing Voice (Action Modifier)
-- [ ] 3.1227 101227 Mistaken Identity (Reaction)
-- [ ] 3.1228 101228 Mistrust (Master)
+- [x] 3.1226 101226 The Missing Voice (Action Modifier)
+- [x] 3.1227 101227 Mistaken Identity (Reaction)
+- [x] 3.1228 101228 Mistrust (Master)
 - [ ] 3.1229 101229 Mob Connections (Master)
 - [ ] 3.1230 101230 Mob Rule (Action Modifier/Reaction)
 - [ ] 3.1231 101231 Moise Kasavubu (Ally)
-- [ ] 3.1232 101232 Mokolé Blood (Equipment)
-- [ ] 3.1233 101233 The Mole (Reaction)
-- [ ] 3.1234 101234 Mole's Tunneling (Action Modifier)
+- [x] 3.1232 101232 Mokolé Blood (Equipment)
+- [x] 3.1233 101233 The Mole (Reaction)
+- [x] 3.1234 101234 Mole's Tunneling (Action Modifier)
 - [ ] 3.1235 101235 Molotov Cocktail (Combat)
 - [ ] 3.1236 101236 Momentary Delay (Action Modifier)
 - [ ] 3.1237 101237 Momentum's Edge (Master)
@@ -1279,7 +1279,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1241 101241 Monomancy (Action)
 - [ ] 3.1242 101242 Monster (Master)
 - [ ] 3.1243 101243 Morgue Hunting Ground (Master)
-- [ ] 3.1244 101244 Morphean Blow (Combat)
+- [x] 3.1244 101244 Morphean Blow (Combat)
 - [ ] 3.1245 101245 Mouthpiece (Action Modifier)
 - [ ] 3.1246 101246 Movement of the Mind (Combat)
 - [ ] 3.1247 101247 Movement of the Slow Body (Action)
@@ -1296,7 +1296,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1258 101258 Mustajib (Action)
 - [ ] 3.1259 101259 My Enemy's Enemy (Reaction)
 - [ ] 3.1260 101260 My Kin Against the World (Political Action)
-- [ ] 3.1261 101261 Mylan Horseed (Ally)
+- [x] 3.1261 101261 Mylan Horseed (Ally)
 - [ ] 3.1262 101262 Mythic Form (Combat)
 - [ ] 3.1263 101263 The Name Forgotten (Action)
 - [ ] 3.1264 101264 Nar-Sheptha (Retainer)
@@ -1304,51 +1304,51 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1266 101266 National Guard Support (Political Action)
 - [ ] 3.1267 101267 Necromancy (Master)
 - [ ] 3.1268 101268 Necrosis (Combat)
-- [ ] 3.1269 101269 Neebi (Combat)
-- [ ] 3.1270 101270 Neighborhood Watch Commander (Ally)
+- [x] 3.1269 101269 Neebi (Combat)
+- [x] 3.1270 101270 Neighborhood Watch Commander (Ally)
 - [ ] 3.1271 101271 Neonate Breach (Political Action)
-- [ ] 3.1272 101272 Nephandus (Ally)
+- [x] 3.1272 101272 Nephandus (Ally)
 - [ ] 3.1273 101273 Nephren-Ka (Ally)
 - [ ] 3.1274 101274 Nest of Eagles (Reaction)
 - [ ] 3.1275 101275 Netwar (Reaction)
-- [ ] 3.1276 101276 Neutral Guard (Action Modifier)
+- [x] 3.1276 101276 Neutral Guard (Action Modifier)
 - [ ] 3.1277 101277 New Carthage (Master)
-- [ ] 3.1278 101278 New in Town (Master)
+- [x] 3.1278 101278 New in Town (Master)
 - [ ] 3.1279 101279 The New Inquisition (Event)
 - [ ] 3.1280 101280 New Management (Action)
 - [ ] 3.1281 101281 New Moon Sigil (Action)
-- [ ] 3.1282 101282 Ni Dieu ni Maître (Action Modifier)
+- [x] 3.1282 101282 Ni Dieu ni Maître (Action Modifier)
 - [ ] 3.1283 101283 Night Moves (Action)
 - [ ] 3.1284 101284 Nightmare Curse (Action)
 - [ ] 3.1285 101285 Nightmares upon Nightmares (Event)
-- [ ] 3.1286 101286 Nightshades (Action Modifier)
-- [ ] 3.1287 101287 Nightstick (Equipment)
+- [x] 3.1286 101286 Nightshades (Action Modifier)
+- [x] 3.1287 101287 Nightstick (Equipment)
 - [ ] 3.1288 101288 Nimble Feet (Combat)
-- [ ] 3.1289 101289 Nkishi (Equipment)
+- [x] 3.1289 101289 Nkishi (Equipment)
 - [ ] 3.1290 101290 No Confidence (Action Modifier)
 - [ ] 3.1291 101291 No Secrets From the Magaji (Action)
 - [ ] 3.1292 101292 No Trace (Combat)
-- [ ] 3.1293 101293 Nocturn (Ally)
-- [ ] 3.1294 101294 Nocturn Theater (Master)
-- [ ] 3.1295 101295 Nod (Master)
+- [x] 3.1293 101293 Nocturn (Ally)
+- [x] 3.1294 101294 Nocturn Theater (Master)
+- [x] 3.1295 101295 Nod (Master)
 - [ ] 3.1296 101296 Nose of the Hound (Action)
 - [ ] 3.1297 101297 Nosferatu Bestial (Action)
-- [ ] 3.1298 101298 Nosferatu Hosting (Master)
+- [x] 3.1298 101298 Nosferatu Hosting (Master)
 - [ ] 3.1299 101299 Nosferatu Justicar (Political Action)
-- [ ] 3.1300 101300 Nosferatu Kingdom (Master)
+- [x] 3.1300 101300 Nosferatu Kingdom (Master)
 - [ ] 3.1301 101301 Nosferatu Performance Art (Action)
 - [ ] 3.1302 101302 Nosferatu Putrescence (Combat)
 - [ ] 3.1303 101303 Not to Be (Master)
 - [ ] 3.1304 101304 Notorious Brutality (Action Modifier)
 - [ ] 3.1305 101305 NRA PAC (Event)
-- [ ] 3.1306 101306 NSA Trio (Event)
+- [x] 3.1306 101306 NSA Trio (Event)
 - [ ] 3.1307 101307 The Oath (Combat/Reaction)
-- [ ] 3.1308 101308 Oath of Loyalty (Master)
+- [x] 3.1308 101308 Oath of Loyalty (Master)
 - [ ] 3.1309 101309 Obedience (Reaction)
 - [ ] 3.1310 101310 Obfuscate (Master)
-- [ ] 3.1311 101311 Obsession (Master)
+- [x] 3.1311 101311 Obsession (Master)
 - [ ] 3.1312 101312 Obtenebration (Master)
-- [ ] 3.1313 101313 Occlusion (Action Modifier/Combat)
+- [x] 3.1313 101313 Occlusion (Action Modifier/Combat)
 - [ ] 3.1314 101314 Octopod (Combat)
 - [ ] 3.1315 101315 Of Noble Blood (Action)
 - [ ] 3.1316 101316 Off Kilter (Action)
@@ -1360,65 +1360,65 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1322 101322 Open Dossier (Reaction)
 - [ ] 3.1323 101323 Open Grate (Combat)
 - [ ] 3.1324 101324 Open War (Action)
-- [ ] 3.1325 101325 Ophidian Gaze (Reaction)
+- [x] 3.1325 101325 Ophidian Gaze (Reaction)
 - [ ] 3.1326 101326 Opium Den (Master)
 - [ ] 3.1327 101327 Oppugnant Night (Action)
-- [ ] 3.1328 101328 Orb of Ulain (Equipment)
-- [ ] 3.1329 101329 Order of Hermes Cabal (Ally)
+- [x] 3.1328 101328 Orb of Ulain (Equipment)
+- [x] 3.1329 101329 Order of Hermes Cabal (Ally)
 - [ ] 3.1330 101330 Orgy of Blood (Combat)
 - [ ] 3.1331 101331 Orun (Master)
 - [ ] 3.1332 101332 Osebo Kholo (Action Modifier/Reaction)
 - [ ] 3.1333 101333 Ossian (Ally)
-- [ ] 3.1334 101334 Oubliette (Combat)
-- [ ] 3.1335 101335 Out of Control (Master)
-- [ ] 3.1336 101336 Out of the Frying Pan (Master)
+- [x] 3.1334 101334 Oubliette (Combat)
+- [x] 3.1335 101335 Out of Control (Master)
+- [x] 3.1336 101336 Out of the Frying Pan (Master)
 - [ ] 3.1337 101337 Outcast Mage (Ally)
-- [ ] 3.1338 101338 Outside the Hourglass (Combat)
-- [ ] 3.1339 101339 Overseer (Political Action)
+- [x] 3.1338 101338 Outside the Hourglass (Combat)
+- [x] 3.1339 101339 Overseer (Political Action)
 - [ ] 3.1340 101340 Owl Companion (Retainer)
 - [ ] 3.1341 101341 Oxford University, England (Master)
 - [ ] 3.1342 101342 Pack Alpha (Combat)
 - [ ] 3.1343 101343 Pack Tactics (Reaction)
-- [ ] 3.1344 101344 Palace Hunting Ground (Master)
-- [ ] 3.1345 101345 Palatial Estate (Equipment)
-- [ ] 3.1346 101346 Palla Grande (Master)
+- [x] 3.1344 101344 Palace Hunting Ground (Master)
+- [x] 3.1345 101345 Palatial Estate (Equipment)
+- [x] 3.1346 101346 Palla Grande (Master)
 - [ ] 3.1347 101347 Pallid (Master)
 - [ ] 3.1348 101348 Panacea (Action)
 - [ ] 3.1349 101349 Pandora's Whisper (Action)
 - [ ] 3.1350 101350 Papillon (Master)
-- [ ] 3.1351 101351 Paragon (Master)
-- [ ] 3.1352 101352 Paris Opera House (Master)
+- [x] 3.1351 101351 Paragon (Master)
+- [x] 3.1352 101352 Paris Opera House (Master)
 - [ ] 3.1353 101353 Parity Shift (Political Action)
 - [ ] 3.1354 101354 Park Hunting Ground (Master)
-- [ ] 3.1355 101355 The Parthenon (Master)
+- [x] 3.1355 101355 The Parthenon (Master)
 - [ ] 3.1356 101356 Passion (Action)
 - [ ] 3.1357 101357 Patagia: Flaps Allowing Limited Flight (Action)
-- [ ] 3.1358 101358 The Path of Blood (Master)
-- [ ] 3.1359 101359 The Path of Bone (Master)
-- [ ] 3.1360 101360 Path of Death and the Soul (Master)
+- [x] 3.1358 101358 The Path of Blood (Master)
+- [x] 3.1359 101359 The Path of Bone (Master)
+- [x] 3.1360 101360 Path of Death and the Soul (Master)
 - [ ] 3.1361 101361 Path of Evil Revelations (Master)
-- [ ] 3.1362 101362 The Path of Harmony (Master)
-- [ ] 3.1363 101363 The Path of Lilith (Master)
+- [x] 3.1362 101362 The Path of Harmony (Master)
+- [x] 3.1363 101363 The Path of Lilith (Master)
 - [ ] 3.1364 101364 The Path of Metamorphosis (Master)
 - [ ] 3.1365 101365 The Path of Night (Master)
 - [ ] 3.1366 101366 The Path of Paradox (Master)
-- [ ] 3.1367 101367 The Path of Retribution (Master)
+- [x] 3.1367 101367 The Path of Retribution (Master)
 - [ ] 3.1368 101368 The Path of Service (Master)
 - [ ] 3.1369 101369 The Path of Tears (Master)
-- [ ] 3.1370 101370 The Path of the Feral Heart (Master)
+- [x] 3.1370 101370 The Path of the Feral Heart (Master)
 - [ ] 3.1371 101371 The Path of the Scorched Heart (Action)
 - [ ] 3.1372 101372 Path of the Void (Master)
 - [ ] 3.1373 101373 The Path of Typhon (Master)
 - [ ] 3.1374 101374 Patrol (Reaction)
 - [ ] 3.1375 101375 Patronage (Action)
 - [ ] 3.1376 101376 Patshiv (Action)
-- [ ] 3.1377 101377 Patsy (Political Action)
+- [x] 3.1377 101377 Patsy (Political Action)
 - [ ] 3.1378 101378 Patterns in the Chaos (Action Modifier)
-- [ ] 3.1379 101379 The Peace of Khetamon (Political Action)
+- [x] 3.1379 101379 The Peace of Khetamon (Political Action)
 - [ ] 3.1380 101380 Peace Treaty (Political Action)
 - [ ] 3.1381 101381 Peacemaker (Reaction)
 - [ ] 3.1382 101382 Penitent Resilience (Action Modifier/Combat)
-- [ ] 3.1383 101383 Pentex™ Loves You! (Master)
+- [x] 3.1383 101383 Pentex™ Loves You! (Master)
 - [ ] 3.1384 101384 Pentex™ Subversion (Master)
 - [ ] 3.1385 101385 Père Lachaise, France (Master)
 - [ ] 3.1386 101386 Perfect Clarity (Action Modifier)
@@ -1430,48 +1430,48 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1392 101392 Persistent Echo (Action)
 - [ ] 3.1393 101393 Persona Non Grata (Political Action)
 - [ ] 3.1394 101394 Personal Involvement (Master)
-- [ ] 3.1395 101395 Personal Scourge (Combat)
+- [x] 3.1395 101395 Personal Scourge (Combat)
 - [ ] 3.1396 101396 Petra Resonance (Action)
-- [ ] 3.1397 101397 Phantom Speaker (Action Modifier)
-- [ ] 3.1398 101398 Phased Motion Detector (Equipment)
+- [x] 3.1397 101397 Phantom Speaker (Action Modifier)
+- [x] 3.1398 101398 Phased Motion Detector (Equipment)
 - [ ] 3.1399 101399 Phobia (Action)
-- [ ] 3.1400 101400 Pier 13, Port of Baltimore (Equipment)
+- [x] 3.1400 101400 Pier 13, Port of Baltimore (Equipment)
 - [ ] 3.1401 101401 Piper (Master)
-- [ ] 3.1402 101402 Plasmic Form (Action Modifier/Combat)
+- [x] 3.1402 101402 Plasmic Form (Action Modifier/Combat)
 - [ ] 3.1403 101403 Playing for Keeps (Master)
 - [ ] 3.1404 101404 Poacher's Hunting Ground (Master)
 - [ ] 3.1405 101405 Pocket Out of Time (Action Modifier)
 - [ ] 3.1406 101406 Poison Pill (Reaction)
 - [ ] 3.1407 101407 Poison the Well of Life (Action)
-- [ ] 3.1408 101408 Poker (Equipment)
+- [x] 3.1408 101408 Poker (Equipment)
 - [ ] 3.1409 101409 Polaris Coach (Equipment)
-- [ ] 3.1410 101410 Police Department (Master)
+- [x] 3.1410 101410 Police Department (Master)
 - [ ] 3.1411 101411 Political Ally (Ally)
-- [ ] 3.1412 101412 Political Antagonist (Ally)
+- [x] 3.1412 101412 Political Antagonist (Ally)
 - [ ] 3.1413 101413 Political Backlash (Reaction)
-- [ ] 3.1414 101414 Political Flux (Political Action)
+- [x] 3.1414 101414 Political Flux (Political Action)
 - [ ] 3.1415 101415 Political Hunting Ground (Master)
 - [ ] 3.1416 101416 Political Seizure (Master)
 - [ ] 3.1417 101417 Political Stranglehold (Political Action)
 - [ ] 3.1418 101418 Political Struggle (Action)
-- [ ] 3.1419 101419 Ponticulus (Ally)
+- [x] 3.1419 101419 Ponticulus (Ally)
 - [ ] 3.1420 101420 Port Authority (Event)
 - [ ] 3.1421 101421 Port Hunting Ground (Master)
 - [ ] 3.1422 101422 The Portrait (Action)
 - [ ] 3.1423 101423 Possession (Action)
 - [ ] 3.1424 101424 Potence (Master)
 - [ ] 3.1425 101425 Potio Martyrium (Action)
-- [ ] 3.1426 101426 Pounce (Combat)
+- [x] 3.1426 101426 Pounce (Combat)
 - [ ] 3.1427 101427 Powder of Rigidity (Equipment)
 - [ ] 3.1428 101428 Power of All (Reaction)
-- [ ] 3.1429 101429 Power of One (Action Modifier)
+- [x] 3.1429 101429 Power of One (Action Modifier)
 - [ ] 3.1430 101430 Power Structure (Master)
 - [ ] 3.1431 101431 Powerbase: Barranquilla (Master)
 - [ ] 3.1432 101432 Powerbase: Berlin (Master)
-- [ ] 3.1433 101433 Powerbase: Cape Verde (Master)
+- [x] 3.1433 101433 Powerbase: Cape Verde (Master)
 - [ ] 3.1434 101434 Powerbase: Chicago (Master)
 - [ ] 3.1435 101435 Powerbase: Los Angeles (Master)
-- [ ] 3.1436 101436 Powerbase: Luanda (Master)
+- [x] 3.1436 101436 Powerbase: Luanda (Master)
 - [ ] 3.1437 101437 Powerbase: Madrid (Master)
 - [ ] 3.1438 101438 Powerbase: Mexico City (Master)
 - [ ] 3.1439 101439 Powerbase: Montreal (Master)
@@ -1506,7 +1506,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1468 101468 Praxis Seizure: Rome (Political Action)
 - [ ] 3.1469 101469 Praxis Seizure: Seattle (Political Action)
 - [ ] 3.1470 101470 Praxis Seizure: Stockholm (Political Action)
-- [ ] 3.1471 101471 Praxis Seizure: Venice (Political Action)
+- [x] 3.1471 101471 Praxis Seizure: Venice (Political Action)
 - [ ] 3.1472 101472 Praxis Seizure: Washington, D.C. (Political Action)
 - [ ] 3.1473 101473 Praxis Solomon (Political Action)
 - [ ] 3.1474 101474 Precision (Action)
@@ -1519,7 +1519,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1481 101481 Pressing Flesh (Action)
 - [ ] 3.1482 101482 Preternatural Evasion (Combat)
 - [ ] 3.1483 101483 Preternatural Strength (Action)
-- [ ] 3.1484 101484 Priestess of Sekhmet (Retainer)
+- [x] 3.1484 101484 Priestess of Sekhmet (Retainer)
 - [ ] 3.1485 101485 Primal Instincts (Combat)
 - [ ] 3.1486 101486 Principia Discordia (Action)
 - [ ] 3.1487 101487 Priority Contract (Master)
@@ -1532,21 +1532,21 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1494 101494 Promise of 1528 (Action Modifier/Reaction)
 - [ ] 3.1495 101495 Propaganda (Action)
 - [ ] 3.1496 101496 Propaganda of the Deed (Action Modifier)
-- [ ] 3.1497 101497 Prophecies of Gehenna (Master)
+- [x] 3.1497 101497 Prophecies of Gehenna (Master)
 - [ ] 3.1498 101498 Protean (Master)
-- [ ] 3.1499 101499 Protect Thine Own (Political Action)
-- [ ] 3.1500 101500 Protected Resources (Master)
+- [x] 3.1499 101499 Protect Thine Own (Political Action)
+- [x] 3.1500 101500 Protected Resources (Master)
 - [ ] 3.1501 101501 Protection Racket (Reaction)
 - [ ] 3.1502 101502 Protracted Investment (Master)
 - [ ] 3.1503 101503 Provision of the Silsila (Action Modifier/Reaction)
 - [ ] 3.1504 101504 Proxy Kissed (Master)
-- [ ] 3.1505 101505 Psalm of the Damned (Action Modifier)
-- [ ] 3.1506 101506 Pseudo-Blindness (Reaction)
+- [x] 3.1505 101505 Psalm of the Damned (Action Modifier)
+- [x] 3.1506 101506 Pseudo-Blindness (Reaction)
 - [ ] 3.1507 101507 Psyche! (Combat)
-- [ ] 3.1508 101508 Psychic Assault (Combat)
+- [x] 3.1508 101508 Psychic Assault (Combat)
 - [ ] 3.1509 101509 Psychic Projection (Action)
 - [ ] 3.1510 101510 Psychic Veil (Action)
-- [ ] 3.1511 101511 Psychomachia (Action Modifier)
+- [x] 3.1511 101511 Psychomachia (Action Modifier)
 - [ ] 3.1512 101512 Public Enemy (Action)
 - [ ] 3.1513 101513 Public Trust (Action)
 - [ ] 3.1514 101514 Public Vilification (Political Action)
@@ -1554,8 +1554,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1516 101516 Pulling Strings (Reaction)
 - [ ] 3.1517 101517 Pulse of the Canaille (Action)
 - [ ] 3.1518 101518 Punish (Action/Combat)
-- [ ] 3.1519 101519 Puppeteer (Ally)
-- [ ] 3.1520 101520 Purchase Pact (Master)
+- [x] 3.1519 101519 Puppeteer (Ally)
+- [x] 3.1520 101520 Purchase Pact (Master)
 - [ ] 3.1521 101521 Purification (Action/Reaction)
 - [ ] 3.1522 101522 Purity of the Beast (Action)
 - [ ] 3.1523 101523 Pursuit (Combat)
@@ -1566,16 +1566,16 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1528 101528 Quick Exit (Combat)
 - [ ] 3.1529 101529 Quick Jab (Combat)
 - [ ] 3.1530 101530 Quick Meld (Combat)
-- [ ] 3.1531 101531 Quicken Sight (Reaction)
+- [x] 3.1531 101531 Quicken Sight (Reaction)
 - [ ] 3.1532 101532 Quickness (Combat)
-- [ ] 3.1533 101533 Quicksilver Contemplation (Action Modifier/Reaction)
+- [x] 3.1533 101533 Quicksilver Contemplation (Action Modifier/Reaction)
 - [ ] 3.1534 101534 Quietus (Master)
 - [ ] 3.1535 101535 Rabble Razing (Political Action)
 - [ ] 3.1536 101536 The Rack (Master)
 - [ ] 3.1537 101537 Rafastio Ghoul (Ally)
-- [ ] 3.1538 101538 Raking Talons (Combat)
+- [x] 3.1538 101538 Raking Talons (Combat)
 - [ ] 3.1539 101539 Rampage (Action)
-- [ ] 3.1540 101540 Random Patterns (Action Modifier/Reaction)
+- [x] 3.1540 101540 Random Patterns (Action Modifier/Reaction)
 - [ ] 3.1541 101541 Rant! (Action Modifier)
 - [ ] 3.1542 101542 Rapid Change (Action Modifier/Combat)
 - [ ] 3.1543 101543 Rapid Healing (Action)
@@ -1583,35 +1583,35 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1545 101545 Raptor (Retainer)
 - [ ] 3.1546 101546 Rastacourere (Action)
 - [ ] 3.1547 101547 Rat's Warning (Reaction)
-- [ ] 3.1548 101548 Ravager (Master)
+- [x] 3.1548 101548 Ravager (Master)
 - [ ] 3.1549 101549 Rave (Action)
 - [ ] 3.1550 101550 Raven Spy (Retainer)
-- [ ] 3.1551 101551 Ravnos Acceptance (Political Action)
+- [x] 3.1551 101551 Ravnos Acceptance (Political Action)
 - [ ] 3.1552 101552 Ravnos Cache (Master)
 - [ ] 3.1553 101553 Ravnos Carnival (Master)
 - [ ] 3.1554 101554 Raw Recruit (Action)
 - [ ] 3.1555 101555 Rayzeel's Song (Action)
-- [ ] 3.1556 101556 Razor Bat (Retainer)
+- [x] 3.1556 101556 Razor Bat (Retainer)
 - [ ] 3.1557 101557 React with Conviction ()
 - [ ] 3.1558 101558 Read Intentions (Combat)
-- [ ] 3.1559 101559 Read the Winds (Reaction)
+- [x] 3.1559 101559 Read the Winds (Reaction)
 - [ ] 3.1560 101560 Reality (Action)
 - [ ] 3.1561 101561 Reality Mirror (Combat)
-- [ ] 3.1562 101562 The Realm of the Black Sun (Master)
-- [ ] 3.1563 101563 Reanimated Corpse (Ally)
+- [x] 3.1562 101562 The Realm of the Black Sun (Master)
+- [x] 3.1563 101563 Reanimated Corpse (Ally)
 - [ ] 3.1564 101564 Rebel (Master)
 - [ ] 3.1565 101565 Rebirth (Action Modifier)
 - [ ] 3.1566 101566 Recalled to the Founder (Event)
 - [ ] 3.1567 101567 Reckless Agitation (Political Action)
-- [ ] 3.1568 101568 Recruiting Party (Action)
-- [ ] 3.1569 101569 Recruitment (Master)
+- [x] 3.1568 101568 Recruiting Party (Action)
+- [x] 3.1569 101569 Recruitment (Master)
 - [ ] 3.1570 101570 Recruitment Exercise (Action)
 - [ ] 3.1571 101571 Recure of the Homeland (Action)
-- [ ] 3.1572 101572 Recurring Contemplation (Action Modifier)
-- [ ] 3.1573 101573 Red Herring (Action Modifier)
+- [x] 3.1572 101572 Recurring Contemplation (Action Modifier)
+- [x] 3.1573 101573 Red Herring (Action Modifier)
 - [ ] 3.1574 101574 Red List (Action)
 - [ ] 3.1575 101575 The Red Question (Action Modifier)
-- [ ] 3.1576 101576 Redcap Wilder (Retainer)
+- [x] 3.1576 101576 Redcap Wilder (Retainer)
 - [ ] 3.1577 101577 Redeem the Lost Soul (Master)
 - [ ] 3.1578 101578 Redirection (Reaction)
 - [ ] 3.1579 101579 Redistribution (Action)
@@ -1621,7 +1621,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1583 101583 Regaining the Upper Hand (Political Action)
 - [ ] 3.1584 101584 Regarhagan's Hold (Master)
 - [ ] 3.1585 101585 Regeneration (Action)
-- [ ] 3.1586 101586 Regenerative Blood (Master)
+- [x] 3.1586 101586 Regenerative Blood (Master)
 - [ ] 3.1587 101587 Regent (Master)
 - [ ] 3.1588 101588 Rego Motum (Combat)
 - [ ] 3.1589 101589 Reindoctrination (Action)
@@ -1632,12 +1632,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1594 101594 Relentless Pursuit (Combat)
 - [ ] 3.1595 101595 Relentless Reaper (Combat)
 - [ ] 3.1596 101596 Reliquary: Akunanse Remains (Equipment)
-- [ ] 3.1597 101597 Reliquary: Biague (Equipment)
-- [ ] 3.1598 101598 Reliquary: Shango Remains (Equipment)
-- [ ] 3.1599 101599 Reliquary: Trinket (Equipment)
-- [ ] 3.1600 101600 Remnant of the Endless Storm (Ally)
-- [ ] 3.1601 101601 Remover (Master)
-- [ ] 3.1602 101602 Renegade Garou (Ally)
+- [x] 3.1597 101597 Reliquary: Biague (Equipment)
+- [x] 3.1598 101598 Reliquary: Shango Remains (Equipment)
+- [x] 3.1599 101599 Reliquary: Trinket (Equipment)
+- [x] 3.1600 101600 Remnant of the Endless Storm (Ally)
+- [x] 3.1601 101601 Remover (Master)
+- [x] 3.1602 101602 Renegade Garou (Ally)
 - [ ] 3.1603 101603 Renewed Vigor (Action)
 - [ ] 3.1604 101604 Repair the Undead Flesh (Action)
 - [ ] 3.1605 101605 Repo Man (Ally)
@@ -1656,8 +1656,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1618 101618 Retain the Quick Blood (Action)
 - [ ] 3.1619 101619 Retribution (Master)
 - [ ] 3.1620 101620 The Return to Innocence (Action)
-- [ ] 3.1621 101621 Reunion Kamut (Action)
-- [ ] 3.1622 101622 Revelation of Desire (Action Modifier)
+- [x] 3.1621 101621 Reunion Kamut (Action)
+- [x] 3.1622 101622 Revelation of Desire (Action Modifier)
 - [ ] 3.1623 101623 Revelation of Despair (Reaction)
 - [ ] 3.1624 101624 Revelation of Ecstasy (Action)
 - [ ] 3.1625 101625 Revelation of the Sire (Action)
@@ -1665,43 +1665,43 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1627 101627 Revelations (Action)
 - [ ] 3.1628 101628 Revenant (Retainer)
 - [ ] 3.1629 101629 Reversal of Fortunes (Political Action)
-- [ ] 3.1630 101630 Revocation of Tyre (Political Action)
+- [x] 3.1630 101630 Revocation of Tyre (Political Action)
 - [ ] 3.1631 101631 Revolutionary Council (Political Action)
 - [ ] 3.1632 101632 Rewilding (Action)
 - [ ] 3.1633 101633 Rewind Time (Reaction)
 - [ ] 3.1634 101634 Riddle Phantastique (Action)
-- [ ] 3.1635 101635 Righteous Aura (Combat)
+- [x] 3.1635 101635 Righteous Aura (Combat)
 - [ ] 3.1636 101636 Rigor Mortis (Combat)
-- [ ] 3.1637 101637 Riposte (Combat)
+- [x] 3.1637 101637 Riposte (Combat)
 - [ ] 3.1638 101638 Rise of the Fallen (Action)
 - [ ] 3.1639 101639 Rise of the Nephtali (Event)
 - [ ] 3.1640 101640 The Rising (Event)
 - [ ] 3.1641 101641 Ritual Challenge (Action)
 - [ ] 3.1642 101642 Ritual of the Bitter Rose (Action Modifier/Combat)
-- [ ] 3.1643 101643 Ritual Scalpel (Equipment)
+- [x] 3.1643 101643 Ritual Scalpel (Equipment)
 - [ ] 3.1644 101644 Robert Carter (Retainer)
-- [ ] 3.1645 101645 Rock Cat (Ally)
-- [ ] 3.1646 101646 Rockheart (Combat)
+- [x] 3.1645 101645 Rock Cat (Ally)
+- [x] 3.1646 101646 Rockheart (Combat)
 - [ ] 3.1647 101647 Rogue (Master)
 - [ ] 3.1648 101648 Roll (Combat)
 - [ ] 3.1649 101649 Rolling with the Punches (Combat)
 - [ ] 3.1650 101650 Rom Gypsy (Ally)
-- [ ] 3.1651 101651 Rooftop Shadow (Reaction)
+- [x] 3.1651 101651 Rooftop Shadow (Reaction)
 - [ ] 3.1652 101652 Root of Vitality (Action)
 - [ ] 3.1653 101653 The Rose Foundation (Master)
 - [ ] 3.1654 101654 Rötschreck (Master)
-- [ ] 3.1655 101655 Rowan Ring (Equipment)
+- [x] 3.1655 101655 Rowan Ring (Equipment)
 - [ ] 3.1656 101656 RPG Launcher (Equipment)
 - [ ] 3.1657 101657 Rubicon (Action)
-- [ ] 3.1658 101658 Ruins of Ceoris (Equipment)
+- [x] 3.1658 101658 Ruins of Ceoris (Equipment)
 - [ ] 3.1659 101659 Ruins of Charizel (Master)
-- [ ] 3.1660 101660 Ruins of Villers Abbey, Belgium (Equipment)
+- [x] 3.1660 101660 Ruins of Villers Abbey, Belgium (Equipment)
 - [ ] 3.1661 101661 Rumble (Action)
 - [ ] 3.1662 101662 The Rumor Mill, Tabloid Newspaper (Master)
 - [ ] 3.1663 101663 Rumors of Gehenna (Political Action)
 - [ ] 3.1664 101664 Rutor's Hand (Action)
 - [ ] 3.1665 101665 Saatet-ta (Ally)
-- [ ] 3.1666 101666 Sabbat Inquisitor (Political Action)
+- [x] 3.1666 101666 Sabbat Inquisitor (Political Action)
 - [ ] 3.1667 101667 Sabbat Priest (Political Action)
 - [ ] 3.1668 101668 Sabbat Threat (Political Action)
 - [ ] 3.1669 101669 Sacrament of Carnage (Combat)
@@ -1710,83 +1710,83 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1672 101672 Sacrificial Lamb (Action)
 - [ ] 3.1673 101673 Safe Passage (Action Modifier)
 - [ ] 3.1674 101674 Salt of Thoth (Reaction)
-- [ ] 3.1675 101675 Samuel Haight (Ally)
-- [ ] 3.1676 101676 San Lorenzo de El Escorial, Spain (Equipment)
+- [x] 3.1675 101675 Samuel Haight (Ally)
+- [x] 3.1676 101676 San Lorenzo de El Escorial, Spain (Equipment)
 - [ ] 3.1677 101677 San Nicolás de los Servitas (Equipment)
 - [ ] 3.1678 101678 Sanguinary Wind (Combat)
-- [ ] 3.1679 101679 Sanguine Entrapment (Combat)
+- [x] 3.1679 101679 Sanguine Entrapment (Combat)
 - [ ] 3.1680 101680 Sanguine Instruction (Action)
-- [ ] 3.1681 101681 The Sargon Fragment (Equipment)
+- [x] 3.1681 101681 The Sargon Fragment (Equipment)
 - [ ] 3.1682 101682 Saturday-Night Special (Equipment)
-- [ ] 3.1683 101683 Savannah Runner (Reaction)
+- [x] 3.1683 101683 Savannah Runner (Reaction)
 - [ ] 3.1684 101684 Save Face (Combat)
 - [ ] 3.1685 101685 Sawed-Off Shotgun (Equipment)
 - [ ] 3.1686 101686 Scalpel Tongue (Action Modifier/Reaction)
-- [ ] 3.1687 101687 Scapelli, The Family "Mechanic" (Ally)
+- [x] 3.1687 101687 Scapelli, The Family "Mechanic" (Ally)
 - [ ] 3.1688 101688 Scarlet Lore (Action)
 - [ ] 3.1689 101689 Scattershot (Combat)
 - [ ] 3.1690 101690 SchreckNET (Action)
-- [ ] 3.1691 101691 Scobax (Reaction)
+- [x] 3.1691 101691 Scobax (Reaction)
 - [ ] 3.1692 101692 Scorn of Adonis (Action Modifier)
 - [ ] 3.1693 101693 Scorpion Sting (Combat)
-- [ ] 3.1694 101694 Scorpion's Touch (Combat)
+- [x] 3.1694 101694 Scorpion's Touch (Combat)
 - [ ] 3.1695 101695 Scourge (Political Action)
 - [ ] 3.1696 101696 Scourge of Alecto (Combat)
-- [ ] 3.1697 101697 Scourge of the Enochians (Event)
+- [x] 3.1697 101697 Scourge of the Enochians (Event)
 - [ ] 3.1698 101698 Scouting Mission (Action)
 - [ ] 3.1699 101699 Screw the Masquerade! (Political Action)
 - [ ] 3.1700 101700 Scrounging (Action)
-- [ ] 3.1701 101701 Scry the Hearthstone (Reaction)
+- [x] 3.1701 101701 Scry the Hearthstone (Reaction)
 - [ ] 3.1702 101702 Scrying of Secrets (Action Modifier)
-- [ ] 3.1703 101703 Seal of Veddartha (Equipment)
-- [ ] 3.1704 101704 Seattle Committee (Master)
+- [x] 3.1703 101703 Seal of Veddartha (Equipment)
+- [x] 3.1704 101704 Seattle Committee (Master)
 - [ ] 3.1705 101705 Second Sight ()
 - [ ] 3.1706 101706 Second Tradition: Domain (Reaction)
-- [ ] 3.1707 101707 Secret Horde (Master)
-- [ ] 3.1708 101708 The Secret Library of Alexandria (Master)
-- [ ] 3.1709 101709 The Secret Must Be Kept (Political Action)
-- [ ] 3.1710 101710 Secret Passage (Master)
+- [x] 3.1707 101707 Secret Horde (Master)
+- [x] 3.1708 101708 The Secret Library of Alexandria (Master)
+- [x] 3.1709 101709 The Secret Must Be Kept (Political Action)
+- [x] 3.1710 101710 Secret Passage (Master)
 - [ ] 3.1711 101711 Secure Haven (Master)
 - [ ] 3.1712 101712 Seduction (Action Modifier)
 - [ ] 3.1713 101713 Seeds of Corruption (Action)
-- [ ] 3.1714 101714 Selective Silence (Combat)
+- [x] 3.1714 101714 Selective Silence (Combat)
 - [ ] 3.1715 101715 Sengir Dagger (Equipment)
 - [ ] 3.1716 101716 Sense Death (Action)
 - [ ] 3.1717 101717 Sense the Savage Way (Reaction)
-- [ ] 3.1718 101718 Sense the Sin (Action Modifier/Reaction)
-- [ ] 3.1719 101719 Sense Vibrations (Master)
+- [x] 3.1718 101718 Sense the Sin (Action Modifier/Reaction)
+- [x] 3.1719 101719 Sense Vibrations (Master)
 - [ ] 3.1720 101720 Sense Vitality (Action)
 - [ ] 3.1721 101721 Sensory Deprivation (Action)
 - [ ] 3.1722 101722 Sensory Overload (Action)
-- [ ] 3.1723 101723 Seraph (Political Action)
-- [ ] 3.1724 101724 Seraph's Second (Action Modifier)
+- [x] 3.1723 101723 Seraph (Political Action)
+- [x] 3.1724 101724 Seraph's Second (Action Modifier)
 - [ ] 3.1725 101725 Serenading the Kami (Action Modifier)
-- [ ] 3.1726 101726 Sermon of Caine (Master)
+- [x] 3.1726 101726 Sermon of Caine (Master)
 - [ ] 3.1727 101727 Serpent's Numbing Kiss (Combat)
 - [ ] 3.1728 101728 Serpentis (Master)
 - [ ] 3.1729 101729 Servitor of Irad (Master)
 - [ ] 3.1730 101730 Set's Call (Reaction)
 - [ ] 3.1731 101731 Set's Curse (Action)
-- [ ] 3.1732 101732 Shaal Fragment (Equipment)
+- [x] 3.1732 101732 Shaal Fragment (Equipment)
 - [ ] 3.1733 101733 Shackles of Enkidu (Equipment)
-- [ ] 3.1734 101734 Shade (Retainer)
-- [ ] 3.1735 101735 Shadow Body (Combat)
+- [x] 3.1734 101734 Shade (Retainer)
+- [x] 3.1735 101735 Shadow Body (Combat)
 - [ ] 3.1736 101736 Shadow Boxing (Action Modifier/Combat)
 - [ ] 3.1737 101737 Shadow Court Satyr (Ally)
-- [ ] 3.1738 101738 Shadow Feint (Combat)
+- [x] 3.1738 101738 Shadow Feint (Combat)
 - [ ] 3.1739 101739 Shadow of Taint (Action)
 - [ ] 3.1740 101740 Shadow of the Beast (Action)
 - [ ] 3.1741 101741 Shadow of the Wolf (Combat)
-- [ ] 3.1742 101742 Shadow Parasite (Combat)
+- [x] 3.1742 101742 Shadow Parasite (Combat)
 - [ ] 3.1743 101743 Shadow Play (Action Modifier)
-- [ ] 3.1744 101744 Shadow Step (Combat)
-- [ ] 3.1745 101745 Shadow Strike (Combat)
+- [x] 3.1744 101744 Shadow Step (Combat)
+- [x] 3.1745 101745 Shadow Strike (Combat)
 - [ ] 3.1746 101746 Shadow Twin (Action)
 - [ ] 3.1747 101747 Shadowed Eyes (Action)
-- [ ] 3.1748 101748 Shakar (Master)
-- [ ] 3.1749 101749 Shakar: the Hunt (Master)
-- [ ] 3.1750 101750 Shaman (Retainer)
-- [ ] 3.1751 101751 Shambling Hordes (Ally)
+- [x] 3.1748 101748 Shakar (Master)
+- [x] 3.1749 101749 Shakar: the Hunt (Master)
+- [x] 3.1750 101750 Shaman (Retainer)
+- [x] 3.1751 101751 Shambling Hordes (Ally)
 - [ ] 3.1752 101752 Shame ()
 - [ ] 3.1753 101753 Shanty Town Hunting Ground (Master)
 - [ ] 3.1754 101754 Shape Mastery (Combat/Reaction)
@@ -1806,10 +1806,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1768 101768 Shock Troops (Master)
 - [ ] 3.1769 101769 Short-Term Investment (Master)
 - [ ] 3.1770 101770 Shotgun Ritual (Combat)
-- [ ] 3.1771 101771 Shoulder Drop (Combat)
+- [x] 3.1771 101771 Shoulder Drop (Combat)
 - [ ] 3.1772 101772 Show of Force (Action)
 - [ ] 3.1773 101773 Shroud Mastery (Action Modifier)
-- [ ] 3.1774 101774 Shroud of Absence (Action Modifier)
+- [x] 3.1774 101774 Shroud of Absence (Action Modifier)
 - [ ] 3.1775 101775 Shroud of Night (Action Modifier)
 - [ ] 3.1776 101776 Shroudsight (Action Modifier)
 - [ ] 3.1777 101777 Sibyl's Tongue (Action)
@@ -1817,10 +1817,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1779 101779 Sideslip (Combat)
 - [ ] 3.1780 101780 Sight Beyond Sight (Master)
 - [ ] 3.1781 101781 The Signet of King Saul (Equipment)
-- [ ] 3.1782 101782 Silence of Death (Combat)
+- [x] 3.1782 101782 Silence of Death (Combat)
 - [ ] 3.1783 101783 Sins of the Cauchemar (Reaction)
 - [ ] 3.1784 101784 Siphon (Action)
-- [ ] 3.1785 101785 Sire's Index Finger (Equipment)
+- [x] 3.1785 101785 Sire's Index Finger (Equipment)
 - [ ] 3.1786 101786 Siren's Lure (Action Modifier)
 - [ ] 3.1787 101787 Sires Command, Childer Inherit (Action)
 - [ ] 3.1788 101788 Sixth Tradition: Destruction (Action)
@@ -1828,14 +1828,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1790 101790 Skin of Night (Combat)
 - [ ] 3.1791 101791 Skin of Rock (Combat)
 - [ ] 3.1792 101792 Skin of Steel (Combat)
-- [ ] 3.1793 101793 Skin of the Adder (Combat)
-- [ ] 3.1794 101794 Skin of the Chameleon (Action Modifier)
-- [ ] 3.1795 101795 Skin Trap (Combat)
+- [x] 3.1793 101793 Skin of the Adder (Combat)
+- [x] 3.1794 101794 Skin of the Chameleon (Action Modifier)
+- [x] 3.1795 101795 Skin Trap (Combat)
 - [ ] 3.1796 101796 Skullduggery (Action)
 - [ ] 3.1797 101797 Slake the Thirst (Action Modifier/Combat)
 - [ ] 3.1798 101798 Slam (Combat)
 - [ ] 3.1799 101799 The Slashers (Ally)
-- [ ] 3.1800 101800 The Slaughterhouse (Master)
+- [x] 3.1800 101800 The Slaughterhouse (Master)
 - [ ] 3.1801 101801 Slaughtering the Herd (Action)
 - [ ] 3.1802 101802 Slave Auction (Master)
 - [ ] 3.1803 101803 Sleep of Reason (Action)
@@ -1845,18 +1845,18 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1807 101807 The Slow Withering (Event)
 - [ ] 3.1808 101808 Slum Hunting Ground (Master)
 - [ ] 3.1809 101809 Smash and Grab (Action)
-- [ ] 3.1810 101810 Smear Campaign (Master)
+- [x] 3.1810 101810 Smear Campaign (Master)
 - [ ] 3.1811 101811 Smiling Jack, The Anarch (Master)
-- [ ] 3.1812 101812 Smite (Combat)
-- [ ] 3.1813 101813 Smoke and Mirrors (Action Modifier)
+- [x] 3.1812 101812 Smite (Combat)
+- [x] 3.1813 101813 Smoke and Mirrors (Action Modifier)
 - [ ] 3.1814 101814 Smoke Grenade (Equipment)
-- [ ] 3.1815 101815 Snipe Hunt (Political Action)
+- [x] 3.1815 101815 Snipe Hunt (Political Action)
 - [ ] 3.1816 101816 Sniper Rifle (Equipment)
 - [ ] 3.1817 101817 Soak (Combat)
-- [ ] 3.1818 101818 Soar (Action Modifier)
+- [x] 3.1818 101818 Soar (Action Modifier)
 - [ ] 3.1819 101819 Social Charm (Action)
 - [ ] 3.1820 101820 Social Ladder (Master)
-- [ ] 3.1821 101821 Society Hunting Ground (Master)
+- [x] 3.1821 101821 Society Hunting Ground (Master)
 - [ ] 3.1822 101822 Society of Leopold (Master)
 - [ ] 3.1823 101823 Sociopath (Master)
 - [ ] 3.1824 101824 Sonar (Reaction)
@@ -1867,67 +1867,67 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1829 101829 Soul Burn (Combat)
 - [ ] 3.1830 101830 Soul Decoration (Action)
 - [ ] 3.1831 101831 Soul Feasting (Action)
-- [ ] 3.1832 101832 Soul Gem of Etrius (Equipment)
+- [x] 3.1832 101832 Soul Gem of Etrius (Equipment)
 - [ ] 3.1833 101833 Soul of the Earth (Action)
 - [ ] 3.1834 101834 Soul Painting (Action)
-- [ ] 3.1835 101835 Soul Scan (Action)
+- [x] 3.1835 101835 Soul Scan (Action)
 - [ ] 3.1836 101836 Soul Stealing (Action Modifier/Combat)
 - [ ] 3.1837 101837 Sound of a Breaking Oath (Action/Reaction)
 - [ ] 3.1838 101838 Sowing Dissension (Action)
 - [ ] 3.1839 101839 The Spawning Pool (Master)
-- [ ] 3.1840 101840 Speak with Spirits (Reaction)
+- [x] 3.1840 101840 Speak with Spirits (Reaction)
 - [ ] 3.1841 101841 Special Report (Master)
 - [ ] 3.1842 101842 Specialization (Master)
-- [ ] 3.1843 101843 Spectral Divination (Action Modifier/Reaction)
+- [x] 3.1843 101843 Spectral Divination (Action Modifier/Reaction)
 - [ ] 3.1844 101844 Speed of Thought (Action)
 - [ ] 3.1845 101845 Spell of Life (Action)
-- [ ] 3.1846 101846 Spike-Thrower (Equipment)
+- [x] 3.1846 101846 Spike-Thrower (Equipment)
 - [ ] 3.1847 101847 Spirit Claws (Action/Combat)
 - [ ] 3.1848 101848 Spirit Marionette (Action)
-- [ ] 3.1849 101849 Spirit Summoning Chamber (Master)
+- [x] 3.1849 101849 Spirit Summoning Chamber (Master)
 - [ ] 3.1850 101850 Spirit's Touch (Reaction)
 - [ ] 3.1851 101851 Spiritual Guidance (Combat)
-- [ ] 3.1852 101852 Spiritual Intervention (Combat)
-- [ ] 3.1853 101853 Spiritual Protector (Retainer)
+- [x] 3.1852 101852 Spiritual Intervention (Combat)
+- [x] 3.1853 101853 Spiritual Protector (Retainer)
 - [ ] 3.1854 101854 Spoils of War (Action Modifier)
 - [ ] 3.1855 101855 Spontaneous Power (Master)
 - [ ] 3.1856 101856 Sport Bike (Equipment)
 - [ ] 3.1857 101857 Spying Mission (Action Modifier)
-- [ ] 3.1858 101858 Squirrel Balance (Action Modifier)
+- [x] 3.1858 101858 Squirrel Balance (Action Modifier)
 - [ ] 3.1859 101859 Staredown (Combat)
-- [ ] 3.1860 101860 Starshell Grenade Launcher (Equipment)
-- [ ] 3.1861 101861 Starvation of Marena (Combat)
+- [x] 3.1860 101860 Starshell Grenade Launcher (Equipment)
+- [x] 3.1861 101861 Starvation of Marena (Combat)
 - [ ] 3.1862 101862 Static Virtue (Master)
 - [ ] 3.1863 101863 The Status Perfectus (Action)
 - [ ] 3.1864 101864 Steadfastness (Reaction)
 - [ ] 3.1865 101865 Steal the Mind (Action)
 - [ ] 3.1866 101866 Stealing Years (Action)
 - [ ] 3.1867 101867 Stealth Ritus (Action Modifier)
-- [ ] 3.1868 101868 Steam Tunnels (Master)
+- [x] 3.1868 101868 Steam Tunnels (Master)
 - [ ] 3.1869 101869 Steely Tenacity (Action/Combat)
 - [ ] 3.1870 101870 Stiff Contempt (Action Modifier)
-- [ ] 3.1871 101871 Still the Mortal Flesh (Combat)
+- [x] 3.1871 101871 Still the Mortal Flesh (Combat)
 - [ ] 3.1872 101872 Stolen Police Cruiser (Equipment)
-- [ ] 3.1873 101873 Stone Dog (Retainer)
-- [ ] 3.1874 101874 Stone Quills (Combat)
+- [x] 3.1873 101873 Stone Dog (Retainer)
+- [x] 3.1874 101874 Stone Quills (Combat)
 - [ ] 3.1875 101875 Stone Travel (Action Modifier)
-- [ ] 3.1876 101876 Stonestrength (Combat)
+- [x] 3.1876 101876 Stonestrength (Combat)
 - [ ] 3.1877 101877 Storage Annex (Master)
-- [ ] 3.1878 101878 Storm Sewers (Master)
-- [ ] 3.1879 101879 Strained Vitae Supply (Master)
-- [ ] 3.1880 101880 Strange Day (Action Modifier)
-- [ ] 3.1881 101881 The Stranger Among Us (Master)
+- [x] 3.1878 101878 Storm Sewers (Master)
+- [x] 3.1879 101879 Strained Vitae Supply (Master)
+- [x] 3.1880 101880 Strange Day (Action Modifier)
+- [x] 3.1881 101881 The Stranger Among Us (Master)
 - [ ] 3.1882 101882 Street Cred (Combat)
 - [ ] 3.1883 101883 Strength of the Bear (Combat)
-- [ ] 3.1884 101884 Striga (Master)
+- [x] 3.1884 101884 Striga (Master)
 - [ ] 3.1885 101885 Strike at the True Flesh (Combat)
 - [ ] 3.1886 101886 Strike with Conviction ()
 - [ ] 3.1887 101887 Strix (Reaction)
 - [ ] 3.1888 101888 Stunt Cycle (Combat)
-- [ ] 3.1889 101889 Stutter-Step (Combat)
+- [x] 3.1889 101889 Stutter-Step (Combat)
 - [ ] 3.1890 101890 Subdued by the Blood (Master)
 - [ ] 3.1891 101891 Submachine Gun (Equipment)
-- [ ] 3.1892 101892 Succubus (Ally)
+- [x] 3.1892 101892 Succubus (Ally)
 - [ ] 3.1893 101893 Succubus Club (Master)
 - [ ] 3.1894 101894 Succulent Vitae (Action Modifier)
 - [ ] 3.1895 101895 Sudario Refraction (Action)
@@ -1936,7 +1936,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1898 101898 Summon Soul (Action)
 - [ ] 3.1899 101899 Summon Spirit Beast (Combat/Reaction)
 - [ ] 3.1900 101900 Summon the Abyss (Action)
-- [ ] 3.1901 101901 Summon the Serpent (Action)
+- [x] 3.1901 101901 Summon the Serpent (Action)
 - [ ] 3.1902 101902 The Summoning (Action)
 - [ ] 3.1903 101903 Sunrise Service (Action)
 - [ ] 3.1904 101904 Sunset Strip, Hollywood (Master)
@@ -1945,19 +1945,19 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1907 101907 Suppressing Fire (Action Modifier)
 - [ ] 3.1908 101908 Surge ()
 - [ ] 3.1909 101909 Surprise Influence (Reaction)
-- [ ] 3.1910 101910 Survivalist (Ally)
+- [x] 3.1910 101910 Survivalist (Ally)
 - [ ] 3.1911 101911 Suspension of Disbelief (Action)
-- [ ] 3.1912 101912 Svadharma (Master)
+- [x] 3.1912 101912 Svadharma (Master)
 - [ ] 3.1913 101913 Swallowed by the Night (Action Modifier/Combat)
 - [ ] 3.1914 101914 Swarm (Retainer)
-- [ ] 3.1915 101915 Sweeper (Political Action)
-- [ ] 3.1916 101916 Swiftness of the Stag (Action Modifier/Combat)
-- [ ] 3.1917 101917 Swiss Cut (Master)
-- [ ] 3.1918 101918 Swoop (Combat)
-- [ ] 3.1919 101919 Sword of Judgment (Equipment)
-- [ ] 3.1920 101920 Sword of Nuln (Equipment)
+- [x] 3.1915 101915 Sweeper (Political Action)
+- [x] 3.1916 101916 Swiftness of the Stag (Action Modifier/Combat)
+- [x] 3.1917 101917 Swiss Cut (Master)
+- [x] 3.1918 101918 Swoop (Combat)
+- [x] 3.1919 101919 Sword of Judgment (Equipment)
+- [x] 3.1920 101920 Sword of Nuln (Equipment)
 - [ ] 3.1921 101921 Sword of the Righteous (Combat)
-- [ ] 3.1922 101922 Sword of Troile (Equipment)
+- [x] 3.1922 101922 Sword of Troile (Equipment)
 - [ ] 3.1923 101923 Sympathetic Agony (Combat)
 - [ ] 3.1924 101924 Tabriz Assembly (Master)
 - [ ] 3.1925 101925 Tainted Spring (Action Modifier)
@@ -1965,18 +1965,18 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1927 101927 Tajdid (Master)
 - [ ] 3.1928 101928 Taking the Skin: Minion (Action Modifier/Combat)
 - [ ] 3.1929 101929 Taking the Skin: Vulture (Reaction)
-- [ ] 3.1930 101930 Talaq, The Immortal (Ally)
+- [x] 3.1930 101930 Talaq, The Immortal (Ally)
 - [ ] 3.1931 101931 Talbot's Chainsaw (Equipment)
-- [ ] 3.1932 101932 Talith (Equipment)
-- [ ] 3.1933 101933 Talons of the Dead (Master)
-- [ ] 3.1934 101934 Taming the Beast (Combat)
-- [ ] 3.1935 101935 Tangle Atropos' Hand (Action Modifier)
-- [ ] 3.1936 101936 Tapestry of Blood (Equipment)
-- [ ] 3.1937 101937 Tara, The Hollow One (Ally)
+- [x] 3.1932 101932 Talith (Equipment)
+- [x] 3.1933 101933 Talons of the Dead (Master)
+- [x] 3.1934 101934 Taming the Beast (Combat)
+- [x] 3.1935 101935 Tangle Atropos' Hand (Action Modifier)
+- [x] 3.1936 101936 Tapestry of Blood (Equipment)
+- [x] 3.1937 101937 Tara, The Hollow One (Ally)
 - [ ] 3.1938 101941 Target Retainer (Combat)
 - [ ] 3.1939 101942 Target Vitals (Combat)
 - [ ] 3.1940 101943 Tasha Morgan (Retainer)
-- [ ] 3.1941 101944 Taste of Death (Combat)
+- [x] 3.1941 101944 Taste of Death (Combat)
 - [ ] 3.1942 101945 Taste of Vitae (Combat)
 - [ ] 3.1943 101946 Tattoo Signal (Action)
 - [ ] 3.1944 101947 Taunt the Caged Beast (Action)
@@ -1985,30 +1985,30 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1947 101950 Telepathic Tracking (Combat)
 - [ ] 3.1948 101951 Telepathic Vote Counting (Action Modifier)
 - [ ] 3.1949 101952 Templar (Political Action)
-- [ ] 3.1950 101953 Temple Hunting Ground (Master)
+- [x] 3.1950 101953 Temple Hunting Ground (Master)
 - [ ] 3.1951 101954 Temptation (Action)
 - [ ] 3.1952 101955 Temptation of Greater Power (Master)
-- [ ] 3.1953 101956 Tend the Flock (Master)
-- [ ] 3.1954 101957 Tenebrous Form (Action Modifier)
+- [x] 3.1953 101956 Tend the Flock (Master)
+- [x] 3.1954 101957 Tenebrous Form (Action Modifier)
 - [ ] 3.1955 101958 Tension in the Ranks (Master)
 - [ ] 3.1956 101959 Terra Incognita (Reaction)
 - [ ] 3.1957 101960 Terror Frenzy (Combat)
-- [ ] 3.1958 101961 Terrorists (Ally)
-- [ ] 3.1959 101962 The Textbook Damnation (Equipment)
+- [x] 3.1958 101961 Terrorists (Ally)
+- [x] 3.1959 101962 The Textbook Damnation (Equipment)
 - [ ] 3.1960 101963 Thadius Zho (Ally)
 - [ ] 3.1961 101964 Thanks for the Donation (Action)
 - [ ] 3.1962 101965 Thaumaturgy (Master)
 - [ ] 3.1963 101966 Theft of Vitae (Combat)
 - [ ] 3.1964 101967 Their Master's Voice (Reaction)
 - [ ] 3.1965 101968 Therbold Realty (Master)
-- [ ] 3.1966 101969 Thicker than Blood (Master)
-- [ ] 3.1967 101970 Thin Blood (Combat)
+- [x] 3.1966 101969 Thicker than Blood (Master)
+- [x] 3.1967 101970 Thin Blood (Combat)
 - [ ] 3.1968 101971 Thin-Blooded Seer (Action)
 - [ ] 3.1969 101972 Thing (Action)
 - [ ] 3.1970 101973 Third Tradition: Progeny (Action)
 - [ ] 3.1971 101974 Thirst (Event)
 - [ ] 3.1972 101975 Those Who Endure Judge (Action Modifier)
-- [ ] 3.1973 101976 Thoughts Betrayed (Combat)
+- [x] 3.1973 101976 Thoughts Betrayed (Combat)
 - [ ] 3.1974 101977 Threading the Path of Orpheus (Action)
 - [ ] 3.1975 101978 Threats (Action Modifier)
 - [ ] 3.1976 101979 Three's a Crowd (Combat)
@@ -2017,28 +2017,28 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1979 101982 Thrown Gate (Combat)
 - [ ] 3.1980 101983 Thrown Sewer Lid (Combat)
 - [ ] 3.1981 101984 Tier of Souls (Action)
-- [ ] 3.1982 101985 Tinglestripe (Equipment)
+- [x] 3.1982 101985 Tinglestripe (Equipment)
 - [ ] 3.1983 101986 Tithings (Political Action)
 - [ ] 3.1984 101987 Tomb of Rameses III (Master)
-- [ ] 3.1985 101988 Tongue of the Serpent (Combat)
+- [x] 3.1985 101988 Tongue of the Serpent (Combat)
 - [ ] 3.1986 101989 Toreador Grand Ball (Master)
 - [ ] 3.1987 101990 Toreador Justicar (Political Action)
 - [ ] 3.1988 101991 Toreador's Bane (Combat)
-- [ ] 3.1989 101992 Torment the Soul (Combat)
+- [x] 3.1989 101992 Torment the Soul (Combat)
 - [ ] 3.1990 101993 Torn Signpost (Combat)
 - [ ] 3.1991 101994 Torpid Blood (Event)
 - [ ] 3.1992 101995 Torrent (Combat)
 - [ ] 3.1993 101996 Tortured Confession (Combat)
 - [ ] 3.1994 101997 Total Insanity (Action)
-- [ ] 3.1995 101998 Touch of Clarity (Action Modifier/Reaction)
+- [x] 3.1995 101998 Touch of Clarity (Action Modifier/Reaction)
 - [ ] 3.1996 101999 Touch of Pain (Reaction)
-- [ ] 3.1997 102000 Tourette's Voice (Reaction)
-- [ ] 3.1998 102001 Tower of London (Master)
+- [x] 3.1997 102000 Tourette's Voice (Reaction)
+- [x] 3.1998 102001 Tower of London (Master)
 - [ ] 3.1999 102002 Toy Chest Test (Master)
 - [ ] 3.2000 102003 Tracker's Mark (Combat)
-- [ ] 3.2001 102004 Tradition Upheld (Political Action)
+- [x] 3.2001 102004 Tradition Upheld (Political Action)
 - [ ] 3.2002 102005 Traditionalist (Master)
-- [ ] 3.2003 102006 Tragic Love Affair (Master)
+- [x] 3.2003 102006 Tragic Love Affair (Master)
 - [ ] 3.2004 102007 Trainer (Action)
 - [ ] 3.2005 102008 Tranquility (Combat)
 - [ ] 3.2006 102009 Transcendent Laibon (Master)
@@ -2049,7 +2049,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2011 102014 Treachery (Reaction)
 - [ ] 3.2012 102015 Treasured Samadji (Equipment)
 - [ ] 3.2013 102016 Treat the Sick Mind (Action/Reaction)
-- [ ] 3.2014 102017 The Treatment (Master)
+- [x] 3.2014 102017 The Treatment (Master)
 - [ ] 3.2015 102018 Treaty of Laibach (Master)
 - [ ] 3.2016 102019 Treaty of Tyre Enforced (Political Action)
 - [ ] 3.2017 102020 Tremere Convocation (Master)
@@ -2075,161 +2075,161 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2037 102040 True Faith (Master)
 - [ ] 3.2038 102041 True Love's Face (Action Modifier)
 - [ ] 3.2039 102042 Trumped-Up Charges (Political Action)
-- [ ] 3.2040 102043 Truth in Ink (Reaction)
-- [ ] 3.2041 102044 Truth of a Thousand Lies (Action Modifier)
+- [x] 3.2040 102043 Truth in Ink (Reaction)
+- [x] 3.2041 102044 Truth of a Thousand Lies (Action Modifier)
 - [ ] 3.2042 102045 Truth of Blood (Action)
 - [ ] 3.2043 102046 Tumnimos (Action)
-- [ ] 3.2044 102047 Tunnel Runner (Ally)
+- [x] 3.2044 102047 Tunnel Runner (Ally)
 - [ ] 3.2045 102048 Tutu the Doubly Evil One (Ally)
-- [ ] 3.2046 102049 Twilight Camp (Master)
-- [ ] 3.2047 102050 Twisted Forest (Master)
+- [x] 3.2046 102049 Twilight Camp (Master)
+- [x] 3.2047 102050 Twisted Forest (Master)
 - [ ] 3.2048 102051 Twisting the Knife (Combat)
 - [ ] 3.2049 102052 Two Wrongs (Master)
-- [ ] 3.2050 102053 Tye Cooper (Ally)
+- [x] 3.2050 102053 Tye Cooper (Ally)
 - [ ] 3.2051 102054 Typhonic Beast (Combat)
 - [ ] 3.2052 102055 Unacceptable Appearance (Master)
 - [ ] 3.2053 102056 Unburdening the Bestial Soul (Action)
-- [ ] 3.2054 102057 The Uncoiling (Event)
-- [ ] 3.2055 102058 Uncontrollable Rage (Action Modifier)
+- [x] 3.2054 102057 The Uncoiling (Event)
+- [x] 3.2055 102058 Uncontrollable Rage (Action Modifier)
 - [ ] 3.2056 102059 Uncontrolled Impulse (Action Modifier)
 - [ ] 3.2057 102060 Undead Persistence (Combat)
 - [ ] 3.2058 102061 Undead Strength (Combat)
-- [ ] 3.2059 102062 Under My Skin (Action Modifier)
+- [x] 3.2059 102062 Under My Skin (Action Modifier)
 - [ ] 3.2060 102063 Under Siege (Action)
 - [ ] 3.2061 102064 Under the Skin (Action Modifier)
 - [ ] 3.2062 102065 Underbridge Stray (Ally)
-- [ ] 3.2063 102066 Underworld Hunting Ground (Master)
+- [x] 3.2063 102066 Underworld Hunting Ground (Master)
 - [ ] 3.2064 102067 Undue Influence (Action)
 - [ ] 3.2065 102068 Undying Tenacity (Combat)
 - [ ] 3.2066 102069 Undying Thirst (Reaction)
-- [ ] 3.2067 102070 Unexpected Coalition (Action Modifier/Reaction)
+- [x] 3.2067 102070 Unexpected Coalition (Action Modifier/Reaction)
 - [ ] 3.2068 102071 Unflinching Persistence (Combat)
 - [ ] 3.2069 102072 Unholy Penance (Combat)
-- [ ] 3.2070 102073 Unholy Radiance (Action Modifier/Reaction)
+- [x] 3.2070 102073 Unholy Radiance (Action Modifier/Reaction)
 - [ ] 3.2071 102074 Unity (Master)
-- [ ] 3.2072 102075 University Hunting Ground (Master)
+- [x] 3.2072 102075 University Hunting Ground (Master)
 - [ ] 3.2073 102076 Unleash Hell's Fury (Action)
 - [ ] 3.2074 102077 Unleash the Hounds (Action Modifier)
 - [ ] 3.2075 102078 Unlicensed Taxicab (Equipment)
 - [ ] 3.2076 102079 The Unmasking (Event)
-- [ ] 3.2077 102080 Unnatural Disaster (Master)
+- [x] 3.2077 102080 Unnatural Disaster (Master)
 - [ ] 3.2078 102081 Unseen Hibernation (Reaction)
 - [ ] 3.2079 102082 Unwholesome Bond (Action)
 - [ ] 3.2080 102083 Up Yours! (Combat)
-- [ ] 3.2081 102084 Uptown Hunting Ground (Master)
+- [x] 3.2081 102084 Uptown Hunting Ground (Master)
 - [ ] 3.2082 102085 Urban Jungle (Event)
-- [ ] 3.2083 102086 Using the Advantage (Master)
+- [x] 3.2083 102086 Using the Advantage (Master)
 - [ ] 3.2084 102087 Vagabond Mystic (Ally)
 - [ ] 3.2085 102088 Vampiric Disease (Master)
 - [ ] 3.2086 102089 Vampiric Speed (Combat)
 - [ ] 3.2087 102090 Vanish from the Mind's Eye (Combat)
-- [ ] 3.2088 102091 Vascular Explosion (Combat)
+- [x] 3.2088 102091 Vascular Explosion (Combat)
 - [ ] 3.2089 102092 Vast Wealth (Master)
 - [ ] 3.2090 102093 Vaticination (Action)
 - [ ] 3.2091 102094 Vaulderie (Action)
 - [ ] 3.2092 102095 Veil of Darkness (Event)
-- [ ] 3.2093 102096 Veil of Silence (Reaction)
+- [x] 3.2093 102096 Veil of Silence (Reaction)
 - [ ] 3.2094 102097 Veil the Legions (Action Modifier)
 - [ ] 3.2095 102098 Veiled Sight (Reaction)
 - [ ] 3.2096 102099 Veles' Hunt (Political Action)
-- [ ] 3.2097 102100 Velvet Tongue (Action Modifier/Reaction)
+- [x] 3.2097 102100 Velvet Tongue (Action Modifier/Reaction)
 - [ ] 3.2098 102101 Vendetta (Reaction)
 - [ ] 3.2099 102102 Veneficorum Artum Sanguis (Equipment)
-- [ ] 3.2100 102103 Veneficti (Ally)
+- [x] 3.2100 102103 Veneficti (Ally)
 - [ ] 3.2101 102104 Venenation (Action Modifier)
 - [ ] 3.2102 102105 Venetian Conference (Reaction)
 - [ ] 3.2103 102106 Vengeance of Samiel (Combat)
 - [ ] 3.2104 102107 Vengeful Spirit (Retainer)
-- [ ] 3.2105 102108 Ventrue Directorate Assembly (Master)
+- [x] 3.2105 102108 Ventrue Directorate Assembly (Master)
 - [ ] 3.2106 102109 Ventrue Headquarters (Master)
-- [ ] 3.2107 102110 Ventrue Investment (Master)
+- [x] 3.2107 102110 Ventrue Investment (Master)
 - [ ] 3.2108 102111 Ventrue Justicar (Political Action)
 - [ ] 3.2109 102112 Vermin Channel (Action)
 - [ ] 3.2110 102113 Vessel (Master)
 - [ ] 3.2111 102114 Vial of Elder Vitae (Equipment)
 - [ ] 3.2112 102115 Vial of Garou Blood (Equipment)
 - [ ] 3.2113 102116 Vicissitude (Master)
-- [ ] 3.2114 102117 Vicissitude Poisoning (Master)
+- [x] 3.2114 102117 Vicissitude Poisoning (Master)
 - [ ] 3.2115 102118 Victim of Habit (Action)
 - [ ] 3.2116 102119 Vigil: The Thin Line (Master)
 - [ ] 3.2117 102120 Vigilance ()
 - [ ] 3.2118 102121 Villein (Master)
 - [ ] 3.2119 102122 Violation of Trust (Action)
-- [ ] 3.2120 102123 Virolax Facility (Master)
-- [ ] 3.2121 102124 Virtuosa (Action Modifier)
+- [x] 3.2120 102123 Virolax Facility (Master)
+- [x] 3.2121 102124 Virtuosa (Action Modifier)
 - [ ] 3.2122 102125 Visionquest (Action)
 - [ ] 3.2123 102126 Visit from the Capuchin (Master)
 - [ ] 3.2124 102127 Vitae Block (Combat)
 - [ ] 3.2125 102128 Vivienne Géroux (Ally)
-- [ ] 3.2126 102129 Voice of Madness (Reaction)
+- [x] 3.2126 102129 Voice of Madness (Reaction)
 - [ ] 3.2127 102130 Voices of the Castle (Reaction)
 - [ ] 3.2128 102131 Voter Captivation (Action Modifier)
 - [ ] 3.2129 102132 Vox Domini (Master)
-- [ ] 3.2130 102133 Vox Senis (Master)
+- [x] 3.2130 102133 Vox Senis (Master)
 - [ ] 3.2131 102134 Vulnerability (Master)
 - [ ] 3.2132 102135 Vulture's Buffet (Action)
-- [ ] 3.2133 102136 Waiting Game (Event)
+- [x] 3.2133 102136 Waiting Game (Event)
 - [ ] 3.2134 102137 Wake with Evening's Freshness (Reaction)
 - [ ] 3.2135 102138 Walk of Caine (Action Modifier)
 - [ ] 3.2136 102139 Walk of Flame (Combat)
 - [ ] 3.2137 102140 Walk through Arcadia (Action Modifier)
-- [ ] 3.2138 102141 Walks-With-Might (Ally)
+- [x] 3.2138 102141 Walks-With-Might (Ally)
 - [ ] 3.2139 102142 Wall Street Night, Financial Newspaper (Master)
-- [ ] 3.2140 102143 Wanderer's Counsel (Action Modifier/Reaction)
+- [x] 3.2140 102143 Wanderer's Counsel (Action Modifier/Reaction)
 - [ ] 3.2141 102144 War Ghoul (Ally)
 - [ ] 3.2142 102145 War Party (Action)
 - [ ] 3.2143 102146 Warding the Beast (Action)
 - [ ] 3.2144 102147 Warning Sirens (Master)
 - [ ] 3.2145 102148 Warrant (Political Action)
 - [ ] 3.2146 102149 Warsaw Station (Master)
-- [ ] 3.2147 102150 Warzone Hunting Ground (Master)
+- [x] 3.2147 102150 Warzone Hunting Ground (Master)
 - [ ] 3.2148 102151 Wash (Master)
 - [ ] 3.2149 102152 Wasserschloss Anif, Austria (Master)
 - [ ] 3.2150 102153 Waste Management Operation (Master)
 - [ ] 3.2151 102154 Watch Commander (Reaction)
-- [ ] 3.2152 102155 Watchtower: Chosen are Called (Master)
-- [ ] 3.2153 102156 Watchtower: Four Ride Forth (Master)
-- [ ] 3.2154 102157 Watchtower: Greatest Fall (Political Action)
+- [x] 3.2152 102155 Watchtower: Chosen are Called (Master)
+- [x] 3.2153 102156 Watchtower: Four Ride Forth (Master)
+- [x] 3.2154 102157 Watchtower: Greatest Fall (Political Action)
 - [ ] 3.2155 102158 Watchtower: The Wolves Feed (Master)
 - [ ] 3.2156 102159 Waters of Duat (Action)
 - [ ] 3.2157 102160 Wave of Insanity (Action)
-- [ ] 3.2158 102161 Wave of Lethargy (Combat)
+- [x] 3.2158 102161 Wave of Lethargy (Combat)
 - [ ] 3.2159 102162 Waxen Poetica (Equipment)
-- [ ] 3.2160 102163 Weakness (Combat)
+- [x] 3.2160 102163 Weakness (Combat)
 - [ ] 3.2161 102164 Weather Control (Combat)
 - [ ] 3.2162 102165 Web of Knives Recruit (Action)
 - [ ] 3.2163 102166 Week of Nightmares (Master)
-- [ ] 3.2164 102167 Weeping Stone (Master)
+- [x] 3.2164 102167 Weeping Stone (Master)
 - [ ] 3.2165 102168 Weigh the Heart (Action Modifier)
 - [ ] 3.2166 102169 Weighted Walking Stick (Combat)
-- [ ] 3.2167 102170 Weirding Stone (Equipment)
+- [x] 3.2167 102170 Weirding Stone (Equipment)
 - [ ] 3.2168 102171 Well-Aimed Car (Combat)
 - [ ] 3.2169 102172 Well-Marked (Action)
-- [ ] 3.2170 102173 Wendell Delburton (Ally)
-- [ ] 3.2171 102174 Werewolf Pack (Ally)
+- [x] 3.2170 102173 Wendell Delburton (Ally)
+- [x] 3.2171 102174 Werewolf Pack (Ally)
 - [ ] 3.2172 102175 Whispers from the Dead (Action)
 - [ ] 3.2173 102176 Whispers of the Nictuku (Master)
-- [ ] 3.2174 102177 Whistling Up the Beast (Combat)
-- [ ] 3.2175 102178 White Nights Massacre (Event)
+- [x] 3.2174 102177 Whistling Up the Beast (Combat)
+- [x] 3.2175 102178 White Nights Massacre (Event)
 - [ ] 3.2176 102179 White Phosphorus Grenade (Equipment)
 - [ ] 3.2177 102180 Wider View (Master)
 - [ ] 3.2178 102181 The Wildebeest (Action)
 - [ ] 3.2179 102182 Will of the Council (Action)
 - [ ] 3.2180 102183 Will-o'-the-Wisp (Action Modifier)
-- [ ] 3.2181 102184 Winchester Mansion (Equipment)
+- [x] 3.2181 102184 Winchester Mansion (Equipment)
 - [ ] 3.2182 102185 Wind Dance (Combat)
 - [ ] 3.2183 102186 Winged Second (Reaction)
 - [ ] 3.2184 102187 Wise Spider (Action)
 - [ ] 3.2185 102188 Withering (Combat)
 - [ ] 3.2186 102189 WMRH Talk Radio (Master)
 - [ ] 3.2187 102190 Wolf Claws (Combat)
-- [ ] 3.2188 102191 Wolf Companion (Retainer)
-- [ ] 3.2189 102192 Wooden Stake (Equipment)
+- [x] 3.2188 102191 Wolf Companion (Retainer)
+- [x] 3.2189 102192 Wooden Stake (Equipment)
 - [ ] 3.2190 102193 The World's a Canvas (Action)
-- [ ] 3.2191 102194 Wormwood (Event)
-- [ ] 3.2192 102195 Wrath of the Inner Circle (Political Action)
+- [x] 3.2191 102194 Wormwood (Event)
+- [x] 3.2192 102195 Wrath of the Inner Circle (Political Action)
 - [ ] 3.2193 102196 Writ of Acceptance (Equipment)
-- [ ] 3.2194 102197 Wrong and Crosswise (Reaction)
+- [x] 3.2194 102197 Wrong and Crosswise (Reaction)
 - [ ] 3.2195 102198 XTC-Laced Blood (Master)
 - [ ] 3.2196 102199 Yawp Court (Master)
 - [ ] 3.2197 102200 Year of Fortune (Political Action)
@@ -2239,12 +2239,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2201 102204 Zapaderin (Action Modifier)
 - [ ] 3.2202 102205 Zephyr (Action Modifier)
 - [ ] 3.2203 102206 Zillah's Tears (Action)
-- [ ] 3.2204 102207 Zillah's Valley (Master)
+- [x] 3.2204 102207 Zillah's Valley (Master)
 - [ ] 3.2205 102208 Zip Gun (Combat)
 - [ ] 3.2206 102209 Zip Line (Action)
 - [ ] 3.2207 102210 Zombie (Retainer)
 - [ ] 3.2208 102211 Zoning Board (Master)
-- [ ] 3.2209 102212 Zoo Hunting Ground (Master)
+- [x] 3.2209 102212 Zoo Hunting Ground (Master)
 - [ ] 3.2210 102213 Creeping Sabotage (Action)
 - [ ] 3.2211 102214 Protected District (Reaction)
 - [ ] 3.2212 102215 Roundhouse (Combat)
@@ -2267,17 +2267,17 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2229 102232 The Platinum Protocol (Action)
 - [ ] 3.2230 102233 Revelation of the Serpent (Action Modifier)
 - [ ] 3.2231 102234 City Star Taxi (Ally)
-- [ ] 3.2232 102235 Dark Web Procurer (Ally)
-- [ ] 3.2233 102236 The British Museum, London (Master)
+- [x] 3.2232 102235 Dark Web Procurer (Ally)
+- [x] 3.2233 102236 The British Museum, London (Master)
 - [ ] 3.2234 102237 ECTU Operative (Ally)
-- [ ] 3.2235 102238 Enhanced Coagulant (Equipment)
-- [ ] 3.2236 102239 Michael Harris, the Incinerator (Ally)
-- [ ] 3.2237 102240 The Mithraeum, London (Master)
+- [x] 3.2235 102238 Enhanced Coagulant (Equipment)
+- [x] 3.2236 102239 Michael Harris, the Incinerator (Ally)
+- [x] 3.2237 102240 The Mithraeum, London (Master)
 - [ ] 3.2238 102241 Mithraic Cultist (Master)
 - [ ] 3.2239 102242 Mobile HQ, Operation Antigen (Master)
-- [ ] 3.2240 102243 Ritual Goblet (Equipment)
+- [x] 3.2240 102243 Ritual Goblet (Equipment)
 - [ ] 3.2241 102244 The Shard, London (Master)
-- [ ] 3.2242 102245 Valerie Diaz, Antigen Commander (Ally)
+- [x] 3.2242 102245 Valerie Diaz, Antigen Commander (Ally)
 - [ ] 3.2243 102246 Childe of the Revolution (Action)
 - [ ] 3.2244 102247 Break the Bonds (Action)
 - [ ] 3.2245 102248 Feast of the Soul's Secrets (Action)
@@ -2301,9 +2301,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2263 102266 Voracious Vermin (Combat)
 - [ ] 3.2264 102267 The Vozhd of Sofia (Ally)
 - [ ] 3.2265 102268 Banu Haqim Justicar (Political Action)
-- [ ] 3.2266 102269 Camarilla Conclave (Master)
+- [x] 3.2266 102269 Camarilla Conclave (Master)
 - [ ] 3.2267 102270 Camarilla's Iron Fist (Political Action)
-- [ ] 3.2268 102271 Confiscation (Political Action)
+- [x] 3.2268 102271 Confiscation (Political Action)
 - [ ] 3.2269 102272 Lasombra Justicar (Political Action)
 - [ ] 3.2270 102273 Loup (Action Modifier)
 - [ ] 3.2271 102274 Amici Noctis (Action Modifier)
@@ -2319,7 +2319,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2281 102284 Truth in Darkness (Reaction)
 - [ ] 3.2282 102285 Where the Veil Thins (Action Modifier)
 - [ ] 3.2283 102286 Aggressive Corpse (Ally)
-- [ ] 3.2284 102287 Biotech Company Hunting Ground (Master)
+- [x] 3.2284 102287 Biotech Company Hunting Ground (Master)
 - [ ] 3.2285 102288 Consign to Oblivion (Action Modifier)
 - [ ] 3.2286 102289 Family Gathering (Master)
 - [ ] 3.2287 102290 The Gate of Acheron (Action)
@@ -2662,29 +2662,29 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6034.200010 Accorri Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6035.200011 Adana de Sforza (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6036.200012 Adelaide Davis (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6037.201635 Adelino Da Silva (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6037.201635 Adelino Da Silva (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6038.200013 Adhiambo (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6039.201636 Adisa (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6039.201636 Adisa (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6040.200014 Adonai (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6041.200015 Adri, The Seeker (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6042.200016 Adrianne (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6043.200017 Aeron (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6043.200017 Aeron (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6044.200018 Afifa, The Herald (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6045.200019 Agaitas, The Scholar of Antiquities (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6046.200020 Agatha (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6047.200021 Ági (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6047.200021 Ági (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6048.200022 Agrippina (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6049.200023 Agru Kabera (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6050.200024 Ahmose Chambers (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6051.200025 Aidan Lyle (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6052.200026 Aimee Laroux (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6053.200027 Aimery Methuin (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6053.200027 Aimery Methuin (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6054.200028 Aisata Swanou (G5) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6055.200029 Aisha (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6056.200030 Aisha az-Zahra (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6057.200031 Aisling Sturbridge (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6057.200031 Aisling Sturbridge (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6058.200032 Aiyana, The Wolfcatcher (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6059.200033 Akram (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6059.200033 Akram (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6060.200034 Aksinya Daclau (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6061.200035 Al-Ashrad, Amr of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6062.200036 Al-Ashrad, Amr of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2693,12 +2693,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6065.200039 Alabástrom (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6066.200040 Alan Sovereign (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6067.200041 Alan Sovereign (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6068.200042 Alcoan (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6068.200042 Alcoan (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6069.200043 Aleister Crowley (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6070.200044 Alejandro Aguirre (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6071.200045 Aleph (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6072.200046 Alessandro Garcia (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6073.200047 Alex Camille (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6073.200047 Alex Camille (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6074.200048 Alex Wilkins (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6075.200049 Alexandra (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6076.200050 Alexis Sorokin (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2713,21 +2713,21 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6085.200058 Almiro Suarez (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6086.200059 Almodo Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6087.200060 Alonso Petrodon (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6088.200061 Alonzo Guillen (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6088.200061 Alonzo Guillen (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6089.200062 Alu (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6090.200063 Alvaro, The Scion of Angelica (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6091.200064 Amadeo (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6092.200065 Amaravati (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6091.200064 Amadeo (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6092.200065 Amaravati (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6093.200066 Amavi (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6094.200067 Amber (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6095.200068 Ambrogino Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6096.200069 Ambrogino Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6097.200070 Ambrosio Luis Monçada, Plenipotentiary (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6097.200070 Ambrosio Luis Monçada, Plenipotentiary (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6098.200071 Amelia (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6099.200072 Amelia, The Blood Red Tears (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6099.200072 Amelia, The Blood Red Tears (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6100.200073 Amenophobis (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6101.201512 America Johnson (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6102.200074 Amisa (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6102.200074 Amisa (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6103.200075 Ana Rita Montaña (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6104.200076 Anarch Convert (GANY) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6105.200077 Anastasia Grey (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2735,48 +2735,48 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6107.200079 Anatole, Prophet of Gehenna (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6108.200080 Andre LeRoux (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6109.200081 André the Manipulator (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6110.200082 Andrea Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6110.200082 Andrea Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6111.200083 Andreas, The Bard of Crete (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6112.200084 Andrei Puxon (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6113.200085 Andrew Emory (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6114.200086 Andrew Stuart (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6115.200087 Andy (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6115.200087 Andy (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6116.200088 Angel (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6117.200089 Angel Chavarria (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6118.200090 Angela Decker (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6119.200091 Angela Preston (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6120.200092 Angelica, The Canonicus (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6121.200093 Angelique (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6118.200090 Angela Decker (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6119.200091 Angela Preston (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6120.200092 Angelica, The Canonicus (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6121.200093 Angelique (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6122.200094 Angelo (G3) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6123.200095 Angus the Unruled (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6124.200096 Anisa Marianna Lopez (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6124.200096 Anisa Marianna Lopez (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6125.200097 Anjalika Underwood (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6126.200098 Anka, Priestess of Thorns (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6126.200098 Anka, Priestess of Thorns (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6127.200099 Ankh-sen-Sutekh (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6128.200100 Ankla Hotep (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6129.200101 Ankou, The (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6130.200103 Annabelle Triabell (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6131.201693 Annabelle Triabell (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6132.200104 Annazir (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6133.200105 Anne-Marie Bourgeois, Inconnu Recruiter (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6133.200105 Anne-Marie Bourgeois, Inconnu Recruiter (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6134.200106 Anneke (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6135.200107 Anson (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6136.200108 Antara (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6137.200109 Antoine, The Lost (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6138.200110 Antoinette, She Who Watches (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6139.200111 Antoinette Dubois (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6140.200112 Antoinette DuChamp (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6140.200112 Antoinette DuChamp (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6141.200113 Anton (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6142.200114 Antón de Concepción (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6142.200114 Antón de Concepción (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6143.200115 Antonino (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6144.200116 Antonio d'Erlette (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6145.200117 Antonio Delgado (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6145.200117 Antonio Delgado (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6146.200118 Antonio Veradas (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6147.200119 Anu Diptinatpa (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6148.200120 Anvil (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6149.200121 Anwar (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6150.200122 Apache Jones (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6151.200123 Apolonia Czarnecki (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6151.200123 Apolonia Czarnecki (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6152.200124 Appius Claudius Corvus (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6153.200125 Appolonius (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6154.200126 Appolonius (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2784,13 +2784,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6156.200128 Ardan Lane (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6157.200129 Aredhel (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6158.200130 Aren, Priest of Eshu (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6159.200131 Ariadne (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6159.200131 Ariadne (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6160.200133 Arianne, The Conqueror (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6161.200134 Ariel (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6162.200135 Arika (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6163.200136 Arishat (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6163.200136 Arishat (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6164.200137 Aristotle de Laurent (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6165.200138 Armin Brenner (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6165.200138 Armin Brenner (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6166.200139 Arnold Simpson (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6167.200140 Arnulf Jormungandrsson (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6168.200141 Arriette Sylla (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2800,35 +2800,35 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6172.200145 Asguresh (G5) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6173.200146 Ash Harrison (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6174.201620 Ashlesha (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6175.200147 Assad Salhoum (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6175.200147 Assad Salhoum (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6176.200148 Astrid Thomas (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6177.200149 Augustus Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6178.200150 Aurora Van Brande, Paladin (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6178.200150 Aurora Van Brande, Paladin (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6179.200151 Axel Von Anders (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6180.200152 Ayelea, The Manipulator (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6181.200153 Ayo Igoli (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6182.201637 Ayse Dhanial (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6182.201637 Ayse Dhanial (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6183.200154 Azaneal (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6184.200155 Aziz, Dammar of Istanbul (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6185.200156 Azrael (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6186.200157 Baba Yaga, the Iron Hag (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6187.200158 Babalawo Alafin (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6188.200159 Badger (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6189.200160 Badr, Shadow of Granada (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6189.200160 Badr, Shadow of Granada (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6190.200161 Badr al-Budur (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6191.200162 Bajazet al-Nasir (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6191.200162 Bajazet al-Nasir (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6192.200163 Bakr (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6193.200164 Baldesar Rossellini (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6194.200165 Banjoko (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6195.200166 Barbaro Lucchese (G3) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6196.200167 Baron, The (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6197.200168 Baron Dieudonne (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6198.200169 Baroque (G5) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6199.200170 Barry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6200.200171 Barth (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6197.200168 Baron Dieudonne (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6198.200169 Baroque (G5) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6199.200170 Barry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6200.200171 Barth (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6201.200172 Bartholomew (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6202.200173 Basil (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6203.200174 Basilia (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6203.200174 Basilia (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6204.200175 Basir (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6205.200176 Batsheva (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6206.200177 Batsheva (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2840,7 +2840,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6212.200184 Beckett (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6213.200185 Beetleman (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6214.200186 Bela (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6215.200187 Bela Kardoza (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6215.200187 Bela Kardoza (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6216.200188 Belle Equitone (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6217.200189 Benedict Giovanni, Agent (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6218.201524 Benedito, a Lanterna (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2856,7 +2856,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6228.200199 Bindusara, Historian of the Kindred (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6229.201525 Bituin (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6230.200200 Black Annis (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6231.200201 Black Cat (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6231.200201 Black Cat (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6232.200202 Black Lotus (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6233.200203 Black Wallace (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6234.200204 Blackhorse Tanner (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2868,7 +2868,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6240.200210 Blythe Candeleria (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6241.200211 Bobby Lemon (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6242.201528 Bolesław Gutowski (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6243.200212 Boss Callihan (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6243.200212 Boss Callihan (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6244.200213 Boss Callihan (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6245.200214 Bothwell (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6246.200215 Boy Toy (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2876,7 +2876,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6248.200217 Brazil (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6249.200218 Brian Thompson (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6250.200219 Brigitte Mandisa (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6251.200220 Bronwen (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6251.200220 Bronwen (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6252.200221 Brooke (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6253.200222 Bruce de Guy (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6254.200223 Brunhilde (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2893,7 +2893,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6265.200234 Calebos (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6266.200235 Calebros, The Martyr (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6267.200236 Caliban (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6268.200237 Callirus (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6268.200237 Callirus (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6269.200238 Calvin Cleaver (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6270.200239 Cameron (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6271.200240 Camille Devereux, The Raven (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2905,10 +2905,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6277.200246 Carmen (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6278.200247 Carmine Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6279.200248 Carna, The Princess Witch (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6280.200249 Carolina Vález (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6281.200250 Caroline Bishops (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6280.200249 Carolina Vález (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6281.200250 Caroline Bishops (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6282.200251 Carter (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6283.200252 Casino Reeds (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6283.200252 Casino Reeds (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6284.200253 Cassandra, Magus Prime (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6285.200254 Cassandra Langely, The Waif (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6286.200255 Castiel (G3) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2927,16 +2927,16 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6299.200267 Charlie Tyne (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6300.200268 Chas Giovanni Tello (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6301.200269 Chaundice (G4) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6302.200270 Chavi Oraczko (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6302.200270 Chavi Oraczko (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6303.200271 Chester DuBois (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6304.200272 Christanius Lionel, The Mad Chronicler (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6304.200272 Christanius Lionel, The Mad Chronicler (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6305.200273 Christine Boscacci (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6306.200274 Christopher Houghton (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6307.201638 Chun Hei (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6308.200275 Cicatriz (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6308.200275 Cicatriz (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6309.200276 Clarissa Steinburgen (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6310.200277 Claudia (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6311.200278 Claudio Severino (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6311.200278 Claudio Severino (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6312.200279 Claudio Severino (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6313.200280 Claus Wegener (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6314.200281 Claven (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2947,7 +2947,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6319.200286 Colin Flynn (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6320.200287 Colonel, The (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6321.201514 Conchita Morales (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6322.200288 Conrad Adoula (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6322.200288 Conrad Adoula (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6323.200289 Constanza Vinti (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6324.200290 Corine Marcón (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6325.200291 Cornelius Ottavio (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2966,7 +2966,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6338.200305 Cybele (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6339.200306 Cynthia Ingold (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6340.200307 Cyscek (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6341.200308 Daliah (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6341.200308 Daliah (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6342.200309 Daliyah (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6343.200310 Damaskenos, Herald of Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6344.200311 Dame Hollerton (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2974,25 +2974,25 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6346.200313 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6347.200314 Dancin' Dana (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6348.200315 Dani (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6349.200316 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6349.200316 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6350.200317 Danielle Diron (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6351.200318 Danny Larkshill (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6352.200319 Danylo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6353.201639 Daria (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6354.201640 Darius Shirazi (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6354.201640 Darius Shirazi (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6355.200320 Darius Styx (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6356.200321 Dark Selina (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6357.200322 Darlene Killian (G5) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6358.200323 Darrell Boyce, Consul (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6359.200324 Darva Felispa (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6360.200325 Darvag, The Butcher of Rus (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6360.200325 Darvag, The Butcher of Rus (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6361.200326 David Morgan, The Scourge (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6362.200327 De Sade (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6362.200327 De Sade (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6363.200328 Dedefra (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6364.200329 Dela Eden (G3) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6365.200330 Delilah Easton (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6366.200331 Delilah Monroe (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6367.200332 Delizbieta of the Dark Eyes (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6367.200332 Delizbieta of the Dark Eyes (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6368.200333 Demdemeh (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6369.200334 Demetrius Slater (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6370.200335 Democritus (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3005,14 +3005,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6377.201694 Diana Iadanza (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6378.200342 Diana Vick (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6379.200343 Didi Meyers (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6380.200344 Diego Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6380.200344 Diego Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6381.200345 Dieter Kleist (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6382.200346 Dimple (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6383.200347 Dirk (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6383.200347 Dirk (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6384.200348 Djuhah, The Bronze Bow (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6385.200349 Dmitra Ilyanova (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6386.200350 Dmitri Borodin (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6387.200351 Doctor Streck (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6387.200351 Doctor Streck (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6388.200352 Dodd (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6389.200353 Dolie (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6390.200354 Dollface (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3021,18 +3021,18 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6393.200357 Dominique (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6394.200358 Dominique (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6395.200359 Dominique Santo Paulo (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6396.200360 Don Caravelli (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6396.200360 Don Caravelli (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6397.200361 Don Cerro (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6398.200362 Don Cruez, The Idealist (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6399.200363 Don Michael Antonio Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6400.200364 Dónal O'Connor (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6398.200362 Don Cruez, The Idealist (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6399.200363 Don Michael Antonio Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6400.200364 Dónal O'Connor (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6401.201695 Dónal O'Connor (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6402.200365 Donald Cargill (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6403.200366 Donatello Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6404.200367 Donatien (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6405.200368 Dorian Strack (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6406.200369 Doris McMillon (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6407.200370 Dorka (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6407.200370 Dorka (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6408.200371 Dovey Ebfwe (G6) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6409.200372 Doyle Fincher (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6410.200373 Dr. Allan Woodstock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3040,95 +3040,95 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6412.200375 Dr. Jest (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6413.200376 Dr. John Casey (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6414.200377 Dr. John Dee (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6415.200378 Dr. Julius Sutphen (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6415.200378 Dr. Julius Sutphen (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6416.200379 Dr. Julius Sutphen (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6417.200380 Dr. Lawrence Mayhew (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6418.200381 Dr. Morrow, The Skindoctor (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6419.200382 Dr. Oliver Genet (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6419.200382 Dr. Oliver Genet (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6420.200383 Dr. Solomon Grey (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6421.200384 Dr. Sutton Gassaway (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6422.200385 Dracon, The (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6423.200386 Dragos (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6423.200386 Dragos (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6424.200387 Dre, Leader of the Cold Dawn (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6425.200388 Droescher One-Eye (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6426.200389 Drozodny (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6427.200390 Drusilla Euphemia (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6428.200391 Duality (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6429.200392 Duck (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6430.200393 Durga Syn (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6430.200393 Durga Syn (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6431.200394 Dylan (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6432.200395 Dylan (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6433.200396 Earl (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6434.200398 Ebanezer Roush (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6434.200398 Ebanezer Roush (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6435.200399 Echo (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6436.200400 Eddie Gaines (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6437.200401 Edith Blount (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6436.200400 Eddie Gaines (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6437.200401 Edith Blount (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6438.200402 Edward Neally (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6439.200403 Edward Vignes (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6440.200404 Effie Lowery (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6441.200405 Egothha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6441.200405 Egothha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6442.200406 Ehrich Weiss (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6443.200407 Elena Gutierrez (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6444.200408 Elena Mendoza Vasquez (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6445.200409 Elihu (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6445.200409 Elihu (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6446.200410 Elimelech the Twice-Damned (G5) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6447.200411 Eliott Sinclair, Virtuoso Thespian (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6448.200412 Elisabetta Romano (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6449.200413 Elizabeth Conde (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6450.200414 Elizabeth Dimitros (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6450.200414 Elizabeth Dimitros (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6451.200415 Elizabeth Westcott (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6452.200416 Ellen Fence, the Tracker (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6452.200416 Ellen Fence, the Tracker (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6453.200417 Ellison Humboldt (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6454.200418 Ember Wright (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6455.200419 Emerson Bridges (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6456.200420 Emerson Wilkershire III (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6457.200421 Emily Carson (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6457.200421 Emily Carson (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6458.200422 Enam (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6459.200423 Enid Blount (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6460.200424 Enkidu, The Noah (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6461.200425 Enzo Giovanni, Pentex Board of Directors (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6462.200426 Enzo Giovanni, Pentex Board of Directors (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6463.200427 Epikasta Rigatos (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6464.200428 Erebus (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6464.200428 Erebus (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6465.200429 Eric Kressida (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6466.200430 Eric Milliner (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6467.200431 Erichtho (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6467.200431 Erichtho (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6468.200433 Erinyi (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6469.200434 Erlik (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6470.200435 Ermenegildo, The Rake (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6471.200436 Esau (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6472.200437 Esoara (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6473.200438 Ethan Locke (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6474.200439 Étienne Fauberge (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6474.200439 Étienne Fauberge (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6475.200440 Etrius (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6476.200441 Eugene (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6476.200441 Eugene (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6477.200442 Eugenio Estevez (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6478.200443 Eurayle Gelasia Mylonas (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6478.200443 Eurayle Gelasia Mylonas (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6479.200444 Evan Klein (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6480.200445 Evan Rogers (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6481.200446 Evangeline (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6482.200447 Evil Jensen (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6483.200448 Eze, The Demon Prince (G3) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6483.200448 Eze, The Demon Prince (G3) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6484.200449 Ezekiel, Lord of Montreal (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6485.200450 Ezmerelda (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6486.200451 Ezra Hawthorne (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6487.200452 Fabrizia Contreraz (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6487.200452 Fabrizia Contreraz (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6488.200453 Fahd al-Zawba'a (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6489.200454 Fairuza (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6490.200455 Fakir al Sidi (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6491.200456 Falhu Shibaba (G3) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6492.200457 Faruq (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6493.200458 Father Juan Carlos (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6493.200458 Father Juan Carlos (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6494.200459 Fatima al-Faqadi (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6495.200460 Federico di Padua (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6495.200460 Federico di Padua (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6496.200461 Felicia Mostrom (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6497.200462 Feo Ramos (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6498.200463 Fergus Alexander (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6499.200464 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6498.200463 Fergus Alexander (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6499.200464 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6500.200465 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6501.200466 Fida'i (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6502.200467 Fidus, The Shrunken Beast (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6503.201616 Fiorenza Savona (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6503.201616 Fiorenza Savona (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6504.200468 Fish (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6505.200469 Flavia, Avenging Angel (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6506.200470 Fleurdumal (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3146,24 +3146,24 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6518.200482 Freddy Gage (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6519.200483 Frederick the Weak (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6520.200484 Frère Marc (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6521.200485 Frondator (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6521.200485 Frondator (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6522.200486 Fustuk (G5) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6523.200487 Gabi (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6523.200487 Gabi (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6524.200488 Gabriel de Cambrai (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6525.201527 Gabriel Tremblay (G6) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6526.200489 Gabrielle di Righetti (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6527.200490 Gabrin (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6528.200491 Gaël Pilet (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6528.200491 Gaël Pilet (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6529.200492 Ganesh (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6530.200493 Ganhuru (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6531.200494 Garret (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6532.200495 Gaspare Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6533.200496 Gatjil Munyarryun (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6534.200497 Gavrylo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6534.200497 Gavrylo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6535.200498 Gem Ghastly (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6536.200499 Gemini (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6537.200500 General Perfidio Díos (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6538.200501 Genevieve (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6538.200501 Genevieve (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6539.200502 Gengis (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6540.200503 Gengis (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6541.200504 Genina, The Red Poet (G3) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3172,9 +3172,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6544.200507 Gerald FitzGerald (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6545.200508 Gerald Windham (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6546.200509 Gerard (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6547.200510 Gerard Rafin (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6547.200510 Gerard Rafin (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6548.200511 Gharston Roland (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6549.200512 Ghede (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6549.200512 Ghede (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6550.200513 Ghivran Dalaal, The Dead God (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6551.200514 Giangaleazzo, The Traitor (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6552.200515 Gianmaria Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3182,28 +3182,28 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6554.200517 Gilbert Duane (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6555.201617 Gilbert Duane (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6556.200518 Gillespi Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6557.200519 Gillian Krader (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6557.200519 Gillian Krader (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6558.200520 Giotto Verducci (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6559.200521 Giovanni del Georgio (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6560.200522 Gisela Harden, The Winnower (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6560.200522 Gisela Harden, The Winnower (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6561.200523 Gitane St. Claire (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6562.200524 Giuliano Vincenzi (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6563.200525 Gloria Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6564.200526 Glycon (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6565.200527 Gold Pan Dan (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6564.200526 Glycon (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6565.200527 Gold Pan Dan (G5) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6566.200528 Goratrix (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6567.200529 Goratrix (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6568.200530 Gotsdam, The Tired Warrior (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6569.200531 Gracetius (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6570.200532 Gracis Nostinus (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6570.200532 Gracis Nostinus (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6571.200533 Graham Gottesman (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6572.200534 Gratiano (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6573.200535 Gravitnir (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6573.200535 Gravitnir (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6574.200536 Greensleeves (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6575.200537 Greer Worder (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6576.200538 Greger Anderssen (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6577.200539 Grendel the Worm-Eaten (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6578.200540 Greta Kircher (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6578.200540 Greta Kircher (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6579.201522 Grimgroth (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6580.200541 Grotesque (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6581.200542 Gualtiero Ghiberti (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3211,11 +3211,11 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6583.200543 Guedado (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6584.201515 Guggenheim (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6585.200544 Guido Lucciano (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6586.200545 Guillaume Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6587.200546 Guillermo Arsuaga (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6586.200545 Guillaume Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6587.200546 Guillermo Arsuaga (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6588.200547 Gunnar (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6589.200548 Gunther, Beast Lord (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6590.200549 Gustaphe Brunnelle (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6589.200548 Gunther, Beast Lord (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6590.200549 Gustaphe Brunnelle (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6591.200550 Gustav Breidenstein (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6592.200551 Gustav Mallenhous (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6593.200552 Gustavo Morales (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3223,35 +3223,35 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6595.200554 Gwendolyn (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6596.200555 Gwendolyn Fleming (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6597.201642 Gwenllian Arwyn (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6598.200556 Gwyedd (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6599.200557 Haakon Mortensen (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6598.200556 Gwyedd (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6599.200557 Haakon Mortensen (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6600.200558 Hadrian Garrick (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6601.200559 Hafsa, The Watcher (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6602.200560 Hagar Stone (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6603.200561 Halim Bey (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6604.200562 Hamid Mansour (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6605.200563 Handsome Dan (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6606.200564 Hanna Redmonds (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6607.200565 Hannibal (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6606.200564 Hanna Redmonds (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6607.200565 Hannibal (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6608.200566 Hannibal (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6609.200567 Hannigan (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6610.200568 Hardestadt (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6611.200569 Harika Guljan (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6612.200570 Harlan Graves (G6) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6613.200571 Harold Tanner (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6612.200570 Harlan Graves (G6) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6613.200571 Harold Tanner (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6614.200572 Harold Zettler, Pentex Director (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6615.200573 Harrod (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6616.200574 Harry Reese (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6616.200574 Harry Reese (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6617.200575 Hartmut Stover (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6618.200576 Hasani (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6619.200577 Hasina Kesi (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6619.200577 Hasina Kesi (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6620.200578 Hazimel (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6621.200579 Heather Florent, The Opportunist (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6622.200580 Hecate (G5) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6622.200580 Hecate (G5) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6623.200581 Hector Sosa (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6624.200582 Hector Trelane (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6625.200583 Heinrick Schlempt (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6626.200584 Hektor (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6626.200584 Hektor (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6627.200585 Helen Fairchild (G6) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6628.200586 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6629.200587 Helena (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3273,10 +3273,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6645.200603 Horatio (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6646.200604 Horatio Ballard (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6647.200605 Horde, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6648.200606 Horrock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6648.200606 Horrock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6649.200607 Howler (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6650.200608 Hrothulf (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6651.200609 Huang, Blood Cultist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6651.200609 Huang, Blood Cultist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6652.200610 Hugo (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6653.200611 Huitzilopochtli (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6654.200612 Hukros (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3287,37 +3287,37 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6659.200616 Ian Forestal (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6660.200617 Ian Wallingford (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6661.200618 Ibn Khaldun, Scholar (G4) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6662.200619 Icarus, The Manchurian (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6663.200620 Idalia, Prophet of Guadalajara (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6662.200619 Icarus, The Manchurian (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6663.200620 Idalia, Prophet of Guadalajara (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6664.200621 Idrissa (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6665.200622 Ignacio, The Black Priest (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6666.200623 Ignatius (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6667.200624 Ignazio Giovanni (G3) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6668.200625 Igo the Hungry (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6668.200625 Igo the Hungry (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6669.200626 Iliana (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6670.200627 Ilias cel Frumos (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6671.200628 Ilse (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6672.200629 Ilyana Ravidovich (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6673.200630 Imanna (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6673.200630 Imanna (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6674.200631 Imogen (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6675.200633 Ingram Frizer (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6676.200634 Ingrid Rossler (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6676.200634 Ingrid Rossler (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6677.200635 Ingrid Russo (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6678.200636 Iniko, The Black Lion (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6679.200637 Intisar (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6679.200637 Intisar (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6680.200638 Inyanga (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6681.200639 Ira Rivers (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6682.200640 Irena (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6683.200641 Iris Bennett (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6683.200641 Iris Bennett (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6684.200642 Isabel de Leon (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6685.200643 Isabel Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6686.200644 Isanwayen (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6686.200644 Isanwayen (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6687.200645 Ismitta (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6688.200646 Isouda de Blaise (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6688.200646 Isouda de Blaise (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6689.200647 Itzahk Levine (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6690.200648 Ivan Krenyenko (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6691.200649 Ivan Krenyenko (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6692.200650 Izhim abd Azrael (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6692.200650 Izhim abd Azrael (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6693.200651 J. Oswald "Ozzy" Hyde-White (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6694.200652 Jack (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6695.200653 Jack Dawson (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3325,43 +3325,43 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6697.200655 Jack Drake (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6698.200657 Jack Tredegar (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6699.200658 Jackie (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6700.200659 Jacko (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6700.200659 Jacko (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6701.200660 Jackson Asher (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6702.200661 Jacob, The Glitch (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6703.200662 Jacob Bragg (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6704.200663 Jacob Fermor (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6705.200664 Jacques Molay (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6706.201523 Jacques Rouge (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6707.200665 Jaggedy Andy (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6708.200666 Jalal Sayad (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6707.200665 Jaggedy Andy (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6708.200666 Jalal Sayad (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6709.200667 Jalan-Aajav (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6710.200668 Jamal (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6711.200669 Jan Pieterzoon (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6712.200670 Jan Pieterzoon (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6713.200671 Jane Sims (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6714.200672 Janet Langer (G5) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6715.200673 Janey Pickman (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6713.200671 Jane Sims (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6714.200672 Janet Langer (G5) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6715.200673 Janey Pickman (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6716.200674 Janine (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6717.200675 Jann Berger (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6718.200676 Janni (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6718.200676 Janni (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6719.200677 Jara Drory (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6720.200678 Jaroslav Pascek (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6721.200679 Jason, The World's Voice (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6722.200680 Javier Montoya (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6723.200681 Javier Montoya (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6724.200682 Jayakumar (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6724.200682 Jayakumar (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6725.200683 Jayne Jonestown (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6726.200684 Jazz Wentworth (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6727.200685 Jean Lisle (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6727.200685 Jean Lisle (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6728.200686 Jefferson Foster (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6729.200687 Jeffrey Mullins (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6730.200688 Jenna Cross (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6730.200688 Jenna Cross (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6731.200691 Jephta Hester (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6732.200692 Jeremiah Noble (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6733.200693 Jeremy MacNeil (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6734.200694 Jeremy MacNeil (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6735.200695 Jeremy Talbot (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6736.200696 Jeremy "Wix" Wyzchovsky (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6735.200695 Jeremy Talbot (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6736.200696 Jeremy "Wix" Wyzchovsky (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6737.200697 Jerry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6738.200698 Jesse Menks (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6739.200699 Jessica (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3373,14 +3373,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6745.200705 Jimmy Dunn (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6746.200706 Jing Wei (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6747.200707 João Bilé (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6748.200708 Joaquin Murietta (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6748.200708 Joaquin Murietta (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6749.200709 Joaquina Amaya (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6750.200710 Joe "Boot" Hill (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6751.200711 Johan Wrede (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6752.200712 Johann Matheson (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6753.200713 Johannes Castelein (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6754.200714 Johannes Worringen (G5) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6755.200716 John Paleologus (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6755.200716 John Paleologus (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6756.200717 Jonathan Gursel (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6757.200718 Jorge De La Muerte, The Agent (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6758.200719 Josef (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3392,7 +3392,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6764.200725 Josette (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6765.200726 Joshua Tarnopolski (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6766.200727 Jost Werner (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6767.200728 Jozz (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6767.200728 Jozz (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6768.200729 Juan Cali (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6769.200730 Juanita Santiago (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6770.200731 Jubal (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3402,14 +3402,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6774.200735 Julian Sanders (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6775.201698 Juliet Parr (G7) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6776.200736 Julio Martinez (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6777.200737 Julius (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6777.200737 Julius (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6778.200738 Juniper (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6779.200739 Justine, Elder of Dallas (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6779.200739 Justine, Elder of Dallas (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6780.200740 Justine Chen, Innocent (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6781.200741 Kabede Maru (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6782.200742 Kahina the Sorceress (G3) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6783.200743 Kai Simmons (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6784.200744 Kalila (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6784.200744 Kalila (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6785.200745 Kalinda (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6786.200746 Kallista, Master Sculptor (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6787.200747 Kamaria (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3422,23 +3422,23 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6794.200754 Karif al Numair (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6795.200755 Karl (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6796.201621 Karl Schrekt (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6797.200756 Karmenita Yoryari (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6797.200756 Karmenita Yoryari (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6798.200757 Karsh (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6799.200758 Karsh (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6800.200759 Kashan (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6801.200760 Kassiym Malikhair (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6801.200760 Kassiym Malikhair (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6802.200761 Katarina (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6803.200762 Katarina Kornfeld (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6804.200763 Kateline Nadasdy (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6804.200763 Kateline Nadasdy (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6805.200764 Katherine Stoddard (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6806.200765 Kay Polerno (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6807.200766 Kazimir Savostin (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6807.200766 Kazimir Savostin (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6808.201699 Kazuki Hanabira (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6809.200767 Keith Moody (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6810.200768 Keller Thiel (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6811.200769 Kemintiri (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6810.200768 Keller Thiel (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6811.200769 Kemintiri (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6812.200770 Kemintiri (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6813.200771 Kendrick (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6813.200771 Kendrick (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6814.200772 Kenyatta (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6815.200773 Kephamos, High Priest of Marrakech (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6816.200774 Kervos, The Lieutenant (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3450,8 +3450,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6822.200780 Khay'tall, Snake of Eden (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6823.200781 Khurshid (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6824.200782 Kij Dansky (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6825.200783 Kikiyaon, The (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6826.200784 Kiradin (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6825.200783 Kikiyaon, The (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6826.200784 Kiradin (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6827.200785 Kisha Bhimji (G3) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6828.200786 Kite (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6829.200787 Klaus Konrecht (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3464,7 +3464,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6836.200794 Krid (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6837.200795 Kurt Densch (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6838.200796 Kurt Strauss (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6839.200797 Kyle Strathcona, Cardinal of Canada (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6839.200797 Kyle Strathcona, Cardinal of Canada (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6840.200798 Kyoko Shinsegawa (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6841.200799 Kyrylo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6842.200800 L'Épuisette (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3473,42 +3473,42 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6845.200803 Ladislas Toth, The Torch (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6846.200804 Lady Constancia (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6847.201643 Lady Scarlett Churchill (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6848.201516 Lady Vadislava (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6848.201516 Lady Vadislava (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6849.200805 Lady Zara Slatikov (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6850.200806 Laecanus (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6851.200807 Laika (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6851.200807 Laika (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6852.200808 Lailah (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6853.200809 Lalitha (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6854.200810 Lambach (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6855.200811 Lambach (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6856.200812 Lana Butcher (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6857.200813 Langa (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6857.200813 Langa (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6858.200814 Larry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6859.200815 Laszlo Mirac (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6860.200816 Laura Goldman (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6861.200817 Laurent de Valois (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6862.200818 Layla bint-Nadr (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6863.200819 Lázár Dobrescu (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6864.200820 Lazarus (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6864.200820 Lazarus (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6865.200821 Lazarus (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6866.200822 Lazarus James (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6867.200823 Lazverinus, Thrall of Lambach (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6868.200824 Le Dinh Tho (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6869.200826 Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6870.200827 Lectora (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6871.200828 Legba (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6871.200828 Legba (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6872.200829 Leila Monroe (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6873.201622 Len Konopka (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6873.201622 Len Konopka (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6874.200830 Lena Rowe (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6875.200831 Leo Washington (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6876.200832 Leon (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6877.200833 Lernean (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6875.200831 Leo Washington (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6876.200832 Leon (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6877.200833 Lernean (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6878.200834 Lia Milliner (G3) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6879.200835 Lille Haake (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6880.200836 Lillian (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6881.200837 Lin Jun (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6882.200838 Lindsay Yates (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6883.200839 Lisa Noble (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6883.200839 Lisa Noble (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6884.200840 Lisandro Giovanni (G3) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6885.200841 Lisé (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6886.200842 Lisette Vizquel (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3516,7 +3516,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6888.200844 Little Tailor of Prague (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6889.200845 Little Willie (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6890.200847 Lizette (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6891.200848 Lodin (Olaf Holte) (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6891.200848 Lodin (Olaf Holte) (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6892.200849 Lolita (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6893.200850 Lolita Houston (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6894.200851 Loonar (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3534,40 +3534,40 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6906.200862 Louis Fortier (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6907.200863 Louis Fortier (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6908.200864 Luanda Magere (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6909.200865 Lubomira Hradok (G5) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6909.200865 Lubomira Hradok (G5) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6910.200866 Luc (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6911.200867 Luca Italicus (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6911.200867 Luca Italicus (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6912.200868 Lucas Halton (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6913.200869 Luccia Paciola (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6914.200870 Lucian (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6914.200870 Lucian (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6915.200871 Lucian, the Perfect (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6916.200872 Lucina (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6917.200873 Lucinde, Alastor (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6918.201700 Lucinde, Alastor (G7) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6919.200874 Lucita (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6919.200874 Lucita (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6920.200875 Lucita (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6921.200876 Lucretia, Cess Queen (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6922.200877 Lucubratio (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6923.200878 Lucy Markowitz (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6924.200879 Ludmijla Rakoczy (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6924.200879 Ludmijla Rakoczy (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6925.200880 Lukas (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6926.200881 Luke Fellows (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6926.200881 Luke Fellows (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6927.200882 Lula Burch (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6928.200883 Luma, Stone Beauty (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6929.200884 Lumumba (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6930.200885 Luna Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6931.200887 Lupo (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6932.200888 Lupo Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6932.200888 Lupo Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6933.200889 Luther (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6934.200890 Lutz von Hohenzollern (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6935.200891 Lydia, Grand Praetor (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6935.200891 Lydia, Grand Praetor (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6936.200892 Lydia Van Cuelen (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6937.200893 Lynn Thompson (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6938.200894 MacAlister Marshall (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6939.200895 Macoute (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6940.200896 Madame Guil (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6941.200897 Madeleine Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6942.200898 Magdelena Schaefer (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6941.200897 Madeleine Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6942.200898 Magdelena Schaefer (G2) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6943.201633 Maila (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6944.200899 Makarios, The Seducer (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6945.200900 Malabranca (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3580,15 +3580,15 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6952.200908 Mambo Jeanne (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6953.200909 Marcel de Breau (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6954.200910 Marcellus (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6955.200911 March Halcyon (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6956.200912 Marcia Felicia Licinia (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6955.200911 March Halcyon (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6956.200912 Marcia Felicia Licinia (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6957.200913 Marciana Giovanni, Investigator (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6958.200914 Marconius (G2) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6959.201702 Marcos Belegrad (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6960.200915 Marcus Vitel (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6961.200916 Marcus Vitel (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6962.200917 Margaret Milliner (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6963.200918 Margarite (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6963.200918 Margarite (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6964.200919 Marge Khan (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6965.200920 Marguerite Foccart (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6966.200921 Marguerite Foccart (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3597,7 +3597,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6969.200924 Mariana Gilbert (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6970.200925 Marianna (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6971.200926 Mariano Pomposo (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6972.200927 Marie Faucigny (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6972.200927 Marie Faucigny (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6973.200928 Marie-Pierre (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6974.200929 Mariel, Lady Thunder (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6975.200930 Mariel St. John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3613,17 +3613,17 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6985.200941 Marta (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6986.200942 Marthe Dizier (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6987.200943 Martin Franckel (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6988.200944 Martino della Passaglia (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6989.200945 Marty Lechtansi (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6988.200944 Martino della Passaglia (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6989.200945 Marty Lechtansi (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6990.200946 Mary Anne Blaire (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6991.200947 Mary Johnson (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6992.200948 Mary the Black (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6992.200948 Mary the Black (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6993.200949 Masdela (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6994.200950 Masika (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6995.200951 Masika (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6996.200952 Masika St. John (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6997.200953 Maskini (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6998.200954 Massassi (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6997.200953 Maskini (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6998.200954 Massassi (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6999.200955 Mata Hari (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7000.200956 Matasuntha (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7001.200957 Matata (G3) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3631,17 +3631,17 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7003.200959 Mateusz Kazimirski, Biker of Blood (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7004.200960 Matteus, Flesh Sculptor (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7005.200961 Matthew (G6) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7006.200962 Matthew Romans (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7006.200962 Matthew Romans (G4) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7007.200963 Matthias (G2) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7008.200964 Maureen, Dark Priestess (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7009.200965 Max Lowell (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7010.200966 Maxwell (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7011.200967 Mazz (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7012.200968 Medic, The (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7013.200969 Melek (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7013.200969 Melek (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7014.200970 Melinda Galbraith (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7015.200971 Melinda Galbraith (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7016.200972 Melisande (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7016.200972 Melisande (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7017.200973 Melissa Barton (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7018.200974 Mélusine d'Anjou (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7019.200975 Menele (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3649,7 +3649,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7021.200977 Meno Ngari (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7022.200978 Mercy, Knight Inquisitor (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7023.200979 Merrill Molitor (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7024.200980 Meshenka (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7024.200980 Meshenka (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7025.200981 Michael diCarlo (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7026.200982 Michael Luther (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7027.200983 Michaela (G5) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3663,18 +3663,18 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7035.200990 Milo, The Invisible Horror (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7036.200991 Mimir (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7037.200992 Mina Grotius (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7038.200993 Miranda Sanova (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7038.200993 Miranda Sanova (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7039.200994 Mirembe Kabbada (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7040.200995 Miriam Benyona (G2) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7040.200995 Miriam Benyona (G2) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7041.200996 Misrak (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7042.200997 Missy Shillingford (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7043.200998 Mister Schwartz (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7044.200999 Mistress Fanchon (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7045.201000 Mitchell, The Headhunter (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7045.201000 Mitchell, The Headhunter (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7046.201001 Mithras (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7047.201645 Mithras (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7048.201002 Mitru the Hunter (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7049.201703 Modius (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7048.201002 Mitru the Hunter (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7049.201703 Modius (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7050.201704 Molly MacDonald (G7) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7051.201003 Monica Chang (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7052.201004 Monique (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3688,8 +3688,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7060.201012 Morrow the Sage (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7061.201013 Mosfair (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7062.201014 Mouse (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7063.201015 Mowgli (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7064.201016 Mr. Noir (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7063.201015 Mowgli (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7064.201016 Mr. Noir (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7065.201017 Muaziz, Archon of Ulugh Beg (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7066.201018 Mugur Sabau (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7067.201019 Muhandis (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3707,12 +3707,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7079.201031 Nahum Enosh (G6) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7080.201032 Nails (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7081.201033 Nakhthorheb (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7082.201034 Nakova, Advocate of Golconda (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7082.201034 Nakova, Advocate of Golconda (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7083.201035 Nana Buruku (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7084.201036 Nangila Were (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7084.201036 Nangila Were (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7085.201037 Natalia (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7086.201038 Natasha Volfchek (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7087.201039 Navar McClaren (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7087.201039 Navar McClaren (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7088.201040 Nedal, The Careless (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7089.201041 Neel Ramanathan (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7090.201042 Nefertiti (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3733,21 +3733,21 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7105.201056 Nickolai, The Survivor (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7106.201057 Nicomedes (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7107.201058 Nigel the Shunned (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7108.201059 Nik (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7109.201060 Nikolaus Vermeulen (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7110.201705 Nikolaus Vermeulen (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7108.201059 Nik (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7109.201060 Nikolaus Vermeulen (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7110.201705 Nikolaus Vermeulen (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7111.201061 Nitidas (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7112.201062 Nizzam al-Latif (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7112.201062 Nizzam al-Latif (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7113.201063 Nkechi (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7114.201064 Nkule Galadima (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7114.201064 Nkule Galadima (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7115.201065 Normal (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7116.201066 Nostoket (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7116.201066 Nostoket (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7117.201067 Nu, The Pillar (G2) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7118.201068 Nunzio Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7119.201069 Nuriel (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7119.201069 Nuriel (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7120.201070 Obaluaye (G5) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7121.201071 Obsidian (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7122.201072 Ogwon (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7122.201072 Ogwon (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7123.201073 Ohanna (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7124.201618 Okulos (G7) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7125.201074 Old Neddacka (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3755,9 +3755,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7127.201076 Oliver Thrace (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7128.201077 Olivia (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7129.201078 Olugbenga (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7130.201079 Omaya (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7130.201079 Omaya (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7131.201080 Omer (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7132.201081 Omme Enberbenight (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7132.201081 Omme Enberbenight (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7133.201082 Onaedo (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7134.201083 Ondine "Boudicca" Sinclair (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7135.201084 Orlando Oriundus (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3781,9 +3781,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7153.201101 Paul DiCarlo, The Alpha (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7154.201102 Paul Forrest, False Prophet (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7155.201104 Paulo de Castille (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7156.201105 Pavlo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7156.201105 Pavlo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7157.201106 Pearl (G5) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7158.201107 Pedrag Hasek (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7158.201107 Pedrag Hasek (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7159.201109 Pentweret (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7160.201518 Percival (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7161.201110 Persephone Tar-Anis (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3791,16 +3791,16 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7163.201112 Petaniqua (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7164.201113 Petaniqua (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7165.201114 Peter Blaine (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7166.201116 Petra (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7167.201117 Petru Sipos (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7166.201116 Petra (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7167.201117 Petru Sipos (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7168.201118 Phaedyme (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7169.201119 Phagian (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7170.201120 Pherydima (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7170.201120 Pherydima (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7171.201121 Philip van Vermeer IV (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7172.201122 Philippe de Marseilles (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7172.201122 Philippe de Marseilles (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7173.201123 Phillipe Rigaud (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7174.201124 Pieter (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7175.201125 Pieter van Dorn (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7175.201125 Pieter van Dorn (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7176.201126 Piotr Andreikov (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7177.201127 Pochtli (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7178.201128 Polly Kay Fisher (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3816,7 +3816,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7188.201138 Qawiyya el-Ghaduba (G5) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7189.201139 Queen Anne (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7190.201647 Queen Anne (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7191.201140 Quentin (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7191.201140 Quentin (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7192.201141 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7193.201142 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7194.201143 Qufur am-Heru (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3825,7 +3825,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7197.201146 Quira, The Bitch Queen (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7198.201147 Rabbat, The Sewer Goddess (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7199.201148 Rachel Brandywine (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7200.201149 Radeyah (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7200.201149 Radeyah (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7201.201150 Radu Bistri (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7202.201151 Rafael de Corazon (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7203.201152 Rafaele Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3834,7 +3834,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7206.201155 Rake (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7207.201156 Ramiel DuPre (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7208.201157 Ramiro (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7209.201158 Ramona (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7209.201158 Ramona (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7210.201159 Ramona (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7211.201160 Randall (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7212.201161 Randel, The Coward (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3846,22 +3846,22 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7218.201167 Rashiel (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7219.201168 Rathmere (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7220.201169 Raziya Samater (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7221.201170 Rebekah (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7221.201170 Rebekah (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7222.201171 Rebekka, Chantry Elder of Munich (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7223.201172 Redbone McCray (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7223.201172 Redbone McCray (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7224.201173 Reg Driscoll (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7225.201174 Regilio, The Seeker of Akhenaten (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7226.201648 Regina Blake (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7227.201175 Regina Giovanni, The Right Hand of Augustus (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7227.201175 Regina Giovanni, The Right Hand of Augustus (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7228.201176 Reginald Moore (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7229.201177 Reiner Stoschka (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7230.201178 Remilliard, Devout Crusader (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7231.201179 Renenet (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7232.201180 Reverend Adams (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7233.201181 Reverend Adams (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7234.201182 Reverend Blackwood (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7234.201182 Reverend Blackwood (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7235.201183 Reverend Djoser Jones (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7236.201184 Rex, The Necronomist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7236.201184 Rex, The Necronomist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7237.201185 Reza Fatir, The Dark Angel (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7238.201649 Richard de Worde (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7239.201186 Richard Tauber, Ayelea's Puppet (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3885,7 +3885,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7257.201204 Rosa Martínez (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7258.201205 Rose, The (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7259.201650 Rose Abawi (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7260.201206 Rosemarie (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7260.201206 Rosemarie (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7261.201651 Rowena (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7262.201207 Roxanne, Rectrix of the 13th Floor (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7263.201208 Royce (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3893,24 +3893,24 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7265.201210 Rufina Soledad (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7266.201519 Rurik Rakoczy (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7267.201211 Rusticus (G5) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7268.201212 Ruth McGinley (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7269.201213 Rutor (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7268.201212 Ruth McGinley (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7269.201213 Rutor (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7270.201214 Ruxandra (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7271.201215 Ryder (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7272.201216 Ryszard (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7273.201217 Sabine Lafitte (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7272.201216 Ryszard (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7273.201217 Sabine Lafitte (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7274.201218 Sabrina (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7275.201219 Sadie (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7276.201220 Sahana (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7277.201221 Sahira Siraj (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7278.201222 Saiz (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7279.201223 Sajid al Misbah (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7279.201223 Sajid al Misbah (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7280.201224 Salbatore Bokkengro (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7281.201225 Salinger (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7282.201226 Salvador Garcia (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7283.201227 Salvatore Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7284.201228 Samantha (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7285.201229 Samat Ramal-Ra, Archon (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7285.201229 Samat Ramal-Ra, Archon (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7286.201230 Sammy (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7287.201231 Samson (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7288.201232 Sandra White (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3920,15 +3920,15 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7292.201236 Saqqaf, Keeper of the Grand Temple of Set (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7293.201237 Sarah Brando (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7294.201238 Sarah Cobbler (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7295.201239 Sarah Raines (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7295.201239 Sarah Raines (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7296.201240 Sargon (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7297.201241 Sarisha Veliku (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7298.201242 Sarrasine (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7298.201242 Sarrasine (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7299.201243 Sarrasine (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7300.201244 Sascha Vykos, The Angel of Caine (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7301.201245 Sascha Vykos, The Angel of Caine (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7302.201246 Sasha Miklos (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7303.201247 Saul Meira (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7303.201247 Saul Meira (G5) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7304.201248 Saulot, The Wanderer (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7305.201249 Saxum, Master of Slaves (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7306.201250 Sayshila (G4) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3947,12 +3947,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7319.201263 Sennadurek (G4) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7320.201264 Sennuwy, The Promoter (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7321.201265 Seren Sukardi (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7322.201266 Serenna the White (G6) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7322.201266 Serenna the White (G6) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7323.201267 Sergei Voshkov, The Eye (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7324.201268 Servius Marius Pustula (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7324.201268 Servius Marius Pustula (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7325.201269 Seterpenre (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7326.201270 Sha-Ennu (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7327.201271 Shaggydog (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7327.201271 Shaggydog (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7328.201272 Shahara al-Rashwa (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7329.201273 Shahid (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7330.201274 Shalmath (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3965,12 +3965,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7337.201281 Sheldon, Lord of the Clog (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7338.201282 Shemti (G5) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7339.201283 Sheva Carr (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7340.201284 Shiloh Marie, Vengeance (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7340.201284 Shiloh Marie, Vengeance (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7341.201285 Siamese, The (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7342.201286 Sigrid Bekker (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7343.201287 Silas (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7344.201288 Silvia Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7345.201706 Silvian Popescu (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7345.201706 Silvian Popescu (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7346.201289 Sir Henry Johnson (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7347.201290 Sir Marriot D'Urban (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7348.201291 Sir Ralph Hamilton (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3992,12 +3992,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7364.201307 Sophia Watson (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7365.201308 Spider (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7366.201309 Spider-Killer (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7367.201310 Spiridonas (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7368.201311 Spleen, Georgio Gutterpunk (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7369.201652 Sri Sansa (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7367.201310 Spiridonas (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7368.201311 Spleen, Georgio Gutterpunk (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7369.201652 Sri Sansa (G6) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7370.201312 Stanislava (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7371.201313 Stavros (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7372.201314 Stefano Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7372.201314 Stefano Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7373.201315 Stephen Bateson (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7374.201316 Stephen Milliner (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7375.201317 Steve Booth (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4008,62 +4008,62 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7380.201322 Suhailah (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7381.201323 Sukainah (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7382.201324 Sundervere, The Devil Brahmin (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7383.201325 Sundown (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7383.201325 Sundown (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7384.201326 Sundown (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7385.201327 Sutekh, The Dark God (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7386.201328 Suzanne Kadim (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7387.201329 Sylvester Simms (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7387.201329 Sylvester Simms (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7388.201330 Sylvie Helgon (G6) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7389.201331 Synesios (G2) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7390.201332 Synner-G (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7391.201333 Szechenyi Jolán, Mother of Horrors (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7391.201333 Szechenyi Jolán, Mother of Horrors (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7392.201334 T.J. (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7393.201335 Tabitha Fisk (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7393.201335 Tabitha Fisk (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7394.201336 Talbot (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7395.201337 Talley, The Hound (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7395.201337 Talley, The Hound (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7396.201338 Tammy Walenski (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7397.201339 Tanginé (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7398.201340 Tansu Bekir (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7399.201341 Tara (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7400.201342 Tarautas (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7401.201343 Tarbaby Jack (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7402.201344 Tariq, The Silent (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7400.201342 Tarautas (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7401.201343 Tarbaby Jack (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7402.201344 Tariq, The Silent (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7403.201345 Tariq, The Silent (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7404.201346 Tarrence Moore (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7405.201347 Tatiana Romanov (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7406.201348 Tatiana Stepanova, Alastor (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7407.201349 Tatu Sawosa (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7408.201350 Tayshawn Kearns (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7409.201351 Tears, The Dark Pierrot (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7409.201351 Tears, The Dark Pierrot (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7410.201352 Tegyrius, Vizier (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7411.201353 Tegyrius, Vizier (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7412.201654 Tegyrius, Vizier (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7413.201354 Teresita, The Godmother (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7414.201355 Tereza Rostas (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7414.201355 Tereza Rostas (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7415.201356 Terrell Harding (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7416.201357 Terrence (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7417.201358 Terrifisto (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7418.201359 Terry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7418.201359 Terry (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7419.201360 Thelonius (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7420.201361 Themistocles (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7421.201362 Theo Bell (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7420.201361 Themistocles (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7421.201362 Theo Bell (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7422.201363 Theo Bell (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7423.201364 Theron (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7424.201365 Thetmes, Caliph of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7425.201366 Thomas De Lutrius (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7424.201365 Thetmes, Caliph of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7425.201366 Thomas De Lutrius (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7426.201367 Thomas Steed, The Angry (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7427.201368 Thomas Thorne (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7428.201369 Thomasso Ghiberti (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7428.201369 Thomasso Ghiberti (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7429.201370 Thucimia (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7430.201371 Tiberius, The Scandalmonger (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7430.201371 Tiberius, The Scandalmonger (G1) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7431.201372 Timothy Crowley (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7432.201373 Titi Camara (G5) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7433.201374 Titus Camille (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7434.201375 Tobias Smith (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7435.201376 Toby (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7436.201377 Tock (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7437.201378 Tom (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7438.201379 Tomaine (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7437.201378 Tom (G2) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7438.201379 Tomaine (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7439.201380 Tommy (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7440.201381 Tony (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7441.201382 Topaz (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4084,13 +4084,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7456.201398 Tyler McGill (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7457.201399 Ubende (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7458.201400 Ublo-Satha (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7459.201401 Uchenna (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7459.201401 Uchenna (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7460.201402 Ugadja (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7461.201403 Ulrike Rothbart (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7462.201404 Ulugh Beg, The Watcher (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7462.201404 Ulugh Beg, The Watcher (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7463.201405 Uma Hatch (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7464.201406 Umdava (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7465.201407 Una (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7465.201407 Una (G3) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7466.201408 Uncle George (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7467.201409 Undele (G5) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7468.201410 Unmada (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4098,10 +4098,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7470.201412 Unre, Keeper of Golgotha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7471.201413 Ur-Shulgi, The Shepherd (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7472.201414 Urenna Bunu (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7473.201415 Uriah Winter (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7473.201415 Uriah Winter (G1) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7474.201416 Uriel (G4) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7475.201417 Urraca (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7476.201418 Uta Kovacs (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7476.201418 Uta Kovacs (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7477.201419 Uzoma (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7478.201420 Vaclav Petalengro (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7479.201707 Valentina Osako (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4111,16 +4111,16 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7483.201423 Valkyrie (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7484.201424 Valois Sang, The Watcher (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7485.201425 Vanessa (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7486.201426 Vardar Vardarian (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7486.201426 Vardar Vardarian (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7487.201427 Vasantasena (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7488.201428 Vasilis, The Traitor of Don Cruez (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7489.201429 Vasiliy Vasilevich (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7490.201430 Vasily (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7491.201431 Vassily Taltos (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7491.201431 Vassily Taltos (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7492.201432 Vedel Esbreno (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7493.201433 Veejay Vinod (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7493.201433 Veejay Vinod (G6) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7494.201434 Velya, The Flayer (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7495.201435 Venere Carboni (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7495.201435 Venere Carboni (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7496.201436 Verbruch (G5) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7497.201437 Vestgeir (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7498.201438 Victor Donaldson (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4128,13 +4128,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7500.201440 Victor Pelletier (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7501.201441 Victor Revell, Loyalist (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7502.201442 Victor Tolliver (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7503.201443 Victoria (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7503.201443 Victoria (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7504.201444 Victoria Ash (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7505.201619 Victoria Ash (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7506.201445 Victorine Lafourcade (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7507.201446 Vidal Jarbeaux (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7508.201447 Viktor, The Night General (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7509.201448 Vincent Day, Paladin and Paragon (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7509.201448 Vincent Day, Paladin and Paragon (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7510.201449 Violet Tremain (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7511.201450 Violette Prentiss (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7512.201451 Virgil (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4144,7 +4144,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7516.201455 Vittorio Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7517.201456 Vlad Tepes (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7518.201457 Vliam Andor (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7519.201458 Volker, The Puppet Prince (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7519.201458 Volker, The Puppet Prince (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7520.201459 Volo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7521.201460 Vulture (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7522.201461 Wah Chun-Yuen (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4156,10 +4156,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7528.201467 White Lily (G4) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7529.201468 Wilhelm Waldburg (G2) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7530.201469 William Biltmore (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7531.201470 William Thorbecke (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7531.201470 William Thorbecke (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7532.201471 Winterlich (G6) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7533.201472 Wise Frog (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7534.201473 Wolf Valentine (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7533.201472 Wise Frog (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7534.201473 Wolf Valentine (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7535.201474 Wolfgang (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7536.201475 Wren (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7537.201476 Wynn (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4172,11 +4172,11 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7544.201484 Yavu Matebo (G4) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7545.201485 Yazid Tamari (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7546.201486 Yazid Tamari (G3) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7547.201487 Yitzak (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7548.201488 Yong-Sun, Harmonist (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7547.201487 Yitzak (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7548.201488 Yong-Sun, Harmonist (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7549.201489 Yong-Sun, Harmonist (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7550.201490 Yorik (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7551.201491 Ysador the Foul (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7551.201491 Ysador the Foul (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7552.201492 Yseult (G3) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7553.201493 Yuri, The Talon (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7554.201494 Yuri Kerezenski (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4190,13 +4190,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7562.201502 Zayyat, The Sandstorm (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7563.201503 Zebulon (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7564.201504 Zelios (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7565.201505 Zhara (G3) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7565.201505 Zhara (G3) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7566.201506 Zhenga (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7567.201507 Zip (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7568.201508 Zizi (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7569.201509 Zöe (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7570.201510 Zubeida (G5) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7571.201511 Zygodat (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7571.201511 Zygodat (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 
 
 ## 7. Rulings verification — every ruling from local database (usenet.krcg.org / VEKN)
@@ -4226,8 +4226,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7021.100014|Abyssal Hunter — verify ruling against engine: "If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
 - [ ] 7022.100018|Aching Beauty — verify ruling against engine: "Burn pool effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
 - [ ] 7023.100023|The Admonitions — verify ruling against engine: "Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
-- [ ] 7024.100023|The Admonitions — verify ruling against engine: "If you are the only Methuselah to control a Sabbat vampire, you keep control of The Admonitions each turn. [LSJ 20031121]" ([LSJ 20031121])
-- [ ] 7025.100024|Agate Talisman — verify ruling against engine: "Can be equipped by a vampire with capacity less than 4, although they cannot lock it to get a vote. [LSJ 20030607]" ([LSJ 20030607])
+- [x] 7024.100023|The Admonitions — verify ruling against engine: "If you are the only Methuselah to control a Sabbat vampire, you keep control of The Admonitions each turn. [LSJ 20031121]" ([LSJ 20031121])
+- [x] 7025.100024|Agate Talisman — verify ruling against engine: "Can be equipped by a vampire with capacity less than 4, although they cannot lock it to get a vote. [LSJ 20030607]" ([LSJ 20030607])
 - [ ] 7026.100025|Agent of Power — verify ruling against engine: "Is unique and provides a discipline even when it was not played in the normal fashion (eg. diablerie, {100536|Deviki Prasanta},"
 - [ ] 7027.100025|Agent of Power — verify ruling against engine: "If used as a placeholder to represent something else, its text does not apply (including the "Unique" part). A {101768|Shock"
 - [ ] 7028.100025|Agent of Power — verify ruling against engine: "If you play Agent of Power on a vampire and that vampire plays a {100592|Dual Form} at superior [PRO], the Dual Form gains" ([PRO])
@@ -4294,13 +4294,13 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7089.100128|Baltimore Purge — verify ruling against engine: "There is no time to use other effects between the choosing of the vampires and those vampires going to torpor. [LSJ 20050111]" ([LSJ 20050111])
 - [ ] 7090.100128|Baltimore Purge — verify ruling against engine: "The effect during the unlock phase is not an action, you can choose a vampire with a {101711|Secure Haven} on them. [PIB"
 - [ ] 7091.100128|Baltimore Purge — verify ruling against engine: "If you control a ready Lasombra, the chosen vampires may not be older than the acting vampire. [ANK 20210529]" ([ANK 20210529])
-- [ ] 7092.100129|Bamba — verify ruling against engine: "You only fetch one discipline card in total, not one in each of hand, library and ash heap. [LSJ 20090528-1]" ([LSJ 20090528-1])
+- [x] 7092.100129|Bamba — verify ruling against engine: "You only fetch one discipline card in total, not one in each of hand, library and ash heap. [LSJ 20090528-1]" ([LSJ 20090528-1])
 - [ ] 7093.100131|Banishment — verify ruling against engine: "Is not directed (eg. {101711|Secure Haven} offers no protection). [ANK 20221019-3]" ([ANK 20221019-3])
 - [ ] 7094.100131|Banishment — verify ruling against engine: "A banished vampire can be re-influenced normally. Cards on the banished vampire that change their capacity do not apply"
 - [ ] 7095.100131|Banishment — verify ruling against engine: "A banished vampire will remember all effects applied to them if they are influenced back. This includes gained or lost"
 - [ ] 7096.100131|Banishment — verify ruling against engine: "The vampire and all cards on them come back unlocked. This is not unlocking (ie. for {100068|Anima Gathering}, {102088|Vampiric"
 - [ ] 7097.100131|Banishment — verify ruling against engine: ""The vampire is placed in their last permanent controller's uncontrolled region: it might not be the card owner. It is\"
-- [ ] 7098.100133|Banshee Ironwail — verify ruling against engine: "Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]" ([LSJ 19971215])
+- [x] 7098.100133|Banshee Ironwail — verify ruling against engine: "Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]" ([LSJ 19971215])
 - [ ] 7099.100133|Banshee Ironwail — verify ruling against engine: "If a block is successful, the blood is burned before any other effect can be used (eg. {101494|Promise of 1528}). REVERSAL"
 - [ ] 7100.100134|Barrenness — verify ruling against engine: "'[mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum" ([mal], [MAL])
 - [ ] 7101.100134|Barrenness — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
@@ -4337,7 +4337,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7132.100162|Biothaumaturgic Experiment — verify ruling against engine: "When choosing a card whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
 - [ ] 7133.100163|The Bitter and Sweet Story — verify ruling against engine: "When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]" ([ANK 20230527-2])
 - [ ] 7134.100165|Black Forest Base — verify ruling against engine: "Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]" ([LSJ 20091224])
-- [ ] 7135.100166|Black Gloves — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [x] 7135.100166|Black Gloves — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 7136.100172|The Black Throne — verify ruling against engine: "The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready"
 - [ ] 7137.100172|The Black Throne — verify ruling against engine: "The contract effect can be used if a minion with a contract leaves the ready region because his controller is ousted."
 - [ ] 7138.100174|Blade Clot — verify ruling against engine: "Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire,"
@@ -4346,7 +4346,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7141.100177|Blanket of Night — verify ruling against engine: "'[OBT] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([OBT], [LSJ 19990425])
 - [ ] 7142.100177|Blanket of Night — verify ruling against engine: "'[OBT] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBT], [ANK 20200515])
 - [ ] 7143.100180|Blessed Blade — verify ruling against engine: "A minion who maneuvers with a weapon (eg. {100175|Blade of Bellona}) may still use Blessed Blade to strike with that weapon"
-- [ ] 7144.100181|Blessed Resilience — verify ruling against engine: "Only a controlled vampire can be burned from play. Uncontrolled and contested vampires do not qualify. [ANK 20210813]" ([ANK 20210813])
+- [x] 7144.100181|Blessed Resilience — verify ruling against engine: "Only a controlled vampire can be burned from play. Uncontrolled and contested vampires do not qualify. [ANK 20210813]" ([ANK 20210813])
 - [ ] 7145.100182|Blessing of Chaos — verify ruling against engine: "The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action,"
 - [ ] 7146.100183|Blessing of Durga Syn — verify ruling against engine: "Cannot be used if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
 - [ ] 7147.100184|Blessing of the Beast — verify ruling against engine: "The number of cards to put on it is announced when the card is played, they must be in hand before drawing the replacement"
@@ -4363,7 +4363,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7158.100190|Blissful Agony — verify ruling against engine: "'[ani] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([ani], [TOM 19960225])
 - [ ] 7159.100190|Blissful Agony — verify ruling against engine: "'[VAL] If the combat continues (e.g. {101950|Telepathic Tracking}), the card has no effect (no new combat occurs afterwards)." ([VAL])
 - [ ] 7160.100190|Blissful Agony — verify ruling against engine: "'[VAL] Queues a combat. No other combat can be queued afterwards (e.g. {101507|Psyche!} cannot be used). [LSJ 19971003]'" ([VAL], [LSJ 19971003])
-- [ ] 7161.100191|Blithe Acceptance — verify ruling against engine: "'[OBF] If a new combat begins (eg. {101507|Psyche!}), you need to burn 1 blood again (or the card). [ANK 20230527]'" ([OBF], [ANK 20230527])
+- [x] 7161.100191|Blithe Acceptance — verify ruling against engine: "'[OBF] If a new combat begins (eg. {101507|Psyche!}), you need to burn 1 blood again (or the card). [ANK 20230527]'" ([OBF], [ANK 20230527])
 - [ ] 7162.100195|Blood Brother Ambush — verify ruling against engine: "Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity"
 - [ ] 7163.100195|Blood Brother Ambush — verify ruling against engine: "No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]" ([LSJ 20010806-2])
 - [ ] 7164.100195|Blood Brother Ambush — verify ruling against engine: "'The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent"
@@ -4397,8 +4397,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7192.100231|Body of Sun — verify ruling against engine: "'[pro] Damage done to the striking minion is environmental. [LSJ 19970801]'" ([pro], [LSJ 19970801])
 - [ ] 7193.100232|Bollix — verify ruling against engine: "'[tha] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([tha], [TOM 19960225])
 - [ ] 7194.100232|Bollix — verify ruling against engine: "'[tha] Does not protect from weapons if played at long range. [ANK 20230823]'" ([tha], [ANK 20230823])
-- [ ] 7195.100233|Bomb — verify ruling against engine: "Using the provided action does not force the minion to strike with it if he is blocked. [LSJ 19971215]" ([LSJ 19971215])
-- [ ] 7196.100233|Bomb — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [x] 7195.100233|Bomb — verify ruling against engine: "Using the provided action does not force the minion to strike with it if he is blocked. [LSJ 19971215]" ([LSJ 19971215])
+- [x] 7196.100233|Bomb — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 7197.100233|Bomb — verify ruling against engine: "'When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat"
 - [ ] 7198.100234|Bond — verify ruling against engine: "The gain life effect is reminder text, it does not add to the life normally gained by an Imbued leaving the incapacited"
 - [ ] 7199.100235|Bond with the Mountain — verify ruling against engine: "'[vis] [VIS] The unlock effect takes place before the end of combat. [RTR 19970630]'" ([vis], [VIS], [RTR 19970630])
@@ -4415,7 +4415,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7210.100245|Brainwash — verify ruling against engine: "Only transfers are forbidden, other movements are not affected (eg. {100845|Govern the Unaligned} at superior [DOM])." ([DOM])
 - [ ] 7211.100245|Brainwash — verify ruling against engine: "You can only target a vampire by position, the target Methuselah can shuffle their crypt. If you have no clue (tokens,"
 - [ ] 7212.100245|Brainwash — verify ruling against engine: "A brainwashed advanced vampire can still merge with their base version in play. [LSJ 20030422]" ([LSJ 20030422])
-- [ ] 7213.100250|Breath of the Dragon — verify ruling against engine: "Damage done to the striking minion is environmental. [LSJ 19970801]" ([LSJ 19970801])
+- [x] 7213.100250|Breath of the Dragon — verify ruling against engine: "Damage done to the striking minion is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 7214.100253|Brick Laying — verify ruling against engine: ""[POT] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([POT])
 - [ ] 7215.100257|Brother's Blood — verify ruling against engine: "Can be played even if there is no damage yet, can be used to heal and prevent destruction at the same time. [LSJ 20100527]" ([LSJ 20100527])
 - [ ] 7216.100260|Brujah Debate — verify ruling against engine: "If more than one Brujah shares the highest capacity amount, the controller chooses which of them to lock during her master"
@@ -4430,8 +4430,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7225.100265|Bujo — verify ruling against engine: "The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political"
 - [ ] 7226.100265|Bujo — verify ruling against engine: "Cannot choose a Political action that cannot be played anymore. (e.g. {102099|Veles' Hunt}) [LSJ 20050308]" ([LSJ 20050308])
 - [ ] 7227.100265|Bujo — verify ruling against engine: "When {100519|Delaying Tactics} is played during the referendum called by Bujo, the card is not returned to anyone's hand."
-- [ ] 7228.100267|Bundi — verify ruling against engine: "Preventing damage with it does not force the minion to strike with it. [LSJ 19971215]" ([LSJ 19971215])
-- [ ] 7229.100267|Bundi — verify ruling against engine: "Inherits all of the properties of the base hand strike. [TOM 19960225] [LSJ 20071020]" ([TOM 19960225], [LSJ 20071020])
+- [x] 7228.100267|Bundi — verify ruling against engine: "Preventing damage with it does not force the minion to strike with it. [LSJ 19971215]" ([LSJ 19971215])
+- [x] 7229.100267|Bundi — verify ruling against engine: "Inherits all of the properties of the base hand strike. [TOM 19960225] [LSJ 20071020]" ([TOM 19960225], [LSJ 20071020])
 - [ ] 7230.100267|Bundi — verify ruling against engine: "Effects that affect or improve hand strikes can be used on its strike. [LSJ 20071020]" ([LSJ 20071020])
 - [ ] 7231.100267|Bundi — verify ruling against engine: "'Cannot be used with a strike card that reads: "Strike: make a hand strike." but can be use it with a strike card that"
 - [ ] 7232.100271|Burning Wrath — verify ruling against engine: "All the damage is aggravated. [LSJ 20020122]" ([LSJ 20020122])
@@ -4519,9 +4519,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7314.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Can be played by a locked vampire. [RTR 19941109] [LSJ 19980210]'" ([OBF], [RTR 19941109], [LSJ 19980210])
 - [ ] 7315.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBF], [ANK 20200515])
 - [ ] 7316.100366|Club Illusion — verify ruling against engine: "Does not make the action an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
-- [ ] 7317.100378|Coma — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
+- [x] 7317.100378|Coma — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
 - [ ] 7318.100378|Coma — verify ruling against engine: "The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]" ([LSJ 20090622-2])
-- [ ] 7319.100381|Command of the Beast — verify ruling against engine: "'[DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([DOM], [LSJ 20100218], [RTR 20180511-2])
+- [x] 7319.100381|Command of the Beast — verify ruling against engine: "'[DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([DOM], [LSJ 20100218], [RTR 20180511-2])
 - [ ] 7320.100388|Compel the Spirit — verify ruling against engine: "Can only be played if the ally or retainer is in the ash heap, not if he was moved elsewhere. [RTR 19980928] [LSJ 19980929]" ([RTR 19980928], [LSJ 19980929])
 - [ ] 7321.100388|Compel the Spirit — verify ruling against engine: "The ally or retainer retrieved is considered a new ally or retainer for all game purposes. In particular, he is not bound"
 - [ ] 7322.100388|Compel the Spirit — verify ruling against engine: "Cannot be used if the ally in the ash heap was representing something else while in play (eg. {101046|Khazar's Diary (Endless"
@@ -4537,7 +4537,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7332.100395|Concordance — verify ruling against engine: "'[dai], [DAI] Once played, it continues to apply even if the vampire stops being Infernal (eg. {101962|The Textbook Damnation})" ([dai], [DAI])
 - [ ] 7333.100396|Condemn the Sins of the Father — verify ruling against engine: "Is directed at all Methuselah controlling one of the chosen targets. [RTR 20081119] [ANK 20180917]" ([RTR 20081119], [ANK 20180917])
 - [ ] 7334.100396|Condemn the Sins of the Father — verify ruling against engine: "Only affects votes, and not ballots. [PIB 20110802]" ([PIB 20110802])
-- [ ] 7335.100405|Confusion — verify ruling against engine: "'[DEM] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([DEM], [ANK 20171023], [RTR 19941109])
+- [x] 7335.100405|Confusion — verify ruling against engine: "'[DEM] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([DEM], [ANK 20171023], [RTR 19941109])
 - [ ] 7336.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is environmental. [RTR 19970630]'" ([vis], [RTR 19970630])
 - [ ] 7337.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([vis])
 - [ ] 7338.100412|Conscripted Statue — verify ruling against engine: "'[VIS] The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}, but" ([VIS])
@@ -4556,7 +4556,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7351.100434|Courier — verify ruling against engine: "One Courier only lets you look at the top library card once per bleed. [LSJ 20001102-2]" ([LSJ 20001102-2])
 - [ ] 7352.100435|The Coven — verify ruling against engine: "Can be locked during damage resolution, but not while healing damage or preventing destruction (you cannot take 2, lock"
 - [ ] 7353.100435|The Coven — verify ruling against engine: "The predator must take control of it when he gets the opportunity to play effects. If the controller declares his turn"
-- [ ] 7354.100439|Crawling Chamber — verify ruling against engine: "'[VIS] Damage is environmental. [RTR 19970630]'" ([VIS], [RTR 19970630])
+- [x] 7354.100439|Crawling Chamber — verify ruling against engine: "'[VIS] Damage is environmental. [RTR 19970630]'" ([VIS], [RTR 19970630])
 - [ ] 7355.100440|Create Gargoyle — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
 - [ ] 7356.100441|Creation Rites — verify ruling against engine: "The decision to move blood on the Creation Rites or not is taken upon resolution. [PIB 20150418]" ([PIB 20150418])
 - [ ] 7357.100446|CrimethInc. — verify ruling against engine: "Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]" ([LSJ 20070411])
@@ -4571,7 +4571,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7366.100477|Cryptic Mission — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
 - [ ] 7367.100478|Cryptic Rider — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
 - [ ] 7368.100478|Cryptic Rider — verify ruling against engine: "Can be used after a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
-- [ ] 7369.100483|Curse of Nitocris — verify ruling against engine: "Only moves when a Methuselah gets the Edge who does not already have the Edge. [LSJ 19971006]" ([LSJ 19971006])
+- [x] 7369.100483|Curse of Nitocris — verify ruling against engine: "Only moves when a Methuselah gets the Edge who does not already have the Edge. [LSJ 19971006]" ([LSJ 19971006])
 - [ ] 7370.100485|Dabbler — verify ruling against engine: "Cannot be used if the action is canceled. [ANK 20220411]" ([ANK 20220411])
 - [ ] 7371.100485|Dabbler — verify ruling against engine: "Takes into account all the cards played, even if they are canceled. [ANK 20220411]" ([ANK 20220411])
 - [ ] 7372.100487|Dagger — verify ruling against engine: "Still allows to fetch a second Dagger if equipped in a non-standard way (eg. {100825|Gift of Bellona}). [LSJ 20100421]" ([LSJ 20100421])
@@ -4587,7 +4587,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7382.100496|Darkling Trickery — verify ruling against engine: "'[MYT] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([MYT])
 - [ ] 7383.100497|Darkness Within — verify ruling against engine: "'The blood is removed during strike resolution, before mending damage. It is not removed if a "strike: combat ends" resolves."
 - [ ] 7384.100497|Darkness Within — verify ruling against engine: "The effect is ordered against steal blood effects (eg. {101966|Theft of Vitae}) by the acting minion's controller. [LSJ"
-- [ ] 7385.100498|Darksight — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]" ([ANK 20220805])
+- [x] 7385.100498|Darksight — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]" ([ANK 20220805])
 - [ ] 7386.100501|Dawn Operation — verify ruling against engine: "Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314] [PIB" ([LSJ 20020314])
 - [ ] 7387.100501|Dawn Operation — verify ruling against engine: "Applies to environmental and retainer damage too. [PIB 20150603-1]" ([PIB 20150603-1])
 - [ ] 7388.100502|Day Operation — verify ruling against engine: "When played together with post-resolution, aggravated damage effects (e.g. {100759|Force of Will}), the acting Methuselah"
@@ -4647,7 +4647,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7442.100565|Divine Image — verify ruling against engine: "'[SER] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([SER], [LSJ 20100218], [RTR 20180511-2])
 - [ ] 7443.100568|Dog Pack — verify ruling against engine: ""If put on a minion after an opponent as declared a \"strike: combat ends\" (eg. using {101342|Pack Alpha} or {101899|Summon\"
 - [ ] 7444.100570|Domain Challenge — verify ruling against engine: "Locked minions are counted after the referendum is completed. [RTR 19941109]" ([RTR 19941109])
-- [ ] 7445.100571|Domain of Evernight — verify ruling against engine: "'[tem] Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314]" ([tem], [LSJ 20020314])
+- [x] 7445.100571|Domain of Evernight — verify ruling against engine: "'[tem] Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314]" ([tem], [LSJ 20020314])
 - [ ] 7446.100571|Domain of Evernight — verify ruling against engine: "'[TEM] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after" ([TEM])
 - [ ] 7447.100573|Dominate Kine — verify ruling against engine: "'[DOM] If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller." ([DOM])
 - [ ] 7448.100575|Donate — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
@@ -4691,7 +4691,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7486.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] The retained political action cannot be played with {100334|Charming Lobby}. [ANK 20201029]'" ([MEL], [ANK 20201029])
 - [ ] 7487.100610|Ecstasy — verify ruling against engine: "'[SER] The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]'" ([SER], [ANK 20180206])
 - [ ] 7488.100615|Edged Illusion — verify ruling against engine: "'[CHI] If some minions cannot be targeted because of another effect, the action will simply have no effect on the things" ([CHI])
-- [ ] 7489.100615|Edged Illusion — verify ruling against engine: "'[CHI] Targets each ready minion(s) of the chosen methuselah [LSJ 20071024]'" ([CHI], [LSJ 20071024])
+- [x] 7489.100615|Edged Illusion — verify ruling against engine: "'[CHI] Targets each ready minion(s) of the chosen methuselah [LSJ 20071024]'" ([CHI], [LSJ 20071024])
 - [ ] 7490.100618|Elder Intervention — verify ruling against engine: "Can be used during any bleed attempt made against you, not just ones declared against you. [RTR 19960530]" ([RTR 19960530])
 - [ ] 7491.100620|Elder Library — verify ruling against engine: "If there is another copy in play, it enters contest without modifying the hand size. [ANK 20221028]" ([ANK 20221028])
 - [ ] 7492.100623|The Eldest Command Undeath — verify ruling against engine: "If you play {102131|Voter Captivation} on the referendum, you can move up to 2 counters to your pool, and 0 to your vampire."
@@ -4711,7 +4711,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7506.100648|Ensconced — verify ruling against engine: "'The action fails: it might be continued (eg. Form of Mist) but still fails anyway. [LSJ 20070214-2]'" ([LSJ 20070214-2])
 - [ ] 7507.100650|Enticement — verify ruling against engine: "Is directed at your prey. [LSJ 20010807]" ([LSJ 20010807])
 - [ ] 7508.100650|Enticement — verify ruling against engine: "If the edge is lost during the action (eg. {200597|High Priest Angra Mainyu}), the prey takes no damage but you still"
-- [ ] 7509.100651|Entombment — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
+- [x] 7509.100651|Entombment — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
 - [ ] 7510.100651|Entombment — verify ruling against engine: "'[OBT] The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBT], [LSJ 20090622-2])
 - [ ] 7511.100656|The Erciyes Fragments — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
 - [ ] 7512.100656|The Erciyes Fragments — verify ruling against engine: "If used to play a political action and {100519|Delaying Tactics} is played, the political action card goes to its owner's"
@@ -4759,7 +4759,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7554.100709|FBI Special Affairs Division — verify ruling against engine: "Does not trigger if the ally is saved by {101084|Left for Dead}. [PIB 20121028]" ([PIB 20121028])
 - [ ] 7555.100709|FBI Special Affairs Division — verify ruling against engine: "Does not trigger if the ally is considered the acting minion during the combat (eg. {101264|Nar-Sheptha}). [ANK 20180913-2]" ([ANK 20180913-2])
 - [ ] 7556.100709|FBI Special Affairs Division — verify ruling against engine: "Does trigger if the ally burns by himself at the end of combat (eg. {100661|Escaped Mental Patient}). [LSJ 20100527]" ([LSJ 20100527])
-- [ ] 7557.100710|Fear of Mekhet — verify ruling against engine: "Can be moved (not played) on a vampire in torpor. [ANK 20210109]" ([ANK 20210109])
+- [x] 7557.100710|Fear of Mekhet — verify ruling against engine: "Can be moved (not played) on a vampire in torpor. [ANK 20210109]" ([ANK 20210109])
 - [ ] 7558.100711|Fear of the Void Below — verify ruling against engine: "'[dai], [DAI] Affects the range immediately (eg. {101338|Outside the Hourglass} and {100040|Alpha Glint} could be played," ([dai], [DAI])
 - [ ] 7559.100718|Feline Saboteur — verify ruling against engine: "'[ANI][OBF] The chosen Methuselah discards, then burn 4 cards, then replace the discarded card. [ANK 20180725]'" ([ANI], [OBF], [ANK 20180725])
 - [ ] 7560.100722|Ferraille — verify ruling against engine: "Do not vote if the cost ousts you. [LSJ 20081105]" ([LSJ 20081105])
@@ -4776,7 +4776,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7571.100743|Flaming Candle — verify ruling against engine: "Is not burned if another effect make the vampire burn 1 blood upon action declaration. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7572.100743|Flaming Candle — verify ruling against engine: "If it has been equipped or played already, an effect can still "put it into play" provided it is not an "equip" action"
 - [ ] 7573.100743|Flaming Candle — verify ruling against engine: "Once in play, it can be moved (eg. {100908|Heidelberg Castle, Germany}), or equipped by another minion from the minion"
-- [ ] 7574.100745|Flash Grenade — verify ruling against engine: "If the opponent dodges, the "is locked and does not unlock as normal" effect do not apply, but it still burns. [RTR 20041202]" ([RTR 20041202])
+- [x] 7574.100745|Flash Grenade — verify ruling against engine: "If the opponent dodges, the "is locked and does not unlock as normal" effect do not apply, but it still burns. [RTR 20041202]" ([RTR 20041202])
 - [ ] 7575.100745|Flash Grenade — verify ruling against engine: "'Still burns when used if the opponent uses a "strike: combat ends" too. It does not if combat ends before strike resolution"
 - [ ] 7576.100749|Flesh of Marble — verify ruling against engine: "'[pro] Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin" ([pro])
 - [ ] 7577.100749|Flesh of Marble — verify ruling against engine: "'[PRO] The vampire preventing the damage can choose which one of the damage he does not prevent, normal or aggravated." ([PRO])
@@ -4815,8 +4815,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7610.100801|Games of Instinct — verify ruling against engine: "The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses"
 - [ ] 7611.100802|Gang Tactics — verify ruling against engine: "If blocked, no other effect can be used to reset the range, but other pre-range effects can be played. [RTR 19970630]" ([RTR 19970630])
 - [ ] 7612.100802|Gang Tactics — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority (eg. {100103|Asanbonsam Ghoul} and {101276|Neutral"
-- [ ] 7613.100805|Gangrel Conspiracy — verify ruling against engine: "Can only be played if a Blood Hunt referendum succeeds, after votes and ballots have been cast. [LSJ 20081203-2]" ([LSJ 20081203-2])
-- [ ] 7614.100808|Gargoyle Slave — verify ruling against engine: "Does not count as a "slave" nor as a "Gargoyle" for game purposes. He is just an ally. [LSJ 20011210-4]" ([LSJ 20011210-4])
+- [x] 7613.100805|Gangrel Conspiracy — verify ruling against engine: "Can only be played if a Blood Hunt referendum succeeds, after votes and ballots have been cast. [LSJ 20081203-2]" ([LSJ 20081203-2])
+- [x] 7614.100808|Gargoyle Slave — verify ruling against engine: "Does not count as a "slave" nor as a "Gargoyle" for game purposes. He is just an ally. [LSJ 20011210-4]" ([LSJ 20011210-4])
 - [ ] 7615.100809|Garibaldi-Meucci Museum — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
 - [ ] 7616.100809|Garibaldi-Meucci Museum — verify ruling against engine: "Can only retrieve cards whose requirements explicitly include Anarch (e.g. {101567|Reckless Agitation}) or Baron (e.g."
 - [ ] 7617.100810|Garrote — verify ruling against engine: "The ability to burn an opponent going to torpor is not part of the strike. It can be used if the opponent dodges the strike"
@@ -4839,11 +4839,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7634.100827|Gift of Proteus — verify ruling against engine: "At action resolution, the number of cards declared must be put on the card. If there are less cards available (eg. {100771|Form"
 - [ ] 7635.100836|Glaser Rounds — verify ruling against engine: "Must wait until the second time a given gun is used in a given combat to play it. [RTR 19941109]" ([RTR 19941109])
 - [ ] 7636.100836|Glaser Rounds — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
-- [ ] 7637.100839|Glutton — verify ruling against engine: "Can be used to unlock a ready Ishtarri with no blood. [LSJ 19970707]" ([LSJ 19970707])
+- [x] 7637.100839|Glutton — verify ruling against engine: "Can be used to unlock a ready Ishtarri with no blood. [LSJ 19970707]" ([LSJ 19970707])
 - [ ] 7638.100840|Go Anarch — verify ruling against engine: "Is not the default action, no blood is paid to become Anarch. [ANK 20181017]" ([ANK 20181017])
 - [ ] 7639.100840|Go Anarch — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
 - [ ] 7640.100841|Goblinism — verify ruling against engine: "'[pot] The action is directed at the Methuselah controlling the location, undirected if you control it. [RBK who-may-attempt-to-block]" ([pot], [RBK who-may-attempt-to-block])
-- [ ] 7641.100843|Goodnight, Sweet Prince — verify ruling against engine: "Can be used on your own crypt. [TOM 19960419]" ([TOM 19960419])
+- [x] 7641.100843|Goodnight, Sweet Prince — verify ruling against engine: "Can be used on your own crypt. [TOM 19960419]" ([TOM 19960419])
 - [ ] 7642.100844|Goth Band — verify ruling against engine: "The counter moved to your master card by Goth Band is transformed into the type of counter normally used by the target"
 - [ ] 7643.100844|Goth Band — verify ruling against engine: "Your Goth Band cannot move a counter from a card you control. [RTR 19980707]" ([RTR 19980707])
 - [ ] 7644.100845|Govern the Unaligned — verify ruling against engine: "'[DOM] You do not reveal the target vampire. [LSJ 20010108]'" ([DOM], [LSJ 20010108])
@@ -4852,8 +4852,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7647.100849|The Grandest Trick — verify ruling against engine: "If the vampire has an ability to play Discipline-requiring cards "as if" he has that Discipline ({200616|Ian Forestal},"
 - [ ] 7648.100849|The Grandest Trick — verify ruling against engine: "'{101084|Left for Dead} can be used on the vampire. [LSJ 20100527]'" ([LSJ 20100527])
 - [ ] 7649.100851|Grasp the Ghostly — verify ruling against engine: "If the equipment is burned before it runs out of pathos counters, it goes to its owner's ash heap and is not removed from"
-- [ ] 7650.100853|Great Symposium — verify ruling against engine: "Search the crypt for only one Kiasyd, not any number. [ANK 20210304]" ([ANK 20210304])
-- [ ] 7651.100853|Great Symposium — verify ruling against engine: "The search can fail, you still get to distribute 3 blood. [LSJ 20100306]" ([LSJ 20100306])
+- [x] 7650.100853|Great Symposium — verify ruling against engine: "Search the crypt for only one Kiasyd, not any number. [ANK 20210304]" ([ANK 20210304])
+- [x] 7651.100853|Great Symposium — verify ruling against engine: "The search can fail, you still get to distribute 3 blood. [LSJ 20100306]" ([LSJ 20100306])
 - [ ] 7652.100855|Gregory Winter — verify ruling against engine: "Can use his action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
 - [ ] 7653.100856|Gremlins — verify ruling against engine: ""[myt] Is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"" ([myt], [LSJ 20090324])
 - [ ] 7654.100857|Grenade — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
@@ -4895,7 +4895,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7690.100908|Heidelberg Castle, Germany — verify ruling against engine: "Cannot be used to put a card on a vampire who is prohibited to have it (eg. an equipment on {200424|Enkidu, The Noah})."
 - [ ] 7691.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used before damage is inflicted after action resolution (eg. {100759|Force of Will}, {100492|Daring the Dawn}):"
 - [ ] 7692.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Cannot be used after a diablerie or an {100004|Abactor} resolution and before the Blood Hunt: the Blood Hunt is part"
-- [ ] 7693.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Can be used to move more blood than the target can hold: the excess goes to the blood bank. [ANK 20170804]'" ([ANK 20170804])
+- [x] 7693.100908|Heidelberg Castle, Germany — verify ruling against engine: "'Can be used to move more blood than the target can hold: the excess goes to the blood bank. [ANK 20170804]'" ([ANK 20170804])
 - [ ] 7694.100908|Heidelberg Castle, Germany — verify ruling against engine: "Can be used between two actions during another Methuselah's turn. [ANK 20210608]" ([ANK 20210608])
 - [ ] 7695.100909|Helicopter — verify ruling against engine: "If directly put (and not equipped) on the vampire, it is not locked (eg. using {100038|Alastor}). [LSJ 20090415] [LSJ" ([LSJ 20090415])
 - [ ] 7696.100909|Helicopter — verify ruling against engine: "It comes locked if it is equipped, even in an non-standard fashion (eg. {101143|Magic of the Smith}). [LSJ 20100119]" ([LSJ 20100119])
@@ -4920,7 +4920,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7715.100925|High Ground — verify ruling against engine: "When setting the range for the round, no other effect can be used to reset the range. Skip the determine range step this"
 - [ ] 7716.100927|High Orun — verify ruling against engine: "Applies to the current action card, if any. [LSJ 20091002]" ([LSJ 20091002])
 - [ ] 7717.100927|High Orun — verify ruling against engine: "The burn option cannot be used if control a Laibon with three Orun, even if they are in torpor. [ANK 20240610]" ([ANK 20240610])
-- [ ] 7718.100935|Horrid Reality — verify ruling against engine: "If no weapon can be found, the cost is still paid. [TOM 19951212-1]" ([TOM 19951212-1])
+- [x] 7718.100935|Horrid Reality — verify ruling against engine: "If no weapon can be found, the cost is still paid. [TOM 19951212-1]" ([TOM 19951212-1])
 - [ ] 7719.100935|Horrid Reality — verify ruling against engine: "If the weapon retrieved has requirements that the vampire does not meet, then it is burned. [RTR 20010711]" ([RTR 20010711])
 - [ ] 7720.100935|Horrid Reality — verify ruling against engine: "The weapon is burned or returned to the library if it is still in play, even if it is not on the minion anymore (eg. {101655|Rowan"
 - [ ] 7721.100937|Horseshoes — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
@@ -4929,7 +4929,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7724.100939|Hostile Takeover — verify ruling against engine: "A Methuselah must be able to pay for their bid. Since the controller pays a reduce cost, they can bid up to twice their"
 - [ ] 7725.100944|Hunger Moon — verify ruling against engine: "If the vampire gains no blood from their hunt, it's not successful, so Hunger Moon's effect does not apply. [LSJ 20050720-2]" ([LSJ 20050720-2])
 - [ ] 7726.100947|I am Legion — verify ruling against engine: "'[DAI][OBF] Can be used to gain a pool after a successful action, without cancelling an [aus] card. [LSJ 20100902-2]'" ([DAI], [OBF], [aus], [LSJ 20100902-2])
-- [ ] 7727.100949|Ignore the Searing Flames — verify ruling against engine: "'[DAI] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([DAI], [LSJ 20010627], [LSJ 20010629])
+- [x] 7727.100949|Ignore the Searing Flames — verify ruling against engine: "'[DAI] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([DAI], [LSJ 20010627], [LSJ 20010629])
 - [ ] 7728.100950|Igoli's Loyalty — verify ruling against engine: "The acting Methuselah participates, and a Methuselah can pass as many times as they want. If only the acting Methuselah"
 - [ ] 7729.100951|Illegal Search and Seizure — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike by the bearer against a"
 - [ ] 7730.100951|Illegal Search and Seizure — verify ruling against engine: "Cost modifications that are not limited to cards "played" are considered before checking for card cost. [ANK 20181215]" ([ANK 20181215])
@@ -4952,8 +4952,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7747.100964|Improvised Flamethrower — verify ruling against engine: "If any ranged damage is inflicted at long range, even if it is prevented or ignored, the Flamethrower will burn and inflict"
 - [ ] 7748.100964|Improvised Flamethrower — verify ruling against engine: "When range was set to long (e.g. {101276|Neutral Guard}, {101816|Sniper Rifle}), or the range default is long (e.g. [dai]{100711|Fear" ([dai])
 - [ ] 7749.100965|Improvised Tactics — verify ruling against engine: "'[pot] Is a strike that requires Potence, so would be enhanced by {100971|Increased Strength}. [LSJ 20030611]'" ([pot], [LSJ 20030611])
-- [ ] 7750.100966|Impundulu — verify ruling against engine: "Can use his action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
-- [ ] 7751.100966|Impundulu — verify ruling against engine: "If he uses his ability to steal blood or life from one of his controller's minions, the action is undirected. [ANK 20180917]" ([ANK 20180917])
+- [x] 7750.100966|Impundulu — verify ruling against engine: "Can use his action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
+- [x] 7751.100966|Impundulu — verify ruling against engine: "If he uses his ability to steal blood or life from one of his controller's minions, the action is undirected. [ANK 20180917]" ([ANK 20180917])
 - [ ] 7752.100968|Inbase Discotek, Frankfurt — verify ruling against engine: "The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR"
 - [ ] 7753.100968|Inbase Discotek, Frankfurt — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
 - [ ] 7754.100969|Inceptor — verify ruling against engine: "The cards can be played using the inferior version of the discipline. [LSJ 20090508]" ([LSJ 20090508])
@@ -4984,7 +4984,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7779.100995|Instinctive Reaction — verify ruling against engine: "'[ANI] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([ANI], [PRO])
 - [ ] 7780.100998|Internal Recursion — verify ruling against engine: "Is played before the combat begins. [LSJ 20020204]" ([LSJ 20020204])
 - [ ] 7781.100998|Internal Recursion — verify ruling against engine: "'[pre] The blocking vampire do not unlock if the vampire uses another effect to end combat as a strike. [RTR 20020501]'" ([pre], [RTR 20020501])
-- [ ] 7782.101000|Into the Fire — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]" ([LSJ 20100811])
+- [x] 7782.101000|Into the Fire — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]" ([LSJ 20100811])
 - [ ] 7783.101000|Into the Fire — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
 - [ ] 7784.101005|Invoke Poison Glands — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 7785.101009|Iron Heart — verify ruling against engine: "Cannot be used to cancel a card that could be played with [pre] (or [dom]) but has not been (eg. {102124|Virtuosa} play" ([pre], [dom])
@@ -5000,9 +5000,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7795.101026|Journal of Hrorsh — verify ruling against engine: "Equipping it does not put a counter on it [LSJ 20100207-2]" ([LSJ 20100207-2])
 - [ ] 7796.101026|Journal of Hrorsh — verify ruling against engine: "If multiple copies of the card are in play, one must pay for each of them (they stack). [ANK 20200703-4]" ([ANK 20200703-4])
 - [ ] 7797.101026|Journal of Hrorsh — verify ruling against engine: "The effect must be applied during the unlock phase, but other effects can be applied before. If an effect applied before"
-- [ ] 7798.101031|Justicar Retribution — verify ruling against engine: "Counts the bleed amount that each vampire would have when attempting to bleed his prey. [RTR 19980623]" ([RTR 19980623])
+- [x] 7798.101031|Justicar Retribution — verify ruling against engine: "Counts the bleed amount that each vampire would have when attempting to bleed his prey. [RTR 19980623]" ([RTR 19980623])
 - [ ] 7799.101035|Kaymakli Fragment — verify ruling against engine: "'Does not make the vampire Sabbat nor infernal: it merely gives the option to such vampires. [PIB 20150809]'" ([PIB 20150809])
-- [ ] 7800.101036|Kaymakli Nightmares — verify ruling against engine: "'"Any crypt cards" means all of them. [LSJ 20080229]'" ([LSJ 20080229])
+- [x] 7800.101036|Kaymakli Nightmares — verify ruling against engine: "'"Any crypt cards" means all of them. [LSJ 20080229]'" ([LSJ 20080229])
 - [ ] 7801.101039|Kerrie — verify ruling against engine: "The damage done from the ranged strike is damage from the weapon, so it can be modified by effects that modify melee weapon"
 - [ ] 7802.101040|Kevlar Vest — verify ruling against engine: "Can be used to prevent the damage from two separated gun strikes doing one damage each. [LSJ 20081210]" ([LSJ 20081210])
 - [ ] 7803.101041|Keystone Kine — verify ruling against engine: "'[obf] The ally is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]'" ([obf], [ANK 20240706], [LSJ 20080608])
@@ -5037,7 +5037,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7832.101075|Lay Low — verify ruling against engine: "'"for the rest of the game" effects pointing at the anarch from other sources will resume if and when the vampire comes"
 - [ ] 7833.101075|Lay Low — verify ruling against engine: ""\"breaking any temporary control effects\" means the anarch is placed in his last permanent controller's uncontrolled\"
 - [ ] 7834.101075|Lay Low — verify ruling against engine: "If the vampire is permanently controlled by a Methuselah other than his owner, it goes to that Methuselah uncontrolled"
-- [ ] 7835.101077|Lead Fist — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [x] 7835.101077|Lead Fist — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 7836.101078|Leadership Vacuum — verify ruling against engine: "The votes include bonus votes from cards or ability (eg. {200448|Eze, The Demon Prince}, {101091|Legendary Vampire}) but"
 - [ ] 7837.101078|Leadership Vacuum — verify ruling against engine: "Priscus ballots are not taken into account. [ANK 20211009] [LSJ 20041025]" ([ANK 20211009], [LSJ 20041025])
 - [ ] 7838.101078|Leadership Vacuum — verify ruling against engine: "Changing the numbers on counters on the card does not change the X value (eg. {100844|Goth Band}). [ANK 20221024]" ([ANK 20221024])
@@ -5051,7 +5051,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7846.101088|Legacy of Power — verify ruling against engine: "Is played during combat. [ANK 20200109]" ([ANK 20200109])
 - [ ] 7847.101088|Legacy of Power — verify ruling against engine: "If the combat continues or a new combat begins (eg. {101507|Psyche!}), the vampires do not go into torpor. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7848.101090|Legend of the Leopard — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
-- [ ] 7849.101091|Legendary Vampire — verify ruling against engine: "'Cannot be used on a vampire who merged last turn: merging is not entering play. [LSJ 20030519-2]'" ([LSJ 20030519-2])
+- [x] 7849.101091|Legendary Vampire — verify ruling against engine: "'Cannot be used on a vampire who merged last turn: merging is not entering play. [LSJ 20030519-2]'" ([LSJ 20030519-2])
 - [ ] 7850.101095|Lesser Boon — verify ruling against engine: "Effects that depend on the successful block do not see the block as successful. [RTR 20080808]" ([RTR 20080808])
 - [ ] 7851.101098|Leverage — verify ruling against engine: "A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]" ([LSJ 20100218], [RTR 20180511-2])
 - [ ] 7852.101100|Libertas — verify ruling against engine: "The additional cost does not apply once the minion has failed to block, so it does not apply to the cost of the action"
@@ -5140,14 +5140,14 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7935.101192|The Meddling of Semsith — verify ruling against engine: "Cards that are not replaced count against the hand size (eg. successive combats against {101545|Raptor} stack the non-replaced"
 - [ ] 7936.101195|Melange — verify ruling against engine: "Once in play, must be burned when attempting a bleed, before its resolution (eg. {100085|Archon Investigation} can be"
 - [ ] 7937.101195|Melange — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]" ([ANK 20220805])
-- [ ] 7938.101196|Meld with the Land — verify ruling against engine: "'[vic] The unlock effect occurs when the strike resolves, before the combat ends. [RTR 19970630] [RTR 20020501]'" ([vic], [RTR 19970630], [RTR 20020501])
-- [ ] 7939.101196|Meld with the Land — verify ruling against engine: "'[vic] The opponent still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501] [LSJ 20030717]'" ([vic], [RTR 20020501], [LSJ 20030717])
+- [x] 7938.101196|Meld with the Land — verify ruling against engine: "'[vic] The unlock effect occurs when the strike resolves, before the combat ends. [RTR 19970630] [RTR 20020501]'" ([vic], [RTR 19970630], [RTR 20020501])
+- [x] 7939.101196|Meld with the Land — verify ruling against engine: "'[vic] The opponent still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501] [LSJ 20030717]'" ([vic], [RTR 20020501], [LSJ 20030717])
 - [ ] 7940.101200|Memory's Fading Glimpse — verify ruling against engine: "Any cards on the target minion are burned. [SFC 19960919]" ([SFC 19960919])
 - [ ] 7941.101201|Mental Maze — verify ruling against engine: "Can be played if the requirement was met at the time of block, even if an older slave replaced the acting vampire since."
 - [ ] 7942.101204|Mercy for the Weak — verify ruling against engine: "The blood gain takes place after the end of combat. [RTR 19970630]" ([RTR 19970630])
 - [ ] 7943.101204|Mercy for the Weak — verify ruling against engine: "The blood is not gained if an effect continues the combat or begins a new combat. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7944.101205|Mesmerize — verify ruling against engine: "Cannot be used if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
-- [ ] 7945.101214|Mind of the Wilds — verify ruling against engine: "'The blocking minion is prohibited to strike: combat ends for the duration of the action (during any round of any combat)."
+- [x] 7945.101214|Mind of the Wilds — verify ruling against engine: "'The blocking minion is prohibited to strike: combat ends for the duration of the action (during any round of any combat)."
 - [ ] 7946.101215|Puppet Master — verify ruling against engine: "'[DOM] Can be played on a locked vampire. [PIB 20150412]'" ([DOM], [PIB 20150412])
 - [ ] 7947.101217|Minion Tap — verify ruling against engine: "Pay the cost (if any, eg. {101711|Secure Haven} or {102121|Villein} on the target) at the same time you gain pool from"
 - [ ] 7948.101217|Minion Tap — verify ruling against engine: "If the target has less blood at resolution than the amount announced, you take what you can. [LSJ 20100216]" ([LSJ 20100216])
@@ -5189,12 +5189,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7984.101268|Necrosis — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 7985.101268|Necrosis — verify ruling against engine: "'[THN] If the strike is dodged, environmental damage is not applied. [ANK 20200517]'" ([THN], [ANK 20200517])
 - [ ] 7986.101268|Necrosis — verify ruling against engine: "'[THN] The environmental damage is not strike damage (eg. {101942|Target Vitals} does not add to the environmental damage)." ([THN])
-- [ ] 7987.101272|Nephandus — verify ruling against engine: "His life total can exceed his starting life capacity (it is the case for all allies). [ANK 20171109]" ([ANK 20171109])
+- [x] 7987.101272|Nephandus — verify ruling against engine: "His life total can exceed his starting life capacity (it is the case for all allies). [ANK 20171109]" ([ANK 20171109])
 - [ ] 7988.101272|Nephandus — verify ruling against engine: "Damage reduction applies to damage done outside of or after combat if it comes from a strike (eg. {100307|Catatonic Fear})."
-- [ ] 7989.101272|Nephandus — verify ruling against engine: "Damage reduction does not apply to environmental damage (eg. {100301|Carrion Crows}). [PIB 20111017] [LSJ 20010626]" ([PIB 20111017], [LSJ 20010626])
-- [ ] 7990.101272|Nephandus — verify ruling against engine: "Damage reduction applies to unpreventable damage. [LSJ 20100519]" ([LSJ 20100519])
-- [ ] 7991.101272|Nephandus — verify ruling against engine: "Additional damage provided by Aim cards are not reduced separately. [LSJ 20091123-2]" ([LSJ 20091123-2])
-- [ ] 7992.101272|Nephandus — verify ruling against engine: "Damage done by a weapon is reduced if it is wielded by the opposing minion. [LSJ 20091123-2]" ([LSJ 20091123-2])
+- [x] 7989.101272|Nephandus — verify ruling against engine: "Damage reduction does not apply to environmental damage (eg. {100301|Carrion Crows}). [PIB 20111017] [LSJ 20010626]" ([PIB 20111017], [LSJ 20010626])
+- [x] 7990.101272|Nephandus — verify ruling against engine: "Damage reduction applies to unpreventable damage. [LSJ 20100519]" ([LSJ 20100519])
+- [x] 7991.101272|Nephandus — verify ruling against engine: "Additional damage provided by Aim cards are not reduced separately. [LSJ 20091123-2]" ([LSJ 20091123-2])
+- [x] 7992.101272|Nephandus — verify ruling against engine: "Damage done by a weapon is reduced if it is wielded by the opposing minion. [LSJ 20091123-2]" ([LSJ 20091123-2])
 - [ ] 7993.101275|Netwar — verify ruling against engine: "'[aus] If another Methuselah is the target, he must declare whether he attempts or declines to block before Netwar can" ([aus])
 - [ ] 7994.101276|Neutral Guard — verify ruling against engine: "No other effect can be used to reset the range, but other pre-range effects can be played. [RTR 19970630] [ANK 20180720]" ([RTR 19970630], [ANK 20180720])
 - [ ] 7995.101276|Neutral Guard — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority (eg. {101858|Squirrel Balance} and {100103|Asanbonsam"
@@ -5238,12 +5238,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8033.101333|Ossian — verify ruling against engine: "The Auspex [aus] special applies to whatever the current action is, not just to his special enter combat action. [LSJ" ([aus])
 - [ ] 8034.101333|Ossian — verify ruling against engine: "If Auspex [aus] was used to block him, the blocker can use an effect to set the range, but not a {101816|Sniper Rifle}" ([aus])
 - [ ] 8035.101333|Ossian — verify ruling against engine: "If no Auspex [aus] was used previously, an Auspex [aus] strike can be used (eg. {100333|Charismatic Aura}). [ANK 20210614]" ([aus], [aus], [ANK 20210614])
-- [ ] 8036.101334|Oubliette — verify ruling against engine: "'[OBT] If the combat continues or a new combat begins, no blood is burned. [RTR 20020501]'" ([OBT], [RTR 20020501])
-- [ ] 8037.101334|Oubliette — verify ruling against engine: "'[OBT] If the strike is dodged, no blood is burned. [LSJ 19980526] [RTR 20041202]'" ([OBT], [LSJ 19980526], [RTR 20041202])
-- [ ] 8038.101334|Oubliette — verify ruling against engine: "'[OBT] Does not inflict damage (eg. does not benefit from {101942|Target Vitals}). [LSJ 20080226]'" ([OBT], [LSJ 20080226])
-- [ ] 8039.101336|Out of the Frying Pan — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]" ([LSJ 20100811])
+- [x] 8036.101334|Oubliette — verify ruling against engine: "'[OBT] If the combat continues or a new combat begins, no blood is burned. [RTR 20020501]'" ([OBT], [RTR 20020501])
+- [x] 8037.101334|Oubliette — verify ruling against engine: "'[OBT] If the strike is dodged, no blood is burned. [LSJ 19980526] [RTR 20041202]'" ([OBT], [LSJ 19980526], [RTR 20041202])
+- [x] 8038.101334|Oubliette — verify ruling against engine: "'[OBT] Does not inflict damage (eg. does not benefit from {101942|Target Vitals}). [LSJ 20080226]'" ([OBT], [LSJ 20080226])
+- [x] 8039.101336|Out of the Frying Pan — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]" ([LSJ 20100811])
 - [ ] 8040.101336|Out of the Frying Pan — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
-- [ ] 8041.101338|Outside the Hourglass — verify ruling against engine: "The damage is inflicted by the minion (not environmental). [PIB 20120426]" ([PIB 20120426])
+- [x] 8041.101338|Outside the Hourglass — verify ruling against engine: "The damage is inflicted by the minion (not environmental). [PIB 20120426]" ([PIB 20120426])
 - [ ] 8042.101338|Outside the Hourglass — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. {100954|Illusions of the Kindred}) [ANK 20180104] [LSJ" ([ANK 20180104])
 - [ ] 8043.101342|Pack Alpha — verify ruling against engine: "Cost reductions apply. [RTR 20070707] [ANK 20230824]" ([RTR 20070707], [ANK 20230824])
 - [ ] 8044.101348|Panacea — verify ruling against engine: "'[aus] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {200587|Helena (ADV)}). The" ([aus])
@@ -5252,8 +5252,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8047.101353|Parity Shift — verify ruling against engine: "If the target has less than 3 pool when referendum passes, the Methuselah calling the referendum chooses how to distribute"
 - [ ] 8048.101353|Parity Shift — verify ruling against engine: "Changes in pool during the referendum (after terms are chosen) do not affect the outcome. [LSJ 20041004]" ([LSJ 20041004])
 - [ ] 8049.101353|Parity Shift — verify ruling against engine: "Can only be used when the vampire its on is in combat himself. [ANK 20221021]" ([ANK 20221021])
-- [ ] 8050.101360|Path of Death and the Soul — verify ruling against engine: "You cannot choose a Discipline card that all your vampires already have at superior. [LSJ 20031209]" ([LSJ 20031209])
-- [ ] 8051.101360|Path of Death and the Soul — verify ruling against engine: "If you fail to find a Discipline card, you still get the blood. [LSJ 20031209]" ([LSJ 20031209])
+- [x] 8050.101360|Path of Death and the Soul — verify ruling against engine: "You cannot choose a Discipline card that all your vampires already have at superior. [LSJ 20031209]" ([LSJ 20031209])
+- [x] 8051.101360|Path of Death and the Soul — verify ruling against engine: "If you fail to find a Discipline card, you still get the blood. [LSJ 20031209]" ([LSJ 20031209])
 - [ ] 8052.101380|Peace Treaty — verify ruling against engine: "Only requires that the pool cost be paid in order to keep the weapon. Blood costs, if any, need not be repaid to keep"
 - [ ] 8053.101380|Peace Treaty — verify ruling against engine: "Can be called even if there are no weapons in play. [RTR 20010711]" ([RTR 20010711])
 - [ ] 8054.101380|Peace Treaty — verify ruling against engine: "One can decide to burn a weapon with no pool cost (not paying zero). [ANK 20190724]" ([ANK 20190724])
@@ -5266,8 +5266,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8061.101392|Persistent Echo — verify ruling against engine: "A vampire can use any effect on the stored card, if they otherwise fulfill its requirements (e.g. [chi] on {101397|Phantom" ([chi])
 - [ ] 8062.101395|Personal Scourge — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
 - [ ] 8063.101395|Personal Scourge — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
-- [ ] 8064.101398|Phased Motion Detector — verify ruling against engine: "Can provide intercept only once during each action. [RBK wording-templates] [ANK 20230116]" ([RBK wording-templates], [ANK 20230116])
-- [ ] 8065.101398|Phased Motion Detector — verify ruling against engine: "Grants intercept even if the bearer is not blocking yet. [LSJ 20100329]" ([LSJ 20100329])
+- [x] 8064.101398|Phased Motion Detector — verify ruling against engine: "Can provide intercept only once during each action. [RBK wording-templates] [ANK 20230116]" ([RBK wording-templates], [ANK 20230116])
+- [x] 8065.101398|Phased Motion Detector — verify ruling against engine: "Grants intercept even if the bearer is not blocking yet. [LSJ 20100329]" ([LSJ 20100329])
 - [ ] 8066.101401|Piper — verify ruling against engine: "When used to recruit an ally, the ally cannot act this turn. [RBK recruit-ally]" ([RBK recruit-ally])
 - [ ] 8067.101401|Piper — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to"
 - [ ] 8068.101405|Pocket Out of Time — verify ruling against engine: "'[TEM] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]'" ([TEM], [RTR 20020501])
@@ -5315,9 +5315,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8110.101487|Priority Contract — verify ruling against engine: "Can be burned to get 3 pool when a minion leaves the ready region because his controller is ousted. [ANK 20180129-2]" ([ANK 20180129-2])
 - [ ] 8111.101493|Projectile — verify ruling against engine: "A minion who maneuvers with a gun may still use Projectile to shoot with that gun as his initial strike that round. [LSJ"
 - [ ] 8112.101493|Projectile — verify ruling against engine: "Cannot be used to strike with a weapon whose strike isn't ranged. [LSJ 20050224-3]" ([LSJ 20050224-3])
-- [ ] 8113.101500|Protected Resources — verify ruling against engine: "All cards which modify the bleed amount are applied before Protected Resources's effect. [TOM 19960413]" ([TOM 19960413])
+- [x] 8113.101500|Protected Resources — verify ruling against engine: "All cards which modify the bleed amount are applied before Protected Resources's effect. [TOM 19960413]" ([TOM 19960413])
 - [ ] 8114.101500|Protected Resources — verify ruling against engine: "'Does not alter the bleed amount: it merely limits the maximum amount of pool the target of the bleed burns for the successful"
-- [ ] 8115.101500|Protected Resources — verify ruling against engine: "If you perform a bleed action that resolves as a bleed for 0, you don't burn your Protected Resources. [LSJ 20030701-1]" ([LSJ 20030701-1])
+- [x] 8115.101500|Protected Resources — verify ruling against engine: "If you perform a bleed action that resolves as a bleed for 0, you don't burn your Protected Resources. [LSJ 20030701-1]" ([LSJ 20030701-1])
 - [ ] 8116.101501|Protection Racket — verify ruling against engine: "The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The"
 - [ ] 8117.101503|Provision of the Silsila — verify ruling against engine: "Can be used even if the target is burned of if the contract is burned when the target leaves the ready region (eg. {101487|Priority"
 - [ ] 8118.101503|Provision of the Silsila — verify ruling against engine: "Is used after combat effectively ends and can be order before or after other cards and effects played after combat (eg."
@@ -5410,8 +5410,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8205.101635|Righteous Aura — verify ruling against engine: "The card is burned before the vampire leaves the ready region (eg. it is burned if {100131|Banishment} is used on the"
 - [ ] 8206.101636|Rigor Mortis — verify ruling against engine: "'[THN] Canceling a maneuver provided by a strike does not cancel the strike (eg. {100029|Aid from Bats}, {100001|.44 Magnum})." ([THN])
 - [ ] 8207.101636|Rigor Mortis — verify ruling against engine: "'[THN] Canceling a maneuver that provides a press does cancel the press. [ANK 20230114]'" ([THN], [ANK 20230114])
-- [ ] 8208.101637|Riposte — verify ruling against engine: "'[cel] [CEL] The damage is only dealt if the strike was resolved at close range. [LSJ 19970915]'" ([cel], [CEL], [LSJ 19970915])
-- [ ] 8209.101637|Riposte — verify ruling against engine: "'[cel] [CEL] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202]'" ([cel], [CEL], [LSJ 19980526], [RTR 20041202])
+- [x] 8208.101637|Riposte — verify ruling against engine: "'[cel] [CEL] The damage is only dealt if the strike was resolved at close range. [LSJ 19970915]'" ([cel], [CEL], [LSJ 19970915])
+- [x] 8209.101637|Riposte — verify ruling against engine: "'[cel] [CEL] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202]'" ([cel], [CEL], [LSJ 19980526], [RTR 20041202])
 - [ ] 8210.101637|Riposte — verify ruling against engine: ""[cel] [CEL] Is a damage dealing strike and can be modified by other effects like {101942|Target Vitals} or {100489|Dam\" ([cel], [CEL])
 - [ ] 8211.101639|Rise of the Nephtali — verify ruling against engine: "The title stays in play when the event is removed (eg {102057|The Uncoiling}) but can't be claimed any more with the action."
 - [ ] 8212.101640|The Rising — verify ruling against engine: "Anything that would increase the pool amount is considered "gaining pool". [ANK 20181105]" ([ANK 20181105])
@@ -5468,7 +5468,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8263.101702|Scrying of Secrets — verify ruling against engine: "Cards and effects that can be played "after resolution" (and only them) can be played after it. [ANK 20190425] [ANK 20190113]" ([ANK 20190425], [ANK 20190113])
 - [ ] 8264.101703|Seal of Veddartha — verify ruling against engine: "Accumulates the four counters regardless of the owner's disciplines. The first two provide Dominate levels, the last two"
 - [ ] 8265.101703|Seal of Veddartha — verify ruling against engine: "'Can be equipped by a vampire with capacity less than 6: he cannot use it to bleed but the disciplines bonus applies."
-- [ ] 8266.101707|Secret Horde — verify ruling against engine: "If put into play with no counters (X=0), it burns immediately. [LSJ 20070308]" ([LSJ 20070308])
+- [x] 8266.101707|Secret Horde — verify ruling against engine: "If put into play with no counters (X=0), it burns immediately. [LSJ 20070308]" ([LSJ 20070308])
 - [ ] 8267.101710|Secret Passage — verify ruling against engine: "When burned to make an action fail, the action has reached resolution, so is subject to NRA (Non Repeatable Action) rules."
 - [ ] 8268.101711|Secure Haven — verify ruling against engine: "All Methuselahs, including the target vampire's controller, must pay one extra pool when playing Master cards on the target"
 - [ ] 8269.101711|Secure Haven — verify ruling against engine: "'Choosing is targeting: cards that "choose" the vampire like {101536|The Rack}, {101989|Toreador Grand Ball}, {101401|Piper}"
@@ -5501,7 +5501,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8296.101737|Shadow Court Satyr — verify ruling against engine: "The card on him cannot be canceled as it is played when he plays it as if from your hand (eg. {100545|Direct Intervention}),"
 - [ ] 8297.101737|Shadow Court Satyr — verify ruling against engine: "The card put on him is not into play. [ANK 20190629]" ([ANK 20190629])
 - [ ] 8298.101737|Shadow Court Satyr — verify ruling against engine: "'He can play any card "as a vampire" even if it does not require a discipline (eg. {101945|Taste of Vitae}). REVERSAL"
-- [ ] 8299.101738|Shadow Feint — verify ruling against engine: "'[CEL][OBF] Does not prevent the opponent from dodging, the dodge just has no effect. [LSJ 20030902-2] [LSJ 20060808-1]'" ([CEL], [OBF], [LSJ 20030902-2], [LSJ 20060808-1])
+- [x] 8299.101738|Shadow Feint — verify ruling against engine: "'[CEL][OBF] Does not prevent the opponent from dodging, the dodge just has no effect. [LSJ 20030902-2] [LSJ 20060808-1]'" ([CEL], [OBF], [LSJ 20030902-2], [LSJ 20060808-1])
 - [ ] 8300.101741|Shadow of the Wolf — verify ruling against engine: "The +1 damage only applies to the additional strike. [LSJ 19970331]" ([LSJ 19970331])
 - [ ] 8301.101746|Shadow Twin — verify ruling against engine: "'[OBT] has no additional effect on a retainer. [LSJ 20010503]'" ([OBT], [LSJ 20010503])
 - [ ] 8302.101751|Shambling Hordes — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Shambling"
@@ -5596,9 +5596,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8391.101877|Storage Annex — verify ruling against engine: "If it is stolen, the card on it goes with it and the new controller will be able to take it in hand. The card is returned"
 - [ ] 8392.101877|Storage Annex — verify ruling against engine: "Cannot be played if it is the only card in your hand. [LSJ 20100527]" ([LSJ 20100527])
 - [ ] 8393.101877|Storage Annex — verify ruling against engine: "The card on it goes to the controller's hand, regardless of where the new card comes from (eg. {200019|Agaitas, The Scholar"
-- [ ] 8394.101878|Storm Sewers — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority. [PIB 20120214]" ([PIB 20120214])
+- [x] 8394.101878|Storm Sewers — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority. [PIB 20120214]" ([PIB 20120214])
 - [ ] 8395.101879|Strained Vitae Supply — verify ruling against engine: "The effect only applies to the default hunt action provided by the rulebook. [PIB 20120204]" ([PIB 20120204])
-- [ ] 8396.101881|The Stranger Among Us — verify ruling against engine: "Shuffle your crypt afterwards. [LSJ 20020304-1]" ([LSJ 20020304-1])
+- [x] 8396.101881|The Stranger Among Us — verify ruling against engine: "Shuffle your crypt afterwards. [LSJ 20020304-1]" ([LSJ 20020304-1])
 - [ ] 8397.101882|Street Cred — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
 - [ ] 8398.101882|Street Cred — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
 - [ ] 8399.101886|Strike with Conviction — verify ruling against engine: "If the action to bleed is blocked or canceled, Strike with Conviction is not burned. [LSJ 20060421] [RTR 20111202]" ([LSJ 20060421], [RTR 20111202])
@@ -5606,8 +5606,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8401.101887|Strix — verify ruling against engine: "The burn option can be used if all your vampires with [str] are in torpor. [LSJ 20091203]" ([str], [LSJ 20091203])
 - [ ] 8402.101889|Stutter-Step — verify ruling against engine: "It is both a hand strike and a dodge. It cannot be used if only hand strikes or only dodges are allowed. [LSJ 20010919]" ([LSJ 20010919])
 - [ ] 8403.101889|Stutter-Step — verify ruling against engine: "The dodge part protects from the opponent's strike (even if done with First Strike), the hand strike part inflicts damage"
-- [ ] 8404.101892|Succubus — verify ruling against engine: "Can use her action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
-- [ ] 8405.101892|Succubus — verify ruling against engine: "If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
+- [x] 8404.101892|Succubus — verify ruling against engine: "Can use her action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
+- [x] 8405.101892|Succubus — verify ruling against engine: "If she steals a life from an ally and it burns, this counts as a Ⓓ action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
 - [ ] 8406.101894|Succulent Vitae — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
 - [ ] 8407.101895|Sudario Refraction — verify ruling against engine: "The chosen cards are named when the action is declared. The current Sudario cannot be part of them. [LSJ 20050422] [LSJ" ([LSJ 20050422])
 - [ ] 8408.101895|Sudario Refraction — verify ruling against engine: "Any copy of the named card can be fetched upon resolution, except the current Sudario Refraction. [LSJ 20090722] [ANK" ([LSJ 20090722])
@@ -5626,7 +5626,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8421.101907|Suppressing Fire — verify ruling against engine: "Multiple copies can be played by different minions on the same action. [ANK 20200515]" ([ANK 20200515])
 - [ ] 8422.101908|Surge — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
 - [ ] 8423.101914|Swarm — verify ruling against engine: "If the action to employ the Swarm is blocked, the Swarm goes on the acting minion immediately, before combat, if any."
-- [ ] 8424.101919|Sword of Judgment — verify ruling against engine: "You get the additional strike even if you don't use the weapon's strike [LSJ 20030213-2]" ([LSJ 20030213-2])
+- [x] 8424.101919|Sword of Judgment — verify ruling against engine: "You get the additional strike even if you don't use the weapon's strike [LSJ 20030213-2]" ([LSJ 20030213-2])
 - [ ] 8425.101920|Sword of Nuln — verify ruling against engine: "If the target has only one blood left, he pays what he can, still fails to heal the damage and goes to torpor empty. [LSJ"
 - [ ] 8426.101920|Sword of Nuln — verify ruling against engine: "Aggravated damage are not healed by default, so they are not doubled. If the target can heal them (eg. {101604|Repair"
 - [ ] 8427.101920|Sword of Nuln — verify ruling against engine: "If the wielder uses {101945|Taste of Vitae}, he gains as much blood as the opponent has lost. [PIB 20130415]" ([PIB 20130415])
@@ -5643,17 +5643,17 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8438.101935|Tangle Atropos' Hand — verify ruling against engine: "'No reaction or modifier can be played afterwards: the action ends immediately. [RTR 20180719]'" ([RTR 20180719])
 - [ ] 8439.101935|Tangle Atropos' Hand — verify ruling against engine: "The action has not reached resolution. The same vampire can undertake the same action again, but not if it was blocked"
 - [ ] 8440.101935|Tangle Atropos' Hand — verify ruling against engine: "The action was still taken (eg. counts against {100645|Enkil Cog} or [OBF] {102097|Veil the Legions}). [ANK 20210124]" ([OBF], [ANK 20210124])
-- [ ] 8441.101938|Target Hand — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [x] 8441.101938|Target Hand — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
 - [ ] 8442.101938|Target Hand — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
-- [ ] 8443.101939|Target Head — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [x] 8443.101939|Target Head — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
 - [ ] 8444.101939|Target Head — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
 - [ ] 8445.101939|Target Head — verify ruling against engine: "Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221]" ([RTR 19960221])
-- [ ] 8446.101940|Target Leg — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [x] 8446.101940|Target Leg — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
 - [ ] 8447.101940|Target Leg — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
 - [ ] 8448.101941|Target Retainer — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
 - [ ] 8449.101941|Target Retainer — verify ruling against engine: "If it is canceled, the strike resolves with the default target. [ANK 20200311]" ([ANK 20200311])
 - [ ] 8450.101941|Target Retainer — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
-- [ ] 8451.101942|Target Vitals — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
+- [x] 8451.101942|Target Vitals — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
 - [ ] 8452.101942|Target Vitals — verify ruling against engine: "The additional damage is the same type as the strike's damage. [RTR 19970630]" ([RTR 19970630])
 - [ ] 8453.101942|Target Vitals — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
 - [ ] 8454.101942|Target Vitals — verify ruling against engine: "Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221]" ([RTR 19960221])
@@ -5684,11 +5684,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8479.101971|Thin-Blooded Seer — verify ruling against engine: "When computing the cost of a card, multiplications and divisions are applied first, followed by additions and subtractions."
 - [ ] 8480.101971|Thin-Blooded Seer — verify ruling against engine: "The decision to move blood on the Progeny or not is taken upon resolution. [PIB 20150418]" ([PIB 20150418])
 - [ ] 8481.101974|Thirst — verify ruling against engine: "The hunt need not be successful for a vampire to avoid the effect. [LSJ 20050727]" ([LSJ 20050727])
-- [ ] 8482.101976|Thoughts Betrayed — verify ruling against engine: "'[dom] Damage is environmental. [RTR 19970630] [ANK 20200422]'" ([dom], [RTR 19970630], [ANK 20200422])
-- [ ] 8483.101976|Thoughts Betrayed — verify ruling against engine: "'[dom] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([dom])
-- [ ] 8484.101976|Thoughts Betrayed — verify ruling against engine: "'[DOM] Cards that merely provide the ability to strike (eg. {100001|.44 Magnum}), are allowed. [ANK 20210928-2]'" ([DOM], [ANK 20210928-2])
-- [ ] 8485.101976|Thoughts Betrayed — verify ruling against engine: "'[DOM] Strike cards that are played during the Determine Range step because they provide a maneuver (eg. {100029|Aid from" ([DOM])
-- [ ] 8486.101988|Tongue of the Serpent — verify ruling against engine: "Can target a minion with less blood than the amount stolen. [RTR 20010711]" ([RTR 20010711])
+- [x] 8482.101976|Thoughts Betrayed — verify ruling against engine: "'[dom] Damage is environmental. [RTR 19970630] [ANK 20200422]'" ([dom], [RTR 19970630], [ANK 20200422])
+- [x] 8483.101976|Thoughts Betrayed — verify ruling against engine: "'[dom] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([dom])
+- [x] 8484.101976|Thoughts Betrayed — verify ruling against engine: "'[DOM] Cards that merely provide the ability to strike (eg. {100001|.44 Magnum}), are allowed. [ANK 20210928-2]'" ([DOM], [ANK 20210928-2])
+- [x] 8485.101976|Thoughts Betrayed — verify ruling against engine: "'[DOM] Strike cards that are played during the Determine Range step because they provide a maneuver (eg. {100029|Aid from" ([DOM])
+- [x] 8486.101988|Tongue of the Serpent — verify ruling against engine: "Can target a minion with less blood than the amount stolen. [RTR 20010711]" ([RTR 20010711])
 - [ ] 8487.101989|Toreador Grand Ball — verify ruling against engine: "The same vampire can serve as the "second Toreador" for multiple Toreador Grand Balls. [TOM 19960528]" ([TOM 19960528])
 - [ ] 8488.101989|Toreador Grand Ball — verify ruling against engine: "The first Toreador chosen for the Toreador Grand Ball is unblockable on all non-bleed actions. This remains true even"
 - [ ] 8489.101993|Torn Signpost — verify ruling against engine: "Sets base strength. It can reduce the base strength of a minion (eg. {101645|Rock Cat}). [PIB 20130303]" ([PIB 20130303])
@@ -5703,7 +5703,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8498.102013|Travelers Obey the Tenets — verify ruling against engine: "The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]" ([ANK 20180206])
 - [ ] 8499.102014|Treachery — verify ruling against engine: "'[pre] The pool is burned after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]'" ([pre], [LSJ 20090115-2])
 - [ ] 8500.102014|Treachery — verify ruling against engine: "'[PRE] The pool is burned when the votes are tallied, before applying the referendum effects. [RTR 20010711]'" ([PRE], [RTR 20010711])
-- [ ] 8501.102017|The Treatment — verify ruling against engine: "Does nothing to the target Prince if the Prince is in Torpor with zero blood. [TOM 19960423]" ([TOM 19960423])
+- [x] 8501.102017|The Treatment — verify ruling against engine: "Does nothing to the target Prince if the Prince is in Torpor with zero blood. [TOM 19960423]" ([TOM 19960423])
 - [ ] 8502.102017|The Treatment — verify ruling against engine: "Will cease functioning if the vampire it is on loses his Prince title. It will resume working if the vampire becomes a"
 - [ ] 8503.102018|Treaty of Laibach — verify ruling against engine: "A Minister who has a higher level of [tha] Blood Sorcery than [ser] Serpentis (eg {201615|Vivian VI}) has their level" ([tha], [ser])
 - [ ] 8504.102023|Tribute to the Master — verify ruling against engine: "Can be played with no ready vampire. [ANK 20210717]" ([ANK 20210717])
@@ -5777,10 +5777,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8572.102126|Visit from the Capuchin — verify ruling against engine: "Cannot be played if you have another one, even if it has only one counter left. [PIB 20121031]" ([PIB 20121031])
 - [ ] 8573.102126|Visit from the Capuchin — verify ruling against engine: "If another effect offers an alternative for card replacement (eg. {101869|Steely Tenacity}), you choose which to apply."
 - [ ] 8574.102128|Vivienne Géroux — verify ruling against engine: "Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]" ([RBK allies], [ANK 20230417])
-- [ ] 8575.102133|Vox Senis — verify ruling against engine: "May still be "canceled as it is played" when used as an out-of-turn master. [LSJ 20031201]" ([LSJ 20031201])
+- [x] 8575.102133|Vox Senis — verify ruling against engine: "May still be "canceled as it is played" when used as an out-of-turn master. [LSJ 20031201]" ([LSJ 20031201])
 - [ ] 8576.102135|Vulture's Buffet — verify ruling against engine: "Is a hunt action. [ANK 20200421]" ([ANK 20200421])
 - [ ] 8577.102136|Waiting Game — verify ruling against engine: "If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention})"
-- [ ] 8578.102141|Walks-With-Might — verify ruling against engine: "Only affects the cost of masters played by his controller. [LSJ 20081124-1]" ([LSJ 20081124-1])
+- [x] 8578.102141|Walks-With-Might — verify ruling against engine: "Only affects the cost of masters played by his controller. [LSJ 20081124-1]" ([LSJ 20081124-1])
 - [ ] 8579.102143|Wanderer's Counsel — verify ruling against engine: "'[ACTION MODIFIER] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]'" ([ACTION MODIFIER], [LSJ 20050720-2])
 - [ ] 8580.102143|Wanderer's Counsel — verify ruling against engine: "'[ACTION MODIFIER][REACTION] Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]'" ([ACTION MODIFIER], [REACTION], [PIB 20150105], [LSJ 19980107])
 - [ ] 8581.102144|War Ghoul — verify ruling against engine: "Can use its ability to "lock and burn to burn a location" during an action that would steal it (eg. [PRE] {100652|Entrancement})." ([PRE])
@@ -5847,8 +5847,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8642.102232|The Platinum Protocol — verify ruling against engine: "'[pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ" ([pro], [ANK 20240706])
 - [ ] 8643.102232|The Platinum Protocol — verify ruling against engine: "'[pro] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([pro], [ANK 20200925], [ANK 20211105])
 - [ ] 8644.102233|Revelation of the Serpent — verify ruling against engine: "'[PRE][PRO] Cannot be used to unlock if the target is ousted by the bleed. [ANK 20220210]'" ([PRE], [PRO], [ANK 20220210])
-- [ ] 8645.102236|The British Museum, London — verify ruling against engine: "Checks the card type in hand, reduction and unlock apply to equipments that are locations when in play. [ANK 20220824]" ([ANK 20220824])
-- [ ] 8646.102236|The British Museum, London — verify ruling against engine: "The reduction applies to all valid equipments, even without using the unlock or not equipping from hand. [ANK 20221026]" ([ANK 20221026])
+- [x] 8645.102236|The British Museum, London — verify ruling against engine: "Checks the card type in hand, reduction and unlock apply to equipments that are locations when in play. [ANK 20220824]" ([ANK 20220824])
+- [x] 8646.102236|The British Museum, London — verify ruling against engine: "The reduction applies to all valid equipments, even without using the unlock or not equipping from hand. [ANK 20221026]" ([ANK 20221026])
 - [ ] 8647.102238|Enhanced Coagulant — verify ruling against engine: "The card stays there if the strike is dodged [ANK 20220923]" ([ANK 20220923])
 - [ ] 8648.102238|Enhanced Coagulant — verify ruling against engine: "Cannot be used against an ally. [ANK 20220818] [ANK 20221102]" ([ANK 20220818], [ANK 20221102])
 - [ ] 8649.102238|Enhanced Coagulant — verify ruling against engine: "Once used, it becomes a typeless card and cannot be used as a weapon anymore. [ANK 20220818]" ([ANK 20220818])

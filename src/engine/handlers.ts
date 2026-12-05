@@ -143,6 +143,8 @@ export interface EngineOps {
        *  (p. 23). docs/granted-bleed-design.md */
       actionKind?: ActionKind;
       targetMinion?: MinionId | null;
+      /** A Methuselah the action is aimed at ("steal the Edge"). */
+      targetSeat?: SeatId;
       /** A card in play this action targets ("burn this card as a Ⓓ
        *  action") — directed at that card's controller. */
       targetPermanent?: CardInstanceId | null;
@@ -225,9 +227,23 @@ export interface EngineOps {
   /** "The chosen minion cannot play reaction cards this action"
    *  (Unleashing the Bestial Soul). */
   barReactionsFrom(minion: MinionId): void;
+  addBlindSpot(acting: MinionId, minion: MinionId): void;
+  addSuccessUnlock(minion: MinionId, cardName: string, cardId: CardInstanceId): void;
+  consumeSuccessUnlock(cardId: CardInstanceId): void;
+  skipNextUnlockOf(cardId: CardInstanceId): void;
   /** "The opposing vampire's strikes with weapons inflict no damage this
    *  round" (Blood Fury, Blood Rage, Soul Burn) — set on the side
    *  opposite the player. docs/discipline-filtered-design.md §4 */
+  addCombatEnvDamage(play: CardPlayFrame, amount: number, closeOnly: boolean): void;
+  darklingRedirect(play: CardPlayFrame): void;
+  preventHalfStrikes(play: CardPlayFrame): void;
+  barSelfFrenzyCancelAndEndPress(play: CardPlayFrame): void;
+  addInitialStrikeStrength(play: CardPlayFrame, amount: number): void;
+  barOwnAdditionalStrikes(play: CardPlayFrame): void;
+  barFoeStrikeThisRound(minion: MinionId): void;
+  addFoeDamageTakenBonus(play: CardPlayFrame, amount: number): void;
+  addFoeStrikeTax(play: CardPlayFrame, amount: number): void;
+  followUpDamage(play: CardPlayFrame, amount: number): void;
   nullifyOpposingWeaponDamage(play: CardPlayFrame): void;
   /** "After combat ends, <do X>" — queue a rider on the current combat.
    *  docs/after-combat-ends-design.md §2 */
@@ -388,12 +404,33 @@ export interface EngineOps {
    *  (Righteous Blade) — a restricted credit, spent before a general one.
    *  docs/weapon-riders-design.md §4 */
   grantContinueOnlyPress(minion: MinionId, count: number): void;
+  /** "1 optional press, only usable to end combat", this round. */
+  grantEndOnlyPressRound(play: CardPlayFrame): void;
+  /** The same credit from a card in play, which has no play frame. */
+  grantEndOnlyPressToMinion(minion: MinionId): void;
+  /** Equip a combatant for free with the first weapon in the library, until
+   *  this combat ends (Horrid Reality). */
+  equipFirstLibraryWeapon(seat: SeatId, minion: MinionId, shuffleBack: boolean): void;
+  grantFirstStrikeThisRound(play: CardPlayFrame, handAndMeleeOnly: boolean): void;
+  barOpposingDodgeFirstRound(play: CardPlayFrame): void;
+  nullifyOpposingWeaponDamageCombat(play: CardPlayFrame): void;
+  barOpposingGrapple(play: CardPlayFrame): void;
+  barOpposingStrikeCards(play: CardPlayFrame): void;
+  armStrikeBurnsElectronics(play: CardPlayFrame): void;
+  burnOpposingBlood(play: CardPlayFrame, amount: number): void;
   /** "Only usable if combat would end. Instead, start a new round"
    *  (Hunting the Quarry, Telepathic Tracking).
    *  docs/round-end-design.md §1 */
   startNewRound(): void;
   /** "Strikes that are not hand strikes cannot be used this round (by
    *  either combatant)" (Immortal Grapple). */
+  grantContinuePressRound(minion: MinionId, count: number): void;
+  grantPaidContinuePress(minion: MinionId, price: number): void;
+  grappleNextRound(): void;
+  immuneToAggravatedThisRound(minion: MinionId): void;
+  opposingDiscardsRandom(minion: MinionId, count: number): void;
+  discardOwnRandom(seat: SeatId, count: number): void;
+  longRangeCombat(minion: MinionId, opposingDiscards: number): void;
   restrictToHandStrikes(): void;
   /** "If another round of combat occurs, that round is at close range
    *  (skip the determine range step)" (Immortal Grapple superior). */
@@ -532,6 +569,8 @@ export interface EngineOps {
   /** "You cannot gain the Edge this action; if you would get the Edge, it
    *  is burned instead" (Leverage). docs/the-edge-design.md §3 */
   suppressEdgeGainThisAction(): void;
+  setNextRoundRange(range: "close" | "long"): void;
+  unlockAtEndOfTurn(minion: MinionId): void;
   grantPress(play: CardPlayFrame): void;
   /** "If the opposing minion's strike successfully inflicts any damage on
    *  this minion this round, the opposing minion gets an optional press"
@@ -567,6 +606,8 @@ export interface EngineOps {
       maneuver?: number;
       press?: number;
       noStrikeFirstRound?: boolean;
+      strength?: number;
+      maneuverOrPress?: number;
       playCostMod?: PlayCostMod;
       prevent?: number;
       noEquipment?: boolean;
@@ -575,6 +616,7 @@ export interface EngineOps {
       unlockOnCombatEndsIfOpposingAllyOrYounger?: boolean;
       setRange?: "close" | "long";
       opponentSkipNextUnlock?: boolean;
+      foeBarredDisciplines?: string[];
     },
   ): void;
   /** "This vampire unlocks and attempts to block" (Sense the Savage Way) —
@@ -596,10 +638,7 @@ export interface EngineOps {
    *  (Eyes of the Wild) — a repeatable, action-scoped grant. With `pool`,
    *  "once this action you may burn 1 pool to give that vampire +1
    *  intercept" (Special Report): paid by `pool.payer`, spent after one use. */
-  grantBurnForIntercept(
-    minion: MinionId,
-    pool?: { payer: SeatId; source: string },
-  ): void;
+  grantBurnForIntercept(minion: MinionId, pool?: { payer: SeatId; source: string }, onceOnly?: string): void;
   /** Pay out a successful HUNT action: `printed` blood (1 for the basic
    *  hunt, the card's number for a hunt action card) plus every "+N hunt",
    *  stolen from the target on a Ⓓ hunt, and — only if blood was gained —
@@ -614,7 +653,13 @@ export interface EngineOps {
   markInPlayAbilityUsed(cardId: CardInstanceId): void;
   /** "If this vampire blocks, put this card on the acting minion; you still
    *  control it" (Melange). */
-  attachToActorOnBlock(minion: MinionId, cardId: CardInstanceId, cardName: string, seat: SeatId): void;
+  attachToActorOnBlock(minion: MinionId, cardId: CardInstanceId, cardName: string, seat: SeatId, onActor?: PermanentStatics): void;
+  lockIfNoBlock(minion: MinionId): void;
+  noLockIfBlocks(minion: MinionId): void;
+  attachToReactor(minion: MinionId, cardId: CardInstanceId, cardName: string, seat: SeatId, statics: PermanentStatics): void;
+  attachToActorNow(cardId: CardInstanceId, cardName: string, seat: SeatId, statics: PermanentStatics): void;
+  setActorToTorporAfterAction(): void;
+  registerBurnIfBleedZero(): void;
   /** Add/remove generic counters on a card in play (counter cards). */
   addCounters(cardId: CardInstanceId, amount: number): void;
   removeCounters(cardId: CardInstanceId, amount: number): void;
@@ -656,12 +701,23 @@ export interface EngineOps {
    *  Tyranny superior) — a per-vampire modifier on this referendum's vote
    *  counts, clamped at zero where votes are counted.
    *  docs/path-cards-design.md §4 */
-  modifyAllReferendumVotes(amount: number, exceptPath?: string): void;
+  modifyAllReferendumVotes(amount: number, exceptPath?: string, notSect?: Sect, only?: { clan?: string; sect?: Sect }): void;
+  addVoteCoalition(leader: MinionId, clan: string, amount: number): void;
+  banCorruptedVoters(): void;
   /** "Burn 1 of your corruption counters from a blocking minion to have
    *  their block attempt fail" (Enchanting Gaze). */
   /** "That block attempt fails and the blocking minion cannot attempt to
    *  block this action again" (Elder Impersonation, Relentlessness). */
-  failBlockAttempt(): void;
+  failBlockAttempt(opts?: {
+    blocker?: { kind?: "vampire" | "ally"; sect?: Sect; notSect?: Sect; allyOrYounger?: boolean };
+    lockBlocker?: boolean;
+    barController?: boolean;
+    hold?: { card: CardInstance; seat: SeatId; name: string };
+  }): void;
+  /** The minion attempting to block right now, if any. */
+  attemptingBlocker(): MinionId | null;
+  /** "…does not unlock as normal during their next unlock phase." */
+  skipNextUnlock(minion: MinionId): void;
   /** "The blocking minion gets -N intercept", played by the acting
    *  minion against the current blocker. */
   modifyBlockerIntercept(delta: number, source: string): void;
@@ -702,6 +758,8 @@ export interface EngineOps {
       /** Union arms: Dementation, mortal or mage (The Ailing Spirit). */
       disciplines?: string[];
       tags?: string[];
+      capacityAtMost?: number;
+      corrupted?: boolean;
     },
   ): void;
   /** "If this vampire is blocked, they get X in the resulting combat"
@@ -719,6 +777,12 @@ export interface EngineOps {
     /** "…and cannot use equipment during the resulting combat" (Form of
      *  the Bat) — the actor restricting itself. */
     noEquipment?: boolean;
+    maneuverOrPress?: number;
+    firstRoundManeuver?: number;
+    combatEndsFirstRound?: boolean;
+    foeNoManeuver?: boolean;
+    firstRoundLong?: boolean;
+    foeNoCombatEnds?: boolean;
   }): void;
   /** "If a vampire is currently attempting to block, they can cancel their
    *  block attempt" (Dawn Operation) — offers the blocking seat a way out
@@ -737,7 +801,7 @@ export interface EngineOps {
   /** Hedonism's whole effect: fail the current block attempt, lock the
    *  interposing vampire and the blocker, and (inferior only) queue the
    *  combat between them. */
-  interposeOnBlocker(interposer: MinionId, combat: boolean): void;
+  interposeOnBlocker(interposer: MinionId, combat: boolean, leaveBlockerUnlocked?: boolean): void;
   /** "Give the next X actions minions you control perform this turn +1
    *  stealth" (Veil the Legions superior). */
   grantStealthCharges(seat: SeatId, count: number): void;
@@ -762,7 +826,20 @@ export interface EngineOps {
   /** "…have the referendum fail" — it DOES resolve, as a failure. */
   failReferendum(): void;
   /** "…have the action fail" (Yoruba Shrine) — no cost paid, no effect. */
+  /** Whether the named card is a master card. */
+  isMasterCardName(name: string): boolean;
   failAction(): void;
+  /** If the current action is blocked, every round of the combat is close. */
+  closeCombatIfBlocked(): void;
+  noMoreModifiers(): void;
+  grantCancelReaction(minion: MinionId, disciplines: string[], bloodCost: number, source: string): void;
+  grantBlockerPenalty(minion: MinionId, source: string): void;
+  poolIfSuccess(seat: SeatId, amount: number): void;
+  lockCloseIfBlocked(): void;
+  returnActionCard(): void;
+  lockOnSuccess(minion: MinionId): void;
+  grantNextActionStealth(minion: MinionId, amount: number, source: string): void;
+  actingEveryCombat(riders: { strength?: number; prevent?: number; longRange?: boolean; handDamage?: number; handAggravated?: boolean }): void;
   /** "The action ends (unsuccessfully)" before block resolution: the
    *  pending block attempt is CANCELLED, not failed, so the blocker is
    *  not locked for blocking (p. 47). docs/end-action-design.md §3 */
@@ -787,6 +864,10 @@ export interface EngineOps {
   /** "End a combat involving another minion you control", from outside it
    *  (Saulot's Guiding Wisdom). End of Round still runs (p. 32). */
   endCombatFromOutside(): void;
+  /** Vial of Garou Blood's effect on its drinker for the rest of combat. */
+  drinkCombatVial(minion: MinionId): void;
+  /** Move a card to the opposing minion as shackles. */
+  shackleMinion(cardId: CardInstanceId, from: MinionId, to: MinionId): void;
   /** "…once results are tallied" — an effect that outlives the tally. */
   addPostTally(effect: NonNullable<ReferendumFrame["postTally"]>[number]): void;
   /** "…after the referendum effects are applied" — an effect that waits for
@@ -817,7 +898,12 @@ export interface EngineOps {
    *  window (p. 31). The one place after-resolution damage is applied, so
    *  a card answering a pay-to-opt-out question lands it the same way the
    *  engine would have (docs/ledger-closeout.md §10). */
-  applyEnvironmentalDamage(minion: MinionId, amount: number, aggravated: boolean): void;
+  applyEnvironmentalDamage(minion: MinionId, amount: number, aggravated: boolean, inflictedBy?: MinionId): void;
+  queueFollowupCombat(acting: MinionId, opposing: MinionId): void;
+  followupCombatPending(): boolean;
+  damageAfterThisCombat(minion: MinionId, amount: number): void;
+  /** "The opposing minion cannot strike: dodge / combat ends this round". */
+  barOpposingStrikeRound(play: CardPlayFrame, kind: "dodge" | "combatEnds"): void;
   /** "Continue the action as if unblocked" (Go-getter superior) — flags
    *  the action frame; the engine runs its success effects (and not its
    *  tail) when the after-resolution window closes.
@@ -909,7 +995,7 @@ export interface EngineOps {
    *  back to its owner's library, which is shuffled. */
   shuffleIntoLibrary(cardId: CardInstanceId): void;
   /** Burn a permanent in play (Vessel eating a Blood Doll). */
-  burnPermanent(cardId: CardInstanceId): void;
+  burnPermanent(cardId: CardInstanceId, unguarded?: boolean): void;
   /** "…can burn 1 blood during your next discard phase to unlock"
    *  (Fiendish Tongue) — recorded on the minion, since the card granting
    *  it is burnt at resolution. docs/last-buildable-design.md §1 */
@@ -1004,11 +1090,16 @@ export interface EngineOps {
    *  blood-hunt referendum is conducted (p. 35). */
   commitDiablerie(diablerist: MinionId, victim: MinionId): void;
   /** Burn life from a retainer; at 0 life the retainer is burned (p. 22). */
+  retainerDamage(minion: MinionId, amount: number): void;
+  equipFromHand(seat: SeatId, cardId: CardInstanceId, bearer: MinionId): void;
   burnRetainerLife(cardId: CardInstanceId, amount: number): void;
   /** "Remove a vampire from the game" (Golconda: Inner Peace) — p. 16
    *  names it as a fate distinct from burning, so a card keyed on
    *  `how: "burned"` does not fire. docs/cross-table-masters-design.md §3 */
   removeMinionFromGame(minion: MinionId): void;
+  /** The current action's actor plays no Discipline cards until it is
+   *  complete. */
+  barActorDisciplines(): void;
   /** Abandoning the Flesh: replace the pending burn with removal from the
    *  game and put the played card in play as a seat permanent. */
   abandonFleshInsteadOfBurn(play: CardPlayFrame): void;
@@ -1043,8 +1134,11 @@ export interface EngineOps {
   /** Move a card OUT of an ash heap and into a hand (Garibaldi-Meucci
    *  Museum's exchange). */
   takeFromAshHeap(seat: SeatId, cardId: CardInstanceId): void;
+  exchangeHandWithAshHeap(seat: SeatId, handCard: CardInstanceId, ashCard: CardInstanceId): void;
   /** Lock a permanent (lock-to-use abilities). */
   lockPermanent(cardId: CardInstanceId): void;
+  /** "No other equipment can increase the bleed amount of this action." */
+  forbidEquipmentBleed(): void;
   /** "Methuselahs can use a master phase action and … to burn this card"
    *  (Tension in the Ranks) — an ability that costs the master phase
    *  action a master card would otherwise have used (p. 10). */
@@ -1133,6 +1227,15 @@ export interface EngineOps {
     minion: MinionId,
     cardId: CardInstanceId,
     strike: {
+      doubleMend?: boolean;
+      torporVictim?: boolean;
+      drain?: boolean;
+      firstStrike?: boolean;
+      burnEquipment?: CardInstanceId;
+      parry?: number;
+      pressOnUndodged?: boolean;
+      unpreventable?: boolean;
+      moveToVictim?: boolean;
       name: string;
       damage: number | null;
       ranged: boolean;
@@ -1143,8 +1246,14 @@ export interface EngineOps {
       depletes?: boolean;
       /** "Burn after use" (Grenade) — at strike RESOLUTION, not choice. */
       burnAfterUse?: boolean;
+      aggravatedVsClans?: string[];
+      noUnlockOnDamage?: boolean;
+      flash?: boolean;
       /** "End combat as a strike" (Smoke Grenade). */
       combatEnds?: boolean;
+      handStrike?: boolean;
+      perCounterDamage?: boolean;
+      burnVictimLife?: number;
       /** "…the bearer takes N damage" when used at close range (Grenade). */
       selfDamageAtCloseRange?: { amount: number; aggravated?: boolean };
       /** "…the bearer takes N damage during strike resolution when
@@ -1156,11 +1265,24 @@ export interface EngineOps {
 }
 
 export interface CardStrikeParams {
+  burnDiscipline?: boolean;
+  /** A dodge that is also a hand strike. */
+  alsoHand?: boolean;
+  noPreventEquipment?: boolean;
+  nullifyFoeWeapons?: boolean;
+  incapacitateTags?: string[];
+  foeCannotStrikeAfter?: boolean;
+  ifDodged?: { selfDamage: number; foePress: number };
+  /** Riders that fire when this strike's damage lands (Cobra Fangs). */
+  extraNormalDamage?: number;
+  onDamage?: { burnAlly: boolean; torporVampire?: boolean };
   handBonus?: number;
   /** This is still a hand strike even though a combat card declared it. */
   handStrike?: boolean;
   /** "Strike: put this card on the opposing minion with N counters". */
   attachToVictim?: {
+    onePerBearer?: boolean;
+    burnIfTags?: string[];
     counters?: number;
     counterSink?: PermanentCounterSink;
     /** Statics the attached card grants its unwilling bearer. */
@@ -1184,9 +1306,13 @@ export interface CardStrikeParams {
    *  Sunlight) — what a weapon spells `selfDamageOnStrike`. Environmental
    *  (`source: null`), so no "damage from the opposing minion" prevention or
    *  reaction reads it. docs/aggravated-damage-design.md §4 */
-  selfDamage?: { amount: number; aggravated?: boolean };
+  selfDamage?: { amount: number; aggravated?: boolean; closeRangeOnly?: boolean };
   /** Close-range non-damage incapacitation, optionally restricted by kind. */
   incapacitate?: boolean | "ally" | "vampire";
+  preventOnlyBy?: string[];
+  unlockFoe?: boolean;
+  incapacitateNoUnlock?: boolean;
+  neverAggravated?: boolean;
   combatEnds?: boolean;
   unlockSelf?: boolean;
   dodge?: boolean;
@@ -1232,12 +1358,17 @@ export interface CardActionParams {
   bleedBonus?: number;
   /** "+1 stealth action" — inherent stealth of the card's action. */
   inherentStealth?: number;
+  /** "After resolution, this vampire takes N unpreventable damage even if
+   *  the action is blocked" (Force of Will) — owed from announcement. */
+  afterResolutionDamage?: { amount: number; aggravated: boolean };
   /** "If more than N pool is bled with this action, ignore the excess"
    *  (Bloodwork) — a cap on the action's final bleed amount. */
   bleedPoolCap?: number;
   /** Rush: the minion this action enters combat with. Directedness
    *  derives from its controller (rush design §2.1). */
   targetMinion?: MinionId;
+  /** The card action is a diablerie (Cloak of Blood). */
+  diablerie?: boolean;
   /** "During that combat" rider credits (rush design §2.4), widened for
    *  strength and the first-round combat-ends bar
    *  (docs/rush-outcome-design.md §5). */
@@ -1391,9 +1522,13 @@ export interface CardHandler {
   /** Pool cost, burned by the Methuselah when the card is played (or at
    *  resolution for action/equipment cards). */
   poolCost?: number;
+  /** A printed pool cost that depends on the payer's board (Glutton). */
+  poolCostFor?(state: GameState, seat: SeatId): number;
   /** Combat cards: recorded per round/combat for the "only one X each
    *  round/combat" limit; the limit itself is enforced in options(). */
   isCombatCard?: boolean;
+  /** Cost grows by one per copy already played this combat. */
+  costsPerCombatCopy?: boolean;
   /** The load an AMMO card puts into a gun, or undefined for every other
    *  card. Exposed because Magazine reaches the same window holding an
    *  ammo card that was never in a hand: without this, "use the effect of
@@ -1423,12 +1558,20 @@ export interface CardHandler {
    * what every melee weapon in the pool is; a gun carries a number.
    * docs/bigger-strikes-design.md §3
    */
+  /** Damage inflicted with this weapon earns it a soul counter. */
+  weaponSoulCounters?: boolean;
   weaponStrike?: {
     damage: number | null;
     handBonus: number;
     ranged: boolean;
     aggravated: boolean;
   };
+  /** "Each strike the bearer makes at close range must be with this
+   *  weapon if possible." */
+  weaponMustUseAtClose?: boolean;
+  /** "…this weapon is burned and the bearer takes damage" when the foe
+   *  damages the bearer at long range. */
+  weaponBurnOnLongRangeDamage?: { amount: number; aggravated?: boolean };
   weaponProfile?: {
     /** Strength and other bonuses are NOT counted [LSJ 20020821]
      *  [LSJ 20020904], so a strength-based weapon is measured off the
@@ -1476,6 +1619,7 @@ export interface CardHandler {
    *  Discipline. Answered centrally in `compileSpec` and stamped onto
    *  `CardPlayFrame.keywords` at push, so a card filtering on one never
    *  reads another card's spec. docs/weapon-riders-design.md §5 */
+  providesManeuverOrPress?(mode: DisciplineLevel | null, variant?: string): boolean;
   cardKeywords?(): string[];
   /** Equipment: played as an equip action; attaches on success. */
   isEquipment?: boolean;
@@ -1643,6 +1787,8 @@ export interface CardHandler {
     chosenMinion?: MinionId;
     /** "Choose X minions and put this card in play" (Bloodlust). */
     chosenMinions?: MinionId[];
+    /** The vampire the card is ABOUT while attached elsewhere. */
+    linkedMinion?: MinionId;
     /** The minion this permanent attaches to (putInPlayOnSelf /
      *  putInPlayOnTarget). Seat-level putInPlayOnSuccess leaves null. */
     attachedTo?: MinionId;
@@ -1764,6 +1910,8 @@ export interface CardHandler {
      *  the whole rule is these levels on the ally's MinionState.
      *  docs/vozhd-allies-design.md §3 */
     disciplines?: Record<string, DisciplineLevel>;
+    /** "…as a vampire with a capacity of N" — requirement checks only. */
+    playsAsCapacity?: number;
     /** "This ally can perform actions the turn it is recruited" (Spectral
      *  Servitor) — the one exemption from p. 22 in the pool. */
     actsWhenRecruited?: boolean;
@@ -1835,6 +1983,14 @@ export interface CardHandler {
    *  "your prey" is an adjacency relation and the oust rewrites it, so
    *  this is the only moment `preyOf(owner.seat)` still names the seat
    *  going out. docs/pool-drain-design.md §5 */
+  /** A Methuselah who did not hold the Edge has just got it (Curse of
+   *  Nitocris). */
+  onEdgeGained?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, seat: SeatId, ops: EngineOps): void;
+  /** The bearer of this card played a card (Vicissitude Poisoning). */
+  onBearerPlayedCard?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, info: { name: string; discipline?: string }, ops: EngineOps): void;
+  /** A minion was burned, from the ready region or from torpor; read
+   *  before it left (Virolax Facility, Path of Death and the Soul). */
+  onMinionBurned?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, info: { minion: MinionId; controller: SeatId; capacity: number; vampire: boolean }, ops: EngineOps): void;
   onSeatOusted?(
     entry: PermanentInPlay,
     owner: { seat: SeatId; minion: MinionId | null },
@@ -1888,6 +2044,14 @@ export interface CardHandler {
    *  with the action frame still on the stack, so `ops.action()` still
    *  reads its `played` list — which is how Dabbler and Perfectionist see
    *  what was played during it. */
+  /** `referendumControllerVotes` answers for every Methuselah, each once
+   *  (Vox Senis). */
+  referendumVotesForAll?: boolean;
+  /** The minion bearing this card has just unlocked. */
+  onBearerUnlocked?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, ops: EngineOps): void;
+  /** A seat-level card was turned face down by a contest, or came back from
+   *  one (High Museum of Art). */
+  onContestChange?(entry: PermanentInPlay, seat: SeatId, change: "lost" | "regained", ops: EngineOps): void;
   onActionResolved?(
     entry: PermanentInPlay,
     owner: { seat: SeatId; minion: MinionId | null },
@@ -1917,8 +2081,21 @@ export interface CardHandler {
     info: { seat: SeatId; amount: number },
     ops: EngineOps,
   ): void;
+  /** Pool was gained by a Methuselah (The Realm of the Black Sun). */
+  onPoolGained?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    info: { seat: SeatId; amount: number },
+    ops: EngineOps,
+  ): void;
   onActionBlockedAsPlayed?(
     info: { acting: MinionId; actingSeat: SeatId },
+    ops: EngineOps,
+  ): void;
+  /** The bearer has just entered combat (Blithe Acceptance). */
+  onCombatBegan?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
     ops: EngineOps,
   ): void;
   /** A combat has ended (Monster). The `CombatEnded` event carries only
@@ -2237,6 +2414,31 @@ export interface CardHandler {
     info: { diablerist: MinionId; victim: MinionId; bearer: MinionId | null },
     ops: EngineOps,
   ): void;
+  /** The turn seat is about to unlock; fired before the sweep (Caiaphas Smith
+   *  asks whether he was unlocked at the start of the turn). */
+  onBeforeUnlockSweep?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, turnSeat: SeatId, ops: EngineOps): void;
+  /** The turn seat's master phase is ending (Winchester Mansion). */
+  onMasterPhaseEnd?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    turnSeat: SeatId,
+    playedMasterFromHand: boolean,
+    ops: EngineOps,
+  ): void;
+  /** A retainer whose strike-resolution damage is a choice (Duma Rafiki).
+   *  Return true to replace the printed damage. */
+  onRetainerStrikeResolution?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, victim: MinionId, ops: EngineOps): boolean;
+  /** What this version adds to the printed blood cost (Redcap Wilder). */
+  /** A price change that depends on who plays it. */
+  minionBloodDelta?(minion: MinionState | null): number;
+  modeBloodDelta?(mode: DisciplineLevel | null, variant?: string): number;
+  /** The vampire opposing the bearer is about to go to torpor (Garrote).
+   *  Return true after raising a choice that settles their fate. */
+  onOpposingGoingTorpor?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, victim: MinionId, ops: EngineOps): boolean;
+  /** The minion this card was on has been burned (Soul Gem of Etrius). */
+  onBearerBurned?(entry: PermanentInPlay, info: { minion: MinionId; controller: SeatId; capacity: number; vampire: boolean }, ops: EngineOps): void;
+  /** The bearer has just rescued a vampire from torpor (Ritual Goblet). */
+  onBearerRescued?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, ops: EngineOps): void;
   /** "During each Methuselah's master phase, that Methuselah …" (Brujah
    *  Debate) — fired for every card in play as a master phase begins,
    *  with the seat whose phase it is. */
@@ -2330,6 +2532,12 @@ export interface CardHandler {
   /** "Can be played by an unlocked older vampire to avoid a new combat
    *  queued after a preceding combat" (Obedience, LSJ 19991025). */
   hasEndActionBeforeCombatWithYoungerActor?(): boolean;
+  /** "Burn this weapon if any damage from it is prevented" / "if all of it
+   *  is prevented by cards requiring Fortitude". */
+  weaponPreventionRule?: "any" | "allByFortitude";
+  /** More than this much damage from the weapon in a combat sends the vampire
+   *  to torpor, with the weapon (Wooden Stake). */
+  weaponTorporAbove?: number;
   /** Discipline levels available for this effect, e.g. ["basic"] or
    *  ["basic", "superior"]. Used to build the pre-combat choice. */
   endActionBeforeCombatWithYoungerActorLevels?(): ("basic" | "superior")[];

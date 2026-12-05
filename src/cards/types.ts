@@ -24,7 +24,9 @@ export type LibraryCardType =
   | "Event"
   | "Political Action"
   | "Reaction"
-  | "Retainer";
+  | "Retainer"
+  | "Power"
+  | "Conviction";
 
 export interface CryptCardDef {
   kind: "crypt";

@@ -268,7 +268,10 @@ describe("a dealt game is playable", () => {
       const dp = t.decision();
       if (!dp) break;
       expect(dp.options.length).toBeGreaterThan(0);
-      await t.choose(dp.options[steps % dp.options.length]!.id);
+      // A plain `steps % length` walker can fall into a period that repeats a
+      // legal-but-futile loop (block, fail, block again, p. 26) for ever, so
+      // the phase drifts.
+      await t.choose(dp.options[(steps + Math.floor(steps / 97)) % dp.options.length]!.id);
       if (++steps > 20000) throw new Error("a dealt game did not terminate");
     }
     expect(steps).toBeGreaterThan(100);

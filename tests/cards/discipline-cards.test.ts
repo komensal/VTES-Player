@@ -187,13 +187,14 @@ describe("Discipline master cards", () => {
       const m = /(?:\+?1|one) level of [^[]*\[([a-z]+)\]/i.exec(e.card.cardText);
       if (/^(Master: )?Discipline\./.test(e.card.cardText) && m) granted.add(m[1]!.toLowerCase());
     }
-    // Sanguinus has cards requiring it but no named Master: Discipline in
-    // this registry. A card may legitimately require a Discipline without
-    // having a dedicated master. Do not invent one to satisfy the test.
+    // No official card (data/vtes-raw.json) is a Master: Discipline for
+    // these, although cards require them. A Discipline may legitimately have
+    // no dedicated master; do not invent one to satisfy the test.
+    const noMaster = ["dai", "mel", "myt", "obe", "san", "spi", "tem", "thn", "val", "vis"];
     const nonDisciplines = new Set(["flight", "mal", "str", "def", "inn", "jud", "mar", "red", "ven", "viz"]);
-    expect([...required].filter(d => !nonDisciplines.has(d) && d !== "san").sort()).toEqual([...granted].sort());
+    expect([...required].filter(d => !nonDisciplines.has(d) && !noMaster.includes(d)).sort()).toEqual([...granted].sort());
+    for (const d of noMaster) expect(granted.has(d), d).toBe(false);
     expect(required.has("san")).toBe(true);
-    expect(granted.has("san")).toBe(false);
     expect(granted.has("abo")).toBe(true);
   });
 });

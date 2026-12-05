@@ -115,7 +115,9 @@ describe("every equipment card is tagged `equipment` (§1)", () => {
     // card represents a location and does not count as equipment while
     // in play". Sorted, so the order the specs happen to sit in cannot
     // break it.
-    expect(untagged.sort()).toEqual(["Living Manse", "Sacré-Cœur Cathedral, France"]);
+    expect(untagged.sort()).toEqual([
+      "Catacombs", "Dartmoor, England", "Gran Madre di Dio, Italy", "Inveraray, Scotland", "Living Manse", "Local 1111", "Lyndhurst Estate, New York", "Palatial Estate", "Pier 13, Port of Baltimore", "Ruins of Ceoris", "Ruins of Villers Abbey, Belgium", "Sacré-Cœur Cathedral, France", "San Lorenzo de El Escorial, Spain", "The Ankara Citadel, Turkey", "Winchester Mansion",
+    ]);
   });
 
   it("covers the hand-rolled .44 Magnum, which listed only weapon/gun", () => {

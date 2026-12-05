@@ -27,6 +27,6 @@ describe("Alacrity (100036) — CONFIRMED_BUG audit", () => {
       (e) => e.kind === "actorCombatRider"
     );
     expect(maneuverEffects).toHaveLength(1);
-    expect((maneuverEffects[0] as any).maneuver).toBe(1);
+    expect((maneuverEffects[0] as any).firstRoundManeuver).toBe(1);
   });
 });

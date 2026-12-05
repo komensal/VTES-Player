@@ -42,9 +42,10 @@ rulebook, card text wins** (the Golden Rule, p. 16).
   library card is admitted by `config/supported.json` alone — for the
   library, "implemented" and "may be in the pool" are the same question
   (`docs/pool-widening-design.md` §6).
-- **Crypt** = the V5 sets only. The machinery to widen past them exists
-  and is deliberately switched OFF: `config/crypt-groups.json` is
-  `"groups": []`.
+- **Crypt** = the V5 sets **plus every vampire group outside them**,
+  Laibon included (`config/crypt-groups.json`; owner decision
+  2026-12-04). Imbued are excluded. **Many widened vampires are flagged
+  supported but do nothing** — see `docs/verification-report.md`.
 - **Widening is a PIPELINE, not a switch** (`docs/pool-widening-design.md`).
   Opening a group admits only vampires that are already whole — the
   builder gates on it, so the pool can never get ahead of the card waves.
@@ -103,14 +104,18 @@ and room codes, and the deck importer (32 precons; 18 playable as
 printed — the rest are New Blood starters, half decks by design, offered
 in the chooser labelled and exempt from p. 14's two minimums BY SEAT).
 
-**The card pool is WHOLE — every card in it does everything it prints**,
-asserted over the whole registry by `tests/cards/no-partial-cards.test.ts`.
+**The card pool is NOT whole** (found 0.12.03, `docs/verification-report.md`):
+about 1,389 library cards added by commit `450f606` are empty or wrong
+(`docs/library-bulk-audit.md`), and about 300 vampires still have empty
+abilities. `tests/cards/no-partial-cards.test.ts` cannot see either.
+Treat a `fala … wierna` comment in `cards.ts` as no evidence.
 
 - **Library: 100% of what is admitted** — the V5 sets plus the legacy
   cards taken by the waves. Growing every wave.
-- **Crypt: V5 only.** Some print an ability and have an implementation;
-  the rest print none and need none. Both kinds are whole; there is no
-  third kind.
+- **Crypt: V5 plus all vampire groups.** NOT all whole: roughly 590
+  widened vampires print an ability with an empty implementation
+  (`docs/verification-report.md`), which breaks "No partial cards" and is
+  open for the owner.
 - **Fourteen library cards are whole-but-inert** (wave 45): their printed
   clan icon names a clan no V5 vampire has. §0 says inert cards leave the
   pool; pulling them means pulling their specs and tests, so it waits on
@@ -136,7 +141,7 @@ ever `.click()`s a button already on screen. The menu's Profile button is
 now **Settings** (tabs Profile / Bots / Controls); the table's Settings
 dialog has General / Controls.
 
-**Green baseline: 328 test files, 3667 tests**, with `npm run typecheck`,
+**Green baseline: 641 test files, 7435 tests** (+3 todo), with `npm run typecheck`,
 `vite build` and `npm run simulate` all clean. If a fresh session sees
 fewer, something regressed.
 
@@ -211,8 +216,8 @@ CATALOGUE by data-zoomid, bound once in the constructor (see §16).
    nothing in the tree publishes by itself.
 
 2. **PHASE 8 — widen the pool beyond V5** (`docs/pool-widening-design.md`).
-   **The CRYPT is deliberately still V5-only; the LIBRARY is widening,
-   one implemented card at a time.** The config split, the crypt group
+   **The CRYPT was widened to every vampire group on 2026-12-04 (owner
+   decision), ahead of the ability work.** The config split, the crypt group
    rule, the sect/title fixes and the ambiguity-resolving deck importer
    all landed. **Widening is downstream of card work:**
    - **§6 — the library, IN PROGRESS.** Three tranches in order: **T1**
@@ -848,7 +853,8 @@ Each has cost an hour of "why is my card not offered":
 
 ## Known deviations (intentional)
 
-- Clan-change and sect-change are out of scope.
+- Clan-change is out of scope. (Sect change is built since 0.12.37: a title
+  that does not fit the new sect goes dormant and returns with it.)
 - A referendum whose terms have no legal choice passes with no effect —
   except where the play gate enforces [LSJ 20100129] (Lextalionis and
   every `refAttachToChosen`: Archon, Warrant), which refuses the call.
@@ -1027,5 +1033,4 @@ cockatrice-lessons.
    from `data/registry-report.txt`.**
 
 Do not relitigate the settled decisions (headless engine, event sourcing,
-the impulse system, the legal-move generator, the V5-only crypt, the
-transport seam) without the owner raising it first.
+the impulse system, the legal-move generator, the transport seam) without the owner raising it first.

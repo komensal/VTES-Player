@@ -36,7 +36,8 @@ const RAW = path.join(process.cwd(), "data", "vtes-raw.json");
 const SETS_CONFIG = path.join(process.cwd(), "config", "v5-sets.json");
 const CRYPT_GROUPS_CONFIG = path.join(process.cwd(), "config", "crypt-groups.json");
 const SUPPORTED_CONFIG = path.join(process.cwd(), "config", "supported.json");
-const OUT_REGISTRY = path.join(process.cwd(), "src", "cards", "registry.json");
+const TOURNAMENT_DECKS = path.join(process.cwd(), "config", "tournament-decks.json");
+const OUT_REGISTRY =path.join(process.cwd(), "src", "cards", "registry.json");
 const OUT_REPORT = path.join(process.cwd(), "data", "registry-report.txt");
 
 const LIBRARY_TYPES: LibraryCardType[] = [
@@ -50,6 +51,9 @@ const LIBRARY_TYPES: LibraryCardType[] = [
   "Political Action",
   "Reaction",
   "Retainer",
+  // Imbued library cards.
+  "Power",
+  "Conviction",
 ];
 
 async function readJson<T>(p: string, fallback: T | null = null): Promise<T> {
@@ -102,7 +106,8 @@ function toLibraryDef(card: RawKrcgCard, poolSets: string[]): LibraryCardDef {
     name: card.name,
     types,
     clans: card.clans ?? [],
-    disciplines: (card.disciplines ?? []).map(String),
+    // KRCG spells one icon in capitals ("FLIGHT"); codes are lowercase.
+    disciplines: (card.disciplines ?? []).map((d) => String(d).toLowerCase()),
     poolCost: pool.value,
     bloodCost: blood.value,
     cardText: card.card_text ?? "",
@@ -123,7 +128,7 @@ function intersectSets(card: RawKrcgCard, poolSets: string[]): string[] {
 
 /** Crypt admitted from outside the V5 sets — see config/crypt-groups.json. */
 interface CryptWidening {
-  groups: number[];
+  groups: Array<number | string>;
   excludeSects?: string[];
 }
 
@@ -179,7 +184,8 @@ function widenedCrypt(
   return cards.filter((c) => {
     if (already.has(c.id)) return false;
     if (!(c.types ?? []).includes("Vampire")) return false;
-    if (!cfg.groups.includes(Number(c.group))) return false;
+    // Compared as strings: a few vampires belong to group "ANY".
+    if (!cfg.groups.map(String).includes(String(c.group))) return false;
     // WHOLE, OR NOT AT ALL (docs/pool-widening-design.md §0). A vampire
     // comes in when its ability is implemented, or when it prints no
     // ability to implement — never on the strength of its stats with its
@@ -297,11 +303,15 @@ async function main() {
     fetchedAt: new Date().toISOString(),
     pool: poolSets,
     entries: {},
-    // PRECONS STAY V5-ONLY. `collectPrecons` already skips any set not in
-    // `poolSets`, and it is handed `inPool` rather than the widened list —
-    // a widened crypt card would otherwise drag its legacy set's precons
-    // in half-built, since their library cards are not in the pool.
-    precons: collectPrecons(inPool, poolSets),
+    // KRCG PRECONS STAY V5-ONLY. `collectPrecons` already skips any set not
+    // in `poolSets`, and it is handed `inPool` rather than the widened list
+    // — a widened crypt card would otherwise drag its legacy set's precons
+    // in half-built. The tournament-winner decks are listed beside them
+    // from their own hand-kept file.
+    precons: [
+      ...collectPrecons(inPool, poolSets),
+      ...(await readJson<PreconDeck[]>(TOURNAMENT_DECKS)),
+    ],
   };
   for (const def of defs) {
     registry.entries[def.id] = {

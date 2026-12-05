@@ -75,6 +75,8 @@ describe("Black Hand and Seraph", () => {
     const options = (id: number) => {
       const state = game(id);
       state.seats[0]!.hand.push({ id: "c", name });
+      // Seraph needs a legal term (LSJ 20100129): a Black Hand vampire above 5.
+      Object.assign(state.seats[1]!.minions[0]!, { blackHand: true, seraph: false, capacity: 6 });
       const turn = state.frames[0]!;
       if (turn.kind !== "turn") throw new Error("missing turn");
       turn.phase = "minion";
@@ -99,6 +101,8 @@ describe("Black Hand and Seraph", () => {
       if (kind === "torpor") m.inTorpor = true;
       if (kind === "ally") m.kind = "ally";
       state.seats[0]!.hand = [{ id: "master", name }];
+      // Drop Point Network's price: seven cards to remove from the ash heap.
+      state.seats[0]!.ashHeap = Array.from({ length: 7 }, (_, i) => ({ id: `ash${i}`, name: "Sermon of Caine" }));
       return new VtesEngine(state, testRegistry).decision()!.options.some((o) => o.kind === "playCard" && o.name === name);
     }
     expect(options("ready")).toBe(true);

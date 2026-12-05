@@ -74,9 +74,10 @@ describe("Laibon requirements in combat and action windows", () => {
       Object.assign(state.seats[0]!.minions[0]!, { sect, capacity, blood: 8 });
       state.seats[0]!.hand.push({ id: "card", name });
       const engine = new VtesEngine(state, testRegistry);
+      // Strange Day prints "Only usable as the action is announced".
       runTrace(engine, [["Alice", "bleed:V1"],
         ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
-        ["Alice", "pass"], ["Bob", "block:M"]]);
+        ...(name === "Strange Day" ? [] : [["Alice", "pass"], ["Bob", "block:M"]] as [string, string][])]);
       expect(engine.decision()!.options.some(o => o.kind === "playCard" && o.card === "card"), `${sect} ${capacity}`).toBe(expected);
     }
   });

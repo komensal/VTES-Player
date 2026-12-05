@@ -26,9 +26,8 @@ interface RegistryShape {
 }
 
 /** The registry stores imbued creeds in the same field as vampire clans.
- * They are not clans and must not be offered as referendum terms. The
- * registry currently lacks an explicit crypt subtype; this exclusion is
- * intentionally explicit and must be revisited if the pool expands. */
+ * They are not clans and must not be offered as referendum terms; this
+ * exclusion is intentionally explicit. */
 const CREEDS = new Set(["Avenger", "Defender", "Innocent", "Judge", "Martyr", "Redeemer", "Visionary"]);
 function cryptClans(): Set<string> {
   const out = new Set<string>();
@@ -95,13 +94,13 @@ describe("clan vocabulary", () => {
   it("includes legacy clans while excluding crypt creeds", () => {
     expect(CLANS).toContain("Giovanni");
     expect(CLANS).toContain("Toreador antitribu");
-    const rawCrypt = new Set(Object.values((registry as unknown as RegistryShape).entries)
-      .filter(({ card }) => card.kind === "crypt")
-      .map(({ card }) => card.clan));
-    for (const creed of CREEDS) {
-      expect(rawCrypt.has(creed)).toBe(true); // exclusion is not vacuous
-      expect(CLANS).not.toContain(creed);
-    }
+    // The creeds still appear in the registry, as icons on Imbued library
+    // cards; Imbued themselves are not admitted to the crypt.
+    const icons = new Set(Object.values(registry.entries)
+      .flatMap((e) => (e.card as { clans?: string[] }).clans ?? []));
+    // Not vacuous: creed names really are present where clans are listed.
+    expect([...CREEDS].some((creed) => icons.has(creed))).toBe(true);
+    for (const creed of CREEDS) expect(CLANS).not.toContain(creed);
   });
 
   it("finds the bug it was written for, if it comes back", () => {

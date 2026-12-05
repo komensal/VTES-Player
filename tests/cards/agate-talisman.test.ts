@@ -51,7 +51,7 @@ function referendumGame(capacity: number) {
 }
 
 describe("Agate Talisman (100024)", () => {
-  it("ordinary equip requires capacity 4 and a vampire can have only one", () => {
+  it("any vampire may equip it (the card says usable, not requires) and holds only one [LSJ 20030607]", () => {
     const allowed = equipGame(4);
     playEquipment(allowed.engine);
     expect(allowed.actor.attached.some((entry) => entry.card.id === "ag")).toBe(true);
@@ -59,9 +59,9 @@ describe("Agate Talisman (100024)", () => {
     expect(allowed.engine.decision()!.options.some((option) =>
       option.kind === "playCard" && option.card === "ag2")).toBe(false);
 
-    const tooSmall = equipGame(3);
-    expect(tooSmall.engine.decision()!.options.some((option) =>
-      option.kind === "playCard" && option.card === "ag")).toBe(false);
+    const small = equipGame(3);
+    expect(small.engine.decision()!.options.some((option) =>
+      option.kind === "playCard" && option.card === "ag")).toBe(true);
   });
 
   it("locks before votes are cast to give the bearer +1 vote", () => {

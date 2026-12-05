@@ -225,6 +225,8 @@ export function actionsByTableCard(
         break;
       case "declareBlock":
       case "burnForIntercept":
+      case "cancelGrant":
+      case "blockerPenalty":
       case "burnForUnlock":
       case "cancelBlock":
       case "cancelVotes":

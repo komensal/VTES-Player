@@ -141,6 +141,14 @@ let out=`# Card status by set
 > A card printed in several sets is counted in each of them; the totals row
 > counts unique cards.
 
+## Warning
+
+**"Built" means flagged \`supported\`, not verified.** About 300 vampires
+outside the V5 sets are flagged supported but have an empty implementation
+of their printed ability, and many library cards added in bulk are empty
+or wrong (see \`docs/verification-report.md\` and
+\`docs/library-bulk-audit.md\`).
+
 ## States
 
 - **Built** — in the registry and \`supported\`: it does everything it prints
@@ -154,7 +162,7 @@ let out=`# Card status by set
   - **T3** — library needing a legacy discipline (§6 tranche 3).
   - **§7 gate** — legacy vampire printing no ability. Already whole; enters
     the pool the moment the owner opens its group in
-    \`config/crypt-groups.json\` (the crypt stays V5-only until then).
+    \`config/crypt-groups.json\` (all groups are open since 2026-12-04).
   - **§7 build** — legacy vampire printing an ability with no
     implementation. Clan-by-clan waves after the library.
 - **Imbued** — a different card type (life, conviction, powers) the engine

@@ -129,7 +129,7 @@ describe("subtypes in actual games", () => {
       }
       state.seats[0]!.hand.push({ id: "corpse", name: "Reanimated Corpse" });
       const engine = new VtesEngine(state, testRegistry);
-      const opt = engine.decision()!.options.find((o) => o.kind === "playCard" && o.card === "corpse");
+      const opt = engine.decision()!.options.find((o) => o.kind === "playCard" && o.card === "corpse" && o.id.includes(":x1:"));
       expect(opt).toBeDefined(); resolveAction(engine, opt!.id);
       return minion(state, "corpse");
     }
@@ -152,13 +152,14 @@ describe("subtypes in actual games", () => {
     expect(options.some((o) => o.kind === "playCard" && o.minion === "V1")).toBe(false);
     expect(options.some((o) => o.kind === "playCard" && o.minion === "V2")).toBe(true);
   });
-  it("Angel's Gift recognises Dagger as melee; Concealed Weapon does not assume its unknown strike is safe", () => {
+  it("Angel's Gift recognises Dagger as melee; Concealed Weapon may bring it in (its Kiasyd damage is conditional)", () => {
     const state = threeSeatGame(); minion(state, "V1").clan = "Salubri";
     state.seats[0]!.hand.push({ id: "gift", name: "Angel's Gift" }, { id: "cw", name: "Concealed Weapon" }, { id: "dagger", name: "Dagger" });
     const engine = intoCombat(state);
     const ids = engine.decision()!.options.map((o) => o.id);
     expect(ids.some((id) => id.startsWith("play:Angel's Gift:basic:V1:equip:dagger:"))).toBe(true);
-    expect(ids.some((id) => id.startsWith("play:Concealed Weapon") && id.includes(":dagger:"))).toBe(false);
+    // 2 damage, printed aggravation only against Kiasyd [LSJ 20020729].
+    expect(ids.some((id) => id.startsWith("play:Concealed Weapon") && id.includes(":dagger"))).toBe(true);
     const option = ids.find((id) => id.startsWith("play:Angel's Gift:basic:V1:equip:dagger:"))!;
     runTrace(engine, [["Alice", option], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
     expect(minion(state, "V1").attached.find((p) => p.card.id === "dagger")?.tags).toEqual(expect.arrayContaining(["equipment", "weapon", "melee"]));

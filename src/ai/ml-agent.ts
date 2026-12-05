@@ -50,7 +50,7 @@ const OPTION_KINDS = [
   "pass", "takeAction", "endMinionPhase", "announceWithdrawal", "gainEdgePool",
   "discard", "burnOptionDiscard", "playCard", "answerChoice", "declareBlock",
   "chooseStrike", "usePress", "useManeuver", "useAbility", "useEntryAction",
-  "preventCredit", "burnForIntercept", "burnForUnlock", "cancelBlock", "cancelVotes",
+  "preventCredit", "restoreCapacity", "burnForIntercept", "burnForUnlock", "cancelBlock", "cancelVotes",
   "payToCancel", "chooseTerms", "castVote", "diablerizeOffer", "transferToVampire",
   "influenceOut", "cryptDraw", "transferToPool",
 ] as const;

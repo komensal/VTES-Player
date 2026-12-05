@@ -292,6 +292,9 @@ describe("a card requiring a title requires that title's sect (pp. 39–40)", ()
       regent: "sabbat",
       // Laibon title (p. 42): magaji is held only by Laibon.
       magaji: "laibon",
+      // Printed on the card (100034): "Put this card on this Laibon
+      // Akunanse to represent the unique Laibon title of Akunanse Kholo".
+      akunanseKholo: "laibon",
     });
   });
 

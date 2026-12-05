@@ -39,6 +39,8 @@ describe("printed Laibon requirements", () => {
     Object.assign(alice.minions[0]!, { sect: "laibon", capacity: 8, blood: 8 });
     alice.minions.push(makeMinion("other", "Alice", { sect: "independent", capacity: 8, blood: 8 }));
     alice.hand.push({ id: "card", name });
+    // The Secret Must Be Kept needs a legal term (LSJ 20100129): a retainer.
+    state.seats[1]!.minions[0]!.attached.push({ card: { id: "r", name: "Mr. Winthrop" }, locked: false, usedThisPhase: false, tags: ["retainer"], statics: {} });
     const options = new VtesEngine(state, testRegistry).decision()!.options;
     const plays = options.filter(o => o.kind === "playCard" && o.card === "card");
     expect(plays.some(o => o.kind === "playCard" && o.minion === "V1")).toBe(true);

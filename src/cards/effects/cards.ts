@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstanceId, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { BLOOD_BROTHER_CIRCLES, vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { BLOOD_BROTHER_CIRCLES, vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -20,9 +20,23 @@ import {
   seatControlsCopy,
   vulnerableGrant,
 } from "./compile.ts";
+import { reactionHandlers } from "./reactions.ts";
+import { eventHandlers } from "./events.ts";
+import { allyHandlers } from "./allies.ts";
+import { equipmentHandlers } from "./equipment.ts";
+import { masterHandlers } from "./masters.ts";
+import { referendumHandlers } from "./referendums.ts";
 import type { CardSpec } from "./spec.ts";
 import cardRegistry from "../registry.json";
 import type { CardRegistry } from "../types.ts";
+
+/** The Discipline codes a library card prints as requirements. */
+function printedDisciplines(name: string): string[] {
+  const found = Object.values((cardRegistry as unknown as CardRegistry).entries)
+    .map((e) => e.card)
+    .find((c) => c.kind === "library" && c.name === name);
+  return found?.kind === "library" ? found.disciplines.map((d) => d.toLowerCase()) : [];
+}
 
 // Printed clan icons on masters require a ready controlled member when
 // played (VTES rulebook, library-card requirements). This also applies to
@@ -86,6 +100,27 @@ const minionClanRequirements = new Map(
       !card.clans.some((clan) => imbuedCreeds.has(clan)))
     .map((card) => [card.id, card.clans] as const),
 );
+
+/**
+ * A printed clan icon on a minion card is a requirement in addition to any
+ * requirements in the text (p. 10). Multiple icons are alternatives; a
+ * narrower explicit requirement is preserved. Never mutates the exported
+ * spec, which workers share. Every route from a spec to a handler goes
+ * through here, including the bespoke overlays (`specByName`).
+ */
+function withPrintedClan(spec: CardSpec): CardSpec {
+  const printed = minionClanRequirements.get(spec.krcgId);
+  if (!printed) return spec;
+  const requiresClan = spec.requiresClan
+    ? printed.filter((clan) => spec.requiresClan!.includes(clan))
+    : [...printed];
+  // An empty intersection would reject ordinary plays yet look like "no
+  // clan requirement" to cost queries. Fail fast instead.
+  if (requiresClan.length === 0) {
+    throw new Error(`Conflicting printed and explicit clan requirements: ${spec.name}`);
+  }
+  return { ...spec, requiresClan, requiresVampire: true };
+}
 
 /**
  * The eleven Discipline master cards (docs/derived-traits-design.md). One
@@ -482,6 +517,7 @@ const FEE_STAKES: CardSpec[] = (
 const JUSTICAR_CLANS: Array<[krcgId: number, clan: string, camarillaOnly: boolean]> = [
   [102268, "Banu Haqim", true],
   [100262, "Brujah", false],
+  [100806, "Gangrel", true],
   [102272, "Lasombra", true],
   [101154, "Malkavian", true],
   [101299, "Nosferatu", false],
@@ -3938,6 +3974,8 @@ export const cardSpecs: CardSpec[] = [
     //  each turn."
     krcgId: 100729,
     name: "Fillip",
+    requiresVampire: true,
+    requiresReady: true,
     cardType: "reaction",
     bloodCost: 0,
     usable: ["byVampire", "alsoByLockedMinion"],
@@ -9378,23 +9416,13 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Loner [101121] — "Master: archetype. Put this card on a vampire you
-    // control. During your influence phase, if this vampire successfully
-    // performed an action this turn and none of your other minions attempted
-    // any actions this turn, he or she gains 1 blood from the blood bank, if
-    // he or she is ready. A vampire can have only one archetype."
+    // Archetype: +1 blood in your influence phase if only this vampire acted, and
+    // successfully, this turn.
     krcgId: 101121,
     name: "Loner",
     cardType: "master",
     bloodCost: 0,
-    poolCost: 0,
-    permanent: {
-      where: "bearer",
-      statics: {},
-      tags: ["archetype"],
-      attach: { scope: "own", kind: "vampire" },
-      exclusiveKey: "archetype",
-    },
+    permanent: { where: "bearer", statics: {}, tags: ["archetype"], attach: { scope: "own", kind: "vampire" }, exclusiveKey: "archetype", soloActorBlood: 1 },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
@@ -9447,25 +9475,13 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Chanjelin Ward [100326] — "Master. Put this card on a vampire you control.
-    // Other Methuselahs' actions targeting this vampire cost an additional
-    // blood. This vampire can burn this card to cause an action targeting him
-    // or her to fail. A vampire may have only one Chanjelin Ward."
-    // The surcharge is `targetedActionBloodTax`, charged to the actor for
-    // another Methuselah's action. The burn-to-fail option is the
-    // `chanjelinWard` handler (`onActionAnnounced`).
+    // Others pay 1 more blood to target this vampire, who may burn it to make an
+    // action targeting them fail. One per vampire.
     krcgId: 100326,
     name: "Chanjelin Ward",
     cardType: "master",
     bloodCost: 0,
-    poolCost: 0,
-    permanent: {
-      where: "bearer",
-      statics: { targetedActionBloodTax: 1 },
-      tags: [],
-      attach: { scope: "own", kind: "vampire" },
-      exclusiveKey: "chanjelin-ward",
-    },
+    permanent: { where: "bearer", statics: { targetedActionBloodTax: 1 }, tags: [], burnToFail: {}, exclusiveKey: "chanjelin-ward", attach: { scope: "own", kind: "vampire" } },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
@@ -14394,6 +14410,7 @@ export const cardSpecs: CardSpec[] = [
     //  cost this vampire an additional blood."
     krcgId: 101034,
     name: "Kaymakli Barrier",
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     poolCost: 1,
@@ -17514,13 +17531,6 @@ export const cardSpecs: CardSpec[] = [
       },
     ],
   },
-  // Mokolé Blood (101232) was BUILT for this wave and then pulled: its
-  // store takes "cards requiring Serpentis [ser]", and the V5 pool has no
-  // Serpentis card and no vampire with the Discipline, so the store can
-  // never be filled and the card burns the instant it enters play. Whole
-  // and inert, which §0 keeps out of the pool. The `searchOrAshHeap` fill
-  // it needed is built and is what Storage Annex's sibling zone list uses.
-  // docs/store-plays-design.md §7
   {
     // "Master: location.
     //  Put a card from your hand face down (out of play) on this card when
@@ -19938,15 +19948,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mighty Grapple [pot] — Combat, pot
+    // Grapple. [pot] Press to continue. [POT] Hand or melee weapon strike at
+    // +1, with an optional press this round, only to continue.
     krcgId: 101209,
     name: "Mighty Grapple",
     cardType: "combat",
     bloodCost: 0,
+    keywords: ["grapple"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "pot", effects: [{ kind: "press", continueOnly: true }, { kind: "strikeHandBonus", bonus: 1, orMeleeWeapon: true }] },
-      { level: "superior", discipline: "pot", effects: [{ kind: "press", continueOnly: true }, { kind: "strikeHandBonus", bonus: 1, orMeleeWeapon: true }] },
+      { level: "basic", discipline: "pot", effects: [{ kind: "press", continueOnly: true }] },
+      { level: "superior", discipline: "pot", effects: [{ kind: "strikeHandBonus", bonus: 1, orMeleeWeapon: true, continuePressRound: 1 }] },
     ],
   },
   {
@@ -20515,6 +20527,8 @@ export const cardSpecs: CardSpec[] = [
     // Steely Tenacity [101869] — fala 48 wierna (300) weryfikacja bez wydmuszek — poprawiono cardType/discipliny do zgodności z registry (fala 7)
     krcgId: 101869,
     name: "Steely Tenacity",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionOrCombat",
     bloodCost: 1,
     usable: [],
@@ -21005,6 +21019,8 @@ export const cardSpecs: CardSpec[] = [
     // Blade Clot [100174] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100174,
     name: "Blade Clot",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
@@ -21165,30 +21181,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ordinary equip requires capacity 4+. A bearer below 4 can still hold
-    // it through an effect that bypasses requirements, but cannot vote
-    // [LSJ 20030607]. One per vampire.
+    // Lock during polling, before votes are cast, for +1 vote. Usable by
+    // capacity 4 or more (any vampire may carry it). One per vampire.
     krcgId: 100024,
     name: "Agate Talisman",
     cardType: "equipment",
     bloodCost: 0,
-    requiresCapacity: 4,
-    permanent: {
-      where: "bearer",
-      statics: {},
-      tags: [],
-      attach: { scope: "own", kind: "vampire", minCapacity: 4 },
-      exclusiveKey: "Agate Talisman",
-    },
+    permanent: { where: "bearer", statics: {}, tags: [], attach: { scope: "own", kind: "vampire" }, exclusiveKey: "Agate Talisman" },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Alacrity [100036]
-    // [cel] +1 stealth action.
-    // [CEL] As above, and if this action is blocked, this acting vampire gets an optional maneuver during the first round of the resulting combat.
+    // [cel] +1 stealth. [CEL] And if blocked, an optional maneuver in the
+    // first round.
     krcgId: 100036,
     name: "Alacrity",
     cardType: "actionModifier",
@@ -21196,7 +21201,7 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "cel", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "superior", discipline: "cel", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actorCombatRider", maneuver: 1 }] }
+      { level: "superior", discipline: "cel", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actorCombatRider", firstRoundManeuver: 1 }] },
     ],
   },
   {
@@ -21214,240 +21219,242 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ananasi Vampirephile [100051] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Ananasi Vampirephile.
     krcgId: 100051,
     name: "Ananasi Vampirephile",
     cardType: "ally",
-    ally: { life: 4, strength: 2, bleed: 1 },
     bloodCost: 0,
     poolCost: 4,
+    ally: { life: 4, strength: 2, bleed: 1, playsAsVampire: { disciplines: { ani: "basic" } } },
+    permanent: { where: "bearer", statics: { maneuverPerCombat: 1, playsAsVampireOncePerTurn: true }, grantedAction: { do: "addBlood", amount: 1, selfOnly: true, stealth: 1 }, allyAbilities: { pressAndSetRange: true }, tags: ["werewolf"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Anarch Manifesto, An [100053] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // The anarch bearer gets +1 stealth on actions requiring an anarch. Titled
+    // non-Anarchs get +1 strength against this minion. One per minion.
     krcgId: 100053,
     name: "Anarch Manifesto, An",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { conditional: [{ stealth: 1, bearerSect: "anarch", actionRequiresSect: "anarch" }], opposingStrengthBonus: { amount: 1, titled: true, notSect: "anarch" } }, tags: [], exclusiveKey: "An Anarch Manifesto" },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "addStrength", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Ancestor's Talisman [100063] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique. +1 intercept during actions requiring Dominate or Presence.
     krcgId: 100063,
     name: "The Ancestor's Talisman",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { conditional: [{ intercept: 1, actionRequiresDiscipline: ["dom", "pre"] }] }, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Animal Magnetism [100069] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Only usable during a referendum. [ani][obf] This vampire gains 1 vote.
+    // [ANI][OBF] 3 votes. Not on an automatically passing one [PIB 20150105].
     krcgId: 100069,
     name: "Animal Magnetism",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: { all: ["ani", "obf"] }, effects: [{ kind: "modifyVotes", amount: 1, notWhenAutoPassing: true }] },
+      { level: "superior", discipline: { all: ["ani", "obf"] }, effects: [{ kind: "modifyVotes", amount: 3, notWhenAutoPassing: true }] },
     ],
   },
   {
-    // The Ankara Citadel, Turkey [100071] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Location, unique. Blood costs of non-action-modifier cards are halved for
+    // the bearer, rounded down, before other changes.
     krcgId: 100071,
     name: "The Ankara Citadel, Turkey",
+    unique: true,
     cardType: "equipment",
     bloodCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { playCostMods: [{ amount: 0, halve: true, pays: "blood", excludeCardTypes: ["actionModifier"], onlyBloodCost: true, minions: "bearer" }] }, tags: ["location", "notEquipment"], notEquipment: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Approximation of Loyalty [100078] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Approximation of Loyalty.
     krcgId: 100078,
     name: "Approximation of Loyalty",
+    requiresCapacity: 7,
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "pre",
-        effects: [
-          { kind: "modifyStealth", amount: 1 },
-          { kind: "blockRestriction", who: "vampires" },
-        ],
-      },
+      { level: "basic", discipline: "pre", usable: ["onlyAsAnnounced"], effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "smallOrAlly" }] },
+      { level: "superior", discipline: "pre", effects: [{ kind: "cancelPlayed", types: ["reaction"], refund: true, byMinion: "smallOrAlly" }, { kind: "noMoreModifiers" }] },
     ],
   },
   {
-    // Arcane Appraiser [100080] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Arcane Appraiser.
     krcgId: 100080,
     name: "Arcane Appraiser",
-    cardType: "ally",
-    ally: { life: 1, strength: 0, bleed: 1 },
-    bloodCost: 0,
     unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    ally: { life: 1, strength: 0, bleed: 1, subtype: "ghoul" },
+    permanent: { where: "bearer", statics: { burnsRivalEquipment: true }, grantedAction: { do: "moveTorporGear", directed: true, stealth: 1 }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Argent Baton [100086] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique melee weapon. Strength+1, or a ranged strike burning 4 life from
+    // an opposing werewolf.
     krcgId: 100086,
     name: "Argent Baton",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, burnLifeStrike: { tag: "werewolf", life: 4 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Army of Apparitions [100092] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Usable by a locked vampire. [chi] Polling: +3 votes. [CHI] Burn 2 blood:
+    // the action of an ally or younger vampire at your minion fails.
     krcgId: 100092,
     name: "Army of Apparitions",
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["alsoByLockedMinion"],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "modifyVotes", amount: 3, notWhenAutoPassing: true }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "payBlood", amount: 2 }, { kind: "failActionAgainstYou", minionOnly: true }] },
     ],
   },
   {
-    // As the Crow [100102]
-    // Only usable after resolution of a successful action.
-    // A minion can play only one As the Crow each turn.
-    // [FLIGHT] Unlock this minion.
+    // [FLIGHT] After a successful action: unlock. One per minion each turn.
     krcgId: 100102,
     name: "As the Crow",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: ["afterResolutionByActor", "ifActionSucceeded"],
     oncePerTurnPerVampire: true,
+    usable: [],
     modes: [
-      { level: "basic", discipline: "flight", effects: [{ kind: "unlockActor" }] }
+      { level: "basic", discipline: "flight", usable: ["afterResolutionByActor", "ifActionSucceeded"], effects: [{ kind: "unlockActor" }] },
     ],
   },
   {
-    // Asanbonsam Ghoul [100103] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Ghoul. +1 intercept during directed actions; blocking one starts the
+    // combat at close range.
     krcgId: 100103,
     name: "Asanbonsam Ghoul",
     cardType: "ally",
     ally: { life: 3, strength: 2, bleed: 0 },
     bloodCost: 2,
+    permanent: { where: "bearer", statics: { conditional: [{ intercept: 1, actionDirected: true }], directedBlockStartsClose: true }, tags: ["ghoul"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Aversion [100118]
-    // [cel] Reduce a bleed against you by 1.
-    // [val] Burn X pool to reduce a bleed against you by 2X+1.
-    // [VAL] Only usable when a minion is bleeding you for 1 or more. Put this card on the acting minion. You still control this card. This minion gets -1 bleed when bleeding you.
+    // [cel] Reduce a bleed against you by 1. [val] Burn X pool: by 2X+1.
+    // [VAL] Put on the actor: -1 bleed against you; any minion may burn it.
     krcgId: 100118,
     name: "Aversion",
     cardType: "reaction",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { who: {}, stealth: 1 } },
     usable: [],
     modes: [
       { level: "basic", discipline: "cel", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "basic", discipline: "val", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "superior", discipline: "val", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: "val", effects: [{ kind: "modifyBleed", amount: -1, limited: false, perPoolX: true }] },
+      { level: "superior", discipline: "val", effects: [{ kind: "attachToActorAgainstMe", bleed: -1 }] },
     ],
   },
   {
-    // Awe [100119] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Polling step. Cost: X blood [LSJ 20030502: X may be zero].
+    // [pre] +X+1 votes. [PRE] +2X+1 votes.
     krcgId: 100119,
     name: "Awe",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "pre", effects: [{ kind: "modifyVotes", amount: 1, notWhenAutoPassing: true, perX: 1 }] },
+      { level: "superior", discipline: "pre", effects: [{ kind: "modifyVotes", amount: 1, notWhenAutoPassing: true, perX: 2 }] },
     ],
   },
   {
-    // Babble [100122]
-    // [dem] Give another ready minion +1 intercept.
-    // [DEM] Not usable by a blocking minion. Lock this vampire to unlock another ready minion.
+    // [dem] Another ready minion, attempting to block, gets +1 intercept.
+    // [DEM] Lock this vampire to unlock another ready minion.
     krcgId: 100122,
     name: "Babble",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "superior", discipline: "dem", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "failBlockAttempt" }] },
+      { level: "basic", discipline: "dem", effects: [{ kind: "boostOtherBlocker", amount: 1 }] },
+      { level: "superior", discipline: "dem", effects: [{ kind: "lockSelfUnlockOther" }] },
     ],
   },
   {
-    // Baleful Doll [100127] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // A bound vampire loses 3 blood when the bearer locks and burns the doll.
     krcgId: 100127,
     name: "Baleful Doll",
+    unique: true,
     cardType: "equipment",
     bloodCost: 1,
-    unique: true,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: {} },
     usable: [],
-    modes: [
-      { level: "basic", discipline: "nec", effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: "nec", effects: [] }],
   },
   {
-    // Banshee Ironwail [100133] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique melee weapon. Strength+2; aggravated on a Kiasyd. Bearer -1
+    // stealth. If the bearer blocks, the actor burns 1 blood or life.
     krcgId: 100133,
     name: "Banshee Ironwail",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { stealth: -1, blockActorBurn: 1 }, tags: ["weapon", "melee"] },
+    weapon: { damage: null, handBonus: 2, ranged: false, aggravated: false, aggravatedVsClans: ["Kiasyd"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Beretta 9mm [100152] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Gun. 1R; with a second Beretta, 2R with an optional maneuver each combat.
     krcgId: 100152,
     name: "Beretta 9mm",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "gun"] },
+    weapon: { damage: 1, ranged: true, aggravated: false, twin: { damage: 2 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Bima [100160] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Bima: takes a master Discipline card from your hand or burns (allies.ts).
     krcgId: 100160,
     name: "Bima",
+    requiresClan: ["Ministry"],
     cardType: "ally",
-    ally: { life: 2, strength: 2, bleed: 1 },
+    ally: { life: 2, strength: 2, bleed: 1, subtype: "ghoul" },
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
     // Bind the Night-Walker [100161] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100161,
     name: "Bind the Night-Walker",
+    requiresAttachedCount: { name: "Kerrie", min: 1 },
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
@@ -21467,50 +21474,48 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Black Gloves [100166] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique melee weapon. Strength+1 aggravated; the bearer takes 1 damage
+    // once each combat when it is used.
     krcgId: 100166,
     name: "Black Gloves",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: true, selfDamageOnStrike: { amount: 1, oncePerCombat: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Black Spiral Buddy [100170] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Werewolf. Aggravated hand damage, an additional strike (limited) once
+    // each combat, and 1 life back in your unlock phase below 3.
     krcgId: 100170,
     name: "Black Spiral Buddy",
     cardType: "ally",
     ally: { life: 3, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 4,
+    permanent: { where: "bearer", statics: { handStrikesAlwaysAggravated: true, additionalStrikeOnceEachCombat: true }, tags: ["werewolf"], unlockForced: [{ kind: "gainBelow", below: 3 }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "additionalStrike", count: 1, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Black Sunrise [100171]
-    // Only usable by a locked vampire.
-    // [qui] Only usable during an action directed at you (or a card you control). This vampire unlocks and attempts to block.
-    // [QUI] This vampire unlocks and attempts to block.
+    // Only usable by a locked vampire. [qui] Against an action directed at you:
+    // unlock and attempt to block. [QUI] Unlock and attempt to block.
     krcgId: 100171,
     name: "Black Sunrise",
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["byLockedMinion"],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "superior", discipline: "qui", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "qui", usable: ["actionDirectedAtYou"], effects: [{ kind: "unlockAndAttemptBlock" }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "unlockAndAttemptBlock" }] },
     ],
   },
   {
-    // Blanket of Night [100177]
-    // [obt] +1 stealth.
-    // [OBT] Only usable by a ready vampire other than the acting minion if a minion attempts to block. Lock this modifying vampire to have that attempt fail; the blocking minion cannot attempt to block this action again.
+    // [obt] +1 stealth. [OBT] A ready vampire other than the acting minion
+    // locks to fail a block attempt.
     krcgId: 100177,
     name: "Blanket of Night",
     cardType: "actionModifier",
@@ -21518,21 +21523,21 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "superior", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "failBlockAttempt" }] },
+      { level: "superior", discipline: "obt", usable: ["byOtherUnlockedVampire"], effects: [{ kind: "interposeOnBlocker", combat: false, leaveBlockerUnlocked: true }] },
     ],
   },
   {
-    // Blood Shield [100209] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique. Prevent 1 damage from the opposing strike each round; a hand
+    // striker of capacity 6 or less then burns 2 blood.
     krcgId: 100209,
     name: "Blood Shield",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [], preventSelfEachCombat: { amount: 1, opposingStrikeOnly: true, perRound: true, handStrikeBurn: { maxCapacity: 6, blood: 2 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Bloodstone [100223] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -21546,27 +21551,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Bloodstorm of Chorazin [100224] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Bloodstorm of Chorazin.
     krcgId: 100224,
     name: "Bloodstorm of Chorazin",
     cardType: "reaction",
     bloodCost: 0,
+    requiresClan: ["Baali"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [{ kind: "damageActorAndRetainers", amount: 1 }, { kind: "endAction", byBlockerOfAllyOrYounger: true, lockSelf: true }] },
     ],
   },
   {
-    // Bomb [100233] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Weapon. 5R; the bearer takes 5 damage as well. Ⓓ burn a location.
+    // Burn after use.
     krcgId: 100233,
     name: "Bomb",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon"], grantedAction: { do: "burnPermanent", what: "location", directed: true } },
+    weapon: { damage: 5, ranged: true, aggravated: false, burnAfterUse: true, selfDamageOnStrike: { amount: 5 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Book of Going Forth by Night [100239]
@@ -21590,40 +21597,46 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Breath of the Dragon [100250] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [vic] Strike: 1R aggravated damage; at close range this vampire also
+    // takes 1 environmental aggravated damage. [VIC] 2 and 2.
     krcgId: 100250,
     name: "Breath of the Dragon",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "vic", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: true, riders: { selfDamage: { amount: 1, aggravated: true, closeRangeOnly: true } } }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: true, riders: { selfDamage: { amount: 2, aggravated: true, closeRangeOnly: true } } }] },
     ],
   },
   {
-    // Brick by Brick [100252] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [tha] Maneuver. [vis] Strike: 2R damage, with 1 optional maneuver.
+    // [VIS] Before range. Set the range for this round.
     krcgId: 100252,
     name: "Brick by Brick",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "tha", effects: [{ kind: "maneuver" }] },
+      { level: "basic", discipline: "vis", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, riders: { maneuver: 1 } }] },
+      { level: "superior", discipline: "vis", variant: "close", effects: [{ kind: "setRoundRange", range: "close" }] },
+      { level: "superior", discipline: "vis", variant: "long", effects: [{ kind: "setRoundRange", range: "long" }] },
     ],
   },
   {
-    // Brigitte Gebauer [100254] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Brigitte Gebauer.
     krcgId: 100254,
     name: "Brigitte Gebauer",
     cardType: "ally",
-    ally: { life: 3, strength: 1, bleed: 2 },
     bloodCost: 0,
     poolCost: 3,
     unique: true,
+    ally: { life: 3, strength: 1, bleed: 2, subtype: "wraith" },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { lockForBleed: { amount: 1, lifeIfBlocked: 1 } }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -21638,16 +21651,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Bundi [100267] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Melee weapon. Hand strike at +1 damage, also a melee weapon strike.
+    // The bearer prevents 1 damage from each melee weapon strike against them.
     krcgId: 100267,
     name: "Bundi",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: { preventMeleeStrike: 1 }, tags: ["weapon", "melee"] },
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, countsAsHandStrike: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Business Pressure [100274] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -21661,39 +21675,43 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Caiaphas Smith [100276] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Ranged strike and a maneuver; cannot bleed; blockers burn; leaves for the
+    // predator if left unlocked.
     krcgId: 100276,
     name: "Caiaphas Smith",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    ally: { life: 2, strength: 1, bleed: 0, subtype: "mortal", strike: { damage: 1, ranged: true } },
+    permanent: { where: "bearer", statics: { maneuverPerCombat: 1, cannotBleed: true }, tags: ["mortal"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Call of the Hungry Dead [100279] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Only usable if a minion attempts to block. [nec] The blocker gets -1
+    // intercept. [NEC] Burn 1 blood to fail that attempt [ANK 20210226].
     krcgId: 100279,
     name: "Call of the Hungry Dead",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "modifyBlockerIntercept", amount: -1 }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "failBlockAttempt", bloodCost: 1 }] },
     ],
   },
   {
-    // Call the Lamprey [100281] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [obt] Strike: steal 1 blood from the opposing ally (allies only).
+    // [OBT] Strike: steal 1 blood from the opposing minion.
     krcgId: 100281,
     name: "Call the Lamprey",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "obt", usable: ["onlyAgainstAlly"], effects: [{ kind: "strikeStealBlood", amount: 1, ranged: false }] },
+      { level: "superior", discipline: "obt", effects: [{ kind: "strikeStealBlood", amount: 1, ranged: false }] },
     ],
   },
   {
@@ -21709,26 +21727,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Camarilla Vitae Slave [100286] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Camarilla Vitae Slave: +1 capacity and a master-phase Discipline level
+    //     // (allies.ts).
     krcgId: 100286,
     name: "Camarilla Vitae Slave",
+    requiresClan: ["Lasombra"],
     cardType: "retainer",
     bloodCost: 2,
+    permanent: { where: "bearer", statics: { capacityBonus: 1 }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
-    // Camera Phone [100287] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Electronic. The bearer may bleed at +1 bleed as a Ⓓ action; no other
+    // equipment can increase that bleed.
     krcgId: 100287,
     name: "Camera Phone",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["electronic"], bleedGrant: { who: { scope: "bearer" }, bonus: 1, noEquipmentBleed: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Canopic Jar [100291] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -21745,6 +21766,9 @@ export const cardSpecs: CardSpec[] = [
     // Car Bomb [100293] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100293,
     name: "Car Bomb",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
+    requiresReady: true,
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
@@ -21756,6 +21780,8 @@ export const cardSpecs: CardSpec[] = [
     // Cardinal Sin: Failure of Mission [100295] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100295,
     name: "Cardinal Sin: Failure of Mission",
+    requiresTitle: ["archbishop", "cardinal", "regent"],
+    requiresReady: true,
     cardType: "reaction",
     bloodCost: 2,
     usable: [],
@@ -21767,6 +21793,8 @@ export const cardSpecs: CardSpec[] = [
     // Cardinal Sin: Insubordination [100296] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100296,
     name: "Cardinal Sin: Insubordination",
+    requiresTitle: ["archbishop", "priscus", "cardinal", "regent"],
+    requiresReady: true,
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
@@ -21794,29 +21822,29 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Catacombs [100306] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Location, unique. Rescuing: +1 stealth and 1 less blood.
     krcgId: 100306,
     name: "Catacombs",
+    unique: true,
     cardType: "equipment",
     bloodCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { conditional: [{ stealth: 1, actionKinds: ["rescue"] }], rescueDiscount: { amount: 1 } }, tags: ["location", "notEquipment"], notEquipment: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Chalice of Kinship [100319] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique. The priscus, cardinal or regent bearer can give each other ready
+    // Sabbat vampire you control 1 blood as a +1 stealth action.
     krcgId: 100319,
     name: "Chalice of Kinship",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [], grantedAction: { do: "shareBlood", amount: 1, stealth: 1, targetSect: "sabbat", bearer: { titles: ["priscus", "cardinal", "regent"] } } },
+    requiresTitle: ["priscus", "cardinal", "regent"],
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Changeling: the bleed restriction belongs only to inferior Vicissitude.
@@ -21854,9 +21882,8 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Chiropteran Marauder [100344]
-    // [vic] Maneuver.
-    // [VIC] Burn 1 blood to make the damage from this vampire's hand strikes aggravated this round.
+    // [vic] Maneuver. [VIC] Burn 1 blood to make the damage from hand
+    // strikes aggravated this round.
     krcgId: 100344,
     name: "Chiropteran Marauder",
     cardType: "combat",
@@ -21864,22 +21891,23 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "vic", effects: [{ kind: "maneuver" }] },
-      { level: "superior", discipline: "vic", effects: [{ kind: "handStrikesAggravatedCombat" }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "handStrikesAggravated", bloodCost: 1 }] },
     ],
   },
   {
-    // Circle [100349] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Requires flight. Press. If another round of combat occurs, this minion
+    // gets an optional maneuver during that round.
     krcgId: 100349,
     name: "Circle",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "flight", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "flight", effects: [{ kind: "press", continueOnly: false }, { kind: "maneuverNextRound" }] },
     ],
   },
   {
-    // Circumspect Revelation [100350] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Only usable when a Sabbat vampire attempts to block: the attempt fails.
     krcgId: 100350,
     name: "Circumspect Revelation",
     requiresBlackHand: true,
@@ -21888,7 +21916,7 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "failBlockAttempt", blocker: { kind: "vampire", sect: "sabbat" } }] },
     ],
   },
   {
@@ -21914,86 +21942,94 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Coagulate Blood [100368] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [qui] Strike: 1R damage, +1 against an ally. [QUI] 2R.
     krcgId: 100368,
     name: "Coagulate Blood",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: false, vsAllyBonus: 1 }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, vsAllyBonus: 1 }] },
     ],
   },
   {
-    // Cobra Fangs [100370] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [ser] Hand strike; an ally damaged by it is burned after the action.
+    // [SER] And a damaged vampire goes to torpor in their next unlock phase.
     krcgId: 100370,
     name: "Cobra Fangs",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "strikeHandBonus", bonus: 0, onDamage: { burnAlly: true } }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "strikeHandBonus", bonus: 0, onDamage: { burnAlly: true, torporVampire: true } }] },
     ],
   },
   {
-    // Codex of the Damned [100373] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Codex of the Damned: superior Blood Sorcery, and diablerie feeds the
+    //     // others (equipment.ts).
     krcgId: 100373,
     name: "Codex of the Damned",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { disciplineRaise: "tha" }, tags: ["equipment"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Cold Aura [100376] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Before range. [nec] Set the range for this round to long. [NEC] As
+    // above, with 1 optional press, only usable to end combat.
     krcgId: 100376,
     name: "Cold Aura",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "setRoundRange", range: "long" }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "setRoundRange", range: "long" }, { kind: "endOnlyPressCredit" }] },
     ],
   },
   {
-    // Collapse the Arches [100377]
-    // [tha] Strike: 2R damage, with an optional press.
-    // [vis] Strike: 4R damage.
-    // [VIS] Only usable before range is determined. Opposing minion takes 1R damage each round of combat during the press step.
+    // Blocker of a directed action, long range. [tha] Strike: 2R damage with an
+    // optional press. [vis] 4R, undodgeable. [VIS] As [vis], with first strike.
     krcgId: 100377,
     name: "Collapse the Arches",
     cardType: "combat",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAtLongRange", "onlyBlockerOfDirected"],
     modes: [
-      { level: "basic", discipline: "tha", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false }, { kind: "press", continueOnly: false }] },
-      { level: "basic", discipline: "vis", effects: [{ kind: "strikeDamage", amount: 4, ranged: true, aggravated: false }] },
-      { level: "superior", discipline: "vis", effects: [{ kind: "strikeDamage", amount: 4, ranged: true, aggravated: false }, { kind: "roundDamage", amount: 1, targets: "opposing", ranged: true, when: "strikeResolution" }] },
+      { level: "basic", discipline: "tha", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, riders: { press: 1 } }] },
+      { level: "basic", discipline: "vis", effects: [{ kind: "strikeDamage", amount: 4, ranged: true, aggravated: false, undodgeable: true }] },
+      { level: "superior", discipline: "vis", effects: [{ kind: "strikeDamage", amount: 4, ranged: true, aggravated: false, undodgeable: true, firstStrike: true }] },
     ],
   },
   {
-    // Coma [100378] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [dem] Strike: send the opposing vampire to torpor. [DEM] As above, and
+    // they do not unlock as normal during their next unlock phase.
     krcgId: 100378,
     name: "Coma",
     cardType: "combat",
     bloodCost: 3,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "dem", effects: [{ kind: "strikeIncapacitate", target: "vampire" }] },
+      { level: "superior", discipline: "dem", effects: [{ kind: "strikeIncapacitate", target: "vampire", noUnlockNext: true }] },
     ],
   },
   {
-    // Command [100380] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [dom] Only usable when an ally attempts to block: it fails; lock the ally.
+    // [DOM] As above, and put this card on the ally: it does not unlock as
+    // normal; burn this card during its next unlock phase.
     krcgId: 100380,
     name: "Command",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "dom", effects: [{ kind: "failBlockAttempt", blocker: { kind: "ally" }, lockBlocker: true }] },
+      { level: "superior", discipline: "dom", effects: [{ kind: "failBlockAttempt", blocker: { kind: "ally" }, lockBlocker: true, holdBlockerLocked: true }] },
     ],
   },
   {
@@ -22009,17 +22045,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Concoction of Vitality [100394] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Burn it as you announce: no vampire may block, and no Discipline cards
+    // until the action is complete.
     krcgId: 100394,
     name: "Concoction of Vitality",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, equipmentAbilities: { announceUnblockable: { blood: 0, who: "vampires", noDisciplines: true } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Confusion [100405]
@@ -22060,14 +22096,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Corpse Balloon [100427] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Corpse Balloon.
     krcgId: 100427,
     name: "Corpse Balloon",
     cardType: "retainer",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { directedBlockManeuver: true }, tags: ["ghoul"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", retainerLife: 1, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "maneuver" }] }
+      { level: "basic", discipline: "vic", retainerLife: 1, effects: [] },
+      { level: "superior", discipline: "vic", retainerLife: 1, statics: { interceptDirected: 1 }, effects: [] },
     ],
   },
   {
@@ -22082,43 +22120,48 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Council of Seraphim [100433] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // A Sabbat vampire attempting to block: that attempt fails (no lock).
+    // Otherwise the blocking minion gets -1 intercept.
     krcgId: 100433,
     name: "Council of Seraphim",
     requiresSeraph: true,
     requiresVampire: true,
+    burnOption: true,
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, variant: "fail", effects: [{ kind: "failBlockAttempt", blocker: { kind: "vampire", sect: "sabbat" } }] },
+      { level: "basic", discipline: null, variant: "weaken", effects: [{ kind: "modifyBlockerIntercept", amount: -1, blocker: { notSect: "sabbat" } }] },
     ],
   },
   {
-    // Covincraft [100437] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Reduce a bleed against you by 1. / Only usable during a referendum:
+    // this Kiasyd gains 4 votes.
     krcgId: 100437,
     name: "Covincraft",
     cardType: "reaction",
     bloodCost: 0,
+    requiresClan: ["Kiasyd"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, variant: "bleed", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: null, variant: "votes", effects: [{ kind: "modifyVotes", amount: 4, notWhenAutoPassing: true }] },
     ],
   },
   {
-    // Crawling Chamber [100439]
-    // [tha] Maneuver, only usable to go to long range.
-    // [vis] Maneuver or press.
-    // [VIS] Only usable before range is determined. Opposing minion takes 1R damage each round of combat during the press step.
+    // [tha] Maneuver to long range only. [vis] Maneuver or press. [VIS] Before
+    // range: 1R damage to the opposing minion each press step. One each combat.
     krcgId: 100439,
     name: "Crawling Chamber",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "tha", usable: ["onlyAtLongRange"], effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "vis", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] },
-      { level: "superior", discipline: "vis", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }, { kind: "roundDamage", amount: 1, targets: "opposing", ranged: true, when: "strikeResolution" }] },
+      { level: "basic", discipline: "tha", effects: [{ kind: "maneuver", onlyToLong: true }] },
+      { level: "basic", discipline: "vis", variant: "maneuver", effects: [{ kind: "maneuver" }] },
+      { level: "basic", discipline: "vis", variant: "press", effects: [{ kind: "press", continueOnly: false }] },
+      { level: "superior", discipline: "vis", usable: ["oncePerCombatAtSuperior"], effects: [{ kind: "pressStepDamage", amount: 1, combat: true }] },
     ],
   },
   {
@@ -22136,6 +22179,8 @@ export const cardSpecs: CardSpec[] = [
     // CrimethInc. [100446] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100446,
     name: "CrimethInc.",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
@@ -22146,73 +22191,83 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Crimson Sentinel [100448] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique melee weapon. Strength+1. Inflicted damage earns a soul counter at
+    // the end of the round: +1 damage each. Counters go if it changes hands.
     krcgId: 100448,
     name: "The Crimson Sentinel",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, soulCounters: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Crocodile's Tongue [100450]
+    // Crocodile's Tongue.
     krcgId: 100450,
     name: "Crocodile's Tongue",
     cardType: "actionModifier",
     bloodCost: 0,
+    payToCancel: { pool: 0, who: "blocker", minionBlood: { amount: 1, superiorExtra: 1 } },
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "failBlockAttempt", blocker: { allyOrYounger: true }, barController: true }] },
+      { level: "superior", discipline: "aus", effects: [{ kind: "failBlockAttempt", blocker: { allyOrYounger: true }, barController: true }] },
     ],
   },
   {
-    // D'habi Revenant [100484] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Ghoul, 2 life. This Baali gets +1 bleed.
     krcgId: 100484,
     name: "D'habi Revenant",
     cardType: "retainer",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { bleed: 1 }, tags: ["ghoul"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 2, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: null, retainerLife: 2, effects: [] },
     ],
   },
   {
-    // Dagger [100487] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Strength+1, or a ranged strength strike that sets it aside; burns if any of
+    // its damage is prevented; a second Dagger may join it.
     krcgId: 100487,
     name: "Dagger",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, aggravatedVsClans: ["Kiasyd"], altStrike: { damage: null, ranged: true, asideUntilActionEnd: true }, burnIfPrevented: "any" },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Dagon's Call [100488] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // One each combat. [qui] Strike: hand strike; if made at close range the
+    // opposing minion takes 1 unpreventable damage each press step. [QUI] +1.
     krcgId: 100488,
     name: "Dagon's Call",
     cardType: "combat",
     bloodCost: 1,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "press", continueOnly: false }, { kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "strikeHandBonus", bonus: 0 }, { kind: "pressStepDamage", amount: 1, ifCloseStrikeThisRound: true, combat: true }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "strikeHandBonus", bonus: 1 }, { kind: "pressStepDamage", amount: 1, ifCloseStrikeThisRound: true, combat: true }] },
     ],
   },
   {
-    // Darkling Trickery [100496] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Darkling Trickery.
     krcgId: 100496,
     name: "Darkling Trickery",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] },
-      { level: "basic", discipline: "obt", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "obt", effects: [{ kind: "press", continueOnly: false, endOnly: true }] },
+      { level: "basic", discipline: "myt", variant: "maneuver", effects: [{ kind: "maneuver" }] },
+      { level: "basic", discipline: "myt", variant: "press", effects: [{ kind: "press", continueOnly: false }] },
+      { level: "superior", discipline: "myt", effects: [{ kind: "darklingRedirect" }] },
     ],
   },
   {
@@ -22227,58 +22282,54 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Darksight [100498] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [obt] +1 intercept. [OBT] And if this vampire blocks, put on the actor:
+    // -1 stealth when bleeding you. Any minion can burn it.
     krcgId: 100498,
     name: "Darksight",
     cardType: "reaction",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { who: {}, stealth: 1 } },
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "obt",
-        effects: [
-          { kind: "modifyIntercept", amount: 1 },
-          { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Darksight"] },
-        ],
-      },
+      { level: "basic", discipline: "obt", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "obt", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "attachToActorAgainstMe", stealth: -1, onBlock: true }] },
     ],
   },
   {
-    // Dartmoor, England [100499] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location. +1 stealth on actions requiring Animalism or Protean.
     krcgId: 100499,
     name: "Dartmoor, England",
+    unique: true,
     cardType: "equipment",
     bloodCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { conditional: [{ stealth: 1, actionRequiresDiscipline: ["ani", "pro"] }] }, tags: ["location", "notEquipment"], notEquipment: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Dauntain Black Magician [100500] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Changeling. Moves a master discipline card to your vampire, or burns itself
+    // and a Tremere antitribu of your predator.
     krcgId: 100500,
     name: "Dauntain Black Magician",
     cardType: "ally",
     ally: { life: 4, strength: 3, bleed: 0 },
     bloodCost: 0,
     poolCost: 3,
+    permanent: { where: "bearer", statics: {}, tags: ["changeling"], grantedAction: { do: "moveDiscipline", directed: true }, grantedActions: [{ do: "burnSelfAndBurnMinion", scope: "predator", targetClan: "Tremere antitribu", directed: true }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Day Operation [100502]
+    // [for] As announced: vampires cannot block; the actor goes to torpor
+    // afterwards. [FOR] Also usable during a block attempt.
     krcgId: 100502,
     name: "Day Operation",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "for", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "for", usable: ["onlyAsAnnounced"], effects: [{ kind: "blockRestriction", who: "vampires" }, { kind: "actorTorporAfterAction" }] },
+      { level: "superior", discipline: "for", effects: [{ kind: "blockRestriction", who: "vampires" }, { kind: "actorTorporAfterAction" }] },
     ],
   },
   {
@@ -22294,41 +22345,49 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Deadliest Sin [100505] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Against a diablerie: +2 intercept, and +2 strength in the combat if
+    // the block succeeds.
     krcgId: 100505,
     name: "The Deadliest Sin",
+    requiresVampire: true,
+    requiresReady: true,
     cardType: "reaction",
     bloodCost: 0,
+    requiresActing: { diablerie: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 2 }, { kind: "blockerCombatRider", strength: 2 }] },
     ],
   },
   {
-    // Death of the Drum [100508] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Long range only. [cel] Strike: 1R damage. [mel] Strike: 2R damage, only
+    // preventable by cards requiring [for] or [vis]. [MEL] The damage is aggravated.
     krcgId: 100508,
     name: "Death of the Drum",
     cardType: "combat",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAtLongRange"],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "cel", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: false }] },
+      { level: "basic", discipline: "mel", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, riders: { preventOnlyBy: ["for", "vis"] } }] },
+      { level: "superior", discipline: "mel", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: true, riders: { preventOnlyBy: ["for", "vis"] } }] },
     ],
   },
   {
-    // Deed the Heart's Desire [100513] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // As announced. [qui] A chosen younger vampire cannot block. [QUI] As
+    // above, and cannot play reaction cards this action.
     krcgId: 100513,
     name: "Deed the Heart's Desire",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "younger" }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "younger" }, { kind: "noReactionsFromChosen" }] },
     ],
   },
   {
-    // Detect Authority [100532] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Detect Authority (reactions.ts).
     krcgId: 100532,
     name: "Detect Authority",
     cardType: "reaction",
@@ -22336,9 +22395,9 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["anarch"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "ani", effects: [{ kind: "failUnlessActorBurns", amount: 2, mine: true }] },
       { level: "basic", discipline: "ser", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "tha", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -2, limited: false }] },
     ],
   },
   {
@@ -22365,14 +22424,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Divine Image [100565] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Divine Image.
     krcgId: 100565,
     name: "Divine Image",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "prevent", base: 1, perBloodX: false }, { kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "ownStealth", amount: -1 }, { kind: "actingEveryCombat", strength: 1, prevent: 1 }] },
+      { level: "superior", discipline: "ser", usable: ["onlyDuringBleed"], effects: [{ kind: "ownStealth", amount: -1 }, { kind: "actingEveryCombat", strength: 1, prevent: 1 }, { kind: "modifyBleed", amount: 1, limited: false }] },
     ],
   },
   {
@@ -22394,27 +22454,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Draeven Softfoot [100579] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Draeven Softfoot.
     krcgId: 100579,
     name: "Draeven Softfoot",
-    cardType: "ally",
-    ally: { life: 1, strength: 1, bleed: 0 },
-    bloodCost: 0,
     unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    ally: { life: 1, strength: 1, bleed: 0 },
+    permanent: { where: "bearer", statics: { barsDisciplinePlay: "chi" }, allyAbilities: { lockToPreventForClan: { amount: 1, clan: "Kiasyd" } }, tags: ["changeling"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Duma Rafiki [100593] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Duma Rafiki: 1 damage or a burnt weapon at close range (allies.ts).
     krcgId: 100593,
     name: "Duma Rafiki",
+    requiresClan: ["Akunanse"],
     cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: { combatRoundDamage: { amount: 1, ranged: false } }, tags: ["animal"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 2, effects: [] }
+      { level: "basic", discipline: null, retainerLife: 2, effects: [] },
     ],
   },
   {
@@ -22431,74 +22494,80 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ears of the Hare [100599] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [pro] Burn 1 blood to get +1 intercept. [spi] +1. [SPI] +2.
     krcgId: 100599,
     name: "Ears of the Hare",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "spi", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "pro", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "pro", variant: "pro", effects: [{ kind: "payBlood", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "spi", variant: "spi", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "spi", effects: [{ kind: "modifyIntercept", amount: 2 }] },
     ],
   },
   {
-    // Eccentric Billionaire [100607] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Eccentric Billionaire.
     krcgId: 100607,
     name: "Eccentric Billionaire",
     cardType: "ally",
-    ally: { life: 1, strength: 0, bleed: 2 },
     bloodCost: 0,
     poolCost: 3,
+    ally: { life: 1, strength: 0, bleed: 2, subtype: "mortal" },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { lockToDiscount: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Ecstasy [100610] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [ser] Reduce a bleed against you by 1. [SER] And if it resolves for 0
+    // or less, the actor burns 1 blood or life.
     krcgId: 100610,
     name: "Ecstasy",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "modifyBleed", amount: -1, limited: false }, { kind: "actorBurnsIfBleedZero" }] },
     ],
   },
   {
-    // Elixir of Distillation [100627] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Elixir of Distillation: one drink of blood and capacity, then gone.
     krcgId: 100627,
     name: "Elixir of Distillation",
+    requiresSect: ["anarch"],
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["equipment", "weapon", "ranged"] },
+    weapon: { damage: 0, ranged: true, aggravated: false, drainStrike: true, burnAfterUse: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Empowering the Puppet King [100639] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Bleed only, by a ready vampire other than the actor. [dom] Unlocked: the
+    // actor gets +1 bleed (limited). [DOM] Even if locked.
     krcgId: 100639,
     name: "Empowering the Puppet King",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyDuringBleed"],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: "dom", usable: ["byOtherUnlockedVampire"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "superior", discipline: "dom", usable: ["byOtherVampire"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
     ],
   },
   {
-    // Enchanted Marionette [100641] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique. +1 bleed and +1 stealth during bleed actions.
     krcgId: 100641,
     name: "Enchanted Marionette",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 3,
+    permanent: { where: "bearer", statics: { conditional: [{ bleed: 1, stealth: 1, actionKinds: ["bleed"] }] }, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Enkil Cog [100645]
@@ -22522,14 +22591,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ensemble [100649] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Bleed only. +X bleed (limited), X the ready unlocked Daughters of
+    // Cacophony you control. Lock them all.
     krcgId: 100649,
     name: "Ensemble",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyDuringBleed"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true, perReadyUnlockedClan: "Daughter of Cacophony" }] },
     ],
   },
   {
@@ -22546,41 +22616,44 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Erebus Mask [100657] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique. The bearer gets +1 stealth.
     krcgId: 100657,
     name: "Erebus Mask",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { stealth: 1 }, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Eruption of Vitae [100659] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Long range, not the first round. [qui] 2R aggravated. [QUI] And burn X
+    // blood and discard X at random for X more normal damage.
     krcgId: 100659,
     name: "Eruption of Vitae",
     cardType: "combat",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAtLongRange", "onlyAfterFirstRound"],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: true }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: true, burnDiscardX: true }] },
     ],
   },
   {
-    // Escaped Mental Patient [100661] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Aggravated hand strike that costs his life; may rush.
     krcgId: 100661,
     name: "Escaped Mental Patient",
+    requiresClan: ["Malkavian antitribu"],
     cardType: "ally",
-    ally: { life: 1, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 2,
+    ally: { life: 1, strength: 1, bleed: 0, subtype: "mortal" },
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: true, countsAsHandStrike: true },
+    rush: { targets: "minion" },
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Only at long range: unpreventable 1R/2R damage.
@@ -22660,34 +22733,33 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Eyes of the Beast [100683]
-    // [pro] +1 intercept, and put this card on this vampire. This vampire gets -1 stealth.
-    // [PRO] As above, with 1 optional maneuver during the first round of combat if this vampire blocks.
+    // Eyes of the Beast: a keener eye and a louder step (reactions.ts).
     krcgId: 100683,
     name: "Eyes of the Beast",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "superior", discipline: "pro", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "press", continueOnly: false }] },
+      { level: "basic", discipline: "pro", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "attachToReactor", statics: { stealth: -1 } }] },
+      { level: "superior", discipline: "pro", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "attachToReactor", statics: { stealth: -1 } }, { kind: "blockerCombatRider", maneuver: 1 }] },
     ],
   },
   {
-    // Eyes of the Dead [100684] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Against a diablerie on one of your vampires. [nec] +1 intercept.
+    // [NEC] +2 intercept.
     krcgId: 100684,
     name: "Eyes of the Dead",
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["diablerieAgainstYou"],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "modifyIntercept", amount: 2 }] },
     ],
   },
   {
-    // Eyes of the Night [100685]
-    // [obt] +1 intercept.
-    // [OBT] As above, with 1 optional maneuver or press during the resulting combat if this vampire blocks.
+    // [obt] +1 intercept. [OBT] As above, with 1 optional maneuver or press
+    // if this vampire blocks.
     krcgId: 100685,
     name: "Eyes of the Night",
     cardType: "reaction",
@@ -22695,57 +22767,60 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "obt", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "superior", discipline: "obt", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "press", continueOnly: false }] },
+      { level: "superior", discipline: "obt", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "blockerCombatRider", maneuverOrPress: 1 }] },
     ],
   },
   {
-    // Faerie Wards [100690] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Against an ally or younger vampire acting at you. [aus] +2 intercept.
+    // [myt] The action fails; lock. [MYT] And the actor skips its next unlock.
     krcgId: 100690,
     name: "Faerie Wards",
     cardType: "reaction",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", variant: "aus", effects: [{ kind: "onlyAgainstSmallDirectedAtYou" }, { kind: "modifyIntercept", amount: 2 }] },
+      { level: "basic", discipline: "myt", variant: "myt", effects: [{ kind: "failActionAgainstYou", lockSelf: true }] },
+      { level: "superior", discipline: "myt", effects: [{ kind: "failActionAgainstYou", lockSelf: true, actingSkipsUnlock: true }] },
     ],
   },
   {
-    // Falcon's Eye [100694]
-    // [ani] This vampire burns 1 blood to get +1 intercept.
-    // [spi] +1 intercept.
-    // [SPI] This reacting vampire attempts to block the current action, ignoring the normal prey, predator or taunt restrictions.
+    // [ani] Burn 1 blood to get +1 intercept. [spi] +1. [SPI] Attempt to block,
+    // ignoring the prey/predator/target restrictions.
     krcgId: 100694,
     name: "Falcon's Eye",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "spi", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "superior", discipline: "spi", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "ani", variant: "ani", effects: [{ kind: "payBlood", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "spi", variant: "spi", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "spi", effects: [{ kind: "unlockAndAttemptBlock", withoutUnlock: true, ignoreRestrictions: true }] },
     ],
   },
   {
-    // False Resonance [100697] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // False Resonance.
     krcgId: 100697,
     name: "False Resonance",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "cancelPlayed", types: ["reaction"], disciplines: ["aus", "dem"], refund: true }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "grantCancelReaction", disciplines: ["aus", "dem"], bloodCost: 1 }] },
     ],
   },
   {
-    // Far Fatuus [100702] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [chi] Strike: 2R damage, long range only. [CHI] As above, and prevent
+    // all damage from the opponent's strikes for the rest of this round.
     krcgId: 100702,
     name: "Far Fatuus",
     cardType: "combat",
     bloodCost: 2,
-    usable: [],
+    usable: ["onlyAtLongRange"],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false }, { kind: "preventAllThisRound", bloodCost: 0 }] },
     ],
   },
   {
@@ -22773,15 +22848,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Fear of the Void Below [100711] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Once each combat. [obf] Maneuver. [dai] Before range: rounds default to
+    // long, with a press to end each. [DAI] And a random discard each round.
     krcgId: 100711,
     name: "Fear of the Void Below",
     cardType: "combat",
     bloodCost: 1,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "obf", effects: [{ kind: "maneuver" }] },
+      { level: "basic", discipline: "dai", usable: ["onlyBeforeRange"], effects: [{ kind: "longRangeCombat" }] },
+      { level: "superior", discipline: "dai", usable: ["onlyBeforeRange"], effects: [{ kind: "longRangeCombat", opposingDiscardsEachRound: 1 }] },
     ],
   },
   {
@@ -22799,67 +22877,59 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Flak Jacket [100739] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // The bearer may prevent 1 damage each combat.
     krcgId: 100739,
     name: "Flak Jacket",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [], retainerAbilities: { preventPerCombat: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Flames of the Netherworld [100741]
-    // [tha] Only usable at long range. Burn 1 blood to strike: 1R aggravated damage.
-    // [dai] Strike: 1 aggravated damage.
-    // [DAI] Strike: 1R aggravated damage.
+    // [tha] Long range only. Burn 1 blood to strike: 1R aggravated.
+    // [dai] Strike: 1 aggravated damage. [DAI] Strike: 1R aggravated damage.
     krcgId: 100741,
     name: "Flames of the Netherworld",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "tha", usable: ["onlyAtLongRange"], effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: true }] },
+      { level: "basic", discipline: "tha", usable: ["onlyAtLongRange"], effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: true, bloodCost: 1 }] },
       { level: "basic", discipline: "dai", effects: [{ kind: "strikeDamage", amount: 1, ranged: false, aggravated: true }] },
       { level: "superior", discipline: "dai", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: true }] },
     ],
   },
   {
-    // Flash Grenade [100745] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Weapon. Strike: combat ends (ranged). The opposing vampire, and at close
+    // range a vampire bearer, is locked and misses an unlock. Burn after use.
     krcgId: 100745,
     name: "Flash Grenade",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon"] },
+    weapon: { damage: 0, ranged: true, aggravated: false, combatEndsStrike: true, flash: true, burnAfterUse: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Fleshcraft [100750] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [vic] Strike: 1 damage and put this card on the foe: -1 stealth.
+    // [VIC] -2 stealth. The attached minion can burn it as a +1 stealth action.
     krcgId: 100750,
     name: "Fleshcraft",
     cardType: "combat",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { who: { bearerOnly: true }, stealth: 1 } },
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "vic",
-        effects: [
-          { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Fleshcraft"] },
-        ],
-      },
+      { level: "basic", discipline: "vic", effects: [{ kind: "strikeAttachToVictim", damage: 1, statics: { stealth: -1 } }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "strikeAttachToVictim", damage: 1, statics: { stealth: -2 } }] },
     ],
   },
   {
-    // Flow Within the Mountain [100751]
-    // [tha] Press.
-    // [vis] Strike: combat ends.
-    // [VIS] Strike: combat ends. If this vampire was blocked while performing an action, the action continues as if unblocked.
+    // [tha] Press. [vis] Strike: combat ends. [VIS] Strike: combat ends; if
+    // blocked while performing an action, the action continues as if unblocked.
     krcgId: 100751,
     name: "Flow Within the Mountain",
     cardType: "combat",
@@ -22868,31 +22938,34 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "tha", effects: [{ kind: "press", continueOnly: false }] },
       { level: "basic", discipline: "vis", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "superior", discipline: "vis", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }, { kind: "continueAsUnblocked", bloodCost: 1 }] },
+      { level: "superior", discipline: "vis", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }, { kind: "afterCombatEnds", continueAction: { bloodCost: 0, stealth: 0 } }] },
     ],
   },
   {
-    // Foldable Machine Gun [100754] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Gun. 1R with 1 optional maneuver each combat, not in the first round.
+    // 1 optional additional strike (limited) each round, only with this gun.
     krcgId: 100754,
     name: "Foldable Machine Gun",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "gun"] },
+    weapon: { damage: 1, ranged: true, aggravated: false, maneuverPerCombat: true, maneuverNotFirstRound: true, additionalStrikeSelf: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "additionalStrike", count: 1, limited: true }, { kind: "maneuver" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Folderol [100755] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [aus] Burn 1 blood to reduce a bleed against you by 1. [myt] Reduce by 1.
+    // [MYT] Reduce a bleed against any Methuselah by 1.
     krcgId: 100755,
     name: "Folderol",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", variant: "aus", usable: ["bleedTargetsYou"], effects: [{ kind: "payBlood", amount: 1 }, { kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: "myt", variant: "myt", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "superior", discipline: "myt", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
     ],
   },
   {
@@ -22920,15 +22993,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Forced March [100761] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // One per vampire each turn. [cel][for] After a successful action: unlock.
+    // [CEL][FOR] +1 stealth; after a successful resolution, burn 1 to unlock.
     krcgId: 100761,
     name: "Forced March",
     cardType: "actionModifier",
     bloodCost: 0,
+    oncePerTurnPerVampire: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: { all: ["cel", "for"] }, usable: ["afterResolutionByActor", "ifActionSucceeded"], effects: [{ kind: "unlockActor" }] },
+      { level: "superior", discipline: { all: ["cel", "for"] }, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "unlockAfterResolution", blood: 1, target: "self", ifSuccessful: true }] },
     ],
   },
   {
@@ -22978,65 +23053,69 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Friend of Mine [100792] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Anarch. [for] Reduce a bleed against you by 2. [nec] +1 intercept. [obt]
+    // After a successful bleed on you, the acting vampire burns 2 blood.
     krcgId: 100792,
     name: "Friend of Mine",
+    requiresSect: ["anarch"],
     cardType: "reaction",
     bloodCost: 1,
-    requiresSect: ["anarch"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "obt", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "for", variant: "for", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -2, limited: false }] },
+      { level: "basic", discipline: "nec", variant: "nec", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "obt", variant: "obt", usable: ["afterResolutionByTarget", "ifBleedSucceeded"], effects: [{ kind: "actingBurnsBlood", amount: 2 }] },
     ],
   },
   {
-    // Funeral Wake [100797] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Usable locked. [nec] Unlock a mummy, wraith or zombie ally you
+    // control. [NEC] Up to two.
     krcgId: 100797,
     name: "Funeral Wake",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "nec", usable: ["byLockedMinion"], effects: [{ kind: "unlockUndeadAllies", max: 1 }] },
+      { level: "superior", discipline: "nec", usable: ["byLockedMinion"], effects: [{ kind: "unlockUndeadAllies", max: 2 }] },
     ],
   },
   {
-    // Gang Tactics [100802] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Gang Tactics.
     krcgId: 100802,
     name: "Gang Tactics",
+    requiresClan: ["Nosferatu antitribu"],
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "closeIfBlocked" }] },
     ],
   },
   {
-    // Gargoyle Slave [100808] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // No ranged weapons. Prevents 1 damage once each combat. Below 3 life, can
+    // gain 1 as a +1 stealth action.
     krcgId: 100808,
     name: "Gargoyle Slave",
     cardType: "ally",
     ally: { life: 3, strength: 2, bleed: 0 },
     bloodCost: 0,
     poolCost: 3,
+    permanent: { where: "bearer", statics: { cannotHaveRangedWeapons: true }, tags: [], preventSelfEachCombat: { amount: 1 }, grantedAction: { do: "addBlood", amount: 1, stealth: 1, selfOnly: true, capped: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Garrote [100810] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Garrote: a strength strike that can finish the job (equipment.ts).
     krcgId: 100810,
     name: "Garrote",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["equipment", "weapon", "melee"] },
+    weapon: { damage: null, handBonus: 0, ranged: false, aggravated: false },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Gemini's Mirror [100814]
@@ -23087,55 +23166,57 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ghouled Street Thug [100821] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ghoul. Can strike 1R damage and play basic [pot] cards as a 2-capacity
+    // vampire.
     krcgId: 100821,
     name: "Ghouled Street Thug",
     cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 0 },
+    ally: { life: 2, strength: 1, bleed: 0, strike: { damage: 1, ranged: true }, playsAsVampire: { capacity: 2, disciplines: { pot: "basic" } } },
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["ghoul"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Gianna di Canneto [100823] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Gianna di Canneto.
     krcgId: 100823,
     name: "Gianna di Canneto",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    ally: { life: 2, strength: 1, bleed: 1, subtype: "wraith" },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { combatSupport: { damage: 1 } }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Giulia Giovanni Abruzzina [100832] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique wraith. Lock before range, with a Giovanni of yours in combat, to
+    // make the range close.
     krcgId: 100832,
     name: "Giulia Giovanni Abruzzina",
+    unique: true,
     cardType: "ally",
     ally: { life: 1, strength: 0, bleed: 0 },
     bloodCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["wraith"], lockToCloseRange: { clan: "Giovanni" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Giuseppe, Gravedigger [100833] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique mortal, 1 life. +1 stealth on actions requiring [nec].
     krcgId: 100833,
     name: "Giuseppe, Gravedigger",
+    unique: true,
     cardType: "retainer",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { conditional: [{ stealth: 1, actionRequiresDiscipline: ["nec"] }] }, tags: ["mortal"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
@@ -23164,171 +23245,182 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Gran Madre di Dio, Italy [100847] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Gran Madre di Dio: locks what the neighbours bring out (equipment.ts).
     krcgId: 100847,
     name: "Gran Madre di Dio, Italy",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["location", "notEquipment"], notEquipment: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Grasp of the Python [100850] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Grapple, close range. [ser] Hand strike with a press to continue.
+    // [SER] The next round is close and hand strikes only.
     krcgId: 100850,
     name: "Grasp of the Python",
     cardType: "combat",
     bloodCost: 1,
-    usable: [],
+    keywords: ["grapple"],
+    usable: ["onlyAtCloseRange"],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "strikeHandBonus", bonus: 0, continuePressRound: 1 }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "strikeHandBonus", bonus: 0, continuePressRound: 1 }, { kind: "nextRoundGrapple" }] },
     ],
   },
   {
-    // Grey Thorne [100858] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Plays Celerity and Potence cards as an anarch vampire; anarchs may tend him.
     krcgId: 100858,
     name: "Grey Thorne",
-    cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 1 },
-    bloodCost: 2,
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     unique: true,
+    cardType: "ally",
+    bloodCost: 2,
+    poolCost: 0,
+    ally: { life: 2, strength: 1, bleed: 1, subtype: "ghoul", playsAsVampire: { disciplines: { cel: "basic", pot: "basic" } } },
+    permanent: { where: "bearer", statics: {}, tags: ["ghoul"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Groaning Corpse [100859] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Groaning Corpse.
     krcgId: 100859,
     name: "Groaning Corpse",
     cardType: "combat",
     bloodCost: 0,
+    bloodCostPerPlayedThisCombat: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "thn", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "thn", effects: [{ kind: "combatEnvDamage", amount: 1, closeOnly: true }] },
+      { level: "superior", discipline: "thn", usable: ["oncePerCombatAtSuperior"], effects: [{ kind: "combatEnvDamage", amount: 2, closeOnly: true }] },
     ],
   },
   {
-    // Guardian Ghoul [100867] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Guardian Ghoul.
     krcgId: 100867,
     name: "Guardian Ghoul",
     cardType: "ally",
-    ally: { life: 1, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 1,
+    ally: { life: 1, strength: 1, bleed: 0, subtype: "ghoul" },
+    permanent: { where: "bearer", statics: { guardsLocations: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Guardian Vigil [100868] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Guardian Vigil: any mix of its three Disciplines.
     krcgId: 100868,
     name: "Guardian Vigil",
+    requiresSect: ["anarch"],
     cardType: "reaction",
     bloodCost: 0,
-    requiresSect: ["anarch"],
+    requiresVampire: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", variant: "aus", effects: [{ kind: "unlockAndAttemptBlock", withoutUnlock: true, interceptBonus: 1 }] },
+      { level: "basic", discipline: "cel", variant: "cel", effects: [{ kind: "unlockAndAttemptBlock", withoutUnlock: true }, { kind: "blockerCombatRider", maneuver: 1 }] },
+      { level: "basic", discipline: "for", variant: "for", effects: [{ kind: "unlockAndAttemptBlock", withoutUnlock: true }, { kind: "noLockIfBlocks" }] },
+      { level: "basic", discipline: { all: ["aus", "cel"] }, variant: "aus+cel", effects: [{ kind: "unlockAndAttemptBlock", withoutUnlock: true, interceptBonus: 1 }, { kind: "blockerCombatRider", maneuver: 1 }] },
+      { level: "basic", discipline: { all: ["aus", "for"] }, variant: "aus+for", effects: [{ kind: "unlockAndAttemptBlock", withoutUnlock: true, interceptBonus: 1 }, { kind: "noLockIfBlocks" }] },
+      { level: "basic", discipline: { all: ["cel", "for"] }, variant: "cel+for", effects: [{ kind: "unlockAndAttemptBlock", withoutUnlock: true }, { kind: "blockerCombatRider", maneuver: 1 }, { kind: "noLockIfBlocks" }] },
+      { level: "basic", discipline: { all: ["aus", "cel", "for"] }, variant: "aus+cel+for", effects: [{ kind: "unlockAndAttemptBlock", withoutUnlock: true, interceptBonus: 1 }, { kind: "blockerCombatRider", maneuver: 1 }, { kind: "noLockIfBlocks" }] },
     ],
   },
   {
-    // The Guruhi Are the Land [100873] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // The Guruhi Are the Land.
     krcgId: 100873,
     name: "The Guruhi Are the Land",
     cardType: "actionModifier",
     bloodCost: 0,
+    requiresClan: ["Guruhi"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: null, variant: "bleed", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "basic", discipline: null, variant: "hunt", usable: ["onlyDuringHunt"], effects: [{ kind: "huntBonusSelf", amount: 1 }] },
+      { level: "basic", discipline: null, variant: "equip", usable: ["onlyDuringEquip"], effects: [{ kind: "unlockAfterResolution", blood: 0, target: "self", ifSuccessful: true }] },
     ],
   },
   {
-    // Hag's Wrinkles [100877]
-    // [thn] Reduce a bleed against you by 1.
-    // [obf] Reduce a bleed against you by 1.
+    // Hag's Wrinkles.
     krcgId: 100877,
     name: "Hag's Wrinkles",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyDuringEquip"],
     modes: [
-      { level: "basic", discipline: "thn", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 2 }] },
+      { level: "basic", discipline: "thn", effects: [{ kind: "unlockAfterResolution", blood: 0, target: "self", ifSuccessful: true }] },
+      { level: "superior", discipline: "thn", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "unlockAfterResolution", blood: 0, target: "self", ifSuccessful: true }] },
     ],
   },
   {
-    // Hall of Mirrors [100879]
-    // Only usable during the first round of combat.
-    // [chi] Maneuver.
-    // [CHI] This vampire burns 1 blood to cancel the opposing minion's strike card as it is played, and its cost is not paid.
+    // First round only. [chi] Maneuver. [CHI] Burn 1 blood to cancel the
+    // opposing strike card as it is played; its cost is not paid. One each combat.
     krcgId: 100879,
     name: "Hall of Mirrors",
     cardType: "combat",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyFirstRound"],
     modes: [
       { level: "basic", discipline: "chi", effects: [{ kind: "maneuver" }] },
-      { level: "superior", discipline: "chi", effects: [{ kind: "maneuver" }] },
+      { level: "superior", discipline: "chi", usable: ["oncePerCombatAtSuperior"], effects: [{ kind: "cancelStrikeCard", bloodCost: 1 }] },
     ],
   },
   {
-    // Hand of Conrad [100882] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Superior Potence; an action moving a vampire from your ash heap to your
+    // uncontrolled region.
     krcgId: 100882,
     name: "Hand of Conrad",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { disciplineGrant: { discipline: "pot", level: "superior" } }, grantedAction: { do: "ashVampireToUncontrolled" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Hard Case [100887]
-    // Only usable when this vampire successfully blocks an ally or younger vampire.
-    // [for] Cancel the resulting combat.
-    // [FOR] As above, and destroy a weapon or vehicle on the acting minion.
+    // Hard Case: no fight, and perhaps no weapon (reactions.ts).
     krcgId: 100887,
     name: "Hard Case",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "superior", discipline: "for", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: "for", usable: ["afterBlockResolution"], effects: [{ kind: "cancelResultingCombat" }] },
+      { level: "superior", discipline: "for", usable: ["afterBlockResolution"], effects: [{ kind: "cancelResultingCombat", destroyActorGear: true }] },
     ],
   },
   {
-    // Harzomatuili [100890] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique werewolf. 1 maneuver each combat, aggravated hand damage; once in a
+    // directed action burn 1 life for +1 intercept; 1 life back below 4.
     krcgId: 100890,
     name: "Harzomatuili",
+    requiresTitle: ["cardinal", "regent"],
+    unique: true,
     cardType: "ally",
     ally: { life: 4, strength: 2, bleed: 0 },
     bloodCost: 0,
     poolCost: 5,
-    unique: true,
+    permanent: { where: "bearer", statics: { maneuverPerCombat: 1, handStrikesAlwaysAggravated: true }, tags: ["werewolf"], interceptForLife: { life: 1, amount: 1 }, unlockForced: [{ kind: "gainBelow", below: 4 }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "maneuver" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Hatch the Viper [100891] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Hatch the Viper.
     krcgId: 100891,
     name: "Hatch the Viper",
     cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, retainerAbilities: { preventPerCombat: 1 }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", retainerLife: 1, effects: [{ kind: "prevent", base: 1, perBloodX: false }] },
-      { level: "basic", discipline: "ser", retainerLife: 1, effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
+      { level: "basic", discipline: { all: ["pro", "ser"] }, retainerLife: 1, statics: { combatRoundDamage: { amount: 1, ranged: false } }, effects: [] },
+      { level: "superior", discipline: { all: ["pro", "ser"] }, retainerLife: 1, statics: { combatRoundDamage: { amount: 2, ranged: false } }, effects: [] },
     ],
   },
   {
@@ -23343,15 +23435,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Heart's Desire [100905] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Bleed only. [aus][chi] +1 bleed (limited); an attempt by an ally or
+    // younger vampire fails. [AUS][CHI] +2.
     krcgId: 100905,
     name: "Heart's Desire",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyDuringBleed"],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: { all: ["aus", "chi"] }, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "failBlockAttempt", blocker: { allyOrYounger: true }, optional: true }] },
+      { level: "superior", discipline: { all: ["aus", "chi"] }, effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "failBlockAttempt", blocker: { allyOrYounger: true }, optional: true }] },
     ],
   },
   {
@@ -23367,31 +23460,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Hellhound [100911] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ghoul. Cannot take actions; 1 life back in your unlock phase when at 1.
     krcgId: 100911,
     name: "Hellhound",
     cardType: "ally",
     ally: { life: 2, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: { cannotTakeActions: true }, tags: ["ghoul"], unlockForced: [{ kind: "gainBelow", below: 2 }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Hexe [100915]
-    // [dai] Strike: 2R damage.
-    // [str] Strike: 1R aggravated damage. [str] is not a Discipline.
-    // [STR] As [str] above, and the damage is unpreventable.
+    // [dai] Strike: 2R. [str] Strike: 1R aggravated. [STR] And unpreventable.
     krcgId: 100915,
     name: "Hexe",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false }] },
-      { level: "basic", discipline: "str", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: true }] },
+      { level: "basic", discipline: "dai", variant: "dai", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false }] },
+      { level: "basic", discipline: "str", variant: "str", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: true }] },
       { level: "superior", discipline: "str", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: true, unpreventable: true }] },
     ],
   },
@@ -23407,19 +23496,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Hide the Heart [100920]
-    // [aus] Reduce a bleed against you by 1.
-    // [val] The action fails, unless the acting minion burns 1 blood. Only one Hide the Heart can be played at [val] each action.
-    // [VAL] Reduce a bleed against you by 2.
+    // Hide the Heart (reactions.ts).
     krcgId: 100920,
     name: "Hide the Heart",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "basic", discipline: "val", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "superior", discipline: "val", effects: [{ kind: "modifyBleed", amount: -2, limited: false }] },
+      { level: "basic", discipline: "aus", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: "val", effects: [{ kind: "failUnlessActorBurns", amount: 1, oncePerAction: true }] },
+      { level: "superior", discipline: "val", variant: "mine", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -2, limited: false }] },
+      { level: "superior", discipline: "val", variant: "any", usable: ["onlyDuringBleed"], effects: [{ kind: "lockReactor" }, { kind: "modifyBleed", amount: -2, limited: false }] },
     ],
   },
   {
@@ -23446,18 +23533,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Horrid Reality [100935] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Before range: equip the first weapon found in your library, free and without
+    // contest; at the end of combat burn it (superior: shuffle it back).
     krcgId: 100935,
     name: "Horrid Reality",
     cardType: "combat",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "maneuver" }, { kind: "searchLibraryWeapon", maxDamage: 2 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "equipTopWeapon", shuffleBack: false }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "equipTopWeapon", shuffleBack: true }] },
     ],
   },
   {
-    // I am Legion [100947] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // I am Legion.
     krcgId: 100947,
     name: "I am Legion",
     cardType: "actionModifier",
@@ -23465,33 +23554,35 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "dai", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: { all: ["dai", "obf"] }, variant: "cancel", effects: [{ kind: "cancelPlayed", types: ["reaction"], disciplines: ["aus"], refund: false }] },
+      { level: "superior", discipline: { all: ["dai", "obf"] }, variant: "cancel", effects: [{ kind: "cancelPlayed", types: ["reaction"], disciplines: ["aus"], refund: false }, { kind: "poolIfSuccess", amount: 1 }] },
+      { level: "superior", discipline: { all: ["dai", "obf"] }, variant: "pool", effects: [{ kind: "poolIfSuccess", amount: 1 }] },
     ],
   },
   {
-    // Ignis Fatuus [100948] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ignis Fatuus.
     krcgId: 100948,
     name: "Ignis Fatuus",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "actingStealthThisTurn", amount: 1 }] },
+      { level: "superior", discipline: "chi", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
     ],
   },
   {
-    // Ignore the Searing Flames [100949]
-    // [ser] Only usable if the opposing minion's strike inflicts aggravated damage on this vampire. This vampire treats all aggravated damage from that strike as normal damage.
-    // [dai] Prevent all aggravated damage from that strike.
+    // [ser] The strike's aggravated damage is treated as normal. [dai] Prevent
+    // it all. [DAI] Burn 1 blood: immune to aggravated damage this round.
     krcgId: 100949,
     name: "Ignore the Searing Flames",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "prevent", base: 2, perBloodX: false, nonAggravated: true }] },
-      { level: "basic", discipline: "dai", effects: [{ kind: "prevent", base: 2, perBloodX: false }] },
-      { level: "superior", discipline: "dai", effects: [{ kind: "prevent", base: 2, perBloodX: false }] },
+      { level: "basic", discipline: "ser", effects: [{ kind: "treatOpposingStrikeAsNormal" }] },
+      { level: "basic", discipline: "dai", effects: [{ kind: "preventAllAggravated" }] },
+      { level: "superior", discipline: "dai", effects: [{ kind: "immuneToAggravated", bloodCost: 1 }] },
     ],
   },
   {
@@ -23514,29 +23605,31 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Immense Size [100958]
-    // Only usable before range is determined. A vampire can play only one Immense Size each combat.
-    // [vic] The opposing minion cannot play grapple cards.
-    // [VIC] As above, and the opposing minion gets -1 strength this combat.
+    // Before range, one each combat. [vic] The opposing minion cannot play
+    // grapple cards this combat. [VIC] As above, with 1 optional press.
     krcgId: 100958,
     name: "Immense Size",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "superior", discipline: "vic", effects: [{ kind: "modifyBleed", amount: -1, limited: false }, { kind: "addStrength", amount: -1 }] },
+      { level: "basic", discipline: "vic", effects: [{ kind: "barOpposingGrapple" }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "barOpposingGrapple" }, { kind: "combatCredits", press: 1 }] },
     ],
   },
   {
-    // Imposing Phantasm [100962] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Before range, once each combat. [chi] +1 strength; afterwards a ready foe
+    // regains what damage took. [CHI] And 1 additional strike (limited).
     krcgId: 100962,
     name: "Imposing Phantasm",
     cardType: "combat",
     bloodCost: 1,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "additionalStrike", count: 1, limited: true }, { kind: "strikeCombatEnds", unlockSelf: false }, { kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "addStrength", amount: 1 }, { kind: "opposingRegainsLost" }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "addStrength", amount: 1 }, { kind: "opposingRegainsLost" }, { kind: "combatCredits", additionalStrike: { count: 1, limited: true } }] },
     ],
   },
   {
@@ -23551,52 +23644,52 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Improvised Flamethrower [100964] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Weapon. 2R aggravated once each combat. Damaged at long range by the
+    // foe: burn it and the bearer takes 2 aggravated damage.
     krcgId: 100964,
     name: "Improvised Flamethrower",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon"] },
+    weapon: { damage: 2, ranged: true, aggravated: true, usableOnce: "combat", burnOnLongRangeDamage: { amount: 2, aggravated: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Impundulu [100966] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique demon. Flight, 1 maneuver, strikes 1R, steals 1 blood or life as a
+    // +1 stealth action.
     krcgId: 100966,
     name: "Impundulu",
-    cardType: "ally",
-    ally: { life: 1, strength: 1, bleed: 0 },
-    bloodCost: 3,
     unique: true,
+    cardType: "ally",
+    ally: { life: 1, strength: 1, bleed: 0, strike: { damage: 1, ranged: true } },
+    bloodCost: 3,
+    permanent: { where: "bearer", statics: { grantsFlight: true, maneuverPerCombat: 1 }, tags: ["demon"], grantedAction: { do: "burnBlood", amount: 1, steal: true, stealth: 1, directed: true, anyMinion: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "maneuver" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Incriminating Videotape [100972] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // A chosen minion of your prey cannot block the bearer.
     krcgId: 100972,
     name: "Incriminating Videotape",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: { chosenCannotBlock: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Inevitability of the Void [100974] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Inevitability of the Void.
     krcgId: 100974,
     name: "Inevitability of the Void",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: { all: ["aus", "nec"] }, usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "superior", discipline: { all: ["aus", "nec"] }, usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 0, limited: true, perTargetAsh: 10 }] },
     ],
   },
   {
@@ -23614,26 +23707,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Informant [100983] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Cannot act or block; Ishtarri look at your hand; drifts to your predator.
     krcgId: 100983,
     name: "Informant",
+    requiresClan: ["Ishtarri"],
     cardType: "ally",
-    ally: { life: 1, strength: 0, bleed: 0 },
     bloodCost: 0,
+    poolCost: 0,
+    ally: { life: 1, strength: 0, bleed: 0, subtype: "mortal" },
+    permanent: { where: "bearer", statics: { cannotTakeActions: true, cannotBlock: true }, tags: ["mortal"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Inner Essence [100986] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Before range, once each combat. [vic] The next combat card costing blood
+    // costs 1 less. [VIC] And gain 1 blood.
     krcgId: 100986,
     name: "Inner Essence",
     cardType: "combat",
     bloodCost: 0,
-    usable: [],
+    combatLimit: "combat",
+    usable: ["onlyBeforeRange"],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "vic", effects: [{ kind: "combatCardDiscount", amount: 1 }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "combatCardDiscount", amount: 1, gainBlood: 1 }] },
     ],
   },
   {
@@ -23652,34 +23749,32 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Inspire Greatness [100992]
-    // Only usable by a ready vampire other than the acting minion.
-    // [pot][pre] The acting ally or younger vampire gets +1 strength during this action.
-    // [POT][PRE] The acting ally or younger vampire gets +2 strength during this action.
+    // Inspire Greatness.
     krcgId: 100992,
     name: "Inspire Greatness",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    usable: ["byOtherVampire"],
     modes: [
-      { level: "basic", discipline: { all: ["pot", "pre"] }, effects: [{ kind: "addStrength", amount: 1 }] },
-      { level: "superior", discipline: { all: ["pot", "pre"] }, effects: [{ kind: "addStrength", amount: 2 }] },
+      { level: "basic", discipline: { all: ["pot", "pre"] }, effects: [{ kind: "actingEveryCombat", strength: 1, allyOrYoungerActor: true }] },
+      { level: "superior", discipline: { all: ["pot", "pre"] }, effects: [{ kind: "actingEveryCombat", strength: 2, allyOrYoungerActor: true }] },
     ],
   },
   {
-    // Instantaneous Transformation [100994] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [cel][pro] +1 stealth. [CEL][PRO] After a successful action: unlock this
+    // vampire. Once per turn per vampire at superior.
     krcgId: 100994,
     name: "Instantaneous Transformation",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "unlockAfterAction" }] },
-      { level: "basic", discipline: "pro", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "unlockAfterAction" }] }
+      { level: "basic", discipline: { all: ["cel", "pro"] }, effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: { all: ["cel", "pro"] }, usable: ["afterResolutionByActor", "ifActionSucceeded", "oncePerTurnPerVampireAtSuperior"], effects: [{ kind: "unlockActor" }] },
     ],
   },
   {
-    // Into Thin Air [101001] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Into Thin Air.
     krcgId: 101001,
     name: "Into Thin Air",
     cardType: "actionModifier",
@@ -23688,45 +23783,46 @@ export const cardSpecs: CardSpec[] = [
     incompatibleActionCards: ["Lost in Crowds"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "superior", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 2 }] },
+      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "grantBlockerPenalty" }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 2 }, { kind: "grantBlockerPenalty" }] },
     ],
   },
   {
-    // Inveraray, Scotland [101002] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Location, unique. As an action the bearer may move 1 blood here (max 3).
+    // +1 bleed for each blood on this card.
     krcgId: 101002,
     name: "Inveraray, Scotland",
+    unique: true,
     cardType: "equipment",
     bloodCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { bleedPerCounter: true }, tags: ["location", "notEquipment"], notEquipment: true, grantedAction: { do: "storeBlood", amount: 1, cap: 3 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Iron Heart [101009]
-    // [pot][pre] Cancel an action modifier that requires Presence [pre] as it is played. That card has no effect. No cost is paid.
-    // [POT][PRE] As [pot][pre] above, but cancel an action modifier that requires ...
+    // Iron Heart: talk them down.
     krcgId: 101009,
     name: "Iron Heart",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: { all: ["pot", "pre"] }, effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "superior", discipline: { all: ["pot", "pre"] }, effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: { all: ["pot", "pre"] }, effects: [{ kind: "cancelPlayed", types: ["modifier"], disciplines: ["pre"], refund: true }] },
+      { level: "superior", discipline: { all: ["pot", "pre"] }, effects: [{ kind: "cancelPlayed", types: ["modifier"], disciplines: ["pre", "dom"], refund: true }] },
     ],
   },
   {
-    // Jackal [101017] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Animal, 1 life. +1 stealth ([ANI] +2) while your prey controls a ready
+    // Ministry or Banu Haqim.
     krcgId: 101017,
     name: "Jackal",
     cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["animal"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", retainerLife: 1, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "ani", retainerLife: 1, statics: { conditional: [{ stealth: 1, controller: { preyControlsReadyClans: ["Ministry", "Banu Haqim"] } }] }, effects: [] },
+      { level: "superior", discipline: "ani", retainerLife: 1, statics: { conditional: [{ stealth: 2, controller: { preyControlsReadyClans: ["Ministry", "Banu Haqim"] } }] }, effects: [] },
     ],
   },
   {
@@ -23741,44 +23837,43 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Jones [101023]
-    // Only usable in combat with an ally or younger vampire.
-    // [ser] Strike: dodge, with 1 optional press, only usable to end combat.
-    // [SER] Cancel the opposing minion's strike card as it is played, and its cost is not paid.
+    // Ally or younger vampire only. [ser] Strike: dodge, with 1 optional
+    // press to end. [SER] Cancel the opposing strike card; one each round.
     krcgId: 101023,
     name: "The Jones",
     cardType: "combat",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAgainstAllyOrYounger"],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "strikeDodge" }, { kind: "press", endOnly: true, continueOnly: false }] },
-      { level: "superior", discipline: "ser", effects: [{ kind: "strikeDodge" }, { kind: "press", endOnly: true, continueOnly: false }] },
+      { level: "basic", discipline: "ser", effects: [{ kind: "strikeDodge" }, { kind: "endOnlyPressCredit" }] },
+      { level: "superior", discipline: "ser", usable: ["oncePerRoundAtSuperior"], effects: [{ kind: "cancelStrikeCard", bloodCost: 0 }] },
     ],
   },
   {
-    // Joumlon's Axe [101025] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique melee weapon. Strength+1, aggravated on a Kiasyd. Once each combat
+    // cancel an opposing grapple card; the initial strike must be this weapon.
     krcgId: 101025,
     name: "Joumlon's Axe",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, aggravatedVsClans: ["Kiasyd"], cancelKeywordCard: { blood: 0, keywords: ["grapple"], commitStrike: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Karavalanisha Vrana [101033] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique. The Ravnos bearer can add 2 blood to a younger Ravnos in your
+    // uncontrolled region (+1 stealth, 1 blood). [chi] cards cost 1 less.
     krcgId: 101033,
     name: "Karavalanisha Vrana",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { playCostMods: [{ amount: -1, pays: "blood", requiresDiscipline: ["chi"], minions: "bearer" }] }, tags: [], grantedAction: { do: "feedUncontrolled", amount: 2, stealth: 1, bloodCost: 1, younger: true, targetClans: ["Ravnos"], bearer: { clan: "Ravnos" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Khabar: Honor [101044] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -23803,27 +23898,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Kiss of Ra [101062] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // When a vampire without Fortitude attempts to block. [for] The attempt is
+    // canceled, the blocker burns 2 blood, the action ends. [FOR] And torpor.
     krcgId: 101062,
     name: "The Kiss of Ra",
     cardType: "actionModifier",
     bloodCost: 3,
     usable: [],
     modes: [
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "for", effects: [{ kind: "endAction", blockerLacks: "for", blockerBurns: 2 }] },
+      { level: "superior", discipline: "for", effects: [{ kind: "endAction", blockerLacks: "for", blockerBurns: 2, blockerToTorpor: true }] },
     ],
   },
   {
-    // Kpist m/45 [101065] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Gun. 1R with an optional maneuver each combat and an optional additional
+    // strike (limited) with this gun.
     krcgId: 101065,
     name: "Kpist m/45",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 3,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "gun"] },
+    weapon: { damage: 1, ranged: true, aggravated: false, maneuverPerCombat: true, additionalStrikeSelf: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "additionalStrike", count: 1, limited: true }, { kind: "maneuver" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Kraken's Kiss [101066] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -23837,45 +23935,50 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Lead Fist [101077] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [tha] Hand strike +1. [vis] And once this round burn 1 blood to press
+    // to continue. [VIS] At +2.
     krcgId: 101077,
     name: "Lead Fist",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "press", continueOnly: false }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "tha", effects: [{ kind: "strikeHandBonus", bonus: 1 }] },
+      { level: "basic", discipline: "vis", effects: [{ kind: "strikeHandBonus", bonus: 1, paidContinuePress: 1 }] },
+      { level: "superior", discipline: "vis", effects: [{ kind: "strikeHandBonus", bonus: 2, paidContinuePress: 1 }] },
     ],
   },
   {
-    // Leapfrog [101079] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [obf] Maneuver, only usable to go to long range. [spi] Maneuver.
+    // [SPI] Strike: combat ends.
     krcgId: 101079,
     name: "Leapfrog",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "spi", effects: [{ kind: "maneuver" }, { kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "maneuver" }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "obf", effects: [{ kind: "maneuver", onlyToLong: true }] },
+      { level: "basic", discipline: "spi", effects: [{ kind: "maneuver" }] },
+      { level: "superior", discipline: "spi", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
     ],
   },
   {
-    // Learjet [101080] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Learjet: an extra look with each replacement (equipment.ts).
     krcgId: 101080,
     name: "Learjet",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["equipment", "vehicle"], exclusiveKey: "vehicle" },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Legacy of Power [101088] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101088,
     name: "Legacy of Power",
+    requiresTitle: ["prince", "justicar", "innerCircle"],
+    requiresReady: true,
     cardType: "reaction",
     bloodCost: 3,
     usable: [],
@@ -23884,18 +23987,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Leonardo, Mortician [101094] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique mortal. A +1 stealth action adds 1 blood to a ready vampire.
     krcgId: 101094,
     name: "Leonardo, Mortician",
+    unique: true,
     cardType: "ally",
     ally: { life: 2, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"], grantedAction: { do: "addBlood", amount: 1, stealth: 1, anyReady: true, vampiresOnly: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Liquefy the Mortal Coil [101111] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -23920,49 +24022,53 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Local 1111 [101117] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Location, unique. The Sabbat bearer may move 2 blood from the blood bank
+    // to another ready Sabbat vampire as a +1 stealth action.
     krcgId: 101117,
     name: "Local 1111",
+    requiresSect: ["sabbat"],
+    requiresVampire: true,
+    unique: true,
     cardType: "equipment",
     bloodCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["location", "notEquipment"], notEquipment: true, grantedAction: { do: "addBlood", amount: 2, stealth: 1, otherOnly: true, vampiresOnly: true, targetSect: "sabbat", bearer: { sect: "sabbat" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Loyalist [101130] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Loyalist: three votes against, and the caller bleeds for failing.
     krcgId: 101130,
     name: "Loyalist",
     cardType: "reaction",
     bloodCost: 0,
+    requiresClan: ["Ventrue antitribu"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, usable: ["alsoByLockedMinion"], effects: [{ kind: "modifyVotes", amount: 3, direction: "against" }, { kind: "stealFromActorOnFail", amount: 2, actorSect: "sabbat" }] },
     ],
   },
   {
-    // Lyndhurst Estate, New York [101135] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Location, unique. Once each political action the bearer can burn X blood
+    // for X additional votes.
     krcgId: 101135,
     name: "Lyndhurst Estate, New York",
+    unique: true,
     cardType: "equipment",
     bloodCost: 3,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["location", "notEquipment"], notEquipment: true, bloodForVotes: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Make an Example [101146] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Make an Example.
     krcgId: 101146,
     name: "Make an Example",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    requiresClan: ["Guruhi"],
+    usable: ["byOtherVampire"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [{ kind: "endAction", actingSect: "laibon", damageBoth: 2 }] },
     ],
   },
   {
@@ -23977,30 +24083,31 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Marijava Ghoul [101164] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ghoul, 2 life. +1 stealth on actions requiring [pre].
     krcgId: 101164,
     name: "Marijava Ghoul",
     cardType: "retainer",
     bloodCost: 2,
+    permanent: { where: "bearer", statics: { conditional: [{ stealth: 1, actionRequiresDiscipline: ["pre"] }] }, tags: ["ghoul"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 2, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 2, effects: [] },
     ],
   },
   {
-    // Marijava Thuggee [101165] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ghoul. Plays basic [obf] as a vampire, inflicts 1 damage on a ready
+    // vampire, and locks with its brothers when they outnumber your Black Hand.
     krcgId: 101165,
     name: "Marijava Thuggee",
     requiresBlackHand: true,
     requiresVampire: true,
     cardType: "ally",
-    ally: { life: 3, strength: 1, bleed: 1 },
+    ally: { life: 3, strength: 1, bleed: 1, playsAsVampire: { disciplines: { obf: "basic" } } },
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["ghoul"], grantedAction: { do: "damageMinion", amount: 1, directed: true, vampiresOnly: true, anyMinion: true }, unlockForced: [{ kind: "lockIfOutnumberBlackHand" }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Marked Path [101169] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -24038,221 +24145,256 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Masque of Judas [101181] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Against an ally or younger vampire, once each combat. [aus][obf] Maneuver
+    // and a press. [AUS][OBF] Before range: 2 random discards, redrawn after.
     krcgId: 101181,
     name: "Masque of Judas",
     cardType: "combat",
     bloodCost: 1,
-    usable: [],
+    combatLimit: "combat",
+    usable: ["onlyAgainstAllyOrYounger"],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: { all: ["aus", "obf"] }, effects: [{ kind: "maneuver" }, { kind: "grantPress" }] },
+      { level: "superior", discipline: { all: ["aus", "obf"] }, usable: ["onlyBeforeRange"], effects: [{ kind: "opposingDiscardsRandom", count: 2 }] },
     ],
   },
   {
-    // Masquer [101182] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Masquer.
     krcgId: 101182,
     name: "Masquer",
     cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: { intercept: 1, retainerImmuneNonAggravated: true }, retainerAbilities: { burnForAnyIntercept: 1 }, tags: ["wraith"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", retainerLife: 1, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "nec", retainerLife: 1, effects: [] },
+      { level: "superior", discipline: "nec", retainerLife: 2, effects: [] },
     ],
   },
   {
-    // Mayaparisatya [101188] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [chi] The opposing minion's weapons inflict no damage on this vampire
+    // this combat. [CHI] Long range only. Strike: 1R unpreventable aggravated.
     krcgId: 101188,
     name: "Mayaparisatya",
     cardType: "combat",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "nullifyOpposingWeaponDamage", scope: "combat" }] },
+      { level: "superior", discipline: "chi", usable: ["onlyAtLongRange"], effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: true, unpreventable: true }] },
     ],
   },
   {
-    // Meat Hook [101191] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Meat Hook.
     krcgId: 101191,
     name: "Meat Hook",
     cardType: "equipment",
     bloodCost: 0,
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, usableOnce: "round", pressOnUndodged: true },
+    permanent: { where: "bearer", statics: { foeStrikeDestroy: { discipline: "pot", blood: 1 } }, tags: ["weapon", "melee"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "strikeDodge" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Mehemet of the Ahl-i-Batin [101194] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique mage. Strikes 2R; burns 1 blood and a master discipline card on a
+    // vampire of your prey.
     krcgId: 101194,
     name: "Mehemet of the Ahl-i-Batin",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 0, bleed: 0 },
+    ally: { life: 2, strength: 0, bleed: 0, strike: { damage: 2, ranged: true } },
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["mage"], grantedAction: { do: "burnDisciplineAndBlood", directed: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Meld with the Land [101196] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [vic] Strike: combat ends, and unlock the opposing minion (at any
+    // range) before combat ends. [VIC] Strike: combat ends.
     krcgId: 101196,
     name: "Meld with the Land",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "vic", effects: [{ kind: "strikeCombatEnds", unlockSelf: false, unlockOpponent: true }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
     ],
   },
   {
-    // Member of the Entourage [101197] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Member of the Entourage.
     krcgId: 101197,
     name: "Member of the Entourage",
     cardType: "ally",
-    ally: { life: 2, strength: 0, bleed: 0 },
     bloodCost: 0,
+    ally: { life: 2, strength: 0, bleed: 0, subtype: "mortal" },
+    permanent: { where: "bearer", statics: { cannotTakeActions: true, burnOnBlockingVampire: true }, allyAbilities: { burnLifeForIntercept: { life: 1, amount: 1 } }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Memory Rift [101199] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Memory Rift.
     krcgId: 101199,
     name: "Memory Rift",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "dem", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "titledOrYounger" }] },
+      { level: "basic", discipline: "obf", effects: [{ kind: "ownStealth", amount: 1 }] },
+      { level: "basic", discipline: "pre", effects: [{ kind: "actorCombatRider", combatEndsFirstRound: true }] },
+      { level: "basic", discipline: { all: ["dem", "obf"] }, variant: "dem+obf", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "titledOrYounger" }, { kind: "ownStealth", amount: 1 }] },
+      { level: "basic", discipline: { all: ["dem", "pre"] }, variant: "dem+pre", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "titledOrYounger" }, { kind: "actorCombatRider", combatEndsFirstRound: true }] },
+      { level: "basic", discipline: { all: ["obf", "pre"] }, variant: "obf+pre", effects: [{ kind: "ownStealth", amount: 1 }, { kind: "actorCombatRider", combatEndsFirstRound: true }] },
+      { level: "basic", discipline: { all: ["dem", "obf", "pre"] }, variant: "dem+obf+pre", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "titledOrYounger" }, { kind: "ownStealth", amount: 1 }, { kind: "actorCombatRider", combatEndsFirstRound: true }] },
     ],
   },
   {
-    // Mental Maze [101201] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Mental Maze: the blocker ends it quietly.
     krcgId: 101201,
     name: "Mental Maze",
     cardType: "reaction",
     bloodCost: 1,
+    clanDiscount: { clan: "Ministry", blood: 1 },
     usable: [],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "obf", effects: [{ kind: "endAction", byBlockerOfAllyOrYounger: true, lockSelf: true }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "endAction", byBlockerOfAllyOrYounger: true }] },
     ],
   },
   {
-    // Mercy for Seth [101203] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Mercy for Seth.
     krcgId: 101203,
     name: "Mercy for Seth",
     cardType: "combat",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { stealth: 1, who: { bearerOnly: true } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "prevent", base: 2, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "strikeAttachToVictim", onePerBearer: false, burnIfTags: ["mortal"], statics: { bearerUnlockEnvDamage: 1 } }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "strikeAttachToVictim", onePerBearer: false, burnIfTags: ["mortal"], statics: { bearerUnlockEnvDamage: 1 }, damage: 1 }] },
     ],
   },
   {
-    // Mind of the Wilds [101214] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [ani][aus] If blocked: 1 optional maneuver in the first round, and the
+    // blocker cannot strike: combat ends [LSJ 20100308]. [ANI][AUS] +1 stealth.
     krcgId: 101214,
     name: "Mind of the Wilds",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }, { kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: { all: ["ani", "aus"] }, effects: [{ kind: "actorCombatRider", firstRoundManeuver: 1, foeNoCombatEnds: true }] },
+      { level: "superior", discipline: { all: ["ani", "aus"] }, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actorCombatRider", firstRoundManeuver: 1, foeNoCombatEnds: true }] },
     ],
   },
   {
-    // Mind Tricks [101216] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [dem] +1 stealth. [DEM] As above, with 1 optional maneuver or press if
+    // blocked.
     krcgId: 101216,
     name: "Mind Tricks",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "dem", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: "dem", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actorCombatRider", maneuverOrPress: 1 }] },
     ],
   },
   {
-    // Ministry [101218] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ministry: heavy intercept, with a price for failing.
     krcgId: 101218,
     name: "Ministry",
-    requiresBlackHand: true,
-    requiresVampire: true,
     cardType: "reaction",
     bloodCost: 1,
+    requiresBlackHand: true,
+    requiresVampire: true,
+    requiresReady: true,
+    delayedReplace: "afterAction",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 2, bonus: { extra: 1, when: { kind: "actingSect", sect: "sabbat" } } }, { kind: "lockIfNoBlock" }] },
     ],
   },
   {
-    // Mirror's Visage [101224] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Mirror's Visage.
     krcgId: 101224,
     name: "Mirror's Visage",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "endAction", unlockActor: true, lockBlocker: true, noMoreActions: true }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "stealthByDirection", directed: 1, undirected: 2 }] },
     ],
   },
   {
-    // The Missing Voice [101226] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [cel] Capacity 5+: vampires of capacity 4 or less get -1 intercept.
+    // [mel] Allies and younger vampires get -1 intercept. [MEL] +1 stealth.
     krcgId: 101226,
     name: "The Missing Voice",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "cel", variant: "cel", minCapacity: 5, effects: [{ kind: "modifyFilteredIntercept", amount: -1, capacityAtMost: 4 }] },
+      { level: "basic", discipline: "mel", variant: "mel", effects: [{ kind: "modifyFilteredIntercept", amount: -1, kinds: ["ally"], younger: true }] },
+      { level: "superior", discipline: "mel", effects: [{ kind: "modifyStealth", amount: 1 }] },
     ],
   },
   {
-    // Mistaken Identity [101227] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Mistaken Identity.
     krcgId: 101227,
     name: "Mistaken Identity",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "failActionActorTorpor", actorClan: "Ventrue antitribu", actionKind: "hunt" }] },
     ],
   },
   {
-    // The Mole [101233] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // The Mole.
     krcgId: 101233,
     name: "The Mole",
+    requiresVampire: true,
     cardType: "reaction",
     bloodCost: 0,
+    requiresSect: ["anarch"],
+    requiresReady: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "dom", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "ani", usable: ["byLockedMinion"], effects: [{ kind: "actingNotSect", sect: "anarch" }, { kind: "unlockAndAttemptBlock" }] },
+      { level: "basic", discipline: "cel", effects: [{ kind: "actingNotSect", sect: "anarch" }, { kind: "actingLacks", discipline: "cel" }, { kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "dom", effects: [{ kind: "actingNotSect", sect: "anarch" }, { kind: "failActionAgainstYou", youngerVampireBleeding: true, lockSelf: true }] },
     ],
   },
   {
-    // Mole's Tunneling [101234] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Mole's Tunneling.
     krcgId: 101234,
     name: "Mole's Tunneling",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
+      { level: "basic", discipline: "ani", effects: [{ kind: "modifyFilteredIntercept", amount: -1, kinds: ["ally"], younger: true, blockerMustBe: { allyOrYounger: true } }] },
       { level: "basic", discipline: "spi", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "superior", discipline: "spi", effects: [{ kind: "modifyStealth", amount: 2 }, { kind: "payBlood", amount: 1 }] },
     ],
   },
   {
     // Momentary Delay [101236] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101236,
     name: "Momentary Delay",
+    requiresCapacity: 7,
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
@@ -24274,15 +24416,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Morphean Blow [101244] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Morphean Blow.
     krcgId: 101244,
     name: "Morphean Blow",
     cardType: "combat",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAtCloseRange"],
     modes: [
-      { level: "basic", discipline: "val", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "cel", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
+      { level: "basic", discipline: "val", effects: [{ kind: "strikeCombatEnds", unlockSelf: false, attachIfClose: { bloodCost: 0, lock: false, burnInVictimUnlock: false, statics: { cannotTakeActions: true, cannotBlock: true, burnAtEndOfTurn: true } } }] },
+      { level: "superior", discipline: "val", effects: [{ kind: "strikeCombatEnds", unlockSelf: false, attachIfClose: { bloodCost: 0, lock: false, burnInVictimUnlock: false, statics: { cannotTakeActions: true, cannotBlock: true, burnAtEndOfTurn: true } } }, { kind: "afterCombatEnds", continueAction: { bloodCost: 0, stealth: 0, excludeBleed: true } }] },
     ],
   },
   {
@@ -24308,18 +24451,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mylan Horseed [101261] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique changeling. Dodges once each combat, unlocks a large non-Camarilla
+    // vampire at +1 stealth, and cannot block vampires.
     krcgId: 101261,
     name: "Mylan Horseed",
+    unique: true,
     cardType: "ally",
     ally: { life: 1, strength: 0, bleed: 1 },
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { cannotBlockKind: "vampire" }, tags: ["changeling"], allyAbilities: { dodgeOncePerCombat: true }, grantedAction: { do: "unlockMinion", stealth: 1, minCapacity: 8, targetNotSect: "camarilla" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "strikeDodge" }, { kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Nar-Sheptha [101264] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -24335,40 +24478,36 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Neighborhood Watch Commander [101270] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Mortal. After an unsuccessful action, locks to inflict 1 damage on the
+    // acting vampire; one Commander per action.
     krcgId: 101270,
     name: "Neighborhood Watch Commander",
     cardType: "ally",
     ally: { life: 1, strength: 1, bleed: 0 },
     bloodCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"], allyAbilities: { lockToPunishFailure: { amount: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Nephandus [101272]
+    // Mage. Strikes 1R, 1 press each combat, burns a vampire in torpor for 1
+    // life, and the opposing minion inflicts 1 less damage on it.
     krcgId: 101272,
     name: "Nephandus",
     cardType: "ally",
     ally: { life: 2, strength: 0, bleed: 1, strike: { damage: 1, ranged: true } },
-    permanent: {
-      where: "bearer",
-      statics: { pressPerCombat: 1 },
-      grantedAction: { do: "burnTorporVampire", directed: true, gainLife: 1 },
-      tags: ["mage"],
-    },
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: { pressPerCombat: 1, damageReduction: { amount: 1, fromMinion: true } }, tags: ["mage"], grantedAction: { do: "burnTorporVampire", directed: true, gainLife: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Netwar [101275] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101275,
     name: "Netwar",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
@@ -24379,51 +24518,61 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Neutral Guard [101276] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Neutral Guard.
     krcgId: 101276,
     name: "Neutral Guard",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: "obe", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "for", effects: [{ kind: "blockCost", amount: 1, payWith: "blood", kinds: ["vampire"] }] },
+      { level: "basic", discipline: "obe", effects: [{ kind: "actingEveryCombat", longRange: true }] },
+      { level: "superior", discipline: "obe", effects: [{ kind: "actingEveryCombat", longRange: true }, { kind: "blockRestriction", who: "alliesAndYounger" }] },
     ],
   },
   {
-    // Ni Dieu ni Maître [101282] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Ni Dieu ni Maitre.
     krcgId: 101282,
     name: "Ni Dieu ni Maître",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "addStrength", amount: 1 }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "addStrength", amount: 1 }] },
-      { level: "basic", discipline: "vic", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: "ani", effects: [{ kind: "actorCombatRider", foeNoManeuver: true }] },
+      { level: "basic", discipline: "for", effects: [{ kind: "blockCost", amount: 1, payWith: "blood", kinds: ["vampire"] }] },
+      { level: "basic", discipline: "vic", effects: [{ kind: "actorCombatRider", strength: 1 }] },
+      { level: "basic", discipline: { all: ["ani", "for"] }, variant: "ani+for", effects: [{ kind: "actorCombatRider", foeNoManeuver: true }, { kind: "blockCost", amount: 1, payWith: "blood", kinds: ["vampire"] }] },
+      { level: "basic", discipline: { all: ["ani", "vic"] }, variant: "ani+vic", effects: [{ kind: "actorCombatRider", foeNoManeuver: true }, { kind: "actorCombatRider", strength: 1 }] },
+      { level: "basic", discipline: { all: ["for", "vic"] }, variant: "for+vic", effects: [{ kind: "blockCost", amount: 1, payWith: "blood", kinds: ["vampire"] }, { kind: "actorCombatRider", strength: 1 }] },
+      { level: "basic", discipline: { all: ["ani", "for", "vic"] }, variant: "ani+for+vic", effects: [{ kind: "actorCombatRider", foeNoManeuver: true }, { kind: "blockCost", amount: 1, payWith: "blood", kinds: ["vampire"] }, { kind: "actorCombatRider", strength: 1 }] },
     ],
   },
   {
-    // Nightshades [101286] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Nightshades.
     krcgId: 101286,
     name: "Nightshades",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "obt", usable: ["onlyAsAnnounced"], effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "allyOrYounger", penalty: 1 }] },
+      { level: "superior", discipline: "obt", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "allyOrYounger", penalty: 1, duringBlock: true }] },
     ],
   },
   {
-    // Nightstick [101287] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Nightstick.
     krcgId: 101287,
     name: "Nightstick",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, usableOnce: "round", altStrike: { damage: 0, ranged: true, parry: 3 } },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 3, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -24485,42 +24634,43 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ophidian Gaze [101325] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Ophidian Gaze.
     krcgId: 101325,
     name: "Ophidian Gaze",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: { all: ["pre", "ser"] }, usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -2, limited: false }] },
+      { level: "superior", discipline: { all: ["pre", "ser"] }, usable: ["afterBlocksDeclined"], effects: [{ kind: "cancelPlayed", types: ["modifier"], refund: true, politicalOnly: true }] },
     ],
   },
   {
-    // Orb of Ulain [101328] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Orb of Ulain: out of reach of those Disciplines, and their reactions cost
+    //     // more while the bearer acts.
     krcgId: 101328,
     name: "Orb of Ulain",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { untargetableByDisciplines: ["aus", "chi", "dom", "pre", "ser"], playCostMod: { amount: 1, pays: "blood", cardTypes: ["reaction"], requiresDiscipline: ["aus", "chi", "dom", "pre", "ser"], whileBearerActing: true } }, tags: ["equipment"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Order of Hermes Cabal [101329] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique mage. Strikes 1R aggravated and rushes a Tremere of another
+    // Methuselah.
     krcgId: 101329,
     name: "Order of Hermes Cabal",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 0, bleed: 1 },
+    ally: { life: 2, strength: 0, bleed: 1, strike: { damage: 1, ranged: true, aggravated: true } },
     bloodCost: 0,
     poolCost: 4,
-    unique: true,
+    rush: { targets: "vampire", othersOnly: true, clans: ["Tremere"] },
+    permanent: { where: "bearer", statics: {}, tags: ["mage"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Orgy of Blood [101330] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -24534,14 +24684,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Oubliette [101334] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [obt] Strike: combat ends. [OBT] As above, and the opposing minion
+    // burns 1 blood or life after combat ends (even at long range).
     krcgId: 101334,
     name: "Oubliette",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "obt", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
+      { level: "superior", discipline: "obt", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }, { kind: "afterCombatEnds", opposingBurns: 1 }] },
     ],
   },
   {
@@ -24564,16 +24716,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Palatial Estate [101345] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Location, unique. During your master phase the bearer gains 1 blood.
     krcgId: 101345,
     name: "Palatial Estate",
+    unique: true,
     cardType: "equipment",
     bloodCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["location", "notEquipment"], notEquipment: true, masterPhaseBearerBlood: 1 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Patrol [101374] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -24598,38 +24749,38 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Personal Scourge [101395] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Personal Scourge.
     krcgId: 101395,
     name: "Personal Scourge",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "press", continueOnly: false }, { kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: "dem", usable: ["onlyAtCloseRange"], effects: [{ kind: "strikeDamage", amount: 1, ranged: false, aggravated: false, noPreventEquipment: true, nullifyFoeWeapons: true, riders: { noPreventBy: ["for"] } }] },
+      { level: "superior", discipline: "dem", usable: ["onlyAtCloseRange"], effects: [{ kind: "strikeDamage", amount: 1, ranged: false, aggravated: false, noPreventEquipment: true, nullifyFoeWeapons: true, riders: { noPreventBy: ["for"] } }, { kind: "endOnlyPressCredit" }] },
     ],
   },
   {
-    // Phased Motion Detector [101398] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Electronic. +1 intercept once an action modifier requiring [chi], [obf]
+    // or [obt] is played. One per minion.
     krcgId: 101398,
     name: "Phased Motion Detector",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { interceptOnModifier: { disciplines: ["chi", "obf", "obt"], amount: 1 } }, tags: ["electronic"], exclusiveKey: "Phased Motion Detector" },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Pier 13, Port of Baltimore [101400] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Pier 13: equips from hand in the influence phase (equipment.ts).
     krcgId: 101400,
     name: "Pier 13, Port of Baltimore",
+    unique: true,
     cardType: "equipment",
     bloodCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["location", "notEquipment"], notEquipment: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Pocket Out of Time [101405] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -24644,58 +24795,61 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Poker [101408] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Strength+1; aggravated on Kiasyd; burns if Fortitude prevents all of it.
     krcgId: 101408,
     name: "Poker",
     cardType: "equipment",
     bloodCost: 0,
+    poolCost: 0,
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, aggravatedVsClans: ["Kiasyd"], burnIfPrevented: "allByFortitude" },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Political Antagonist [101412] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Mortal. During a political action, locks to give a Ventrue antitribu +1
+    // intercept.
     krcgId: 101412,
     name: "Political Antagonist",
     cardType: "ally",
     ally: { life: 1, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"], allyAbilities: { lockForIntercept: { amount: 1, clan: "Ventrue antitribu", politicalOnly: true } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Ponticulus [101419] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique wraith. +1 intercept against actions at you, locks to give a Tremere
+    // +1 intercept, immune to non-aggravated damage, cannot act or be equipped.
     krcgId: 101419,
     name: "Ponticulus",
+    unique: true,
     cardType: "ally",
-    ally: { life: 1, strength: 0, bleed: 0 },
+    ally: { life: 1, strength: 0, bleed: 0, cannotEquip: {} },
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { conditional: [{ intercept: 1, directedAtController: true }], immuneNonAggravated: true, cannotTakeActions: true }, tags: ["wraith"], allyAbilities: { lockForIntercept: { amount: 1, clan: "Tremere" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Pounce [101426] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Pounce.
     krcgId: 101426,
     name: "Pounce",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "flight", effects: [{ kind: "strikeDodge" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "flight", effects: [{ kind: "strikeHandBonus", bonus: 2, foeCannotStrikeAfter: true, ifDodged: { selfDamage: 1, foePress: 1 } }] },
     ],
   },
   {
     // Power of All [101428] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101428,
     name: "Power of All",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "reaction",
     bloodCost: 2,
     usable: [],
@@ -24704,27 +24858,32 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Power of One [101429] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Power of One.
     krcgId: 101429,
     name: "Power of One",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "pot", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "obt", effects: [{ kind: "attemptingBlockerBurns", amount: 2 }] },
+      { level: "basic", discipline: "pot", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: false }] },
+      { level: "basic", discipline: "pre", variant: "bleed", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "basic", discipline: "pre", variant: "both", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyBleed", amount: 1, limited: true }] },
     ],
   },
   {
-    // Priestess of Sekhmet [101484] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Mortal, 1 life. +1 bleed against a Methuselah with a ready Camarilla
+    // vampire; Camarilla vampires get -1 intercept while the employer bleeds.
     krcgId: 101484,
     name: "Priestess of Sekhmet",
     cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: { conditional: [{ bleed: 1, actionKinds: ["bleed"], targetReady: { exists: true, minion: { kind: "vampire", sect: "camarilla" } } }], blockerInterceptMods: [{ amount: -1, sect: "camarilla", actionKinds: ["bleed"] }] }, tags: ["mortal"], exclusiveKey: "Priestess of Sekhmet" },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
@@ -24753,49 +24912,54 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Psalm of the Damned [101505] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Psalm of the Damned.
     krcgId: 101505,
     name: "Psalm of the Damned",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "mal", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: "pre", usable: ["onlyDuringBleed"], effects: [{ kind: "payPool", amount: 1 }, { kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "basic", discipline: "mal", effects: [{ kind: "noReactionsFromChosen" }] },
+      { level: "superior", discipline: "mal", effects: [{ kind: "noReactionsFromChosen" }, { kind: "blockRestriction", who: "chosen", chosenScope: "any" }] },
     ],
   },
   {
-    // Pseudo-Blindness [101506] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Pseudo-Blindness: the cost of the cancelled card stands.
     krcgId: 101506,
     name: "Pseudo-Blindness",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "cancelPlayed", types: ["modifier"], disciplines: ["chi", "obf"], refund: false, blockerOnly: true }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "cancelPlayed", types: ["modifier"], disciplines: ["chi", "obf"], refund: false, blockerOnly: true }, { kind: "blockerCombatRider", foeBarredDisciplines: ["chi", "obf"] }] },
     ],
   },
   {
-    // Psychic Assault [101508] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [aus] Strike: 1R damage that cannot be made aggravated; unpreventable
+    // if this vampire is Black Hand. [AUS] 2R.
     krcgId: 101508,
     name: "Psychic Assault",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: false, neverAggravated: true, unpreventableIfBlackHand: true }] },
+      { level: "superior", discipline: "aus", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, neverAggravated: true, unpreventableIfBlackHand: true }] },
     ],
   },
   {
-    // Psychomachia [101511] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Psychomachia.
     krcgId: 101511,
     name: "Psychomachia",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "prevent", base: 2, perBloodX: false }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: "pre", effects: [{ kind: "endAction", unlockActor: true, blocker: { allyOrYounger: true } }] },
+      { level: "basic", discipline: "dai", effects: [{ kind: "failBlockAttempt", blocker: { allyOrYounger: true } }] },
+      { level: "superior", discipline: "dai", effects: [{ kind: "failBlockAttempt", blocker: { allyOrYounger: true }, blockerDamage: 1 }] },
     ],
   },
   {
@@ -24810,63 +24974,70 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Puppeteer [101519] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Puppeteer: borrows an ally or a small vampire for the turn (allies.ts).
     krcgId: 101519,
     name: "Puppeteer",
     cardType: "ally",
-    ally: { life: 1, strength: 1, bleed: 0 },
+    ally: { life: 1, strength: 1, bleed: 0, subtype: "wraith" },
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [] }
+      { level: "basic", discipline: "nec", effects: [] },
+      { level: "superior", discipline: "nec", ally: { life: 2 }, effects: [] },
     ],
   },
   {
-    // Quicken Sight [101531] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Quicken Sight: both Disciplines; intercept and a maneuver if it blocks.
     krcgId: 101531,
     name: "Quicken Sight",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: { all: ["aus", "cel"] }, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "blockerCombatRider", maneuver: 1 }] },
+      { level: "superior", discipline: { all: ["aus", "cel"] }, effects: [{ kind: "modifyIntercept", amount: 2 }, { kind: "blockerCombatRider", maneuver: 1 }] },
     ],
   },
   {
-    // Raking Talons [101538] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Before range. For the remainder of combat, damage from this Gargoyle's
+    // hand strikes is aggravated. One each combat.
     krcgId: 101538,
     name: "Raking Talons",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: null, usable: ["onlyBeforeRange"], effects: [{ kind: "handStrikesAggravatedCombat" }] },
     ],
   },
   {
-    // Razor Bat [101556] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Gargoyle creature, 2 life. +1 intercept; the opposing minion takes 1R
+    // damage each round of combat.
     krcgId: 101556,
     name: "Razor Bat",
     cardType: "retainer",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: { intercept: 1, combatRoundDamage: { amount: 1, ranged: true } }, tags: ["creature"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 2, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 2, effects: [] },
     ],
   },
   {
-    // Read the Winds [101559] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Read the Winds: block without locking, or wake and try.
     krcgId: 101559,
     name: "Read the Winds",
     cardType: "reaction",
     bloodCost: 1,
+    delayedReplace: "afterAction",
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: { all: ["ani", "aus"] }, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "noLockIfBlocks" }] },
+      { level: "superior", discipline: { all: ["ani", "aus"] }, usable: ["byLockedMinion"], effects: [{ kind: "unlockAndAttemptBlock", interceptBonus: 1 }] },
     ],
   },
   {
@@ -24881,32 +25052,37 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Recurring Contemplation [101572] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Recurring Contemplation.
     krcgId: 101572,
     name: "Recurring Contemplation",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAsAnnounced", "oncePerTurn"],
     modes: [
-      { level: "basic", discipline: "tem", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "pre", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "ally" }] },
+      { level: "basic", discipline: "tem", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "allyOrYounger" }] },
+      { level: "superior", discipline: "tem", effects: [{ kind: "blockRestriction", who: "chosen", chosenScope: "allyOrYounger", lock: true }, { kind: "payBlood", amount: 1 }] },
     ],
   },
   {
-    // Red Herring [101573] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Red Herring.
     krcgId: 101573,
     name: "Red Herring",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "endAction", unlockActor: true, returnCard: true, barRepeat: "seat" }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "endAction", unlockActor: true, lockBlocker: true, returnCard: true, barRepeat: "seat" }] },
     ],
   },
   {
     // The Red Question [101575] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101575,
     name: "The Red Question",
+    requiresUntitled: true,
+    requiresNotSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
@@ -24915,54 +25091,59 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Redcap Wilder [101576] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Redcap Wilder: vampires with capacity under 7 burn a blood to try to block
+    //     // the employer; superior costs 1 less.
     krcgId: 101576,
     name: "Redcap Wilder",
     cardType: "retainer",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", retainerLife: 2, effects: [] }
+      { level: "basic", discipline: "myt", retainerLife: 2, statics: { blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"], maxCapacity: 6 } }, effects: [] },
+      { level: "superior", discipline: "myt", retainerLife: 2, bloodCostDelta: -1, statics: { blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"], maxCapacity: 6 } }, effects: [] },
     ],
   },
   {
-    // Reliquary: Trinket [101599] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Reliquary: Trinket.
     krcgId: 101599,
     name: "Reliquary: Trinket",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: { conditional: [{ bearerSect: "laibon", handSize: 1 }] }, grantedAction: { do: "discardHandCards", amount: 3, stealth: 1, bearer: { sect: "laibon" } }, exclusiveKey: "reliquary: trinket", tags: ["equipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Remnant of the Endless Storm [101600] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique werewolf. +1 strength per life, rushes any minion, ignores damage
+    // above 2, and heals 1 at 4 life or less.
     krcgId: 101600,
     name: "Remnant of the Endless Storm",
+    unique: true,
     cardType: "ally",
     ally: { life: 5, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 6,
-    unique: true,
+    rush: { targets: "minion" },
+    permanent: { where: "bearer", statics: { strengthPerLife: true, maxDamagePerEffect: 2 }, tags: ["werewolf"], unlockForced: [{ kind: "gainBelow", below: 5 }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "addStrength", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Renegade Garou [101602] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Werewolf. An additional strike (limited) each round, 1 maneuver, a +1
+    // stealth rush, and 1 life back at 2 or less.
     krcgId: 101602,
     name: "Renegade Garou",
     cardType: "ally",
     ally: { life: 3, strength: 2, bleed: 0 },
     bloodCost: 0,
     poolCost: 5,
+    rush: { targets: "minion", othersOnly: true, stealth: 1 },
+    permanent: { where: "bearer", statics: { additionalStrikesPerRound: 1, maneuverPerCombat: 1 }, tags: ["werewolf"], unlockForced: [{ kind: "gainBelow", below: 3 }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "additionalStrike", count: 1, limited: true }, { kind: "maneuver" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Repulsion [101606] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -25000,62 +25181,69 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Righteous Aura [101635] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Righteous Aura.
     krcgId: 101635,
     name: "Righteous Aura",
     cardType: "combat",
     bloodCost: 0,
+    requiresClan: ["Salubri antitribu"],
+    permanent: { where: "bearer", statics: {}, tags: [], burnIfBearerNotReady: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 2, limited: true }] }
+      { level: "basic", discipline: null, usable: ["onlyIfFoeNotReady"], effects: [{ kind: "attachInCombat", to: "self", when: "endOfRound", statics: { bleed: 2 }, tags: ["Righteous Aura"] }] },
     ],
   },
   {
-    // Riposte [101637] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Not usable on the first round. [cel] Strike: combat ends, and inflict 1
+    // damage once combat ends if the range is close (not preventable). [CEL] 2.
     krcgId: 101637,
     name: "Riposte",
     cardType: "combat",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAfterFirstRound"],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "cel", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }, { kind: "afterCombatEnds", damage: { amount: 1, closeRangeOnly: true } }] },
+      { level: "superior", discipline: "cel", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }, { kind: "afterCombatEnds", damage: { amount: 2, closeRangeOnly: true } }] },
     ],
   },
   {
-    // Ritual Scalpel [101643] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Ritual Scalpel.
     krcgId: 101643,
     name: "Ritual Scalpel",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { hunt: 1 }, grantedAction: { do: "harmMortal", amount: 1, directed: true }, tags: ["equipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Rock Cat [101645] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Gargoyle creature. Rushes a ready minion, small vampires cannot strike in
+    // round 1, 1 press, basic [pot] as a 3-capacity vampire.
     krcgId: 101645,
     name: "Rock Cat",
     cardType: "ally",
-    ally: { life: 4, strength: 3, bleed: 0 },
+    ally: { life: 4, strength: 3, bleed: 0, playsAsVampire: { capacity: 3, disciplines: { pot: "basic" } } },
     bloodCost: 0,
     poolCost: 4,
+    rush: { targets: "minion" },
+    permanent: { where: "bearer", statics: { weakFoeCannotStrikeFirstRound: 3, pressPerCombat: 1 }, tags: ["creature"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "press", continueOnly: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Rockheart [101646] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Rockheart.
     krcgId: 101646,
     name: "Rockheart",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "strikeDodge" }, { kind: "prevent", base: 2, perBloodX: false }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "strikeDodge" }, { kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: "tha", effects: [{ kind: "strikeDodge" }] },
+      { level: "basic", discipline: "vis", effects: [{ kind: "preventHalf" }] },
+      { level: "superior", discipline: "vis", usable: ["oncePerCombatAtSuperior"], effects: [{ kind: "preventHalf", rest: true }] },
     ],
   },
   {
@@ -25070,39 +25258,42 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Rooftop Shadow [101651] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [cel] +1 intercept unless the actor has Celerity. [CEL] +1 intercept
+    // unless the actor has superior Celerity.
     krcgId: 101651,
     name: "Rooftop Shadow",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "cel", effects: [{ kind: "actingLacks", discipline: "cel" }, { kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "cel", effects: [{ kind: "actingLacks", discipline: "cel", superiorOnly: true }, { kind: "modifyIntercept", amount: 1 }] },
     ],
   },
   {
-    // Ruins of Ceoris [101658] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Ruins of Ceoris.
     krcgId: 101658,
     name: "Ruins of Ceoris",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { eitherPerCombat: 1 }, tags: ["location", "notEquipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Ruins of Villers Abbey, Belgium [101660] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Location. Burn X blood before range on the first round for X maneuvers.
     krcgId: 101660,
     name: "Ruins of Villers Abbey, Belgium",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["location", "notEquipment"], notEquipment: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Safe Passage [101673] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -25128,15 +25319,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // San Lorenzo de El Escorial, Spain [101676] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // San Lorenzo de El Escorial, Spain.
     krcgId: 101676,
     name: "San Lorenzo de El Escorial, Spain",
+    unique: true,
     cardType: "equipment",
     bloodCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, grantedAction: { do: "stealUncontrolled", amount: 2, stealth: 1 }, tags: ["location", "notEquipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -25145,24 +25337,25 @@ export const cardSpecs: CardSpec[] = [
     name: "Sanguine Entrapment",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "round",
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "strikeDodge" }, { kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "qui", effects: [{ kind: "strikeDodge" }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: { all: ["cel", "qui"] }, effects: [{ kind: "barOpposingStrike", strike: "dodge" }] },
+      { level: "superior", discipline: { all: ["cel", "qui"] }, effects: [{ kind: "barOpposingStrike", strike: "combatEnds" }] }
     ],
   },
   {
-    // The Sargon Fragment [101681] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Superior Necromancy; an action (1 blood) fetching a library card from your
+    // ash heap.
     krcgId: 101681,
     name: "The Sargon Fragment",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { disciplineGrant: { discipline: "nec", level: "superior" } }, grantedAction: { do: "ashCardToHand", bloodCost: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Save Face [101684] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -25176,52 +25369,55 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Scapelli, The Family "Mechanic" [101687] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique mortal. Strikes 2R; once each combat may press to continue.
     krcgId: 101687,
     name: "Scapelli, The Family \"Mechanic\"",
+    unique: true,
     cardType: "ally",
-    ally: { life: 3, strength: 0, bleed: 1 },
+    ally: { life: 3, strength: 0, bleed: 1, strike: { damage: 2, ranged: true } },
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    permanent: { where: "bearer", statics: { continuePressPerCombat: 1 }, tags: ["mortal"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "press", continueOnly: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Scobax [101691] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Scobax (reactions.ts). [str] is not a Discipline.
     krcgId: 101691,
     name: "Scobax",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "str", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "pre", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: "str", effects: [{ kind: "actingStealthThisTurn", amount: 1 }] },
+      { level: "superior", discipline: "str", effects: [{ kind: "actingStealthThisTurn", amount: 1 }, { kind: "failUnlessActorBurns", amount: 1, allyLife: true }] },
     ],
   },
   {
-    // Scorpion's Touch [101694] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Scorpion's Touch.
     krcgId: 101694,
     name: "Scorpion's Touch",
     cardType: "combat",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { stealth: 1, who: { kind: "vampire" } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "strikeAttachToVictim", handStrike: true, orMeleeWeapon: true, onePerBearer: true, statics: { strength: -1 } }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "strikeAttachToVictim", handStrike: true, orMeleeWeapon: true, onePerBearer: true, statics: { strength: -1, bearerUnlockBurn: 1 } }] },
     ],
   },
   {
-    // Scry the Hearthstone [101701] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Scry the Hearthstone.
     krcgId: 101701,
     name: "Scry the Hearthstone",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "tha", usable: ["actionDirectedAtYou"], effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "vis", usable: ["actionDirectedAtYou"], effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "blockerCombatRider", maneuver: 1 }] },
+      { level: "superior", discipline: "vis", usable: ["actionDirectedAtYou"], effects: [{ kind: "cancelPlayed", types: ["action", "modifier"], disciplines: ["chi", "obf"], refund: true }] },
     ],
   },
   {
@@ -25236,40 +25432,47 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Seal of Veddartha [101703] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Seal of Veddartha.
     krcgId: 101703,
     name: "Seal of Veddartha",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { counterDisciplines: ["dom", "dom", "for", "for"], countersBurnOnMove: true }, bleedGrant: { who: { scope: "bearer", minCapacity: 6 }, bonus: 1 }, tags: ["equipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Selective Silence [101714] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // First round only. [qui] Maneuver. [QUI] Before range. Burn 1 blood to
+    // set the range for this round.
     krcgId: 101714,
     name: "Selective Silence",
     cardType: "combat",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyFirstRound"],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] },
+      { level: "superior", discipline: "qui", variant: "close", effects: [{ kind: "setRoundRange", range: "close", bloodCost: 1 }] },
+      { level: "superior", discipline: "qui", variant: "long", effects: [{ kind: "setRoundRange", range: "long", bloodCost: 1 }] },
     ],
   },
   {
-    // Seraph's Second [101724] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // After resolution of a non-Seraph Black Hand action: another Seraph
+    // unlocks the actor. One per Seraph each turn.
     krcgId: 101724,
     name: "Seraph's Second",
     requiresSeraph: true,
     requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 0,
+    requiresActing: { vampire: true, blackHand: true, notSeraph: true },
+    oncePerTurnPerVampire: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, usable: ["afterResolutionByActor", "byOtherVampire"], effects: [{ kind: "unlockActor" }] },
     ],
   },
   {
@@ -25287,50 +25490,58 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shaal Fragment [101732] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // +2 hand size; any vampire can steal it as a Ⓓ action.
     krcgId: 101732,
     name: "Shaal Fragment",
+    unique: true,
+    requiresClan: ["Harbinger of Skulls"],
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: { handSize: 2 }, vulnerableTo: { who: { kind: "vampire" }, outcome: "steal" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Shackles of Enkidu [101733] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Shackles of Enkidu.
     krcgId: 101733,
     name: "Shackles of Enkidu",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
     unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["equipment"], vulnerableTo: {}, equipmentAbilities: { shackle: true } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Shade [101734] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Demon. 1 damage to the opposing minion each round at close range.
+    // 2 life, [OBT] 3.
     krcgId: 101734,
     name: "Shade",
     cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: { combatRoundDamage: { amount: 1, ranged: false } }, tags: ["demon"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", retainerLife: 2, effects: [] }
+      { level: "basic", discipline: "obt", retainerLife: 2, effects: [] },
+      { level: "superior", discipline: "obt", retainerLife: 3, effects: [] },
     ],
   },
   {
-    // Shadow Body [101735] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [obt] Strike: combat ends. [OBT] As above, and if this vampire was
+    // blocked performing a non-bleed non-political action, it continues.
     krcgId: 101735,
     name: "Shadow Body",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "obt", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
+      { level: "superior", discipline: "obt", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }, { kind: "afterCombatEnds", continueAction: { bloodCost: 0, stealth: 0, excludeBleed: true, excludePolitical: true } }] },
     ],
   },
   {
@@ -25347,15 +25558,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shadow Feint [101738] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Before range. [cel][obf] First strike this round. [CEL][OBF] As above,
+    // and this vampire's strikes cannot be dodged this round.
     krcgId: 101738,
     name: "Shadow Feint",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "strikeDodge" }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "strikeDodge" }] }
+      { level: "basic", discipline: { all: ["cel", "obf"] }, effects: [{ kind: "firstStrikeRound" }] },
+      { level: "superior", discipline: { all: ["cel", "obf"] }, effects: [{ kind: "firstStrikeRound" }, { kind: "strikesUndodgeableRound", window: "beforeRange" }] },
     ],
   },
   {
@@ -25383,14 +25595,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shadow Step [101744] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [obt] Maneuver. [OBT] Before range. Burn 2 blood to set the range for
+    // this round.
     krcgId: 101744,
     name: "Shadow Step",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "obt", effects: [{ kind: "maneuver" }] },
+      { level: "superior", discipline: "obt", variant: "close", effects: [{ kind: "setRoundRange", range: "close", bloodCost: 2 }] },
+      { level: "superior", discipline: "obt", variant: "long", effects: [{ kind: "setRoundRange", range: "long", bloodCost: 2 }] },
     ],
   },
   {
@@ -25451,14 +25666,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shoulder Drop [101771] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Shoulder Drop.
     krcgId: 101771,
     name: "Shoulder Drop",
     cardType: "combat",
     bloodCost: 0,
+    keywords: ["grapple"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: null, effects: [{ kind: "followUpDamage", amount: 1 }] },
     ],
   },
   {
@@ -25473,15 +25689,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shroud of Absence [101774] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [dom][obt] +1 stealth. [DOM][OBT] As above, and can strike: combat ends
+    // in the first round if blocked.
     krcgId: 101774,
     name: "Shroud of Absence",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: { all: ["dom", "obt"] }, effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: { all: ["dom", "obt"] }, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actorCombatRider", combatEndsFirstRound: true }] },
     ],
   },
   {
@@ -25497,14 +25714,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Silence of Death [101782] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Before range. [qui] First strike with hand and melee-weapon strikes this
+    // round. [QUI] As above, with an optional maneuver.
     krcgId: 101782,
     name: "Silence of Death",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "firstStrikeRound", handAndMeleeOnly: true }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "firstStrikeRound", handAndMeleeOnly: true }, { kind: "combatCredits", maneuver: 1 }] },
     ],
   },
   {
@@ -25519,37 +25738,44 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Skin of the Adder [101793] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Before range, one each combat. [ser] Prevent 1 damage each round.
+    // [SER] As above, and hand strikes inflict +1 damage this combat.
     krcgId: 101793,
     name: "Skin of the Adder",
     cardType: "combat",
     bloodCost: 1,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "preventEachRound", amount: 1 }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "preventEachRound", amount: 1 }, { kind: "handStrikeDamageBonus", amount: 1 }] },
     ],
   },
   {
-    // Skin of the Chameleon [101794] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [tha] As announced: optional maneuver or press if blocked. [vis] +1
+    // stealth and the same. [VIS] +2 stealth.
     krcgId: 101794,
     name: "Skin of the Chameleon",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "tha", variant: "tha", usable: ["onlyAsAnnounced"], effects: [{ kind: "actorCombatRider", maneuverOrPress: 1 }] },
+      { level: "basic", discipline: "vis", variant: "vis", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actorCombatRider", maneuverOrPress: 1 }] },
+      { level: "superior", discipline: "vis", effects: [{ kind: "modifyStealth", amount: 2 }, { kind: "actorCombatRider", maneuverOrPress: 1 }] },
     ],
   },
   {
-    // Skin Trap [101795] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Skin Trap.
     krcgId: 101795,
     name: "Skin Trap",
     cardType: "combat",
     bloodCost: 1,
+    combatLimit: "round",
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "strikeDodge" }] }
+      { level: "basic", discipline: "vic", usable: ["onlyBeforeRange"], effects: [{ kind: "barOpposingStrike", strike: "dodge" }] },
+      { level: "superior", discipline: "vic", usable: ["onlyBeforeRange"], effects: [{ kind: "barOpposingStrike", strike: "dodge" }, { kind: "strikeUnlessBurn" }] },
     ],
   },
   {
@@ -25564,130 +25790,134 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Smite [101812] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Strike: strength+1 aggravated ranged damage. Even if dodged, burn any
+    // electronic equipment on either combatant.
     krcgId: 101812,
     name: "Smite",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ven", effects: [{ kind: "strikeDodge" }] }
+      { level: "basic", discipline: "ven", effects: [{ kind: "strikeHandBonus", bonus: 1, aggravated: true, ranged: true }, { kind: "burnElectronicsOnStrike" }] },
     ],
   },
   {
-    // Smoke and Mirrors [101813] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Anarch. [chi] +1 stealth, 1 optional maneuver if blocked. [obf] +2
+    // stealth, not on a bleed or political action. [obt] Blocker -1 intercept.
     krcgId: 101813,
     name: "Smoke and Mirrors",
+    requiresSect: ["anarch"],
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "chi", variant: "chi", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actorCombatRider", maneuver: 1 }] },
+      { level: "basic", discipline: "obf", variant: "obf", usable: ["notDuringBleed", "notDuringPolitical"], effects: [{ kind: "modifyStealth", amount: 2 }] },
+      { level: "basic", discipline: "obt", variant: "obt", effects: [{ kind: "modifyBlockerIntercept", amount: -1 }] },
     ],
   },
   {
-    // Soar [101818] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [FLIGHT] Only usable on an undirected action. +1 stealth.
     krcgId: 101818,
     name: "Soar",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyUndirected"],
     modes: [
-      { level: "basic", discipline: "flight", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "flight", effects: [{ kind: "modifyStealth", amount: 1 }] },
     ],
   },
   {
-    // Soul Gem of Etrius [101832] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // The burned bearer may be replaced by a younger vampire from the crypt who
+    // inherits the gem.
     krcgId: 101832,
     name: "Soul Gem of Etrius",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: { notTakenInDiablerie: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Speak with Spirits [101840] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Speak with Spirits.
     krcgId: 101840,
     name: "Speak with Spirits",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
+      { level: "basic", discipline: "ani", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyIntercept", amount: 1 }] },
       { level: "basic", discipline: "spi", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "superior", discipline: "spi", usable: ["byLockedMinion"], effects: [{ kind: "unlockAndAttemptBlock" }, { kind: "grantBurnForIntercept", once: true }] },
     ],
   },
   {
-    // Spike-Thrower [101846] — fala 51 wierna (300) pełna zgodność bez wydmuszek
-    // "Weapon. 1R damage each strike. Only usable at long range. Only usable once each round."
+    // Weapon. 1R, long range only, once each round. A vampire damaged by it
+    // misses their next unlock.
     krcgId: 101846,
     name: "Spike-Thrower",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    combatLimit: "round",
-    weapon: { damage: 1, ranged: true, aggravated: false },
     permanent: { where: "bearer", statics: {}, tags: ["weapon"] },
+    weapon: { damage: 1, ranged: true, aggravated: false, onlyAtLongRange: true, usableOnce: "round", noUnlockOnDamage: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Spiritual Intervention [101852] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [nec] Strike: dodge. [NEC] Strike: combat ends.
     krcgId: 101852,
     name: "Spiritual Intervention",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "strikeDodge" }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "strikeDodge" }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
     ],
   },
   {
-    // Spiritual Protector [101853] — fala 51 wierna (300) pełna zgodność bez wydmuszek
-    // "Unique wraith with 1 life." — added unique: true per printed text.
+    // Spiritual Protector: immune to non-aggravated damage; whoever blocks or is
+    //     // blocked by the employer cannot use equipment in that combat.
     krcgId: 101853,
     name: "Spiritual Protector",
+    requiresClan: ["Giovanni"],
+    unique: true,
     cardType: "retainer",
     bloodCost: 3,
-    unique: true,
+    permanent: { where: "bearer", statics: { retainerImmuneNonAggravated: true, blockCombatBarsFoeEquipment: true }, tags: ["wraith"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
-    // Squirrel Balance [101858] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Squirrel Balance.
     krcgId: 101858,
     name: "Squirrel Balance",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "spi", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "cel", usable: ["onlyAsAnnounced"], effects: [{ kind: "actorCombatRider", firstRoundLong: true }] },
+      { level: "basic", discipline: "spi", effects: [{ kind: "modifyAllIntercept", amount: -1, exemptDisciplines: ["spi", "flight"] }] },
+      { level: "superior", discipline: "spi", effects: [{ kind: "modifyAllIntercept", amount: -2, exemptDisciplines: ["spi", "flight"] }] },
     ],
   },
   {
-    // Starshell Grenade Launcher [101860] — fala 51 wierna (300) pełna zgodność bez wydmuszek
-    // "Weapon. 1R aggravated damage each strike, only usable once per combat, and only usable at long range."
+    // Starshell Grenade Launcher.
     krcgId: 101860,
     name: "Starshell Grenade Launcher",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
-    combatLimit: "combat",
-    weapon: { damage: 1, ranged: true, aggravated: true },
-    permanent: { where: "bearer", statics: {}, tags: ["weapon"] },
+    weapon: { damage: 1, ranged: true, aggravated: true, onlyAtLongRange: true, usableOnce: "combat" },
+    permanent: { where: "bearer", statics: {}, retainerAbilities: { lockActorStealth: 1 }, tags: ["weapon"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -25703,38 +25933,45 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Still the Mortal Flesh [101871] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Against an ally or younger vampire, not a mummy, wraith or zombie.
+    // [dom] Maneuver or press. [DOM] Strike: burn the opposing ally.
     krcgId: 101871,
     name: "Still the Mortal Flesh",
     cardType: "combat",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAgainstAllyOrYounger", "notAgainstUndeadAlly"],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "dom", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] },
+      { level: "superior", discipline: "dom", effects: [{ kind: "strikeIncapacitate", target: "ally" }] },
     ],
   },
   {
-    // Stone Dog [101873] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Gargoyle creature, 4 life. The employer can enter combat with another
+    // Methuselah's minion; 1 damage to the opposing minion each close round.
     krcgId: 101873,
     name: "Stone Dog",
     cardType: "retainer",
     bloodCost: 0,
     poolCost: 3,
+    permanent: { where: "bearer", statics: { combatRoundDamage: { amount: 1, ranged: false } }, tags: ["creature"] },
+    rush: { targets: "minion", othersOnly: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 4, effects: [] }
+      { level: "basic", discipline: null, retainerLife: 4, effects: [] },
     ],
   },
   {
-    // Stone Quills [101874] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // [tha] Strike: 2R damage. [vis] 2R with an optional maneuver. [VIS] 3R
+    // with an optional maneuver.
     krcgId: 101874,
     name: "Stone Quills",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "tha", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false }] },
+      { level: "basic", discipline: "vis", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, riders: { maneuver: 1 } }] },
+      { level: "superior", discipline: "vis", effects: [{ kind: "strikeDamage", amount: 3, ranged: true, aggravated: false, riders: { maneuver: 1 } }] },
     ],
   },
   {
@@ -25750,15 +25987,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Stonestrength [101876] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // [tha] Press, only usable to continue. [vis] Press, or prevent 1 damage.
+    // [VIS] Prevent 2 damage.
     krcgId: 101876,
     name: "Stonestrength",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "press", continueOnly: false }, { kind: "prevent", base: 1, perBloodX: false }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "press", continueOnly: false }, { kind: "prevent", base: 1, perBloodX: false }] }
+      { level: "basic", discipline: "tha", effects: [{ kind: "press", continueOnly: true }] },
+      { level: "basic", discipline: "vis", variant: "press", effects: [{ kind: "press", continueOnly: false }] },
+      { level: "basic", discipline: "vis", variant: "prevent", effects: [{ kind: "prevent", base: 1, perBloodX: false }] },
+      { level: "superior", discipline: "vis", effects: [{ kind: "prevent", base: 2, perBloodX: false }] },
     ],
   },
   {
@@ -25784,28 +26024,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Stutter-Step [101889] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Stutter-Step.
     krcgId: 101889,
     name: "Stutter-Step",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "strikeDodge" }, { kind: "additionalStrike", count: 1, limited: true }] }
+      { level: "basic", discipline: "cel", effects: [{ kind: "strikeDodge" }] },
+      { level: "superior", discipline: "cel", effects: [{ kind: "strikeHandDodge" }] },
     ],
   },
   {
-    // Succubus [101892] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Demon. Aggravated hand damage, steals 1 blood or life as a +1 stealth
+    // action, and once a turn burns 1 life for +1 bleed.
     krcgId: 101892,
     name: "Succubus",
     cardType: "ally",
     ally: { life: 3, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 4,
+    permanent: { where: "bearer", statics: { handStrikesAlwaysAggravated: true }, tags: ["demon"], grantedAction: { do: "burnBlood", amount: 1, steal: true, stealth: 1, directed: true, anyMinion: true }, bleedForLife: { life: 1, amount: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Succulent Vitae [101894] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -25819,67 +26060,70 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Survivalist [101910] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Mortal. Strikes 2R; locks to give your Brujah antitribu a maneuver.
     krcgId: 101910,
     name: "Survivalist",
     cardType: "ally",
-    ally: { life: 1, strength: 0, bleed: 0 },
+    ally: { life: 1, strength: 0, bleed: 0, strike: { damage: 2, ranged: true } },
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"], allyAbilities: { lockForManeuver: { clan: "Brujah antitribu" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Swoop [101918] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Swoop.
     krcgId: 101918,
     name: "Swoop",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "round",
     usable: [],
     modes: [
-      { level: "basic", discipline: "flight", effects: [{ kind: "maneuver" }, { kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: "flight", effects: [{ kind: "maneuver", onlyToClose: true }, { kind: "initialStrikeStrength", amount: 1 }] },
     ],
   },
   {
-    // Sword of Judgment [101919] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique melee weapon. Strength+1, with an optional additional strike
+    // (limited) each round.
     krcgId: 101919,
     name: "Sword of Judgment",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, additionalStrikeEachRound: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "additionalStrike", count: 1, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Sword of Nuln [101920] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Strength damage that costs double to heal.
     krcgId: 101920,
     name: "Sword of Nuln",
+    requiresClan: ["Tremere"],
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    weapon: { damage: null, ranged: false, aggravated: false, doubleMend: true },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Sword of Troile [101922] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique melee weapon. Strength+2. Superior Potence and Presence. Close
+    // strikes must use it; no maneuvers to long.
     krcgId: 101922,
     name: "Sword of Troile",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    permanent: { where: "bearer", statics: { disciplineGrants: [{ discipline: "pot", level: "superior" }, { discipline: "pre", level: "superior" }], cannotManeuverToLong: true }, tags: ["weapon", "melee"] },
+    weapon: { damage: null, handBonus: 2, ranged: false, aggravated: false, mustUseAtClose: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Tainted Spring [101925] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -25893,17 +26137,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Talaq, The Immortal [101930] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique mage. Strikes 1R, 1 maneuver, basic [qui] or [tha] as a 3-capacity
+    // vampire.
     krcgId: 101930,
     name: "Talaq, The Immortal",
     cardType: "ally",
-    ally: { life: 3, strength: 0, bleed: 0 },
+    ally: { life: 3, strength: 0, bleed: 0, strike: { damage: 1, ranged: true }, playsAsVampire: { capacity: 3, disciplines: { qui: "basic", tha: "basic" } } },
     bloodCost: 0,
     poolCost: 3,
+    permanent: { where: "bearer", statics: { maneuverPerCombat: 1 }, tags: ["mage"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Talbot's Chainsaw [101931]
@@ -25931,41 +26175,44 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Talith [101932] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Strength+1; a Ravnos may instead burn a weapon with first strike.
     krcgId: 101932,
     name: "Talith",
+    requiresClan: ["Ravnos"],
     cardType: "equipment",
     bloodCost: 0,
+    poolCost: 0,
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, burnWeaponStrikeClan: "Ravnos" },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Tangle Atropos' Hand [101935] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Tangle Atropos' Hand.
     krcgId: 101935,
     name: "Tangle Atropos' Hand",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "tem", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "pot", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "pot", effects: [{ kind: "endAction", unlockActor: true }] },
+      { level: "basic", discipline: "tem", effects: [{ kind: "endAction", unlockActor: true, returnCard: true }] },
+      { level: "superior", discipline: "tem", effects: [{ kind: "endAction", unlockActor: true, returnCard: true, nextActionStealth: 1 }] },
     ],
   },
   {
-    // Tara, The Hollow One [101937] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique mage. Strikes 1R; burns an equipment on a Ravnos, who gains blood
+    // equal to its cost.
     krcgId: 101937,
     name: "Tara, The Hollow One",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 0, bleed: 0 },
+    ally: { life: 2, strength: 0, bleed: 0, strike: { damage: 1, ranged: true } },
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["mage"], grantedAction: { do: "burnEquipmentRefund", directed: true, targetClans: ["Ravnos"] } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Target Retainer [101941] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -25991,28 +26238,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Tenebrous Form [101957] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // [obt] +1 stealth. [OBT] As above, and minions without Obtenebration burn
+    // 1 blood to attempt to block (allies cannot).
     krcgId: 101957,
     name: "Tenebrous Form",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "blockCost", amount: 1, payWith: "blood", exemptDiscipline: "obt" }] },
     ],
   },
   {
-    // Terrorists [101961] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Mortal. A +1 stealth action finds a Bomb in your library and equips it.
     krcgId: 101961,
     name: "Terrorists",
     cardType: "ally",
     ally: { life: 1, strength: 2, bleed: 1 },
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"], equipSearch: { stealth: 1, name: "Bomb" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Their Master's Voice [101967] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -26026,25 +26274,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Thin Blood [101970] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Close range, before strikes, one each round. [qui] The opposing vampire
+    // burns 1 blood. [QUI] 2 blood.
     krcgId: 101970,
     name: "Thin Blood",
     cardType: "combat",
     bloodCost: 1,
-    usable: [],
+    combatLimit: "round",
+    usable: ["onlyAtCloseRange"],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "opposingBurnsBlood", amount: 1 }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "opposingBurnsBlood", amount: 2 }] },
     ],
   },
   {
-    // Thoughts Betrayed [101976] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Before range, first round. [dom] 1 additional damage to the opposing
+    // minion this round. [DOM] The opposing minion cannot play strike cards.
     krcgId: 101976,
     name: "Thoughts Betrayed",
     cardType: "combat",
     bloodCost: 2,
-    usable: [],
+    usable: ["onlyFirstRound"],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "dom", effects: [{ kind: "roundDamage", amount: 1, targets: "opposing", ranged: true, when: "strikeResolution", once: true }] },
+      { level: "superior", discipline: "dom", effects: [{ kind: "barOpposingStrikeCards" }] },
     ],
   },
   {
@@ -26059,15 +26312,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Tinglestripe [101985] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Once a round with Mytherceria: 2R, or at superior 1R with a maneuver.
     krcgId: 101985,
     name: "Tinglestripe",
     cardType: "equipment",
     bloodCost: 0,
+    poolCost: 0,
+    weapon: { damage: 2, ranged: true, aggravated: false, usableOnce: "round", requiresDisciplineToUse: "myt", altStrike: { damage: 1, ranged: true, superiorOf: "myt" }, maneuverPerCombat: true, maneuverSuperiorOf: "myt" },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: "myt", effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: "myt", effects: [] }, { level: "superior", discipline: "myt", effects: [] }],
   },
   {
     // Tongue of the Serpent [101988] — naprawione tryby opisane w audycie
@@ -26105,15 +26359,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Tourette's Voice [102000] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Tourette's Voice: lend intercept to the blocker.
     krcgId: 102000,
     name: "Tourette's Voice",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "mel", effects: [{ kind: "boostOtherBlocker", amount: 1, includeSelf: true, ownOnly: true }] },
+      { level: "superior", discipline: "mel", effects: [{ kind: "boostOtherBlocker", amount: 1, includeSelf: true }] },
     ],
   },
   {
@@ -26128,83 +26383,86 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Truth in Ink [102043] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Only usable when a vampire who is not Black Hand is bleeding you.
+    // Reduce the bleed by 2.
     krcgId: 102043,
     name: "Truth in Ink",
     requiresBlackHand: true,
     requiresVampire: true,
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    requiresActing: { vampire: true, notBlackHand: true },
+    usable: ["bleedTargetsYou"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: -2, limited: false }] },
     ],
   },
   {
-    // Truth of a Thousand Lies [102044] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // [ser] Bleed only: +2 bleed (limited). [SER] After a successful action:
+    // unlock this vampire.
     krcgId: 102044,
     name: "Truth of a Thousand Lies",
     cardType: "actionModifier",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyBleed", amount: 2, limited: true }] }
+      { level: "basic", discipline: "ser", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 2, limited: true }] },
+      { level: "superior", discipline: "ser", usable: ["afterResolutionByActor", "ifActionSucceeded"], effects: [{ kind: "unlockActor" }] },
     ],
   },
   {
-    // Tunnel Runner [102047] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Tunnel Runner.
     krcgId: 102047,
     name: "Tunnel Runner",
     cardType: "ally",
-    ally: { life: 3, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 4,
+    ally: { life: 3, strength: 1, bleed: 1, playsAsVampire: { disciplines: { ani: "basic" } } },
+    permanent: { where: "bearer", statics: { stealBloodBites: true }, bleedRiders: { lookAtHand: true }, allyAbilities: { burnLifeForStealth: { life: 1, amount: 1 }, unlockRegainBelow: 3 }, tags: ["werewolf"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Tye Cooper [102053]
+    // Tye Cooper.
     krcgId: 102053,
     name: "Tye Cooper",
     cardType: "ally",
-    unique: true,
-    ally: { life: 1, strength: 0, bleed: 1 },
-    permanent: {
-      where: "bearer",
-      statics: {},
-      grantedAction: { do: "burnTorporVampire", directed: true, ashHeapToHand: true },
-      tags: ["wraith"],
-    },
     bloodCost: 0,
     poolCost: 3,
+    unique: true,
+    ally: { life: 1, strength: 0, bleed: 1, subtype: "wraith" },
+    permanent: { where: "bearer", statics: { immuneNonAggravated: true }, grantedAction: { do: "burnTorporVampire", directed: true, ashHeapToHand: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Uncontrollable Rage [102058] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Uncontrollable Rage.
     krcgId: 102058,
     name: "Uncontrollable Rage",
     cardType: "actionModifier",
     bloodCost: 2,
-    usable: [],
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "pro", effects: [{ kind: "actingEveryCombat", handDamage: 1, handAggravated: true }] },
+      { level: "superior", discipline: "pro", effects: [{ kind: "actingEveryCombat", handDamage: 2, handAggravated: true }] },
     ],
   },
   {
-    // Under My Skin [102062] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Under My Skin.
     krcgId: 102062,
     name: "Under My Skin",
     cardType: "actionModifier",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [], burnForStealth: 1 },
     usable: [],
     modes: [
-      { level: "basic", discipline: "thn", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", discipline: "thn", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "attachToReactor", statics: {} }] },
+      { level: "superior", discipline: "thn", effects: [{ kind: "modifyStealth", amount: 2 }, { kind: "attachToReactor", statics: {} }] },
     ],
   },
   {
@@ -26231,25 +26489,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Vascular Explosion [102091] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // [qui] Strike: 2 unpreventable damage, +1 against an ally. [QUI] 3.
     krcgId: 102091,
     name: "Vascular Explosion",
     cardType: "combat",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "strikeDamage", amount: 2, ranged: false, aggravated: false, unpreventable: true, vsAllyBonus: 1 }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "strikeDamage", amount: 3, ranged: false, aggravated: false, unpreventable: true, vsAllyBonus: 1 }] },
     ],
   },
   {
-    // Veil of Silence [102096] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Veil of Silence: struck first.
     krcgId: 102096,
     name: "Veil of Silence",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "strikeDodge" }] }
+      { level: "basic", discipline: "qui", usable: ["afterBlockResolution"], effects: [{ kind: "firstStrikeRound", handAndMeleeOnly: true }] },
+      { level: "superior", discipline: "qui", usable: ["afterBlockResolution"], effects: [{ kind: "firstStrikeRound", handAndMeleeOnly: true }, { kind: "foeNoDodgeFirstRound" }] },
     ],
   },
   {
@@ -26275,27 +26535,31 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Vial of Garou Blood [102115] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Vial of Garou Blood.
     krcgId: 102115,
     name: "Vial of Garou Blood",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["equipment"], equipmentAbilities: { vialBeforeRange: true } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "additionalStrike", count: 1, limited: true }, { kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Virtuosa [102124] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // [pre] +1 stealth. [mel] Bleed: +1 stealth and +2 bleed (limited), or +2
+    // bleed. [MEL] As announced: the action is unblockable.
     krcgId: 102124,
     name: "Virtuosa",
     cardType: "actionModifier",
     bloodCost: 3,
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "pre", variant: "pre", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", discipline: "mel", variant: "both", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyBleed", amount: 2, limited: true }] },
+      { level: "basic", discipline: "mel", variant: "bleed", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 2, limited: true }] },
+      { level: "superior", discipline: "mel", usable: ["onlyAsAnnounced"], effects: [{ kind: "blockRestriction", who: "all" }] },
     ],
   },
   {
@@ -26313,14 +26577,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Voice of Madness [102129] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // When this vampire blocks an ally or younger vampire, before block
+    // resolution. [dem] Lock and end the action. [DEM] Acting minion burns 1.
     krcgId: 102129,
     name: "Voice of Madness",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "dem", effects: [{ kind: "endAction", byBlockerOfAllyOrYounger: true, lockSelf: true }] },
+      { level: "superior", discipline: "dem", effects: [{ kind: "endAction", byBlockerOfAllyOrYounger: true, lockSelf: true, actingBurns: 1 }] },
     ],
   },
   {
@@ -26347,18 +26613,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Walks-With-Might [102141] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique werewolf. +1 intercept against the Ministry, master cards cost you
+    // +1 pool, and each damaging effect on him is 1 smaller.
     krcgId: 102141,
     name: "Walks-With-Might",
+    unique: true,
     cardType: "ally",
     ally: { life: 4, strength: 3, bleed: 0 },
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { conditional: [{ intercept: 1, actingMinion: { clan: "Ministry" } }], playCostMods: [{ amount: 1, pays: "pool", cardTypes: ["master"], controllerOnly: true }], damageReduction: { amount: 1 } }, tags: ["werewolf"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Watch Commander [102154] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -26374,25 +26640,28 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Wave of Lethargy [102161] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Wave of Lethargy.
     krcgId: 102161,
     name: "Wave of Lethargy",
     cardType: "combat",
     bloodCost: 1,
+    combatLimit: "round",
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "qui", usable: ["onlyBeforeRange"], effects: [{ kind: "combatCostModOnOpponent", mod: { amount: 1, pays: "bloodOrLife", providesManeuverOrPress: true, thisRound: true } }] },
+      { level: "superior", discipline: "qui", usable: ["onlyBeforeRange"], effects: [{ kind: "combatCostModOnOpponent", mod: { amount: 1, pays: "bloodOrLife", providesManeuverOrPress: true, thisRound: true } }, { kind: "combatCostModOnOpponent", mod: { amount: 1, pays: "bloodOrLife", cardTypes: ["strike"], thisRound: true } }] },
     ],
   },
   {
-    // Weakness [102163] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Weakness.
     krcgId: 102163,
     name: "Weakness",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "strikeBurnDiscipline" }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "strikeBurnDiscipline", damage: 1 }] },
     ],
   },
   {
@@ -26408,32 +26677,32 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Wendell Delburton [102173] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique mortal. Strikes 2R, +2 melee damage, 1 maneuver, rushes, heals at 2
+    // or less, and deals 2 unpreventable to your own vampire each unlock.
     krcgId: 102173,
     name: "Wendell Delburton",
+    unique: true,
     cardType: "ally",
-    ally: { life: 3, strength: 0, bleed: 0 },
+    ally: { life: 3, strength: 0, bleed: 0, strike: { damage: 2, ranged: true } },
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    rush: { targets: "minion" },
+    permanent: { where: "bearer", statics: { weaponDamageBonus: [{ amount: 2, melee: true }], maneuverPerCombat: 1 }, tags: ["mortal"], unlockForced: [{ kind: "gainBelow", below: 3 }, { kind: "otherTakesDamage", amount: 2 }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }, { kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Werewolf Pack [102174] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique werewolf. Not affected by damage from melee weapons.
     krcgId: 102174,
     name: "Werewolf Pack",
+    unique: true,
     cardType: "ally",
     ally: { life: 3, strength: 3, bleed: 0 },
     bloodCost: 0,
     poolCost: 4,
-    unique: true,
+    permanent: { where: "bearer", statics: { immuneMeleeWeapons: true }, tags: ["werewolf"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Will-o'-the-Wisp [102183] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -26447,26 +26716,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Winchester Mansion [102184] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Location. Superior Dementation; burn 1 blood if no master card was played
+    // from hand in your master phase.
     krcgId: 102184,
     name: "Winchester Mansion",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: { disciplineGrant: { discipline: "dem", level: "superior" } }, tags: ["location", "notEquipment"], notEquipment: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Wolf Companion [102191] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Animal. In combat the opposing minion takes 1 damage each round at close
+    // range. 2 life, [ANI] 3.
     krcgId: 102191,
     name: "Wolf Companion",
     cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: { combatRoundDamage: { amount: 1, ranged: false } }, tags: ["animal"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", retainerLife: 2, effects: [] }
+      { level: "basic", discipline: "ani", retainerLife: 2, effects: [] },
+      { level: "superior", discipline: "ani", retainerLife: 3, effects: [] },
     ],
   },
   {
@@ -26481,66 +26754,70 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Wrong and Crosswise [102197] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Wrong and Crosswise.
     krcgId: 102197,
     name: "Wrong and Crosswise",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "dem", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -2, limited: false }] },
+      { level: "superior", discipline: "dem", effects: [{ kind: "modifyVotes", amount: 4, direction: "against" }] },
     ],
   },
   {
-    // Zaire River Ferry [102203] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Zaire River Ferry.
     krcgId: 102203,
     name: "Zaire River Ferry",
+    unique: true,
     cardType: "equipment",
     bloodCost: 2,
     unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["location", "haven", "notEquipment"], exclusiveKey: "haven", equipmentAbilities: { lockToFailAnnounced: true }, retainerAbilities: { lockForStealth: { amount: 1 } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Enhanced Coagulant [102238] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Enhanced Coagulant.
     krcgId: 102238,
     name: "Enhanced Coagulant",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    weapon: { damage: 3, ranged: false, aggravated: false, unpreventable: true, moveToVictim: true, notUsableAgainst: { allies: true } },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Ritual Goblet [102243] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // +1 Blood Sorcery; rescuing costs 1 less, and the bearer may unlock once a
+    // turn after rescuing.
     krcgId: 102243,
     name: "Ritual Goblet",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { disciplineBoost: "tha", rescueDiscount: { amount: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Valerie Diaz, Antigen Commander [102245] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Pool buys immunity to a packet; unlocks after beating a vampire.
     krcgId: 102245,
     name: "Valerie Diaz, Antigen Commander",
+    unique: true,
     cardType: "ally",
-    ally: { life: 3, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    ally: { life: 3, strength: 1, bleed: 1, subtype: "mortal" },
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Loup [102273] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -26597,16 +26874,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Admonitions [100023] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Lock to discard (ready Sabbat) or draw two (ready Black Hand). Passes to your
+    // predator in your discard phase until held beside a ready Sabbat vampire.
     krcgId: 100023,
     name: "The Admonitions",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], admonitions: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Aggressive Tactics [100026] — choose a Methuselah; their hand size
@@ -26730,6 +27007,7 @@ export const cardSpecs: CardSpec[] = [
     // Anathema [100060] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100060,
     name: "Anathema",
+    requiresTitle: ["prince", "justicar"],
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -26738,16 +27016,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ancestor Spirit [100061] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // On a Laibon above capacity 4: +1 bleed and a vote in referendums they call.
     krcgId: 100061,
     name: "Ancestor Spirit",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { bleed: 1, votesWhenCalling: { amount: 1 } }, tags: ["Ancestor Spirit"], attach: { scope: "any", kind: "vampire", sect: "laibon", minCapacity: 5 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Anima Gathering [100068] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -26782,16 +27059,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Antediluvian Awakening [100073] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Each unlock phase that Methuselah burns 1 pool, or burns a vampire of capacity
+    // 4 or more to burn this card.
     krcgId: 100073,
     name: "Antediluvian Awakening",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, unlockTollOrSacrifice: { pool: 1, minCapacity: 4 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Antithesis [100075]
@@ -26851,32 +27128,36 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Aura Absorption [100111] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [aus] Reaction: burn 1 blood to get +1 intercept. [myt] Reaction: +1
+    // intercept. [MYT] Action modifier: +1 stealth.
     krcgId: 100111,
     name: "Aura Absorption",
     cardType: "modifierOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", variant: "aus", role: "reaction", effects: [{ kind: "payBlood", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "myt", variant: "myt", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "myt", role: "modifier", effects: [{ kind: "modifyStealth", amount: 1 }] },
     ],
   },
   {
-    // Auto-da-fé [100116] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // The controller of a vampire below capacity 8 burns the difference in pool, or
+    // the vampire.
     krcgId: 100116,
     name: "Auto-da-fé",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    requiresTitleOrTag: { titles: ["cardinal", "regent"], tag: "Inquisitor" },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Baltimore Purge [100128] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100128,
     name: "Baltimore Purge",
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -26896,16 +27177,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Bastille Opera House [100140] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Polling: lock for +1 vote per ready Daughter of Cacophony; with none, lock and
+    // burn for +1 vote.
     krcgId: 100140,
     name: "Bastille Opera House",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], pollingClanVotes: { clan: "Daughter of Cacophony" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Bay and Howl [100143] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -26922,6 +27203,8 @@ export const cardSpecs: CardSpec[] = [
     // Bear-Baiting [100144] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100144,
     name: "Bear-Baiting",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
@@ -26956,15 +27239,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Benefit Performance [100151] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // You gain 1 pool per ready Daughter of Cacophony; other vampires who vote in
+    // favour gain 1 blood.
     krcgId: 100151,
     name: "Benefit Performance",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "gain",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // "Put this card on a Gangrel antitribu. The vampire ... gets -1 stealth."
@@ -27050,36 +27333,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Black Metamorphosis [100169]
-    // +1 stealth action.
-    // [obt] Put this card on this vampire. This vampire gets 1 optional additional strike (limited) each round.
-    // [OBT] As above, and this vampire gets 1 optional press each combat.
+    // An optional additional strike (limited) each round; [OBT] also 1 optional
+    // press each combat. One per vampire.
     krcgId: 100169,
     name: "Black Metamorphosis",
     cardType: "action",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "additionalStrike", count: 1, limited: true }, { kind: "press", continueOnly: false }, { kind: "actionStealth", amount: 1 }] },
-      { level: "superior", discipline: "obt", effects: [{ kind: "additionalStrike", count: 1, limited: true }, { kind: "press", continueOnly: false }, { kind: "actionStealth", amount: 1 }, { kind: "grantPress", combat: true }] },
+      { level: "basic", discipline: "obt", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Black Metamorphosis"], onePerBearer: true, statics: { additionalStrikeEachRound: true } }] },
+      { level: "superior", discipline: "obt", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Black Metamorphosis"], onePerBearer: true, statics: { additionalStrikeEachRound: true, pressPerCombat: 1 } }] },
     ],
   },
   {
-    // Blackmail [100173] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [obf] Lock a ready vampire. [OBF] Put this card on one: they cannot block
+    // this vampire, and may burn 2 blood in their unlock phase to burn it.
     krcgId: 100173,
     name: "Blackmail",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "obf",
-        effects: [
-          { kind: "actionStealth", amount: 1 },
-          { kind: "lockVampire" },
-        ],
-      },
+      { level: "basic", discipline: "obf", effects: [{ kind: "lockVampire", targetFilter: { kind: "vampire" } }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Blackmail"], onePerBearer: false, linkActor: true, statics: { cannotBlockLinked: true, bearerMayBurnForBlood: 2 }, targetFilter: { kind: "vampire" } }] },
     ],
   },
   {
@@ -27095,15 +27371,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Blessed Resilience [100181] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Return a burned vampire with superior Fortitude and Necromancy from your ash
+    // heap, with no blood.
     krcgId: 100181,
     name: "Blessed Resilience",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "moveFromAshHeapToReadyVampire" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "reviveAshVampire", superiors: ["for", "nec"] }] }],
   },
   {
     // Blessing of Chaos [100182] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -27147,75 +27422,61 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Blessings of the Loa [100186] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Samedi of capacity 4 or more get +1 bleed against your prey for each vampire in
+    // torpor the prey controls.
     krcgId: 100186,
     name: "Blessings of the Loa",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: { preyTorporBleed: { clan: "Samedi", minCapacity: 4 } }, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Blind Spot [100188] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // While your chosen vampire acts this turn, the chosen ally or younger vampire
+    // of your prey cannot block or react.
     krcgId: 100188,
     name: "Blind Spot",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "blindSpot" }] }],
   },
   {
-    // Blithe Acceptance [100191] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // [obf] +1 stealth while on the vampire; burns on combat. [OBF] 1 blood may be
+    // burned instead, each combat.
     krcgId: 100191,
     name: "Blithe Acceptance",
     cardType: "action",
     bloodCost: 1,
-    unique: true,
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "obf",
-        effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Blithe Acceptance"] }]
-      },
+      { level: "basic", discipline: "obf", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Blithe Acceptance"], onePerBearer: true, statics: { stealth: 1, burnOnCombat: {} } }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Blithe Acceptance"], onePerBearer: true, statics: { stealth: 1, burnOnCombat: { payBlood: 1 } } }] },
     ],
   },
   {
-    // Blood Awakening [100193]
-    // [qui] [REACTION] +1 intercept.
-    // [QUI] [ACTION MODIFIER] Only usable if a younger vampire attempts to block this vampire. That attempt fails and the blocking vampire cannot attempt to block this action again.
+    // Blood Awakening.
     krcgId: 100193,
     name: "Blood Awakening",
     cardType: "modifierOrReaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "superior", discipline: "qui", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "failBlockAttempt" }] },
+      { level: "basic", discipline: "qui", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "qui", role: "modifier", effects: [{ kind: "failBlockAttempt", blocker: { kind: "vampire", allyOrYounger: true } }] },
     ],
   },
   {
-    // Blood Bond [100194] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. Put on any vampire: they cannot block this acting vampire.
     krcgId: 100194,
     name: "Blood Bond",
     cardType: "action",
     bloodCost: 2,
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: null,
-        effects: [
-          { kind: "actionStealth", amount: 1 },
-          { kind: "blockRestriction", who: "all" },
-          { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Blood Bond"] },
-        ],
-      },
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Blood Bond"], onePerBearer: false, linkActor: true, statics: { cannotBlockLinked: true }, targetFilter: { kind: "vampire", inTorporToo: true } }] },
     ],
   },
   {
@@ -27266,15 +27527,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Blood of the Sabbat [100206] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // On another Sabbat vampire: 1 blood after each successful directed action.
     krcgId: 100206,
     name: "Blood of the Sabbat",
+    requiresTitled: true,
     cardType: "action",
     bloodCost: 1,
-    requiresTitled: true,
+    requiresTitle: ["archbishop", "priscus", "cardinal", "regent"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Blood of the Sabbat"], onePerBearer: true, linkActor: false, statics: { bloodAfterDirectedAction: 1 }, targetFilter: { kind: "vampire", sect: "sabbat", inTorporToo: true, notActor: true } }] },
     ],
   },
   {
@@ -27304,6 +27566,7 @@ export const cardSpecs: CardSpec[] = [
     // Blood Siege [100210] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100210,
     name: "Blood Siege",
+    requiresTitle: ["archbishop", "priscus", "cardinal", "regent"],
     cardType: "politicalAction",
     bloodCost: 0,
     unique: true,
@@ -27325,41 +27588,42 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Blood Turnip [100216] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Moves with 1 blood to whoever the bearer fights; an anarch may send it on.
     krcgId: 100216,
     name: "Blood Turnip",
-    cardType: "master",
     requiresControlledSect: ["anarch"],
-    bloodCost: 0,
     unique: true,
+    cardType: "master",
+    bloodCost: 0,
+    permanent: { where: "bearer", statics: { onCombatEntry: true }, tags: [], turnip: true, attach: { scope: "any", inTorporToo: false } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Bloodbath [100218] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Moves 2 blood to a ready Sabbat vampire above capacity 4, who gains a vote
+    // while untitled.
     krcgId: 100218,
     name: "Bloodbath",
+    requiresTitled: true,
     cardType: "action",
     bloodCost: 1,
-    requiresTitled: true,
+    requiresTitle: ["archbishop", "priscus", "cardinal", "regent"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Bloodbath"], onePerBearer: true, linkActor: false, statics: { bloodOnEnter: 2, votesIfUntitled: 1 }, targetFilter: { kind: "vampire", sect: "sabbat", minCapacity: 5 } }] },
     ],
   },
   {
-    // Blooding [100220] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Put on the acting vampire with 1 blood from the bank; they are Black Hand.
     krcgId: 100220,
     name: "Blooding",
-    cardType: "action",
     requiresSect: ["sabbat"],
     requiresVampire: true,
+    cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Blooding"], onePerBearer: true, statics: { grantsBlackHand: true, bloodOnEnter: 1 } }] },
     ],
   },
   {
@@ -27407,15 +27671,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Breath of Thanatos [100249]
-    // +1 stealth action modifier.
+    // Breath of Thanatos.
     krcgId: 100249,
     name: "Breath of Thanatos",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "nec", usable: ["onlyDuringWraithAcquire"], effects: [{ kind: "modifyStealth", amount: 2 }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "strikeDamage", amount: 1, ranged: false, aggravated: true }] },
     ],
   },
   {
@@ -27459,16 +27723,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Brothers Grimm [100258] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // A counter each of your unlock phases; five burn it for 5 pool. Rivals may take
+    // it with a master action and a discarded master.
     krcgId: 100258,
     name: "Brothers Grimm",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], contestedTally: { at: 5, pool: 5 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Brutal Influence [100263] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -27505,41 +27769,41 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Cairo Int'l Airport [100277] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Location: your minions may burn 1 blood on an uncontrolled minion of your prey
+    // as a directed action.
     krcgId: 100277,
     name: "Cairo Int'l Airport",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], raidUncontrolled: 1 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Call [100278] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. [aus][dem] 2 blood to a younger vampire with [dem] in your
+    // uncontrolled region; superior 3.
     krcgId: 100278,
     name: "The Call",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "dem", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: { all: ["aus", "dem"] }, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "addUncontrolledBlood", amount: 2, youngerOnly: true, discipline: "dem" }] },
+      { level: "superior", discipline: { all: ["aus", "dem"] }, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "addUncontrolledBlood", amount: 3, youngerOnly: true, discipline: "dem" }] },
     ],
   },
   {
-    // Carnivale [100299] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // On a ready Toreador; burn it to give them +1 stealth this action.
     krcgId: 100299,
     name: "Carnivale",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [], attach: { scope: "any", kind: "vampire", clan: "Toreador" }, burnForStealth: 1 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Carrion Coffin [100300] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -27561,30 +27825,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Carthage Remembered [100302] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Brujah princes and justicars get +1 stealth on bleeds. Any minion may burn
+    // it; Ventrue and Malkavians at -1 stealth.
     krcgId: 100302,
     name: "Carthage Remembered",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "seat", statics: {}, tags: [], auras: [{ scope: "global", clan: "Brujah", title: "prince", bleedStealth: 1 }, { scope: "global", clan: "Brujah", title: "justicar", bleedStealth: 1 }], vulnerableTo: { stealthFor: [{ clan: "Ventrue", delta: -1 }, { clan: "Malkavian", delta: -1 }] } },
     usable: [],
-    modes: [
-      {
-        level: "basic",
-        discipline: null,
-        effects: [{ kind: "putInPlayMaster", tags: ["Carthage Remembered"] }]
-      },
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Cat Burglary [100305] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth bleed, excess over 1 ignored; [CEL] any Methuselah.
     krcgId: 100305,
     name: "Cat Burglary",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "cel", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBleed", bonus: 0 }, { kind: "capBleed", amount: 1 }] },
+      { level: "superior", discipline: "cel", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBleed", bonus: 0, anyMethuselah: true }, { kind: "capBleed", amount: 1 }] },
     ],
   },
   {
@@ -27600,17 +27861,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Census Taker [100314] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Lock during an action: +1 bleed or 2 votes for another Sabbat vampire, or +1
+    // intercept for another Black Hand vampire.
     krcgId: 100314,
     name: "Census Taker",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [], censusTaker: { sect: "sabbat", bleed: 1, votes: 2, intercept: 1 }, attach: { scope: "any", kind: "vampire", blackHand: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Chain of Command [100316] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -27712,29 +27973,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Church of the Order of St. Blaise [100347] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Location: lock to add a counter to a location of yours that uses counters.
     krcgId: 100347,
     name: "Church of the Order of St. Blaise",
-    cardType: "master",
     requiresControlledSect: ["sabbat"],
-    bloodCost: 0,
     unique: true,
+    cardType: "master",
+    bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockAddLocationCounter: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // City Gangrel Connections [100351] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: 1 additional vote in each political action.
     krcgId: 100351,
     name: "City Gangrel Connections",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], controllerPoliticalVotes: 1 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Clan Impersonation [100353]: clan choice is made on successful entry.
@@ -27838,30 +28097,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Code of Samiel [100372] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // A Salubri antitribu gains 1 blood in your unlock phase; one who torpors or burns
+    // a vampire unlocks after the minion phase.
     krcgId: 100372,
     name: "Code of Samiel",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], samielCode: { clan: "Salubri antitribu" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Command Performance [100383] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in your minion phase to unlock a ready Daughter. Titled vampires may
+    // call a referendum to burn it.
     krcgId: 100383,
     name: "Command Performance",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], lockToUnlockClan: "Daughter of Cacophony", vulnerableTo: { who: { titled: true }, stealth: 1, via: "politicalAction" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Command the Legion [100384] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -27875,16 +28134,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Communal Haven: Temple [100386] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // +1 intercept for your Sabbat vampires against actions at your Sabbat vampires.
     krcgId: 100386,
     name: "Communal Haven: Temple",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    onePerMethuselah: true,
+    permanent: { where: "seat", statics: { sectShield: "sabbat" }, tags: ["location"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Community Justice [100387] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -27909,14 +28168,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Concert Tour [100393] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. Put on this Daughter; burn it in your unlock phase to fill her.
     krcgId: 100393,
     name: "Concert Tour",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Concert Tour"], statics: { burnAtUnlockToFill: true } }] },
     ],
   },
   {
@@ -27931,17 +28190,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Conductor [100402] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // On a Daughter of Cacophony: while they are unlocked or acting, each unlocked or
+    // acting Daughter gets +1 vote.
     krcgId: 100402,
     name: "Conductor",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { choirVotes: "Daughter of Cacophony" }, tags: [], attach: { scope: "any", kind: "vampire", clan: "Daughter of Cacophony" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Conscripted Statue [100412] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -27989,20 +28248,23 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Corporal Reservoir [100425] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Lock to prevent 1 damage or gain 1 blood; unlocks only for 1 blood.
     krcgId: 100425,
     name: "Corporal Reservoir",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
+    permanent: { where: "bearer", statics: { cardStaysLocked: true }, tags: [], reservoir: true, attach: { scope: "any", kind: "vampire", blackHand: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Covenant of Blood [100436] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100436,
     name: "Covenant of Blood",
+    requiresNotSect: ["camarilla"],
+    requiresCapacity: 8,
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 1,
     usable: [],
@@ -28035,29 +28297,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Crocodile Temple [100449] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: lock after a successful action against you to inflict 1
+    // environmental damage on the acting minion.
     krcgId: 100449,
     name: "The Crocodile Temple",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockAfterSuccess: { directedAtYou: true, damage: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Crusade: Aragon [100452] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Archbishop of Aragon on the acting vampire, or on a Sabbat Lucita in play.
     krcgId: 100452,
     name: "Crusade: Aragon",
-    cardType: "politicalAction",
     requiresSect: ["sabbat"],
     requiresVampire: true,
+    cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: {}, tags: ["Archbishop of Aragon"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   crusade(100461, "Geneva", "Malkavian antitribu"),
   {
@@ -28106,15 +28368,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Cultivated Blood Shortage [100480] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Ventrue pay 1 blood in their unlock phase or are locked. Vampires may burn it
+    // at +1 stealth.
     krcgId: 100480,
     name: "Cultivated Blood Shortage",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: [], unlockClanTax: { clan: "Ventrue", blood: 1 }, vulnerableTo: { who: { kind: "vampire" }, stealth: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Cunctator Motion [100481] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -28180,15 +28442,14 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Danse Macabre [100491] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Once this turn a chosen ready Sabbat vampire may burn a blood to unlock after
+    // a successful action.
     krcgId: 100491,
     name: "Danse Macabre",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "successUnlockGrant", sect: "sabbat" }] }],
   },
   {
     // Death Pact [100509] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -28238,27 +28499,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Demonstration [100522] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in a political referendum to cancel any vampire's votes and ballots.
     krcgId: 100522,
     name: "Demonstration",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: {}, pollingCancelVampire: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Deny [100524] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Deny.
     krcgId: 100524,
     name: "Deny",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "dem", effects: [{ kind: "press", continueOnly: false }] },
+      { level: "superior", discipline: "dem", effects: [{ kind: "modifyStealth", amount: 1 }] },
     ],
   },
   {
@@ -28328,15 +28589,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Dirty Contract [100546] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Contract: the chosen Samedi may enter combat with this minion at +1 stealth.
+    // Not on a Nosferatu or Giovanni.
     krcgId: 100546,
     name: "Dirty Contract",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["Dirty Contract", "contract"], attach: { scope: "any", notClans: ["Nosferatu", "Giovanni"], inTorporToo: true }, chooseHunter: { clan: "Samedi" }, rushGrant: { who: { scope: "chosen" }, target: { scope: "bearer" }, stealth: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Dismemberment of Osiris [100556] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -28383,15 +28644,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Dominion [100574] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // On a Black Hand vampire: vampires burn 1 blood to attempt to block. One each.
     krcgId: 100574,
     name: "Dominion",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"] } }, tags: ["Dominion"], exclusiveKey: "Dominion", attach: { scope: "any", kind: "vampire", blackHand: true, inTorporToo: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Draba [100578] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -28495,16 +28755,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Edged Illusion [100615]
-    // [chi] Lock a ready minion and inflict 1 unpreventable damage on them.
-    // [CHI] Choose any Methuselah. Inflict 1 unpreventable damage on each ready minion controlled by the chosen Methuselah.
+    // [chi] Lock a ready minion and 1 unpreventable damage. [CHI] 1 damage to each
+    // ready minion of a chosen Methuselah.
     krcgId: 100615,
     name: "Edged Illusion",
     cardType: "action",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "damageActingMinion", amount: 1 }] },
+      { level: "basic", discipline: "chi", effects: [{ kind: "actionDamageMinion", amount: 1, directed: true }, { kind: "lockVampire" }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "actionDamageEachReady", amount: 1 }] },
     ],
   },
   {
@@ -28519,37 +28779,41 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Eldest Are Kholo [100622] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // The Eldest Are Kholo.
     krcgId: 100622,
     name: "The Eldest Are Kholo",
     cardType: "modifierOrReaction",
     bloodCost: 0,
+    requiresClan: ["Ravnos"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, role: "modifier", variant: "kholo", effects: [{ kind: "modifyAllVotes", amount: 2, clan: "Ravnos", sect: "laibon", notWhenAutoPassing: true }] },
+      { level: "basic", discipline: null, role: "reaction", variant: "ravnos", effects: [{ kind: "modifyAllVotes", amount: 1, clan: "Ravnos", notWhenAutoPassing: true }] },
     ],
   },
   {
-    // Enforcer [100642] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. Put on the acting Osebo: +1 strength. One per minion.
     krcgId: 100642,
     name: "Enforcer",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "addStrength", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Enforcer"], onePerBearer: true, statics: { strength: 1 } }] },
     ],
   },
   {
-    // Engling Fury [100643] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [for] gain 2 blood; [spi] and unlock during the next discard phase; [SPI]
+    // gain 2 and unlock.
     krcgId: 100643,
     name: "Engling Fury",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "spi", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "for", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionGainBlood", amount: 2 }] },
+      { level: "basic", discipline: "spi", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionGainBlood", amount: 2 }, { kind: "actionUnlockSelf", when: "nextDiscard" }] },
+      { level: "superior", discipline: "spi", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionGainBlood", amount: 2 }, { kind: "actionUnlockSelf", when: "now" }] },
     ],
   },
   {
@@ -28579,16 +28843,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Esgrima [100662] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in a political referendum: +3 votes to a vampire of capacity above 6.
+    // Passes to your predator in your discard phase.
     krcgId: 100662,
     name: "Esgrima",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    trifle: true,
+    permanent: { where: "seat", statics: {}, pollingVampireVotes: { amount: 3, minCapacity: 6 }, discardPassToPredator: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Esprit de Corps [100663] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -28616,16 +28881,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Eternals of Sirius [100667] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // 5 pool with a ready Ministry vampire, or 5 blood on an uncontrolled Ministry
+    // of capacity 9 or more.
     krcgId: 100667,
     name: "The Eternals of Sirius",
     cardType: "master",
     bloodCost: 0,
     poolCost: 4,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 5 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "poolOrUncontrolledBlood", pool: 5, blood: 5, clan: "Ministry", minCapacity: 9 }] }],
   },
   {
     // Evil Eye [100668] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -28650,39 +28914,42 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Eyes of the Serpent [100686] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Eyes of the Serpent.
     krcgId: 100686,
     name: "Eyes of the Serpent",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "blockRestriction", who: "allies" }] },
+      { level: "superior", discipline: "ser", usable: ["onlyAgainstAlly"], effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
     ],
   },
   {
-    // Fae Contortion [100689] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Fae Contortion.
     krcgId: 100689,
     name: "Fae Contortion",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "obt", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "myt", variant: "cancel", effects: [{ kind: "cancelCombatCard", keywords: ["grapple"] }] },
+      { level: "basic", discipline: "obt", variant: "obt", effects: [{ kind: "maneuver" }] },
+      { level: "basic", discipline: "myt", variant: "myt", effects: [{ kind: "maneuver" }] },
+      { level: "superior", discipline: "myt", effects: [{ kind: "modifyStealth", amount: 1 }] },
     ],
   },
   {
-    // Failsafe [100691] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Below 3 pool, a master phase action burns it for 4 pool.
     krcgId: 100691,
     name: "Failsafe",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    trifle: true,
+    permanent: { where: "seat", statics: {}, tags: [], bloodStore: { offers: [{ window: "master", usesMasterAction: true, kind: "burnForPool", amount: 4, poolBelow: 3 }] } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Fanfare for Elysium [100700]
@@ -28737,16 +29004,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Fear of Mekhet [100710] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // A justicar or Inner Circle member burns 5 blood each of their unlock phases or
+    // is burned; then the card moves on.
     krcgId: 100710,
     name: "Fear of Mekhet",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: [], fearOfTitle: { blood: 5, titles: ["justicar", "innerCircle"] }, attach: { scope: "any", kind: "vampire", titles: ["justicar", "innerCircle"] } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Feral Spirit [100721] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -28788,20 +29055,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Finding the Path [100732] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // At least half of the Methuselahs burn 1 pool, the others gain 1.
     krcgId: 100732,
     name: "Finding the Path",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Fire Dance [100733] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100733,
     name: "Fire Dance",
+    requiresTitle: ["archbishop", "priscus", "cardinal", "regent"],
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -28813,6 +29080,7 @@ export const cardSpecs: CardSpec[] = [
     // First Tradition: The Masquerade [100737] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100737,
     name: "First Tradition: The Masquerade",
+    requiresTitle: ["prince", "justicar"],
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -28832,59 +29100,54 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Force of Will [100759] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Only a locked vampire. Bleed +1 (+2); 2 (1) unpreventable aggravated damage
+    // after resolution, even if blocked.
     krcgId: 100759,
     name: "Force of Will",
     cardType: "action",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyByLockedActor"],
     modes: [
-      {
-        level: "basic",
-        discipline: "for",
-        effects: [
-          { kind: "modifyBleed", amount: 1, limited: true },
-          { kind: "prevent", base: 2, perBloodX: false },
-          { kind: "unpreventableAggravatedDamage", amount: 1 },
-        ],
-      },
+      { level: "basic", discipline: "for", effects: [{ kind: "actionBleed", bonus: 1 }, { kind: "actionSelfDamageRegardless", amount: 2, aggravated: true }] },
+      { level: "superior", discipline: "for", effects: [{ kind: "actionBleed", bonus: 2 }, { kind: "actionSelfDamageRegardless", amount: 1, aggravated: true }] },
     ],
   },
   {
-    // Forest of Shadows [100766] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Lock: a Malkavian burns X blood for +X stealth this turn. Any minion can burn
+    // this.
     krcgId: 100766,
     name: "Forest of Shadows",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], shadowStealth: { clan: "Malkavian" }, vulnerableTo: { outcome: "burn" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Form of the Serpent [100773] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Form of the Serpent.
     krcgId: 100773,
     name: "Form of the Serpent",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "maneuver" }] },
     ],
   },
   {
-    // Foundation Exhibit [100779] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: +1 vote to your untitled Toreador antitribu. Any vampire may
+    // burn it as a directed action costing 1 blood.
     krcgId: 100779,
     name: "Foundation Exhibit",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], aura: { scope: "controller", clan: "Toreador antitribu", untitledOnly: true, votes: 1 }, vulnerableTo: { who: { kind: "vampire" }, cost: { blood: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Founders of the Ebony Kingdom [100780] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -28910,15 +29173,13 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Framing an Ancient Grudge [100787] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // A prince or primogen loses the title; a justicar for 3 pool.
     krcgId: 100787,
     name: "Framing an Ancient Grudge",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "stripTitle", justicarPool: 3 }] }],
   },
   {
     // Frozen Object [100795] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -28933,15 +29194,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Galaric's Legacy [100798] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Put on a ready non-titled non-Anarch vampire of yours: they are Anarch. Burned
+    // if they change sects.
     krcgId: 100798,
     name: "Galaric's Legacy",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
+    permanent: { where: "bearer", statics: { burnUnlessBearerAnarch: true }, tags: [], convertBearer: { to: "anarch" }, attach: { scope: "own", kind: "vampire", untitled: true, notSect: "anarch" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Games of Instinct [100801] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -28957,28 +29219,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Gang Territory [100803] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: in your influence phase, lock to move 1 blood from the bank
+    // to an uncontrolled Brujah antitribu.
     krcgId: 100803,
     name: "Gang Territory",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockToFeedUncontrolled: { amount: 1, clan: "Brujah antitribu" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Gangrel Atavism [100804] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // On a Gangrel: -1 bleed.
     krcgId: 100804,
     name: "Gangrel Atavism",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { bleed: -1 }, tags: ["Gangrel Atavism"], attach: { scope: "any", kind: "vampire", clan: "Gangrel", inTorporToo: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Gear Up [100813] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29019,51 +29280,49 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Giovanni Acceptance [100829] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // In play: Giovanni may become Camarilla, now and as they enter.
     krcgId: 100829,
     name: "Giovanni Acceptance",
     cardType: "politicalAction",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["Giovanni Acceptance"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] }],
   },
   {
-    // Giovanni Discrimination [100830] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique: Giovanni burn 1 additional blood to attempt to block. Any minion may
+    // burn it.
     krcgId: 100830,
     name: "Giovanni Discrimination",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: { clanBlockSurcharge: { clan: "Giovanni", amount: 1 } }, tags: [], vulnerableTo: {} },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Gird Minions [100831] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Move any number of blood from your pool to vampires you control.
     krcgId: 100831,
     name: "Gird Minions",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "moveBloodFromPoolToVampires", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "girdMinions" }] }],
   },
   {
-    // Glutton [100839] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Costs 1 pool per Glutton in your ash heap. Lock: unlock a ready Ishtarri, who
+    // burns 1 blood. Any vampire may burn it.
     krcgId: 100839,
     name: "Glutton",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    poolCostPerAshCopy: true,
+    permanent: { where: "seat", statics: {}, lockUnlockAndDrain: { clan: "Ishtarri", blood: 1 }, vulnerableTo: { who: { kind: "vampire" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Go Anarch [100840] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29081,16 +29340,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Goodnight, Sweet Prince [100843] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Lock a ready Ravnos; move the top card of a crypt to its ash heap; gain 2 pool
+    // if it is a prince.
     krcgId: 100843,
     name: "Goodnight, Sweet Prince",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "lockClanBurnCryptTop", clan: "Ravnos", title: "prince", pool: 2 }] }],
   },
   {
     // The Grandest Trick [100849] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29183,15 +29441,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Hand Contract [100880] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Contract: the chosen Black Hand vampire may enter combat with this minion at
+    // +1 stealth unless they share a controller.
     krcgId: 100880,
     name: "Hand Contract",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
+    permanent: { where: "bearer", statics: {}, tags: ["Hand Contract", "contract"], attach: { scope: "any" }, chooseHunter: { blackHand: true }, rushGrant: { who: { scope: "chosen", othersOnly: true }, target: { scope: "bearer" }, stealth: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Hanging Fermata [100883] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29343,17 +29602,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Heidelberg Castle, Germany [100908] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Lock outside actions to move blood, equipment and retainers between your ready
+    // vampires.
     krcgId: 100908,
     name: "Heidelberg Castle, Germany",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockShuffleGoods: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Hidden Pathways [100917]
@@ -29367,15 +29626,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Hierophant [100923] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // A Ministry vampire gets +1 vote, and whoever blocks them burns 1 blood.
     krcgId: 100923,
     name: "Hierophant",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: { votes: 1, blockerBloodBurn: 1 }, tags: ["Hierophant"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // High Stakes [100928] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29389,18 +29648,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // High Top [100929] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique werewolf. +1 intercept, rush, additional strike each round, 1
+    // maneuver, basic [cel] as a 4-capacity vampire, heals below 3.
     krcgId: 100929,
     name: "High Top",
+    unique: true,
     cardType: "ally",
-    ally: { life: 3, strength: 1, bleed: 0 },
+    ally: { life: 3, strength: 1, bleed: 0, playsAsVampire: { capacity: 4, disciplines: { cel: "basic" } } },
     bloodCost: 0,
     poolCost: 4,
-    unique: true,
+    rush: { targets: "minion", othersOnly: true },
+    permanent: { where: "bearer", statics: { intercept: 1, additionalStrikesPerRound: 1, maneuverPerCombat: 1 }, tags: ["werewolf"], unlockForced: [{ kind: "gainBelow", below: 3 }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "additionalStrike", count: 1, limited: true }, { kind: "maneuver" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Hive Mind [100931] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29414,53 +29674,50 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Honor the Elders [100933] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ready and uncontrolled vampires of capacity 8 or more gain 1 blood.
     krcgId: 100933,
     name: "Honor the Elders",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Houngan [100940] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // This Samedi gains blood in your unlock phase and may lock for more; another
+    // Samedi may take the card.
     krcgId: 100940,
     name: "Houngan",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [], unlockFeedAndLock: true, attach: { scope: "own", kind: "vampire", clan: "Samedi" }, vulnerableTo: { outcome: "moveToActor", stealth: 1, undirected: true, who: { clan: "Samedi", excludeBearer: true } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // House of Sorrow [100942] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Lock to unlock another of your non-minion cards; neither unlocks next unlock phase.
     krcgId: 100942,
     name: "House of Sorrow",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], houseOfSorrow: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Humanitas [100943] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth to rescue, which costs 1 less blood; no diablerie.
     krcgId: 100943,
     name: "Humanitas",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { rescueStealth: 1, rescueDiscount: { amount: 1 }, cannotDiablerie: true }, tags: [], attach: { scope: "own", kind: "vampire" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Igoli's Loyalty [100950] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29474,20 +29731,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Illegal Search and Seizure [100951] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Burn an expensive or dangerous weapon; its bearer takes 1 unpreventable damage.
     krcgId: 100951,
     name: "Illegal Search and Seizure",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "unpreventableDamageToBearer", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "seizeWeapon", poolAbove: 2, damageAbove: 3 }] }],
   },
   {
     // Illegalism [100952] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100952,
     name: "Illegalism",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -29501,6 +29758,7 @@ export const cardSpecs: CardSpec[] = [
     // Imperial Decree [100961] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100961,
     name: "Imperial Decree",
+    requiresTitle: ["justicar", "innerCircle"],
     cardType: "action",
     bloodCost: 1,
     usable: [],
@@ -29569,17 +29827,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Information Network [100985] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique: lock to give a Nosferatu antitribu you control +1 intercept.
     krcgId: 100985,
     name: "Information Network",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], lockGrant: { grant: "intercept", amount: 1, clan: "Nosferatu antitribu", ownOnly: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Inquisition [100988] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29595,19 +29852,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Insurance Scam [100997] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Lock and burn locations you control for 1 pool each.
     krcgId: 100997,
     name: "Insurance Scam",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: [], locationScam: true },
     usable: [],
-    modes: [
-      {
-        level: "basic",
-        discipline: null,
-        effects: [{ kind: "putInPlayMaster", tags: ["Insurance Scam"] }]
-      },
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Internal Recursion [100998]
@@ -29654,26 +29906,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Into the Fire [101000] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // A ready non-Sabbat vampire of yours becomes Sabbat.
     krcgId: 101000,
     name: "Into the Fire",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "changeSect", to: "sabbat" }] }],
   },
   {
-    // Invitation Accepted [101004] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // In play: Ministry vampires may become Camarilla, now and as they enter.
     krcgId: 101004,
     name: "Invitation Accepted",
     cardType: "politicalAction",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["Invitation Accepted"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] }],
   },
   {
     // Ishtarri Kholo [101011] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29688,16 +29938,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ishtarri Warlord [101012] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // On your Ishtarri: an optional maneuver or press each combat. One per minion.
     krcgId: 101012,
     name: "Ishtarri Warlord",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: { eitherPerCombat: 1 }, tags: ["Ishtarri Warlord"], exclusiveKey: "Ishtarri Warlord", attach: { scope: "own", kind: "vampire", clan: "Ishtarri" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "putInPlayOnIshtarri" }, { kind: "grantOptionalManeuverOrPress", maneuver: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Island of Yiaros [101013] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29724,16 +29973,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Jake Washington [101019] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // A mortal ally you can burn to feed an empty vampire.
     krcgId: 101019,
     name: "Jake Washington",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Jar the Soul [101021]
@@ -29751,21 +29998,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Joseph Pander [101024] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Choose a Pander each master phase to fight; lock and pay 1 pool to fail an action
+    // at your Pander.
     krcgId: 101024,
     name: "Joseph Pander",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], clanPatron: { clan: "Pander" }, rushGrant: { who: { scope: "turnPick" }, target: { scope: "any" } }, vulnerableTo: { outcome: "burn", who: { sect: "sabbat" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Judgment: Death to the Brujah! [101029] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101029,
     name: "Judgment: Death to the Brujah!",
+    requiresTitle: ["prince", "justicar"],
     cardType: "action",
     bloodCost: 1,
     usable: [],
@@ -29774,44 +30022,45 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Jungle Hunting Ground [101030] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Hunting ground: store blood (below 3) or pour it into a ready Laibon.
     krcgId: 101030,
     name: "Jungle Hunting Ground",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location", "huntingGround"], storingGround: { cap: 3, sect: "laibon" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Justicar Retribution [101031] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Burn every vampire whose bleed against its prey would be 3 or more.
     krcgId: 101031,
     name: "Justicar Retribution",
+    requiresSect: ["camarilla"],
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Kaymakli Nightmares [101036] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Every uncontrolled region is shuffled back and redealt.
     krcgId: 101036,
     name: "Kaymakli Nightmares",
     cardType: "master",
     bloodCost: 0,
+    oncePerGameByName: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Keystone Kine [101041] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101041,
     name: "Keystone Kine",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -29825,6 +30074,7 @@ export const cardSpecs: CardSpec[] = [
     // Kindred Restructure [101052] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101052,
     name: "Kindred Restructure",
+    requiresTitle: ["prince", "justicar"],
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -29833,15 +30083,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Kindred Society Games [101054] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // This vampire does not unlock as normal: pay 1 blood, or pass the Games to a
+    // younger locked vampire.
     krcgId: 101054,
     name: "Kindred Society Games",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { bearerDoesNotUnlock: true }, tags: [], societyGames: true, attach: { scope: "any", kind: "vampire" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Kindred Spirits [101055]
@@ -29889,16 +30139,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Lazarene Inquisitor [101076] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // On your Harbinger of Skulls: +1 stealth directed action burning up to 2 blood
+    // from a ready vampire. Sabbat vampires can burn it.
     krcgId: 101076,
     name: "Lazarene Inquisitor",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [], attach: { scope: "own", kind: "vampire", clan: "Harbinger of Skulls" }, bearerDrain: { max: 2, stealth: 1 }, vulnerableTo: { who: { kind: "vampire", sect: "sabbat" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Left for Dead [101084] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29936,22 +30186,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Legendary Vampire [101091] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // On a capacity 7+ vampire who entered your ready region in your last influence
+    // phase: +2 bleed, +2 votes. Any vampire may call a referendum to burn it.
     krcgId: 101091,
     name: "Legendary Vampire",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { bleed: 2, votes: 2 }, tags: [], attach: { scope: "own", kind: "vampire", minCapacity: 7, enteredLastInfluence: true }, vulnerableTo: { who: { kind: "vampire" }, stealth: 1, via: "politicalAction" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Legion [101092] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101092,
     name: "Legion",
+    requiresCapacity: 8,
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -29963,6 +30215,9 @@ export const cardSpecs: CardSpec[] = [
     // Liberty Club Intrigue [101101] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101101,
     name: "Liberty Club Intrigue",
+    requiresTitled: true,
+    requiresNotSect: ["anarch"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -29971,25 +30226,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Lily Prelude [101109] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // [mel] Allocate 4 points of pool burn. [MEL] And a chosen Methuselah gains 1.
     krcgId: 101109,
     name: "Lily Prelude",
     cardType: "politicalAction",
     bloodCost: 1,
+    referendumEffect: "burn",
     usable: [],
-    modes: [
-      { level: "basic", discipline: "mel", effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: "mel", effects: [] }],
   },
   {
-    // Little Mountain Cemetery [101113] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. The actor and each younger uncontrolled Samedi gain 1 blood.
     krcgId: 101113,
     name: "Little Mountain Cemetery",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionGainBlood", amount: 1 }, { kind: "uncontrolledSweep", amount: 1, clan: "Samedi", youngerOnly: true }] },
     ],
   },
   {
@@ -30018,6 +30272,8 @@ export const cardSpecs: CardSpec[] = [
     // Loose Cannon [101122] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101122,
     name: "Loose Cannon",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
@@ -30110,39 +30366,38 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Madrigal [101141] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Madrigal.
     krcgId: 101141,
     name: "Madrigal",
     cardType: "modifierOrReaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["beforeVotesCast"],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "pre", role: "reaction", variant: "pre", effects: [{ kind: "modifyVotes", amount: 2, notWhenAutoPassing: true }] },
+      { level: "basic", discipline: "mel", variant: "mel", effects: [{ kind: "modifyVotes", amount: 2, notWhenAutoPassing: true }] },
+      { level: "superior", discipline: "mel", effects: [{ kind: "modifyVotes", amount: 2, notWhenAutoPassing: true }, { kind: "bloodByAgreement" }] },
     ],
   },
   {
-    // Malkavian Derangement: Alternate Personality [101151] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Each action by this Malkavian fails on a coin's tails, costing 1 pool.
     krcgId: 101151,
     name: "Malkavian Derangement: Alternate Personality",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: [], attach: { scope: "any", kind: "vampire", clan: "Malkavian" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Malkavian Derangement: Paranoia [101152] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // On a Malkavian antitribu, who cannot perform actions. Vampires can burn it.
     krcgId: 101152,
     name: "Malkavian Derangement: Paranoia",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { cannotTakeActions: true }, tags: [], attach: { scope: "any", kind: "vampire", clan: "Malkavian antitribu" }, vulnerableTo: { who: { kind: "vampire" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Malkavian Game [101153] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -30167,16 +30422,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Malkavian Seven Miseries [101157] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Political actions get -1 stealth. Non-Tremere minions may burn it.
     krcgId: 101157,
     name: "The Malkavian Seven Miseries",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "seat", statics: {}, tags: [], aura: { scope: "global", politicalStealth: -1 }, vulnerableTo: { who: { notClan: "Tremere" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Mantle of the Bestial Majesty [101161] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -30269,17 +30523,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mbare Market, Harare [101189] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: lock to add 1 blood to an uncontrolled Laibon.
     krcgId: 101189,
     name: "Mbare Market, Harare",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockToFeedUncontrolled: { amount: 1, sect: "laibon", anyPhase: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Meddling of Semsith [101192] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -30315,39 +30568,40 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Metro Underground [101207] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: in your discard phase, lock and burn 1 pool to unlock a
+    // vampire you control.
     krcgId: 101207,
     name: "Metro Underground",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], discardUnlockForPool: 1 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Might of the Camarilla [101208] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Each Methuselah burns a vampire of their choosing from their uncontrolled
+    // region.
     krcgId: 101208,
     name: "Might of the Camarilla",
+    requiresTitle: ["justicar", "innerCircle"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Millicent Smith, Puritan Vampire Hunter [101210] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // If any of your vampires is blocked, burn Millicent and that vampire without
+    // combat; your predator takes her in your discard phase.
     krcgId: 101210,
     name: "Millicent Smith, Puritan Vampire Hunter",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: { burnWithBlockedActor: true }, tags: [], passesToPredator: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Mind of a Child [101212] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -30383,14 +30637,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mirror Image [101222] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Mirror Image.
     krcgId: 101222,
     name: "Mirror Image",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }, { kind: "afterCombatEnds", continueAction: { bloodCost: 0, stealth: 0, excludeBleed: true } }] },
     ],
   },
   {
@@ -30453,16 +30708,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // New in Town [101278] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // On a capacity <8 vampire influenced out since your last turn: -1 stealth; they
+    // may burn it as a Ⓓ action.
     krcgId: 101278,
     name: "New in Town",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { stealth: -1 }, tags: [], attach: { scope: "any", kind: "vampire", maxCapacity: 7, influencedSinceLastTurn: true }, vulnerableTo: { who: { bearerOnly: true } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // New Moon Sigil [101281] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -30510,40 +30765,41 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Nocturn [101293] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Nocturn: a shadow that lasts until your unlock phase (allies.ts).
     krcgId: 101293,
     name: "Nocturn",
     cardType: "ally",
-    ally: { life: 1, strength: 1, bleed: 1 },
+    ally: { life: 1, strength: 1, bleed: 1, actsWhenRecruited: true, unlockRecruiterOnFirst: true, playsAsVampire: { disciplines: { obt: "basic" } } },
     bloodCost: 1,
+    permanent: { where: "bearer", statics: { playsAsVampireNotAlly: true }, tags: ["demon"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [] }
+      { level: "basic", discipline: "obt", effects: [] },
+      { level: "superior", discipline: "obt", statics: { repeatableRecruit: true }, effects: [] },
     ],
   },
   {
-    // Nocturn Theater [101294] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unlock phase: lock with a ready vampire to lock a minion of your prey. Titled
+    // vampires can burn it.
     krcgId: 101294,
     name: "Nocturn Theater",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockWithVampireLockPrey: true, vulnerableTo: { who: { kind: "vampire", titled: true } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Nod [101295] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Each Methuselah may rearrange the equipment on their ready minions.
     krcgId: 101295,
     name: "Nod",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Nose of the Hound [101296] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -30571,29 +30827,28 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Nosferatu Hosting [101298] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // A master phase action looks at an uncontrolled vampire; non-Toreador may burn it.
     krcgId: 101298,
     name: "Nosferatu Hosting",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "seat", statics: {}, tags: [], vulnerableTo: { outcome: "burn", who: { notClan: "Toreador" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Nosferatu Kingdom [101300] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: in your influence phase, lock to move 1 blood from the bank
+    // to an uncontrolled Nosferatu antitribu.
     krcgId: 101300,
     name: "Nosferatu Kingdom",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockToFeedUncontrolled: { amount: 1, clan: "Nosferatu antitribu" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Nosferatu Performance Art [101301] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -30618,43 +30873,45 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Oath of Loyalty [101308] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // On a Banu Haqim of another Methuselah: they cannot bleed you. Another Banu
+    // Haqim can burn it.
     krcgId: 101308,
     name: "Oath of Loyalty",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { cannotBleedController: true }, tags: [], attach: { scope: "other", kind: "vampire", clan: "Banu Haqim" }, vulnerableTo: { who: { kind: "vampire", clan: "Banu Haqim", excludeBearer: true } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Obsession [101311] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // On a ready Toreador antitribu: no normal unlock; burns 1 blood to unlock or is
+    // burned. Burned if they go to torpor.
     krcgId: 101311,
     name: "Obsession",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: [], attach: { scope: "any", kind: "vampire", clan: "Toreador antitribu" }, unlockForBloodOrBurn: 1, burnIfBearerNotReady: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Occlusion [101313] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Occlusion.
     krcgId: 101313,
     name: "Occlusion",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "strikeDodge" }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "strikeDodge" }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }] },
     ],
   },
   {
     // Of Noble Blood [101315] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101315,
     name: "Of Noble Blood",
+    requiresTitle: ["primogen"],
     cardType: "action",
     bloodCost: 1,
     usable: [],
@@ -30716,40 +30973,37 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Out of Control [101335] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Burn a Brujah antitribu with capacity below 6. One per game.
     krcgId: 101335,
     name: "Out of Control",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
+    oncePerGameByName: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "burnClanVampire", clan: "Brujah antitribu", maxCapacity: 6 }] }],
   },
   {
-    // Out of the Frying Pan [101336] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // A ready Sabbat vampire of yours becomes Camarilla.
     krcgId: 101336,
     name: "Out of the Frying Pan",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "changeSect", to: "camarilla", from: "sabbat" }] }],
   },
   {
-    // Palace Hunting Ground [101344] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Hunting ground: +1 blood to a ready Guruhi who has blood.
     krcgId: 101344,
     name: "Palace Hunting Ground",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location", "huntingGround"], huntingGround: { amount: 1, clan: "Guruhi", requiresBlood: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Pallid [101347] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -30775,42 +31029,41 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Paragon [101351] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // On a Ventrue influenced out in your last influence phase: +1 vote against younger
+    // callers; younger successful blockers burn 1 blood.
     krcgId: 101351,
     name: "Paragon",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { votesVsYoungerCaller: 1, youngerBlockerBurns: 1 }, tags: [], attach: { scope: "own", kind: "vampire", clan: "Ventrue", enteredLastInfluence: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Paris Opera House [101352] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Lock: +1 stealth to your acting Daughter of Cacophony, or lock a Daughter too
+    // for +1 stealth on any minion.
     krcgId: 101352,
     name: "Paris Opera House",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], operaStealth: { clan: "Daughter of Cacophony" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Parthenon [101355] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: in your master phase, lock for +1 master phase action.
     krcgId: 101355,
     name: "The Parthenon",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockForMasterAction: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Passion [101356] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -30835,56 +31088,56 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Path of Blood [101358] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Quietus cards cost Banu Haqim 1 less blood. Any minion may burn it as a directed action and a vampire doing so takes 1
+    // unpreventable damage.
     krcgId: 101358,
     name: "The Path of Blood",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["qui"], requiresClan: ["Banu Haqim"] } }, tags: [], vulnerableTo: { stealth: 0, actorDamage: { amount: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Path of Bone [101359] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Necromancy cards cost Giovanni 1 less blood. Any minion may burn it as a directed action and a vampire doing so takes 1
+    // unpreventable damage.
     krcgId: 101359,
     name: "The Path of Bone",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["nec"], requiresClan: ["Giovanni"] } }, tags: [], vulnerableTo: { stealth: 0, actorDamage: { amount: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Path of Harmony [101362] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Spiritus cards cost Ahrimanes 1 less blood. Any minion may burn it as a directed action and a vampire doing so takes 1
+    // unpreventable damage.
     krcgId: 101362,
     name: "The Path of Harmony",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["spi"], requiresClan: ["Ahrimane"] } }, tags: [], vulnerableTo: { stealth: 0, actorDamage: { amount: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Path of Retribution [101367] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Valeren cards cost Salubri antitribu 1 less blood. Any minion may burn it as a directed action and a vampire doing so takes 1
+    // unpreventable damage.
     krcgId: 101367,
     name: "The Path of Retribution",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["val"], requiresClan: ["Salubri antitribu"] } }, tags: [], vulnerableTo: { stealth: 0, actorDamage: { amount: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Path of Service [101368] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -30912,17 +31165,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Path of the Feral Heart [101370] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Protean cards cost Gangrel antitribu 1 less blood. Any minion may burn it as a directed action and a vampire doing so takes 1
+    // unpreventable damage.
     krcgId: 101370,
     name: "The Path of the Feral Heart",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["pro"], requiresClan: ["Gangrel antitribu"] } }, tags: [], vulnerableTo: { stealth: 0, actorDamage: { amount: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Path of the Void [101372] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -30950,15 +31203,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Peace of Khetamon [101379] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // A vampire in torpor goes back to the uncontrolled region, keeping blood and cards.
     krcgId: 101379,
     name: "The Peace of Khetamon",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Peacemaker [101381] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -30973,17 +31225,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Pentex™ Loves You! [101383] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Lock and choose the acting Sabbat vampire, who may burn 1 blood for +1 bleed.
     krcgId: 101383,
     name: "Pentex™ Loves You!",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockOfferBleed: { sect: "sabbat", blood: 1, amount: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Père Lachaise, France [101385] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31025,6 +31276,8 @@ export const cardSpecs: CardSpec[] = [
     // Persona Non Grata [101393] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101393,
     name: "Persona Non Grata",
+    requiresTitled: true,
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -31033,26 +31286,28 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Phantom Speaker [101397] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Phantom Speaker.
     krcgId: 101397,
     name: "Phantom Speaker",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "endAction" }] },
+      { level: "basic", discipline: "mel", effects: [{ kind: "failBlockAttempt", blocker: { notOlder: true } }] },
+      { level: "superior", discipline: "mel", effects: [{ kind: "failBlockAttempt", blocker: { notOlder: true }, lockOnSuccess: true }] },
     ],
   },
   {
-    // Plasmic Form [101402] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Plasmic Form.
     krcgId: 101402,
     name: "Plasmic Form",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "strikeDodge" }] }
+      { level: "basic", discipline: "vic", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "strikeDodge" }] },
     ],
   },
   {
@@ -31080,27 +31335,25 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Police Department [101410] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: lock to give a minion you control a press to end combat.
     krcgId: 101410,
     name: "Police Department",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockForEndPress: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "press", continueOnly: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Political Flux [101414] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Choose what the next predator earns for an oust.
     krcgId: 101414,
     name: "Political Flux",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Political Seizure [101416] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31160,16 +31413,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Powerbase: Cape Verde [101433] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in any master phase to move 1 blood between your pool and a Giovanni or
+    // Laibon; they can steal it.
     krcgId: 101433,
     name: "Powerbase: Cape Verde",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], masterPhaseBank: { clan: "Giovanni", sect: "laibon" }, vulnerableTo: { outcome: "steal", stealth: 1, who: { clanOrSect: { clan: "Giovanni", sect: "laibon" } } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Praetorian Backer [101446] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31186,17 +31439,7 @@ export const cardSpecs: CardSpec[] = [
       { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
     ],
   },
-  {
-    // Praxis Seizure: Venice [101471] — fala 51 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 101471,
-    name: "Praxis Seizure: Venice",
-    cardType: "politicalAction",
-    bloodCost: 0,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
-  },
+  praxisSeizure(101471, "Venice", undefined, "Giovanni"),
   {
     // Precision [101474] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101474,
@@ -31266,27 +31509,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Protect Thine Own [101499] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Burn a non-Camarilla vampire below capacity 6 (any, for the Inner Circle).
     krcgId: 101499,
     name: "Protect Thine Own",
+    requiresTitle: ["justicar", "innerCircle"],
     cardType: "politicalAction",
     bloodCost: 1,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Protected Resources [101500] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // You burn at most 2 pool to a bleed. Burned when a minion of yours bleeds
+    // successfully.
     krcgId: 101500,
     name: "Protected Resources",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "seat", statics: { bleedBurnCap: 2 }, tags: [], burnAfterOwnBleed: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Provision of the Silsila [101503] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31336,6 +31579,9 @@ export const cardSpecs: CardSpec[] = [
     // Public Vilification [101514] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101514,
     name: "Public Vilification",
+    requiresTitled: true,
+    requiresSect: ["sabbat"],
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -31366,16 +31612,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Purchase Pact [101520] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Lock before range to end a Sabbat-on-Sabbat combat; titled Sabbat can call a
+    // referendum to burn it.
     krcgId: 101520,
     name: "Purchase Pact",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    requiresControlledTitle: ["archbishop", "priscus", "cardinal", "regent"],
+    permanent: { where: "seat", statics: {}, tags: [], lockToEndSectCombat: "sabbat", vulnerableTo: { outcome: "burn", stealth: 1, via: "politicalAction", who: { titled: true, sect: "sabbat" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Purification [101521] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31411,15 +31658,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Quicksilver Contemplation [101533] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Quicksilver Contemplation.
     krcgId: 101533,
     name: "Quicksilver Contemplation",
     cardType: "modifierOrReaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "tem", effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", role: "reaction", variant: "intercept", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "tem", role: "reaction", variant: "reduce", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -2, limited: false }] },
+      { level: "basic", discipline: { all: ["aus", "tem"] }, variant: "abstain", effects: [{ kind: "forceAbstain", age: "younger", notWhenAutoPassing: true }] },
+      { level: "superior", discipline: { all: ["aus", "tem"] }, role: "modifier", variant: "bleed", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 2, limited: false }] },
     ],
   },
   {
@@ -31434,15 +31683,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Random Patterns [101540] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Random Patterns.
     krcgId: 101540,
     name: "Random Patterns",
     cardType: "modifierOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: { all: ["aus", "dem"] }, role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: { all: ["aus", "dem"] }, role: "modifier", effects: [{ kind: "modifyBlockerIntercept", amount: -1 }] },
     ],
   },
   {
@@ -31469,15 +31718,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ravager [101548] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Non-changelings cannot block this Kiasyd's undirected hunts.
     krcgId: 101548,
     name: "Ravager",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { undirectedHuntUnblockableByNonChangeling: true }, tags: [], attach: { scope: "any", kind: "vampire", clan: "Kiasyd" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Rave [101549] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31491,15 +31739,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ravnos Acceptance [101551] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // In play: Ravnos may become Camarilla, now and as they enter.
     krcgId: 101551,
     name: "Ravnos Acceptance",
     cardType: "politicalAction",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["Ravnos Acceptance"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] }],
   },
   {
     // Rayzeel's Song [101555] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31525,26 +31772,26 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Realm of the Black Sun [101562] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Gain 1 pool when your prey gains pool in their master phase; any minion can
+    // burn this, titled vampires at -1 stealth.
     krcgId: 101562,
     name: "The Realm of the Black Sun",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], gainOnPreyMasterGain: 1, vulnerableTo: { outcome: "burn", stealthFor: [{ titled: true, delta: -1 }] } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Recruiting Party [101568] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Each Ventrue antitribu in your uncontrolled region gains 1 blood.
     krcgId: 101568,
     name: "Recruiting Party",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "uncontrolledSweep", amount: 1, clan: "Ventrue antitribu", youngerOnly: false }] },
     ],
   },
   {
@@ -31615,17 +31862,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Regenerative Blood [101586] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // This Samedi heals 2 non-aggravated damage per blood burned.
     krcgId: 101586,
     name: "Regenerative Blood",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { mendPerBlood: 2 }, tags: [], attach: { scope: "own", kind: "vampire", clan: "Samedi" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Reindoctrination [101589] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31650,15 +31896,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Remover [101601] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // This Black Hand vampire can lock any card as a +1 stealth Ⓓ action. One per
+    // vampire.
     krcgId: 101601,
     name: "Remover",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [], exclusiveKey: "remover", attach: { scope: "any", kind: "vampire", blackHand: true }, grantedAction: { do: "lockCard", stealth: 1, directed: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Renewed Vigor [101603] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31752,7 +31998,7 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Reunion Kamut [101621] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. 2 blood to a Black Hand vampire in your uncontrolled region.
     krcgId: 101621,
     name: "Reunion Kamut",
     requiresBlackHand: true,
@@ -31761,13 +32007,16 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "addUncontrolledBlood", amount: 2, youngerOnly: false, blackHand: true }] },
     ],
   },
   {
     // Revelation of the Sire [101625] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101625,
     name: "Revelation of the Sire",
+    requiresNonSterile: true,
+    requiresNotClan: ["Caitiff"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 1,
     usable: [],
@@ -31787,15 +32036,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Revocation of Tyre [101630] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // In play: Banu Haqim may become Camarilla, now and as they enter.
     krcgId: 101630,
     name: "Revocation of Tyre",
     cardType: "politicalAction",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["Revocation of Tyre"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] }],
   },
   {
     // Ritual Challenge [101641] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31866,28 +32114,31 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Sabbat Inquisitor [101666] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // An Inquisitor: +1 bleed, and a Ⓓ look at a crypt top that burns a vampire with
+    // Blood Sorcery. Sabbat vampires may vote the card out.
     krcgId: 101666,
     name: "Sabbat Inquisitor",
+    requiresTitle: ["archbishop", "cardinal", "regent"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: { bleed: 1 }, tags: ["Inquisitor"], vulnerableTo: { stealth: 1, via: "politicalAction", who: { sect: "sabbat" } }, grantedAction: { do: "burnCryptTop", anySeat: true, cryptDiscipline: "tha", directed: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Samuel Haight [101675] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Samuel Haight.
     krcgId: 101675,
     name: "Samuel Haight",
+    unique: true,
     cardType: "ally",
-    ally: { life: 4, strength: 3, bleed: 0 },
     bloodCost: 0,
     poolCost: 5,
-    unique: true,
+    ally: { life: 4, strength: 3, bleed: 0, playsAsVampire: { disciplines: { cel: "basic", tha: "basic" } } },
+    permanent: { where: "bearer", statics: {}, abilityStrikes: [{ kind: "stealEquipment" }], allyAbilities: { burnLifeForBleed: { life: 1, amount: 1 }, unlockRegainBelow: 4 }, politicalGrant: { stealth: 1, effect: { gainPool: 0, redListBearer: true } }, tags: ["werewolf"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -31914,40 +32165,39 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Seattle Committee [101704] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in your master phase: a ready non-titled non-Anarch vampire becomes Anarch.
     krcgId: 101704,
     name: "Seattle Committee",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], lockToConvert: { to: "anarch" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Secret Library of Alexandria [101708] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique location: may draw after each successful bleed of your prey, then
+    // discard down.
     krcgId: 101708,
     name: "The Secret Library of Alexandria",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], drawOnPreyBleed: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Secret Passage [101710] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // A ready minion of yours targeted by a directed action may burn this to make it
+    // fail. One per minion.
     krcgId: 101710,
     name: "Secret Passage",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [], burnToFail: { directedWhileReady: true }, exclusiveKey: "secret-passage", attach: { scope: "own" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Seeds of Corruption [101713] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31973,27 +32223,28 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Sense the Sin [101718] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Sense the Sin.
     krcgId: 101718,
     name: "Sense the Sin",
     cardType: "modifierOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", role: "reaction", variant: "aus", usable: ["onlyAgainstYounger"], effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", discipline: "dai", role: "reaction", variant: "dai", effects: [{ kind: "modifyIntercept", amount: 1, bonus: { extra: 1, when: { kind: "actingCorrupted" } } }] },
+      { level: "superior", discipline: "dai", role: "modifier", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "modifyFilteredIntercept", amount: -1, corrupted: true }] },
     ],
   },
   {
-    // Sense Vibrations [101719] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // On a Laibon with Auspex, who may lock this card in a referendum for a vote.
     krcgId: 101719,
     name: "Sense Vibrations",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
+    permanent: { where: "bearer", statics: {}, tags: ["Sense Vibrations"], exclusiveKey: "Sense Vibrations", attach: { scope: "own", kind: "vampire", sect: "laibon", requiresDiscipline: "aus" }, referendumLockVotes: 1 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Sense Vitality [101720] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -32030,28 +32281,26 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Seraph [101723] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // A Black Hand vampire above capacity 5 gains 2 blood and is a Seraph.
     krcgId: 101723,
     name: "Seraph",
     requiresBlackHand: true,
     requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: { grantsSeraph: true }, tags: ["Seraph"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Sermon of Caine [101726] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Move blood from one ready vampire of yours to your others.
     krcgId: 101726,
     name: "Sermon of Caine",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "sermonOfCaine" }] }],
   },
   {
     // Set's Call [101730] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -32122,28 +32371,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shakar [101748] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // On a Black Hand vampire: Ⓓ enter combat with any younger non-Black Hand
+    // vampire. One each.
     krcgId: 101748,
     name: "Shakar",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["Shakar"], exclusiveKey: "Shakar", attach: { scope: "any", kind: "vampire", blackHand: true }, rushGrant: { who: { scope: "bearer" }, target: { scope: "any", kind: "vampire", younger: true, notBlackHand: true } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Shakar: the Hunt [101749] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Unique contract: any Black Hand vampire may enter combat with this minion at
+    // +1 stealth; burned if the minion leaves the ready region.
     krcgId: 101749,
     name: "Shakar: the Hunt",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    trifle: true,
+    requiresBlackHand: true,
+    permanent: { where: "bearer", statics: {}, tags: ["contract"], attach: { scope: "any" }, rushGrant: { who: { scope: "any", kind: "vampire", blackHand: true }, target: { scope: "bearer" }, stealth: 1 }, burnIfBearerNotReady: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Shared Nightmare [101755] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -32160,6 +32411,8 @@ export const cardSpecs: CardSpec[] = [
     // Shattering [101759] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101759,
     name: "Shattering",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 1,
     usable: [],
@@ -32267,6 +32520,8 @@ export const cardSpecs: CardSpec[] = [
     // Skullduggery [101796] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101796,
     name: "Skullduggery",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -32313,6 +32568,8 @@ export const cardSpecs: CardSpec[] = [
     // Smash and Grab [101809] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101809,
     name: "Smash and Grab",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -32323,29 +32580,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Smear Campaign [101810] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in your unlock phase to burn a card on a locked non-anarch minion of your
+    // predator or prey, who then takes this.
     krcgId: 101810,
     name: "Smear Campaign",
+    unique: true,
     cardType: "master",
-    requiresControlledSect: ["anarch"],
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    requiresControlledSect: ["anarch"],
+    permanent: { where: "seat", statics: {}, tags: [], smear: { sparedSect: "anarch" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Snipe Hunt [101815] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Lock vampires below capacity 4 and keep them locked; burns in your next master
+    // phase.
     krcgId: 101815,
     name: "Snipe Hunt",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: { noUnlockBelowCapacity: 4 }, tags: ["Snipe Hunt"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] }],
   },
   {
     // Song of Pan [101826] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -32444,6 +32702,8 @@ export const cardSpecs: CardSpec[] = [
     // Sowing Dissension [101838] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101838,
     name: "Sowing Dissension",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -32452,14 +32712,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Spectral Divination [101843] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Spectral Divination.
     krcgId: 101843,
     name: "Spectral Divination",
     cardType: "modifierOrReaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "nec", role: "modifier", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "superior", discipline: "nec", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }] },
     ],
   },
   {
@@ -32544,27 +32805,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Storm Sewers [101878] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Lock as your minion announces an action: if blocked, every round of the combat
+    // is at close range.
     krcgId: 101878,
     name: "Storm Sewers",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockForCloseCombat: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Strained Vitae Supply [101879] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Hunts get no +1 stealth. A master phase action puts 1 pool on it; it burns when
+    // counters reach the number of Methuselahs.
     krcgId: 101879,
     name: "Strained Vitae Supply",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: [], aura: { scope: "global", defaultHuntStealth: -1 }, anySeatFundsBurn: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Succubus Club [101893] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -32627,38 +32888,39 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Svadharma [101912] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // 2 blood to a ready Ravnos.
     krcgId: 101912,
     name: "Svadharma",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "addBloodToReadyVampire", amount: 2, clan: "Ravnos" }] }],
   },
   {
-    // Swiftness of the Stag [101916] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Swiftness of the Stag.
     krcgId: 101916,
     name: "Swiftness of the Stag",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "spi", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "cel", variant: "cel", effects: [{ kind: "press", continueOnly: false }] },
+      { level: "basic", discipline: "spi", variant: "maneuver", effects: [{ kind: "maneuver" }] },
+      { level: "basic", discipline: "spi", variant: "press", effects: [{ kind: "press", continueOnly: false }] },
+      { level: "superior", discipline: "spi", effects: [{ kind: "modifyStealth", amount: 1 }] },
     ],
   },
   {
-    // Swiss Cut [101917] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique investment with 2 blood: a master action moves 1 to your pool or a
+    // ready Giovanni; gains 1 after any investment is played; burned when empty.
     krcgId: 101917,
     name: "Swiss Cut",
     cardType: "master",
     bloodCost: 0,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["investment"], bloodStore: { start: 2, offers: [{ window: "master", usesMasterAction: true, kind: "cardToPool", amount: 1 }, { window: "master", usesMasterAction: true, kind: "cardToVampire", amount: 1, clan: "Giovanni" }], burnWhenEmpty: true }, counterOnInvestmentEntered: 1 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Tabriz Assembly [101924]
@@ -32697,17 +32959,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Talons of the Dead [101933] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Aggravated hand strikes; directed actions cost 1 more blood; a master phase
+    // action burns it.
     krcgId: 101933,
     name: "Talons of the Dead",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { handStrikesAlwaysAggravated: true, directedActionBloodTax: 1 }, tags: [], controllerMasterBurn: true, attach: { scope: "own", kind: "vampire", clan: "Gangrel antitribu" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Tattoo Signal [101946] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -32734,16 +32996,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Thicker than Blood [101969] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Bring a Blood Brother of the same circle out of your uncontrolled region.
     krcgId: 101969,
     name: "Thicker than Blood",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Threading the Path of Orpheus [101977] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -32768,39 +33028,38 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Touch of Clarity [101998] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Touch of Clarity.
     krcgId: 101998,
     name: "Touch of Clarity",
     cardType: "modifierOrReaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "dem", effects: [{ kind: "cancelPlayed", types: ["modifier", "action", "reaction"], disciplines: ["dem", "dom", "pre"], refund: true, byOther: true, lockSelf: true }] },
+      { level: "superior", discipline: "dem", effects: [{ kind: "cancelPlayed", types: ["modifier", "action", "reaction"], disciplines: ["dem", "dom", "pre"], refund: true, byOther: true }] },
     ],
   },
   {
-    // Tower of London [102001] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique location: lock after a successful Necromancy action to gain 1 pool.
     krcgId: 102001,
     name: "Tower of London",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockAfterSuccess: { requiresDiscipline: "nec", gainPool: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Tradition Upheld [102004] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Burn a chosen ready Caitiff.
     krcgId: 102004,
     name: "Tradition Upheld",
+    requiresTitle: ["prince", "justicar", "innerCircle"],
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "refRemoveChosenMinion", who: { clan: "Caitiff", ready: true }, outcome: "burn" }] }],
   },
   {
     // Trainer [102007] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -32861,16 +33120,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Treatment [102017] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // This prince takes 1 damage whenever they unlock, and may burn the card.
     krcgId: 102017,
     name: "The Treatment",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [], unlockWound: { title: "prince" }, attach: { scope: "other", kind: "vampire", titles: ["prince"], bledYouSinceLastTurn: true }, vulnerableTo: { outcome: "burn", who: { bearerOnly: true } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Treaty of Laibach [102018] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33021,6 +33279,9 @@ export const cardSpecs: CardSpec[] = [
     // Trumped-Up Charges [102042] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
     krcgId: 102042,
     name: "Trumped-Up Charges",
+    requiresTitled: true,
+    requiresNotRedList: true,
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -33041,28 +33302,26 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Twilight Camp [102049] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // 4 blood: turn new vampires Anarch, or feed an Anarch with a master action.
     krcgId: 102049,
     name: "Twilight Camp",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: [], sectCamp: { sect: "anarch" }, bloodStore: { start: 4, burnWhenEmpty: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Twisted Forest [102050] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique location: lock to give a Gangrel antitribu you control +1 stealth.
     krcgId: 102050,
     name: "Twisted Forest",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockGrant: { grant: "stealth", amount: 1, clan: "Gangrel antitribu", ownOnly: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Unacceptable Appearance [102055] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33101,14 +33360,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Unexpected Coalition [102070] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unexpected Coalition.
     krcgId: 102070,
     name: "Unexpected Coalition",
     cardType: "modifierOrReaction",
     bloodCost: 0,
+    requiresClan: ["Brujah antitribu"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "modifyAllVotes", amount: 1, clan: "Brujah antitribu", coalition: true, notWhenAutoPassing: true }] },
     ],
   },
   {
@@ -33138,6 +33398,7 @@ export const cardSpecs: CardSpec[] = [
     // Vaulderie [102094] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
     krcgId: 102094,
     name: "Vaulderie",
+    requiresTitle: ["archbishop", "priscus", "cardinal", "regent"],
     cardType: "action",
     bloodCost: 0,
     usable: [],
@@ -33146,49 +33407,48 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Velvet Tongue [102100] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Velvet Tongue.
     krcgId: 102100,
     name: "Velvet Tongue",
     cardType: "modifierOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "corruptVoter" }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "banCorruptedVoters" }] },
     ],
   },
   {
-    // Ventrue Directorate Assembly [102108] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Each ready Ventrue gets a vote. Any minion may burn it; Brujah at +1 stealth.
     krcgId: 102108,
     name: "Ventrue Directorate Assembly",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "seat", statics: {}, tags: [], aura: { scope: "global", clan: "Ventrue", votes: 1 }, vulnerableTo: { stealthFor: [{ clan: "Brujah", delta: 1 }] } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Ventrue Investment [102110] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Investment: 1 blood per Ventrue antitribu you control; a master phase action
+    // moves 1 to your pool.
     krcgId: 102110,
     name: "Ventrue Investment",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["investment"], bloodStore: { start: { perControlledClan: "Ventrue antitribu" }, offers: [{ window: "master", usesMasterAction: true, kind: "cardToPool", amount: 1 }], burnWhenEmpty: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Vicissitude Poisoning [102117] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Poison counters for Vicissitude cards; more than capacity burns the vampire.
     krcgId: 102117,
     name: "Vicissitude Poisoning",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [], attach: { scope: "any", kind: "vampire", clan: "Tzimisce" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Vigil: The Thin Line [102119] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33225,56 +33485,56 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Vox Senis [102133] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Every Methuselah gets an extra vote; or 3 votes from hand as an out-of-turn
+    // master.
     krcgId: 102133,
     name: "Vox Senis",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Wanderer's Counsel [102143] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Wanderer's Counsel.
     krcgId: 102143,
     name: "Wanderer's Counsel",
     cardType: "modifierOrReaction",
     bloodCost: 0,
+    requiresClan: ["Akunanse"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, variant: "vote", usable: ["alsoByLockedMinion"], effects: [{ kind: "modifyVotes", amount: 1, notWhenAutoPassing: true }] },
+      { level: "basic", discipline: null, role: "modifier", variant: "hunt", usable: ["onlyDuringHunt"], effects: [{ kind: "huntBonusSelf", amount: 1 }] },
     ],
   },
   {
-    // Watchtower: Chosen are Called [102155] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Watchtower: a master phase action draws three cards.
     krcgId: 102155,
     name: "Watchtower: Chosen are Called",
     requiresControlledSeraph: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "seat", statics: {}, tags: ["watchtower"], watchtower: true, masterActionDraw: 3 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Watchtower: Four Ride Forth [102156] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Watchtower: lock in your discard phase to unlock a ready Black Hand vampire.
     krcgId: 102156,
     name: "Watchtower: Four Ride Forth",
     requiresControlledSeraph: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "seat", statics: {}, tags: ["watchtower"], watchtower: true, discardUnlockBlackHand: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Watchtower: Greatest Fall [102157] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // A watchtower: lock to give a Sabbat vampire 1 blood. Seraphs get 2 more votes.
     krcgId: 102157,
     name: "Watchtower: Greatest Fall",
     requiresSeraph: true,
@@ -33282,10 +33542,9 @@ export const cardSpecs: CardSpec[] = [
     cardType: "politicalAction",
     bloodCost: 0,
     poolCost: 1,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Wave of Insanity [102160] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33299,17 +33558,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Weeping Stone [102167] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Unique location: +1 hand size; a Black Hand vampire you control can gain 1
+    // blood in your unlock phase. Assamites may burn it for 1 pool.
     krcgId: 102167,
     name: "Weeping Stone",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    permanent: { where: "seat", statics: { handSize: 1 }, tags: ["location"], huntingGround: { amount: 1, blackHand: true, notGround: true }, vulnerableTo: { who: { clan: "Banu Haqim" }, cost: { pool: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Whispers from the Dead [102175] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33370,6 +33629,8 @@ export const cardSpecs: CardSpec[] = [
     // The World's a Canvas [102193] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
     krcgId: 102193,
     name: "The World's a Canvas",
+    requiresSect: ["anarch"],
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 2,
     usable: [],
@@ -33380,15 +33641,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Wrath of the Inner Circle [102195] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // A ready justicar loses the title and 1 capacity.
     krcgId: 102195,
     name: "Wrath of the Inner Circle",
+    requiresTitle: ["innerCircle"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: { capacityBonus: -1 }, tags: ["Wrath of the Inner Circle"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Year of Fortune [102200] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33415,16 +33677,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Zillah's Valley [102207] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // 4 blood to an uncontrolled vampire of capacity 8 or more.
     krcgId: 102207,
     name: "Zillah's Valley",
     cardType: "master",
     bloodCost: 0,
     poolCost: 5,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "addUncontrolledBlood", amount: 4, youngerOnly: false, minCapacity: 8 }] }],
   },
   {
     // Zip Line [102209] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33451,17 +33711,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The British Museum, London [102236] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // +1 hand size; cheaper plain equipment, and a minion may unlock after equipping
+    // with one.
     krcgId: 102236,
     name: "The British Museum, London",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: { handSize: 1, playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["equipment"], excludeTags: ["electronic", "vehicle", "weapon"], controllerOnly: true } }, tags: ["location"], unlockAfterEquip: { excludeTags: ["electronic", "vehicle", "weapon"] } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Mithraic Cultist [102241] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33488,15 +33748,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Confiscation [102271] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // A chosen minion takes control of a chosen equipment.
     krcgId: 102271,
     name: "Confiscation",
+    requiresTitled: true,
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
 
   {
@@ -33697,15 +33958,13 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ancestor's Insight [100062] — fala 49 wierna (300) pełna zgodność bez wydmuszek
-    // [aus] [REACTION] Reduce a bleed against you by 1.
-    // [AUS] [ACTION MODIFIER] Only usable during a bleed action. +1 bleed (limited).
+    // Ancestor's Insight.
     krcgId: 100062,
     name: "Ancestor's Insight",
-    cardType: "modifierOrReaction",
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresReady: true,
+    cardType: "modifierOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
@@ -33725,16 +33984,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Arms Dealer [100090] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Mortal. A +1 stealth action fetches a weapon from your library to your
+    // hand, then discard down.
     krcgId: 100090,
     name: "Arms Dealer",
     cardType: "ally",
     ally: { life: 1, strength: 1, bleed: 0 },
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"], searchToHand: { cardTypes: ["equipment"], tag: "weapon", stealth: 1, discardDown: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Art of Memory [100097] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -33788,16 +34047,18 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Bamba [100129] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth: becomes a 1-capacity Laibon of the same clan. A magaji may fetch
+    // a Discipline master (paying it) and move 1 blood.
     krcgId: 100129,
     name: "Bamba",
+    requiresSect: ["laibon"],
+    requiresNonSterile: true,
+    requiresCapacity: 4,
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 1,
-    unique: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Bamba"] }, { kind: "searchLibraryDiscipline" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "becomesVampire", capacity: 1, clanFromActor: true, sect: "laibon", cannotActThisTurn: true, searchDisciplineMaster: true, bloodFromActor: 1, magajiOnly: true }] }],
   },
   {
     // Battle Frenzy [100141] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -33846,17 +34107,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Blade of Enoch [100176] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Strength+1 above capacity 5, aggravated on Brujah; immune to Frenzy then.
     krcgId: 100176,
     name: "Blade of Enoch",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, minBearerCapacity: 6, aggravatedVsClans: ["Brujah", "Brujah antitribu"] },
+    permanent: { where: "bearer", statics: { frenzyImmuneMinCapacity: 6 }, tags: ["weapon", "melee"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Bond [100234] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -33986,17 +34247,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Code of Milan Suspended [100371] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // The Methuselah with the Edge burns 1 pool.
     krcgId: 100371,
     name: "Code of Milan Suspended",
-    cardType: "politicalAction",
     requiresSect: ["sabbat"],
     requiresVampire: true,
+    cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "burn",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Cold Amber's Hold [100375] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -34109,40 +34369,39 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Cooler [100422] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Four blood counters, moved to the bearer one per unlock phase.
     krcgId: 100422,
     name: "Cooler",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "bearer", statics: { startsWithCounters: 4, burnWhenCountersEmpty: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Coroner's Contact [100424] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Search your crypt for a Samedi; it goes uncontrolled with 1 blood.
     krcgId: 100424,
     name: "Coroner's Contact",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "searchCryptToUncontrolled", clan: "Samedi", blood: 1 }] }],
   },
   {
-    // Corrupt Construction [100429] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Corrupt Construction.
     krcgId: 100429,
     name: "Corrupt Construction",
     cardType: "ally",
-    ally: { life: 1, strength: 0, bleed: 0 },
     bloodCost: 0,
     poolCost: 1,
+    ally: { life: 1, strength: 0, bleed: 0, subtype: "ghoul", enterPlayFeed: true, unlockBurnLife: 1 },
+    permanent: { where: "bearer", statics: { strengthPerLife: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: "vic", effects: [] },
+      { level: "superior", discipline: "vic", ally: { life: 2 }, effects: [] },
     ],
   },
   {
@@ -34157,16 +34416,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Courier [100434] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // -1 intercept against vampires; may discard the top card of a bled library.
     krcgId: 100434,
     name: "Courier",
+    requiresClan: ["Nosferatu antitribu"],
     cardType: "ally",
-    ally: { life: 1, strength: 0, bleed: 1 },
     bloodCost: 2,
+    poolCost: 0,
+    ally: { life: 1, strength: 0, bleed: 1, subtype: "mortal" },
+    permanent: { where: "bearer", statics: { conditional: [{ intercept: -1, actingMinion: { kind: "vampire" } }] }, tags: ["mortal"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   crusade(100451, "Amsterdam", "Ventrue antitribu"),
   crusade(100454, "Barcelona", "Tremere antitribu"),
@@ -34189,32 +34449,36 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Curse of Nitocris [100483] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Under a chosen Methuselah, who burns 1 pool each unlock; it moves when the Edge
+    // changes hands.
     krcgId: 100483,
     name: "Curse of Nitocris",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Dam the Heart's River [100489] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Dam the Heart's River.
     krcgId: 100489,
     name: "Dam the Heart's River",
     cardType: "combat",
     bloodCost: 0,
+    frenzy: true,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", usable: ["onlyBeforeRange"], effects: [{ kind: "foeDamageTakenBonus", amount: 1 }] },
+      { level: "superior", discipline: "qui", usable: ["onlyBeforeRange"], effects: [{ kind: "foeDamageTakenBonus", amount: 1 }, { kind: "foeStrikeTax", amount: 1 }] },
     ],
   },
   {
     // Deploy the Hand [100525] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100525,
     name: "Deploy the Hand",
+    requiresTitle: ["archbishop", "cardinal", "regent"],
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -34234,49 +34498,60 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Deviki Prasanta [100536] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Locks in the master phase to fetch a Discipline onto an Assamite.
     krcgId: 100536,
     name: "Deviki Prasanta",
-    cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 0 },
-    bloodCost: 0,
+    requiresClan: ["Banu Haqim"],
     unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 0,
+    ally: { life: 2, strength: 1, bleed: 0, subtype: "ghoul" },
+    permanent: { where: "bearer", statics: {}, tags: ["ghoul"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Devil-Channel: Back [100537] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Devil-Channel: Back.
     krcgId: 100537,
     name: "Devil-Channel: Back",
     cardType: "combat",
     bloodCost: 0,
+    frenzy: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "additionalStrike", count: 1, limited: true }] }
+      { level: "basic", discipline: "abo", bloodCostDelta: 1, effects: [{ kind: "additionalStrike", count: 1, limited: true, handOnly: true }] },
+      { level: "superior", discipline: "abo", effects: [{ kind: "additionalStrike", count: 1, limited: true, handOnly: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
-    // Devil-Channel: Feet [100538] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Devil-Channel: Feet.
     krcgId: 100538,
     name: "Devil-Channel: Feet",
     cardType: "combat",
     bloodCost: 1,
+    frenzy: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "strikeDodge" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "abo", usable: ["foeLacksFlight"], effects: [{ kind: "strikeDodge", riders: { press: 1 } }] },
+      { level: "superior", discipline: "abo", variant: "plain", usable: ["foeLacksFlight"], effects: [{ kind: "strikeDodge", riders: { press: 1 } }] },
+      { level: "superior", discipline: "abo", variant: "aye", usable: ["foeLacksFlight"], effects: [{ kind: "strikeDodge", riders: { press: 1 } }, { kind: "lockAttachedToUnlock", name: "Aye" }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
-    // Devil-Channel: Hands [100539] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Devil-Channel: Hands.
     krcgId: 100539,
     name: "Devil-Channel: Hands",
     cardType: "combat",
     bloodCost: 1,
+    frenzy: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "abo", effects: [{ kind: "handStrikesAggravatedCombat" }] },
+      { level: "superior", discipline: "abo", effects: [{ kind: "handStrikesAggravatedCombat" }, { kind: "grantPress" }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
@@ -34314,37 +34589,40 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Dirty Little Secrets [100547] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Dirty Little Secrets.
     krcgId: 100547,
     name: "Dirty Little Secrets",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    requiresClan: ["Nosferatu antitribu"],
+    usable: ["afterResolutionByActor", "ifBleedSucceeded"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "burnLibraryPerBleed" }] },
     ],
   },
   {
-    // Dis Pater [100548] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Once each action, a Giovanni about to successfully bleed your prey: remove
+    // seven ash heap cards for +1 bleed.
     krcgId: 100548,
     name: "Dis Pater",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], ashForBleed: { clan: "Giovanni", ash: 7, amount: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Disciple of Lazarus [100552] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. 2 blood to a younger uncontrolled Harbinger of Skulls, or fetch
+    // one from your crypt.
     krcgId: 100552,
     name: "Disciple of Lazarus",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, variant: "feed", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "addUncontrolledBlood", amount: 2, youngerOnly: true, clan: "Harbinger of Skulls" }] },
+      { level: "basic", discipline: null, variant: "search", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchCryptToUncontrolled", clan: "Harbinger of Skulls" }] },
     ],
   },
   {
@@ -34359,7 +34637,7 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Drop Point Network [100590] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Remove 7 ash heap cards to search your library for a minion card.
     krcgId: 100590,
     name: "Drop Point Network",
     requiresControlledBlackHand: true,
@@ -34367,9 +34645,7 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     poolCost: 1,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "removeCardsFromAshHeap", count: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "ashPricedMinionTutor", ash: 7 }] }],
   },
   {
     // Dusk Work [100595] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -34396,18 +34672,6 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
-  },
-  {
-    // Ebony Fox Hunt [100606] — fala 45 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 100606,
-    name: "Ebony Fox Hunt",
-    cardType: "master",
-    bloodCost: 0,
-    poolCost: 1,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "cancelBloodHuntGeneric" }] }
     ],
   },
   {
@@ -34446,30 +34710,33 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Elephant Guardian [100626] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Animal, 3 life. In combat with an acting minion, it takes 2 damage each
+    // round at close range. One per minion.
     krcgId: 100626,
     name: "Elephant Guardian",
-    cardType: "retainer",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: { combatRoundDamage: { amount: 2, ranged: false, onlyVsActing: true } }, tags: ["animal"], exclusiveKey: "Elephant Guardian" },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 3, effects: [] }
+      { level: "basic", discipline: null, retainerLife: 3, effects: [] },
     ],
   },
   {
-    // Emerald Legionnaire [100634] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Emerald Legionnaire: musters another from the ash heap (allies.ts).
     krcgId: 100634,
     name: "Emerald Legionnaire",
+    requiresClan: ["Harbinger of Skulls"],
     cardType: "ally",
-    ally: { life: 2, strength: 2, bleed: 1 },
+    ally: { life: 2, strength: 2, bleed: 1, subtype: "wraith" },
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -34511,17 +34778,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ephor [100654] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // +1 intercept and +1 vote; may force a contested title to be yielded.
     krcgId: 100654,
     name: "Ephor",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { intercept: 1, votes: 1 }, tags: [], attach: { scope: "own", kind: "vampire", clan: "Ventrue", minCapacity: 8 }, grantedAction: { do: "yieldTitle", stealth: 1, directed: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Epiphany [100655] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -34653,6 +34919,8 @@ export const cardSpecs: CardSpec[] = [
     // Free States Rant [100790] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100790,
     name: "Free States Rant",
+    requiresSect: ["independent", "anarch"],
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -34683,28 +34951,6 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Gangrel Conspiracy [100805] — fala 45 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 100805,
-    name: "Gangrel Conspiracy",
-    cardType: "master",
-    bloodCost: 0,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "cancelBloodHuntGeneric" }] }
-    ],
-  },
-  {
-    // Gangrel Justicar [100806] — fala 45 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 100806,
-    name: "Gangrel Justicar",
-    cardType: "politicalAction",
-    bloodCost: 0,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
-  },
-  {
     // Ghost-Eater [100816] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100816,
     name: "Ghost-Eater",
@@ -34730,17 +34976,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Ghouls of Plaza Morería [100822] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // The Ghouls of Plaza Moreria.
     krcgId: 100822,
     name: "The Ghouls of Plaza Morería",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    ally: { life: 2, strength: 1, bleed: 0, subtype: "ghoul", strike: { damage: 1, ranged: true } },
+    permanent: { where: "bearer", statics: { maneuverPerCombat: 1 }, grantedAction: { do: "burnBlood", amount: 1, directed: true, stealth: 1, selfCounter: 1 }, counterDrain: { clan: "Banu Haqim", stealth: 1 }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "maneuver" }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -34755,17 +35002,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Glass Walker Pact [100837] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Unlock phase: burn your top card to move 1 blood from a locked vampire to a
+    // Giovanni.
     krcgId: 100837,
     name: "Glass Walker Pact",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], libraryBloodPact: { clan: "Giovanni", fearTag: "werewolf" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Goblinism [100841] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -34804,29 +35051,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Great Symposium [100853] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Once a game: search your crypt for one Kiasyd, then distribute 3 blood among
+    // uncontrolled Kiasyd.
     krcgId: 100853,
     name: "Great Symposium",
     cardType: "master",
     bloodCost: 0,
+    oncePerGameByName: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "searchCryptThenFeed", clan: "Kiasyd", blood: 3 }] }],
   },
   {
-    // Guarded Rubrics [100865] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Guarded Rubrics.
     krcgId: 100865,
     name: "Guarded Rubrics",
     requiresBlackHand: true,
     requiresVampire: true,
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { playCostMod: { amount: 1, pays: "pool", tags: ["gehenna"], whileBearer: "ready" } }, bleedGrant: { who: { scope: "bearer" }, cost: { blood: 1 }, bonus: 2 }, tags: ["equipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 2, limited: true }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -34845,40 +35093,45 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Hand Intervention [100881] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // A chosen Methuselah has -1 hand size until they burn the Edge to burn this.
     krcgId: 100881,
     name: "Hand Intervention",
+    requiresTitled: true,
+    requiresSect: ["sabbat"],
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: { handSize: -1 }, tags: ["Hand Intervention"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Herald of Topheth [100912] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Infernal demon with flight. Basic [dai] [pot] [pre] as a 5-capacity
+    // vampire, rushes, heals at 4 life or less.
     krcgId: 100912,
     name: "Herald of Topheth",
     cardType: "ally",
-    ally: { life: 5, strength: 3, bleed: 1 },
+    ally: { life: 5, strength: 3, bleed: 1, playsAsVampire: { capacity: 5, disciplines: { dai: "basic", pot: "basic", pre: "basic" } } },
     bloodCost: 0,
     poolCost: 3,
+    rush: { targets: "minion" },
+    permanent: { where: "bearer", statics: { infernal: true, grantsFlight: true }, tags: ["demon"], unlockForced: [{ kind: "gainBelow", below: 5 }] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Hexaped [100914] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Hexaped.
     krcgId: 100914,
     name: "Hexaped",
     cardType: "ally",
-    ally: { life: 3, strength: 1, bleed: 0 },
     bloodCost: 0,
     poolCost: 1,
+    ally: { life: 3, strength: 1, bleed: 0 },
+    permanent: { where: "bearer", statics: {}, grantedAction: { do: "linkMethuselah", directed: true, stealth: 1 }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -34909,16 +35162,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // High Museum of Art, Atlanta [100926] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Gain 4 pool for holding it; burn 4 when control is lost. Vampires can steal it.
     krcgId: 100926,
     name: "High Museum of Art, Atlanta",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], poolWhileHeld: 4, vulnerableTo: { outcome: "steal", who: { kind: "vampire" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 4 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // High Orun [100927] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35050,17 +35302,21 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Infernal Servitor [100981] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Infernal Servitor: acts at once, leaves after a successful action
+    //     // (allies.ts).
     krcgId: 100981,
     name: "Infernal Servitor",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 3 },
+    ally: { life: 2, strength: 1, bleed: 3, actsWhenRecruited: true },
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    requiresInfernal: true,
+    permanent: { where: "bearer", statics: {}, tags: ["demon"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [] }
+      { level: "basic", discipline: "dai", effects: [] },
+      { level: "superior", discipline: "dai", ally: { playsAsVampire: { disciplines: { dai: "basic", obf: "basic" } } }, effects: [] },
     ],
   },
   {
@@ -35086,38 +35342,46 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Invoke Poison Glands [101005] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Invoke Poison Glands.
     krcgId: 101005,
     name: "Invoke Poison Glands",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "abo", effects: [{ kind: "strikeHandBonus", bonus: 1 }] },
+      { level: "superior", discipline: "abo", variant: "burn", effects: [{ kind: "strikeIncapacitate", target: "ally", tags: ["animal", "mortal"] }] },
+      { level: "superior", discipline: "abo", variant: "orun", effects: [{ kind: "strikeHandBonus", bonus: 0, perAttached: "Orun" }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
-    // Invoking the Beast [101006] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Invoking the Beast.
     krcgId: 101006,
     name: "Invoking the Beast",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "press", continueOnly: false }, { kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: "abo", effects: [{ kind: "addStrength", amount: 1 }] },
+      { level: "superior", discipline: "abo", effects: [{ kind: "addStrength", amount: 1 }, { kind: "grantPress" }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
-    // Journal of Hrorsh [101026] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Counters per successful action; the Salubri may leave the game to turn
+    // them into pool.
     krcgId: 101026,
     name: "Journal of Hrorsh",
+    unique: true,
+    requiresClan: ["Salubri"],
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: { countersBurnOnMove: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Kaymakli Fragment [101035] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35132,33 +35396,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Kduva's Mask [101037] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Kduva's Mask.
     krcgId: 101037,
     name: "Kduva's Mask",
-    cardType: "equipment",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    unique: true,
+    cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: { bleed: 1, votes: 2, playCostMod: { amount: 1, pays: "blood", cardTypes: ["reaction"], requiresDiscipline: ["aus"], whileBearer: "acting" } }, tags: ["equipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Kerrie [101039] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Strength+1, or a ranged strength strike that sets it aside.
     krcgId: 101039,
     name: "Kerrie",
-    cardType: "equipment",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: false, altStrike: { damage: null, ranged: true, asideUntilActionEnd: true } },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Khazar's Diary (Endless Night) [101046] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35173,17 +35438,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Khobar Towers, Al-Khubar [101048] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in your unlock phase: remove a ready minion of yours, gain pool equal to
+    // their capacity or cost.
     krcgId: 101048,
     name: "Khobar Towers, Al-Khubar",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], unlockSacrificeForPool: true },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // King's Favor [101058] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35197,14 +35462,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Knotted Cord [101064] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Knotted Cord.
     krcgId: 101064,
     name: "Knotted Cord",
     cardType: "modifierOrReaction",
     bloodCost: 0,
+    requiresInfernal: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "forceAbstain", age: "younger", notWhenAutoPassing: true }] },
     ],
   },
   {
@@ -35316,39 +35582,39 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Maleficia [101149] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // On an infernal vampire: may play cards requiring Maleficia (superior with two).
+    // Burned if the vampire is not infernal.
     krcgId: 101149,
     name: "Maleficia",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
+    permanent: { where: "bearer", statics: { disciplineBoost: "mal", burnUnlessBearerInfernal: true }, tags: [], attach: { scope: "any", kind: "vampire", infernal: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Mapatano Utando [101163] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Lock: reduce a bleed against you by 1, or lock and burn the Edge for 4
+    // transfers. Any vampire may burn it (directed, 1 blood).
     krcgId: 101163,
     name: "Mapatano Utando",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, lockReduceBleed: 1, transferAbilities: { gain: { transfers: 4, lock: true, burnEdge: true } }, vulnerableTo: { who: { kind: "vampire" }, cost: { blood: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Marrakesh Codex [101172] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Lock to reorder the top 4 of your library. Vampires may steal it.
     krcgId: 101172,
     name: "The Marrakesh Codex",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], lockReorderLibrary: 4, vulnerableTo: { who: { kind: "vampire" }, outcome: "steal" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Masai Blood Milk [101176] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35376,16 +35642,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mistrust [101228] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Burn a scarce vampire in torpor, or move a ready one to the uncontrolled region.
     krcgId: 101228,
     name: "Mistrust",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "removeScarceVampire" }] }],
   },
   {
     // Moise Kasavubu [101231] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35402,17 +35666,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mokolé Blood [101232] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Mokolé Blood: up to four Serpentis cards, played from the equipment.
     krcgId: 101232,
     name: "Mokolé Blood",
+    requiresClan: ["Ministry"],
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["equipment", "Mokolé Blood"],
+      store: { faceUp: false, fillOnEntry: { from: "searchOrAsh", count: 4, requires: "ser", onlyWhenEquipped: true }, playableFrom: { bearer: true }, burnWhenEmpty: true },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Mozambique Allure [101248] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35466,6 +35735,8 @@ export const cardSpecs: CardSpec[] = [
     // National Guard Support [101266] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101266,
     name: "National Guard Support",
+    requiresTitled: true,
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -35474,32 +35745,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Neebi [101269] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Laibon with three Aye. Before range: set the range for this round and
+    // skip the determine range step.
     krcgId: 101269,
     name: "Neebi",
-    cardType: "combat",
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresAttachedCount: { name: "Aye", min: 3 },
+    cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: null, variant: "close", effects: [{ kind: "setRoundRange", range: "close" }] },
+      { level: "basic", discipline: null, variant: "long", effects: [{ kind: "setRoundRange", range: "long" }] },
     ],
   },
   {
-    // Nkishi [101289] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // A master phase action fetches an Aye or Orun onto this Laibon.
     krcgId: 101289,
     name: "Nkishi",
-    cardType: "equipment",
     requiresSect: ["laibon"],
     requiresVampire: true,
-    bloodCost: 0,
     unique: true,
+    cardType: "equipment",
+    bloodCost: 0,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: {} },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Notorious Brutality [101304] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35527,30 +35800,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Overseer [101339] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Guruhi get +1 vote, magaji votes in favour are ignored; the caller is a magaji.
     krcgId: 101339,
     name: "Overseer",
-    cardType: "politicalAction",
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresCapacity: 5,
+    cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: {}, tags: ["magaji"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Palla Grande [101346] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // 3 counters; Toreador antitribu get +1 bleed; one counter burns each of your
+    // discard phases.
     krcgId: 101346,
     name: "Palla Grande",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, startCounters: 3, discardBurnCounter: true, aura: { scope: "global", clan: "Toreador antitribu", bleed: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Pandora's Whisper [101349] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35565,16 +35838,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Path of Death and the Soul [101360] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // When another's minion burns, lock for 1 blood and a Discipline master on your
+    // vampire.
     krcgId: 101360,
     name: "Path of Death and the Soul",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Path of Evil Revelations [101361] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35589,16 +35862,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Path of Lilith [101363] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Torture counters on vampires sent to torpor; their Methuselahs bleed pool each
+    // unlock.
     krcgId: 101363,
     name: "The Path of Lilith",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], vulnerableTo: { outcome: "burn" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Path of the Scorched Heart [101371] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35612,15 +35885,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Patsy [101377] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Burn the Edge to strip a non-Anarch title and burn 2 of the controller's pool.
     krcgId: 101377,
     name: "Patsy",
+    requiresTitle: ["baron"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "burn",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Patterns in the Chaos [101378] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35678,17 +35951,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Powerbase: Luanda [101436] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in your master phase: a vampire of yours may fight this turn at +1 stealth;
+    // any vampire can steal this.
     krcgId: 101436,
     name: "Powerbase: Luanda",
-    cardType: "master",
     requiresControlledSect: ["laibon"],
-    bloodCost: 0,
     unique: true,
+    cardType: "master",
+    bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockToPickFighter: true, rushGrant: { who: { scope: "turnPick" }, target: { scope: "any" }, stealth: 1 }, vulnerableTo: { outcome: "steal", who: { kind: "vampire" } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Powerbase: Rome [101441] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35772,16 +36045,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Prophecies of Gehenna [101497] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Lock to look at your prey's hand and hand the card over; reveal your hand to
+    // burn it.
     krcgId: 101497,
     name: "Prophecies of Gehenna",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Public Enemy [101512] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35806,21 +36079,47 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Reanimated Corpse [101563] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Reanimated Corpse: X is one variant per value; pathos counters run out
+    //     // (allies.ts).
     krcgId: 101563,
     name: "Reanimated Corpse",
     cardType: "ally",
-    ally: { life: 2, strength: 2, bleed: 2 },
+    ally: { life: 2, strength: 2, bleed: 2, subtype: "zombie", playsAsVampire: { disciplines: { for: "basic" } } },
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { playsAsVampireCombatOnly: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "thn", effects: [] }
+      { level: "basic", discipline: "thn", variant: "x0", bloodCostDelta: 0, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x1", bloodCostDelta: 1, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x2", bloodCostDelta: 2, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x3", bloodCostDelta: 3, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x4", bloodCostDelta: 4, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x5", bloodCostDelta: 5, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x6", bloodCostDelta: 6, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x7", bloodCostDelta: 7, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x8", bloodCostDelta: 8, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x9", bloodCostDelta: 9, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x10", bloodCostDelta: 10, effects: [] },
+      { level: "basic", discipline: "thn", variant: "x11", bloodCostDelta: 11, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x0", bloodCostDelta: 0, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x1", bloodCostDelta: 1, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x2", bloodCostDelta: 2, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x3", bloodCostDelta: 3, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x4", bloodCostDelta: 4, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x5", bloodCostDelta: 5, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x6", bloodCostDelta: 6, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x7", bloodCostDelta: 7, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x8", bloodCostDelta: 8, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x9", bloodCostDelta: 9, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x10", bloodCostDelta: 10, effects: [] },
+      { level: "superior", discipline: "thn", variant: "x11", bloodCostDelta: 11, effects: [] },
     ],
   },
   {
     // Rebirth [101565] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101565,
     name: "Rebirth",
+    requiresRedList: true,
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
@@ -35829,16 +36128,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Recruitment [101569] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Search your crypt for a vampire into your uncontrolled region.
     krcgId: 101569,
     name: "Recruitment",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "searchCryptToUncontrolled" }] }],
   },
   {
     // Recruitment Exercise [101570] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35893,6 +36190,8 @@ export const cardSpecs: CardSpec[] = [
     // Reinforcements [101590] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101590,
     name: "Reinforcements",
+    requiresTitled: true,
+    requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -35914,26 +36213,28 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Reliquary: Biague [101597] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Look at any library top; show a Discipline-free card to all and pay to see
+    // that hand.
     krcgId: 101597,
     name: "Reliquary: Biague",
     cardType: "equipment",
     bloodCost: 0,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: {} },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Reliquary: Shango Remains [101598] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Remove an Assamite from the game or burn this; +2 hand size for a blood.
     krcgId: 101598,
     name: "Reliquary: Shango Remains",
+    requiresClan: ["Banu Haqim"],
     cardType: "equipment",
     bloodCost: 0,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: {} },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Research [101607] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35959,14 +36260,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Revelation of Desire [101622] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Revelation of Desire.
     krcgId: 101622,
     name: "Revelation of Desire",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyDuringBleed"],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "modifyBleed", amount: 3, limited: true, spendCorruption: true }] },
     ],
   },
   {
@@ -36039,17 +36341,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Rowan Ring [101655] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Strike: send the opposing vampire to torpor, with the ring.
     krcgId: 101655,
     name: "Rowan Ring",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    weapon: { damage: 0, ranged: false, aggravated: false, torporStrike: true },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Ruins of Charizel [101659] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36067,6 +36369,7 @@ export const cardSpecs: CardSpec[] = [
     // Sabbat Threat [101668] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101668,
     name: "Sabbat Threat",
+    requiresTitle: ["prince", "justicar"],
     cardType: "politicalAction",
     bloodCost: 0,
     usable: [],
@@ -36086,28 +36389,31 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // San Nicolás de los Servitas [101677] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // San Nicolás de los Servitas.
     krcgId: 101677,
     name: "San Nicolás de los Servitas",
+    unique: true,
     cardType: "equipment",
     bloodCost: 2,
     unique: true,
+    permanent: { where: "bearer", statics: { directedPoolTax: 1, uncontestable: true, damageBearerWhenBurned: 2 }, tags: ["location", "notEquipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Savannah Runner [101683] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Savannah Runner.
     krcgId: 101683,
     name: "Savannah Runner",
     cardType: "reaction",
+    bloodCost: 0,
     requiresSect: ["laibon"],
     requiresVampire: true,
-    bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "cel", bloodCostDelta: 1, effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "cel", usable: ["alsoByLockedMinion"], effects: [{ kind: "lockSelfUnlockOther", sect: "laibon", orRetainer: "Aye" }] },
     ],
   },
   {
@@ -36134,53 +36440,55 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Secret Horde [101707] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Investment: pay X pool, 2X blood on it; a master phase action moves 1 to pool.
     krcgId: 101707,
     name: "Secret Horde",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["investment"], paidXStore: { perX: 2 }, bloodStore: { offers: [{ window: "master", usesMasterAction: true, kind: "cardToPool", amount: 1 }], burnWhenEmpty: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Secret Must Be Kept [101709] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Burn an ally or retainer (two for a magaji); each controller burns 1 pool.
     krcgId: 101709,
     name: "The Secret Must Be Kept",
-    cardType: "politicalAction",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "burn",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Shaman [101750] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Shaman.
     krcgId: 101750,
     name: "Shaman",
-    cardType: "retainer",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "retainer",
     bloodCost: 1,
     unique: true,
+    permanent: { where: "bearer", statics: { intercept: 1 }, retainerAbilities: { shuffleForStealth: 1 }, tags: ["mage"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 2, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 2, effects: [] },
     ],
   },
   {
-    // Shambling Hordes [101751] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Shambling Hordes.
     krcgId: 101751,
     name: "Shambling Hordes",
     cardType: "ally",
-    ally: { life: 3, strength: 0, bleed: 0 },
     bloodCost: 3,
+    rush: { targets: "minion" },
+    ally: { life: 3, strength: 0, bleed: 0, subtype: "zombie", enterPlayAshCost: { cardTypes: ["ally"], includeCrypt: true } },
+    permanent: { where: "bearer", statics: { strengthPerLife: true, cannotGainLife: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: "nec", effects: [] },
+      { level: "superior", discipline: "nec", ally: { life: 4 }, effects: [] },
     ],
   },
   {
@@ -36228,16 +36536,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Sire's Index Finger [101785] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // The bearer is immune to Frenzy cards.
     krcgId: 101785,
     name: "Sire's Index Finger",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: { frenzyImmune: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Sires Command, Childer Inherit [101787] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36253,40 +36561,41 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Slaughterhouse [101800] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Location: lock to burn two cards from the top of your prey's library.
     krcgId: 101800,
     name: "The Slaughterhouse",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockBurnPreyLibrary: 2 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Soul Scan [101835] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. Fetch a younger vampire without Obfuscate from your crypt;
+    // superior allows basic Obfuscate.
     krcgId: 101835,
     name: "Soul Scan",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchCryptToUncontrolled", youngerOnly: true, maxObfuscate: 0 }] },
+      { level: "superior", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchCryptToUncontrolled", youngerOnly: true, maxObfuscate: 1 }] },
     ],
   },
   {
-    // Spirit Summoning Chamber [101849] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Lock and burn 1 blood from a ready Tremere antitribu to search your library
+    // for a minion card requiring Blood Sorcery.
     krcgId: 101849,
     name: "Spirit Summoning Chamber",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockBloodTutor: { clan: "Tremere antitribu", discipline: "tha" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Spiritual Guidance [101851] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36312,52 +36621,51 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Steam Tunnels [101868] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Lock in your master phase to look at the top three of your prey's library.
     krcgId: 101868,
     name: "Steam Tunnels",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Strange Day [101880] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Strange Day.
     krcgId: 101880,
     name: "Strange Day",
-    cardType: "actionModifier",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "actionModifier",
     bloodCost: 2,
-    usable: [],
+    oncePerGameByName: true,
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "blockRestriction", who: "vampires" }] },
     ],
   },
   {
-    // The Stranger Among Us [101881] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Search your crypt for a scarce vampire into your uncontrolled region.
     krcgId: 101881,
     name: "The Stranger Among Us",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "searchCryptToUncontrolled", scarceOnly: true }] }],
   },
   {
-    // Striga [101884] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // On an infernal vampire: may play cards requiring Striga (superior with two).
+    // Burned if the vampire is not infernal.
     krcgId: 101884,
     name: "Striga",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
+    permanent: { where: "bearer", statics: { disciplineBoost: "str", burnUnlessBearerInfernal: true }, tags: [], attach: { scope: "any", kind: "vampire", infernal: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Subdued by the Blood [101890] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36405,14 +36713,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Summon the Serpent [101901] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth. Fetch a vampire with Serpentis from your crypt with 1 blood.
     krcgId: 101901,
     name: "Summon the Serpent",
     cardType: "action",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchCryptToUncontrolled", discipline: "ser", blood: 1 }] },
     ],
   },
   {
@@ -36454,15 +36762,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Sweeper [101915] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // A ready Anarch carries it; in your unlock phase, look at the top of every
+    // library.
     krcgId: 101915,
     name: "Sweeper",
+    requiresTitle: ["baron"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: {}, tags: ["Sweeper"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Taking the Skin: Minion [101928] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36487,26 +36797,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Taming the Beast [101934] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Taming the Beast.
     krcgId: 101934,
     name: "Taming the Beast",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "abo", effects: [{ kind: "strikeHandBonus", bonus: 1 }, { kind: "barSelfFrenzyCancelAndEndPress" }] },
+      { level: "superior", discipline: "abo", effects: [{ kind: "strikeDestroyEquipment" }, { kind: "barSelfFrenzyCancelAndEndPress" }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
-    // Tapestry of Blood [101936] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Tapestry of Blood.
     krcgId: 101936,
     name: "Tapestry of Blood",
+    unique: true,
     cardType: "equipment",
     bloodCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { gainOnGehenna: 1 }, grantedAction: { do: "peekLibraryBurn", amount: 3, stealth: 1, bloodCost: 1, unlockAtTurnEnd: true }, tags: ["equipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -36521,15 +36834,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Tend the Flock [101956] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // A ready unlocked infernal Baali adds 3 blood to a younger infernal vampire in
+    // your uncontrolled region.
     krcgId: 101956,
     name: "Tend the Flock",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "infernalElderFeeds", clan: "Baali", blood: 3 }] }],
   },
   {
     // Terra Incognita [101959] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36546,17 +36858,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Textbook Damnation [101962] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Superior Daimoinon, infernal, Daimoinon cards cost 2 less; burned if the
+    // bearer is locked in your master phase.
     krcgId: 101962,
     name: "The Textbook Damnation",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { disciplineGrant: { discipline: "dai", level: "superior" }, infernal: true, playCostMods: [{ amount: -2, pays: "blood", requiresDiscipline: ["dai"], minions: "bearer" }] } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Thanks for the Donation [101964] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36573,6 +36885,9 @@ export const cardSpecs: CardSpec[] = [
     // Thin-Blooded Seer [101971] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101971,
     name: "Thin-Blooded Seer",
+    requiresNonSterile: true,
+    requiresMaxCapacity: 2,
+    requiresVampire: true,
     cardType: "action",
     bloodCost: 1,
     usable: [],
@@ -36606,15 +36921,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Tragic Love Affair [102006] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // A locked Toreador who does not unlock; move it for 1 pool, or burn it with the
+    // Edge.
     krcgId: 102006,
     name: "Tragic Love Affair",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { bearerDoesNotUnlock: true }, tags: [], attach: { scope: "any", kind: "vampire", clan: "Toreador" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Tranquility [102008] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36736,17 +37051,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Unholy Radiance [102073] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Unholy Radiance.
     krcgId: 102073,
     name: "Unholy Radiance",
-    cardType: "modifierOrReaction",
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresAttachedCount: { name: "Orun", min: 3 },
+    cardType: "modifierOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, usable: ["alsoByLockedMinion"], effects: [{ kind: "modifyVotes", amount: 4, notWhenAutoPassing: true }] },
     ],
   },
   {
@@ -36786,16 +37101,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Using the Advantage [102086] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Unlock phase: with the Edge, lock this card to gain 1 pool.
     krcgId: 102086,
     name: "Using the Advantage",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: { where: "seat", statics: {}, edgeLockForPool: 1 },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Vampiric Disease [102088] — "Put 1 disease counter on a vampire. If a
@@ -36833,17 +37147,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Veneficti [102103] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Veneficti.
     krcgId: 102103,
     name: "Veneficti",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 1, bleed: 2 },
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    requiresInfernal: true,
+    ally: { life: 2, strength: 1, bleed: 2 },
+    permanent: { where: "bearer", statics: { stealth: 1, untargetableByWeak: 6 }, grantedAction: { do: "demonRaid", directed: true }, tags: ["mage"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -36869,16 +37185,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Virolax Facility [102123] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // When your vampire above capacity 7 burns, burn this and bring a small one from
+    // your crypt.
     krcgId: 102123,
     name: "Virolax Facility",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Vulture's Buffet [102135] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36930,15 +37246,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Weirding Stone [102170] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Look at the top card of the library of whoever is unlocking; burn a
+    // master card for 1 blood.
     krcgId: 102170,
     name: "Weirding Stone",
+    requiresClan: ["Tzimisce"],
     cardType: "equipment",
     bloodCost: 1,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: {} },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Well-Marked [102172] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36954,67 +37272,71 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Whistling Up the Beast [102177] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Whistling Up the Beast.
     krcgId: 102177,
     name: "Whistling Up the Beast",
     cardType: "combat",
     bloodCost: 0,
+    frenzy: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "abo", usable: ["onlyFirstRound"], effects: [{ kind: "restrictOpponent", maneuverToClose: true, pressToContinue: true, vampireOnly: true }] },
+      { level: "superior", discipline: "abo", usable: ["onlyFirstRound"], effects: [{ kind: "restrictOpponent", maneuverToClose: true, pressToContinue: true, vampireOnly: true }, { kind: "roundManeuver" }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
-    // Wooden Stake [102192] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Strength damage; more than 1 in a combat sends the vampire to torpor with
+    // the stake.
     krcgId: 102192,
     name: "Wooden Stake",
     cardType: "equipment",
     bloodCost: 0,
+    poolCost: 0,
+    weapon: { damage: null, ranged: false, aggravated: false, torporAbove: 1 },
+    permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Dark Web Procurer [102235] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Unique mortal. A +1 stealth action equips a non-unique equipment costing 1
+    // pool or less from your library.
     krcgId: 102235,
     name: "Dark Web Procurer",
+    unique: true,
     cardType: "ally",
     ally: { life: 1, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"], equipSearch: { stealth: 1, nonUniqueOnly: true, maxPool: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Michael Harris, the Incinerator [102239] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Unique mortal. A +1 stealth action equips from your library; against a
+    // vampire, 1 pool once a round sets the range.
     krcgId: 102239,
     name: "Michael Harris, the Incinerator",
+    unique: true,
     cardType: "ally",
     ally: { life: 3, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["mortal"], equipSearch: { stealth: 1 }, payForRange: { pool: 1 } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Mithraeum, London [102240] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Search your crypt for Mithras; feed Mithras or a Mysteries member.
     krcgId: 102240,
     name: "The Mithraeum, London",
+    unique: true,
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Shard, London [102244] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -37030,16 +37352,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Camarilla Conclave [102269] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // 4 counters. Political actions of your Camarilla vampires: burn one for +1
+    // stealth, or -1 vote to each non-Camarilla vampire.
     krcgId: 102269,
     name: "Camarilla Conclave",
+    requiresControlledTitle: ["justicar", "innerCircle"],
+    unique: true,
     cardType: "master",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], startCounters: 4, sectPoliticsCounters: { sect: "camarilla" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
 
   {
@@ -37067,15 +37390,14 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Anthelios, The Red Star [100074] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Anthelios: master cards traded with the ash heap (events.ts).
     krcgId: 100074,
     name: "Anthelios, The Red Star",
     cardType: "event",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["event", "gehenna"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Blood Cult Awareness Network [100198] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -37248,15 +37570,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // NSA Trio [101306] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // NSA Trio: no combat ends in the first block combat (events.ts).
     krcgId: 101306,
     name: "NSA Trio",
     cardType: "event",
     bloodCost: 0,
+    permanent: { where: "seat", statics: { firstBlockCombatNoCombatEnds: true }, tags: ["event", "government"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Project [101492] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -37314,15 +37635,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Scourge of the Enochians [101697] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Scourge of the Enochians: passes to the predator (events.ts).
     krcgId: 101697,
     name: "Scourge of the Enochians",
     cardType: "event",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["event"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Second Sight [101705] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -37369,15 +37689,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Uncoiling [102057] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // The Uncoiling: eats the other events (events.ts).
     krcgId: 102057,
     name: "The Uncoiling",
     cardType: "event",
     bloodCost: 0,
+    delayedReplace: "whileInPlay",
+    permanent: { where: "seat", statics: {}, tags: ["event"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Unmasking [102079] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -37413,37 +37733,36 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Waiting Game [102136] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Waiting Game: ten actions of patience (events.ts).
     krcgId: 102136,
     name: "Waiting Game",
     cardType: "event",
     bloodCost: 0,
+    permanent: { where: "seat", statics: { startsWithCounters: 10 }, tags: ["event", "transient"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // White Nights Massacre [102178] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // White Nights Massacre: the next discard phase (events.ts).
     krcgId: 102178,
     name: "White Nights Massacre",
     cardType: "event",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["event", "transient"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Wormwood [102194] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Wormwood: capacity ceiling that falls with each Gehenna (events.ts).
     krcgId: 102194,
     name: "Wormwood",
     cardType: "event",
     bloodCost: 0,
+    delayedReplace: "discard",
+    requiresOtherGehennaEvents: 1,
+    permanent: { where: "seat", statics: { startsWithCounters: 10, burnCounterOnGehennaEvent: true }, tags: ["event", "gehenna"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
 
 ];
@@ -38210,7 +38529,6 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200419, "Emerson Bridges (G1)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200420, "Emerson Wilkershire III (G3)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200430, "Eric Milliner (G5)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200432, "Erick \"Shophet125\" Franco (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200437, "Esoara (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200442, "Eugenio Estevez (G3)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200444, "Evan Klein (G3)", {}), // fala 33 wierna (500) vanilla
@@ -38223,7 +38541,6 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200472, "Fode Kourouma (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200473, "Foureyes (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200474, "Francesca Giovanni (G2)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200479, "François \"Warden\" Loehr (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200480, "Frank Litzpar (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200481, "Frank Weisshadel (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200483, "Frederick the Weak (G2)", {}), // fala 33 wierna (500) vanilla
@@ -38262,14 +38579,12 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200622, "Ignacio, The Black Priest (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200623, "Ignatius (G1)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200627, "Ilias cel Frumos (G4)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200632, "Inez \"Nurse216\" Villagrande (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200635, "Ingrid Russo (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200640, "Irena (G5)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200642, "Isabel de Leon (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200643, "Isabel Giovanni (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200645, "Ismitta (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200647, "Itzahk Levine (G2)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200656, "Jack \"Hannibal137\" Harmon (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200657, "Jack Tredegar (G5)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200658, "Jackie (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200660, "Jackson Asher (G4)", {}), // fala 33 wierna (500) vanilla
@@ -38277,7 +38592,6 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200674, "Janine (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200686, "Jefferson Foster (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200687, "Jeffrey Mullins (G4)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200689, "Jennie \"Cassie247\" Orne (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200691, "Jephta Hester (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200692, "Jeremiah Noble (G3)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200693, "Jeremy MacNeil (G3)", {}), // fala 33 wierna (500) vanilla
@@ -38285,7 +38599,6 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200701, "Jesús Alcalá (G3)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200706, "Jing Wei (G1)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200714, "Johannes Worringen (G5)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200715, "John \"Cop90\" O'Malley (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200717, "Jonathan Gursel (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200719, "Josef (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200723, "Joseph Fischer (G5)", {}), // fala 33 wierna (500) vanilla
@@ -38312,14 +38625,12 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200812, "Lana Butcher (G3)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200816, "Laura Goldman (G5)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200817, "Laurent de Valois (G2)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200825, "Leaf \"Potter116\" Pankowski (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200827, "Lectora (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200834, "Lia Milliner (G3)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200836, "Lillian (G5)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200838, "Lindsay Yates (G5)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200841, "Lisé (G5)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200845, "Little Willie (G4)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200846, "Liz \"Ticket312\" Thornton (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200849, "Lolita (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200850, "Lolita Houston (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200851, "Loonar (G4)", {}), // fala 33 wierna (500) vanilla
@@ -38330,7 +38641,6 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200880, "Lukas (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200882, "Lula Burch (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200884, "Lumumba (G4)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200886, "Lupe \"Cabbie22\" Droin (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200887, "Lupo (G1)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200895, "Macoute (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200902, "Malcolm (G5)", {}), // fala 33 wierna (500) vanilla
@@ -38339,7 +38649,6 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200930, "Mariel St. John (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200932, "Mario Giovanni (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200933, "Marion French (G4)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(200934, "Marion \"Teacher193\" Perks (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200938, "Marla Kenyon (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200940, "Marlene, The Infernalist (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(200949, "Masdela (G5)", {}), // fala 33 wierna (500) vanilla
@@ -38378,9 +38687,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201097, "Patrick (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201099, "Paul Calderone (G5)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201101, "Paul DiCarlo, The Alpha (G2)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(201103, "Paul \"Sixofswords29\" Moreton (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(201106, "Pearl (G5)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(201115, "Peter \"Outback295\" Rophail (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(201124, "Pieter (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201128, "Polly Kay Fisher (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201134, "Primo Giovanni (G4)", {}), // fala 33 wierna (500) vanilla
@@ -38453,7 +38760,6 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201377, "Tock (G3)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201380, "Tommy (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201381, "Tony (G3)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(201386, "Travis \"Traveler72\" Miller (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(201391, "Tsigane (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201392, "Tsunda (G4)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201399, "Ubende (G4)", {}), // fala 33 wierna (500) vanilla
@@ -38474,7 +38780,6 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201474, "Wolfgang (G3)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201475, "Wren (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201479, "Xendil Charmer (G4)", {}), // fala 33 wierna (500) vanilla
-  flatCrypt(201481, "Xian \"DziDzat155\" Quan (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(201490, "Yorik (G2)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201493, "Yuri, The Talon (G1)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201494, "Yuri Kerezenski (G4)", {}), // fala 33 wierna (500) vanilla
@@ -38613,24 +38918,24 @@ export const cryptSpecs: CardSpec[] = [
   flatCrypt(200014, "Adonai (G2)", { bleed: 1, conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Tremere"}}] }), // fala 47 wierna (300) domknięcie 5
   flatCrypt(200015, "Adri, The Seeker (G6)", { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Ministry"}}] }), // fala 47 wierna (300) domknięcie 6
   flatCrypt(200016, "Adrianne (G1)", { bleed: 1 }), // fala 47 wierna (300) domknięcie 7
-  flatCrypt(200017, "Aeron (G3)", {}), // fala 47 wierna (300) domknięcie 8
+  cryptPerm(200017, "Aeron (G3)", { statics: { combatRoundDamage: { amount: 1, ranged: false } }, combatPaid: [{ gain: "press", blood: 1, per: "combat" }] }),
           cryptPerm(200018, "Afifa, The Herald (G4)", {}), // fala 46 wierna (300) cryptPerm
           cryptPerm(200019, "Agaitas, The Scholar of Antiquities (G2)", {}), // fala 46 wierna (300) cryptPerm
-          flatCrypt(200021, "Ági (G6)", {}), // fala 46 wierna (300) dobrane vanilla
+          flatCrypt(200021, "Ági (G6)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["san"], minions: "bearer" } }),
     flatCrypt(200023, "Agru Kabera (G4)", { bleed: 1 }), // fala 46 wierna (300) dobrane
 
           flatCrypt(200025, "Aidan Lyle (G5)", { pressPerCombat: 1 }), // fala 46 wierna (300) dobrane vanilla
           flatCrypt(200026, "Aimee Laroux (G4)", {}), // fala 46 wierna (300) dobrane vanilla
-          flatCrypt(200027, "Aimery Methuin (G5)", {}), // fala 46 wierna (300) dobrane vanilla
+          flatCrypt(200027, "Aimery Methuin (G5)", { blockerInterceptMods: [{ amount: -1, sect: "camarilla", younger: true }] }),
         cryptPerm(200028, "Aisata Swanou (G5)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200029, "Aisha (G2)", { intercept: 1 }), // fala 46 wierna (300) statics
     cryptPerm(200030, "Aisha az-Zahra (G5)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-        flatCrypt(200031, "Aisling Sturbridge (G2)", {}), // fala 46 wierna (300) dobrane vanilla
+        flatCrypt(200031, "Aisling Sturbridge (G2)", { blockerBars: [{ younger: true, clans: ["Tremere"] }] }),
         cryptPerm(200032, "Aiyana, The Wolfcatcher (G4)", {
           statics: { pressPerCombatAgainstTag: "werewolf" },
           preventFromTagEachRound: { blood: 1, tag: "werewolf" },
         }),
-        cryptPerm(200033, "Akram (G2)", {}), // fala 46 wierna (300) cryptPerm
+        cryptPerm(200033, "Akram (G2)", { afterCombatAct: { blood: 1, do: "rematch" } }),
         cryptPerm(200034, "Aksinya Daclau (G4)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200035, "Al-Ashrad, Amr of Alamut (G2)", { bleed: 1 }), // fala 46 wierna (300) dobrane
     cryptPerm(200036, "Al-Ashrad, Amr of Alamut (G2 ADV)", {}), // fala 46 wierna (300) cryptPerm Gehenna
@@ -38639,11 +38944,11 @@ export const cryptSpecs: CardSpec[] = [
         cryptPerm(200039, "Alabástrom (G6)", {}), // fala 46 wierna (300) cryptPerm
         cryptPerm(200040, "Alan Sovereign (G3)", {}), // fala 46 wierna (300) cryptPerm
         cryptPerm(200041, "Alan Sovereign (G3 ADV)", {}), // fala 46 wierna (300) cryptPerm
-        cryptPerm(200042, "Alcoan (G6)", {}), // fala 46 wierna (300) cryptPerm
+        flatCrypt(200042, "Alcoan (G6)", { peekWeakerHand: true }),
         flatCrypt(200043, "Aleister Crowley (G5)", {}), // fala 46 wierna (300) dobrane vanilla
         flatCrypt(200044, "Alejandro Aguirre (G3)", {}), // fala 46 wierna (300) dobrane vanilla
     flatCrypt(200046, "Alessandro Garcia (G4)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Lasombra"}}] }), // fala 46 wierna (300) statics
-    cryptPerm(200047, "Alex Camille (G5)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+    cryptPerm(200047, "Alex Camille (G5)", { boosts: [{ blood: 1, gain: "intercept", amount: 1 }] }),
         cryptPerm(200048, "Alex Wilkins (G5)", {}), // fala 46 wierna (300) cryptPerm
     cryptPerm(200049, "Alexandra (G2)", { statics: { bleed: 2 } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200050, "Alexis Sorokin (G4)", { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Toreador"]}}}] }), // fala 46 wierna (300) statics
@@ -38654,58 +38959,57 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200055, "Allanyan Serata (G5)", { strength: 1 }), // fala 46 wierna (300) dobrane
     flatCrypt(200057, "Allonzo Montoya (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
     cryptPerm(200060, "Alonso Petrodon (G5)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-        cryptPerm(200061, "Alonzo Guillen (G3)", {}), // fala 46 wierna (300) cryptPerm
+        cryptPerm(200061, "Alonzo Guillen (G3)", { phaseActs: [{ window: "unlock", burnEdge: true, do: { kind: "peekHand", of: "others" } }, { window: "discard", burnEdge: true, do: { kind: "peekHand", of: "others" } }] }),
         flatCrypt(200062, "Alu (G5)", {}), // fala 46 wierna (300) dobrane vanilla
     cryptPerm(200063, "Alvaro, The Scion of Angelica (G2)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-        flatCrypt(200064, "Amadeo (G2)", {}), // fala 46 wierna (300) dobrane vanilla
-        cryptPerm(200065, "Amaravati (G4)", {}), // fala 46 wierna (300) cryptPerm
+        flatCrypt(200064, "Amadeo (G2)", { hunt: 1 }),
+        cryptPerm(200065, "Amaravati (G4)", { pollingAbility: { blood: 2, do: { kind: "votesToEach", clan: "Banu Haqim" }, politicalOnly: true, anyState: true } }),
     flatCrypt(200066, "Amavi (G4)", { bleed: 1 }), // fala 46 wierna (300) dobrane
     flatCrypt(200068, "Ambrogino Giovanni (G2)", { bleed: 1 }), // fala 46 wierna (300) dobrane
     cryptPerm(200069, "Ambrogino Giovanni (G2 ADV)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-        cryptPerm(200070, "Ambrosio Luis Monçada, Plenipotentiary (G2)", {}), // fala 46 wierna (300) cryptPerm
+        cryptPerm(200070, "Ambrosio Luis Monçada, Plenipotentiary (G2)", { statics: { cannotBlock: true, targetedActionPoolTax: 1 }, phaseActs: [{ window: "discard", do: { kind: "unlock", who: { clans: ["Lasombra"] } } }] }),
     flatCrypt(200071, "Amelia (G2)", { stealth: 1 }), // fala 46 wierna (300) dobrane
-        cryptPerm(200072, "Amelia, The Blood Red Tears (G3)", {}), // fala 46 wierna (300) cryptPerm
+        flatCrypt(200072, "Amelia, The Blood Red Tears (G3)", { afterCombatFoeBurn: 1 }),
     cryptPerm(200073, "Amenophobis (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
-        flatCrypt(200074, "Amisa (G2)", {}), // fala 46 wierna (300) dobrane vanilla
+        cryptPerm(200074, "Amisa (G2)", { grantedAction: { do: "lockMinion", minCapacity: 8, directed: true } }),
         flatCrypt(200076, "Anarch Convert (ANY)", {}), // fala 46 wierna (300) dobrane vanilla
         flatCrypt(200078, "Anastasz di Zagreb (G3)", {}), // fala 46 wierna (300) dobrane vanilla
     cryptPerm(200079, "Anatole, Prophet of Gehenna (G2)", { statics: { intercept: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200080, "Andre LeRoux (G5)", {}),
         condCrypt(200081, "André the Manipulator (G5)", [{ handSize: 2 }], { discardPhaseDrawDiscard: { amount: 1 } }), // fala 46 wierna (300) dobrane vanilla
-    cryptPerm(200082, "Andrea Giovanni (G2)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+    condCrypt(200082, "Andrea Giovanni (G2)", [{ stealth: 1, actionRequiresDiscipline: ["nec"] }]),
     flatCrypt(200083, "Andreas, The Bard of Crete (G1)", { intercept: 1 }), // fala 46 wierna (300) statics
         cryptPerm(200086, "Andrew Stuart (G4)", { requiresReady: true }), // fala 46 wierna (300) cryptPerm
-        flatCrypt(200087, "Andy (G4)", {}), // fala 46 wierna (300) dobrane vanilla
-        cryptPerm(200090, "Angela Decker (G2)", {}), // fala 46 wierna (300) cryptPerm
-        cryptPerm(200091, "Angela Preston (G2)", {}), // fala 46 wierna (300) cryptPerm
-        cryptPerm(200092, "Angelica, The Canonicus (G2)", {}), // fala 46 wierna (300) cryptPerm
-        flatCrypt(200093, "Angelique (G6)", {}), // fala 46 wierna (300) dobrane vanilla
+        flatCrypt(200087, "Andy (G4)", { combatGrants: [{ gain: "press", toFoe: true, foe: { older: true } }] }),
+        cryptPerm(200090, "Angela Decker (G2)", { burnedInCombat: { ownerPool: -2 } }),
+        cryptPerm(200091, "Angela Preston (G2)", { phaseActs: [{ window: "influence", lockSelf: true, do: { kind: "unlock", who: { of: "any" } } }], statics: { ownBlockToll: { amount: 1, olderOnly: true } } }),
+        cryptPerm(200092, "Angelica, The Canonicus (G2)", { discardFor: { cardTypes: ["master"], when: "anyAction", grant: "intercept", amount: 1 } }),
+        flatCrypt(200093, "Angelique (G6)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["nec"], controllerOnly: true, payerClan: "Harbinger of Skulls", whileBearerReady: true } }),
         flatCrypt(200094, "Angelo (G3)", {}), // fala 46 wierna (300) dobrane vanilla
     flatCrypt(200095, "Angus the Unruled (G1)", { strength: 1 }), // fala 46 wierna (300) dobrane
-        flatCrypt(200096, "Anisa Marianna Lopez (G2)", {}), // fala 46 wierna (300) dobrane vanilla
-        flatCrypt(200098, "Anka, Priestess of Thorns (G2)", {}), // fala 46 wierna (300) dobrane vanilla
+        cryptPerm(200096, "Anisa Marianna Lopez (G2)", { grantedAction: { do: "burnMinion", capacityBelow: 4, scope: "predatorOrPrey", poolCost: 1, directed: true } }),
+        rushCrypt(200098, "Anka, Priestess of Thorns (G2)", { targets: "vampire", clans: ["Lasombra"] }),
     flatCrypt(200099, "Ankh-sen-Sutekh (G4)", { bleed: 1 }), // fala 46 wierna (300) dobrane
         flatCrypt(200100, "Ankla Hotep (G2)", { pressPerCombat: 1 }), // fala 46 wierna (300) dobrane vanilla
 
         flatCrypt(200101, "The Ankou (G5)", {}), // fala 46 wierna (300) dobrane vanilla
-  flatCrypt(200102, "Anna \"Dictatrix11\" Suljic (G4)", {}), // fala 46 wierna (300) domknięcie
     flatCrypt(200103, "Annabelle Triabell (G3)", { bleed: 1, stealth: 1 }), // fala 46 wierna (300) statics
     flatCrypt(200104, "Annazir (G5)", { bleed: 1 }), // fala 46 wierna (300) dobrane
-        flatCrypt(200105, "Anne-Marie Bourgeois, Inconnu Recruiter (G5)", {}), // fala 46 wierna (300) dobrane vanilla
+        flatCrypt(200105, "Anne-Marie Bourgeois, Inconnu Recruiter (G5)", { playCostMod: { amount: -1, pays: "pool", cardTypes: ["equipment"], minions: "bearer" } }),
     flatCrypt(200106, "Anneke (G1)", { bleed: 1 }), // fala 46 wierna (300) dobrane
         cryptPerm(200107, "Anson (G1)", {}), // fala 46 wierna (300) cryptPerm
     cryptPerm(200108, "Antara (G4)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", sect: "sabbat"}}] } }), // fala 46 wierna (300) cryptPerm Gehenna
         flatCrypt(200111, "Antoinette Dubois (G4)", { intercept: -1 }), // fala 46 wierna (300) dobrane vanilla
-        flatCrypt(200112, "Antoinette DuChamp (G2)", {}), // fala 46 wierna (300) dobrane vanilla
+        flatCrypt(200112, "Antoinette DuChamp (G2)", { playCostMod: { amount: 1, pays: "blood", cardTypes: ["action", "strike"], requiresDiscipline: ["cel"], minions: "bearer" } }),
     flatCrypt(200113, "Anton (G2)", { intercept: 1 }), // fala 46 wierna (300) dobrane
-        cryptPerm(200114, "Antón de Concepción (G4)", {}), // fala 46 wierna (300) cryptPerm
+        flatCrypt(200114, "Antón de Concepción (G4)", { combatGrants: [{ gain: "maneuver", firstRoundOnly: true }] }),
     flatCrypt(200115, "Antonino (G3)", { conditional: [{stealth: 1, actionDirected: false}] }), // fala 46 wierna (300) statics
         flatCrypt(200116, "Antonio d'Erlette (G4)", {}), // fala 46 wierna (300) dobrane vanilla
-        cryptPerm(200117, "Antonio Delgado (G2)", {}), // fala 46 wierna (300) cryptPerm
+        cryptPerm(200117, "Antonio Delgado (G2)", { unlockAfterSuccess: ["referendum"] }),
     cryptPerm(200118, "Antonio Veradas (G3)", {}), // fala 46 wierna (300) cryptPerm Gehenna
     cryptPerm(200119, "Anu Diptinatpa (G6)", { bleedForBlood: { blood: 1, amount: 1, target: "any" } }), // fala 46 wierna (300) cryptPerm Gehenna
         flatCrypt(200121, "Anwar (G2)", {}), // fala 46 wierna (300) dobrane vanilla
-        flatCrypt(200123, "Apolonia Czarnecki (G5)", {}), // fala 46 wierna (300) dobrane vanilla
+        cryptPerm(200123, "Apolonia Czarnecki (G5)", { grantedAction: { do: "burnBlood", younger: true, steal: true, amount: 1, directed: true } }),
     flatCrypt(200124, "Appius Claudius Corvus (G5)", { stealth: 1 }), // fala 46 wierna (300) dobrane
     flatCrypt(200125, "Appolonius (G1)", { bleed: 1, pressPerCombat: 1 }), // fala 46 wierna (300) dobrane
     flatCrypt(200126, "Appolonius (G1 ADV)", { bleed: 1 }), // fala 46 wierna (300) statics
@@ -38713,21 +39017,21 @@ export const cryptSpecs: CardSpec[] = [
         cryptPerm(200128, "Ardan Lane (G3)", { requiresReady: true }), // fala 46 wierna (300) cryptPerm
         flatCrypt(200129, "Aredhel (G4)", {}), // fala 46 wierna (300) dobrane vanilla
     cryptPerm(200130, "Aren, Priest of Eshu (G4)", { statics: { conditional: [{stealth: 1, actionCardTypes: ["politicalAction"]}] } }), // fala 46 wierna (300) cryptPerm Gehenna
-        flatCrypt(200131, "Ariadne (G5)", {}), // fala 46 wierna (300) dobrane vanilla
+        flatCrypt(200131, "Ariadne (G5)", { noBloodHunt: true, hunt: 1 }),
       cryptPerm(200133, "Arianne, The Conqueror (G5)", {}), // fala 46 wierna (300) cryptPerm
     cryptPerm(200135, "Arika (G2)", { statics: { bleed: 2 } }), // fala 46 wierna (300) cryptPerm Gehenna
-      cryptPerm(200136, "Arishat (G6)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200136, "Arishat (G6)", { pollingAbility: { blood: 1, do: { kind: "abstain", who: "any" }, anyState: true } }),
     flatCrypt(200137, "Aristotle de Laurent (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
-      cryptPerm(200138, "Armin Brenner (G4)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200138, "Armin Brenner (G4)", { referendumPassedPool: 1 }),
       flatCrypt(200140, "Arnulf Jormungandrsson (G5)", {}), // fala 46 wierna (300) dobrane vanilla
       flatCrypt(200141, "Arriette Sylla (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       cryptPerm(200142, "Art Morgan (G5)", {}), // fala 46 wierna (300) cryptPerm
       cryptPerm(200145, "Asguresh (G5)", {}), // fala 46 wierna (300) cryptPerm
       flatCrypt(200146, "Ash Harrison (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
-      cryptPerm(200147, "Assad Salhoum (G4)", {}), // fala 46 wierna (300) cryptPerm
+      flatCrypt(200147, "Assad Salhoum (G4)", { blockSuccessGain: 1 }),
       cryptPerm(200148, "Astrid Thomas (G1)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200149, "Augustus Giovanni (G2)", { bleed: 1 }), // fala 46 wierna (300) statics
-      flatCrypt(200150, "Aurora Van Brande, Paladin (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+      cryptPerm(200150, "Aurora Van Brande, Paladin (G2)", { abilityStrikes: [{ kind: "rangedDamage", amount: 1 }] }),
       flatCrypt(200152, "Ayelea, The Manipulator (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200153, "Ayo Igoli (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200154, "Azaneal (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
@@ -38735,30 +39039,29 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200156, "Azrael (G6)", {}), // fala 47 wierna (300) vanilla
     cryptPerm(200157, "Baba Yaga, the Iron Hag (G5)", { statics: { strength: 1, bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       cryptPerm(200158, "Babalawo Alafin (G4)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200160, "Badr, Shadow of Granada (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+      flatCrypt(200160, "Badr, Shadow of Granada (G5)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["obt"], minions: "bearer" } }),
       flatCrypt(200161, "Badr al-Budur (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
-      flatCrypt(200162, "Bajazet al-Nasir (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+      cryptPerm(200162, "Bajazet al-Nasir (G2)", { aggravatedForBlood: { blood: 1, perCombat: true } }),
     flatCrypt(200163, "Bakr (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200164, "Baldesar Rossellini (G4)", { strength: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200165, "Banjoko (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200166, "Barbaro Lucchese (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
     cryptPerm(200167, "The Baron (G2)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-    cryptPerm(200168, "Baron Dieudonne (G4)", {}), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
-      flatCrypt(200169, "Baroque (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
-    cryptPerm(200170, "Barry (G2)", {}), // fala 46 wierna (300) cryptPerm Gehenna
-      cryptPerm(200171, "Barth (G3)", {}), // fala 46 wierna (300) cryptPerm
+    cryptPerm(200168, "Baron Dieudonne (G4)", { unlockAfterAction: { whose: "self", unlocks: "self", bloodCost: 1, ownTurnOnly: true } }),
+      rushCrypt(200169, "Baroque (G5)", { targets: "vampire", othersOnly: true, younger: true, notClans: ["Giovanni", "Nosferatu"] }, {}),
+    condCrypt(200170, "Barry (G2)", [{ strength: 1, inCombatWith: { kind: "ally" } }, { strength: 1, inCombatWith: { kind: "vampire", younger: true } }], {}),
+      flatCrypt(200171, "Barth (G3)", { neighbourStealthPenalty: { maxCapacity: 3, amount: 1 } }),
       flatCrypt(200172, "Bartholomew (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200173, "Basil (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
-      flatCrypt(200174, "Basilia (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+      flatCrypt(200174, "Basilia (G1)", { handStrikesAlwaysAggravated: true }),
       cryptPerm(200175, "Basir (G4)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200176, "Batsheva (G4)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Tzimisce"}}] }), // fala 46 wierna (300) statics
     flatCrypt(200177, "Batsheva (G4 ADV)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Malkavian"}}] }), // fala 46 wierna (300) statics
     flatCrypt(200179, "Beast, The Leatherface of Detroit (G2)", { strength: 1 }), // fala 46 wierna (300) statics
-  flatCrypt(200181, "Béatrice \"Oracle171\" Tremblay (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla // fala 48 wierna (300) weryfikacja
     flatCrypt(200183, "Beckett (G3)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200184, "Beckett (G3 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200186, "Bela (G5)", { stealth: -1 }), // fala 47 wierna (300) vanilla
-      cryptPerm(200187, "Bela Kardoza (G4)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200187, "Bela Kardoza (G4)", { boosts: [{ blood: 1, gain: "votes", amount: 1 }] }),
       cryptPerm(200189, "Benedict Giovanni, Agent (G4)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200190, "Benjamin Rose (G5)", { stealth: 1, handSize: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200191, "Bernard, the Scourge (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
@@ -38769,15 +39072,15 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200196, "Bianca (G1)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200199, "Bindusara, Historian of the Kindred (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200200, "Black Annis (G4)", { stealth: 1, strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
-      flatCrypt(200201, "Black Cat (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
+      flatCrypt(200201, "Black Cat (G1)", { playCostMod: { amount: -1, pays: "pool", cardTypes: ["equipment"], minions: "bearer" } }),
       cryptPerm(200204, "Blackhorse Tanner (G3)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200205, "Blaise (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200206, "Blanche Hill (G2)", {}), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200209, "Bloody Mary (G5)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200210, "Blythe Candeleria (G2)", { statics: { conditional: [{strength: -1, inCombatWith: {kind: "vampire", clan: "Malkavian"}}] } }), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200212, "Boss Callihan (G3)", {}), // fala 47 wierna (300) vanilla
+      flatCrypt(200212, "Boss Callihan (G3)", { cannotRescue: true }),
       flatCrypt(200213, "Boss Callihan (G3 ADV)", { conditional: [{intercept: -1, actingMinion: {kind: "vampire", sect: "sabbat"}}] }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200220, "Bronwen (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200220, "Bronwen (G2)", { grantsStrikePerCombat: { kind: "dodge" } }),
     cryptPerm(200222, "Bruce de Guy (G4)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
     cryptPerm(200223, "Brunhilde (G3)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ventrue"]}}}], strength: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200224, "Brunhilde (G3 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -38791,7 +39094,7 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200232, "Cailean (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200234, "Calebos (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200235, "Calebros, The Martyr (G2)", {}), // fala 47 wierna (300) vanilla
-      cryptPerm(200237, "Callirus (G4)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200237, "Callirus (G4)", { phaseActs: [{ window: "unlock", bloodCost: 1, do: { kind: "burnOwnCard" } }] }),
     flatCrypt(200238, "Calvin Cleaver (G4)", { stealth: 1 }), // fala 46 wierna (300) statics
     flatCrypt(200242, "The Capuchin (G5)", { bleed: 1, intercept: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200244, "Carlak (G5)", { pressPerCombat: 1 }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -38799,9 +39102,9 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200246, "Carmen (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200247, "Carmine Giovanni (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200248, "Carna, The Princess Witch (G3)", { statics: { intercept: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200249, "Carolina Vález (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200250, "Caroline Bishops (G4)", {}), // fala 47 wierna (300) vanilla
-      flatCrypt(200252, "Casino Reeds (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200249, "Carolina Vález (G5)", { immuneDamageFrom: ["ally", "retainer"] }),
+      flatCrypt(200250, "Caroline Bishops (G4)", { cannotBlockActors: { notSect: "camarilla" } }),
+      cryptPerm(200252, "Casino Reeds (G3)", { statics: { rangedDamageBonus: 1 }, grantedAction: { do: "selfToUncontrolled", amount: 3, targetClans: ["Nosferatu"], younger: true } }),
     flatCrypt(200253, "Cassandra, Magus Prime (G1)", { strength: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200255, "Castiel (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200257, "Cedric (G4)", {}), // fala 46 wierna (300) cryptPerm
@@ -38814,17 +39117,17 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200265, "Chandler Hungerford (G2)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Gangrel"}}] } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200268, "Chas Giovanni Tello (G2)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", titled: true}}] }), // fala 46 wierna (300) statics
       flatCrypt(200269, "Chaundice (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200270, "Chavi Oraczko (G5)", {}), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200272, "Christanius Lionel, The Mad Chronicler (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    cryptPerm(200270, "Chavi Oraczko (G5)", { boosts: [{ blood: 1, gain: "stealth", amount: 1 }], statics: { conditional: [{ handSize: 1 }] } }),
+      condCrypt(200272, "Christanius Lionel, The Mad Chronicler (G2)", [{ handSize: 1 }]),
       cryptPerm(200273, "Christine Boscacci (G2)", { statics: { conditional: [{intercept: -1, actionKinds: ["bleed"]}] } }), // fala 46 wierna (300) cryptPerm
       cryptPerm(200274, "Christopher Houghton (G3)", {}), // fala 46 wierna (300) cryptPerm
-      cryptPerm(200275, "Cicatriz (G2)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200275, "Cicatriz (G2)", { discardPhaseActions: 1 }),
       flatCrypt(200277, "Claudia (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200278, "Claudio Severino (G5)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200278, "Claudio Severino (G5)", { unlockForced: [{ kind: "poolWithoutGehenna", amount: 1 }], statics: { playCostMod: { amount: 1, pays: "blood", cardTypes: ["combat"], opposingBearer: {} } } }),
     flatCrypt(200279, "Claudio Severino (G5 ADV)", { stealth: 1 }), // fala 46 wierna (300) statics
     cryptPerm(200284, "Cock Robin (G3)", { requiresReady: true, statics: { strength: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200287, "The Colonel (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200288, "Conrad Adoula (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200288, "Conrad Adoula (G4)", { playCostMod: { amount: 1, pays: "blood", cardTypes: ["reaction"], minions: "others", whileBearerActing: true, payerYounger: true } }),
     cryptPerm(200289, "Constanza Vinti (G2)", { statics: { conditional: [{bleed: 2, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ventrue"]}}}] } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200290, "Corine Marcón (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200291, "Cornelius Ottavio (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", notSect: "camarilla"}}}], bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
@@ -38838,12 +39141,12 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200305, "Cybele (G4)", { bleed: 2 }), // fala 46 wierna (300) statics
     flatCrypt(200306, "Cynthia Ingold (G2)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", sect: "camarilla"}}] }), // fala 46 wierna (300) statics
     cryptPerm(200307, "Cyscek (G4)", { statics: { stealth: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-      cryptPerm(200308, "Daliah (G4)", {}), // fala 46 wierna (300) cryptPerm
+      flatCrypt(200308, "Daliah (G4)", { combatStartGain: 1 }),
       flatCrypt(200310, "Damaskenos, Herald of Leandro (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200312, "Dan Murdock (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200313, "Dancin' Dana (G1)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200314, "Dancin' Dana (G1 ADV)", { handSize: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200316, "Danielle Diron (G3)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200316, "Danielle Diron (G3)", { unlockForced: [{ kind: "emptyGains", amount: 2 }] }),
       cryptPerm(200317, "Danielle Diron (G3 ADV)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200318, "Danny Larkshill (G2)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", younger: true}}] }), // fala 46 wierna (300) statics
       flatCrypt(200319, "Danylo (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -38852,102 +39155,101 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200322, "Darlene Killian (G5)", {
         playCostMod: { amount: 1, pays: "blood", cardTypes: ["ally", "retainer"], minions: "bearer" },
       }),
-      flatCrypt(200325, "Darvag, The Butcher of Rus (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200325, "Darvag, The Butcher of Rus (G4)", { grantedAction: { do: "burnPermanent", what: "location", directed: true } }),
     cryptPerm(200326, "David Morgan, The Scourge (G3)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", maxCapacity: 2}}] } }), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200327, "De Sade (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200327, "De Sade (G5)", { voteTollAgainst: { blood: 1 } }),
     flatCrypt(200328, "Dedefra (G2)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", sect: "camarilla"}}] }), // fala 46 wierna (300) statics
     flatCrypt(200329, "Dela Eden (G3)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200331, "Delilah Monroe (G2)", { conditional: [{intercept: -1, actingMinion: {kind: "vampire", older: true}}] }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200332, "Delizbieta of the Dark Eyes (G3)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+    condCrypt(200332, "Delizbieta of the Dark Eyes (G3)", [{ intercept: 1, targetMinion: { controlledByBearer: true, clans: ["Ravnos"] } }], {}),
     cryptPerm(200333, "Demdemeh (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200335, "Democritus (G1)", { bleed: 1 }), // fala 46 wierna (300) statics
     cryptPerm(200337, "DeSalle (G4)", { statics: { stealth: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200344, "Diego Giovanni (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200347, "Dirk (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+      cryptPerm(200344, "Diego Giovanni (G5)", { grantedAction: { do: "burnPermanent", what: "location", bloodCost: 2, directed: true } }),
+    flatCrypt(200347, "Dirk (G4)", { blockerInterceptMods: [{ amount: 1, titled: true }] }),
       flatCrypt(200348, "Djuhah, The Bronze Bow (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200349, "Dmitra Ilyanova (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200350, "Dmitri Borodin (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
-      cryptPerm(200351, "Doctor Streck (G3)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200351, "Doctor Streck (G3)", { bleedRiders: { discardRandom: true } }),
       flatCrypt(200357, "Dominique (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200358, "Dominique (G2 ADV)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200359, "Dominique Santo Paulo (G4)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clans: ["Nosferatu", "Nosferatu antitribu"]}}] }), // fala 46 wierna (300) statics
-      flatCrypt(200360, "Don Caravelli (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200362, "Don Cruez, The Idealist (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200363, "Don Michael Antonio Giovanni (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200364, "Dónal O'Connor (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200360, "Don Caravelli (G5)", { combatPaid: [{ gain: "press", blood: 1, per: "combat", forOther: {} }] }),
+      cryptPerm(200362, "Don Cruez, The Idealist (G1)", { combatPaid: [{ gain: "maneuver", blood: 1, per: "combat" }] }),
+    condCrypt(200363, "Don Michael Antonio Giovanni (G4)", [{ strength: 1, combatRound: "afterFirst" }], { cannotStrikeCombatEnds: true, cannotPressTo: "end" }),
+      flatCrypt(200364, "Dónal O'Connor (G2)", { blockerBloodBurn: 1 }),
       cryptPerm(200365, "Donald Cargill (G5)", {}), // fala 46 wierna (300) cryptPerm
       cryptPerm(200366, "Donatello Giovanni (G4)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200367, "Donatien (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200370, "Dorka (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      rushCrypt(200370, "Dorka (G6)", { targets: "minion", predatorOrPrey: true }),
     cryptPerm(200371, "Dovey Ebfwe (G6)", { statics: { conditional: [{stealth: 1, actionCardTypes: ["retainer"]}] } }), // fala 46 wierna (300) cryptPerm Gehenna
     cryptPerm(200372, "Doyle Fincher (G4)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       cryptPerm(200375, "Dr. Jest (G1)", {}), // fala 46 wierna (300) cryptPerm
       cryptPerm(200377, "Dr. John Dee (G4)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200378, "Dr. Julius Sutphen (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200378, "Dr. Julius Sutphen (G3)", { blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"], youngerOnly: true } }),
     cryptPerm(200379, "Dr. Julius Sutphen (G3 ADV)", {}), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200381, "Dr. Morrow, The Skindoctor (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200382, "Dr. Oliver Genet (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200382, "Dr. Oliver Genet (G6)", { playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["ally", "retainer"], requiresDiscipline: ["nec"], requiresClan: ["Giovanni"], clanOrDiscipline: true, minions: "bearer" } }),
       flatCrypt(200383, "Dr. Solomon Grey (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200385, "The Dracon (G5)", { bleed: 1, strength: 2 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200386, "Dragos (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200386, "Dragos (G2)", { playCostMod: { amount: -10, pays: "blood", cardTypes: ["combat"], minions: "bearer" } }),
 
     flatCrypt(200389, "Drozodny (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200390, "Drusilla Euphemia (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200391, "Duality (G4)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200393, "Durga Syn (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200393, "Durga Syn (G4)", { abilityStrikes: [{ kind: "stealEquipment", firstStrike: true, bloodCost: 1 }], statics: { noLockForBlocking: { allies: true, maxCapacity: 4 } } }),
     flatCrypt(200394, "Dylan (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200395, "Dylan (G2 ADV)", { statics: { conditional: [{stealth: 1, actionKinds: ["bleed"]}], strength: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-  flatCrypt(200397, "Earl \"Shaka74\" Deams (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
-      flatCrypt(200398, "Ebanezer Roush (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      rushCrypt(200398, "Ebanezer Roush (G1)", { targets: "vampire", predatorOrPrey: true, maxCapacity: 3, stealth: 2 }, {}),
     flatCrypt(200399, "Echo (G4)", { strength: 1 }), // fala 46 wierna (300) statics
-      cryptPerm(200400, "Eddie Gaines (G3)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200401, "Edith Blount (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200400, "Eddie Gaines (G3)", { skipUnlockAfterHunt: true }),
+      flatCrypt(200401, "Edith Blount (G3)", { combatGrants: [{ gain: "maneuver", readyNamed: "Enid Blount" }, { gain: "press", readyNamed: "Enid Blount" }] }),
     flatCrypt(200402, "Edward Neally (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
       cryptPerm(200403, "Edward Vignes (G3)", { requiresReady: true }), // fala 46 wierna (300) cryptPerm
       flatCrypt(200404, "Effie Lowery (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200405, "Egothha (G2)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200409, "Elihu (G4)", {}), // fala 47 wierna (300) vanilla
+      cryptPerm(200405, "Egothha (G2)", { unlockForced: [{ kind: "preyMill" }] }),
+      flatCrypt(200409, "Elihu (G4)", { weaponDamageBonus: [{ amount: 2, melee: true }], meleeStrikesUndodgeable: true }),
     flatCrypt(200410, "Elimelech the Twice-Damned (G5)", { bleed: 1, strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200411, "Eliott Sinclair, Virtuoso Thespian (G1)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200412, "Elisabetta Romano (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ministry"]}}}] } }), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200414, "Elizabeth Dimitros (G3)", {}), // fala 47 wierna (300) vanilla
-      flatCrypt(200416, "Ellen Fence, the Tracker (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200414, "Elizabeth Dimitros (G3)", { blockerBars: [{ names: ["Hesha Ruhadze"] }] }),
+      rushCrypt(200416, "Ellen Fence, the Tracker (G2)", { targets: "minion", lockedOnly: true, predatorOrPrey: true }),
       cryptPerm(200417, "Ellison Humboldt (G3)", {}), // fala 46 wierna (300) cryptPerm
-      cryptPerm(200421, "Emily Carson (G5)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200421, "Emily Carson (G5)", { phaseActs: [{ window: "discard", burnEdge: true, do: { kind: "unlock", who: "self" } }] }),
       flatCrypt(200422, "Enam (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200423, "Enid Blount (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200424, "Enkidu, The Noah (G4)", { strength: 2 }), // fala 47 wierna (300) vanilla
     cryptPerm(200425, "Enzo Giovanni, Pentex Board of Directors (G2)", {}), // fala 46 wierna (300) cryptPerm Gehenna
       cryptPerm(200426, "Enzo Giovanni, Pentex Board of Directors (G2 ADV)", {}), // fala 46 wierna (300) cryptPerm
       cryptPerm(200427, "Epikasta Rigatos (G4)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200428, "Erebus (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200428, "Erebus (G3)", { playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["ally", "retainer"], tags: ["wraith"], minions: "bearer" } }),
       cryptPerm(200429, "Eric Kressida (G4)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200431, "Erichtho (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200431, "Erichtho (G3)", { playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["ally", "retainer"], tags: ["mage"], actionOnly: true, minions: "bearer" } }),
       flatCrypt(200433, "Erinyi (G2)", { conditional: [{strength: -1, inCombatWith: {kind: "vampire", clan: "Gangrel antitribu"}}] }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200434, "Erlik (G3)", { bleed: 1, handSize: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200435, "Ermenegildo, The Rake (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200436, "Esau (G3)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200438, "Ethan Locke (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200439, "Étienne Fauberge (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200439, "Étienne Fauberge (G3)", { targetedActionBloodTax: 1, handDamageAggravatedVsClans: ["Baali", "Ministry"] }),
     flatCrypt(200440, "Etrius (G2)", { bleed: 2, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200441, "Eugene (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200443, "Eurayle Gelasia Mylonas (G4)", {}), // fala 47 wierna (300) vanilla
+      cryptPerm(200441, "Eugene (G4)", { grantsStrikePerCombat: { kind: "dodge" } }),
+      cryptPerm(200443, "Eurayle Gelasia Mylonas (G4)", { grantedAction: { do: "unlockMinion", ownTargetStealth: 2, directed: true } }),
       flatCrypt(200445, "Evan Rogers (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200447, "Evil Jensen (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200448, "Eze, The Demon Prince (G3)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200448, "Eze, The Demon Prince (G3)", { unlockAfterAction: { whose: "self", unlocks: "self", oncePerTurn: true, actionKinds: ["bleed", "leaveTorpor", "diablerize", "rescue", "cardEffect"] }, statics: { votes: 1 } }),
       flatCrypt(200449, "Ezekiel, Lord of Montreal (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200450, "Ezmerelda (G2)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200452, "Fabrizia Contreraz (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      condCrypt(200452, "Fabrizia Contreraz (G4)", [{ votes: -2, controller: { preyControlsNoReady: "camarilla" } }], {}),
       cryptPerm(200454, "Fairuza (G5)", { statics: { conditional: [{bleed: -1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {}}}] } }), // fala 46 wierna (300) cryptPerm
     cryptPerm(200455, "Fakir al Sidi (G4)", { statics: { bleed: 1, strength: 1, pressPerCombat: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200456, "Falhu Shibaba (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200457, "Faruq (G2)", { strength: 1 }), // fala 46 wierna (300) statics
-    cryptPerm(200458, "Father Juan Carlos (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+    cryptPerm(200458, "Father Juan Carlos (G4)", { boosts: [{ blood: 1, gain: "stealth", amount: 1, bleedPenalty: 1 }] }),
       flatCrypt(200459, "Fatima al-Faqadi (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200460, "Federico di Padua (G5)", {}), // fala 46 wierna (300) cryptPerm
+      flatCrypt(200460, "Federico di Padua (G5)", { combatGrants: [{ gain: "maneuver", firstRoundOnly: true }] }),
       cryptPerm(200462, "Feo Ramos (G3)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200463, "Fergus Alexander (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200464, "Ferox, The Rock Lord (G2)", {}), // fala 47 wierna (300) vanilla
+      rushCrypt(200463, "Fergus Alexander (G5)", { targets: "vampire", lockedOnly: true, sect: "sabbat" }),
+      rushCrypt(200464, "Ferox, The Rock Lord (G2)", { targets: "minion", othersOnly: true, clans: ["Nosferatu"] }, { cannotDiablerie: true, blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"], youngerOnly: true } }),
     cryptPerm(200465, "Ferox, The Rock Lord (G2 ADV)", {}), // fala 46 wierna (300) cryptPerm Gehenna
       cryptPerm(200466, "Fida'i (G2)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200467, "Fidus, The Shrunken Beast (G2)", { conditional: [{ stealth: 1, actionDirected: false }], strength: -1 }), // fala 46 wierna (300) statics
@@ -38958,84 +39260,84 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200477, "Franciscus (G2)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200478, "François Villon (G2)", { bleed: 1, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200482, "Freddy Gage (G5)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200485, "Frondator (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200485, "Frondator (G4)", { rescueDiscount: { amount: 1 } }),
       flatCrypt(200486, "Fustuk (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200487, "Gabi (G6)", {}), // fala 46 wierna (300) cryptPerm
+      flatCrypt(200487, "Gabi (G6)", { opposingNoDodgeFirstRound: true }),
       flatCrypt(200488, "Gabriel de Cambrai (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200489, "Gabrielle di Righetti (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200490, "Gabrin (G2)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200491, "Gaël Pilet (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200491, "Gaël Pilet (G2)", { interceptCap: 1 }),
     flatCrypt(200492, "Ganesh (G5)", { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Giovanni"]}}}] }), // fala 46 wierna (300) statics
       cryptPerm(200493, "Ganhuru (G4)", { preventSelfEachCombat: { amount: 1, nonAggravatedOnly: true } }), // Other ability remains open.
     cryptPerm(200495, "Gaspare Giovanni (G2)", { statics: { strength: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200496, "Gatjil Munyarryun (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200497, "Gavrylo (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200497, "Gavrylo (G5)", { opposingInterceptPenalty: { amount: 1, kinds: ["ally"], younger: true } }),
       flatCrypt(200498, "Gem Ghastly (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200499, "Gemini (G3)", {}), // fala 46 wierna (300) cryptPerm
       flatCrypt(200500, "General Perfidio Díos (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200501, "Genevieve (G2)", {}), // fala 46 wierna (300) cryptPerm
+      flatCrypt(200501, "Genevieve (G2)", { voteBonus: { amount: 1, variant: "political" } }),
       flatCrypt(200502, "Gengis (G3)", {}), // fala 47 wierna (300) vanilla
       cryptPerm(200503, "Gengis (G3 ADV)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200504, "Genina, The Red Poet (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
     cryptPerm(200505, "Gentha Shale (G4)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ministry"]}}}] } }), // fala 46 wierna (300) cryptPerm Gehenna
       cryptPerm(200507, "Gerald FitzGerald (G5)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200508, "Gerald Windham (G5)", { stealth: 1 }), // fala 46 wierna (300) statics
-      cryptPerm(200510, "Gerard Rafin (G3)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200510, "Gerard Rafin (G3)", { phaseActs: [{ window: "unlock", do: { kind: "peekHand", of: "prey", random: true } }] }),
       flatCrypt(200511, "Gharston Roland (G4)", {}), // fala 47 wierna (300) vanilla
-      flatCrypt(200512, "Ghede (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      rushCrypt(200512, "Ghede (G6)", { targets: "minion", othersOnly: true }, { playCostMod: { amount: -1, pays: "blood", cardTypes: ["combat"], requiresDiscipline: ["ser"], minions: "bearer" } }),
       cryptPerm(200514, "Giangaleazzo, The Traitor (G4)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200518, "Gillespi Giovanni (G2)", { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", sect: "camarilla"}}}] }), // fala 46 wierna (300) statics
-      flatCrypt(200519, "Gillian Krader (G2)", {}), // fala 47 wierna (300) vanilla
+      flatCrypt(200519, "Gillian Krader (G2)", { cannotActPolitical: true }),
       cryptPerm(200520, "Giotto Verducci (G2)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200521, "Giovanni del Georgio (G5)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200522, "Gisela Harden, The Winnower (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200526, "Glycon (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200527, "Gold Pan Dan (G5)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200522, "Gisela Harden, The Winnower (G2)", { grantedAction: { do: "burnUncontrolled", directed: true } }),
+      rushCrypt(200526, "Glycon (G3)", { targets: "minion", lockedOnly: true }),
+      cryptPerm(200527, "Gold Pan Dan (G5)", { afterCombatAct: { blood: 1, do: "unlock" } }),
 
     flatCrypt(200528, "Goratrix (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200529, "Goratrix (G2 ADV)", { bleed: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200530, "Gotsdam, The Tired Warrior (G4)", {}), // fala 47 wierna (300) vanilla
     flatCrypt(200531, "Gracetius (G5)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200532, "Gracis Nostinus (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200532, "Gracis Nostinus (G3)", { lockFailedYounger: {} }),
     flatCrypt(200534, "Gratiano (G2)", { bleed: 1 }), // fala 46 wierna (300) statics
-      cryptPerm(200535, "Gravitnir (G4)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200535, "Gravitnir (G4)", { pollingAbility: { blood: 1, do: { kind: "abstain", who: "acting" }, politicalOnly: true } }),
     cryptPerm(200536, "Greensleeves (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200539, "Grendel the Worm-Eaten (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200540, "Greta Kircher (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200540, "Greta Kircher (G2)", { boosts: [{ blood: 1, gain: "reduceBleed", amount: 1, per: "action", againstAllyOrYounger: true }] }),
       flatCrypt(200541, "Grotesque (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200542, "Gualtiero Ghiberti (G4)", { stealth: 1 }), // fala 46 wierna (300) statics
-    cryptPerm(200545, "Guillaume Giovanni (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200546, "Guillermo Arsuaga (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200548, "Gunther, Beast Lord (G1)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200549, "Gustaphe Brunnelle (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    condCrypt(200545, "Guillaume Giovanni (G4)", [{ stealth: 1, actionCardTypes: ["ally", "retainer"] }], { handSizePerLocation: 1 }),
+      flatCrypt(200546, "Guillermo Arsuaga (G4)", { playCostMods: [{ amount: -1, pays: "bloodOrPool", tags: ["haven"], minions: "bearer" }, { amount: -1, pays: "bloodOrPool", tags: ["haven"], onTarget: true, minions: "others" }] }),
+      cryptPerm(200548, "Gunther, Beast Lord (G1)", { phaseActs: [{ window: "discard", bloodCost: 1, do: { kind: "unlock", who: "self" } }] }),
+      rushCrypt(200549, "Gustaphe Brunnelle (G4)", { targets: "minion", predatorOrPrey: true }),
     cryptPerm(200550, "Gustav Breidenstein (G4)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200551, "Gustav Mallenhous (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200553, "Gwen Brand (G5)", {}), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200554, "Gwendolyn (G2)", { bleed: 2 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200556, "Gwyedd (G4)", {}), // fala 46 wierna (300) cryptPerm
-      cryptPerm(200557, "Haakon Mortensen (G2)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200556, "Gwyedd (G4)", { lockFailedYounger: { undirectedOnly: true } }),
+      cryptPerm(200557, "Haakon Mortensen (G2)", { phaseActs: [{ window: "unlock", do: { kind: "toUncontrolled", from: "self", clans: ["Gangrel", "Gangrel antitribu"] } }], grantedAction: { do: "addBlood", anyUnlocked: true, directed: true } }),
     flatCrypt(200558, "Hadrian Garrick (G2)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200559, "Hafsa, The Watcher (G5)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200560, "Hagar Stone (G5)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200561, "Halim Bey (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200563, "Handsome Dan (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200564, "Hanna Redmonds (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200565, "Hannibal (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200564, "Hanna Redmonds (G3)", { combatGrants: [{ gain: "maneuverOrPress", toFoe: true, foe: { older: true } }] }),
+      cryptPerm(200565, "Hannibal (G2)", { grantedAction: { do: "burnBlood", targetSect: "sabbat", steal: true, amount: 2, directed: true } }),
       cryptPerm(200566, "Hannibal (G2 ADV)", {}), // fala 46 wierna (300) cryptPerm
     cryptPerm(200568, "Hardestadt (G4)", { statics: { bleed: 1, strength: 2, forceTitleContestYield: true } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200569, "Harika Guljan (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200570, "Harlan Graves (G6)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200571, "Harold Tanner (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      condCrypt(200570, "Harlan Graves (G6)", [{ intercept: -1, excludedActionKinds: ["bleed"] }], { noBloodHuntIfDiablerized: true }),
+      flatCrypt(200571, "Harold Tanner (G4)", { revealsOpposingHand: true }),
     flatCrypt(200572, "Harold Zettler, Pentex Director (G4)", { bleed: 1, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200573, "Harrod (G2)", { statics: { bleed: 2 } }), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200574, "Harry Reese (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200574, "Harry Reese (G3)", { strikeBonus: [{ amount: 1, vsNonMortalAlly: true }] }),
       cryptPerm(200575, "Hartmut Stover (G3)", {}), // fala 46 wierna (300) cryptPerm
-      flatCrypt(200577, "Hasina Kesi (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200577, "Hasina Kesi (G1)", { torporPool: { self: 1 } }),
     flatCrypt(200578, "Hazimel (G4)", { bleed: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200579, "Heather Florent, The Opportunist (G1)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200580, "Hecate (G5)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200580, "Hecate (G5)", { bleedRiders: { burnLibrary: { count: 1, optional: true } } }),
       flatCrypt(200582, "Hector Trelane (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200584, "Hektor (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+    condCrypt(200584, "Hektor (G4)", [{ bleed: 1, actionKinds: ["bleed"], fromBleedTarget: true, actingMinion: { clan: "Baali" } }], { handStrikesAlwaysAggravated: true }),
       flatCrypt(200585, "Helen Fairchild (G6)", { cannotBeEquipped: {} }),
     flatCrypt(200586, "Helena (G3)", { bleed: 1 }), // fala 46 wierna (300) statics
       flatCrypt(200587, "Helena (G3 ADV)", {}), // fala 47 wierna (300) vanilla
@@ -39051,10 +39353,10 @@ export const cryptSpecs: CardSpec[] = [
   flatCrypt(200599, "Hiram \"Hide\" DeVries (G5)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     flatCrypt(200604, "Horatio Ballard (G3)", {}), // fala 46 wierna (300) statics
     cryptPerm(200605, "The Horde (G6)", {}), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200606, "Horrock (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200606, "Horrock (G3)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["pro"], minions: "bearer" } }),
     flatCrypt(200607, "Howler (G2)", { strength: 1, maneuverPerCombat: 1, cannotUseWeapons: true }),
       rushCrypt(200608, "Hrothulf (G3)", { targets: "minion", othersOnly: true, cost: { burnEdge: true } }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200609, "Huang, Blood Cultist (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200609, "Huang, Blood Cultist (G2)", { rushedBy: { clans: ["Gangrel antitribu"] } }),
       flatCrypt(200610, "Hugo (G2)", { conditional: [{intercept: -1, actingMinion: {kind: "vampire", clans: ["Lasombra", "Tzimisce"]}}] }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200611, "Huitzilopochtli (G2)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       cryptPerm(200612, "Hukros (G4)", {}), // fala 46 wierna (300) cryptPerm
@@ -39063,62 +39365,61 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200615, "Iago Castille (G6)", { intercept: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200616, "Ian Forestal (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200618, "Ibn Khaldun, Scholar (G4)", {}), // fala 46 wierna (300) cryptPerm
-      cryptPerm(200619, "Icarus, The Manchurian (G4)", {}), // fala 46 wierna (300) cryptPerm
-      cryptPerm(200620, "Idalia, Prophet of Guadalajara (G2)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200619, "Icarus, The Manchurian (G4)", { bleedRiders: { lookAtHand: true } }),
+      cryptPerm(200620, "Idalia, Prophet of Guadalajara (G2)", { unlockAfterSuccess: ["equip"] }),
     flatCrypt(200624, "Ignazio Giovanni (G3)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200625, "Igo the Hungry (G1)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+    condCrypt(200625, "Igo the Hungry (G1)", [{ stealth: -1, actionKinds: ["hunt"] }]),
       flatCrypt(200626, "Iliana (G2)", {}), // fala 47 wierna (300) vanilla
       flatCrypt(200628, "Ilse (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200629, "Ilyana Ravidovich (G3)", { intercept: 1 }), // fala 46 wierna (300) statics
-      flatCrypt(200630, "Imanna (G6)", {}), // fala 47 wierna (300) vanilla
+      flatCrypt(200630, "Imanna (G6)", { votesWhenCalling: { amount: 1 } }),
     flatCrypt(200631, "Imogen (G2)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200633, "Ingram Frizer (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200634, "Ingrid Rossler (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200634, "Ingrid Rossler (G2)", { influenceTransfers: 2 }),
     flatCrypt(200636, "Iniko, The Black Lion (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200637, "Intisar (G2)", {}), // fala 46 wierna (300) cryptPerm
+      cryptPerm(200637, "Intisar (G2)", { phaseActs: [{ window: "unlock", needs: "edge", do: { kind: "payPoolToLock", pool: 1 } }] }),
     flatCrypt(200638, "Inyanga (G4)", { intercept: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200639, "Ira Rivers (G3)", { requiresReady: true, statics: { conditional: [{intercept: 1, actionCardTypes: ["politicalAction"]}] } }), // fala 46 wierna (300) cryptPerm Gehenna
-      flatCrypt(200641, "Iris Bennett (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200644, "Isanwayen (G4)", {}), // fala 46 wierna (300) cryptPerm
-      cryptPerm(200646, "Isouda de Blaise (G4)", {}), // fala 46 wierna (300) cryptPerm
+      flatCrypt(200641, "Iris Bennett (G5)", { olderBlockerSeesHand: true }),
+      cryptPerm(200644, "Isanwayen (G4)", { phaseActs: [{ window: "master", lockSelf: true, do: { kind: "masterAction" } }], statics: { rescueSurcharge: 1 } }),
+      cryptPerm(200646, "Isouda de Blaise (G4)", { phaseActs: [{ window: "discard", burnEdge: true, do: { kind: "unlock", who: "self" } }] }),
     cryptPerm(200648, "Ivan Krenyenko (G2)", { statics: { strength: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200649, "Ivan Krenyenko (G2 ADV)", { bleed: 1, strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200650, "Izhim abd Azrael (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200650, "Izhim abd Azrael (G5)", { playCostMods: [{ amount: -1, pays: "blood", requiresDiscipline: ["qui"], minions: "bearer" }, { amount: -1, pays: "bloodOrPool", tags: ["weapon"], minions: "bearer" }] }),
   flatCrypt(200651, "J. Oswald \"Ozzy\" Hyde-White (G3)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
     cryptPerm(200652, "Jack (G2)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
       cryptPerm(200653, "Jack Dawson (G2)", {}), // fala 47 wierna (300) cryptPerm
       flatCrypt(200654, "Jack Dawson (G2 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200655, "Jack Drake (G4)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-      cryptPerm(200659, "Jacko (G2)", {}), // fala 47 wierna (300) cryptPerm
+      flatCrypt(200659, "Jacko (G2)", { combatGrants: [{ gain: "additionalStrike", firstRoundOnly: true }] }),
       flatCrypt(200661, "Jacob, The Glitch (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200663, "Jacob Fermor (G4)", { pressPerCombat: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
 
     flatCrypt(200664, "Jacques Molay (G4)", { strength: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200665, "Jaggedy Andy (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200666, "Jalal Sayad (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200665, "Jaggedy Andy (G4)", { torporDiscardRandom: 2 }),
+      cryptPerm(200666, "Jalal Sayad (G2)", { afterCombatAct: { blood: 1, do: "rematch" } }),
       flatCrypt(200667, "Jalan-Aajav (G3)", { pressPerCombat: 1 }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200668, "Jamal (G5)", { bleed: 1, strength: 1 }), // fala 47 wierna (300) statics
     flatCrypt(200669, "Jan Pieterzoon (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200670, "Jan Pieterzoon (G2 ADV)", {}), // fala 47 wierna (300) vanilla
-      flatCrypt(200671, "Jane Sims (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200672, "Janet Langer (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200673, "Janey Pickman (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200671, "Jane Sims (G4)", { playCostMod: { amount: 1, pays: "blood", excludeCardTypes: ["combat"], minions: "bearer" } }),
+      flatCrypt(200672, "Janet Langer (G5)", { ownBlockToll: { amount: 1 } }),
+      cryptPerm(200673, "Janey Pickman (G4)", { aggravatedForBlood: { blood: 1 } }),
     flatCrypt(200675, "Jann Berger (G4)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200676, "Janni (G4)", {}), // fala 47 wierna (300) cryptPerm
+      rushCrypt(200676, "Janni (G4)", { targets: "minion", othersOnly: true, clans: ["Ministry"] }, { weaponDamageBonus: [{ amount: 1 }] }),
       cryptPerm(200677, "Jara Drory (G3)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200678, "Jaroslav Pascek (G3)", { intercept: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200679, "Jason, The World's Voice (G3)", { bleedForBlood: { blood: 1, amount: 1 } }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200680, "Javier Montoya (G2)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
       cryptPerm(200681, "Javier Montoya (G2 ADV)", {}), // fala 47 wierna (300) cryptPerm
-      flatCrypt(200682, "Jayakumar (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200682, "Jayakumar (G5)", { grantedAction: { do: "stealEquipment", bloodCost: 2, directed: true } }),
     cryptPerm(200683, "Jayne Jonestown (G4)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200684, "Jazz Wentworth (G1)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200685, "Jean Lisle (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200688, "Jenna Cross (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-  flatCrypt(200690, "Jennifer \"Flame61\" Vidisania (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
+      cryptPerm(200685, "Jean Lisle (G6)", { aggravatedForBlood: { blood: 1 } }),
+      flatCrypt(200688, "Jenna Cross (G4)", { playCostMod: { amount: 1, pays: "blood", onlyBloodCost: true, minions: "bearer" } }),
       flatCrypt(200694, "Jeremy MacNeil (G3 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200695, "Jeremy Talbot (G3)", {}), // fala 47 wierna (300) cryptPerm
-  flatCrypt(200696, "Jeremy \"Wix\" Wyzchovsky (G4)", {}), // fala 34 wierna (28) — ostatnie crypt vanilla
+      cryptPerm(200695, "Jeremy Talbot (G3)", { unlockForced: [{ kind: "poolParity" }] }),
+  condCrypt(200696, "Jeremy \"Wix\" Wyzchovsky (G4)", [{ bleed: 1, actionKinds: ["bleed"], builtInOnly: true }]),
       cryptPerm(200697, "Jerry (G2)", {}), // fala 47 wierna (300) cryptPerm
       flatCrypt(200698, "Jesse Menks (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200700, "Jessica (G2 ADV)", { conditional: [{stealth: 1, actionCardTypes: ["politicalAction"]}] }), // fala 47 wierna (300) statics
@@ -39127,13 +39428,13 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200704, "Jibade el-Bahrawi (G4 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200705, "Jimmy Dunn (G2)", {}), // fala 47 wierna (300) vanilla
     cryptPerm(200707, "João Bilé (G4)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
-      flatCrypt(200708, "Joaquin Murietta (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200708, "Joaquin Murietta (G3)", { combatGrants: [{ gain: "additionalStrike", firstRoundOnly: true }], weaponDamageBonus: [{ amount: 1, gun: true, longOnly: true }] }),
     cryptPerm(200709, "Joaquina Amaya (G2)", { statics: { conditional: [{stealth: 1, actionCardTypes: ["equipment"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
   flatCrypt(200710, "Joe \"Boot\" Hill (G4)", { strength: 1 }), // fala 34 wierna (28) — ostatnie crypt vanilla
       flatCrypt(200711, "Johan Wrede (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200712, "Johann Matheson (G5)", {}), // fala 47 wierna (300) vanilla
       flatCrypt(200713, "Johannes Castelein (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200716, "John Paleologus (G3)", {}), // fala 47 wierna (300) cryptPerm
+      cryptPerm(200716, "John Paleologus (G3)", { phaseActs: [{ window: "unlock", bloodCost: 2, do: { kind: "preyBurnsPool", amount: 1 } }] }),
     cryptPerm(200718, "Jorge De La Muerte, The Agent (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", sect: "sabbat"}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200720, "Josef von Bauren (G4)", { bleed: 1, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200721, "Joseph Cambridge (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -39142,20 +39443,20 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200725, "Josette (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200726, "Joshua Tarnopolski (G3)", { conditional: [{strength: 2, inCombatWith: {kind: "vampire", sect: "sabbat"}}] }), // fala 47 wierna (300) vanilla
     flatCrypt(200727, "Jost Werner (G2)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200728, "Jozz (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      rushCrypt(200728, "Jozz (G6)", { targets: "minion", othersOnly: true, twiceCapacityOrAlly: true }, {}),
       flatCrypt(200730, "Juanita Santiago (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200731, "Jubal (G4)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Ministry"}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
       flatCrypt(200733, "Juggler (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200734, "Julia Prima (G2)", { bleedForBlood: { blood: 1, amount: 1 } }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200735, "Julian Sanders (G2)", { pressPerCombat: 1 }), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200736, "Julio Martinez (G3)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-      flatCrypt(200737, "Julius (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      flatCrypt(200737, "Julius (G2)", { burnOnTorpor: true }),
     flatCrypt(200738, "Juniper (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200739, "Justine, Elder of Dallas (G1)", {}), // fala 47 wierna (300) cryptPerm
+      flatCrypt(200739, "Justine, Elder of Dallas (G1)", { noLockForBlocking: { maxCapacity: 3 } }),
     cryptPerm(200741, "Kabede Maru (G5)", { statics: { conditional: [{intercept: 1, actionCardTypes: ["politicalAction"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200742, "Kahina the Sorceress (G3)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200743, "Kai Simmons (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200744, "Kalila (G5)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    condCrypt(200744, "Kalila (G5)", [{ stealth: 1, targetsLocation: true }]),
     flatCrypt(200745, "Kalinda (G2)", { bleed: 1, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200749, "Kamiri wa Itherero (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200750, "Kamiri wa Itherero (G4 ADV)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -39164,21 +39465,21 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200753, "Karen Suadela (G5)", { stealth: 1 }), // fala 47 wierna (300) statics
     cryptPerm(200754, "Karif al Numair (G5)", { statics: { bleed: 1, strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
       flatCrypt(200755, "Karl (G2)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      flatCrypt(200756, "Karmenita Yoryari (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+      cryptPerm(200756, "Karmenita Yoryari (G6)", { grantedAction: { do: "burnPermanent", what: "equipmentOrLocation", bloodCost: 1, directed: true } }),
       flatCrypt(200757, "Karsh (G3)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200758, "Karsh (G3 ADV)", { intercept: 1 }), // fala 47 wierna (300) statics
       flatCrypt(200759, "Kashan (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-      cryptPerm(200760, "Kassiym Malikhair (G2)", {}), // fala 47 wierna (300) cryptPerm
+      cryptPerm(200760, "Kassiym Malikhair (G2)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { of: "any", clans: ["Pander"] } } }] }),
     cryptPerm(200761, "Katarina (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ravnos"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200762, "Katarina Kornfeld (G3)", { stealth: 1 }), // fala 47 wierna (300) statics
-    cryptPerm(200763, "Kateline Nadasdy (G4)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(200763, "Kateline Nadasdy (G4)", { pollingAbility: { blood: 1, do: { kind: "abstain", who: "nonActing" }, politicalOnly: true, anyState: true } }),
     cryptPerm(200764, "Katherine Stoddard (G3)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm
-    cryptPerm(200766, "Kazimir Savostin (G3)", {}), // fala 47 wierna (300) cryptPerm
+    flatCrypt(200766, "Kazimir Savostin (G3)", { combatGrants: [{ gain: "press", onBlock: true }] }),
     cryptPerm(200767, "Keith Moody (G4)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(200768, "Keller Thiel (G5)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200769, "Kemintiri (G2)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    cryptPerm(200768, "Keller Thiel (G5)", { bleedPunisher: 1 }),
+    rushCrypt(200769, "Kemintiri (G2)", { targets: "vampire", othersOnly: true, clans: ["Ventrue"], stealth: 1 }, { conditional: [{ bleed: 1, stealth: 1, actionKinds: ["bleed"], controller: { targetControlsClan: ["Ventrue"] } }] }, { rushedBy: { clans: ["Ventrue"] } }),
     flatCrypt(200770, "Kemintiri (G2 ADV)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200771, "Kendrick (G2)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(200771, "Kendrick (G2)", { phaseActs: [{ window: "master", do: { kind: "peekHand", of: "prey", random: true, discardPolitical: true } }] }),
     flatCrypt(200773, "Kephamos, High Priest of Marrakech (G2)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200775, "Kestrelle Hayes (G5)", { statics: { conditional: [{stealth: 1, actionDirected: true, targetReady: {exists: false, minion: {kind: "vampire", sect: "sabbat"}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200776, "Khalid (G3)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm
@@ -39186,8 +39487,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200779, "Khalu (G3)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200780, "Khay'tall, Snake of Eden (G2)", { statics: { conditional: [{stealth: 1, actionCardTypes: ["politicalAction"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200781, "Khurshid (G6)", { strength: 2 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200783, "The Kikiyaon (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    flatCrypt(200784, "Kiradin (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
+    cryptPerm(200783, "The Kikiyaon (G4)", { combatPaid: [{ gain: "maneuver", blood: 1, per: "combat" }] }),
+    cryptPerm(200784, "Kiradin (G4)", { combatPaid: [{ gain: "additionalStrike", blood: 1, per: "round" }] }),
     flatCrypt(200785, "Kisha Bhimji (G3)", { conditional: [{stealth: -1, excludedActionKinds: ["hunt"]}] }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200786, "Kite (G2)", { intercept: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200788, "Klaus van der Veken (G2)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -39196,7 +39497,7 @@ export const cryptSpecs: CardSpec[] = [
 
     flatCrypt(200793, "Krassimir (G2)", {}), // fala 47 wierna (300) vanilla
     cryptPerm(200795, "Kurt Densch (G3)", { statics: { intercept: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    cryptPerm(200797, "Kyle Strathcona, Cardinal of Canada (G2)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(200797, "Kyle Strathcona, Cardinal of Canada (G2)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { sect: "sabbat", inTorporToo: true } } }] }),
     flatCrypt(200798, "Kyoko Shinsegawa (G3)", { stealth: 1 }), // fala 47 wierna (300) statics
     flatCrypt(200799, "Kyrylo (G5)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200800, "L'Épuisette (G4)", { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Toreador"]}}}] }), // fala 47 wierna (300) statics
@@ -39204,35 +39505,35 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200804, "Lady Constancia (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200805, "Lady Zara Slatikov (G4)", { pressPerCombat: 1 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200806, "Laecanus (G4)", {}), // fala 47 wierna (300) vanilla
-    flatCrypt(200807, "Laika (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
+    cryptPerm(200807, "Laika (G4)", { abilityStrikes: [{ kind: "rangedDamage", amount: 2, bloodCost: 1 }] }),
     flatCrypt(200810, "Lambach (G2)", { strength: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200811, "Lambach (G2 ADV)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
-    flatCrypt(200813, "Langa (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
+    rushCrypt(200813, "Langa (G4)", { targets: "vampire", othersOnly: true }, {}),
     flatCrypt(200814, "Larry (G2)", { intercept: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
     cryptPerm(200815, "Laszlo Mirac (G4)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200818, "Layla bint-Nadr (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200819, "Lázár Dobrescu (G2)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
-    flatCrypt(200820, "Lazarus (G1)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
+    cryptPerm(200820, "Lazarus (G1)", { abilityStrikes: [{ kind: "rangedDamage", amount: 1 }] }),
     flatCrypt(200821, "Lazarus (G1 ADV)", { maneuverPerCombat: 1 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200822, "Lazarus James (G4)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200823, "Lazverinus, Thrall of Lambach (G2)", { strength: 2 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
     cryptPerm(200824, "Le Dinh Tho (G2)", { statics: { conditional: [{stealth: -1, actionKinds: ["hunt"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200826, "Leandro (G2)", { statics: { bleed: 2 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(200828, "Legba (G6)", {}), // fala 47 wierna (300) vanilla
+    flatCrypt(200828, "Legba (G6)", { callerBansVoters: { clans: ["Ministry"], otherMethuselahsOnly: true } }),
     flatCrypt(200829, "Leila Monroe (G4)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
     flatCrypt(200830, "Lena Rowe (G2)", {}), // fala 47 wierna (300) vanilla
-    flatCrypt(200831, "Leo Washington (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
-    cryptPerm(200832, "Leon (G2)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(200833, "Lernean (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
+    flatCrypt(200831, "Leo Washington (G4)", { combatGrants: [{ gain: "maneuver", toFoe: true, firstRoundOnly: true, foe: { older: true } }] }),
+    flatCrypt(200832, "Leon (G2)", { blockerInterceptMods: [{ amount: -1, clans: ["Gangrel antitribu"] }] }),
+    cryptPerm(200833, "Lernean (G4)", { combatPaid: [{ gain: "additionalStrike", blood: 1, per: "round" }] }),
     cryptPerm(200835, "Lille Haake (G3)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", sect: "sabbat"}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200837, "Lin Jun (G4)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
-    flatCrypt(200839, "Lisa Noble (G3)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500)
+    condCrypt(200839, "Lisa Noble (G3)", [{ strength: -1, combatRound: "first" }], {}),
     flatCrypt(200840, "Lisandro Giovanni (G3)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
     cryptPerm(200842, "Lisette Vizquel (G2)", { statics: { conditional: [{intercept: 1, actionKinds: ["diablerize"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200843, "Lithrac (G2)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200844, "Little Tailor of Prague (G2)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     cryptPerm(200847, "Lizette (G4)", { preventSelfEachCombat: { amount: 1 }, bleedForBlood: { blood: 1, amount: 1 } }),
-    flatCrypt(200848, "Lodin (Olaf Holte) (G5)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
+    cryptPerm(200848, "Lodin (Olaf Holte) (G5)", { preventSelfEachCombat: { amount: 1, opposingStrikeOnly: true } }),
     flatCrypt(200852, "Lord Aaron Wesley Wilkshire (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
     flatCrypt(200853, "Lord Ashton (G3)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     flatCrypt(200854, "Lord Ephraim Wainwright (G5)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
@@ -39243,33 +39544,33 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200860, "Louhi (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
     flatCrypt(200863, "Louis Fortier (G4 ADV)", {}), // fala 47 wierna (300) vanilla
     flatCrypt(200864, "Luanda Magere (G4)", { strength: 1 }), // fala 47 wierna (300) statics
-    cryptPerm(200865, "Lubomira Hradok (G5)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(200865, "Lubomira Hradok (G5)", { bleedRiders: { skipUnlockIfTargetTitled: true } }),
     cryptPerm(200866, "Luc (G4)", { statics: { conditional: [{stealth: 1, actionKinds: ["diablerize"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(200867, "Luca Italicus (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
+    cryptPerm(200867, "Luca Italicus (G4)", { abilityStrikes: [{ kind: "rangedDamage", amount: 2, per: "round", afterFirstRound: true }] }),
     cryptPerm(200868, "Lucas Halton (G3)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200869, "Luccia Paciola (G1)", { strength: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
-    flatCrypt(200870, "Lucian (G1)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
+    cryptPerm(200870, "Lucian (G1)", { abilityStrikes: [{ kind: "stealEquipment" }] }),
     flatCrypt(200871, "Lucian, the Perfect (G4)", { bleed: 3 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
     cryptPerm(200872, "Lucina (G3)", { statics: { conditional: [{strength: 1, inCombatWith: {kind: "vampire", maxCapacity: 4}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200873, "Lucinde, Alastor (G3)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(200874, "Lucita (G2)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
+    flatCrypt(200874, "Lucita (G2)", { blockerInterceptMods: [{ amount: -1, sect: "sabbat", younger: true }] }),
     cryptPerm(200875, "Lucita (G2 ADV)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200876, "Lucretia, Cess Queen (G1)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     cryptPerm(200877, "Lucubratio (G4)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm
-    flatCrypt(200879, "Ludmijla Rakoczy (G5)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
-    flatCrypt(200881, "Luke Fellows (G4)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
+    flatCrypt(200879, "Ludmijla Rakoczy (G5)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["ani"], minions: "bearer" } }),
+    cryptPerm(200881, "Luke Fellows (G4)", { unlockAfterAction: { whose: "self", unlocks: "self", actionKinds: ["bleed"] } }),
     flatCrypt(200883, "Luma, Stone Beauty (G2)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
     cryptPerm(200885, "Luna Giovanni (G5)", {}), // fala 47 wierna (300) cryptPerm
-    cryptPerm(200888, "Lupo Giovanni (G6)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(200888, "Lupo Giovanni (G6)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "bank", to: { clans: ["Giovanni"] } } }] }),
     cryptPerm(200889, "Luther (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Pander"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200890, "Lutz von Hohenzollern (G4)", { bleed: 2 }), // wierna fala 31 (500) // fala 28 wierna (500+)
-    cryptPerm(200891, "Lydia, Grand Praetor (G6)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    cryptPerm(200891, "Lydia, Grand Praetor (G6)", { boosts: [{ blood: 1, gain: "stealth", amount: 1 }] }),
     flatCrypt(200892, "Lydia Van Cuelen (G1)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     flatCrypt(200893, "Lynn Thompson (G5)", {}), // fala 47 wierna (300) vanilla
     cryptPerm(200894, "MacAlister Marshall (G5)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200896, "Madame Guil (G3)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
-    flatCrypt(200897, "Madeleine Giovanni (G6)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
-    flatCrypt(200898, "Magdelena Schaefer (G2)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
+    cryptPerm(200897, "Madeleine Giovanni (G6)", { foeLeavesBurnsPool: 1 }),
+    flatCrypt(200898, "Magdelena Schaefer (G2)", { playCostMod: { amount: 1, pays: "blood", cardTypes: ["strike"], requiresDiscipline: ["tha"], minions: "bearer" } }),
     flatCrypt(200899, "Makarios, The Seducer (G2)", { bleed: 1 }), // fala 47 wierna (300) statics
     flatCrypt(200900, "Malabranca (G4)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     flatCrypt(200901, "Malachai (G6)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
@@ -39277,18 +39578,17 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200904, "Maldavis (G3 ADV)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
     flatCrypt(200905, "Malgorzata (G4)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     flatCrypt(200906, "Mamadou Keita (G4)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
-    cryptPerm(200907, "Maman Boumba (G4)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(200908, "Mambo Jeanne (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200909, "Marcel de Breau (G3)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200910, "Marcellus (G2)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
-    flatCrypt(200911, "March Halcyon (G2)", {}), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
-    flatCrypt(200912, "Marcia Felicia Licinia (G5)", {}), // wierna fala 31 (500): przejrzane
+    flatCrypt(200911, "March Halcyon (G2)", { noBloodHuntIfDiablerized: true }),
+    cryptPerm(200912, "Marcia Felicia Licinia (G5)", { grantsStrikePerCombat: { kind: "dodge", bloodCost: 1 } }),
     cryptPerm(200913, "Marciana Giovanni, Investigator (G2)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200914, "Marconius (G2)", { strength: 1 }), // wierna fala 31 (500)
     cryptPerm(200915, "Marcus Vitel (G3)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200916, "Marcus Vitel (G3 ADV)", { bleed: 1 }), // wierna fala 31 (500)
     flatCrypt(200917, "Margaret Milliner (G4)", { bleed: 1 }), // fala 47 wierna (300) statics
-    flatCrypt(200918, "Margarite (G4)", {}), // wierna fala 31 (500): przejrzane
+    cryptPerm(200918, "Margarite (G4)", { rushedBy: { clans: ["Tzimisce"] } }),
     flatCrypt(200919, "Marge Khan (G5)", {}), // wierna fala 31 (500): przejrzane
     flatCrypt(200920, "Marguerite Foccart (G4)", { conditional: [{intercept: 1, actionCardTypes: ["politicalAction"]}] }), // fala 47 wierna (300) statics
     flatCrypt(200921, "Marguerite Foccart (G4 ADV)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", titled: true}}] }), // fala 47 wierna (300) statics
@@ -39296,7 +39596,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200925, "Marianna (G2)", { statics: { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Giovanni"}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
 
     flatCrypt(200926, "Mariano Pomposo (G3)", {}), // wierna fala 31 (500): przejrzane
-    flatCrypt(200927, "Marie Faucigny (G3)", {}), // wierna fala 31 (500): przejrzane
+    cryptPerm(200927, "Marie Faucigny (G3)", { grantsStrikePerCombat: { kind: "dodge", bloodCost: 1 }, statics: { playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["equipment"], excludeTags: ["weapon"], actionOnly: true, minions: "bearer" } } }),
     cryptPerm(200928, "Marie-Pierre (G6)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200929, "Mariel, Lady Thunder (G1)", {}), // wierna fala 31 (500): przejrzane
     flatCrypt(200931, "Marino Reymundo Vásquez (G3)", { bleed: 1 }), // wierna fala 31 (500)
@@ -39307,15 +39607,15 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200941, "Marta (G4)", {}), // wierna fala 31 (500): przejrzane
     cryptPerm(200942, "Marthe Dizier (G3)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200943, "Martin Franckel (G3)", { statics: { conditional: [{bleed: -1, actionKinds: ["bleed"], targetReady: {exists: false, minion: {kind: "vampire", clans: ["Tremere", "Tremere antitribu"]}}}] } }), // fala 47 wierna (300) cryptPerm
-    flatCrypt(200944, "Martino della Passaglia (G6)", {}), // wierna fala 31 (500): przejrzane
-    flatCrypt(200945, "Marty Lechtansi (G1)", {}), // wierna fala 31 (500): przejrzane
+    flatCrypt(200944, "Martino della Passaglia (G6)", { playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["equipment"], actionOnly: true, minions: "bearer" } }),
+    cryptPerm(200945, "Marty Lechtansi (G1)", { combatPaid: [{ gain: "press", blood: 1, per: "combat" }] }),
     flatCrypt(200946, "Mary Anne Blaire (G5)", { stealth: 1 }), // wierna fala 31 (500)
     flatCrypt(200947, "Mary Johnson (G4)", {}), // wierna fala 31 (500): przejrzane
-    flatCrypt(200948, "Mary the Black (G2)", {}), // wierna fala 31 (500): przejrzane
+    cryptPerm(200948, "Mary the Black (G2)", { aggravatedForBlood: { blood: 1 } }),
     cryptPerm(200950, "Masika (G1)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200951, "Masika (G1 ADV)", { intercept: 1 }), // wierna fala 31 (500)
-    flatCrypt(200953, "Maskini (G4)", {}), // wierna fala 31 (500): przejrzane
-    flatCrypt(200954, "Massassi (G4)", {}), // wierna fala 31 (500): przejrzane
+    cryptPerm(200953, "Maskini (G4)", { failureBurn: 1 }),
+    rushCrypt(200954, "Massassi (G4)", { targets: "vampire", othersOnly: true, maneuver: 1 }, {}),
     flatCrypt(200955, "Mata Hari (G4)", {}), // wierna fala 31 (500): przejrzane
     flatCrypt(200956, "Matasuntha (G5)", { strength: 2 }), // wierna fala 31 (500): przejrzane
     flatCrypt(200957, "Matata (G3)", { strength: 1, pressPerCombat: 1 }), // wierna fala 31 (500)
@@ -39323,20 +39623,20 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200959, "Mateusz Kazimirski, Biker of Blood (G6)", { stealth: 1 }), // wierna fala 31 (500)
     cryptPerm(200960, "Matteus, Flesh Sculptor (G2)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200961, "Matthew (G6)", {}), // fala 47 wierna (300) cryptPerm
-    cryptPerm(200962, "Matthew Romans (G4)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(200962, "Matthew Romans (G4)", { phaseActs: [{ window: "unlock", bloodCost: 1, do: { kind: "lock", who: { of: "prey", age: "younger", notSects: ["independent", "anarch"] } } }] }),
     flatCrypt(200963, "Matthias (G2)", { intercept: 1 }), // wierna fala 31 (500)
     flatCrypt(200964, "Maureen, Dark Priestess (G4)", {}), // wierna fala 31 (500): przejrzane
     cryptPerm(200966, "Maxwell (G3)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200968, "The Medic (G5)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(200969, "Melek (G2)", {}), // wierna fala 31 (500): przejrzane
+    cryptPerm(200969, "Melek (G2)", { grantsStrikePerCombat: { kind: "dodge" } }),
     cryptPerm(200971, "Melinda Galbraith (G4 ADV)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(200972, "Melisande (G2)", {}), // wierna fala 31 (500): przejrzane
+    flatCrypt(200972, "Melisande (G2)", { combatGrants: [{ gain: "additionalStrike", firstRoundOnly: true }] }),
     flatCrypt(200973, "Melissa Barton (G1)", {}), // wierna fala 31 (500): przejrzane
     cryptPerm(200974, "Mélusine d'Anjou (G5)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(200975, "Menele (G3)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200976, "Menele (G3 ADV)", {}), // wierna fala 31 (500): przejrzane
     flatCrypt(200979, "Merrill Molitor (G1)", {}), // wierna fala 31 (500): przejrzane
-    flatCrypt(200980, "Meshenka (G2)", {}), // wierna fala 31 (500): przejrzane
+    flatCrypt(200980, "Meshenka (G2)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["vic"], minions: "bearer" } }),
     flatCrypt(200981, "Michael diCarlo (G4)", {}), // wierna fala 31 (500): przejrzane
     cryptPerm(200982, "Michael Luther (G3)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200983, "Michaela (G5)", {}), // wierna fala 31 (500): przejrzane
@@ -39348,12 +39648,12 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200989, "Miller Delmardigan, Teacher of Bahari (G2)", { strength: 1 }), // wierna fala 31 (500)
     flatCrypt(200991, "Mimir (G5)", { bleed: 1 }), // fala 47 wierna (300) statics
     cryptPerm(200992, "Mina Grotius (G3)", { bleedForBlood: { blood: 1, amount: 1 } }), // wierna fala 31 (500)
-    cryptPerm(200993, "Miranda Sanova (G1)", {}), // fala 47 wierna (300) cryptPerm
-    cryptPerm(200995, "Miriam Benyona (G2)", {}), // fala 47 wierna (300) cryptPerm
+    flatCrypt(200993, "Miranda Sanova (G1)", { blockerInterceptMods: [{ amount: -1, clans: ["Brujah"] }] }),
+    cryptPerm(200995, "Miriam Benyona (G2)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: {} } }], statics: { rescueDiscount: { amount: 1 } } }),
     cryptPerm(200999, "Mistress Fanchon (G4)", { statics: { bleed: 2 }, searchToHand: { cardTypes: ["action", "actionModifier", "reaction", "combat", "equipment", "retainer", "ally", "politicalAction"], stealth: 1 } }), // wierna fala 31 (500)
-    flatCrypt(201000, "Mitchell, The Headhunter (G2)", {}), // wierna fala 31 (500): przejrzane
+    flatCrypt(201000, "Mitchell, The Headhunter (G2)", { rescueSurcharge: 1 }),
     flatCrypt(201001, "Mithras (G3)", { bleed: 2, strength: 1, votes: 2 }), // fala 47 wierna (300) statics
-    flatCrypt(201002, "Mitru the Hunter (G4)", {}), // wierna fala 31 (500): przejrzane
+    flatCrypt(201002, "Mitru the Hunter (G4)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["cel"], minions: "bearer" } }),
     cryptPerm(201006, "Montano (G3)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201007, "Montecalme (G5)", { stealth: 1 }), // wierna fala 31 (500)
     flatCrypt(201008, "Monty Coven (G5)", {}), // wierna fala 31 (500): przejrzane
@@ -39361,8 +39661,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201011, "Morlock (G4)", { bleed: 1 }), // wierna fala 31 (500)
     flatCrypt(201012, "Morrow the Sage (G4)", { stealth: 1 }), // wierna fala 31 (500)
     flatCrypt(201013, "Mosfair (G4)", {}), // wierna fala 31 (500): przejrzane
-    flatCrypt(201015, "Mowgli (G4)", {}), // fala 47 wierna (300) vanilla
-    flatCrypt(201016, "Mr. Noir (G4)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201015, "Mowgli (G4)", { cannotManeuverToLong: true, cannotPressTo: "end" }),
+    cryptPerm(201016, "Mr. Noir (G4)", { burnedInCombat: { ownerPool: 2 } }),
     flatCrypt(201017, "Muaziz, Archon of Ulugh Beg (G2)", { stealth: 1 }), // fala 47 wierna (300) statics
     flatCrypt(201018, "Mugur Sabau (G4)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201019, "Muhandis (G4)", { bleed: 1 }), // fala 32 wierna (421)
@@ -39381,12 +39681,12 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201031, "Nahum Enosh (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201032, "Nails (G4)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201033, "Nakhthorheb (G4)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201034, "Nakova, Advocate of Golconda (G2)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201034, "Nakova, Advocate of Golconda (G2)", { burnedInCombat: { foeDamage: 4 } }),
     condCrypt(201035, "Nana Buruku (G4)", [{ handSize: 1 }]), // fala 32 wierna (421)
-    flatCrypt(201036, "Nangila Were (G4)", {}), // fala 32 wierna (421): przejrzane
+    rushCrypt(201036, "Nangila Were (G4)", { targets: "minion", othersOnly: true }, { conditional: [{ handSize: 1 }] }),
     flatCrypt(201037, "Natalia (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201038, "Natasha Volfchek (G1)", { bleed: 1, conditional: [{stealth: 1, actionCardTypes: ["politicalAction"]}] }), // fala 47 wierna (300) statics
-    flatCrypt(201039, "Navar McClaren (G1)", {}), // fala 47 wierna (300) vanilla
+    flatCrypt(201039, "Navar McClaren (G1)", { cannotBlockActors: { older: true } }),
     flatCrypt(201040, "Nedal, The Careless (G3)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201042, "Nefertiti (G2)", { bleed: 1, stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201043, "Neferu (G4)", {}), // fala 47 wierna (300) cryptPerm
@@ -39403,24 +39703,24 @@ export const cryptSpecs: CardSpec[] = [
 
     flatCrypt(201056, "Nickolai, The Survivor (G4)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201057, "Nicomedes (G4)", {}), // fala 47 wierna (300) cryptPerm
-    cryptPerm(201059, "Nik (G1)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    cryptPerm(201060, "Nikolaus Vermeulen (G2)", {}), // fala 47 wierna (300) cryptPerm
+    flatCrypt(201059, "Nik (G1)", { blockerInterceptMods: [{ amount: 1, clans: ["Brujah"] }] }),
+    cryptPerm(201060, "Nikolaus Vermeulen (G2)", { phaseActs: [{ window: "unlock", do: { kind: "toUncontrolled", from: "self", clans: ["Nosferatu"] } }] }),
     flatCrypt(201061, "Nitidas (G6)", { handSize: 1 }), // fala 32 wierna (421)
-    flatCrypt(201062, "Nizzam al-Latif (G5)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201062, "Nizzam al-Latif (G5)", { handStrikesAlwaysAggravated: true }),
     cryptPerm(201063, "Nkechi (G4)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(201064, "Nkule Galadima (G4)", {}), // fala 47 wierna (300) vanilla
-    flatCrypt(201066, "Nostoket (G4)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201064, "Nkule Galadima (G4)", { callerBansVoters: { clans: ["Lasombra"] }, ownerEdgeVoteBonus: 2 }),
+    cryptPerm(201066, "Nostoket (G4)", { grantedAction: { do: "damageMinion", amount: 2, scope: "predatorOrPrey", directed: true } }),
     cryptPerm(201067, "Nu, The Pillar (G2)", {}), // fala 47 wierna (300) cryptPerm
-    cryptPerm(201069, "Nuriel (G6)", {}), // fala 47 wierna (300) cryptPerm
+    flatCrypt(201069, "Nuriel (G6)", { combatGrants: [{ gain: "additionalStrike", firstRoundOnly: true }], weaponDamageBonus: [{ amount: 1, melee: true }] }),
     cryptPerm(201070, "Obaluaye (G5)", { statics: { conditional: [{stealth: 1, actionKinds: ["hunt"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201071, "Obsidian (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201072, "Ogwon (G5)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201072, "Ogwon (G5)", { failedBlockBurn: 1 }),
     flatCrypt(201075, "Olga Triminov (G3)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201076, "Oliver Thrace (G3)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201078, "Olugbenga (G4)", { statics: { conditional: [{intercept: 1, actionKinds: ["bleed"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201079, "Omaya (G2)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201079, "Omaya (G2)", { preventSelfEachCombat: { amount: 1 } }),
     flatCrypt(201080, "Omer (G6)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201081, "Omme Enberbenight (G4)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201081, "Omme Enberbenight (G4)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["myt"], minions: "bearer" } }),
     cryptPerm(201082, "Onaedo (G4)", { statics: { conditional: [{stealth: 1, actionKinds: ["diablerize"], readyNamedVampire: "Otieno"}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
   flatCrypt(201083, "Ondine \"Boudicca\" Sinclair (G5)", { strength: 1, conditional: [{stealth: 1, actionKinds: ["bleed"], controller: {hasEdge: true}}] }), // fala 34 wierna (28) — ostatnie crypt vanilla
     cryptPerm(201084, "Orlando Oriundus (G4)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -39437,24 +39737,23 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201100, "Paul Cordwood (G4)", { intercept: 1, stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201102, "Paul Forrest, False Prophet (G4)", { bleedForBlood: { blood: 1, amount: 1, target: "controlledRavnos" } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201104, "Paulo de Castille (G4)", {}), // fala 47 wierna (300) cryptPerm
-    cryptPerm(201105, "Pavlo (G5)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(201107, "Pedrag Hasek (G5)", {}), // fala 47 wierna (300) vanilla
-    flatCrypt(201108, "Pedro Cortez (G4)", { strength: 1 }), // fala 47 wierna (300) statics
+    cryptPerm(201105, "Pavlo (G5)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { of: "any", clans: ["Blood Brother"], circle: "Kiev" } } }] }),
+    flatCrypt(201107, "Pedrag Hasek (G5)", { cannotDiablerie: true }),
     flatCrypt(201109, "Pentweret (G5)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201110, "Persephone Tar-Anis (G4)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201111, "Persia, The Beautiful Statue (G3)", { intercept: 1 }), // fala 32 wierna (421)
     flatCrypt(201112, "Petaniqua (G4)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201113, "Petaniqua (G4 ADV)", { strength: 1 }), // fala 32 wierna (421)
     cryptPerm(201114, "Peter Blaine (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Ventrue"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201116, "Petra (G4)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201117, "Petru Sipos (G2)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201116, "Petra (G4)", { allDamageAggravatedVsClans: ["Baali"], foeContinuePressBurn: 1 }),
+    cryptPerm(201117, "Petru Sipos (G2)", { grantedAction: { do: "burnBlood", torporOnly: true, steal: true, amount: 1, directed: true } }),
     cryptPerm(201118, "Phaedyme (G5)", { statics: { conditional: [{stealth: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", sect: "camarilla"}}}], strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201119, "Phagian (G4)", {}), // fala 32 wierna (421): przejrzane
-    cryptPerm(201120, "Pherydima (G4)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201120, "Pherydima (G4)", { phaseActs: [{ window: "discard", poolCost: 1, do: { kind: "unlock", who: "self" } }] }),
     flatCrypt(201121, "Philip van Vermeer IV (G2)", {}), // fala 32 wierna (421): przejrzane
-    cryptPerm(201122, "Philippe de Marseilles (G5)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201122, "Philippe de Marseilles (G5)", { phaseActs: [{ window: "unlock", needs: "gehenna", do: { kind: "removeSelfForPool", pool: 6 } }] }),
     cryptPerm(201123, "Phillipe Rigaud (G4)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(201125, "Pieter van Dorn (G3)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201125, "Pieter van Dorn (G3)", { grantedAction: { do: "burnBlood", targetClans: ["Tremere"], amount: 1, directed: true } }),
     flatCrypt(201126, "Piotr Andreikov (G3)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201127, "Pochtli (G2)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201129, "Porphyrion (G5)", { stealth: 1 }), // fala 32 wierna (421)
@@ -39466,7 +39765,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201137, "Qadir ul-Ghani (G2)", { bleed: 1, stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201138, "Qawiyya el-Ghaduba (G5)", { statics: { strength: 2 } }), // fala 47 wierna (300) cryptPerm
     cryptPerm(201139, "Queen Anne (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Tremere"]}}}], bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201140, "Quentin (G2)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201140, "Quentin (G2)", { pollingAbility: { blood: 1, do: { kind: "abstain", who: "any" }, politicalOnly: true } }),
     cryptPerm(201142, "Quentin King III (G3 ADV)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201143, "Qufur am-Heru (G2)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201144, "Quincy, The Trapper (G3)", { stealth: 1 }), // fala 32 wierna (421)
@@ -39474,14 +39773,14 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201146, "Quira, The Bitch Queen (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201147, "Rabbat, The Sewer Goddess (G4)", {}), // fala 47 wierna (300) vanilla
     cryptPerm(201148, "Rachel Brandywine (G3)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201149, "Radeyah (G2)", {}), // fala 32 wierna (421): przejrzane
+    rushCrypt(201149, "Radeyah (G2)", { targets: "vampire", othersOnly: true, clans: ["Ministry"] }, {}),
     cryptPerm(201150, "Radu Bistri (G4)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(201151, "Rafael de Corazon (G4)", { statics: { bleed: 2, forceTitleContestYield: true } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201152, "Rafaele Giovanni (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201153, "Raful al-Zarqa (G2)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201154, "Rain (G4)", { conditional: [{stealth: 1, actionDirected: true, targetReady: {exists: false, minion: {kind: "vampire", titled: true}}}] }), // fala 47 wierna (300) statics
     flatCrypt(201155, "Rake (G1)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Ventrue"}}] }), // fala 47 wierna (300) statics
-    cryptPerm(201158, "Ramona (G2)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201158, "Ramona (G2)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: { clans: ["Gangrel"] }, to: "self" } }] }),
     cryptPerm(201159, "Ramona (G2 ADV)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201160, "Randall (G4)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201162, "Ranjan Rishi, Camarilla Scholar (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Brujah"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -39489,17 +39788,17 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201164, "Raphael Catarari (G4)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201166, "Rashid Stockton (G5)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201168, "Rathmere (G5)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", sect: "sabbat"}}] }), // fala 47 wierna (300) statics
-    cryptPerm(201170, "Rebekah (G3)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201170, "Rebekah (G3)", { discardFor: { requiresDiscipline: "aus", when: "polling", grant: "votes", amount: 2 } }),
     cryptPerm(201171, "Rebekka, Chantry Elder of Munich (G2)", { statics: { stealth: 1, conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Malkavian"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201172, "Redbone McCray (G4)", {}), // fala 32 wierna (421): przejrzane
+    rushCrypt(201172, "Redbone McCray (G4)", { targets: "vampire", younger: true, sect: "camarilla" }),
     flatCrypt(201173, "Reg Driscoll (G2)", { bleed: 1 }), // fala 32 wierna (421)
-    flatCrypt(201175, "Regina Giovanni, The Right Hand of Augustus (G2)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201175, "Regina Giovanni, The Right Hand of Augustus (G2)", { playCostMod: { amount: -1, pays: "bloodOrPool", cardTypes: ["ally", "retainer"], minions: "bearer" } }),
     flatCrypt(201176, "Reginald Moore (G4)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clans: ["Tremere", "Tremere antitribu"]}}] }), // fala 47 wierna (300) statics
     flatCrypt(201177, "Reiner Stoschka (G5)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201180, "Reverend Adams (G4)", { conditional: [{stealth: -1, actionCardTypes: ["politicalAction"]}] }), // fala 32 wierna (421): przejrzane
     cryptPerm(201181, "Reverend Adams (G4 ADV)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(201182, "Reverend Blackwood (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201184, "Rex, The Necronomist (G2)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201182, "Reverend Blackwood (G2)", { strikeBonus: [{ amount: 1, requiresDiscipline: ["tha"] }] }),
+    flatCrypt(201184, "Rex, The Necronomist (G2)", { playCostMod: { amount: 1, pays: "blood", cardTypes: ["combat"], minions: "bearer" } }),
     flatCrypt(201185, "Reza Fatir, The Dark Angel (G4)", {}), // fala 32 wierna (421): przejrzane
 
     cryptPerm(201186, "Richard Tauber, Ayelea's Puppet (G2)", { statics: { conditional: [{intercept: -1, actingMinion: {kind: "vampire", clans: ["Lasombra", "Tzimisce"]}}] } }), // fala 47 wierna (300) cryptPerm
@@ -39513,33 +39812,33 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201198, "Roger Farnsworth (G3)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201203, "Rosa Hernández (G4)", { statics: { conditional: [{stealth: 1, actionCardTypes: ["retainer"]}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201204, "Rosa Martínez (G3)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201206, "Rosemarie (G4)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201206, "Rosemarie (G4)", { playCostMod: { amount: 1, pays: "blood", cardTypes: ["combat"], excludeDiscipline: ["for"], minions: "bearer" } }),
     flatCrypt(201207, "Roxanne, Rectrix of the 13th Floor (G1)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201208, "Royce (G2)", { statics: { conditional: [{stealth: -1, actionKinds: ["bleed"]}] } }), // fala 47 wierna (300) cryptPerm
     flatCrypt(201211, "Rusticus (G5)", {}), // fala 32 wierna (421): przejrzane
-    cryptPerm(201212, "Ruth McGinley (G3)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(201213, "Rutor (G5)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201212, "Ruth McGinley (G3)", { firstStrikeWithGun: true }),
+    flatCrypt(201213, "Rutor (G5)", { blockerInterceptMods: [{ amount: -1, clans: ["Tzimisce"] }] }),
     flatCrypt(201214, "Ruxandra (G5)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201215, "Ryder (G4)", { statics: { conditional: [{intercept: 1, actionDirected: true}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201216, "Ryszard (G4)", {}), // fala 47 wierna (300) vanilla
-    cryptPerm(201217, "Sabine Lafitte (G1)", {}), // fala 47 wierna (300) cryptPerm
+    flatCrypt(201216, "Ryszard (G4)", { cannotBlockActors: { titled: true } }),
+    cryptPerm(201217, "Sabine Lafitte (G1)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { clans: ["Tremere"], inTorporToo: true } } }] }),
     flatCrypt(201220, "Sahana (G4)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201223, "Sajid al Misbah (G5)", {}), // fala 47 wierna (300) vanilla
+    flatCrypt(201223, "Sajid al Misbah (G5)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["qui"], minions: "bearer" }, cannotBlockActors: { older: true } }),
     flatCrypt(201225, "Salinger (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201226, "Salvador Garcia (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201228, "Samantha (G2)", { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Lasombra"}}] }), // fala 47 wierna (300) statics
-    flatCrypt(201229, "Samat Ramal-Ra, Archon (G2)", {}), // fala 47 wierna (300) vanilla
+    flatCrypt(201229, "Samat Ramal-Ra, Archon (G2)", { noBloodHunt: true }),
     flatCrypt(201232, "Sandra White (G3)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201235, "Santaleous (G5)", { bleed: 1 }), // fala 47 wierna (300) statics
     flatCrypt(201236, "Saqqaf, Keeper of the Grand Temple of Set (G2)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201237, "Sarah Brando (G2)", { statics: { conditional: [{stealth: -1, actionDirected: true, targetReady: {exists: true, minion: {kind: "vampire", titles: ["bishop", "archbishop"]}}}] } }), // fala 47 wierna (300) cryptPerm
-    cryptPerm(201239, "Sarah Raines (G3)", {}), // fala 47 wierna (300) cryptPerm
+    flatCrypt(201239, "Sarah Raines (G3)", { combatGrants: [{ gain: "maneuver", foe: { kind: "ally", tag: "mage" } }, { gain: "press", foe: { kind: "ally", tag: "mage" } }] }),
     flatCrypt(201240, "Sargon (G2)", { strength: 1 }), // fala 32 wierna (421)
-    cryptPerm(201242, "Sarrasine (G2)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201242, "Sarrasine (G2)", { phaseActs: [{ window: "master", burnEdge: true, do: { kind: "masterAction" } }] }),
     cryptPerm(201243, "Sarrasine (G2 ADV)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201244, "Sascha Vykos, The Angel of Caine (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201245, "Sascha Vykos, The Angel of Caine (G2 ADV)", {}), // fala 32 wierna (421): przejrzane
-    cryptPerm(201247, "Saul Meira (G5)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201247, "Saul Meira (G5)", { phaseActs: [{ window: "discard", bloodCost: 1, do: { kind: "unlock", who: { blackHand: true } } }] }),
     cryptPerm(201248, "Saulot, The Wanderer (G4)", { statics: { bleed: 1, strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201249, "Saxum, Master of Slaves (G2)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201250, "Sayshila (G4)", {}), // fala 47 wierna (300) cryptPerm
@@ -39555,12 +39854,12 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201262, "Selma the Repugnant (G1)", { statics: { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Nosferatu"}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201263, "Sennadurek (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201265, "Seren Sukardi (G4)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201266, "Serenna the White (G6)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201266, "Serenna the White (G6)", { boosts: [{ blood: 1, gain: "reduceBleed", amount: 2, per: "turn" }] }),
     flatCrypt(201267, "Sergei Voshkov, The Eye (G5)", { intercept: 1 }), // fala 32 wierna (421)
-    flatCrypt(201268, "Servius Marius Pustula (G4)", {}), // fala 47 wierna (300) vanilla
+    flatCrypt(201268, "Servius Marius Pustula (G4)", { tableHandSizeAboveCapacity: 7 }),
     flatCrypt(201269, "Seterpenre (G5)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201270, "Sha-Ennu (G4)", { bleed: 2 }), // fala 47 wierna (300) statics
-    flatCrypt(201271, "Shaggydog (G5)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201271, "Shaggydog (G5)", { combatGrants: [{ gain: "press", firstRoundOnly: true }] }),
     cryptPerm(201273, "Shahid (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201274, "Shalmath (G6)", {}), // fala 47 wierna (300) vanilla
     cryptPerm(201277, "Shasa Abu Badr (G4)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -39568,7 +39867,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201280, "Sheila Mezarin (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201282, "Shemti (G5)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201283, "Sheva Carr (G5)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Lasombra"}}] }), // fala 47 wierna (300) statics
-    cryptPerm(201284, "Shiloh Marie, Vengeance (G5)", {}), // fala 47 wierna (300) cryptPerm
+    rushCrypt(201284, "Shiloh Marie, Vengeance (G5)", { targets: "vampire", othersOnly: true, younger: true }, {}, { unlockForced: [{ kind: "otherTakesDamage", amount: 1 }] }),
     flatCrypt(201285, "The Siamese (G2)", { bleed: 1 }), // fala 32 wierna (421)
     cryptPerm(201286, "Sigrid Bekker (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Nosferatu"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201287, "Silas (G6)", {}), // fala 47 wierna (300) cryptPerm
@@ -39584,10 +39883,10 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201306, "Sonja Blue (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201308, "Spider (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201309, "Spider-Killer (G2)", { stealth: 1 }), // fala 32 wierna (421)
-    flatCrypt(201310, "Spiridonas (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201311, "Spleen, Georgio Gutterpunk (G2)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201310, "Spiridonas (G2)", { boosts: [{ blood: 2, gain: "bleed", amount: 1, perExtra: true, per: "turn" }] }),
+    flatCrypt(201311, "Spleen, Georgio Gutterpunk (G2)", { blockedSelfBurn: { amount: 1, olderBlockerOnly: true } }),
     flatCrypt(201312, "Stanislava (G2)", { bleed: 2 }), // fala 47 wierna (300) statics
-    cryptPerm(201314, "Stefano Giovanni (G2)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201314, "Stefano Giovanni (G2)", { boosts: [{ blood: 1, gain: "votes", amount: 1, politicalOnly: true }] }),
     flatCrypt(201315, "Stephen Bateson (G5)", { stealth: 1, conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Tremere"]}}}] }), // fala 47 wierna (300) statics
     flatCrypt(201319, "Stravinsky (G2)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201320, "Strohmann (G5)", { bleed: 1 }), // fala 32 wierna (421)
@@ -39595,55 +39894,55 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201322, "Suhailah (G2)", { bleed: 1, stealth: 1 }), // fala 47 wierna (300) statics
     flatCrypt(201323, "Sukainah (G5)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201324, "Sundervere, The Devil Brahmin (G4)", { statics: { bleed: 1 }, bleedForBlood: { blood: 1, amount: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    cryptPerm(201325, "Sundown (G3)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201325, "Sundown (G3)", { boosts: [{ blood: 1, gain: "votes", amount: 1 }] }),
     cryptPerm(201326, "Sundown (G3 ADV)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(201327, "Sutekh, The Dark God (G2)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201328, "Suzanne Kadim (G3)", { bleed: 1 }), // fala 32 wierna (421)
-    flatCrypt(201329, "Sylvester Simms (G1)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201329, "Sylvester Simms (G1)", { torporPool: { all: 1 } }),
     cryptPerm(201330, "Sylvie Helgon (G6)", {
       discardFor: { cardTypes: ["politicalAction"], when: "anyAction", grant: "interceptOrStealth", amount: 1, oncePerAction: true },
     }),
     flatCrypt(201331, "Synesios (G2)", {}), // fala 47 wierna (300) vanilla
 
     cryptPerm(201332, "Synner-G (G5)", {}), // fala 32 wierna (421)
-    cryptPerm(201333, "Szechenyi Jolán, Mother of Horrors (G3)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201333, "Szechenyi Jolán, Mother of Horrors (G3)", { unlockAfterSuccess: ["recruit", "employ"] }),
     flatCrypt(201334, "T.J. (G4)", {}), // fala 32 wierna (421): przejrzane
-    cryptPerm(201335, "Tabitha Fisk (G3)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201335, "Tabitha Fisk (G3)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: { title: "archbishop" }, to: "self" } }] }),
     flatCrypt(201336, "Talbot (G5)", { stealth: 1 }), // fala 32 wierna (421)
-    cryptPerm(201337, "Talley, The Hound (G2)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    condCrypt(201337, "Talley, The Hound (G2)", [{ intercept: 1, targetMinion: { controlledByBearer: true, notBearer: true } }], {}),
     flatCrypt(201338, "Tammy Walenski (G3)", { maneuverPerCombat: 1 }), // fala 32 wierna (421): przejrzane
     cryptPerm(201339, "Tanginé (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201340, "Tansu Bekir (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201342, "Tarautas (G4)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201343, "Tarbaby Jack (G3)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201344, "Tariq, The Silent (G2)", {}), // fala 47 wierna (300) vanilla
+    flatCrypt(201342, "Tarautas (G4)", { playCostMods: [{ amount: 1, pays: "pool", cardName: "Blood Doll", whileBearerReady: true }, { amount: 1, pays: "pool", cardName: "Minion Tap", whileBearerReady: true }] }),
+    cryptPerm(201343, "Tarbaby Jack (G3)", { influenceTransfers: 1 }),
+    rushCrypt(201344, "Tariq, The Silent (G2)", { targets: "vampire", othersOnly: true }, { capacityBonus: -4, noBloodHunt: true }),
     flatCrypt(201345, "Tariq, The Silent (G2 ADV)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201347, "Tatiana Romanov (G1)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201348, "Tatiana Stepanova, Alastor (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201349, "Tatu Sawosa (G4)", { strength: 1 }), // fala 32 wierna (421)
-    cryptPerm(201351, "Tears, The Dark Pierrot (G4)", {}), // fala 47 wierna (300) cryptPerm
+    flatCrypt(201351, "Tears, The Dark Pierrot (G4)", { blockedSelfBurn: { amount: 1, bleedOrPoliticalOnly: true } }),
     flatCrypt(201352, "Tegyrius, Vizier (G2)", { stealth: 1, strength: 1 }), // fala 32 wierna (421)
     cryptPerm(201353, "Tegyrius, Vizier (G2 ADV)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201354, "Teresita, The Godmother (G3)", { conditional: [{intercept: 1, actingMinion: {kind: "vampire", sect: "camarilla"}}] }), // fala 47 wierna (300) statics
-    flatCrypt(201355, "Tereza Rostas (G2)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201355, "Tereza Rostas (G2)", { grantedAction: { do: "stealEdge", bloodCost: 2, directed: true } }),
     flatCrypt(201356, "Terrell Harding (G3)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201358, "Terrifisto (G4)", {}), // fala 47 wierna (300) cryptPerm
-    flatCrypt(201359, "Terry (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201361, "Themistocles (G5)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201362, "Theo Bell (G2)", {}), // fala 47 wierna (300) vanilla
+    cryptPerm(201359, "Terry (G2)", { combatPaid: [{ gain: "press", blood: 1, per: "combat" }] }),
+    cryptPerm(201361, "Themistocles (G5)", { grantedAction: { do: "burnPermanent", what: "location", bloodCost: 1, directed: true } }),
+    rushCrypt(201362, "Theo Bell (G2)", { targets: "minion", othersOnly: true }, { noBloodHuntIfControl: ["prince", "justicar"] }),
     flatCrypt(201363, "Theo Bell (G2 ADV)", { stealth: 1, strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201364, "Theron (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201365, "Thetmes, Caliph of Alamut (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201366, "Thomas De Lutrius (G4)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201365, "Thetmes, Caliph of Alamut (G2)", { handStrikesAlwaysAggravated: true }),
+    flatCrypt(201366, "Thomas De Lutrius (G4)", { torporPool: { self: 1 } }),
     flatCrypt(201367, "Thomas Steed, The Angry (G2)", { stealth: 1 }), // fala 32 wierna (421)
-    cryptPerm(201369, "Thomasso Ghiberti (G4)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201369, "Thomasso Ghiberti (G4)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: { sect: "laibon", inTorporToo: true }, to: "self" } }] }),
     cryptPerm(201370, "Thucimia (G4)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    cryptPerm(201371, "Tiberius, The Scandalmonger (G1)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201371, "Tiberius, The Scandalmonger (G1)", { phaseActs: [{ window: "unlock", do: { kind: "peekPreyLibrary" } }] }),
     flatCrypt(201374, "Titus Camille (G4)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201375, "Tobias Smith (G3)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201376, "Toby (G4)", { bleedForBlood: { blood: 1, amount: 1, target: "anarch" } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(201378, "Tom (G2)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201379, "Tomaine (G4)", {}), // fala 47 wierna (300) vanilla
+    flatCrypt(201378, "Tom (G2)", { playCostMod: { amount: 1, pays: "blood", requiresDiscipline: ["san"], minions: "bearer" } }),
+    flatCrypt(201379, "Tomaine (G4)", { preyHandSizeIfSect: { sect: "sabbat", amount: 1 } }),
     cryptPerm(201382, "Topaz (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201383, "Tori Longwood (G2)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201384, "Torvus Bloodbeard (G3)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -39659,51 +39958,51 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201397, "Tyler (G3)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201398, "Tyler McGill (G5)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(201400, "Ublo-Satha (G2)", { preventSelfEachCombat: { amount: 1 } }), // Slave and Brujah bleed rules remain open.
-    cryptPerm(201401, "Uchenna (G4)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201401, "Uchenna (G4)", { phaseActs: [{ window: "master", bloodCost: 1, do: { kind: "burnHandCard" } }] }),
     flatCrypt(201402, "Ugadja (G4)", { stealth: 1 }), // fala 32 wierna (421)
-    cryptPerm(201404, "Ulugh Beg, The Watcher (G1)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201404, "Ulugh Beg, The Watcher (G1)", { discardPhaseActions: 1 }),
     flatCrypt(201406, "Umdava (G4)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201407, "Una (G3)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201407, "Una (G3)", { playCostMod: { amount: -1, pays: "blood", cardTypes: ["combat"], requiresDiscipline: ["for"], minions: "bearer" } }),
     flatCrypt(201409, "Undele (G5)", { stealth: 1 }), // fala 32 wierna (421)
     condCrypt(201410, "Unmada (G5)", [{ handSize: 1 }]), // fala 32 wierna (421)
     flatCrypt(201411, "The unnamed (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201412, "Unre, Keeper of Golgotha (G2)", { bleed: 1, intercept: 1 }), // fala 47 wierna (300) statics
     cryptPerm(201413, "Ur-Shulgi, The Shepherd (G2)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    cryptPerm(201415, "Uriah Winter (G1)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201415, "Uriah Winter (G1)", { unlockForced: [{ kind: "richerPreyTakes" }] }),
     flatCrypt(201416, "Uriel (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201417, "Urraca (G4)", { bleed: 1 }), // fala 47 wierna (300) statics
-    flatCrypt(201418, "Uta Kovacs (G4)", {}), // fala 32 wierna (421): przejrzane
+    rushCrypt(201418, "Uta Kovacs (G4)", { targets: "minion", othersOnly: true }, { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["tha"], minions: "bearer" } }),
     flatCrypt(201420, "Vaclav Petalengro (G2)", { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Gangrel"}}] }), // fala 47 wierna (300) statics
     cryptPerm(201421, "Valerius Maior, Hell's Fool (G4)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm
     flatCrypt(201422, "Valerius Maior, Hell's Fool (G4 ADV)", {}), // fala 47 wierna (300) vanilla
     flatCrypt(201423, "Valkyrie (G3)", { strength: 1 }), // fala 47 wierna (300) statics
-    flatCrypt(201426, "Vardar Vardarian (G4)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201426, "Vardar Vardarian (G4)", { opposingStrengthBonus: { amount: -1, clan: "Ministry" } }),
     cryptPerm(201427, "Vasantasena (G2)", { statics: { conditional: [{stealth: 1, actionKinds: ["bleed"], targetReady: {exists: false, minion: {kind: "vampire", titled: true}}}], bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201428, "Vasilis, The Traitor of Don Cruez (G2)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201429, "Vasiliy Vasilevich (G5)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201430, "Vasily (G5)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201431, "Vassily Taltos (G4)", {}), // fala 32 wierna (421): przejrzane
-    cryptPerm(201433, "Veejay Vinod (G6)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    cryptPerm(201431, "Vassily Taltos (G4)", { grantedAction: { do: "burnPermanent", what: "huntingGroundOrBloodDoll", directed: true } }),
+    cryptPerm(201433, "Veejay Vinod (G6)", { boosts: [{ blood: 2, gain: "stealth", amount: 1 }] }),
     flatCrypt(201434, "Velya, The Flayer (G3)", {}), // fala 32 wierna (421): przejrzane
-    cryptPerm(201435, "Venere Carboni (G3)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201435, "Venere Carboni (G3)", { phaseActs: [{ window: "unlock", torpor: true, bloodCost: 1, do: { kind: "leaveTorpor" } }] }),
     flatCrypt(201436, "Verbruch (G5)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201437, "Vestgeir (G6)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201438, "Victor Donaldson (G5)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201439, "Victor Gerard (G2)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201440, "Victor Pelletier (G4)", {}), // fala 47 wierna (300) cryptPerm
-    cryptPerm(201443, "Victoria (G2)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201443, "Victoria (G2)", { phaseActs: [{ window: "master", burnEdge: true, do: { kind: "gainPool", amount: 2 } }] }),
     flatCrypt(201444, "Victoria Ash (G2)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201445, "Victorine Lafourcade (G3)", { statics: { pressPerCombat: 1 } }), // fala 47 wierna (300) cryptPerm
     flatCrypt(201446, "Vidal Jarbeaux (G5)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201447, "Viktor, The Night General (G5)", { stealth: 1 }), // fala 32 wierna (421)
-    flatCrypt(201448, "Vincent Day, Paladin and Paragon (G2)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201448, "Vincent Day, Paladin and Paragon (G2)", { ownerEdgeVoteBonus: 1 }),
     flatCrypt(201449, "Violet Tremain (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201451, "Virgil (G2)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201452, "Virginie, Prodigy (G4)", { bleedForBlood: { blood: 1, amount: 1 } }), // fala 32 wierna (421)
     flatCrypt(201453, "Viri (G6)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201454, "Virstania, The Great Mother (G3)", { bleed: 1, stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201456, "Vlad Tepes (G3)", { bleed: 1 }), // fala 32 wierna (421)
-    flatCrypt(201458, "Volker, The Puppet Prince (G2)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201458, "Volker, The Puppet Prince (G2)", { cannotBlockActors: { titles: ["primogen"] } }),
     flatCrypt(201459, "Volo (G5)", { conditional: [{stealth: -1, actionKinds: ["hunt"]}] }), // fala 32 wierna (421): przejrzane
 
     cryptPerm(201460, "Vulture (G2)", {}), // fala 32 wierna (421)
@@ -39715,10 +40014,10 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201467, "White Lily (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201468, "Wilhelm Waldburg (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201469, "William Biltmore (G3)", { bleed: 1, stealth: 1 }), // fala 32 wierna (421)
-    flatCrypt(201470, "William Thorbecke (G5)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201470, "William Thorbecke (G5)", { phaseActs: [{ window: "discard", bloodCost: 2, do: { kind: "unlock", who: {} } }] }),
     flatCrypt(201471, "Winterlich (G6)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201472, "Wise Frog (G6)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201473, "Wolf Valentine (G2)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201472, "Wise Frog (G6)", { firstStrikeVsYounger: true }),
+    flatCrypt(201473, "Wolf Valentine (G2)", { combatGrants: [{ gain: "continuePress", foe: { clans: ["Tremere"] } }] }),
     flatCrypt(201476, "Wynn (G1)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201477, "Xaviar (G3)", { preventSelfEachCombat: { amount: 1 } }), // Strength ability remains open.
     flatCrypt(201478, "Xaviar (G3 ADV)", {}), // fala 32 wierna (421): przejrzane
@@ -39728,10 +40027,10 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201484, "Yavu Matebo (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201485, "Yazid Tamari (G3)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201486, "Yazid Tamari (G3 ADV)", { conditional: [{stealth: 1, actionDirected: true}] }), // fala 32 wierna (421)
-    flatCrypt(201487, "Yitzak (G3)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201488, "Yong-Sun, Harmonist (G2)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201487, "Yitzak (G3)", { grantedAction: { do: "lockMinion", younger: true, skipNextUnlock: true, directed: true } }),
+    cryptPerm(201488, "Yong-Sun, Harmonist (G2)", { grantedAction: { do: "burnCryptTop", directed: true } }),
     flatCrypt(201489, "Yong-Sun, Harmonist (G2 ADV)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201491, "Ysador the Foul (G4)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201491, "Ysador the Foul (G4)", { opposingCannotManeuverToClose: { unlessTags: ["infernal", "demon"] } }),
     flatCrypt(201492, "Yseult (G3)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201495, "Yusuf, Scribe of Alamut (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201498, "Zack North (G1)", { strength: 1 }), // fala 32 wierna (421)
@@ -39740,14 +40039,14 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201501, "Zane (G5)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201502, "Zayyat, The Sandstorm (G3)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201504, "Zelios (G5)", { strength: 1 }), // fala 32 wierna (421)
-    flatCrypt(201505, "Zhara (G3)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201505, "Zhara (G3)", { leaveTorporDiscount: 1 }),
     flatCrypt(201506, "Zhenga (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201508, "Zizi (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201509, "Zöe (G2)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201510, "Zubeida (G5)", { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: false, minion: {kind: "vampire", minCapacity: 7}}}] }), // fala 32 wierna (421)
-    flatCrypt(201511, "Zygodat (G4)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201511, "Zygodat (G4)", { bleedRiders: { burnLibrary: { count: 2, optional: true } } }),
     flatCrypt(201513, "Charles Delmare (G5)", { pressPerCombat: 1 }), // fala 32 wierna (421): przejrzane
-    flatCrypt(201516, "Lady Vadislava (G5)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201516, "Lady Vadislava (G5)", { aggravatedForBlood: { blood: 1 } }),
     flatCrypt(201517, "Lord Leopold Valdemar (G5)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201519, "Rurik Rakoczy (G5)", { pressPerCombat: 1, conditional: [{ bleed: 1, readyNamedVampire: "Ludmijla Rakoczy" }] }), // fala 32 wierna (421)
     flatCrypt(201520, "Nefertiti (G2 ADV)", { stealth: 1 }), // fala 32 wierna (421)
@@ -39755,20 +40054,20 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201527, "Gabriel Tremblay (G6)", { stealth: -1 }), // fala 32 wierna (421)
     flatCrypt(201528, "Bolesław Gutowski (G6)", { stealth: 1, strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201575, "Alicia Cortez (G4)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201616, "Fiorenza Savona (G6)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201616, "Fiorenza Savona (G6)", { ownerEdgeVoteBonus: 1, ownerCardVoteBonus: 1 }),
     flatCrypt(201617, "Gilbert Duane (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201618, "Okulos (G7)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201619, "Victoria Ash (G7)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201621, "Karl Schrekt (G6)", { intercept: 1 }), // fala 32 wierna (421)
-    flatCrypt(201622, "Len Konopka (G3)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201622, "Len Konopka (G3)", { influenceTransfers: 1 }),
     flatCrypt(201633, "Maila (G6)", { stealth: 1 }), // fala 32 wierna (421)
     condCrypt(201634, "Abraham Mellon (G6)", [{ handSize: 1 }]), // fala 32 wierna (421)
-    flatCrypt(201635, "Adelino Da Silva (G6)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201636, "Adisa (G6)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201637, "Ayse Dhanial (G6)", {}), // fala 32 wierna (421): przejrzane
+    flatCrypt(201635, "Adelino Da Silva (G6)", { rescueDiscount: { amount: 2, olderOnly: true } }),
+    rushCrypt(201636, "Adisa (G6)", { targets: "minion", othersOnly: true, allyOrYounger: true }, {}, { skipUnlockAfterHunt: true }),
+    cryptPerm(201637, "Ayse Dhanial (G6)", { phaseActs: [{ window: "discard", discardAction: true, do: { kind: "moveBlood", from: "bank", to: "self" } }] }),
     flatCrypt(201638, "Chun Hei (G6)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201639, "Daria (G6)", { stealth: 1 }), // fala 32 wierna (421)
-    flatCrypt(201640, "Darius Shirazi (G5)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201640, "Darius Shirazi (G5)", { grantedAction: { do: "stealEquipment", excludeTags: ["electronic", "vehicle", "weapon"], directed: true } }),
     flatCrypt(201641, "The Guardian (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201642, "Gwenllian Arwyn (G6)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201643, "Lady Scarlett Churchill (G6)", {}), // fala 32 wierna (421): przejrzane
@@ -39784,7 +40083,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201649, "Richard de Worde (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201650, "Rose Abawi (G6)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201651, "Rowena (G6)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201652, "Sri Sansa (G6)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201652, "Sri Sansa (G6)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { allyTags: ["mortal", "mage"] }, either: true } }] }),
     flatCrypt(201653, "Valerius (G6)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201654, "Tegyrius, Vizier (G6)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201693, "Annabelle Triabell (G6)", { stealth: 1 }), // fala 32 wierna (421)
@@ -39795,10 +40094,10 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201698, "Juliet Parr (G7)", { maneuverPerCombat: 1 }), // fala 32 wierna (421): przejrzane
     flatCrypt(201700, "Lucinde, Alastor (G7)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201702, "Marcos Belegrad (G7)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201703, "Modius (G7)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201703, "Modius (G7)", { discardFor: { cardTypes: ["master"], when: "polling", grant: "votes", amount: 1 } }),
     flatCrypt(201704, "Molly MacDonald (G7)", { bleed: 1, strength: 1 }), // fala 32 wierna (421)
-    flatCrypt(201705, "Nikolaus Vermeulen (G6)", {}), // fala 32 wierna (421): przejrzane
-    flatCrypt(201706, "Silvian Popescu (G7)", {}), // fala 32 wierna (421): przejrzane
+    cryptPerm(201705, "Nikolaus Vermeulen (G6)", { phaseActs: [{ window: "influence", burnEdge: true, do: { kind: "toUncontrolled", from: "bank", clans: ["Nosferatu"] } }] }),
+    cryptPerm(201706, "Silvian Popescu (G7)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: { title: "prince", inTorporToo: true }, to: "self" } }] }),
 
 ];
 
@@ -39822,6 +40121,7 @@ function rushCrypt(
   name: string,
   rush: NonNullable<CardSpec["rush"]>,
   statics: PermanentStatics = {},
+  extraPerm?: Partial<NonNullable<CardSpec["permanent"]>>,
 ): CardSpec {
   return {
     krcgId,
@@ -39830,7 +40130,7 @@ function rushCrypt(
     bloodCost: 0,
     poolCost: 0,
     rush,
-    permanent: { where: "bearer", statics, tags: [] },
+    permanent: { where: "bearer", statics, tags: [], ...extraPerm },
     usable: [],
     modes: [],
   };
@@ -40581,6 +40881,68 @@ const absolutionOfTheDiabolist: CardHandler = {
     ops.cancelBloodHunt();
   },
 };
+
+/** "Master: out-of-turn. Cancel a blood hunt called on …. You may play this
+ *  card during your turn." The window is the passed referendum's last step,
+ *  after votes and ballots [LSJ 20081203-2]. */
+function bloodHuntAnswer(
+  name: string,
+  poolCost: number,
+  covers: (victim: MinionState, ctx: PlayContext) => boolean,
+): CardHandler {
+  return {
+    name,
+    bloodCost: 0,
+    poolCost,
+    isMasterCard: true,
+    isOutOfTurnMaster: true,
+    playEffects: () => [{ tag: "deny" }],
+    options(card, ctx) {
+      if (ctx.window !== "referendum.afterResolution") return [];
+      const victim = bloodHuntVictim(ctx);
+      if (!victim || getSeat(ctx.state, ctx.seat).pool < poolCost) return [];
+      if (!outOfTurnOpen(ctx, { ownTurn: true }) || !covers(victim, ctx)) return [];
+      return [{ id: playOptionId(name, null, card.id), kind: "playCard",
+        label: `${name} — cancel the blood hunt on ${victim.name}`,
+        card: card.id, name, minion: null, mode: null, params: {} }];
+    },
+    resolve(_play, ops) {
+      ops.cancelBloodHunt();
+    },
+  };
+}
+
+/** Vox Senis (102133): every Methuselah gets an extra vote while it is in
+ *  play; or, from hand during a referendum, 3 votes as an out-of-turn
+ *  master. */
+function voxSenis(): CardHandler {
+  const base = compileSpec(specByName("Vox Senis"));
+  return {
+    ...base,
+    referendumVotesForAll: true,
+    referendumControllerVotes: () => 1,
+    options(card, ctx) {
+      if (ctx.window !== "referendum.polling") return base.options(card, ctx);
+      if (!outOfTurnOpen(ctx)) return [];
+      return [{ id: playOptionId("Vox Senis", null, card.id), kind: "playCard",
+        label: "Vox Senis — 3 votes in this referendum", card: card.id, name: "Vox Senis",
+        minion: null, mode: null, params: { outOfTurn: "yes" } }];
+    },
+    resolve(play, ops) {
+      if (!play.params["outOfTurn"]) return base.resolve(play, ops);
+      ops.grantVotes({ seat: play.seat, card: play.card.id, name: "Vox Senis" }, 3);
+    },
+  };
+}
+
+const ebonyFoxHunt = bloodHuntAnswer("Ebony Fox Hunt", 1,
+  (victim, ctx) => victim.controller === ctx.seat && isBlackHand(victim));
+
+// The clan icon is the requirement: a ready Gangrel antitribu of yours; the
+// vampire saved may be anybody's.
+const gangrelConspiracy = bloodHuntAnswer("Gangrel Conspiracy", 0,
+  (victim, ctx) => victim.clan === "Gangrel antitribu" &&
+    getSeat(ctx.state, ctx.seat).minions.some((m) => m.clan === "Gangrel antitribu" && isReady(m)));
 
 function canPlayDisciplineOnVampire(
   entry: PermanentInPlay,
@@ -41420,16 +41782,16 @@ const abyssalHunter: CardHandler = {
       effect: { key: "damage", params: { amount: "1" } },
     });
   },
-  resolveGrantedAction(_entry, af, ops) {
+  resolveGrantedAction(entry, af, ops) {
     if (af.grantedEffect?.key !== "damage") return;
     const target = af.targetMinion;
-    if (target) ops.applyEnvironmentalDamage(target, 1, false);
+    if (target) ops.applyEnvironmentalDamage(target, 1, false, entry.card.id);
   },
   onAnyUnlock(entry, _owner, unlockingSeat, ops) {
     const targets = getSeat(ops.state, unlockingSeat).minions
       .filter((m) => m.kind === "vampire" && isReady(m));
     if (targets.length === 1) {
-      ops.applyEnvironmentalDamage(targets[0]!.id, 1, false);
+      ops.applyEnvironmentalDamage(targets[0]!.id, 1, false, entry.card.id);
     } else if (targets.length > 1) {
       ops.raiseChoice({
         seat: unlockingSeat,
@@ -41455,7 +41817,7 @@ const abyssalHunter: CardHandler = {
   applyChoice(frame, option, ops) {
     if (frame.key !== "unlockDamage") return;
     const target = option.params["target"];
-    if (target) ops.applyEnvironmentalDamage(target, 1, false);
+    if (target) ops.applyEnvironmentalDamage(target, 1, false, frame.cardId);
   },
   onPendingDamage(victim, pd, ops) {
     // Ranged aggravated burns even when prevented [PIB 20110818]. This hook
@@ -45198,7 +45560,7 @@ const magnum44: CardHandler = {
 function specByName(name: string): CardSpec {
   const spec = cardSpecs.find((s) => s.name === name);
   if (!spec) throw new Error(`no spec named ${name}`);
-  return spec;
+  return withPrintedClan(spec);
 }
 
 /**
@@ -51155,13 +51517,8 @@ const huntingGroundHandlers: CardHandler[] = Array.from(HUNTING_GROUND_IDS).map(
 export function buildHandlerRegistry(): HandlerRegistry {
   const registry: HandlerRegistry = {};
   for (const spec of cardSpecs) {
-    const printedClans = minionClanRequirements.get(spec.krcgId);
     const printedTags = printedSubtypeTags.get(spec.krcgId);
-    // A printed clan icon is a requirement in addition to any requirements
-    // in the text. Multiple printed clan icons are alternatives. Preserve
-    // any narrower explicit requirement rather than replacing it with the
-    // registry's list; never mutate the exported specs shared by workers.
-    const effectiveSpec = {
+    const base = {
       ...spec,
       ...(printedUniqueCards.has(spec.krcgId) ? { unique: true } : {}),
       ...(printedTags ? { permanent: {
@@ -51170,20 +51527,8 @@ export function buildHandlerRegistry(): HandlerRegistry {
         ...spec.permanent,
         tags: [...new Set([...(spec.permanent?.tags ?? []), ...printedTags])],
       } } : {}),
-      ...(printedClans ? {
-        requiresClan: spec.requiresClan
-          ? printedClans.filter((clan) => spec.requiresClan!.includes(clan))
-          : [...printedClans],
-        requiresVampire: true,
-      } : {}),
     };
-    // An empty intersection would correctly reject ordinary plays but be
-    // indistinguishable from "no clan requirement" to cost queries (notably
-    // when another card waives requirements). Fail fast rather than silently
-    // assign incorrect prices if a future spec introduces such a conflict.
-    if (printedClans && effectiveSpec.requiresClan?.length === 0) {
-      throw new Error(`Conflicting printed and explicit clan requirements: ${spec.name}`);
-    }
+    const effectiveSpec = withPrintedClan(base);
     registry[spec.name] = compileSpec(effectiveSpec);
   }
   // The crypt. Keyed by name like every other handler — verified to have
@@ -51282,6 +51627,9 @@ export function buildHandlerRegistry(): HandlerRegistry {
     temptationOfGreaterPower,
     repoMan,
     absolutionOfTheDiabolist,
+    voxSenis(),
+    ebonyFoxHunt,
+    gangrelConspiracy,
     ahrimaneProtectorate,
     akunanseKholo,
     alsArmyApparatus,
@@ -51357,6 +51705,20 @@ export function buildHandlerRegistry(): HandlerRegistry {
     nehemiah,
     openWar,
     diaDeLosMuertos,
+    ...referendumHandlers(specByName),
+    ...allyHandlers(specByName, (name) => cardSpecs.some((s) => s.name === name && s.permanent?.tags?.includes("discipline") === true)),
+    ...reactionHandlers(specByName),
+    ...eventHandlers(specByName),
+    ...equipmentHandlers(
+      specByName,
+      (name) => printedDisciplines(name).length > 0,
+      (name) => cardSpecs.some((s) => s.name === name && s.permanent?.tags?.includes("discipline") === true),
+      // .44 Magnum is the one equipment with no spec: non-unique, no requirement.
+      (name) => name === ".44 Magnum"
+        ? { krcgId: 0, name, cardType: "equipment", bloodCost: 0, poolCost: 2, usable: [], modes: [] }
+        : cardSpecs.find((s) => s.name === name && s.cardType === "equipment") ?? null,
+    ),
+    ...masterHandlers(specByName, printedDisciplines, (name) => cardSpecs.some((s) => s.name === name && s.permanent?.tags?.includes("discipline") === true)),
     ...JUSTICAR_HANDLERS,
     investiture,
     cardinalBenediction,
@@ -53942,7 +54304,6 @@ export const implementedIds: number[] = [
   200099,
   200100,
   200101,
-  200102,
   200103,
   200104,
   200105,
@@ -54021,7 +54382,6 @@ export const implementedIds: number[] = [
   200178,
   200179,
   200180,
-  200181,
   200182,
   200183,
   200184,
@@ -54237,7 +54597,6 @@ export const implementedIds: number[] = [
   200394,
   200395,
   200396,
-  200397,
   200398,
   200399,
   200400,
@@ -54272,7 +54631,6 @@ export const implementedIds: number[] = [
   200429,
   200430,
   200431,
-  200432,
   200433,
   200434,
   200435,
@@ -54319,7 +54677,6 @@ export const implementedIds: number[] = [
   200476,
   200477,
   200478,
-  200479,
   200480,
   200481,
   200482,
@@ -54472,7 +54829,6 @@ export const implementedIds: number[] = [
   200629,
   200630,
   200631,
-  200632,
   200633,
   200634,
   200635,
@@ -54496,7 +54852,6 @@ export const implementedIds: number[] = [
   200653,
   200654,
   200655,
-  200656,
   200657,
   200658,
   200659,
@@ -54529,8 +54884,6 @@ export const implementedIds: number[] = [
   200686,
   200687,
   200688,
-  200689,
-  200690,
   200691,
   200692,
   200693,
@@ -54555,7 +54908,6 @@ export const implementedIds: number[] = [
   200712,
   200713,
   200714,
-  200715,
   200716,
   200717,
   200718,
@@ -54665,7 +55017,6 @@ export const implementedIds: number[] = [
   200822,
   200823,
   200824,
-  200825,
   200826,
   200827,
   200828,
@@ -54686,7 +55037,6 @@ export const implementedIds: number[] = [
   200843,
   200844,
   200845,
-  200846,
   200847,
   200848,
   200849,
@@ -54726,7 +55076,6 @@ export const implementedIds: number[] = [
   200883,
   200884,
   200885,
-  200886,
   200887,
   200888,
   200889,
@@ -54747,7 +55096,6 @@ export const implementedIds: number[] = [
   200904,
   200905,
   200906,
-  200907,
   200908,
   200909,
   200910,
@@ -54774,7 +55122,6 @@ export const implementedIds: number[] = [
   200931,
   200932,
   200933,
-  200934,
   200935,
   200936,
   200937,
@@ -54943,19 +55290,16 @@ export const implementedIds: number[] = [
   201100,
   201101,
   201102,
-  201103,
   201104,
   201105,
   201106,
   201107,
-  201108,
   201109,
   201110,
   201111,
   201112,
   201113,
   201114,
-  201115,
   201116,
   201117,
   201118,
@@ -55227,7 +55571,6 @@ export const implementedIds: number[] = [
   201383,
   201384,
   201385,
-  201386,
   201387,
   201388,
   201389,
@@ -55322,7 +55665,6 @@ export const implementedIds: number[] = [
   201478,
   201479,
   201480,
-  201481,
   201482,
   201483,
   201484,

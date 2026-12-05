@@ -312,9 +312,13 @@ export type LegalOption =
   /** Spend a "can prevent N damage during the resulting combat" credit
    *  (Beast Meld) — one point of prevention, repeatable while credit
    *  remains. */
+  /** Lock a vampire to give back capacity an Elixir took. */
+  | { id: string; kind: "restoreCapacity"; label: string; minion: MinionId }
   | { id: string; kind: "preventCredit"; label: string }
   /** "Burn 1 blood for +1 intercept during this action" (Eyes of the
    *  Wild) — a repeatable grant recorded on the action frame. */
+  | { id: string; kind: "cancelGrant"; label: string; minion: MinionId }
+  | { id: string; kind: "blockerPenalty"; label: string; minion: MinionId }
   | {
       id: string;
       kind: "burnForIntercept";

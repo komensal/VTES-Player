@@ -136,7 +136,7 @@ describe("the aim trigger", () => {
     expect(walkUntil(engine, () => (combat(state)?.aimRiders?.[side(cf)].length ?? 1) === 0)).toBe(
       true,
     );
-    expect(combat(state)!.restrict[victimSide(cf)].press).toBe(true);
+    expect(combat(state)!.pressBarRound?.[victimSide(cf)]).toBe(true);
     // Strength 1, +2 from the rider, mended by burning 3 blood.
     walkUntil(engine, () => find(state, "M").blood !== before);
     expect(find(state, "M").blood).toBe(before - 3);
@@ -154,7 +154,7 @@ describe("the aim trigger", () => {
       if (!step(engine)) break;
     }
     expect(find(state, "M").blood).toBe(before);
-    expect(combat(state)?.restrict[victimSide(cf)].press ?? false).toBe(false);
+    expect(combat(state)?.pressBarRound?.[victimSide(cf)] ?? false).toBe(false);
   });
 });
 

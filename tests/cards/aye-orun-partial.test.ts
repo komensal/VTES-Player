@@ -108,16 +108,16 @@ describe("Aye and Orun partial implementation", () => {
     }
   });
 
-  it("Neebi counts only Aye on the combatant in the current range window", () => {
+  it("Neebi counts only Aye on the combatant before range is determined", () => {
     for (const n of [2, 3]) {
       const state = threeSeatGame(); const v = state.seats[0]!.minions[0]!;
       Object.assign(v, { sect: "laibon", capacity: 8 });
       v.attached = Array.from({ length: n }, (_, i) => perm(`a${i}`, "Aye", i === 0));
       state.seats[0]!.hand.push({ id: "neebi", name: "Neebi" });
       const engine = new VtesEngine(state, testRegistry);
-      runTrace(engine, [["Alice", "bleed:V1"], ...pass3, ["Alice", "pass"], ["Bob", "block:M"], ...pass3, ...pass3]);
+      runTrace(engine, [["Alice", "bleed:V1"], ...pass3, ["Alice", "pass"], ["Bob", "block:M"], ...pass3]);
       const dp = engine.decision()!;
-      expect(dp.window).toBe("combat.range");
+      expect(dp.window).toBe("combat.beforeRange");
       expect(dp.options.some(o => o.kind === "playCard" && o.card === "neebi"), `count ${n}`).toBe(n === 3);
     }
   });

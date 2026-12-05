@@ -792,9 +792,12 @@ export class HeuristicAgent implements Agent {
       case "useManeuver":
         return this.scoreManeuver(o, view);
 
+      case "restoreCapacity":
       case "preventCredit":
       case "burnForIntercept":
       case "burnForUnlock":
+      case "cancelGrant":
+      case "blockerPenalty":
         // Credits already paid for: spending them is free value.
         return w.playCard;
 

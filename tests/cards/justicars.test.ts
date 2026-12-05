@@ -31,7 +31,7 @@ describe("every Justicar is unique", () => {
     // (docs/justicars-design.md §3), so it is pinned by name.
     for (const s of js) expect([s.name, s.unique]).toEqual([s.name, true]);
   });
-  it.fails("Gangrel Justicar offers a Camarilla Gangrel as a referendum target (known incomplete card)", () => {
+  it("Gangrel Justicar offers a Camarilla Gangrel as a referendum target", () => {
     const state = threeSeatGame();
     Object.assign(state.seats[0]!.minions[0]!, { clan: "Gangrel", sect: "camarilla", capacity: 6 });
     state.seats[0]!.hand.push({ id: "gj", name: "Gangrel Justicar" });
@@ -39,7 +39,6 @@ describe("every Justicar is unique", () => {
     runTrace(engine, politicalTrace("play:Gangrel Justicar"));
     expect(engine.decision()!.options.map(o => o.id)).toContain("terms:V1");
   });
-  it.todo("Gangrel Justicar grants its title and referendum votes");
 });
 
 describe("Ventrue Justicar (102111)", () => {

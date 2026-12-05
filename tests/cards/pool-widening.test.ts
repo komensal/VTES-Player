@@ -1,8 +1,7 @@
 /**
- * Registry integrity and known generator/config drift. The checked-in
- * registry currently contains a broader pool than the older builder config;
- * the two it.fails checks keep that mismatch visible until reconciled.
- * A support label alone does not establish a card is implemented correctly.
+ * Registry integrity: the checked-in registry must be what the committed
+ * widening config builds. A support label alone does not establish a card
+ * is implemented correctly.
  */
 
 import { describe, expect, it } from "vitest";
@@ -17,7 +16,8 @@ const cards = Object.values(reg.entries).map((e) => e.card);
 const crypt = cards.filter((c) => c.kind === "crypt");
 const library = cards.filter((c) => c.kind === "library");
 const sets = v5Sets as string[];
-const groups = (cryptGroups as { groups: number[] }).groups;
+// Compared as strings: a few vampires belong to group "ANY".
+const groups = (cryptGroups as { groups: Array<number | string> }).groups.map(String);
 
 /** A card admitted by the widening rather than by the V5 set list. */
 const widened = crypt.filter((c) => !c.sets.some((s) => sets.includes(s)));
@@ -49,8 +49,8 @@ describe("what the widening admits", () => {
     expect(imbued.map((c) => c.name)).toEqual([]);
   });
 
-  it.fails("registry matches configured groups (known generator/snapshot drift)", () => {
-    const wrong = widened.filter((c) => !groups.includes(Number(c.group)));
+  it("admits widened vampires only from the configured groups", () => {
+    const wrong = widened.filter((c) => !groups.includes(String(c.group)));
     expect(wrong.map((c) => `${c.name} (group ${String(c.group)})`)).toEqual([]);
   });
 
@@ -74,7 +74,7 @@ describe("what the widening admits", () => {
 });
 
 describe("what the widened cards carry", () => {
-  it.fails("registry matches widening config in both directions (known generator/snapshot drift)", () => {
+  it("matches the widening config in both directions", () => {
     // THE CONTROL, and it has to work in both directions. With groups
     // open, an empty `widened` would make every negative-space assertion
     // above pass by doing nothing. With groups closed, a NON-empty one

@@ -38,6 +38,11 @@ function play(engine: VtesEngine, prefix: string) {
   engine.choose(option.id);
   while (engine.decision()?.window === "card.asPlayed") engine.choose("pass");
 }
+/** "After the bearer STRIKES WITH THIS GUN": fire it with the first strike. */
+function fire(engine: VtesEngine) {
+  advanceTo(engine, "combat.chooseStrike", "Alice");
+  play(engine, "ability:AK-47:ak:strike");
+}
 function has(engine: VtesEngine, prefix: string) {
   return engine.decision()!.options.some((o) => o.id.startsWith(prefix));
 }
@@ -134,70 +139,32 @@ describe("limited additional strike sources per combatant and round", () => {
     expect(has(engine, "play:Diversion:basic:V1:cel:d2")).toBe(true);
   });
 
-  it("AK-47 equipped is offered in grantAdditionalStrikes alongside Blur from hand", () => {
+  it("AK-47 is not offered after a hand strike", () => {
     const { state, engine } = setup();
-    // Equip AK-47 on V1
-    const v1 = state.seats[0]!.minions[0]!;
-    const ak47 = testRegistry["AK-47"];
-    v1.attached.push({
-      card: { id: "ak", name: "AK-47" },
-      controller: "Alice",
-      owner: "Alice",
-      locked: false,
-      usedThisPhase: false,
-      statics: ak47?.permanentStatics ?? {},
-      tags: ak47?.permanentTags ?? [],
+    state.seats[0]!.minions[0]!.attached.push({
+      card: { id: "ak", name: "AK-47" }, locked: false, usedThisPhase: false,
+      statics: {}, tags: testRegistry["AK-47"]?.permanentTags ?? [],
     });
     state.seats[0]!.hand.push({ id: "bl", name: "Blur" });
     advanceTo(engine, "combat.grantAdditionalStrikes", "Alice");
-    // Both AK-47 (as ability) and Blur (from hand) should be offered
-    expect(has(engine, "ability:AK-47:ak:additionalStrike")).toBe(true);
     expect(has(engine, "play:Blur")).toBe(true);
+    expect(has(engine, "ability:AK-47:ak:additionalStrike")).toBe(false);
   });
 
-  it("after Blur (limited) is taken in grant window, AK-47 is no longer offered", () => {
+  it("striking with the AK-47 takes the limited slot, so Blur is not offered", () => {
     const { state, engine } = setup();
-    const v1 = state.seats[0]!.minions[0]!;
-    const ak47 = testRegistry["AK-47"];
-    v1.attached.push({
-      card: { id: "ak", name: "AK-47" },
-      controller: "Alice",
-      owner: "Alice",
-      locked: false,
-      usedThisPhase: false,
-      statics: ak47?.permanentStatics ?? {},
-      tags: ak47?.permanentTags ?? [],
+    state.seats[0]!.minions[0]!.attached.push({
+      card: { id: "ak", name: "AK-47" }, locked: false, usedThisPhase: false,
+      statics: {}, tags: testRegistry["AK-47"]?.permanentTags ?? [],
     });
     state.seats[0]!.hand.push({ id: "bl", name: "Blur" });
-    advanceTo(engine, "combat.grantAdditionalStrikes", "Alice");
-    play(engine, "play:Blur");
+    fire(engine);
     expect(combat(state).usedLimitedAddl.acting).toBe(true);
-    // Advance past Bob's decline to get back to Alice
-    advanceTo(engine, "combat.grantAdditionalStrikes", "Alice");
-    expect(has(engine, "ability:AK-47:ak:additionalStrike")).toBe(false);
-    expect(has(engine, "play:Blur")).toBe(false);
-  });
-
-  it("after AK-47 (limited) is taken in grant window, Blur is no longer offered", () => {
-    const { state, engine } = setup();
-    const v1 = state.seats[0]!.minions[0]!;
-    const ak47 = testRegistry["AK-47"];
-    v1.attached.push({
-      card: { id: "ak", name: "AK-47" },
-      controller: "Alice",
-      owner: "Alice",
-      locked: false,
-      usedThisPhase: false,
-      statics: ak47?.permanentStatics ?? {},
-      tags: ak47?.permanentTags ?? [],
-    });
-    state.seats[0]!.hand.push({ id: "bl", name: "Blur" });
-    advanceTo(engine, "combat.grantAdditionalStrikes", "Alice");
-    play(engine, "ability:AK-47:ak:additionalStrike");
-    expect(combat(state).usedLimitedAddl.acting).toBe(true);
-    // Advance past Bob's decline to get back to Alice
-    advanceTo(engine, "combat.grantAdditionalStrikes", "Alice");
-    expect(has(engine, "ability:AK-47:ak:additionalStrike")).toBe(false);
-    expect(has(engine, "play:Blur")).toBe(false);
+    expect(combat(state).additionalStrikes.acting).toBe(1);
+    for (let i = 0; i < 100 && state.frames.some((f) => f.kind === "combat"); i++) {
+      const dp = engine.decision()!;
+      expect(has(engine, "play:Blur")).toBe(false);
+      engine.choose((dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id);
+    }
   });
 });

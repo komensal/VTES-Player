@@ -50,7 +50,9 @@ describe("Alacrity (100036)", () => {
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
     ]);
     expect(combat(state).round).toBe(1);
-    expect(combat(state).maneuverCredits.acting).toBe(1);
+    // "…during the FIRST ROUND of the resulting combat": not a combat-long credit.
+    expect(combat(state).firstRoundCredits?.acting.maneuver).toBe(1);
+    expect(combat(state).maneuverCredits.acting).toBe(0);
   });
 
   it("basic gives +1 stealth without a maneuver", () => {

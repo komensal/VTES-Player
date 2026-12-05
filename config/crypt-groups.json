@@ -19,10 +19,11 @@
     "That is what makes widening a pipeline that follows the card waves",
     "instead of running ahead of them. docs/pool-widening-design.md §0",
     "",
-    "Empty list = no widening at all, and the registry is byte-identical to",
-    "a V5-only build. It is empty now because the 2026-09-08 widening was",
-    "rolled back: it had admitted 1,104 vampires with inert abilities."
+    "Every group is open, Laibon included (owner decision, 2026-12-04). An",
+    "empty list means no widening at all. 'Supported' is not proof of",
+    "correct behaviour: openspec change weryfikacja-zasad-i-kart verifies",
+    "the cards against official sources."
   ],
-  "groups": [],
-  "excludeSects": ["Laibon"]
+  "groups": [1, 2, 3, 4, 5, 6, 7, "ANY"],
+  "excludeSects": []
 }
