@@ -960,6 +960,7 @@ export const cardSpecs: CardSpec[] = [
       where: "bearer",
       statics: {},
       tags: ["Kevlar Vest"],
+      exclusiveKey: "Kevlar Vest",
       preventByStrikeSource: { fromGun: 2, otherwise: 1 },
     },
     usable: [],
