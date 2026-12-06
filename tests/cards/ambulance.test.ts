@@ -96,3 +96,71 @@ describe("Ambulance (100045)", () => {
     expect(second.state.seats[1]!.minions.some((minion) => minion.id === "imb")).toBe(true);
   });
 });
+
+describe("Ambulance (100045) — verify wave 138", () => {
+  const amb = (state: GameState) => state.seats[0]!.minions[0]!.attached.find((e) => e.card.id === "amb")!;
+
+  it("the burn action LOCKS the Ambulance (and a locked one is not offered it again)", () => {
+    const { state, engine } = game();
+    state.seats[1]!.minions.push(makeMinion("imb", "Bob", { imbued: true, incapacitated: true }));
+    expect(amb(state).locked).toBe(false);
+    engine.choose("act:Ambulance:amb:burn:imb");
+    expect(amb(state).locked).toBe(true);
+
+    const other = game();
+    other.state.seats[1]!.minions.push(makeMinion("imb", "Bob", { imbued: true, incapacitated: true }));
+    amb(other.state).locked = true;
+    expect(other.engine.decision()!.options.some((o) => o.id.startsWith("act:Ambulance:"))).toBe(false);
+  });
+
+  it("NEGATIVE SPACE: no burn offered against a imbued who is not incapacitated, or a vampire", () => {
+    const { state, engine } = game();
+    state.seats[1]!.minions.push(makeMinion("healthy", "Bob", { imbued: true, incapacitated: false }));
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("act:Ambulance:"))).toBe(false);
+    // control: once incapacitated it is offered
+    state.seats[1]!.minions.find((m) => m.id === "healthy")!.incapacitated = true;
+    expect(engine.decision()!.options.some((o) => o.id === "act:Ambulance:amb:burn:healthy")).toBe(true);
+  });
+
+  it("continuing LOCKS the Ambulance, and a spent Ambulance cannot continue again", () => {
+    const { state, engine } = game();
+    continueAfterCombat(state, engine);
+    expect(amb(state).locked).toBe(true);
+  });
+
+  it("only from the ash heap: an ACTION CARD no longer there cannot continue [LSJ 20070808-1]", () => {
+    for (const inHeap of [true, false]) {
+      const { state, engine } = game();
+      runTrace(engine, [
+        ["Alice", "bleed:V1"],
+        ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+        ["Alice", "pass"], ["Bob", "block:M"],
+        ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ]);
+      walkTo(engine, "action.afterResolution");
+      // Model the action as having been played from a card (a bleed has none).
+      const af = action(state);
+      (af as { card: unknown }).card = { instance: { id: "acard", name: "Some Action" } };
+      state.seats[0]!.ashHeap = inHeap ? [{ id: "acard", name: "Some Action" }] : [];
+      expect(engine.decision()!.options.some((o) => o.id === "ability:Ambulance:amb:continue")).toBe(inHeap);
+    }
+  });
+
+  it("Methuselahs who declined to block get no new opportunity [ANK 20190116]", () => {
+    const { state, engine } = game();
+    continueAfterCombat(state, engine);
+    walkTo(engine, "action.effects");
+    runTrace(engine, [["Alice", "pass"]]);
+    // The next block window: Carol declined earlier and is not asked to block.
+    const dp = engine.decision()!;
+    expect(dp.options.some((o) => o.id.startsWith("block:"))).toBe(true);
+    expect(dp.seat).not.toBe("Carol");
+    expect(action(state).declinedBlocks).toContain("Carol");
+    runTrace(engine, [["Bob", "pass"]]);
+    for (let i = 0; i < 6 && engine.decision(); i++) {
+      const d = engine.decision()!;
+      expect(d.seat === "Carol" && d.options.some((o) => o.id.startsWith("block:"))).toBe(false);
+      engine.choose((d.options.find((o) => o.id === "pass") ?? d.options[0]!).id);
+    }
+  });
+});

@@ -42088,6 +42088,8 @@ const ambulance: CardHandler = {
   useActionOption(entry, _owner, choice, ops) {
     const target = choice.params["target"];
     if (!target) throw new Error("Ambulance: no imbued target");
+    // "…may LOCK THE AMBULANCE to attempt to burn an incapacitated imbued."
+    ops.lockPermanent(entry.card.id);
     ops.announceEntryAction(entry, choice.minion, {
       targetMinion: target,
       stealth: 1,

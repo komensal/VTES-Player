@@ -56,16 +56,16 @@ Decision: —
 
 ## Decided — do next
 
-### 3.45 100045 | Ambulance — burn option does not lock the Ambulance; untested clauses
-Question: "This minion may lock the Ambulance to attempt to burn an
-incapacitated imbued as a +1 stealth action." The burn path (cards.ts
-~42073-42095, announceEntryAction engine.ts:9747) locks the minion but nothing
-sets the Ambulance's own `locked` flag (the continue path does call
-ops.lockPermanent). Also untested: reactions still in effect after continuing
-(RTR 19941109), declined Methuselahs get no new block (ANK 20190116), the
-ash-heap-only continuation (LSJ 20070808-1), burn-before-other-effects (G00105).
-Checked: (batch v0.13.29 card-checker report)
-Decision: do it — no owner decision needed (only big: engine path + several multi-step fixtures).
+### 3.45 100045 | Ambulance — two rulings still unexercised
+Question: FIXED in v0.13.30: the burn action now locks the Ambulance (and a
+locked one is not offered); continuing locks it; ash-heap-only continuation,
+no new block for earlier decliners and the not-incapacitated negative are
+tested (ambulance.test.ts). STILL UNTESTED: reactions still in effect after
+continuing, even ones for a successful block (RTR 19941109 / ANK 20190116),
+and "if blocked again the burn is applied before any other card or effect"
+(group G00105 "Triggered by block"). Not ticked.
+Checked: (batch v0.13.30)
+Decision: do it — no owner decision needed (only big: a reaction fixture that needs a played reaction card across the continue).
 
 ### 3.520 100520 | Delivery Truck — nothing tested
 Question: Master-phase store from hand (non-location equipment, max 1,
