@@ -4015,6 +4015,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
   // window the effect would otherwise live in (Raking Talons).
   if (mode.usable?.includes("onlyBeforeRange")) return "combat.beforeRange";
   if (mode.usable?.includes("atChooseStrike")) return "combat.chooseStrike";
+  if (mode.usable?.includes("atBeforeStrikes")) return "combat.beforeStrikes";
   for (const e of mode.effects) {
     switch (e.kind) {
       case "strikeHandBonus":
@@ -4471,11 +4472,13 @@ function compileCombatCard(spec: CardSpec): CardHandler {
       const outside: LegalOption[] = [];
       for (const mode of spec.modes) {
         const needsUnlocked = mode.usable?.includes("byOutsideUnlockedVampire") ?? false;
-        const needsReady = mode.usable?.includes("byOutsideVampire") ?? false;
+        const torporToo = mode.usable?.includes("byOutsideVampireInTorporToo") ?? false;
+        const needsReady = (mode.usable?.includes("byOutsideVampire") ?? false) || torporToo;
         if (!needsUnlocked && !needsReady) continue;
         if (combatWindowFor(mode) !== ctx.window) continue;
         for (const v of getSeat(ctx.state, ctx.seat).minions) {
-          if (v.kind !== "vampire" || !isReady(v)) continue;
+          if (v.kind !== "vampire") continue;
+          if (!isReady(v) && !(torporToo && v.inTorpor)) continue;
           if (v.id === cf.acting || v.id === cf.opposing) continue; // in it
           if (needsUnlocked && v.locked) continue;
           if (v.blood < costOf(spec, ctx, v, mode).blood) continue;
@@ -4626,7 +4629,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         // that is NOT in this combat; a combatant may not play it.
         if (
           (mode.usable ?? []).some(
-            (u) => u === "byOutsideVampire" || u === "byOutsideUnlockedVampire",
+            (u) => u === "byOutsideVampire" || u === "byOutsideUnlockedVampire" || u === "byOutsideVampireInTorporToo",
           )
         ) {
           continue;
@@ -4656,7 +4659,8 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         if (
           mode.usable?.includes("oncePerCombatByVampireAtSuperior") &&
           (cf.playedHistory ?? []).some(
-            h => h.minion === m.id && h.name === spec.name && h.mode === mode.level,
+            h => h.minion === m.id && h.name === spec.name && h.mode === mode.level &&
+              h.variant === mode.variant,
           )
         ) {
           continue;
@@ -4902,6 +4906,24 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               // only (Hunter's Mark superior) — keyed by the barred side.
               // docs/rush-outcome-design.md §5
               if (cf.noCombatEndsFirstRound[side] && cf.round === 1) continue;
+              // "The opposing vampire enters combat with a minion chosen"
+              // (Blissful Agony [VAL]): one option per candidate. Not
+              // against an ally [PIB 20111105]; not while a combat is
+              // already queued [RTR 20020501]; not with a vampire on the
+              // way to torpor [LSJ 20100604-1] (`isReady`).
+              if (ce?.kind === "strikeCombatEnds" && ce.thenFoeEntersCombat) {
+                if (!opponent || opponent.kind !== "vampire" || !isReady(opponent)) continue;
+                if (cf.queuedFollowupCombat || (ctx.action?.queuedCombats.length ?? 0) > 0 ||
+                    ctx.state.frames.some((f) => (f.kind === "action" || f.kind === "turn") && !!f.pendingFollowupCombat)) continue;
+                for (const s of ctx.state.seats) {
+                  if (s.id === opponent.controller) continue;
+                  for (const c of s.minions) {
+                    if (!isReady(c)) continue;
+                    options.push(makeOption(spec, card, m, mode, { target: c.id }));
+                  }
+                }
+                break;
+              }
             }
             const addl = mode.effects.find((e) => e.kind === "additionalStrike");
             if (addl && addl.kind === "additionalStrike") {
@@ -5727,6 +5749,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               unlockSelf: e.unlockSelf,
               ...(e.unlockOpponent ? { unlockFoe: true } : {}),
             });
+            if (e.thenFoeEntersCombat && play.params["target"]) {
+              ops.armCombatEndsFollowup(play.params["target"]);
+            }
             // "…and if the range is close, this vampire burns 1 blood to
             // put this card on the opposing minion and lock them. The
             // attached minion does not unlock as normal. Burn this card

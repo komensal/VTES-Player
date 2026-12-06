@@ -420,6 +420,9 @@ export interface EngineOps {
   shieldNonAggravatedRound(amount: number | null): void;
   /** "…this vampire … CANNOT STRIKE this round" (Bloodform [VIC]). */
   barSelfStrikeThisRound(): void;
+  /** "The opposing vampire enters combat with <chosen>" — the follow-up
+   *  half of a "strike: combat ends" (Blissful Agony [VAL]). */
+  armCombatEndsFollowup(chosen: string): void;
   /** "If the range is close, this vampire burns N blood to put this card on
    *  the opposing minion and lock them" — the attach half of a
    *  "strike: combat ends" (Serpent's Numbing Kiss [PRE][SER]). */

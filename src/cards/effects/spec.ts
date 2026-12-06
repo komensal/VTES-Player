@@ -1195,6 +1195,14 @@ export type EffectPrimitive =
   | {
       kind: "strikeCombatEnds";
       unlockSelf: boolean;
+      /** "Choose a minion controlled by a Methuselah other than the
+       *  opposing vampire's controller. The opposing vampire enters combat
+       *  with that minion" (Blissful Agony [VAL]). The minion rides in the
+       *  option's `target`; the new combat is queued when the strike
+       *  resolves, is lost if the strike is dodged [LSJ 20051020], and the
+       *  chosen minion goes first [LSJ 20011214-3].
+       *  docs/blissful-agony-design.md */
+      thenFoeEntersCombat?: boolean;
       /** "...and unlock the opposing minion before combat ends" (Meld with
        *  the Land). */
       unlockOpponent?: boolean;
@@ -3832,6 +3840,10 @@ export type UsabilityRule =
   /** "…but usable when choosing a strike" (Disguised Weapon superior): a
    *  non-strike effect played in the choose-strike window. */
   | "atChooseStrike"
+  /** "Only usable at close range before strikes are chosen" (Blissful
+   *  Agony): a non-strike effect played in the before-strikes window, by
+   *  the usual `onlyAtCloseRange` gate on the range. */
+  | "atBeforeStrikes"
   /** "…the opposing minion inflicted 2 or more damage or any aggravated
    *  damage (even if prevented)" this round (Revelation of Wrath). */
   | "onlyIfFoeInflictedHeavy"
@@ -3915,6 +3927,10 @@ export type UsabilityRule =
    *  play such a card, so this is not restricted to a combatant's seat.
    *  docs/outside-combat-design.md */
   | "byOutsideVampire"
+  /** As `byOutsideVampire`, but a vampire IN TORPOR may play it too
+   *  (Bliss: "Can be used during a combat by a vampire in torpor"
+   *  [LSJ 20020416]). */
+  | "byOutsideVampireInTorporToo"
   /** As above, but "an UNLOCKED vampire not involved in the combat"
    *  (Martyr's Resilience). */
   | "byOutsideUnlockedVampire"

@@ -4826,6 +4826,7 @@ export class VtesEngine implements EngineOps {
             delete cf.roundStrikeBar;
             cf.pressBarIfDamaged = [];
             cf.combatEndsAttachment = null;
+            cf.combatEndsFollowups = [];
             // Strike commitment is per round; the weapon-maneuver limit
             // and strength overrides last the whole combat.
             cf.committedStrike = { acting: null, opposing: null };
@@ -8008,6 +8009,22 @@ export class VtesEngine implements EngineOps {
         }
       }
       cf.combatEndsAttachment = null;
+      // "The opposing vampire enters combat with <chosen>" (Blissful Agony
+      // [VAL]): queued only if this strike resolved undodged, both are
+      // still ready, and no other combat is already queued — so with both
+      // players playing it, the acting side's resolves and the other is
+      // lost [PIB 20120225]. The chosen minion goes first [LSJ 20011214-3].
+      for (const fu of cf.combatEndsFollowups ?? []) {
+        const strike = cf.strikes[fu.from];
+        if (!strike?.combatEnds) continue;
+        const foeStrike = cf.strikes[fu.from === "acting" ? "opposing" : "acting"];
+        const foe = findMinion(this.state, fu.from === "acting" ? cf.opposing : cf.acting);
+        const chosen = findMinion(this.state, fu.chosen);
+        if (foeStrike?.dodge || !foe || foe.kind !== "vampire" || !isReady(foe) || !chosen || !isReady(chosen)) continue;
+        if (cf.queuedFollowupCombat || this.followupCombatPending()) continue;
+        cf.queuedFollowupCombat = { acting: chosen.id, opposing: foe.id };
+      }
+      cf.combatEndsFollowups = [];
       cf.endedPrematurely = true;
       cf.step = "endOfRound";
       cf.cycle = newCycle(cf.cycle.order);
@@ -13177,6 +13194,12 @@ export class VtesEngine implements EngineOps {
     const side = this.combatSide();
     cf.cannotStrikeRound ??= { acting: false, opposing: false };
     cf.cannotStrikeRound[side] = true;
+  }
+
+  /** The follow-up half of a "strike: combat ends" (Blissful Agony [VAL]). */
+  armCombatEndsFollowup(chosen: MinionId): void {
+    const cf = this.requireCombat();
+    (cf.combatEndsFollowups ??= []).push({ from: this.combatSide(), chosen });
   }
 
   /** The attach half of a "strike: combat ends" (Serpent's Numbing Kiss). */
@@ -19444,6 +19467,7 @@ export class VtesEngine implements EngineOps {
           // mode was played (e.g. Dust Up cel grants +1 additional strike,
           // Dust Up pot does not). docs/additional-strike-timing.md §1.
           mode: option.mode ?? null,
+          ...(option.params["variant"] ? { variant: option.params["variant"] } : {}),
           ...(addlInfo
             ? { addlCount: addlInfo.count, addlLimited: addlInfo.limited }
             : {}),

@@ -72,16 +72,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.189 100189 | Bliss — rebuild (reaction mode missing)
-Question: "[dom][pre] [COMBAT][REACTION] Cancel a frenzy card as it is played. Usable by a vampire not involved in the current combat, if any. [DOM][PRE] [COMBAT] Strike: combat ends." The spec has only two basic strikeCombatEnds modes (dom alone / pre alone): no frenzy-cancel reaction, no multi-discipline requirement, superior level absent. Rulings LSJ 20020416, ANK 20181101, G00058/G00062.
-Checked: cards.ts ~21157; no tests name the card.
-Decision: do it — no owner decision needed (needs a multi-discipline cancel-frenzy reaction usable by an uninvolved vampire; big, not ambiguous)
-
-### 3.190 100190 | Blissful Agony — rebuild (printed [val]/[VAL] clauses missing)
-Question: "[ani] Strike: hand strike at +1 damage. [val] Only usable at close range before strikes are chosen. Opposing minion takes 1 unpreventable damage during strike resolution each round this combat when the range is close. One per vampire per combat. [VAL] Strike: combat ends. Choose a minion controlled by another Methuselah than the opposing vampire's; the opposing vampire enters combat with that minion." Spec encodes [val] as superior with no close-range/before-strikes gate or limit, and [VAL] is absent. Rulings RTR 19970630 (environmental), RTR 19941109/TOM 19951216/PIB 20140324/ANK 20200422 (inflicted even vs dodge), LSJ 20051020, PIB 20111105, LSJ 20011214-3, LSJ 20031212, RTR 20020501, LSJ 20100604-1, PIB 20120225, LSJ 20011215, LSJ 19971003.
-Checked: cards.ts ~21169; no tests name the card.
-Decision: do it — no owner decision needed (needs a queued new-combat mechanic; big, not ambiguous)
-
 ## Resolved
 
 ### 3.105 / 3.113 / 3.117 / 3.121 / 3.124 (+3.123, 3.125) | Ashes to Ashes, Aura Reading, Autonomic Mastery, Baal's Bloody Talons, Backstab (v0.13.45)

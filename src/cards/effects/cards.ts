@@ -21154,21 +21154,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Bliss [100189] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Bliss [100189] — rebuilt from the printed text (wave 157).
     krcgId: 100189,
     name: "Bliss",
-    cardType: "modifierOrReaction",
+    cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      // "[dom][pre] [COMBAT][REACTION] Cancel a frenzy card as it is played.
+      // Usable by a vampire not involved in the current combat" (p. 28;
+      // ANK 20181101; torpor LSJ 20020416). Needs BOTH disciplines.
+      { level: "basic", discipline: { all: ["dom", "pre"] }, usable: ["byOutsideVampireInTorporToo"], effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"] }] },
+      // "[DOM][PRE] [COMBAT] Strike: combat ends."
+      { level: "superior", discipline: { all: ["dom", "pre"] }, effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
     ],
   },
   {
     // Blissful Agony [100190]
     // [ani] Strike: hand strike at +1 damage.
-    // [val] Only usable at close range before strikes are chosen. Opposing minion takes 1 unpreventable damage during strike resolution each round this combat.
+    // [val] Only usable at close range before strikes are chosen. Opposing minion takes 1 unpreventable damage during strike resolution each round this combat when the range is close. A vampire may play only one Blissful Agony at [val] each combat.
+    // [VAL] Strike: combat ends. Choose a minion controlled by a Methuselah other than the opposing vampire's controller. The opposing vampire enters combat with that minion.
+    // Rebuilt in wave 157 (docs/blissful-agony-design.md).
     krcgId: 100190,
     name: "Blissful Agony",
     cardType: "combat",
@@ -21176,7 +21182,19 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "ani", effects: [{ kind: "strikeHandBonus", bonus: 1 }] },
-      { level: "superior", discipline: "val", effects: [{ kind: "roundDamage", amount: 1, targets: "opposing", ranged: false, when: "strikeResolution" }] },
+      {
+        level: "basic",
+        discipline: "val",
+        variant: "val",
+        usable: ["atBeforeStrikes", "onlyAtCloseRange", "oncePerCombatByVampireAtSuperior"],
+        effects: [{ kind: "roundDamage", amount: 1, targets: "opposing", ranged: false, when: "strikeResolution", unpreventable: true }],
+      },
+      {
+        level: "superior",
+        discipline: "val",
+        usable: ["onlyAgainstVampire"],
+        effects: [{ kind: "strikeCombatEnds", unlockSelf: false, thenFoeEntersCombat: true }],
+      },
     ],
   },
   {

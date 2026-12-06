@@ -5147,6 +5147,7 @@ export interface CombatFrame {
    *  the opposing minion and LOCK THEM" — the payload of a "strike: combat
    *  ends" that is conditional on the range at resolution (Serpent's
    *  Numbing Kiss [PRE][SER]). */
+  combatEndsFollowups?: Array<{ from: "acting" | "opposing"; chosen: MinionId }>;
   combatEndsAttachment?: {
     from: "acting" | "opposing";
     cardName: string;
@@ -5227,6 +5228,9 @@ export interface CombatFrame {
     seat?: SeatId;
     strikePhase?: number;
     mode?: DisciplineLevel | null;
+    /** The mode's variant, where two modes share a level (Blissful Agony
+     *  [ani] and [val] are both basic). */
+    variant?: string;
     // Additional strike granted by this mode, if any — used after the first
     // strike pair resolves (V5 p. 32), not during strike resolution.
     addlCount?: number;
