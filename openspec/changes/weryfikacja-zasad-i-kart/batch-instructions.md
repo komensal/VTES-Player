@@ -29,6 +29,15 @@ relative to it. `CH` = `openspec/changes/weryfikacja-zasad-i-kart`.
 
 ## 2. Pick the batch (5–8 items, ONE mechanic)
 
+- **Decided hard cases come FIRST.** Open `CH/hard-cases.md`. If the
+  section "## Decided — do next" has any entry, this batch is the OLDEST
+  one there (it may be larger than 8 items — a basic rule plus the cards
+  it unblocks). Its `Decision:` line is the owner's approval for that
+  work, kernel code included: write a short design note in
+  `docs/<mechanic>-design.md` first (owner rule: design before kernel
+  code), then build, test, and tick the related items in `tasks.md`.
+  When done, move the entry to "## Resolved" with the commit's version.
+  Entries under "## Waiting for a decision" are never touched.
 - **`CH/tasks.md` is ~800 KB. Never read it whole.** Use grep, e.g.
   `grep -n "^- \[ \] 3\." CH/tasks.md | head -40`.
 - Order of sections: **3** (library) → **4** (crypt) → **7** (rulings) →
@@ -61,9 +70,15 @@ passing tests are not evidence.
   printed clause and every ruling that can be exercised needs a positive
   AND a negative assertion. A gap you only "note" is not done.
 - **Genuinely ambiguous ruling** → ask the **`rules-judge`** subagent
-  (Opus) once. If it cannot settle it, or data is missing, append the item
-  to `CH/hard-cases.md` (id, name, the exact question with the card's
-  sentence, what you checked) and move on. Do not tick it.
+  (Opus) once. If it cannot settle it, or data is missing, add the item
+  to `CH/hard-cases.md` under "## Waiting for a decision" in the format
+  given there (the exact question with the card's sentence, what you
+  checked, and `Decision: —`) and move on. Do not tick it.
+- **Work that is only BIG is not a hard case** (needs several cards, a
+  multi-card fixture, a long test). Put it under "## Decided — do next"
+  with `Decision: do it — no owner decision needed (<why it is big>)`,
+  so the next batch takes it. Only a question the owner must answer, or
+  data you lack, goes under "Waiting for a decision".
 - Tick `- [x]` in `CH/tasks.md` only when fixed + tested + green. Edit
   only the lines of your batch.
 
@@ -89,9 +104,12 @@ Put new tests in a new file `tests/cards/library-verify-wave-<N>.test.ts`
 
 ## 6. Finish
 
-Delete `CH/.batch-lock`. Report in at most 5 lines: what was fixed,
+Delete `CH/.batch-lock`. Report in at most 6 lines: what was fixed,
 how many ticked, what went to hard-cases, how many `- [ ]` remain
-(`grep -c "^\s*- \[ \]" CH/tasks.md`). Then stop.
+(`grep -c "^\s*- \[ \]" CH/tasks.md`), and ALWAYS the line
+`Hard cases: <n> waiting for your decision, <m> decided and queued`.
+Then stop.
 
-If NO unticked items remain outside `hard-cases.md`, say
-"ALL DONE except hard cases" — that is the signal to end the loop/schedule.
+If NO unticked items remain outside `hard-cases.md` and "Decided — do
+next" is empty, say "ALL DONE except hard cases waiting for a decision"
+— that is the signal to end the loop/schedule.
