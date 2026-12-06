@@ -67,18 +67,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.989 100989 | Inscription — a shell: only putInPlayEquipment is implemented
-Question: Printed: "[tha] Put this equipment on a ready vampire and put a card that
-requires Blood Sorcery from your hand on it (face up, out of play; this acting vampire
-pays the cost of that card). The vampire with this equipment can burn this equipment to
-use the basic Blood Sorcery ability of that card. [THA] As above, but ... superior." The
-spec has only a basic mode and no put-card-on-it / burn-to-use / pay-cost steps.
-Rulings: ANK 20230822, LSJ 20031116, ANK 20230816-2, ANK 20180627-1 (x2), PIB 20121014,
-G00094 (LSJ 20090824, LSJ 20051121, ANK 20230408, LSJ 20050313). Build it with tests.
-Not ticked.
-Checked: (batch v0.13.35 card-checker report; docs/library-bulk-audit.md:613)
-Decision: do it — no owner decision needed (only big: a card-holding equipment that replays another card's ability).
-
 ### 3.743 / 3.1767 | Flaming Candle and Shilmulo Tarot — rulings still unexercised
 Question: FIXED in v0.13.35: a copy of the Candle attached to a minion now bars another
 (one "played or equipped" per game); cards stored on a holder that leaves play are filed
@@ -91,6 +79,9 @@ Checked: (batch v0.13.35)
 Decision: do it — no owner decision needed (only big: multi-card fixtures).
 
 ## Resolved
+
+### 3.989 100989 | Inscription — built (v0.13.38)
+Resolved: store + paysCost fill, free burn-to-use via storePlay.inscription; docs/inscription-design.md; wave-144.
 
 ### 3.175 100175 | Blade of Bellona — the basic "equip from another minion" action
 Question: The engine has no basic "equip from another minion you control"

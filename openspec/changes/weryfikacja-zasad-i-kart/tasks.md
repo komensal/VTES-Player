@@ -1024,7 +1024,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.986 100986 Inner Essence (Combat)
 - [ ] 3.987 100987 Innocent Bystander (Action Modifier)
 - [ ] 3.988 100988 Inquisition (Action)
-- [ ] 3.989 100989 Inscription (Equipment)
+- [x] 3.989 100989 Inscription (Equipment)
 - [ ] 3.990 100990 Inside Dirt (Action)
 - [ ] 3.991 100991 Inspire ()
 - [x] 3.992 100992 Inspire Greatness (Action Modifier)

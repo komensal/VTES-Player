@@ -1006,6 +1006,9 @@ export interface ConditionalStatic {
 }
 
 export interface PermanentStatics {
+  /** Inscription: which printed version entered play, so the stored card's
+   *  matching Blood Sorcery ability is the one the bearer may use. */
+  inscriptionLevel?: "basic" | "superior";
   /** "Burn this card during your next unlock phase". */
   burnAtUnlockPhase?: boolean;
   /** Sleep Unseen superior: the escape needs the superior level. */

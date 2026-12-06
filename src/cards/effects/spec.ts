@@ -4574,6 +4574,11 @@ export interface CardSpec {
         /** "PUT a card from your hand face down on this card when you play
          *  it" (Storage Annex) — no "find nothing" answer. */
         mandatory?: boolean;
+        /** "…this acting vampire PAYS THE COST of that card" (Inscription):
+         *  the stored card's printed blood/pool cost is paid by the vampire
+         *  who put the holder in play, as the card is put on it. A card the
+         *  vampire cannot afford is not offered. docs/inscription-design.md §2 */
+        paysCost?: boolean;
       };
       /** "If you would draw a card from your library, you can draw one of
        *  those cards instead." */
@@ -4606,7 +4611,7 @@ export interface CardSpec {
        *  hand-picked window. `bearer` is "THIS Gangrel / THIS Follower of
        *  Set can play these cards", a store that only its own bearer may
        *  draw on. docs/store-plays-design.md §2 */
-      playableFrom?: { clan?: string; bearer?: boolean };
+      playableFrom?: { clan?: string; bearer?: boolean; inscription?: boolean };
       /** "During your master phase, you may EXCHANGE a card in your hand
        *  for the card on this Storage Annex" — a one-for-one swap, so the
        *  store never grows and never empties. */

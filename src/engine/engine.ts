@@ -135,7 +135,7 @@ import type {
 } from "./state.ts";
 import { equipmentBarred, preventionBarred, HAND_STRIKE, TITLE_VOTES, resolvePerSeat } from "./state.ts";
 import { cardSpecs } from "../cards/effects/cards.ts";
-import { tagSharedLevels } from "../cards/effects/compile.ts";
+import { tagSharedLevels, withInscriptionUse } from "../cards/effects/compile.ts";
 import {
   canAct,
   isInfernal,
@@ -11271,6 +11271,7 @@ export class VtesEngine implements EngineOps {
     if (!top || top.kind !== "cardPlay" || !top.asAction || !top.minion) return;
     const m = findMinion(this.state, top.minion);
     if (!m) return;
+    if (top.params["free"] === "1") return;
     const price = this.priceOf(this.handler(top.card.name), top.mode, top.params["variant"], m);
     const blood = Math.min(m.blood, price.blood + Number(top.params["xBlood"] ?? "0"));
     if (blood > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: blood });
@@ -12093,6 +12094,7 @@ export class VtesEngine implements EngineOps {
     /** Whose pile to take it from, when that is not the holder's
      *  controller — "from your PREY's ash heap" (Erciyes). */
     fromSeat?: SeatId;
+    payer?: MinionId;
   }): void {
     const seatId = this.controllerOfEntry(args.holder) ?? this.state.seats[0]!.id;
     const fromSeatId = args.fromSeat ?? seatId;
@@ -12105,6 +12107,17 @@ export class VtesEngine implements EngineOps {
           : seat.library;
     const card = args.cardId ? pile.find((c) => c.id === args.cardId) : pile[0];
     if (!card) return; // an empty library is simply nothing to move
+    // "…this acting vampire pays the cost of that card" (Inscription):
+    // the printed cost, at the moment the card is put on the holder.
+    if (args.payer) {
+      const h = this.registry[card.name];
+      const payer = findMinion(this.state, args.payer);
+      if (h && payer) {
+        const blood = Math.min(payer.blood, h.bloodCost);
+        if (blood > 0) this.emit({ type: "BloodBurned", minion: payer.id, amount: blood });
+        if ((h.poolCost ?? 0) > 0) this.emit({ type: "PoolBurned", seat: seatId, amount: h.poolCost! });
+      }
+    }
     this.emit({
       type: "CardStored",
       seat: seatId,
@@ -14460,13 +14473,14 @@ export class VtesEngine implements EngineOps {
         // The live cost, not the printed one — an action card's cost is
         // paid HERE, so a modifier in force now is the one that applies.
         const variant = af.card.params["variant"];
-        const price = this.priceOf(
+        const free = af.card.params["free"] === "1";
+        const price = free ? { blood: 0, pool: 0 } : this.priceOf(
           handler,
           af.card.mode,
           variant,
           findMinion(this.state, af.acting),
         );
-        this.consumeOncePlayCostMods(handler, af.card.mode, variant);
+        if (!free) this.consumeOncePlayCostMods(handler, af.card.mode, variant);
         // "Cost: X blood" on an ACTION card (Bloodlust) — X rides in the
         // option like Kindred Coercion's, but is paid here, on success,
         // rather than as the card is played.
@@ -16232,8 +16246,16 @@ export class VtesEngine implements EngineOps {
         const handler = this.registry[c.name];
         if (!handler) continue;
         if (barred.includes(c.name)) continue;
-        for (const opt of handler.options(c, ctx)) {
-          if (opt.kind !== "playCard") continue;
+        // Inscription: the holder lends ITS level of Blood Sorcery, and the
+        // card is used free (paid when it was put on). docs/inscription-design.md §3
+        const lent = sp.inscription ? entry.statics.inscriptionLevel : undefined;
+        if (sp.inscription && lent === undefined) continue;
+        const offered = lent !== undefined
+          ? withInscriptionUse(lent, () => handler.options(c, ctx))
+          : handler.options(c, ctx);
+        for (const raw of offered) {
+          if (raw.kind !== "playCard") continue;
+          const opt = lent !== undefined ? { ...raw, params: { ...raw.params, free: "1" } } : raw;
           if (sp.bearerOnly && opt.minion !== owner.minion) continue;
           if (sp.keyword !== undefined && !handler.cardKeywords?.().includes(sp.keyword)) continue;
           if (this.bannedInCombat(opt.minion, c.name)) continue;
@@ -19334,6 +19356,12 @@ export class VtesEngine implements EngineOps {
     if (store?.card && this.registry[store.card.name]?.storePlay?.burnWhenEmpty) {
       if ((store.stored ?? []).length === 0) this.burnPermanent(store.card.id);
     }
+    // Inscription: "burn this equipment to use" the card. The card put on it
+    // is not considered played normally [ANK 20180627-1], so the vampire's
+    // own once-per-unlock record below is not written for it.
+    if (store?.card && this.registry[store.card.name]?.storePlay?.inscription) {
+      this.burnPermanent(store.card.id);
+    }
     // Non-action cards pay their cost when played, win or lose; action
     // cards defer cost to resolution (p. 27) and the once-per-turn record
     // to announcement (a canceled action card is replayable, p. 16).
@@ -19343,7 +19371,7 @@ export class VtesEngine implements EngineOps {
     // findMinion is total and answers null for a seat id, so a card that
     // targets a seat prices exactly as it always did (design §2).
     const targetMinion = findMinion(this.state, option.params["target"] ?? "")?.id ?? null;
-    const price = asAction
+    const price = asAction || option.params["free"] === "1"
       ? { blood: 0, pool: 0 }
       : this.priceOf(
           handler,
@@ -19440,7 +19468,7 @@ export class VtesEngine implements EngineOps {
     if (scope?.kind === "referendum" && option.minion) {
       (scope.played ??= []).push({ minion: option.minion, card: card.name });
     }
-    if (!asAction && option.minion) {
+    if (!asAction && option.minion && option.params["free"] !== "1") {
       getMinion(this.state, option.minion).playedSinceUnlock.push(card.name);
     }
     const afForDraw = this.action();

@@ -490,7 +490,30 @@ export function controllerMeetsRequirements(
  * of them learning a new rule and the other ten not is exactly how
  * `modifyVotes`/`restrictVotes` drifted (docs/ledger-closeout.md §2).
  */
+/**
+ * Inscription: while the engine asks a STORED card what it offers, the
+ * bearer is treated as having the Blood Sorcery the holder lends at the
+ * holder's level — and only that ability: a mode of any other level, or one
+ * that does not print Blood Sorcery, is not offered. Every other requirement
+ * (clan, title, the other half of a two-discipline mode) still applies
+ * [ANK 20230822, LSJ 20031116]. A scoped flag rather than a parameter,
+ * because the one question is asked inside every card type's enumerator.
+ * docs/inscription-design.md §3
+ */
+let inscriptionUse: { level: "basic" | "superior" } | null = null;
+export function withInscriptionUse<T>(level: "basic" | "superior", fn: () => T): T {
+  const prior = inscriptionUse;
+  inscriptionUse = { level };
+  try { return fn(); } finally { inscriptionUse = prior; }
+}
+function modeNamesDiscipline(mode: CardMode, d: string): boolean {
+  if (mode.discipline === null) return false;
+  if (typeof mode.discipline === "object" && !Array.isArray(mode.discipline)) return mode.discipline.all.includes(d);
+  return (Array.isArray(mode.discipline) ? mode.discipline : [mode.discipline]).includes(d);
+}
+
 function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
+  if (inscriptionUse && (mode.level !== inscriptionUse.level || !modeNamesDiscipline(mode, "tha"))) return false;
   if (
     m.attached.some((p) => (p.statics.cannotPlayCardNames ?? []).includes(spec.name))
   ) {
@@ -537,6 +560,7 @@ function disciplineOk(m: MinionState, mode: CardMode): boolean {
     // Flight is an unleveled trait, represented in mode requirements by
     // the "flight" code; it can be printed or granted by a card in play.
     if (d === "flight") return hasFlight(m);
+    if (inscriptionUse && d === "tha") return true;
     const lvl = disciplinesOf(m)[d];
     if (!lvl) return false;
     return mode.level === "basic" || lvl === "superior";
@@ -12022,6 +12046,17 @@ function makeMasterOption(
 
 /** Equipment: played as an equip action (undirected, +1 stealth, p. 20);
  *  attaches to the acting minion on success, burned if blocked. */
+/** The vampire who put an equipment in play (else its bearer). */
+function inscriptionPayer(state: GameState, holderId: CardInstanceId): MinionState | null {
+  for (const seat of state.seats) {
+    for (const m of seat.minions) {
+      const p = m.attached.find((x) => x.card.id === holderId);
+      if (p) return (p.playedBy ? findMinion(state, p.playedBy) : null) ?? m;
+    }
+  }
+  return null;
+}
+
 function compileEquipment(spec: CardSpec): CardHandler {
   const handler: CardHandler = {
     name: spec.name,
@@ -16426,6 +16461,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         ...(st.playableFrom.bearer === true ? { bearerOnly: true } : {}),
         ...(st.playableFrom.clan !== undefined ? { clan: st.playableFrom.clan } : {}),
         ...(st.burnWhenEmpty === true ? { burnWhenEmpty: true } : {}),
+        ...(st.playableFrom.inscription === true ? { inscription: true } : {}),
       };
     }
     // The store's search and its draw redirect are two ChoiceFrames on
@@ -16521,6 +16557,11 @@ export function compileSpec(printed: CardSpec): CardHandler {
             if (fill.requires !== undefined && !requiresDiscipline(registry, c, fill.requires)) {
               continue;
             }
+            if (fill.paysCost) {
+              const payer = inscriptionPayer(state, frame.cardId);
+              const h = registry[c.name];
+              if (!payer || !h || h.bloodCost > payer.blood || (h.poolCost ?? 0) > seat.pool) continue;
+            }
             out.push({
               id: `choice:${spec.name}:${frame.cardId}:fillStore:${zone}:${c.id}`,
               kind: "answerChoice" as const,
@@ -16555,6 +16596,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
             from: (choice.params["zone"] ?? "hand") as "hand" | "library" | "ashHeap",
             cardId: pick,
             faceUp: st.faceUp,
+            ...(fill.paysCost ? (() => {
+              const payer = inscriptionPayer(ops.state, frame.cardId);
+              return payer ? { payer: payer.id } : {};
+            })() : {}),
           });
           const rest = left === "all" ? "all" : left - 1;
           if (rest === "all" || rest > 0) {

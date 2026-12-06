@@ -23740,13 +23740,20 @@ export const cardSpecs: CardSpec[] = [
     name: "Inscription",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Inscription"],
+      store: {
+        faceUp: true,
+        fillOnEntry: { from: "hand", count: 1, requires: "tha", mandatory: true, paysCost: true },
+        playableFrom: { bearer: true, inscription: true },
+      },
+    },
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "tha",
-        effects: [{ kind: "putInPlayEquipment", tags: ["Inscription"] }]
-      },
+      { level: "basic", discipline: "tha", statics: { inscriptionLevel: "basic" }, effects: [] },
+      { level: "superior", discipline: "tha", statics: { inscriptionLevel: "superior" }, effects: [] },
     ],
   },
   {

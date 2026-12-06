@@ -1155,6 +1155,8 @@ export interface EngineOps {
     faceUp: boolean;
     /** Whose pile, when that is not the holder's controller. */
     fromSeat?: SeatId;
+    /** This minion pays the stored card's printed cost (Inscription). */
+    payer?: MinionId;
   }): void;
   /** Draw the top library card with NO redirect check — for the redirect
    *  choice's own answer, which must not go back through the ordinary
@@ -1994,6 +1996,10 @@ export interface CardHandler {
     /** "Burn this card if it has no cards on it" — checked as the store
      *  shrinks, and playing out of it is a way for it to shrink. */
     burnWhenEmpty?: boolean;
+    /** Inscription: the bearer burns the holder to use the stored card's
+     *  ability at the holder's level, free, ignoring its Blood Sorcery
+     *  requirement. docs/inscription-design.md §3 */
+    inscription?: boolean;
   };
   /** Mode-aware entry payload for retainers/equipment whose printed
    *  versions differ (Raven Spy [ani]/[ANI] life) — the mode chosen at
