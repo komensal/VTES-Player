@@ -20890,15 +20890,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Anesthetic Touch [100066] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Anesthetic Touch [100066]
+    // Only usable at close range.
+    // [aus] Strike: dodge.
+    // [obe] Strike: hand strike. Combat ends immediately after the
+    //   resolution of this strike.
+    // [OBE] As [obe] above, with first strike.
+    // LSJ 20011210-1/-2/-3: still just a hand strike; damage can be
+    // prevented as normal.
     krcgId: 100066,
     name: "Anesthetic Touch",
     cardType: "combat",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAtCloseRange"],
     modes: [
-      { level: "basic", discipline: "obe", effects: [{ kind: "strikeDodge" }, { kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "strikeDodge" }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "strikeDodge" }] },
+      {
+        level: "basic",
+        discipline: "obe",
+        effects: [{ kind: "strikeHandBonus", bonus: 0 }, { kind: "strikeCombatEnds", unlockSelf: false }],
+      },
+      {
+        level: "superior",
+        discipline: "obe",
+        effects: [
+          { kind: "strikeHandBonus", bonus: 0, firstStrike: true },
+          { kind: "strikeCombatEnds", unlockSelf: false },
+        ],
+      },
     ],
   },
   {
