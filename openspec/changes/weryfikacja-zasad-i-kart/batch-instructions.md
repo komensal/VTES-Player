@@ -1,0 +1,97 @@
+# One batch of weryfikacja-zasad-i-kart
+
+You are running ONE batch of the OpenSpec change `weryfikacja-zasad-i-kart`,
+possibly unattended (a /loop iteration or a scheduled task). Do exactly
+one batch, then stop. Do not ask the owner anything — record and move on.
+
+Working folder: `C:\Users\piotr\VTES-Player`. All paths below are
+relative to it. `CH` = `openspec/changes/weryfikacja-zasad-i-kart`.
+
+## 0. Lock — never two batches at once
+
+1. If `CH/.batch-lock` exists and its timestamp is **less than 3 hours
+   old**: another batch is running. **Stop immediately**, change nothing,
+   report "batch already running — skipped".
+2. If it exists and is older than 3 hours: the previous batch died. Note
+   it, delete the lock, continue.
+3. Write `CH/.batch-lock` containing the current ISO time
+   (`date -Iseconds > CH/.batch-lock`).
+4. **Always delete the lock at the end** (step 6), also when the batch
+   fails.
+
+## 1. Clean start
+
+- Run `git status --short`. If there are uncommitted changes (other than
+  the lock), the previous batch did not finish: **finish THAT work first**
+  — read the diff, complete the tests, run step 5's checks, commit — and
+  count that as this batch. Do not start new cards on a dirty tree.
+- Read the last 10 lines of `CH/batch-log.md` to see what was done.
+
+## 2. Pick the batch (5–8 items, ONE mechanic)
+
+- **`CH/tasks.md` is ~800 KB. Never read it whole.** Use grep, e.g.
+  `grep -n "^- \[ \] 3\." CH/tasks.md | head -40`.
+- Order of sections: **3** (library) → **4** (crypt) → **7** (rulings) →
+  **6** (cards outside the pool) → **1** → **5**.
+- Group by MECHANIC, not by list order: take the first unticked item, find
+  others in the same section that share its mechanic (same card type and
+  primitive — weapons, retainers, bleed modifiers, a political action
+  family…), and take 5–8 of them.
+- Skip any item already listed in `CH/hard-cases.md`.
+- Section 6: verify and implement, but **never edit
+  `config/crypt-groups.json` or `config/v5-sets.json`** (widening is the
+  owner's decision). Implementing a library card and flipping it in
+  `config/supported.json` follows the normal card workflow in CLAUDE.md.
+
+## 3. Gather facts cheaply
+
+Send the whole batch to the **`card-checker`** subagent (Haiku) in ONE
+call: card names/ids, and ask for text, rulings, handler location, tests.
+Do not re-run those lookups yourself unless its report is unclear.
+
+## 4. For each item
+
+Compare the official text + rulings with the handler. Evidence is only
+official text, errata, rulings and rulebooks — comments, `archiwum/` and
+passing tests are not evidence.
+
+- **Wrong or missing behaviour** → fix it (CLAUDE.md "Adding a card";
+  build a missing mechanic rather than defer it).
+- **Test gaps** → **add the missing assertions BEFORE ticking**: every
+  printed clause and every ruling that can be exercised needs a positive
+  AND a negative assertion. A gap you only "note" is not done.
+- **Genuinely ambiguous ruling** → ask the **`rules-judge`** subagent
+  (Opus) once. If it cannot settle it, or data is missing, append the item
+  to `CH/hard-cases.md` (id, name, the exact question with the card's
+  sentence, what you checked) and move on. Do not tick it.
+- Tick `- [x]` in `CH/tasks.md` only when fixed + tested + green. Edit
+  only the lines of your batch.
+
+Put new tests in a new file `tests/cards/library-verify-wave-<N>.test.ts`
+(N = next free number) or the existing file for that card.
+
+## 5. Close the batch (all of these, every batch)
+
+1. If any card spec, handler or `supported.json` changed:
+   `npm run cards:registry`, then
+   `node scripts/card-status-by-set.cjs > docs/card-status-by-set.md`.
+2. Bump the version +0.0.1 in `src/version.ts` AND `package.json`
+   (two-digit patch, rolls 0.13.99 → 0.14.00).
+3. `npm run typecheck`, `npm test`, `npx vite build`, `npm run simulate`.
+   All four must be green. If something is red and you cannot fix it in
+   this batch, revert only your batch's broken part (with the file-edit
+   tools, not `git stash`/`git reset`), put those items in
+   `hard-cases.md`, and re-run until green. Never commit a red tree.
+4. Append ONE line to `CH/batch-log.md`:
+   `YYYY-MM-DD HH:MM | vX.Y.ZZ | section | items ticked | fixes | hard-cases added`
+5. `git add -A` (the lock is gitignored) and commit:
+   `verify: <mechanic> — <n> items (vX.Y.ZZ)`. **Never push.**
+
+## 6. Finish
+
+Delete `CH/.batch-lock`. Report in at most 5 lines: what was fixed,
+how many ticked, what went to hard-cases, how many `- [ ]` remain
+(`grep -c "^\s*- \[ \]" CH/tasks.md`). Then stop.
+
+If NO unticked items remain outside `hard-cases.md`, say
+"ALL DONE except hard cases" — that is the signal to end the loop/schedule.

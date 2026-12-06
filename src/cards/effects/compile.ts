@@ -12652,6 +12652,7 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
         // "Strike: 2R damage, ONLY USABLE AT LONG RANGE" (Sniper Rifle) —
         // a gate on options (§3).
         if (w.onlyAtLongRange && cf.range !== "long") return [];
+        if (w.onlyAtCloseRange && cf.range !== "close") return [];
         // A card that has crossed to its victim is no weapon any more.
         if (w.moveToVictim && (cf.range !== "close" || !entry.tags.includes("weapon"))) return [];
         // "Only usable AFTER THE FIRST ROUND of combat" (RPG Launcher) —

@@ -100,6 +100,14 @@ describe("Garrote", () => {
     expect(m.state.seats[1]!.minions.some((x) => x.id === "W")).toBe(false);
     expect(entry(m, name)).toBeUndefined();
   });
+  it("is a close-range strike only", () => {
+    const m = fight(equip(name, strong));
+    expect(abilities(m, name).some((i) => i.endsWith(":strike"))).toBe(true);
+    const cf = m.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat");
+    cf.range = "long";
+    expect(abilities(m, name).some((i) => i.endsWith(":strike"))).toBe(false);
+  });
   it("or let them go to torpor", () => {
     const m = fight(equip(name, strong));
     strikeWith(m, name);

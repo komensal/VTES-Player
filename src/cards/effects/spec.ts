@@ -6445,6 +6445,9 @@ export interface CardSpec {
      *  gate on options, so a close round simply does not list it.
      *  docs/weapon-riders-design.md §3 */
     onlyAtLongRange?: boolean;
+    /** "Strike: …, only usable at close range" (Garrote) — the mirror of
+     *  `onlyAtLongRange`: a close-range-only weapon strike. */
+    onlyAtCloseRange?: boolean;
     /** "…only usable once each COMBAT" (Chainsaw, Sawed-Off Shotgun,
      *  Brass Knuckles, Gas-Powered Chainsaw) or "once each ROUND" (Combat
      *  Shotgun, Mark V).

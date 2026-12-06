@@ -23128,7 +23128,7 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     poolCost: 1,
     permanent: { where: "bearer", statics: {}, tags: ["equipment", "weapon", "melee"] },
-    weapon: { damage: null, handBonus: 0, ranged: false, aggravated: false },
+    weapon: { damage: null, handBonus: 0, ranged: false, aggravated: false, onlyAtCloseRange: true },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },

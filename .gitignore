@@ -24,3 +24,6 @@ extract_pdf.py
 impl_ids.ts
 .roo/
 
+
+# batch lock for unattended verification runs
+.batch-lock
