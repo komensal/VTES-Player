@@ -50,8 +50,9 @@ state that shapes the approach:
   exists (stage 0b).
 - Find out cheaply whether an LLM is worth building on, using a model probe
   on puzzles (stage 1). **This is a go/no-go gate for stage 3.**
-- Give bots a plan that persists across decisions (intent + tactician), plus
-  deck knowledge (playbook) (stages 2–3).
+- Give bots a plan at three levels: deck knowledge (playbook), a memory of
+  this game (table read) and a plan for this round (intent + tactician)
+  (stages 2–3).
 - Keep every stage measurable against a control.
 
 **The "second league" exam (acceptance yardstick for stage 3):**
@@ -74,6 +75,8 @@ exists. Setting them earlier would be guessing.
   The intent seam is built so stage 4 plugs in as one more strategist.
 - No bot on the published static site. LLM kinds are dev-server only.
 - No deeper opponent modelling or determinization of opponents' hands.
+- No knowledge of opponents' real deck lists. Precon recognition (D14) uses
+  public cards plus published precon lists only, and is off by default.
 
 ## Decisions
 
@@ -174,19 +177,26 @@ chat-completions protocol to the configured base URL.
   Browser-side agents get a `transport` function that posts to the
   middleware. Node-side agents get one that calls the client.
 - **Configuration** comes from `.env.local`: `VTES_LLM_BASE_URL`,
-  `VTES_LLM_MODEL`, `VTES_LLM_API_KEY`, `VTES_LLM_RPM`,
+  `VTES_LLM_MODEL` (the default model), `VTES_LLM_API_KEY`, `VTES_LLM_RPM`,
   `VTES_LLM_TIMEOUT_MS`. **There is no `VITE_` prefix, so Vite never
   exposes these to the client bundle.** `.env.local` is added to
-  `.gitignore`. Settings may override the model name only, validated against
-  the existing model-name regex.
+  `.gitignore`.
+- **A model per role.** Every request names its role, `strategist` or
+  `playbook`. `VTES_LLM_MODEL_STRATEGIST` and `VTES_LLM_MODEL_PLAYBOOK` are
+  optional, and a role without one uses `VTES_LLM_MODEL`. Settings may
+  override the model name per role only, validated against the existing
+  model-name regex. The intended split is a strong, slow model for playbooks
+  (drafted once per deck) and a model balancing quality and latency for the
+  strategist (1–3 calls per round per bot).
 - **Structured output.** The client sends `response_format` with a JSON
   schema. If the provider rejects that parameter with HTTP 400, the client
   remembers this per `(baseURL, model)` and falls back to a "JSON only"
   instruction plus local validation and retry. Reasoning output
   (`reasoning_content`, `<think>…</think>`) is stripped before parsing.
-- **Pacing.** A client-side token bucket runs at `VTES_LLM_RPM` (default 30,
-  under the free NVIDIA tier's ~40). A 429 is honoured via `Retry-After`,
-  inside the timeout.
+- **Pacing.** A client-side token bucket per `(baseURL, model)` runs at
+  `VTES_LLM_RPM` (default 30, under the free NVIDIA tier's ~40 per model),
+  so two role models get two independent budgets. A 429 is honoured via
+  `Retry-After`, inside the timeout.
 - The existing Ollama bot stays on its current bridge in this change, gaining
   only the safety wrapper. Ollama `/v1` is reachable through the new client
   as just another base URL.
@@ -194,6 +204,11 @@ chat-completions protocol to the configured base URL.
 *Alternative:* a dedicated NVIDIA client. This was rejected because the same
 code then covers OpenRouter, Groq, LM Studio and Ollama, and model names
 churn.
+
+*Alternative:* a separate provider and key per role (for example the
+playbook model through a paid API). Deferred: one key is simpler for the
+owner to set up, and per-role providers can be added later without changing
+the roles.
 
 ### D8. Intent is one TS definition with two outputs
 
@@ -249,7 +264,8 @@ measurement. It is exactly what the current Ollama bot does.
 
 1. If this is the first own-turn decision, or a trigger is set, build the
    planning request.
-2. Await the provider, bounded by the per-round cap and timeout.
+2. Await the strategist role's model through the provider client, bounded
+   by the per-round cap and timeout.
 3. Validate the intent, adopt it, log its reason.
 4. Delegate to `IntentTactician`.
 
@@ -262,7 +278,8 @@ synchronous batch runner still works.
 - **The public-event summary is built from view diffs, not from the engine
   log.** The log narrates hidden draws, as `logs/*.log` shows.
 - **Planning input:** view, own `deckList`, playbook, visible card texts
-  (`loadCatalog`), and the summary.
+  (`loadCatalog`), the summary, the previous table read (D13) and, when the
+  setting is on, suspected precon lists (D14).
 - **The adopted intent JSON** goes into the log as a comment line, so a run
   can be re-analysed without the LLM.
 - **Prefetch** (planning during the predator's turn) is a later option and
@@ -271,7 +288,8 @@ synchronous batch runner still works.
 ### D12. Playbooks
 
 `src/ai/playbook.ts` holds the shape and validator. Generation goes through
-the D7 client with a larger context: the full deck list and card texts.
+the D7 client with the playbook role's model and a larger context: the full
+deck list and card texts.
 
 The key is a deterministic content hash: sorted crypt ids plus library names
 with counts.
@@ -285,6 +303,81 @@ An outdated playbook is one whose hash differs from its deck's. The UI offers
 keep, edit or regenerate, and regenerating over an edited playbook needs
 confirmation. The playbook's default posture supersedes `deckPlaystyle` when
 present.
+
+### D13. The table read is the strategist's game memory
+
+The three layers, from slowest to fastest:
+
+```
+ PLAYBOOK   per deck    made before any game   "how this deck plays"
+ TABLE READ per game    first plan, then each  "who is who at THIS table,
+                        plan                    and my plan for this game"
+ INTENT     per round   each plan              "what I do this round"
+```
+
+- `src/ai/table-read.ts` holds the shape (per-opponent archetype, threat,
+  revealed key cards, note; own game plan) and its validator, built the same
+  way as the intent (D8): one definition, one JSON schema, one validator.
+- **One request, two outputs.** The planning answer schema is
+  `{ intent, tableRead }`, so the memory costs no extra LLM call.
+- The previous table read is part of every planning input. The input's
+  public-event summary (built from view diffs, D11) carries what is new since
+  then: reveals, plays, ash heaps.
+- The table read is per game and not stored in saves. After a load, the next
+  plan starts fresh from the public state, which a person reloading the game
+  could also see. It is logged as a comment line, like the intent.
+
+*Alternative:* a separate "table read" LLM call on every reveal. Rejected:
+more calls for information that matters only at the next plan.
+
+### D14. Precon recognition is a public-information matcher
+
+- Setting `botsRecognisePrecons`, **off by default**. Turning it on extends
+  the owner's 2026-09-06 information ruling with *product knowledge*: what a
+  seasoned player knows about the published V5 precons.
+- The matcher sees, per opponent seat, only public card names: face-up
+  minions, cards in play, and the ash heap.
+- It compares them with every bundled precon list (the same source as
+  `preconDeck()` in `src/ui/deckimport.ts`, moved behind a pure function the
+  AI can import) and respects copy counts.
+- It requires **exactly one** fitting precon and a minimum number of distinct
+  revealed cards. The threshold is a constant tuned in tests.
+- A contradicting public card drops the suspicion for the rest of the game.
+- The real `deckList` is never an input. `redactFor` already strips it, and
+  the matcher takes the redacted state only, so the boundary holds by
+  construction. The boundary test (task 7.6) adds a positive control that
+  leaks a real list.
+
+*Alternative:* give bots the opponents' real lists in local play, because the
+owner knows the bots' decks anyway. Rejected: it breaks the ruling and lets
+bots "read" a custom deck no human could.
+
+### D15. Auto-draft before the first turn
+
+At game start, before the first turn, every strategist seat whose deck has
+no playbook gets a draft (D12) with the playbook role's model, stored as
+`reviewed: false` and listed in a notice. A failure or timeout starts the
+game without a playbook for that seat. An outdated playbook is used as is,
+with a notice, and never redrafted automatically, because the owner's edits
+outrank a fresh draft.
+
+### D16. Post-game playbook review
+
+- The input is a seat-perspective game transcript built from the dev-server
+  log (D3 parser plus replay). At each of that seat's decisions it records
+  `redactFor(state, seat)`-derived facts, its own cards, and the public
+  events, plus the final outcome.
+- The output is a list of amendments: `{ field, change, reason }`, validated
+  against the playbook shape. Card names outside the deck are dropped.
+- The UI lists the amendments with accept and reject per item. Accepted
+  amendments set `reviewed: true` and count as owner edits.
+- Triggered on request after a game with a strategist seat, not
+  automatically. It runs once per game, at the owner's choice, with the
+  playbook role's model.
+
+*Alternative:* apply amendments automatically. Rejected: one game is a tiny
+sample, and an unattended learner can drift. The owner's approval is the
+regulariser.
 
 ## Risks / Trade-offs
 
@@ -317,6 +410,17 @@ present.
 - **[The owner is new to terminals]** → `.env.local` setup is documented
   step by step, and the settings screen shows "provider configured: yes/no"
   and runs the connection test.
+- **[A precon suspicion is wrong]**, for example a modified precon → the
+  suspicion needs a unique fit and is dropped at the first contradicting
+  card. A human makes the same mistake, which fits "like people".
+- **[The table read drifts or hallucinates]** → it is rebuilt from public
+  facts at every plan, invalid fields are dropped, and references are checked
+  against the view (D8).
+- **[Auto-draft delays the game start]** → it happens once per deck, the
+  timeout falls back to no playbook, and precons are drafted in advance
+  (task 6.8).
+- **[Post-game amendments overfit one game]** → each amendment carries a
+  reason and needs the owner's approval, and nothing applies automatically.
 
 ## Migration Plan
 
@@ -327,6 +431,8 @@ present.
   wrapper.
 - New bot kinds are opt-in. The only default-behaviour change is the safety
   layer, which removes self-harm and nothing else.
+- Precon recognition ships off, and the table read is not stored in saves,
+  so neither changes an existing save.
 - `docs/ollama-bots.md` "no cloud request" sentence → opt-in rule (owner
   decision on record in this change).
 - Rollback: unselect the strategist. Removing `.env.local` disables every
@@ -338,7 +444,11 @@ present.
   Tune after stage 3's first runs.
 - Default token-bucket RPM per provider. It depends on the limit the owner's
   account actually shows.
-- Which models to probe first. Decided by what the owner's provider lists at
-  probe time.
+- Which model wins each role. Starting candidates: Kimi K3.1 Pro for the
+  playbook role; Nemotron 3.5 Super VL and Kimi K3.1 Pro for the strategist
+  role. Free API access to Kimi K3.1 Pro through NVIDIA is reported but
+  unconfirmed. The probe decides per role, and the owner confirms.
 - Whether to enable planning prefetch during the predator's turn (built
   later, if at all).
+- The minimum number of distinct revealed cards before a precon can be
+  suspected. Set from test games, without changing the matcher.

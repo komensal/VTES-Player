@@ -59,9 +59,11 @@ need no LLM at all.
     automatically from detector hits, run against any agent.
 - **Stage 1 — an LLM provider bridge.** One local dev-server bridge to any
   OpenAI-compatible endpoint (NVIDIA NIM, OpenRouter, Groq, Ollama `/v1`,
-  LM Studio). The API key is read server-side from `.env.local` and never
-  reaches the browser, a save, a log or git. A CLI tests candidate models
-  directly on the puzzles before anything else is built on them.
+  LM Studio), with a separately configurable model per LLM role
+  (strategist, playbook) falling back to one default model. The API key is
+  read server-side from `.env.local` and never reaches the browser, a save,
+  a log or git. A CLI compares candidate models for each role (the
+  strategist on the puzzles) before anything else is built on them.
   **BREAKING (owner decision):** `docs/ollama-bots.md` currently promises that
   the application sends no request to a cloud LLM. This change makes cloud
   providers an explicit, opt-in choice.
@@ -83,6 +85,20 @@ need no LLM at all.
   - A **deck playbook** (archetype, crypt priority, key cards and combos,
     cards to hold, threats) is generated once per deck by the LLM, stored as
     JSON and editable by the owner. Both strategist and tactician read it.
+    When a strategist seat sits down with a deck that has no playbook, a
+    draft is made before the first turn.
+  - A **table read**, the strategist's memory of this game, is updated at
+    every plan from public information only. It holds notes on each opponent
+    (inferred archetype, threat, revealed key cards) and its own plan for the
+    game.
+  - **Precon recognition** is an opt-in setting, off by default. When an
+    opponent's public cards fit exactly one published precon, the strategist
+    gets that list as a labelled guess, never the opponent's real list.
+    **Owner decision:** this extends the 2026-09-06 information ruling with
+    product knowledge.
+  - **Playbook review after a game:** on request, the model reads the game
+    from its own seat's perspective and proposes playbook amendments, which
+    the owner accepts or rejects one by one.
   - The reason line goes into the game log.
 
 Not in this change: a planner with a learned value network as an offline
@@ -103,15 +119,18 @@ strategist.
   detector-extracted puzzles, a runner for any agent, and stale-puzzle
   handling.
 - `llm-provider-bridge`: a local-only bridge to OpenAI-compatible endpoints,
-  server-side key handling, provider and model settings, timeouts and
-  fallback.
+  server-side key handling, provider and per-role model settings, timeouts
+  and fallback.
 - `bot-turn-intent`: the intent schema, its validation, how the tactician
   applies it under the safety layer, and the "does this change anything"
   gate.
 - `llm-strategist`: when the strategist plans, what it may see, what it
-  returns, logging of its reason, and fallback.
-- `deck-playbook`: the playbook format, its LLM generation, owner editing,
-  storage, and how bots use it.
+  returns (intent and table read), logging of its reason, and fallback.
+- `bot-table-read`: the strategist's per-game memory built from public
+  information, and opt-in precon recognition.
+- `deck-playbook`: the playbook format, its LLM generation (on request and
+  before a game when missing), owner editing, storage, post-game review with
+  owner-approved amendments, and how bots use it.
 
 ### Modified Capabilities
 
@@ -123,11 +142,15 @@ None. `openspec/specs/` holds no capability yet.
   - `heuristic.ts`, `ml-agent.ts`, `ollama-agent.ts` and `trainer.ts` are
     modified to use the shared safety layer and to bound the tuner.
   - New modules: the safety layer, the detectors, puzzles, intent, the
-    strategist and the playbook.
+    strategist, the table read (with the precon matcher) and the playbook.
 - **Dev server:** `scripts/ollama-bridge.ts` grows into a general LLM bridge
   in `vite.config.ts`. `.env.local` is added to `.gitignore`.
-- **UI (`src/ui/`):** a new bot kind in `botagent.ts` and the settings;
-  bot-kind lines in the game log header; a playbook view and editor.
+- **UI (`src/ui/`):**
+  - a new bot kind in `botagent.ts` and the settings, plus a "bots recognise
+    precons" setting;
+  - bot-kind lines in the game log header;
+  - a playbook view and editor, with a post-game review screen that accepts
+    or rejects amendments one by one.
 - **Scripts and npm commands:** a blunder report (mass games or one log),
   a puzzle runner, and an LLM model probe.
 - **Tests:** `tests/ai/` gains safety, detector, puzzle, intent and

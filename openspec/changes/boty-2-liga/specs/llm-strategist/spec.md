@@ -25,11 +25,12 @@ log notice.
 
 ### Requirement: The strategist plans at the start of its turn
 The strategist SHALL produce an intent at the first decision of its own turn
-and adopt it for the round.
+and adopt it for the round. The same planning answer SHALL carry the
+updated table read.
 
 #### Scenario: A turn begins
 - **WHEN** the strategist's turn starts
-- **THEN** one planning request is made, and the resulting intent governs the round
+- **THEN** one planning request is made, and its answer gives both the round intent and the updated table read
 
 ### Requirement: The strategist re-plans on table-changing events
 The strategist SHALL re-plan, at its next decision, after any of these:
@@ -62,9 +63,13 @@ The strategist's planning input SHALL contain only:
 - its own deck composition, not its order;
 - its own playbook;
 - the printed text of cards visible to that seat;
-- a summary of public events since its last plan.
+- a summary of public events since its last plan;
+- its table read from the previous plan;
+- when precon recognition is on, the published list of a suspected precon,
+  labelled as a guess.
 
-It MUST NOT contain any card hidden from that seat.
+It MUST NOT contain any card hidden from that seat, except as part of a
+suspected precon's published list.
 
 #### Scenario: Another seat's hand
 - **WHEN** a planning request is built while other seats hold cards

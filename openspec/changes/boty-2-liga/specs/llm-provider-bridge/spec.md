@@ -36,6 +36,21 @@ need no key SHALL also be accepted.
 - **WHEN** the base URL points at a local server and no key is configured
 - **THEN** requests are sent without an authorization header
 
+### Requirement: Each LLM role has its own model
+The configuration SHALL name one default model and SHALL allow a separate
+model for each LLM role: `strategist` (round planning) and `playbook` (deck
+drafting). Every request SHALL name its role and use that role's model, or
+the default model when the role has none.
+
+#### Scenario: Different models per role
+- **GIVEN** the playbook role is set to model P and the strategist role to model S
+- **WHEN** a playbook is drafted and a strategist plans a round
+- **THEN** the drafting request goes to P and the planning request goes to S
+
+#### Scenario: A role without its own model
+- **WHEN** the strategist role has no model of its own
+- **THEN** planning requests use the default model
+
 ### Requirement: The API key never leaves the server side
 The API key SHALL be read only by the dev server from a local environment
 file excluded from version control. It MUST NOT be sent to the browser,
@@ -84,16 +99,21 @@ block the game indefinitely.
 
 ### Requirement: Connection test from the settings
 The settings SHALL offer a connection test that reports whether the
-configured endpoint answers and whether the configured model is available,
-without revealing the key.
+configured endpoint answers and, for each LLM role, whether that role's model
+is available, without revealing the key.
 
 #### Scenario: A wrong model name
-- **WHEN** the owner tests a configuration whose model does not exist at the provider
-- **THEN** the test reports the model as unavailable
+- **WHEN** the owner tests a configuration whose default model does not exist at the provider
+- **THEN** the test reports that model as unavailable
+
+#### Scenario: One role's model is unavailable
+- **GIVEN** the playbook role's model does not exist at the provider and the strategist role's model does
+- **WHEN** the owner runs the connection test
+- **THEN** the test reports the playbook model as unavailable and the strategist model as available
 
 ### Requirement: Usage is visible
 The bridge SHALL count requests, failures, retries and latency per bot kind,
-plus token counts when the provider reports them. Bot comparisons and puzzle
+LLM role and model, plus token counts when the provider reports them. Bot comparisons and puzzle
 runs SHALL show these counts.
 
 #### Scenario: A puzzle run with an LLM
@@ -101,10 +121,16 @@ runs SHALL show these counts.
 - **THEN** its report shows the number of requests, failures and the mean latency
 
 ### Requirement: Model probe command
-A command SHALL run one or more configured models on the puzzle set. It SHALL
-report per model the pass rate per category, the failure rate and the mean
-latency, so models can be compared before any bot is built on them.
+A command SHALL compare candidate models for one LLM role at a time and name
+a recommended model for that role; the owner confirms the choice. For the
+strategist role it SHALL score the puzzle set: pass rate per category,
+failure rate and mean latency. For the playbook role it SHALL draft playbooks
+for reference precons: schema-valid rate, dropped card names, drafting time.
 
-#### Scenario: Comparing two models
-- **WHEN** the probe runs two configured models on the same puzzles
-- **THEN** it prints one row per model with pass rates, failures and latency
+#### Scenario: Comparing two models for the strategist role
+- **WHEN** the probe runs two models for the strategist role on the same puzzles
+- **THEN** it prints one row per model with pass rates, failures and latency, and names the recommended model
+
+#### Scenario: Comparing models for the playbook role
+- **WHEN** the probe runs two models for the playbook role on the same reference precons
+- **THEN** it prints one row per model with the schema-valid rate, dropped names and drafting time, and names the recommended model

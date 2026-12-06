@@ -44,12 +44,64 @@ keep it, edit it or regenerate it.
 
 ### Requirement: The LLM drafts a playbook on request
 On the owner's request, a playbook SHALL be drafted for a chosen deck (a
-bundled precon or a saved deck). The model SHALL receive the full deck list
-and the printed text of its cards, with no other seat's information.
+bundled precon or a saved deck) by the playbook role's model. That model
+SHALL receive the full deck list and the printed text of its cards, with no
+other seat's information.
 
 #### Scenario: Drafting for a precon
 - **WHEN** the owner asks for a playbook for a bundled precon with a provider configured
 - **THEN** a playbook is drafted, validated and shown for review
+
+### Requirement: A strategist seat without a playbook gets a draft before the game
+When a game starts with a strategist seat whose deck has no playbook, a draft
+SHALL be made before the first turn and used in that game. It SHALL be stored
+marked as unreviewed, with a notice to the owner. If drafting fails, the game
+SHALL start without a playbook and with a notice.
+
+#### Scenario: A new deck at the table
+- **WHEN** the owner starts a game with a strategist seat on a deck that has no playbook
+- **THEN** a playbook is drafted before the first turn, used for that seat, and listed as unreviewed
+
+#### Scenario: Drafting fails
+- **WHEN** the draft request times out before the game starts
+- **THEN** the game starts with that seat playing without a playbook, and the log says why
+
+### Requirement: An outdated playbook is never replaced automatically
+When a strategist seat's deck has an outdated playbook, the game SHALL use it
+as it is and notify the owner. It SHALL NOT draft a replacement on its own.
+
+#### Scenario: A deck edited since its playbook
+- **WHEN** a game starts with a strategist seat whose deck changed after its playbook was made
+- **THEN** the existing playbook is used, the owner is notified that it is outdated, and no new draft is made
+
+### Requirement: A finished game can be reviewed to improve the playbook
+After a game in which a strategist played a deck, the owner SHALL be able to
+request a playbook review. The playbook role's model SHALL receive the game
+from that seat's perspective (its views, its own cards, public events, the
+outcome) and the playbook, and SHALL return proposed amendments, each with a
+reason.
+
+#### Scenario: Reviewing after a loss
+- **WHEN** the owner requests a review after a game in which the strategist was ousted early
+- **THEN** a list of proposed amendments to that deck's playbook is shown, each with its reason
+
+### Requirement: Amendments apply only with the owner's approval
+Each proposed amendment SHALL be accepted or rejected by the owner one by one.
+An accepted amendment SHALL update the playbook and count as an owner edit. A
+rejected one SHALL leave the playbook unchanged.
+
+#### Scenario: Accepting one of two amendments
+- **WHEN** the owner accepts the first proposed amendment and rejects the second
+- **THEN** only the first is applied, and the playbook counts as edited by the owner
+
+### Requirement: A review sees only its seat's perspective
+A playbook review SHALL NOT contain any card that was hidden from the
+reviewed seat during the game.
+
+#### Scenario: Opponents' hands after the game
+- **WHEN** a review request is built for a finished game
+- **THEN** it contains no card from other seats' hands, libraries or face-down crypts
+- **AND** a boundary test with a positive control checks review requests
 
 ### Requirement: The owner's edits are never overwritten silently
 The owner SHALL be able to view and edit any playbook. An edited playbook
