@@ -4865,6 +4865,10 @@ export interface CombatFrame {
   /** Basilisk's Touch [myt]: armed for `round`; `done` once it has fired. */
   /** Bestial Vengeance: the chosen retainer deals `damage` every round. */
   retainerBlows?: { minion: MinionId; retainer: CardInstanceId; damage: number }[];
+  /** Bestial Vengeance: retainers that were ready when this round's strikes
+   *  began — a retainer the opposing strike burns still delivers its blow
+   *  [LSJ 20090616]. Taken before any strike resolves, spent at the round's tail. */
+  blowsReady?: CardInstanceId[];
   basilisk?: { minion: MinionId; burnBlood: number; round: number; done: boolean }[];
   /** Blood of Acid: `minion` reflects the strike damage it takes during
    *  `round` back at the opposing minion (`aggravated` at [VIC]). */

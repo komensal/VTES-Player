@@ -7912,6 +7912,16 @@ export class VtesEngine implements EngineOps {
       }
     }
     cf.strikePhaseId += 1;
+    // Bestial Vengeance: "if the retainer is ready" is judged when strikes
+    // begin, so a strike that burns the retainer cannot undo the blow
+    // [LSJ 20090616]. (A first-strike round enters here twice; only the
+    // first call is taken.)
+    if (cf.strikeRound === "normal" && phase !== "second" && cf.retainerBlows?.length) {
+      cf.blowsReady = cf.retainerBlows
+        .filter((b) => findMinion(this.state, b.minion)?.attached
+          .some((p) => p.card.id === b.retainer && p.tags.includes("retainer") && !p.silenced))
+        .map((b) => b.retainer);
+    }
     const resolves = (side: "acting" | "opposing"): boolean =>
       phase === "both" ||
       (phase === "first" ? side !== cf.pendingSecondStrike : side === cf.pendingSecondStrike);
@@ -8837,9 +8847,11 @@ export class VtesEngine implements EngineOps {
         const foeId = b.minion === cf.acting ? cf.opposing : b.minion === cf.opposing ? cf.acting : null;
         if (!bearer || !foeId || !findMinion(this.state, foeId)) continue;
         const rt = bearer.attached.find((p) => p.card.id === b.retainer && p.tags.includes("retainer"));
-        if (!rt || rt.silenced) continue;
+        const wasReady = cf.blowsReady?.includes(b.retainer) ?? (!!rt && !rt.silenced);
+        if (!wasReady) continue;
         this.pushPendingDamage(cf, { minion: foeId, amount: b.damage, source: null, aggravated: false, fromRetainer: true });
       }
+      delete cf.blowsReady;
       // "…takes 1R environmental damage each round during normal strike
       // resolution" (Carrion Crows) — the same sentence, from a combat
       // card rather than a retainer, so the same moment.

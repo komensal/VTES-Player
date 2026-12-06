@@ -72,10 +72,10 @@ Decision: —
 
 ## Decided — do next
 
-### 3.138 / 3.153 / 3.189 / 3.190 | Basilisk's Touch, Bestial Vengeance, Bliss, Blissful Agony — ticked with known gaps, re-opened
-Question: batch-log says these were ticked although: Basilisk's Touch — "weapon-strike negative not asserted" (v0.13.47); Bestial Vengeance — "long-range and burned-by-strike cases not asserted" (v0.13.48, LSJ 20090610 says it works at long range); Bliss / Blissful Agony — "both-play-it ordering approximated (acting first)" (v0.13.50). Add the missing positive+negative assertions; for the ordering, ask `rules-judge` once (impulse order when both combatants play it) and implement the verdict — if it cannot settle it, move only that part to "Waiting for a decision" with the card's sentence.
-Checked: owner re-opened them (2026-12-06), tasks.md lines un-ticked.
-Decision: do it — no owner decision needed (finishing tests; one sequencing question for rules-judge)
+### 3.189 / 3.190 | Bliss, Blissful Agony — both-play-it choice (rules-judge verdict: build)
+Question: PIB 20120225 / LSJ 20011215: "If both vampires play it, the acting Methuselah decides which resolves first. The other is lost." The engine (engine.ts ~8029, `combatEndsFollowups`) always lets the acting side's play win. rules-judge (v0.13.56): not equivalent — the two plays queue different combats (B vs the acting side's chosen X, or A vs the opposing side's chosen Y). Build: check each followup on its own (undodged, foe and chosen ready, no combat pending); if BOTH are valid, the acting-minion's controller gets a choice `choice:Blissful Agony:<cardId>:resolve:acting|opposing` (a choice frame in the strike-resolution step); the chosen one queues, the other is lost; if only one is valid, no choice. Tests: both answers + a dodged-side case with no choice.
+Checked: Bestial Vengeance / Basilisk's Touch parts done in v0.13.56 (wave-161); Bliss/Blissful Agony tests otherwise in wave-157.
+Decision: do it — no owner decision needed (needs a choice frame inside strike resolution; big)
 
 ### 3.5 / 3.29 / 3.40 / 3.180 / 3.183 | Abandoning the Flesh, Aid from Bats, Alpha Glint, Blessed Blade, Blessing of Durga Syn — left unticked by combat batches B–F
 Question: batches v0.13.41–v0.13.49 skipped these without filing them: Abandoning the Flesh — torpor clause / Soul Gem / per-seat untested; Aid from Bats — Hidden Lurker ruling (TOM 19960521) unexercised; Alpha Glint — end-of-combat ruling RTR 20001020 not asserted, and "is a superior a strike?"; Blessed Blade — superior not asserted; Blessing of Durga Syn — cost unchecked. Finish each (assertions, fix if wrong). A genuinely ambiguous ruling → `rules-judge` once, then "Waiting for a decision" for that card only.
@@ -83,6 +83,10 @@ Checked: batch-log lines v0.13.41, .42, .46, .49.
 Decision: do it — no owner decision needed (unfinished verification, filed so later batches stop re-examining them)
 
 ## Resolved
+
+### 3.138 / 3.153 | Basilisk's Touch, Bestial Vengeance (v0.13.56)
+Resolved: wave-161 — weapon-strike negative; Bestial Vengeance at long range (LSJ 20090610); engine fix: retainer readiness is snapshotted when strikes begin (`CombatFrame.blowsReady`), so a retainer burned by the foe's strike still delivers its blow (LSJ 20090616).
+
 
 ### 3.205 100205 | Blood of the Cobra (v0.13.55)
 Resolved: rebuilt; [qui] 1R strike, [QUI] arms `strikeAsRanged`, the next strike must be a non-ranged Quietus strike card (Dagon's Call, Scorpion's Touch, Vascular Explosion, Weakness) converted to ranged / non-hand (hand and melee-weapon portion stay close-only, RTR 20010710). docs/blood-of-the-cobra-design.md; wave-160.
