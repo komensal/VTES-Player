@@ -164,3 +164,57 @@ describe("Ambulance (100045) — verify wave 138", () => {
     }
   });
 });
+
+describe("Ambulance (100045) — rulings that survive the continue", () => {
+  it("a reaction played before the block stays in effect after continuing [RTR 19941109, ANK 20190116]", () => {
+    for (const withBanner of [true, false]) {
+      const { state, engine } = game();
+      Object.assign(state.seats[0]!.minions[0]!, { sect: "camarilla", bleedAmount: 4 });
+      Object.assign(state.seats[1]!.minions[0]!, { sect: "anarch" });
+      if (withBanner) state.seats[1]!.hand.push({ id: "bn", name: "Banner of Neutrality" });
+      runTrace(engine, [["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
+      // Bob answers the announced bleed: the reaction first, then the block.
+      for (let i = 0; i < 10 && !(engine.decision()!.seat === "Bob" && engine.decision()!.options.some((o) => o.id === "block:M")); i++) {
+        const d = engine.decision()!;
+        engine.choose((d.options.find((o) => o.id === "pass") ?? d.options[0]!).id);
+      }
+      if (withBanner) {
+        const play = engine.decision()!.options.find((o) => o.id.startsWith("play:Banner of Neutrality:"));
+        expect(play).toBeDefined();
+        runTrace(engine, [["Bob", play!.id]]);
+        for (let i = 0; i < 8 && engine.decision()!.window === "card.asPlayed"; i++) runTrace(engine, [[engine.decision()!.seat, "pass"]]);
+      }
+      for (let i = 0; i < 10 && !(engine.decision()!.seat === "Bob" && engine.decision()!.options.some((o) => o.id === "block:M")); i++) pass1(engine);
+      runTrace(engine, [["Bob", "block:M"]]);
+      walkTo(engine, "action.afterResolution");
+      engine.choose("ability:Ambulance:amb:continue");
+      walkTo(engine, "action.effects");
+      // 4 printed, -1 from the Banner (control: untouched without it).
+      expect(currentBleed(state, action(state))).toBe(withBanner ? 3 : 4);
+    }
+  });
+
+  it("when blocked again the burn is applied as the block takes effect — before the combat or any later effect [G00105]", () => {
+    const { state, engine } = game();
+    continueAfterCombat(state, engine);
+    walkTo(engine, "action.effects");
+    const mark = state.eventLog.length;
+    runTrace(engine, [["Alice", "pass"], ["Bob", "block:W"]]);
+    for (let i = 0; i < 12 && engine.decision() && state.seats[0]!.minions[0]!.attached.some((e) => e.card.id === "amb"); i++) pass1(engine);
+    const after = state.eventLog.slice(mark).map((e) => e.type);
+    const burn = after.indexOf("PermanentBurned");
+    expect(burn).toBeGreaterThan(-1);
+    // The block is declared first, the burn follows it, and the combat that
+    // the block opens only begins AFTER the burn.
+    expect(after.indexOf("BlockDeclared")).toBeLessThan(burn);
+    const began = after.indexOf("CombatBegan");
+    expect(began).toBeGreaterThan(-1);
+    expect(burn).toBeLessThan(began);
+    expect(state.seats[0]!.minions[0]!.attached.some((e) => e.card.id === "amb")).toBe(false);
+  });
+});
+
+function pass1(engine: VtesEngine): void {
+  const d = engine.decision()!;
+  engine.choose((d.options.find((o) => o.id === "pass") ?? d.options[0]!).id);
+}

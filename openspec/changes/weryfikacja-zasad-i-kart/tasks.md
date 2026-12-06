@@ -80,7 +80,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.42 100042 Amam the Devourer (Ally)
 - [ ] 3.43 100043 Amaranth (Combat)
 - [ ] 3.44 100044 Ambrosius, The Ferryman (Ally)
-- [ ] 3.45 100045 Ambulance (Equipment)
+- [x] 3.45 100045 Ambulance (Equipment)
 - [ ] 3.46 100046 Ambush (Action)
 - [ ] 3.47 100047 Amria (Combat)
 - [x] 3.48 100048 Amulet of Temporal Perception (Equipment)

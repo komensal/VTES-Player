@@ -56,17 +56,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.45 100045 | Ambulance — two rulings still unexercised
-Question: FIXED in v0.13.30: the burn action now locks the Ambulance (and a
-locked one is not offered); continuing locks it; ash-heap-only continuation,
-no new block for earlier decliners and the not-incapacitated negative are
-tested (ambulance.test.ts). STILL UNTESTED: reactions still in effect after
-continuing, even ones for a successful block (RTR 19941109 / ANK 20190116),
-and "if blocked again the burn is applied before any other card or effect"
-(group G00105 "Triggered by block"). Not ticked.
-Checked: (batch v0.13.30)
-Decision: do it — no owner decision needed (only big: a reaction fixture that needs a played reaction card across the continue).
-
 ### 3.520 100520 | Delivery Truck — nothing tested
 Question: Master-phase store from hand (non-location equipment, max 1,
 face down), owner may look any time, any minion you control may equip it
@@ -116,4 +105,16 @@ LSJ 20001114 (unused prevention points do not carry over). Not ticked.
 Checked: (batch v0.13.22)
 Decision: do it — no owner decision needed (only big: a multi-strike scenario).
 Resolved: v0.13.28 — gun-strike pool (docs/damage-prevention-pool-design.md, wave-136).
+
+### 3.45 100045 | Ambulance — two rulings still unexercised
+Question: FIXED in v0.13.30: the burn action now locks the Ambulance (and a
+locked one is not offered); continuing locks it; ash-heap-only continuation,
+no new block for earlier decliners and the not-incapacitated negative are
+tested (ambulance.test.ts). STILL UNTESTED: reactions still in effect after
+continuing, even ones for a successful block (RTR 19941109 / ANK 20190116),
+and "if blocked again the burn is applied before any other card or effect"
+(group G00105 "Triggered by block"). Not ticked.
+Checked: (batch v0.13.30)
+Decision: do it — no owner decision needed (only big: a reaction fixture that needs a played reaction card across the continue).
+Resolved: v0.13.31 — reaction survives the continue and the G00105 burn ordering tested (ambulance.test.ts); lock fix was v0.13.30.
 

@@ -18,3 +18,4 @@ One line per batch: date | version | section | items ticked | fixes | hard-cases
 2026-12-06 17:30 | v0.13.28 | 3 (decided hard case) | 1 (3.1040 Kevlar Vest) | gun-strike prevention pool spread over strikes, carries over, min(points,damage) (CombatFrame.gunPreventionLeft; wave-136) | 0
 2026-12-06 17:40 | v0.13.29 | 3 (equipment) | 4 (Amulet of Temporal Perception, Blood Tears of Kephran, Bowl of Convergence, Cloak of the Abalone) | none needed (tests only, wave-137 + legacy-equipment) | 0 (Ambulance, Delivery Truck queued as decided; Body Bag left for next equipment batch)
 2026-12-06 17:45 | v0.13.30 | 3 (decided hard case) | 0 (Ambulance partly done, not ticked) | Ambulance burn action now locks the Ambulance (wave-138 in ambulance.test.ts) | 0 (Ambulance's 2 remaining rulings re-queued)
+2026-12-06 17:50 | v0.13.31 | 3 (decided hard case) | 1 (3.45 Ambulance) | none needed (tests only: reaction survives continue, G00105 burn ordering) | 0
