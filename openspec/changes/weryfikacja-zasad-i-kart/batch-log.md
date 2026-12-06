@@ -16,3 +16,4 @@ One line per batch: date | version | section | items ticked | fixes | hard-cases
 2026-12-06 17:08 | v0.13.26 | 3 (decided hard case) | 1 (3.1931 Talbot's Chainsaw) | equipment-provided action fizzles when detached (ActionFrame.equipmentSource, RTR 19960221; wave-134) | 1 (Mictlantecuhtli weapon immunity)
 2026-12-06 17:20 | v0.13.27 | 3 (decided hard case) | 1 (3.2258 Sword of the Archangel) | none needed (tests only, wave-135; stale comment fixed) | 0
 2026-12-06 17:30 | v0.13.28 | 3 (decided hard case) | 1 (3.1040 Kevlar Vest) | gun-strike prevention pool spread over strikes, carries over, min(points,damage) (CombatFrame.gunPreventionLeft; wave-136) | 0
+2026-12-06 17:40 | v0.13.29 | 3 (equipment) | 4 (Amulet of Temporal Perception, Blood Tears of Kephran, Bowl of Convergence, Cloak of the Abalone) | none needed (tests only, wave-137 + legacy-equipment) | 0 (Ambulance, Delivery Truck queued as decided; Body Bag left for next equipment batch)

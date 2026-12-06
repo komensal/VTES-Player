@@ -56,6 +56,26 @@ Decision: —
 
 ## Decided — do next
 
+### 3.45 100045 | Ambulance — burn option does not lock the Ambulance; untested clauses
+Question: "This minion may lock the Ambulance to attempt to burn an
+incapacitated imbued as a +1 stealth action." The burn path (cards.ts
+~42073-42095, announceEntryAction engine.ts:9747) locks the minion but nothing
+sets the Ambulance's own `locked` flag (the continue path does call
+ops.lockPermanent). Also untested: reactions still in effect after continuing
+(RTR 19941109), declined Methuselahs get no new block (ANK 20190116), the
+ash-heap-only continuation (LSJ 20070808-1), burn-before-other-effects (G00105).
+Checked: (batch v0.13.29 card-checker report)
+Decision: do it — no owner decision needed (only big: engine path + several multi-step fixtures).
+
+### 3.520 100520 | Delivery Truck — nothing tested
+Question: Master-phase store from hand (non-location equipment, max 1,
+face down), owner may look any time, any minion you control may equip it
+face up as a +1 stealth action; Equip-action group rulings (ANK 20180817,
+LSJ 20100303, LSJ 20100725, LSJ 20080803, TOM 19960130). Only the
+one-vehicle exclusivity is tested (vehicles-and-havens.test.ts).
+Checked: (batch v0.13.29 card-checker report)
+Decision: do it — no owner decision needed (only big: store + equip-from-store fixture).
+
 ## Resolved
 
 ### 3.175 100175 | Blade of Bellona — the basic "equip from another minion" action

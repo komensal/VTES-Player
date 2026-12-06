@@ -238,6 +238,13 @@ describe("Cloak of the Abalone (100361) — Toreador cannot block", () => {
     expect(bobCanBlock(toBlockDecision(state))).toBe(false);
   });
 
+  it("bars a Toreador ANTITRIBU blocker too (both clans are printed)", () => {
+    const state = threeSeatGame();
+    find(state, "M").clan = "Toreador antitribu";
+    equip(state, "V1", "cka", "Cloak of the Abalone");
+    expect(bobCanBlock(toBlockDecision(state))).toBe(false);
+  });
+
   it("NEGATIVE SPACE: leaves every other clan alone", () => {
     const state = threeSeatGame();
     find(state, "M").clan = "Brujah";
