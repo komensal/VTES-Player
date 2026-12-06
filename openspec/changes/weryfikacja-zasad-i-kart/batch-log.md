@@ -8,3 +8,4 @@ One line per batch: date | version | section | items ticked | fixes | hard-cases
 2026-12-06 15:38 | v0.13.18 | 3 | 7 (Deer Rifle, Desert Eagle, Flamethrower, GP Chainsaw, Grenade, Hawg, Mark V) | none needed (tests only, wave-127) | 0
 2026-12-06 15:45 | v0.13.19 | 3 | 7 (Meat Cleaver, RPG Launcher, SNS, Sawed-Off, Sengir Dagger, Smoke Grenade, SMG) | none needed (tests only, wave-128) | 1 (Sniper Rifle)
 2026-12-06 15:52 | v0.13.20 | 3 | 4 (Helicopter, Sport Bike, Stolen Police Cruiser, Unlicensed Taxicab) | none needed (tests only, wave-129; Taxicab now tested on real statics) | 0 (Ambulance, Delivery Truck left for a later vehicle batch)
+2026-12-06 16:01 | v0.13.21 | 3 | 4 (Ivory Bow, Righteous Blade, WP Grenade, Waxen Poetica) | none needed (tests only, wave-130) | 4 (Living Wood Staff, Kali's Fang, Talbot's Chainsaw, Sword of the Archangel)
