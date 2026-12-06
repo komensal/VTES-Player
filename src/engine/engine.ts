@@ -13586,7 +13586,7 @@ export class VtesEngine implements EngineOps {
     this.setNonFrenzyRestriction(cf, side, "equipment");
   }
 
-  preventDamage(play: CardPlayFrame, amount: number): void {
+  preventDamage(play: CardPlayFrame, amount: number, destroyMeleeWeapon = false): void {
     const cf = this.requireCombat();
     // A prevention is CHOSEN in one window and RESOLVES in another, and
     // the minion it protects can leave in between: an ALLY paying the
@@ -13616,6 +13616,12 @@ export class VtesEngine implements EngineOps {
     if (pd.amount <= 0) {
       // Fully prevented — nothing left to mend.
       cf.pendingDamage.shift();
+    }
+    // "…if any of the damage was from the opposing minion's melee weapon,
+    // that weapon is destroyed" (Armor of Vitality [FOR]).
+    if (destroyMeleeWeapon && prevented > 0 && pd.fromMeleeWeaponStrike && pd.weaponCard &&
+      this.findEntry(pd.weaponCard)) {
+      this.burnPermanent(pd.weaponCard);
     }
     this.settlePreventedWeapon(pd);
   }

@@ -20923,8 +20923,8 @@ export const cardSpecs: CardSpec[] = [
   {
     // Armor of Caine's Fury [100087]
     // [pre] Prevent 1 damage.
-    // [val] Only usable before range is determined. This vampire may prevent 1 damage from the opposing minion's strikes each round.
-    // [VAL] As [val], and frenzy cards cannot be played on this vampire this combat.
+    // [val] Only usable before range is determined. This vampire may prevent 1 damage from the opposing minion's strikes each round. Frenzy cards cannot be played on this vampire; cancel the effects of any Frenzy cards that have already been played on this vampire this combat.
+    // [VAL] As [val] above, but this vampire may prevent 2 damage from the opposing minion's strikes each round.
     krcgId: 100087,
     name: "Armor of Caine's Fury",
     cardType: "combat",
@@ -20932,8 +20932,8 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "pre", effects: [{ kind: "prevent", base: 1, perBloodX: false }] },
-      { level: "basic", discipline: "val", effects: [{ kind: "prevent", base: 1, perBloodX: false }] },
-      { level: "superior", discipline: "val", effects: [{ kind: "prevent", base: 1, perBloodX: false }, { kind: "roundPrevent", amount: 1 }] },
+      { level: "basic", discipline: "val", effects: [{ kind: "roundPrevent", amount: 1 }, { kind: "frenzyShield" }] },
+      { level: "superior", discipline: "val", effects: [{ kind: "roundPrevent", amount: 2 }, { kind: "frenzyShield" }] },
     ],
   },
   {

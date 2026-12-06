@@ -6486,7 +6486,11 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             if (x > 0 && play.minion) {
               ops.emit({ type: "BloodBurned", minion: play.minion, amount: x });
             }
-            ops.preventDamage(play, e.base + x);
+            ops.preventDamage(
+              play,
+              e.base + x,
+              mode.effects.some((x2) => x2.kind === "destroyMeleeWeaponUsed"),
+            );
             break;
           }
           case "preventForOther": {

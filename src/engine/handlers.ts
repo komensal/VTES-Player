@@ -622,7 +622,7 @@ export interface EngineOps {
    *  effects of those already used on them" (Tranquility Shield). §6 */
   shieldFromFrenzy(play: CardPlayFrame): void;
   /** Prevent damage on the currently-resolving pending damage. */
-  preventDamage(play: CardPlayFrame, amount: number): void;
+  preventDamage(play: CardPlayFrame, amount: number, destroyMeleeWeapon?: boolean): void;
   /** Grant a press credit spendable in this round's press step. */
   /** "You gain the Edge" (Esteem) / "the chosen Methuselah gets the Edge"
    *  (Regaining the Upper Hand). docs/the-edge-design.md §2 */
