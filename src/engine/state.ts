@@ -4852,6 +4852,8 @@ export interface CombatFrame {
   /** Baal's Bloody Talons: weapons whose strikes are aggravated (+`bonus`
    *  each strike) THIS ROUND, burned at the end of it. */
   talons?: { weapon: CardInstanceId; bonus: number; round: number }[];
+  /** Basilisk's Touch [myt]: armed for `round`; `done` once it has fired. */
+  basilisk?: { minion: MinionId; burnBlood: number; round: number; done: boolean }[];
   /** Aura Reading: seats whose hands are open to the table for the rest of
    *  this combat. */
   openHandSeats?: SeatId[];

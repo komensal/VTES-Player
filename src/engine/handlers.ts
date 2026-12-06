@@ -146,6 +146,10 @@ export interface EngineOps {
   /** Baal's Bloody Talons: this round the chosen melee weapon's strikes are
    *  aggravated (+`bonus` each); burned at the end of the round. */
   armWeaponTalons(play: CardPlayFrame, bonus: number): void;
+  /** Basilisk's Touch [myt]: if this vampire's hand strikes inflict damage
+   *  this round, the opposing vampire goes to torpor / ally burns (and at
+   *  [MYT] the vampire burns `burnBlood`). */
+  armTorporOrBurnOnHandDamage(play: CardPlayFrame, burnBlood: number): void;
   /** Aura Reading: the opposing minion's controller plays with an open hand
    *  for the rest of this combat. */
   openOpposingHand(play: CardPlayFrame): void;

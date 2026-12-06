@@ -4668,6 +4668,7 @@ export class VtesEngine implements EngineOps {
             }
             delete cf.talons;
           }
+          delete cf.basilisk;
           if (cf.deferredTorpor?.some((d) => d.threeCardlessRounds)) {
             const cardPlayedThisRound = (cf.playedHistory ?? []).some((h) => h.round === cf.round);
             cf.torporNoCardRounds =
@@ -9002,6 +9003,15 @@ export class VtesEngine implements EngineOps {
     const cf = this.requireCombat();
     const weapon = cf.strikes[this.sideOf(cf, play.minion)]?.weaponCard;
     if (weapon) (cf.talons ??= []).push({ weapon, bonus, round: cf.round });
+  }
+
+  /** Basilisk's Touch [myt]: armed for THIS round (played before range, so
+   *  the round is the one about to be fought). Fires once, in
+   *  `resolveCombatDamage`. docs/basilisk-touch-design.md */
+  armTorporOrBurnOnHandDamage(play: CardPlayFrame, burnBlood: number): void {
+    const cf = this.requireCombat();
+    if (!play.minion) return;
+    (cf.basilisk ??= []).push({ minion: play.minion, burnBlood, round: cf.round, done: false });
   }
 
   /** Aura Reading [aus]: the opposing minion's controller plays with an
@@ -18449,6 +18459,29 @@ export class VtesEngine implements EngineOps {
       if (lost > 0) {
         cf.bloodLostThisRound ??= { acting: 0, opposing: 0 };
         cf.bloodLostThisRound[side] += lost;
+      }
+    }
+    // Basilisk's Touch [myt]: "if any damage is successfully inflicted from
+    // this vampire's hand strikes this round" — damage that actually landed
+    // (a fully prevented packet never reaches here), from a HAND strike of
+    // the card's player, this round. Fires once per card.
+    if (side && pd.fromHandStrike && pd.source !== null) {
+      // (Non-aggravated damage is mended at once, so blood is no witness.)
+      const landed = pd.amount > 0;
+      if (landed) {
+        for (const b of cf.basilisk ?? []) {
+          if (b.done || b.round !== cf.round || b.minion !== pd.source) continue;
+          b.done = true;
+          const victim = findMinion(this.state, pd.minion);
+          if (!victim || victim.inTorpor) continue;
+          const wasVampire = victim.kind === "vampire";
+          this.sendToTorpor(pd.minion, b.minion);
+          if (wasVampire && b.burnBlood > 0) {
+            const now = findMinion(this.state, pd.minion);
+            const burn = Math.min(now?.blood ?? 0, b.burnBlood);
+            if (now && burn > 0) this.emit({ type: "BloodBurned", minion: now.id, amount: burn });
+          }
+        }
       }
     }
     // A VAMPIRE: an ally emptied by damage is now burned on the spot too,

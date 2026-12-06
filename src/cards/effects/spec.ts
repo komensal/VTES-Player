@@ -1437,6 +1437,12 @@ export type EffectPrimitive =
    *  chosen, read like `sharpenWeapon`. Not burned if it left play first
    *  [LSJ 20100211-2]. docs/talons-and-autonomic-design.md §2 */
   | { kind: "weaponTalons"; bonus: number }
+  /** "If any damage is successfully inflicted from this vampire's HAND
+   *  strikes this round, send the opposing vampire to torpor or burn the
+   *  opposing ally" (Basilisk's Touch [myt]); `burnBlood` is the [MYT] rider
+   *  ("and the opposing vampire burns 1 blood"). Armed before range; read at
+   *  the one chokepoint for damage that lands. docs/basilisk-touch-design.md */
+  | { kind: "torporOrBurnOnHandDamage"; burnBlood?: number }
   /** "Strike: burn the opposing NON-WRAITH ALLY or a NON-WRAITH RETAINER on
    *  the opposing minion" (Autonomic Mastery [dom]) — one option per
    *  candidate, the choice in the option id (`ally` or `retainer`).

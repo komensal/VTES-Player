@@ -72,11 +72,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.138 Basilisk's Touch (100138) — rebuild
-Card: "Only usable in combat with an ally or younger vampire. Only usable before range is determined. [pot] +1 strength for the remainder of combat. [myt] If any damage is successfully inflicted from this vampire's hand strikes this round, send the opposing vampire to torpor or burn the opposing ally. [MYT] As [myt] above, and the opposing vampire burns 1 blood if any damage is successfully inflicted."
-Found: spec at cards.ts ~21083 is a stub (myt = +1 strength; no MYT mode; no ally/younger or before-range gate). Rulings LSJ 20011204-3, PIB 20130704 (multi-discipline counting).
-Decision: do it — no owner decision needed (needs a new "damage from hand strikes this round" trigger primitive plus tests)
-
 ### 3.153 Bestial Vengeance (100153) — rebuild
 Card: "Requires a Laibon. [ani] Only usable before range is determined. Choose a retainer on this Laibon. This combat, this Laibon is immune to frenzy cards and the opposing minion takes 1 damage during strike resolution if the retainer is ready. A vampire can play only one Bestial Vengeance each combat. [ANI] As above, but for 2 damage."
 Found: spec at cards.ts ~21095 is only `maneuver`; no retainer choice, frenzy immunity, damage or superior. Rulings RTR 19970630 (environmental), LSJ 20090616, LSJ 20090610 (works at long range).
@@ -185,3 +180,8 @@ Checked: (batch v0.13.36)
 Decision: do it — no owner decision needed (only big: slave data + a non-bearer actor).
 Resolved: v0.13.37 — slave table + `slaveBloodGrant` (wave-143); 3.1020 ticked.
 
+### 3.138 Basilisk's Touch (100138) — rebuild
+Card: "Only usable in combat with an ally or younger vampire. Only usable before range is determined. [pot] +1 strength for the remainder of combat. [myt] If any damage is successfully inflicted from this vampire's hand strikes this round, send the opposing vampire to torpor or burn the opposing ally. [MYT] As [myt] above, and the opposing vampire burns 1 blood if any damage is successfully inflicted."
+Found: spec at cards.ts ~21083 is a stub (myt = +1 strength; no MYT mode; no ally/younger or before-range gate). Rulings LSJ 20011204-3, PIB 20130704 (multi-discipline counting).
+Decision: do it — no owner decision needed (needs a new "damage from hand strikes this round" trigger primitive plus tests)
+Resolved: v0.13.47 — docs/basilisk-touch-design.md, wave-154.

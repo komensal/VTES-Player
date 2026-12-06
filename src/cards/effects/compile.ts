@@ -4125,6 +4125,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       // the remainder of combat" (Aura Reading) — before range, like the
       // hand-size bonus beside it.
       case "openOpposingHand":
+      case "torporOrBurnOnHandDamage":
         return "combat.beforeRange";
       // "[for] Only usable by a vampire being burned" (Ashes to Ashes) —
       // the burn window, which the combat enumerator never opens; the
@@ -5879,6 +5880,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           }
           case "weaponTalons":
             ops.armWeaponTalons(play, e.bonus);
+            break;
+          case "torporOrBurnOnHandDamage":
+            ops.armTorporOrBurnOnHandDamage(play, e.burnBlood ?? 0);
             break;
           case "openOpposingHand":
             ops.openOpposingHand(play);

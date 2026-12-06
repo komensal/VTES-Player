@@ -21080,15 +21080,40 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Basilisk's Touch [100138] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Basilisk's Touch [100138]
+    // Only usable in combat with an ally or younger vampire. Only usable
+    // before range is determined.
+    // [pot] +1 strength for the remainder of combat.
+    // [myt] If any damage is successfully inflicted from this vampire's hand
+    //   strikes this round, send the opposing vampire to torpor or burn the
+    //   opposing ally.
+    // [MYT] As [myt], and the opposing vampire burns 1 blood if any damage
+    //   is successfully inflicted.
+    // docs/basilisk-touch-design.md
     krcgId: 100138,
     name: "Basilisk's Touch",
     cardType: "combat",
     bloodCost: 2,
-    usable: [],
+    usable: ["onlyAgainstAllyOrYounger"],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "addStrength", amount: 1 }] },
-      { level: "basic", discipline: "pot", effects: [{ kind: "addStrength", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "pot",
+        usable: ["onlyBeforeRange"],
+        effects: [{ kind: "addStrength", amount: 1 }],
+      },
+      {
+        level: "basic",
+        discipline: "myt",
+        usable: ["onlyBeforeRange"],
+        effects: [{ kind: "torporOrBurnOnHandDamage" }],
+      },
+      {
+        level: "superior",
+        discipline: "myt",
+        usable: ["onlyBeforeRange"],
+        effects: [{ kind: "torporOrBurnOnHandDamage", burnBlood: 1 }],
+      },
     ],
   },
   {
