@@ -1067,7 +1067,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1029 101029 Judgment: Death to the Brujah! (Action)
 - [x] 3.1030 101030 Jungle Hunting Ground (Master)
 - [x] 3.1031 101031 Justicar Retribution (Political Action)
-- [ ] 3.1032 101032 Kali's Fang (Equipment)
+- [x] 3.1032 101032 Kali's Fang (Equipment)
 - [x] 3.1033 101033 Karavalanisha Vrana (Equipment)
 - [ ] 3.1034 101034 Kaymakli Barrier (Action)
 - [x] 3.1035 101035 Kaymakli Fragment (Equipment)

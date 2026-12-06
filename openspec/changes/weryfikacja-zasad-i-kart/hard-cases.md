@@ -51,15 +51,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.1032 101032 | Kali's Fang — unblocked by the equip-from-minion action
-Question: ANK 20180719-3 ("once in play, can be equipped from the minion
-it's on by another minion that does not meet the requirements") needs the
-same missing basic action as Blade of Bellona. Strike strength+1
-aggravated, Banu Haqim requirement and pool 2 are not asserted either.
-Checked: (batch v0.13.21)
-Decision: do it — no owner decision needed (right after the Blade of
-Bellona entry builds the equip-from-minion action).
-
 ### 3.1931 101931 | Talbot's Chainsaw — many clauses untested
 Question: No assertions for: strike 3, the "+1 stealth" value of the
 combat action, prevent 1 damage once per combat, LSJ 19971215 (not forced
@@ -104,3 +95,4 @@ to the legal-move generator for every equipment card, with scenario tests
 requirements per ANK 20180719-3). Then finish Blade of Bellona's ruling.
 Resolved: v0.13.23 — `docs/equip-from-minion-design.md`, `tests/cards/equip-from-minion.test.ts`.
 - 3.1816 Sniper Rifle — done v0.13.24 (wave-132; fixed: snipe only if equipped when blocking, LSJ 20021028). Psyche!/Slave/Neutral Guard rulings are gate-level tests (fromBlock/skipRangeNextRound); no Slave mechanic exists in the engine.
+- 3.1032 Kali's Fang — done v0.13.25 (wave-133: strength+1 aggravated, melee, clan icon, pool 2, equip-from-minion ignoring requirements). No code change needed.

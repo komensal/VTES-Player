@@ -12,3 +12,4 @@ One line per batch: date | version | section | items ticked | fixes | hard-cases
 2026-12-06 16:09 | v0.13.22 | 3 | 4 (IR Goggles, Laptop Computer, Leather Jacket, Powder of Rigidity) | Kevlar Vest: one-per-minion exclusiveKey was missing | 2 (Kevlar Vest rulings, Monocle of Clarity empty)
 2026-12-06 16:45 | v0.13.23 | 3 (decided hard case) | 1 (3.175 Blade of Bellona) | built basic equip-from-another-minion action (docs/equip-from-minion-design.md, tests/cards/equip-from-minion.test.ts) | 0
 2026-12-06 16:58 | v0.13.24 | 3 (decided hard case) | 1 (3.1816 Sniper Rifle) | snipe only if equipped when blocking (CombatFrame.equippedAtBlock, wave-132) | 1 (Lucian missing clauses)
+2026-12-06 17:02 | v0.13.25 | 3 (decided hard case) | 1 (3.1032 Kali's Fang) | none needed (tests only, wave-133) | 0
