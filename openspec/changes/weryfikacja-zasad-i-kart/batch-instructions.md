@@ -12,17 +12,31 @@ relative to it. `CH` = `openspec/changes/weryfikacja-zasad-i-kart`.
 
 ## 0. Lock — never two batches at once
 
-1. If `CH/.batch-lock` exists and its timestamp is **less than 3 hours
-   old**: another batch is running. **Stop immediately**, change nothing,
-   report "batch already running — skipped".
-2. If it exists and is older than 3 hours: the previous batch died. Note
-   it, delete the lock, continue.
-3. Write `CH/.batch-lock` containing the current ISO time
-   (`date -Iseconds > CH/.batch-lock`).
+Runs start every 10 minutes, so this step is what keeps exactly one batch
+going. Do it FIRST, before reading anything else.
+
+1. Take the lock atomically (Bash, from the working folder):
+   `( set -C; date -Iseconds > openspec/changes/weryfikacja-zasad-i-kart/.batch-lock ) && echo TOOK || echo BUSY`
+   `set -C` makes the write fail if the file already exists, so two runs
+   starting together cannot both take it.
+2. **BUSY** → look at the lock file's modification time
+   (`stat -c %y CH/.batch-lock`). If it is **less than 90 minutes old**,
+   another batch is running: **stop immediately**, change nothing, reply
+   only "batch already running — skipped". If it is older, the previous
+   batch died: delete the lock and go back to step 1.
+3. **While you work, refresh the lock** after each major step (facts
+   gathered, each card fixed, before and after the checks):
+   `touch CH/.batch-lock`. A live batch must never look dead.
 4. **Always delete the lock at the end** (step 6), also when the batch
    fails.
 
 ## 1. Clean start
+
+- **Branch check:** `git branch --show-current` must print
+  `fix/buggy-cards`. If it prints anything else (or nothing — a detached
+  HEAD, or a worktree on another branch), delete the lock, change nothing,
+  reply only "wrong branch: <name> — skipped", and stop. Never switch
+  branches yourself.
 
 - Run `git status --short`. If there are uncommitted changes (other than
   the lock), the previous batch did not finish: **finish THAT work first**

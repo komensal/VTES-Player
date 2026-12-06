@@ -1544,6 +1544,13 @@ export class VtesEngine implements EngineOps {
           } else {
             this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card);
           }
+          // "If it leaves play, the card on it is burned" [LSJ 20021128,
+          // group Cards holding cards] — a store does not outlive its
+          // holder; each card goes to ITS owner's ash heap, the holder's
+          // owner being the only owner the store knows.
+          for (const held of leaving.entry.stored ?? []) {
+            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, held);
+          }
         }
         for (const seat of this.state.seats) {
           seat.permanents = seat.permanents.filter((p) => p.card.id !== ev.cardId);

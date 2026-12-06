@@ -40310,10 +40310,13 @@ const cryWolf: CardHandler = {
 const flamingCandle: CardHandler = {
   ...flamingCandleBase,
   options(card, ctx) {
+    // "Only one Flaming Candle can be played OR EQUIPPED in a game": the log
+    // covers every play, and a copy attached to a minion bars the next.
     if (
       ctx.state.eventLog.some(
         (ev) => ev.type === "CardPlayed" && ev.name === "Flaming Candle",
-      )
+      ) ||
+      ctx.state.seats.some((s) => s.minions.some((m) => m.attached.some((p) => p.card.name === "Flaming Candle")))
     ) {
       return [];
     }

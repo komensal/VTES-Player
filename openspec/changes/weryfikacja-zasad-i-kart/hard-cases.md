@@ -67,6 +67,42 @@ Decision: —
 
 ## Decided — do next
 
+### 3.1020 101020 | Jar of Skin Eaters — a shell: only actionStealth is implemented
+Question: Printed: "Weapon. The bearer may use this weapon only if it has a blood on it.
+Strike: 3R aggravated damage. This minion may inflict 3 aggravated damage on another
+minion as a Ⓓ action. Burn after either use. Any Gargoyle enslaved to this vampire may
+move 1 blood to this card as a +1 stealth action." Clans Tremere / Tremere antitribu
+[ANK 20190203]. The spec (cards.ts ~23830) has no weapon, requiresClan, blood gate,
+strike, damage action or burn. Rulings: LSJ 19971215, ANK 20171003 (Ghoul Retainer),
+LSJ 20001127-2/20010806-1/19981006 (no burn if combat ends first), G00138, G00139.
+Build it (a blood-gated weapon with a once-burned strike, a damage action, and the
+Gargoyle blood-move action) with tests for every ruling. Not ticked.
+Checked: (batch v0.13.35 card-checker report; docs/library-bulk-audit.md:633)
+Decision: do it — no owner decision needed (only big: a new weapon gate, a damage action and a Gargoyle action).
+
+### 3.989 100989 | Inscription — a shell: only putInPlayEquipment is implemented
+Question: Printed: "[tha] Put this equipment on a ready vampire and put a card that
+requires Blood Sorcery from your hand on it (face up, out of play; this acting vampire
+pays the cost of that card). The vampire with this equipment can burn this equipment to
+use the basic Blood Sorcery ability of that card. [THA] As above, but ... superior." The
+spec has only a basic mode and no put-card-on-it / burn-to-use / pay-cost steps.
+Rulings: ANK 20230822, LSJ 20031116, ANK 20230816-2, ANK 20180627-1 (x2), PIB 20121014,
+G00094 (LSJ 20090824, LSJ 20051121, ANK 20230408, LSJ 20050313). Build it with tests.
+Not ticked.
+Checked: (batch v0.13.35 card-checker report; docs/library-bulk-audit.md:613)
+Decision: do it — no owner decision needed (only big: a card-holding equipment that replays another card's ability).
+
+### 3.743 / 3.1767 | Flaming Candle and Shilmulo Tarot — rulings still unexercised
+Question: FIXED in v0.13.35: a copy of the Candle attached to a minion now bars another
+(one "played or equipped" per game); cards stored on a holder that leaves play are filed
+to the ash heap [LSJ 20021128]. STILL UNTESTED — Candle: RTR 20020501 (not burned if
+another effect makes the vampire burn 1 blood on declaration), LSJ 20060209 (an effect
+may still "put it into play" after a copy was equipped/played, e.g. Kiss of Lachesis).
+Shilmulo: ANK 20221028 / LSJ 20090428-1 (another copy in play: the cards are put on it
+before it enters contest), PIB 20110712-2 (no limit on stored cards). Not ticked.
+Checked: (batch v0.13.35)
+Decision: do it — no owner decision needed (only big: multi-card fixtures).
+
 ## Resolved
 
 ### 3.175 100175 | Blade of Bellona — the basic "equip from another minion" action
