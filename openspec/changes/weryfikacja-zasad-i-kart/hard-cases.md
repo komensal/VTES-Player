@@ -56,14 +56,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.2258 102261 | Sword of the Archangel — many clauses untested
-Question: Untested: the once-each-combat limit of the cancel, the
-once-each-turn unlock, "bearer remains ready", Salubri requirement, "cost
-is not paid", and the five Cancel rulings (LSJ 20061207, 20080630/20011023,
-ANK 20190104, LSJ 20030224, LSJ 20060106). Stale comment cards.ts:1418-1420.
-Checked: (batch v0.13.21)
-Decision: do it — no owner decision needed (only big: a dedicated batch).
-
 ### 3.1040 101040 | Kevlar Vest — multi-strike rulings
 Question: "A minion can have only one Kevlar Vest" was FIXED in v0.13.22
 (exclusiveKey, test in wave-131). Still untested: LSJ 20081210 ("Can be
@@ -94,3 +86,13 @@ Resolved: v0.13.23 — `docs/equip-from-minion-design.md`, `tests/cards/equip-fr
 - 3.1816 Sniper Rifle — done v0.13.24 (wave-132; fixed: snipe only if equipped when blocking, LSJ 20021028). Psyche!/Slave/Neutral Guard rulings are gate-level tests (fromBlock/skipRangeNextRound); no Slave mechanic exists in the engine.
 - 3.1032 Kali's Fang — done v0.13.25 (wave-133: strength+1 aggravated, melee, clan icon, pool 2, equip-from-minion ignoring requirements). No code change needed.
 - 3.1931 Talbot's Chainsaw — done v0.13.26 (wave-134; fixed RTR 19960221 fizzle, docs/equipment-action-fizzle-design.md). Mictlantecuhtli part of LSJ 20090304-1 not exercisable: see Waiting.
+
+### 3.2258 102261 | Sword of the Archangel — many clauses untested
+Question: Untested: the once-each-combat limit of the cancel, the
+once-each-turn unlock, "bearer remains ready", Salubri requirement, "cost
+is not paid", and the five Cancel rulings (LSJ 20061207, 20080630/20011023,
+ANK 20190104, LSJ 20030224, LSJ 20060106). Stale comment cards.ts:1418-1420.
+Checked: (batch v0.13.21)
+Decision: do it — no owner decision needed (only big: a dedicated batch).
+Resolved: v0.13.27 — tests only (tests/cards/library-verify-wave-135.test.ts), stale comment fixed.
+

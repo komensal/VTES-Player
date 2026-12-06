@@ -2293,7 +2293,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2255 102258 Saulot's Guiding Wisdom (Master)
 - [ ] 3.2256 102259 Saulot's Healing Touch (Master)
 - [ ] 3.2257 102260 Sculpt the Flesh (Combat)
-- [ ] 3.2258 102261 Sword of the Archangel (Equipment)
+- [x] 3.2258 102261 Sword of the Archangel (Equipment)
 - [ ] 3.2259 102262 Touch of Valeren (Action/Combat)
 - [ ] 3.2260 102263 Unleashing the Bestial Soul (Action Modifier)
 - [ ] 3.2261 102264 Visions of Gehenna (Action Modifier)

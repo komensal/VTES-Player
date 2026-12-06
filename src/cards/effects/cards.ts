@@ -1416,9 +1416,9 @@ export const cardSpecs: CardSpec[] = [
       handBonus: 1,
       ranged: false,
       aggravated: true,
-      // The V5 pool's only two keyword cards (Immortal Grapple, Target
-      // Vitals) are unsupported, so this correctly matches nothing today
-      // — the Wall Street Night precedent (§5).
+      // The grapple and aim cards (Immortal Grapple, Mighty Grapple, the
+      // Target cards…) carry `keywords`, which this filters on (§5;
+      // weapon-riders.test.ts, library-verify-wave-135.test.ts).
       cancelKeywordCard: { blood: 1, keywords: ["grapple", "aim"] },
       unlockOnKill: true,
     },

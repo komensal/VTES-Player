@@ -14,3 +14,4 @@ One line per batch: date | version | section | items ticked | fixes | hard-cases
 2026-12-06 16:58 | v0.13.24 | 3 (decided hard case) | 1 (3.1816 Sniper Rifle) | snipe only if equipped when blocking (CombatFrame.equippedAtBlock, wave-132) | 1 (Lucian missing clauses)
 2026-12-06 17:02 | v0.13.25 | 3 (decided hard case) | 1 (3.1032 Kali's Fang) | none needed (tests only, wave-133) | 0
 2026-12-06 17:08 | v0.13.26 | 3 (decided hard case) | 1 (3.1931 Talbot's Chainsaw) | equipment-provided action fizzles when detached (ActionFrame.equipmentSource, RTR 19960221; wave-134) | 1 (Mictlantecuhtli weapon immunity)
+2026-12-06 17:20 | v0.13.27 | 3 (decided hard case) | 1 (3.2258 Sword of the Archangel) | none needed (tests only, wave-135; stale comment fixed) | 0
