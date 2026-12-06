@@ -617,7 +617,7 @@ export interface EngineOps {
   preventAllAggravatedFrom(play: CardPlayFrame): void;
   /** "…for the remainder of this COMBAT, this vampire's hand damage is
    *  aggravated" (Bone Spur superior). §2 */
-  setHandStrikesAggravatedForCombat(play: CardPlayFrame): void;
+  setHandStrikesAggravatedForCombat(play: CardPlayFrame, melee?: boolean): void;
   /** "This combat, this vampire can prevent N damage EACH ROUND" (Bear's
    *  Skin superior, Tranquility Shield) — a rate that refreshes, unlike
    *  the credit above. docs/round-recurring-combat-design.md §2 */

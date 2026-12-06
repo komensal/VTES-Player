@@ -2682,7 +2682,7 @@ export type EffectPrimitive =
   /** "For the remainder of this COMBAT, this vampire's hand damage is
    *  aggravated" (Bone Spur superior) — the combat-long sibling of
    *  `handStrikesAggravated`, which is a round. §2 */
-  | { kind: "handStrikesAggravatedCombat" }
+  | { kind: "handStrikesAggravatedCombat"; melee?: boolean }
   /** "Put this card on this vampire / on the opposing vampire" from a
    *  combat card that is NOT a strike (Wall of Filth, Disarm). The window
    *  is DATA rather than a fixed case in `combatWindowFor`, because one

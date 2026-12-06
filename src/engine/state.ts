@@ -4691,6 +4691,8 @@ export interface CombatFrame {
    * docs/aggravated-damage-design.md §2
    */
   handStrikesAggravatedCombat?: { acting: boolean; opposing: boolean };
+  /** "…hand and melee weapon strikes aggravated this combat" (Blood Agony superior). */
+  meleeStrikesAggravatedCombat?: { acting: boolean; opposing: boolean };
   /** One-shot Blood Agony basic rider, consumed by the next qualifying hand/melee strike. */
   nextHandOrMeleeStrikeAggravated?: { acting: boolean; opposing: boolean };
   /** "…that minion's initial strike this round gets FIRST STRIKE"

@@ -6711,7 +6711,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             ops.preventAllAggravatedFrom(play);
             break;
           case "handStrikesAggravatedCombat":
-            ops.setHandStrikesAggravatedForCombat(play);
+            ops.setHandStrikesAggravatedForCombat(play, e.melee === true);
             break;
           case "roundDamage": {
             // Built field by field, never by spread: an optional field

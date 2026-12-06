@@ -19676,7 +19676,7 @@ export const cardSpecs: CardSpec[] = [
         level: "superior",
         discipline: "qui",
         usable: ["onlyAfterFirstRound"],
-        effects: [{ kind: "handStrikesAggravatedCombat" }],
+        effects: [{ kind: "handStrikesAggravatedCombat", melee: true }],
       },
     ],
   },

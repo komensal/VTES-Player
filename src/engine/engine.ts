@@ -8419,6 +8419,11 @@ export class VtesEngine implements EngineOps {
         (strike.source === "weapon" &&
           strike.weaponCard !== undefined &&
           this.findEntry(strike.weaponCard)?.tags.includes("melee") === true);
+      if (
+        amount > 0 && cf.meleeStrikesAggravatedCombat?.[from] &&
+        strike.source === "weapon" && strike.weaponCard !== undefined &&
+        this.findEntry(strike.weaponCard)?.tags.includes("melee") === true
+      ) aggravated = true;
       if (amount > 0 && waitingForAggravatedStrike && qualifyingStrike) {
         aggravated = true;
         cf.nextHandOrMeleeStrikeAggravated![from] = false;
@@ -9144,6 +9149,7 @@ export class VtesEngine implements EngineOps {
         cf.strikes[side] = {
           source: "weapon",
           name: entry.card.name,
+          weaponCard: strike.useWeapon,
           handBonus: fixed === null ? (ws?.handBonus ?? 0) + cardBonus : 0,
           damage: fixed === null ? null : fixed + cardBonus,
           ranged: ws?.ranged ?? false,
@@ -12620,8 +12626,12 @@ export class VtesEngine implements EngineOps {
    * aggravated" (Bone Spur superior) — the combat-long flag, which the
    * round boundary does not clear. docs/aggravated-damage-design.md §2
    */
-  setHandStrikesAggravatedForCombat(play: CardPlayFrame): void {
+  setHandStrikesAggravatedForCombat(play: CardPlayFrame, melee = false): void {
     const cf = this.requireCombat();
+    if (melee) {
+      cf.meleeStrikesAggravatedCombat ??= { acting: false, opposing: false };
+      cf.meleeStrikesAggravatedCombat[this.sideOf(cf, play.minion)] = true;
+    }
     cf.handStrikesAggravatedCombat ??= { acting: false, opposing: false };
     cf.handStrikesAggravatedCombat[this.sideOf(cf, play.minion)] = true;
   }
