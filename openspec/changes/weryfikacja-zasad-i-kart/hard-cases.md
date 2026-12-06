@@ -65,20 +65,17 @@ rush, the G00139 fizzle, and "cannot be moved" on the equipment-move path.
 Checked: (batch v0.13.33 card-checker report; no ruling on record)
 Decision: —
 
+### 3.743 100743 | Flaming Candle — RTR 20020501 "not burned if another effect makes the vampire burn 1 blood"
+Question: Card: "This vampire can burn 1 blood and the Flaming Candle as they announce an action to make that action unblockable by vampires." Ruling RTR 20020501: "Is not burned if another effect make the vampire burn 1 blood upon action declaration." Which other effect is meant, and what exactly is spared: the Candle's own burn only (the 1 blood still goes once), or is the unblockable effect also granted with no Candle cost? The engine has no second "burn 1 blood on declaration" effect to exercise it against.
+Checked: compile.ts announceUnblockable (~21251, ~21563); tests last-equipment-modifiers + wave-141/145 (LSJ 20060209 and uniqueness done). (batch v0.13.39)
+Decision: —
+
 ## Decided — do next
 
-### 3.743 / 3.1767 | Flaming Candle and Shilmulo Tarot — rulings still unexercised
-Question: FIXED in v0.13.35: a copy of the Candle attached to a minion now bars another
-(one "played or equipped" per game); cards stored on a holder that leaves play are filed
-to the ash heap [LSJ 20021128]. STILL UNTESTED — Candle: RTR 20020501 (not burned if
-another effect makes the vampire burn 1 blood on declaration), LSJ 20060209 (an effect
-may still "put it into play" after a copy was equipped/played, e.g. Kiss of Lachesis).
-Shilmulo: ANK 20221028 / LSJ 20090428-1 (another copy in play: the cards are put on it
-before it enters contest), PIB 20110712-2 (no limit on stored cards). Not ticked.
-Checked: (batch v0.13.35)
-Decision: do it — no owner decision needed (only big: multi-card fixtures).
-
 ## Resolved
+
+### 3.1767 101767 | Shilmulo Tarot — rival copy, no store limit (v0.13.39)
+Resolved: tests only, wave-145 (copy takes 2 cards then contests; 8th card stored).
 
 ### 3.989 100989 | Inscription — built (v0.13.38)
 Resolved: store + paysCost fill, free burn-to-use via storePlay.inscription; docs/inscription-design.md; wave-144.

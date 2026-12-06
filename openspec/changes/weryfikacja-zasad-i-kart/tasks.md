@@ -1802,7 +1802,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1764 101764 Shell Game (Action Modifier)
 - [ ] 3.1765 101765 Shepherd's Innocence (Action)
 - [ ] 3.1766 101766 Shilmulo Deception (Reaction)
-- [ ] 3.1767 101767 Shilmulo Tarot (Equipment)
+- [x] 3.1767 101767 Shilmulo Tarot (Equipment)
 - [ ] 3.1768 101768 Shock Troops (Master)
 - [ ] 3.1769 101769 Short-Term Investment (Master)
 - [x] 3.1770 101770 Shotgun Ritual (Combat)
