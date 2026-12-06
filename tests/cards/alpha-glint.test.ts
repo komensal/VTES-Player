@@ -83,4 +83,27 @@ describe("Alpha Glint (100040)", () => {
     const equal = game();
     expect(walkTo(equal.engine, "combat.chooseStrike").some((id) => id.startsWith("play:Alpha Glint"))).toBe(true);
   });
+
+  it("a card meant for the end of combat is still playable after Alpha Glint ends combat [RTR 20001020]", () => {
+    const { state, engine } = game();
+    state.seats[1]!.hand.push({ id: "tv", name: "Taste of Vitae" });
+    const during = walkTo(engine, "combat.chooseStrike");
+    expect(during).toContain("play:Alpha Glint:basic:V1:ag");
+    expect(during.some((id) => id.startsWith("play:Taste of Vitae"))).toBe(false);
+    engine.choose("play:Alpha Glint:basic:V1:ag");
+    runTrace(engine, [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
+    expect(state.eventLog.some((e) => e.type === "CardResolved" && e.cardId === "ag")).toBe(true);
+    const after = walkTo(engine, "combat.endOfRound");
+    expect(after).toEqual(expect.arrayContaining(["pass"]));
+    for (let i = 0; i < 6 && !engine.decision()!.options.some((o) => o.id.startsWith("play:Taste of Vitae")); i++) {
+      const dp = engine.decision()!;
+      engine.choose(dp.options.find((o) => o.id === "pass")!.id);
+    }
+    const taste = engine.decision()!.options.find((o) => o.id.startsWith("play:Taste of Vitae"));
+    expect(taste).toBeDefined();
+    engine.choose(taste!.id);
+    playOut(engine, state);
+    expect(state.eventLog.some((e) => e.type === "CardPlayed" && e.cardId === "tv")).toBe(true);
+    expect(state.frames.some((frame) => frame.kind === "combat")).toBe(false);
+  });
 });

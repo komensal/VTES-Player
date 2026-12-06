@@ -186,3 +186,51 @@ describe("strike cards with optional maneuver riders", () => {
     expect(combat(state).maneuverCredits.acting).toBe(1);
   });
 });
+
+describe("Aid from Bats superior press is for the current round only [TOM 19960521]", () => {
+  function setup() {
+    const state = threeSeatGame();
+    const v1 = state.seats[0]!.minions[0]!;
+    Object.assign(v1, { disciplines: { ani: "superior" }, blood: 5, capacity: 8 });
+    const m = state.seats[1]!.minions.find((x) => x.id === "M")!;
+    Object.assign(m, { blood: 8, capacity: 8 });
+    state.seats[0]!.hand.push({ id: "aid", name: "Aid from Bats" });
+    const engine = new VtesEngine(state, testRegistry);
+    enterCombat(engine);
+    return { state, engine };
+  }
+  function walk(engine: VtesEngine, state: GameState, stopAt: (window: string, round: number) => boolean, usePress: boolean) {
+    let played = false;
+    for (let i = 0; i < 80; i++) {
+      const dp = engine.decision();
+      if (!dp) return;
+      const cf = state.frames.find((f) => f.kind === "combat");
+      if (cf?.kind === "combat" && stopAt(dp.window, cf.round)) return;
+      const aid = dp.options.find((o) => o.id.startsWith("play:Aid from Bats:superior"));
+      const pick = (!played && aid) ? aid
+        : (usePress ? dp.options.find((o) => o.id === "press:continue") : undefined) ?? dp.options.find((o) => o.id === "pass") ?? dp.options.find((o) => o.id === "strike:hand");
+      if (!pick) throw new Error(`stuck in ${dp.window}`);
+      if (aid && !played) played = true;
+      engine.choose(pick.id);
+    }
+  }
+  it("offers the press in round 1 and carries nothing into round 2", () => {
+    const { state, engine } = setup();
+    walk(engine, state, (w) => w === "combat.press", true);
+    expect(engine.decision()!.options.some((o) => o.id === "press:continue")).toBe(true);
+    expect(combat(state).presses.acting).toBe(1);
+    engine.choose("press:continue");
+    walk(engine, state, (w, r) => r === 2 && w === "combat.press", true);
+    expect(combat(state).round).toBe(2);
+    expect(combat(state).presses.acting).toBe(0);
+    expect(engine.decision()!.options.some((o) => o.id === "press:continue")).toBe(false);
+  });
+  it("control: without the superior press there is no press option", () => {
+    const { state, engine } = setup();
+    state.seats[0]!.minions[0]!.disciplines = { ani: "basic" };
+    walk(engine, state, (w) => w === "combat.press", false);
+    const dp = engine.decision()!;
+    expect(dp.window).toBe("combat.press");
+    expect(dp.options.some((o) => o.id === "press:continue")).toBe(false);
+  });
+});

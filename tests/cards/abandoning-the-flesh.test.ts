@@ -116,4 +116,36 @@ describe("Abandoning the Flesh (100005)", () => {
     expect(state.frames.some((frame) => frame.kind === "minionBurn")).toBe(false);
     expect(state.eventLog.some((event) => event.type === "MinionBurned" && event.minion === second.id)).toBe(true);
   });
+
+  it("does not trigger Soul Gem of Etrius, which only reacts to a burn [LSJ 20021010]", () => {
+    const { state, vampire, engine } = game();
+    state.seats[0]!.crypt = [makeMinion("heir", "Alice", { name: "Heir", capacity: 3 })];
+    vampire.attached.push({ card: { id: "gem", name: "Soul Gem of Etrius" }, locked: false, usedThisPhase: false, statics: { notTakenInDiablerie: true }, tags: [] });
+    engine.burnMinion(vampire.id);
+    settleCards(engine, state, true);
+    expect(state.seats[0]!.minions.some((minion) => minion.id === "heir")).toBe(false);
+    expect(state.seats[0]!.uncontrolled.some((u) => u.card.id === "heir")).toBe(false);
+    expect(state.seats[0]!.crypt.some((card) => card.id === "heir")).toBe(true);
+    expect(state.seats[0]!.permanents.some((entry) => entry.card.id === "atf")).toBe(true);
+  });
+
+  it("control: a plain burn with Soul Gem does bring in the heir", () => {
+    const { state, vampire, engine } = game();
+    state.seats[0]!.crypt = [makeMinion("heir", "Alice", { name: "Heir", capacity: 3 })];
+    vampire.attached.push({ card: { id: "gem", name: "Soul Gem of Etrius" }, locked: false, usedThisPhase: false, statics: { notTakenInDiablerie: true }, tags: [] });
+    engine.burnMinion(vampire.id);
+    settleCards(engine, state, false);
+    expect(state.seats[0]!.minions.some((minion) => minion.id === "heir")).toBe(true);
+  });
+
+  it("is usable by a vampire in torpor", () => {
+    const { state, vampire, engine } = game();
+    Object.assign(vampire, { inTorpor: true, locked: true, blood: 0 });
+    engine.burnMinion(vampire.id);
+    expect(state.frames.some((frame) => frame.kind === "minionBurn")).toBe(true);
+    settleCards(engine, state, true);
+    expect(state.seats[0]!.minions.some((minion) => minion.id === vampire.id)).toBe(false);
+    expect(state.eventLog.some((event) => event.type === "MinionRemovedFromGame" && event.minion === vampire.id)).toBe(true);
+    expect(state.seats[0]!.permanents.some((entry) => entry.card.id === "atf")).toBe(true);
+  });
 });

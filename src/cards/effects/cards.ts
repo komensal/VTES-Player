@@ -13503,7 +13503,9 @@ export const cardSpecs: CardSpec[] = [
         level: "basic",
         discipline: "val",
         variant: "cancelGrapple",
-        effects: [{ kind: "cancelCombatCard", keywords: ["grapple"] }],
+        // Prints no "its cost is not paid": the grapple's cost is still paid
+        // [RBK cancel-a-card] [ANK 20260216].
+        effects: [{ kind: "cancelCombatCard", keywords: ["grapple"], costIsStillPaid: true }],
       },
       {
         level: "basic",

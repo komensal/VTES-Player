@@ -72,12 +72,15 @@ Decision: —
 
 ## Decided — do next
 
-### 3.5 / 3.29 / 3.40 / 3.180 — still unticked after v0.13.58 (3.183 Blessing of Durga Syn ticked)
-Question: remaining gaps, each a missing assertion (fix the card if the assertion fails): Abandoning the Flesh (3.5) — Soul Gem of Etrius NOT triggered [LSJ 20021010] and the vampire-in-torpor use; Aid from Bats (3.29) — superior optional press usable only in the current round [TOM 19960521]; Alpha Glint (3.40) — cards played at end of combat still playable after "combat ends" (Taste of Vitae, Disarm) [RTR 20001020]; Blessed Blade (3.180) — Blade of Bellona ruling (weapon maneuver then Blessed Blade strikes with that weapon, ANK 20180704) and cancel-grapple rulings (cost still paid, limited effect not triggered). A genuinely ambiguous ruling → `rules-judge` once, then "Waiting for a decision" for that card only.
-Checked: v0.13.58 verified the rest (Blessed Blade superior +3, Durga Syn cost 2 + no-equipment negative; wave 163 in equipment-stripping.test.ts).
-Decision: do it — no owner decision needed (unfinished verification; each needs a multi-card fixture)
+### Sweep of cancelCombatCard cost-refund default (found v0.13.59)
+Question: `cancelCombatCard` refunds the cancelled card's cost unless the spec sets `costIsStillPaid` (only one spec did before Blessed Blade). General rule [RBK cancel-a-card, ANK 20260216]: a cancelled non-action card's cost IS still paid, unless the cancelling card prints "its cost is not paid". Audit every `cancelCombatCard` / `cancelStrikeCard` / `cancelPlayed` spec (~21 in cards.ts) against its printed text, set `costIsStillPaid` where nothing is printed, and add a positive + negative test each. (cancel-in-combat-design.md §2 says "existing callers all refund" — that was a default, not a reading of each card.)
+Checked: Blessed Blade fixed and tested (wave 164, equipment-stripping.test.ts).
+Decision: do it — no owner decision needed (a ~20-card audit, each needing a fixture)
 
 ## Resolved
+
+### 3.5 / 3.29 / 3.40 / 3.180 (v0.13.59)
+Resolved: wave 164 — Abandoning the Flesh (Soul Gem not triggered, torpor use), Aid from Bats (press not carried to round 2), Alpha Glint (Taste of Vitae playable after combat ends), Blessed Blade (engine: card strike with the weapon committed by its maneuver, ANK 20180704; reflex cancel keeps the grapple's cost). docs/committed-weapon-card-strike-design.md.
 
 ### 3.138 / 3.153 | Basilisk's Touch, Bestial Vengeance (v0.13.56)
 Resolved: wave-161 — weapon-strike negative; Bestial Vengeance at long range (LSJ 20090610); engine fix: retainer readiness is snapshotted when strikes begin (`CombatFrame.blowsReady`), so a retainer burned by the foe's strike still delivers its blow (LSJ 20090616).

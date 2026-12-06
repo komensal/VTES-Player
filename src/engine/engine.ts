@@ -16922,6 +16922,13 @@ export class VtesEngine implements EngineOps {
           }
         }
         options.push(...this.handlerOptions(seat, "combat.chooseStrike"));
+      } else {
+        // A weapon maneuver committed this weapon's strike, but a card that
+        // says "use a melee weapon strike" may still deliver it WITH THAT
+        // WEAPON (Blessed Blade, Anticipation) [ANK 20180704, LSJ 20050304].
+        options.push(...this.handlerOptions(seat, "combat.chooseStrike").filter(
+          (o) => o.kind === "playCard" && o.params?.["weapon"] === committedCard,
+        ));
       }
       // "…they get an optional additional strike" (AK-47, Caseless Rounds):
       // the striker may decline it. Declining is a no-damage declaration

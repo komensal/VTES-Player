@@ -482,3 +482,91 @@ describe("Blessed Blade / Blessing of Durga Syn — verify wave 163", () => {
     expect(atStrike(none.engine).some((x) => x.startsWith("play:Blessing of Durga Syn"))).toBe(false);
   });
 });
+
+describe("Blessed Blade — verify wave 164", () => {
+  it("strikes with the weapon whose maneuver was just used [ANK 20180704]", () => {
+    const a = inCombat("Blessed Blade", { val: "basic" }, null);
+    a.v1.attached.push({
+      card: { id: "bell", name: "Blade of Bellona" },
+      locked: false,
+      usedThisPhase: false,
+      statics: {},
+      tags: ["equipment", "weapon", "melee"],
+    });
+    (a.state.frames.find((f) => f.kind === "combat") as { range: string }).range = "long";
+    const maneuver = (() => {
+      for (let i = 0; i < 12; i++) {
+        const dp = a.engine.decision()!;
+        const m = dp.options.find((o) => o.id === "ability:Blade of Bellona:bell:maneuver");
+        if (m) return m;
+        a.engine.choose(dp.options.find((o) => o.id === "pass")!.id);
+      }
+      return undefined;
+    })();
+    expect(maneuver).toBeDefined();
+    a.engine.choose(maneuver!.id);
+    const ids = atStrike(a.engine);
+    // Committed to Bellona: no hand strike, but Blessed Blade WITH Bellona.
+    expect(ids).not.toContain("strike:hand");
+    expect(ids).toContain("ability:Blade of Bellona:bell:strike");
+    const bb = ids.find((x) => x.startsWith("play:Blessed Blade:basic") && x.includes(":bell:"));
+    expect(bb).toBeDefined();
+    a.engine.choose(bb!);
+    settle(a.engine);
+    const cf = a.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat frame");
+    expect(cf.strikes.acting?.name).toBe("Blade of Bellona");
+    expect(cf.strikes.acting?.handBonus).toBe(3); // Bellona +1, Blessed Blade +2
+  });
+
+  it("negative: a committed weapon is not replaced by a different weapon", () => {
+    const a = inCombat("Blessed Blade", { val: "basic" }, null);
+    for (const [id, name] of [["bell", "Blade of Bellona"], ["other", "Bowl of Convergence"]] as const) {
+      a.v1.attached.push({ card: { id, name }, locked: false, usedThisPhase: false, statics: {}, tags: ["equipment", "weapon", "melee"] });
+    }
+    (a.state.frames.find((f) => f.kind === "combat") as { range: string }).range = "long";
+    for (let i = 0; i < 12; i++) {
+      const dp = a.engine.decision()!;
+      const m = dp.options.find((o) => o.id === "ability:Blade of Bellona:bell:maneuver");
+      if (m) { a.engine.choose(m.id); break; }
+      a.engine.choose(dp.options.find((o) => o.id === "pass")!.id);
+    }
+    const ids = atStrike(a.engine);
+    expect(ids.some((x) => x.startsWith("play:Blessed Blade") && x.includes(":bell:"))).toBe(true);
+    expect(ids.some((x) => x.startsWith("play:Blessed Blade") && x.includes(":other:"))).toBe(false);
+  });
+
+  it("canceling a grapple still costs its player the grapple's blood [RBK, ANK 20260216]", () => {
+    const a = inCombat("Blessed Blade", { val: "basic" }, null);
+    a.state.seats[0]!.hand = [{ id: "gp", name: "Grasp of the Python" }];
+    a.v1.disciplines = { ser: "basic" };
+    a.state.seats[1]!.hand.push({ id: "bb-reflex", name: "Blessed Blade" });
+    a.m.disciplines = { val: "basic" };
+    const before = a.v1.blood;
+    let grapple: string | undefined;
+    for (let i = 0; i < 12 && !grapple; i++) {
+      const dp = a.engine.decision()!;
+      grapple = dp.options.find((o) => o.id.startsWith("play:Grasp of the Python"))?.id;
+      if (!grapple) a.engine.choose(dp.options.find((o) => o.id === "pass")!.id);
+    }
+    expect(grapple).toBeDefined();
+    a.engine.choose(grapple!);
+    let cancel: string | undefined;
+    for (let i = 0; i < 6 && !cancel; i++) {
+      const dp = a.engine.decision()!;
+      cancel = dp.options.find((o) => o.kind === "playCard" && o.id.startsWith("play:Blessed Blade") && o.params["variant"] === "cancelGrapple")?.id;
+      if (!cancel) a.engine.choose(dp.options.find((o) => o.id === "pass")!.id);
+    }
+    expect(cancel).toBeDefined();
+    a.engine.choose(cancel!);
+    for (let i = 0; i < 8 && a.state.frames.some((f) => f.kind === "cardPlay"); i++) {
+      const dp = a.engine.decision()!;
+      a.engine.choose(dp.options.find((o) => o.id === "pass")!.id);
+    }
+    expect(a.v1.blood).toBe(before - 1); // the grapple's cost is paid anyway
+    expect(a.state.eventLog.some((e) => e.type === "CardCanceled" && e.cardId === "gp")).toBe(true);
+    const cf = a.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind === "combat") expect(cf.strikes.acting).toBeNull();
+    expect(a.state.seats[0]!.hand.some((c) => c.id === "gp")).toBe(false);
+  });
+});
