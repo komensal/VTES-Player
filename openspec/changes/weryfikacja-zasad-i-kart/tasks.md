@@ -555,7 +555,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.517 100517 Defender of the Haven (Action)
 - [ ] 3.518 100518 Deflection (Reaction)
 - [ ] 3.519 100519 Delaying Tactics (Reaction)
-- [ ] 3.520 100520 Delivery Truck (Equipment)
+- [x] 3.520 100520 Delivery Truck (Equipment)
 - [ ] 3.521 100521 Dementation (Master)
 - [x] 3.522 100522 Demonstration (Master)
 - [ ] 3.523 100523 Denial of Aphrodite's Favor (Combat/Reaction)

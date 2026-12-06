@@ -56,15 +56,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.520 100520 | Delivery Truck — nothing tested
-Question: Master-phase store from hand (non-location equipment, max 1,
-face down), owner may look any time, any minion you control may equip it
-face up as a +1 stealth action; Equip-action group rulings (ANK 20180817,
-LSJ 20100303, LSJ 20100725, LSJ 20080803, TOM 19960130). Only the
-one-vehicle exclusivity is tested (vehicles-and-havens.test.ts).
-Checked: (batch v0.13.29 card-checker report)
-Decision: do it — no owner decision needed (only big: store + equip-from-store fixture).
-
 ## Resolved
 
 ### 3.175 100175 | Blade of Bellona — the basic "equip from another minion" action
@@ -117,4 +108,14 @@ and "if blocked again the burn is applied before any other card or effect"
 Checked: (batch v0.13.30)
 Decision: do it — no owner decision needed (only big: a reaction fixture that needs a played reaction card across the continue).
 Resolved: v0.13.31 — reaction survives the continue and the G00105 burn ordering tested (ambulance.test.ts); lock fix was v0.13.30.
+
+### 3.520 100520 | Delivery Truck — nothing tested
+Question: Master-phase store from hand (non-location equipment, max 1,
+face down), owner may look any time, any minion you control may equip it
+face up as a +1 stealth action; Equip-action group rulings (ANK 20180817,
+LSJ 20100303, LSJ 20100725, LSJ 20080803, TOM 19960130). Only the
+one-vehicle exclusivity is tested (vehicles-and-havens.test.ts).
+Checked: (batch v0.13.29 card-checker report)
+Decision: do it — no owner decision needed (only big: store + equip-from-store fixture).
+Resolved: v0.13.32 — tests only (library-verify-wave-139.test.ts); handler was right.
 
