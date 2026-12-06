@@ -72,6 +72,11 @@ Decision: —
 
 ## Decided — do next
 
+### 3.105 / 3.113 / 3.117 / 3.121 / 3.124 | Ashes to Ashes, Aura Reading, Autonomic Mastery, Baal's Bloody Talons, Backstab — specs do not match the printed text
+Question: none — rebuild each from the printed text (card-checker report, batch v0.13.44): Ashes to Ashes (100105) has two identical `prevent 2` modes; needs [for] torporInsteadOfBurn gate + [thn] prevent ALL, torpor+unlock ending combat, [THN] +2 blood (spec vocabulary `torporInsteadOfBurn`/`selfTorporEndingCombat` exists in spec.ts but NO engine reader — grep). Aura Reading (100113) is a `maneuver` stub: needs before-range gate, [aus] open hand, [AUS] +2 hand size (handSizeBonus scope combat), one per vampire per combat. Autonomic Mastery (100117) is dodge+combat-ends stub: needs close-range gate, [dom] burn opposing non-wraith ally/retainer strike, [DOM] hand strike with damage 0 + combat ends unless dodged (LSJ 20071112), younger/non-wraith target gate. Baal's Bloody Talons (100121) is a `maneuver` stub: needs melee-weapon-strike gate, aggravated weapon this round + burn at round end (not if out of play, LSJ 20100211-2), [QUI] +1 aggravated. Backstab (100124): needs blocking-vampire + first-round gates, [cel] first strike, [CEL] extra strike. Also drop the five from `implementedIds` if they have specs.
+Checked: cards.ts 20963-21016 specs; no tests cover any of them; Backflip (3.123) and Backstep (3.125) match the text but lack asserts (Backflip: dodge cancels damage; Backstep: negative gate, press paid only when damaged) — do those too.
+Decision: do it — no owner decision needed (five cards each need new engine mechanics; too big for one 5-8 item batch)
+
 
 ## Resolved
 
