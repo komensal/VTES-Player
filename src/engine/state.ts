@@ -5171,6 +5171,12 @@ export interface CombatFrame {
    *  ("can prevent 1 damage each combat", Guardian Angel) — never reset
    *  while the frame lives. docs/conditional-statics-design.md §4 */
   usedThisCombat: CardInstanceId[];
+  /** Gun-strike prevention points a card still holds this combat (Kevlar
+   *  Vest: "can prevent 2 damage from gun strikes", spread over separate
+   *  strikes [LSJ 20081210]; unused points carry over because it says
+   *  "can" [ANK 20200318]). Present only while points remain; the card is
+   *  then NOT in `usedThisCombat`. docs/damage-prevention-pool-design.md */
+  gunPreventionLeft?: Record<CardInstanceId, number>;
   /** Combat-card names played this round / this combat, for the
    *  "only one X each round/combat" limits (p. 32). */
   playedThisRound: string[];

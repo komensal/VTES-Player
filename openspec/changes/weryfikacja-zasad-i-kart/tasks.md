@@ -1075,7 +1075,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1037 101037 Kduva's Mask (Equipment)
 - [ ] 3.1038 101038 Keep it Simple (Reaction)
 - [x] 3.1039 101039 Kerrie (Equipment)
-- [ ] 3.1040 101040 Kevlar Vest (Equipment)
+- [x] 3.1040 101040 Kevlar Vest (Equipment)
 - [ ] 3.1041 101041 Keystone Kine (Action)
 - [ ] 3.1042 101042 The Khabar: Community (Master)
 - [ ] 3.1043 101043 Khabar: Glory (Action)

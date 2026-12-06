@@ -10016,12 +10016,30 @@ export class VtesEngine implements EngineOps {
     cardId: string,
     amount: number,
     scope: "round" | "combat" = "round",
+    poolLeft?: number,
   ): void {
     const cf = this.requireCombat();
     const pd = cf.pendingDamage[0];
     if (!pd) throw new Error("no damage to prevent");
     if (pd.minion !== minionId) {
       throw new Error("only the minion taking damage may prevent it");
+    }
+    if (poolLeft !== undefined) {
+      // A pool prevents min(points, damage) — "if fewer points are being
+      // resolved, the effect prevents all of those" [RTR 20041202] — and
+      // keeps the rest for a later strike.
+      const actual = Math.min(amount, pd.amount);
+      const left = poolLeft + (amount - actual);
+      cf.gunPreventionLeft ??= {};
+      if (left > 0) cf.gunPreventionLeft[cardId] = left;
+      else {
+        delete cf.gunPreventionLeft[cardId];
+        cf.usedThisCombat.push(cardId);
+      }
+      this.emit({ type: "DamagePrevented", minion: pd.minion, amount: actual });
+      pd.amount -= actual;
+      if (pd.amount <= 0) cf.pendingDamage.shift();
+      return;
     }
     if (scope === "combat") cf.usedThisCombat.push(cardId);
     else cf.usedThisRound.push(cardId);

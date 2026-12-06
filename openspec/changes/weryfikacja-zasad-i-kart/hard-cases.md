@@ -56,15 +56,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.1040 101040 | Kevlar Vest — multi-strike rulings
-Question: "A minion can have only one Kevlar Vest" was FIXED in v0.13.22
-(exclusiveKey, test in wave-131). Still untested: LSJ 20081210 ("Can be
-used to prevent the damage from two separated gun strikes doing one damage
-each"), RTR 20041202 (fewer points than 2 → prevents all), ANK 20200318 /
-LSJ 20001114 (unused prevention points do not carry over). Not ticked.
-Checked: (batch v0.13.22)
-Decision: do it — no owner decision needed (only big: a multi-strike scenario).
-
 ## Resolved
 
 ### 3.175 100175 | Blade of Bellona — the basic "equip from another minion" action
@@ -95,4 +86,14 @@ ANK 20190104, LSJ 20030224, LSJ 20060106). Stale comment cards.ts:1418-1420.
 Checked: (batch v0.13.21)
 Decision: do it — no owner decision needed (only big: a dedicated batch).
 Resolved: v0.13.27 — tests only (tests/cards/library-verify-wave-135.test.ts), stale comment fixed.
+
+### 3.1040 101040 | Kevlar Vest — multi-strike rulings
+Question: "A minion can have only one Kevlar Vest" was FIXED in v0.13.22
+(exclusiveKey, test in wave-131). Still untested: LSJ 20081210 ("Can be
+used to prevent the damage from two separated gun strikes doing one damage
+each"), RTR 20041202 (fewer points than 2 → prevents all), ANK 20200318 /
+LSJ 20001114 (unused prevention points do not carry over). Not ticked.
+Checked: (batch v0.13.22)
+Decision: do it — no owner decision needed (only big: a multi-strike scenario).
+Resolved: v0.13.28 — gun-strike pool (docs/damage-prevention-pool-design.md, wave-136).
 

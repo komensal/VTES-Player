@@ -27072,14 +27072,16 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
     if (vest && ctx.window === "combat.damageResolution" && owner.minion) {
       const cf = ctx.combat;
       const pd = cf?.pendingDamage[0];
-      if (cf && pd && pd.minion === owner.minion && !cf.usedThisCombat.includes(entry.card.id)) {
-        const amount = pd.fromGun ? vest.fromGun : vest.otherwise;
+      const left = cf?.gunPreventionLeft?.[entry.card.id];
+      // A gun pool already opened serves GUN strikes only (the printed "or").
+      if (cf && pd && pd.minion === owner.minion && !cf.usedThisCombat.includes(entry.card.id) && (left === undefined || pd.fromGun)) {
+        const amount = left ?? (pd.fromGun ? vest.fromGun : vest.otherwise);
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:vest`,
           kind: "useAbility",
           label: `${spec.name}: prevent ${amount} damage`,
           source: entry.card.id,
-          params: { act: "vest", amount: String(amount) },
+          params: { act: "vest", amount: String(amount), ...(pd.fromGun ? { gun: "1" } : {}) },
         });
       }
     }
@@ -27827,12 +27829,11 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
   if (vest) {
     extraUse["vest"] = (entry, owner, choice, ops) => {
       if (!owner.minion) return;
-      ops.preventDamageAbility(
-        owner.minion,
-        entry.card.id,
-        Number(choice.params["amount"] ?? "0"),
-        "combat",
-      );
+      const amount = Number(choice.params["amount"] ?? "0");
+      // Gun damage draws on a pool of `fromGun` points that outlives the
+      // strike; anything else is the one-point branch, spent whole.
+      const gun = choice.params["gun"] === "1";
+      ops.preventDamageAbility(owner.minion, entry.card.id, amount, "combat", gun ? 0 : undefined);
     };
   }
   if (strikeGrant) {

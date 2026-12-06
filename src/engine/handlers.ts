@@ -244,6 +244,11 @@ export interface EngineOps {
     cardId: CardInstanceId,
     amount: number,
     scope?: "round" | "combat",
+    /** Points of a combat-long pool still unspent after this use (Kevlar
+     *  Vest). >0 keeps the card out of `usedThisCombat` and records them
+     *  in `gunPreventionLeft`; the event then carries what was ACTUALLY
+     *  prevented (min of the points and the damage). */
+    poolLeft?: number,
   ): void;
   /** "Gets a strength of N this combat" (frame-scoped). */
   setCombatStrength(play: CardPlayFrame, value: number): void;
