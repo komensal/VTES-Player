@@ -5884,7 +5884,8 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               const cfn = ops.state.frames.find((f) => f.kind === "combat");
               if (cfn?.kind === "combat") ops.denyStrikeThisRound(cfn.acting === play.minion ? cfn.opposing : cfn.acting);
             }
-            ops.cancelPendingCard(true);
+            // Supernatural Resistance prints no "cost is not paid".
+            ops.cancelPendingCard(!e.costIsStillPaid);
             break;
           case "cancelCombatCard":
             // "BURN 1 BLOOD to cancel …" — an effect, not the card's

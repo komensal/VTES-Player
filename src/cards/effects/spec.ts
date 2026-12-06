@@ -2201,7 +2201,7 @@ export type EffectPrimitive =
    *  played, and its cost is not paid (the minion chooses a strike
    *  again)" (Anticipation superior) — the Vozhd of Gravesend's clause
    *  from a card in hand. docs/last-combat-design.md §4 */
-  | { kind: "cancelStrikeCard"; bloodCost: number; noStrikeInstead?: boolean; lockAttached?: string; needsDisciplineNot?: string[] }
+  | { kind: "cancelStrikeCard"; bloodCost: number; noStrikeInstead?: boolean; lockAttached?: string; needsDisciplineNot?: string[]; costIsStillPaid?: boolean }
   /** "This vampire gains blood equal to the amount of blood lost by the
    *  opposing vampire to damage this round" (Taste of Vitae) — blood
    *  LOST, which is not damage taken. §2 */

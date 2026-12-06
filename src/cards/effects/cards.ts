@@ -21166,7 +21166,7 @@ export const cardSpecs: CardSpec[] = [
       // "[dom][pre] [COMBAT][REACTION] Cancel a frenzy card as it is played.
       // Usable by a vampire not involved in the current combat" (p. 28;
       // ANK 20181101; torpor LSJ 20020416). Needs BOTH disciplines.
-      { level: "basic", discipline: { all: ["dom", "pre"] }, usable: ["byOutsideVampireInTorporToo"], effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"] }] },
+      { level: "basic", discipline: { all: ["dom", "pre"] }, usable: ["byOutsideVampireInTorporToo"], effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], costIsStillPaid: true }] },
       // "[DOM][PRE] [COMBAT] Strike: combat ends."
       { level: "superior", discipline: { all: ["dom", "pre"] }, effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
     ],
@@ -34759,7 +34759,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", bloodCostDelta: 1, effects: [{ kind: "additionalStrike", count: 1, limited: true, handOnly: true }] },
       { level: "superior", discipline: "abo", effects: [{ kind: "additionalStrike", count: 1, limited: true, handOnly: true }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -34774,7 +34774,7 @@ export const cardSpecs: CardSpec[] = [
       { level: "basic", discipline: "abo", usable: ["foeLacksFlight"], effects: [{ kind: "strikeDodge", riders: { press: 1 } }] },
       { level: "superior", discipline: "abo", variant: "plain", usable: ["foeLacksFlight"], effects: [{ kind: "strikeDodge", riders: { press: 1 } }] },
       { level: "superior", discipline: "abo", variant: "aye", usable: ["foeLacksFlight"], effects: [{ kind: "strikeDodge", riders: { press: 1 } }, { kind: "lockAttachedToUnlock", name: "Aye" }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -34788,7 +34788,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", effects: [{ kind: "handStrikesAggravatedCombat" }] },
       { level: "superior", discipline: "abo", effects: [{ kind: "handStrikesAggravatedCombat" }, { kind: "grantPress" }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -35598,7 +35598,7 @@ export const cardSpecs: CardSpec[] = [
       { level: "basic", discipline: "abo", effects: [{ kind: "strikeHandBonus", bonus: 1 }] },
       { level: "superior", discipline: "abo", variant: "burn", effects: [{ kind: "strikeIncapacitate", target: "ally", tags: ["animal", "mortal"] }] },
       { level: "superior", discipline: "abo", variant: "orun", effects: [{ kind: "strikeHandBonus", bonus: 0, perAttached: "Orun" }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -35612,7 +35612,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", effects: [{ kind: "addStrength", amount: 1 }] },
       { level: "superior", discipline: "abo", effects: [{ kind: "addStrength", amount: 1 }, { kind: "grantPress" }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -36277,7 +36277,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }] },
       { level: "superior", discipline: "abo", role: "reaction", usable: ["byLockedMinion"], effects: [{ kind: "unlockSelf" }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -36291,7 +36291,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
       { level: "superior", discipline: "abo", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "barWeakBlockers", capacity: 5 }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -36995,7 +36995,7 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "cancelStrikeCard", bloodCost: 0, lockAttached: "Orun", needsDisciplineNot: ["cel", "pot"] }] },
+      { level: "basic", discipline: null, effects: [{ kind: "cancelStrikeCard", bloodCost: 0, lockAttached: "Orun", needsDisciplineNot: ["cel", "pot"], costIsStillPaid: true }] },
       { level: "superior", discipline: null, role: "reaction", effects: [{ kind: "cancelPlayed", types: ["action"], refund: false, lockAttached: "Orun", needsDisciplineNot: ["cel", "pot"], targetsSelf: true }] },
     ],
   },
@@ -37048,7 +37048,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "attachSkin", statics: { grantsFlight: true, burnAtUnlockPhase: true } }] },
       { level: "superior", discipline: "abo", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "attachSkin", statics: { grantsFlight: true, burnAtUnlockPhase: true, maneuverPerCombat: 1 } }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -37061,7 +37061,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", effects: [{ kind: "strikeHandBonus", bonus: 1 }, { kind: "barSelfFrenzyCancelAndEndPress" }] },
       { level: "superior", discipline: "abo", effects: [{ kind: "strikeDestroyEquipment" }, { kind: "barSelfFrenzyCancelAndEndPress" }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -37326,7 +37326,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", role: "reaction", effects: [{ kind: "failActionOnMe" }] },
       { level: "superior", discipline: "abo", role: "reaction", usable: ["alsoByLockedMinion"], effects: [{ kind: "failActionOnMe" }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -37519,7 +37519,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "abo", usable: ["onlyFirstRound"], effects: [{ kind: "restrictOpponent", maneuverToClose: true, pressToContinue: true, vampireOnly: true }] },
       { level: "superior", discipline: "abo", usable: ["onlyFirstRound"], effects: [{ kind: "restrictOpponent", maneuverToClose: true, pressToContinue: true, vampireOnly: true }, { kind: "roundManeuver" }] },
-      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {

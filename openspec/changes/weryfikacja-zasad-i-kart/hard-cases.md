@@ -72,10 +72,10 @@ Decision: —
 
 ## Decided — do next
 
-### Sweep of cancelCombatCard cost-refund default (found v0.13.59)
-Question: `cancelCombatCard` refunds the cancelled card's cost unless the spec sets `costIsStillPaid` (only one spec did before Blessed Blade). General rule [RBK cancel-a-card, ANK 20260216]: a cancelled non-action card's cost IS still paid, unless the cancelling card prints "its cost is not paid". Audit every `cancelCombatCard` / `cancelStrikeCard` / `cancelPlayed` spec (~21 in cards.ts) against its printed text, set `costIsStillPaid` where nothing is printed, and add a positive + negative test each. (cancel-in-combat-design.md §2 says "existing callers all refund" — that was a default, not a reading of each card.)
-Checked: Blessed Blade fixed and tested (wave 164, equipment-stripping.test.ts).
-Decision: do it — no owner decision needed (a ~20-card audit, each needing a fixture)
+### [REFLEX] frenzy cancel missing on two cards (found v0.13.60)
+Question: Predator's Transformation (36300) and Taking the Skin: Minion (37032) both print "[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played" but their specs have only the stealth/bleed modifier mode — the reflex clause is not implemented. Add it (same shape as Predator's Mastery: cancelCombatCard keywords frenzy, playedOnSelf, costIsStillPaid) for these action modifiers, with a positive and negative test each. Check the other [REFLEX] abo cards for the same gap.
+Checked: found during the v0.13.60 cost sweep (card text vs. spec).
+Decision: do it — no owner decision needed (missing printed clause)
 
 ## Resolved
 
