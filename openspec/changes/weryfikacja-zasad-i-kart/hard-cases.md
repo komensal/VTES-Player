@@ -72,11 +72,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.153 Bestial Vengeance (100153) — rebuild
-Card: "Requires a Laibon. [ani] Only usable before range is determined. Choose a retainer on this Laibon. This combat, this Laibon is immune to frenzy cards and the opposing minion takes 1 damage during strike resolution if the retainer is ready. A vampire can play only one Bestial Vengeance each combat. [ANI] As above, but for 2 damage."
-Found: spec at cards.ts ~21095 is only `maneuver`; no retainer choice, frenzy immunity, damage or superior. Rulings RTR 19970630 (environmental), LSJ 20090616, LSJ 20090610 (works at long range).
-Decision: do it — no owner decision needed (needs a retainer-choice + ready-retainer environmental damage primitive)
-
 ## Resolved
 
 ### 3.105 / 3.113 / 3.117 / 3.121 / 3.124 (+3.123, 3.125) | Ashes to Ashes, Aura Reading, Autonomic Mastery, Baal's Bloody Talons, Backstab (v0.13.45)
@@ -185,3 +180,9 @@ Card: "Only usable in combat with an ally or younger vampire. Only usable before
 Found: spec at cards.ts ~21083 is a stub (myt = +1 strength; no MYT mode; no ally/younger or before-range gate). Rulings LSJ 20011204-3, PIB 20130704 (multi-discipline counting).
 Decision: do it — no owner decision needed (needs a new "damage from hand strikes this round" trigger primitive plus tests)
 Resolved: v0.13.47 — docs/basilisk-touch-design.md, wave-154.
+
+### 3.153 Bestial Vengeance (100153) — rebuild
+Card: "Requires a Laibon. [ani] Only usable before range is determined. Choose a retainer on this Laibon. This combat, this Laibon is immune to frenzy cards and the opposing minion takes 1 damage during strike resolution if the retainer is ready. A vampire can play only one Bestial Vengeance each combat. [ANI] As above, but for 2 damage."
+Found: spec at cards.ts ~21095 is only `maneuver`; no retainer choice, frenzy immunity, damage or superior. Rulings RTR 19970630 (environmental), LSJ 20090616, LSJ 20090610 (works at long range).
+Decision: do it — no owner decision needed (needs a retainer-choice + ready-retainer environmental damage primitive)
+Resolved: v0.13.48 (docs/bestial-vengeance-design.md, wave-155)

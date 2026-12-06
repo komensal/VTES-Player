@@ -290,6 +290,7 @@ function rulesHold(
       case "onlyBlockerOfDirected":
       case "onlyAfterInflictedMore":
       case "oncePerCombatByVampireAtSuperior":
+      case "oncePerCombatByVampire":
       case "onlyByBlocker":
       case "onlyAgainstNonWraithAllyOrYounger":
       case "afterBlockResolution":
@@ -4126,6 +4127,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       // hand-size bonus beside it.
       case "openOpposingHand":
       case "torporOrBurnOnHandDamage":
+      case "retainerEnvironmentalDamage":
         return "combat.beforeRange";
       // "[for] Only usable by a vampire being burned" (Ashes to Ashes) —
       // the burn window, which the combat enumerator never opens; the
@@ -4656,6 +4658,14 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           (cf.playedHistory ?? []).some(
             h => h.minion === m.id && h.name === spec.name && h.mode === mode.level,
           )
+        ) {
+          continue;
+        }
+        // "A vampire can play only one Bestial Vengeance each combat" —
+        // per vampire, whatever the mode.
+        if (
+          mode.usable?.includes("oncePerCombatByVampire") &&
+          (cf.playedHistory ?? []).some(h => h.minion === m.id && h.name === spec.name)
         ) {
           continue;
         }
@@ -5230,6 +5240,16 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             if (bor?.kind === "burnOpposingRetainer") {
               const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
               for (const p of foe?.attached ?? []) {
+                if (!p.tags.includes("retainer")) continue;
+                options.push(makeOption(spec, card, m, mode, { retainer: p.card.id }));
+              }
+              break;
+            }
+            // "Choose a retainer on this vampire" (Bestial Vengeance) — one
+            // option per retainer; with none there is nothing to choose, so
+            // the card is not offered. docs/bestial-vengeance-design.md
+            if (mode.effects.some((e) => e.kind === "retainerEnvironmentalDamage")) {
+              for (const p of m.attached) {
                 if (!p.tags.includes("retainer")) continue;
                 options.push(makeOption(spec, card, m, mode, { retainer: p.card.id }));
               }
@@ -5881,6 +5901,12 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           case "weaponTalons":
             ops.armWeaponTalons(play, e.bonus);
             break;
+          case "retainerEnvironmentalDamage": {
+            const rt = play.params["retainer"];
+            if (!rt) throw new Error(`${spec.name}: no retainer chosen`);
+            ops.armRetainerEnvironmentalDamage(play, rt, e.damage);
+            break;
+          }
           case "torporOrBurnOnHandDamage":
             ops.armTorporOrBurnOnHandDamage(play, e.burnBlood ?? 0);
             break;

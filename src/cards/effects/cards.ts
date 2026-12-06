@@ -21126,7 +21126,18 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "maneuver" }] }
+      {
+        level: "basic",
+        discipline: "ani",
+        usable: ["onlyBeforeRange", "oncePerCombatByVampire"],
+        effects: [{ kind: "retainerEnvironmentalDamage", damage: 1 }, { kind: "frenzyShield" }],
+      },
+      {
+        level: "superior",
+        discipline: "ani",
+        usable: ["onlyBeforeRange", "oncePerCombatByVampire"],
+        effects: [{ kind: "retainerEnvironmentalDamage", damage: 2 }, { kind: "frenzyShield" }],
+      },
     ],
   },
   {

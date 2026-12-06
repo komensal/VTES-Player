@@ -188,7 +188,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.150 100150 Belonging Grants Protection (Action)
 - [x] 3.151 100151 Benefit Performance (Political Action)
 - [x] 3.152 100152 Beretta 9mm (Equipment)
-- [ ] 3.153 100153 Bestial Vengeance (Combat)
+- [x] 3.153 100153 Bestial Vengeance (Combat)
 - [x] 3.154 100154 Bestial Visage (Master)
 - [ ] 3.155 100155 Bestow Vigor (Action)
 - [x] 3.156 100156 Betrayer (Master)

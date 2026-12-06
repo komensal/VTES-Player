@@ -512,6 +512,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   sharpenWeapon: "damage",
   weaponTalons: "damage",
   torporOrBurnOnHandDamage: "damage",
+  retainerEnvironmentalDamage: "damage",
   strikeBurnAllyOrRetainer: "damage",
   shotgun: "combat",
   glareOfLies: "bleed",

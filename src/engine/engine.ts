@@ -8806,6 +8806,16 @@ export class VtesEngine implements EngineOps {
     if (cf.strikeRound === "normal") {
       retainerDamage("acting");
       retainerDamage("opposing");
+      // Bestial Vengeance: "…takes N damage during strike resolution if the
+      // retainer is ready" — environmental, any range, each round.
+      for (const b of cf.retainerBlows ?? []) {
+        const bearer = findMinion(this.state, b.minion);
+        const foeId = b.minion === cf.acting ? cf.opposing : b.minion === cf.opposing ? cf.acting : null;
+        if (!bearer || !foeId || !findMinion(this.state, foeId)) continue;
+        const rt = bearer.attached.find((p) => p.card.id === b.retainer && p.tags.includes("retainer"));
+        if (!rt || rt.silenced) continue;
+        this.pushPendingDamage(cf, { minion: foeId, amount: b.damage, source: null, aggravated: false, fromRetainer: true });
+      }
       // "…takes 1R environmental damage each round during normal strike
       // resolution" (Carrion Crows) — the same sentence, from a combat
       // card rather than a retainer, so the same moment.
@@ -9012,6 +9022,14 @@ export class VtesEngine implements EngineOps {
     const cf = this.requireCombat();
     if (!play.minion) return;
     (cf.basilisk ??= []).push({ minion: play.minion, burnBlood, round: cf.round, done: false });
+  }
+
+  /** Bestial Vengeance: armed for the rest of this combat
+   *  (docs/bestial-vengeance-design.md). */
+  armRetainerEnvironmentalDamage(play: CardPlayFrame, retainer: CardInstanceId, damage: number): void {
+    const cf = this.requireCombat();
+    if (!play.minion) return;
+    (cf.retainerBlows ??= []).push({ minion: play.minion, retainer, damage });
   }
 
   /** Aura Reading [aus]: the opposing minion's controller plays with an

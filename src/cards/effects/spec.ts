@@ -1443,6 +1443,13 @@ export type EffectPrimitive =
    *  ("and the opposing vampire burns 1 blood"). Armed before range; read at
    *  the one chokepoint for damage that lands. docs/basilisk-touch-design.md */
   | { kind: "torporOrBurnOnHandDamage"; burnBlood?: number }
+  /** "Choose a retainer on this vampire … the opposing minion takes N damage
+   *  during strike resolution if the retainer is ready" (Bestial Vengeance).
+   *  One option per retainer on the player's vampire (none → not offered);
+   *  environmental damage each round of this combat, any range, whether or
+   *  not the retainer survives the round [LSJ 20090616, LSJ 20090610].
+   *  docs/bestial-vengeance-design.md */
+  | { kind: "retainerEnvironmentalDamage"; damage: number }
   /** "Strike: burn the opposing NON-WRAITH ALLY or a NON-WRAITH RETAINER on
    *  the opposing minion" (Autonomic Mastery [dom]) — one option per
    *  candidate, the choice in the option id (`ally` or `retainer`).
@@ -3833,6 +3840,9 @@ export type UsabilityRule =
    *  Reading) — keyed on the vampire, unlike `oncePerCombatAtSuperior`,
    *  which counts the card for both combatants. */
   | "oncePerCombatByVampireAtSuperior"
+  /** "A vampire can play only one <card> each combat" (Bestial Vengeance) —
+   *  per vampire, whatever the mode. */
+  | "oncePerCombatByVampire"
   /** "Only usable by a BLOCKING vampire" (Backstab) — the opposing side of
    *  a combat that a block produced. */
   | "onlyByBlocker"

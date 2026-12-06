@@ -51,19 +51,22 @@ describe("Laibon requirements in combat and action windows", () => {
     },
   );
 
-  it("Bestial Vengeance tests the combatant's sect in the current maneuver window", () => {
+  it("Bestial Vengeance tests the combatant's sect in the before-range window (wave 155)", () => {
     for (const [sect, expected] of [["laibon", true], ["sabbat", false]] as const) {
       const state = threeSeatGame();
       Object.assign(state.seats[0]!.minions[0]!, { sect, disciplines, blood: 8 });
+      state.seats[0]!.minions[0]!.attached.push({
+        card: { id: "rt", name: "Raven Spy" }, locked: false, usedThisPhase: false,
+        statics: {}, tags: ["retainer"], controller: "Alice",
+      } as never);
       state.seats[0]!.hand.push({ id: "card", name: "Bestial Vengeance" });
       const engine = new VtesEngine(state, testRegistry);
       runTrace(engine, [["Alice", "bleed:V1"],
         ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
         ["Alice", "pass"], ["Bob", "block:M"],
-        ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
         ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
       const dp = engine.decision()!;
-      expect(dp.window).toBe("combat.range");
+      expect(dp.window).toBe("combat.beforeRange");
       expect(dp.options.some(o => o.kind === "playCard" && o.card === "card"), sect).toBe(expected);
     }
   });

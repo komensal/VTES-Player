@@ -4853,6 +4853,8 @@ export interface CombatFrame {
    *  each strike) THIS ROUND, burned at the end of it. */
   talons?: { weapon: CardInstanceId; bonus: number; round: number }[];
   /** Basilisk's Touch [myt]: armed for `round`; `done` once it has fired. */
+  /** Bestial Vengeance: the chosen retainer deals `damage` every round. */
+  retainerBlows?: { minion: MinionId; retainer: CardInstanceId; damage: number }[];
   basilisk?: { minion: MinionId; burnBlood: number; round: number; done: boolean }[];
   /** Aura Reading: seats whose hands are open to the table for the rest of
    *  this combat. */
