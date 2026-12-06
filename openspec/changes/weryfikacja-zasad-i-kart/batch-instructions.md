@@ -38,8 +38,11 @@ going. Do it FIRST, before reading anything else.
   reply only "wrong branch: <name> — skipped", and stop. Never switch
   branches yourself.
 
-- Run `git status --short`. If there are uncommitted changes (other than
-  the lock), the previous batch did not finish: **finish THAT work first**
+- Run `git status --short`. **Changes under any other
+  `openspec/changes/<name>/` folder belong to the owner's own sessions:
+  never touch, finish, stage or commit them** — ignore them here and in
+  step 5. If there are OTHER uncommitted changes (other than the lock),
+  the previous batch did not finish: **finish THAT work first**
   — read the diff, complete the tests, run step 5's checks, commit — and
   count that as this batch. Do not start new cards on a dirty tree.
 - Read the last 10 lines of `CH/batch-log.md` to see what was done.
@@ -128,7 +131,9 @@ Put new tests in a new file `tests/cards/library-verify-wave-<N>.test.ts`
 4. Append ONE line to `CH/batch-log.md` — take the time from
    `date +"%Y-%m-%d %H:%M"`, never write it from memory:
    `YYYY-MM-DD HH:MM | vX.Y.ZZ | section | items ticked | fixes | hard-cases added`
-5. `git add -A` (the lock is gitignored) and commit:
+5. Stage only your batch's files — `git add src tests docs config scripts
+   data package.json openspec/changes/weryfikacja-zasad-i-kart` (never
+   `git add -A`, never other `openspec/changes/` folders) — and commit:
    `verify: <mechanic> — <n> items (vX.Y.ZZ)`. **Never push.**
 
 ## 6. Finish
