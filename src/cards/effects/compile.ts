@@ -12668,6 +12668,9 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
         // [ANK 20230316] — both markers are already instance-keyed.
         if (w.usableOnce === "combat" && cf.usedThisCombat.includes(entry.card.id)) return [];
         if (w.usableOnce === "round" && cf.usedThisRound.includes(entry.card.id)) return [];
+        // "The bearer may use this weapon ONLY IF IT HAS A BLOOD ON IT"
+        // (Jar of Skin Eaters).
+        if (w.requiresBloodOnCard && (entry.counters ?? 0) < 1) return [];
         // "NOT USABLE AGAINST a vampire with Celerity, an ally, or a
         // retainer" (Waxen Poetica) — read from the opposing minion, and
         // a gate on the option rather than a fizzle, so the bearer is
@@ -19269,7 +19272,11 @@ function addCryptAbilities(
           const m = p["target"] ? findMinion(ops.state, p["target"]) : null;
           if (!m) return;
           if (ga.do === "burnMinion") ops.burnMinion(m.id);
-          else if (ga.do === "damageMinion") ops.applyEnvironmentalDamage(m.id, ga.amount ?? 1, false);
+          else if (ga.do === "damageMinion") {
+            ops.applyEnvironmentalDamage(m.id, ga.amount ?? 1, ga.aggravated === true);
+            // "Burn after use" — only a RESOLVED action burns the card.
+            if (ga.burnSelfAfter) ops.burnPermanent(entry.card.id);
+          }
           else if (ga.do === "unlockMinion") {
             if (m.locked) ops.emit({ type: "MinionUnlocked", minion: m.id });
           } else {

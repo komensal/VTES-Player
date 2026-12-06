@@ -5982,6 +5982,11 @@ export interface CardSpec {
       targetNotSect?: Sect;
       /** `burnBlood`: allies' life as well as vampires' blood. */
       anyMinion?: boolean;
+      /** `damageMinion`: the damage is AGGRAVATED (Jar of Skin Eaters). */
+      aggravated?: boolean;
+      /** "Burn after use": the card that offers the action burns when the
+       *  action RESOLVES (a blocked or fizzled action leaves it alone). */
+      burnSelfAfter?: boolean;
       /** Who may take the action: "the priscus … with this equipment". */
       bearer?: { sect?: Sect; clan?: string; titles?: VampireTitle[]; infernal?: boolean };
       /** `burnSelfAndBurnMinion`: the clan the victim must be. */
@@ -6459,6 +6464,10 @@ export interface CardSpec {
      *  the opposite of `spec.combatLimit`, which is per combat FRAME —
      *  see the known-deviations list in CLAUDE.md. */
     usableOnce?: "combat" | "round";
+    /** "The bearer may use this weapon ONLY IF IT HAS A BLOOD ON IT" (Jar
+     *  of Skin Eaters) — a gate on the strike option, read from the card's
+     *  own counters. docs/jar-of-skin-eaters-design.md §1 */
+    requiresBloodOnCard?: boolean;
     /** "After the bearer strikes with this gun, they get 1 optional
      *  additional strike (limited), ONLY USABLE TO STRIKE WITH THIS GUN,
      *  this round" (AK-47). The restriction is the .44 ruling's

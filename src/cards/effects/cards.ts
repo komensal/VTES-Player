@@ -23827,14 +23827,26 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Jar of Skin Eaters [101020] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Jar of Skin Eaters [101020]. Weapon; Tremere or Tremere antitribu
+    // [ANK 20190203]. Strike 3R aggravated, only with a blood on the card,
+    // burn after use; or a Ⓓ action for 3 aggravated on another minion,
+    // burn after use. The Gargoyle blood-move clause is NOT built yet
+    // (docs/jar-of-skin-eaters-design.md §3) — the card is not ticked.
     krcgId: 101020,
     name: "Jar of Skin Eaters",
+    requiresClan: ["Tremere", "Tremere antitribu"],
     cardType: "equipment",
     bloodCost: 0,
+    weapon: { damage: 3, ranged: true, aggravated: true, burnAfterUse: true, requiresBloodOnCard: true },
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["weapon"],
+      grantedAction: { do: "damageMinion", amount: 3, aggravated: true, burnSelfAfter: true, anyMinion: true, directed: true },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] }
     ],
   },
   {

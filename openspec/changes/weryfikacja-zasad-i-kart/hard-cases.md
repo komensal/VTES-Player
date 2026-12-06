@@ -67,18 +67,19 @@ Decision: —
 
 ## Decided — do next
 
-### 3.1020 101020 | Jar of Skin Eaters — a shell: only actionStealth is implemented
-Question: Printed: "Weapon. The bearer may use this weapon only if it has a blood on it.
-Strike: 3R aggravated damage. This minion may inflict 3 aggravated damage on another
-minion as a Ⓓ action. Burn after either use. Any Gargoyle enslaved to this vampire may
-move 1 blood to this card as a +1 stealth action." Clans Tremere / Tremere antitribu
-[ANK 20190203]. The spec (cards.ts ~23830) has no weapon, requiresClan, blood gate,
-strike, damage action or burn. Rulings: LSJ 19971215, ANK 20171003 (Ghoul Retainer),
-LSJ 20001127-2/20010806-1/19981006 (no burn if combat ends first), G00138, G00139.
-Build it (a blood-gated weapon with a once-burned strike, a damage action, and the
-Gargoyle blood-move action) with tests for every ruling. Not ticked.
-Checked: (batch v0.13.35 card-checker report; docs/library-bulk-audit.md:633)
-Decision: do it — no owner decision needed (only big: a new weapon gate, a damage action and a Gargoyle action).
+### 3.1020 101020 | Jar of Skin Eaters — only the Gargoyle blood-move clause is left
+Question: Built in v0.13.36 (docs/jar-of-skin-eaters-design.md): clan requirement, blood-gated
+3R aggravated strike with burn-after-use, the Ⓓ 3-aggravated action with burn-after-use
+(wave-142). LEFT: "Any Gargoyle enslaved to this vampire may move 1 blood to this card as a
++1 stealth action." Needs (a) a slave trait: each Gargoyle's master clan from its printed text
+("Tremere slave", "Camarilla Tremere slave", "Sabbat Tremere antitribu slave"; 8 of 23 have none),
+carried to MinionState (a name-keyed map checked against the catalog text is enough); (b) an
+action announced by a DIFFERENT minion than the one the card is on (the Gargoyle moves its own
+blood onto the Jar of another vampire), +1 stealth, undirected. Test: slave Gargoyle offered,
+non-slave Gargoyle / other-clan master not, blood moves from Gargoyle (needs ≥1) to the Jar,
+which then enables the strike. Then tick 3.1020. Not ticked.
+Checked: (batch v0.13.36)
+Decision: do it — no owner decision needed (only big: slave data + a non-bearer actor).
 
 ### 3.989 100989 | Inscription — a shell: only putInPlayEquipment is implemented
 Question: Printed: "[tha] Put this equipment on a ready vampire and put a card that
