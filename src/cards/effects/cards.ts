@@ -21198,14 +21198,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Blood of Acid [100203] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Blood of Acid [100203]
+    // "Only usable at close range before strikes are chosen. A vampire can
+    // play only one Blood of Acid each round. [vic] During each strike
+    // resolution this round, the opposing minion takes environmental damage
+    // equal to the amount of damage they successfully inflict on this
+    // vampire. [VIC] As above, but the damage is aggravated."
+    // Rebuilt in wave 159 (docs/blood-of-acid-design.md).
     krcgId: 100203,
     name: "Blood of Acid",
     cardType: "combat",
     bloodCost: 2,
+    combatLimit: "round",
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "maneuver" }, { kind: "reflectDamage", amount: 1 }, { kind: "oncePerRound" }] }
+      { level: "basic", discipline: "vic", usable: ["atBeforeStrikes", "onlyAtCloseRange"], effects: [{ kind: "reflectDamage" }] },
+      { level: "superior", discipline: "vic", usable: ["atBeforeStrikes", "onlyAtCloseRange"], effects: [{ kind: "reflectDamage", aggravated: true }] },
     ],
   },
   {

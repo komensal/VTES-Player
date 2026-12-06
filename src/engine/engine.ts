@@ -4669,6 +4669,7 @@ export class VtesEngine implements EngineOps {
             delete cf.talons;
           }
           delete cf.basilisk;
+          delete cf.acid;
           if (cf.deferredTorpor?.some((d) => d.threeCardlessRounds)) {
             const cardPlayedThisRound = (cf.playedHistory ?? []).some((h) => h.round === cf.round);
             cf.torporNoCardRounds =
@@ -9044,6 +9045,14 @@ export class VtesEngine implements EngineOps {
     const cf = this.requireCombat();
     if (!play.minion) return;
     (cf.basilisk ??= []).push({ minion: play.minion, burnBlood, round: cf.round, done: false });
+  }
+
+  /** Blood of Acid: armed for THIS round (played at close range before
+   *  strikes are chosen). docs/blood-of-acid-design.md */
+  armReflectDamage(play: CardPlayFrame, aggravated: boolean): void {
+    const cf = this.requireCombat();
+    if (!play.minion) return;
+    (cf.acid ??= []).push({ minion: play.minion, aggravated, round: cf.round });
   }
 
   /** Bestial Vengeance: armed for the rest of this combat
@@ -18533,6 +18542,20 @@ export class VtesEngine implements EngineOps {
             if (now && burn > 0) this.emit({ type: "BloodBurned", minion: now.id, amount: burn });
           }
         }
+      }
+    }
+    // Blood of Acid: "the opposing minion takes environmental damage equal
+    // to the amount of damage they successfully inflict on this vampire" —
+    // the strike damage that landed (environmental/retainer damage does not
+    // count [RTR 19970630]), queued AFTER it so the foe's prevention comes
+    // once the strikes' damage has been prevented and applied (acting
+    // player first), and applied even if the wielder went to torpor from it
+    // [PIB 20150426].
+    if (side && pd.fromStrike && pd.source !== null && pd.amount > 0 && !pd.fromRetainer && pd.source !== pd.minion) {
+      for (const a of cf.acid ?? []) {
+        if (a.round !== cf.round || a.minion !== pd.minion) continue;
+        if (!findMinion(this.state, pd.source)) continue;
+        this.pushPendingDamage(cf, { minion: pd.source, amount: pd.amount, source: null, aggravated: a.aggravated });
       }
     }
     // A VAMPIRE: an ally emptied by damage is now burned on the spot too,

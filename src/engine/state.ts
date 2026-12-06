@@ -4858,6 +4858,9 @@ export interface CombatFrame {
   /** Bestial Vengeance: the chosen retainer deals `damage` every round. */
   retainerBlows?: { minion: MinionId; retainer: CardInstanceId; damage: number }[];
   basilisk?: { minion: MinionId; burnBlood: number; round: number; done: boolean }[];
+  /** Blood of Acid: `minion` reflects the strike damage it takes during
+   *  `round` back at the opposing minion (`aggravated` at [VIC]). */
+  acid?: { minion: MinionId; aggravated: boolean; round: number }[];
   /** Aura Reading: seats whose hands are open to the table for the rest of
    *  this combat. */
   openHandSeats?: SeatId[];

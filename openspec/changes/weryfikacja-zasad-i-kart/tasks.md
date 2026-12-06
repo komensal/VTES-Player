@@ -238,7 +238,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.200 100200 Blood Feast (Action)
 - [x] 3.201 100201 Blood Fury (Combat)
 - [ ] 3.202 100202 Blood Hunt (Action)
-- [ ] 3.203 100203 Blood of Acid (Combat)
+- [x] 3.203 100203 Blood of Acid (Combat)
 - [ ] 3.204 100204 Blood of Sandman (Action)
 - [ ] 3.205 100205 Blood of the Cobra (Combat)
 - [x] 3.206 100206 Blood of the Sabbat (Action)
@@ -4374,11 +4374,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7169.100201|Blood Fury — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
 - [ ] 7170.100201|Blood Fury — verify ruling against engine: "A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]" ([LSJ 20040928])
 - [ ] 7171.100201|Blood Fury — verify ruling against engine: "Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring"
-- [ ] 7172.100203|Blood of Acid — verify ruling against engine: "Damage from Blood of Acid is environmental. [RTR 19970630] [LSJ 20020708]" ([RTR 19970630], [LSJ 20020708])
-- [ ] 7173.100203|Blood of Acid — verify ruling against engine: "Environmental damage is not counted by Blood of Acid. [RTR 19970630]" ([RTR 19970630])
-- [ ] 7174.100203|Blood of Acid — verify ruling against engine: "Damage is applied even if the wielder goes to torpor as a result of the opponent's strike. [PIB 20150426]" ([PIB 20150426])
-- [ ] 7175.100203|Blood of Acid — verify ruling against engine: "Proceed with strikes damage prevention (acting player first), then the target can prevent Blood of Acid damage, if any."
-- [ ] 7176.100203|Blood of Acid — verify ruling against engine: "'The damage is done after the strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) cannot"
+- [x] 7172.100203|Blood of Acid — verify ruling against engine: "Damage from Blood of Acid is environmental. [RTR 19970630] [LSJ 20020708]" ([RTR 19970630], [LSJ 20020708])
+- [x] 7173.100203|Blood of Acid — verify ruling against engine: "Environmental damage is not counted by Blood of Acid. [RTR 19970630]" ([RTR 19970630])
+- [x] 7174.100203|Blood of Acid — verify ruling against engine: "Damage is applied even if the wielder goes to torpor as a result of the opponent's strike. [PIB 20150426]" ([PIB 20150426])
+- [x] 7175.100203|Blood of Acid — verify ruling against engine: "Proceed with strikes damage prevention (acting player first), then the target can prevent Blood of Acid damage, if any."
+- [x] 7176.100203|Blood of Acid — verify ruling against engine: "'The damage is done after the strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) cannot"
 - [ ] 7177.100205|Blood of the Cobra — verify ruling against engine: "'[QUI] If the chosen strike says to make a hand strike or a melee weapon strike, then the strike is ranged, but the hand" ([QUI])
 - [ ] 7178.100208|Blood Rage — verify ruling against engine: "'[THA] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([THA], [TOM 19960225])
 - [ ] 7179.100208|Blood Rage — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])

@@ -150,6 +150,9 @@ export interface EngineOps {
    *  this round, the opposing vampire goes to torpor / ally burns (and at
    *  [MYT] the vampire burns `burnBlood`). */
   armTorporOrBurnOnHandDamage(play: CardPlayFrame, burnBlood: number): void;
+  /** Blood of Acid: this round, damage the opposing minion's strikes inflict
+   *  on this vampire is reflected as environmental damage. */
+  armReflectDamage(play: CardPlayFrame, aggravated: boolean): void;
   /** Bestial Vengeance: each round of this combat the opposing minion takes
    *  `damage` environmental damage at strike resolution while `retainer`
    *  is still on this vampire. */

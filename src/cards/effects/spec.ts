@@ -2020,8 +2020,12 @@ export type EffectPrimitive =
   | { kind: "modifyInterceptOpponent"; amount: number }
   /** "Grant intercept for different disciplines" (Guardian Vigil) — grant intercept. §4 */
   | { kind: "grantInterceptForDifferentDisciplines"; amount: number }
-  /** "Reflect damage" (Blood of Acid) — reflect damage. §4 */
-  | { kind: "reflectDamage"; amount: number }
+  /** "During each strike resolution this round, the opposing minion takes
+   *  environmental damage equal to the amount of damage they successfully
+   *  inflict on this vampire" (Blood of Acid; `aggravated` at [VIC]) — armed
+   *  for the current round, fired in `resolveCombatDamage`.
+   *  docs/blood-of-acid-design.md */
+  | { kind: "reflectDamage"; aggravated?: boolean }
   /** "Once per round" (Blood of the Cobra) — once per round. §4 */
   | { kind: "oncePerRound" }
   /** "Choose strike as ranged" (Blood of the Cobra) — choose strike as ranged. §4 */

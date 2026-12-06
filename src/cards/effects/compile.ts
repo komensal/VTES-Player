@@ -5935,6 +5935,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           case "torporOrBurnOnHandDamage":
             ops.armTorporOrBurnOnHandDamage(play, e.burnBlood ?? 0);
             break;
+          case "reflectDamage":
+            ops.armReflectDamage(play, e.aggravated === true);
+            break;
           case "openOpposingHand":
             ops.openOpposingHand(play);
             break;
@@ -9417,14 +9420,6 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             break;
           }
           case "curseTarget": {
-            break;
-          }
-          case "reflectDamage": {
-            const target = af.card?.params["target"];
-            if (target && findMinion(ops.state, target)) {
-              ops.emit({ type: "BloodBurned", minion: target, amount: e.amount });
-              ops.applyEnvironmentalDamage(target, e.amount, true);
-            }
             break;
           }
           case "oncePerRound": {
