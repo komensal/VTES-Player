@@ -776,6 +776,14 @@ export function openHandsFor(state: GameState, viewer: SeatId): SeatId[] {
   for (const p of getSeat(state, viewer).permanents) {
     if (p.statics.opensPreyHand) out.push(preyOf(state, viewer));
   }
+  // "…plays with an open hand for the remainder of combat" (Aura Reading) —
+  // open to the whole table, for as long as the combat frame lives.
+  for (const f of state.frames) {
+    if (f.kind !== "combat") continue;
+    for (const open of f.openHandSeats ?? []) {
+      if (open !== viewer && !out.includes(open)) out.push(open);
+    }
+  }
   for (const s of state.seats) {
     if (s.id === viewer || s.ousted) continue;
     const open = opposingCombatStatics(state, s.id).some(

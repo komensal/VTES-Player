@@ -510,6 +510,8 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   coinMirror: "prevent",
   silenceFoeRetainers: "deny",
   sharpenWeapon: "damage",
+  weaponTalons: "damage",
+  strikeBurnAllyOrRetainer: "damage",
   shotgun: "combat",
   glareOfLies: "bleed",
   attachSelfStealth: "stealth",

@@ -289,6 +289,9 @@ function rulesHold(
       case "onlyAgainstAllyOrYounger":
       case "onlyBlockerOfDirected":
       case "onlyAfterInflictedMore":
+      case "oncePerCombatByVampireAtSuperior":
+      case "onlyByBlocker":
+      case "onlyAgainstNonWraithAllyOrYounger":
       case "afterBlockResolution":
         break; // per-minion / combat rules, checked elsewhere
     }
@@ -4025,6 +4028,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "strikeWeaponCost":
       case "strikeWeaponDamage":
       case "strikeDestroyEquipment":
+      case "strikeBurnAllyOrRetainer":
       case "strikeStealEquipment":
       case "strikePreventHandStrike":
       case "strikeStealBlood":
@@ -4046,6 +4050,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "trackerMark":
         return "combat.endOfRound";
       case "sharpenWeapon":
+      case "weaponTalons":
       case "rechooseStrike":
         return "combat.beforeResolution";
       case "orgyOfBlood":
@@ -4116,7 +4121,16 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       // "[PRE] Play BEFORE RANGE IS DETERMINED. This vampire burns 1 blood
       // to burn a retainer employed by the opposing minion" (Mask Empathy).
       case "burnOpposingRetainer":
+      // "[aus] The opposing minion's controller plays with an open hand for
+      // the remainder of combat" (Aura Reading) — before range, like the
+      // hand-size bonus beside it.
+      case "openOpposingHand":
         return "combat.beforeRange";
+      // "[for] Only usable by a vampire being burned" (Ashes to Ashes) —
+      // the burn window, which the combat enumerator never opens; the
+      // handler offers it from `minion.wouldBurn`.
+      case "torporInsteadOfBurn":
+        return "minion.wouldBurn";
       case "preventOpposingStrike":
       case "initialStrikeShield":
       case "pressStepDamage":
@@ -4228,6 +4242,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
         return "combat.press";
       case "prevent":
       case "preventAll":
+      case "selfTorporEndingCombat":
       case "preventForOther":
       case "preventAllThisRound":
       // Not prevention, but played in the same window and gated the same
@@ -4633,6 +4648,28 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         ) {
           continue;
         }
+        // "A VAMPIRE can play only one Aura Reading at superior each combat"
+        // — per vampire, over every round of this combat.
+        if (
+          mode.usable?.includes("oncePerCombatByVampireAtSuperior") &&
+          (cf.playedHistory ?? []).some(
+            h => h.minion === m.id && h.name === spec.name && h.mode === mode.level,
+          )
+        ) {
+          continue;
+        }
+        // "Only usable by a BLOCKING vampire" (Backstab).
+        if ((spec.usable.includes("onlyByBlocker") || mode.usable?.includes("onlyByBlocker")) &&
+            !(cf.fromBlock && side === "opposing")) {
+          continue;
+        }
+        // "Only usable in combat with a non-wraith ally or a younger
+        // vampire" (Autonomic Mastery [DOM]).
+        if (mode.usable?.includes("onlyAgainstNonWraithAllyOrYounger")) {
+          const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+          if (!foe) continue;
+          if (foe.kind === "ally" ? minionHasTag(foe, "wraith") : capacityOf(foe) >= capacityOf(m)) continue;
+        }
         // "…only one at superior each ROUND" (Sideslip) — the same per-mode
         // limit one scope shorter. `playedThisRound` is cleared at the round
         // boundary beside the other "each round" resets.
@@ -5008,10 +5045,25 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             {
               const strip = mode.effects.find(
                 (x) =>
-                  x.kind === "strikeDestroyEquipment" || x.kind === "strikeStealEquipment",
+                  x.kind === "strikeDestroyEquipment" || x.kind === "strikeStealEquipment" ||
+                  x.kind === "strikeBurnAllyOrRetainer",
               );
               if (strip) {
                 const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+                // "Strike: burn the opposing NON-WRAITH ALLY or a NON-WRAITH
+                // RETAINER on the opposing minion" (Autonomic Mastery
+                // [dom]) — one option per candidate; with none, the card is
+                // not offered. docs/talons-and-autonomic-design.md §3
+                if (strip.kind === "strikeBurnAllyOrRetainer") {
+                  if (foe?.kind === "ally" && !minionHasTag(foe, "wraith")) {
+                    options.push(makeOption(spec, card, m, mode, { ally: foe.id }));
+                  }
+                  for (const p of foe?.attached ?? []) {
+                    if (!p.tags.includes("retainer") || p.tags.includes("wraith")) continue;
+                    options.push(makeOption(spec, card, m, mode, { retainer: p.card.id }));
+                  }
+                  break;
+                }
                 // "Burn a RETAINER employed by the opposing minion" (Mask
                 // Empathy) — a retainer is an attached card, not a minion,
                 // so it rides the same per-candidate option shape the
@@ -5285,7 +5337,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               options.push(makeOption(spec, card, m, mode, {}));
               break;
             }
-            if (mode.effects.some((e) => e.kind === "sharpenWeapon")) {
+            if (mode.effects.some((e) => e.kind === "sharpenWeapon" || e.kind === "weaponTalons")) {
               const weapon = cf.strikes[side]?.weaponCard;
               if (!weapon || !m.attached.some((p) => p.card.id === weapon && p.tags.includes("melee"))) continue;
               options.push(makeOption(spec, card, m, mode, {}));
@@ -5406,6 +5458,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             );
             if (all) {
               if (!opposingStrikeDamage(cf, pd)) continue;
+              // "This vampire unlocks and goes to torpor" (Ashes to Ashes
+              // [thn]) — a vampire, and not one already in torpor.
+              if (mode.effects.some((x) => x.kind === "selfTorporEndingCombat") &&
+                  (m.kind !== "vampire" || m.inTorpor)) continue;
               // The extra blood some of them charge is on top of the
               // card's own cost, so it gates the option.
               const extra = all.kind === "preventAllThisRound" ? all.bloodCost : 0;
@@ -5613,6 +5669,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               ...(e.firstStrike ? { firstStrike: true } : {}),
               ...(e.capDamage !== undefined ? { capDamage: e.capDamage } : {}),
               ...(e.onDamage ? { onDamage: e.onDamage } : {}),
+              ...(e.endsCombatUnlessDodged ? { endsCombatUnlessDodged: true } : {}),
               // "Strike: STRENGTH RANGED damage" (Earthshock) — strength for
               // the amount, but the blow reaches (§2).
               ...(e.ranged ? { ranged: true } : {}),
@@ -5810,6 +5867,28 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             });
             break;
           }
+          case "strikeBurnAllyOrRetainer": {
+            // "Strike: burn the opposing non-wraith ally or a non-wraith
+            // retainer" — the choice rode in the option id; the burn
+            // happens as the strike resolves (a dodge cancels it).
+            const ally = play.params["ally"];
+            const rt = play.params["retainer"];
+            if (!ally && !rt) throw new Error(`${spec.name}: no target chosen`);
+            ops.chooseCardStrike(play, ally ? { burnVictimAlly: true } : { burnRetainer: rt! });
+            break;
+          }
+          case "weaponTalons":
+            ops.armWeaponTalons(play, e.bonus);
+            break;
+          case "openOpposingHand":
+            ops.openOpposingHand(play);
+            break;
+          case "selfTorporEndingCombat":
+            ops.selfTorporEndingCombat(play, e.unlockSelf === true, e.gainBlood ?? 0);
+            break;
+          case "torporInsteadOfBurn":
+            // Offered and resolved from `minion.wouldBurn` by the handler.
+            break;
           case "strikeStealEquipment": {
             const eq = play.params["equipment"];
             if (!eq) throw new Error(`${spec.name}: no weapon chosen`);

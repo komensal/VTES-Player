@@ -143,6 +143,15 @@ export interface EngineOps {
   barBlockerThisAction(minion: MinionId): void;
   /** Strike at the True Flesh. */
   sharpenWeapon(play: CardPlayFrame, damage: number): void;
+  /** Baal's Bloody Talons: this round the chosen melee weapon's strikes are
+   *  aggravated (+`bonus` each); burned at the end of the round. */
+  armWeaponTalons(play: CardPlayFrame, bonus: number): void;
+  /** Aura Reading: the opposing minion's controller plays with an open hand
+   *  for the rest of this combat. */
+  openOpposingHand(play: CardPlayFrame): void;
+  /** Ashes to Ashes [thn]: this vampire unlocks (if asked), goes to torpor
+   *  and gains `gainBlood` from the bank. */
+  selfTorporEndingCombat(play: CardPlayFrame, unlockSelf: boolean, gainBlood: number): void;
   /** Trap. */
   layTrap(counters: number): void;
   /** Reform Body: torpor instead of burning. */
@@ -1365,6 +1374,8 @@ export interface CardStrikeParams {
   /** Riders that fire when this strike's damage lands (Cobra Fangs). */
   extraNormalDamage?: number;
   onDamage?: { burnAlly: boolean; torporVampire?: boolean };
+  burnVictimAlly?: boolean;
+  endsCombatUnlessDodged?: boolean;
   handBonus?: number;
   /** This is still a hand strike even though a combat card declared it. */
   handStrike?: boolean;

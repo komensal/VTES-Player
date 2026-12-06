@@ -20960,59 +20960,123 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ashes to Ashes [100105] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Ashes to Ashes [100105]
+    // [for] Only usable by a vampire being burned; he or she is sent into
+    //       torpor instead.
+    // [thn] Prevent all damage. This vampire unlocks and goes to torpor
+    //       (ending combat).
+    // [THN] As [thn] above, and this vampire gains 2 blood from the blood bank.
+    // The [for] mode lives in the burn window (`minion.wouldBurn`), offered by
+    // the `ashesToAshes` handler beside Reform Body's frame.
+    // docs/talons-and-autonomic-design.md §1
     krcgId: 100105,
     name: "Ashes to Ashes",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "thn", effects: [{ kind: "prevent", base: 2, perBloodX: false }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      {
+        level: "basic",
+        discipline: "thn",
+        effects: [{ kind: "preventAll" }, { kind: "selfTorporEndingCombat", unlockSelf: true }],
+      },
+      {
+        level: "superior",
+        discipline: "thn",
+        effects: [{ kind: "preventAll" }, { kind: "selfTorporEndingCombat", unlockSelf: true, gainBlood: 2 }],
+      },
+      { level: "basic", discipline: "for", effects: [{ kind: "torporInsteadOfBurn" }] },
     ],
   },
   {
-    // Aura Reading [100113] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Aura Reading [100113]
+    // Only usable before range is chosen.
+    // [aus] The opposing minion's controller plays with an open hand for the
+    //       remainder of combat.
+    // [AUS] You get +2 hand size for the remainder of this combat. A vampire
+    //       can play only one Aura Reading at superior each combat.
+    // docs/talons-and-autonomic-design.md §4
     krcgId: 100113,
     name: "Aura Reading",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "aus", usable: ["onlyBeforeRange"], effects: [{ kind: "openOpposingHand" }] },
+      {
+        level: "superior",
+        discipline: "aus",
+        usable: ["onlyBeforeRange", "oncePerCombatByVampireAtSuperior"],
+        effects: [{ kind: "handSizeBonus", amount: 2, scope: "combat" }],
+      },
     ],
   },
   {
-    // Autonomic Mastery [100117] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Autonomic Mastery [100117]
+    // Only usable at close range.
+    // [dom] Strike: burn the opposing non-wraith ally or a non-wraith
+    //       retainer on the opposing minion.
+    // [DOM] Strike: hand strike. Damage from this strike is reduced to zero.
+    //       Combat ends immediately after this strike resolves, unless it is
+    //       dodged. Only usable in combat with a non-wraith ally or a
+    //       younger vampire.
+    // docs/talons-and-autonomic-design.md §3
     krcgId: 100117,
     name: "Autonomic Mastery",
     cardType: "combat",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAtCloseRange"],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "strikeDodge" }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "dom", effects: [{ kind: "strikeBurnAllyOrRetainer" }] },
+      {
+        level: "superior",
+        discipline: "dom",
+        usable: ["onlyAgainstNonWraithAllyOrYounger"],
+        effects: [{ kind: "strikeHandBonus", bonus: 0, capDamage: 0, endsCombatUnlessDodged: true }],
+      },
     ],
   },
   {
-    // Baal's Bloody Talons [100121] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Baal's Bloody Talons [100121]
+    // Only usable before resolution of a melee weapon's strike.
+    // [qui] Damage from this weapon's strikes is aggravated this round. Burn
+    //       this weapon at the end of this round.
+    // [QUI] As above, and this weapon inflicts +1 aggravated damage each
+    //       strike this round.
+    // docs/talons-and-autonomic-design.md §2
     krcgId: 100121,
     name: "Baal's Bloody Talons",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "weaponTalons", bonus: 0 }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "weaponTalons", bonus: 1 }] },
     ],
   },
   {
-    // Backstab [100124] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Backstab [100124]
+    // Only usable by a blocking vampire. Only usable on the first round of
+    // combat.
+    // [cel] This vampire gets first strike on his or her initial strike this
+    //       round.
+    // [CEL] As above, with an additional strike (limited).
+    // docs/talons-and-autonomic-design.md §5
     krcgId: 100124,
     name: "Backstab",
     cardType: "combat",
     bloodCost: 2,
-    usable: [],
+    usable: ["onlyByBlocker", "onlyFirstRound"],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "additionalStrike", count: 1, limited: true }] }
+      { level: "basic", discipline: "cel", effects: [{ kind: "firstStrikeRound" }] },
+      {
+        level: "superior",
+        discipline: "cel",
+        effects: [
+          { kind: "firstStrikeRound" },
+          { kind: "combatCredits", additionalStrike: { count: 1, limited: true } },
+        ],
+      },
     ],
   },
   {
@@ -46481,6 +46545,47 @@ const magnum44: CardHandler = {
   },
 };
 
+/**
+ * Ashes to Ashes (100105) — [thn]/[THN] compile from the spec (a combat card
+ * in the damage window); [for] is "only usable by a vampire being burned; he
+ * or she is sent into torpor instead", the burn window Reform Body already
+ * answers, so it is offered from the same `reformOnly` frame.
+ *
+ * - Never against a Blood Hunt burn [LSJ 20070417] — that burn opens no frame.
+ * - On a diablerie attempt the diablerie is unsuccessful [LSJ 19970224] —
+ *   `reformInsteadOfBurn` marks the replacement used, as for Reform Body.
+ * - A vampire only: "a vampire being burned" (an ally is simply burned).
+ * docs/talons-and-autonomic-design.md §1
+ */
+const ashesToAshesBase = compileSpec(specByName("Ashes to Ashes"));
+const ashesToAshes: CardHandler = {
+  ...ashesToAshesBase,
+  options(card, ctx) {
+    if (ctx.window !== "minion.wouldBurn") return ashesToAshesBase.options?.(card, ctx) ?? [];
+    const frame = ctx.state.frames.find((f) => f.kind === "minionBurn");
+    if (frame?.kind !== "minionBurn" || !frame.reformOnly) return [];
+    const m = findMinion(ctx.state, frame.minion);
+    if (!m || m.kind !== "vampire" || m.controller !== ctx.seat || disciplinesOf(m)["for"] === undefined) return [];
+    return [{
+      id: playOptionId("Ashes to Ashes", "basic", m.id, "for", card.id),
+      kind: "playCard" as const,
+      label: `${m.name}: Ashes to Ashes (for) — torpor instead of burning`,
+      card: card.id,
+      name: "Ashes to Ashes",
+      minion: m.id,
+      mode: "basic",
+      params: { variant: "for" },
+    }];
+  },
+  resolve(play, ops) {
+    if (play.params["variant"] === "for") {
+      ops.reformInsteadOfBurn(play, 0);
+      return;
+    }
+    ashesToAshesBase.resolve(play, ops);
+  },
+};
+
 function specByName(name: string): CardSpec {
   const spec = cardSpecs.find((s) => s.name === name);
   if (!spec) throw new Error(`no spec named ${name}`);
@@ -54907,6 +55012,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     ...convictionCards,
     abandoningTheFlesh,
     reformBody,
+    ashesToAshes,
     heavensGate,
     rebirth,
     carltonVanWyk,

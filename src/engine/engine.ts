@@ -3012,8 +3012,13 @@ export class VtesEngine implements EngineOps {
   }
 
   private offerReform(m: MinionState, diablerie?: MinionBurnFrame["diablerie"]): boolean {
-    if (m.kind !== "vampire" || disciplinesOf(m)["vic"] === undefined) return false;
-    if (!getSeat(this.state, m.controller).hand.some((card) => card.name === "Reform Body")) return false;
+    if (m.kind !== "vampire") return false;
+    // Reform Body [vic] and Ashes to Ashes [for] answer the same question
+    // ("torpor instead of burning") in the same frame.
+    const hand = getSeat(this.state, m.controller).hand;
+    const reform = disciplinesOf(m)["vic"] !== undefined && hand.some((card) => card.name === "Reform Body");
+    const ashes = disciplinesOf(m)["for"] !== undefined && hand.some((card) => card.name === "Ashes to Ashes");
+    if (!reform && !ashes) return false;
     this.state.frames.push({
       kind: "minionBurn",
       minion: m.id,
@@ -4492,7 +4497,8 @@ export class VtesEngine implements EngineOps {
           // ready" covers it (p. 30).
           const actingReady = this.combatantReady(cf.acting);
           const opposingReady = this.combatantReady(cf.opposing);
-          if (!actingReady || !opposingReady) {
+          if (!actingReady || !opposingReady || cf.combatEndsAfterDamage) {
+            delete cf.combatEndsAfterDamage;
             // "The round and the combat end immediately" (p. 30) — but the
             // End of Round step still occurs (p. 32).
             cf.endedPrematurely = true;
@@ -4653,6 +4659,15 @@ export class VtesEngine implements EngineOps {
         return false;
       case "endOfRound":
         if (cycleQuiescent(cf.cycle)) {
+          // "Burn this weapon at the end of this round" (Baal's Bloody
+          // Talons) — not if it has left play meanwhile [LSJ 20100211-2],
+          // which `findEntry` answers for us.
+          if (cf.talons?.length) {
+            for (const t of cf.talons) {
+              if (this.findEntry(t.weapon)) this.burnPermanent(t.weapon);
+            }
+            delete cf.talons;
+          }
           if (cf.deferredTorpor?.some((d) => d.threeCardlessRounds)) {
             const cardPlayedThisRound = (cf.playedHistory ?? []).some((h) => h.round === cf.round);
             cf.torporNoCardRounds =
@@ -8091,6 +8106,11 @@ export class VtesEngine implements EngineOps {
         return;
       }
       if (cf.silencedStrike?.side === from && cf.silencedStrike.round === cf.round) return;
+      // "Combat ends immediately after this strike resolves, unless it is
+      // dodged" (Autonomic Mastery [DOM]) — the dodge returned above, so a
+      // strike that gets here was not dodged. Its (zero) damage is still
+      // resolved first; `damageResolution` ends the combat afterwards.
+      if (strike.endsCombatUnlessDodged) cf.combatEndsAfterDamage = true;
       if (strike.pressOnUndodged && cf.range === "close" && !cf.usedThisCombat.includes(`hook:${strike.weaponCard}`)) {
         cf.usedThisCombat.push(`hook:${strike.weaponCard}`);
         cf.pressesContinueRound ??= { acting: 0, opposing: 0 };
@@ -8224,6 +8244,18 @@ export class VtesEngine implements EngineOps {
           this.emit({ type: "PermanentBurned", cardId: rt.card.id, name: rt.card.name });
         }
         // The whole strike is the burn — nothing damages.
+        return;
+      }
+      // "Strike: burn the opposing non-wraith ally" (Autonomic Mastery
+      // [dom]). A total read: the ally may have gone, and it must still be
+      // the ally the option named — a minion that is no longer an ally (or
+      // is a wraith by now) is left alone.
+      if (strike.burnVictimAlly) {
+        const v = findMinion(this.state, victim);
+        if (v && v.kind === "ally" && !minionHasTag(v, "wraith")) {
+          this.burnMinion(victim);
+          this.notifyCombatLeave(victim, source);
+        }
         return;
       }
       // "Strike: STEAL weapon" (Fast Hands) — the same choice as burning
@@ -8964,6 +8996,38 @@ export class VtesEngine implements EngineOps {
     if (weapon) (cf.sharpened ??= []).push({ weapon, damage });
   }
 
+  /** Baal's Bloody Talons: "this weapon" is the melee weapon of the strike
+   *  the player has chosen (`sharpenWeapon`'s read). */
+  armWeaponTalons(play: CardPlayFrame, bonus: number): void {
+    const cf = this.requireCombat();
+    const weapon = cf.strikes[this.sideOf(cf, play.minion)]?.weaponCard;
+    if (weapon) (cf.talons ??= []).push({ weapon, bonus, round: cf.round });
+  }
+
+  /** Aura Reading [aus]: the opposing minion's controller plays with an
+   *  open hand for the remainder of this combat. */
+  openOpposingHand(play: CardPlayFrame): void {
+    const cf = this.requireCombat();
+    const foe = findMinion(this.state, this.sideOf(cf, play.minion) === "acting" ? cf.opposing : cf.acting);
+    if (!foe) return;
+    const open = (cf.openHandSeats ??= []);
+    if (!open.includes(foe.controller)) open.push(foe.controller);
+  }
+
+  /** Ashes to Ashes [thn]: "This vampire unlocks and goes to torpor (ending
+   *  combat)" and, at [THN], gains blood. The combat ends because a combatant
+   *  is no longer ready; the blood is gained either way [LSJ 20020211]. */
+  selfTorporEndingCombat(play: CardPlayFrame, unlockSelf: boolean, gainBlood: number): void {
+    const id = play.minion;
+    const m = id ? findMinion(this.state, id) : null;
+    if (!id || !m || m.kind !== "vampire") return;
+    if (unlockSelf && m.locked) this.emit({ type: "MinionUnlocked", minion: id });
+    if (!m.inTorpor) this.sendToTorpor(id);
+    if (gainBlood > 0 && findMinion(this.state, id)) {
+      this.emit({ type: "BloodGained", minion: id, amount: gainBlood });
+    }
+  }
+
   layTrap(counters: number): void {
     const cf = this.requireCombat();
     cf.trap = { counters, full: counters };
@@ -9100,6 +9164,8 @@ export class VtesEngine implements EngineOps {
       // rides in the option id (§2).
       ...(strike.burnEquipment ? { burnEquipment: strike.burnEquipment } : {}),
       ...(strike.burnRetainer ? { burnRetainer: strike.burnRetainer } : {}),
+      ...(strike.burnVictimAlly ? { burnVictimAlly: true } : {}),
+      ...(strike.endsCombatUnlessDodged ? { endsCombatUnlessDodged: true } : {}),
       ...(strike.stealEquipment ? { stealEquipment: strike.stealEquipment } : {}),
       ...(strike.preventOnlyBy?.length ? { preventOnlyBy: [...strike.preventOnlyBy] } : {}),
       ...(strike.unlockFoe ? { unlockFoe: true } : {}),
@@ -18033,6 +18099,14 @@ export class VtesEngine implements EngineOps {
         cf.foeDamageRound ??= { acting: { total: 0, aggravated: 0 }, opposing: { total: 0, aggravated: 0 } };
         cf.foeDamageRound[side].total += pd.amount;
         if (pd.aggravated) cf.foeDamageRound[side].aggravated += pd.amount;
+      }
+    }
+    // Baal's Bloody Talons: "damage from this weapon's strikes is aggravated
+    // this round", and at superior "+1 aggravated damage each strike".
+    if (pd.fromStrike && pd.amount > 0 && pd.weaponCard) {
+      for (const t of cf.talons ?? []) {
+        if (t.weapon !== pd.weaponCard || t.round !== cf.round) continue;
+        pd = { ...pd, aggravated: true, amount: pd.amount + t.bonus };
       }
     }
     if (pd.fromStrike && pd.amount > 0) {

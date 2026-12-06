@@ -4300,6 +4300,11 @@ export interface Strike {
    *  the opposing minion's attached retainers, chosen in the option id.
    *  docs/equipment-stripping-design.md §2 */
   burnRetainer?: CardInstanceId;
+  /** "Strike: burn the opposing non-wraith ally" (Autonomic Mastery [dom]). */
+  burnVictimAlly?: boolean;
+  /** "Combat ends after this strike resolves, unless it is dodged"
+   *  (Autonomic Mastery [DOM]). */
+  endsCombatUnlessDodged?: boolean;
   /** "Strike: steal N blood" — moves N blood/life from the victim to the
    *  striker instead of dealing damage (p. 33); ranged. 0 = not a steal. */
   stealBlood: number;
@@ -4844,6 +4849,15 @@ export interface CombatFrame {
   fallenAlly?: { side: "acting" | "opposing"; cost: number };
   /** Strike at the True Flesh: the sharpened weapons this round. */
   sharpened?: { weapon: CardInstanceId; damage: number }[];
+  /** Baal's Bloody Talons: weapons whose strikes are aggravated (+`bonus`
+   *  each strike) THIS ROUND, burned at the end of it. */
+  talons?: { weapon: CardInstanceId; bonus: number; round: number }[];
+  /** Aura Reading: seats whose hands are open to the table for the rest of
+   *  this combat. */
+  openHandSeats?: SeatId[];
+  /** Autonomic Mastery [DOM]: an undodged strike resolved — combat ends once
+   *  its damage (none) has been dealt. */
+  combatEndsAfterDamage?: boolean;
   /** Trap: counters left; any card played restores them. */
   trap?: { counters: number; full: number };
   /** Save Face: blood owed to a vampire still ready after the combat. */

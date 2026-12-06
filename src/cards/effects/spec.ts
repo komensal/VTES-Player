@@ -1074,6 +1074,11 @@ export type EffectPrimitive =
        *  Fangs); `torporVampire`: "…on an opposing vampire, they go to
        *  torpor during their next unlock phase". */
       onDamage?: { burnAlly: boolean; torporVampire?: boolean };
+      /** "Combat ends immediately after this strike resolves, UNLESS IT IS
+       *  DODGED" (Autonomic Mastery [DOM]) — a hand strike that does its
+       *  job after resolving, not a "combat ends" strike, which resolves
+       *  first and cannot be dodged. docs/talons-and-autonomic-design.md §3 */
+      endsCombatUnlessDodged?: boolean;
       /** "…with 1 optional press, only usable to continue combat, this
        *  round" (Mighty Grapple, Grasp of the Python). */
       continuePressRound?: number;
@@ -1425,6 +1430,18 @@ export type EffectPrimitive =
    *  prevented except by equipment or strikes this round" (Strike at the
    *  True Flesh). */
   | { kind: "sharpenWeapon"; damage: number }
+  /** "Damage from this weapon's strikes is AGGRAVATED this round. Burn this
+   *  weapon at the end of this round" and, at superior, "this weapon
+   *  inflicts +N aggravated damage each strike this round" (Baal's Bloody
+   *  Talons). "This weapon" is the melee weapon of the strike the bearer has
+   *  chosen, read like `sharpenWeapon`. Not burned if it left play first
+   *  [LSJ 20100211-2]. docs/talons-and-autonomic-design.md §2 */
+  | { kind: "weaponTalons"; bonus: number }
+  /** "Strike: burn the opposing NON-WRAITH ALLY or a NON-WRAITH RETAINER on
+   *  the opposing minion" (Autonomic Mastery [dom]) — one option per
+   *  candidate, the choice in the option id (`ally` or `retainer`).
+   *  docs/talons-and-autonomic-design.md §3 */
+  | { kind: "strikeBurnAllyOrRetainer" }
   /** "Put this card in play with 3 counters … each press step it burns one
    *  for a press to continue" (Trap). */
   | { kind: "combatTrap"; counters: number }
@@ -3806,6 +3823,16 @@ export type UsabilityRule =
    *  damage (even if prevented)" this round (Revelation of Wrath). */
   | "onlyIfFoeInflictedHeavy"
   | "onlyBeforeRange"
+  /** "A VAMPIRE can play only one <card> at superior each COMBAT" (Aura
+   *  Reading) — keyed on the vampire, unlike `oncePerCombatAtSuperior`,
+   *  which counts the card for both combatants. */
+  | "oncePerCombatByVampireAtSuperior"
+  /** "Only usable by a BLOCKING vampire" (Backstab) — the opposing side of
+   *  a combat that a block produced. */
+  | "onlyByBlocker"
+  /** "Only usable in combat with a NON-WRAITH ALLY or a younger vampire"
+   *  (Autonomic Mastery [DOM]). */
+  | "onlyAgainstNonWraithAllyOrYounger"
   /** "Can be played at any time in combat, even if there is no damage to
    *  prevent yet" (Apparition, LSJ 20010315): offered in every window in
    *  which a combat card may be played, not just the one its effect names.
