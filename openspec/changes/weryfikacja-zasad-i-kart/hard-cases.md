@@ -80,6 +80,16 @@ Decision: do it — no owner decision needed (needs a new per-round reflect-dama
 Question: Printed: "[qui] Strike: 1R damage. [QUI] Strike: ranged. Play a non-ranged strike that requires Quietus [qui] from your hand and use that strike as if it were ranged (if the chosen strike is a hand strike, the hand strike's damage is not ranged and this strike is not a hand strike)." Spec has only `maneuver` + `chooseStrikeAsRanged` (empty case in compile.ts ~9433); basic 1R strike absent, superior's second-card clause absent. Ruling RTR 20010710.
 Decision: do it — no owner decision needed (needs a play-a-strike-from-hand-as-ranged mechanic + tests)
 
+### 3.138 / 3.153 / 3.189 / 3.190 | Basilisk's Touch, Bestial Vengeance, Bliss, Blissful Agony — ticked with known gaps, re-opened
+Question: batch-log says these were ticked although: Basilisk's Touch — "weapon-strike negative not asserted" (v0.13.47); Bestial Vengeance — "long-range and burned-by-strike cases not asserted" (v0.13.48, LSJ 20090610 says it works at long range); Bliss / Blissful Agony — "both-play-it ordering approximated (acting first)" (v0.13.50). Add the missing positive+negative assertions; for the ordering, ask `rules-judge` once (impulse order when both combatants play it) and implement the verdict — if it cannot settle it, move only that part to "Waiting for a decision" with the card's sentence.
+Checked: owner re-opened them (2026-12-06), tasks.md lines un-ticked.
+Decision: do it — no owner decision needed (finishing tests; one sequencing question for rules-judge)
+
+### 3.5 / 3.29 / 3.40 / 3.180 / 3.183 | Abandoning the Flesh, Aid from Bats, Alpha Glint, Blessed Blade, Blessing of Durga Syn — left unticked by combat batches B–F
+Question: batches v0.13.41–v0.13.49 skipped these without filing them: Abandoning the Flesh — torpor clause / Soul Gem / per-seat untested; Aid from Bats — Hidden Lurker ruling (TOM 19960521) unexercised; Alpha Glint — end-of-combat ruling RTR 20001020 not asserted, and "is a superior a strike?"; Blessed Blade — superior not asserted; Blessing of Durga Syn — cost unchecked. Finish each (assertions, fix if wrong). A genuinely ambiguous ruling → `rules-judge` once, then "Waiting for a decision" for that card only.
+Checked: batch-log lines v0.13.41, .42, .46, .49.
+Decision: do it — no owner decision needed (unfinished verification, filed so later batches stop re-examining them)
+
 ## Resolved
 
 ### 3.105 / 3.113 / 3.117 / 3.121 / 3.124 (+3.123, 3.125) | Ashes to Ashes, Aura Reading, Autonomic Mastery, Baal's Bloody Talons, Backstab (v0.13.45)

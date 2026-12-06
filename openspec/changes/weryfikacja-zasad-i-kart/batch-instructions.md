@@ -98,6 +98,17 @@ passing tests are not evidence.
   data you lack, goes under "Waiting for a decision".
 - Tick `- [x]` in `CH/tasks.md` only when fixed + tested + green. Edit
   only the lines of your batch.
+- **No tick with a known gap.** If you would have to write "not
+  asserted", "untested", "approximated" or "left for later" about any
+  clause or ruling of an item, that item is NOT done: do not tick it.
+  Either finish it in this batch, or file it (next rule).
+- **Never leave an item silently unticked.** Every item of your batch
+  ends this batch in exactly one place: ticked, under "Decided — do
+  next" (with the missing clauses/assertions listed), or under "Waiting
+  for a decision". An approximation of a rule is a question for
+  `rules-judge`, and if it stays unsettled, for the owner — never a tick.
+  Items already listed in `hard-cases.md` are skipped by later batches,
+  so this is what stops them being re-examined again and again.
 
 Put new tests in a new file `tests/cards/library-verify-wave-<N>.test.ts`
 (N = next free number) or the existing file for that card.
