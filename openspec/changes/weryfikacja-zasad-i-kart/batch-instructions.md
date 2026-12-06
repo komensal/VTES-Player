@@ -1,5 +1,8 @@
 # One batch of weryfikacja-zasad-i-kart
 
+> **RE-READ THIS FILE AT THE START OF EVERY BATCH** — do not work from a
+> copy you read in an earlier batch. The owner changes it between batches.
+
 You are running ONE batch of the OpenSpec change `weryfikacja-zasad-i-kart`,
 possibly unattended (a /loop iteration or a scheduled task). Do exactly
 one batch, then stop. Do not ask the owner anything — record and move on.

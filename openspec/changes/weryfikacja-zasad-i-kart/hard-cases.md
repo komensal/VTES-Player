@@ -20,7 +20,29 @@ Decision: — | build | do it — no owner decision needed (<why>) | <owner's wo
 
 ## Waiting for a decision
 
-(none)
+### 3.1115 101115 | Living Wood Staff — in the pool but EMPTY
+Question: The entry is whole-but-empty and `supported: true`: no weapon
+profile, no strength damage, no "Imbued inflict +X", no Cleave exemption,
+no cost X. Printed: "Unique melee weapon. Strength damage each strike.
+Imbued inflict +X damage each strike with this weapon. Using Cleave with
+this weapon will not burn this weapon." Imbued are out of scope
+(CLAUDE.md), but the card is in the pool. Remove it from the pool, or
+build it (the Imbued clause would be inert)?
+Checked: rulings ANK 20180719-3 (equip from minion), LSJ 20030502 (X can
+be zero). (batch v0.13.21)
+Decision: —
+
+### 3.1240 101240 | Monocle of Clarity — in the pool but EMPTY
+Question: The entry is whole-but-empty and `supported: true`: no ability
+at all. Printed: "Unique equipment. During your unlock phase, if bearer is
+ready, you can ask any Methuselah a yes-or-no question pertaining to the
+game. He or she must answer "yes" or "no" truthfully. If the question
+pertains to the future, the answer is not binding." A human-answered
+question is not something the engine has, and AI seats cannot answer one.
+Remove it from the pool, or design a question/answer prompt?
+Checked: rulings LSJ 20021122-4, 20030908, 20021121-3, PIB 20111213,
+20021121-4, 20021212. (batch v0.13.22)
+Decision: —
 
 ## Decided — do next
 
@@ -53,12 +75,40 @@ Checked: basic set-range tests exist in `weapon-riders.test.ts`. Not ticked.
 Decision: do it — no owner decision needed (only big: needs a multi-card
 batch with Psyche!, Slave, Neutral Guard, Disguised Weapon, Lucian…).
 
+### 3.1032 101032 | Kali's Fang — unblocked by the equip-from-minion action
+Question: ANK 20180719-3 ("once in play, can be equipped from the minion
+it's on by another minion that does not meet the requirements") needs the
+same missing basic action as Blade of Bellona. Strike strength+1
+aggravated, Banu Haqim requirement and pool 2 are not asserted either.
+Checked: (batch v0.13.21)
+Decision: do it — no owner decision needed (right after the Blade of
+Bellona entry builds the equip-from-minion action).
+
+### 3.1931 101931 | Talbot's Chainsaw — many clauses untested
+Question: No assertions for: strike 3, the "+1 stealth" value of the
+combat action, prevent 1 damage once per combat, LSJ 19971215 (not forced
+to strike with it), LSJ 20090304-1 / LSJ 20100514 (unlock-phase damage is
+weapon damage, Mictlantecuhtli takes none), RTR 19960221 fizzle.
+Checked: (batch v0.13.21)
+Decision: do it — no owner decision needed (only big: a dedicated batch).
+
+### 3.2258 102261 | Sword of the Archangel — many clauses untested
+Question: Untested: the once-each-combat limit of the cancel, the
+once-each-turn unlock, "bearer remains ready", Salubri requirement, "cost
+is not paid", and the five Cancel rulings (LSJ 20061207, 20080630/20011023,
+ANK 20190104, LSJ 20030224, LSJ 20060106). Stale comment cards.ts:1418-1420.
+Checked: (batch v0.13.21)
+Decision: do it — no owner decision needed (only big: a dedicated batch).
+
+### 3.1040 101040 | Kevlar Vest — multi-strike rulings
+Question: "A minion can have only one Kevlar Vest" was FIXED in v0.13.22
+(exclusiveKey, test in wave-131). Still untested: LSJ 20081210 ("Can be
+used to prevent the damage from two separated gun strikes doing one damage
+each"), RTR 20041202 (fewer points than 2 → prevents all), ANK 20200318 /
+LSJ 20001114 (unused prevention points do not carry over). Not ticked.
+Checked: (batch v0.13.22)
+Decision: do it — no owner decision needed (only big: a multi-strike scenario).
+
 ## Resolved
 
 (none)
-3.1115 101115 | Living Wood Staff | Entry is whole-but-empty and supported:true: no weapon profile, no strength damage, no "Imbued inflict +X", no Cleave exemption, no cost X. Printed: "Unique melee weapon. Strength damage each strike. Imbued inflict +X damage each strike with this weapon. Using Cleave with this weapon will not burn this weapon." Conviction/Imbued is out of scope (CLAUDE.md) but the card is in the pool — owner must decide: remove from pool or build. Rulings: ANK 20180719-3 (equip from minion), LSJ 20030502 (X can be zero).
-3.1032 101032 | Kali's Fang | ANK 20180719-3 ("once in play, can be equipped from the minion it's on by another minion that does not meet the requirements") — same missing basic "equip from another minion" action as Blade of Bellona. Strike strength+1 aggravated, Banu Haqim requirement, pool 2 not asserted either.
-3.1931 101931 | Talbot's Chainsaw | Many clauses lack assertions: strike 3, "+1 stealth" value of the combat action, prevent 1 damage once per combat, LSJ 19971215 (not forced to strike with it), LSJ 20090304-1/LSJ 20100514 (unlock-phase damage is weapon damage, Mictlantecuhtli takes none), RTR 19960221 fizzle. Needs a dedicated batch.
-3.2258 102261 | Sword of the Archangel | Untested: once-each-combat limit of the cancel, once-each-turn unlock, "bearer remains ready", Salubri requirement, "cost is not paid", and the five Cancel rulings (LSJ 20061207, 20080630/20011023, ANK 20190104, LSJ 20030224, LSJ 20060106). Stale comment cards.ts:1418-1420. Needs a dedicated batch.
-3.1040 101040 | Kevlar Vest | FIXED this batch: "A minion can have only one Kevlar Vest" was not enforced (added exclusiveKey, test in wave-131). Still untested: LSJ 20081210 ("Can be used to prevent the damage from two separated gun strikes doing one damage each"), RTR 20041202 (fewer points than 2 → prevents all), ANK 20200318/LSJ 20001114 (unused prevention points do not carry over). Needs a multi-strike scenario. Not ticked.
-3.1240 101240 | Monocle of Clarity | Entry is whole-but-empty and supported:true: no ability at all. Printed: "Unique equipment. During your unlock phase, if bearer is ready, you can ask any Methuselah a yes-or-no question pertaining to the game. He or she must answer "yes" or "no" truthfully. If the question pertains to the future, the answer is not binding." Rulings LSJ 20021122-4, 20030908, 20021121-3, PIB 20111213, 20021121-4, 20021212. A human-answered question is not a mechanic the engine has (AI seats cannot answer). Owner must decide: remove from the pool or design a question/answer prompt.
