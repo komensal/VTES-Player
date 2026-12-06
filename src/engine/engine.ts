@@ -9877,6 +9877,10 @@ export class VtesEngine implements EngineOps {
       ...(args.requires && args.requires.clans.length > 0
         ? { grantRequires: { clans: [...args.requires.clans] } }
         : {}),
+      // "The action provided by the equipment … fizzles if the equipment
+      // is not attached to the acting minion when the action resolves
+      // unblocked" [RTR 19960221].
+      ...(m.attached.some((p) => p.card.id === entry.card.id) ? { equipmentSource: entry.card.id } : {}),
       acting: m.id,
       actingSeat: seat,
       target,
@@ -14581,7 +14585,9 @@ export class VtesEngine implements EngineOps {
       // happen — the same rule the rush branch applies to a lost target.
       if (af.grantedEffect && !af.grantedEdgeCostUnpaid) {
         const found = this.findEntry(af.grantedEffect.cardId);
-        if (found) {
+        const srcActor = findMinion(this.state, af.acting);
+        const srcOk = !af.equipmentSource || !!srcActor?.attached.some((p) => p.card.id === af.equipmentSource);
+        if (found && srcOk) {
           this.registry[af.grantedEffect.cardName]?.resolveGrantedAction?.(
             found,
             af,
@@ -15009,7 +15015,8 @@ export class VtesEngine implements EngineOps {
       // occurs [Ambush ruling]. Fleetness superior has the same clause
       // and had the same gap.
       const lockedOk = !af.rushRequiresLockedTarget || target?.locked === true;
-      if (actor && isReady(actor) && target && isReady(target) && lockedOk) {
+      const sourceOk = !af.equipmentSource || !!actor?.attached.some((p) => p.card.id === af.equipmentSource);
+      if (actor && isReady(actor) && target && isReady(target) && lockedOk && sourceOk) {
         // "The target vampire is considered the ACTING MINION during that
         // combat" (Deep Song superior): the inversion is these two pairs
         // in the other order, because every "who is acting" question in a

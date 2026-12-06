@@ -1966,7 +1966,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1928 101928 Taking the Skin: Minion (Action Modifier/Combat)
 - [x] 3.1929 101929 Taking the Skin: Vulture (Reaction)
 - [x] 3.1930 101930 Talaq, The Immortal (Ally)
-- [ ] 3.1931 101931 Talbot's Chainsaw (Equipment)
+- [x] 3.1931 101931 Talbot's Chainsaw (Equipment)
 - [x] 3.1932 101932 Talith (Equipment)
 - [x] 3.1933 101933 Talons of the Dead (Master)
 - [x] 3.1934 101934 Taming the Beast (Combat)

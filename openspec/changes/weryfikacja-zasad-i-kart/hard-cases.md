@@ -49,15 +49,12 @@ Question: Card text: "Strikes against Lucian cost an additional blood or life. A
 Checked: cards.ts:39625; crypt-printed-statics-audit.test.ts:62.
 Decision: —
 
-## Decided — do next
+### 200984 | Mictlantecuhtli (G5) — weapon immunity missing (blocks the Talbot's Chainsaw ruling)
+Question: Card text: "Mictlantecuhtli is immune to damage from weapons. Each of your other ready vampires gains 1 blood after he commits diablerie (before the blood hunt is called). +1 strength." The handler carries only `{ strength: 1 }`. LSJ 20090304-1 / LSJ 20100514 say Talbot's Chainsaw's unlock-phase damage is weapon damage ("neither inflicted by the wearer nor environmental"), so he takes none of it; the engine applies it as source-less environmental damage and has no weapon-damage immunity at all. Fixing needs a "damage from weapons" immunity static plus the diablerie clause on a widened vampire (CLAUDE.md: never widen without the owner).
+Checked: cards.ts:39715; compile.ts unlockPhaseDamage (applyEnvironmentalDamage); limitDamage has only immuneMeleeWeapons.
+Decision: —
 
-### 3.1931 101931 | Talbot's Chainsaw — many clauses untested
-Question: No assertions for: strike 3, the "+1 stealth" value of the
-combat action, prevent 1 damage once per combat, LSJ 19971215 (not forced
-to strike with it), LSJ 20090304-1 / LSJ 20100514 (unlock-phase damage is
-weapon damage, Mictlantecuhtli takes none), RTR 19960221 fizzle.
-Checked: (batch v0.13.21)
-Decision: do it — no owner decision needed (only big: a dedicated batch).
+## Decided — do next
 
 ### 3.2258 102261 | Sword of the Archangel — many clauses untested
 Question: Untested: the once-each-combat limit of the cancel, the
@@ -96,3 +93,4 @@ requirements per ANK 20180719-3). Then finish Blade of Bellona's ruling.
 Resolved: v0.13.23 — `docs/equip-from-minion-design.md`, `tests/cards/equip-from-minion.test.ts`.
 - 3.1816 Sniper Rifle — done v0.13.24 (wave-132; fixed: snipe only if equipped when blocking, LSJ 20021028). Psyche!/Slave/Neutral Guard rulings are gate-level tests (fromBlock/skipRangeNextRound); no Slave mechanic exists in the engine.
 - 3.1032 Kali's Fang — done v0.13.25 (wave-133: strength+1 aggravated, melee, clan icon, pool 2, equip-from-minion ignoring requirements). No code change needed.
+- 3.1931 Talbot's Chainsaw — done v0.13.26 (wave-134; fixed RTR 19960221 fizzle, docs/equipment-action-fizzle-design.md). Mictlantecuhtli part of LSJ 20090304-1 not exercisable: see Waiting.

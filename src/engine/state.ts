@@ -3614,6 +3614,9 @@ export interface ActionFrame {
    *  nothing in the pool reads a granted sect, capacity or title.
    *  docs/granted-action-requirements-design.md §3 */
   grantRequires?: { clans: string[] };
+  /** The equipment card that PROVIDED this action while attached to the actor;
+   *  if it is no longer attached at resolution the action fizzles [RTR 19960221]. */
+  equipmentSource?: CardInstanceId;
   /** "…as a Ⓓ action that costs 2 pool" — a granted action's own cost,
    *  paid at resolution and only on success (p. 27). */
   grantedCost: { pool?: number; blood?: number; burnEdge?: boolean } | null;
