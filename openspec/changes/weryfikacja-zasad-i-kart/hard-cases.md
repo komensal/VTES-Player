@@ -72,12 +72,11 @@ Decision: —
 
 ## Decided — do next
 
-### 3.76 100076 | Apparition — playable at any time in combat (LSJ 20010315)
-Question: Ruling LSJ 20010315: "Can be played at any time in combat, even if there is no damage to prevent yet." The engine's `roundPrevent` is offered only in `combat.beforeRange`. Also untested: basic [chi] (1/round), the afterCombat replace delay.
-Checked: cards.ts ~19907, compile.ts combatWindowFor roundPrevent, kotm-rigor-etc.test.ts:469. (batch v0.13.43)
-Decision: do it — no owner decision needed (ruling is explicit; needs a later-window variant of roundPrevent plus tests)
 
 ## Resolved
+
+### 3.76 100076 | Apparition — any time in combat (v0.13.44)
+Resolved: UsabilityRule anyCombatWindow; docs/anytime-in-combat-design.md; wave-151.
 
 ### 3.1767 101767 | Shilmulo Tarot — rival copy, no store limit (v0.13.39)
 Resolved: tests only, wave-145 (copy takes 2 cards then contests; 8th card stored).

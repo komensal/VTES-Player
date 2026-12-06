@@ -111,7 +111,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.73 100073 Antediluvian Awakening (Master)
 - [x] 3.74 100074 Anthelios, The Red Star (Event)
 - [ ] 3.75 100075 Antithesis (Action)
-- [ ] 3.76 100076 Apparition (Combat)
+- [x] 3.76 100076 Apparition (Combat)
 - [x] 3.77 100077 Apportation (Combat)
 - [x] 3.78 100078 Approximation of Loyalty (Action Modifier)
 - [ ] 3.79 100079 Aranthebes, The Immortal (Action)

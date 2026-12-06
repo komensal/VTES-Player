@@ -19910,8 +19910,8 @@ export const cardSpecs: CardSpec[] = [
     delayedReplace: "afterCombat",
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "roundPrevent", amount: 1 }] },
-      { level: "superior", discipline: "chi", effects: [{ kind: "roundPrevent", amount: 2 }] },
+      { level: "basic", discipline: "chi", usable: ["anyCombatWindow"], effects: [{ kind: "roundPrevent", amount: 1 }] },
+      { level: "superior", discipline: "chi", usable: ["anyCombatWindow"], effects: [{ kind: "roundPrevent", amount: 2 }] },
     ],
   },
   {

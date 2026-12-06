@@ -3806,6 +3806,11 @@ export type UsabilityRule =
    *  damage (even if prevented)" this round (Revelation of Wrath). */
   | "onlyIfFoeInflictedHeavy"
   | "onlyBeforeRange"
+  /** "Can be played at any time in combat, even if there is no damage to
+   *  prevent yet" (Apparition, LSJ 20010315): offered in every window in
+   *  which a combat card may be played, not just the one its effect names.
+   *  docs/anytime-in-combat-design.md */
+  | "anyCombatWindow"
   /** "+1 stealth, EVEN IF stealth is not yet needed" (Form of the Cobra)
    *  — overrides the p. 26 "only when needed" gate for this mode. */
   | "evenIfNotNeeded"

@@ -3996,6 +3996,13 @@ function addCombatAftermath(
   }
 }
 
+/** Windows in which a combat card may be played — the set an
+ *  `anyCombatWindow` mode is offered in. */
+const ANY_COMBAT_WINDOWS: readonly string[] = [
+  "combat.beforeRange", "combat.range", "combat.beforeStrikes", "combat.chooseStrike",
+  "combat.beforeResolution", "combat.damageResolution", "combat.press",
+];
+
 function combatWindowFor(mode: CardMode): WindowId | null {
   // A strike card with an optional maneuver is declared in the range step,
   // where the minion commits to that strike before using the maneuver.
@@ -4584,7 +4591,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           // Psyche! superior (queued combat, only if combat would end) is
           // offered in the press window once an end-of-combat press stands.
           const queuedEndMode = ctx.window === "combat.press" && mode.effects.some((e) => e.kind === "queueCombat") && mode.usable?.includes("onlyIfCombatWouldEnd");
-          if (window !== ctx.window && !strikeWithoutManeuver && !queuedEndMode) continue;
+          // "Can be played at any time in combat" (Apparition, LSJ 20010315).
+          const anyCombatWindow = !!mode.usable?.includes("anyCombatWindow") &&
+            ANY_COMBAT_WINDOWS.includes(ctx.window);
+          if (window !== ctx.window && !strikeWithoutManeuver && !queuedEndMode && !anyCombatWindow) continue;
         }
         // A before-range credit can also carry a limited additional strike
         // (Shadow of the Wolf). The limit belongs to the minion and round,
@@ -4747,6 +4757,17 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             (ctx.window === "combat.range" && strikeManeuverRider(mode) !== null))) {
           const hand = mode.effects.some((e) => e.kind === "strikeHandBonus" && !e.ranged);
           if (!hand) continue;
+        }
+        // "Can be played at any time in combat, even if there is no damage to
+        // prevent yet" (Apparition, LSJ 20010315): offered in every combat
+        // window to the seat being asked, bypassing the per-window gates
+        // below (they belong to the effects that name a window).
+        if (mode.usable?.includes("anyCombatWindow") && ANY_COMBAT_WINDOWS.includes(ctx.window)) {
+          if (ctx.window === "combat.damageResolution") {
+            if (cf.pendingDamage[0]?.minion !== m.id) continue;
+          } else if (cf.awaiting !== side) continue;
+          options.push(makeOption(spec, card, m, mode, {}));
+          continue;
         }
         switch (ctx.window) {
           case "combat.chooseStrike": {
