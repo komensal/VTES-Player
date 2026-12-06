@@ -12732,6 +12732,9 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
         !cf.skipRangeNextRound &&
         ctx.window === "combat.beforeRange" &&
         cf.fromBlock &&
+        // "…only if equipped when blocking" [LSJ 20021028] — not a rifle
+        // put on after the block (Disguised Weapon).
+        (cf.equippedAtBlock?.includes(entry.card.id) ?? false) &&
         cf.round === 1 &&
         cf.range !== "long" &&
         // The BEARER must be the one who blocked — the blocker is the

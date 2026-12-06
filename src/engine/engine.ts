@@ -7365,6 +7365,9 @@ export class VtesEngine implements EngineOps {
       opposing,
       opposingSeat,
       fromBlock,
+      // What the blocker carried when it BLOCKED (Sniper Rifle: "only if
+      // equipped when blocking" [LSJ 20021028]).
+      ...(fromBlock ? { equippedAtBlock: findMinion(this.state, opposing)?.attached.map((p) => p.card.id) ?? [] } : {}),
       ...(rushBy !== null ? { rushBy } : {}),
       round: 1,
       strikePhaseId: 0,

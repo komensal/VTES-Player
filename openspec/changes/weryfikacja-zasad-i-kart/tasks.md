@@ -1851,7 +1851,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1813 101813 Smoke and Mirrors (Action Modifier)
 - [x] 3.1814 101814 Smoke Grenade (Equipment)
 - [x] 3.1815 101815 Snipe Hunt (Political Action)
-- [ ] 3.1816 101816 Sniper Rifle (Equipment)
+- [x] 3.1816 101816 Sniper Rifle (Equipment)
 - [ ] 3.1817 101817 Soak (Combat)
 - [x] 3.1818 101818 Soar (Action Modifier)
 - [ ] 3.1819 101819 Social Charm (Action)

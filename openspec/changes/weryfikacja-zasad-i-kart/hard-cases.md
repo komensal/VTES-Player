@@ -44,20 +44,12 @@ Checked: rulings LSJ 20021122-4, 20030908, 20021121-3, PIB 20111213,
 20021121-4, 20021212. (batch v0.13.22)
 Decision: —
 
-## Decided — do next
+### 200871 | Lucian, the Perfect (G4) — printed clauses missing
+Question: Card text: "Strikes against Lucian cost an additional blood or life. A minion opposing Lucian may choose not to strike. +3 bleed." The handler (`flatCrypt(200871 …{ bleed: 3 })`) carries only the bleed. Found while verifying Sniper Rifle (LSJ 20071017 names Lucian). The mechanic exists (`foeStrikeTax`, used for Dam the Heart's River) but is not on Lucian; Lucian is a widened vampire (CLAUDE.md: ~590 print an empty ability).
+Checked: cards.ts:39625; crypt-printed-statics-audit.test.ts:62.
+Decision: —
 
-### 3.1816 101816 | Sniper Rifle — seven untested rulings
-Question: Seven rulings untested (RTR 20020501 not committed when another
-effect sets range; LSJ 20010814 Psyche! new combat cannot use Rifle to set
-range; ANK 20200115 Slave-lock; LSJ 20021028 only if equipped when
-blocking; LSJ 20071017 may decline strike; RTR 19970630 / ANK 20180720 range
-set cannot be reset; PIB 20120214 Neutral Guard priority). Card text: "If
-the bearer blocks, they can, before range is determined, set the range for
-the first round … to long, and their initial strike that round must be with
-this weapon."
-Checked: basic set-range tests exist in `weapon-riders.test.ts`. Not ticked.
-Decision: do it — no owner decision needed (only big: needs a multi-card
-batch with Psyche!, Slave, Neutral Guard, Disguised Weapon, Lucian…).
+## Decided — do next
 
 ### 3.1032 101032 | Kali's Fang — unblocked by the equip-from-minion action
 Question: ANK 20180719-3 ("once in play, can be equipped from the minion
@@ -111,4 +103,4 @@ to the legal-move generator for every equipment card, with scenario tests
 (positive and negative: cost, who can equip, ready/locked, stealth,
 requirements per ANK 20180719-3). Then finish Blade of Bellona's ruling.
 Resolved: v0.13.23 — `docs/equip-from-minion-design.md`, `tests/cards/equip-from-minion.test.ts`.
-
+- 3.1816 Sniper Rifle — done v0.13.24 (wave-132; fixed: snipe only if equipped when blocking, LSJ 20021028). Psyche!/Slave/Neutral Guard rulings are gate-level tests (fromBlock/skipRangeNextRound); no Slave mechanic exists in the engine.

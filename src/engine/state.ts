@@ -4529,6 +4529,9 @@ export interface CombatFrame {
    *  minion is the blocker) — Cats' Guidance / Forced Vigilance's "a vampire
    *  who has blocked" post-block-resolution window keys off this. */
   fromBlock: boolean;
+  /** Card instances attached to the blocker at the moment it blocked
+   *  (only on a block combat). Sniper Rifle reads it [LSJ 20021028]. */
+  equippedAtBlock?: CardInstanceId[];
   /** The minion whose successful ACTION entered this combat — the actor of
    *  a rush, even when the roles are inverted (Deep Song superior makes the
    *  target the acting minion). Absent for a block and for a combat a card
