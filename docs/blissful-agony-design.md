@@ -21,5 +21,8 @@ Both rebuilt from printed text (hard cases 3.189, 3.190).
   (LSJ 20051020) and both are ready, `cf.queuedFollowupCombat` is set with the
   CHOSEN minion as acting (it goes first, LSJ 20011214-3). Not against an ally
   (PIB 20111105); not when a combat is already queued (RTR 20020501).
-- Known approximation: when both sides play it, the acting side's resolves
-  first (PIB 20120225 says the acting Methuselah decides).
+- Both sides play it (wave 162, v0.13.57): a built-in choice frame
+  `choice:Blissful Agony:blissfulOrder:resolve:acting|opposing` goes to the
+  acting Methuselah [PIB 20120225]; the other follow-up is lost. Asked only
+  when BOTH follow-ups are valid (undodged, chosen + foe ready, no combat
+  queued); otherwise the single valid one queues without a question.

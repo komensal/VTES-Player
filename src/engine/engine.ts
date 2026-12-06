@@ -251,6 +251,10 @@ const AIM_BURN_WEAPON = "aimBurnWeapon";
  *  over a title, where there is no card to ask at all.
  *  docs/contested-design.md §4 */
 const CONTEST = "contest";
+/** Both vampires played Blissful Agony [VAL]: the acting Methuselah picks
+ *  which follow-up combat resolves [PIB 20120225]. Engine-owned: the
+ *  question arises at strike resolution, from neither card. */
+const BLISSFUL_ORDER = "blissfulOrder";
 
 /** Catalog group and ADV suffixes distinguish printings, not vampire names. */
 function contestName(m: MinionState): string {
@@ -8026,6 +8030,7 @@ export class VtesEngine implements EngineOps {
       // still ready, and no other combat is already queued — so with both
       // players playing it, the acting side's resolves and the other is
       // lost [PIB 20120225]. The chosen minion goes first [LSJ 20011214-3].
+      const validFollowups: Array<{ from: "acting" | "opposing"; chosen: MinionId; foe: MinionId }> = [];
       for (const fu of cf.combatEndsFollowups ?? []) {
         const strike = cf.strikes[fu.from];
         if (!strike?.combatEnds) continue;
@@ -8034,7 +8039,29 @@ export class VtesEngine implements EngineOps {
         const chosen = findMinion(this.state, fu.chosen);
         if (foeStrike?.dodge || !foe || foe.kind !== "vampire" || !isReady(foe) || !chosen || !isReady(chosen)) continue;
         if (cf.queuedFollowupCombat || this.followupCombatPending()) continue;
-        cf.queuedFollowupCombat = { acting: chosen.id, opposing: foe.id };
+        validFollowups.push({ from: fu.from, chosen: chosen.id, foe: foe.id });
+      }
+      const actingFu = validFollowups.find((v) => v.from === "acting");
+      const opposingFu = validFollowups.find((v) => v.from === "opposing");
+      if (actingFu && opposingFu) {
+        // Both vampires played it: "the acting Methuselah decides which
+        // resolves first. The other is lost" [PIB 20120225, LSJ 20011215].
+        this.raiseChoice({
+          seat: getMinion(this.state, cf.acting).controller,
+          cardName: "Blissful Agony",
+          cardId: BLISSFUL_ORDER,
+          key: BLISSFUL_ORDER,
+          params: {
+            actingChosen: actingFu.chosen,
+            actingFoe: actingFu.foe,
+            opposingChosen: opposingFu.chosen,
+            opposingFoe: opposingFu.foe,
+          },
+          optional: false,
+        });
+      } else if (actingFu ?? opposingFu) {
+        const only = (actingFu ?? opposingFu)!;
+        cf.queuedFollowupCombat = { acting: only.chosen, opposing: only.foe };
       }
       cf.combatEndsFollowups = [];
       cf.endedPrematurely = true;
@@ -20055,6 +20082,16 @@ export class VtesEngine implements EngineOps {
         params: { card: c.id },
       }));
     }
+    if (frame.key === BLISSFUL_ORDER) {
+      const label = (c: string | undefined, f: string | undefined) =>
+        `${findMinion(this.state, c ?? "")?.name ?? c} enters combat with ${findMinion(this.state, f ?? "")?.name ?? f}`;
+      return (["acting", "opposing"] as const).map((side) => ({
+        id: `choice:${frame.cardName}:${frame.cardId}:resolve:${side}`,
+        kind: "answerChoice" as const,
+        label: `Blissful Agony resolves first: ${label(frame.params[`${side}Chosen`], frame.params[`${side}Foe`])}`,
+        params: { side },
+      }));
+    }
     if (frame.key === AIM_SET_RANGE) {
       return (["close", "long"] as const).map((r) => ({
         id: `choice:${frame.cardName}:${frame.cardId}:${AIM_SET_RANGE}:${r}`,
@@ -20269,6 +20306,16 @@ export class VtesEngine implements EngineOps {
       // Still over? Ask again. The stack is clean: `choose()` pops before
       // calling this, for exactly this loop.
       this.reconcileHandSizeDown(frame.seat, frame.cardName, frame.cardId, frame.params["shuffleAfter"] === "true");
+      return;
+    }
+    if (frame.key === BLISSFUL_ORDER) {
+      const side = option.params["side"] === "opposing" ? "opposing" : "acting";
+      const chosen = frame.params[`${side}Chosen`];
+      const foe = frame.params[`${side}Foe`];
+      const cf = this.combatFrame();
+      if (cf && chosen && foe && !cf.queuedFollowupCombat && !this.followupCombatPending()) {
+        cf.queuedFollowupCombat = { acting: chosen, opposing: foe };
+      }
       return;
     }
     if (frame.key === AIM_SET_RANGE) {

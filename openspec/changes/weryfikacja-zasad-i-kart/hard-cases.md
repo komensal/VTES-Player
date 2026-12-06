@@ -72,11 +72,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.189 / 3.190 | Bliss, Blissful Agony — both-play-it choice (rules-judge verdict: build)
-Question: PIB 20120225 / LSJ 20011215: "If both vampires play it, the acting Methuselah decides which resolves first. The other is lost." The engine (engine.ts ~8029, `combatEndsFollowups`) always lets the acting side's play win. rules-judge (v0.13.56): not equivalent — the two plays queue different combats (B vs the acting side's chosen X, or A vs the opposing side's chosen Y). Build: check each followup on its own (undodged, foe and chosen ready, no combat pending); if BOTH are valid, the acting-minion's controller gets a choice `choice:Blissful Agony:<cardId>:resolve:acting|opposing` (a choice frame in the strike-resolution step); the chosen one queues, the other is lost; if only one is valid, no choice. Tests: both answers + a dodged-side case with no choice.
-Checked: Bestial Vengeance / Basilisk's Touch parts done in v0.13.56 (wave-161); Bliss/Blissful Agony tests otherwise in wave-157.
-Decision: do it — no owner decision needed (needs a choice frame inside strike resolution; big)
-
 ### 3.5 / 3.29 / 3.40 / 3.180 / 3.183 | Abandoning the Flesh, Aid from Bats, Alpha Glint, Blessed Blade, Blessing of Durga Syn — left unticked by combat batches B–F
 Question: batches v0.13.41–v0.13.49 skipped these without filing them: Abandoning the Flesh — torpor clause / Soul Gem / per-seat untested; Aid from Bats — Hidden Lurker ruling (TOM 19960521) unexercised; Alpha Glint — end-of-combat ruling RTR 20001020 not asserted, and "is a superior a strike?"; Blessed Blade — superior not asserted; Blessing of Durga Syn — cost unchecked. Finish each (assertions, fix if wrong). A genuinely ambiguous ruling → `rules-judge` once, then "Waiting for a decision" for that card only.
 Checked: batch-log lines v0.13.41, .42, .46, .49.
@@ -206,3 +201,6 @@ Card: "Requires a Laibon. [ani] Only usable before range is determined. Choose a
 Found: spec at cards.ts ~21095 is only `maneuver`; no retainer choice, frenzy immunity, damage or superior. Rulings RTR 19970630 (environmental), LSJ 20090616, LSJ 20090610 (works at long range).
 Decision: do it — no owner decision needed (needs a retainer-choice + ready-retainer environmental damage primitive)
 Resolved: v0.13.48 (docs/bestial-vengeance-design.md, wave-155)
+
+### 3.189 / 3.190 | Bliss, Blissful Agony — both-play-it choice — resolved v0.13.57 (wave-162)
+Built: engine-owned choice frame `blissfulOrder` (docs/blissful-agony-design.md).
