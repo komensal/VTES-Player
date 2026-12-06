@@ -11,7 +11,7 @@ function game() {
     card: { id: "trophy", name: "Trophy: Diablerie" },
     locked: false,
     usedThisPhase: false,
-    statics: testRegistry["Trophy: Diablerie"]!.permanentStatics!,
+    statics: testRegistry["Trophy: Diablerie"]!.trophy!.statics(undefined as never, actor),
     tags: ["Trophy: Diablerie"],
   });
   const victim = state.seats[1]!.minions.find((minion) => minion.id === "W")!;

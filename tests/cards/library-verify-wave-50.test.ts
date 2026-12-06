@@ -83,19 +83,22 @@ describe("Path of Death and the Soul", () => {
 
 describe("The Path of Lilith", () => {
   const name = "The Path of Lilith";
-  it("bleeds the pool of whoever holds a tortured vampire", () => {
+  it("in ITS CONTROLLER's unlock phase every Methuselah holding a tortured vampire burns 1 pool", () => {
     const t = start(name);
     play(t);
     find(t.state, "W").counters = { torture: 1 };
     const before = t.state.seats.map((s) => s.pool);
+    // Bob's own unlock phase: the card says "your", so nothing happens.
     const bob = phase(t, "Bob", "unlock", { unlockDone: false });
     bob.engine.decision();
-    expect(bob.state.seats[1]!.pool).toBe(before[1]! - 1);
-    const carol = phase(bob, "Carol", "unlock", { unlockDone: false });
-    carol.engine.decision();
-    expect(carol.state.seats[2]!.pool).toBe(before[2]);
-    carol.engine.burnPermanent("c");
-    expect(find(carol.state, "W").counters?.["torture"] ?? 0).toBe(0);
+    expect(bob.state.seats[1]!.pool).toBe(before[1]);
+    const alice = phase(bob, "Alice", "unlock", { unlockDone: false });
+    alice.engine.decision();
+    expect(alice.state.seats[1]!.pool).toBe(before[1]! - 1);
+    expect(alice.state.seats[0]!.pool).toBe(before[0]);
+    expect(alice.state.seats[2]!.pool).toBe(before[2]);
+    alice.engine.burnPermanent("c");
+    expect(find(alice.state, "W").counters?.["torture"] ?? 0).toBe(0);
   });
 });
 

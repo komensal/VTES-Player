@@ -116,7 +116,7 @@ describe("every equipment card is tagged `equipment` (§1)", () => {
     // in play". Sorted, so the order the specs happen to sit in cannot
     // break it.
     expect(untagged.sort()).toEqual([
-      "Catacombs", "Dartmoor, England", "Gran Madre di Dio, Italy", "Inveraray, Scotland", "Living Manse", "Local 1111", "Lyndhurst Estate, New York", "Palatial Estate", "Pier 13, Port of Baltimore", "Ruins of Ceoris", "Ruins of Villers Abbey, Belgium", "Sacré-Cœur Cathedral, France", "San Lorenzo de El Escorial, Spain", "The Ankara Citadel, Turkey", "Winchester Mansion",
+      "Catacombs", "Dartmoor, England", "Gran Madre di Dio, Italy", "Inveraray, Scotland", "Living Manse", "Local 1111", "Lyndhurst Estate, New York", "Palatial Estate", "Pier 13, Port of Baltimore", "Ruins of Ceoris", "Ruins of Villers Abbey, Belgium", "Sacré-Cœur Cathedral, France", "San Lorenzo de El Escorial, Spain", "San Nicolás de los Servitas", "The Ankara Citadel, Turkey", "Winchester Mansion", "Zaire River Ferry",
     ]);
   });
 

@@ -292,9 +292,7 @@ describe("Sword of the Archangel (102261)", () => {
         .sort();
     // Every card whose text opens with "Grapple."
     expect(named("grapple")).toEqual(["Grasp of the Python", "Immortal Grapple", "Mighty Grapple", "Shoulder Drop"]);
-    // Wave 17 took the aim family from one card to four; Target Retainer
-    // is the fifth and is not in the pool yet (docs/aim-design.md §7).
-    expect(named("aim")).toEqual(["Target Hand", "Target Head", "Target Leg", "Target Vitals"]);
+    expect(named("aim")).toEqual(["Target Hand", "Target Head", "Target Leg", "Target Retainer", "Target Vitals"]);
     // The Sword itself has no keyword — it FILTERS on them.
     expect(testRegistry["Sword of the Archangel"]!.cardKeywords?.()).toEqual([]);
     expect(testRegistry["Conditioning"]!.cardKeywords?.()).toEqual([]);

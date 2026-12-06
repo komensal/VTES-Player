@@ -6,11 +6,12 @@
  * in config/supported.json (CLAUDE.md registry rules).
  */
 
-import type { ActionFrame, CardHandler, CardInstanceId, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { BLOOD_BROTHER_CIRCLES, vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, ashCombatOptions, vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
+  attachTargets,
   compileSpec,
   controllerMeetsRequirements,
   enumerateAllocations,
@@ -742,6 +743,10 @@ const POWERBASES: CardSpec[] = [
 ];
 
 export const cardSpecs: CardSpec[] = [
+  // Spiritual Guidance and Reality Mirror: the printed requirements live
+  // here; the behaviour is `ashCombatCard` below.
+  { krcgId: 101851, name: "Spiritual Guidance", cardType: "combat", bloodCost: 0, usable: [], modes: [{ level: "basic", discipline: null, effects: [] }] },
+  { krcgId: 101561, name: "Reality Mirror", cardType: "combat", bloodCost: 0, usable: [], modes: [{ level: "basic", discipline: null, effects: [] }] },
   ...JUSTICARS,
   ...POWERBASES,
   ...HUNTING_GROUNDS,
@@ -21451,7 +21456,7 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Bind the Night-Walker [100161] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Bind the Night-Walker.
     krcgId: 100161,
     name: "Bind the Night-Walker",
     requiresAttachedCount: { name: "Kerrie", min: 1 },
@@ -21459,18 +21464,19 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, usable: ["alsoByLockedMinion"], effects: [{ kind: "onlyAgainstMeUnsighted", discipline: "aus" }, { kind: "endAction", anyTime: true }] },
     ],
   },
   {
-    // The Black Beast [100164] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // The Black Beast.
     krcgId: 100164,
     name: "The Black Beast",
     cardType: "combat",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { conditional: [{ strength: 1, inCombatWith: { kind: "vampire", sect: "camarilla" } }] }, tags: ["The Black Beast"], burnForPress: { foeSect: "camarilla" } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "press", continueOnly: false }, { kind: "addStrength", amount: 1 }] }
+      { level: "basic", discipline: null, usable: ["onlyBeforeRange", "onlyAgainstCamarilla"], effects: [{ kind: "attachSelfWeapon", counters: 0 }] },
     ],
   },
   {
@@ -21540,14 +21546,15 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Bloodstone [100223] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Bloodstone.
     krcgId: 100223,
     name: "Bloodstone",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { interceptForPlayer: 2 }, tags: ["equipment"], anyBearer: {} },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -21752,14 +21759,16 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Canopic Jar [100291] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Canopic Jar.
     krcgId: 100291,
     name: "Canopic Jar",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["equipment"], chooseWatched: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "ser", statics: { watchChosen: { intercept: 1 } }, effects: [] },
+      { level: "superior", discipline: "ser", statics: { watchChosen: { intercept: 1, burnChosen: 1 } }, effects: [] },
     ],
   },
   {
@@ -21859,15 +21868,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Charnas the Imp [100335] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Charnas the Imp.
     krcgId: 100335,
     name: "Charnas the Imp",
+    unique: true,
     cardType: "retainer",
     bloodCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { movesWhenBearerBurns: true }, tags: ["retainer", "demon"], anyBearer: {}, imp: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
@@ -22165,14 +22175,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Creeping Infection [100443] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Creeping Infection.
     krcgId: 100443,
     name: "Creeping Infection",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "thn", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: "thn", effects: [{ kind: "strikeAttachToVictim", handStrike: true, onePerBearer: true, statics: { creeping: "basic" } }] },
+      { level: "superior", discipline: "thn", effects: [{ kind: "strikeAttachToVictim", handStrike: true, onePerBearer: true, statics: { creeping: "superior" } }] },
     ],
   },
   {
@@ -22271,14 +22282,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Darkness Within [100497] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Darkness Within.
     krcgId: 100497,
     name: "Darkness Within",
     cardType: "combat",
     bloodCost: 1,
+    combatLimit: "combat",
+    permanent: { where: "bearer", statics: { combatSiphon: 1 }, tags: ["Darkness Within"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "maneuver" }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "obt", usable: ["onlyBeforeRange"], effects: [{ kind: "attachSelfWeapon", counters: 0 }] },
+      { level: "superior", discipline: "obt", usable: ["onlyBeforeRange"], effects: [{ kind: "attachSelfWeapon", counters: 0 }, { kind: "combatCredits", maneuver: 1 }] },
     ],
   },
   {
@@ -22413,14 +22427,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Disguised Weapon [100555] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Disguised Weapon.
     krcgId: 100555,
     name: "Disguised Weapon",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "obf", usable: ["onlyBeforeRange"], effects: [{ kind: "playFromHand", types: ["equipment"], tags: ["weapon"] }] },
+      { level: "superior", discipline: "obf", usable: ["atChooseStrike"], effects: [{ kind: "playFromHand", types: ["equipment"], tags: ["weapon"] }] },
     ],
   },
   {
@@ -22697,15 +22712,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Eye of Unforgiving Heaven [100679] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Eye of Unforgiving Heaven.
     krcgId: 100679,
     name: "Eye of Unforgiving Heaven",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "val", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: { all: ["aus", "val"] }, effects: [{ kind: "strikeSunSweep", selfAggravated: true }] },
+      { level: "superior", discipline: { all: ["aus", "val"] }, effects: [{ kind: "strikeSunSweep", selfAggravated: false }] },
     ],
   },
   {
@@ -23118,9 +23133,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Gemini's Mirror [100814]
-    // [obf] Strike: dodge, with an optional maneuver.
-    // [OBF] Only usable before range is determined. For each strike made against this vampire, flip a coin. If it's tails, the strike has no effect.
+    // Gemini's Mirror.
     krcgId: 100814,
     name: "Gemini's Mirror",
     cardType: "combat",
@@ -23128,7 +23141,7 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "obf", effects: [{ kind: "strikeDodge" }, { kind: "maneuver" }] },
-      { level: "superior", discipline: "obf", effects: [{ kind: "strikeDodge" }, { kind: "maneuver" }] },
+      { level: "superior", discipline: "obf", usable: ["onlyBeforeRange", "oncePerCombatAtSuperior"], effects: [{ kind: "coinMirror" }] },
     ],
   },
   {
@@ -23220,15 +23233,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Glare of Lies [100835] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Glare of Lies.
     krcgId: 100835,
     name: "Glare of Lies",
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["bleedTargetsYou"],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "obe", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: { all: ["aus", "obe"] }, effects: [{ kind: "glareOfLies", reduce: false }] },
+      { level: "superior", discipline: { all: ["aus", "obe"] }, effects: [{ kind: "glareOfLies", reduce: true }] },
     ],
   },
   {
@@ -23448,18 +23461,6 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Heaven's Gate [100907] — fala 50 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 100907,
-    name: "Heaven's Gate",
-    cardType: "combat",
-    bloodCost: 1,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: "obe", effects: [{ kind: "prevent", base: 1, perBloodX: false }] },
-      { level: "basic", discipline: "nec", effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
-    ],
-  },
-  {
     // Ghoul. Cannot take actions; 1 life back in your unlock phase when at 1.
     krcgId: 100911,
     name: "Hellhound",
@@ -23510,14 +23511,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Highway Haven: RV [100930] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Highway Haven: RV.
     krcgId: 100930,
     name: "Highway Haven: RV",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { firstRoundEndPress: 1 }, tags: ["equipment", "haven", "vehicle"], exclusiveKey: "haven", alsoExclusive: "vehicle", anarchTargetTax: true, rushGrant: { who: { scope: "any", tag: "werewolf", burnsOnSuccess: true }, target: { scope: "bearer" }, stealth: 1 } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -23693,9 +23695,7 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Infernal Pursuit [100980]
-    // [cel] Press.
-    // [CEL] For the remainder of the combat, each time you replace a card, draw an additional card and discard down to your hand size.
+    // Infernal Pursuit.
     krcgId: 100980,
     name: "Infernal Pursuit",
     cardType: "combat",
@@ -23703,7 +23703,7 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "cel", effects: [{ kind: "press", continueOnly: false }] },
-      { level: "superior", discipline: "cel", effects: [{ kind: "press", continueOnly: false }] },
+      { level: "superior", discipline: "cel", effects: [{ kind: "infernalPursuit" }] },
     ],
   },
   {
@@ -23924,14 +23924,15 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Kraken's Kiss [101066] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Kraken's Kiss.
     krcgId: 101066,
     name: "Kraken's Kiss",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "vic", effects: [{ kind: "krakenKiss", superior: false }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "krakenKiss", superior: true }] },
     ],
   },
   {
@@ -24121,15 +24122,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Martinelli's Ring [101174] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Martinelli's Ring.
     krcgId: 101174,
     name: "Martinelli's Ring",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { ringWard: true }, tags: ["equipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -24440,14 +24442,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mummify [101251] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Mummify.
     krcgId: 101251,
     name: "Mummify",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "strikeCombatEnds", unlockSelf: true }, { kind: "mummify", mayLeave: false }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "strikeCombatEnds", unlockSelf: true }, { kind: "mummify", mayLeave: true }] },
     ],
   },
   {
@@ -24598,28 +24601,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ohoyo Hopoksia (Bastet) [101317] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Ohoyo Hopoksia (Bastet).
     krcgId: 101317,
     name: "Ohoyo Hopoksia (Bastet)",
+    unique: true,
     cardType: "ally",
-    ally: { life: 3, strength: 3, bleed: 0 },
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    ally: { life: 3, strength: 3, bleed: 0, subtype: "werewolf" },
+    permanent: { where: "bearer", statics: { guardSwap: true, maneuverPerCombat: 1 }, tags: ["werewolf"], unlockForced: [{ kind: "gainBelow", below: 3 }], guard: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Olid Loa [101319] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Olid Loa.
     krcgId: 101319,
     name: "Olid Loa",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: null, usable: ["onlyBeforeRange"], effects: [{ kind: "silenceFoeRetainers" }, { kind: "restrictOpponent", maneuverToClose: true, pressToContinue: true }] },
     ],
   },
   {
@@ -24673,14 +24677,14 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Orgy of Blood [101330] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Orgy of Blood.
     krcgId: 101330,
     name: "Orgy of Blood",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: null, effects: [{ kind: "orgyOfBlood" }] },
     ],
   },
   {
@@ -24887,14 +24891,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Primal Instincts [101485] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Primal Instincts.
     krcgId: 101485,
     name: "Primal Instincts",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "strikeDodge" }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "strikeDodge" }] },
+      { level: "superior", discipline: "aus", effects: [{ kind: "rechooseStrike" }] },
     ],
   },
   {
@@ -24963,14 +24968,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Pulled Fangs [101515] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Pulled Fangs.
     krcgId: 101515,
     name: "Pulled Fangs",
     cardType: "combat",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { who: { kind: "vampire" }, stealth: 1, outcome: "addCounter", undirected: true, burnAtCounters: 2 } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, usable: ["onlyAtCloseRange", "onlyIfInflictedMoreThisRound", "byStillReadyCombatant", "onlyAgainstVampire"], effects: [{ kind: "attachInCombat", to: "opposing", when: "endOfRound", damage: 1, statics: { cannotHunt: true, huntBecomesTorpor: true } }] },
     ],
   },
   {
@@ -25038,17 +25044,6 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: { all: ["ani", "aus"] }, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "noLockIfBlocks" }] },
       { level: "superior", discipline: { all: ["ani", "aus"] }, usable: ["byLockedMinion"], effects: [{ kind: "unlockAndAttemptBlock", interceptBonus: 1 }] },
-    ],
-  },
-  {
-    // Reality Mirror [101561] — fala 51 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 101561,
-    name: "Reality Mirror",
-    cardType: "combat",
-    bloodCost: 0,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }] }
     ],
   },
   {
@@ -25146,26 +25141,29 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Repulsion [101606] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Repulsion.
     krcgId: 101606,
     name: "Repulsion",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obe", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "obe", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", discipline: "pre", variant: "long", usable: ["onlyAsAnnounced", "evenIfNotNeeded"], effects: [{ kind: "actorCombatRider", longManeuver: 1 }] },
+      { level: "superior", discipline: "obe", variant: "put", usable: ["evenIfNotNeeded"], effects: [{ kind: "attachSelfStealth", statics: { stealth: 1, burnOnTorpor: true } }] },
     ],
   },
   {
-    // Revelation of Wrath [101626] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Revelation of Wrath.
     krcgId: 101626,
     name: "Revelation of Wrath",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "round",
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "ser", usable: ["onlyIfFoeInflictedHeavy"], effects: [{ kind: "corruptFoe", heavyBonus: false }] },
+      { level: "superior", discipline: "ser", usable: ["onlyIfFoeInflictedHeavy"], effects: [{ kind: "corruptFoe", heavyBonus: true }] },
     ],
   },
   {
@@ -25247,14 +25245,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Roll [101648] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Roll.
     krcgId: 101648,
     name: "Roll",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "round",
+    delayedReplace: "afterCombat",
+    redrawFromAsh: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "flight", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "flight", effects: [{ kind: "maneuver" }] },
     ],
   },
   {
@@ -25358,14 +25359,14 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Save Face [101684] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Save Face.
     krcgId: 101684,
     name: "Save Face",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "press", continueOnly: false }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: null, usable: ["byOutsideUnlockedVampire"], effects: [{ kind: "saveFace" }] },
     ],
   },
   {
@@ -25510,7 +25511,6 @@ export const cardSpecs: CardSpec[] = [
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 2,
-    unique: true,
     permanent: { where: "bearer", statics: {}, tags: ["equipment"], vulnerableTo: {}, equipmentAbilities: { shackle: true } },
     usable: [],
     modes: [
@@ -25622,14 +25622,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shattered Mirror [101758] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Shattered Mirror.
     krcgId: 101758,
     name: "Shattered Mirror",
     cardType: "reaction",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { bleed: -1 }, tags: [], vulnerableTo: { who: { bearerOnly: true }, cost: { blood: 1 } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "dem", effects: [{ kind: "mirrorOnActor", statics: { bleed: -1 } }, { kind: "endAction", byBlockerOfAllyOrYounger: true, lockSelf: true }] },
+      { level: "superior", discipline: "dem", effects: [{ kind: "mirrorOnActor", statics: { bleed: -1 } }, { kind: "endAction", byBlockerOfAllyOrYounger: true }] },
     ],
   },
   {
@@ -25655,14 +25657,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shotgun Ritual [101770] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Shotgun Ritual.
     krcgId: 101770,
     name: "Shotgun Ritual",
     cardType: "combat",
     bloodCost: 2,
-    usable: [],
+    usable: ["onlyBeforeRange", "onlyFirstRound"],
     modes: [
-      { level: "basic", discipline: "tha", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "tha", effects: [{ kind: "shotgun", press: false }] },
+      { level: "superior", discipline: "tha", effects: [{ kind: "shotgun", press: true }] },
     ],
   },
   {
@@ -25779,14 +25782,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Sleep Unseen [101804] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Sleep Unseen.
     krcgId: 101804,
     name: "Sleep Unseen",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "obf", usable: ["afterResolutionByActor", "ifActionSucceeded"], effects: [{ kind: "afterResolutionAttach", tags: [], statics: { untargetableExceptDiscipline: "aus", burnAtUnlockPhase: true } }] },
+      { level: "superior", discipline: "obf", usable: ["afterResolutionByActor", "ifActionSucceeded"], effects: [{ kind: "afterResolutionAttach", tags: [], statics: { untargetableExceptDiscipline: "aus", untargetableNeedsSuperior: true, burnAtUnlockPhase: true } }] },
     ],
   },
   {
@@ -26002,14 +26006,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Strike at the True Flesh [101885] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Strike at the True Flesh.
     krcgId: 101885,
     name: "Strike at the True Flesh",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "sharpenWeapon", damage: 0 }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "sharpenWeapon", damage: 1 }] },
     ],
   },
   {
@@ -26215,14 +26220,16 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Target Retainer [101941] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Target Retainer.
     krcgId: 101941,
     name: "Target Retainer",
     cardType: "combat",
     bloodCost: 0,
+    keywords: ["aim"],
+    payToCancel: { pool: 0, who: "opposingMinion", discardCombatCards: 2 },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: null, effects: [{ kind: "aimRetainer" }] },
     ],
   },
   {
@@ -26348,14 +26355,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Tortured Confession [101996] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Tortured Confession.
     krcgId: 101996,
     name: "Tortured Confession",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: null, usable: ["byStillReadyCombatant"], effects: [{ kind: "torturedConfession" }] },
     ],
   },
   {
@@ -26372,14 +26379,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Tracker's Mark [102003] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Tracker's Mark.
     krcgId: 102003,
     name: "Tracker's Mark",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "combat",
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { who: { bearerOnly: true }, stealth: 1, undirected: true } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "trackerMark" }] },
     ],
   },
   {
@@ -26513,14 +26522,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Veiled Sight [102098] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Veiled Sight.
     krcgId: 102098,
     name: "Veiled Sight",
     cardType: "reaction",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "zeroActorStealth" }] },
+      { level: "superior", discipline: "chi", effects: [{ kind: "zeroActorStealth" }, { kind: "blockerCombatRider", stealBloodStrike: 1 }] },
     ],
   },
   {
@@ -26563,17 +26573,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Vivienne Géroux [102128] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Vivienne Geroux.
     krcgId: 102128,
     name: "Vivienne Géroux",
+    unique: true,
     cardType: "ally",
-    ally: { life: 2, strength: 2, bleed: 1 },
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    requiresSect: ["anarch"],
+    requiresVampire: true,
+    ally: { life: 2, strength: 2, bleed: 1, subtype: "ghoul", playsAsVampire: { disciplines: { cel: "basic", for: "basic" } } },
+    permanent: { where: "bearer", statics: { playsAsSect: "anarch" }, tags: ["ghoul"], aura: { scope: "controller", politicalStealth: -1 }, passAround: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -26743,14 +26756,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Writ of Acceptance [102196] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Writ of Acceptance.
     krcgId: 102196,
     name: "Writ of Acceptance",
     cardType: "equipment",
     bloodCost: 0,
+    requiresVampire: true,
+    permanent: { where: "bearer", statics: { sectOverride: "camarilla" }, tags: ["equipment"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -26772,7 +26787,6 @@ export const cardSpecs: CardSpec[] = [
     unique: true,
     cardType: "equipment",
     bloodCost: 2,
-    unique: true,
     permanent: { where: "bearer", statics: {}, tags: ["location", "haven", "notEquipment"], exclusiveKey: "haven", equipmentAbilities: { lockToFailAnnounced: true }, retainerAbilities: { lockForStealth: { amount: 1 } } },
     usable: [],
     modes: [
@@ -26815,7 +26829,7 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     poolCost: 3,
     ally: { life: 3, strength: 1, bleed: 1, subtype: "mortal" },
-    permanent: { where: "bearer", statics: {}, tags: ["mortal"] },
+    permanent: { where: "bearer", statics: {}, tags: ["mortal", "antigen"] },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
@@ -27004,15 +27018,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Anathema [100060] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Anathema.
     krcgId: 100060,
     name: "Anathema",
     requiresTitle: ["prince", "justicar"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: { anathema: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -27282,15 +27298,13 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Betrayer [100156] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100156,
     name: "Betrayer",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Big Game [100159]
@@ -27400,15 +27414,13 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Blessing of the Beast [100184] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100184,
     name: "Blessing of the Beast",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["blessing"], exclusiveKey: "blessing", attach: { scope: "own", kind: "vampire", clan: "Ahrimane" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Blessing of the Name [100185] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -27563,16 +27575,18 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Blood Siege [100210] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Blood Siege.
     krcgId: 100210,
     name: "Blood Siege",
     requiresTitle: ["archbishop", "priscus", "cardinal", "regent"],
+    unique: true,
     cardType: "politicalAction",
     bloodCost: 0,
-    unique: true,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: {}, tags: ["Blood Siege"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -27698,15 +27712,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Brinksmanship [100255] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Brinksmanship.
     krcgId: 100255,
     name: "Brinksmanship",
     cardType: "politicalAction",
     bloodCost: 0,
     poolCost: 1,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: { forcesWithdrawal: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -27948,14 +27964,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Choir [100345] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100345,
     name: "Choir",
     cardType: "action",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["choir"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSuccess", tags: ["choir"] }] },
+      { level: "superior", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }] },
     ],
   },
   {
@@ -28273,16 +28290,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Cracking the Wall [100438] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100438,
     name: "Cracking the Wall",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    delayedReplace: "discard",
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Create Gargoyle [100440] — fala 49 wierna (300) pełna zgodność bez wydmuszek
@@ -28379,14 +28394,15 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Cunctator Motion [100481] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Cunctator Motion: only usable playing for ante, which this game never is.
     krcgId: 100481,
     name: "Cunctator Motion",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -28572,21 +28588,19 @@ export const cardSpecs: CardSpec[] = [
     name: "Development",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "drawFromResearchAreaInsteadOfLibrary", count: 1 }] }
+      { level: "basic", discipline: null, effects: []}
     ],
   },
   {
-    // The Diamond Thunderbolt [100543] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100543,
     name: "The Diamond Thunderbolt",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Contract: the chosen Samedi may enter combat with this minion at +1 stealth.
@@ -28669,14 +28683,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Dramatic Upheaval [100583] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Dramatic Upheaval.
     krcgId: 100583,
     name: "Dramatic Upheaval",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -28892,14 +28907,16 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [{ kind: "poolOrUncontrolledBlood", pool: 5, blood: 5, clan: "Ministry", minCapacity: 9 }] }],
   },
   {
-    // Evil Eye [100668] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Evil Eye.
     krcgId: 100668,
     name: "Evil Eye",
-    cardType: "modifierOrReaction",
+    cardType: "combatOrReaction",
     bloodCost: 1,
+    delayedReplace: "unlock",
     usable: [],
     modes: [
-      { level: "basic", discipline: "mal", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "mal", effects: [{ kind: "cancelStrikeCard", bloodCost: 0, noStrikeInstead: true }] },
+      { level: "superior", discipline: "mal", role: "reaction", effects: [{ kind: "cancelPlayed", types: ["action"], refund: false, lockActor: true }] },
     ],
   },
   {
@@ -28952,18 +28969,18 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Fanfare for Elysium [100700]
-    // [mel] Choose up to five older vampires. Successful referendum means each chosen vampire gains 1 blood.
-    // [MEL] As above, and successful referendum means this card is put in play. Unique.
+    // Fanfare for Elysium.
     krcgId: 100700,
     name: "Fanfare for Elysium",
+    unique: true,
     cardType: "politicalAction",
     bloodCost: 0,
-    unique: true,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "superior", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }] },
+      { level: "basic", discipline: "mel", effects: [] },
+      { level: "superior", discipline: "mel", effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -28982,14 +28999,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Fata Amria [100706] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Fata Amria.
     krcgId: 100706,
     name: "Fata Amria",
-    cardType: "modifierOrReaction",
+    cardType: "combatOrReaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "strikeDodge" }] }
+      { level: "basic", discipline: "chi", effects: [{ kind: "strikeAttachToVictim", undodgeable: true, vampireOnly: true, statics: { noSuperiorCards: true, burnAtUnlockInstead: true } }] },
+      { level: "superior", discipline: "chi", role: "reaction", usable: ["afterResolutionByTarget"], effects: [{ kind: "attachToActorAfter", statics: { noSuperiorCards: true, burnAtUnlockInstead: true } }] },
     ],
   },
   {
@@ -29016,15 +29034,13 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Feral Spirit [100721] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100721,
     name: "Feral Spirit",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { becomesClan: "Ahrimane", becomesSterile: true, sectOverride: "sabbat", disciplineBoost: "spi" }, tags: [], attach: { scope: "own", kind: "vampire", clans: ["Gangrel", "Gangrel antitribu"] } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Field Training [100725] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29049,10 +29065,10 @@ export const cardSpecs: CardSpec[] = [
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    trifle: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // At least half of the Methuselahs burn 1 pool, the others gain 1.
@@ -29077,15 +29093,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // First Tradition: The Masquerade [100737] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // First Tradition: The Masquerade.
     krcgId: 100737,
     name: "First Tradition: The Masquerade",
     requiresTitle: ["prince", "justicar"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: { masquerade: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -29387,19 +29405,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Guinea-Bissau Carnival [100870] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100870,
     name: "Guinea-Bissau Carnival",
     cardType: "master",
     bloodCost: 0,
+    oncePerGameByName: true,
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: ["Guinea-Bissau Carnival"],
+      auras: [
+        { scope: "global", sect: "laibon", huntStealth: 1, perAttached: "Aye" },
+        { scope: "global", sect: "laibon", hunt: 1 },
+        { scope: "global", sect: "laibon", hunt: 1, perAttached: "Aye" },
+      ],
+      burnAtControllerUnlock: true,
+    },
     usable: [],
-    modes: [
-      {
-        level: "basic",
-        discipline: null,
-        effects: [{ kind: "putInPlayMaster", tags: ["Guinea-Bissau Carnival"] }]
-      },
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Guruhi Kholo [100874] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29453,15 +29476,12 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Hanging Fermata [100883] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100883,
     name: "Hanging Fermata",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Haqim's Law: Judgment [100884] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29469,14 +29489,20 @@ export const cardSpecs: CardSpec[] = [
     name: "Haqim's Law: Judgment",
     cardType: "master",
     bloodCost: 0,
-    usable: [],
-    modes: [
-      {
-        level: "basic",
-        discipline: null,
-        effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "lockVampire" }]
+    trifle: true,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["contract"],
+      attach: { scope: "any", kind: "vampire" },
+      rushGrant: {
+        who: { scope: "any", kind: "vampire", clan: "Banu Haqim", sects: ["independent", "anarch"] },
+        target: { scope: "bearer" },
+        stealth: 1,
       },
-    ],
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Haqim's Law: Leadership [100885] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29484,9 +29510,13 @@ export const cardSpecs: CardSpec[] = [
     name: "Haqim's Law: Leadership",
     cardType: "action",
     bloodCost: 0,
+    requiresClan: ["Banu Haqim"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "poolForOldestOfClan", clan: "Banu Haqim", amount: 2 },
+      ] }
     ],
   },
   {
@@ -29553,17 +29583,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Haven Affinity [100895] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100895,
     name: "Haven Affinity",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
     unique: true,
+    permanent: { where: "bearer", statics: { havenAffinity: true }, tags: [], attach: { scope: "any", kind: "vampire", clan: "Tzimisce" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Haven Hunting [100896] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -29637,14 +29665,15 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // High Stakes [100928] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // High Stakes: only usable playing for ante, which this game never is.
     krcgId: 100928,
     name: "High Stakes",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -29814,17 +29843,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Infernal Pact [100979] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100979,
     name: "Infernal Pact",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
     unique: true,
+    permanent: { where: "bearer", statics: {}, tags: [], attach: { scope: "own", kind: "vampire", clan: "Tremere antitribu" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Unique: lock to give a Nosferatu antitribu you control +1 intercept.
@@ -29949,17 +29976,15 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Island of Yiaros [101013] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101013,
     name: "Island of Yiaros",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Jack of Both Sides [101016] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -30071,15 +30096,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Kindred Restructure [101052] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Kindred Restructure.
     krcgId: 101052,
     name: "Kindred Restructure",
     requiresTitle: ["prince", "justicar"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -30126,17 +30152,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Last Stand [101074] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101074,
     name: "Last Stand",
     cardType: "master",
     bloodCost: 0,
     poolCost: 6,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // On your Harbinger of Skulls: +1 stealth directed action burning up to 2 blood
@@ -30151,27 +30175,27 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Left for Dead [101084] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101084,
     name: "Left for Dead",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Legacy of Pander [101087] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Legacy of Pander.
     krcgId: 101087,
     name: "Legacy of Pander",
-    cardType: "politicalAction",
     requiresSect: ["sabbat"],
     requiresVampire: true,
+    cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: { untitledClanVotes: { clan: "Pander", amount: 1 } }, tags: [], vulnerableTo: { stealth: 1, via: "politicalAction", who: { kind: "vampire", sect: "sabbat" } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -30341,15 +30365,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Madness Network [101139] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101139,
     name: "Madness Network",
     cardType: "master",
     bloodCost: 0,
+    unique: true,
+    permanent: { where: "seat", statics: { madnessNetwork: true }, tags: [], vulnerableTo: { who: {}, stealth: 0, outcome: "burn", undirected: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Madness of the Bard [101140] — fala 50 wierna (300) pełna zgodność bez wydmuszek
@@ -30400,26 +30423,20 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Malkavian Game [101153] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101153,
     name: "Malkavian Game",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Malkavian Prank [101155] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101155,
     name: "Malkavian Prank",
     cardType: "master",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Political actions get -1 stealth. Non-Tremere minions may burn it.
@@ -30535,14 +30552,16 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Meddling of Semsith [101192] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // The Meddling of Semsith.
     krcgId: 101192,
     name: "The Meddling of Semsith",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: { handSize: -1 }, tags: [], vulnerableTo: { stealth: 1, via: "politicalAction", who: { kind: "vampire" } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -30673,11 +30692,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mundane [101253] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Mundane [101253]: "Put this card on a Laibon with no Orun and no Mundane.
+    // Cards that require Disciplines cost this vampire 1 additional blood. Burn
+    // this card if this vampire gets an Orun." The cancel half is an overlay.
     krcgId: 101253,
     name: "Mundane",
     cardType: "master",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: { burnIfBearerHas: ["Orun"], playCostMods: [{ amount: 1, pays: "blood", anyDiscipline: true, minions: "bearer" }] },
+      tags: ["Mundane"],
+      attach: { scope: "any", kind: "vampire", sect: "laibon", inTorporToo: true, lacksAttached: ["Orun", "Mundane"] },
+    },
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [] }
@@ -30697,14 +30724,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // My Kin Against the World [101260] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // My Kin Against the World.
     krcgId: 101260,
     name: "My Kin Against the World",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -30939,7 +30967,7 @@ export const cardSpecs: CardSpec[] = [
     trifle: true,
     permanent: {
       where: "bearer",
-      statics: {},
+      statics: { burnWhenOverCapacity: ["Aye", "Orun"], capacityVsOthers: 2, burnsOneOnBigBleedOrNonMortal: true },
       tags: ["Orun"],
       attach: { scope: "any", kind: "vampire", sect: "laibon", inTorporToo: true },
     },
@@ -30959,17 +30987,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ossian [101333] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Ossian.
     krcgId: 101333,
     name: "Ossian",
+    unique: true,
     cardType: "ally",
-    ally: { life: 4, strength: 2, bleed: 0 },
     bloodCost: 0,
     poolCost: 3,
-    unique: true,
+    ally: { life: 4, strength: 2, bleed: 0, subtype: "werewolf" },
+    permanent: { where: "bearer", statics: { printedRedList: true, blindsAuspexUsers: true, feedsOnFoeHealing: true }, tags: ["werewolf"], rushGrant: { who: { scope: "bearer" }, target: { scope: "any", kind: "vampire", othersOnly: true }, stealth: 1 } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "maneuver" }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -31011,10 +31040,14 @@ export const cardSpecs: CardSpec[] = [
     name: "Pallid",
     cardType: "master",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: { stealth: -1, burnIfBearerHas: ["Aye"] },
+      tags: ["Pallid"],
+      attach: { scope: "any", kind: "vampire", sect: "laibon", inTorporToo: true, lacksAttached: ["Aye", "Pallid"] },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Panacea [101348] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31153,16 +31186,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Path of Tears [101369] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // The Path of Tears: out-of-turn after influencing a Salubri (overlay).
     krcgId: 101369,
     name: "The Path of Tears",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    permanent: {
+      where: "bearer",
+      statics: { playCostMods: [{ amount: -1, pays: "blood", requiresDiscipline: ["obe"], minions: "bearer" }] },
+      tags: [],
+      exclusiveKey: "path",
+      attach: { scope: "own", kind: "vampire", clan: "Salubri" },
+      vulnerableTo: { stealth: 0 },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Protean cards cost Gangrel antitribu 1 less blood. Any minion may burn it as a directed action and a vampire doing so takes 1
@@ -31178,17 +31217,24 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Path of the Void [101372] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Path of the Void: +1 stealth, -1 bleed, a 1-damage action; the unlock
+    // toll and the diablerie burn are the overlay's.
     krcgId: 101372,
     name: "Path of the Void",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
     unique: true,
+    permanent: {
+      where: "bearer",
+      statics: { stealth: 1, bleed: -1 },
+      tags: [],
+      exclusiveKey: "path",
+      attach: { scope: "own", kind: "vampire" },
+      grantedAction: { do: "damageMinion", amount: 1, directed: true, anyMinion: true },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Patronage [101375] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31237,17 +31283,15 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Père Lachaise, France [101385] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101385,
     name: "Père Lachaise, France",
     cardType: "master",
     bloodCost: 0,
     poolCost: 3,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], vulnerableTo: { who: {} } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Permanency [101389] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31273,16 +31317,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Persona Non Grata [101393] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Persona Non Grata.
     krcgId: 101393,
     name: "Persona Non Grata",
     requiresTitled: true,
     requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: { noNonAnarchTitle: true, directedStealth: -1 }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -31356,16 +31402,14 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Political Seizure [101416] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101416,
     name: "Political Seizure",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
+    permanent: { where: "seat", statics: { politicalSeizure: true }, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Portrait [101422] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31543,15 +31587,13 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Proxy Kissed [101504] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101504,
     name: "Proxy Kissed",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { disciplineBoosts: ["pot", "for"], capacityBonus: 1 }, tags: [], attach: { scope: "own", kind: "vampire", clan: "Giovanni" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Psychic Projection [101509] — fala 51 wierna (300) pełna zgodność bez wydmuszek
@@ -31576,7 +31618,7 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Public Vilification [101514] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Public Vilification.
     krcgId: 101514,
     name: "Public Vilification",
     requiresTitled: true,
@@ -31584,9 +31626,10 @@ export const cardSpecs: CardSpec[] = [
     requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -31840,17 +31883,6 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Reform Body [101581] — fala 51 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 101581,
-    name: "Reform Body",
-    cardType: "modifierOrReaction",
-    bloodCost: 0,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
-  },
-  {
     // Regeneration [101585] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101585,
     name: "Regeneration",
@@ -31987,15 +32019,13 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Retribution [101619] — fala 51 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101619,
     name: "Retribution",
     cardType: "master",
     bloodCost: 0,
+    oncePerGameByName: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // +1 stealth. 2 blood to a Black Hand vampire in your uncontrolled region.
@@ -32025,14 +32055,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Reversal of Fortunes [101629] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Reversal of Fortunes.
     krcgId: 101629,
     name: "Reversal of Fortunes",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -32103,14 +32134,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Rumors of Gehenna [101663] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Rumors of Gehenna.
     krcgId: 101663,
     name: "Rumors of Gehenna",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: {}, tags: [], vulnerableTo: { stealth: 1, via: "politicalAction", who: { kind: "vampire" } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -32871,10 +32904,9 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     poolCost: 1,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Suspension of Disbelief [101911] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33073,16 +33105,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Transcendent Laibon [102009] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
     krcgId: 102009,
     name: "Transcendent Laibon",
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    permanent: { where: "bearer", statics: { youngerDirectedToll: 1, blockToll: { amount: 1, payWith: "bloodOrLife", youngerOnly: true, alliesToo: true }, burnUnlessReadyWith: { names: ["Aye", "Orun"], min: 3 } }, tags: [], attach: { scope: "any", kind: "vampire", sect: "laibon", attachedAtLeast: { names: ["Aye", "Orun"], min: 3 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Transfusion [102011] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33131,16 +33161,15 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Treaty of Laibach [102018] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
     krcgId: 102018,
     name: "Treaty of Laibach",
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    requiresEveryControlledClan: ["Ministry", "Tremere"],
+    permanent: { where: "seat", statics: { treatyOfLaibach: true }, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Tremere Convocation [102020] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33149,10 +33178,20 @@ export const cardSpecs: CardSpec[] = [
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    requiresControlledClan: ["Tremere"],
+    permanent: {
+      where: "seat",
+      statics: { basicAsSuperiorCombat: "tha" },
+      tags: [],
+      // "Tremere get +1 stealth during actions requiring Blood Sorcery" —
+      // every Methuselah's Tremere.
+      aura: { scope: "global", clan: "Tremere", disciplineStealth: { discipline: "tha", amount: 1 } },
+      // "Any minion can burn this card as a Ⓓ action; Malkavians get -1
+      // stealth during that action."
+      vulnerableTo: { stealthFor: [{ clan: "Malkavian", delta: -1 }] },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // The Trick of the Danya [102024] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33177,106 +33216,106 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Trophy: Chosen [102027] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Chosen: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102027,
     name: "Trophy: Chosen",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Clan Respect [102028] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Clan Respect: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102028,
     name: "Trophy: Clan Respect",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Discipline [102030] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Discipline: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102030,
     name: "Trophy: Discipline",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Domain [102031] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Domain: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102031,
     name: "Trophy: Domain",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Hunting Ground [102032] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Hunting Ground: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102032,
     name: "Trophy: Hunting Ground",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy", "huntingGround"], huntingGround: { amount: 2, bearerOnly: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Library [102033] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Library: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102033,
     name: "Trophy: Library",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Progeny [102035] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Progeny: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102035,
     name: "Trophy: Progeny",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Revered [102037] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Revered: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102037,
     name: "Trophy: Revered",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 2, limited: true }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Safe Passage [102038] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trophy: Safe Passage: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102038,
     name: "Trophy: Safe Passage",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trumped-Up Charges [102042] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Trumped-Up Charges.
     krcgId: 102042,
     name: "Trumped-Up Charges",
     requiresTitled: true,
@@ -33284,9 +33323,11 @@ export const cardSpecs: CardSpec[] = [
     requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { stealth: 1, via: "politicalAction", who: { kind: "vampire", titled: true } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -33324,15 +33365,13 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Unacceptable Appearance [102055] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
     krcgId: 102055,
     name: "Unacceptable Appearance",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { becomesClan: "Pander" }, tags: [], attach: { scope: "any", kind: "vampire", clan: "Nosferatu antitribu" }, rushGrant: { who: { scope: "any", clan: "Nosferatu antitribu" }, target: { scope: "bearer" } }, vulnerableTo: { who: { bearerOnly: true }, cost: { blood: 2 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Unburdening the Bestial Soul [102056] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33653,14 +33692,16 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Year of Fortune [102200] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Year of Fortune.
     krcgId: 102200,
     name: "Year of Fortune",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: {}, tags: [], vulnerableTo: { stealth: 1, via: "politicalAction", who: { kind: "vampire" } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -33729,10 +33770,16 @@ export const cardSpecs: CardSpec[] = [
     name: "Mithraic Cultist",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
+    permanent: {
+      where: "bearer",
+      statics: { mithraicCultist: true },
+      tags: [],
+      attach: { scope: "own", kind: "vampire", notNamePrefix: "Mithras" },
+      exclusiveKey: "mithraicCultist",
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Mobile HQ, Operation Antigen [102242] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
@@ -33742,10 +33789,9 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     poolCost: 2,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location", "antigen"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // A chosen minion takes control of a chosen equipment.
@@ -34039,7 +34085,8 @@ export const cardSpecs: CardSpec[] = [
     trifle: true,
     permanent: {
       where: "bearer",
-      statics: {},
+      statics: { burnWhenOverCapacity: ["Aye", "Orun"], burnsOneWhenBearerBurns: true },
+      frenzyCancel: { bearerLaibon: true },
       tags: ["Aye"],
       attach: { scope: "any", kind: "vampire", sect: "laibon", inTorporToo: true },
     },
@@ -34063,6 +34110,7 @@ export const cardSpecs: CardSpec[] = [
   {
     // Battle Frenzy [100141] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100141,
+    frenzy: true,
     name: "Battle Frenzy",
     cardType: "master",
     bloodCost: 0,
@@ -34136,10 +34184,14 @@ export const cardSpecs: CardSpec[] = [
     name: "Bounty",
     cardType: "master",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Bounty"],
+      attach: { scope: "any", kind: "vampire" },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "putInPlayWithCounters", counters: 1 }, { kind: "payCountersOnTorporBurnDiablerie" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Brainwash [100245] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -34155,6 +34207,7 @@ export const cardSpecs: CardSpec[] = [
   {
     // Brujah Frenzy [100261] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100261,
+    frenzy: true,
     name: "Brujah Frenzy",
     cardType: "master",
     bloodCost: 0,
@@ -34199,15 +34252,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Charigger, The Axe [100331] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Charigger, The Axe.
     krcgId: 100331,
     name: "Charigger, The Axe",
+    unique: true,
     cardType: "retainer",
     bloodCost: 0,
-    unique: true,
+    requiresVampire: true,
+    permanent: { where: "bearer", statics: { reapsPreyMinions: true, bleedPerCounter: true, conditional: [{ stealth: 1, actionKinds: ["hunt"] }] }, tags: ["retainer", "wraith"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
@@ -34436,17 +34491,25 @@ export const cardSpecs: CardSpec[] = [
   crusade(100471, "Rome", "Brujah antitribu"),
   crusade(100473, "Washington, D.C.", "Ventrue antitribu"),
   {
-    // The Crusader Sword [100474] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // "Unique melee weapon. Strength+1 aggravated damage each strike. Only
+    // usable by a minion with True Faith or an imbued. Vampires opposing this
+    // minion with True Faith or this imbued cannot use maneuvers to go to
+    // close range." It may be equipped by a minion who cannot use it
+    // [LSJ 20030607]; the strike and the bar both need the True Faith.
     krcgId: 100474,
     name: "The Crusader Sword",
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
     unique: true,
+    weapon: { damage: null, handBonus: 1, ranged: false, aggravated: true, requiresBearerAttached: "True Faith" },
+    permanent: {
+      where: "bearer",
+      statics: { opposingCannotManeuverToClose: { unlessTags: [], vampiresOnly: true, whileBearerHas: "True Faith" } },
+      tags: ["weapon", "melee"],
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Under a chosen Methuselah, who burns 1 pool each unlock; it moves when the Edge
@@ -34475,15 +34538,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Deploy the Hand [100525] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Deploy the Hand.
     krcgId: 100525,
     name: "Deploy the Hand",
     requiresTitle: ["archbishop", "cardinal", "regent"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -34626,14 +34690,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Dogs of War [100569] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Dogs of War.
     krcgId: 100569,
     name: "Dogs of War",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: {}, tags: [], rushGrant: { who: { scope: "any", clan: "Brujah antitribu" }, target: { scope: "any", othersOnly: true } }, vulnerableTo: { stealth: 1, via: "politicalAction", who: { kind: "vampire" } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -34697,16 +34763,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Eldest Command Undeath [100623] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // The Eldest Command Undeath: the blood cost is the X chosen at play.
     krcgId: 100623,
     name: "The Eldest Command Undeath",
-    cardType: "politicalAction",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -34916,21 +34983,23 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Free States Rant [100790] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Free States Rant.
     krcgId: 100790,
     name: "Free States Rant",
     requiresSect: ["independent", "anarch"],
     requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
     // Frenzy [100791] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100791,
+    frenzy: true,
     name: "Frenzy",
     cardType: "master",
     bloodCost: 0,
@@ -34963,16 +35032,17 @@ export const cardSpecs: CardSpec[] = [
   },
 
   {
-    // Ghoul Messenger [100818] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Ghoul Messenger.
     krcgId: 100818,
     name: "Ghoul Messenger",
-    cardType: "retainer",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "retainer",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["retainer", "ghoul"], messenger: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
@@ -35022,8 +35092,9 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "burnLocation" }, { kind: "searchLibraryGeneric", cardTypes: ["equipment"] }] },
-      { level: "basic", discipline: "pot", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "burnLocation" }, { kind: "searchLibraryGeneric", cardTypes: ["equipment"] }] }
+      { level: "basic", discipline: "pot", variant: "pot", effects: [{ kind: "actionOnPermanent", what: "location", outcome: "burn" }] },
+      { level: "basic", discipline: "myt", variant: "myt", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchLibraryLocation" }] },
+      { level: "superior", discipline: "myt", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchLibraryLocation", haven: true }] }
     ],
   },
   {
@@ -35083,12 +35154,13 @@ export const cardSpecs: CardSpec[] = [
     name: "Guide and Mentor",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: ["Guide and Mentor"] },
     usable: [],
     modes: [
       {
         level: "basic",
         discipline: null,
-        effects: [{ kind: "putInPlayMaster", tags: ["Guide and Mentor"] }]
+        effects: []
       },
     ],
   },
@@ -35135,16 +35207,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Hiding in the Open [100922] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Hiding in the Open.
     krcgId: 100922,
     name: "Hiding in the Open",
-    cardType: "politicalAction",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: { bleed: 1, barsNonLaibonTitleCards: true }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay", onActor: true }] },
     ],
   },
   {
@@ -35242,28 +35316,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ilomba [100956] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Ilomba.
     krcgId: 100956,
     name: "Ilomba",
-    cardType: "retainer",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "retainer",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { lifeFromBearer: true }, tags: ["retainer", "animal"], anyBearer: { onePerMinion: true } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
-    // Imperator [100960] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Imperator.
     krcgId: 100960,
     name: "Imperator",
+    unique: true,
     cardType: "politicalAction",
     bloodCost: 0,
-    unique: true,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -35273,22 +35349,19 @@ export const cardSpecs: CardSpec[] = [
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "addStrength", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Infamous Insurgent [100975] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100975,
     name: "Infamous Insurgent",
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    permanent: { where: "bearer", statics: { infernal: true, bahari: true, votes: 2 }, tags: [], attach: { scope: "any", kind: "vampire", sect: "anarch", redList: true } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Infernal Familiar [100978] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35384,15 +35457,19 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Kaymakli Fragment [101035] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Kaymakli Fragment.
     krcgId: 101035,
     name: "Kaymakli Fragment",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
-    unique: true,
+    permanent: { where: "bearer", statics: { foeStrikeSteal: true }, tags: ["equipment"], grantedActions: [
+      { do: "drawCards", amount: 5, bearer: { sect: "sabbat" } },
+      { do: "feedUncontrolled", amount: 3, bearer: { infernal: true }, stealth: 1 },
+    ] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -35474,29 +35551,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Kuta [101069] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Kuta.
     krcgId: 101069,
     name: "Kuta",
-    cardType: "politicalAction",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "bearer", statics: { directedActionBloodTax: 1, cannotBlockActors: { older: true } }, tags: [], vulnerableTo: { stealth: 1, via: "politicalAction", who: { kind: "vampire" } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
-    // Leadership Vacuum [101078] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101078,
     name: "Leadership Vacuum",
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Leech [101083] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -35532,14 +35609,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Light Intensifying Goggles [101106] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Light Intensifying Goggles.
     krcgId: 101106,
     name: "Light Intensifying Goggles",
     cardType: "equipment",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { bearerFirstRoundManeuver: 1 }, tags: ["equipment", "electronic"], aimStore: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -35732,16 +35810,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // National Guard Support [101266] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // National Guard Support.
     krcgId: 101266,
     name: "National Guard Support",
     requiresTitled: true,
     requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
+    permanent: { where: "seat", statics: { directedStealthAll: -1 }, tags: [], vulnerableTo: { stealth: 1, via: "politicalAction", who: { kind: "vampire" } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] },
     ],
   },
   {
@@ -35850,16 +35930,16 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Path of Evil Revelations [101361] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Path of Evil Revelations: master-phase unlock (overlay) and the Path
+    // masters' Ⓓ burn that costs the actor 1 unpreventable damage.
     krcgId: 101361,
     name: "Path of Evil Revelations",
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: [], vulnerableTo: { stealth: 0, actorDamage: { amount: 1 } } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Torture counters on vampires sent to torpor; their Methuselahs bleed pool each
@@ -35929,14 +36009,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Polaris Coach [101409] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Polaris Coach.
     krcgId: 101409,
     name: "Polaris Coach",
     cardType: "equipment",
     bloodCost: 1,
+    requiresVampire: true,
+    permanent: { where: "bearer", statics: { onlyTargetedBlocks: true }, tags: ["equipment", "haven", "vehicle"], exclusiveKey: "haven", alsoExclusive: "vehicle", coachFuel: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -35976,17 +36058,15 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Powerbase: Tshwane [101443] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101443,
     name: "Powerbase: Tshwane",
     cardType: "master",
-    requiresControlledSect: ["laibon"],
     bloodCost: 0,
+    requiresControlledSect: ["laibon"],
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], vulnerableTo: { who: { sect: "laibon" }, stealth: 0, outcome: "steal" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Powerbase: Zürich [101445] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36001,36 +36081,44 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Praxis Solomon [101473] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Praxis Solomon.
     krcgId: 101473,
     name: "Praxis Solomon",
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Predator's Communion [101477] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Predator's Communion.
     krcgId: 101477,
     name: "Predator's Communion",
-    cardType: "reaction",
+    cardType: "combatOrReaction",
     bloodCost: 0,
+    frenzy: false,
+    requiresActing: { vampire: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "abo", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "superior", discipline: "abo", role: "reaction", usable: ["byLockedMinion"], effects: [{ kind: "unlockSelf" }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
-    // Predator's Mastery [101478] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Predator's Mastery.
     krcgId: 101478,
     name: "Predator's Mastery",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
+    frenzy: false,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: "abo", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "superior", discipline: "abo", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "barWeakBlockers", capacity: 5 }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
@@ -36156,10 +36244,18 @@ export const cardSpecs: CardSpec[] = [
     name: "Redline",
     cardType: "master",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: { sectOverride: "independent", pressPerCombatAgainstSect: "camarilla", burnOnSectChange: "independent" },
+      tags: [],
+      rushGrant: {
+        who: { scope: "bearer" },
+        target: { scope: "any", kind: "vampire", sect: "camarilla" },
+        stealth: 1,
+      },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Reformation [101582] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36175,41 +36271,40 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Regarhagan's Hold [101584] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101584,
     name: "Regarhagan's Hold",
     cardType: "master",
     bloodCost: 0,
     poolCost: 2,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Reinforcements [101590] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Reinforcements.
     krcgId: 101590,
     name: "Reinforcements",
     requiresTitled: true,
     requiresVampire: true,
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
-    // Reliquary: Akunanse Remains [101596] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Reliquary: Akunanse Remains.
     krcgId: 101596,
     name: "Reliquary: Akunanse Remains",
+    unique: true,
     cardType: "equipment",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: { capacityBonusIfClan: { clan: "Akunanse", amount: 1 }, conditional: [{ bleed: 1, bearerClan: "Akunanse" }] }, tags: ["equipment"], unlockDisciplineChoice: { clan: "Akunanse", options: ["abo", "ani", "for"] } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -36237,15 +36332,13 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Research [101607] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101607,
     name: "Research",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: {}, tags: [] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
 
   {
@@ -36332,6 +36425,7 @@ export const cardSpecs: CardSpec[] = [
   {
     // Rötschreck [101654] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101654,
+    frenzy: true,
     name: "Rötschreck",
     cardType: "master",
     bloodCost: 0,
@@ -36354,27 +36448,26 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Ruins of Charizel [101659] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101659,
     name: "Ruins of Charizel",
     cardType: "master",
     bloodCost: 0,
     unique: true,
+    permanent: { where: "seat", statics: { holdsInfernalPool: true }, tags: ["location"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Sabbat Threat [101668] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Sabbat Threat.
     krcgId: 101668,
     name: "Sabbat Threat",
     requiresTitle: ["prince", "justicar"],
     cardType: "politicalAction",
     bloodCost: 0,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -36395,7 +36488,6 @@ export const cardSpecs: CardSpec[] = [
     unique: true,
     cardType: "equipment",
     bloodCost: 2,
-    unique: true,
     permanent: { where: "bearer", statics: { directedPoolTax: 1, uncontestable: true, damageBearerWhenBurned: 2 }, tags: ["location", "notEquipment"] },
     usable: [],
     modes: [
@@ -36598,17 +36690,6 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Spiritual Guidance [101851] — fala 45 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 101851,
-    name: "Spiritual Guidance",
-    cardType: "combat",
-    bloodCost: 0,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }] }
-    ],
-  },
-  {
     // Static Virtue [101862] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101862,
     name: "Static Virtue",
@@ -36616,9 +36697,7 @@ export const cardSpecs: CardSpec[] = [
     requiresControlledSect: ["laibon"],
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "placeOnVampire" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Lock in your master phase to look at the top three of your prey's library.
@@ -36668,15 +36747,13 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Subdued by the Blood [101890] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101890,
     name: "Subdued by the Blood",
     cardType: "master",
     bloodCost: 0,
+    trifle: true,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Sudario Refraction [101895] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -36735,30 +36812,32 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Supernatural Resistance [101906] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Supernatural Resistance.
     krcgId: 101906,
     name: "Supernatural Resistance",
-    cardType: "modifierOrReaction",
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresAttachedCount: { name: "Orun", min: 3 },
+    cardType: "combatOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "cancelStrikeCard", bloodCost: 0, lockAttached: "Orun", needsDisciplineNot: ["cel", "pot"] }] },
+      { level: "superior", discipline: null, role: "reaction", effects: [{ kind: "cancelPlayed", types: ["action"], refund: false, lockAttached: "Orun", needsDisciplineNot: ["cel", "pot"], targetsSelf: true }] },
     ],
   },
   {
-    // Swarm [101914] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Swarm.
     krcgId: 101914,
     name: "Swarm",
-    cardType: "retainer",
     requiresSect: ["laibon"],
     requiresVampire: true,
+    cardType: "retainer",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["retainer", "animal"], anyBearer: { readyOnly: true, onePerMinion: true, actorIfBlocked: true }, leechBearer: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, retainerLife: 1, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, retainerLife: 1, effects: [] },
     ],
   },
   {
@@ -36786,14 +36865,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Taking the Skin: Vulture [101929] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Taking the Skin: Vulture.
     krcgId: 101929,
     name: "Taking the Skin: Vulture",
-    cardType: "reaction",
+    cardType: "combatOrReaction",
     bloodCost: 1,
+    frenzy: false,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "abo", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "attachSkin", statics: { grantsFlight: true, burnAtUnlockPhase: true } }] },
+      { level: "superior", discipline: "abo", role: "reaction", effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "attachSkin", statics: { grantsFlight: true, burnAtUnlockPhase: true, maneuverPerCombat: 1 } }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
@@ -36932,25 +37014,26 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Tranquility [102008] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Tranquility.
     krcgId: 102008,
     name: "Tranquility",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "dom", usable: ["byOutsideVampire"], effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"] }] },
+      { level: "superior", discipline: "dom", usable: ["byOutsideVampire"], effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], targetEndPress: true }] },
     ],
   },
   {
-    // Trap [102012] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Trap.
     krcgId: 102012,
     name: "Trap",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: null, usable: ["onlyBeforeRange", "onlyFirstRound"], effects: [{ kind: "combatTrap", counters: 3 }] },
     ],
   },
   {
@@ -36966,89 +37049,59 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // +2 stealth during diablerie; no blood hunts against the bearer. The
-    // successful-diablerie burn is completed by the bespoke hook below.
+    // Trophy: Diablerie: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102029,
     name: "Trophy: Diablerie",
     cardType: "master",
     bloodCost: 0,
-    permanent: {
-      where: "bearer",
-      statics: {
-        noBloodHunt: true,
-        conditional: [{ stealth: 2, actionKinds: ["diablerize"] }],
-      },
-      tags: ["Trophy: Diablerie"],
-      attach: { scope: "any", kind: "vampire" },
-    },
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: No Questions [102034] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Trophy: No Questions: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102034,
     name: "Trophy: No Questions",
     cardType: "master",
     bloodCost: 0,
+    permanent: { where: "seat", statics: { startsWithCounters: 2 }, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Retainers [102036] — "Master. Trophy. During your unlock phase,
-    // if this card is on a vampire, you may search your library (shuffle
-    // afterward) or hand for a retainer. This vampire employs that retainer
-    // (he or she must meet the requirements, if any). Pay the cost as normal.
-    // This is not an action." Handler: `trophyRetainers`.
+    // Trophy: Retainers: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102036,
     name: "Trophy: Retainers",
     cardType: "master",
     bloodCost: 0,
-    poolCost: 0,
-    permanent: {
-      where: "bearer",
-      statics: {},
-      tags: ["Trophy: Retainers"],
-      attach: { scope: "any", kind: "vampire" },
-    },
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Trophy: Wealth [102039] — "Master. Trophy. When this card is placed on a
-    // vampire, put five counters on it. The vampire with this card can use
-    // these counters to pay some or all of the blood or pool cost of
-    // equipment. Burn this card when the last counter is removed."
-    // Counters on an attached card are a cost source for its bearer
-    // (paymentSplits reads the minion's own attachments).
+    // Trophy: Wealth: a Trophy goes into play on nobody and does nothing until it is
+    // moved to a vampire (p. 41). What it does then: `TROPHIES`.
     krcgId: 102039,
     name: "Trophy: Wealth",
     cardType: "master",
     bloodCost: 0,
-    poolCost: 0,
-    permanent: {
-      where: "bearer",
-      statics: { startsWithCounters: 5, burnWhenCountersEmpty: true },
-      tags: ["Trophy: Wealth"],
-      attach: { scope: "any", kind: "vampire", inTorporToo: true },
-      costSource: { pays: ["blood", "pool"], for: "equipment" },
-    },
+    permanent: { where: "seat", statics: {}, tags: ["trophy", "uncommittedTrophy"] },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // True Faith [102040] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 102040,
     name: "True Faith",
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
     unique: true,
+    permanent: { where: "bearer", statics: { untargetableByDisciplines: ["dom", "pre"], trueFaith: true, burnIfBearerInfernal: true }, tags: [], attach: { scope: "own" } },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Unholy Radiance.
@@ -37090,14 +37143,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Unseen Hibernation [102081] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Unseen Hibernation.
     krcgId: 102081,
     name: "Unseen Hibernation",
-    cardType: "reaction",
+    cardType: "combatOrReaction",
     bloodCost: 1,
+    frenzy: false,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "abo", role: "reaction", effects: [{ kind: "failActionOnMe" }] },
+      { level: "superior", discipline: "abo", role: "reaction", usable: ["alsoByLockedMinion"], effects: [{ kind: "failActionOnMe" }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true }] },
     ],
   },
   {
@@ -37135,15 +37191,16 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Veles' Hunt [102099] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Veles' Hunt.
     krcgId: 102099,
     name: "Veles' Hunt",
     cardType: "politicalAction",
     bloodCost: 0,
     poolCost: 3,
+    referendumEffect: "other",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [] },
     ],
   },
   {
@@ -37227,10 +37284,17 @@ export const cardSpecs: CardSpec[] = [
     cardType: "master",
     bloodCost: 0,
     poolCost: 1,
+    requiresControlledSeraph: true,
+    requiresGehennaInPlay: true,
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: ["watchtower"],
+      watchtower: true,
+      aura: { scope: "global", blackHand: true, stealth: 1 },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Web of Knives Recruit [102165] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -37322,7 +37386,7 @@ export const cardSpecs: CardSpec[] = [
     ally: { life: 3, strength: 1, bleed: 1 },
     bloodCost: 0,
     poolCost: 3,
-    permanent: { where: "bearer", statics: {}, tags: ["mortal"], equipSearch: { stealth: 1 }, payForRange: { pool: 1 } },
+    permanent: { where: "bearer", statics: {}, tags: ["mortal", "antigen"], equipSearch: { stealth: 1 }, payForRange: { pool: 1 } },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
@@ -37346,10 +37410,18 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     poolCost: 2,
     unique: true,
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: ["location"],
+      vulnerableTo: {
+        who: { kind: "vampire", othersOnly: true },
+        outcome: "steal",
+        stealthFor: [{ clan: "Ventrue", delta: 1 }],
+      },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // 4 counters. Political actions of your Camarilla vampires: burn one for +1
@@ -37490,16 +37562,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Fall of the Sabbat [100696] — fala 29 wierna (Event Gehenna, faithful)
     krcgId: 100696,
     name: "Fall of the Sabbat",
     cardType: "event",
     bloodCost: 0,
-    permanent: { where: "seat", statics: {}, tags: ["event", "gehenna"] },
+    delayedReplace: "whileInPlay",
+    requiresOtherGehennaEvents: 3,
+    requiresNoReadyBlackHand: true,
+    permanent: { where: "seat", statics: { noSabbat: true }, tags: ["event", "gehenna"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Foresee [100764] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -37513,16 +37585,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Fourth Cycle [100781] — fala 29 wierna (Event Gehenna, faithful)
     krcgId: 100781,
     name: "The Fourth Cycle",
     cardType: "event",
     bloodCost: 0,
-    permanent: { where: "seat", statics: {}, tags: ["event", "gehenna"] },
+    requiresOtherGehennaEvents: 2,
+    permanent: { where: "seat", statics: { noGehennaPlay: true }, tags: ["event"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Hide [100919] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -37558,16 +37628,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Nightmares upon Nightmares [101285] — fala 29 wierna (Event Gehenna, faithful)
     krcgId: 101285,
     name: "Nightmares upon Nightmares",
     cardType: "event",
     bloodCost: 0,
+    delayedReplace: "discard",
     permanent: { where: "seat", statics: {}, tags: ["event", "gehenna"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // NSA Trio: no combat ends in the first block combat (events.ts).
@@ -37624,15 +37692,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Rise of the Nephtali [101639] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // "Gehenna. Requires 1 or more other Gehenna events in play. Do not
+    //  replace until a vampire becomes a liaison. Independent vampires can
+    //  receive the unique Independent title of Liaison (worth 4 votes) as an
+    //  action. If this title would be contested with a younger vampire, the
+    //  younger vampire immediately yields instead of contesting."
     krcgId: 101639,
     name: "Rise of the Nephtali",
     cardType: "event",
     bloodCost: 0,
+    delayedReplaceUntil: "vampireBecomesLiaison",
+    requiresOtherGehennaEvents: 1,
+    permanent: { where: "seat", statics: {}, tags: ["event", "gehenna"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Scourge of the Enochians: passes to the predator (events.ts).
@@ -37700,26 +37773,24 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Unmasking [102079] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 102079,
     name: "The Unmasking",
     cardType: "event",
     bloodCost: 0,
+    delayedReplace: "discard",
+    permanent: { where: "seat", statics: { allyInterceptVsVampires: 1 }, tags: ["event", "gehenna"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Veil of Darkness [102095] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 102095,
     name: "Veil of Darkness",
     cardType: "event",
     bloodCost: 0,
+    delayedReplace: "whileInPlay",
+    permanent: { where: "seat", statics: { veilOfDarkness: true }, tags: ["event", "gehenna"] },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Vigilance [102120] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -40836,6 +40907,695 @@ function bloodHuntVictim(ctx: PlayContext): MinionState | null {
   return rf.bloodHuntTarget ? findMinion(ctx.state, rf.bloodHuntTarget) : null;
 }
 
+/** Every non-empty subset of `items` of at most `max` members. */
+function subsetsUpTo<T>(items: T[], max: number): T[][] {
+  let out: T[][] = [[]];
+  for (const item of items) {
+    out = out.concat(out.filter((s) => s.length < max).map((s) => [...s, item]));
+  }
+  return out.slice(1);
+}
+
+const standingSeats = (state: GameState) => state.seats.filter((s) => !s.ousted);
+
+function termOption(key: string, label: string, params: Record<string, string>): LegalOption {
+  return { id: `terms:${key}`, kind: "chooseTerms", label, params };
+}
+
+function seatSetTerms(state: GameState, ids: string[], label: string): LegalOption[] {
+  return subsetsUpTo(ids, ids.length).map((s) =>
+    termOption(s.join("+"), `${label}: ${s.join(", ")}`, { seats: s.join(",") }));
+}
+
+/** A political action with terms that is put in play by a passed referendum.
+ *  It cannot be played when its terms have no legal choice [LSJ 20100129]. */
+function termedPolitical(base: CardHandler, over: Partial<CardHandler> & Required<Pick<CardHandler, "referendumTerms">>): CardHandler {
+  const terms = over.referendumTerms!;
+  return {
+    ...base,
+    ...over,
+    name: base.name,
+    options(card, ctx) {
+      const opts = (over.options ?? base.options).call(this, card, ctx);
+      return opts.filter((o) => {
+        if (o.kind !== "playCard" || o.minion === null) return true;
+        const probe = { caller: ctx.seat, callingMinion: o.minion, cardInstanceId: card.id,
+          handlerMode: o.mode, cardParams: o.params, terms: {} } as unknown as ReferendumFrame;
+        return terms.call(this, probe, ctx.state).length > 0;
+      });
+    },
+  };
+}
+
+/** Put the referendum's card in play, or burn it on the later referendum
+ *  its own removal clause grants. */
+function placeFromReferendum(
+  handler: CardHandler,
+  frame: ReferendumFrame,
+  ops: EngineOps,
+  attachTo: MinionId | null,
+  extra: PermanentStatics,
+): void {
+  if (!frame.cardInstanceId) return;
+  if (frame.fromCardInPlay) {
+    ops.burnPermanent(frame.cardInstanceId);
+    return;
+  }
+  ops.putPermanentInPlay({
+    card: { id: frame.cardInstanceId, name: handler.name },
+    seat: frame.caller,
+    attachTo,
+    statics: { ...(handler.permanentStatics ?? {}), ...extra },
+    tags: [...(handler.permanentTags ?? [])],
+    controller: frame.caller,
+  });
+}
+
+function politicalSeatCard(
+  base: CardHandler,
+  candidates: (frame: ReferendumFrame, state: GameState) => string[],
+  label: string,
+  statics: (seats: string[]) => PermanentStatics,
+): CardHandler {
+  return termedPolitical(base, {
+    referendumTerms(frame, state) {
+      return frame.fromCardInPlay ? [] : seatSetTerms(state, candidates(frame, state), label);
+    },
+    applyReferendum(frame, ops) {
+      const seats = frame.terms["seats"]?.split(",");
+      if (!frame.fromCardInPlay && !seats) return;
+      placeFromReferendum(base, frame, ops, null, seats ? statics(seats) : {});
+    },
+  });
+}
+
+const rumorsOfGehenna = (base: CardHandler) => politicalSeatCard(base,
+  (_f, state) => standingSeats(state).map((s) => s.id),
+  "Two master phase actions", (seats) => ({ masterActionsFor: seats }));
+
+const yearOfFortune = (base: CardHandler) => politicalSeatCard(base,
+  (frame, state) => {
+    const taken = new Set(state.seats.flatMap((s) => s.permanents)
+      .filter((p) => p.card.name === "Year of Fortune" && p.card.id !== frame.cardInstanceId)
+      .flatMap((p) => p.statics.handSizeFor?.seats ?? []));
+    return standingSeats(state).map((s) => s.id).filter((id) => !taken.has(id));
+  },
+  "+1 hand size", (seats) => ({ handSizeFor: { seats, amount: 1 } }));
+
+const meddlingOfSemsith = (base: CardHandler) => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    if (frame.fromCardInPlay) return [];
+    return standingSeats(state).filter((s) => s.id !== frame.caller)
+      .map((s) => termOption(s.id, `Choose ${s.id}`, { seat: s.id }));
+  },
+  applyReferendum(frame, ops) {
+    const seat = frame.terms["seat"];
+    if (!frame.fromCardInPlay && !seat) return;
+    placeFromReferendum(base, frame, ops, null, seat ? { noReplaceMinionPhaseFor: [seat] } : {});
+  },
+});
+
+const deployTheHand = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(_frame, state) {
+    return seatSetTerms(state, standingSeats(state).filter((s) => !s.targetCounter).map((s) => s.id),
+      "Target counters");
+  },
+  applyReferendum(frame, ops) {
+    for (const seat of frame.terms["seats"]?.split(",") ?? []) {
+      if (!getSeat(ops.state, seat).ousted) ops.emit({ type: "TargetCounterSet", seat, on: true });
+    }
+  },
+  choiceOptions(frame, state) {
+    const seat = getSeat(state, frame.seat);
+    const out: LegalOption[] = seat.minions.filter((m) => isReady(m)).map((m) => ({
+      id: `choice:Deploy the Hand:${frame.cardId}:targetCounter:${m.id}`,
+      kind: "answerChoice" as const,
+      label: `Target counter: ${m.name} takes 2 unpreventable damage`,
+      params: { minion: m.id },
+    }));
+    if (state.edge === frame.seat) {
+      out.push({
+        id: `choice:Deploy the Hand:${frame.cardId}:targetCounter:edge`,
+        kind: "answerChoice",
+        label: "Burn the Edge to burn your target counter",
+        params: { edge: "1" },
+      });
+    }
+    return out;
+  },
+  applyChoice(frame, choice, ops) {
+    if (choice.params["edge"]) {
+      ops.burnEdge(frame.seat);
+      ops.emit({ type: "TargetCounterSet", seat: frame.seat, on: false });
+      return;
+    }
+    const m = findMinion(ops.state, choice.params["minion"]!);
+    if (m) ops.applyEnvironmentalDamage(m.id, 2, false);
+  },
+});
+
+const fanfareForElysium = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    const caller = frame.callingMinion ? findMinion(state, frame.callingMinion) : null;
+    if (!caller) return [];
+    const older = standingSeats(state).flatMap((s) => s.minions)
+      .filter((m) => m.kind === "vampire" && capacityOf(m) > capacityOf(caller));
+    return subsetsUpTo(older, 5).map((set) => termOption(
+      set.map((m) => m.id).join("+"),
+      `Feed ${set.map((m) => m.name).join(", ")}`,
+      { minions: set.map((m) => m.id).join(",") }));
+  },
+  applyReferendum(frame, ops) {
+    for (const id of frame.terms["minions"]?.split(",") ?? []) {
+      if (findMinion(ops.state, id)) ops.emit({ type: "BloodGained", minion: id, amount: 1 });
+    }
+    if (!frame.cardInstanceId) return;
+    if (frame.handlerMode === "superior") placeFromReferendum(base, frame, ops, null, {});
+    else ops.emit({ type: "CardBurned", cardId: frame.cardInstanceId, name: base.name, seat: frame.caller });
+  },
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "combat.beforeRange" || !ctx.combat || ctx.seat !== (entry.controller ?? owner.seat)) return [];
+    return [{
+      id: `ability:Fanfare for Elysium:${entry.card.id}:endcombat`,
+      kind: "useAbility",
+      label: "Fanfare for Elysium: burn to end combat",
+      source: entry.card.id,
+      params: { act: "endcombat" },
+    }];
+  },
+  useAbility(entry, _owner, _choice, ops) {
+    ops.burnPermanent(entry.card.id);
+    ops.endCombatFromOutside();
+  },
+});
+
+const kuta = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    if (frame.fromCardInPlay) return [];
+    const caller = frame.callingMinion ? findMinion(state, frame.callingMinion) : null;
+    if (!caller) return [];
+    return standingSeats(state).flatMap((s) => s.minions)
+      .filter((m) => m.kind === "vampire" && capacityOf(m) <= 6 && capacityOf(m) < capacityOf(caller))
+      .map((m) => termOption(m.id, `Put Kuta on ${m.name}`, { minion: m.id }));
+  },
+  applyReferendum(frame, ops) {
+    const bearer = frame.terms["minion"] ?? null;
+    if (!frame.fromCardInPlay && (!bearer || !findMinion(ops.state, bearer))) {
+      if (frame.cardInstanceId) ops.emit({ type: "CardBurned", cardId: frame.cardInstanceId, name: base.name, seat: frame.caller });
+      return;
+    }
+    placeFromReferendum(base, frame, ops, bearer, {});
+  },
+});
+
+const trumpedUpCharges = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    if (frame.fromCardInPlay) return [];
+    return standingSeats(state).flatMap((s) => s.minions)
+      .filter((m) => isReady(m) && m.redList !== true)
+      .map((m) => termOption(m.id, `Put ${m.name} on the Red List`, { minion: m.id }));
+  },
+  referendumTermsChosen(frame, state) {
+    const target = frame.terms["minion"] ? findMinion(state, frame.terms["minion"]) : null;
+    if (!target || !frame.cardInstanceId) return;
+    const listed = standingSeats(state).flatMap((s) => s.minions).filter((m) => m.redList === true).length;
+    if (listed === 0) return;
+    frame.voteGrants[frame.cardInstanceId] = {
+      seat: target.controller, name: "Trumped-Up Charges", any: 2 * listed, for: 0, against: 0,
+    };
+  },
+  applyReferendum(frame, ops) {
+    const bearer = frame.terms["minion"] ?? null;
+    if (!frame.fromCardInPlay && (!bearer || !findMinion(ops.state, bearer))) {
+      if (frame.cardInstanceId) ops.emit({ type: "CardBurned", cardId: frame.cardInstanceId, name: base.name, seat: frame.caller });
+      return;
+    }
+    placeFromReferendum(base, frame, ops, bearer, {});
+    if (!frame.fromCardInPlay) ops.emit({ type: "MinionRedListed", minion: bearer! });
+  },
+  onLeavePlay(entry, _owner, ops) {
+    const host = ops.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry));
+    if (host) ops.emit({ type: "MinionRedListCleared", minion: host.id });
+  },
+});
+
+const nationalGuardSupport = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    const inPlay = ctx.state.seats.some((s) => s.permanents.some((p) => p.card.name === "National Guard Support"));
+    return inPlay ? [] : base.options(card, ctx);
+  },
+  referendumSetup(frame, state) {
+    base.referendumSetup?.(frame, state);
+    if (!frame.fromCardInPlay) return;
+    const entry = state.seats.flatMap((s) => s.permanents).find((p) => p.card.id === frame.cardInstanceId);
+    if (entry?.counters) frame.fixedVotesFor = entry.counters;
+  },
+  onControllerUnlock(entry, _owner, ops) {
+    ops.addCounters(entry.card.id, 1);
+  },
+});
+
+const hidingInTheOpen = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    return base.options(card, ctx).filter((o) => {
+      if (o.kind !== "playCard" || o.minion === null) return true;
+      return !findMinion(ctx.state, o.minion)?.attached.some((p) => p.card.name === "Hiding in the Open");
+    });
+  },
+});
+
+const dogsOfWar = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const out = base.abilityOptions?.(entry, owner, ctx) ?? [];
+    const victim = ctx.window === "referendum.afterResolution" ? bloodHuntVictim(ctx) : null;
+    if (victim?.clan === "Brujah antitribu" && ctx.seat === (entry.controller ?? owner.seat)) {
+      out.push({
+        id: `ability:Dogs of War:${entry.card.id}:cancelhunt`,
+        kind: "useAbility",
+        label: `Dogs of War: burn to cancel the blood hunt on ${victim.name}`,
+        source: entry.card.id,
+        params: { act: "cancelhunt" },
+      });
+    }
+    return out;
+  },
+  useAbility(entry, owner, choice, ops) {
+    if (choice.params["act"] !== "cancelhunt") {
+      base.useAbility?.(entry, owner, choice, ops);
+      return;
+    }
+    ops.burnPermanent(entry.card.id);
+    ops.cancelBloodHunt();
+  },
+});
+
+/** "Only usable if playing for ante" — the game is never played for ante. */
+const anteOnly = (base: CardHandler): CardHandler => ({ ...base, options: () => [] });
+
+const reinforcements = (base: CardHandler): CardHandler => {
+  const ask = (ops: EngineOps, seat: SeatId, cardId: CardInstanceId, left: number) =>
+    ops.raiseChoice({ seat, cardName: base.name, cardId, key: "reinforce", params: { left: String(left) }, optional: true });
+  return termedPolitical(base, {
+    removedWhenBurned: true,
+    referendumTerms(_frame, state) {
+      return seatSetTerms(state, standingSeats(state).map((s) => s.id), "Reinforce");
+    },
+    applyReferendum(frame, ops) {
+      for (const seat of (frame.terms["seats"]?.split(",") ?? []).reverse()) {
+        ask(ops, seat, frame.cardInstanceId ?? base.name, 3);
+      }
+    },
+    choiceOptions(frame, state, registry) {
+      return (getSeat(state, frame.seat).ashHeap ?? [])
+        .filter((c) => !c.crypt && !registry[c.name]?.isCryptCard)
+        .map((c) => ({
+          id: `choice:${base.name}:${frame.cardId}:reinforce:${c.id}`,
+          kind: "answerChoice" as const,
+          label: `Shuffle ${c.name} back into your library`,
+          params: { card: c.id },
+        }));
+    },
+    applyChoice(frame, choice, ops) {
+      ops.ashHeapToLibraryBottom(frame.seat, choice.params["card"]!);
+      ops.shuffleLibrary(frame.seat);
+      const left = Number(frame.params["left"]) - 1;
+      if (left > 0) ask(ops, frame.seat, frame.cardId, left);
+    },
+  });
+};
+
+const sabbatThreat = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(_frame, state) {
+    return seatSetTerms(state, standingSeats(state).filter((s) => (s.threatCounters ?? 0) < 2).map((s) => s.id),
+      "Threat counters");
+  },
+  applyReferendum(frame, ops) {
+    for (const id of frame.terms["seats"]?.split(",") ?? []) {
+      const seat = getSeat(ops.state, id);
+      if (!seat.ousted) ops.emit({ type: "ThreatCounters", seat: id, count: Math.min(2, (seat.threatCounters ?? 0) + 1) });
+    }
+  },
+  choiceOptions(frame, state) {
+    const n = getSeat(state, frame.seat).threatCounters ?? 0;
+    const opt = (key: string, label: string): LegalOption => ({
+      id: `choice:Sabbat Threat:${frame.cardId}:threat:${key}`, kind: "answerChoice", label, params: { how: key } });
+    return [opt("pool", `Burn ${n} pool for your threat counters`),
+      ...(state.edge === frame.seat ? [opt("edge", "Burn the Edge to burn your threat counters")] : [])];
+  },
+  applyChoice(frame, choice, ops) {
+    if (choice.params["how"] === "edge") {
+      ops.burnEdge(frame.seat);
+      ops.emit({ type: "ThreatCounters", seat: frame.seat, count: 0 });
+    } else {
+      ops.emit({ type: "PoolBurned", seat: frame.seat, amount: getSeat(ops.state, frame.seat).threatCounters ?? 0 });
+    }
+  },
+});
+
+const personaNonGrata = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    if (frame.fromCardInPlay) return [];
+    return standingSeats(state).flatMap((s) => s.minions)
+      .filter((m) => m.kind === "vampire" && (m.title === null || m.sect === "anarch") &&
+        !m.attached.some((p) => p.card.name === base.name))
+      .map((m) => termOption(m.id, `Put Persona Non Grata on ${m.name}`, { minion: m.id }));
+  },
+  applyReferendum(frame, ops) {
+    const bearer = frame.terms["minion"] ?? null;
+    if (!bearer || !findMinion(ops.state, bearer)) {
+      if (frame.cardInstanceId) ops.emit({ type: "CardBurned", cardId: frame.cardInstanceId, name: base.name, seat: frame.caller });
+      return;
+    }
+    placeFromReferendum(base, frame, ops, bearer, {});
+  },
+});
+
+const myKin = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    const caller = frame.callingMinion ? findMinion(state, frame.callingMinion) : null;
+    if (!caller) return [];
+    const kin = standingSeats(state).flatMap((s) => s.minions).filter((m) =>
+      m.id !== caller.id && m.kind === "vampire" && capacityOf(m) < capacityOf(caller) &&
+      (m.clan === caller.clan || (caller.sect === "laibon" && m.sect === "laibon")));
+    return [[], ...subsetsUpTo(kin, kin.length)].map((set) => termOption(
+      set.map((m) => m.id).join("+") || "none",
+      set.length ? `Unlock with ${set.map((m) => m.name).join(", ")}` : "Unlock only the caller",
+      { minions: set.map((m) => m.id).join(",") }));
+  },
+  referendumSetup(frame, state) {
+    base.referendumSetup?.(frame, state);
+    // "Only one My Kin Against the World can be called each turn."
+    const tf = state.frames[0];
+    if (tf?.kind === "turn") (tf.barredNames ??= []).push(base.name);
+  },
+  applyReferendum(frame, ops) {
+    const ids = [frame.callingMinion, ...(frame.terms["minions"]?.split(",") ?? [])];
+    for (const id of ids) {
+      const m = id ? findMinion(ops.state, id) : null;
+      if (m?.locked) ops.emit({ type: "MinionUnlocked", minion: m.id });
+    }
+  },
+});
+
+const publicVilification = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    const caller = frame.callingMinion ? findMinion(state, frame.callingMinion) : null;
+    if (!caller) return [];
+    const vampires = standingSeats(state).flatMap((s) => s.minions).filter((m) => m.kind === "vampire");
+    const target = frame.terms["target"];
+    if (!target) {
+      return vampires.filter((m) => isReady(m) && m.controller !== frame.caller &&
+        capacityOf(m) < capacityOf(caller) && vampires.length > 1)
+        .map((m) => termOption(m.id, `Take blood from ${m.name}`, { target: m.id, alloc: "", partial: "1" }));
+    }
+    const alloc = frame.terms["alloc"] ? frame.terms["alloc"].split(",") : [];
+    return vampires.filter((m) => m.id !== target).map((m) => {
+      const next = [...alloc, m.id];
+      return termOption(`${target}:${next.join("+")}`, `Blood ${next.length} of 3 to ${m.name}`,
+        { target, alloc: next.join(","), ...(next.length < 3 ? { partial: "1" } : {}) });
+    });
+  },
+  applyReferendum(frame, ops) {
+    const target = frame.terms["target"] ? findMinion(ops.state, frame.terms["target"]) : null;
+    if (!target) return;
+    const alloc = frame.terms["alloc"]?.split(",") ?? [];
+    for (const id of alloc.slice(0, Math.min(3, target.blood))) {
+      if (!findMinion(ops.state, id)) continue;
+      ops.emit({ type: "BloodBurned", minion: target.id, amount: 1 });
+      ops.emit({ type: "BloodGained", minion: id, amount: 1 });
+    }
+  },
+});
+
+const freeStatesRant = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    const caller = frame.callingMinion ? findMinion(state, frame.callingMinion) : null;
+    if (!caller) return [];
+    const total = Math.ceil(capacityOf(caller) / 2);
+    const ready = standingSeats(state).flatMap((s) => s.minions).filter((m) => m.kind === "vampire" && isReady(m));
+    if (ready.length * 3 < total) return [];
+    const alloc = frame.terms["alloc"] ? frame.terms["alloc"].split(",") : [];
+    return ready.filter((m) => alloc.filter((id) => id === m.id).length < 3).map((m) => {
+      const next = [...alloc, m.id];
+      return termOption(next.join("+"), `Point ${next.length} of ${total}: ${m.name}`,
+        { alloc: next.join(","), ...(next.length < total ? { partial: "1" } : {}) });
+    });
+  },
+  referendumSetup(frame, state) {
+    base.referendumSetup?.(frame, state);
+    (frame.voteModifiers ??= []).push({ amount: -1, titledOnly: true });
+    frame.edgeVoteBonus = (frame.edgeVoteBonus ?? 0) + 1;
+  },
+  applyReferendum(frame, ops) {
+    for (const id of frame.terms["alloc"]?.split(",") ?? []) {
+      const m = findMinion(ops.state, id);
+      if (m && m.blood > 0) ops.emit({ type: "BloodBurned", minion: id, amount: 1 });
+    }
+  },
+});
+
+const velesHunt = (base: CardHandler): CardHandler => termedPolitical(base, {
+  options(card, ctx) {
+    return ctx.state.velesHuntsBarred ? [] : base.options(card, ctx);
+  },
+  referendumTerms(frame, state) {
+    const caller = frame.callingMinion ? findMinion(state, frame.callingMinion) : null;
+    if (!caller) return [];
+    return getSeat(state, preyOf(state, frame.caller)).minions
+      .filter((m) => m.kind !== "vampire" || (m.title === null && capacityOf(m) < capacityOf(caller)))
+      .map((m) => termOption(m.id, `Hunt ${m.name}`, { minion: m.id }));
+  },
+  applyReferendum(frame, ops) {
+    const id = frame.terms["minion"];
+    if (id && findMinion(ops.state, id)) ops.burnMinion(id);
+  },
+  applyReferendumFailed(_frame, ops) {
+    ops.state.velesHuntsBarred = true;
+  },
+  applyReferendumCanceled(_frame, ops) {
+    ops.state.velesHuntsBarred = true;
+  },
+});
+
+const dramaticUpheaval = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(frame, state) {
+    return standingSeats(state).filter((s) => s.id !== frame.caller)
+      .map((s) => termOption(s.id, `Switch places with ${s.id}`, { seat: s.id }));
+  },
+  applyReferendum(frame, ops) {
+    const other = frame.terms["seat"];
+    if (!other) return;
+    const order = ops.state.seats.map((s) => s.id === frame.caller ? other : s.id === other ? frame.caller : s.id);
+    ops.emit({ type: "SeatsReordered", order });
+  },
+});
+
+const reversalOfFortunes = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms() {
+    return [termOption("reverse", "Reverse the direction of play", {})];
+  },
+  applyReferendum(_frame, ops) {
+    ops.emit({ type: "TurnOrderReversed" });
+  },
+});
+
+function permutations<T>(items: T[]): T[][] {
+  if (items.length < 2) return [items];
+  return items.flatMap((item, i) =>
+    permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest]));
+}
+
+const kindredRestructure = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(_frame, state) {
+    const [first, ...rest] = standingSeats(state).map((s) => s.id);
+    const current = rest.join(",");
+    return permutations(rest).filter((p) => p.join(",") !== current).map((p) => {
+      const order = [first!, ...p];
+      return termOption(order.join(">"), `Seat order: ${order.join(" → ")}`, { order: order.join(",") });
+    });
+  },
+  applyReferendum(frame, ops) {
+    const order = frame.terms["order"]?.split(",");
+    if (order) ops.emit({ type: "SeatsReordered", order: [...order, ...ops.state.seats.filter((s) => s.ousted).map((s) => s.id)] });
+  },
+});
+
+const eldestCommandUndeath = (base: CardHandler): CardHandler => termedPolitical(base, {
+  options(card, ctx) {
+    return base.options(card, ctx).flatMap((o) => {
+      if (o.kind !== "playCard" || o.minion === null) return [o];
+      const blood = findMinion(ctx.state, o.minion)?.blood ?? 0;
+      return Array.from({ length: blood }, (_, i) => ({
+        ...o, id: `${o.id}:x${i + 1}`, label: `${o.label} (X = ${i + 1})`,
+        params: { ...o.params, xBlood: String(i + 1) },
+      }));
+    });
+  },
+  referendumTerms(frame, state) {
+    const x = Number(frame.cardParams?.["xBlood"] ?? 0);
+    return getSeat(state, preyOf(state, frame.caller)).minions
+      .filter((m) => m.kind === "vampire" && capacityOf(m) < x)
+      .map((m) => termOption(m.id, `Burn ${m.name}`, { minion: m.id }));
+  },
+  referendumSetup(frame, state) {
+    base.referendumSetup?.(frame, state);
+    if (frame.callingMinion) frame.noBloodGainFor = frame.callingMinion;
+  },
+  applyReferendum(frame, ops) {
+    const id = frame.terms["minion"];
+    if (id && findMinion(ops.state, id)) ops.burnMinion(id);
+  },
+});
+
+const anathema = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(_frame, state) {
+    return standingSeats(state).flatMap((s) => s.minions)
+      .filter((m) => m.kind === "vampire" && isReady(m))
+      .map((m) => termOption(m.id, `Put Anathema on ${m.name}`, { minion: m.id }));
+  },
+  applyReferendum(frame, ops) {
+    const bearer = frame.terms["minion"] ?? null;
+    if (!bearer || !findMinion(ops.state, bearer)) {
+      if (frame.cardInstanceId) ops.emit({ type: "CardBurned", cardId: frame.cardInstanceId, name: base.name, seat: frame.caller });
+      return;
+    }
+    placeFromReferendum(base, frame, ops, bearer, {});
+  },
+});
+
+const bloodSiege = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(_frame, state) {
+    const ready = standingSeats(state).flatMap((s) => s.minions).filter((m) => m.kind === "vampire" && isReady(m));
+    return ready.filter((m) => m.sect === "sabbat").flatMap((s) =>
+      ready.filter((p) => p.title === "prince" && p.id !== s.id).map((p) => termOption(
+        `${s.id}:${p.id}`, `${s.name} takes the city of ${p.name}`, { minion: s.id, prince: p.id })));
+  },
+  referendumSetup(frame, state) {
+    base.referendumSetup?.(frame, state);
+    frame.noModifiers = true;
+    (frame.bloodVoteOffers ??= []).push({ votesPerBlood: 1 });
+  },
+  applyReferendum(frame, ops) {
+    const taker = frame.terms["minion"] ? findMinion(ops.state, frame.terms["minion"]) : null;
+    const prince = frame.terms["prince"] ? findMinion(ops.state, frame.terms["prince"]) : null;
+    if (!taker || !prince || prince.title !== "prince") {
+      if (frame.cardInstanceId) ops.emit({ type: "CardBurned", cardId: frame.cardInstanceId, name: base.name, seat: frame.caller });
+      return;
+    }
+    const city = prince.titleCity;
+    ops.emit({ type: "TitleLost", minion: prince.id });
+    placeFromReferendum(base, frame, ops, taker.id, {});
+    ops.putTitle(taker.id, "archbishop", city);
+  },
+});
+
+const imperator = (): CardHandler => titleGrant({
+  name: "Imperator",
+  title: "imperator",
+  eligible: (m) => m.sect === "camarilla" && capacityOf(m) >= 8,
+});
+
+const praxisSolomon = (base: CardHandler): CardHandler => termedPolitical(base, {
+  referendumTerms(_frame, state) {
+    type Claim = { seat: SeatId; what: "card" | "title"; id: string; name: string };
+    const groups = new Map<string, Claim[]>();
+    const add = (key: string, claim: Claim) => groups.set(key, [...(groups.get(key) ?? []), claim]);
+    for (const s of standingSeats(state)) {
+      for (const c of s.contested ?? []) add(`card:${c.card.name}`, { seat: s.id, what: "card", id: c.card.id, name: c.card.name });
+      for (const m of s.minions) {
+        if (m.titleContest) add(`title:${titleContestKey(m)}`, { seat: s.id, what: "title", id: m.id, name: `${m.name}'s title` });
+      }
+    }
+    if (groups.size === 0) return [];
+    let picks: Claim[][] = [[]];
+    for (const claims of groups.values()) picks = picks.flatMap((p) => claims.map((c) => [...p, c]));
+    return picks.map((p) => termOption(
+      p.map((c) => `${c.seat}:${c.id}`).join("+"),
+      p.map((c) => `${c.seat} yields ${c.name}`).join(", "),
+      { yields: p.map((c) => `${c.seat}|${c.what}|${c.id}`).join(",") }));
+  },
+  applyReferendum(frame, ops) {
+    for (const part of frame.terms["yields"]?.split(",") ?? []) {
+      const [seat, what, id] = part.split("|") as [SeatId, "card" | "title", string];
+      ops.yieldContest(seat, what, id);
+    }
+  },
+});
+
+const firstTradition = (base: CardHandler): CardHandler => {
+  const copies = (state: GameState) => state.seats.flatMap((s) =>
+    s.permanents.filter((p) => p.card.name === base.name).map((entry) => ({ entry, controller: entry.controller ?? s.id })));
+  return {
+    ...base,
+    onAnyUnlock(entry, owner, seat, ops) {
+      ops.emit({ type: "PoolBurned", seat, amount: 2 });
+      if ((entry.controller ?? owner.seat) !== seat) return;
+      ops.addCounters(entry.card.id, 2);
+      if ((entry.counters ?? 0) >= 6) ops.burnPermanent(entry.card.id);
+    },
+    choiceOptions(frame) {
+      return (["play", "skip"] as const).map((how) => ({
+        id: `choice:${base.name}:${frame.cardId}:skipTurn:${how}`,
+        kind: "answerChoice" as const,
+        label: how === "skip" ? "Skip your entire turn" : "Take your turn and pay the Masquerade",
+        params: { how },
+      }));
+    },
+    applyChoice(frame, choice, ops) {
+      if (choice.params["how"] !== "skip") return;
+      ops.skipTurn();
+      for (const { entry, controller } of copies(ops.state)) {
+        if (controller !== frame.seat) continue;
+        entry.skips = (entry.skips ?? 0) + 1;
+        if (entry.skips >= 3) ops.burnPermanent(entry.card.id);
+      }
+    },
+  };
+};
+
+const brinksmanship = (base: CardHandler): CardHandler => ({
+  ...base,
+  onSeatWithdrew(entry, owner, seat, ops) {
+    const controller = entry.controller ?? owner.seat;
+    if (controller !== seat) getSeat(ops.state, controller).doomed = true;
+  },
+});
+
+const POLITICAL_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
+  ["Dogs of War", dogsOfWar],
+  ["Fanfare for Elysium", fanfareForElysium],
+  ["Hiding in the Open", hidingInTheOpen],
+  ["Kuta", kuta],
+  ["The Meddling of Semsith", meddlingOfSemsith],
+  ["National Guard Support", nationalGuardSupport],
+  ["Rumors of Gehenna", rumorsOfGehenna],
+  ["Trumped-Up Charges", trumpedUpCharges],
+  ["Year of Fortune", yearOfFortune],
+  ["Deploy the Hand", deployTheHand],
+  ["Anathema", anathema],
+  ["Blood Siege", bloodSiege],
+  ["Imperator", imperator],
+  ["Praxis Solomon", praxisSolomon],
+  ["First Tradition: The Masquerade", firstTradition],
+  ["Brinksmanship", brinksmanship],
+  ["Cunctator Motion", anteOnly],
+  ["High Stakes", anteOnly],
+  ["Reinforcements", reinforcements],
+  ["Sabbat Threat", sabbatThreat],
+  ["Persona Non Grata", personaNonGrata],
+  ["My Kin Against the World", myKin],
+  ["Public Vilification", publicVilification],
+  ["Free States Rant", freeStatesRant],
+  ["Veles' Hunt", velesHunt],
+  ["Dramatic Upheaval", dramaticUpheaval],
+  ["Reversal of Fortunes", reversalOfFortunes],
+  ["Kindred Restructure", kindredRestructure],
+  ["The Eldest Command Undeath", eldestCommandUndeath],
+];
+
 const absolutionOfTheDiabolist: CardHandler = {
   name: "Absolution of the Diabolist",
   bloodCost: 0,
@@ -42178,7 +42938,7 @@ const abandoningTheFlesh: CardHandler = {
   options(card, ctx) {
     if (ctx.window !== "minion.wouldBurn") return [];
     const frame = ctx.state.frames.find((f) => f.kind === "minionBurn");
-    if (frame?.kind !== "minionBurn") return [];
+    if (frame?.kind !== "minionBurn" || frame.reformOnly) return [];
     const vampire = findMinion(ctx.state, frame.minion);
     if (!vampire || vampire.controller !== ctx.seat || disciplinesOf(vampire)["dem"] === undefined) return [];
     if (getSeat(ctx.state, ctx.seat).permanents.some((entry) => entry.card.name === this.name)) return [];
@@ -42220,6 +42980,127 @@ const abandoningTheFlesh: CardHandler = {
   },
 };
 
+/** Reform Body (101581): "Only usable if this vampire would be burned.
+ *  Usable by a vampire in torpor / locked. [vic] Instead, go to torpor.
+ *  [VIC] and gain 2 blood." Never against a blood hunt [LSJ 20070417]. */
+const reformBody: CardHandler = {
+  name: "Reform Body",
+  bloodCost: 0,
+  costTypes: () => ["combat"],
+  requiresDisciplines: () => ["vic"],
+  playEffects: () => [],
+  options(card, ctx) {
+    if (ctx.window !== "minion.wouldBurn") return [];
+    const frame = ctx.state.frames.find((f) => f.kind === "minionBurn");
+    if (frame?.kind !== "minionBurn" || !frame.reformOnly) return [];
+    const m = findMinion(ctx.state, frame.minion);
+    if (!m || m.controller !== ctx.seat) return [];
+    const level = disciplinesOf(m)["vic"];
+    if (!level) return [];
+    const modes: ("basic" | "superior")[] = level === "superior" ? ["basic", "superior"] : ["basic"];
+    return modes.map((mode) => ({
+      id: playOptionId("Reform Body", mode, m.id, card.id),
+      kind: "playCard" as const,
+      label: `${m.name}: Reform Body (${mode}) — torpor instead of burning`,
+      card: card.id,
+      name: "Reform Body",
+      minion: m.id,
+      mode,
+      params: {},
+    }));
+  },
+  resolve(play, ops) {
+    ops.reformInsteadOfBurn(play, play.mode === "superior" ? 2 : 0);
+  },
+};
+
+/** Spiritual Guidance (101851): "A vampire can play only one each combat.
+ *  Play a combat card from your ash heap as if from your hand. If that card
+ *  would be burned, instead remove it from the game." Reality Mirror
+ *  (101561): "Only one in a game. Play a combat card from the opposing
+ *  minion's controller's ash heap as if from your hand", a missing required
+ *  Discipline counting as held at basic. */
+const ashCombatCard = (name: string, source: "own" | "foe", base: CardHandler): Partial<CardHandler> => ({
+  isCombatCard: true,
+  ...(source === "foe" ? { oncePerGameName: name } : {}),
+  options(card, ctx) {
+    const cf = ctx.combat;
+    if (!cf || !ctx.window.startsWith("combat.") || cf.ashPlay) return [];
+    const side = cf.actingSeat === ctx.seat ? "acting" : cf.opposingSeat === ctx.seat ? "opposing" : null;
+    if (!side) return [];
+    const m = findMinion(ctx.state, cf[side]);
+    // The printed clan icon is enforced by the compiled spec underneath.
+    if (!m || m.controller !== ctx.seat || (base.modesPlayableBy?.(m) ?? []).length === 0) return [];
+    if (source === "own" && (cf.playedHistory ?? []).some((h) => h.name === name && h.minion === m.id)) return [];
+    const from = source === "own" ? ctx.seat : side === "acting" ? cf.opposingSeat : cf.actingSeat;
+    if (ashCombatOptions(ctx, from, m.id, source === "foe").length === 0) return [];
+    return [{
+      id: playOptionId(name, "basic", m.id, card.id),
+      kind: "playCard",
+      label: `${m.name}: ${name}`,
+      card: card.id,
+      name,
+      minion: m.id,
+      mode: "basic",
+      params: {},
+    }];
+  },
+  resolve(play, ops) {
+    ops.openAshPlay(play, source, source === "foe");
+  },
+});
+
+
+/** Heaven's Gate (100907): "Only usable by a ready unlocked vampire not
+ *  involved in the combat. [nec] Prevent 1 damage to an ally. [obe] Only if
+ *  an ally would be burned: they gain 1 life if they have none, and cannot
+ *  enter combat, act or block this turn; end combat. [OBE] 2 life." */
+const heavensGate: CardHandler = {
+  name: "Heaven's Gate",
+  bloodCost: 1,
+  isCombatCard: true,
+  costTypes: () => ["combat"],
+  requiresDisciplines: (mode) => (mode ? ["obe"] : ["nec"]),
+  playEffects: () => [{ tag: "prevent" }],
+  options(card, ctx) {
+    const burning = ctx.window === "minion.wouldBurn";
+    if (!burning && ctx.window !== "combat.damageResolution") return [];
+    const cf = ctx.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat") return [];
+    const frame = ctx.state.frames.find((f) => f.kind === "minionBurn");
+    if (burning && (frame?.kind !== "minionBurn" || !frame.gateOnly)) return [];
+    const pd = cf.pendingDamage[0];
+    const ally = findMinion(ctx.state, burning && frame?.kind === "minionBurn" ? frame.minion : pd?.minion ?? "");
+    if (!ally || ally.kind !== "ally") return [];
+    const out: LegalOption[] = [];
+    for (const v of getSeat(ctx.state, ctx.seat).minions) {
+      if (v.kind !== "vampire" || !isReady(v) || v.locked || v.blood < 1 || v.id === cf.acting || v.id === cf.opposing) continue;
+      const has = disciplinesOf(v);
+      const modes: ("basic" | "superior")[] = burning
+        ? has["obe"] === "superior" ? ["basic", "superior"] : has["obe"] ? ["basic"] : []
+        : has["nec"] ? ["basic"] : [];
+      for (const mode of modes) {
+        out.push({
+          id: playOptionId("Heaven's Gate", mode, v.id, card.id),
+          kind: "playCard",
+          label: `${v.name}: Heaven's Gate (${burning ? `save ${ally.name}` : "prevent 1"})`,
+          card: card.id,
+          name: "Heaven's Gate",
+          minion: v.id,
+          mode,
+          params: burning ? { save: ally.id } : {},
+        });
+      }
+    }
+    return out;
+  },
+  resolve(play, ops) {
+    const ally = play.params["save"];
+    if (ally) ops.gateAlly(play, ally, play.mode === "superior" ? 2 : 1);
+    else ops.preventForAlly(1);
+  },
+};
+
 const rebirth: CardHandler = {
   name: "Rebirth",
   bloodCost: 0,
@@ -42255,8 +43136,6 @@ const rebirth: CardHandler = {
     if (actor.locked) ops.emit({ type: "MinionUnlocked", minion: actor.id });
   },
 };
-
-const trophyDiablerie: CardHandler = compileSpec(specByName("Trophy: Diablerie"));
 
 const carltonVanWyk: CardHandler = {
   ...compileSpec(specByName("Carlton Van Wyk")),
@@ -45500,7 +46379,7 @@ const magnum44: CardHandler = {
     // (docs/ledger-closeout.md §6).
     if (cf.restrict[side].equipment) return [];
     if (ctx.window === "combat.range") {
-      if (cf.awaiting !== side || !canUseCombatManeuver(cf, side)) return [];
+      if (cf.awaiting !== side || !canManeuverNow(ctx.state, cf, side)) return [];
       // The optional maneuver goes with the strike and cannot be used when
       // that strike cannot be used [LSJ 20021028].
       if (cf.cannotStrikeRound?.[side] || cf.handStrikesOnly) return [];
@@ -45653,7 +46532,8 @@ const lilithsBlessing: CardHandler = {
     const tf = ctx.state.frames.find((f) => f.kind === "turn");
     if (tf?.kind !== "turn" || tf.masterActionsLeft <= 0) return [];
     return getSeat(ctx.state, owner.seat)
-      .minions.filter((m) => m.kind === "vampire" && isReady(m) && m.blood === 0 && m.clan !== BAHARI)
+      .minions.filter((m) => m.kind === "vampire" && isReady(m) && m.blood === 0 && m.clan !== BAHARI &&
+        !m.attached.some((p) => p.statics.bahari))
       .map((m) => ({
         id: `ability:Lilith's Blessing:${entry.card.id}:bless:${m.id}`,
         kind: "useAbility" as const,
@@ -51514,6 +52394,2326 @@ const huntingGroundHandlers: CardHandler[] = Array.from(HUNTING_GROUND_IDS).map(
   return huntingGroundHandler(name);
 });
 
+/** "Trophy:" masters — what each does once it is on a vampire (p. 41). */
+const TROPHY_CHOOSE = "trophyChoose";
+const TROPHY_ACCEPT = "trophyAccept";
+const TROPHY_DISCIPLINE_SEARCH = "trophyDiscipline";
+const TROPHY_DISCIPLINES = [
+  "abo", "ani", "aus", "cel", "chi", "dai", "dem", "dom", "for", "mal", "mel", "myt", "nec", "obe",
+  "obf", "obl", "obt", "pot", "pre", "pro", "qui", "san", "ser", "spi", "tem", "tha", "thn", "val",
+  "vic", "vis",
+];
+
+function trophyEntry(state: GameState, cardId: string): PermanentInPlay | undefined {
+  for (const seat of state.seats) {
+    const found = seat.permanents.find((p) => p.card.id === cardId) ??
+      seat.minions.flatMap((m) => m.attached).find((p) => p.card.id === cardId);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+const atMost = (name: string, count: number) => (bearer: MinionState) =>
+  bearer.attached.filter((p) => p.card.name === name).length < count;
+
+const trophyOf = (name: string, over: Partial<NonNullable<CardHandler["trophy"]>>) =>
+  (base: CardHandler): CardHandler => ({
+    ...base,
+    trophy: { tags: ["trophy", name], statics: () => ({}), ...over },
+  });
+
+/** "When this card enters play, choose a clan / a Discipline." */
+const trophyChosen = (
+  name: string,
+  values: (state: GameState) => string[],
+  statics: (chosen: string) => PermanentStatics,
+) => (base: CardHandler): CardHandler => ({
+  ...base,
+  trophy: { tags: ["trophy", name], statics: (entry) => (entry.chosen ? statics(entry.chosen) : {}) },
+  onEnterPlay(entry, owner, ops) {
+    ops.raiseChoice({ seat: entry.controller ?? owner.seat, cardName: name, cardId: entry.card.id, key: TROPHY_CHOOSE });
+  },
+  choiceOptions(frame, state) {
+    return values(state).map((value) => ({
+      id: `choice:${name}:${frame.cardId}:${TROPHY_CHOOSE}:${value}`,
+      kind: "answerChoice" as const,
+      label: `${name}: choose ${value}`,
+      params: { value },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    const entry = trophyEntry(ops.state, frame.cardId);
+    if (!entry) return;
+    entry.chosen = choice.params["value"]!;
+    // Already on a vampire (retrieved straight onto one).
+    if (!entry.tags.includes("uncommittedTrophy")) entry.statics = statics(entry.chosen);
+  },
+});
+
+const trophyClanRespect = trophyChosen(
+  "Trophy: Clan Respect",
+  (state) => [...new Set(state.seats.flatMap((s) => [
+    ...s.minions.map((m) => m.clan),
+    ...s.uncontrolled.map((u) => u.card.clan),
+  ]).filter((c): c is string => !!c))].sort(),
+  (clan) => ({ cannotBeBlockedBy: { clans: [clan] } }),
+);
+
+const trophyDiscipline = trophyChosen(
+  "Trophy: Discipline",
+  () => TROPHY_DISCIPLINES,
+  (discipline) => ({ disciplineGrant: { discipline, level: "superior" } }),
+);
+
+const trophyAsChosen = (base: CardHandler): CardHandler => ({
+  ...base,
+  trophy: {
+    tags: ["trophy", "Trophy: Chosen"],
+    statics: (_entry, bearer) => ({
+      grantsBlackHand: true,
+      sectOverride: "sabbat",
+      ...(isBlackHand(bearer) ? { grantsSeraph: true } : {}),
+    }),
+    onAwarded(entry, bearer, ops) {
+      ops.raiseChoice({ seat: bearer.controller, cardName: "Trophy: Chosen", cardId: entry.card.id, key: TROPHY_ACCEPT, params: { minion: bearer.id } });
+    },
+  },
+  choiceOptions(frame, state) {
+    if (!trophyEntry(state, frame.cardId)) return [];
+    return [
+      { id: `choice:Trophy: Chosen:${frame.cardId}:${TROPHY_ACCEPT}:accept`, kind: "answerChoice" as const, label: "Gain 4 blood and unlock", params: { answer: "accept" } },
+      { id: `choice:Trophy: Chosen:${frame.cardId}:${TROPHY_ACCEPT}:burn`, kind: "answerChoice" as const, label: "Burn Trophy: Chosen instead", params: { answer: "burn" } },
+    ];
+  },
+  applyChoice(frame, choice, ops) {
+    // "If the recipient chooses to burn it, there is no other effect"
+    // [LSJ 20070309-1].
+    if (choice.params["answer"] === "burn") {
+      ops.burnPermanent(frame.cardId);
+      return;
+    }
+    const minion = frame.params["minion"]!;
+    if (!findMinion(ops.state, minion)) return;
+    ops.emit({ type: "BloodGained", minion, amount: 4 });
+    ops.emit({ type: "MinionUnlocked", minion });
+  },
+});
+
+const trophyDomain = (base: CardHandler): CardHandler => ({
+  ...base,
+  trophy: { tags: ["trophy", "Trophy: Domain"], statics: () => ({ intercept: 1 }) },
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "action.effects" || !owner.minion) return [];
+    const af = ctx.action;
+    if (!af || af.step !== "A" || ctx.blockAttempt || af.pendingAutoBlock) return [];
+    const m = findMinion(ctx.state, owner.minion);
+    if (!m || ctx.seat !== m.controller || !m.locked || m.blood < 1 || af.noUnlock) return [];
+    if (entry.usedOnAction === af.actionId || !canForceBlock(ctx, af, m.controller, m)) return [];
+    return [{
+      id: `ability:Trophy: Domain:${entry.card.id}:block`,
+      kind: "useAbility" as const,
+      label: `Trophy: Domain: ${m.name} burns 1 blood to unlock and block`,
+      source: entry.card.id,
+      params: {},
+    }];
+  },
+  useAbility(entry, owner, _choice, ops) {
+    const af = ops.action();
+    if (!af || !owner.minion) return;
+    entry.usedOnAction = af.actionId;
+    ops.unlockAndAttemptBlock(owner.minion, { bloodCost: 1 });
+  },
+});
+
+const trophyNoQuestions = (base: CardHandler): CardHandler => ({
+  ...base,
+  trophy: {
+    tags: ["trophy", "Trophy: No Questions"],
+    statics: () => ({ startsWithCounters: 2, burnWhenCountersEmpty: true }),
+  },
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "action.effects" || !owner.minion) return [];
+    const af = ctx.action;
+    // "When … announces an action": before anyone has answered it.
+    if (!af || af.acting !== owner.minion || af.step !== "A" || af.noBlocks) return [];
+    if (ctx.blockAttempt || af.declinedBlocks.length > 0 || (entry.counters ?? 0) < 1) return [];
+    const m = findMinion(ctx.state, owner.minion);
+    if (!m || ctx.seat !== m.controller) return [];
+    return [{
+      id: `ability:Trophy: No Questions:${entry.card.id}:unblockable`,
+      kind: "useAbility" as const,
+      label: "Trophy: No Questions: burn a counter — this action cannot be blocked",
+      source: entry.card.id,
+      params: {},
+    }];
+  },
+  useAbility(entry, _owner, _choice, ops) {
+    const af = ops.action();
+    if (!af) return;
+    af.noBlocks = true;
+    ops.removeCounters(entry.card.id, 1);
+  },
+});
+
+const trophyProgeny = (base: CardHandler): CardHandler => ({
+  ...base,
+  trophy: {
+    tags: ["trophy", "Trophy: Progeny"],
+    statics: () => ({}),
+    instead(entry, bearer, ops) {
+      if (bearer.sterile === true) return false;
+      const card = entry.card;
+      const seat = bearer.controller;
+      ops.emit({ type: "TrophyWithdrawn", cardId: card.id });
+      ops.emit({
+        type: "VampireTokenEnteredPlay", seat, minion: card.id, cardId: card.id, name: card.name,
+        capacity: 2, clan: bearer.clan, sect: bearer.sect, nonUnique: true, blood: 2,
+      });
+      ops.emit({ type: "PermanentEnteredPlay", seat, cardId: card.id, name: card.name, attachedTo: card.id, statics: {}, tags: ["vampire"] });
+      ops.raiseChoice({ seat, cardName: card.name, cardId: card.id, key: TROPHY_DISCIPLINE_SEARCH });
+      return true;
+    },
+  },
+  choiceOptions(frame, state) {
+    const seat = state.seats.find((s) => s.id === frame.seat)!;
+    const zones = [["library", seat.library], ["hand", seat.hand], ["ashHeap", seat.ashHeap ?? []]] as const;
+    const out = zones.flatMap(([zone, pile]) => pile
+      .filter((c) => disciplineCardNames.has(c.name))
+      .map((c) => ({
+        id: `choice:Trophy: Progeny:${frame.cardId}:${TROPHY_DISCIPLINE_SEARCH}:${zone}:${c.id}`,
+        kind: "answerChoice" as const,
+        label: `Trophy: Progeny: ${c.name} (${zone})`,
+        params: { card: c.id, zone: zone as string },
+      })));
+    return [...out, {
+      id: `choice:Trophy: Progeny:${frame.cardId}:${TROPHY_DISCIPLINE_SEARCH}:none`,
+      kind: "answerChoice" as const,
+      label: "Find no Discipline",
+      params: { card: "none", zone: "" },
+    }];
+  },
+  applyChoice(frame, choice, ops) {
+    const card = choice.params["card"];
+    const zone = choice.params["zone"] as "library" | "hand" | "ashHeap";
+    if (card && card !== "none" && findMinion(ops.state, frame.cardId)) {
+      ops.attachFromZone({ seat: frame.seat, cardId: card, zone, attachTo: frame.cardId });
+    }
+    ops.shuffleLibrary(frame.seat);
+  },
+});
+
+const disciplineCardNames: ReadonlySet<string> = new Set(
+  cardSpecs.filter((s) => (s.permanent?.tags ?? []).includes("discipline")).map((s) => s.name),
+);
+
+const TROPHY_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
+  ["Trophy: Chosen", trophyAsChosen],
+  ["Trophy: Clan Respect", trophyClanRespect],
+  ["Trophy: Diablerie", trophyOf("Trophy: Diablerie", {
+    statics: () => ({ noBloodHunt: true, conditional: [{ stealth: 2, actionKinds: ["diablerize"] }] }),
+  })],
+  ["Trophy: Discipline", trophyDiscipline],
+  ["Trophy: Domain", trophyDomain],
+  ["Trophy: Hunting Ground", (base) => ({ ...base, trophy: { tags: ["trophy", "Trophy: Hunting Ground", "huntingGround"], statics: () => ({}) } })],
+  ["Trophy: Library", trophyOf("Trophy: Library", { statics: () => ({ handSize: 2 }), allowed: atMost("Trophy: Library", 2) })],
+  ["Trophy: No Questions", trophyNoQuestions],
+  ["Trophy: Progeny", trophyProgeny],
+  ["Trophy: Retainers", trophyOf("Trophy: Retainers", {})],
+  ["Trophy: Revered", trophyOf("Trophy: Revered", { statics: () => ({ bleed: 2 }), allowed: atMost("Trophy: Revered", 1) })],
+  ["Trophy: Safe Passage", trophyOf("Trophy: Safe Passage", { statics: () => ({ untargetableByOthersWhileReady: true }) })],
+  ["Trophy: Wealth", trophyOf("Trophy: Wealth", {
+    statics: () => ({ startsWithCounters: 5, burnWhenCountersEmpty: true }),
+    costSource: { pays: ["blood", "pool"], for: "equipment" },
+  })],
+];
+
+/** Infernal Pact: "…and choose a Discipline". */
+const infernalPact = (base: CardHandler): CardHandler => ({
+  ...base,
+  onEnterPlay(entry, owner, ops) {
+    ops.raiseChoice({ seat: entry.controller ?? owner.seat, cardName: "Infernal Pact", cardId: entry.card.id, key: "pact" });
+  },
+  choiceOptions(frame) {
+    return TROPHY_DISCIPLINES.map((value) => ({
+      id: `choice:Infernal Pact:${frame.cardId}:pact:${value}`,
+      kind: "answerChoice" as const,
+      label: `Infernal Pact: choose ${value}`,
+      params: { value },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    const entry = trophyEntry(ops.state, frame.cardId);
+    if (entry) entry.statics = { ...entry.statics, playsSuperior: [choice.params["value"]!] };
+  },
+});
+
+/** "During this vampire's minion phase, their controller can unlock a ready
+ *  Anarch they control." */
+const infamousInsurgent = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (!bearer || !isReady(bearer) || entry.usedThisPhase) return [];
+    if (ctx.window !== "turn.minion" || ctx.seat !== bearer.controller || ctx.turnSeat !== bearer.controller) return [];
+    return getSeat(ctx.state, bearer.controller).minions
+      .filter((m) => m.locked && isReady(m) && m.sect === "anarch")
+      .map((m) => ({
+        id: `ability:Infamous Insurgent:${entry.card.id}:${m.id}`,
+        kind: "useAbility" as const,
+        label: `Infamous Insurgent: unlock ${m.name}`,
+        source: entry.card.id,
+        params: { target: m.id },
+      }));
+  },
+  useAbility(entry, _owner, choice, ops) {
+    entry.usedThisPhase = true;
+    ops.emit({ type: "MinionUnlocked", minion: choice.params["target"]! });
+  },
+});
+
+/** "The number of votes the vampire has" — ballots add none [RTR 19970630]. */
+const votesHeld = (m: MinionState): number =>
+  (m.title === null ? 0 : TITLE_VOTES[m.title]) + m.attached.reduce((n, p) => n + (p.statics.votes ?? 0), 0);
+
+const islandOfYiaros = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const cf = ctx.combat;
+    const controller = entry.controller ?? owner.seat;
+    if (ctx.window !== "combat.beforeResolution" || !cf || entry.locked || ctx.seat !== controller) return [];
+    return [cf.acting, cf.opposing].flatMap((id) => {
+      const m = findMinion(ctx.state, id);
+      if (!m || m.controller !== controller || m.kind !== "vampire" || votesHeld(m) < 1) return [];
+      return [{
+        id: `ability:Island of Yiaros:${entry.card.id}:${m.id}`,
+        kind: "useAbility" as const,
+        label: `Island of Yiaros: ${m.name} gets +${votesHeld(m)} strength for this strike`,
+        source: entry.card.id,
+        params: { target: m.id },
+      }];
+    });
+  },
+  useAbility(entry, _owner, choice, ops) {
+    const m = findMinion(ops.state, choice.params["target"]!);
+    const cf = ops.state.frames.find((f) => f.kind === "combat");
+    if (!m || cf?.kind !== "combat") return;
+    ops.lockPermanent(entry.card.id);
+    const side = cf.acting === m.id ? "acting" : "opposing";
+    if (cf.strikeRound === "normal") {
+      cf.strengthBonusInitial ??= { acting: 0, opposing: 0 };
+      cf.strengthBonusInitial[side] += votesHeld(m);
+    } else {
+      ops.addRoundStrengthTo(m.id, votesHeld(m));
+    }
+  },
+});
+
+/** "Out-of-turn. Only usable after you move a Giovanni from your
+ *  uncontrolled region to your ready region during your influence phase"
+ *  [PIB 20150524]: counts against your next master phase. */
+const proxyKissed = (base: CardHandler): CardHandler => ({
+  ...base,
+  isOutOfTurnMaster: true,
+  options(card, ctx) {
+    const tf = ctx.state.frames[0];
+    if (ctx.window !== "turn.influence" || ctx.seat !== ctx.turnSeat || tf?.kind !== "turn") return [];
+    const seat = getSeat(ctx.state, ctx.seat);
+    if (seat.outOfTurnMasterUsed) return [];
+    return seat.minions
+      .filter((m) => m.clan === "Giovanni" && isReady(m) && m.influencedTurn === tf.turnNumber)
+      .map((m) => ({
+        id: `play:Proxy Kissed:-:${m.id}:${card.id}`,
+        kind: "playCard" as const,
+        label: `Proxy Kissed → ${m.name}`,
+        card: card.id,
+        name: "Proxy Kissed",
+        minion: null,
+        mode: null,
+        params: { target: m.id },
+      }));
+  },
+  onEnterPlay(entry, _owner, ops) {
+    const host = ops.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry));
+    if (host) ops.emit({ type: "BloodGained", minion: host.id, amount: 1 });
+  },
+});
+
+/** "…on a non-infernal mortal ally you control, or burn 2 pool to put this
+ *  card on a non-infernal minion you control". */
+const trueFaith = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    const pool = getSeat(ctx.state, ctx.seat).pool;
+    return base.options(card, ctx).flatMap((o): LegalOption[] => {
+      if (o.kind !== "playCard") return [o];
+      const m = findMinion(ctx.state, o.params["target"] ?? "");
+      if (!m || isInfernal(m)) return [];
+      if (m.kind === "ally" && minionHasTag(m, "mortal")) return [o];
+      // The card's own pool and the extra 2, without ousting yourself.
+      return pool > 3 ? [{ ...o, label: `${o.label} (burn 2 pool)` }] : [];
+    });
+  },
+  resolve(play, ops) {
+    const m = findMinion(ops.state, play.params["target"] ?? "");
+    if (m && !(m.kind === "ally" && minionHasTag(m, "mortal"))) {
+      ops.emit({ type: "PoolBurned", seat: play.seat, amount: 2 });
+    }
+    base.resolve(play, ops);
+  },
+});
+
+const transcendentLaibon = (base: CardHandler): CardHandler => ({
+  ...base,
+  onControllerUnlock(entry, owner, ops) {
+    base.onControllerUnlock?.(entry, owner, ops);
+    if (owner.minion) ops.emit({ type: "BloodGained", minion: owner.minion, amount: 1 });
+  },
+});
+
+const MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
+  ["Infernal Pact", infernalPact],
+  ["Infamous Insurgent", infamousInsurgent],
+  ["Island of Yiaros", islandOfYiaros],
+  ["Proxy Kissed", proxyKissed],
+  ["True Faith", trueFaith],
+  ["Transcendent Laibon", transcendentLaibon],
+];
+
+/** A crypt name without its group / advancement suffix. */
+const vampireName = (name: string) => name.replace(/\s*\((?:g\s*\d+(?:\s+adv)?|adv)\)\s*$/i, "").trim();
+
+const seatEntry = (state: GameState, cardId: string): PermanentInPlay | undefined =>
+  state.seats.flatMap((s) => s.permanents).find((p) => p.card.id === cardId);
+
+const masterPlay = (card: { id: string }, name: string, params: Record<string, string>, label: string) => ({
+  id: `play:${name}:-:${Object.values(params).join(":")}:${card.id}`,
+  kind: "playCard" as const,
+  label: `${name} → ${label}`,
+  card: card.id,
+  name,
+  minion: null,
+  mode: null,
+  params,
+});
+
+/** "Name a Methuselah who controls a vampire who is also in your
+ *  uncontrolled region" [RTR 19980928]. */
+const betrayer = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    const generic = base.options(card, ctx);
+    if (generic.length === 0) return [];
+    const mine = new Set(getSeat(ctx.state, ctx.seat).uncontrolled.map((u) => vampireName(u.card.name)));
+    return ctx.state.seats.filter((s) => !s.ousted && s.id !== ctx.seat).flatMap((s) =>
+      [...new Set(s.minions.filter((m) => m.kind === "vampire").map((m) => vampireName(m.name)))]
+        .filter((n) => mine.has(n))
+        .map((n) => masterPlay(card, "Betrayer", { target: s.id, vampire: n }, `${s.id} (${n})`)));
+  },
+  resolve(play, ops) {
+    base.resolve(play, ops);
+    const entry = seatEntry(ops.state, play.card.id);
+    // Written on the card face down: only its controller reads the name.
+    if (entry) entry.chosenCard = play.params["vampire"]!;
+  },
+  onAnyUnlock(entry, owner, unlockingSeat, ops) {
+    const name = entry.chosenCard;
+    if (!name) return;
+    const copies = ops.state.seats.flatMap((s) => s.minions).filter((m) => m.kind === "vampire" && vampireName(m.name) === name);
+    // "If the vampire chosen is burned, so is Betrayer"; while contested it
+    // is nullified [RTR 19941109].
+    if (copies.length === 0) {
+      ops.burnPermanent(entry.card.id);
+      return;
+    }
+    if (copies.length > 1 || copies[0]!.controller !== unlockingSeat) return;
+    if (unlockingSeat === (entry.controller ?? owner.seat)) return;
+    ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount: 1 });
+    ops.raiseChoice({ seat: unlockingSeat, cardName: "Betrayer", cardId: entry.card.id, key: "guess", optional: true });
+  },
+  choiceOptions(frame, state) {
+    if (getSeat(state, frame.seat).pool < 2) return [];
+    return [...new Set(getSeat(state, frame.seat).minions.filter((m) => m.kind === "vampire").map((m) => vampireName(m.name)))]
+      .map((n) => ({
+        id: `choice:Betrayer:${frame.cardId}:guess:${n}`,
+        kind: "answerChoice" as const,
+        label: `Betrayer: burn 1 pool to guess ${n}`,
+        params: { guess: n },
+      }));
+  },
+  applyChoice(frame, choice, ops) {
+    ops.emit({ type: "PoolBurned", seat: frame.seat, amount: 1 });
+    const entry = seatEntry(ops.state, frame.cardId);
+    if (entry?.chosenCard === choice.params["guess"]) ops.burnPermanent(frame.cardId);
+  },
+});
+
+/** "Put this card on an Ahrimane you control with any cards requiring
+ *  Spiritus from your hand (before replacing), face down". */
+const blessingOfTheBeast = (base: CardHandler): CardHandler => ({
+  ...base,
+  storePlay: { bearerOnly: true, burnWhenEmpty: true },
+  onEnterPlay(entry, owner, ops) {
+    ops.raiseChoice({ seat: entry.controller ?? owner.seat, cardName: "Blessing of the Beast", cardId: entry.card.id, key: "bless" });
+  },
+  choiceOptions(frame, state) {
+    // A card with a Spiritus mode is a "card requiring Spiritus".
+    const cards = getSeat(state, frame.seat).hand.filter((c) =>
+      c.id !== frame.cardId &&
+      cardSpecs.find((s) => s.name === c.name)?.modes.some((m) => JSON.stringify(m.discipline).includes('"spi"')));
+    return [
+      ...cards.map((c) => ({
+        id: `choice:Blessing of the Beast:${frame.cardId}:bless:${c.id}`,
+        kind: "answerChoice" as const,
+        label: `Put ${c.name} on Blessing of the Beast`,
+        params: { card: c.id },
+      })),
+      { id: `choice:Blessing of the Beast:${frame.cardId}:bless:done`, kind: "answerChoice" as const, label: "No more cards", params: { card: "done" } },
+    ];
+  },
+  applyChoice(frame, choice, ops) {
+    const card = choice.params["card"]!;
+    if (card !== "done") {
+      ops.storeCard({ holder: frame.cardId, from: "hand", cardId: card, faceUp: false });
+      ops.drawCards(frame.seat, 1);
+      ops.raiseChoice({ seat: frame.seat, cardName: "Blessing of the Beast", cardId: frame.cardId, key: "bless" });
+      return;
+    }
+    const entry = ops.state.seats.flatMap((s) => s.minions.flatMap((x) => x.attached)).find((p) => p.card.id === frame.cardId);
+    if (entry && (entry.stored ?? []).length === 0) ops.burnPermanent(frame.cardId);
+  },
+});
+
+/** Choir: "[mel] Put this card in play. Burn this card during your influence
+ *  phase. [MEL] Ⓓ Your prey burns 2 pool for each copy of this card you
+ *  control (not counting this one). Burn all those copies." */
+const choir = (base: CardHandler): CardHandler => {
+  const copies = (state: GameState, seat: SeatId) => getSeat(state, seat).permanents.filter((p) => p.card.name === "Choir");
+  return {
+    ...base,
+    options(card, ctx) {
+      return base.options(card, ctx).filter((o) => o.kind !== "playCard" || o.mode !== "superior" || copies(ctx.state, ctx.seat).length > 0);
+    },
+    resolve(play, ops) {
+      if (play.mode !== "superior") {
+        base.resolve(play, ops);
+        return;
+      }
+      // "Ⓓ Your prey burns 2 pool …": aimed at the prey, who alone may block.
+      ops.announceCardAction(play, { actionKind: "cardEffect", inherentStealth: 1, targetSeat: preyOf(ops.state, play.seat) });
+    },
+    resolveCardAction(af, ops) {
+      if (af.card?.mode !== "superior") {
+        base.resolveCardAction?.(af, ops);
+        return;
+      }
+      const sung = copies(ops.state, af.actingSeat).filter((p) => p.card.id !== af.card!.instance.id);
+      const prey = preyOf(ops.state, af.actingSeat);
+      if (sung.length > 0) ops.emit({ type: "PoolBurned", seat: prey, amount: 2 * sung.length });
+      for (const p of sung) ops.burnPermanent(p.card.id);
+    },
+    onInfluencePhaseEnd(entry, owner, turnSeat, ops) {
+      const tf = ops.state.frames[0];
+      if ((entry.controller ?? owner.seat) !== turnSeat || (tf?.kind === "turn" && tf.noChoirBurn)) return;
+      ops.burnPermanent(entry.card.id);
+    },
+  };
+};
+
+/** "Out-of-turn. Only usable during your influence phase. Not usable if you
+ *  played a Hanging Fermata during your last turn." */
+const hangingFermata = (base: CardHandler): CardHandler => ({
+  ...base,
+  isOutOfTurnMaster: true,
+  options(card, ctx) {
+    if (ctx.window !== "turn.influence" || ctx.seat !== ctx.turnSeat) return [];
+    const seat = getSeat(ctx.state, ctx.seat);
+    const tf = ctx.state.frames[0];
+    if (seat.outOfTurnMasterUsed || tf?.kind !== "turn" || tf.noChoirBurn) return [];
+    if (seat.fermataTurn !== undefined && seat.fermataTurn === seat.lastTurnEnded) return [];
+    return [masterPlay(card, "Hanging Fermata", {}, "keep your Choirs")];
+  },
+  resolve(play, ops) {
+    const tf = ops.state.frames[0];
+    if (tf?.kind !== "turn") return;
+    tf.noChoirBurn = true;
+    getSeat(ops.state, play.seat).fermataTurn = tf.turnNumber;
+  },
+});
+
+/** Rock-Paper-Scissors: simultaneous hidden throws are a fair draw of
+ *  win / tie / loss from the game's own generator. */
+const throwHands = (ops: EngineOps): "win" | "tie" | "loss" => (["tie", "win", "loss"] as const)[ops.randomIndex(3)]!;
+
+const versus = (name: string, resolve: (seat: SeatId, other: SeatId, ops: EngineOps) => void) =>
+  (base: CardHandler): CardHandler => ({
+    ...base,
+    options(card, ctx) {
+      // A master with no generic effect: the phase and the price are asked here.
+      if (ctx.window !== "turn.master" || getSeat(ctx.state, ctx.seat).pool <= (base.poolCost ?? 0)) return [];
+      return ctx.state.seats.filter((s) => !s.ousted && s.id !== ctx.seat)
+        .map((s) => masterPlay(card, name, { target: s.id }, s.id));
+    },
+    resolve(play, ops) {
+      resolve(play.seat, play.params["target"]!, ops);
+    },
+  });
+
+const malkavianGame = versus("Malkavian Game", (seat, other, ops) => {
+  // "Each time you tie, play again, but for 1 additional pool."
+  let stake = 2;
+  let result = throwHands(ops);
+  while (result === "tie") {
+    stake += 1;
+    result = throwHands(ops);
+  }
+  const [winner, loser] = result === "win" ? [seat, other] : [other, seat];
+  const amount = Math.min(stake, getSeat(ops.state, loser).pool);
+  ops.emit({ type: "PoolBurned", seat: loser, amount });
+  ops.emit({ type: "PoolGained", seat: winner, amount });
+});
+
+const crackingTheWall = versus("Cracking the Wall", (seat, other, ops) => {
+  const result = throwHands(ops);
+  const dump = (who: SeatId, count: number) => {
+    const picked: string[] = [];
+    const pool = getSeat(ops.state, who).hand.map((c) => c.id);
+    for (let i = 0; i < count && pool.length > 0; i++) picked.push(...pool.splice(ops.randomIndex(pool.length), 1));
+    for (const id of picked) ops.discardFromHand(who, id, true);
+  };
+  if (result === "tie") {
+    dump(seat, 1);
+    dump(other, 1);
+  } else {
+    const loser = result === "win" ? other : seat;
+    dump(loser, getSeat(ops.state, loser).hand.length);
+  }
+});
+
+/** "When any other Methuselah is ousted, the current turn ends … The
+ *  predator of the ousted Methuselah takes the next turn." */
+const lastStand = (base: CardHandler): CardHandler => ({
+  ...base,
+  onSeatOusted(entry, owner, oustedSeat, ops) {
+    if ((entry.controller ?? owner.seat) === oustedSeat) return;
+    ops.setNextTurn(predatorOf(ops.state, oustedSeat));
+    ops.skipTurn();
+    ops.burnPermanent(entry.card.id);
+  },
+});
+
+/** "Only usable when a ready titled vampire controlled by another Methuselah
+ *  is burned or sent to torpor." Votes include card bonuses, never ballots
+ *  [ANK 20211009]. */
+const leadershipVacuum = (base: CardHandler): CardHandler => ({
+  ...base,
+  isOutOfTurnMaster: true,
+  options: () => [],
+  onRivalTitledFall(_card, _seat, fallen, state) {
+    if (state.seats.some((s) => s.permanents.some((p) => p.card.name === "Leadership Vacuum"))) return null;
+    const votes = votesHeld(fallen);
+    return votes > 0 ? { victim: fallen.controller, votes: String(votes) } : null;
+  },
+  choiceOptions(frame, state) {
+    if (!getSeat(state, frame.seat).hand.some((c) => c.id === frame.cardId)) return [];
+    return [{
+      id: `choice:Leadership Vacuum:${frame.cardId}:titledFall:play`,
+      kind: "answerChoice" as const,
+      label: `Play Leadership Vacuum on ${frame.params["victim"]} (${frame.params["votes"]} counters)`,
+      params: {},
+    }];
+  },
+  applyChoice(frame, _choice, ops) {
+    const seat = getSeat(ops.state, frame.seat);
+    const card = seat.hand.find((c) => c.id === frame.cardId);
+    if (!card) return;
+    seat.outOfTurnMasterUsed = true;
+    ops.emit({ type: "CardLeftZone", seat: seat.id, cardId: card.id, name: card.name, zone: "hand" });
+    ops.putPermanentInPlay({ card, seat: seat.id, attachTo: null, statics: {}, tags: [], counters: Number(frame.params["votes"]) });
+    const placed = seatEntry(ops.state, card.id);
+    if (placed) placed.chosenCard = frame.params["victim"]!;
+    ops.drawCards(seat.id, 1);
+  },
+  onAnyUnlock(entry, _owner, unlockingSeat, ops) {
+    if (entry.chosenCard !== unlockingSeat) return;
+    const replaced = getSeat(ops.state, unlockingSeat).minions.some((m) =>
+      m.kind === "vampire" && isReady(m) && (capacityOf(m) >= 8 || m.title !== null));
+    if (replaced) ops.burnPermanent(entry.card.id);
+    else if ((entry.counters ?? 0) > 0) ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount: entry.counters! });
+  },
+});
+
+/** "Move a vampire from your ash heap to this card, face down. You can use a
+ *  master phase action to add 1 blood … put the vampire in the ready region
+ *  at the end of the master phase." Any minion may burn it all. */
+const pereLachaise = (base: CardHandler): CardHandler => {
+  const name = "Père Lachaise, France";
+  const buried = (entry: PermanentInPlay) => (entry.stored ?? []).find((c) => c.burntVampire);
+  return {
+    ...base,
+    onEnterPlay(entry, owner, ops) {
+      ops.raiseChoice({ seat: entry.controller ?? owner.seat, cardName: name, cardId: entry.card.id, key: "bury", optional: true });
+    },
+    choiceOptions(frame, state) {
+      return (getSeat(state, frame.seat).ashHeap ?? []).filter((c) => c.burntVampire).map((c) => ({
+        id: `choice:${name}:${frame.cardId}:bury:${c.id}`,
+        kind: "answerChoice" as const,
+        label: `Move ${c.name} to ${name}`,
+        params: { card: c.id },
+      }));
+    },
+    applyChoice(frame, choice, ops) {
+      ops.storeCard({ holder: frame.cardId, from: "ashHeap", cardId: choice.params["card"]!, faceUp: false });
+    },
+    abilityOptions(entry, owner, ctx) {
+      const controller = entry.controller ?? owner.seat;
+      const tf = ctx.state.frames[0];
+      if (ctx.window !== "turn.master" || ctx.seat !== controller || ctx.turnSeat !== controller) return [];
+      const card = buried(entry);
+      if (!card || tf?.kind !== "turn" || tf.masterActionsLeft <= 0) return [];
+      if ((entry.counters ?? 0) >= capacityOf(card.burntVampire!)) return [];
+      return [{
+        id: `ability:${name}:${entry.card.id}:feed`,
+        kind: "useAbility" as const,
+        label: `${name}: add 1 blood to ${card.name}`,
+        source: entry.card.id,
+        params: {},
+      }];
+    },
+    useAbility(entry, _owner, _choice, ops) {
+      ops.spendMasterAction();
+      ops.addCounters(entry.card.id, 1);
+    },
+    onMasterPhaseEnd(entry, owner, turnSeat, _played, ops) {
+      const controller = entry.controller ?? owner.seat;
+      const card = buried(entry);
+      if (controller !== turnSeat || !card || (entry.counters ?? 0) < capacityOf(card.burntVampire!)) return;
+      ops.reviveStoredVampire(entry.card.id, controller);
+      ops.burnPermanent(entry.card.id);
+    },
+  };
+};
+
+/** "Search your library for three cards (shuffle afterward) and place them
+ *  face down in your research area … only one Research in a game." */
+const research = (base: CardHandler): CardHandler => {
+  const ask = (seat: SeatId, cardId: string, left: number, ops: EngineOps) =>
+    ops.raiseChoice({ seat, cardName: "Research", cardId, key: "research", params: { left: String(left) } });
+  return {
+    ...base,
+    options(card, ctx) {
+      return getSeat(ctx.state, ctx.seat).researched ? [] : base.options(card, ctx);
+    },
+    onEnterPlay(entry, owner, ops) {
+      const seat = entry.controller ?? owner.seat;
+      getSeat(ops.state, seat).researched = true;
+      ask(seat, entry.card.id, 3, ops);
+    },
+    // Development: "When drawing to replace this card, you may take your
+    // choice of one of the cards from your research area instead."
+    canRedirectDraw(entry, owner, state) {
+      return getSeat(state, owner.seat).replacingCard === "Development" && (entry.stored?.length ?? 0) > 0;
+    },
+    choiceOptions(frame, state) {
+      if (frame.key === "drawFrom") {
+        const entry = getSeat(state, frame.seat).permanents.find((p) => p.card.id === frame.cardId);
+        return [
+          ...(entry?.stored ?? []).map((c) => ({
+            id: `choice:Research:${frame.cardId}:drawFrom:${c.id}`,
+            kind: "answerChoice" as const,
+            label: `Take ${c.name} from your research area`,
+            params: { pick: c.id },
+          })),
+          { id: `choice:Research:${frame.cardId}:drawFrom:library`, kind: "answerChoice" as const,
+            label: "Draw from your library as normal", params: { pick: "library" } },
+        ];
+      }
+      return getSeat(state, frame.seat).library.map((c) => ({
+        id: `choice:Research:${frame.cardId}:research:${c.id}`,
+        kind: "answerChoice" as const,
+        label: `Research: ${c.name}`,
+        params: { card: c.id },
+      }));
+    },
+    applyChoice(frame, choice, ops) {
+      if (frame.key === "drawFrom") {
+        if (choice.params["pick"] === "library") ops.drawFromLibrary(frame.seat);
+        else ops.emit({ type: "StoredCardDrawn", seat: frame.seat, holder: frame.cardId, cardId: choice.params["pick"]! });
+        return;
+      }
+      ops.storeCard({ holder: frame.cardId, from: "library", cardId: choice.params["card"]!, faceUp: false });
+      const left = Number(frame.params["left"]) - 1;
+      if (left > 0 && getSeat(ops.state, frame.seat).library.length > 0) ask(frame.seat, frame.cardId, left, ops);
+      else ops.shuffleLibrary(frame.seat);
+    },
+  };
+};
+
+const ruinsOfCharizel = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const controller = entry.controller ?? owner.seat;
+    const af = ctx.action;
+    if (ctx.window !== "action.effects" || ctx.seat !== controller || !af) return [];
+    if (af.actionKind !== "bleed" || af.target !== controller) return [];
+    const most = Math.min(entry.counters ?? 0, currentBleed(ctx.state, af));
+    return Array.from({ length: most }, (_, i) => ({
+      id: `ability:Ruins of Charizel:${entry.card.id}:${i + 1}`,
+      kind: "useAbility" as const,
+      label: `Ruins of Charizel: burn ${i + 1} to reduce the bleed by ${i + 1}`,
+      source: entry.card.id,
+      params: { x: String(i + 1) },
+    }));
+  },
+  useAbility(entry, _owner, choice, ops) {
+    const af = ops.action();
+    if (!af) return;
+    const x = Number(choice.params["x"]);
+    ops.removeCounters(entry.card.id, x);
+    ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: -x, source: entry.card.name, limited: false });
+  },
+  onDiscardPhase(entry, owner, turnSeat, ops) {
+    if (turnSeat !== predatorOf(ops.state, entry.controller ?? owner.seat)) return;
+    if ((entry.counters ?? 0) > 0) ops.removeCounters(entry.card.id, entry.counters!);
+  },
+});
+
+const isReactionName = (name: string) => /reaction/i.test(cardSpecs.find((x) => x.name === name)?.cardType ?? "");
+
+/** The card leaves the hand for good, replaced as any played card is. */
+const spendOutOfTurn = (ops: EngineOps, seat: SeatId, cardId: string) => {
+  getSeat(ops.state, seat).outOfTurnMasterUsed = true;
+  ops.discardFromHand(seat, cardId, true);
+};
+
+const inHand = (state: GameState, frame: { seat: SeatId; cardId: string }) =>
+  getSeat(state, frame.seat).hand.some((c) => c.id === frame.cardId);
+
+/** "Control of that vampire does not change, and that vampire gains 1
+ *  blood." Not usable when a loan merely expires [LSJ 20040518]. */
+const diamondThunderbolt = (base: CardHandler): CardHandler => ({
+  ...base,
+  isOutOfTurnMaster: true,
+  options: () => [],
+  onHandTrigger(_card, seat, ev, state) {
+    if (ev.type === "ControlChanged" && ev.target === "minion") {
+      const m = findMinion(state, ev.id);
+      return ev.from === seat && m?.kind === "vampire" ? { what: "control", minion: ev.id, to: ev.to } : null;
+    }
+    if (ev.type === "CombatBegan") {
+      const mine = [ev.acting, ev.opposing].map((id) => findMinion(state, id))
+        .find((m) => m?.kind === "vampire" && m.controller === seat);
+      return mine ? { what: "combat", minion: mine.id } : null;
+    }
+    return null;
+  },
+  choiceOptions(frame, state) {
+    if (!inHand(state, frame)) return [];
+    return [{
+      id: `choice:The Diamond Thunderbolt:${frame.cardId}:hand:play`,
+      kind: "answerChoice" as const,
+      label: frame.params["what"] === "control" ? "The Diamond Thunderbolt: keep control, gain 1 blood" : "The Diamond Thunderbolt: gain 1 blood",
+      params: {},
+    }];
+  },
+  applyChoice(frame, _choice, ops) {
+    if (!inHand(ops.state, frame)) return;
+    const id = frame.params["minion"]!;
+    if (frame.params["what"] === "control") ops.restoreControl(id, frame.seat);
+    spendOutOfTurn(ops, frame.seat, frame.cardId);
+    if (findMinion(ops.state, id)) ops.emit({ type: "BloodGained", minion: id, amount: 1 });
+  },
+});
+
+/** Each other Methuselah secretly holds 1 to 4 counters: drawn when the
+ *  guess is made, which is the same to everyone at the table. */
+const malkavianPrank = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    if (ctx.window !== "turn.master" || getSeat(ctx.state, ctx.seat).pool <= (base.poolCost ?? 0)) return [];
+    return [masterPlay(card, "Malkavian Prank", {}, "guess the counters")];
+  },
+  resolve(play, ops) {
+    for (const s of ops.state.seats.filter((x) => !x.ousted && x.id !== play.seat).reverse()) {
+      ops.raiseChoice({ seat: play.seat, cardName: "Malkavian Prank", cardId: play.card.id, key: "guess", params: { seat: s.id } });
+    }
+  },
+  choiceOptions(frame) {
+    return [1, 2, 3, 4].map((n) => ({
+      id: `choice:Malkavian Prank:${frame.cardId}:guess:${frame.params["seat"]}:${n}`,
+      kind: "answerChoice" as const,
+      label: `Malkavian Prank: ${frame.params["seat"]} holds ${n}`,
+      params: { guess: String(n) },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    const target = frame.params["seat"]!;
+    const held = 1 + ops.randomIndex(4);
+    if (Number(choice.params["guess"]) === held) {
+      const taken = Math.min(held, getSeat(ops.state, target).pool);
+      ops.emit({ type: "PoolBurned", seat: target, amount: taken });
+      ops.emit({ type: "PoolGained", seat: frame.seat, amount: taken });
+    } else {
+      ops.emit({ type: "PoolGained", seat: target, amount: held });
+    }
+  },
+});
+
+/** "Lock this location to reduce the cost of a card you play by 1 pool". */
+const powerbaseTshwane = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const controller = entry.controller ?? owner.seat;
+    if (entry.locked || ctx.seat !== controller) return [];
+    const priced = (name: string) => (ctx.registry?.[name]?.poolCost ?? 0) > 0;
+    const af = ctx.action;
+    const tf = ctx.state.frames[0];
+    let open = false;
+    if (ctx.window === "action.announce" && af?.card && findMinion(ctx.state, af.acting)?.controller === controller) {
+      open = priced(af.card.instance.name) && !af.playCostMods.some((x) => x.amount === -1 && x.pays === "pool" && x.once);
+    } else if (ctx.window === "turn.master" && tf?.kind === "turn" && tf.seat === controller) {
+      open = getSeat(ctx.state, controller).hand.some((c) => priced(c.name));
+    }
+    return open ? [{
+      id: `ability:Powerbase: Tshwane:${entry.card.id}:discount`,
+      kind: "useAbility" as const,
+      label: "Powerbase: Tshwane: lock to reduce the cost of a card by 1 pool",
+      source: entry.card.id,
+      params: {},
+    }] : [];
+  },
+  useAbility(entry, owner, _choice, ops) {
+    const mod = { amount: -1, pays: "pool" as const, once: true };
+    ops.lockPermanent(entry.card.id);
+    const tf = ops.state.frames[0];
+    if (ops.action()) ops.addPlayCostMod(mod);
+    else if (tf?.kind === "turn") ops.addSeatPlayCostMod(entry.controller ?? owner.seat, { ...mod, untilTurn: tf.turnNumber });
+  },
+});
+
+/** "Put this card in play under the control of another Methuselah during
+ *  his or her unlock phase and move a reaction card from his or her ash
+ *  heap to this card." */
+const regarhagansHold = (base: CardHandler): CardHandler => {
+  const name = "Regarhagan's Hold";
+  return {
+    ...base,
+    isOutOfTurnMaster: true,
+    options: () => [],
+    onRivalUnlock(_card, seat, unlocking, state) {
+      if (getSeat(state, seat).pool <= (base.poolCost ?? 0)) return null;
+      const victim = getSeat(state, unlocking);
+      if (victim.ousted || victim.permanents.some((p) => p.card.name === name)) return null;
+      return (victim.ashHeap ?? []).some((c) => isReactionName(c.name)) ? { victim: unlocking } : null;
+    },
+    choiceOptions(frame, state) {
+      if (!inHand(state, frame)) return [];
+      return (getSeat(state, frame.params["victim"]!).ashHeap ?? []).filter((c) => isReactionName(c.name)).map((c) => ({
+        id: `choice:${name}:${frame.cardId}:hand:${c.id}`,
+        kind: "answerChoice" as const,
+        label: `${name}: hold ${c.name} on ${frame.params["victim"]}`,
+        params: { card: c.id },
+      }));
+    },
+    applyChoice(frame, choice, ops) {
+      const victim = frame.params["victim"]!;
+      const seat = getSeat(ops.state, frame.seat);
+      const card = seat.hand.find((c) => c.id === frame.cardId);
+      const chosen = (getSeat(ops.state, victim).ashHeap ?? []).find((c) => c.id === choice.params["card"]);
+      if (!card || !chosen) return;
+      seat.outOfTurnMasterUsed = true;
+      ops.emit({ type: "PoolBurned", seat: frame.seat, amount: base.poolCost ?? 0 });
+      ops.emit({ type: "CardLeftZone", seat: frame.seat, cardId: card.id, name: card.name, zone: "hand" });
+      ops.putPermanentInPlay({ card, seat: victim, attachTo: null, statics: {}, tags: [], counters: 0 });
+      const entry = seatEntry(ops.state, card.id);
+      if (entry) entry.statics = { ...entry.statics, playCostMod: { amount: 1, pays: "blood", cardName: chosen.name, controllerOnly: true } };
+      ops.storeCard({ holder: card.id, from: "ashHeap", cardId: chosen.id, faceUp: true, fromSeat: victim });
+      ops.drawCards(frame.seat, 1);
+    },
+    abilityOptions(entry, owner, ctx) {
+      const controller = entry.controller ?? owner.seat;
+      const tf = ctx.state.frames[0];
+      if (ctx.window !== "turn.master" || ctx.seat !== controller || tf?.kind !== "turn" || tf.seat !== controller) return [];
+      if (tf.masterActionsLeft <= 0 || getSeat(ctx.state, controller).pool <= 1) return [];
+      return [{
+        id: `ability:${name}:${entry.card.id}:pool`,
+        kind: "useAbility" as const,
+        label: `${name}: move 1 pool to this card`,
+        source: entry.card.id,
+        params: {},
+      }];
+    },
+    useAbility(entry, owner, _choice, ops) {
+      ops.spendMasterAction();
+      ops.emit({ type: "PoolBurned", seat: entry.controller ?? owner.seat, amount: 1 });
+      ops.addCounters(entry.card.id, 1);
+      if ((seatEntry(ops.state, entry.card.id)?.counters ?? 0) >= 2) ops.burnPermanent(entry.card.id);
+    },
+  };
+};
+
+/** "Play when a vampire diablerizes a vampire of more than twice his or her
+ *  capacity (before the blood hunt referendum, if any)." */
+const subduedByTheBlood = (base: CardHandler): CardHandler => {
+  const owning = (state: GameState, victim: string) =>
+    state.seats.find((s) => (s.ashHeap ?? []).some((c) => c.id === victim && c.burntVampire));
+  return {
+    ...base,
+    isOutOfTurnMaster: true,
+    isTrifle: true,
+    options: () => [],
+    onDiablerieWindow(_card, _seat, info, state) {
+      if (info.victimCap <= 2 * info.diablerCap || !owning(state, info.victim)) return null;
+      return { diablerist: info.diablerist, victim: info.victim };
+    },
+    choiceOptions(frame, state) {
+      if (!inHand(state, frame) || !owning(state, frame.params["victim"]!) || !findMinion(state, frame.params["diablerist"]!)) return [];
+      return [{
+        id: `choice:Subdued by the Blood:${frame.cardId}:hand:play`,
+        kind: "answerChoice" as const,
+        label: "Subdued by the Blood: return the victim, remove the diablerist from the game",
+        params: {},
+      }];
+    },
+    applyChoice(frame, _choice, ops) {
+      const diablerist = findMinion(ops.state, frame.params["diablerist"]!);
+      const home = owning(ops.state, frame.params["victim"]!);
+      const dead = home?.ashHeap?.find((c) => c.id === frame.params["victim"]);
+      if (!diablerist || !home || !dead?.burntVampire || !inHand(ops.state, frame)) return;
+      const blood = Math.min(diablerist.blood, capacityOf(dead.burntVampire));
+      spendOutOfTurn(ops, frame.seat, frame.cardId);
+      getSeat(ops.state, frame.seat).trifleNextMaster = true;
+      ops.emit({ type: "AshVampireSummoned", seat: home.id, cardId: dead.id });
+      ops.emit({ type: "VampireEnteredPlay", seat: home.id, minion: dead.id, blood });
+      ops.removeMinionFromGame(diablerist.id);
+      // The hunted vampire is gone: no blood hunt remains to call.
+      for (let i = ops.state.frames.length - 1; i >= 0; i--) {
+        const f = ops.state.frames[i]!;
+        if (f.kind === "referendum" && f.variant === "bloodHunt" && f.bloodHuntTarget === diablerist.id) ops.state.frames.splice(i, 1);
+        else if (f.kind === "diablerieSuccess" && f.diablerist === diablerist.id) f.noBloodHunt = true;
+      }
+    },
+  };
+};
+
+/** "Choose a location controlled by another Methuselah. This card contests
+ *  the chosen location as if it were the same card." */
+const politicalSeizure = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    if (ctx.window !== "turn.master" || getSeat(ctx.state, ctx.seat).pool <= (base.poolCost ?? 0)) return [];
+    if (base.options(card, ctx).length === 0) return [];
+    return ctx.state.seats.filter((s) => !s.ousted && s.id !== ctx.seat).flatMap((s) =>
+      s.permanents.filter((p) => p.tags.includes("location") && (p.controller ?? s.id) !== ctx.seat)
+        .map((p) => masterPlay(card, "Political Seizure", { target: p.card.id }, `${p.card.name} (${s.id})`)));
+  },
+  resolve(play, ops) {
+    base.resolve(play, ops);
+    const entry = seatEntry(ops.state, play.card.id);
+    if (entry) entry.chosenCard = play.params["target"]!;
+  },
+});
+
+/** "Only usable when an ally would be burned in combat. Combat ends. Put this
+ *  card on that ally; that ally is not burned. Put 1 life on the ally from the
+ *  blood bank if he or she has no life. Lock the ally. This ally does not
+ *  unlock as normal. If he or she enters combat, he or she is burned. Burn
+ *  this card during his or her next unlock phase." */
+const leftForDead = (base: CardHandler): CardHandler => ({
+  ...base,
+  isOutOfTurnMaster: true,
+  options(card, ctx) {
+    if (ctx.window !== "minion.wouldBurn") return [];
+    const frame = ctx.state.frames.find((f) => f.kind === "minionBurn");
+    if (frame?.kind !== "minionBurn" || !frame.gateOnly) return [];
+    const ally = findMinion(ctx.state, frame.minion);
+    return ally?.kind === "ally" ? [masterPlay(card, "Left for Dead", { save: ally.id }, ally.name)] : [];
+  },
+  resolve(play, ops) {
+    const ally = play.params["save"]!;
+    ops.gateAlly(play, ally, 1);
+    delete findMinion(ops.state, ally)?.gatedThisTurn;
+    ops.emit({ type: "MinionLocked", minion: ally });
+    ops.putPermanentInPlay({
+      card: play.card, seat: play.seat, attachTo: ally,
+      statics: { bearerDoesNotUnlock: true, burnAtUnlockPhase: true, onCombatEntry: true }, tags: [],
+    });
+  },
+  onCombatBegan(_entry, owner, ops) {
+    if (owner.minion) ops.burnMinion(owner.minion);
+  },
+});
+
+/** "Choose a minion who successfully bled you for more than 1 pool since your
+ *  last turn. The chosen minion takes 3 unpreventable damage." */
+const retribution = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    if (ctx.window !== "turn.master") return [];
+    const seat = getSeat(ctx.state, ctx.seat);
+    if (seat.pool <= 0) return [];
+    const since = seat.lastTurnEnded ?? 0;
+    const bleeders = new Set((seat.bledBy ?? []).filter((b) => b.amount > 1 && b.turn > since).map((b) => b.minion));
+    return [...bleeders].flatMap((id) => {
+      const m = findMinion(ctx.state, id);
+      return m ? [masterPlay(card, "Retribution", { target: id }, m.name)] : [];
+    });
+  },
+  resolve(play, ops) {
+    ops.applyEnvironmentalDamage(play.params["target"]!, 3, false);
+  },
+});
+
+/** Tranquility Shield and its kin: may a frenzy card be used on this combatant? */
+function frenzyShielded(ctx: PlayContext, side: "acting" | "opposing"): boolean {
+  const cf = ctx.combat;
+  if (!cf) return true;
+  if (cf.frenzyImmune[side]) return true;
+  const on = findMinion(ctx.state, side === "acting" ? cf.acting : cf.opposing);
+  return !!on && (on.attached.some((p) => p.statics.frenzyImmune) ||
+    on.attached.some((p) => p.statics.frenzyImmuneMinCapacity !== undefined && on.kind === "vampire" &&
+      capacityOf(on) >= p.statics.frenzyImmuneMinCapacity));
+}
+
+/** The vampires in this combat a frenzy card may be used on. */
+function frenzyTargets(ctx: PlayContext, pick: (m: MinionState) => boolean = () => true): MinionState[] {
+  const cf = ctx.combat;
+  if (!cf) return [];
+  return (["acting", "opposing"] as const).flatMap((side) => {
+    const m = findMinion(ctx.state, cf[side]);
+    return m && m.kind === "vampire" && isReady(m) && pick(m) && !frenzyShielded(ctx, side) ? [m] : [];
+  });
+}
+
+/** Frenzy: "Only usable before range is chosen. Choose a vampire in combat.
+ *  In this round, that vampire cannot use equipment and cannot use presses
+ *  to end combat. This round has a press, only usable to continue combat."
+ *  [LSJ 20040521, ANK 20200525-1] */
+const frenzyMaster = (base: CardHandler): CardHandler => ({
+  ...base,
+  isFrenzy: true,
+  isOutOfTurnMaster: true,
+  playEffects: () => [{ tag: "combat" }],
+  options(card, ctx) {
+    if (ctx.window !== "combat.beforeRange" || !outOfTurnOpen(ctx)) return [];
+    return frenzyTargets(ctx).map((m) => masterPlay(card, "Frenzy", { target: m.id }, m.name));
+  },
+  resolve(play, ops) {
+    const m = findMinion(ops.state, play.params["target"] ?? "");
+    if (m) ops.frenzyMaster(m.id);
+  },
+});
+
+/** Battle Frenzy: "Choose an Osebo in combat. That Osebo gets an additional
+ *  strike each round this combat that does not count against the limit.
+ *  During the press step each round this combat, that Osebo burns 1 blood."
+ *  The additional strike is mandatory [PIB 20121028]. */
+const battleFrenzy = (base: CardHandler): CardHandler => ({
+  ...base,
+  isFrenzy: true,
+  isOutOfTurnMaster: true,
+  playEffects: () => [{ tag: "combat" }],
+  options(card, ctx) {
+    if ((ctx.window !== "combat.beforeRange" && ctx.window !== "combat.beforeStrikes") ||
+        !outOfTurnOpen(ctx) || ctx.combat?.strikeRound !== "normal") return [];
+    return frenzyTargets(ctx, (m) => m.clan === "Osebo")
+      .map((m) => masterPlay(card, "Battle Frenzy", { target: m.id }, m.name));
+  },
+  resolve(play, ops) {
+    const m = findMinion(ops.state, play.params["target"] ?? "");
+    if (m) ops.battleFrenzy(m.id);
+  },
+});
+
+/** Brujah Frenzy: "Only usable when a ready Brujah controlled by another
+ *  Methuselah takes an action that remains unblocked. The Brujah's action
+ *  is unsuccessful. Choose a ready unlocked minion in play; the minion and
+ *  the Brujah cannot have the same controller. The Brujah enters combat
+ *  with that minion, locking him or her." */
+const brujahFrenzy = (base: CardHandler): CardHandler => ({
+  ...base,
+  isFrenzy: true,
+  isOutOfTurnMaster: true,
+  playEffects: () => [{ tag: "deny" }],
+  options(card, ctx) {
+    const af = ctx.action;
+    if (ctx.window !== "action.effects" || ctx.blockAttempt || !af || af.step !== "C") return [];
+    if (af.actingSeat === ctx.seat || !outOfTurnOpen(ctx)) return [];
+    const brujah = findMinion(ctx.state, af.acting);
+    if (!brujah || brujah.kind !== "vampire" || brujah.clan !== "Brujah" || !isReady(brujah)) return [];
+    if (brujah.attached.some((p) => p.statics.frenzyImmune)) return [];
+    return ctx.state.seats.flatMap((s) => s.minions)
+      .filter((m) => isReady(m) && !m.locked && m.controller !== brujah.controller)
+      .map((m) => masterPlay(card, "Brujah Frenzy", { target: m.id, brujah: brujah.id }, m.name));
+  },
+  resolve(play, ops) {
+    const af = ops.action();
+    const brujah = findMinion(ops.state, play.params["brujah"] ?? "");
+    const other = findMinion(ops.state, play.params["target"] ?? "");
+    if (!af || !brujah || !other || af.acting !== brujah.id || af.step !== "C") return;
+    ops.failAction();
+    ops.emit({ type: "MinionLocked", minion: other.id });
+    ops.queueCombat(brujah.id, other.id);
+  },
+});
+
+/** Rötschreck: "Put this card on a vampire when an opposing minion attempts
+ *  to inflict aggravated damage on him or her, whether the damage would be
+ *  successfully inflicted or not. Combat ends. This vampire is locked and
+ *  sent to torpor. This vampire does not unlock as normal. During this
+ *  vampire's next unlock phase, burn this card." */
+const rotschreck = (base: CardHandler): CardHandler => ({
+  ...base,
+  isFrenzy: true,
+  isOutOfTurnMaster: true,
+  playEffects: () => [{ tag: "combat" }],
+  options(card, ctx) {
+    const cf = ctx.combat;
+    const pd = cf?.pendingDamage[0];
+    if (ctx.window !== "combat.damageResolution" || !cf || !pd || !outOfTurnOpen(ctx)) return [];
+    if (!(pd.aggravated || cf.allDamageAggravated) || pd.source === null) return [];
+    const victim = findMinion(ctx.state, pd.minion);
+    if (!victim || victim.kind !== "vampire" || !isReady(victim) || pd.source === victim.id) return [];
+    if (pd.source !== cf.acting && pd.source !== cf.opposing) return [];
+    const side = victim.id === cf.acting ? "acting" : "opposing";
+    if (frenzyShielded(ctx, side)) return [];
+    return [masterPlay(card, "Rötschreck", { target: victim.id }, victim.name)];
+  },
+  resolve(play, ops) {
+    const m = findMinion(ops.state, play.params["target"] ?? "");
+    if (!m || m.kind !== "vampire") return;
+    ops.putPermanentInPlay({
+      card: play.card,
+      seat: m.controller,
+      attachTo: m.id,
+      statics: { bearerDoesNotUnlock: true },
+      tags: ["Rötschreck"],
+      controller: play.seat,
+    });
+    const cf = [...ops.state.frames].reverse().find((f) => f.kind === "combat");
+    if (cf?.kind === "combat") cf.pendingDamage.length = 0;
+    ops.endCombatFromOutside();
+    ops.emit({ type: "MinionLocked", minion: m.id });
+    ops.sendToTorpor(m.id);
+  },
+  onControllerUnlock(entry, _owner, ops) {
+    ops.burnPermanent(entry.card.id);
+  },
+});
+
+/** Path of Evil Revelations: "During your master phase, you can burn 1 pool
+ *  to unlock all infernal minions you control." */
+const pathOfEvilRevelations = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const own = base.abilityOptions?.(entry, owner, ctx) ?? [];
+    const controller = entry.controller ?? owner.seat;
+    if (ctx.window !== "turn.master" || ctx.seat !== controller || ctx.turnSeat !== controller) return own;
+    const seat = getSeat(ctx.state, controller);
+    // Never into an ousting, and never for nothing.
+    if (seat.pool < 2 || !seat.minions.some((m) => isInfernal(m) && m.locked)) return own;
+    return [...own, {
+      id: `ability:Path of Evil Revelations:${entry.card.id}:unlock`,
+      kind: "useAbility" as const,
+      label: "Path of Evil Revelations: burn 1 pool to unlock all your infernal minions",
+      source: entry.card.id,
+      params: { act: "unlockInfernal" },
+    }];
+  },
+  useAbility(entry, owner, choice, ops) {
+    if (choice.params["act"] !== "unlockInfernal") return base.useAbility?.(entry, owner, choice, ops);
+    const controller = entry.controller ?? owner.seat;
+    ops.emit({ type: "PoolBurned", seat: controller, amount: 1 });
+    for (const m of getSeat(ops.state, controller).minions) {
+      if (isInfernal(m) && m.locked) ops.emit({ type: "MinionUnlocked", minion: m.id });
+    }
+  },
+});
+
+/** Path of the Void: "During this vampire's unlock phase, his or her
+ *  controller must discard a master card or lock this vampire. Burn this
+ *  card if this vampire commits diablerie." */
+const pathOfTheVoid = (base: CardHandler): CardHandler => ({
+  ...base,
+  onControllerUnlock(entry, owner, ops) {
+    base.onControllerUnlock?.(entry, owner, ops);
+    const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    if (!bearer || !isReady(bearer)) return;
+    const seat = entry.controller ?? bearer.controller;
+    if (!getSeat(ops.state, seat).hand.some((c) => ops.isMasterCardName(c.name))) {
+      ops.emit({ type: "MinionLocked", minion: bearer.id });
+      return;
+    }
+    ops.raiseChoice({ seat, cardName: "Path of the Void", cardId: entry.card.id, key: "voidToll", params: { minion: bearer.id } });
+  },
+  choiceOptions(frame, state, registry) {
+    const hand = getSeat(state, frame.seat).hand.filter((c) => registry[c.name]?.isMasterCard === true);
+    return [
+      ...hand.map((c) => ({
+        id: `choice:Path of the Void:${frame.cardId}:voidToll:discard:${c.id}`,
+        kind: "answerChoice" as const,
+        label: `Discard ${c.name}`,
+        params: { card: c.id },
+      })),
+      {
+        id: `choice:Path of the Void:${frame.cardId}:voidToll:lock`,
+        kind: "answerChoice" as const,
+        label: "Lock this vampire",
+        params: { lock: "yes" },
+      },
+    ];
+  },
+  applyChoice(frame, choice, ops) {
+    if (choice.params["lock"] === "yes") {
+      ops.emit({ type: "MinionLocked", minion: frame.params["minion"]! });
+    } else if (choice.params["card"]) {
+      ops.discardFromHand(frame.seat, choice.params["card"], false);
+    }
+  },
+  onDiablerie(entry, owner, info, ops) {
+    if (owner.minion !== null && info.diablerist === owner.minion) ops.burnPermanent(entry.card.id);
+  },
+});
+
+/** The Path of Tears: "Out-of-turn. Path. Only usable after you move a
+ *  Salubri from your uncontrolled region to your ready region during your
+ *  influence phase. Put this card on that Salubri. If you burned 3 or more
+ *  pool for the scarce penalty for this vampire, you gain 3 pool." */
+const pathOfTears = (base: CardHandler): CardHandler => ({
+  ...base,
+  isOutOfTurnMaster: true,
+  options(card, ctx) {
+    const tf = ctx.state.frames[0];
+    if (ctx.window !== "turn.influence" || ctx.seat !== ctx.turnSeat || tf?.kind !== "turn") return [];
+    const seat = getSeat(ctx.state, ctx.seat);
+    if (seat.outOfTurnMasterUsed || seat.pool <= (base.poolCost ?? 0)) return [];
+    const spec = specByName("The Path of Tears");
+    return attachTargets(ctx.state, ctx.seat, spec)
+      .filter((m) => m.influencedTurn === tf.turnNumber)
+      .map((m) => masterPlay(card, "The Path of Tears", { target: m.id }, m.name));
+  },
+  onEnterPlay(entry, owner, ops) {
+    base.onEnterPlay?.(entry, owner, ops);
+    const host = ops.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry));
+    if (host && (host.scarcePaid ?? 0) >= 3) {
+      ops.emit({ type: "PoolGained", seat: entry.controller ?? owner.seat, amount: 3 });
+    }
+  },
+});
+
+/** The Laibon's cards (Aye, Orun, Pallid). */
+const firstOfName = (m: MinionState, name: string) => m.attached.find((p) => p.card.name === name);
+
+const ayeCard = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const out = [...(base.abilityOptions?.(entry, owner, ctx) ?? [])];
+    const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    const af = ctx.action;
+    // "…burn a blood and lock three of his or her Aye to be able to play
+    // reaction cards and attempt to block as if unlocked for the current
+    // action" — a wake, offered once however many Aye the Laibon holds.
+    if (!bearer || bearer.sect !== "laibon" || !af || af.step !== "A" || ctx.window !== "action.effects") return out;
+    if (ctx.seat !== bearer.controller || !isReady(bearer) || !bearer.locked || bearer.awake || bearer.blood < 1) return out;
+    const free = bearer.attached.filter((p) => p.card.name === "Aye" && !p.locked);
+    if (free.length < 3 || free[0] !== entry) return out;
+    out.push({
+      id: `ability:Aye:${entry.card.id}:wake`,
+      kind: "useAbility" as const,
+      label: `Aye: burn 1 blood and lock three Aye — ${bearer.name} acts as if unlocked`,
+      source: entry.card.id,
+      params: { act: "wake" },
+    });
+    return out;
+  },
+  useAbility(entry, owner, choice, ops) {
+    if (choice.params["act"] !== "wake") return base.useAbility?.(entry, owner, choice, ops);
+    const bearer = ops.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry));
+    if (!bearer) return;
+    ops.emit({ type: "BloodBurned", minion: bearer.id, amount: 1 });
+    for (const p of bearer.attached.filter((a) => a.card.name === "Aye" && !a.locked).slice(0, 3)) {
+      ops.emit({ type: "PermanentLocked", cardId: p.card.id });
+    }
+    ops.emit({ type: "MinionWoke", minion: bearer.id });
+  },
+});
+
+/** Orun: "burns one Orun" — one in all, not one per card that prints it. */
+const orunCard = (base: CardHandler): CardHandler => {
+  // Every Orun prints the sentence and the engine hands each of them the SAME
+  // info object, so the object itself records that this trigger has paid.
+  const paid = new WeakSet<object>();
+  const burnOne = (entry: PermanentInPlay, owner: { minion: MinionId | null }, info: object, ops: EngineOps): void => {
+    if (paid.has(info)) return;
+    const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    if (!bearer || firstOfName(bearer, "Orun") !== entry) return;
+    paid.add(info);
+    ops.burnPermanent(entry.card.id);
+  };
+  return {
+    ...base,
+    onBleedSuccess(entry, owner, info, ops) {
+      base.onBleedSuccess?.(entry, owner, info, ops);
+      if (info.amount > 2 && owner.minion === info.actingMinion) burnOne(entry, owner, info, ops);
+    },
+    onActionResolved(entry, owner, info, ops) {
+      base.onActionResolved?.(entry, owner, info, ops);
+      const af = ops.action();
+      const target = af?.targetMinion ? findMinion(ops.state, af.targetMinion) : null;
+      if (info.success && info.acting === owner.minion && af?.directed && target && !minionHasTag(target, "mortal")) {
+        burnOne(entry, owner, info, ops);
+      }
+    },
+  };
+};
+
+/** Pallid: attach to a Laibon, or "when a vampire with no Aye or a zombie is
+ *  acting, play this card … as an out-of-turn master to give a vampire you
+ *  control +1 intercept". */
+const pallidCard = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    const out = [...base.options(card, ctx)];
+    const af = ctx.action;
+    const ba = ctx.blockAttempt;
+    if (ctx.window !== "action.effects" || !af || !ba || !outOfTurnOpen(ctx)) return out;
+    const actor = findMinion(ctx.state, af.acting);
+    const blocker = findMinion(ctx.state, ba.blocker);
+    if (!actor || !blocker || blocker.kind !== "vampire" || blocker.controller !== ctx.seat) return out;
+    const fits = actor.kind === "vampire" ? !actor.attached.some((p) => p.card.name === "Aye")
+      : minionHasTag(actor, "zombie");
+    if (!fits || currentIntercept(ctx.state, af.actionId, blocker.id) >= currentStealth(ctx.state, af.actionId)) return out;
+    out.push({
+      id: playOptionId("Pallid", null, "intercept", blocker.id, card.id),
+      kind: "playCard" as const,
+      label: `Pallid — +1 intercept to ${blocker.name}`,
+      card: card.id,
+      name: "Pallid",
+      minion: null,
+      mode: null,
+      params: { variant: "intercept", target: blocker.id, outOfTurn: "1" },
+    });
+    return out;
+  },
+  resolve(play, ops) {
+    if (play.params["variant"] !== "intercept") return base.resolve(play, ops);
+    const af = ops.action();
+    if (!af || !findMinion(ops.state, play.params["target"] ?? "")) return;
+    ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: play.params["target"]!, delta: 1, source: "Pallid" });
+  },
+});
+
+/** Mundane, the other half: "when a minion with no Orun plays an action card
+ *  requiring a Discipline or Virtue, play this card to your ash heap as an
+ *  out-of-turn master to cancel that card as it is played." */
+const mundaneCard = (base: CardHandler): CardHandler => ({
+  ...base,
+  isOutOfTurnMaster: true,
+  cancelsAsPlayed: () => true,
+  options(card, ctx) {
+    const out = [...base.options(card, ctx)];
+    const pending = ctx.pendingCard;
+    if (ctx.window !== "card.asPlayed" || !pending || pending.canceled || !pending.asAction || !outOfTurnOpen(ctx)) return out;
+    const required = ctx.registry[pending.card.name]?.requiresDisciplines?.(pending.mode, pending.params["variant"]) ?? [];
+    const actor = pending.minion ? findMinion(ctx.state, pending.minion) : null;
+    if (required.length === 0 || !actor || actor.attached.some((p) => p.card.name === "Orun")) return out;
+    out.push({
+      id: playOptionId("Mundane", null, "cancel", card.id),
+      kind: "playCard" as const,
+      label: `Mundane — cancel ${pending.card.name}`,
+      card: card.id,
+      name: "Mundane",
+      minion: null,
+      mode: null,
+      params: { variant: "cancel", outOfTurn: "1" },
+    });
+    return out;
+  },
+  resolve(play, ops) {
+    if (play.params["variant"] !== "cancel") return base.resolve(play, ops);
+    ops.cancelPendingCard(false);
+  },
+});
+
+/** The Fourth Cycle: "After this card enters play, burn all Gehenna events
+ *  and conviction cards, then send all vampires with capacity 3 or less to
+ *  torpor." */
+const fourthCycle = (base: CardHandler): CardHandler => ({
+  ...base,
+  onEnterPlay(entry, owner, ops) {
+    base.onEnterPlay?.(entry, owner, ops);
+    for (const s of ops.state.seats) {
+      for (const p of [...s.permanents, ...s.minions.flatMap((m) => m.attached)]) {
+        if (p.tags.includes("gehenna") || p.tags.includes("conviction")) ops.burnPermanent(p.card.id, true);
+      }
+    }
+    for (const s of ops.state.seats) {
+      for (const m of [...s.minions]) {
+        if (m.kind === "vampire" && !m.inTorpor && capacityOf(m) <= 3) ops.sendToTorpor(m.id);
+      }
+    }
+  },
+});
+
+/** Nightmares upon Nightmares: "During each Methuselah's unlock phase, for
+ *  each minion they control, they lock that minion unless they discard a
+ *  card; cards discarded this way are not replaced until the master phase.
+ *  Mortal allies and vampires with capacity greater than the number of
+ *  Gehenna events in play ignore this effect." Only the minions in play when
+ *  the phase opens are affected [ANK 20250121]. */
+const NIGHTMARE = "nightmare";
+const nightmares = (base: CardHandler): CardHandler => ({
+  ...base,
+  onAnyUnlock(entry, owner, seatId, ops) {
+    base.onAnyUnlock?.(entry, owner, seatId, ops);
+    const gehenna = ops.state.seats.flatMap((s) => s.permanents).filter((p) => p.tags.includes("gehenna")).length;
+    const affected = getSeat(ops.state, seatId).minions.filter((m) =>
+      m.kind === "vampire" ? capacityOf(m) <= gehenna : !minionHasTag(m, "mortal"));
+    if (affected.length === 0) return;
+    ops.raiseChoice({
+      seat: seatId,
+      cardName: "Nightmares upon Nightmares",
+      cardId: entry.card.id,
+      key: NIGHTMARE,
+      params: { minions: affected.map((m) => m.id).join(",") },
+    });
+  },
+  choiceOptions(frame, state, registry) {
+    if (frame.key !== NIGHTMARE) return base.choiceOptions?.(frame, state, registry) ?? [];
+    const first = (frame.params["minions"] ?? "").split(",").find((id) => findMinion(state, id));
+    const m = first ? findMinion(state, first) : null;
+    if (!m) return [];
+    const out: LegalOption[] = [{
+      id: `choice:Nightmares upon Nightmares:${frame.cardId}:${NIGHTMARE}:lock`,
+      kind: "answerChoice" as const,
+      label: `Nightmares upon Nightmares: lock ${m.name}`,
+      params: { act: "lock" },
+    }];
+    for (const c of getSeat(state, frame.seat).hand) {
+      out.push({
+        id: `choice:Nightmares upon Nightmares:${frame.cardId}:${NIGHTMARE}:d-${c.id}`,
+        kind: "answerChoice" as const,
+        label: `Nightmares upon Nightmares: discard ${c.name} to leave ${m.name} unlocked`,
+        params: { act: "discard", card: c.id },
+      });
+    }
+    return out;
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== NIGHTMARE) return base.applyChoice?.(frame, choice, ops);
+    const ids = (frame.params["minions"] ?? "").split(",").filter((id) => findMinion(ops.state, id));
+    const first = ids.shift();
+    if (!first) return;
+    if (choice.params["act"] === "discard") {
+      const seat = getSeat(ops.state, frame.seat);
+      if (seat.hand.some((c) => c.id === choice.params["card"])) {
+        ops.discardFromHand(frame.seat, choice.params["card"]!, false);
+        seat.delayedDrawsMaster = (seat.delayedDrawsMaster ?? 0) + 1;
+      }
+    } else {
+      const m = findMinion(ops.state, first);
+      if (m && !m.locked) ops.emit({ type: "MinionLocked", minion: first });
+    }
+    if (ids.length > 0) {
+      ops.raiseChoice({ seat: frame.seat, cardName: frame.cardName, cardId: frame.cardId, key: NIGHTMARE, params: { minions: ids.join(",") } });
+    }
+  },
+});
+
+/** Rise of the Nephtali: "Independent vampires can receive the unique
+ *  Independent title of Liaison (worth 4 votes) as an action." Once the
+ *  event is gone the title stays but cannot be claimed any more
+ *  [LSJ 20070125]. */
+const riseOfTheNephtali = (base: CardHandler): CardHandler => ({
+  ...base,
+  actionOptions(entry, owner, ctx) {
+    const out = [...(base.actionOptions?.(entry, owner, ctx) ?? [])];
+    if (ctx.window !== "turn.minion") return out;
+    for (const m of getSeat(ctx.state, ctx.seat).minions) {
+      if (m.kind !== "vampire" || m.sect !== "independent" || m.title === "liaison" || !canAct(m)) continue;
+      out.push({
+        id: `act:Rise of the Nephtali:${entry.card.id}:${m.id}`,
+        kind: "useEntryAction" as const,
+        label: `${m.name}: receive the title of Liaison (Ⓓ)`,
+        source: entry.card.id,
+        minion: m.id,
+        params: {},
+      });
+    }
+    return out;
+  },
+  useActionOption(entry, owner, choice, ops) {
+    if (!choice.minion) return base.useActionOption?.(entry, owner, choice, ops);
+    ops.announceEntryAction(entry, choice.minion, { effect: { key: "liaison" } });
+  },
+  resolveGrantedAction(entry, af, ops) {
+    if (af.grantedEffect?.key !== "liaison") return base.resolveGrantedAction?.(entry, af, ops);
+    if (findMinion(ops.state, af.acting)) ops.emit({ type: "TitleGranted", minion: af.acting, title: "liaison" });
+  },
+});
+
+const GEHENNA_EVENT_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
+  ["The Fourth Cycle", fourthCycle],
+  ["Rise of the Nephtali", riseOfTheNephtali],
+  ["Nightmares upon Nightmares", nightmares],
+];
+
+const LAIBON_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
+  ["Mundane", mundaneCard],
+  ["Aye", ayeCard],
+  ["Orun", orunCard],
+  ["Pallid", pallidCard],
+];
+
+/** Sunset Strip, Hollywood: two locks. "Lock to give all vampires +1 stealth
+ *  on hunt actions until your next unlock phase" (the card stays locked until
+ *  then, and the boost is dropped as it unlocks); "lock to reduce the cost to
+ *  recruit a mortal ally or employ a mortal retainer by 1 blood or pool". */
+const sunsetStrip = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const controller = entry.controller ?? owner.seat;
+    if (entry.locked || ctx.seat !== controller) return [];
+    const out: LegalOption[] = [];
+    const tf = ctx.state.frames[0];
+    const af = ctx.action;
+    const ownTurn = tf?.kind === "turn" && tf.seat === controller;
+    if ((ownTurn && ctx.window.startsWith("turn.")) || (ctx.window === "action.announce" && af?.actionKind === "hunt")) {
+      out.push({
+        id: `ability:Sunset Strip, Hollywood:${entry.card.id}:stealth`,
+        kind: "useAbility" as const,
+        label: "Sunset Strip, Hollywood: lock for +1 stealth on every hunt until your next unlock phase",
+        source: entry.card.id,
+        params: { act: "stealth" },
+      });
+    }
+    if (ctx.window === "action.announce" && af?.card && findMinion(ctx.state, af.acting)?.controller === controller) {
+      const h = ctx.registry?.[af.card.instance.name];
+      const mortal = (h?.isAlly === true || h?.isRetainer === true) && (h.permanentTags ?? []).includes("mortal");
+      if (mortal && !af.playCostMods.some((x) => x.amount === -1 && x.pays === "bloodOrPool" && x.once)) {
+        out.push({
+          id: `ability:Sunset Strip, Hollywood:${entry.card.id}:discount`,
+          kind: "useAbility" as const,
+          label: "Sunset Strip, Hollywood: lock to reduce the cost by 1 blood or pool",
+          source: entry.card.id,
+          params: { act: "discount" },
+        });
+      }
+    }
+    return out;
+  },
+  useAbility(entry, _owner, choice, ops) {
+    ops.lockPermanent(entry.card.id);
+    if (choice.params["act"] === "discount") {
+      ops.addPlayCostMod({ amount: -1, pays: "bloodOrPool", once: true });
+    } else {
+      entry.aura = { scope: "global", huntStealth: 1 };
+    }
+  },
+  onControllerUnlock(entry, owner, ops) {
+    base.onControllerUnlock?.(entry, owner, ops);
+    delete entry.aura;
+  },
+});
+
+/** Bounty: "Put this card on any ready vampire and put X+1 counters on this
+ *  card" — X is the pool paid. Torpor in combat: the opposing controller moves
+ *  up to 2 counters to their pool. Burned in combat or by diablerie: the
+ *  opposing controller / diablerist's controller takes them all. */
+const bounty = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    if (ctx.window !== "turn.master") return [];
+    const seat = getSeat(ctx.state, ctx.seat);
+    const out: LegalOption[] = [];
+    for (const s of ctx.state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (m.kind !== "vampire" || !isReady(m)) continue;
+        for (let x = 0; x < seat.pool; x++) {
+          out.push(masterPlay(card, "Bounty", { target: m.id, x: String(x) }, `${m.name} (X=${x})`));
+        }
+      }
+    }
+    return out;
+  },
+  resolve(play, ops) {
+    const x = Number(play.params["x"] ?? "0");
+    if (x > 0) ops.emit({ type: "PoolBurned", seat: play.seat, amount: x });
+    base.resolve(play, ops);
+    const host = ops.state.seats.flatMap((s) => s.minions).find((m) => m.id === play.params["target"]);
+    const entry = host?.attached.find((p) => p.card.id === play.card.id);
+    if (entry) ops.addCounters(entry.card.id, x + 1);
+  },
+  onCombatLeave(entry, owner, info, ops) {
+    base.onCombatLeave?.(entry, owner, info, ops);
+    if (owner.minion !== info.leaver || !findMinion(ops.state, info.leaver)?.inTorpor) return;
+    const other = findMinion(ops.state, info.other);
+    if (!other || (entry.counters ?? 0) < 1) return;
+    ops.raiseChoice({ seat: other.controller, cardName: "Bounty", cardId: entry.card.id, key: "bounty",
+      params: { entry: entry.card.id }, optional: false });
+  },
+  choiceOptions(frame, state) {
+    const entry = state.seats.flatMap((s) => s.minions.flatMap((m) => m.attached)).find((p) => p.card.id === frame.params["entry"]);
+    const most = Math.min(2, entry?.counters ?? 0);
+    return Array.from({ length: most + 1 }, (_, n) => ({
+      id: `choice:Bounty:${frame.cardId}:bounty:${n}`,
+      kind: "answerChoice" as const,
+      label: `Bounty: move ${n} counter${n === 1 ? "" : "s"} to your pool`,
+      params: { value: String(n) },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    const entry = ops.state.seats.flatMap((s) => s.minions.flatMap((m) => m.attached)).find((p) => p.card.id === frame.params["entry"]);
+    const n = Math.min(Number(choice.params["value"] ?? "0"), entry?.counters ?? 0);
+    if (!entry || n < 1) return;
+    ops.addCounters(entry.card.id, -n);
+    ops.emit({ type: "PoolGained", seat: frame.seat, amount: n });
+    if ((entry.counters ?? 0) < 1) ops.burnPermanent(entry.card.id);
+  },
+  onDiablerie(entry, owner, info, ops) {
+    base.onDiablerie?.(entry, owner, info, ops);
+    if (owner.minion !== info.victim || (entry.counters ?? 0) < 1) return;
+    const dia = findMinion(ops.state, info.diablerist);
+    if (!dia) return;
+    ops.emit({ type: "PoolGained", seat: dia.controller, amount: entry.counters ?? 0 });
+    ops.addCounters(entry.card.id, -(entry.counters ?? 0));
+  },
+  onBearerBurned(entry, info, ops) {
+    base.onBearerBurned?.(entry, info, ops);
+    const left = entry.counters ?? 0;
+    if (left < 1) return;
+    const cf = ops.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat" || (cf.acting !== info.minion && cf.opposing !== info.minion)) return;
+    const other = findMinion(ops.state, cf.acting === info.minion ? cf.opposing : cf.acting);
+    if (other) ops.emit({ type: "PoolGained", seat: other.controller, amount: left });
+  },
+});
+
+/** Static Virtue: "Choose a Laibon you control. If this Laibon was moved to
+ *  your ready region during your last influence phase, then for every two
+ *  capacity above 4 this Laibon has, you may move one Aye and one Orun from
+ *  your hand or library to this Laibon. Otherwise, you may move one Aye or
+ *  one Orun … Shuffle afterward." */
+const staticVirtue = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    if (ctx.window !== "turn.master") return [];
+    const laibons = getSeat(ctx.state, ctx.seat).minions.filter((m) => m.kind === "vampire" && m.sect === "laibon");
+    // "Requires a ready Laibon", then any Laibon you control may be chosen.
+    if (!laibons.some((m) => isReady(m))) return [];
+    return laibons
+      .map((m) => masterPlay(card, "Static Virtue", { target: m.id }, m.name));
+  },
+  resolve(play, ops) {
+    const m = findMinion(ops.state, play.params["target"] ?? "");
+    if (!m) return;
+    // The seat's PREVIOUS turn: the master phase comes before this turn's
+    // influence phase.
+    const turns = ops.state.eventLog.filter((e) => e.type === "TurnBegan" && e.seat === play.seat);
+    const previous = turns.length >= 2 ? (turns[turns.length - 2] as { turnNumber: number }).turnNumber : -1;
+    const influenced = m.influencedTurn !== undefined && m.influencedTurn === previous;
+    const pairs = influenced ? Math.max(0, Math.floor((capacityOf(m) - 4) / 2)) : 0;
+    const steps = influenced ? Array.from({ length: pairs }, () => ["Aye", "Orun"]).flat() : ["Aye|Orun"];
+    if (steps.length === 0) {
+      ops.shuffleLibrary(play.seat);
+      return;
+    }
+    ops.raiseChoice({ seat: play.seat, cardName: "Static Virtue", cardId: play.card.id, key: "sv",
+      params: { target: m.id, steps: steps.join(",") }, optional: false });
+  },
+  choiceOptions(frame, state) {
+    const seat = getSeat(state, frame.seat);
+    const want = (frame.params["steps"] ?? "").split(",")[0]!.split("|");
+    const out: LegalOption[] = [];
+    const seenLibrary = new Set<string>();
+    for (const [zone, cards] of [["hand", seat.hand], ["library", seat.library]] as const) {
+      for (const c of cards) {
+        if (!want.includes(c.name)) continue;
+        if (zone === "library") { if (seenLibrary.has(c.name)) continue; seenLibrary.add(c.name); }
+        out.push({
+          id: `choice:Static Virtue:${frame.cardId}:sv:${c.id}`,
+          kind: "answerChoice" as const,
+          label: `Static Virtue: move ${c.name} from your ${zone}`,
+          params: { pick: c.id, zone },
+        });
+      }
+    }
+    out.push({ id: `choice:Static Virtue:${frame.cardId}:sv:none`, kind: "answerChoice" as const, label: "Move nothing", params: { pick: "none" } });
+    return out;
+  },
+  applyChoice(frame, choice, ops) {
+    const pick = choice.params["pick"] ?? "none";
+    const target = frame.params["target"]!;
+    if (pick !== "none" && findMinion(ops.state, target)) {
+      ops.attachFromZone({ seat: frame.seat, cardId: pick, zone: choice.params["zone"] === "hand" ? "hand" : "library", attachTo: target });
+    }
+    const rest = (frame.params["steps"] ?? "").split(",").slice(1);
+    if (rest.length > 0) {
+      ops.raiseChoice({ seat: frame.seat, cardName: "Static Virtue", cardId: frame.cardId, key: "sv",
+        params: { target, steps: rest.join(",") }, optional: false });
+    } else {
+      ops.shuffleLibrary(frame.seat);
+    }
+  },
+});
+
+/** Guide and Mentor: "A vampire you control may search your library for a
+ *  master: archetype and move 1 blood from the bank and that card to himself
+ *  or herself as a +1 stealth action that costs X pool where X is the number
+ *  of copies of that card on minions you control (requirements and cost apply
+ *  as normal)." */
+const guideAndMentor = (base: CardHandler): CardHandler => {
+  const copies = (state: GameState, seat: SeatId, name: string): number =>
+    getSeat(state, seat).minions.reduce((n, m) => n + m.attached.filter((p) => p.card.name === name).length, 0);
+  return {
+    ...base,
+    actionOptions(entry, owner, ctx) {
+      const out = [...(base.actionOptions?.(entry, owner, ctx) ?? [])];
+      const controller = entry.controller ?? owner.seat;
+      if (ctx.window !== "turn.minion" || ctx.seat !== controller) return out;
+      for (const m of getSeat(ctx.state, controller).minions) {
+        if (m.kind !== "vampire" || !canAct(m)) continue;
+        out.push({ id: `act:Guide and Mentor:${entry.card.id}:guide:${m.id}`, kind: "useEntryAction",
+          label: `${m.name}: search for an archetype`, source: entry.card.id, minion: m.id, params: { act: "guide" } });
+      }
+      return out;
+    },
+    useActionOption(entry, owner, choice, ops) {
+      if (choice.params["act"] !== "guide") return base.useActionOption?.(entry, owner, choice, ops);
+      ops.announceEntryAction(entry, choice.minion!, { effect: { key: "guide" }, stealth: 1 });
+    },
+    resolveGrantedAction(entry, af, ops) {
+      if (af.grantedEffect?.key !== "guide") return base.resolveGrantedAction?.(entry, af, ops);
+      ops.raiseChoice({ seat: af.actingSeat, cardName: "Guide and Mentor", cardId: entry.card.id, key: "guide",
+        params: { minion: af.acting }, optional: false });
+    },
+    choiceOptions(frame, state, registry) {
+      const seat = getSeat(state, frame.seat);
+      const bearer = findMinion(state, frame.params["minion"] ?? "");
+      const out: LegalOption[] = [];
+      const seen = new Set<string>();
+      for (const c of seat.library) {
+        const h = registry[c.name];
+        if (!h || seen.has(c.name) || !h.isMasterCard || !(h.permanentTags ?? []).includes("archetype")) continue;
+        seen.add(c.name);
+        if (!bearer || (h.modesPlayableBy?.(bearer) ?? []).length === 0) continue;
+        // "A vampire can have only one archetype."
+        if (bearer.attached.some((p) => p.tags.includes("archetype"))) continue;
+        if (h.isUnique && seatControlsCopy(state, frame.seat, c.name)) continue;
+        // The action's own price, on top of the card's cost.
+        if (seat.pool <= copies(state, frame.seat, c.name) + (h.poolCost ?? 0)) continue;
+        out.push({ id: `choice:Guide and Mentor:${frame.cardId}:guide:${c.id}`, kind: "answerChoice" as const,
+          label: `Take ${c.name} (${copies(state, frame.seat, c.name)} pool)`, params: { pick: c.id } });
+      }
+      out.push({ id: `choice:Guide and Mentor:${frame.cardId}:guide:none`, kind: "answerChoice" as const,
+        label: "Find nothing", params: { pick: "none" } });
+      return out;
+    },
+    applyChoice(frame, choice, ops) {
+      const pick = choice.params["pick"] ?? "none";
+      const bearer = findMinion(ops.state, frame.params["minion"] ?? "");
+      const card = getSeat(ops.state, frame.seat).library.find((c) => c.id === pick);
+      if (pick !== "none" && card && bearer) {
+        const x = copies(ops.state, frame.seat, card.name);
+        if (x > 0) ops.emit({ type: "PoolBurned", seat: frame.seat, amount: x });
+        ops.emit({ type: "BloodGained", minion: bearer.id, amount: 1 });
+        // The card goes on the vampire for its own printed cost.
+        const own = ops.registry[card.name]?.poolCost ?? 0;
+        if (own > 0) ops.emit({ type: "PoolBurned", seat: frame.seat, amount: own });
+        ops.attachFromZone({ seat: frame.seat, cardId: pick, zone: "library", attachTo: bearer.id });
+      }
+      ops.shuffleLibrary(frame.seat);
+    },
+  };
+};
+
+/** In Memory of the Two Lands: "Put this card in play with 1 counter for each
+ *  Follower of Set and mummy you control. During an action, you can burn 1
+ *  counter from this card to give a mummy you control +1 bleed or +1
+ *  strength. Burn this card if it has no counters." */
+const inMemoryOfTheTwoLands = (base: CardHandler): CardHandler => {
+  const isMummy = (m: MinionState) => minionHasTag(m, "mummy");
+  return {
+    ...base,
+    onEnterPlay(entry, owner, ops) {
+      const me = entry.controller ?? owner.seat;
+      const n = getSeat(ops.state, me).minions.filter((m) => m.clan === "Ministry" || isMummy(m)).length;
+      if (n > 0) ops.addCounters(entry.card.id, n);
+      else ops.burnPermanent(entry.card.id);
+    },
+    abilityOptions(entry, owner, ctx) {
+      const me = entry.controller ?? owner.seat;
+      if (ctx.seat !== me || (entry.counters ?? 0) <= 0) return [];
+      const out: LegalOption[] = [];
+      const af = ctx.action;
+      if (af && (af.step === "A" || af.step === "C") && af.actionKind === "bleed") {
+        const actor = findMinion(ctx.state, af.acting);
+        if (actor && actor.controller === me && isMummy(actor)) {
+          out.push({ id: `ability:In Memory of the Two Lands:${entry.card.id}:bleed:${actor.id}`, kind: "useAbility",
+            label: `In Memory of the Two Lands: ${actor.name} gets +1 bleed`, source: entry.card.id,
+            params: { what: "bleed", target: actor.id } });
+        }
+      }
+      const cf = ctx.combat;
+      if (ctx.window === "combat.beforeResolution" && cf) {
+        for (const id of [cf.acting, cf.opposing]) {
+          const m = findMinion(ctx.state, id);
+          if (m && m.controller === me && isMummy(m)) {
+            out.push({ id: `ability:In Memory of the Two Lands:${entry.card.id}:strength:${m.id}`, kind: "useAbility",
+              label: `In Memory of the Two Lands: ${m.name} gets +1 strength`, source: entry.card.id,
+              params: { what: "strength", target: m.id } });
+          }
+        }
+      }
+      return out;
+    },
+    useAbility(entry, _owner, choice, ops) {
+      const target = choice.params["target"]!;
+      const m = findMinion(ops.state, target);
+      if (!m || (entry.counters ?? 0) <= 0) return;
+      if (choice.params["what"] === "bleed") {
+        const af = ops.action();
+        if (!af) return;
+        ops.addCounters(entry.card.id, -1);
+        ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: 1, source: entry.card.id, limited: false });
+      } else {
+        const cf = ops.state.frames.find((f) => f.kind === "combat");
+        if (cf?.kind !== "combat") return;
+        ops.addCounters(entry.card.id, -1);
+        if (cf.strikeRound === "normal") {
+          cf.strengthBonusInitial ??= { acting: 0, opposing: 0 };
+          cf.strengthBonusInitial[cf.acting === m.id ? "acting" : "opposing"] += 1;
+        } else {
+          ops.addRoundStrengthTo(m.id, 1);
+        }
+      }
+      if ((entry.counters ?? 0) <= 0) ops.burnPermanent(entry.card.id);
+    },
+  };
+};
+
+/** The Shard, London: "If you have the Edge, you can lock this card to
+ *  reduce the cost of a card you play by 2 pool or blood." */
+const theShardLondon = (base: CardHandler): CardHandler => ({
+  ...base,
+  abilityOptions(entry, owner, ctx) {
+    const controller = entry.controller ?? owner.seat;
+    if (entry.locked || ctx.seat !== controller || ctx.state.edge !== controller) return [];
+    const priced = (name: string) => {
+      const h = ctx.registry?.[name];
+      return (h?.poolCost ?? 0) > 0 || (h?.bloodCost ?? 0) > 0;
+    };
+    const af = ctx.action;
+    const tf = ctx.state.frames[0];
+    let open = false;
+    if (ctx.window === "action.announce" && af?.card && findMinion(ctx.state, af.acting)?.controller === controller) {
+      open = priced(af.card.instance.name) && !af.playCostMods.some((x) => x.amount === -2 && x.pays === "bloodOrPool" && x.once);
+    } else if (ctx.window === "turn.master" && tf?.kind === "turn" && tf.seat === controller) {
+      open = getSeat(ctx.state, controller).hand.some((c) => priced(c.name));
+    }
+    return open ? [{
+      id: `ability:The Shard, London:${entry.card.id}:discount`,
+      kind: "useAbility" as const,
+      label: "The Shard, London: lock to reduce the cost of a card by 2 pool or blood",
+      source: entry.card.id,
+      params: {},
+    }] : [];
+  },
+  useAbility(entry, owner, _choice, ops) {
+    const mod = { amount: -2, pays: "bloodOrPool" as const, once: true };
+    ops.lockPermanent(entry.card.id);
+    const tf = ops.state.frames[0];
+    if (ops.action()) ops.addPlayCostMod(mod);
+    else if (tf?.kind === "turn") ops.addSeatPlayCostMod(entry.controller ?? owner.seat, { ...mod, untilTurn: tf.turnNumber });
+  },
+});
+
+/** Filchware's Pawn Shop: "Any minion may equip with any non-location
+ *  equipment card in any Methuselah's ash heap as an undirected +1 stealth
+ *  equip action (he or she must meet the requirements of the card, if any).
+ *  That action costs 1 additional pool if the minion chooses a card from his
+ *  or her controller's ash heap. Otherwise, the action costs 1 less pool or
+ *  blood (but never less than zero)." */
+const filchwarePawnShop = (base: CardHandler): CardHandler => {
+  const candidates = (state: GameState, bearer: MinionState, registry: Record<string, CardHandler>) => {
+    const out: Array<{ card: CardInstance; owner: SeatId; mode: DisciplineLevel | null; blood: number; pool: number; extra: number; cut: "pool" | "blood" | null }> = [];
+    if (cannotBeEquipped(bearer, "equipment")) return out;
+    const payer = getSeat(state, bearer.controller);
+    for (const s of state.seats) {
+      for (const c of s.ashHeap ?? []) {
+        const h = registry[c.name];
+        if (!h?.isEquipment || (h.permanentTags ?? []).includes("location")) continue;
+        const modes = h.modesPlayableBy?.(bearer) ?? [];
+        if (modes.length === 0) continue;
+        if (h.isUnique && seatControlsCopy(state, payer.id, c.name)) continue;
+        const mode = modes[0] ?? null;
+        const base = playCostFor(state, {
+          name: h.name, bloodCost: h.bloodCost, poolCost: h.poolCost ?? 0,
+          types: h.costTypes?.(mode, undefined) ?? [], requires: h.requiresDisciplines?.(mode, undefined) ?? [],
+          requiresClans: h.requiresClans?.() ?? [], tags: h.permanentTags ?? [],
+        }, bearer, null, null, bearer.id, payer.id);
+        const own = s.id === bearer.controller;
+        let { blood, pool } = base;
+        let cut: "pool" | "blood" | null = null;
+        if (!own) {
+          if (pool > 0) { pool -= 1; cut = "pool"; } else if (blood > 0) { blood -= 1; cut = "blood"; }
+        }
+        const extra = own ? 1 : 0;
+        if (bearer.blood < blood || payer.pool <= pool + extra) continue;
+        out.push({ card: c, owner: s.id, mode, blood, pool, extra, cut });
+      }
+    }
+    return out;
+  };
+  return {
+    ...base,
+    actionOptions(entry, owner, ctx) {
+      const out = [...(base.actionOptions?.(entry, owner, ctx) ?? [])];
+      if (ctx.window !== "turn.minion") return out;
+      for (const m of getSeat(ctx.state, ctx.seat).minions) {
+        if (!canAct(m)) continue;
+        if (candidates(ctx.state, m, ctx.registry as Record<string, CardHandler>).length === 0) continue;
+        out.push({ id: `act:Filchware's Pawn Shop:${entry.card.id}:equip:${m.id}`, kind: "useEntryAction",
+          label: `${m.name}: equip from an ash heap (Filchware's Pawn Shop)`, source: entry.card.id, minion: m.id,
+          params: { act: "equip" } });
+      }
+      return out;
+    },
+    useActionOption(entry, owner, choice, ops) {
+      if (choice.params["act"] !== "equip") return base.useActionOption?.(entry, owner, choice, ops);
+      ops.announceEntryAction(entry, choice.minion!, { effect: { key: "equip" }, stealth: 1 });
+    },
+    resolveGrantedAction(entry, af, ops) {
+      if (af.grantedEffect?.key !== "equip") return base.resolveGrantedAction?.(entry, af, ops);
+      ops.raiseChoice({ seat: af.actingSeat, cardName: "Filchware's Pawn Shop", cardId: entry.card.id, key: "equip",
+        params: { minion: af.acting }, optional: false });
+    },
+    choiceOptions(frame, state, registry) {
+      const bearer = findMinion(state, frame.params["minion"] ?? "");
+      const out: LegalOption[] = [];
+      if (bearer) {
+        for (const c of candidates(state, bearer, registry as Record<string, CardHandler>)) {
+          out.push({ id: `choice:Filchware's Pawn Shop:${frame.cardId}:equip:${c.card.id}`, kind: "answerChoice" as const,
+            label: `Equip ${c.card.name} (${c.owner}'s ash heap)`, params: { pick: c.card.id, owner: c.owner } });
+        }
+      }
+      out.push({ id: `choice:Filchware's Pawn Shop:${frame.cardId}:equip:none`, kind: "answerChoice" as const,
+        label: "Take nothing", params: { pick: "none" } });
+      return out;
+    },
+    applyChoice(frame, choice, ops) {
+      const pick = choice.params["pick"] ?? "none";
+      const bearer = findMinion(ops.state, frame.params["minion"] ?? "");
+      if (pick === "none" || !bearer) return;
+      const found = candidates(ops.state, bearer, ops.registry as Record<string, CardHandler>).find((c) => c.card.id === pick);
+      if (!found) return;
+      if (found.extra > 0) ops.emit({ type: "PoolBurned", seat: bearer.controller, amount: found.extra });
+      // The action frame is gone by now; the seat holds the one-shot cut.
+      const tf = ops.state.frames[0];
+      if (found.cut && tf?.kind === "turn") {
+        ops.addSeatPlayCostMod(bearer.controller, { amount: -1, pays: found.cut, once: true, untilTurn: tf.turnNumber });
+      }
+      ops.playCardFromHand({ cardId: pick, seat: bearer.controller, minion: bearer.id, mode: found.mode,
+        from: { zone: "ashHeap", owner: found.owner }, asAction: true });
+    },
+  };
+};
+
+/** Haqim's Law: Judgment: "Lock a ready Independent or Anarch Assamite you
+ *  control to put this card on a younger vampire." */
+const haqimsLawJudgment = (base: CardHandler): CardHandler => {
+  const judges = (state: GameState, seat: SeatId) => getSeat(state, seat).minions.filter((m) =>
+    m.kind === "vampire" && m.clan === "Banu Haqim" && isReady(m) && !m.locked && (m.sect === "independent" || m.sect === "anarch"));
+  return {
+    ...base,
+    options(card, ctx) {
+      const out: LegalOption[] = [];
+      const judgesNow = judges(ctx.state, ctx.seat);
+      for (const o of base.options(card, ctx)) {
+        if (o.kind !== "playCard") continue;
+        const target = findMinion(ctx.state, o.params["target"] ?? "");
+        if (!target) continue;
+        for (const a of judgesNow) {
+          if (capacityOf(target) >= capacityOf(a)) continue;
+          out.push({ ...o, id: `${o.id.slice(0, o.id.lastIndexOf(":"))}:by=${a.id}${o.id.slice(o.id.lastIndexOf(":"))}`,
+            label: `${o.label} (locking ${a.name})`, params: { ...o.params, assamite: a.id } });
+        }
+      }
+      return out;
+    },
+    resolve(play, ops) {
+      const a = play.params["assamite"];
+      if (a && findMinion(ops.state, a)) ops.emit({ type: "MinionLocked", minion: a });
+      base.resolve(play, ops);
+    },
+  };
+};
+
+/** Watchtower: The Wolves Feed. "Black Hand vampires get +1 stealth and may
+ *  strike for 2R damage. A ready Black Hand vampire you control may lock to
+ *  cancel a Gehenna card as it is played. During your unlock phase, burn X
+ *  pool or burn this card, where X is the number of Gehenna cards in play
+ *  (minimum of 1)." The aura and the watchtower rule are compiled. */
+const wolvesFeed = (base: CardHandler): CardHandler => {
+  const gehennaCount = (state: GameState): number => {
+    let n = 0;
+    for (const s of state.seats) {
+      for (const p of s.permanents) if (p.tags.includes("gehenna")) n++;
+      for (const m of s.minions) for (const p of m.attached) if (p.tags.includes("gehenna")) n++;
+    }
+    return n;
+  };
+  const NAME = "Watchtower: The Wolves Feed";
+  return {
+    ...base,
+    abilityInAsPlayed: true,
+    abilityAnySeat: true,
+    abilityOptions(entry, owner, ctx) {
+      const out = [...(base.abilityOptions?.(entry, owner, ctx) ?? [])];
+      const controller = entry.controller ?? owner.seat;
+      const cf = ctx.combat;
+      if (ctx.window === "combat.chooseStrike" && cf && !cf.handStrikesOnly) {
+        const participates = (s: "acting" | "opposing"): boolean =>
+          cf.strikeRound === "normal" || cf.additionalStrikes[s] > 0;
+        const chooser = participates("acting") && cf.strikes.acting === null ? "acting"
+          : participates("opposing") && cf.strikes.opposing === null ? "opposing" : null;
+        if (chooser) {
+          const m = findMinion(ctx.state, chooser === "acting" ? cf.acting : cf.opposing);
+          const committed = cf.committedStrike[chooser];
+          if (m && m.controller === ctx.seat && m.kind === "vampire" && isBlackHand(m) &&
+              (committed === null || committed === entry.card.id) && !cf.cannotStrikeRound?.[chooser]) {
+            out.push({ id: `ability:${NAME}:${entry.card.id}:strike:${m.id}`, kind: "useAbility",
+              label: `${m.name}: strike for 2R damage (${NAME})`, source: entry.card.id,
+              params: { act: "strike", minion: m.id } });
+          }
+        }
+      }
+      if (ctx.window === "card.asPlayed" && ctx.seat === controller && ctx.pendingCard?.isGehenna === true) {
+        for (const m of getSeat(ctx.state, controller).minions) {
+          if (m.kind !== "vampire" || !isReady(m) || m.locked || !isBlackHand(m)) continue;
+          out.push({ id: `ability:${NAME}:${entry.card.id}:cancel:${m.id}`, kind: "useAbility",
+            label: `${m.name}: lock to cancel ${ctx.pendingCard.card.name} (${NAME})`, source: entry.card.id,
+            params: { act: "cancel", minion: m.id } });
+        }
+      }
+      return out;
+    },
+    useAbility(entry, owner, choice, ops) {
+      if (choice.params["act"] === "strike") {
+        ops.chooseWeaponStrike(choice.params["minion"]!, entry.card.id, { name: NAME, damage: 2, ranged: true });
+        return;
+      }
+      if (choice.params["act"] === "cancel") {
+        ops.emit({ type: "MinionLocked", minion: choice.params["minion"]! });
+        ops.cancelPendingCard(false);
+        return;
+      }
+      return base.useAbility?.(entry, owner, choice, ops);
+    },
+    onControllerUnlock(entry, owner, ops) {
+      base.onControllerUnlock?.(entry, owner, ops);
+      const controller = entry.controller ?? owner.seat;
+      ops.raiseChoice({ seat: controller, cardName: NAME, cardId: entry.card.id, key: "upkeep",
+        params: { x: String(Math.max(1, gehennaCount(ops.state))) }, optional: false });
+    },
+    choiceOptions(frame, state, registry) {
+      if (frame.key !== "upkeep") return base.choiceOptions?.(frame, state, registry) ?? [];
+      const x = Number(frame.params["x"] ?? "1");
+      const out: LegalOption[] = [];
+      if (getSeat(state, frame.seat).pool >= x) {
+        out.push({ id: `choice:${NAME}:${frame.cardId}:upkeep:pay`, kind: "answerChoice" as const,
+          label: `Burn ${x} pool to keep ${NAME}`, params: { pick: "pay" } });
+      }
+      out.push({ id: `choice:${NAME}:${frame.cardId}:upkeep:burn`, kind: "answerChoice" as const,
+        label: `Burn ${NAME}`, params: { pick: "burn" } });
+      return out;
+    },
+    applyChoice(frame, choice, ops) {
+      if (frame.key !== "upkeep") return base.applyChoice?.(frame, choice, ops);
+      if (choice.params["pick"] === "pay") {
+        ops.emit({ type: "PoolBurned", seat: frame.seat, amount: Number(frame.params["x"] ?? "1") });
+      } else {
+        ops.burnPermanent(frame.cardId);
+      }
+    },
+  };
+};
+
+/** Mobile HQ, Operation Antigen. "An Operation Antigen ally you control can
+ *  lock this location to attempt to enter combat with a vampire as a +1
+ *  stealth Ⓓ action. You can lock this location to add enough life to an
+ *  Operation Antigen ally you control to reach their starting life. You can
+ *  lock this location and burn 2 pool to cancel an action card that targets
+ *  an Operation Antigen card you control as it is played; its cost is not
+ *  paid." */
+const mobileHq = (base: CardHandler): CardHandler => {
+  const NAME = "Mobile HQ, Operation Antigen";
+  const antigenAllies = (state: GameState, seat: SeatId) =>
+    getSeat(state, seat).minions.filter((m) => m.kind === "ally" && minionHasTag(m, "antigen"));
+  const startingLife = (registry: Record<string, CardHandler>, m: MinionState): number =>
+    registry[m.name]?.allyEntry?.(null)?.life ?? 0;
+  return {
+    ...base,
+    actionOptions(entry, owner, ctx) {
+      const out = [...(base.actionOptions?.(entry, owner, ctx) ?? [])];
+      const controller = entry.controller ?? owner.seat;
+      if (ctx.window !== "turn.minion" || ctx.seat !== controller || entry.locked) return out;
+      for (const a of antigenAllies(ctx.state, controller)) {
+        if (!canAct(a)) continue;
+        for (const s of ctx.state.seats) {
+          if (s.ousted) continue;
+          for (const v of s.minions) {
+            if (v.kind !== "vampire" || !isReady(v)) continue;
+            if (s.id !== controller && untargetableBy(v, controller, a)) continue;
+            out.push({ id: `act:${NAME}:${entry.card.id}:${a.id}:${v.id}`, kind: "useEntryAction",
+              label: `${a.name}: enter combat with ${v.name} (lock ${NAME})`, source: entry.card.id, minion: a.id,
+              params: { target: v.id }, entersCombat: true });
+          }
+        }
+      }
+      return out;
+    },
+    useActionOption(entry, owner, choice, ops) {
+      const target = choice.params["target"];
+      if (!target) return base.useActionOption?.(entry, owner, choice, ops);
+      ops.lockPermanent(entry.card.id);
+      ops.announceEntryAction(entry, choice.minion!, { targetMinion: target, stealth: 1 });
+    },
+    abilityOptions(entry, owner, ctx) {
+      const out = [...(base.abilityOptions?.(entry, owner, ctx) ?? [])];
+      const controller = entry.controller ?? owner.seat;
+      if (entry.locked || ctx.seat !== controller) return out;
+      if (ctx.window.startsWith("turn.")) {
+        for (const a of antigenAllies(ctx.state, controller)) {
+          if (a.blood >= startingLife(ctx.registry as Record<string, CardHandler>, a)) continue;
+          out.push({ id: `ability:${NAME}:${entry.card.id}:life:${a.id}`, kind: "useAbility",
+            label: `${a.name}: lock ${NAME} to restore starting life`, source: entry.card.id,
+            params: { act: "life", target: a.id } });
+        }
+      }
+      const play = ctx.pendingCard;
+      if (ctx.window === "card.asPlayed" && play?.asAction && getSeat(ctx.state, controller).pool > 2) {
+        const hit = [play.params["target"], play.params["targetMinion"], play.params["minion"]]
+          .some((id) => !!id && antigenAllies(ctx.state, controller).some((a) => a.id === id));
+        const hitsHq = Object.values(play.params).includes(entry.card.id);
+        if (hit || hitsHq) {
+          out.push({ id: `ability:${NAME}:${entry.card.id}:cancel`, kind: "useAbility",
+            label: `${NAME}: lock and burn 2 pool to cancel ${play.card.name}`, source: entry.card.id,
+            params: { act: "cancel" } });
+        }
+      }
+      return out;
+    },
+    useAbility(entry, owner, choice, ops) {
+      const act = choice.params["act"];
+      if (act === "life") {
+        const a = findMinion(ops.state, choice.params["target"]!);
+        if (!a) return;
+        ops.lockPermanent(entry.card.id);
+        const want = (ops.registry[a.name]?.allyEntry?.(null)?.life ?? 0) - a.blood;
+        if (want > 0) ops.emit({ type: "BloodGained", minion: a.id, amount: want });
+        return;
+      }
+      if (act === "cancel") {
+        const controller = entry.controller ?? owner.seat;
+        ops.lockPermanent(entry.card.id);
+        ops.emit({ type: "PoolBurned", seat: controller, amount: 2 });
+        ops.cancelPendingCard(false);
+        return;
+      }
+      return base.useAbility?.(entry, owner, choice, ops);
+    },
+    abilityInAsPlayed: true,
+  };
+};
+
+/** Redline. "Master: out-of-turn. Only usable when a blood hunt referendum
+ *  passes and would burn a vampire controlled by another Methuselah. That
+ *  vampire is not burned. Put this card on that vampire and take control of
+ *  him or her. This vampire is independent. This vampire gets one optional
+ *  press when in combat with a Camarilla vampire and can enter combat with
+ *  any Camarilla vampire as a +1 stealth Ⓓ action. Burn this card if the
+ *  vampire changes sects." */
+const redline = (base: CardHandler): CardHandler => ({
+  ...base,
+  isMasterCard: true,
+  isOutOfTurnMaster: true,
+  options(card, ctx) {
+    if (ctx.window !== "referendum.afterResolution") return [];
+    const victim = bloodHuntVictim(ctx);
+    if (!victim || victim.kind !== "vampire" || victim.controller === ctx.seat) return [];
+    if (!outOfTurnOpen(ctx)) return [];
+    return [{
+      id: playOptionId("Redline", null, victim.id, card.id),
+      kind: "playCard",
+      label: `Redline — take control of ${victim.name} instead of the blood hunt`,
+      card: card.id,
+      name: "Redline",
+      minion: null,
+      mode: null,
+      params: { target: victim.id },
+    }];
+  },
+  resolve(play, ops) {
+    const target = play.params["target"];
+    const victim = target ? findMinion(ops.state, target) : null;
+    ops.cancelBloodHunt();
+    if (!victim) return;
+    ops.changeMinionControl(victim.id, play.seat);
+    ops.putPermanentInPlay({
+      card: play.card,
+      seat: play.seat,
+      controller: play.seat,
+      attachTo: victim.id,
+      statics: base.permanentStatics ?? {},
+      tags: base.permanentTags ?? [],
+    });
+  },
+});
+
+const PATH_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
+  ["Path of Evil Revelations", pathOfEvilRevelations],
+  ["Path of the Void", pathOfTheVoid],
+  ["The Path of Tears", pathOfTears],
+  ["Sunset Strip, Hollywood", sunsetStrip],
+  ["Bounty", bounty],
+  ["Guide and Mentor", guideAndMentor],
+  ["Redline", redline],
+  ["Mobile HQ, Operation Antigen", mobileHq],
+  ["Watchtower: The Wolves Feed", wolvesFeed],
+  ["Haqim's Law: Judgment", haqimsLawJudgment],
+  ["Filchware's Pawn Shop", filchwarePawnShop],
+  ["The Shard, London", theShardLondon],
+  ["In Memory of the Two Lands", inMemoryOfTheTwoLands],
+  ["Static Virtue", staticVirtue],
+];
+
+const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
+  ["Frenzy", frenzyMaster],
+  ["Battle Frenzy", battleFrenzy],
+  ["Brujah Frenzy", brujahFrenzy],
+  ["Rötschreck", rotschreck],
+  ["Left for Dead", leftForDead],
+  ["Retribution", retribution],
+  ["Political Seizure", politicalSeizure],
+  ["The Diamond Thunderbolt", diamondThunderbolt],
+  ["Malkavian Prank", malkavianPrank],
+  ["Powerbase: Tshwane", powerbaseTshwane],
+  ["Regarhagan's Hold", regarhagansHold],
+  ["Subdued by the Blood", subduedByTheBlood],
+  ["Betrayer", betrayer],
+  ["Blessing of the Beast", blessingOfTheBeast],
+  ["Choir", choir],
+  ["Cracking the Wall", crackingTheWall],
+  ["Hanging Fermata", hangingFermata],
+  ["Last Stand", lastStand],
+  ["Leadership Vacuum", leadershipVacuum],
+  ["Malkavian Game", malkavianGame],
+  ["Père Lachaise, France", pereLachaise],
+  ["Research", research],
+  ["Ruins of Charizel", ruinsOfCharizel],
+];
+
 export function buildHandlerRegistry(): HandlerRegistry {
   const registry: HandlerRegistry = {};
   for (const spec of cardSpecs) {
@@ -51553,6 +54753,15 @@ export function buildHandlerRegistry(): HandlerRegistry {
         ops.emit({ type: "PermanentBurned", cardId: entry.card.id, name: entry.card.name, removed: true });
       }
     };
+  }
+  // The ash-heap players, laid over the compiled spec so the clan icon stays.
+  for (const [name, source] of [["Spiritual Guidance", "own"], ["Reality Mirror", "foe"]] as const) {
+    const base = registry[name]!;
+    Object.assign(base, ashCombatCard(name, source, { ...base }));
+  }
+  for (const [name, overlay] of POLITICAL_OVERLAYS) {
+    const base = registry[name]!;
+    Object.assign(base, overlay({ ...base }));
   }
   // Damage-taking abilities of minion cards. Added to the COMPILED handlers,
   // not as bespoke overlays: an overlay rebuilt from the raw spec would drop
@@ -51652,8 +54861,9 @@ export function buildHandlerRegistry(): HandlerRegistry {
     abjure,
     ...convictionCards,
     abandoningTheFlesh,
+    reformBody,
+    heavensGate,
     rebirth,
-    trophyDiablerie,
     carltonVanWyk,
     layLow,
     hideTheMind,
@@ -51833,6 +55043,11 @@ export function buildHandlerRegistry(): HandlerRegistry {
           ? options : options.filter((option) => option.kind !== "playCard");
       },
     };
+  }
+  // Last: some Trophies are bespoke handlers registered above.
+  for (const [name, overlay] of [...TROPHY_OVERLAYS, ...MASTER_OVERLAYS, ...TABLE_MASTER_OVERLAYS, ...PATH_OVERLAYS, ...LAIBON_OVERLAYS, ...GEHENNA_EVENT_OVERLAYS]) {
+    const base = registry[name]!;
+    Object.assign(base, overlay({ ...base }));
   }
   return registry;
 }

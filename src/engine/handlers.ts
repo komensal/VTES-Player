@@ -105,6 +105,54 @@ export interface EngineOps {
   // the frame mechanics):
   /** Set the playing minion's strike for this round. */
   chooseCardStrike(play: CardPlayFrame, strike: CardStrikeParams): void;
+  /** Gemini's Mirror superior. */
+  startCoinMirror(play: CardPlayFrame): void;
+  /** Olid Loa. */
+  silenceFoeRetainers(play: CardPlayFrame): void;
+  /** Revelation of Wrath: the damage the foe inflicted on this minion. */
+  corruptFoe(play: CardPlayFrame, heavyBonus: boolean): void;
+  /** "Put this card on this vampire" (a skin). */
+  attachSkin(minion: MinionId, cardId: CardInstanceId, cardName: string, seat: SeatId, statics: PermanentStatics): void;
+  /** Predator's Mastery. */
+  barWeakBlockers(capacity: number): void;
+  /** Spiritual Guidance, Reality Mirror. */
+  openAshPlay(play: CardPlayFrame, source: "own" | "foe", anyDiscipline: boolean): void;
+  /** Infernal Pursuit. */
+  startInfernalPursuit(play: CardPlayFrame): void;
+  /** Evil Eye: the opposing minion gets no strike instead. */
+  denyStrikeThisRound(minion: MinionId): void;
+  /** Shotgun Ritual. */
+  openFirstRoundSorcery(play: CardPlayFrame, press: boolean): void;
+  /** Target Retainer. */
+  aimAtRetainer(play: CardPlayFrame, retainer: CardInstanceId): void;
+  /** Heaven's Gate [obe]. */
+  gateAlly(play: CardPlayFrame, ally: MinionId, life: number): void;
+  /** Heaven's Gate [nec]. */
+  preventForAlly(amount: number): void;
+  /** Primal Instincts superior. */
+  rechooseStrike(play: CardPlayFrame): void;
+  /** Kraken's Kiss. */
+  krakenKiss(play: CardPlayFrame, superior: boolean): void;
+  /** Mummify. */
+  mummify(play: CardPlayFrame, mayLeave: boolean): void;
+  /** Orgy of Blood. */
+  orgyOfBlood(play: CardPlayFrame): void;
+  /** Tranquility superior: asked before the cancel. */
+  endPressForFrenzyTarget(): void;
+  /** Creeping Infection. */
+  barBlockerThisAction(minion: MinionId): void;
+  /** Strike at the True Flesh. */
+  sharpenWeapon(play: CardPlayFrame, damage: number): void;
+  /** Trap. */
+  layTrap(counters: number): void;
+  /** Reform Body: torpor instead of burning. */
+  reformInsteadOfBurn(play: CardPlayFrame, blood: number): void;
+  /** Save Face. */
+  saveFace(play: CardPlayFrame, minion: MinionId): void;
+  /** Roll: offer the card back in place of its replacement. */
+  queueSelfRedraw(play: CardPlayFrame, name: string): void;
+  /** The held replacement draw, taken after all. */
+  drawReplacement(seat: SeatId): void;
   /** Declare a strike from a minion's inherent ability (not a played card). */
   chooseAbilityDamageStrike(minion: MinionId, name: string, damage: number, ranged: boolean, aggravated: boolean): void;
   /** Declare a defensive dodge strike from an in-play ally (Carlton Van Wyk). */
@@ -170,6 +218,11 @@ export interface EngineOps {
        *  with `grantRequirement`; bespoke grants pass it by hand.
        *  docs/granted-action-requirements-design.md §3 */
       requires?: { clans: string[] };
+      /** "May BURN this equipment and enter combat": spent on success. */
+      burnOnSuccess?: CardInstanceId;
+      /** "If the action is blocked, cancel combat, burn this card, and do not
+       *  lock the blocking minion." */
+      burnIfBlockedNoCombat?: CardInstanceId;
     },
   ): void;
   /** Ability-based prevention (War Ghoul's "prevent 1 each round"):
@@ -178,6 +231,12 @@ export interface EngineOps {
   /** Add Twisting the Knife's extra damage as its own preventable packet,
    *  immediately after the qualifying strike packet resolved. */
   addTwistingKnifeDamage(play: CardPlayFrame, amount: number): void;
+  /** Frenzy (master), used on `minion` this round: no equipment, no
+   *  presses to end combat, and an automatic press to continue. */
+  frenzyMaster(minion: MinionId): void;
+  /** Battle Frenzy, used on `minion`: a free additional strike every
+   *  round, and 1 blood burned in every press step. */
+  battleFrenzy(minion: MinionId): void;
   /** Keep a vampire in combat instead of sending them to torpor now. */
   deferTorporUntilCombatEnds(play: CardPlayFrame, threeCardlessRounds?: boolean): void;
   preventDamageAbility(
@@ -566,6 +625,21 @@ export interface EngineOps {
   /** "Burn the Edge to …" (Leverage) — a no-op if this seat does not hold
    *  it, which the option gate has already made impossible. */
   burnEdge(seat: SeatId): void;
+  /** A title granted outright, with its city (Blood Siege). */
+  putTitle(minion: MinionId, title: VampireTitle, city?: string): void;
+  /** "Control of that vampire does not change" (The Diamond Thunderbolt). */
+  restoreControl(minion: MinionId, to: SeatId): void;
+  /** The vampire card stored face down on `holder` returns to the ready
+   *  region (Père Lachaise). */
+  reviveStoredVampire(holder: CardInstanceId, controller: SeatId): void;
+  /** "…takes the next turn" (Last Stand). */
+  setNextTurn(seat: SeatId): void;
+  /** Move an unawarded Trophy in play onto a vampire (p. 41). */
+  awardTrophy(cardId: CardInstanceId, minion: MinionId): void;
+  /** "That Methuselah yields" (Praxis Solomon). */
+  yieldContest(seat: SeatId, what: "card" | "title", id: string): void;
+  /** "Skip his or her entire turn" (First Tradition: The Masquerade). */
+  skipTurn(): void;
   /** "You cannot gain the Edge this action; if you would get the Edge, it
    *  is burned instead" (Leverage). docs/the-edge-design.md §3 */
   suppressEdgeGainThisAction(): void;
@@ -613,6 +687,7 @@ export interface EngineOps {
       noEquipment?: boolean;
       unlockForBlood?: number;
       combatEndsStrike?: boolean;
+      stealBloodStrike?: number;
       unlockOnCombatEndsIfOpposingAllyOrYounger?: boolean;
       setRange?: "close" | "long";
       opponentSkipNextUnlock?: boolean;
@@ -667,6 +742,8 @@ export interface EngineOps {
    *  docs/control-change-design.md): move a minion, or a card in play, to
    *  another Methuselah. Ownership is untouched. */
   changeMinionControl(minion: MinionId, to: SeatId): void;
+  /** Replace the defender of the combat just entered (Ohoyo Hopoksia). */
+  swapDefender(guard: MinionId): void;
   /** "Take control of them UNTIL THE END OF YOUR TURN" (Puppet Master
    *  superior) — `changeMinionControl` plus the return address, honoured
    *  in `endTurn`. docs/taking-actions-design.md §3 */
@@ -774,6 +851,7 @@ export interface EngineOps {
     /** "All damage inflicted on vampires during the resulting combat is
      *  aggravated" (Dawn Operation) — symmetric, and combat-long. */
     combatAggravated?: boolean;
+    longManeuver?: number;
     /** "…and cannot use equipment during the resulting combat" (Form of
      *  the Bat) — the actor restricting itself. */
     noEquipment?: boolean;
@@ -864,6 +942,9 @@ export interface EngineOps {
   /** "End a combat involving another minion you control", from outside it
    *  (Saulot's Guiding Wisdom). End of Round still runs (p. 32). */
   endCombatFromOutside(): void;
+  /** The current block, once it succeeds, fights no combat and leaves the
+   *  blocker unlocked. */
+  cancelCombatOnBlock(): void;
   /** Vial of Garou Blood's effect on its drinker for the rest of combat. */
   drinkCombatVial(minion: MinionId): void;
   /** Move a card to the opposing minion as shackles. */
@@ -1020,7 +1101,7 @@ export interface EngineOps {
     /** Which pile the card comes from — hand by default; the LIBRARY for
      *  a search (Magic of the Smith) and a card's out-of-play STORE for
      *  Fleshforge Chamber. docs/library-search-design.md §7 */
-    from?: { zone: "hand" | "library" } | { zone: "store"; holder: CardInstanceId };
+    from?: { zone: "hand" | "library" } | { zone: "ashHeap"; owner: SeatId } | { zone: "store"; holder: CardInstanceId };
   }): void;
   /** "You must shuffle it afterwards" (p. 14) — after every search,
    *  including one that found nothing. */
@@ -1265,6 +1346,7 @@ export interface EngineOps {
 }
 
 export interface CardStrikeParams {
+  sunSweep?: boolean;
   burnDiscipline?: boolean;
   /** A dodge that is also a hand strike. */
   alsoHand?: boolean;
@@ -1424,7 +1506,36 @@ export interface CardActionParams {
   targetNotDirecting?: boolean;
 }
 
+export interface TrophyRules {
+  tags: string[];
+  statics(entry: PermanentInPlay, bearer: MinionState): PermanentStatics;
+  costSource?: PermanentCostSource;
+  allowed?(bearer: MinionState): boolean;
+  /** Replace the move altogether (Trophy: Progeny); true when it did. */
+  instead?(entry: PermanentInPlay, bearer: MinionState, ops: EngineOps): boolean;
+  onAwarded?(entry: PermanentInPlay, bearer: MinionState, ops: EngineOps): void;
+}
+
 export interface CardHandler {
+  /** A card in HAND that answers a control change or the start of a combat
+   *  (The Diamond Thunderbolt); returns the question's params, or null. */
+  onHandTrigger?(card: CardInstance, seat: SeatId, ev: GameEvent, state: GameState): Record<string, string> | null;
+  /** A card in hand that answers a diablerie, before the blood hunt
+   *  (Subdued by the Blood). */
+  onDiablerieWindow?(
+    card: CardInstance,
+    seat: SeatId,
+    info: { diablerist: MinionId; victim: MinionId; diablerCap: number; victimCap: number },
+    state: GameState,
+  ): Record<string, string> | null;
+  /** A card in hand that answers ANOTHER Methuselah's unlock phase
+   *  (Regarhagan's Hold). */
+  onRivalUnlock?(card: CardInstance, seat: SeatId, unlocking: SeatId, state: GameState): Record<string, string> | null;
+  /** An out-of-turn master offered from hand when a ready titled vampire of
+   *  another Methuselah is burned or sent to torpor (Leadership Vacuum). */
+  onRivalTitledFall?(card: CardInstance, seat: SeatId, fallen: MinionState, state: GameState): Record<string, string> | null;
+  /** A master Trophy: what it does once it is on a vampire (p. 41). */
+  trophy?: TrophyRules;
   name: string;
   /** Cost burned from the playing minion. Non-action cards pay when
    *  played, win or lose; action cards pay at resolution, only on
@@ -1818,6 +1929,12 @@ export interface CardHandler {
   /** Referendum step 1: the caller's term choices (p. 27). Empty/absent
    *  means the referendum has no terms and goes straight to polling. */
   referendumTerms?(frame: ReferendumFrame, state: GameState): LegalOption[];
+  /** Riders that depend on the terms just chosen (Trumped-Up Charges). */
+  referendumTermsChosen?(frame: ReferendumFrame, state: GameState): void;
+  /** "Remove this card from the game" however it leaves (Reinforcements). */
+  removedWhenBurned?: boolean;
+  /** Requires a title that is not a Laibon one (Hiding in the Open). */
+  requiresNonLaibonTitle?: boolean;
   /** Referendum step 3: apply the card's effects after the referendum
    *  passes. Failed referendums never call this. */
   applyReferendum?(frame: ReferendumFrame, ops: EngineOps): void;
@@ -1855,6 +1972,12 @@ export interface CardHandler {
    *  could be played twice. docs/hand-churn-design.md §4 */
   oncePerGameName?: string;
   storePlay?: {
+    /** Only cards with this keyword ("aim"). */
+    keyword?: string;
+    /** "…it is then removed from the game." */
+    removeFromGame?: boolean;
+    /** "You can move any aim card the bearer uses to this card." */
+    catchesAim?: boolean;
     /** "THIS Gangrel can play these cards": the bearer and nobody else. */
     bearerOnly?: boolean;
     /** "TZIMISCE you control can play cards from this location." */
@@ -2088,6 +2211,8 @@ export interface CardHandler {
     info: { seat: SeatId; amount: number },
     ops: EngineOps,
   ): void;
+  /** "If this action is blocked, put it on the acting minion instead". */
+  landsOnActorIfBlocked?: boolean;
   onActionBlockedAsPlayed?(
     info: { acting: MinionId; actingSeat: SeatId },
     ops: EngineOps,

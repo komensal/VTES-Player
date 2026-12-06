@@ -129,7 +129,7 @@ describe("Abactor", () => {
   it("does not call a blood hunt against a vampire with Trophy: Diablerie", () => {
     const { state, actor, engine } = table();
     actor.attached.push(entry("trophy", "Trophy: Diablerie",
-      testRegistry["Trophy: Diablerie"]!.permanentStatics!));
+      testRegistry["Trophy: Diablerie"]!.trophy!.statics(undefined as never, actor)));
     announce(engine);
     advanceUntil(engine, () => !action(state));
     expect(referendum(state)).toBeUndefined();

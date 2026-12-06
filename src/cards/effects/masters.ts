@@ -26,7 +26,7 @@ import {
   preyOf,
   vampireCircle,
 } from "../../engine/index.ts";
-import { compileSpec } from "./compile.ts";
+import { attachTargets, compileSpec } from "./compile.ts";
 import type { CardSpec } from "./spec.ts";
 
 type Owner = { seat: SeatId; minion: string | null };
@@ -355,8 +355,9 @@ function pathOfDeathAndTheSoul(specByName: (name: string) => CardSpec, isDiscipl
         for (const zone of ZONES) {
           for (const card of seat[zone] ?? []) {
             if (!isDiscipline(card.name) || seen.has(`${zone}:${card.name}`)) continue;
-            const code = specByName(card.name).permanent?.attach?.notSuperiorDiscipline;
-            if (code && disciplinesOf(m)[code] === "superior") continue;
+            // The card's own attach filter (superior already held, a Laibon
+            // or Protean requirement, …) decides whether it can go here.
+            if (!attachTargets(state, frame.seat, specByName(card.name)).some((t) => t.id === m.id)) continue;
             seen.add(`${zone}:${card.name}`);
             out.push(answerOption(spec.name, frame.cardId, "soul", `${zone}:${card.id}:${m.id}`,
               `${spec.name}: ${card.name} (from ${zone}) and 1 blood to ${m.name}`, { minion: m.id, card: card.id, zone }));
@@ -407,9 +408,15 @@ function pathOfLilith(spec: CardSpec): CardHandler {
       ops.emit({ type: "PermanentLocked", cardId: frame.cardId });
       ops.addMinionCounters(id, "torture", 1);
     },
-    onAnyUnlock(_entry, _owner, unlocking, ops) {
-      if (getSeat(ops.state, unlocking).minions.some((m) => (m.counters?.["torture"] ?? 0) > 0)) {
-        ops.emit({ type: "PoolBurned", seat: unlocking, amount: 1 });
+    // "During YOUR unlock phase, each Methuselah who controls any vampires
+    // with torture counters burns 1 pool" — the Path's controller's phase,
+    // and every Methuselah holding a tortured vampire, not their own.
+    onAnyUnlock(entry, owner, unlocking, ops) {
+      if (unlocking !== controllerOf(entry, owner)) return;
+      for (const seat of ops.state.seats) {
+        if (!seat.ousted && seat.minions.some((m) => m.kind === "vampire" && (m.counters?.["torture"] ?? 0) > 0)) {
+          ops.emit({ type: "PoolBurned", seat: seat.id, amount: 1 });
+        }
       }
     },
     onLeavePlay(_entry, _owner, ops) {

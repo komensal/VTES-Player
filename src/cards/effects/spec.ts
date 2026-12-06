@@ -191,6 +191,14 @@ export type EffectPrimitive =
       byOther?: boolean;
       /** "Lock this vampire." */
       lockSelf?: boolean;
+      /** "…and lock the acting minion" (Evil Eye superior). */
+      lockActor?: boolean;
+      /** "Lock an Orun on this vampire to cancel" (Supernatural Resistance). */
+      lockAttached?: string;
+      /** Only a card that requires a Discipline, none of these. */
+      needsDisciplineNot?: string[];
+      /** "…an action card targeting this vampire". */
+      targetsSelf?: boolean;
     }
   /** "This <vampire> inflicts N unpreventable damage on the acting minion and
    *  each retainer on the acting minion." */
@@ -281,6 +289,8 @@ export type EffectPrimitive =
       maneuverOrPress?: number;
       /** "…can prevent 1 damage during the FIRST ROUND" (Precognition). */
       prevent?: number;
+      /** "This blocking vampire can strike: steal N blood" (Veiled Sight). */
+      stealBloodStrike?: number;
       /** "…and cannot use equipment during the resulting combat". */
       noEquipment?: boolean;
       /** "…can burn N blood to unlock after block resolution". */
@@ -304,6 +314,8 @@ export type EffectPrimitive =
    *  (Invigorate) — docs/actor-riders-design.md. */
   | {
       kind: "actorCombatRider";
+      /** "1 optional maneuver, only usable to get to long range". */
+      longManeuver?: number;
       prevent?: number;
       strength?: number;
       maneuver?: number;
@@ -1397,6 +1409,81 @@ export type EffectPrimitive =
    *  weapon equipment" (Weighted Walking Stick) — a combat card that
    *  becomes equipment on its own player mid-combat. */
   | { kind: "attachSelfWeapon"; counters: number }
+  /** "For each strike made against this vampire, flip a coin; tails, no
+   *  effect. Until heads or combat ends" (Gemini's Mirror superior). */
+  | { kind: "coinMirror" }
+  /** "Retainers on the opposing minion lose their abilities this combat"
+   *  (Olid Loa). */
+  | { kind: "silenceFoeRetainers" }
+  /** "Put 1 corruption counter on the opposing minion", one more after a
+   *  heavy round (Revelation of Wrath). */
+  | { kind: "corruptFoe"; heavyBonus: boolean }
+  /** "Choose a younger vampire of the same clan in the combat: mandatory
+   *  continue press; 1 blood if still ready afterwards" (Save Face). */
+  | { kind: "saveFace" }
+  /** "Non-aggravated damage from this melee weapon's strikes cannot be
+   *  prevented except by equipment or strikes this round" (Strike at the
+   *  True Flesh). */
+  | { kind: "sharpenWeapon"; damage: number }
+  /** "Put this card in play with 3 counters … each press step it burns one
+   *  for a press to continue" (Trap). */
+  | { kind: "combatTrap"; counters: number }
+  /** "Combat ends. You may look at the opposing vampire's controller's
+   *  hand" (Tortured Confession). */
+  | { kind: "torturedConfession" }
+  /** "Put this card on the opposing minion" and track them (Tracker's
+   *  Mark). */
+  | { kind: "trackerMark" }
+  /** "Look at the acting minion's controller's hand" [and reduce the bleed
+   *  by one per action modifier there] (Glare of Lies). */
+  | { kind: "glareOfLies"; reduce: boolean }
+  /** "Put this card on this vampire" as a modifier; never a second copy
+   *  (Repulsion superior). */
+  | { kind: "attachSelfStealth"; statics: PermanentStatics }
+  /** "Only usable during an action directed at this minion, by a vampire
+   *  without X. Once each turn" (Bind the Night-Walker). */
+  | { kind: "onlyAgainstMeUnsighted"; discipline: string }
+  /** "Put this card on the acting minion" by a blocker of a bleed against
+   *  you (Shattered Mirror). One per minion. */
+  | { kind: "mirrorOnActor"; statics: PermanentStatics }
+  /** "Reduce the acting minion's stealth to 0" (Veiled Sight). */
+  | { kind: "zeroActorStealth" }
+  /** "Non-mortal allies and vampires with capacity less than N cannot block
+   *  this action" (Predator's Mastery superior). */
+  | { kind: "barWeakBlockers"; capacity: number }
+  /** "Only usable during an action directed at this vampire, not by an older
+   *  vampire. The action fails" (Unseen Hibernation). */
+  | { kind: "failActionOnMe" }
+  /** "Put this card on this vampire. … A minion can have only one skin." */
+  | { kind: "attachSkin"; statics: PermanentStatics }
+  /** "For the remainder of the combat, each time you replace a card, draw an
+   *  additional card and discard down to your hand size" (Infernal Pursuit). */
+  | { kind: "infernalPursuit" }
+  /** "Blood Sorcery strikes not usable during the first round can be used",
+   *  with an optional press at superior (Shotgun Ritual). */
+  | { kind: "shotgun"; press: boolean }
+  /** Aim: target a retainer of the foe, or +1 damage (Target Retainer). */
+  | { kind: "aimRetainer" }
+  /** "Put this card on the acting vampire after resolution of a successful
+   *  action directed at you" (Fata Amria superior). */
+  | { kind: "attachToActorAfter"; statics: PermanentStatics }
+  /** "Cancel this acting vampire's strike and choose a new one" (Primal
+   *  Instincts superior). */
+  | { kind: "rechooseStrike" }
+  /** "Strike: strength+1 ranged; 4 or more damage this combat sends the
+   *  striker to torpor", and the superior's press and steal (Kraken's
+   *  Kiss). */
+  | { kind: "krakenKiss"; superior: boolean }
+  /** "After combat ends this vampire goes into torpor; put this card on
+   *  them" (Mummify). */
+  | { kind: "mummify"; mayLeave: boolean }
+  /** "Each vampire you control gains X blood, X the fallen ally's cost"
+   *  (Orgy of Blood). */
+  | { kind: "orgyOfBlood" }
+  /** "Strike: 2R damage to all vampires, demon allies and demon retainers
+   *  in combat; gain 2 pool if the striker is burned" (Eye of Unforgiving
+   *  Heaven). */
+  | { kind: "strikeSunSweep"; selfAggravated: boolean }
   /** "RANGED STRIKE: put this card on this minion; it becomes a weapon
    *  equipment" (Molotov Cocktail) — `attachSelfWeapon`'s sibling for the
    *  card whose attachment IS its strike. The distinction is not
@@ -1424,6 +1511,8 @@ export type EffectPrimitive =
    *  is not locked for blocking". docs/end-action-design.md §3 */
   | {
       kind: "endAction";
+      /** No block attempt need be open (Bind the Night-Walker). */
+      anyTime?: boolean;
       /** Reacting vampire is about to enter combat with a younger acting vampire. */
       beforeCombatWithYoungerActor?: boolean;
       /** "Only usable if this vampire blocks an ally or younger vampire,
@@ -1923,6 +2012,14 @@ export type EffectPrimitive =
   | { kind: "burnLocationOnDirectedAction" }
   /** "Search library for Gehenna event" (Fortschritt Library) — search for Gehenna event. §4 */
   | { kind: "searchLibraryGehennaEvent" }
+  /** "Search your library for a location or equipment that is a location
+   *  while in play … put it in your hand" (Goblinism); `haven` adds "if it is
+   *  a haven, you may put it on this vampire instead" (the superior). */
+  | { kind: "searchLibraryLocation"; haven?: boolean }
+  /** "Each Methuselah who controls any of the oldest ready <clan> gains N
+   *  pool" (Haqim's Law: Leadership): oldest across the whole table, ties
+   *  all count. */
+  | { kind: "poolForOldestOfClan"; clan: string; amount: number }
   /** "Unpreventable damage to bearer" (Illegal Search and Seizure) — unpreventable damage to bearer. §4 */
   | { kind: "unpreventableDamageToBearer"; amount: number }
   /** "Put in play on Ishtarri" (Ishtarri Warlord) — put in play on Ishtarri. §4 */
@@ -2000,6 +2097,9 @@ export type EffectPrimitive =
       orMeleeWeapon?: boolean;
       /** "A minion can have only one <card>". */
       onePerBearer?: boolean;
+      /** "…this strike cannot be dodged" / "on the opposing VAMPIRE". */
+      undodgeable?: boolean;
+      vampireOnly?: boolean;
       /** "If the attached minion is a <tag>, they are burned". */
       burnIfTags?: string[];
       statics?: PermanentStatics;
@@ -2059,7 +2159,7 @@ export type EffectPrimitive =
    *  played, and its cost is not paid (the minion chooses a strike
    *  again)" (Anticipation superior) — the Vozhd of Gravesend's clause
    *  from a card in hand. docs/last-combat-design.md §4 */
-  | { kind: "cancelStrikeCard"; bloodCost: number }
+  | { kind: "cancelStrikeCard"; bloodCost: number; noStrikeInstead?: boolean; lockAttached?: string; needsDisciplineNot?: string[] }
   /** "This vampire gains blood equal to the amount of blood lost by the
    *  opposing vampire to damage this round" (Taste of Vitae) — blood
    *  LOST, which is not damage taken. §2 */
@@ -2381,6 +2481,9 @@ export type EffectPrimitive =
        *  all refund, so the flag names the exception.
        *  docs/cancel-in-combat-design.md §2 */
       costIsStillPaid?: boolean;
+      /** "…and the target of the frenzy card gets an optional press, only
+       *  usable to end combat" (Tranquility superior). */
+      targetEndPress?: boolean;
     }
   /** "If the OPPOSING minion's strike successfully inflicts any damage on
    *  this minion this round, the opposing minion gets an optional press"
@@ -2570,6 +2673,8 @@ export type EffectPrimitive =
       targetClan?: string;
       /** "…and send them to torpor" (Disarm). */
       torporTarget?: boolean;
+      /** "…this minion inflicts N damage on them" (Pulled Fangs). */
+      damage?: number;
       /** "This vampire can burn this card to prevent N damage"
        *  (Wall of Filth) — an ability of the attached card. */
       burnToPrevent?: { amount: number; nonAggravated?: boolean };
@@ -3692,6 +3797,14 @@ export type UsabilityRule =
   | "onlyAgainstVampire"
   /** Only against a vampire who is not older than the acting minion. */
   | "onlyAgainstYounger"
+  /** "…in combat with a Camarilla vampire" (The Black Beast). */
+  | "onlyAgainstCamarilla"
+  /** "…but usable when choosing a strike" (Disguised Weapon superior): a
+   *  non-strike effect played in the choose-strike window. */
+  | "atChooseStrike"
+  /** "…the opposing minion inflicted 2 or more damage or any aggravated
+   *  damage (even if prevented)" this round (Revelation of Wrath). */
+  | "onlyIfFoeInflictedHeavy"
   | "onlyBeforeRange"
   /** "+1 stealth, EVEN IF stealth is not yet needed" (Form of the Cobra)
    *  — overrides the p. 26 "only when needed" gate for this mode. */
@@ -3841,6 +3954,8 @@ export interface CardSpec {
      *  (Swallowed by the Night, Swift Cover) — each mode is dispatched to
      *  the compiler its effects belong to. */
     | "modifierOrCombat"
+    /** Combat/Reaction (Fata Amria): split by mode like the above. */
+    | "combatOrReaction"
     /** Action/Combat (Touch of Valeren) — split by mode, each half handed
      *  to the compiler that owns its law. */
     | "actionOrCombat"
@@ -4067,7 +4182,7 @@ export interface CardSpec {
      * in-play cancel, so the handler opts into the as-played window
      * (`abilityInAsPlayed`). docs/blood-locations-design.md §6
      */
-    frenzyCancel?: { clan?: string };
+    frenzyCancel?: { clan?: string; bearerLaibon?: boolean };
     /**
      * "Once each turn, a Sabbat vampire can call a referendum to have
      * their controller gain 2 pool as a +1 stealth political action"
@@ -4114,8 +4229,18 @@ export interface CardSpec {
       infernal?: boolean;
       /** "This card cannot be put on a <clan> or a <clan>". */
       notClans?: string[];
+      /** "…who is not /Mithras/": a vampire whose name starts with this. */
+      notNamePrefix?: string;
       /** "Put this card on a <x> with <Discipline>" (Sense Vibrations). */
       requiresDiscipline?: string;
+      /** "…on a Gangrel or Gangrel antitribu". */
+      clans?: string[];
+      /** "…on a Red List … vampire". */
+      redList?: boolean;
+      /** "…with at least three Aye and three Orun". */
+      attachedAtLeast?: { names: string[]; min: number };
+      /** "…with no Aye and no Pallid" (Pallid). */
+      lacksAttached?: string[];
       sect?: Sect;
       /** "A Laibon OR a vampire with Protean" (Abombwe). */
       sectOrDiscipline?: { sect: Sect; discipline: string };
@@ -4391,6 +4516,32 @@ export interface CardSpec {
     /** "A vampire can have only one archetype" — at most one card
      *  carrying this key may sit on a given minion. */
     exclusiveKey?: string;
+    /** A second exclusivity class ("one haven and only one vehicle"). */
+    alsoExclusive?: string;
+    /** "During your unlock phase, move 1 blood from this vampire to this card
+     *  or burn this card" and "while acting, may burn one counter for +1
+     *  stealth" (Polaris Coach). */
+    coachFuel?: boolean;
+    /** "During your unlock phase, choose one of these Disciplines. Until your
+     *  next unlock phase, the <clan> bearer has an additional level of it." */
+    unlockDisciplineChoice?: { clan: string; options: string[] };
+    /** "The vampire with this retainer may move it to another ready vampire as
+     *  a +1 stealth action" (Ghoul Messenger). */
+    messenger?: boolean;
+    /** "Inflicts 1 damage on the employer during their unlock phase" and
+     *  moves off a burning employer (Charnas the Imp). */
+    imp?: boolean;
+    /** "Lock this ally to take over a combat with the acting minion". */
+    guard?: boolean;
+    /** "In combat with a <sect> vampire, this vampire can burn this card to
+     *  get 1 press, only usable to continue combat" (The Black Beast). */
+    burnForPress?: { foeSect: Sect };
+    /** "A vampire you control can give another Methuselah control of this
+     *  ally; a vampire of another Methuselah can steal it" (Vivienne). */
+    passAround?: boolean;
+    /** Catches the bearer's aim cards and lets them be played once more
+     *  (Light Intensifying Goggles). */
+    aimStore?: boolean;
     /** "…they can equip with the FIRST equipment you find in your library
      *  as a +N stealth equip action" (Vast Wealth) — a granted action
      *  whose effect is a deterministic search (§4). */
@@ -5342,17 +5493,40 @@ export interface CardSpec {
      *  stealth" (Unlicensed Taxicab) — on top of the equip action's
      *  default +1 (p. 20). */
     extraEquipStealth?: number;
+    /** "Put this card on any minion" — a +1 stealth Ⓓ action when another
+     *  Methuselah controls the target [LSJ 20050313]. */
+    anyBearer?: {
+      /** "…on any READY minion". */
+      readyOnly?: boolean;
+      onePerMinion?: boolean;
+      /** "If this action is blocked, put it on the acting minion instead
+       *  (no cost is paid)" (Swarm). */
+      actorIfBlocked?: boolean;
+    };
+    /** "During this minion's unlock phase, if it has more than 1 life it
+     *  burns a life; otherwise it steals 1 blood or life from this minion"
+     *  (Swarm). */
+    leechBearer?: boolean;
+    /** "Choose a ready minion" as the card enters play (Canopic Jar). */
+    chooseWatched?: boolean;
     /** "…to represent the unique Sabbat title of regent" — the bearer
      *  holds this title while the card is on them (§7). */
     grantsTitle?: VampireTitle;
     /** "<who> can enter combat with <target> as a [+N stealth] Ⓓ action"
      *  granted by this card in play (docs/granted-rush-design.md §3).
      *  The narrower `rush` field below is the ally/retainer shape. */
+    /** "Any vampire attempting an action directed at this anarch doesn't
+     *  unlock as normal on his or her next unlock phase" (Highway Haven: RV). */
+    anarchTargetTax?: boolean;
     rushGrant?: {
       /** The actor set, before the clan/sect filter. */
       who: {
         scope: "bearer" | "chosen" | "controller" | "any" | "turnPick";
         kind?: "vampire" | "ally";
+        /** "Any WEREWOLF may …" — a printed sub-type on the actor. */
+        tag?: string;
+        /** The grant spends the card when the action succeeds. */
+        burnsOnSuccess?: boolean;
         /** "Any BLACK HAND vampire can …" (Shakar: the Hunt). */
         blackHand?: boolean;
         /** A UNION when several clans are named: "any Tremere OR TREMERE
@@ -5361,6 +5535,8 @@ export interface CardSpec {
          *  have looked right — and been narrower than the card. */
         clan?: string | string[];
         sect?: Sect;
+        /** "Independent or Anarch": the union of several sects. */
+        sects?: Sect[];
         /** "Any vampire CONTROLLED BY ANOTHER METHUSELAH may enter combat
          *  with this vampire" (Blood Hunt) — not the bearer's controller.
          *  Without it the bearer's own side may rush it too, as War Party's
@@ -5380,6 +5556,8 @@ export interface CardSpec {
         scope: "bearer" | "prey" | "any";
         kind?: "vampire" | "ally";
         notClan?: string;
+        /** "…any CAMARILLA vampire" (Redline). */
+        sect?: Sect;
         /** "…any YOUNGER NON-BLACK HAND vampire" (Shakar). */
         younger?: boolean;
         notBlackHand?: boolean;
@@ -5446,6 +5624,8 @@ export interface CardSpec {
      *  turn" (p. 21). docs/blood-locations-design.md §3 */
     huntingGround?: {
       amount: number;
+      /** "The vampire with this card gains…" (Trophy: Hunting Ground). */
+      bearerOnly?: boolean;
       clan?: string;
       /** "Not usable to move a blood to a <who> with no blood." */
       requiresBlood?: boolean;
@@ -5785,6 +5965,8 @@ export interface CardSpec {
         | "shareBlood"
         /** "…add N blood to a younger <clan> in your uncontrolled region" */
         | "feedUncontrolled"
+        /** "…can draw N cards as an action (discard down afterward)" */
+        | "drawCards"
         /** "…may move 1 blood to this card, no more than `cap`" */
         | "storeBlood";
       /** `storeBlood`: the most counters the card holds. */
@@ -5801,7 +5983,7 @@ export interface CardSpec {
       /** `burnBlood`: allies' life as well as vampires' blood. */
       anyMinion?: boolean;
       /** Who may take the action: "the priscus … with this equipment". */
-      bearer?: { sect?: Sect; clan?: string; titles?: VampireTitle[] };
+      bearer?: { sect?: Sect; clan?: string; titles?: VampireTitle[]; infernal?: boolean };
       /** `burnSelfAndBurnMinion`: the clan the victim must be. */
       targetClan?: string;
       /** `burnBlood`: the blood becomes the actor's life. */
@@ -6105,6 +6287,9 @@ export interface CardSpec {
          *  grant nobody would keep in step.
          *  docs/uncontrolled-graduation-design.md §6 */
         | "addCounter";
+      /** With `addCounter`: the card burns on reaching this many ("burn
+       *  this card with two actions", Pulled Fangs). */
+      burnAtCounters?: number;
       /** The action has NO Ⓓ icon (Heartblood of the Clan) — printed
        *  actions against a card are directed unless the card says
        *  otherwise, so this is the exception and not the default. */
@@ -6197,7 +6382,7 @@ export interface CardSpec {
      *  declare its sub-type in one place and be filtered in another. The
      *  word carries no rules of its own: it appears nowhere in the
      *  rulebook, exactly like "ghoul". docs/wraith-zombie-design.md §§1–2 */
-    subtype?: "wraith" | "zombie" | "ghoul" | "mortal" | "mummy";
+    subtype?: "wraith" | "zombie" | "ghoul" | "mortal" | "mummy" | "werewolf";
     /** "This ally cannot have or use equipment (or retainers)" (Bone
      *  Shambler, Gravebound Drone) — a gate on OPTIONS: the ally is not
      *  offered as a bearer. */
@@ -6348,6 +6533,8 @@ export interface CardSpec {
       parry?: number };
     /** Strikes and maneuvers only with this Discipline (Tinglestripe). */
     requiresDisciplineToUse?: string;
+    /** "Only usable by a minion with True Faith or an imbued" (The Crusader Sword). */
+    requiresBearerAttached?: string;
     /** The weapon's optional maneuver needs the superior level. */
     maneuverSuperiorOf?: string;
     burnIfPrevented?: "any" | "allByFortitude";
@@ -6589,9 +6776,13 @@ export interface CardSpec {
   requiresControlledSect?: Sect[];
   /** "Requires a ready [clan]" on a Master card — the clan sibling. */
   requiresControlledClan?: string[];
+  /** "Requires both Follower of Set and Tremere". */
+  requiresEveryControlledClan?: string[];
   /** A master card requires a ready controlled vampire with this trait. */
   requiresControlledBlackHand?: boolean;
   requiresControlledSeraph?: boolean;
+  /** "Requires at least one Gehenna card in play". */
+  requiresGehennaInPlay?: boolean;
   /** Minimum capacity of the same qualifying ready vampire, when printed. */
   requiresControlledCapacity?: number;
   usable: UsabilityRule[];
@@ -6667,6 +6858,9 @@ export interface CardSpec {
    *  your hand" (Deal with the Devil) — the replacement waits for the card's
    *  own resolution, and means "bring the hand back to size".
    *  docs/hand-churn-design.md §2 */
+  /** "…when you would draw to replace this card, you may move it from your
+   *  ash heap to your hand instead" while the minion is ready (Roll). */
+  redrawFromAsh?: boolean;
   delayedReplace?:
     | "unlock"
     /** "Do not replace until after the CURRENT turn" (Sonar) — a reaction is
@@ -6718,6 +6912,8 @@ export interface CardSpec {
    *  keeps working once the others are gone.
    *  docs/gehenna-events-design.md §1 */
   requiresOtherGehennaEvents?: number;
+  /** "Not usable if a ready vampire is Black Hand" (Fall of the Sabbat). */
+  requiresNoReadyBlackHand?: boolean;
   /** "…other Gehenna cards CONTROLLED BY OTHER METHUSELAHS in play"
    *  (Becoming of Ennoia) — the same play-time gate, counting only the
    *  play areas that are not yours. docs/gehenna-unlock-design.md §2 */

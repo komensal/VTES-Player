@@ -53,8 +53,10 @@ import {
   cannotAttemptBleed,
   canAct,
   canReact,
+  canManeuverNow,
   canUseCombatManeuver,
   canUseCombatPress,
+  equipmentBarred,
   canRepeatAction,
   canGainBlood,
   capacityOf,
@@ -323,7 +325,12 @@ export function cannotHaveRangedWeapon(
 }
 
 export function meetsRequirements(m: MinionState, spec: CardSpec): boolean {
-  if (spec.requiresTitle && (m.title === null || !spec.requiresTitle.includes(m.title))) {
+  if (spec.requiresTitle && (m.title === null || !spec.requiresTitle.includes(m.title)) &&
+      !(m.title === "imperator" && spec.name === "Blood Hunt")) {
+    return false;
+  }
+  if (spec.requiresTitle && !spec.requiresTitle.includes("magaji") &&
+      m.attached.some((p) => p.statics.barsNonLaibonTitleCards)) {
     return false;
   }
   // "Requires a TITLED Camarilla vampire" — any title at all, which is
@@ -356,7 +363,9 @@ export function meetsRequirements(m: MinionState, spec: CardSpec): boolean {
   // CARDS AS A VAMPIRE [LSJ 20020503] [LSJ 20060126]. Their disciplines
   // are what lets them take that role; this does not assign a sect to the
   // ally for unrelated board filters.
-  const requiredSect = m.sect ??
+  const playsAs = spec.modes?.some((x) => x.discipline !== null)
+    ? m.attached?.find((e) => e.card.id === m.id)?.statics.playsAsSect : undefined;
+  const requiredSect = playsAs ?? m.sect ??
     (m.kind === "ally" && Object.keys(m.disciplines).length > 0 ? "independent" : null);
   if (spec.requiresSect && (requiredSect === null || !spec.requiresSect.includes(requiredSect))) {
     return false;
@@ -429,8 +438,15 @@ export function controllerMeetsRequirements(
     | "requiresControlledCapacity"
     | "requiresControlledTitle"
     | "requiresControlledPath"
+    | "requiresEveryControlledClan"
+    | "requiresGehennaInPlay"
   >,
 ): boolean {
+  if (spec.requiresGehennaInPlay && !state.seats.some((x) =>
+      x.permanents.some((p) => p.tags.includes("gehenna")) ||
+      x.minions.some((m) => m.attached.some((p) => p.tags.includes("gehenna"))))) return false;
+  if (spec.requiresEveryControlledClan && !spec.requiresEveryControlledClan.every((c) =>
+      getSeat(state, seatId).minions.some((m) => m.kind === "vampire" && isReady(m) && m.clan === c))) return false;
   const reqSect = spec.requiresControlledSect;
   const reqClan = spec.requiresControlledClan;
   const reqTitle = spec.requiresControlledTitle;
@@ -480,7 +496,27 @@ function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
     return false;
   }
   if (mode.minCapacity !== undefined && (m.kind !== "vampire" || capacityOf(m) < mode.minCapacity)) return false;
-  return disciplineOk(m, mode);
+  if (mode.level === "superior" && mode.discipline !== null && m.attached.some((p) => p.statics.noSuperiorCards)) return false;
+  return disciplineOk(m, mode) || superiorAsThough(m, mode, spec);
+}
+
+/** Infernal Pact and Haven Affinity: the superior version, as though held. */
+function superiorAsThough(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
+  if (mode.level !== "superior" || mode.discipline === null) return false;
+  if (m.attached.some((p) => p.statics.noSuperiorCards)) return false;
+  const pact = m.attached.flatMap((p) => p.statics.playsSuperior ?? []);
+  const haven = m.havenSuperior === true && COST_TYPES_BY_CARD_TYPE[spec.cardType].includes("combat");
+  // Tremere Convocation: basic Blood Sorcery counts as superior for combat cards.
+  const convocation = m.convocation === true && COST_TYPES_BY_CARD_TYPE[spec.cardType].includes("combat");
+  if (pact.length === 0 && !haven && !convocation) return false;
+  const ok = (d: string) => !(m.cannotUseDisciplines ?? []).includes(d) &&
+    (pact.includes(d) || disciplinesOf(m)[d] === "superior" ||
+      (haven && disciplinesOf(m)[d] !== undefined) ||
+      (convocation && d === "tha" && disciplinesOf(m)[d] === "basic"));
+  if (typeof mode.discipline === "object" && !Array.isArray(mode.discipline)) {
+    return mode.discipline.all.every(ok);
+  }
+  return (Array.isArray(mode.discipline) ? mode.discipline : [mode.discipline]).some(ok);
 }
 
 function disciplineUseAllowed(m: MinionState, mode: CardMode): boolean {
@@ -522,6 +558,7 @@ const COST_TYPES_BY_CARD_TYPE: Record<CardSpec["cardType"], PlayCostCardType[]> 
   reaction: ["reaction"],
   modifierOrReaction: ["actionModifier", "reaction"],
   modifierOrCombat: ["actionModifier", "combat"],
+  combatOrReaction: ["combat", "reaction"],
   actionOrCombat: ["action", "combat"],
   combat: ["combat"],
   master: ["master"],
@@ -2869,6 +2906,29 @@ function compileActionCard(spec: CardSpec): CardHandler {
             });
             break;
           }
+          case "searchLibraryLocation": {
+            ops.raiseChoice({
+              seat: af.actingSeat,
+              cardName: spec.name,
+              cardId: af.card?.instance.id ?? "",
+              key: "searchLibraryLocation",
+              params: { minion: af.acting, haven: e.haven === true ? "1" : "" },
+              optional: false,
+            });
+            break;
+          }
+          case "poolForOldestOfClan": {
+            // Read AT RESOLUTION: the ready set and the oldest among it.
+            const ready = ops.state.seats.flatMap((x) => x.minions)
+              .filter((m) => m.kind === "vampire" && m.clan === e.clan && isReady(m));
+            if (ready.length === 0) break;
+            const top = Math.max(...ready.map((m) => capacityOf(m)));
+            const seats = new Set(ready.filter((m) => capacityOf(m) === top).map((m) => m.controller));
+            for (const x of ops.state.seats) {
+              if (seats.has(x.id)) ops.emit({ type: "PoolGained", seat: x.id, amount: e.amount });
+            }
+            break;
+          }
           case "actionStun": {
             // The target was fixed at announcement; it can have left play
             // or been sent to torpor in between.
@@ -3918,6 +3978,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
   // A printed "only usable before range is determined" beats whatever
   // window the effect would otherwise live in (Raking Talons).
   if (mode.usable?.includes("onlyBeforeRange")) return "combat.beforeRange";
+  if (mode.usable?.includes("atChooseStrike")) return "combat.chooseStrike";
   for (const e of mode.effects) {
     switch (e.kind) {
       case "strikeHandBonus":
@@ -3941,10 +4002,27 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "strikeAttachSelfWeapon":
       case "strikeIncapacitate":
       case "strikeHandDodge":
+      case "strikeSunSweep":
+      case "krakenKiss":
+      case "aimRetainer":
       case "additionalStrike":
         return "combat.chooseStrike";
       case "burnTorporOpponent":
         return "torpor";
+      case "corruptFoe":
+      case "torturedConfession":
+      case "trackerMark":
+        return "combat.endOfRound";
+      case "sharpenWeapon":
+      case "rechooseStrike":
+        return "combat.beforeResolution";
+      case "orgyOfBlood":
+        return "combat.endOfRound";
+      case "saveFace":
+        return "combat.press";
+      case "shotgun":
+      case "infernalPursuit":
+        return "combat.beforeRange";
       // The only primitive whose window is DATA. One printed mechanic
       // ("put this card on <a combatant>") arrives with two different
       // timings — Wall of Filth before range, Disarm at end of round —
@@ -3988,6 +4066,9 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "handSizeBonus":
       case "restrictOpponent":
       case "attachSelfWeapon":
+      case "silenceFoeRetainers":
+      case "combatTrap":
+      case "coinMirror":
       case "combatCredits":
       case "combatCostModOnOpponent":
       // "Only usable before range is determined" — the whole
@@ -4350,6 +4431,24 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           if (v.blood < costOf(spec, ctx, v, mode).blood) continue;
           if (!meetsRequirements(v, spec)) continue;
           if (!canPlayMode(v, mode, spec)) continue;
+          const hush = mode.effects.find((x) => x.kind === "cancelCombatCard");
+          if (hush?.kind === "cancelCombatCard") {
+            const p = ctx.pendingCard;
+            if (p && !p.canceled && p.isCombat === true && (!hush.keywords?.includes("frenzy") || p.isFrenzy)) {
+              outside.push(makeOption(spec, card, v, mode, {}));
+            }
+            continue;
+          }
+          if (mode.effects.some((x) => x.kind === "saveFace")) {
+            const both = [cf.acting, cf.opposing].map((id) => findMinion(ctx.state, id));
+            if (both.some((t) => !t || !isReady(t)) ||
+                (cf.playedHistory ?? []).some((h) => h.name === spec.name)) continue;
+            for (const t of both) {
+              if (t!.kind !== "vampire" || t!.clan !== v.clan || capacityOf(t!) >= capacityOf(v)) continue;
+              outside.push(makeOption(spec, card, v, mode, { target: t!.id }));
+            }
+            continue;
+          }
           outside.push(...outsidePreventOptions(spec, card, ctx, cf, v, mode));
           // "Put this card on a Nosferatu IN COMBAT. … You may play this
           // card even if you are not involved in the current combat."
@@ -4531,7 +4630,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         // during the first round" only inside `combat.beforeRange`, so
         // either clause printed on a card whose effect lives in any other
         // window did nothing at all. docs/thrown-objects-design.md §3
-        if ((spec.usable.includes("onlyAfterFirstRound") || mode.usable?.includes("onlyAfterFirstRound")) && cf.round <= 1) continue;
+        if ((spec.usable.includes("onlyAfterFirstRound") || mode.usable?.includes("onlyAfterFirstRound")) && cf.round <= 1 &&
+            !(cf.shotgun?.[side] && mode.discipline === "tha" && combatWindowFor(mode) === "combat.chooseStrike")) continue;
+        if (mode.effects.some((x) => x.kind === "strikeAttachToVictim" && x.vampireOnly) &&
+            findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting)?.kind !== "vampire") continue;
         if ((spec.usable.includes("onlyFirstRound") || mode.usable?.includes("onlyFirstRound")) && cf.round > 1) continue;
         // "Only usable if this vampire has MORE BLOOD than the opposing
         // vampire" (Mercy for the Weak) — strictly more, and only against a
@@ -4545,6 +4647,29 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         if (mode.usable?.includes("onlyAgainstVampire")) {
           const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
           if (!foe || foe.kind !== "vampire") continue;
+        }
+        if (mode.effects.some((x) => x.kind === "orgyOfBlood") &&
+            (!cf.fallenAlly || cf.fallenAlly.side === side || cf.fallenAlly.cost <= 0)) continue;
+        if (mode.effects.some((x) => x.kind === "torturedConfession")) {
+          const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+          if (!foe || foe.kind !== "vampire" || !foe.inTorpor || !isReady(m)) continue;
+        }
+        if (mode.effects.some((x) => x.kind === "trackerMark")) {
+          const other = side === "acting" ? "opposing" : "acting";
+          const foe = findMinion(ctx.state, cf[other]);
+          if (!foe) continue;
+          const lost = foe.kind === "ally" ? cf.damageTakenThisRound[other] : cf.bloodLostThisRound?.[other] ?? 0;
+          if (lost <= 0) continue;
+        }
+        if (mode.usable?.includes("onlyIfFoeInflictedHeavy")) {
+          const t = cf.foeDamageRound?.[side];
+          if (!t || (t.total < 2 && t.aggravated < 1)) continue;
+          if (!findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting)) continue;
+        }
+        if (mode.usable?.includes("onlyAgainstCamarilla")) {
+          const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+          if (!foe || foe.kind !== "vampire" || foe.sect !== "camarilla") continue;
+          if (m.attached.some((p) => p.tags.includes(spec.name))) continue;
         }
         if (mode.usable?.includes("onlyAgainstYounger")) {
           const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
@@ -4608,11 +4733,28 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             ) {
               continue;
             }
+            const draw = mode.usable?.includes("atChooseStrike")
+              ? mode.effects.find((e) => e.kind === "playFromHand")
+              : undefined;
+            if (draw?.kind === "playFromHand") {
+              for (const c of playFromHandChoices(ctx, draw, m)) {
+                options.push(makeOption(spec, card, m, mode, c.params));
+              }
+              break;
+            }
             // "…and only if THIS VAMPIRE WOULD CHOOSE HIS OR HER STRIKE
             // FIRST" (Rapid Thought superior). The acting minion chooses
             // first by default (p. 30), so this is the side that has not yet
             // chosen and whose turn it is — and never twice, because the
             // swap makes the other side first. §2
+            if (mode.effects.some((e) => e.kind === "aimRetainer")) {
+              const prey = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+              options.push(makeOption(spec, card, m, mode, {}));
+              for (const r of prey?.attached.filter((p) => p.life !== undefined) ?? []) {
+                options.push(makeOption(spec, card, m, mode, { retainer: r.card.id }));
+              }
+              break;
+            }
             if (mode.effects.some((e) => e.kind === "swapStrikeOrder")) {
               if (cf.opposingChoosesFirst) continue;
               if (side !== "acting") continue;
@@ -4899,7 +5041,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               !pending ||
               pending.isStrike !== true ||
               pending.minion !== foe ||
-              m.blood < cs.bloodCost
+              m.blood < cs.bloodCost ||
+              (cs.lockAttached && !m.attached.some((p) => p.card.name === cs.lockAttached && !p.locked)) ||
+              (cs.needsDisciplineNot && !disciplineCancelFits(
+                ctx.registry[pending.card.name]?.requiresDisciplines?.(pending.mode, pending.params["variant"]) ?? [], cs.needsDisciplineNot))
             ) {
               continue;
             }
@@ -4912,7 +5057,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // A strike with an optional maneuver is committed here. The
             // printed strike remains usable even if the optional maneuver
             // itself is barred; its maneuver credit is simply not granted.
-            if (!canUseCombatManeuver(cf, side) && !strikeManeuver) continue;
+            if (!canManeuverNow(ctx.state, cf, side) && !strikeManeuver) continue;
             // Target Leg restricts the maneuver, not the strike card that
             // happens to carry an optional maneuver rider.
             if (!modeRequiresOneOf(mode, cf.moveDisciplines?.[side]) && !strikeManeuver) continue;
@@ -5086,6 +5231,17 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           case "combat.beforeResolution": {
             const bloodToWater = mode.effects.find((e) => e.kind === "bloodToWater");
             if (bloodToWater?.kind === "bloodToWater") {
+              options.push(makeOption(spec, card, m, mode, {}));
+              break;
+            }
+            if (mode.effects.some((e) => e.kind === "rechooseStrike")) {
+              if (side !== "acting" || !cf.strikes.opposing || !cf.strikes.acting) continue;
+              options.push(makeOption(spec, card, m, mode, {}));
+              break;
+            }
+            if (mode.effects.some((e) => e.kind === "sharpenWeapon")) {
+              const weapon = cf.strikes[side]?.weaponCard;
+              if (!weapon || !m.attached.some((p) => p.card.id === weapon && p.tags.includes("melee"))) continue;
               options.push(makeOption(spec, card, m, mode, {}));
               break;
             }
@@ -5558,6 +5714,11 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // "…and its cost is not paid" — the Sudden Reversal wording,
             // which refunds. "The minion chooses a strike again" is the
             // settle loop's own doing: the slot was never filled (§4).
+            if (e.lockAttached) lockFirstAttached(ops, play.minion, e.lockAttached);
+            if (e.noStrikeInstead) {
+              const cfn = ops.state.frames.find((f) => f.kind === "combat");
+              if (cfn?.kind === "combat") ops.denyStrikeThisRound(cfn.acting === play.minion ? cfn.opposing : cfn.acting);
+            }
             ops.cancelPendingCard(true);
             break;
           case "cancelCombatCard":
@@ -5573,6 +5734,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // cost is still paid [RBK cancel-a-card] [ANK 20260216].
             // Either way the card has still been PLAYED, which is the ash
             // heap's business and not this call's [ANK 20190104].
+            if (e.targetEndPress) ops.endPressForFrenzyTarget();
             ops.cancelPendingCard(!e.costIsStillPaid);
             break;
           case "pressToStrikerIfDamaged":
@@ -5887,6 +6049,79 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             });
             break;
           }
+          case "infernalPursuit":
+            ops.startInfernalPursuit(play);
+            break;
+          case "shotgun":
+            ops.openFirstRoundSorcery(play, e.press);
+            break;
+          case "aimRetainer":
+            if (play.params["retainer"]) ops.aimAtRetainer(play, play.params["retainer"]);
+            else ops.addAimRider(play, { cardName: play.card.name, cardId: play.card.id, damage: 1 }, 0);
+            break;
+          case "rechooseStrike":
+            ops.rechooseStrike(play);
+            break;
+          case "krakenKiss":
+            ops.krakenKiss(play, e.superior);
+            break;
+          case "mummify":
+            ops.mummify(play, e.mayLeave);
+            break;
+          case "orgyOfBlood":
+            ops.orgyOfBlood(play);
+            break;
+          case "sharpenWeapon":
+            ops.sharpenWeapon(play, e.damage);
+            break;
+          case "combatTrap":
+            ops.layTrap(e.counters);
+            break;
+          case "torturedConfession": {
+            const cf = ops.state.frames.find((f) => f.kind === "combat");
+            if (cf?.kind !== "combat") break;
+            const seat = cf.acting === play.minion ? cf.opposingSeat : cf.actingSeat;
+            const hand = getSeat(ops.state, seat).hand;
+            if (hand.length > 0) ops.emit({ type: "CardsRevealed", to: play.seat, cards: hand.map((x) => x.id) });
+            ops.endCombatFromOutside();
+            break;
+          }
+          case "trackerMark": {
+            const cf = ops.state.frames.find((f) => f.kind === "combat");
+            if (cf?.kind !== "combat" || !play.minion) break;
+            const foe = findMinion(ops.state, cf.acting === play.minion ? cf.opposing : cf.acting);
+            if (!foe) break;
+            ops.putPermanentInPlay({ card: play.card, seat: foe.controller, controller: play.seat, attachTo: foe.id,
+              statics: { trackerOf: play.minion }, tags: [spec.name] });
+            break;
+          }
+          case "silenceFoeRetainers":
+            ops.silenceFoeRetainers(play);
+            break;
+          case "corruptFoe":
+            ops.corruptFoe(play, e.heavyBonus);
+            break;
+          case "saveFace":
+            ops.saveFace(play, play.params["target"]!);
+            break;
+          case "coinMirror":
+            ops.startCoinMirror(play);
+            break;
+          case "strikeSunSweep": {
+            if (!play.minion) throw new Error(`${spec.name}: no combatant`);
+            const cf = ops.state.frames.find((f) => f.kind === "combat");
+            if (cf?.kind !== "combat") break;
+            const foe = findMinion(ops.state, cf.acting === play.minion ? cf.opposing : cf.acting);
+            const struck = !!foe && (foe.kind === "vampire" || minionHasTag(foe, "demon"));
+            ops.chooseCardStrike(play, {
+              sunSweep: true,
+              ranged: true,
+              damage: struck ? 2 : 0,
+              aggravated: true,
+              selfDamage: { amount: 2, aggravated: e.selfAggravated },
+            });
+            break;
+          }
           case "attachSelfWeapon": {
             // "Put this card with N counters on it on this minion; it
             // becomes a … weapon equipment" (Weighted Walking Stick,
@@ -5917,6 +6152,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             break;
           case "strikeAttachToVictim":
             ops.chooseCardStrike(play, {
+              ...(e.undodgeable ? { undodgeable: true } : {}),
               // "…at +1 damage AND put this card on the opposing minion"
               // (Sculpt the Flesh superior): the attach rides on a real
               // hand strike, where Touch of Oblivion's attach IS the
@@ -6007,6 +6243,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                 cardId: play.params["ammo"],
                 faceUp: true,
               });
+            }
+            if (e.damage !== undefined && bearer && play.minion) {
+              ops.applyEnvironmentalDamage(bearer, e.damage, false, play.minion);
             }
             // "…and send them to torpor" (Disarm). Ordering matters the
             // way Rewilding's did: the card has to be ON them first, or
@@ -6488,6 +6727,39 @@ function effectsLegal(
           return false;
         }
         break;
+      case "onlyAgainstMeUnsighted": {
+        const actor = findMinion(ctx.state, af.acting);
+        if (af.targetMinion !== minion.id || actor?.kind !== "vampire" || disciplinesOf(actor)[e.discipline] !== undefined) return false;
+        const log = ctx.state.eventLog;
+        const from = Math.max(0, log.map((x) => x.type).lastIndexOf("TurnBegan"));
+        if (log.slice(from).some((x) => x.type === "CardPlayed" && x.name === "Bind the Night-Walker" && x.minion === minion.id)) return false;
+        break;
+      }
+      case "mirrorOnActor": {
+        const actor = findMinion(ctx.state, af.acting);
+        if (!actor || !(af.actionKind === "bleed" && af.target === ctx.seat) ||
+            actor.attached.some((p) => p.card.name === "Shattered Mirror")) return false;
+        break;
+      }
+      case "zeroActorStealth":
+        if (ctx.blockAttempt?.blocker !== minion.id || currentStealth(ctx.state, af.actionId) <= 0) return false;
+        break;
+      case "attachSelfStealth":
+        if (minion.attached.some((p) => p.card.name === "Repulsion")) return false;
+        break;
+      case "failActionOnMe": {
+        const actor = findMinion(ctx.state, af.acting);
+        if (af.targetMinion !== minion.id || !actor || ctx.blockAttempt?.blocker === minion.id) return false;
+        if (actor.kind === "vampire" && minion.kind === "vampire" && capacityOf(actor) > capacityOf(minion)) return false;
+        break;
+      }
+      case "attachSkin":
+        if (minion.attached.some((p) => p.tags.includes("skin"))) return false;
+        break;
+      case "attachToActorAfter":
+        if (!(af.directed && af.target === ctx.seat && af.resolvedSuccess === true &&
+              findMinion(ctx.state, af.acting)?.kind === "vampire")) return false;
+        break;
       case "attachToActorAgainstMe":
         if (!e.onBlock && !(af.actionKind === "bleed" && af.target === ctx.seat && currentBleed(ctx.state, af) >= 1)) return false;
         break;
@@ -6739,7 +7011,7 @@ function effectsLegal(
                 af.noCombatOnSuccess || (af.grantedEffect && af.grantedEffect.key !== "enterCombat") ||
                 (af.rushRequiresLockedTarget && !minion.locked) || !isReady(actor) || !isReady(minion)) return false;
           }
-        } else if (!ctx.blockAttempt) return false;
+        } else if (!ctx.blockAttempt && !e.anyTime) return false;
         break;
       }
       case "lockFailedBlockers":
@@ -6819,7 +7091,8 @@ function cancelOptions(spec: CardSpec, card: CardInstance, ctx: PlayContext): Le
   const af = ctx.action;
   // During a political action's polling the action frame has already popped.
   const ref = ctx.referendum;
-  const acting = af?.actingSeat ?? ref?.caller;
+  // An action card is canceled before its action exists.
+  const acting = af?.actingSeat ?? ref?.caller ?? (pending?.asAction ? pending.seat : undefined);
   if (ctx.window !== "card.asPlayed" || !pending || pending.canceled || !acting) return [];
   const mine = ctx.seat === acting;
   const isReaction = pending.isReaction && pending.seat !== acting;
@@ -6833,13 +7106,17 @@ function cancelOptions(spec: CardSpec, card: CardInstance, ctx: PlayContext): Le
     if (af && (af.noReactionsFrom.includes(m.id) || af.played.some((p) => p.minion === m.id && p.card === spec.name))) continue;
     for (const mode of spec.modes) {
       const e = mode.effects.find((x) => x.kind === "cancelPlayed") as Extract<EffectPrimitive, { kind: "cancelPlayed" }> | undefined;
-      if (!e || !canPlayMode(m, mode, spec) || (af && !rulesHold(mode.usable, ctx, af)) || (!af && !e.politicalOnly)) continue;
+      if (!e || !canPlayMode(m, mode, spec) || (af && !rulesHold(mode.usable, ctx, af)) || (!af && !e.politicalOnly && !pending.asAction)) continue;
       if (mine) {
         if (!e.types.includes("reaction") || !isReaction) continue;
         const by = pending.minion ? findMinion(ctx.state, pending.minion) : null;
         if (e.byMinion === "smallOrAlly" && !(by && (by.kind === "ally" || capacityOf(by) <= 6))) continue;
       } else if (!((e.types.includes("modifier") && isModifier) || (e.types.includes("action") && pending.asAction))) continue;
       if (e.disciplines && !e.disciplines.some((d) => required.includes(d))) continue;
+      if (e.targetsSelf && af?.targetMinion !== m.id &&
+          !(pending.asAction && pending.minion !== m.id && Object.values(pending.params).includes(m.id))) continue;
+      if (e.needsDisciplineNot && !disciplineCancelFits(required, e.needsDisciplineNot)) continue;
+      if (e.lockAttached && !m.attached.some((p) => p.card.name === e.lockAttached && !p.locked)) continue;
       if (e.politicalOnly && !(af ? af.card && ctx.registry[af.card.instance.name]?.isPoliticalAction : ref?.callingMinion)) continue;
       if (e.blockerOnly && m.id !== (ctx.blockAttempt?.blocker ?? af?.blockedBy)) continue;
       if (m.blood < costOf(spec, ctx, m, mode).blood) continue;
@@ -6847,6 +7124,16 @@ function cancelOptions(spec: CardSpec, card: CardInstance, ctx: PlayContext): Le
     }
   }
   return out;
+}
+
+/** "Requires a Discipline, and none of the barred ones." */
+function disciplineCancelFits(required: string[], barred: string[]): boolean {
+  return required.length > 0 && !required.some((d) => barred.includes(d));
+}
+
+function lockFirstAttached(ops: EngineOps, minion: MinionId | null, name: string): void {
+  const p = minion ? findMinion(ops.state, minion)?.attached.find((x) => x.card.name === name && !x.locked) : undefined;
+  if (p) ops.emit({ type: "PermanentLocked", cardId: p.card.id });
 }
 
 function compileModifierOrReaction(spec: CardSpec): CardHandler {
@@ -7873,6 +8160,12 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       const cancel = mode.effects.find((e) => e.kind === "cancelPlayed") as Extract<EffectPrimitive, { kind: "cancelPlayed" }> | undefined;
       if (cancel && !ops.action()) {
         if (cancel.lockSelf && play.minion) ops.emit({ type: "MinionLocked", minion: play.minion });
+        if (cancel.lockAttached) lockFirstAttached(ops, play.minion, cancel.lockAttached);
+        if (cancel.lockActor) {
+          const held = [...ops.state.frames].reverse().find((f) => f.kind === "cardPlay" && f.asAction);
+          const who = held?.kind === "cardPlay" && held.minion ? findMinion(ops.state, held.minion) : undefined;
+          if (who && !who.locked) ops.emit({ type: "MinionLocked", minion: who.id });
+        }
         ops.cancelPendingCard(cancel.refund);
         return;
       }
@@ -7948,6 +8241,46 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             });
             break;
           }
+          case "unlockSelf": {
+            const me = play.minion ? findMinion(ops.state, play.minion) : undefined;
+            if (!me?.locked) break;
+            if (e.bloodCost) ops.emit({ type: "BloodBurned", minion: me.id, amount: e.bloodCost });
+            ops.emit({ type: "MinionUnlocked", minion: me.id });
+            break;
+          }
+          case "onlyAgainstMeUnsighted":
+            break;
+          case "mirrorOnActor":
+            ops.attachToActorNow(play.card.id, spec.name, play.seat, e.statics);
+            break;
+          case "zeroActorStealth": {
+            const now = currentStealth(ops.state, af.actionId);
+            if (now > 0) ops.emit({ type: "StealthModified", actionId: af.actionId, delta: -now, source: spec.name });
+            break;
+          }
+          case "attachSelfStealth":
+            if (play.minion) ops.attachToReactor(play.minion, play.card.id, spec.name, play.seat, e.statics);
+            break;
+          case "glareOfLies": {
+            const hand = getSeat(ops.state, af.actingSeat).hand;
+            ops.emit({ type: "CardsRevealed", to: play.seat, cards: hand.map((c) => c.id) });
+            if (!e.reduce) break;
+            const mods = hand.filter((c) => ops.registry[c.name]?.costTypes?.(null)?.includes("actionModifier")).length;
+            if (mods > 0) ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: -mods, source: spec.name, limited: false });
+            break;
+          }
+          case "barWeakBlockers":
+            ops.barWeakBlockers(e.capacity);
+            break;
+          case "failActionOnMe":
+            ops.failAction();
+            break;
+          case "attachSkin":
+            if (play.minion) ops.attachSkin(play.minion, play.card.id, spec.name, play.seat, e.statics);
+            break;
+          case "attachToActorAfter":
+            ops.attachToActorNow(play.card.id, spec.name, play.seat, e.statics);
+            break;
           case "attachToActorAgainstMe": {
             const statics: PermanentStatics = { conditional: [{
               ...(e.bleed !== undefined ? { bleed: e.bleed } : {}),
@@ -8107,6 +8440,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (e.noEquipment) riders.noEquipment = true;
             if (e.unlockForBlood) riders.unlockForBlood = e.unlockForBlood;
             if (e.combatEndsStrike) riders.combatEndsStrike = true;
+            if (e.stealBloodStrike) riders.stealBloodStrike = e.stealBloodStrike;
             if (e.unlockOnCombatEndsIfOpposingAllyOrYounger) {
               riders.unlockOnCombatEndsIfOpposingAllyOrYounger = true;
             }
@@ -8335,6 +8669,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           }
           case "cancelPlayed":
             if (e.lockSelf && play.minion) ops.emit({ type: "MinionLocked", minion: play.minion });
+            if (e.lockAttached) lockFirstAttached(ops, play.minion, e.lockAttached);
+            if (e.lockActor && !findMinion(ops.state, af.acting)?.locked) ops.emit({ type: "MinionLocked", minion: af.acting });
             ops.cancelPendingCard(e.refund);
             break;
           case "actingNotSect":
@@ -8624,6 +8960,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               press?: number;
               handStrikesAggravated?: boolean;
               combatAggravated?: boolean;
+              longManeuver?: number;
               noEquipment?: boolean;
               maneuverOrPress?: number;
               firstRoundManeuver?: number;
@@ -8641,6 +8978,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (e.handStrikesAggravated) riders.handStrikesAggravated = true;
             if (e.noEquipment) riders.noEquipment = true;
             if (e.combatAggravated) riders.combatAggravated = true;
+            if (e.longManeuver) riders.longManeuver = e.longManeuver;
             if (e.maneuverOrPress) riders.maneuverOrPress = e.maneuverOrPress;
             if (e.firstRoundManeuver) riders.firstRoundManeuver = e.firstRoundManeuver;
             if (e.combatEndsFirstRound) riders.combatEndsFirstRound = true;
@@ -9205,7 +9543,13 @@ export function attachTargets(
         continue;
       }
       if (a.clan !== undefined && m.clan !== a.clan) continue;
+      if (a.clans && !(m.clan !== null && a.clans.includes(m.clan))) continue;
+      if (a.redList && m.redList !== true) continue;
+      if (a.lacksAttached && m.attached.some((p) => a.lacksAttached!.includes(p.card.name))) continue;
+      if (a.attachedAtLeast && a.attachedAtLeast.names.some((n) =>
+          m.attached.filter((p) => p.card.name === n).length < a.attachedAtLeast!.min)) continue;
       if (a.notClans?.includes(m.clan ?? "")) continue;
+      if (a.notNamePrefix && m.name.startsWith(a.notNamePrefix)) continue;
       if (a.infernal && !isInfernal(m)) continue;
       if (a.untitled && m.title !== null) continue;
       if (a.notSect !== undefined && m.sect === a.notSect) continue;
@@ -9350,6 +9694,11 @@ function compileEventCard(spec: CardSpec): CardHandler {
             .filter((p) => p.tags.includes("gehenna"))
         : gehennaEventsInPlay(ctx.state);
       if (needed > 0 && pool.length < needed) return [];
+      // "Gehenna events cannot be played" (The Fourth Cycle).
+      if (spec.permanent?.tags?.includes("gehenna") &&
+          ctx.state.seats.some((s) => s.permanents.some((p) => p.statics.noGehennaPlay))) return [];
+      if (spec.requiresNoReadyBlackHand &&
+          ctx.state.seats.some((s) => s.minions.some((m) => m.kind === "vampire" && isReady(m) && isBlackHand(m)))) return [];
       if (!controllerMeetsRequirements(ctx.state, ctx.seat, spec)) return [];
       // The master compiler's own enumeration answers the rest, but it
       // only speaks in the master window — so ask it as if we were there.
@@ -10748,6 +11097,7 @@ function compileMasterCard(spec: CardSpec): CardHandler {
         // "A vampire can gain blood from only one hunting ground each
         // turn" — which is also what stops Carfax Abbey's second grant
         // going to the same vampire twice (design §8.1).
+        if (hg.bearerOnly && m.id !== owner.minion) continue;
         if (m.usedHuntingGroundThisTurn && !hg.notGround) continue;
         // A vampire at capacity gains nothing (p. 6), and the option
         // would spend the location's once-per-phase use for nothing —
@@ -11092,9 +11442,11 @@ export function permanentRushGrant(
       clan?: string | string[];
       notClan?: string;
       sect?: Sect;
+      sects?: Sect[];
     },
   ): boolean => {
     if (f.kind !== undefined && m.kind !== f.kind) return false;
+    if ("tag" in f && typeof f.tag === "string" && !m.attached.some((p) => p.tags.includes(f.tag as string))) return false;
     if ("blackHand" in f && f.blackHand && !isBlackHand(m)) return false;
     if ("notBlackHand" in f && f.notBlackHand && isBlackHand(m)) return false;
     // A list is the UNION reading ("Tremere or Tremere antitribu").
@@ -11105,6 +11457,7 @@ export function permanentRushGrant(
     // "A non-Salubri vampire": an untagged minion is not of that clan.
     if (f.notClan !== undefined && m.clan === f.notClan) return false;
     if (f.sect !== undefined && m.sect !== f.sect) return false;
+    if (f.sects !== undefined && !(m.sect !== null && f.sects.includes(m.sect))) return false;
     return true;
   };
   const actors = (
@@ -11265,6 +11618,7 @@ export function permanentRushGrant(
       const stealth = stealthFor(getMinion(ops.state, target), getMinion(ops.state, choice.minion));
       if (stealth !== 0) args.stealth = stealth;
       if (g?.cost) args.cost = g.cost;
+      if (g?.who.burnsOnSuccess) args.burnOnSuccess = entry.card.id;
       ops.announceEntryAction(entry, choice.minion, { ...args, ...grantRequirement(g?.who) });
       // "Vampires you control can BURN THIS CARD to attempt to enter
       // combat with the attached minion" (Hunting the Quarry) — the
@@ -11452,6 +11806,7 @@ export function vulnerableGrant(
         // and lands on the card as a counter; p. 5 says the two are the
         // same physical thing.
         ops.addCounters(entry.card.id, 1);
+        if (v?.burnAtCounters !== undefined && (entry.counters ?? 0) >= v.burnAtCounters) ops.burnPermanent(entry.card.id);
         return;
       }
       if (af.grantedEffect?.key === "stripCounters") {
@@ -11616,6 +11971,15 @@ function compileEquipment(spec: CardSpec): CardHandler {
     isActionCard: true,
     isEquipment: true,
     permanentStatics: spec.permanent?.statics ?? {},
+    ...(spec.modes.some((m) => m.statics) ? {
+      permanentEntry(mode: DisciplineLevel | null) {
+        const m = spec.modes.find((x) => x.level === mode) ?? spec.modes[0];
+        return {
+          statics: { ...(spec.permanent?.statics ?? {}), ...(m?.statics ?? {}) },
+          tags: [...(spec.permanent?.tags ?? []), ...(spec.permanent?.exclusiveKey ? [spec.permanent.exclusiveKey] : []), "equipment"],
+        };
+      },
+    } : {}),
     // The exclusive key rides in the tags, because that is what the
     // "already has one" test reads (Living Manse).
     permanentTags: [
@@ -11656,24 +12020,33 @@ function compileEquipment(spec: CardSpec): CardHandler {
         if (exKey !== undefined && m.attached.some((p) => p.tags.includes(exKey))) {
           continue;
         }
-        const mode = spec.modes[0] ?? { level: "basic" as const, discipline: null, effects: [] };
-        // Per minion, because a play-cost modifier can name one of them
-        // (docs/play-cost-design.md §3).
-        const cost = costOf(spec, ctx, m, mode);
-        // "Only a Methuselah with enough pool can play a card with a pool
-        // cost" (p. 9); paid at resolution for action cards. Counters on
-        // a cost source (Ravnos Cache) count toward affording it.
-        for (const split of paymentSplits(ctx, m, cost, "equipment")) {
-          if (m.blood < split.blood || seat.pool < split.pool) continue;
-          options.push(makeOption(spec, card, m, mode, split.params));
+        const also = spec.permanent?.alsoExclusive;
+        if (also !== undefined && m.attached.some((p) => p.tags.includes(also))) continue;
+        // Printed [dis]/[DIS] versions of an equipment card are chosen here;
+        // a Discipline that only gates USE (Tinglestripe) does not gate this.
+        const modes = spec.modes.some((x) => x.statics !== undefined && x.discipline !== null)
+          ? spec.modes.filter((x) => canPlayMode(m, x, spec))
+          : [spec.modes[0] ?? { level: "basic" as const, discipline: null, effects: [] }];
+        for (const mode of modes) {
+          // Per minion, because a play-cost modifier can name one of them
+          // (docs/play-cost-design.md §3).
+          const cost = costOf(spec, ctx, m, mode);
+          // "Only a Methuselah with enough pool can play a card with a pool
+          // cost" (p. 9); paid at resolution for action cards. Counters on
+          // a cost source (Ravnos Cache) count toward affording it.
+          for (const split of paymentSplits(ctx, m, cost, "equipment")) {
+            if (m.blood < split.blood || seat.pool < split.pool) continue;
+            options.push(makeOption(spec, card, m, mode, split.params));
+          }
         }
       }
-      return options;
+      return onAnyBearer(spec, card, ctx, options);
     },
 
     resolve(play, ops) {
       // The equip action: undirected, +1 stealth by default (p. 20).
       ops.announceCardAction(play, {
+        ...(play.params["on"] ? { targetMinion: play.params["on"] } : {}),
         actionKind: "cardEffect",
         // "…with an ADDITIONAL +1 stealth" (Unlicensed Taxicab) sits on
         // top of the equip action's own +1.
@@ -11682,7 +12055,429 @@ function compileEquipment(spec: CardSpec): CardHandler {
     },
   };
   addWeaponAbilities(spec, handler);
+  if (spec.permanent?.chooseWatched) addWatchChosen(spec, handler);
+  if (spec.permanent?.coachFuel) addCoachFuel(spec, handler);
+  if (spec.permanent?.aimStore) addAimStore(spec, handler);
+  if (spec.permanent?.messenger) addMessenger(spec, handler);
+  if (spec.permanent?.imp) addImp(spec, handler);
+  if (spec.permanent?.unlockDisciplineChoice) addUnlockDisciplineChoice(spec, handler);
+  if (spec.permanent?.anarchTargetTax) addAnarchTargetTax(handler);
   return handler;
+}
+
+/** "Choose a ready minion… the bearer gets +1 intercept against it. If the
+ *  bearer blocks it, may burn this card before block resolution to cancel
+ *  combat and unlock" (Canopic Jar). */
+/** Polaris Coach: fuel at each unlock phase, spent for stealth. */
+function addCoachFuel(spec: CardSpec, handler: CardHandler): void {
+  const priorUnlock = handler.onAnyUnlock?.bind(handler);
+  handler.onAnyUnlock = (entry, owner, unlockingSeat, ops) => {
+    priorUnlock?.(entry, owner, unlockingSeat, ops);
+    if (unlockingSeat !== (entry.controller ?? owner.seat)) return;
+    const m = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    if (!m || m.blood < 1) {
+      ops.burnPermanent(entry.card.id);
+      return;
+    }
+    ops.raiseChoice({ seat: unlockingSeat, cardName: spec.name, cardId: entry.card.id, key: "coachFuel", params: {} });
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "coachFuel") return priorChoices?.(frame, state, registry) ?? [];
+    return [
+      { id: `choice:${spec.name}:${frame.cardId}:coachFuel:move`, kind: "answerChoice" as const, label: `${spec.name}: move 1 blood onto it`, params: { do: "move" } },
+      { id: `choice:${spec.name}:${frame.cardId}:coachFuel:burn`, kind: "answerChoice" as const, label: `${spec.name}: burn it`, params: { do: "burn" } },
+    ];
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "coachFuel") { priorApply?.(frame, choice, ops); return; }
+    const m = ops.state.seats.flatMap((s) => s.minions).find((x) => x.attached.some((p) => p.card.id === frame.cardId));
+    if (choice.params["do"] === "move" && m && m.blood >= 1) {
+      ops.emit({ type: "BloodBurned", minion: m.id, amount: 1 });
+      ops.emit({ type: "CountersChanged", cardId: frame.cardId!, delta: 1 });
+    } else ops.burnPermanent(frame.cardId!);
+  };
+  const priorOptions = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const base = priorOptions?.(entry, owner, ctx) ?? [];
+    const af = ctx.action;
+    const ba = ctx.blockAttempt;
+    if (!af || !ba || owner.minion === null || af.acting !== owner.minion || ctx.seat !== owner.seat) return base;
+    if ((entry.counters ?? 0) < 1) return base;
+    if (currentIntercept(ctx.state, af.actionId, ba.blocker) < currentStealth(ctx.state, af.actionId)) return base;
+    return [...base, {
+      id: `ability:${spec.name}:${entry.card.id}:fuel`,
+      kind: "useAbility",
+      label: `${spec.name}: burn 1 counter for +1 stealth`,
+      source: entry.card.id,
+      params: { do: "fuel" },
+    }];
+  };
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    if (choice.params["do"] !== "fuel") { priorUse?.(entry, owner, choice, ops); return; }
+    ops.emit({ type: "CountersChanged", cardId: entry.card.id, delta: -1 });
+    ops.emit({ type: "StealthModified", actionId: ops.action()!.actionId, delta: 1, source: spec.name });
+  };
+}
+
+/** Reliquary: Akunanse Remains. */
+function addUnlockDisciplineChoice(spec: CardSpec, handler: CardHandler): void {
+  const u = spec.permanent!.unlockDisciplineChoice!;
+  const priorUnlock = handler.onAnyUnlock?.bind(handler);
+  handler.onAnyUnlock = (entry, owner, unlockingSeat, ops) => {
+    priorUnlock?.(entry, owner, unlockingSeat, ops);
+    if (unlockingSeat !== (entry.controller ?? owner.seat)) return;
+    const { disciplineBoost: _lapsed, boostOnlyClan: _only, ...rest } = entry.statics;
+    entry.statics = rest;
+    if (!owner.minion || findMinion(ops.state, owner.minion)?.clan !== u.clan) return;
+    ops.raiseChoice({ seat: unlockingSeat, cardName: spec.name, cardId: entry.card.id, key: "unlockDiscipline", params: {} });
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "unlockDiscipline") return priorChoices?.(frame, state, registry) ?? [];
+    return u.options.map((d) => ({ id: `choice:${spec.name}:${frame.cardId}:unlockDiscipline:${d}`, kind: "answerChoice" as const, label: `${spec.name}: an additional level of ${d}`, params: { discipline: d } }));
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "unlockDiscipline") { priorApply?.(frame, choice, ops); return; }
+    const entry = ops.state.seats.flatMap((s) => s.minions.flatMap((m) => m.attached)).find((p) => p.card.id === frame.cardId);
+    if (entry) entry.statics = { ...entry.statics, disciplineBoost: choice.params["discipline"]!, boostOnlyClan: u.clan };
+  };
+}
+
+/** Highway Haven: RV: whoever acts at the anarch bearer stays locked. */
+function addAnarchTargetTax(handler: CardHandler): void {
+  const prior = handler.onActionAnnounced?.bind(handler);
+  handler.onActionAnnounced = (entry, owner, info, ops) => {
+    prior?.(entry, owner, info, ops);
+    if (!owner.minion || info.targetMinion !== owner.minion) return;
+    const bearer = findMinion(ops.state, owner.minion);
+    const actor = findMinion(ops.state, info.minion);
+    if (bearer?.kind !== "vampire" || bearer.sect !== "anarch" || actor?.kind !== "vampire") return;
+    if (actor.controller !== bearer.controller) actor.skipNextUnlock = true;
+  };
+}
+
+/** Ohoyo Hopoksia. */
+function addGuard(spec: CardSpec, handler: CardHandler): void {
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "guard") return priorChoices?.(frame, state, registry) ?? [];
+    return [
+      { id: `choice:${spec.name}:${frame.cardId}:guard:yes`, kind: "answerChoice" as const, label: `${spec.name}: lock to fight instead`, params: { do: "yes" } },
+      { id: `choice:${spec.name}:${frame.cardId}:guard:no`, kind: "answerChoice" as const, label: `${spec.name}: stay out`, params: { do: "no" } },
+    ];
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "guard") { priorApply?.(frame, choice, ops); return; }
+    if (choice.params["do"] === "yes") ops.swapDefender(frame.cardId!);
+  };
+}
+
+/** Vivienne Géroux. */
+function addPassAround(spec: CardSpec, handler: CardHandler): void {
+  const priorOptions = handler.actionOptions?.bind(handler);
+  handler.actionOptions = (entry, owner, ctx) => {
+    const base = priorOptions?.(entry, owner, ctx) ?? [];
+    if (ctx.window !== "turn.minion" || owner.minion !== entry.card.id) return base;
+    const actors = getSeat(ctx.state, ctx.seat).minions.filter((m) => m.kind === "vampire" && canAct(m) &&
+      !entry.grantedActionUses?.some((u) => u.minion === m.id));
+    const to = ctx.seat === owner.seat
+      ? ctx.state.seats.filter((s) => !s.ousted && s.id !== owner.seat).map((s) => ({ act: "give", seat: s.id, label: `give ${spec.name} to ${s.id}` }))
+      : [{ act: "stealMe", seat: owner.seat, label: `steal ${spec.name}` }];
+    return [...base, ...actors.flatMap((m) => to.map((t) => ({
+      id: `act:${spec.name}:${entry.card.id}:${t.act}:${m.id}:${t.seat}`,
+      kind: "useEntryAction" as const,
+      label: `${m.name}: ${t.label}`,
+      source: entry.card.id,
+      minion: m.id,
+      params: { act: t.act, seat: t.seat },
+    })))];
+  };
+  const priorUse = handler.useActionOption?.bind(handler);
+  handler.useActionOption = (entry, owner, choice, ops) => {
+    const act = choice.params["act"];
+    if (act !== "give" && act !== "stealMe") { priorUse?.(entry, owner, choice, ops); return; }
+    ops.announceEntryAction(entry, choice.minion, { effect: { key: act, params: { seat: choice.params["seat"]! } }, targetSeat: choice.params["seat"]! });
+  };
+  const priorResolve = handler.resolveGrantedAction?.bind(handler);
+  handler.resolveGrantedAction = (entry, af, ops) => {
+    const key = af.grantedEffect?.key;
+    if (key !== "give" && key !== "stealMe") { priorResolve?.(entry, af, ops); return; }
+    ops.changeMinionControl(entry.card.id, key === "give" ? af.grantedEffect!.params!["seat"]! : af.actingSeat);
+  };
+}
+
+/** Creeping Infection: burned as the striker acts, against its host. */
+function addCreeping(spec: CardSpec, handler: CardHandler): void {
+  // It sits on the foe, and its player still uses it.
+  handler.abilityAnySeat = true;
+  const priorOptions = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const base = priorOptions?.(entry, owner, ctx) ?? [];
+    const af = ctx.action;
+    if (!af || !owner.minion || ctx.seat !== (entry.controller ?? owner.seat) || entry.playedBy !== af.acting ||
+        (ctx.window !== "action.announce" && ctx.window !== "action.effects")) return base;
+    const host = findMinion(ctx.state, owner.minion);
+    if (!host) return base;
+    return [...base, {
+      id: `ability:${spec.name}:${entry.card.id}:bar`,
+      kind: "useAbility" as const,
+      label: `${spec.name}: burn it — ${host.name} cannot block`,
+      source: entry.card.id,
+      params: { do: "creepBar", host: host.id },
+    }];
+  };
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    if (choice.params["do"] !== "creepBar") { priorUse?.(entry, owner, choice, ops); return; }
+    ops.barBlockerThisAction(choice.params["host"]!);
+    ops.burnPermanent(entry.card.id);
+  };
+}
+
+/** Tracker's Mark: the marker may rush a marked Tremere or Baali. */
+function addTracker(spec: CardSpec, handler: CardHandler): void {
+  const priorOptions = handler.actionOptions?.bind(handler);
+  handler.actionOptions = (entry, owner, ctx) => {
+    const base = priorOptions?.(entry, owner, ctx) ?? [];
+    const tracker = entry.statics.trackerOf ? findMinion(ctx.state, entry.statics.trackerOf) : null;
+    const marked = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (ctx.window !== "turn.minion" || !tracker || !marked || tracker.controller !== ctx.seat || !canAct(tracker)) return base;
+    if ((marked.clan !== "Tremere" && marked.clan !== "Baali") || !isReady(marked)) return base;
+    if (entry.grantedActionUses?.some((u) => u.minion === tracker.id && u.key === "enterCombat")) return base;
+    return [...base, {
+      id: `act:${spec.name}:${entry.card.id}:hunt:${tracker.id}`,
+      kind: "useEntryAction" as const,
+      label: `${tracker.name}: enter combat with ${marked.name} (${spec.name})`,
+      source: entry.card.id,
+      minion: tracker.id,
+      params: { act: "trackerRush", target: marked.id },
+      entersCombat: true,
+    }];
+  };
+  const priorUse = handler.useActionOption?.bind(handler);
+  handler.useActionOption = (entry, owner, choice, ops) => {
+    if (choice.params["act"] !== "trackerRush") { priorUse?.(entry, owner, choice, ops); return; }
+    ops.announceEntryAction(entry, choice.minion, { targetMinion: choice.params["target"]!, requires: { clans: ["Salubri antitribu"] } });
+  };
+}
+
+/** Fata Amria: the host's unlock-phase choice. */
+function addBurnAtUnlock(spec: CardSpec, handler: CardHandler): void {
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "burnAtUnlock") return priorChoices?.(frame, state, registry) ?? [];
+    return ["burn", "unlock"].map((d) => ({
+      id: `choice:${spec.name}:${frame.cardId}:burnAtUnlock:${d}`,
+      kind: "answerChoice" as const,
+      label: d === "burn" ? `${spec.name}: burn it instead of unlocking` : `${spec.name}: unlock as normal`,
+      params: { do: d, host: frame.params["host"]! },
+    }));
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "burnAtUnlock") { priorApply?.(frame, choice, ops); return; }
+    if (choice.params["do"] === "burn") { ops.burnPermanent(frame.cardId!); return; }
+    const host = findMinion(ops.state, choice.params["host"]!);
+    if (host?.locked) ops.emit({ type: "MinionUnlocked", minion: host.id });
+  };
+}
+
+/** Roll: the card itself in place of its replacement. */
+function addSelfRedraw(spec: CardSpec, handler: CardHandler): void {
+  const priorResolve = handler.resolve.bind(handler);
+  handler.resolve = (play, ops) => {
+    priorResolve(play, ops);
+    if (ops.state.frames.some((f) => f.kind === "combat")) ops.queueSelfRedraw(play, spec.name);
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "selfRedraw") return priorChoices?.(frame, state, registry) ?? [];
+    return ["take", "draw"].map((d) => ({
+      id: `choice:${spec.name}:${frame.cardId}:selfRedraw:${d}`,
+      kind: "answerChoice" as const,
+      label: d === "take" ? `${spec.name}: take it back from the ash heap` : `${spec.name}: draw a card instead`,
+      params: { do: d },
+    }));
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "selfRedraw") { priorApply?.(frame, choice, ops); return; }
+    if (choice.params["do"] === "take") ops.takeFromAshHeap(frame.seat, frame.cardId!);
+    else ops.drawReplacement(frame.seat);
+  };
+}
+
+/** The Black Beast: burn it in the press step for a continue-only press. */
+function addBurnForPress(spec: CardSpec, handler: CardHandler): void {
+  const rule = spec.permanent!.burnForPress!;
+  const priorOptions = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const base = priorOptions?.(entry, owner, ctx) ?? [];
+    const cf = ctx.combat;
+    if (!cf || ctx.window !== "combat.press" || !owner.minion) return base;
+    const side = cf.acting === owner.minion ? "acting" : cf.opposing === owner.minion ? "opposing" : null;
+    if (!side || cf.awaiting !== side) return base;
+    const me = findMinion(ctx.state, owner.minion);
+    const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+    if (!me || me.controller !== ctx.seat || !foe || foe.kind !== "vampire" || foe.sect !== rule.foeSect) return base;
+    return [...base, {
+      id: `ability:${spec.name}:${entry.card.id}:burnpress`,
+      kind: "useAbility" as const,
+      label: `${spec.name}: burn for a press to continue combat`,
+      source: entry.card.id,
+      params: { do: "burnForPress" },
+    }];
+  };
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    if (choice.params["do"] !== "burnForPress" || !owner.minion) { priorUse?.(entry, owner, choice, ops); return; }
+    ops.grantContinueOnlyPress(owner.minion, 1);
+    ops.burnPermanent(entry.card.id);
+  };
+}
+
+/** Ghoul Messenger. */
+function addMessenger(spec: CardSpec, handler: CardHandler): void {
+  const priorOptions = handler.actionOptions?.bind(handler);
+  handler.actionOptions = (entry, owner, ctx) => {
+    const base = priorOptions?.(entry, owner, ctx) ?? [];
+    const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+    if (ctx.window !== "turn.minion" || !bearer || bearer.kind !== "vampire" || bearer.controller !== ctx.seat || !canAct(bearer)) return base;
+    if (entry.grantedActionUses?.some((u) => u.minion === bearer.id && u.key === "carry")) return base;
+    const targets = ctx.state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions)
+      .filter((m) => m.id !== bearer.id && m.kind === "vampire" && isReady(m));
+    return [...base, ...targets.map((t) => ({
+      id: `act:${spec.name}:${entry.card.id}:carry:${bearer.id}:${t.id}`,
+      kind: "useEntryAction" as const,
+      label: `${bearer.name}: send ${spec.name} to ${t.name}`,
+      source: entry.card.id,
+      minion: bearer.id,
+      params: { act: "carry", to: t.id },
+    }))];
+  };
+  const priorUse = handler.useActionOption?.bind(handler);
+  handler.useActionOption = (entry, owner, choice, ops) => {
+    if (choice.params["act"] !== "carry") { priorUse?.(entry, owner, choice, ops); return; }
+    ops.announceEntryAction(entry, choice.minion, {
+      effect: { key: "carry", params: { to: choice.params["to"]! } },
+      stealth: 1,
+      burnIfBlockedNoCombat: entry.card.id,
+    });
+  };
+  const priorResolve = handler.resolveGrantedAction?.bind(handler);
+  handler.resolveGrantedAction = (entry, af, ops) => {
+    if (af.grantedEffect?.key !== "carry") { priorResolve?.(entry, af, ops); return; }
+    const to = findMinion(ops.state, af.grantedEffect.params?.["to"] ?? "");
+    if (!to || !isReady(to) || !findMinion(ops.state, af.acting)?.attached.some((p) => p.card.id === entry.card.id)) return;
+    ops.emit({ type: "EquipmentMoved", cardId: entry.card.id, from: af.acting, to: to.id });
+    ops.emit({ type: "BloodGained", minion: to.id, amount: 1 });
+    ops.unlockAtEndOfTurn(af.acting);
+  };
+}
+
+/** Charnas the Imp. */
+function addImp(spec: CardSpec, handler: CardHandler): void {
+  const priorUnlock = handler.onAnyUnlock?.bind(handler);
+  handler.onAnyUnlock = (entry, owner, unlockingSeat, ops) => {
+    priorUnlock?.(entry, owner, unlockingSeat, ops);
+    const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    if (bearer && bearer.controller === unlockingSeat) ops.applyEnvironmentalDamage(bearer.id, 1, false);
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "relocate") return priorChoices?.(frame, state, registry) ?? [];
+    const others = state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions)
+      .filter((m) => m.id !== frame.params["from"]);
+    return [
+      ...others.map((m) => ({ id: `choice:${spec.name}:${frame.cardId}:relocate:${m.id}`, kind: "answerChoice" as const, label: `${spec.name}: put it on ${m.name}`, params: { to: m.id } })),
+      { id: `choice:${spec.name}:${frame.cardId}:relocate:burn`, kind: "answerChoice" as const, label: `${spec.name}: let it burn`, params: { to: "" } },
+    ];
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "relocate") { priorApply?.(frame, choice, ops); return; }
+    const holder = ops.state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === frame.cardId));
+    if (!holder) return;
+    const to = choice.params["to"];
+    if (!to) ops.burnPermanent(frame.cardId!);
+    else if (to !== holder.id) ops.emit({ type: "EquipmentMoved", cardId: frame.cardId!, from: holder.id, to });
+  };
+}
+
+/** Light Intensifying Goggles: the bearer's aim cards, kept for one more use. */
+function addAimStore(spec: CardSpec, handler: CardHandler): void {
+  handler.storePlay = { bearerOnly: true, keyword: "aim", removeFromGame: true, catchesAim: true };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "catchAim") return priorChoices?.(frame, state, registry) ?? [];
+    return [
+      { id: `choice:${spec.name}:${frame.cardId}:catchAim:keep`, kind: "answerChoice" as const, label: `${spec.name}: move the aim card onto it`, params: { do: "keep" } },
+      { id: `choice:${spec.name}:${frame.cardId}:catchAim:leave`, kind: "answerChoice" as const, label: `${spec.name}: leave it in the ash heap`, params: { do: "leave" } },
+    ];
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "catchAim") { priorApply?.(frame, choice, ops); return; }
+    if (choice.params["do"] !== "keep") return;
+    const card = (getSeat(ops.state, frame.seat).ashHeap ?? []).find((c) => c.id === frame.params["aim"]);
+    if (!card) return;
+    ops.emit({ type: "CardStored", seat: frame.seat, holder: frame.cardId!, cardId: card.id, name: card.name, from: "ashHeap", faceUp: true });
+  };
+}
+
+function addWatchChosen(spec: CardSpec, handler: CardHandler): void {
+  const priorEnter = handler.onEnterPlay?.bind(handler);
+  handler.onEnterPlay = (entry, owner, ops) => {
+    priorEnter?.(entry, owner, ops);
+    ops.raiseChoice({ seat: owner.seat, cardName: spec.name, cardId: entry.card.id, key: "watch", params: {} });
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "watch") return priorChoices?.(frame, state, registry) ?? [];
+    return state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions.filter(isReady).map((m) => ({
+      id: `choice:${spec.name}:${frame.cardId}:watch:${m.id}`,
+      kind: "answerChoice" as const,
+      label: `${spec.name}: watch ${m.name} (${s.id})`,
+      params: { minion: m.id },
+    })));
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "watch") { priorApply?.(frame, choice, ops); return; }
+    const entry = ops.state.seats.flatMap((s) => s.minions.flatMap((m) => m.attached)).find((p) => p.card.id === frame.cardId);
+    if (entry) entry.chosenMinion = choice.params["minion"]!;
+  };
+  const priorOptions = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const base = priorOptions?.(entry, owner, ctx) ?? [];
+    const ba = ctx.blockAttempt;
+    if (!ba || !ctx.action || owner.minion === null || ba.blocker !== owner.minion || ctx.seat !== owner.seat) return base;
+    if (!entry.statics.watchChosen || entry.chosenMinion !== ctx.action.acting) return base;
+    if (!blockWouldSucceed(ctx.state, ctx.action.actionId, ba.blocker)) return base;
+    return [...base, {
+      id: `ability:${spec.name}:${entry.card.id}:jar`,
+      kind: "useAbility",
+      label: `${spec.name}: burn it to block without combat and unlock`,
+      source: entry.card.id,
+      params: { do: "jar" },
+    }];
+  };
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    if (choice.params["do"] !== "jar") { priorUse?.(entry, owner, choice, ops); return; }
+    const burn = entry.statics.watchChosen?.burnChosen;
+    const watched = entry.chosenMinion ? findMinion(ops.state, entry.chosenMinion) : null;
+    ops.cancelCombatOnBlock();
+    // The block stands on the intercept it already had.
+    ops.emit({ type: "InterceptModified", actionId: ops.action()!.actionId, minion: owner.minion!, delta: entry.statics.watchChosen!.intercept, source: spec.name });
+    ops.burnPermanent(entry.card.id);
+    if (burn && watched && watched.blood > 0) ops.emit({ type: "BloodBurned", minion: watched.id, amount: burn });
+  };
 }
 
 /**
@@ -11748,7 +12543,7 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
             : null;
       if (!side) return [];
       // "The opposing minion cannot use equipment" (Terror Frenzy).
-      if (cf.restrict[side].equipment) return [];
+      if (equipmentBarred(cf, side)) return [];
       // "…NOT USABLE THE ROUND IT IS PUT IN PLAY" (Molotov Cocktail). The
       // maneuver goes with the strike: [LSJ 20021028] says a weapon's
       // optional maneuver cannot be used if its strike cannot be, so this
@@ -11763,13 +12558,14 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
       const twinned = !!w.twin &&
         (bearerMinion?.attached.filter((p) => p.card.name === spec.name).length ?? 0) > 1;
       if (w.requiresDisciplineToUse && !knows(w.requiresDisciplineToUse, false)) return [];
+      if (w.requiresBearerAttached && !bearerMinion?.attached.some((p) => p.card.name === w.requiresBearerAttached)) return [];
       const mayManeuver = !w.maneuverSuperiorOf || knows(w.maneuverSuperiorOf, true);
       const maneuverLimit = !mayManeuver ? 0 : twinned
         ? 1
         : w.maneuversPerCombat ?? (w.maneuverPerCombat ? 1 : 0);
       if (maneuverLimit > 0 && ctx.window === "combat.range") {
         if (w.maneuverNotFirstRound && cf.round <= 1) return [];
-        if (cf.awaiting !== side || !canUseCombatManeuver(cf, side)) return [];
+        if (cf.awaiting !== side || !canManeuverNow(ctx.state, cf, side)) return [];
         // The optional maneuver cannot be used when this weapon's strike
         // cannot be used [LSJ 20021028].
         if (cf.cannotStrikeRound?.[side] || cf.handStrikesOnly) return [];
@@ -12293,12 +13089,66 @@ function allyEntryFor(spec: CardSpec): NonNullable<CardHandler["allyEntry"]> {
   };
 }
 
+/** "Put this card on any minion": every announced option, once for each
+ *  minion that could take it. The playing minion is the plain option. */
+function onAnyBearer(spec: CardSpec, card: CardInstance, ctx: PlayContext, base: LegalOption[]): LegalOption[] {
+  const any = spec.permanent?.anyBearer;
+  if (!any) return base;
+  const type = spec.cardType === "retainer" ? "retainer" : "equipment";
+  const holds = (m: MinionState) => any.onePerMinion === true && m.attached.some((p) => p.card.name === spec.name);
+  const out: LegalOption[] = [];
+  for (const o of base) {
+    if (o.kind !== "playCard") { out.push(o); continue; }
+    for (const s of ctx.state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if ((any.readyOnly && !isReady(m)) || cannotBeEquipped(m, type) || holds(m)) continue;
+        if (m.id === o.minion) { out.push(o); continue; }
+        if (s.id !== ctx.seat && untargetableBy(m, ctx.seat, findMinion(ctx.state, o.minion!) ?? undefined)) continue;
+        out.push({
+          id: playOptionId(spec.name, o.mode, o.minion ?? "-", `on=${m.id}`, card.id),
+          kind: "playCard",
+          label: `${o.label} → put on ${m.name} (${s.id})`,
+          card: o.card,
+          name: o.name,
+          minion: o.minion,
+          mode: o.mode,
+          params: { ...o.params, on: m.id },
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/** Swarm's appetite, in its bearer's Methuselah's unlock phase. */
+function leechBearer(): Pick<CardHandler, "onControllerUnlock"> {
+  return {
+    onControllerUnlock(entry, _owner, ops) {
+      const held = ops.state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === entry.card.id));
+      if (!held) return;
+      if ((entry.life ?? 0) > 1) ops.burnRetainerLife(entry.card.id, 1);
+      else if (held.blood > 0) {
+        ops.emit({ type: "BloodBurned", minion: held.id, amount: 1 });
+        ops.emit({ type: "RetainerLifeGained", cardId: entry.card.id, amount: 1 });
+      }
+    },
+  };
+}
+
 /** Retainers: played as an employ retainer action (undirected, +1
  *  stealth, p. 22); attaches to the acting minion with its mode's life. */
 function compileRetainer(spec: CardSpec): CardHandler {
+  const handler = compileRetainerBase(spec);
+  if (spec.permanent?.messenger) addMessenger(spec, handler);
+  if (spec.permanent?.imp) addImp(spec, handler);
+  return handler;
+}
 
+function compileRetainerBase(spec: CardSpec): CardHandler {
   return {
     ...rushGrant(spec),
+    ...(spec.permanent?.leechBearer ? leechBearer() : {}),
     name: spec.name,
     bloodCost: spec.bloodCost,
     poolCost: spec.poolCost ?? 0,
@@ -12318,12 +13168,14 @@ function compileRetainer(spec: CardSpec): CardHandler {
     },
 
     options(card, ctx) {
-      return permanentActionOptions(spec, card, ctx);
+      return onAnyBearer(spec, card, ctx, permanentActionOptions(spec, card, ctx));
     },
+    ...(spec.permanent?.anyBearer?.actorIfBlocked ? { landsOnActorIfBlocked: true } : {}),
 
     resolve(play, ops) {
       // The employ retainer action: undirected, +1 stealth (p. 22).
       ops.announceCardAction(play, {
+        ...(play.params["on"] ? { targetMinion: play.params["on"] } : {}),
         actionKind: "cardEffect",
         inherentStealth: 1,
       });
@@ -12365,6 +13217,15 @@ function allyTags(spec: CardSpec): string[] {
  *  (Escaped Mental Patient). */
 function compileAlly(spec: CardSpec): CardHandler {
   const handler = compileAllyBase(spec);
+  if (spec.permanent?.guard) addGuard(spec, handler);
+  if (spec.permanent?.statics?.printedRedList) {
+    const prior = handler.onEnterPlay?.bind(handler);
+    handler.onEnterPlay = (entry, owner, ops) => {
+      prior?.(entry, owner, ops);
+      ops.emit({ type: "MinionRedListed", minion: entry.card.id });
+    };
+  }
+  if (spec.permanent?.passAround) addPassAround(spec, handler);
   addWeaponAbilities(spec, handler);
   return handler;
 }
@@ -12936,10 +13797,14 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
         ) {
           continue;
         }
-        const mode = spec.modes[0] ?? { level: "basic" as const, discipline: null, effects: [] };
-        const cost = costOf(spec, ctx, m, mode);
-        if (seat.pool < cost.pool || m.blood < cost.blood) continue;
-        options.push(makeOption(spec, card, m, mode, {}));
+        const modes = spec.modes.length === 0
+          ? [{ level: "basic" as const, discipline: null, effects: [] }]
+          : spec.modes.filter((mode) => mode.discipline === null || canPlayMode(m, mode, spec));
+        for (const mode of modes) {
+          const cost = costOf(spec, ctx, m, mode);
+          if (seat.pool < cost.pool || m.blood < cost.blood) continue;
+          options.push(makeOption(spec, card, m, mode, {}));
+        }
       }
       return options;
     },
@@ -13852,6 +14717,20 @@ export function compileSpec(printed: CardSpec): CardHandler {
   if (spec.cardType === "reaction" || spec.cardType === "modifierOrReaction") {
     handler.isReactionCard = true;
   }
+  if (spec.redrawFromAsh) addSelfRedraw(spec, handler);
+  if (spec.permanent?.burnForPress) addBurnForPress(spec, handler);
+  if (spec.permanent?.statics?.combatSiphon) {
+    const prior = handler.onCombatEnded?.bind(handler);
+    handler.onCombatEnded = (entry, owner, info, ops) => {
+      prior?.(entry, owner, info, ops);
+      if (!owner.minion || (info.acting !== owner.minion && info.opposing !== owner.minion)) return;
+      const back = Math.ceil((entry.counters ?? 0) / 2);
+      if (back > 0 && findMinion(ops.state, owner.minion)) {
+        ops.emit({ type: "BloodGained", minion: owner.minion, amount: back });
+      }
+      ops.burnPermanent(entry.card.id);
+    };
+  }
   handler.modeCombatLimit = (mode, variant) => {
     if (spec.modes.length === 0) return undefined;
     const u = modeOf(spec, mode, variant).usable;
@@ -13896,7 +14775,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // A mode that cancels the card it is played against (Anticipation's
   // superior, Death Seeker, Disengage) — per MODE, since Anticipation's
   // basic does not. docs/out-of-turn-cancels-design.md §4
-  const cancelKinds = new Set(["cancelStrikeCard", "cancelCombatCard"]);
+  const cancelKinds = new Set(["cancelStrikeCard", "cancelCombatCard", "cancelPlayed"]);
   if (spec.modes.some((m) => m.effects.some((e) => cancelKinds.has(e.kind)))) {
     // By level, over every variant there: a [REFLEX] cancel shares its
     // level with the card's ordinary modes.
@@ -14047,6 +14926,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // A required TITLE requires its sect too (pp. 39–40, [LSJ 20080603]):
   // Open War "requires a baron" and so requires an Anarch.
   // docs/granted-action-requirements-design.md §5
+  if (spec.requiresTitle && !spec.requiresTitle.includes("magaji")) handler.requiresNonLaibonTitle = true;
   handler.requiresSects = () => [
     ...new Set([
       ...(spec.requiresSect ?? []),
@@ -14552,6 +15432,87 @@ export function compileSpec(printed: CardSpec): CardHandler {
           }
         }
         ops.shuffleLibrary(frame.seat);
+      },
+    };
+  }
+  // "Search your library for a location or equipment that is a location
+  // while in play. Show it to the other players and put it in your hand.
+  // Shuffle and discard afterward" (Goblinism), and at superior, "if the
+  // location or equipment is a haven, you may put it on this vampire
+  // instead (requirements and cost, if any, must be met and paid)".
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "searchLibraryLocation"))) {
+    choiceByKey["searchLibraryLocation"] = {
+      options: (frame, state, registry) => {
+        const seat = getSeat(state, frame.seat);
+        const bearer = findMinion(state, frame.params["minion"] ?? "");
+        const out: LegalOption[] = [];
+        for (const c of seat.library) {
+          const h = registry[c.name];
+          if (!h || !(h.permanentTags ?? []).includes("location")) continue;
+          out.push({
+            id: `choice:${spec.name}:${frame.cardId}:searchLibraryLocation:${c.id}`,
+            kind: "answerChoice" as const,
+            label: `Take ${c.name}`,
+            params: { pick: c.id },
+          });
+          if (frame.params["haven"] !== "1" || !bearer || !(h.permanentTags ?? []).includes("haven")) continue;
+          if (cannotBeEquipped(bearer, "equipment")) continue;
+          const modes = h.modesPlayableBy?.(bearer) ?? [];
+          if (modes.length === 0) continue;
+          if (h.isUnique && seatControlsCopy(state, frame.seat, c.name)) continue;
+          const mode = modes[0] ?? null;
+          const cost = playCostFor(
+            state,
+            {
+              name: h.name,
+              bloodCost: h.bloodCost,
+              poolCost: h.poolCost ?? 0,
+              types: h.costTypes?.(mode, undefined) ?? [],
+              requires: h.requiresDisciplines?.(mode, undefined) ?? [],
+              requiresClans: h.requiresClans?.() ?? [],
+              tags: h.permanentTags ?? [],
+            },
+            bearer,
+            null,
+            null,
+            bearer.id,
+            frame.seat,
+          );
+          if (bearer.blood < cost.blood || seat.pool <= cost.pool) continue;
+          out.push({
+            id: `choice:${spec.name}:${frame.cardId}:searchLibraryLocation:${c.id}:put`,
+            kind: "answerChoice" as const,
+            label: `Put ${c.name} on ${bearer.name}`,
+            params: { pick: c.id, put: "1" },
+          });
+        }
+        out.push({
+          id: `choice:${spec.name}:${frame.cardId}:searchLibraryLocation:none`,
+          kind: "answerChoice" as const,
+          label: "Find nothing",
+          params: { pick: "none" },
+        });
+        return out;
+      },
+      apply: (frame, choice, ops) => {
+        const pick = choice.params["pick"];
+        if (pick && pick !== "none") {
+          const card = getSeat(ops.state, frame.seat).library.find((c) => c.id === pick);
+          if (card && choice.params["put"] === "1") {
+            const bearer = findMinion(ops.state, frame.params["minion"] ?? "");
+            if (bearer) {
+              const mode = (ops.registry[card.name]?.modesPlayableBy?.(bearer) ?? [null])[0] ?? null;
+              ops.playCardFromHand({
+                cardId: pick, seat: frame.seat, minion: bearer.id, mode,
+                from: { zone: "library" }, asAction: true,
+              });
+            }
+          } else if (card) {
+            ops.emit({ type: "CardSearchedToHand", seat: frame.seat, cardId: card.id, name: card.name });
+          }
+        }
+        // The shuffle and the discard afterward (p. 48).
+        ops.discardDownToHandSize(frame.seat, spec.name, frame.cardId, true);
       },
     };
   }
@@ -17117,6 +18078,11 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addDiscardPhaseUnlock(spec, handler);
   addCombatAttachBehaviour(spec, handler);
   addOpponentAttachBehaviour(spec, handler);
+  if (spec.modes.some((m) => m.effects.some((x) => x.kind === "trackerMark"))) addTracker(spec, handler);
+  if (spec.modes.some((m) => m.effects.some((x) => x.kind === "attachToActorAfter"))) addBurnAtUnlock(spec, handler);
+  if (spec.modes.some((m) => m.effects.some((x) => x.kind === "strikeAttachToVictim" && x.statics?.creeping))) {
+    addCreeping(spec, handler);
+  }
   // "Lock to give a Ravnos you control +1 stealth" on an ALLY (Rom Gypsy)
   // is the location sentence; masters get it inside compileMasterCard.
   if (spec.cardType !== "master") addLockGrant(spec, handler);
@@ -17629,6 +18595,10 @@ function addCryptAbilities(
           }
           break;
         }
+        case "drawCards": {
+          out.push({ key: "draw", label: `draw ${ga.amount ?? 1} cards`, params: {} });
+          break;
+        }
         case "storeBlood": {
           const own = actor.attached.find((p) => p.card.name === spec.name);
           if (own && (own.counters ?? 0) < (ga.cap ?? Infinity) && actor.blood >= (ga.amount ?? 1)) {
@@ -17991,6 +18961,7 @@ function addCryptAbilities(
         if (b.sect !== undefined && actor.sect !== b.sect) return out;
         if (b.clan !== undefined && actor.clan !== b.clan) return out;
         if (b.titles && !(actor.title !== null && b.titles.includes(actor.title))) return out;
+        if (b.infernal && !isInfernal(actor)) return out;
       }
       // Abdelsobek has exactly one granted action; different targets do not
       // make it a different action. Do not conflate other multi-action cards.
@@ -18322,6 +19293,11 @@ function addCryptAbilities(
         case "feedUncontrolled": {
           const target = getSeat(ops.state, seat).uncontrolled.find((u) => u.card.id === p["card"]);
           if (target) ops.emit({ type: "UncontrolledBloodAdded", seat, minion: target.card.id, amount: ga.amount ?? 1 });
+          return;
+        }
+        case "drawCards": {
+          ops.drawCards(af.actingSeat, ga.amount ?? 1);
+          ops.discardDownToHandSize(af.actingSeat, spec.name, entry.card.id);
           return;
         }
         case "storeBlood": {
@@ -26112,6 +27088,9 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
       };
       const shielded = (id: string): boolean => {
         const m = findMinion(ctx.state, id);
+        // Aye: "a Frenzy card played on HIM OR HER" — the bearer, and only
+        // while a Laibon [ANK 20221208].
+        if (frenzy.bearerLaibon) return !!m && m.id === owner.minion && m.sect === "laibon";
         return !!m && m.controller === controller && (frenzy.clan === undefined || m.clan === frenzy.clan);
       };
       if (play && play.isFrenzy && play.asAction) {
@@ -26122,6 +27101,10 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
         // fixed before the as-played window opens (p. 25).
         const named = [play.params["target"] ?? "", ...(play.params["chosen"] ?? "").split(",")];
         if (named.some((id) => id !== "" && shielded(id))) offerCancel();
+      } else if (play && play.isFrenzy && play.isMaster && play.params["target"]) {
+        // A frenzy MASTER names the minion it is used on (Frenzy, Battle
+        // Frenzy, Rötschreck, Brujah Frenzy).
+        if (shielded(play.params["target"])) offerCancel();
       } else if (play && play.isFrenzy && cf) {
         // Which combatant the frenzy card is used ON, derived from its
         // own mode's effects — the query the round-recurring wave built
@@ -26947,14 +27930,14 @@ function mergeGrantedActions(
  * from both halves — the windows never overlap — and a play resolves
  * through whichever half owns the chosen mode.
  */
-function compileModifierOrCombat(spec: CardSpec): CardHandler {
+function compileModifierOrCombat(spec: CardSpec, other: "actionModifier" | "reaction" = "actionModifier"): CardHandler {
   const isCombatMode = (m: CardMode): boolean => combatWindowFor(m) !== null;
   const combatModes = spec.modes.filter(isCombatMode);
   const modifierModes = spec.modes.filter((m) => !isCombatMode(m));
   const combat = compileCombatCard({ ...spec, cardType: "combat", modes: combatModes });
   const modifier = compileModifierOrReaction({
     ...spec,
-    cardType: "actionModifier",
+    cardType: other,
     modes: modifierModes,
   });
   return {
@@ -27046,6 +28029,7 @@ function compileByType(spec: CardSpec): CardHandler {
   if (spec.cardType === "crypt") return compileCrypt(spec);
   if (spec.cardType === "actionOrCombat") return compileActionOrCombat(spec);
   if (spec.cardType === "modifierOrCombat") return compileModifierOrCombat(spec);
+  if (spec.cardType === "combatOrReaction") return compileModifierOrCombat(spec, "reaction");
   if (spec.cardType === "action") return compileActionCard(spec);
   if (spec.cardType === "combat") return compileCombatCard(spec);
   if (spec.cardType === "master") return compileMasterCard(spec);

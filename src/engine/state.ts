@@ -143,7 +143,10 @@ export type VampireTitle =
   | "regent"
   // Laibon titles: magaji is not unique; Akunanse Kholo is unique.
   | "magaji"
+  | "imperator"
   | "akunanseKholo"
+  // Rise of the Nephtali: a unique Independent title worth 4 votes.
+  | "liaison"
   // Personal titles are not sect-bound or contestable. The number is the
   // title's votes, not a vote bonus; gaining another title replaces it.
   | "personal1"
@@ -183,6 +186,8 @@ export const TITLE_SECT: Partial<Record<VampireTitle, Sect>> = {
   // Laibon title (p. 42): magaji is held only by Laibon.
   magaji: "laibon",
   akunanseKholo: "laibon",
+  imperator: "camarilla",
+  liaison: "independent",
 };
 
 /**
@@ -314,7 +319,9 @@ export const TITLE_VOTES: Record<VampireTitle, number> = {
   personal3: 3,
   // Laibon titles carry two votes.
   magaji: 2,
+  imperator: 3,
   akunanseKholo: 2,
+  liaison: 4,
 };
 
 /** V5 sects (p. 39). A minion's sect and clan are static facts, set by
@@ -322,6 +329,20 @@ export const TITLE_VOTES: Record<VampireTitle, number> = {
 export type Sect = "camarilla" | "anarch" | "sabbat" | "independent" | "laibon";
 
 export interface MinionState {
+  /** Orun's extra capacity, set only while a card of ANOTHER Methuselah is
+   *  being enumerated or resolved (kept by the engine, never serialised
+   *  across a decision). */
+  orunBoost?: number;
+  /** Tremere Convocation is in play (kept current by the engine). */
+  convocation?: boolean;
+  /** Pool burned for the scarce penalty when this vampire was influenced out. */
+  scarcePaid?: number;
+  /** Treaty of Laibach is in play (kept current by the engine). */
+  treaty?: boolean;
+  /** Veil of Darkness: the turn this vampire last played a Discipline card. */
+  veilTurn?: number;
+  /** Haven Affinity: this vampire blocked into the current combat. */
+  havenSuperior?: boolean;
   /** The event-log index at which this vampire entered play (Toy Chest Test:
    *  "put into play since your last turn"). */
   enteredPlayAt?: number;
@@ -512,6 +533,8 @@ export interface MinionState {
    *  …" gating and clan-locked cards. Null for allies and untagged. */
   clan: string | null;
   sect: Sect | null;
+  /** The sect beneath a temporary override (Writ of Acceptance). */
+  underlyingSect?: Sect | null;
   /** A recruited ally "cannot act this turn" (p. 22) — blocking is fine.
    *  Cleared at end of turn; NOT set when entering play by other means. */
   cannotActThisTurn: boolean;
@@ -539,6 +562,8 @@ export interface MinionState {
    *  (unless it must hunt) before any non-mandatory action. Cleared when the
    *  loan ends. */
   mustBleedOnLoan?: boolean;
+  /** Heaven's Gate: no combat, action or block for the rest of the turn. */
+  gatedThisTurn?: boolean;
   /** "The chosen minions cannot play reaction cards, block or cast votes
    *  or ballots this turn" (Expulsion). It does NOT stop them acting —
    *  `canAct` is a separate predicate and the card does not say so.
@@ -672,6 +697,8 @@ export type DelayedDrawCondition =
   | "preyOusted"
   | "anyMethuselahOusted"
   | "titledVampireTorpor"
+  /** "…until a vampire becomes a liaison" (Rise of the Nephtali). */
+  | "vampireBecomesLiaison"
   /** "…until a vampire SUCCESSFULLY HUNTS" (Restricted Vitae) — released by
    *  `payHunt`, the one place a hunt is known to have gained blood.
    *  docs/hunt-success-design.md §5 */
@@ -824,6 +851,8 @@ export interface PlayCostMod {
 export interface ConditionalStatic {
   /** "The anarch with this equipment …" — a condition on the bearer. */
   bearerSect?: Sect;
+  /** "The Akunanse with this equipment …" */
+  bearerClan?: string;
   /** "…on actions that require an anarch". */
   actionRequiresSect?: Sect;
   stealth?: number;
@@ -971,6 +1000,102 @@ export interface ConditionalStatic {
 }
 
 export interface PermanentStatics {
+  /** "Burn this card during your next unlock phase". */
+  burnAtUnlockPhase?: boolean;
+  /** Sleep Unseen superior: the escape needs the superior level. */
+  untargetableNeedsSuperior?: boolean;
+  /** Year of Fortune: "each chosen Methuselah gets +1 hand size". */
+  handSizeFor?: { seats: string[]; amount: number };
+  /** Rumors of Gehenna: two master phase actions instead of one. */
+  masterActionsFor?: string[];
+  /** The Meddling of Semsith: no replacement during any minion phase. */
+  noReplaceMinionPhaseFor?: string[];
+  /** National Guard Support: "minions get -1 stealth on directed actions". */
+  directedStealthAll?: number;
+  /** Legacy of Pander: each non-titled vampire of the clan gets votes;
+   *  copies do not add up [LSJ 20010819]. */
+  untitledClanVotes?: { clan: string; amount: number };
+  /** "…as though he or she has the superior version" (Infernal Pact). */
+  playsSuperior?: string[];
+  /** Haven Affinity: superior combat cards when this vampire blocked. */
+  havenAffinity?: boolean;
+  /** "This vampire is now <clan>" while the card sits on them. */
+  becomesClan?: string;
+  becomesSterile?: boolean;
+  bahari?: boolean;
+  /** "+1 level of Potence, +1 level of Fortitude" (Proxy Kissed). */
+  disciplineBoosts?: string[];
+  /** "…must burn 1 blood or life … to perform an action directed at this
+   *  Laibon" (Transcendent Laibon): allies and younger vampires. */
+  youngerDirectedToll?: number;
+  /** True Faith. */
+  trueFaith?: boolean;
+  burnIfBearerInfernal?: boolean;
+  /** "Burn this card if this minion is not ready or has fewer than three
+   *  Aye or three Orun". */
+  burnUnlessReadyWith?: { names: string[]; min: number };
+  /** "Burn this card if this Laibon has more Orun and Aye than his or her
+   *  capacity" (Aye, Orun): the names that are counted together. */
+  burnWhenOverCapacity?: string[];
+  /** "Vampires with basic <discipline> can play combat cards requiring it as
+   *  if they had superior" (Tremere Convocation). */
+  basicAsSuperiorCombat?: string;
+  /** "Burn this card if this vampire gets an Aye" (Pallid). */
+  burnIfBearerHas?: string[];
+  /** Aye: "If this Laibon burns a minion, equipment, or location in play,
+   *  he or she burns one Aye." */
+  burnsOneWhenBearerBurns?: boolean;
+  /** Orun: "If this Laibon successfully bleeds for more than 2 or
+   *  successfully performs an action directed at a non-mortal minion, he or
+   *  she burns one Orun." */
+  burnsOneOnBigBleedOrNonMortal?: boolean;
+  /** Orun: "For non-Orun cards played by Methuselahs other than this
+   *  Laibon's controller, this Laibon is considered to have 2 additional
+   *  capacity." */
+  capacityVsOthers?: number;
+  /** The Unmasking: "Allies get +1 intercept against vampires". */
+  allyInterceptVsVampires?: number;
+  /** Fall of the Sabbat: "There is no Sabbat" - Sabbat vampires are Independent. */
+  noSabbat?: boolean;
+  /** The Fourth Cycle: "Gehenna events cannot be played". */
+  noGehennaPlay?: boolean;
+  /** Veil of Darkness. */
+  veilOfDarkness?: boolean;
+  /** "Put pool you burn to unlock infernal minions … on this card". */
+  holdsInfernalPool?: boolean;
+  /** Treaty of Laibach. */
+  treatyOfLaibach?: boolean;
+  /** Madness Network: unlocked Malkavians act in any minion phase. */
+  madnessNetwork?: boolean;
+  /** Political Seizure: contests the card named by `chosenCard`. */
+  politicalSeizure?: boolean;
+  /** Trophy: Safe Passage. */
+  untargetableByOthersWhileReady?: boolean;
+  /** Anathema: burned if its blood is reduced to 0 in combat. */
+  anathema?: boolean;
+  /** First Tradition: The Masquerade. */
+  masquerade?: boolean;
+  /** Brinksmanship. */
+  forcesWithdrawal?: boolean;
+  /** Persona Non Grata. */
+  noNonAnarchTitle?: boolean;
+  /** Persona Non Grata: stealth on directed actions only. */
+  directedStealth?: number;
+  /** Sabbat Threat. */
+  /** Hiding in the Open: cards requiring a non-Laibon title. */
+  barsNonLaibonTitleCards?: boolean;
+  /** Fata Amria: no cards requiring a superior Discipline. */
+  noSuperiorCards?: boolean;
+  /** "…can burn this card during their unlock phase instead of unlocking". */
+  burnAtUnlockInstead?: boolean;
+  /** Mummify: cannot take a leave torpor action; burns on leaving torpor. */
+  cannotLeaveTorpor?: boolean;
+  burnOnLeaveTorpor?: boolean;
+  /** Creeping Infection: the striker may burn it against a block, and at
+   *  superior bleeds its host's controller for +1. */
+  creeping?: "basic" | "superior";
+  /** Tracker's Mark: the vampire who marked this bearer. */
+  trackerOf?: MinionId;
   /** "If any of your vampires are blocked, burn this card and your acting
    *  vampire (without combat)" (Millicent Smith). */
   burnWithBlockedActor?: boolean;
@@ -1090,6 +1215,8 @@ export interface PermanentStatics {
   cannotHaveRangedWeapons?: boolean;
   /** The bearer cannot take any hunt action (Talbot's Chainsaw). */
   cannotHunt?: boolean;
+  /** "If they must hunt, they go to torpor instead" (Pulled Fangs). */
+  huntBecomesTorpor?: boolean;
   /** "This ally cannot gain life" (Rotting Behemoth) — read in the
    *  `BloodGained` applier, so burning and paying are unaffected. */
   cannotGainLife?: boolean;
@@ -1108,6 +1235,10 @@ export interface PermanentStatics {
    *  every construction site must remember is one a new site will forget.
    *  docs/library-audit.md §2 */
   strikesUndodgeable?: boolean;
+  /** "Move 1 blood or life from the opposing minion to this card even at
+   *  long range each round … after combat ends move half, rounded up, to
+   *  this vampire and burn this card" (Darkness Within). */
+  combatSiphon?: number;
   /** "BURN THIS CARD AT THE END OF COMBAT or if the combat is canceled"
    *  (Blood Brother Ambush) — an ally that exists only for one fight.
    *  Read at the single `CombatEnded` site, and at the cancel, so both
@@ -1143,6 +1274,44 @@ export interface PermanentStatics {
   /** "Cards requiring <discipline> can neither be played while this minion
    *  is acting, blocking, or in combat, nor target it". */
   barsDisciplinePlay?: string;
+  /** "In the first round of combat with a vampire who has played a card that
+   *  requires Auspex during this action, that vampire cannot use any
+   *  maneuvers or strikes" (Ossian). */
+  blindsAuspexUsers?: boolean;
+  /** "Gains 1 life at the end of each round for each blood the opposing
+   *  vampire used to heal damage or prevent destruction that round". */
+  feedsOnFoeHealing?: boolean;
+  /** "When a minion you control would enter combat with an acting minion, you
+   *  may lock this ally to … enter combat with the acting minion instead". */
+  guardSwap?: boolean;
+  /** "Plays cards … as an <sect> vampire" (Vivienne Géroux). */
+  playsAsSect?: Sect;
+  /** "Red List." printed on a card in play. */
+  printedRedList?: boolean;
+  /** "If a minion controlled by your prey would be burned, instead remove it
+   *  from the game and put 1 soul counter on this card" (Charigger). */
+  reapsPreyMinions?: boolean;
+  /** "If the employer is about to be burned, their controller can put this
+   *  card on another minion" (Charnas). */
+  movesWhenBearerBurns?: boolean;
+  /** "The AKUNANSE with this equipment has an additional level …": the
+   *  boost on this entry counts for that clan alone. */
+  boostOnlyClan?: string;
+  /** "…an optional press to end combat on the first round". */
+  firstRoundEndPress?: number;
+  /** "An opposing minion can strike: steal this equipment." */
+  foeStrikeSteal?: boolean;
+  /** "The vampire with this equipment is considered a <sect> vampire" (Writ
+   *  of Acceptance): overrides the underlying sect while in play. */
+  sectOverride?: Sect;
+  /** "The bearer cannot have or be the target of cards requiring Malkavian,
+   *  Malkavian antitribu, Dementation or Serpentis" (Martinelli's Ring). */
+  ringWard?: boolean;
+  /** "During undirected actions and actions not directed at this vampire, he
+   *  or she cannot block or play reaction cards" (Polaris Coach). */
+  onlyTargetedBlocks?: boolean;
+  /** Optional maneuvers during the first round of each combat. */
+  bearerFirstRoundManeuver?: number;
   /** "Cannot be the target of a directed action performed by an ally or a
    *  vampire with capacity N or less". */
   untargetableByWeak?: number;
@@ -1166,6 +1335,15 @@ export interface PermanentStatics {
   foeStrikeDestroy?: { discipline: string; blood: number };
   /** "After this vampire successfully hunts, burn this card". */
   burnOnBearerHunt?: boolean;
+  /** "This acting vampire gets +N intercept when attempting to block the
+   *  bearer" — for the minion recorded as having played the card. */
+  interceptForPlayer?: number;
+  /** "If this retainer would burn a life or be burned, this minion burns a
+   *  blood or life instead; if it cannot, it is burned" (Ilomba). */
+  lifeFromBearer?: boolean;
+  /** "+N intercept against the chosen minion; blocking it, may burn this
+   *  to cancel combat and unlock" (Canopic Jar). */
+  watchChosen?: { intercept: number; burnChosen?: number };
   /** Placed by its controller on an opposing minion, who burns 2 blood in
    *  each of that Methuselah's unlock phases (Shackles of Enkidu). */
   shackled?: boolean;
@@ -1502,6 +1680,8 @@ export interface PermanentStatics {
   directedBlockManeuver?: boolean;
   /** "+N intercept during directed actions" (Corpse Balloon superior). */
   interceptDirected?: number;
+  /** Mithraic Cultist. */
+  mithraicCultist?: boolean;
   /** The retainer carrying this cannot be damaged by non-aggravated damage
    *  (Spiritual Protector). */
   retainerImmuneNonAggravated?: boolean;
@@ -1527,6 +1707,11 @@ export interface PermanentStatics {
   pressPerCombat?: number;
   /** An optional press when the opposing minion has this subtype. */
   pressPerCombatAgainstTag?: string;
+  /** An optional press when the opposing minion is of this sect (Redline). */
+  pressPerCombatAgainstSect?: Sect;
+  /** "Burn this card if the vampire changes sects" (Redline): the bearer's
+   *  sect was overridden to `Sect` and something has since moved it. */
+  burnOnSectChange?: Sect;
   /** "1 optional press, ONLY USABLE TO CONTINUE COMBAT, each combat"
    *  (Righteous Blade) — the restricted sibling, spent before a general
    *  credit. docs/weapon-riders-design.md §4 */
@@ -1607,7 +1792,7 @@ export interface PermanentStatics {
   cannotManeuverToLong?: boolean;
   /** "Minions opposing X in combat cannot use maneuvers to maneuver to
    *  close range", except those with one of these traits. */
-  opposingCannotManeuverToClose?: { unlessTags: string[] };
+  opposingCannotManeuverToClose?: { unlessTags: string[]; vampiresOnly?: boolean; whileBearerHas?: string };
   /** "A vampire burns N blood after using a press to continue combat
    *  with X". */
   foeContinuePressBurn?: number;
@@ -1797,6 +1982,8 @@ export interface PermanentStatics {
     kinds?: MinionKind[];
     /** Only vampires younger than the acting bearer pay (Mithras). */
     youngerOnly?: boolean;
+    /** "Allies and younger vampires" (Transcendent Laibon). */
+    alliesToo?: boolean;
     /** "Vampires with capacity less than 7 must burn a blood" (Redcap Wilder). */
     maxCapacity?: number;
     /** "Minions with 1 or more of YOUR corruption counters must burn 1
@@ -1964,8 +2151,18 @@ export interface PermanentCostSource {
  *  Denormalized at entry like `statics`, so derived values never need the
  *  registry. */
 export interface PermanentAura {
+  /** "Black Hand vampires get +1 stealth" (Watchtower: The Wolves Feed). */
+  blackHand?: boolean;
+  /** Signed stealth on EVERY action the minion announces. */
+  stealth?: number;
+  /** "Tremere get +1 stealth during actions requiring Blood Sorcery". */
+  disciplineStealth?: { discipline: string; amount: number };
   /** Signed stealth on the basic hunt action alone (Strained Vitae Supply). */
   defaultHuntStealth?: number;
+  /** The bonus is multiplied by the number of cards of this name attached to
+   *  the minion it reaches ("+X stealth where X is the number of Aye",
+   *  Guinea-Bissau Carnival). */
+  perAttached?: string;
   /** Whose minions it reaches: only the card's controller's, or every
    *  Methuselah's ("Gangrel **you control**" vs a bare "Assamites"). */
   scope: "controller" | "global";
@@ -2040,6 +2237,12 @@ export interface PermanentAura {
  *  and tags are denormalized from the handler at entry so derived values
  *  never need the registry. */
 export interface PermanentInPlay {
+  /** "Once each action" (Trophy: Domain). */
+  usedOnAction?: string;
+  /** Turns skipped under First Tradition: The Masquerade. */
+  skips?: number;
+  /** Abilities lost for this combat (Olid Loa): the statics to give back. */
+  silenced?: PermanentStatics;
   /** Who gained pool for holding this card (High Museum of Art). */
   heldBy?: SeatId;
   /** The minion this card picked this turn (Joseph Pander). */
@@ -2067,6 +2270,8 @@ export interface PermanentInPlay {
    *  card that arrives in round 3 has to know it.
    *  docs/armed-mid-combat-design.md §2 */
   attachedRound?: number;
+  /** The minion who played the card onto its bearer. */
+  playedBy?: MinionId;
   /** "During X, do Y" latch — one use per phase (p. 16); reset at unlock. */
   /** The action during which this weapon was put out of play (Dagger). */
   setAside?: string;
@@ -2226,6 +2431,8 @@ export interface ContestedCard {
    *  bearer loses the title while the card is out of play (p. 17,
    *  "out of play"), and a contest can be won turns later. */
   title?: VampireTitle;
+  /** Set when this card contests another card of a different name. */
+  contestKey?: string;
 }
 
 export interface SeatState {
@@ -2294,6 +2501,8 @@ export interface SeatState {
    *  reproduces p. 49's "a hand size of 6 until your discard phase"
    *  without modelling hand size. docs/end-action-design.md §6 */
   delayedDrawsDiscard?: number;
+  /** "…not replaced until the master phase" (Nightmares upon Nightmares). */
+  delayedDrawsMaster?: number;
   /** Pool still owed to the blood bank, 1 of it paid in each of this
    *  seat's discard phases — "Methuselahs may be credited up to 5 pool on
    *  the bid: winner pays 1 pool toward his or her debt during his or her
@@ -2313,6 +2522,25 @@ export interface SeatState {
    *  the start of their next master phase", Wash). Read and cleared as it
    *  opens. docs/out-of-turn-cancels-design.md §6 */
   masterActionsNext?: number;
+  /** Deploy the Hand. */
+  targetCounter?: boolean;
+  /** Who successfully bled this Methuselah, and for how much (Retribution). */
+  bledBy?: Array<{ minion: MinionId; amount: number; turn: number }>;
+  /** "A Methuselah may play only one Research in a game". */
+  researched?: boolean;
+  /** The turn this seat last played Hanging Fermata. */
+  fermataTurn?: number;
+  /** Brinksmanship: this withdrawal must succeed or the seat is ousted. */
+  forcedWithdrawal?: boolean;
+  /** Ousted at the next check whatever the pool (Brinksmanship). */
+  doomed?: boolean;
+  /** Sabbat Threat: never more than two. */
+  threatCounters?: number;
+  /** Replacements held until the running minion phase ends (Semsith). */
+  heldMinionDraws?: number;
+  /** Name of the card whose replacement draw is being made right now
+   *  (Development: "when drawing to replace this card"). */
+  replacingCard?: string;
   /** An out-of-turn TRIFLE resolved: "they gain a master phase action in
    *  their next master phase" (p. 9) — and that gain is the phase's one
    *  trifle gain. */
@@ -2520,6 +2748,17 @@ export type GameEvent =
   | { type: "MinionLocked"; minion: MinionId }
   /** Red List action: the chosen minion becomes a Red List minion. */
   | { type: "MinionRedListed"; minion: MinionId }
+  | { type: "MinionRedListCleared"; minion: MinionId }
+  | { type: "RedListMarked"; minion: MinionId }
+  | { type: "StoredVampireRevived"; holder: CardInstanceId; cardId: CardInstanceId; controller: SeatId }
+  | { type: "NextTurnSet"; seat: SeatId }
+  | { type: "RedListHunt"; minion: MinionId }
+  | { type: "TrophyAwarded"; cardId: CardInstanceId; to: MinionId; controller: SeatId; statics: PermanentStatics; tags: string[]; costSource?: PermanentCostSource }
+  | { type: "TrophyWithdrawn"; cardId: CardInstanceId }
+  | { type: "ThreatCounters"; seat: SeatId; count: number }
+  | { type: "SeatsReordered"; order: SeatId[] }
+  | { type: "TurnOrderReversed" }
+  | { type: "TargetCounterSet"; seat: SeatId; on: boolean }
   /** A link counter tying a vampire to a Methuselah (Hexaped). */
   | { type: "LinkCounterGiven"; minion: MinionId; seat: SeatId }
   | { type: "MinionUnlocked"; minion: MinionId }
@@ -2656,7 +2895,12 @@ export type GameEvent =
       /** The title the card was granting, carried so the event alone can
        *  rebuild the state on replay. */
       title?: VampireTitle;
+      /** A contest of two DIFFERENT cards treated as one (Political Seizure). */
+      contestKey?: string;
     }
+  /** Political Seizure: the contested location passes, face up, to the
+   *  Methuselah whose card was yielded against. */
+  | { type: "ContestSeized"; from: SeatId; to: SeatId; cardId: CardInstanceId; name: string }
   /** "The cost to contest a card is 1 pool, which you pay during each of
    *  your unlock phases" — the pool itself moves via PoolBurned. */
   | { type: "ContestPaid"; seat: SeatId; cardId: CardInstanceId; name: string }
@@ -2704,7 +2948,7 @@ export type GameEvent =
   /** A circle chosen as a vampire enters, recorded before contesting. */
   | { type: "VampireCircleChosen"; seat: SeatId; minion: MinionId; circle: string }
   | { type: "VampireEnteredPlay"; seat: SeatId; minion: MinionId; blood: number }
-  | { type: "MinionSectChanged"; minion: MinionId; sect: Sect }
+  | { type: "MinionSectChanged"; minion: MinionId; sect: Sect; override?: "on" | "off" }
   /** "That vampire cannot act this turn." */
   | { type: "MinionBarredFromActing"; minion: MinionId }
   /** An uncontrolled vampire goes back to its crypt; its counters become
@@ -3029,6 +3273,9 @@ export interface HandSizeGrant {
 }
 
 export interface TurnFrame {
+  /** Minions who have played a card requiring Auspex during the current
+   *  action — kept here because a rush's combat outlives its action. */
+  auspexUsers?: MinionId[];
   kind: "turn";
   /** A new combat queued by a finished combat, waiting for its aftermath. */
   pendingFollowupCombat?: { acting: MinionId; opposing: MinionId };
@@ -3044,6 +3291,18 @@ export interface TurnFrame {
   unlockDone: boolean;
   /** Edge pool-gain decision handled (only asked of the Edge holder). */
   edgeDone: boolean;
+  threatDone?: boolean;
+  /** Madness Network: the Methuselahs still to be offered Malkavian actions
+   *  after this minion phase's own, in order. */
+  networkQueue?: SeatId[];
+  networkDone?: boolean;
+  /** Hanging Fermata: "no cards named Choir are burned". */
+  noChoirBurn?: boolean;
+  /** Red List minions marked this turn (p. 41). */
+  redListMarked?: MinionId[];
+  /** Vampires that have used the Red List combat action this turn. */
+  redListHunters?: MinionId[];
+  skipAsked?: boolean;
   /** "Only one <card> may be played each turn" (Instability), by NAME and
    *  across the whole table — the printed line makes the TURN the scope,
    *  not the seat. Appended as such a card resolves; the frame dies with
@@ -3161,6 +3420,12 @@ export interface ActionCardRef {
 }
 
 export interface ActionFrame {
+  /** "…to make the action unblockable" (Trophy: No Questions). */
+  noBlocks?: boolean;
+  /** Minions barred from blocking this one action (Creeping Infection). */
+  barredBlockers?: MinionId[];
+  /** Predator's Mastery: weak minions cannot block. */
+  barWeakBlockers?: number;
   kind: "action";
   /** Life owed if this action is blocked and combat occurs. */
   blockedLifeCost?: { minion: MinionId; amount: number }[];
@@ -3245,6 +3510,8 @@ export interface ActionFrame {
    *  in the after-resolution window can gate on "only usable if the
    *  action was successful" / "…was blocked" after the fact. */
   resolvedSuccess?: boolean;
+  /** A target's pool surcharge is paid once per action. */
+  directedTaxPaid?: boolean;
   /** "You cannot gain the Edge this action. If you would get the Edge, it
    *  is BURNED INSTEAD" (Leverage). Not a suppression: p. 21's successful
    *  bleed still moves the token, it just moves it to the middle of the
@@ -3315,12 +3582,17 @@ export interface ActionFrame {
      *  outcome to another (Charming Lobby). Card identity stays cardName. */
     handlerName?: string;
     handlerMode?: DisciplineLevel | null;
+    params?: Record<string, string>;
   };
   /** Non-null for an action that targets a card in play ("Minions can burn
    *  this card as a Ⓓ action") — the action is directed at that card's
    *  controller, who is therefore the only seat that may block (p. 25 via
    *  p. 19's Ⓓ reminder; docs/granted-actions-design.md §3). */
   targetPermanent: CardInstanceId | null;
+  /** A card in play spent when this action succeeds. */
+  burnOnSuccess?: CardInstanceId;
+  /** A card in play spent if this action is blocked, with no combat. */
+  burnIfBlockedNoCombat?: CardInstanceId;
   /** Non-null for an action granted by a card in play whose effect is
    *  something other than entering combat ("Hecata you control can add 1
    *  counter to this card as a +1 stealth action" — Pit of Contemplation).
@@ -3479,6 +3751,7 @@ export interface ActionFrame {
       unlockForBlood?: number;
       /** "…they can strike: combat ends during the first round"
        *  (Night Terrors). */
+      stealBloodStrike?: number;
       combatEndsStrike?: boolean;
       /** Internal Recursion [pre]: own combat-ends strike against an ally or
        *  younger acting vampire unlocks this blocker before combat ends. */
@@ -3513,6 +3786,7 @@ export interface ActionFrame {
      *  carried into combat the same way, so it rides here.
      *  docs/dawn-operation-design.md */
     combatAggravated: boolean;
+    longManeuver?: number;
     /** "…and cannot use equipment during the resulting combat" (Form of
      *  the Bat's modifier mode) — the mirror of the blocker's own.
      *  docs/blocker-riders-design.md §2 */
@@ -3656,6 +3930,8 @@ export interface ActionFrame {
 
 export interface BlockAttemptFrame {
   kind: "blockAttempt";
+  /** A successful block fights no combat and leaves the blocker unlocked. */
+  cancelCombatUnlock?: boolean;
   actionId: ActionId;
   blockerSeat: SeatId;
   blocker: MinionId;
@@ -3744,6 +4020,8 @@ export type AfterCombatRider = (
   /** "…is locked and does not unlock as normal on their next unlock phase"
    *  — applied after combat (Flash Grenade) [RTR 20020501]. */
   | { kind: "flashLock"; minion: MinionId }
+  /** Mummify's after-combat half. */
+  | { kind: "mummify"; minion: MinionId; cardId: CardInstanceId; mayLeave: boolean }
   /** "…gains blood or life equal to the amount they lost to damage this
    *  combat" (Imposing Phantasm). */
   | { kind: "regainLost"; minion: MinionId }
@@ -3833,6 +4111,8 @@ export type OutcomeEffect =
   | { kind: "selfDamage"; amount: number };
 
 export interface PendingDamage {
+  /** Strike at the True Flesh: no card may prevent it. */
+  onlyEquipmentPrevents?: boolean;
   /** "If this minion is still ready…" (Shoulder Drop). */
   requiresSourceReady?: boolean;
   /** "This damage cannot be prevented by equipment". */
@@ -3946,6 +4226,9 @@ export interface CombatRoundDamageRider {
 /** A chosen strike — the default hand strike, one set by a strike card,
  *  or a weapon's strike. */
 export interface Strike {
+  /** Eye of Unforgiving Heaven: damage only vampires and demons, retainers
+   *  included. */
+  sunSweep?: boolean;
   pressOnUndodged?: boolean;
   parry?: number;
   moveToVictim?: boolean;
@@ -4464,6 +4747,8 @@ export interface CombatFrame {
    *  range. It carries both restrictions because the one card that grants
    *  it carries both (docs/play-from-hand-design.md §8). */
   closeManeuvers: { acting: number; opposing: number };
+  /** "Only usable to get to long range" (Repulsion). */
+  longManeuvers?: { acting: number; opposing: number };
   /** Unused offers to buy a close-only maneuver this round. */
   paidCloseManeuvers?: { acting: number[]; opposing: number[] };
   /** "…can prevent 1 damage during the FIRST ROUND of the resulting
@@ -4491,6 +4776,8 @@ export interface CombatFrame {
    *  meaning one specific thing (docs/weapon-riders-design.md §1).
    *  Optional, so existing fixtures are untouched. */
   grantedStrikes?: { acting: GrantedStrike[]; opposing: GrantedStrike[] };
+  /** No maneuvers for this side during the first round. */
+  noManeuverFirstRound?: { acting: boolean; opposing: boolean };
   /** Blood a combatant actually BURNED to mend damage this round — not
    *  the damage INFLICTED, which `damageTakenThisRound` holds. The two
    *  come apart for a vampire who goes to torpor with too little blood,
@@ -4514,6 +4801,41 @@ export interface CombatFrame {
    *  `pressesCombat`, offered only for `press:continue` and SPENT FIRST,
    *  the `closeManeuvers` rule. docs/weapon-riders-design.md §4 */
   pressesContinueOnly?: { acting: number; opposing: number };
+  /** Damage each side's minion has had inflicted on it by the opposing
+   *  minion this round, prevented or not (Revelation of Wrath). */
+  foeDamageRound?: { acting: { total: number; aggravated: number }; opposing: { total: number; aggravated: number } };
+  /** Damage applied to each side in rounds already finished. */
+  damageEarlier?: { acting: number; opposing: number };
+  /** Kraken's Kiss: torpor at 4 more damage than `from`. */
+  krakens?: { side: "acting" | "opposing"; from: number; steals: boolean }[];
+  /** "Play a combat card from an ash heap as if from your hand": open until
+   *  one is played or this step ends. */
+  ashPlay?: { seat: SeatId; source: SeatId; minion: MinionId; round: number; anyDiscipline?: boolean; removeIfBurned?: boolean };
+  /** Cards so played: taken out of the ash heap (or sent home) at the end. */
+  ashAfter?: { seat: SeatId; cardId: CardInstanceId; name: string; home?: SeatId }[];
+  /** Infernal Pursuit: extra cards per replacement. */
+  infernal?: Record<SeatId, number>;
+  /** Shotgun Ritual: first-round Blood Sorcery strikes are open. */
+  shotgun?: { acting?: boolean; opposing?: boolean };
+  /** Target Retainer: this strike goes at the retainer instead. */
+  retainerAim?: { acting?: CardInstanceId; opposing?: CardInstanceId };
+  /** Heaven's Gate was declined for these allies. */
+  gateDeclined?: MinionId[];
+  /** Orgy of Blood: the cost of an ally burned in this combat. */
+  fallenAlly?: { side: "acting" | "opposing"; cost: number };
+  /** Strike at the True Flesh: the sharpened weapons this round. */
+  sharpened?: { weapon: CardInstanceId; damage: number }[];
+  /** Trap: counters left; any card played restores them. */
+  trap?: { counters: number; full: number };
+  /** Save Face: blood owed to a vampire still ready after the combat. */
+  readyRewards?: { minion: MinionId; amount: number }[];
+  /** Roll: replacements the player may swap for the card itself. */
+  selfRedraws?: { seat: SeatId; minion: MinionId; cardId: CardInstanceId; name: string }[];
+  /** Gemini's Mirror: this side still flips for each strike against it. */
+  coinMirror?: { acting: boolean; opposing: boolean };
+  /** Eye of Unforgiving Heaven: strikers who owe their controller pool if
+   *  burned during this round's resolution. */
+  sunSweeps?: { striker: MinionId; seat: SeatId; round: number; pool: number }[];
   /** Unspent mandatory continue-only presses across this combat. */
   mandatoryContinuePresses?: { acting: number; opposing: number };
   /** Unspent first-round-only mandatory continue presses. Zeroed when the
@@ -4718,6 +5040,20 @@ export interface CombatFrame {
    *  paid once per round at the press step. */
   pressStepDraw?: { acting: number; opposing: number };
   pressStepDrawDone?: boolean;
+  /** Frenzy (master): "this round has a press, only usable to continue
+   *  combat" — it stands before any other press [ANK 20200525-1]. */
+  frenzyPressRound?: boolean;
+  /** Frenzy (master): "cannot use presses to end combat" this round. */
+  frenzyEndBarRound?: { acting: boolean; opposing: boolean };
+  /** Frenzy (master): "cannot use equipment" this round. */
+  equipmentBarRound?: { acting: boolean; opposing: boolean };
+  /** Which side the master Frenzy was used on (Tranquility Shield undoes it). */
+  frenzyMasterSide?: "acting" | "opposing";
+  /** Battle Frenzy: additional strikes each round that do not use the
+   *  limited slot, and the blood burned in each press step. */
+  additionalFreeEachRound?: { acting: number; opposing: number };
+  pressStepBurn?: { acting: number; opposing: number };
+  pressStepBurnDone?: boolean;
   /** Damage resolution was entered from the press step; resume it without
    * opening the additional-strike window again. Serializable for saves. */
   pressDamageResolving?: boolean;
@@ -5040,6 +5376,14 @@ export interface ReferendumFrame {
    *  handler can tell its own two referendums apart (War of Ages).
    *  docs/pool-drain-design.md §6 */
   fromCardInPlay?: boolean;
+  /** Votes for the referendum that nobody casts (National Guard Support). */
+  fixedVotesFor?: number;
+  /** The announcement params of the political action card. */
+  cardParams?: Record<string, string>;
+  /** "This acting vampire cannot gain blood this action". */
+  noBloodGainFor?: MinionId;
+  /** "No action modifiers can be played during or after this referendum". */
+  noModifiers?: boolean;
   /** The vampire that called this political action — the "acting minion"
    *  for the polling-step action-modifier/reaction split (p. 28). Null
    *  for blood-hunt referendums (no calling minion). */
@@ -5367,6 +5711,11 @@ export interface MinionBurnFrame {
   offerSeat: SeatId;
   cycle: ImpulseCycle;
   replacementUsed?: boolean;
+  /** An ally about to be burned in combat: only Heaven's Gate fits. */
+  gateOnly?: boolean;
+  gateSource?: MinionId | null;
+  /** Offered before the diablerie's own steps: only Reform Body fits. */
+  reformOnly?: boolean;
   diablerie?: {
     diablerist: MinionId;
     victim: MinionId;
@@ -5407,6 +5756,9 @@ export interface CardPlayFrame {
    *  once-per-turn record are deferred to the action, and a cancel means
    *  the minion never locks and may replay the card (p. 16). */
   asAction: boolean;
+  /** Played off a card that says the played card is then removed from the
+   *  game (Light Intensifying Goggles). */
+  removeAfterPlay?: boolean;
   /** True for master cards — cancel-as-played effects check this. */
   isMaster: boolean;
   /** Printed card type, denormalized beside `isMaster` for the same
@@ -5572,6 +5924,14 @@ export interface GameState {
   /** Charming Lobby: the next political referendum called by ANY vampire
    *  passes automatically. Consumed when that referendum is created. */
   autoPassNextReferendum?: boolean;
+  /** Reversal of Fortunes: turns pass the other way; prey stays left. */
+  turnOrderReversed?: boolean;
+  /** Anathema burns waiting for the current effect to finish. */
+  pendingAnathema?: Array<{ minion: MinionId; opponent: SeatId }>;
+  /** Veles' Hunt failed once. */
+  velesHuntsBarred?: boolean;
+  /** Last Stand: who takes the turn after this one. */
+  nextTurnSeat?: SeatId;
   /** A PASSED referendum whose effect is still being applied. Opened just
    *  before `applyReferendum`, closed by settle once the frame stack is back
    *  to `depth` — so it spans every choice the effect raises: Ancient
@@ -5741,7 +6101,7 @@ export function isInfernal(m: MinionState): boolean {
 }
 
 export function canAct(m: MinionState): boolean {
-  if (!isReady(m) || m.locked || m.cannotActThisTurn) return false;
+  if (!isReady(m) || m.locked || m.cannotActThisTurn || m.gatedThisTurn) return false;
   if (m.attached.some((p) => p.statics.cannotTakeActions)) return false;
   // The rulebook's "stuck" vampire (p. 47): a vampire with no blood MUST
   // hunt (p. 21), and all mandatory actions come before any others
@@ -5777,6 +6137,7 @@ export function mustHunt(m: MinionState): boolean {
 /** Whether the next maneuver may change the range in its only possible direction. */
 export function canUseCombatManeuver(cf: CombatFrame, side: "acting" | "opposing"): boolean {
   const bans = cf.frenzyDirection?.[side];
+  if (cf.round === 1 && cf.noManeuverFirstRound?.[side]) return false;
   return !cf.restrict[side].maneuver && !(cf.range === "long" ? bans?.close : bans?.long);
 }
 
@@ -5784,13 +6145,18 @@ export function canUseCombatManeuver(cf: CombatFrame, side: "acting" | "opposing
 export function canUseCombatPress(cf: CombatFrame, side: "acting" | "opposing", toContinue: boolean): boolean {
   const bans = cf.frenzyDirection?.[side];
   return !cf.restrict[side].press && !cf.pressBarRound?.[side] &&
-    !(toContinue ? bans?.continue : bans?.end);
+    !(toContinue ? bans?.continue : bans?.end) && !(!toContinue && cf.frenzyEndBarRound?.[side]);
+}
+
+/** Is this side barred from using equipment (this combat, or this round)? */
+export function equipmentBarred(cf: CombatFrame, side: "acting" | "opposing"): boolean {
+  return cf.restrict[side].equipment || cf.equipmentBarRound?.[side] === true;
 }
 
 /** Is a prevention source requiring `disciplines` (empty: no Discipline,
  *  e.g. equipment) barred from touching this damage? */
 export function preventionBarred(
-  pd: { noPreventBy?: string[]; preventOnlyBy?: string[] },
+  pd: { noPreventBy?: string[]; preventOnlyBy?: string[]; onlyEquipmentPrevents?: boolean },
   disciplines: readonly string[],
 ): boolean {
   if (pd.noPreventBy?.length && disciplines.some((d) => pd.noPreventBy!.includes(d))) return true;

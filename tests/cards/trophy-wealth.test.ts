@@ -40,10 +40,18 @@ function passUntil(engine: VtesEngine, pred: (ids: string[]) => boolean, max = 1
   return false;
 }
 
+/** Played from hand it sits on nobody; a Red List burn moves it. */
+function play(engine: VtesEngine): void {
+  const dp = engine.decision()!;
+  engine.choose(dp.options.find((o) => o.id.startsWith("play:Trophy: Wealth:"))!.id);
+  passUntil(engine, () => engine.state.frames.length === 1, 10);
+  engine.awardTrophy("tw", "V1");
+}
+
 describe("Trophy: Wealth (102039)", () => {
   it("is put on a vampire with five counters", () => {
     const { state, engine } = setup(false);
-    engine.choose("play:Trophy: Wealth:-:V1:tw");
+    play(engine);
     passUntil(engine, (ids) => ids.some((o) => o.startsWith("bleed:V1") || o.startsWith("hunt:V1")));
     const card = find(state, "V1").attached.find((p) => p.card.name === "Trophy: Wealth");
     expect(card).toBeDefined();
@@ -52,7 +60,7 @@ describe("Trophy: Wealth (102039)", () => {
 
   it("pays the equipment's pool cost from the counters, one counter per pool", () => {
     const { state, engine } = setup();
-    engine.choose("play:Trophy: Wealth:-:V1:tw");
+    play(engine);
     expect(passUntil(engine, (ids) => ids.some((o) => o.startsWith("bleed:V1")))).toBe(true);
     const poolBefore = state.seats[0]!.pool;
     const bloodBefore = find(state, "V1").blood;
@@ -70,7 +78,7 @@ describe("Trophy: Wealth (102039)", () => {
 
   it("is burned when the last counter is spent", () => {
     const { state, engine } = setup();
-    engine.choose("play:Trophy: Wealth:-:V1:tw");
+    play(engine);
     expect(passUntil(engine, (ids) => ids.some((o) => o.startsWith("bleed:V1")))).toBe(true);
     const card = find(state, "V1").attached.find((p) => p.card.name === "Trophy: Wealth")!;
     card.counters = 2;

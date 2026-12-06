@@ -295,6 +295,12 @@ describe("a card requiring a title requires that title's sect (pp. 39–40)", ()
       // Printed on the card (100034): "Put this card on this Laibon
       // Akunanse to represent the unique Laibon title of Akunanse Kholo".
       akunanseKholo: "laibon",
+      // Printed on Imperator (100960): "the unique Camarilla title of
+      // Imperator".
+      imperator: "camarilla",
+      // Printed on Rise of the Nephtali (101639): "the unique Independent
+      // title of Liaison (worth 4 votes)".
+      liaison: "independent",
     });
   });
 

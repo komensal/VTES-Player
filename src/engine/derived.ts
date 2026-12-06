@@ -24,12 +24,13 @@ import type {
   ReferendumFrame,
   SeatId,
 } from "./state.ts";
-import type { HandlerRegistry } from "./handlers.ts";
+import type { HandlerRegistry, PlayContext } from "./handlers.ts";
+import type { LegalOption } from "./options.ts";
 // No `getMinion` here on purpose: a derived read must be TOTAL. Everything
 // in this module is asked about a minion that may have left play mid-action
 // or mid-combat, and a throw from here surfaces as a game that cannot be
 // answered rather than as an error anyone can act on.
-import { TITLE_VOTES, findMinion, getSeat, isReady, mustHunt } from "./state.ts";
+import { TITLE_VOTES, canUseCombatManeuver, findMinion, getSeat, isBlackHand, isInfernal, isReady, mustHunt } from "./state.ts";
 
 /** Printed named Blood Brother circles in the card database. A named circle
  * is distinct from a singleton even if a singleton vampire has that name. */
@@ -37,6 +38,34 @@ export const BLOOD_BROTHER_CIRCLES = ["Budapest", "Chicago", "Kiev", "Mexico Cit
 
 /** Every vampire without a printed circle has its own distinct circle.
  * The special choice on New Blood only applies while controlled/in play. */
+/** The ways `minion` could play a combat card out of `source`'s ash heap as
+ *  if from hand (Spiritual Guidance, Reality Mirror). `anyDiscipline`: a
+ *  missing required Discipline counts as held at basic, one at a time. */
+export function ashCombatOptions(ctx: PlayContext, source: SeatId, minion: MinionId, anyDiscipline: boolean): LegalOption[] {
+  const m = findMinion(ctx.state, minion);
+  if (!m) return [];
+  const out = new Map<string, LegalOption>();
+  for (const c of getSeat(ctx.state, source).ashHeap ?? []) {
+    const h = ctx.registry[c.name];
+    if (!h?.isCombatCard || c.name === "Spiritual Guidance" || c.name === "Reality Mirror") continue;
+    const add = () => {
+      for (const o of h.options(c, ctx)) {
+        if (o.kind === "playCard" && o.minion === minion) out.set(o.id, o);
+      }
+    };
+    add();
+    if (!anyDiscipline) continue;
+    const needed = new Set([...(h.requiresDisciplines?.("basic") ?? []), ...(h.requiresDisciplines?.("superior") ?? [])]);
+    const own = m.disciplines;
+    for (const d of needed) {
+      if (!own || own[d] !== undefined) continue;
+      m.disciplines = { ...own, [d]: "basic" };
+      try { add(); } finally { m.disciplines = own; }
+    }
+  }
+  return [...out.values()];
+}
+
 export function vampireCircle(m: MinionState, inPlay = true): string {
   return (inPlay ? m.chosenCircle : undefined) ??
     (m.printedCircle ? `named:${m.printedCircle}` : `individual:${m.id}`);
@@ -79,6 +108,8 @@ export function capacityOf(m: MinionState): number {
     const ifClan = p.statics.capacityBonusIfClan;
     if (ifClan !== undefined && m.clan === ifClan.clan) capacity += ifClan.amount;
   }
+  // Orun: considered larger only while ANOTHER Methuselah's card is in play.
+  capacity += m.orunBoost ?? 0;
   if (m.capacityCeiling !== undefined) capacity = Math.min(capacity, m.capacityCeiling);
   return capacity;
 }
@@ -156,14 +187,34 @@ export function uncontrolledCanTakeCounters(u: {
  * common case allocates nothing.
  */
 export function disciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
+  return underTreaty(m, ownDisciplines(m));
+}
+
+/** "Each Follower of Set is considered to have a level of Blood Sorcery
+ *  equal to their level of Serpentis. Each Tremere … Serpentis equal to
+ *  their level of Blood Sorcery" — lowering too [LSJ 20080205]. */
+function underTreaty(m: MinionState, d: Record<string, DisciplineLevel>): Record<string, DisciplineLevel> {
+  if (!m.treaty) return d;
+  const pair = m.clan === "Ministry" ? ["ser", "tha"] : m.clan === "Tremere" ? ["tha", "ser"] : null;
+  if (!pair) return d;
+  const out = { ...d };
+  const level = out[pair[0]!];
+  if (level === undefined) delete out[pair[1]!];
+  else out[pair[1]!] = level;
+  return out;
+}
+
+function ownDisciplines(m: MinionState): Record<string, DisciplineLevel> {
   const boosts = m.attached.flatMap((p) =>
-    p.statics.disciplineBoost ? [p.statics.disciplineBoost] : [],
+    p.statics.disciplineBoost && (p.statics.boostOnlyClan === undefined || p.statics.boostOnlyClan === m.clan)
+      ? [p.statics.disciplineBoost] : [],
   );
   // The same +1 level, bought with a card that is now burnt, so it sits on
   // the minion until the controller's unlock sweep clears it
   // (docs/burn-the-equipment-design.md §3).
   if (m.disciplineBoostUntilUnlock) boosts.push(m.disciplineBoostUntilUnlock);
   if (m.disciplineBoostUntilMaster) boosts.push(m.disciplineBoostUntilMaster.discipline);
+  for (const p of m.attached) boosts.push(...(p.statics.disciplineBoosts ?? []));
   for (const p of m.attached) {
     if (p.statics.counterDisciplines) boosts.push(...p.statics.counterDisciplines.slice(0, p.counters ?? 0));
   }
@@ -278,7 +329,22 @@ export function sequencingOrder(
  *  first, then predator (rulebook p. 25). */
 export function defendersFor(state: GameState, af: ActionFrame): SeatId[] {
   if (af.directed) return af.target === null ? [] : [af.target];
-  return [preyOf(state, af.actingSeat), predatorOf(state, af.actingSeat)];
+  const base = [preyOf(state, af.actingSeat), predatorOf(state, af.actingSeat)];
+  if (!burnsMadnessNetwork(state, af)) return base;
+  // "…that any unlocked Malkavian (in addition to the normally eligible
+  // blockers) can attempt to block."
+  const extra = state.seats.filter((s) => !s.ousted && !base.includes(s.id) && s.minions.some(isNetworkBlocker));
+  return [...base, ...extra.map((s) => s.id)];
+}
+
+const isNetworkBlocker = (m: MinionState): boolean => m.kind === "vampire" && m.clan === "Malkavian" && !m.locked;
+
+/** The action burns the Madness Network (the only card a Malkavian may
+ *  block "in addition"). */
+export function burnsMadnessNetwork(state: GameState, af: ActionFrame): boolean {
+  if (!af.targetPermanent) return false;
+  const all = state.seats.flatMap((s) => [...s.permanents, ...s.minions.flatMap((m) => m.attached)]);
+  return all.some((p) => p.card.id === af.targetPermanent && p.statics.madnessNetwork === true);
 }
 
 export function blockEligibleSeats(state: GameState, af: ActionFrame): SeatId[] {
@@ -352,6 +418,13 @@ function bleedOf(
     if (noEquipment && p.tags.includes("equipment")) continue;
     bleed += p.statics.bleed ?? 0;
     if (p.statics.bleedPerCounter) bleed += p.counters ?? 0;
+  }
+  // "…this striking vampire gets +1 bleed when bleeding this minion's
+  // controller" (Creeping Infection superior).
+  if (actionKind === "bleed" && target) {
+    for (const host of state.seats.find((s) => s.id === target)?.minions ?? []) {
+      for (const p of host.attached) if (p.playedBy === acting.id && p.statics.creeping === "superior") bleed += 1;
+    }
   }
   // "If you control a locked minion, Elen must bleed WITH +1 BLEED" — the
   // compulsion and the bonus are one sentence, so this reads the same
@@ -509,6 +582,11 @@ export function handSizeOf(state: GameState, seatId: SeatId): number {
           size += prey.amount;
         }
       }
+    }
+  }
+  for (const s of state.seats) {
+    for (const p of s.permanents) {
+      if (p.statics.handSizeFor?.seats.includes(seatId)) size += p.statics.handSizeFor.amount;
     }
   }
   const vps = getSeat(state, seatId).victoryPoints;
@@ -733,6 +811,7 @@ export function auraBonus(
   minion: MinionState,
   key:
     | "strength"
+    | "stealth"
     | "bleedStealth"
     | "huntStealth"
     | "defaultHuntStealth"
@@ -752,6 +831,7 @@ export function auraBonus(
       if (aura.scope === "controller" && minion.controller !== controller) continue;
       if (aura.clan !== undefined && minion.clan !== aura.clan) continue;
       if (aura.sect !== undefined && minion.sect !== aura.sect) continue;
+      if (aura.blackHand && !isBlackHand(minion)) continue;
       if (aura.titledOnly && minion.title === null) continue;
       if (aura.untitledOnly && minion.title !== null) continue;
       // "PRIMOGEN … get one less vote" — one named title.
@@ -764,7 +844,8 @@ export function auraBonus(
         const prey = getSeat(state, preyOf(state, controller));
         if (!prey.minions.some((m) => m.kind === "vampire" && m.inTorpor)) continue;
       }
-      total += aura[key] ?? 0;
+      const times = aura.perAttached === undefined ? 1 : minion.attached.filter((p) => p.card.name === aura.perAttached).length;
+      total += (aura[key] ?? 0) * times;
     }
   };
   for (const seat of state.seats) {
@@ -991,6 +1072,7 @@ function conditionHolds(
     c.actionRequiresSect !== undefined ||
     c.builtInOnly !== undefined;
   if (c.bearerSect !== undefined && (bearer.kind !== "vampire" || bearer.sect !== c.bearerSect)) return false;
+  if (c.bearerClan !== undefined && bearer.clan !== c.bearerClan) return false;
   if (needsAction && !announced) return false;
   if (announced) {
     if (c.actionRequiresSect !== undefined && !announced.cardSects?.includes(c.actionRequiresSect)) return false;
@@ -1258,6 +1340,12 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
     const acting = findMinion(state, announced.acting);
     if (acting) {
       stealth += acting.turnStealth ?? 0;
+      if (state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.directed)) {
+        for (const p of acting.attached) stealth += p.statics.directedStealth ?? 0;
+        for (const s of state.seats) {
+          for (const p of s.permanents) stealth += p.statics.directedStealthAll ?? 0;
+        }
+      }
       for (const p of acting.attached) stealth += p.statics.stealth ?? 0;
       if (announced.actionKind === "bleed" && announced.target && acting.linkedSeats?.includes(announced.target)) stealth += 1;
       if (announced.actionKind === "rescue") {
@@ -1280,6 +1368,7 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
       // during bleed actions" (Codex) — signed, and conditioned on the
       // action (docs/conditional-statics-design.md §3).
       stealth += conditionalStatic(state, actionId, acting, "stealth");
+      stealth += auraBonus(state, acting, "stealth");
       // "Assamites get +1 stealth when bleeding" (The Khabar: Community).
       if (announced.actionKind === "bleed") {
         stealth += auraBonus(state, acting, "bleedStealth");
@@ -1300,9 +1389,31 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
       if (state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.political)) {
         stealth += auraBonus(state, acting, "politicalStealth");
       }
+      // "Tremere get +1 stealth during actions requiring Blood Sorcery"
+      // (Tremere Convocation) — read off the announcing card's mode.
+      stealth += disciplineActionStealth(state, acting, announced.cardDisciplines ?? []);
     }
   }
   return stealth;
+}
+
+/** Auras that pay stealth for actions REQUIRING a discipline. */
+export function disciplineActionStealth(state: GameState, minion: MinionState, required: readonly string[]): number {
+  let total = 0;
+  for (const seat of state.seats) {
+    for (const entry of [...seat.permanents, ...seat.minions.flatMap((m) => m.attached)]) {
+      const controller = entry.controller ?? seat.id;
+      for (const aura of [...(entry.aura ? [entry.aura] : []), ...(entry.auras ?? [])]) {
+        const d = aura.disciplineStealth;
+        if (!d || !required.includes(d.discipline)) continue;
+        if (aura.scope === "controller" && minion.controller !== controller) continue;
+        if (aura.clan !== undefined && minion.clan !== aura.clan) continue;
+        if (aura.sect !== undefined && minion.sect !== aura.sect) continue;
+        total += d.amount;
+      }
+    }
+  }
+  return total;
 }
 
 /** "Vampires with any hostage counters cannot be moved to the ready
@@ -1438,6 +1549,31 @@ export function minionHasTag(m: MinionState, ...tags: string[]): boolean {
   return tags.some((t) => mine.includes(t));
 }
 
+/** "Cannot use maneuvers to go to long range" (Mowgli) and "vampires opposing
+ *  this minion cannot use maneuvers to go to close range" (Ysador the Foul,
+ *  The Crusader Sword): read off the cards in play on every question, for the
+ *  built-in maneuver, a combat card's and a weapon's alike. */
+export function maneuverBarredByStatics(state: GameState, cf: CombatFrame, side: "acting" | "opposing"): boolean {
+  const me = findMinion(state, cf[side]);
+  if (!me) return false;
+  if (cf.range === "close") return me.attached.some((p) => p.statics.cannotManeuverToLong);
+  const foe = findMinion(state, cf[side === "acting" ? "opposing" : "acting"]);
+  return foe?.attached.some((p) => {
+    const bar = p.statics.opposingCannotManeuverToClose;
+    if (bar === undefined) return false;
+    // "Vampires opposing this minion with True Faith ..." (The Crusader Sword).
+    if (bar.vampiresOnly && me.kind !== "vampire") return false;
+    if (bar.whileBearerHas && !foe.attached.some((q) => q.card.name === bar.whileBearerHas)) return false;
+    return !minionHasTag(me, ...bar.unlessTags);
+  }) ?? false;
+}
+
+/** May this side use a maneuver at all right now: the frame's own bars and
+ *  the statics of the cards in play. */
+export function canManeuverNow(state: GameState, cf: CombatFrame, side: "acting" | "opposing"): boolean {
+  return canUseCombatManeuver(cf, side) && !maneuverBarredByStatics(state, cf, side);
+}
+
 /** A possession restriction differs from a restriction on using weapons. */
 export function cannotBeEquipped(m: MinionState, kind: "equipment" | "retainer"): boolean {
   const restriction = m.attached.find((e) => e.card.id === m.id)?.statics.cannotBeEquipped;
@@ -1494,8 +1630,12 @@ export function titleContestKey(m: MinionState): string | null {
       return m.clan ? `${claim.title}:${m.clan.toLowerCase()}` : null;
     case "regent":
       return "regent";
+    case "imperator":
+      return "imperator";
     case "akunanseKholo":
       return "akunanseKholo";
+    case "liaison":
+      return "liaison";
     default:
       return null;
   }
@@ -1594,6 +1734,23 @@ export function currentIntercept(
   return caps.length > 0 ? Math.min(total, ...caps) : total;
 }
 
+/** An action aimed at Mithras, a Mithraic Mysteries member (Mithras or a
+ *  vampire carrying a Mithraic Cultist) or a Mithraic Mysteries card (The
+ *  Mithraeum, London, or a Cultist). */
+function mithraicTarget(state: GameState, af: { targetMinion?: MinionId | null; targetPermanent?: string | null }): boolean {
+  const t = af.targetMinion ? findMinion(state, af.targetMinion) : null;
+  if (t && (t.name.startsWith("Mithras") || t.attached.some((p) => p.statics.mithraicCultist))) return true;
+  if (!af.targetPermanent) return false;
+  for (const s of state.seats) {
+    for (const p of [...s.permanents, ...s.minions.flatMap((x) => x.attached)]) {
+      if (p.card.id === af.targetPermanent) {
+        return p.card.name === "The Mithraeum, London" || p.card.name === "Mithraic Cultist";
+      }
+    }
+  }
+  return false;
+}
+
 function uncappedIntercept(
   state: GameState,
   actionId: ActionId,
@@ -1604,11 +1761,27 @@ function uncappedIntercept(
   // minion can be gone (a blocker burned mid-action) — its attachments
   // went with it, and the event-log part below still holds.
   const holder = findMinion(state, minion);
+  const watched = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+  if (holder && watched?.kind === "action") {
+    for (const p of findMinion(state, watched.acting)?.attached ?? []) {
+      if (p.statics.trackerOf === minion) intercept += 1;
+      if (p.playedBy === minion) intercept += p.statics.interceptForPlayer ?? 0;
+    }
+    for (const p of holder.attached) {
+      if (p.statics.watchChosen && p.chosenMinion === watched.acting) intercept += p.statics.watchChosen.intercept;
+    }
+  }
   for (const p of holder?.attached ?? []) {
     intercept += p.statics.intercept ?? 0;
     if (p.statics.interceptDirected &&
         state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.directed)) {
       intercept += p.statics.interceptDirected;
+    }
+    // Mithraic Cultist: "+1 intercept during actions directed at /Mithras/
+    // or a Mithraic Mysteries card or member."
+    if (p.statics.mithraicCultist) {
+      const live = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+      if (live?.kind === "action" && mithraicTarget(state, live)) intercept += 1;
     }
     const om = p.statics.interceptOnModifier;
     if (om) {
@@ -1634,6 +1807,12 @@ function uncappedIntercept(
   // so it holds for every action they take. The action-scoped twin is
   // the event below; both go through `blockerMatchesFilter`.
   const actor = actingMinionOf(state, actionId);
+  // "Allies get +1 intercept against vampires" (The Unmasking).
+  if (holder && actor && holder.kind === "ally" && actor.kind === "vampire") {
+    for (const seat of state.seats) {
+      for (const p of seat.permanents) intercept += p.statics.allyInterceptVsVampires ?? 0;
+    }
+  }
   if (holder && actor) {
     for (const p of actor.attached) {
       const pen = p.statics.opposingInterceptPenalty;
@@ -1807,7 +1986,8 @@ export function blockTollFor(
     ...(actor?.attached ?? []).flatMap((p) => {
       const t = p.statics.blockToll;
       if (!t) return [];
-      if (t.youngerOnly && (!actor || minion.kind !== "vampire" || capacityOf(minion) >= capacityOf(actor))) return [];
+      if (t.youngerOnly && !(t.alliesToo && minion.kind === "ally") &&
+          (!actor || minion.kind !== "vampire" || capacityOf(minion) >= capacityOf(actor))) return [];
       if (t.maxCapacity !== undefined && (minion.kind !== "vampire" || capacityOf(minion) > t.maxCapacity)) return [];
       // "Minions with 1 or more of YOUR corruption counters must burn 1
       // blood or life to attempt to block Sergio" — "your" is the CARD's
@@ -2067,6 +2247,7 @@ export function untargetableBy(
 ): boolean {
   if (target.controller === actorSeat) return false;
   if (target.attached.some((p) => p.statics.untargetableByOthers)) return true;
+  if (!target.inTorpor && target.attached.some((p) => p.statics.untargetableByOthersWhileReady)) return true;
   if (actor && target.attached.some((p) => p.statics.untargetableByWeak !== undefined &&
       (actor.kind === "ally" || capacityOf(actor) <= p.statics.untargetableByWeak))) return true;
   if (cardDisciplines && cardDisciplines.length > 0) {
@@ -2076,6 +2257,7 @@ export function untargetableBy(
   return target.attached.some((p) => {
     const d = p.statics.untargetableExceptDiscipline;
     if (d === undefined) return false;
+    if (p.statics.untargetableNeedsSuperior) return actor === undefined || disciplinesOf(actor)[d] !== "superior";
     // No actor to ask (a seat-level target) means the escape hatch cannot
     // be satisfied, so the protection holds.
     return actor === undefined || disciplinesOf(actor)[d] === undefined;
@@ -2139,6 +2321,7 @@ export function unlockSuppressed(state: GameState, minion: MinionId): boolean {
 /** "That minion's (non-bleed) actions cannot be blocked" (Toreador Grand
  *  Ball) — a card in play makes the acting minion's action unblockable. */
 export function actionUnblockable(state: GameState, af: ActionFrame): boolean {
+  if (af.noBlocks) return true;
   for (const seat of state.seats) {
     for (const p of seat.permanents) {
       const u = p.unblockable;
@@ -2170,6 +2353,12 @@ export function blindSpotted(state: GameState, af: ActionFrame, minion: MinionId
   return tf?.kind === "turn" && (tf.blindSpots ?? []).some((b) => b.acting === af.acting && b.minion === minion);
 }
 
+/** "During undirected actions and actions not directed at this vampire, he
+ *  or she cannot block or play reaction cards" (Polaris Coach). */
+export function coachBound(af: ActionFrame, m: MinionState): boolean {
+  return m.attached.some((p) => p.statics.onlyTargetedBlocks) && !(af.directed && af.targetMinion === m.id);
+}
+
 export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionState): boolean {
   if (actionUnblockable(state, af)) return false;
   const actor = findMinion(state, af.acting);
@@ -2177,6 +2366,14 @@ export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionStat
   // "Allies cannot block this Anarch" (Libertas) — the persistent form of
   // br.noAllies, carried by a card on the ACTING minion.
   const noAllies = br.noAllies || !!actor?.attached.some((p) => p.statics.alliesCannotBlock);
+  if (af.barredBlockers?.includes(m.id) || m.gatedThisTurn) return false;
+  // Outside prey and predator only an unlocked Malkavian may block the burn.
+  if (!af.directed && burnsMadnessNetwork(state, af) && !isNetworkBlocker(m) &&
+      ![preyOf(state, af.actingSeat), predatorOf(state, af.actingSeat)].includes(m.controller)) return false;
+  // "Infernal minions cannot block … this minion" (True Faith).
+  if (isInfernal(m) && actor?.attached.some((p) => p.statics.trueFaith)) return false;
+  if (af.barWeakBlockers !== undefined &&
+      (m.kind === "ally" ? !minionHasTag(m, "mortal") : capacityOf(m) < af.barWeakBlockers)) return false;
   // "This minion cannot block" (Pentex™ Subversion).
   if (m.attached.some((p) => p.statics.cannotBlock)) return false;
   // "…cannot block this acting vampire" (Blood Bond, Blackmail).
@@ -2239,6 +2436,7 @@ export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionStat
   if (br.noTitled && m.kind === "vampire" && m.title !== null) return false;
   if (br.cannotBlock.includes(m.id) || br.barredSeats?.includes(m.controller)) return false;
   if (blindSpotted(state, af, m.id)) return false;
+  if (coachBound(af, m)) return false;
   if (af.actionKind === "hunt" && !af.directed && !m.attached.some((p) => p.tags.includes("changeling")) &&
       actor?.attached.some((p) => p.statics.undirectedHuntUnblockableByNonChangeling)) return false;
   // "No vampires of that CLAN may block the acting vampire for the
@@ -2312,7 +2510,10 @@ export function vampireVotes(
   const elder = caller && capacityOf(caller) < capacityOf(m)
     ? m.attached.reduce((n, p) => n + (p.statics.votesVsYoungerCaller ?? 0), 0)
     : 0;
-  const cardVotes = choir + elder + m.attached.reduce(
+  // Mithraic Cultist: "+1 vote while you control /Mithras/".
+  const mithraicVotes = m.attached.some((p) => p.statics.mithraicCultist) &&
+    getSeat(state, m.controller).minions.some((x) => x.name.startsWith("Mithras")) ? 1 : 0;
+  const cardVotes = mithraicVotes + choir + elder + m.attached.reduce(
     (n, p) => n + (p.statics.votes ?? 0) + (m.title === null ? (p.statics.votesIfUntitled ?? 0) : 0),
     0,
   );
@@ -2322,7 +2523,13 @@ export function vampireVotes(
   const orunVotes = m.sect === "laibon"
     ? Math.floor(m.attached.filter((p) => p.card.name === "Orun").length / 3)
     : 0;
-  const titleVotes = m.title === null ? 0 : TITLE_VOTES[m.title];
+  const tableVotes = m.title !== null ? 0 : state.seats.flatMap((s) => s.permanents).reduce((n, p) => {
+    const g = p.statics.untitledClanVotes;
+    return g && g.clan === m.clan ? Math.max(n, g.amount) : n;
+  }, 0);
+  const titleVotes = (m.title === null ? 0 : TITLE_VOTES[m.title]) + tableVotes +
+    // "…3 additional votes in blood hunt referendums" (Imperator).
+    (m.title === "imperator" && rf.variant === "bloodHunt" ? 3 : 0);
   // Global vote statics ("titled Brujah get +1 vote, Ventrue get −1",
   // New Carthage). CLAMPED at zero: a negative subtracts a Ventrue's
   // votes, it never hands their opponents votes against

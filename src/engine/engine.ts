@@ -15,6 +15,7 @@
  */
 
 import {
+  maneuverBarredByStatics,
   auraBonus,
   mayAttemptBlock,
   conditionalStaticNoAction,
@@ -69,6 +70,8 @@ import {
   strikeBarredThisRound,
   foeMatches,
   blindSpotted,
+  coachBound,
+  ashCombatOptions,
 } from "./derived.ts";
 import { rngInt } from "./rng.ts";
 import { drawRedirectSources } from "./draw-redirect.ts";
@@ -130,7 +133,7 @@ import type {
   VoteGrants,
   VampireTitle,
 } from "./state.ts";
-import { preventionBarred, HAND_STRIKE, TITLE_VOTES, resolvePerSeat } from "./state.ts";
+import { equipmentBarred, preventionBarred, HAND_STRIKE, TITLE_VOTES, resolvePerSeat } from "./state.ts";
 import { cardSpecs } from "../cards/effects/cards.ts";
 import { tagSharedLevels } from "../cards/effects/compile.ts";
 import {
@@ -189,6 +192,7 @@ const DIABLERIE_DISCIPLINE = "diablerieDiscipline";
 /** Diablerie step 5 (p. 34): the Red List-victim Trophy gain, before the
  *  blood hunt so Trophy: Diablerie can prevent it [LSJ 20050222]. */
 const DIABLERIE_TROPHY = "diablerieTrophy";
+const TROPHY_MOVE = "trophyMove";
 /** "Choose X minions" (Bloodlust): the picks a play makes BEFORE it is
  *  announced (`CardHandler.prePlayPicks`). Engine-owned because the card is
  *  still in hand — there is no play frame yet for a handler to answer
@@ -318,9 +322,11 @@ function usableRoundCredits(
 /** The sect each title belongs to (p. 28). */
 const TITLE_SECTS: Partial<Record<VampireTitle, Sect>> = {
   primogen: "camarilla", prince: "camarilla", justicar: "camarilla", innerCircle: "camarilla",
+  imperator: "camarilla",
   baron: "anarch",
   bishop: "sabbat", archbishop: "sabbat", priscus: "sabbat", cardinal: "sabbat", regent: "sabbat",
   magaji: "laibon",
+  liaison: "independent",
 };
 
 export class VtesEngine implements EngineOps {
@@ -568,7 +574,7 @@ export class VtesEngine implements EngineOps {
       this.removeMinionFromGame(m.id);
       return;
     }
-    if (back !== m.controller) this.changeMinionControl(m.id, back);
+    if (back !== m.controller) { this.quietControl = true; try { this.changeMinionControl(m.id, back); } finally { this.quietControl = false; } }
   }
 
   /**
@@ -602,7 +608,8 @@ export class VtesEngine implements EngineOps {
         if (getSeat(this.state, back).ousted) {
           this.removeMinionFromGame(m.id);
         } else if (back !== seat.id) {
-          this.changeMinionControl(m.id, back);
+          this.quietControl = true;
+          try { this.changeMinionControl(m.id, back); } finally { this.quietControl = false; }
         }
       }
     }
@@ -660,6 +667,27 @@ export class VtesEngine implements EngineOps {
     // that never landed would make the replay disagree with the table.
     if (ev.type === "PoolGained" && this.poolGainBarred(ev.seat)) return;
     if (ev.type === "DamagePrevented") this.notePrevention(ev.minion);
+    // Haven Affinity: remembered from the block to the end of that combat.
+    if (ev.type === "CombatBegan" || ev.type === "CombatEnded") {
+      for (const x of this.state.seats) for (const m of x.minions) delete m.havenSuperior;
+    }
+    if (ev.type === "CombatBegan") {
+      const blocked = this.state.frames.some((f) => f.kind === "action" && f.blockedBy === ev.opposing);
+      const m = findMinion(this.state, ev.opposing);
+      if (m && blocked && m.attached.some((p) => p.statics.havenAffinity)) m.havenSuperior = true;
+    }
+    const doomedByAnathema = this.anathemaWatch(ev);
+    // Read before it applies: "a READY titled vampire".
+    const falling = ev.type === "WentToTorpor" || ev.type === "MinionBurned" ? findMinion(this.state, ev.minion) : null;
+    const titledFall = falling && falling.kind === "vampire" && falling.title !== null && !falling.inTorpor
+      ? { ...falling } : null;
+    // "This vampire cannot gain a non-Anarch title" (Persona Non Grata).
+    if (ev.type === "TitleGranted" && TITLE_SECTS[ev.title] !== "anarch" &&
+        findMinion(this.state, ev.minion)?.attached.some((p) => p.statics.noNonAnarchTitle)) return;
+    // The Eldest Command Undeath: any blood goes to the blood bank instead.
+    if (ev.type === "BloodGained" && this.state.frames.some((f) =>
+      (f.kind === "referendum" && f.noBloodGainFor === ev.minion) ||
+      (f.kind === "action" && f.acting === ev.minion && f.card?.instance.name === "The Eldest Command Undeath"))) return;
     // "Do not replace until <condition>" comes due BEFORE the event is
     // applied: "until your prey is ousted" has to read the seating ring
     // as it was when the oust happened.
@@ -735,10 +763,20 @@ export class VtesEngine implements EngineOps {
         }
       }
     }
+    if (!(ev.type === "MinionSectChanged" && ev.override !== undefined)) this.syncSectOverrides();
+    if (ev.type === "PermanentEnteredPlay" || ev.type === "EquipmentMoved") this.enforceRingWards();
     // A withdrawal in progress is broken by losing blood or pool, or by a
     // minion entering combat (p. 38). Checked at the one point every event
     // passes through, so no future emit site can forget it.
     this.checkWithdrawal(ev);
+    doomedByAnathema();
+    if (titledFall) this.offerTitledFall(titledFall);
+    if (!this.quietControl && ((ev.type === "ControlChanged" && ev.target === "minion") || ev.type === "CombatBegan")) {
+      this.offerHandChoices((h, card, seat) => h.onHandTrigger?.(card, seat, ev, this.state));
+    }
+    if (ev.type === "PermanentEnteredPlay" || ev.type === "PermanentBurned" ||
+        ev.type === "VampireTokenEnteredPlay" || ev.type === "TurnBegan" ||
+        ev.type === "MinionLocked") this.syncTreaty();
     // "If your prey loses pool …" (Conniver): every card in play sees a pool
     // loss, read after it is applied.
     if (ev.type === "PoolGained") {
@@ -787,7 +825,7 @@ export class VtesEngine implements EngineOps {
           // NOT say "this turn" (Malkavian Rider Clause) waits.
           if (seat.autoPassReferendum?.thisTurnOnly) delete seat.autoPassReferendum;
           // "…this turn" (Expulsion).
-          for (const m of seat.minions) m.expelledThisTurn = false;
+          for (const m of seat.minions) { m.expelledThisTurn = false; delete m.gatedThisTurn; }
           // "…each turn" (Hunting Ground): one HG blood gain per vampire per turn.
           for (const m of seat.minions) m.usedHuntingGroundThisTurn = false;
           // "…cannot perform the same action again THIS TURN" (Change of
@@ -814,6 +852,68 @@ export class VtesEngine implements EngineOps {
         break;
       case "MinionRedListed":
         getMinion(this.state, ev.minion).redList = true;
+        break;
+      case "ThreatCounters":
+        getSeat(this.state, ev.seat).threatCounters = ev.count;
+        break;
+      case "SeatsReordered":
+        this.state.seats.sort((a, b) => ev.order.indexOf(a.id) - ev.order.indexOf(b.id));
+        break;
+      case "TurnOrderReversed":
+        this.state.turnOrderReversed = !this.state.turnOrderReversed;
+        break;
+      case "StoredVampireRevived": {
+        const holder = this.findPermanent(ev.holder);
+        const i = (holder.stored ?? []).findIndex((c) => c.id === ev.cardId);
+        const card = holder.stored?.[i];
+        if (!card?.burntVampire) break;
+        holder.stored!.splice(i, 1);
+        const was = JSON.parse(JSON.stringify(card.burntVampire)) as MinionState;
+        getSeat(this.state, ev.controller).minions.push({
+          ...was, controller: ev.controller, blood: capacityOf(was), locked: false, awake: false,
+          inTorpor: false, attached: [],
+        });
+        break;
+      }
+      case "NextTurnSet":
+        this.state.nextTurnSeat = ev.seat;
+        break;
+      case "RedListMarked": {
+        const tf = this.state.frames[0];
+        if (tf?.kind === "turn") (tf.redListMarked ??= []).push(ev.minion);
+        break;
+      }
+      case "RedListHunt": {
+        const tf = this.state.frames[0];
+        if (tf?.kind === "turn") (tf.redListHunters ??= []).push(ev.minion);
+        break;
+      }
+      case "TrophyAwarded": {
+        for (const seat of this.state.seats) {
+          const i = seat.permanents.findIndex((p) => p.card.id === ev.cardId);
+          if (i < 0) continue;
+          const [moved] = seat.permanents.splice(i, 1);
+          moved!.statics = ev.statics;
+          moved!.tags = ev.tags;
+          moved!.controller = ev.controller;
+          if (ev.costSource) moved!.costSource = ev.costSource;
+          getMinion(this.state, ev.to).attached.push(moved!);
+          break;
+        }
+        break;
+      }
+      case "TrophyWithdrawn":
+        for (const seat of this.state.seats) {
+          seat.permanents = seat.permanents.filter((p) => p.card.id !== ev.cardId);
+        }
+        break;
+      case "MinionRedListCleared": {
+        const m = findMinion(this.state, ev.minion);
+        if (m) m.redList = false;
+        break;
+      }
+      case "TargetCounterSet":
+        getSeat(this.state, ev.seat).targetCounter = ev.on;
         break;
       case "LinkCounterGiven":
         (getMinion(this.state, ev.minion).linkedSeats ??= []).push(ev.seat);
@@ -1162,8 +1262,17 @@ export class VtesEngine implements EngineOps {
       case "MinionSectChanged": {
         const minion = findMinion(this.state, ev.minion);
         if (minion) {
-          minion.sect = ev.sect;
-          const fits = (t: VampireTitle) => TITLE_SECTS[t] === undefined || TITLE_SECTS[t] === ev.sect;
+          if (ev.override === "on") {
+            if (minion.underlyingSect === undefined) minion.underlyingSect = minion.sect;
+            minion.sect = ev.sect;
+          } else if (ev.override === "off") {
+            minion.sect = minion.underlyingSect ?? null;
+            delete minion.underlyingSect;
+          } else if (minion.underlyingSect !== undefined) {
+            // The override stays; only what lies beneath it changes.
+            minion.underlyingSect = ev.sect;
+          } else minion.sect = ev.sect;
+          const fits = (t: VampireTitle) => TITLE_SECTS[t] === undefined || TITLE_SECTS[t] === minion.sect;
           if (minion.title && !fits(minion.title)) {
             minion.dormantTitle = minion.title;
             minion.title = null;
@@ -1180,6 +1289,14 @@ export class VtesEngine implements EngineOps {
         delete getMinion(this.state, ev.minion).noUnlockWhileTorpor;
         break;
       case "PermanentEnteredPlay": {
+        if (ev.attachedTo && (ev.statics.becomesClan || ev.statics.becomesSterile)) {
+          const host = findMinion(this.state, ev.attachedTo);
+          if (host && ev.statics.becomesClan) {
+            (host.clanChanges ??= [{ clan: host.clan }]).push({ clan: ev.statics.becomesClan, source: ev.cardId });
+            host.clan = ev.statics.becomesClan;
+          }
+          if (host && ev.statics.becomesSterile) host.sterile = true;
+        }
         // A card cannot be in play AND in a pile. `resolveCardPlay` files a
         // played card unless it went into play "instead" — and it asks that
         // question at CARD resolution, which is too early for a card whose
@@ -1325,9 +1442,10 @@ export class VtesEngine implements EngineOps {
               ? (seat.ashHeap ??= [])
               : seat.library;
         const i = pile.findIndex((c) => c.id === ev.cardId);
-        if (i >= 0) pile.splice(i, 1);
+        // A burned vampire keeps what it takes to bring it back.
+        const [taken] = i >= 0 ? pile.splice(i, 1) : [];
         const holder = this.findPermanent(ev.holder);
-        (holder.stored ??= []).push({ id: ev.cardId, name: ev.name });
+        (holder.stored ??= []).push(taken?.crypt ? { ...taken } : { id: ev.cardId, name: ev.name });
         holder.storedFaceUp = ev.faceUp;
         break;
       }
@@ -1360,6 +1478,7 @@ export class VtesEngine implements EngineOps {
         const holder = this.findPermanent(ev.holder);
         const i = (holder.stored ?? []).findIndex((c) => c.id === ev.cardId);
         if (i >= 0) {
+          delete getSeat(this.state, ev.seat).replacingCard;
           const [card] = holder.stored!.splice(i, 1);
           if (card) getSeat(this.state, ev.seat).hand.push({ ...card, ...(card.owner ? {} : { owner: ev.seat }) });
         }
@@ -1444,6 +1563,7 @@ export class VtesEngine implements EngineOps {
         // stacked on the yielded card are also burned".
         const seat = getSeat(this.state, ev.seat);
         const held: ContestedCard = { card: { id: ev.cardId, name: ev.name } };
+        if (ev.contestKey !== undefined) held.contestKey = ev.contestKey;
         if (ev.minion !== undefined) {
           const m = seat.minions.find((x) => x.id === ev.minion);
           if (!m) break;
@@ -1463,6 +1583,16 @@ export class VtesEngine implements EngineOps {
           }
         }
         (seat.contested ??= []).push(held);
+        break;
+      }
+      case "ContestSeized": {
+        const from = getSeat(this.state, ev.from);
+        const held = (from.contested ?? []).find((c) => c.card.id === ev.cardId);
+        if (!held?.permanent) break;
+        from.contested = (from.contested ?? []).filter((c) => c.card.id !== ev.cardId);
+        held.permanent.locked = false;
+        held.permanent.controller = ev.to;
+        getSeat(this.state, ev.to).permanents.push(held.permanent);
         break;
       }
       case "ContestPaid":
@@ -1533,7 +1663,7 @@ export class VtesEngine implements EngineOps {
         // resolution, a held-aside card, a burnt political vote card).
         // The seat is optional only so older logs still replay; every
         // emit site supplies it. docs/ash-heap-design.md §3
-        if (ev.seat !== undefined) {
+        if (ev.seat !== undefined && !this.registry[ev.name]?.removedWhenBurned) {
           const s = getSeat(this.state, ev.seat);
           (s.ashHeap ??= []).push({ id: ev.cardId, name: ev.name, ...(ev.crypt ? { crypt: true as const } : {}), ...(ev.capacity !== undefined ? { capacity: ev.capacity } : {}) });
         }
@@ -1948,6 +2078,7 @@ export class VtesEngine implements EngineOps {
     for (;;) {
       const top = this.top();
       if (!top) return;
+      if (this.settleAnathema()) continue;
 
       // An ally or retainer that has lost its last life is burned (p. 22,
       // p. 31–32) — checked before any frame transition so a combat with a
@@ -2055,7 +2186,22 @@ export class VtesEngine implements EngineOps {
         const frame = top;
         this.pop();
         if (frame.replacementUsed !== true) {
-          if (frame.diablerie) {
+          if (frame.gateOnly) {
+            const fight = this.combatFrame();
+            if (fight) (fight.gateDeclined ??= []).push(frame.minion);
+            if (findMinion(this.state, frame.minion)) {
+              this.burnMinion(frame.minion);
+              this.notifyCombatLeave(frame.minion, frame.gateSource ?? null);
+            }
+          } else if (frame.reformOnly) {
+            // Declined: the rest of the sequence, from the top.
+            if (frame.diablerie) {
+              this.commitDiablerie(frame.diablerie.diablerist, frame.diablerie.victim, frame.diablerie.fromSuccessfulAction, true);
+            } else {
+              const m = findMinion(this.state, frame.minion);
+              if (m && !this.offerAbandoningTheFlesh(m)) this.burnMinionNow(m.id);
+            }
+          } else if (frame.diablerie) {
             this.completeDiablerieAfterBurnDecision(
               frame.diablerie.diablerist,
               frame.diablerie.victim,
@@ -2331,6 +2477,7 @@ export class VtesEngine implements EngineOps {
       minion?: MinionState;
       entry?: PermanentInPlay;
       bearer?: MinionId;
+      key?: string;
     }
     const claims = new Map<string, Claim[]>();
     const add = (name: string, c: Claim): void => {
@@ -2342,6 +2489,18 @@ export class VtesEngine implements EngineOps {
       if (s.ousted) continue;
       for (const c of s.contested ?? []) add(c.minion ? contestName(c.minion) : c.card.name, { seat: s.id, held: true });
       for (const p of s.permanents) {
+        // Political Seizure: it and the chosen location contest "as if they
+        // were the same card", whether or not the location is unique.
+        if (p.statics.politicalSeizure && p.chosenCard) {
+          const target = this.findEntry(p.chosenCard);
+          const targetSeat = this.controllerOfEntry(p.chosenCard);
+          if (target && targetSeat !== null) {
+            const key = `seizure:${p.card.id}`;
+            add(key, { seat: p.controller ?? s.id, held: false, entry: p, key });
+            add(key, { seat: targetSeat, held: false, entry: target, key });
+          }
+          continue;
+        }
         if (this.registry[p.card.name]?.isUnique === true) {
           // "CONTROL of the card is being contested" (p. 17), so the
           // claimant is the controller — which is not always the seat
@@ -2401,6 +2560,7 @@ export class VtesEngine implements EngineOps {
           ...(c.minion ? { minion: c.minion.id } : {}),
           ...(c.bearer !== undefined ? { bearer: c.bearer } : {}),
           ...(heldTitle !== undefined ? { title: heldTitle } : {}),
+          ...(c.key !== undefined ? { contestKey: c.key } : {}),
         });
       }
       return true;
@@ -2417,8 +2577,19 @@ export class VtesEngine implements EngineOps {
         byTitle.set(key, [...(byTitle.get(key) ?? []), m]);
       }
     }
-    for (const rivals of byTitle.values()) {
+    for (const [titleKey, rivals] of byTitle) {
       if (rivals.length < 2) continue;
+      // "If this title would be contested with a younger vampire, the younger
+      // vampire immediately yields instead of contesting" (Rise of the
+      // Nephtali): only vampires of the same capacity contest the liaison.
+      if (titleKey === "liaison") {
+        const oldest = Math.max(...rivals.map((m) => capacityOf(m)));
+        const younger = rivals.filter((m) => capacityOf(m) < oldest);
+        if (younger.length > 0) {
+          for (const m of younger) this.emit({ type: "TitleLost", minion: m.id });
+          return true;
+        }
+      }
       // Unlike cards, a title contest CAN be within one Methuselah: p. 17
       // forbids contesting a card with yourself and p. 18 says no such
       // thing about titles, so two of your own vampires claiming one city
@@ -2440,6 +2611,10 @@ export class VtesEngine implements EngineOps {
 
   /** Every seat holding a copy of this contested name, in play or held. */
   private contestClaimants(held: ContestedCard): Set<SeatId> {
+    if (held.contestKey !== undefined) {
+      return new Set(this.state.seats.filter((s) => !s.ousted &&
+        (s.contested ?? []).some((c) => c.contestKey === held.contestKey)).map((s) => s.id));
+    }
     const name = held.minion ? contestName(held.minion) : held.card.name;
     const out = new Set<SeatId>();
     for (const s of this.state.seats) {
@@ -2563,7 +2738,23 @@ export class VtesEngine implements EngineOps {
         }
       }
       for (const m of seat.minions) {
+        const turn = this.state.frames[this.state.frames.length - 1];
+        if (turn?.kind === "turn" && turn.phase === "minion" && turn.seat === seat.id && !m.inTorpor &&
+            mustHunt(m) && m.attached.some((p) => p.statics.huntBecomesTorpor)) {
+          this.sendToTorpor(m.id);
+          return true;
+        }
+        if (!m.inTorpor) {
+          const shed = m.attached.find((p) => p.statics.burnOnLeaveTorpor);
+          if (shed) {
+            this.burnPermanent(shed.card.id);
+            return true;
+          }
+        }
         if (m.kind === "ally" && m.blood <= 0) {
+          // Waiting on Heaven's Gate: leave it be.
+          if (this.state.frames.some((f) => f.kind === "minionBurn" && f.minion === m.id)) continue;
+          if (this.offerHeavensGate(m)) return true;
           if (this.stealAllyInsteadOfBurn(m)) return true;
           this.burnMinion(m.id);
           return true;
@@ -2617,13 +2808,37 @@ export class VtesEngine implements EngineOps {
     const m = getMinion(this.state, minionId);
     // Blood Hunt is not an action: no combat, modifier or reaction card can
     // answer it [LSJ 20070417]. Every other burn first offers Abandoning.
-    if (cause !== "bloodHunt" && this.offerAbandoningTheFlesh(m)) return;
+    if (cause !== "bloodHunt" && (this.offerReform(m) || this.offerAbandoningTheFlesh(m))) return;
     this.burnMinionNow(minionId);
   }
 
   /** The actual burn after any replacement decision has been declined. */
-  private burnMinionNow(minionId: MinionId): void {
+  private burnMinionNow(minionId: MinionId, byDiablerie = false): void {
     const m = getMinion(this.state, minionId);
+    const hunter = !byDiablerie && m.redList === true ? this.redListBurner(minionId) : null;
+    const brawl = this.state.frames.find((f) => f.kind === "combat");
+    if (brawl?.kind === "combat" && m.kind === "ally" && (brawl.acting === minionId || brawl.opposing === minionId)) {
+      const h = this.registry[m.name];
+      brawl.fallenAlly = { side: brawl.acting === minionId ? "acting" : "opposing", cost: h?.poolCost ?? h?.bloodCost ?? 0 };
+    }
+    const fight = this.state.frames.find((f) => f.kind === "combat");
+    if (fight?.kind === "combat" && fight.step !== "press" && fight.step !== "endOfRound") {
+      const owed = fight.sunSweeps?.find((s) => s.striker === minionId && s.round === fight.round);
+      if (owed) {
+        fight.sunSweeps = fight.sunSweeps!.filter((s) => s !== owed);
+        this.emit({ type: "PoolGained", seat: owed.seat, amount: owed.pool });
+      }
+    }
+    for (const { entry, owner } of this.allEntries()) {
+      if (!entry.statics.reapsPreyMinions || !owner.minion || owner.minion === minionId) continue;
+      const holder = findMinion(this.state, owner.minion);
+      if (!holder || preyOf(this.state, holder.controller) !== m.controller) continue;
+      this.removeMinionFromGame(minionId);
+      this.emit({ type: "CountersChanged", cardId: entry.card.id, delta: 1 });
+      return;
+    }
+    if (m.kind === "vampire" || m.kind === "ally") this.noteBurnBy(minionId);
+    this.rescueFromBurningBearer(m);
     // "About to leave the ready region" — cards get their say first
     // (docs/granted-rush-design.md §6); a minion already in torpor is not
     // leaving the ready region, it left when it went there.
@@ -2647,6 +2862,135 @@ export class VtesEngine implements EngineOps {
     // that burn), then removed rather than filed in an ash heap.
     if (nameless) this.emit({ type: "MinionRemovedFromGame", minion: minionId });
     for (const p of held) this.registry[p.card.name]?.onBearerBurned?.(p, gone, this);
+    if (hunter) this.offerRedListTrophies(hunter);
+  }
+
+  /** Aye: who "burns a minion, equipment, or location in play" — the minion
+   *  whose card or action is resolving, or the other combatant. One burn of
+   *  an Aye per burn, whoever carries them. */
+  private noteBurnBy(victim: MinionId | null): void {
+    let agent: MinionId | null = null;
+    const top = this.top();
+    const af = this.action();
+    if (top?.kind === "cardPlay" && top.minion) agent = top.minion;
+    else if (victim && this.redListBurner(victim)) agent = this.redListBurner(victim);
+    else if (af && !this.combatFrame() && top?.kind !== "referendum") agent = af.acting;
+    const m = agent ? findMinion(this.state, agent) : null;
+    if (!m || m.id === victim) return;
+    const aye = m.attached.find((p) => p.statics.burnsOneWhenBearerBurns);
+    if (aye) this.burnPermanent(aye.card.id);
+  }
+
+  /** "If a vampire burns a Red List minion in combat or as a directed
+   *  action" (p. 41): who did the burning, if anyone. */
+  private redListBurner(victim: MinionId): MinionId | null {
+    const top = this.state.frames[this.state.frames.length - 1];
+    if (top?.kind === "referendum") return null;
+    const cf = this.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind === "combat") {
+      const other = cf.acting === victim ? cf.opposing : cf.opposing === victim ? cf.acting : null;
+      return other && findMinion(this.state, other)?.kind === "vampire" ? other : null;
+    }
+    const af = this.action();
+    if (af && af.directed && af.targetMinion === victim && af.acting !== victim &&
+        findMinion(this.state, af.acting)?.kind === "vampire") return af.acting;
+    return null;
+  }
+
+  private offerHeavensGate(m: MinionState, source: MinionId | null = null): boolean {
+    const cf = this.combatFrame();
+    if (!cf || (cf.acting !== m.id && cf.opposing !== m.id) || cf.gateDeclined?.includes(m.id)) return false;
+    if (this.state.frames.some((f) => f.kind === "minionBurn" && f.minion === m.id)) return false;
+    const seats = cf.cycle.order.filter((id) => {
+      const s = getSeat(this.state, id);
+      return s.hand.some((c) => c.name === "Left for Dead") || (s.hand.some((c) => c.name === "Heaven's Gate") && s.minions.some((v) => v.kind === "vampire" &&
+        isReady(v) && !v.locked && v.id !== cf.acting && v.id !== cf.opposing && v.blood >= 1 && !!disciplinesOf(v)["obe"]));
+    });
+    if (seats.length === 0) return false;
+    this.state.frames.push({ kind: "minionBurn", minion: m.id, offerSeat: seats[0]!, cycle: newCycle(seats), gateOnly: true, gateSource: source });
+    return true;
+  }
+
+  gateAlly(play: CardPlayFrame, ally: MinionId, life: number): void {
+    const frame = this.state.frames.find((f) => f.kind === "minionBurn" && f.minion === ally);
+    const m = findMinion(this.state, ally);
+    if (frame?.kind !== "minionBurn" || !m) return;
+    frame.replacementUsed = true;
+    if (m.blood <= 0) {
+      const start = this.registry[m.name]?.allyEntry?.("basic").life ?? life;
+      this.emit({ type: "BloodGained", minion: ally, amount: Math.min(life, start) });
+    }
+    m.gatedThisTurn = true;
+    this.endCombatFromOutside();
+  }
+
+  preventForAlly(amount: number): void {
+    const cf = this.requireCombat();
+    const pd = cf.pendingDamage[0];
+    if (!pd) return;
+    pd.amount -= amount;
+    if (pd.amount <= 0) cf.pendingDamage.shift();
+  }
+
+  barWeakBlockers(capacity: number): void {
+    const af = this.action();
+    if (af) af.barWeakBlockers = Math.max(capacity, af.barWeakBlockers ?? 0);
+  }
+
+  openAshPlay(play: CardPlayFrame, source: "own" | "foe", anyDiscipline: boolean): void {
+    const cf = this.requireCombat();
+    if (!play.minion) return;
+    const side = this.sideOf(cf, play.minion);
+    const foe = side === "acting" ? cf.opposingSeat : cf.actingSeat;
+    cf.ashPlay = {
+      seat: play.seat, source: source === "own" ? play.seat : foe, minion: play.minion, round: cf.round,
+      ...(anyDiscipline ? { anyDiscipline: true } : {}), ...(source === "own" ? { removeIfBurned: true } : {}),
+    };
+  }
+
+  startInfernalPursuit(play: CardPlayFrame): void {
+    const cf = this.requireCombat();
+    (cf.infernal ??= {})[play.seat] = (cf.infernal[play.seat] ?? 0) + 1;
+    this.infernalDraw(play.seat, 1);
+  }
+
+  private infernalDraw(seat: SeatId, extra: number): void {
+    for (let i = 0; i < extra; i++) this.drawFromLibrary(seat);
+    this.discardDownToHandSize(seat, "Infernal Pursuit", "");
+  }
+
+  denyStrikeThisRound(minion: MinionId): void {
+    const cf = this.requireCombat();
+    (cf.cannotStrikeRound ??= { acting: false, opposing: false })[this.sideOf(cf, minion)] = true;
+  }
+
+  openFirstRoundSorcery(play: CardPlayFrame, press: boolean): void {
+    const cf = this.requireCombat();
+    const side = this.sideOf(cf, play.minion);
+    (cf.shotgun ??= {})[side] = true;
+    if (press) {
+      cf.pressesContinueRound ??= { acting: 0, opposing: 0 };
+      cf.pressesContinueRound[side] += 1;
+    }
+  }
+
+  aimAtRetainer(play: CardPlayFrame, retainer: CardInstanceId): void {
+    const cf = this.requireCombat();
+    (cf.retainerAim ??= {})[this.sideOf(cf, play.minion)] = retainer;
+  }
+
+  private offerReform(m: MinionState, diablerie?: MinionBurnFrame["diablerie"]): boolean {
+    if (m.kind !== "vampire" || disciplinesOf(m)["vic"] === undefined) return false;
+    if (!getSeat(this.state, m.controller).hand.some((card) => card.name === "Reform Body")) return false;
+    this.state.frames.push({
+      kind: "minionBurn",
+      minion: m.id,
+      offerSeat: m.controller,
+      cycle: newCycle([m.controller]),
+      reformOnly: true,
+      ...(diablerie ? { diablerie } : {}),
+    });
+    return true;
   }
 
   private offerAbandoningTheFlesh(m: MinionState, diablerie?: MinionBurnFrame["diablerie"]): boolean {
@@ -2662,6 +3006,17 @@ export class VtesEngine implements EngineOps {
       ...(diablerie ? { diablerie } : {}),
     });
     return true;
+  }
+
+  private rescueFromBurningBearer(m: MinionState): void {
+    for (const p of [...m.attached]) {
+      if (!p.statics.movesWhenBearerBurns || p.card.id === m.id) continue;
+      const others = this.state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions).filter((x) => x.id !== m.id);
+      const first = others.find((x) => x.controller === m.controller) ?? others[0];
+      if (!first) continue;
+      this.emit({ type: "EquipmentMoved", cardId: p.card.id, from: m.id, to: first.id });
+      this.raiseChoice({ seat: m.controller, cardName: p.card.name, cardId: p.card.id, key: "relocate", params: { from: m.id } });
+    }
   }
 
   /**
@@ -2741,12 +3096,123 @@ export class VtesEngine implements EngineOps {
     this.drawUpToHandSize(seatId);
   }
 
+  /** Ilomba: its bearer pays instead; one who cannot is burned. */
+  private bearerPaysFor(cardId: string, amount: number): boolean {
+    const entry = this.findEntry(cardId);
+    if (!entry?.statics.lifeFromBearer) return false;
+    const holder = this.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry));
+    if (!holder) return false;
+    const paid = Math.min(amount, holder.blood);
+    if (paid > 0) this.emit({ type: "BloodBurned", minion: holder.id, amount: paid });
+    if (paid < amount) {
+      entry.statics = { ...entry.statics, lifeFromBearer: false };
+      this.burnMinion(holder.id);
+    }
+    return true;
+  }
+
   burnRetainerLife(cardId: string, amount: number): void {
+    if (this.bearerPaysFor(cardId, amount)) return;
     this.emit({ type: "RetainerLifeBurned", cardId, amount });
     const entry = this.findPermanent(cardId);
     if ((entry.life ?? 0) <= 0) {
       this.emit({ type: "PermanentBurned", cardId, name: entry.card.name });
     }
+  }
+
+  /** Pay to keep a contested card or title, or yield it (p. 17-18). */
+  private answerContest(frame: ChoiceFrame, yielding: boolean): void {
+    const id = frame.params["id"] ?? "";
+    if (frame.params["what"] === "card") {
+      const seat = getSeat(this.state, frame.seat);
+      const held = (seat.contested ?? []).find((c) => c.card.id === id);
+      if (!held) return;
+      if (!yielding) {
+        this.emit({ type: "PoolBurned", seat: frame.seat, amount: 1 });
+        this.emit({
+          type: "ContestPaid",
+          seat: frame.seat,
+          cardId: held.card.id,
+          name: held.card.name,
+        });
+        return;
+      }
+      // Political Seizure: "If the last copy of that location would be
+      // yielded, instead burn this card and take control of the other card,
+      // face up."
+      if (held.contestKey !== undefined && held.card.name !== "Political Seizure") {
+        const taker = this.state.seats.find((x) => !x.ousted && x.id !== frame.seat &&
+          (x.contested ?? []).some((c) => c.contestKey === held.contestKey));
+        const seizure = taker?.contested?.find((c) => c.contestKey === held.contestKey);
+        if (taker && seizure) {
+          this.emit({ type: "ContestYielded", seat: taker.id, cardId: seizure.card.id, name: seizure.card.name });
+          this.emit({ type: "CardBurned", cardId: seizure.card.id, name: seizure.card.name, seat: seizure.permanent?.owner ?? taker.id });
+          this.emit({ type: "ContestSeized", from: frame.seat, to: taker.id, cardId: held.card.id, name: held.card.name });
+          return;
+        }
+      }
+      // "A yielded card is burned. ANY CARDS OR COUNTERS STACKED ON THE
+      // YIELDED CARD ARE ALSO BURNED" — which is what keeping the whole
+      // object in the pile makes possible.
+      this.emit({
+        type: "ContestYielded",
+        seat: frame.seat,
+        cardId: held.card.id,
+        name: held.card.name,
+      });
+      const stacked = held.minion ? held.minion.attached : [];
+      for (const p of stacked) {
+        if (p.card.id === held.card.id) continue;
+        this.toAshHeap(p.owner ?? frame.seat, p.card);
+      }
+      this.emit({
+        type: "CardBurned",
+        cardId: held.card.id,
+        name: held.card.name,
+        seat: held.minion?.owner ?? held.permanent?.owner ?? frame.seat,
+        ...(held.minion?.kind === "vampire" ? { crypt: true as const, capacity: capacityOf(held.minion) } : {}),
+      });
+      return;
+    }
+    const m = findMinion(this.state, id);
+    if (!m?.titleContest) return;
+    if (!yielding) {
+      this.emit({ type: "BloodBurned", minion: m.id, amount: 1 });
+      return;
+    }
+    this.emit({ type: "TitleYielded", minion: m.id, title: m.titleContest.title });
+    return;
+  }
+
+  /** Combatants under an Anathema who still have blood as `ev` arrives
+   *  [RTR 19980623]; the caller re-reads them once it has applied. */
+  private anathemaWatch(ev: GameEvent): () => void {
+    const none = () => {};
+    if (!("minion" in ev) || typeof ev.minion !== "string") return none;
+    const cf = this.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat" || (ev.minion !== cf.acting && ev.minion !== cf.opposing)) return none;
+    const m = findMinion(this.state, ev.minion);
+    if (!m || m.blood <= 0 || !m.attached.some((p) => p.statics.anathema)) return none;
+    const foe = findMinion(this.state, cf.acting === m.id ? cf.opposing : cf.acting);
+    if (!foe) return none;
+    return () => {
+      if (findMinion(this.state, m.id)?.blood === 0) {
+        (this.state.pendingAnathema ??= []).push({ minion: m.id, opponent: foe.controller });
+      }
+    };
+  }
+
+  /** "The attached vampire is burned and the Methuselah controlling the
+   *  opposing minion gains pool equal to its capacity". Several Anathemas
+   *  pay once [LSJ 20021117]. */
+  private settleAnathema(): boolean {
+    const next = this.state.pendingAnathema?.shift();
+    if (!next) return false;
+    const m = findMinion(this.state, next.minion);
+    if (!m) return true;
+    this.emit({ type: "PoolGained", seat: next.opponent, amount: capacityOf(m) });
+    this.burnMinion(m.id);
+    return true;
   }
 
   /**
@@ -2870,12 +3336,15 @@ export class VtesEngine implements EngineOps {
     this.emit({ type: "VictoryPointGained", seat: seatId });
   }
 
-  commitDiablerie(diablerist: MinionId, victim: MinionId, fromSuccessfulAction = false): void {
+  commitDiablerie(diablerist: MinionId, victim: MinionId, fromSuccessfulAction = false, reformDeclined = false): void {
     // Recheck at commitment: a restriction can change after announcement.
     const d = findMinion(this.state, diablerist);
     if (!d || !canCommitDiablerie(this.state, d)) return;
     // p. 34 — treated as a single unit; no effect interrupts.
     const v = getMinion(this.state, victim);
+    // A victim who saves themselves leaves the diablerist with nothing
+    // [LSJ 19970224], so Reform Body is asked before step 1.
+    if (!reformDeclined && this.offerReform(v, { diablerist, victim, fromSuccessfulAction })) return;
     // 1. All the victim's blood moves to the diablerist (excess drains).
     if (v.blood > 0) {
       this.emit({ type: "BloodGained", minion: diablerist, amount: v.blood });
@@ -2924,14 +3393,14 @@ export class VtesEngine implements EngineOps {
     // 3. The victim is burned; its cards and counters go with it.
     const victimCapacity = capacityOf(v);
     const victimBarsHunt = v.attached.some((p) => p.statics.noBloodHuntIfDiablerized);
-    this.burnMinionNow(victim);
+    this.burnMinionNow(victim, true);
     // 4. "If the victim was older, the diablerist may gain a master
     //    Discipline card." A search, so it is a question — and unlike the
     //    equipment it has nothing to race: step 4 comes after the burn, so
     //    the deferred queue asking it once the action settles is exactly
     //    the right moment.
     this.offerDiablerieDiscipline(diablerist, victimCapacity);
-    this.offerDiablerieTrophy(diablerist, v.redList === true);
+    if (v.redList === true) this.offerRedListTrophies(diablerist);
     // "Blood hunts cannot be called on vampires with capacity GREATER THAN
     // the number of counters on this card who diablerize a YOUNGER
     // vampire" (Fueled by Heart's Blood). Read here, where both capacities
@@ -2952,6 +3421,11 @@ export class VtesEngine implements EngineOps {
     const rebirthAvailable = fromSuccessfulAction && dm?.redList === true &&
       !dm.playedSinceUnlock.includes("Rebirth") &&
       getSeat(this.state, dm.controller).hand.some((card) => card.name === "Rebirth");
+    const diablerieWindow = () => {
+      if (!dm) return;
+      this.offerHandChoices((h, card, seat) => h.onDiablerieWindow?.(card, seat,
+        { diablerist, victim, diablerCap: capacityOf(dm), victimCap: victimCapacity }, this.state));
+    };
     if (rebirthAvailable && dm) {
       const offerSeat = dm.controller;
       this.state.frames.push({
@@ -2962,10 +3436,13 @@ export class VtesEngine implements EngineOps {
         cycle: newCycle([offerSeat]),
         bloodHuntShielded: shielded,
       });
+      diablerieWindow();
       return;
     }
     // The blood hunt: an automatic, immediate referendum (p. 35).
     if (!shielded) this.pushBloodHunt(diablerist);
+    // Asked after the push, so it is answered BEFORE the referendum.
+    diablerieWindow();
   }
 
   private startDiablerieWithInterrupt(diablerist: MinionId, victim: MinionId, fromSuccessfulAction = false): void {
@@ -3103,20 +3580,221 @@ export class VtesEngine implements EngineOps {
     });
   }
 
-  /** Step 5 (p. 34): a Red List victim lets the diablerist search their
-   *  library, hand and ash heap for a Trophy. This is resolved before the
-   *  referendum, so Trophy: Diablerie prevents it [LSJ 20050222]. */
-  private offerDiablerieTrophy(diablerist: MinionId, redListVictim: boolean): void {
-    if (!redListVictim) return;
-    const m = findMinion(this.state, diablerist);
+  /** p. 41 (and diablerie step 5, p. 34): the burner's controller searches
+   *  library, hand and ash heap for a Trophy; then every unawarded Trophy
+   *  in play may be moved to this vampire, as its controller wishes.
+   *  Resolved before the blood hunt, so Trophy: Diablerie prevents it
+   *  [LSJ 20050222]. */
+  private offerRedListTrophies(vampire: MinionId): void {
+    const m = findMinion(this.state, vampire);
     if (!m) return;
+    // Frames are a stack: these are asked after the search below.
+    for (const seat of this.state.seats) {
+      for (const p of seat.permanents) {
+        if (!p.tags.includes("uncommittedTrophy")) continue;
+        this.raiseChoice({
+          seat: seat.id,
+          cardName: DIABLERIE_TROPHY,
+          cardId: p.card.id,
+          key: TROPHY_MOVE,
+          params: { minion: vampire },
+          optional: true,
+        });
+      }
+    }
     this.raiseChoice({
       seat: m.controller,
       cardName: DIABLERIE_TROPHY,
-      cardId: diablerist,
+      cardId: vampire,
       key: DIABLERIE_TROPHY,
-      params: { minion: diablerist },
+      params: { minion: vampire },
     });
+  }
+
+  /** Treaty of Laibach reads as a mark on every vampire while in play. */
+  private syncTreaty(): void {
+    const on = this.state.seats.some((x) => x.permanents.some((p) => p.statics.treatyOfLaibach));
+    const conv = this.state.seats.some((x) => x.permanents.some((p) => p.statics.basicAsSuperiorCombat === "tha"));
+    for (const x of this.state.seats) {
+      for (const m of x.minions) {
+        if (on && m.kind === "vampire") m.treaty = true;
+        else if (m.treaty) delete m.treaty;
+        if (conv && m.kind === "vampire") m.convocation = true;
+        else if (m.convocation) delete m.convocation;
+      }
+    }
+  }
+
+  /**
+   * Veil of Darkness: "Each turn, when a vampire plays his or her first card
+   * that turn that requires any Disciplines, that vampire's controller
+   * reveals the top card of his or her library (before drawing to replace).
+   * If it is a master card, the original card has no effect (no cost is
+   * paid), and in addition, if the original card required Obtenebration
+   * [obt], the vampire burns 2 blood." The card still counts as played [LSJ
+   * 20090323], and the effect lands before anyone can cancel it [LSJ
+   * 20100728].
+   */
+  private veilOfDarkness(option: { card: string; name: string; minion: MinionId | null; mode: DisciplineLevel | null; params: Record<string, string> }): { cancel: boolean; burn: boolean } {
+    const none = { cancel: false, burn: false };
+    if (!option.minion) return none;
+    const requires = this.handler(option.name).requiresDisciplines?.(option.mode, option.params["variant"]) ?? [];
+    if (requires.length === 0) return none;
+    if (!this.state.seats.some((x) => x.permanents.some((p) => p.statics.veilOfDarkness))) return none;
+    const m = findMinion(this.state, option.minion);
+    const tf = this.state.frames.find((f) => f.kind === "turn");
+    if (!m || m.kind !== "vampire" || tf?.kind !== "turn" || m.veilTurn === tf.turnNumber) return none;
+    m.veilTurn = tf.turnNumber;
+    const top = getSeat(this.state, m.controller).library[0];
+    if (!top) return none;
+    this.emit({ type: "LibraryTopRevealed", seat: m.controller, name: top.name });
+    if (!this.registry[top.name]?.isMasterCard) return none;
+    return { cancel: true, burn: requires.includes("obt") };
+  }
+
+  /** "…must burn 1 blood or life … to perform an action directed at this
+   *  Laibon" — allies and younger vampires (Transcendent Laibon). */
+  private youngerToll(m: MinionState, targetId: MinionId | null | undefined): number {
+    const target = targetId ? findMinion(this.state, targetId) : null;
+    if (!target || target.id === m.id) return 0;
+    if (m.kind === "vampire" && capacityOf(m) >= capacityOf(target)) return 0;
+    return target.attached.reduce((n, p) => n + (p.statics.youngerDirectedToll ?? 0), 0);
+  }
+
+  private trophyAllowed(name: string, bearer: MinionId): boolean {
+    const m = findMinion(this.state, bearer);
+    const rules = this.registry[name]?.trophy;
+    return !!m && m.kind === "vampire" && !!rules && (rules.allowed?.(m) ?? true);
+  }
+
+  reviveStoredVampire(holderId: CardInstanceId, controller: SeatId): void {
+    const card = this.findPermanent(holderId).stored?.find((c) => c.burntVampire);
+    if (!card) return;
+    this.emit({ type: "StoredVampireRevived", holder: holderId, cardId: card.id, controller });
+    const h = this.registry[card.name];
+    if (h && Object.keys(h.permanentStatics ?? {}).length + (h.permanentTags ?? []).length > 0) {
+      this.putPermanentInPlay({ card: { id: card.id, name: card.name }, seat: controller, attachTo: card.id,
+        statics: h.permanentStatics ?? {}, tags: h.permanentTags ?? [] });
+    }
+  }
+
+  setNextTurn(seat: SeatId): void {
+    if (this.state.nextTurnSeat === undefined) this.emit({ type: "NextTurnSet", seat });
+  }
+
+  /** Cards in hand that answer a moment of the game, in every seat that has
+   *  not spent its out-of-turn master. Each is an optional choice. */
+  private offerHandChoices(ask: (h: CardHandler, card: CardInstance, seat: SeatId) => Record<string, string> | null | undefined): void {
+    for (const seat of this.state.seats) {
+      if (seat.ousted || seat.outOfTurnMasterUsed) continue;
+      for (const card of [...seat.hand]) {
+        const h = this.registry[card.name];
+        if (!h) continue;
+        const params = ask(h, card, seat.id);
+        if (!params) continue;
+        this.raiseChoice({ seat: seat.id, cardName: card.name, cardId: card.id, key: "hand", params, optional: true });
+      }
+    }
+  }
+
+  /** Return a minion to `to` as though control never changed. */
+  restoreControl(minionId: MinionId, to: SeatId): void {
+    const m = findMinion(this.state, minionId);
+    if (!m || m.controller === to) return;
+    delete m.controlRevertsTo;
+    delete m.controlRevertsAt;
+    delete m.controlRevertsAfterAction;
+    delete m.mustBleedOnLoan;
+    this.quietControl = true;
+    try {
+      this.emit({ type: "ControlChanged", target: "minion", id: minionId, from: m.controller, to });
+    } finally {
+      this.quietControl = false;
+    }
+  }
+
+  private quietControl = false;
+
+  /** Out-of-turn masters answering a titled vampire's fall. */
+  private offerTitledFall(fallen: MinionState): void {
+    for (const seat of this.state.seats) {
+      if (seat.ousted || seat.id === fallen.controller || seat.outOfTurnMasterUsed) continue;
+      for (const card of seat.hand) {
+        const params = this.registry[card.name]?.onRivalTitledFall?.(card, seat.id, fallen, this.state);
+        if (!params) continue;
+        this.raiseChoice({ seat: seat.id, cardName: card.name, cardId: card.id, key: "titledFall", params, optional: true });
+      }
+    }
+  }
+
+  awardTrophy(cardId: CardInstanceId, minion: MinionId): void {
+    const entry = this.state.seats.flatMap((s) => s.permanents)
+      .find((p) => p.card.id === cardId && p.tags.includes("uncommittedTrophy"));
+    if (!entry || !this.trophyAllowed(entry.card.name, minion)) return;
+    const bearer = getMinion(this.state, minion);
+    const rules = this.registry[entry.card.name]!.trophy!;
+    if (rules.instead?.(entry, bearer, this)) return;
+    const statics = rules.statics(entry, bearer);
+    this.emit({
+      type: "TrophyAwarded",
+      cardId,
+      to: minion,
+      controller: bearer.controller,
+      statics,
+      tags: rules.tags,
+      ...(rules.costSource ? { costSource: rules.costSource } : {}),
+    });
+    const placed = getMinion(this.state, minion).attached.find((p) => p.card.id === cardId)!;
+    const start = statics.startsWithCounters ?? 0;
+    if (start > 0 && (placed.counters ?? 0) === 0) this.addCounters(cardId, start);
+    rules.onAwarded?.(placed, getMinion(this.state, minion), this);
+  }
+
+  /** "Mark a Red List minion for the current turn" (p. 41). */
+  private redListMarkOptions(seat: SeatId): LegalOption[] {
+    const tf = this.state.frames[0];
+    if (tf?.kind !== "turn") return [];
+    if (!getSeat(this.state, seat).minions.some((m) => m.kind === "vampire" && isReady(m))) return [];
+    return this.state.seats
+      .filter((s) => !s.ousted && s.id !== seat)
+      .flatMap((s) => s.minions)
+      .filter((m) => m.redList === true && isReady(m) && !(tf.redListMarked ?? []).includes(m.id))
+      .map((m) => ({
+        id: `redlist:mark:${m.id}`,
+        kind: "useAbility" as const,
+        label: `Mark ${m.name} (Red List)`,
+        source: "redList",
+        params: { redListMark: m.id },
+      }));
+  }
+
+  /** "Any ready vampire they control may enter combat with a marked Red List
+   *  minion as a +1 stealth Ⓓ action that costs 1 blood. Each vampire can
+   *  perform this action only once each turn" (p. 41). */
+  private redListHuntOptions(tf: TurnFrame, actors: MinionState[]): LegalOption[] {
+    const targets = (tf.redListMarked ?? []).flatMap((id) => {
+      const m = findMinion(this.state, id);
+      return m && m.redList === true && isReady(m) ? [m] : [];
+    });
+    if (targets.length === 0) return [];
+    const out: LegalOption[] = [];
+    for (const actor of actors) {
+      if (actor.kind !== "vampire" || actor.blood < 1 || (tf.redListHunters ?? []).includes(actor.id)) continue;
+      for (const t of targets) {
+        if (t.controller === actor.controller || untargetableBy(t, actor.controller, actor)) continue;
+        out.push({
+          id: `redlist:hunt:${actor.id}:${t.id}`,
+          kind: "useEntryAction",
+          label: `${actor.name}: hunt ${t.name} (Red List)`,
+          source: "redList",
+          minion: actor.id,
+          params: { target: t.id },
+          entersCombat: true,
+          cost: { blood: 1 },
+        });
+      }
+    }
+    return out;
   }
 
   /** Conduct the automatic blood-hunt referendum on a diablerist (p. 35):
@@ -3194,7 +3872,27 @@ export class VtesEngine implements EngineOps {
         // UNLOCK PHASE, you successfully withdraw" (p. 38) — before the
         // unlock sweep, because a seat that has just left the game has no
         // cards to unlock and no contests to settle.
+        const bound = getSeat(this.state, tf.seat);
+        if (bound.forcedWithdrawal) {
+          delete bound.forcedWithdrawal;
+          // "If the withdrawal fails, that Methuselah is ousted".
+          if (!bound.withdrawing) bound.doomed = true;
+        }
         this.resolveWithdrawal(tf.seat);
+        if (getSeat(this.state, tf.seat).doomed) {
+          this.processOusts();
+          return true;
+        }
+        // "A Methuselah can choose to skip his or her entire turn" — decided
+        // before the unlock phase [ANK 20210110].
+        if (!tf.skipAsked) {
+          tf.skipAsked = true;
+          const card = [...this.allEntries()].find(({ entry }) => entry.statics.masquerade);
+          if (card) {
+            this.raiseChoice({ seat: tf.seat, cardName: card.entry.card.name, cardId: card.entry.card.id, key: "skipTurn" });
+            return true;
+          }
+        }
         if (getSeat(this.state, tf.seat).ousted) {
           this.processOusts();
           return true;
@@ -3245,6 +3943,13 @@ export class VtesEngine implements EngineOps {
           // and it expires whether or not the minion actually unlocks.
           delete m.disciplineBoostUntilUnlock;
           delete m.cardSurcharge;
+          // "…can burn this card during their unlock phase instead of
+          // unlocking as normal"; not when they would not unlock anyway.
+          const swap = suppressed ? undefined : m.attached.find((p) => p.statics.burnAtUnlockInstead);
+          if (swap) {
+            this.raiseChoice({ seat: m.controller, cardName: swap.card.name, cardId: swap.card.id, key: "burnAtUnlock", params: { host: m.id } });
+          }
+          for (const p of m.attached.filter((x) => x.statics.burnAtUnlockPhase)) this.burnPermanent(p.card.id);
           // Unconditional: the ruling burns them "during that unlock
           // phase", whether or not the minion was locked to begin with.
           if (stunCounters > 0) this.addMinionCounters(m.id, "stun", -stunCounters);
@@ -3263,7 +3968,7 @@ export class VtesEngine implements EngineOps {
             m.locked && !suppressed && !paidFor ? this.unlockSurchargeFor(m) : 0;
           if (m.locked && !suppressed && !paidFor && surcharge > m.blood) {
             // Cannot pay: it stays locked, and nothing is burned.
-          } else if (m.locked && !suppressed && !paidFor) {
+          } else if (m.locked && !suppressed && !paidFor && !swap) {
             if (surcharge > 0) {
               this.emit({ type: "BloodBurned", minion: m.id, amount: surcharge });
             }
@@ -3337,6 +4042,16 @@ export class VtesEngine implements EngineOps {
         for (const { entry, owner } of this.allEntries()) {
           this.registry[entry.card.name]?.onAnyUnlock?.(entry, owner, seat.id, this);
         }
+        this.offerHandChoices((h, card, other) => other === seat.id ? null : h.onRivalUnlock?.(card, other, seat.id, this.state));
+        if (!seat.withdrawing && [...this.allEntries()].some(({ entry }) => entry.statics.forcesWithdrawal) &&
+            this.canAnnounceWithdrawal(seat.id)) {
+          // "…must attempt to withdraw" (Brinksmanship).
+          seat.forcedWithdrawal = true;
+          this.emit({ type: "WithdrawalAnnounced", seat: seat.id });
+        }
+        if (seat.targetCounter && (seat.minions.some((m) => isReady(m)) || this.state.edge === seat.id)) {
+          this.raiseChoice({ seat: seat.id, cardName: "Deploy the Hand", cardId: `target-${seat.id}`, key: "targetCounter" });
+        }
         tf.unlockDone = true;
         return true;
       }
@@ -3364,13 +4079,31 @@ export class VtesEngine implements EngineOps {
         !mayWithdraw &&
         this.nextUnlockAbilitySeat(tf) === null
       ) {
+        const threatened = getSeat(this.state, tf.seat);
+        if ((threatened.threatCounters ?? 0) > 0 && !tf.threatDone) {
+          tf.threatDone = true;
+          if (this.state.edge === tf.seat) {
+            this.raiseChoice({ seat: tf.seat, cardName: "Sabbat Threat", cardId: `threat-${tf.seat}`, key: "threat" });
+          } else {
+            this.emit({ type: "PoolBurned", seat: tf.seat, amount: threatened.threatCounters! });
+          }
+          return true;
+        }
         tf.phase = "master";
         // 1 master phase action by default, minus the out-of-turn debt
         // (p. 8, p. 18).
         const seat = getSeat(this.state, tf.seat);
         tf.masterActionsLeft = seat.outOfTurnMasterUsed ? 0 : 1;
+        // "Two master phase actions instead of one" (Rumors of Gehenna).
+        if ([...this.allEntries()].some(({ entry }) => entry.statics.masterActionsFor?.includes(tf.seat))) {
+          tf.masterActionsLeft += 1;
+        }
         seat.outOfTurnMasterUsed = false;
         tf.trifleGained = false;
+        // "…cards discarded this way are not replaced until the master
+        // phase" (Nightmares upon Nightmares).
+        for (let i = 0; i < (seat.delayedDrawsMaster ?? 0); i++) this.drawToReplace(tf.seat);
+        seat.delayedDrawsMaster = 0;
         // Actions booked for THIS phase while it was somebody else's turn:
         // "at the start of their next master phase" (Wash), and an
         // out-of-turn trifle's gain, which is this phase's one trifle gain
@@ -3418,7 +4151,7 @@ export class VtesEngine implements EngineOps {
 
   /** The standing seats with no pool — the ones about to be ousted. */
   private oustVictims(): SeatId[] {
-    return this.state.seats.filter((s) => !s.ousted && s.pool <= 0).map((s) => s.id);
+    return this.state.seats.filter((s) => !s.ousted && (s.pool <= 0 || s.doomed === true)).map((s) => s.id);
   }
 
   private processOusts(): boolean {
@@ -3550,7 +4283,10 @@ export class VtesEngine implements EngineOps {
     // "Since your last turn means between the END of your last turn and
     // now" [LSJ 20020429] (Lextalionis).
     getSeat(this.state, tf.seat).lastTurnEnded = tf.turnNumber;
-    const next = preyOf(this.state, tf.seat);
+    const claimed = this.state.nextTurnSeat;
+    delete this.state.nextTurnSeat;
+    const next = claimed && !getSeat(this.state, claimed).ousted ? claimed
+      : this.state.turnOrderReversed ? predatorOf(this.state, tf.seat) : preyOf(this.state, tf.seat);
     const turnNumber = tf.turnNumber + 1;
     if (this.state.maxTurns !== null && turnNumber > this.state.maxTurns) {
       // Engine safeguard, not a game rule: stop with no winner.
@@ -3810,6 +4546,14 @@ export class VtesEngine implements EngineOps {
             cf.step = "press";
             cf.awaiting = "acting";
             cf.declines = 0;
+            // The Trap's press stands before any other [ANK 20200525-1].
+            if (cf.trap && cf.trap.counters > 0) {
+              cf.trap.counters -= 1;
+              cf.willContinue = true;
+            }
+            // Frenzy (master): "this round has a press, only usable to
+            // continue combat" — the same standing press.
+            if (cf.frenzyPressRound) cf.willContinue = true;
           }
         } // close outer wrapper (the `else` branch of actingReady/opposingReady)
         return true;
@@ -3821,6 +4565,18 @@ export class VtesEngine implements EngineOps {
         // range/press); settle has nothing automatic to do here.
         return false;
       case "press":
+        // Battle Frenzy: "During the press step each round this combat,
+        // that Osebo burns 1 blood" — not if combat ended prematurely
+        // [LSJ 20010312].
+        if (!cf.pressStepBurnDone && !cf.endedPrematurely && cf.pressStepBurn &&
+            (cf.pressStepBurn.acting > 0 || cf.pressStepBurn.opposing > 0)) {
+          cf.pressStepBurnDone = true;
+          for (const side of ["acting", "opposing"] as const) {
+            const m = findMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
+            const n = Math.min(cf.pressStepBurn[side], m?.blood ?? 0);
+            if (m && n > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: n });
+          }
+        }
         // "During the press step each round, draw N card(s). Discard down
         // to your hand size afterward" (Improvised Tactics [aus]) — paid
         // once per round, before any press question or press-step damage.
@@ -3871,6 +4627,7 @@ export class VtesEngine implements EngineOps {
               cardPlayedThisRound ? 0 : (cf.torporNoCardRounds ?? 0) + 1;
             if ((cf.torporNoCardRounds ?? 0) >= 3) cf.willContinue = false;
           }
+          this.feedOnFoeHealing(cf);
           if (cf.willContinue && !cf.endedPrematurely) {
             cf.round += 1;
             delete cf.firstRoundCredits;
@@ -3985,6 +4742,20 @@ export class VtesEngine implements EngineOps {
             // Flesh of Marble asks "in a given round", so the tally of
             // what has landed starts over.
             cf.damageTakenThisRound = { acting: 0, opposing: 0 };
+            delete cf.foeDamageRound;
+            delete cf.retainerAim;
+            this.claimKrakens(cf);
+            cf.damageEarlier = {
+              acting: (cf.damageEarlier?.acting ?? 0) + cf.damageTakenThisRound.acting,
+              opposing: (cf.damageEarlier?.opposing ?? 0) + cf.damageTakenThisRound.opposing,
+            };
+            for (const k of cf.krakens ?? []) {
+              if (!k.steals) continue;
+              cf.grantedStrikes ??= { acting: [], opposing: [] };
+              cf.grantedStrikes[k.side] = cf.grantedStrikes[k.side].filter((g) => !(g.kind === "stealBlood" && g.roundOnly));
+              cf.grantedStrikes[k.side].push({ kind: "stealBlood", amount: 2, roundOnly: true });
+            }
+            delete cf.sharpened;
             // "…THIS ROUND" riders armed by cards played in the round that
             // just ended: the press-step damage, the hand-strike reflection
             // (King of the Mountain), the non-aggravated shield and the
@@ -3993,6 +4764,12 @@ export class VtesEngine implements EngineOps {
             cf.pressStepDamage = { acting: 0, opposing: 0 };
             cf.pressStepDamageIfCloseStrike = { acting: false, opposing: false };
             cf.pressStepDamageDone = false;
+            // "…each round": the press-step draw and burn are per round.
+            cf.pressStepDrawDone = false;
+            cf.pressStepBurnDone = false;
+            delete cf.frenzyPressRound;
+            delete cf.frenzyEndBarRound;
+            delete cf.equipmentBarRound;
             cf.reflectHandStrike = { acting: null, opposing: null };
             cf.preventOpposingStrikeRound = { acting: false, opposing: false };
             cf.nonAggravatedShieldRound = { acting: null, opposing: null };
@@ -4043,7 +4820,18 @@ export class VtesEngine implements EngineOps {
             // "Burn this card at the END OF COMBAT" (Blood Brother
             // Ambush) — an ally that exists only for one fight. Before
             // the event, so the combatant list is still intact.
+            this.claimKrakens(cf);
             this.burnOneFightAllies(cf);
+            // Abilities lost for the combat come back (Olid Loa).
+            for (const seat of this.state.seats) {
+              for (const m of seat.minions) {
+                for (const p of m.attached) {
+                  if (!p.silenced) continue;
+                  p.statics = p.silenced;
+                  delete p.silenced;
+                }
+              }
+            }
             this.emit({ type: "CombatEnded", rounds: cf.round });
             this.pop();
             // Resume only once after-combat choices and replacements have
@@ -4076,11 +4864,33 @@ export class VtesEngine implements EngineOps {
               this.applyEnvironmentalDamage(d.minion, d.amount, false);
             }
             cf.damageAfterCombat = [];
+            for (const a of cf.ashAfter ?? []) {
+              if (!(getSeat(this.state, a.seat).ashHeap ?? []).some((c) => c.id === a.cardId)) continue;
+              if (a.home) {
+                this.emit({ type: "CardLeftZone", seat: a.seat, cardId: a.cardId, name: a.name, zone: "ashHeap" });
+                this.emit({ type: "CardToAshHeap", seat: a.home, cardId: a.cardId, name: a.name });
+              } else {
+                this.emit({ type: "CardRemovedFromGame", seat: a.seat, cardId: a.cardId, name: a.name });
+              }
+            }
             // "Do not replace until after combat" — flushed at the
             // engine's ONE CombatEnded site, which is what makes this
             // safe: combat ends four different ways and a deferral
             // flushed at three of them is a card that never comes back.
-            for (const s of cf.drawAfterCombat ?? []) this.drawToReplace(s);
+            for (const r of cf.readyRewards ?? []) {
+              const m = findMinion(this.state, r.minion);
+              if (m && isReady(m)) this.emit({ type: "BloodGained", minion: m.id, amount: r.amount });
+            }
+            const held = [...(cf.drawAfterCombat ?? [])];
+            for (const r of cf.selfRedraws ?? []) {
+              const i = held.indexOf(r.seat);
+              const m = findMinion(this.state, r.minion);
+              if (i < 0 || !m || !isReady(m) ||
+                  !(getSeat(this.state, r.seat).ashHeap ?? []).some((c) => c.id === r.cardId)) continue;
+              held.splice(i, 1);
+              this.raiseChoice({ seat: r.seat, cardName: r.name, cardId: r.cardId, key: "selfRedraw" });
+            }
+            for (const s of held) this.drawToReplace(s);
             cf.drawAfterCombat = [];
             // "THIS COMBAT, you get +1 hand size" lapsed with the pop —
             // and this is the engine's single CombatEnded site, which is
@@ -4124,7 +4934,7 @@ export class VtesEngine implements EngineOps {
           v.count = Math.max(0, v.count - c.amount);
         }
       }
-      let f = 0;
+      let f = rf.fixedVotesFor ?? 0;
       let a = 0;
       for (const v of rf.votes) {
         if (v.inFavor) f += this.votesInFavor(rf, v);
@@ -4446,6 +5256,8 @@ export class VtesEngine implements EngineOps {
    * docs/crypt-wave-7.md §1
    */
   private notifyActionAnnounced(af: ActionFrame): void {
+    const turnNow = this.state.frames[0];
+    if (turnNow?.kind === "turn") delete turnNow.auspexUsers;
     const owed = findMinion(this.state, af.acting);
     if (owed?.nextActionStealth) {
       this.emit({ type: "StealthModified", actionId: af.actionId, delta: owed.nextActionStealth.amount, source: owed.nextActionStealth.source });
@@ -4572,7 +5384,7 @@ export class VtesEngine implements EngineOps {
    *  it changes nothing, so exposing it costs no invariant — the same
    *  argument that made `HeuristicAgent.score` public. */
   public referendumDecided(rf: ReferendumFrame): "pass" | "fail" | null {
-    let votesFor = 0;
+    let votesFor = rf.fixedVotesFor ?? 0;
     let votesAgainst = 0;
     for (const v of rf.votes) {
       if (v.inFavor) votesFor += this.votesInFavor(rf, v);
@@ -4892,7 +5704,7 @@ export class VtesEngine implements EngineOps {
       const resolutionEventsStart = this.state.eventLog.length;
       this.resolvingPlay = cp;
       try {
-        handler.resolve(cp, this);
+        this.withOrunView(cp.seat, cp.card.name, () => handler.resolve(cp, this));
       } finally {
         this.resolvingPlay = outer;
       }
@@ -4933,6 +5745,7 @@ export class VtesEngine implements EngineOps {
           this.toAshHeap(cp.seat, cp.card);
         }
       }
+      if (!cp.asAction) this.afterPlayedCardFiled(cp);
       // "Do not replace this card until AFTER you discard your hand" (Deal
       // with the Devil) — the replacement is owed once the card's own
       // resolution is over, which is exactly here. Drawn any earlier it lands
@@ -5010,6 +5823,7 @@ export class VtesEngine implements EngineOps {
           this.toAshHeap(cp.seat, cp.card);
         }
       }
+      this.afterPlayedCardFiled(cp);
       // "If the canceled card had a 'do not replace until' clause, that
       // clause is canceled as well and the card is replaced normally"
       // [LSJ 20080630].
@@ -5030,6 +5844,19 @@ export class VtesEngine implements EngineOps {
     } else if (parent && "cycle" in parent) {
       cycleRewind(parent.cycle);
     }
+  }
+
+  private afterPlayedCardFiled(cp: CardPlayFrame): void {
+    if (cp.removeAfterPlay) {
+      this.emit({ type: "CardRemovedFromGame", seat: cp.seat, cardId: cp.card.id, name: cp.card.name });
+      return;
+    }
+    if (!cp.keywords?.includes("aim") || !cp.minion) return;
+    if (!(getSeat(this.state, cp.seat).ashHeap ?? []).some((c) => c.id === cp.card.id)) return;
+    const bearer = findMinion(this.state, cp.minion);
+    const catcher = bearer?.attached.find((p) => this.registry[p.card.name]?.storePlay?.catchesAim);
+    if (!bearer || !catcher) return;
+    this.raiseChoice({ seat: bearer.controller, cardName: catcher.card.name, cardId: catcher.card.id, key: "catchAim", params: { aim: cp.card.id } });
   }
 
   announceCardAction(play: CardPlayFrame, params: CardActionParams): void {
@@ -5401,6 +6228,11 @@ export class VtesEngine implements EngineOps {
     this.action()?.blockPenalties.push({ minion, kind: "lock" });
   }
 
+  attachSkin(minion: MinionId, cardId: CardInstanceId, cardName: string, seat: SeatId, statics: PermanentStatics): void {
+    if (!findMinion(this.state, minion)) return;
+    this.emit({ type: "PermanentEnteredPlay", seat, cardId, name: cardName, attachedTo: minion, statics, tags: [cardName, "skin"], controller: seat });
+  }
+
   attachToReactor(minion: MinionId, cardId: CardInstanceId, cardName: string, seat: SeatId, statics: PermanentStatics): void {
     if (!findMinion(this.state, minion)) return;
     this.emit({ type: "PermanentEnteredPlay", seat, cardId, name: cardName, attachedTo: minion, statics, tags: [cardName], controller: seat });
@@ -5611,6 +6443,8 @@ export class VtesEngine implements EngineOps {
       }
       for (const m of [...s.minions]) {
         for (const p of [...m.attached]) {
+          // A card that has lost its abilities for the combat (Olid Loa).
+          if (p.silenced) continue;
           out.push({ entry: p, owner: { seat: p.controller ?? s.id, minion: m.id } });
         }
       }
@@ -5740,6 +6574,17 @@ export class VtesEngine implements EngineOps {
           if (who && isReady(who) && lost > 0) {
             this.emit({ type: "BloodGained", minion: r.minion, amount: lost });
           }
+          break;
+        }
+        case "mummify": {
+          const entry = this.findEntry(r.cardId);
+          const who = findMinion(this.state, r.minion);
+          if (!entry || !who) break;
+          // Combat going on, or a new one: unlocked, but no torpor
+          // [RTR 20020501].
+          if (cf.queuedFollowupCombat) { this.burnPermanent(r.cardId); break; }
+          if (!who.inTorpor) this.sendToTorpor(who.id);
+          entry.statics = { burnOnLeaveTorpor: true, ...(r.mayLeave ? {} : { cannotLeaveTorpor: true }) };
           break;
         }
         case "flashLock": {
@@ -6228,6 +7073,21 @@ export class VtesEngine implements EngineOps {
       this.lockBlockerForBlocking(ba.blocker, af.acting);
       af.blockedBy = ba.blocker;
       af.step = "blocked";
+      if (af.card) {
+        const h = this.handler(af.card.instance.name);
+        const self = findMinion(this.state, af.acting);
+        if (h.landsOnActorIfBlocked && self && !self.attached.some((p) => p.card.name === af.card!.instance.name)) {
+          this.enterOnMinion(af, h, self);
+        }
+      }
+      if (af.burnIfBlockedNoCombat) {
+        if (this.findEntry(af.burnIfBlockedNoCombat)) this.burnPermanent(af.burnIfBlockedNoCombat);
+        ba.cancelCombatUnlock = true;
+      }
+      if (ba.cancelCombatUnlock) {
+        if (findMinion(this.state, ba.blocker)?.locked) this.emit({ type: "MinionUnlocked", minion: ba.blocker });
+        return;
+      }
       const shy = findMinion(this.state, ba.blocker);
       if (shy?.attached.some((p) => p.statics.burnOnBlockingVampire) &&
           findMinion(this.state, af.acting)?.kind === "vampire") {
@@ -6321,6 +7181,10 @@ export class VtesEngine implements EngineOps {
           if (rider.noEquipment) this.setNonFrenzyRestriction(cf, "opposing", "equipment");
           if (rider.unlockForBlood) cf.unlockForBlood.opposing = rider.unlockForBlood;
           if (rider.combatEndsStrike) cf.grantedCombatEnds.opposing = true;
+          if (rider.stealBloodStrike) {
+            cf.grantedStrikes ??= { acting: [], opposing: [] };
+            cf.grantedStrikes.opposing.push({ kind: "stealBlood", amount: rider.stealBloodStrike });
+          }
           if (rider.maneuverOrPress) (cf.eitherCredits ??= { acting: 0, opposing: 0 }).opposing += rider.maneuverOrPress;
           if (rider.unlockOnCombatEndsIfOpposingAllyOrYounger) {
             (cf.unlockCombatEndsIfOpposingAllyOrYounger ??= { acting: false, opposing: false }).opposing = true;
@@ -6365,6 +7229,7 @@ export class VtesEngine implements EngineOps {
         // Symmetric, and combat-long: "all damage inflicted on vampires
         // during the resulting combat is aggravated" (Dawn Operation).
         if (own.combatAggravated) cf.allDamageAggravated = true;
+        if (own.longManeuver) (cf.longManeuvers ??= { acting: 0, opposing: 0 }).acting += own.longManeuver;
         for (const rider of af.combatStrengthRiders ?? []) {
           if (rider.minion === cf.acting) cf.strengthBonus.acting += rider.amount;
           else if (rider.minion === cf.opposing) cf.strengthBonus.opposing += rider.amount;
@@ -6410,6 +7275,8 @@ export class VtesEngine implements EngineOps {
     /** The actor of the successful rush that entered this combat. */
     rushBy: MinionId | null = null,
   ): void {
+    // "…cannot enter combat this turn" (Heaven's Gate).
+    if ([acting, opposing].some((id) => findMinion(this.state, id)?.gatedThisTurn)) return;
     this.emit({ type: "CombatBegan", acting, opposing });
     const firstRoundMandatory = (minionId: MinionId): number => {
       const bearer = getMinion(this.state, minionId);
@@ -6428,6 +7295,7 @@ export class VtesEngine implements EngineOps {
         if (cannotUseEquipmentEntry(bearer, p, this.registry[p.card.name]?.isEquipment === true)) continue;
         n += p.statics.pressPerCombat ?? 0;
         if (p.statics.pressPerCombatAgainstTag && minionHasTag(other, p.statics.pressPerCombatAgainstTag)) n++;
+        if (p.statics.pressPerCombatAgainstSect && other.sect === p.statics.pressPerCombatAgainstSect) n++;
       }
       // "Each CHOSEN minion gets an optional press each combat" (Bloodlust)
       // — a seat-level card, so it is not among the minion's attachments.
@@ -6471,11 +7339,27 @@ export class VtesEngine implements EngineOps {
       }
       return n;
     };
+    const bearerFirst = (id: MinionId): number => {
+      const bearer = getMinion(this.state, id);
+      return bearer.attached.reduce((n, p) =>
+        n + (cannotUseEquipmentEntry(bearer, p, this.registry[p.card.name]?.isEquipment === true) ? 0 : p.statics.bearerFirstRoundManeuver ?? 0), 0);
+    };
+    const endFirst = (id: MinionId): number =>
+      getMinion(this.state, id).attached.reduce((n, p) => n + (p.statics.firstRoundEndPress ?? 0), 0);
+    const openingEnders = { acting: endFirst(acting), opposing: endFirst(opposing) };
+    const openingManeuvers = { acting: bearerFirst(acting), opposing: bearerFirst(opposing) };
     const eitherPerCombat = (id: MinionId): number =>
       getMinion(this.state, id).attached.reduce((n, p) => n + (p.statics.eitherPerCombat ?? 0), 0);
     this.state.frames.push({
       kind: "combat",
       eitherCredits: { acting: eitherPerCombat(acting), opposing: eitherPerCombat(opposing) },
+      ...(openingEnders.acting + openingEnders.opposing > 0 ? { pressesEndOnlyRound: { ...openingEnders } } : {}),
+      ...(openingManeuvers.acting + openingManeuvers.opposing > 0 ? {
+        firstRoundCredits: {
+          acting: { maneuver: openingManeuvers.acting, press: 0, either: 0 },
+          opposing: { maneuver: openingManeuvers.opposing, press: 0, either: 0 },
+        },
+      } : {}),
       acting,
       actingSeat,
       opposing,
@@ -6585,6 +7469,7 @@ export class VtesEngine implements EngineOps {
       cycle: newCycle(sequencingOrder(this.state, actingSeat, [opposingSeat])),
     });
     this.applyCombatGrants(this.state.frames[this.state.frames.length - 1] as CombatFrame, fromBlock);
+    this.offerGuard(acting, opposing, opposingSeat);
     if (fromBlock) {
       for (const owed of this.action()?.blockedLifeCost?.splice(0) ?? []) {
         const m = findMinion(this.state, owed.minion);
@@ -6657,6 +7542,61 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  private feedOnFoeHealing(cf: CombatFrame): void {
+    for (const side of ["acting", "opposing"] as const) {
+      const other = side === "acting" ? "opposing" : "acting";
+      const me = findMinion(this.state, cf[side]);
+      const healed = cf.bloodLostThisRound?.[other] ?? 0;
+      if (!me?.attached.some((p) => p.statics.feedsOnFoeHealing) || healed <= 0) continue;
+      if (findMinion(this.state, cf[other])?.kind === "ally") continue;
+      this.emit({ type: "BloodGained", minion: me.id, amount: healed });
+    }
+  }
+
+  private offeringGuard = false;
+
+  /** Ohoyo Hopoksia: may take the place of a minion about to fight the
+   *  acting minion. */
+  private offerGuard(acting: MinionId, defender: MinionId, seat: SeatId): void {
+    const af = this.action();
+    if (this.offeringGuard || !af || af.acting !== acting) return;
+    if (findMinion(this.state, acting)?.controller === seat) return;
+    for (const m of getSeat(this.state, seat).minions) {
+      if (m.id === defender || m.locked || !isReady(m)) continue;
+      const entry = m.attached.find((p) => p.card.id === m.id && p.statics.guardSwap);
+      if (!entry) continue;
+      this.raiseChoice({ seat, cardName: entry.card.name, cardId: entry.card.id, key: "guard", params: { defender } });
+    }
+  }
+
+  /** Cancels the combat just entered and has `guard` fight instead. */
+  swapDefender(guard: MinionId): void {
+    const old = this.requireCombat();
+    const g = getMinion(this.state, guard);
+    this.emit({ type: "MinionLocked", minion: guard });
+    const at = this.state.frames.indexOf(old);
+    this.offeringGuard = true;
+    this.pushCombat(old.acting, old.actingSeat, guard, g.controller, null, false, null);
+    this.offeringGuard = false;
+    const fresh = this.state.frames.splice(at + 1).find((f) => f.kind === "combat") as CombatFrame;
+    const a = old as unknown as Record<string, unknown>;
+    const b = fresh as unknown as Record<string, unknown>;
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const mine = a[key];
+      const theirs = b[key];
+      const paired = (v: unknown) => typeof v === "object" && v !== null && "acting" in v && "opposing" in v;
+      if (!paired(mine) && !paired(theirs)) continue;
+      const empty = (v: unknown) => (typeof v === "number" ? 0 : typeof v === "boolean" ? false : Array.isArray(v) ? [] : null);
+      const base = (paired(mine) ? mine : theirs) as { acting: unknown; opposing: unknown };
+      a[key] = {
+        acting: paired(mine) ? (mine as { acting: unknown }).acting : empty(base.acting),
+        opposing: paired(theirs) ? (theirs as { opposing: unknown }).opposing : empty(base.opposing),
+      };
+    }
+    old.opposing = guard;
+    old.opposingSeat = g.controller;
+  }
+
   /** NSA Trio: only the first block combat between vampires each turn. */
   private noteBlockCombat(cf: CombatFrame, fromBlock: boolean): void {
     const tf = this.state.frames[0];
@@ -6677,6 +7617,14 @@ export class VtesEngine implements EngineOps {
       const foe = getMinion(this.state, cf[other]);
       for (const p of bearer.attached) {
         if (cannotUseEquipmentEntry(bearer, p, this.registry[p.card.name]?.isEquipment === true)) continue;
+        const turnFrame = this.state.frames[0];
+        if (p.statics.blindsAuspexUsers && foe.kind === "vampire" &&
+            turnFrame?.kind === "turn" && turnFrame.auspexUsers?.includes(foe.id)) {
+          cf.cannotStrikeRound ??= { acting: false, opposing: false };
+          cf.cannotStrikeRound[other] = true;
+          cf.noManeuverFirstRound ??= { acting: false, opposing: false };
+          cf.noManeuverFirstRound[other] = true;
+        }
         if (p.statics.peekWeakerHand && (foe.kind === "ally" || capacityOf(foe) < capacityOf(bearer))) {
           this.emit({ type: "CardsRevealed", to: bearer.controller, cards: getSeat(this.state, foe.controller).hand.map((c) => c.id) });
         }
@@ -6744,14 +7692,7 @@ export class VtesEngine implements EngineOps {
 
   /** Is this side barred from maneuvering away from the current range? */
   private maneuverBarred(cf: CombatFrame, side: "acting" | "opposing"): boolean {
-    const me = findMinion(this.state, cf[side]);
-    if (!me) return false;
-    if (cf.range === "close") return me.attached.some((p) => p.statics.cannotManeuverToLong);
-    const foe = findMinion(this.state, cf[side === "acting" ? "opposing" : "acting"]);
-    return foe?.attached.some((p) => {
-      const bar = p.statics.opposingCannotManeuverToClose;
-      return bar !== undefined && !minionHasTag(me, ...bar.unlessTags);
-    }) ?? false;
+    return maneuverBarredByStatics(this.state, cf, side);
   }
 
   /** Carry "…this action" combat effects into a further combat of it. */
@@ -6775,6 +7716,10 @@ export class VtesEngine implements EngineOps {
     // "…this vampire CANNOT STRIKE this round" (Bloodform [VIC]) — the
     // minion still takes part in the round; it simply declares nothing.
     if (cf.cannotStrikeRound?.[side]) return false;
+    // "Infernal minions cannot … strike against this minion" (True Faith).
+    const me = findMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
+    const foe = findMinion(this.state, side === "acting" ? cf.opposing : cf.acting);
+    if (me && isInfernal(me) && foe?.attached.some((p) => p.statics.trueFaith)) return false;
     return cf.strikeRound === "normal" || cf.additionalStrikes[side] > 0;
   }
 
@@ -7074,6 +8019,13 @@ export class VtesEngine implements EngineOps {
       // when the strike is dodged [ANK 20220923].
       if (strike.moveToVictim && strike.weaponCard && cf.range === "close") this.moveStrikeCard(strike.weaponCard, source, victim);
       if (strike.parry !== undefined) return;
+      const mirrored = from === "acting" ? "opposing" : "acting";
+      if (cf.coinMirror?.[mirrored]) {
+        const tails = this.randomIndex(2) === 1;
+        this.emit({ type: "CoinFlipped", minion: victim, tails });
+        if (!tails) cf.coinMirror[mirrored] = false;
+        else return;
+      }
       // A dodge "cancels the effects of the opposing strike on this
       // minion" (p. 33) — damage and these non-damage strike effects
       // alike, UNLESS the strike says otherwise (Dust Up: "this strike
@@ -7170,6 +8122,8 @@ export class VtesEngine implements EngineOps {
           // to the minion it sits on.
           controller: a.controller,
         });
+        const laid = this.findEntry(a.cardId);
+        if (laid) laid.playedBy = source;
         // "Strike: hand strike at +1 damage AND put this card on the
         // opposing minion" (Sculpt the Flesh superior) — the attach is a
         // RIDER on a damaging strike, where Touch of Oblivion's attach is
@@ -7298,6 +8252,7 @@ export class VtesEngine implements EngineOps {
           aggravated = true;
         }
         if (victim?.clan && strike.aggravatedVsClans?.includes(victim.clan)) aggravated = true;
+        if (victim && isInfernal(victim) && striker?.attached.some((p) => p.statics.trueFaith)) aggravated = true;
       }
       if (strike.damage !== null) {
         if (cf.range === "long" && !strike.ranged) return;
@@ -7398,6 +8353,13 @@ export class VtesEngine implements EngineOps {
       if (amount > 0 && waitingForAggravatedStrike && qualifyingStrike) {
         aggravated = true;
         cf.nextHandOrMeleeStrikeAggravated![from] = false;
+      }
+      // Target Retainer: the strike lands on the named retainer.
+      const aimed = cf.retainerAim?.[from];
+      if (aimed && amount > 0 && findMinion(this.state, victim)?.attached.some((p) => p.card.id === aimed)) {
+        delete cf.retainerAim![from];
+        this.burnRetainerLife(aimed, amount);
+        amount = 0;
       }
       if (amount > 0) {
         const struck = findMinion(this.state, victim);
@@ -7554,6 +8516,11 @@ export class VtesEngine implements EngineOps {
     }
     if (resolves("opposing")) inflict("opposing", so);
     if (resolves("acting")) inflict("acting", sa);
+    for (const from of ["acting", "opposing"] as const) {
+      const s = from === "acting" ? sa : so;
+      if (s?.sunSweep && resolves(from)) this.sweepDemons(cf, from, s);
+    }
+    if (phase !== "first" && cf.strikeRound === "normal") this.siphonDarkness(cf);
     if (phase !== "first" && cf.strikeRound === "normal") {
       for (const d of cf.resolutionDamage ?? []) {
         if ((d.round !== undefined && d.round !== cf.round) || (d.closeOnly && cf.range !== "close") || !findMinion(this.state, d.victim)) continue;
@@ -7857,6 +8824,167 @@ export class VtesEngine implements EngineOps {
     this.emit({ type: "StrikeChosen", minion, strike: name });
   }
 
+  /** Eye of Unforgiving Heaven: the demon retainers on both combatants,
+   *  and the promise of pool should the striker burn. */
+  private sweepDemons(cf: CombatFrame, from: "acting" | "opposing", strike: Strike): void {
+    const striker = findMinion(this.state, cf[from]);
+    if (!striker) return;
+    (cf.sunSweeps ??= []).push({ striker: striker.id, seat: striker.controller, round: cf.round, pool: 2 });
+    const dodged = cf.strikes[from === "acting" ? "opposing" : "acting"]?.dodge === true && !strike.undodgeable;
+    for (const side of ["acting", "opposing"] as const) {
+      if (side !== from && dodged) continue;
+      const bearer = findMinion(this.state, cf[side]);
+      for (const p of [...(bearer?.attached ?? [])]) {
+        if (p.card.id !== bearer!.id && p.tags.includes("retainer") && p.tags.includes("demon")) {
+          this.burnRetainerLife(p.card.id, strike.damage ?? 0);
+        }
+      }
+    }
+  }
+
+  silenceFoeRetainers(play: CardPlayFrame): void {
+    const cf = this.requireCombat();
+    const foe = findMinion(this.state, cf[this.sideOf(cf, play.minion) === "acting" ? "opposing" : "acting"]);
+    for (const p of foe?.attached ?? []) {
+      if (!p.tags.includes("retainer") || p.card.id === foe!.id || p.silenced) continue;
+      p.silenced = p.statics;
+      p.statics = {};
+    }
+  }
+
+  corruptFoe(play: CardPlayFrame, heavyBonus: boolean): void {
+    const cf = this.requireCombat();
+    const side = this.sideOf(cf, play.minion);
+    const foe = cf[side === "acting" ? "opposing" : "acting"];
+    if (!findMinion(this.state, foe)) return;
+    const taken = cf.foeDamageRound?.[side];
+    const extra = heavyBonus && taken && (taken.total >= 3 || taken.aggravated >= 2) ? 1 : 0;
+    this.addCorruption(foe, play.seat, 1 + extra);
+  }
+
+  rechooseStrike(play: CardPlayFrame): void {
+    const cf = this.requireCombat();
+    const side = this.sideOf(cf, play.minion);
+    cf.strikes[side] = null;
+    cf.committedStrike[side] = null;
+    cf.step = "chooseStrike";
+    cf.cycle = newCycle(cf.cycle.order);
+  }
+
+  krakenKiss(play: CardPlayFrame, superior: boolean): void {
+    const cf = this.requireCombat();
+    const side = this.sideOf(cf, play.minion);
+    const from = (cf.damageEarlier?.[side] ?? 0) + cf.damageTakenThisRound[side];
+    (cf.krakens ??= []).push({ side, from, steals: superior });
+    if (superior) {
+      cf.pressesContinueRound ??= { acting: 0, opposing: 0 };
+      cf.pressesContinueRound[side] += 1;
+    }
+    this.chooseCardStrike(play, { handStrike: true, handBonus: 1, ranged: true });
+  }
+
+  /** Kraken's Kiss: four damage since it was played is torpor. */
+  private claimKrakens(cf: CombatFrame): void {
+    for (const k of [...(cf.krakens ?? [])]) {
+      if ((cf.damageEarlier?.[k.side] ?? 0) + cf.damageTakenThisRound[k.side] - k.from < 4) continue;
+      cf.krakens = cf.krakens!.filter((x) => x !== k);
+      const m = findMinion(this.state, cf[k.side]);
+      if (m && m.kind === "vampire" && !m.inTorpor) this.sendToTorpor(m.id);
+    }
+  }
+
+  mummify(play: CardPlayFrame, mayLeave: boolean): void {
+    if (!play.minion) return;
+    this.putPermanentInPlay({ card: play.card, seat: play.seat, attachTo: play.minion, statics: {}, tags: [play.card.name] });
+    this.addAfterCombatRider({ kind: "mummify", minion: play.minion, cardId: play.card.id, mayLeave });
+  }
+
+  orgyOfBlood(play: CardPlayFrame): void {
+    const cost = this.requireCombat().fallenAlly?.cost ?? 0;
+    if (cost <= 0) return;
+    for (const m of getSeat(this.state, play.seat).minions) {
+      if (m.kind === "vampire") this.emit({ type: "BloodGained", minion: m.id, amount: cost });
+    }
+  }
+
+  endPressForFrenzyTarget(): void {
+    const cf = this.requireCombat();
+    const pending = [...this.state.frames].reverse().find((f) => f.kind === "cardPlay" && f.isFrenzy);
+    if (pending?.kind !== "cardPlay" || !pending.minion) return;
+    const own = this.sideOf(cf, pending.minion);
+    const side = pending.frenzyOnOpponent ? (own === "acting" ? "opposing" : "acting") : own;
+    cf.pressesEndOnlyRound ??= { acting: 0, opposing: 0 };
+    cf.pressesEndOnlyRound[side] += 1;
+  }
+
+  barBlockerThisAction(minion: MinionId): void {
+    const af = this.action();
+    if (af) (af.barredBlockers ??= []).push(minion);
+  }
+
+  sharpenWeapon(play: CardPlayFrame, damage: number): void {
+    const cf = this.requireCombat();
+    const weapon = cf.strikes[this.sideOf(cf, play.minion)]?.weaponCard;
+    if (weapon) (cf.sharpened ??= []).push({ weapon, damage });
+  }
+
+  layTrap(counters: number): void {
+    const cf = this.requireCombat();
+    cf.trap = { counters, full: counters };
+  }
+
+  reformInsteadOfBurn(play: CardPlayFrame, blood: number): void {
+    const frame = this.state.frames.find((f) => f.kind === "minionBurn" && f.minion === play.minion);
+    const m = play.minion ? findMinion(this.state, play.minion) : null;
+    if (frame?.kind !== "minionBurn" || !m) return;
+    frame.replacementUsed = true;
+    if (!m.inTorpor) this.sendToTorpor(m.id);
+    if (blood > 0 && findMinion(this.state, m.id)) this.emit({ type: "BloodGained", minion: m.id, amount: blood });
+  }
+
+  saveFace(play: CardPlayFrame, minion: MinionId): void {
+    const cf = this.requireCombat();
+    cf.mandatoryContinuePresses ??= { acting: 0, opposing: 0 };
+    cf.mandatoryContinuePresses[this.sideOf(cf, minion)] += 1;
+    // The chosen vampire is asked next.
+    cf.awaiting = this.sideOf(cf, minion);
+    cf.declines = 0;
+    (cf.readyRewards ??= []).push({ minion, amount: 1 });
+    this.emit({ type: "PressGranted", minion });
+  }
+
+  queueSelfRedraw(play: CardPlayFrame, name: string): void {
+    const cf = this.requireCombat();
+    if (!play.minion) return;
+    (cf.selfRedraws ??= []).push({ seat: play.seat, minion: play.minion, cardId: play.card.id, name });
+  }
+
+  drawReplacement(seat: SeatId): void {
+    this.drawToReplace(seat);
+  }
+
+  startCoinMirror(play: CardPlayFrame): void {
+    const cf = this.requireCombat();
+    cf.coinMirror ??= { acting: false, opposing: false };
+    cf.coinMirror[this.sideOf(cf, play.minion)] = true;
+  }
+
+  /** Darkness Within: each round, 1 blood or life from the foe onto the card. */
+  private siphonDarkness(cf: CombatFrame): void {
+    for (const side of ["acting", "opposing"] as const) {
+      const bearer = findMinion(this.state, cf[side]);
+      const foe = findMinion(this.state, cf[side === "acting" ? "opposing" : "acting"]);
+      if (!bearer || !foe) continue;
+      for (const p of bearer.attached) {
+        const amount = Math.min(foe.blood, p.statics.combatSiphon ?? 0);
+        if (amount <= 0) continue;
+        // An ally's life is its blood; the checkpoint burns an emptied one.
+        this.emit({ type: "BloodBurned", minion: foe.id, amount });
+        this.addCounters(p.card.id, amount);
+      }
+    }
+  }
+
   chooseCardStrike(play: CardPlayFrame, strike: CardStrikeParams): void {
     const cf = this.requireCombat();
     const side = this.sideOf(cf, play.minion);
@@ -7922,6 +9050,7 @@ export class VtesEngine implements EngineOps {
       unlockSelf: strike.unlockSelf ?? false,
       dodge: strike.dodge ?? false,
       aggravated: strike.aggravated ?? false,
+      ...(strike.sunSweep ? { sunSweep: true } : {}),
       ...(strike.burnInsteadOfTorpor ? { burnInsteadOfTorpor: true } : {}),
       ...(strike.onDamage ? { onDamage: { ...strike.onDamage } } : {}),
       ...(strike.extraNormalDamage ? { extraNormalDamage: strike.extraNormalDamage } : {}),
@@ -8175,6 +9304,9 @@ export class VtesEngine implements EngineOps {
       const count = minion.attached.reduce((n, p) => n + (p.statics.additionalStrikesPerRound ?? 0) +
         (cf.round === 1 && p.statics.additionalStrikeOnceEachCombat ? 1 : 0), 0);
       const extra = count + (cf.additionalEachRound?.[side] ?? 0);
+      // Battle Frenzy: "does not count against the limit".
+      const free = cf.additionalFreeEachRound?.[side] ?? 0;
+      if (free > 0) cf.additionalStrikes[side] += free;
       if (extra <= 0) continue;
       cf.additionalStrikes[side] += extra;
       cf.usedLimitedAddl[side] = true;
@@ -8635,8 +9767,11 @@ export class VtesEngine implements EngineOps {
         fromCardInPlay?: boolean;
         handlerName?: string;
         handlerMode?: DisciplineLevel | null;
+        params?: Record<string, string>;
       };
       requires?: { clans: string[] };
+      burnOnSuccess?: CardInstanceId;
+      burnIfBlockedNoCombat?: CardInstanceId;
     },
   ): void {
     const m = getMinion(this.state, minionId);
@@ -8734,6 +9869,8 @@ export class VtesEngine implements EngineOps {
       actionKind,
       card: null,
       ...(args.political ? { political: true } : {}),
+      ...(args.burnOnSuccess ? { burnOnSuccess: args.burnOnSuccess } : {}),
+      ...(args.burnIfBlockedNoCombat ? { burnIfBlockedNoCombat: args.burnIfBlockedNoCombat } : {}),
       ...(args.requires && args.requires.clans.length > 0
         ? { grantRequires: { clans: [...args.requires.clans] } }
         : {}),
@@ -9118,7 +10255,7 @@ export class VtesEngine implements EngineOps {
      *  Chamber plays it out of a STORE — the cost and requirement rules
      *  are identical, only the pile differs.
      *  docs/library-search-design.md §7 */
-    from?: { zone: "hand" | "library" } | { zone: "store"; holder: CardInstanceId };
+    from?: { zone: "hand" | "library" } | { zone: "ashHeap"; owner: SeatId } | { zone: "store"; holder: CardInstanceId };
   }): void {
     const seat = getSeat(this.state, args.seat);
     const zone = args.from?.zone ?? "hand";
@@ -9129,14 +10266,24 @@ export class VtesEngine implements EngineOps {
           ).stored ?? [])
         : zone === "library"
           ? seat.library
-          : seat.hand;
+          : zone === "ashHeap"
+            ? (getSeat(this.state, (args.from as { zone: "ashHeap"; owner: SeatId }).owner).ashHeap ??= [])
+            : seat.hand;
     const i = pile.findIndex((c) => c.id === args.cardId);
     if (i < 0) throw new Error(`card not in ${zone}: ${args.cardId}`);
     const card = pile[i]!;
     // The card is equipped/employed/recruited, not played [ANK 20211228].
     // It still leaves its source zone and a hand card still gets replaced.
     if (zone === "store") pile.splice(i, 1);
-    else this.emit({ type: "CardLeftZone", seat: seat.id, cardId: card.id, name: card.name, zone });
+    else {
+      this.emit({
+        type: "CardLeftZone",
+        seat: zone === "ashHeap" ? (args.from as { zone: "ashHeap"; owner: SeatId }).owner : seat.id,
+        cardId: card.id,
+        name: card.name,
+        zone,
+      });
+    }
     const handler = this.handler(card.name);
     const bearer = getMinion(this.state, args.minion);
 
@@ -9189,6 +10336,7 @@ export class VtesEngine implements EngineOps {
   burnPermanent(cardId: string, unguarded = false): void {
     const entry = this.findPermanent(cardId);
     if (!unguarded && entry.tags.includes("location") && this.offerLocationGuard(entry)) return;
+    if (this.bearerPaysFor(cardId, 1)) return;
     const hurts = entry.statics.damageBearerWhenBurned;
     const holder = hurts ? this.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry)) : undefined;
     // A title exists only while the card representing it is in play
@@ -9204,7 +10352,10 @@ export class VtesEngine implements EngineOps {
         .find((m) => m.attached.some((p) => p.card.id === cardId));
       if (bearer) this.emit({ type: "TitleLost", minion: bearer.id });
     }
+    const burned = this.registry[entry.card.name];
+    const worth = burned?.isEquipment === true || entry.tags.includes("location");
     this.emit({ type: "PermanentBurned", cardId, name: entry.card.name });
+    if (worth) this.noteBurnBy(null);
     this.releaseDrawForLeavingCard(cardId);
     if (hurts && holder) this.applyEnvironmentalDamage(holder.id, hurts, false);
   }
@@ -9258,7 +10409,7 @@ export class VtesEngine implements EngineOps {
     for (const s of this.state.seats) {
       const all = s.minions.some((m) => isReady(m) && m.attached.some((p) => p.statics.burnsRivalEquipment));
       if (s.ousted || !(all || s.minions.some((m) => m.attached.some((p) => p.statics.uncontestable)))) continue;
-      const entries = this.allEntries().filter((x) => x.entry.tags.includes("equipment") && this.registry[x.entry.card.name]?.isUnique === true);
+      const entries = this.allEntries().filter((x) => (x.entry.tags.includes("equipment") || x.entry.statics.uncontestable) && this.registry[x.entry.card.name]?.isUnique === true);
       const entered = (id: CardInstanceId) => {
         for (let i = this.state.eventLog.length - 1; i >= 0; i--) {
           const ev = this.state.eventLog[i]!;
@@ -9339,6 +10490,8 @@ export class VtesEngine implements EngineOps {
       // No event answers it: a hunt's success is decided in `payHunt`,
       // which releases these itself.
       if (w.until === "vampireHunts") return false;
+      // "…until a vampire becomes a liaison" (Rise of the Nephtali).
+      if (w.until === "vampireBecomesLiaison") return ev.type === "TitleGranted" && ev.title === "liaison";
       // "…until a TITLED vampire goes to torpor" (The New Inquisition).
       // Read here, before the event is applied, which is also the ruling:
       // *"when a vampire goes to torpor, the card is replaced before any
@@ -9467,7 +10620,8 @@ export class VtesEngine implements EngineOps {
   }
 
   private announcedSects(name: string): { cardSects?: Sect[] } {
-    const sects = this.handler(name).requiresSects?.() ?? [];
+    // The rulebook's own actions (Red List) name no card.
+    const sects = this.registry[name]?.requiresSects?.() ?? [];
     return sects.length > 0 ? { cardSects: sects as Sect[] } : {};
   }
 
@@ -9592,6 +10746,7 @@ export class VtesEngine implements EngineOps {
     if (burn > 0) this.emit({ type: "PoolBurned", seat: seatId, amount: burn });
     const arrived = findMinion(this.state, minion);
     if (arrived && duringInfluence && tf?.kind === "turn") arrived.influencedTurn = tf.turnNumber;
+    if (arrived && burn > 0) arrived.scarcePaid = burn;
     this.notifyUncontrolledLeft(minion);
     this.registry[entry.card.name]?.onVampireEnteredFromUncontrolled?.(seatId, minion, duringInfluence, this);
   }
@@ -9908,7 +11063,9 @@ export class VtesEngine implements EngineOps {
   private reactionBarred(minion: MinionId | null): boolean {
     const af = this.action();
     if (!af || minion === null) return false;
-    return af.noReactionsFrom.includes(minion) || blindSpotted(this.state, af, minion);
+    const m = findMinion(this.state, minion);
+    return af.noReactionsFrom.includes(minion) || blindSpotted(this.state, af, minion) ||
+      (!!m && coachBound(af, m));
   }
 
   addBlindSpot(acting: MinionId, minion: MinionId): void {
@@ -10218,6 +11375,7 @@ export class VtesEngine implements EngineOps {
       noEquipment?: boolean;
       unlockForBlood?: number;
       combatEndsStrike?: boolean;
+      stealBloodStrike?: number;
       unlockOnCombatEndsIfOpposingAllyOrYounger?: boolean;
       setRange?: "close" | "long";
       opponentSkipNextUnlock?: boolean;
@@ -10236,6 +11394,7 @@ export class VtesEngine implements EngineOps {
     if (riders.noEquipment) cur.noEquipment = true;
     if (riders.unlockForBlood) cur.unlockForBlood = riders.unlockForBlood;
     if (riders.combatEndsStrike) cur.combatEndsStrike = true;
+    if (riders.stealBloodStrike) cur.stealBloodStrike = riders.stealBloodStrike;
     if (riders.unlockOnCombatEndsIfOpposingAllyOrYounger) {
       cur.unlockOnCombatEndsIfOpposingAllyOrYounger = true;
     }
@@ -10255,6 +11414,7 @@ export class VtesEngine implements EngineOps {
     maneuver?: number;
     press?: number;
     handStrikesAggravated?: boolean;
+    longManeuver?: number;
     combatAggravated?: boolean;
     noEquipment?: boolean;
     maneuverOrPress?: number;
@@ -10279,6 +11439,7 @@ export class VtesEngine implements EngineOps {
     cur.press += riders.press ?? 0;
     if (riders.handStrikesAggravated) cur.handStrikesAggravated = true;
     if (riders.combatAggravated) cur.combatAggravated = true;
+    if (riders.longManeuver) cur.longManeuver = (cur.longManeuver ?? 0) + riders.longManeuver;
     if (riders.noEquipment) cur.noEquipment = true;
   }
 
@@ -11569,7 +12730,17 @@ export class VtesEngine implements EngineOps {
           const below = p.statics.burnWhenBearerControllerPoolBelow;
           const lapsed = (below !== undefined && getSeat(this.state, m.controller).pool < below) ||
             (p.statics.burnUnlessBearerInfernal === true && !isInfernal(m)) ||
-            (p.statics.burnUnlessBearerAnarch === true && m.sect !== "anarch");
+            (p.statics.burnUnlessBearerAnarch === true && m.sect !== "anarch") ||
+            (p.statics.burnIfBearerInfernal === true && isInfernal(m)) ||
+            (p.statics.burnOnSectChange !== undefined && m.underlyingSect !== undefined && m.sect !== p.statics.burnOnSectChange) ||
+            (p.statics.burnIfBearerHas !== undefined &&
+              m.attached.some((a) => p.statics.burnIfBearerHas!.includes(a.card.name))) ||
+            (p.statics.burnWhenOverCapacity !== undefined &&
+              m.attached.filter((a) => p.statics.burnWhenOverCapacity!.includes(a.card.name)).length >
+                capacityOf(m) - (m.orunBoost ?? 0)) ||
+            (p.statics.burnUnlessReadyWith !== undefined &&
+              (!isReady(m) || p.statics.burnUnlessReadyWith.names.some((n) =>
+                m.attached.filter((a) => a.card.name === n).length < p.statics.burnUnlessReadyWith!.min)));
           if (!lapsed) continue;
           this.burnPermanent(p.card.id);
           return true;
@@ -12155,6 +13326,12 @@ export class VtesEngine implements EngineOps {
     const side = this.sideOf(cf, play.minion);
     cf.frenzyImmune[side] = true;
     if (cf.frenzyDirection) cf.frenzyDirection[side] = {};
+    // The master Frenzy cards (Frenzy, Battle Frenzy) are undone whole.
+    if (cf.equipmentBarRound) cf.equipmentBarRound[side] = false;
+    if (cf.frenzyEndBarRound) cf.frenzyEndBarRound[side] = false;
+    if (cf.frenzyMasterSide === side) { delete cf.frenzyPressRound; delete cf.frenzyMasterSide; }
+    if (cf.additionalFreeEachRound) cf.additionalFreeEachRound[side] = 0;
+    if (cf.pressStepBurn) cf.pressStepBurn[side] = 0;
     if (cf.frenzyHandStrikeDamage && cf.handStrikeDamageBonus) {
       cf.handStrikeDamageBonus[side] -= cf.frenzyHandStrikeDamage[side];
       cf.frenzyHandStrikeDamage[side] = 0;
@@ -12299,7 +13476,7 @@ export class VtesEngine implements EngineOps {
     const side = this.sideOf(cf, play.minion);
     // A strike card's maneuver is an optional rider. Its strike remains
     // committed even when another effect bars the maneuver itself.
-    if (cf.restrict[side].maneuver) return;
+    if (cf.restrict[side].maneuver || (cf.round === 1 && cf.noManeuverFirstRound?.[side])) return;
     const restrictedTo = cf.moveDisciplines?.[side];
     if (restrictedTo && !restrictedTo.some((d) => requires?.includes(d))) return;
     if (onlyToClose) {
@@ -12624,6 +13801,23 @@ export class VtesEngine implements EngineOps {
     return play.card.id;
   }
 
+  frenzyMaster(minion: MinionId): void {
+    const cf = this.requireCombat();
+    const side = this.sideOf(cf, minion);
+    (cf.equipmentBarRound ??= { acting: false, opposing: false })[side] = true;
+    (cf.frenzyEndBarRound ??= { acting: false, opposing: false })[side] = true;
+    cf.frenzyPressRound = true;
+    cf.frenzyMasterSide = side;
+  }
+
+  battleFrenzy(minion: MinionId): void {
+    const cf = this.requireCombat();
+    const side = this.sideOf(cf, minion);
+    (cf.additionalFreeEachRound ??= { acting: 0, opposing: 0 })[side] += 1;
+    (cf.pressStepBurn ??= { acting: 0, opposing: 0 })[side] += 1;
+    if (!cf.noAdditionalStrikes?.[side]) cf.additionalStrikes[side] += 1;
+  }
+
   endCombatFromOutside(): void {
     const cf = this.combatFrame();
     if (!cf) return;
@@ -12639,6 +13833,22 @@ export class VtesEngine implements EngineOps {
   takeEdge(seat: SeatId): void {
     if (this.state.edge === seat) return;
     this.emit({ type: "EdgeTaken", seat });
+  }
+
+  yieldContest(seatId: SeatId, what: "card" | "title", id: string): void {
+    this.answerContest(
+      { kind: "choice", seat: seatId, cardName: CONTEST, cardId: id, key: CONTEST, params: { what, id }, optional: false },
+      true,
+    );
+  }
+
+  putTitle(minion: MinionId, title: VampireTitle, city?: string): void {
+    this.emit({ type: "TitleGranted", minion, title, ...(city !== undefined ? { city } : {}) });
+  }
+
+  skipTurn(): void {
+    const tf = this.state.frames.find((f) => f.kind === "turn");
+    if (tf?.kind === "turn") tf.endTurnWhenSurfaced = true;
   }
 
   /** "Burn the Edge to …" — p. 28: it returns uncontrolled to the centre. */
@@ -12847,6 +14057,13 @@ export class VtesEngine implements EngineOps {
       this.notifyEnterPlay(af.card.instance.id);
       return true;
     }
+    const on = af.card.params["on"];
+    if (on) {
+      // The chosen minion can have left play since announcement.
+      const target = findMinion(this.state, on);
+      if (!target) return false;
+      return this.enterOnMinion(af, handler, target);
+    }
     return this.enterPermanent({
       card: af.card.instance,
       handler,
@@ -12855,6 +14072,21 @@ export class VtesEngine implements EngineOps {
       bearer: af.acting,
       cost: handler.poolCost ?? 0,
     });
+  }
+
+  /** A card put on a minion other than (or besides) its player's: it serves
+   *  its bearer's Methuselah but stays its player's card. */
+  private enterOnMinion(af: ActionFrame, handler: CardHandler, target: MinionState): boolean {
+    const card = af.card!.instance;
+    const entered = this.enterPermanent({
+      card, handler, mode: af.card!.mode, seat: target.controller, bearer: target.id, cost: handler.poolCost ?? 0,
+    });
+    const entry = this.findEntry(card.id);
+    if (entry) {
+      entry.playedBy = af.acting;
+      entry.owner = af.actingSeat;
+    }
+    return entered;
   }
 
   /**
@@ -13063,7 +14295,7 @@ export class VtesEngine implements EngineOps {
   private resolveAction(af: ActionFrame, success: boolean, resumeEntered?: boolean): void {
     this.deferChoices = true;
     try {
-      this.resolveActionInner(af, success, resumeEntered);
+      this.withOrunView(af.actingSeat, af.card?.instance.name ?? null, () => this.resolveActionInner(af, success, resumeEntered));
       // The offers registered above. Raised here, they are QUEUED (the
       // action is resolving) and flushed the instant it is over, which is
       // exactly "after action resolution" — no new window, and no change
@@ -13244,6 +14476,7 @@ export class VtesEngine implements EngineOps {
           const bleeder = findMinion(this.state, af.acting);
           const turnNow = this.state.frames[0]?.kind === "turn" ? this.state.frames[0].turnNumber : 0;
           if (bleeder) (bleeder.bledSeats ??= {})[af.target] = turnNow;
+          (getSeat(this.state, af.target).bledBy ??= []).push({ minion: af.acting, amount: bleed, turn: turnNow });
           const info = { actingMinion: af.acting, actingSeat: af.actingSeat, target: af.target, amount: bleed };
           for (const { entry, owner } of this.allEntries()) {
             this.registry[entry.card.name]?.onBleedSuccess?.(entry, owner, info, this);
@@ -13311,6 +14544,7 @@ export class VtesEngine implements EngineOps {
         // after the action frame pops (below), so the referendum sits
         // alone on top of the stack.
       }
+      if (af.burnOnSuccess && this.findEntry(af.burnOnSuccess)) this.burnPermanent(af.burnOnSuccess);
       // A granted action's own cost ("…that costs 2 pool"), paid at
       // resolution and only on success (p. 27).
       if (af.grantedCost) {
@@ -13536,6 +14770,7 @@ export class VtesEngine implements EngineOps {
     // read what the action was and how it went. Opened only when some seat
     // can actually use it — a recorded deviation, the same one already
     // taken for combat.damageResolution (docs/after-resolution-design.md §3).
+    if (success) this.payDirectedTax(af);
     af.resolvedSuccess = success;
     this.settleHeldAfterResolution(af, success);
     this.openActionAfterResolution(af, success, resumeEntered !== undefined);
@@ -13604,13 +14839,19 @@ export class VtesEngine implements EngineOps {
     this.finishContinuedAction(af);
   }
 
-  private finishContinuedAction(af: ActionFrame): void {
+  /** "Actions directed at this minion cost N additional pool", paid with
+   *  the action's own cost, on success only (p. 27). */
+  private payDirectedTax(af: ActionFrame): void {
     const aimed = af.directed && af.targetMinion ? findMinion(this.state, af.targetMinion) : null;
-    if (aimed && aimed.controller !== af.actingSeat) {
-      const tax = aimed.attached.reduce((n, p) => n + (p.statics.directedPoolTax ?? 0), 0);
-      const paid = Math.min(tax, getSeat(this.state, af.actingSeat).pool);
-      if (paid > 0) this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: paid });
-    }
+    if (!aimed || aimed.controller === af.actingSeat || af.directedTaxPaid) return;
+    af.directedTaxPaid = true;
+    const tax = aimed.attached.reduce((n, p) => n + (p.statics.directedPoolTax ?? 0), 0);
+    const paid = Math.min(tax, getSeat(this.state, af.actingSeat).pool);
+    if (paid > 0) this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: paid });
+  }
+
+  private finishContinuedAction(af: ActionFrame): void {
+    this.payDirectedTax(af);
     // Cards keyed on "after a SUCCESSFUL action" read this.
     af.resolvedSuccess = true;
     if (this.interruptForActionBloodHunt(af)) return;
@@ -13661,7 +14902,7 @@ export class VtesEngine implements EngineOps {
     const refSource =
       af.referendumSource ??
       (af.card && this.handler(af.card.instance.name).isPoliticalAction
-        ? { cardName: af.card.instance.name, cardInstanceId: af.card.instance.id }
+        ? { cardName: af.card.instance.name, cardInstanceId: af.card.instance.id, handlerMode: af.card.mode, params: af.card.params }
         : null);
     // A pre-referendum ambush cancels the referendum if the acting
     // vampire left the ready region, even if they returned before now.
@@ -13685,6 +14926,7 @@ export class VtesEngine implements EngineOps {
         ...(refSource.handlerName ? { handlerName: refSource.handlerName } : {}),
         ...(refSource.handlerMode !== undefined ? { handlerMode: refSource.handlerMode } : {}),
         variant: "political",
+        ...(refSource.params ? { cardParams: refSource.params } : {}),
         ...(refSource.fromCardInPlay ? { fromCardInPlay: true } : {}),
         bloodHuntTarget: null,
         callingMinion: af.acting,
@@ -14046,13 +15288,19 @@ export class VtesEngine implements EngineOps {
             ? this.handlerOptions(tf.seat, "turn.master")
             : []),
           ...(tf.masterActionsLeft > 0 ? this.drainRestoreOptions(tf.seat) : []),
+          ...(tf.masterActionsLeft > 0 ? this.redListMarkOptions(tf.seat) : []),
           ...this.abilityOptionsFor(tf.seat, "turn.master"),
         ]);
-      case "minion":
+      case "minion": {
+        const head = tf.networkQueue?.[0];
+        if (head !== undefined) return this.dp(head, "turn.minion", this.networkOptions(tf, head));
         return this.dp(tf.seat, "turn.minion", this.minionPhaseOptions(tf));
+      }
       case "influence":
         return this.dp(tf.seat, "turn.influence", [
           ...this.influenceOptions(tf),
+          // Out-of-turn masters played "during your influence phase".
+          ...this.handlerOptions(tf.seat, "turn.influence"),
           ...this.abilityOptionsFor(tf.seat, "turn.influence"),
         ]);
       case "discard": {
@@ -14358,10 +15606,24 @@ export class VtesEngine implements EngineOps {
       !cannotUseEquipmentEntry(m, p, this.registry[p.card.name]?.isEquipment === true));
   }
 
-  private minionPhaseOptions(tf: TurnFrame): LegalOption[] {
+  /** Madness Network: what an unlocked Malkavian may do in someone else's
+   *  minion phase — actions only, by Malkavians only. */
+  private networkOptions(tf: TurnFrame, seat: SeatId): LegalOption[] {
+    const only = (m: MinionState | null): boolean => m !== null && m.kind === "vampire" && m.clan === "Malkavian";
+    return this.minionPhaseOptions({ ...tf, seat }, only).filter((o) =>
+      o.kind === "endMinionPhase" ||
+      ((o.kind === "takeAction" || o.kind === "useEntryAction") && only(findMinion(this.state, o.minion))) ||
+      (o.kind === "playCard" && o.minion !== null && only(findMinion(this.state, o.minion))));
+  }
+
+  private madnessNetworkInPlay(): boolean {
+    return this.state.seats.some((s) => s.permanents.some((p) => p.statics.madnessNetwork === true));
+  }
+
+  private minionPhaseOptions(tf: TurnFrame, only?: (m: MinionState) => boolean): LegalOption[] {
     const seat = getSeat(this.state, tf.seat);
     const options: LegalOption[] = [];
-    const actors = seat.minions.filter((m) => canAct(m));
+    const actors = seat.minions.filter((m) => canAct(m) && (!only || only(m)));
     // "A ready vampire with no blood must hunt as a mandatory action"; all
     // mandatory actions come before any non-mandatory ones (p. 19).
     // Vampires only — an ally's only basic action is bleed (p. 19), and
@@ -14586,11 +15848,13 @@ export class VtesEngine implements EngineOps {
     // (p. 34): cost 2 blood (paid at resolution, so they must have it),
     // and the vampire must still be unlocked to act.
     for (const m of seat.minions) {
+      if (only && !only(m)) continue;
       // "Vampires with any hostage counters cannot be moved to the ready
       // region" (Carver's Meat Packing).
       // "Actions performed by vampires in torpor cost +N blood" (Torpid
       // Blood) joins the printed 2, here and where it is paid.
-      if (m.inTorpor && !m.locked && m.blood >= this.leaveTorporCost(m) && !heldHostage(m)) {
+      if (m.inTorpor && !m.locked && m.blood >= this.leaveTorporCost(m) && !heldHostage(m) &&
+          !m.attached.some((p) => p.statics.cannotLeaveTorpor)) {
         options.push({
           id: `leave:${m.id}`,
           kind: "takeAction",
@@ -14600,6 +15864,7 @@ export class VtesEngine implements EngineOps {
         });
       }
     }
+    options.push(...this.redListHuntOptions(tf, actors));
     // Diablerise and rescue target any vampire in torpor, in any seat
     // (p. 23–24). Only ready vampires may perform them (not allies).
     // "…cannot be moved to the ready region or be diablerized" (Carver's
@@ -14681,6 +15946,7 @@ export class VtesEngine implements EngineOps {
     const targetId = ("targetMinion" in o ? o.targetMinion : undefined) ??
       ("params" in o ? o.params?.["target"] : undefined);
     if (!targetId) return true;
+    if (this.youngerToll(m, targetId) > m.blood) return false;
     const target = findMinion(this.state, targetId);
     if (!target || target.controller === m.controller) return true;
     const tax = target.attached.reduce((n, p) => n + (p.statics.targetedActionPoolTax ?? 0), 0);
@@ -14763,7 +16029,31 @@ export class VtesEngine implements EngineOps {
     return options;
   }
 
+  /** Orun: "For non-Orun cards played by Methuselahs other than this
+   *  Laibon's controller, this Laibon is considered to have 2 additional
+   *  capacity." The boost is on while such a card is enumerated or
+   *  resolved, and off the instant it is not. */
+  private withOrunView<T>(seat: SeatId, cardName: string | null, fn: () => T): T {
+    const lifted: MinionState[] = [];
+    if (cardName !== null && cardName !== "Orun") {
+      for (const m of this.state.seats.flatMap((s) => s.minions)) {
+        if (m.controller === seat || m.sect !== "laibon") continue;
+        const extra = Math.max(0, ...m.attached.map((p) => p.statics.capacityVsOthers ?? 0));
+        if (extra > 0) { m.orunBoost = extra; lifted.push(m); }
+      }
+    }
+    try {
+      return fn();
+    } finally {
+      for (const m of lifted) delete m.orunBoost;
+    }
+  }
+
   private handlerOptions(seat: SeatId, window: WindowId): LegalOption[] {
+    return this.withOrunView(seat, "", () => this.handlerOptionsInner(seat, window));
+  }
+
+  private handlerOptionsInner(seat: SeatId, window: WindowId): LegalOption[] {
     const blockAttempt = this.blockAttempt();
     const ctx: PlayContext = {
       state: this.state,
@@ -14798,6 +16088,15 @@ export class VtesEngine implements EngineOps {
       const handler = this.registry[card.name];
       if (!handler) continue;
       if (barred.includes(card.name)) continue;
+      const quiet = this.referendumFrame()?.noModifiers === true &&
+        (handler.costTypes?.(null) ?? []).includes("actionModifier");
+      if (quiet) continue;
+      // "…cannot be played … while this Laibon is acting" (Hiding in the Open).
+      if (handler.requiresNonLaibonTitle) {
+        const af = this.action();
+        const actor = af ? findMinion(this.state, af.acting) : null;
+        if (actor?.attached.some((p) => p.statics.barsNonLaibonTitleCards)) continue;
+      }
       if (boonsBarred && (handler.cardKeywords?.() ?? []).includes("boon")) continue;
       // "Only one X may be played in a game" — a query over the log, not a
       // latch: nothing to reset, nothing to serialize, and no gap between
@@ -14864,6 +16163,7 @@ export class VtesEngine implements EngineOps {
         for (const opt of handler.options(c, ctx)) {
           if (opt.kind !== "playCard") continue;
           if (sp.bearerOnly && opt.minion !== owner.minion) continue;
+          if (sp.keyword !== undefined && !handler.cardKeywords?.().includes(sp.keyword)) continue;
           if (this.bannedInCombat(opt.minion, c.name)) continue;
           if (handler.isReactionCard && this.reactionBarred(opt.minion)) continue;
           if (sp.clan !== undefined) {
@@ -14873,6 +16173,21 @@ export class VtesEngine implements EngineOps {
           options.push(opt);
         }
       }
+    }
+    if (window === "turn.minion") {
+      const emperors = getSeat(this.state, seat).minions.filter((m) => m.title === "imperator").map((m) => m.id);
+      const hunt = this.registry["Blood Hunt"];
+      if (emperors.length > 0 && hunt) {
+        for (const card of getSeat(this.state, seat).ashHeap ?? []) {
+          if (card.name !== "Blood Hunt" || barred.includes(card.name)) continue;
+          options.push(...hunt.options(card, ctx).filter((o) => o.kind === "playCard" && o.minion !== null && emperors.includes(o.minion)));
+        }
+      }
+    }
+    const ash = ctx.combat?.ashPlay;
+    if (ash && ash.seat === seat && ctx.combat!.round === ash.round && window.startsWith("combat.")) {
+      options.push(...ashCombatOptions(ctx, ash.source, ash.minion, ash.anyDiscipline === true)
+        .filter((o) => o.kind === "playCard" && !barred.includes(o.name) && !this.bannedInCombat(o.minion, o.name)));
     }
     const disciplineBar = this.action()?.barDisciplines === true;
     if (!disciplineBar) return options;
@@ -14951,11 +16266,12 @@ export class VtesEngine implements EngineOps {
           // "1 optional maneuver during that combat" (rush riders), or a
           // close-only credit for this round (Angel's Gift), which is
           // worth nothing once the range is already close.
+          const longOnly = (cf.longManeuvers?.[cf.awaiting] ?? 0) > 0 && cf.range === "close";
           const closeOnly = cf.closeManeuvers[cf.awaiting] > 0 && cf.range === "long";
           const first = cf.firstRoundCredits?.[cf.awaiting];
           if (!this.maneuverBarred(cf, cf.awaiting) &&
               (cf.maneuverCredits[cf.awaiting] + (first?.maneuver ?? 0) + (first?.either ?? 0) +
-                (cf.eitherCredits?.[cf.awaiting] ?? 0) > 0 || closeOnly)) {
+                (cf.eitherCredits?.[cf.awaiting] ?? 0) > 0 || closeOnly || longOnly)) {
             options.push({
               id: "maneuver:credit",
               kind: "useManeuver",
@@ -15239,6 +16555,15 @@ export class VtesEngine implements EngineOps {
           const me = findMinion(this.state, cf[side]);
           const foe = findMinion(this.state, cf[side === "acting" ? "opposing" : "acting"]);
           for (const p of foe?.attached ?? []) {
+            if (p.statics.foeStrikeSteal && me && !cannotBeEquipped(me, "equipment")) {
+              options.push({
+                id: `strike:stealEquipment:${p.card.id}:foe`,
+                kind: "chooseStrike",
+                label: `Strike: steal ${p.card.name}`,
+                strike: "stealEquipment",
+                params: { equipment: p.card.id },
+              });
+            }
             const d = p.statics.foeStrikeDestroy;
             if (!d || me?.kind !== "vampire" || me.blood < d.blood || disciplinesOf(me)[d.discipline] === undefined) continue;
             options.push({
@@ -15455,6 +16780,24 @@ export class VtesEngine implements EngineOps {
         return;
       case "endMinionPhase": {
         const tf = top as TurnFrame;
+        // Madness Network: after the turn's own minion phase, each other
+        // Methuselah with an unlocked Malkavian is asked in turn.
+        if (tf.networkQueue) {
+          tf.networkQueue.shift();
+          if (tf.networkQueue.length > 0) return;
+          delete tf.networkQueue;
+          tf.networkDone = true;
+        } else if (!tf.networkDone && this.madnessNetworkInPlay()) {
+          tf.networkDone = true;
+          const queue: SeatId[] = [];
+          for (let s = preyOf(this.state, tf.seat); s !== tf.seat; s = preyOf(this.state, s)) {
+            if (!getSeat(this.state, s).ousted && this.networkOptions(tf, s).some((o) => o.kind !== "endMinionPhase")) queue.push(s);
+          }
+          if (queue.length > 0) {
+            tf.networkQueue = queue;
+            return;
+          }
+        }
         // "After each Methuselah's minion phase ENDS, …" (Thirst) — fired
         // before the influence phase opens, and before `tf.phase` moves,
         // because the clause asks about the phase that is closing.
@@ -15462,6 +16805,12 @@ export class VtesEngine implements EngineOps {
           this.registry[entry.card.name]?.onMinionPhaseEnd?.(entry, owner, tf.seat, this);
         }
         tf.phase = "influence";
+        for (const s of this.state.seats) {
+          const held = s.heldMinionDraws ?? 0;
+          if (held === 0) continue;
+          delete s.heldMinionDraws;
+          if (!s.ousted) for (let i = 0; i < held; i++) this.drawToReplace(s.id);
+        }
         // Transfers are granted at the start of the influence phase:
         // 1/2/3 on the game's first three turns, then 4 (p. 35) — plus
         // statics from permanents (Information Highway).
@@ -15478,6 +16827,11 @@ export class VtesEngine implements EngineOps {
         return;
       }
       case "useAbility": {
+        if (option.params["redListMark"] !== undefined) {
+          this.spendMasterAction();
+          this.emit({ type: "RedListMarked", minion: option.params["redListMark"]! });
+          return;
+        }
         // Infernal is a minion trait, not necessarily a card entry with a
         // handler. The option is enumerated only for the controller's unlock
         // phase, and costs on the unlock itself still apply.
@@ -15487,6 +16841,8 @@ export class VtesEngine implements EngineOps {
           const surcharge = this.unlockSurchargeFor(m);
           (top.infernalUnlockUsed ??= []).push(m.id);
           this.emit({ type: "PoolBurned", seat: top.seat, amount: 1 });
+          const jar = getSeat(this.state, top.seat).permanents.find((p) => p.statics.holdsInfernalPool);
+          if (jar) this.addCounters(jar.card.id, 1);
           if (surcharge > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: surcharge });
           this.emit({ type: "MinionUnlocked", minion: m.id });
           return;
@@ -15894,6 +17250,11 @@ export class VtesEngine implements EngineOps {
       }
       case "chooseTerms": {
         if (top.kind !== "referendum") throw new Error("terms outside referendum");
+        // A term built one answer at a time stays in this step.
+        if (option.params["partial"] === "1") {
+          top.terms = { ...option.params };
+          return;
+        }
         top.terms = { ...option.params };
         // The sentence the caller was shown, kept for the table's vote
         // bar: the params alone cannot be read back into one safely
@@ -15904,6 +17265,7 @@ export class VtesEngine implements EngineOps {
           actionId: top.actionId,
           terms: top.terms,
         });
+        this.handler(top.handlerName ?? top.cardName).referendumTermsChosen?.(top, this.state);
         top.step = "polling";
         return;
       }
@@ -15956,6 +17318,15 @@ export class VtesEngine implements EngineOps {
         return;
       }
       case "useEntryAction": {
+        if (option.source === "redList") {
+          this.emit({ type: "RedListHunt", minion: option.minion });
+          this.announceEntryAction(
+            { card: { id: "redList", name: "Red List hunt" }, locked: false, usedThisPhase: false, statics: {}, tags: [] },
+            option.minion,
+            { targetMinion: option.params["target"]!, stealth: 1, cost: { blood: 1 } },
+          );
+          return;
+        }
         // Locate the entry and its bearer; the handler announces via
         // ops.announceEntryAction.
         const entry = this.findPermanent(option.source);
@@ -15989,6 +17360,8 @@ export class VtesEngine implements EngineOps {
           if (index < 0 || top.range !== "long") throw new Error("no paid close maneuver available");
           const [price] = offers.splice(index, 1);
           if (price) this.emit({ type: "BloodBurned", minion: minion.id, amount: price });
+        } else if ((top.longManeuvers?.[side] ?? 0) > 0 && top.range === "close") {
+          top.longManeuvers![side] -= 1;
         } else if (top.closeManeuvers[side] > 0 && top.range === "long") {
           top.closeManeuvers[side] -= 1;
         } else if ((top.firstRoundCredits?.[side].maneuver ?? 0) > 0) {
@@ -16414,10 +17787,56 @@ export class VtesEngine implements EngineOps {
    * they treat aggravated as normal damage anyway (p. 32), but tagging
    * them would make the log say something the card does not.
    */
+  private syncSectOverrides(): void {
+    // Fall of the Sabbat: "There is no Sabbat. Instead, Sabbat vampires are
+    // considered Independent" - a temporary override that never outranks a
+    // more recent one, and gives the underlying sect back when it leaves.
+    const noSabbat = this.state.seats.some((x) => x.permanents.some((p) => p.statics.noSabbat));
+    for (const seat of this.state.seats) {
+      for (const m of [...seat.minions]) {
+        let want: Sect | undefined;
+        for (const p of m.attached) if (p.statics.sectOverride !== undefined) want = p.statics.sectOverride;
+        if (want === undefined && noSabbat && m.kind === "vampire" && (m.underlyingSect ?? m.sect) === "sabbat") {
+          want = "independent";
+        }
+        if (want !== undefined) {
+          if (m.underlyingSect === undefined || m.sect !== want) {
+            this.emit({ type: "MinionSectChanged", minion: m.id, sect: want, override: "on" });
+          }
+        } else if (m.underlyingSect !== undefined) {
+          this.emit({ type: "MinionSectChanged", minion: m.id, sect: m.underlyingSect ?? "independent", override: "off" });
+        }
+      }
+    }
+  }
+
+  /** A card requiring Malkavian, Malkavian antitribu, [dem] or [ser]. */
+  private ringBars(name: string, mode?: DisciplineLevel | null, variant?: string): boolean {
+    const handler = this.registry[name];
+    if (!handler) return false;
+    if ((handler.requiresClans?.() ?? []).some((c) => c.toLowerCase().startsWith("malkavian"))) return true;
+    const needs = handler.requiresDisciplines?.(mode ?? "basic", variant) ?? [];
+    return needs.includes("dem") || needs.includes("ser");
+  }
+
+  private enforceRingWards(): void {
+    for (const seat of this.state.seats) {
+      for (const m of [...seat.minions]) {
+        if (!m.attached.some((p) => p.statics.ringWard)) continue;
+        for (const p of [...m.attached]) {
+          if (!p.statics.ringWard && this.ringBars(p.card.name)) this.burnPermanent(p.card.id);
+        }
+      }
+    }
+  }
+
   /** "Cards requiring Chimerstry can neither be played while he is acting,
    *  blocking, or in combat, nor target him" (Draeven Softfoot). */
   private barredByDisciplineWard(opt: LegalOption, handler: CardHandler): boolean {
     if (opt.kind !== "playCard") return false;
+    const warded = this.state.seats.some((s) => s.minions.some((m) =>
+      Object.values(opt.params).includes(m.id) && m.attached.some((p) => p.statics.ringWard)));
+    if (warded && this.ringBars(opt.name, opt.mode, opt.params["variant"])) return true;
     const needs = handler.requiresDisciplines?.(opt.mode, opt.params["variant"]) ?? [];
     if (needs.length === 0) return false;
     const engaged = new Set<MinionId>();
@@ -16448,6 +17867,11 @@ export class VtesEngine implements EngineOps {
     const moved = this.findEntry(cardId)!;
     moved.tags = ["typeless", "notEquipment"];
     moved.statics = { burnOnBearerHunt: true, playCostMod: { amount: 1, pays: "blood", anyDiscipline: true, minions: "bearer" } };
+  }
+
+  cancelCombatOnBlock(): void {
+    const ba = this.state.frames.find((f) => f.kind === "blockAttempt");
+    if (ba?.kind === "blockAttempt") ba.cancelCombatUnlock = true;
   }
 
   drinkCombatVial(minion: MinionId): void {
@@ -16497,6 +17921,23 @@ export class VtesEngine implements EngineOps {
     const taken = pd.minion === cf.acting ? cf.damageTakenBonus?.acting : pd.minion === cf.opposing ? cf.damageTakenBonus?.opposing : 0;
     if (taken && pd.amount > 0) pd = { ...pd, amount: pd.amount + taken };
     if (this.immuneToDamage(pd.minion, pd.source, pd.fromRetainer === true)) return;
+    // The opposing minion's own damage, prevented or not (Revelation of
+    // Wrath): environmental and retainer damage does not count.
+    if (pd.fromRetainer !== true && pd.source !== null && pd.amount > 0) {
+      const side = pd.minion === cf.acting && pd.source === cf.opposing ? "acting"
+        : pd.minion === cf.opposing && pd.source === cf.acting ? "opposing" : null;
+      if (side) {
+        cf.foeDamageRound ??= { acting: { total: 0, aggravated: 0 }, opposing: { total: 0, aggravated: 0 } };
+        cf.foeDamageRound[side].total += pd.amount;
+        if (pd.aggravated) cf.foeDamageRound[side].aggravated += pd.amount;
+      }
+    }
+    if (pd.fromStrike && pd.amount > 0) {
+      for (const s of cf.sharpened ?? []) {
+        if (s.weapon !== pd.weaponCard) continue;
+        pd = { ...pd, amount: pd.amount + s.damage, ...(pd.aggravated ? {} : { onlyEquipmentPrevents: true }) };
+      }
+    }
     if (pd.fromStrike && !pd.unpreventable && !pd.preventOnlyBy && !pd.noPreventBy?.includes("vis") &&
         cf.preventHalfStrikes?.[pd.minion === cf.acting ? "acting" : "opposing"]) {
       const left = pd.amount - Math.ceil(pd.amount / 2);
@@ -16517,7 +17958,7 @@ export class VtesEngine implements EngineOps {
     }
     if (pd.fromMeleeWeaponStrike && !pd.unpreventable && !pd.preventOnlyBy) {
       const side = pd.minion === cf.acting ? "acting" : "opposing";
-      const guard = cf.restrict[side].equipment ? 0 : Math.min(pd.amount,
+      const guard = equipmentBarred(cf, side) ? 0 : Math.min(pd.amount,
         (findMinion(this.state, pd.minion)?.attached ?? []).reduce((n, p) => n + (p.statics.preventMeleeStrike ?? 0), 0));
       if (guard > 0) {
         this.emit({ type: "DamagePrevented", minion: pd.minion, amount: guard });
@@ -16861,6 +18302,7 @@ export class VtesEngine implements EngineOps {
       // by a strike never left its combat as far as Egidia Arrú or
       // Sociopath could tell, and nothing knew whose strike it was.
       if (burn > 0 && m.blood <= 0) {
+        if (this.offerHeavensGate(m, pd.source)) return;
         this.burnMinion(m.id);
         this.notifyCombatLeave(m.id, pd.source);
       }
@@ -16991,6 +18433,8 @@ export class VtesEngine implements EngineOps {
       const tax = Math.min(own, m.blood);
       if (tax > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: tax });
     }
+    const owed = Math.min(this.youngerToll(m, targetMinion), m.blood);
+    if (owed > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: owed });
     // "…must burn 2 blood to attempt any action except hunts and actions to
     // enter combat" (Enrage superior).
     const toll = Math.min(actionTollFor(m, kind), m.blood);
@@ -17250,6 +18694,24 @@ export class VtesEngine implements EngineOps {
     this.notifyEnterPlay(card.id);
   }
 
+  /** A retrieved Trophy goes into play and straight onto the vampire. */
+  private trophyFromZone(seatId: SeatId, cardId: CardInstanceId, zone: "library" | "hand" | "ashHeap", minion: MinionId): void {
+    const seat = getSeat(this.state, seatId);
+    const pile = zone === "hand" ? seat.hand : zone === "library" ? seat.library : (seat.ashHeap ?? []);
+    const card = pile.find((c) => c.id === cardId);
+    const handler = card ? this.registry[card.name] : undefined;
+    if (!card || !handler) return;
+    this.emit({ type: "CardLeftZone", seat: seatId, cardId: card.id, name: card.name, zone });
+    this.putPermanentInPlay({
+      card,
+      seat: seatId,
+      attachTo: null,
+      statics: handler.permanentStatics ?? {},
+      tags: handler.permanentTags ?? [],
+    });
+    this.awardTrophy(card.id, minion);
+  }
+
   attachFromZone(args: {
     seat: SeatId;
     cardId: CardInstanceId;
@@ -17440,7 +18902,11 @@ export class VtesEngine implements EngineOps {
       afForDraw.drawAfter.push(seat.id);
       return { kind: "afterAction", actionId: afForDraw.actionId };
     } else {
+      // Development reads which card this draw replaces.
+      seat.replacingCard = handler.name;
+      const frames = this.state.frames.length;
       this.drawToReplace(seat.id);
+      if (this.state.frames.length <= frames) delete seat.replacingCard;
     }
     return undefined;
   }
@@ -17463,6 +18929,12 @@ export class VtesEngine implements EngineOps {
     // precedence over the redirect below: a draw that does not happen
     // cannot be redirected (docs/library-search-design.md §6).
     if (kind === "replace" && this.spendCounterSink(seatId)) return false;
+    if (kind === "replace" && this.state.frames.some((f) => f.kind === "turn" && f.phase === "minion") &&
+        [...this.allEntries()].some(({ entry }) => entry.statics.noReplaceMinionPhaseFor?.includes(seatId))) {
+      const seat = getSeat(this.state, seatId);
+      seat.heldMinionDraws = (seat.heldMinionDraws ?? 0) + 1;
+      return true;
+    }
     // "If you would draw a card from your library, you can draw one of
     // those cards instead" (Black Market Cache, Shilmulo Tarot). Only
     // asked when a live store can actually supply the draw, so an empty
@@ -17481,6 +18953,8 @@ export class VtesEngine implements EngineOps {
       return false;
     }
     this.drawFromLibrary(seatId);
+    const extra = kind === "replace" ? this.combatFrame()?.infernal?.[seatId] ?? 0 : 0;
+    if (extra > 0) this.infernalDraw(seatId, extra);
     return true;
   }
 
@@ -17489,6 +18963,7 @@ export class VtesEngine implements EngineOps {
    *  NOT go back through `drawToReplace` or it would re-raise forever. */
   drawFromLibrary(seatId: SeatId): void {
     const seat = getSeat(this.state, seatId);
+    delete seat.replacingCard;
     const card = seat.library.shift();
     if (card) {
       seat.hand.push({ ...card, ...(card.owner ? {} : { owner: seatId }) });
@@ -17566,7 +19041,24 @@ export class VtesEngine implements EngineOps {
     // cost, the once-per-turn records, the as-played window, cancels — and
     // the only thing the pile changes is the REPLACEMENT DRAW, because a
     // card that was never in hand leaves no gap in it.
-    const store = idx < 0 ? this.storeHolding(option.card, dpSeat) : null;
+    let store: PermanentInPlay | null = idx < 0 ? this.storeHolding(option.card, dpSeat) : null;
+    const ash = idx < 0 && !store ? this.combatFrame()?.ashPlay : undefined;
+    if (ash && ash.seat === dpSeat) {
+      const pile = getSeat(this.state, ash.source).ashHeap ?? [];
+      const found = pile.find((c) => c.id === option.card);
+      if (found) {
+        const cf = this.combatFrame()!;
+        store = { stored: pile } as unknown as PermanentInPlay;
+        if (ash.source !== dpSeat) found.owner ??= ash.source;
+        (cf.ashAfter ??= []).push({ seat: dpSeat, cardId: found.id, name: found.name, ...(ash.source !== dpSeat ? { home: ash.source } : {}) });
+        delete cf.ashPlay;
+      }
+    }
+    if (idx < 0 && !store && option.name === "Blood Hunt" && option.minion &&
+        findMinion(this.state, option.minion)?.title === "imperator") {
+      const pile = seat.ashHeap ?? [];
+      if (pile.some((c) => c.id === option.card)) store = { stored: pile } as unknown as PermanentInPlay;
+    }
     if (idx < 0 && !store) throw new Error(`card not in hand: ${option.card}`);
     const [card] =
       store === null
@@ -17600,6 +19092,7 @@ export class VtesEngine implements EngineOps {
           option.mode,
           option.params["variant"],
         );
+        if (cf.trap) cf.trap.counters = cf.trap.full;
         (cf.playedHistory ??= []).push({
           name: card.name,
           minion: option.minion,
@@ -17636,8 +19129,14 @@ export class VtesEngine implements EngineOps {
     }
     const cf = this.combatFrame();
     const discipline = disciplineOf(card.name, option.mode, option.params["variant"]);
-    const target = cf ? getMinion(this.state, cf.opposing)?.name : undefined;
+    // The opposing minion can be gone by End of Round (a burned ally, p. 32).
+    const target = cf ? findMinion(this.state, cf.opposing)?.name : undefined;
     const playedIn = this.state.frames.find((f) => f.kind === "action");
+    const turnNow = this.state.frames[0];
+    if (turnNow?.kind === "turn" && playedIn && option.minion &&
+        handler.requiresDisciplines?.(option.mode, option.params["variant"])?.includes("aus")) {
+      (turnNow.auspexUsers ??= []).push(option.minion);
+    }
     if (playedIn?.kind === "action" && option.minion && handler.costTypes?.(option.mode)?.includes("actionModifier")) {
       const needed = handler.requiresDisciplines?.(option.mode, option.params["variant"]) ?? [];
       if (needed.length > 0) (playedIn.modifierDisciplines ??= []).push(...needed);
@@ -17655,7 +19154,7 @@ export class VtesEngine implements EngineOps {
     // "Burn this card if it has no cards on it" — after the play is on
     // record, and whatever becomes of the card: it was played, so the
     // store lost it even if the play is cancelled.
-    if (store && this.registry[store.card.name]?.storePlay?.burnWhenEmpty) {
+    if (store?.card && this.registry[store.card.name]?.storePlay?.burnWhenEmpty) {
       if ((store.stored ?? []).length === 0) this.burnPermanent(store.card.id);
     }
     // Non-action cards pay their cost when played, win or lose; action
@@ -17778,6 +19277,9 @@ export class VtesEngine implements EngineOps {
       );
     // A card played out of a store is NOT replaced: replacement refills a
     // HAND ("draw a replacement card", p. 8), and this card never left one.
+    // Veil of Darkness reveals "before drawing to replace", so it is read
+    // before the replacement is scheduled.
+    const veil = this.veilOfDarkness(option);
     const heldReplacement = this.scheduleReplacement({
       seat: seat.id,
       cardId: card.id,
@@ -17808,6 +19310,7 @@ export class VtesEngine implements EngineOps {
       params: option.params,
       asAction,
       isMaster,
+      ...(store?.card && this.registry[store.card.name]?.storePlay?.removeFromGame ? { removeAfterPlay: true } : {}),
       // docs/out-of-turn-cancels-design.md §2
       ...(handler.isEventCard ? { isEvent: true } : {}),
       ...(isGehennaCard(handler) ? { isGehenna: true } : {}),
@@ -17873,6 +19376,13 @@ export class VtesEngine implements EngineOps {
       cycle: newCycle(order),
     };
     this.state.frames.push(frame);
+    if (veil.cancel) {
+      this.markCanceled(frame, true);
+      if (veil.burn && option.minion) {
+        const vm = findMinion(this.state, option.minion);
+        if (vm && vm.blood > 0) this.emit({ type: "BloodBurned", minion: vm.id, amount: Math.min(2, vm.blood) });
+      }
+    }
     // "A minion can play only one aim each strike" counts the PLAY: a
     // canceled card has still been played [ANK 20190104].
     const aimCombat = this.combatFrame();
@@ -18178,6 +19688,17 @@ export class VtesEngine implements EngineOps {
       return out.map((o) => this.withPickedCardName(o));
     }
     // Diablerie's Red List-victim Trophy gain (p. 34), also engine-owned.
+    if (frame.key === TROPHY_MOVE) {
+      const minion = frame.params["minion"] ?? "";
+      const entry = getSeat(this.state, frame.seat).permanents.find((p) => p.card.id === frame.cardId);
+      if (!entry?.tags.includes("uncommittedTrophy") || !this.trophyAllowed(entry.card.name, minion)) return [];
+      return [{
+        id: `choice:${DIABLERIE_TROPHY}:${frame.cardId}:${TROPHY_MOVE}:move`,
+        kind: "answerChoice" as const,
+        label: `Move ${entry.card.name} to ${getMinion(this.state, minion).name}`,
+        params: { answer: "move" },
+      }];
+    }
     if (frame.key === DIABLERIE_TROPHY) {
       const minion = frame.params["minion"] ?? "";
       if (!findMinion(this.state, minion)) return [];
@@ -18191,7 +19712,7 @@ export class VtesEngine implements EngineOps {
       for (const [zone, pile] of zones) {
         for (const c of pile) {
           const tags = this.registry[c.name]?.permanentTags ?? [];
-          if (!tags.some((tag) => tag === "trophy" || tag.startsWith("Trophy:"))) continue;
+          if (!tags.includes("trophy") || !this.trophyAllowed(c.name, minion)) continue;
           out.push({
             id: `choice:${DIABLERIE_TROPHY}:${frame.cardId}:${DIABLERIE_TROPHY}:${zone}:${c.id}`,
             kind: "answerChoice" as const,
@@ -18296,52 +19817,7 @@ export class VtesEngine implements EngineOps {
       return;
     }
     if (frame.key === CONTEST) {
-      const yielding = option.params["answer"] === "yield";
-      const id = frame.params["id"] ?? "";
-      if (frame.params["what"] === "card") {
-        const seat = getSeat(this.state, frame.seat);
-        const held = (seat.contested ?? []).find((c) => c.card.id === id);
-        if (!held) return;
-        if (!yielding) {
-          this.emit({ type: "PoolBurned", seat: frame.seat, amount: 1 });
-          this.emit({
-            type: "ContestPaid",
-            seat: frame.seat,
-            cardId: held.card.id,
-            name: held.card.name,
-          });
-          return;
-        }
-        // "A yielded card is burned. ANY CARDS OR COUNTERS STACKED ON THE
-        // YIELDED CARD ARE ALSO BURNED" — which is what keeping the whole
-        // object in the pile makes possible.
-        this.emit({
-          type: "ContestYielded",
-          seat: frame.seat,
-          cardId: held.card.id,
-          name: held.card.name,
-        });
-        const stacked = held.minion ? held.minion.attached : [];
-        for (const p of stacked) {
-          if (p.card.id === held.card.id) continue;
-          this.toAshHeap(p.owner ?? frame.seat, p.card);
-        }
-        this.emit({
-          type: "CardBurned",
-          cardId: held.card.id,
-          name: held.card.name,
-          seat: held.minion?.owner ?? held.permanent?.owner ?? frame.seat,
-          ...(held.minion?.kind === "vampire" ? { crypt: true as const, capacity: capacityOf(held.minion) } : {}),
-        });
-        return;
-      }
-      const m = findMinion(this.state, id);
-      if (!m?.titleContest) return;
-      if (!yielding) {
-        this.emit({ type: "BloodBurned", minion: m.id, amount: 1 });
-        return;
-      }
-      this.emit({ type: "TitleYielded", minion: m.id, title: m.titleContest.title });
+      this.answerContest(frame, option.params["answer"] === "yield");
       return;
     }
     if (frame.key === DIABLERIE_DISCIPLINE) {
@@ -18356,12 +19832,16 @@ export class VtesEngine implements EngineOps {
       this.shuffleLibrary(frame.seat);
       return;
     }
+    if (frame.key === TROPHY_MOVE) {
+      this.awardTrophy(frame.cardId, frame.params["minion"] ?? "");
+      return;
+    }
     if (frame.key === DIABLERIE_TROPHY) {
       const card = option.params["card"];
       const zone = option.params["zone"] as "library" | "hand" | "ashHeap" | undefined;
       const minion = frame.params["minion"];
       if (card && card !== "none" && zone && minion && findMinion(this.state, minion)) {
-        this.attachFromZone({ seat: frame.seat, cardId: card, zone, attachTo: minion });
+        this.trophyFromZone(frame.seat, card, zone, minion);
       }
       // Looking through the library always shuffles it, even when the
       // diablerist declines every Trophy or there are none to find.
