@@ -4,3 +4,4 @@ One line per batch: date | version | section | items ticked | fixes | hard-cases
 
 2026-12-06 15:14 | v0.13.15 | 3 | 1 (3.810 Garrote, finished leftover) | Garrote close-range-only strike (onlyAtCloseRange) | 0
 2026-12-06 15:21 | v0.13.16 | 3 | 6 (.44 Magnum, Razor, AK-47, Assault Rifle, Baseball Bat, Bastard Sword) | none needed (tests only, wave-125; Bat rulings on Gift of Bellona/Freak Drive not exercisable, cards not in pool) | 0
+2026-12-06 15:28 | v0.13.17 | 3 | 4 (Blow Torch, Brass Knuckles, Chainsaw, Combat Shotgun) | none needed (tests only, wave-126) | 1 (Blade of Bellona: no equip-from-minion action)
