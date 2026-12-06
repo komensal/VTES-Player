@@ -67,20 +67,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.1020 101020 | Jar of Skin Eaters — only the Gargoyle blood-move clause is left
-Question: Built in v0.13.36 (docs/jar-of-skin-eaters-design.md): clan requirement, blood-gated
-3R aggravated strike with burn-after-use, the Ⓓ 3-aggravated action with burn-after-use
-(wave-142). LEFT: "Any Gargoyle enslaved to this vampire may move 1 blood to this card as a
-+1 stealth action." Needs (a) a slave trait: each Gargoyle's master clan from its printed text
-("Tremere slave", "Camarilla Tremere slave", "Sabbat Tremere antitribu slave"; 8 of 23 have none),
-carried to MinionState (a name-keyed map checked against the catalog text is enough); (b) an
-action announced by a DIFFERENT minion than the one the card is on (the Gargoyle moves its own
-blood onto the Jar of another vampire), +1 stealth, undirected. Test: slave Gargoyle offered,
-non-slave Gargoyle / other-clan master not, blood moves from Gargoyle (needs ≥1) to the Jar,
-which then enables the strike. Then tick 3.1020. Not ticked.
-Checked: (batch v0.13.36)
-Decision: do it — no owner decision needed (only big: slave data + a non-bearer actor).
-
 ### 3.989 100989 | Inscription — a shell: only putInPlayEquipment is implemented
 Question: Printed: "[tha] Put this equipment on a ready vampire and put a card that
 requires Blood Sorcery from your hand on it (face up, out of play; this acting vampire
@@ -179,4 +165,19 @@ discipline read. Not ticked.
 Checked: (batch v0.13.33)
 Decision: do it — no owner decision needed (only big: a combat-aware disciplinesOf touching every discipline reader).
 Resolved: v0.13.34 — MinionState.barredEquipment mirrored from the combat each settle (docs/equipment-barred-disciplines-design.md); Drum ticked.
+
+### 3.1020 101020 | Jar of Skin Eaters — only the Gargoyle blood-move clause is left
+Question: Built in v0.13.36 (docs/jar-of-skin-eaters-design.md): clan requirement, blood-gated
+3R aggravated strike with burn-after-use, the Ⓓ 3-aggravated action with burn-after-use
+(wave-142). LEFT: "Any Gargoyle enslaved to this vampire may move 1 blood to this card as a
++1 stealth action." Needs (a) a slave trait: each Gargoyle's master clan from its printed text
+("Tremere slave", "Camarilla Tremere slave", "Sabbat Tremere antitribu slave"; 8 of 23 have none),
+carried to MinionState (a name-keyed map checked against the catalog text is enough); (b) an
+action announced by a DIFFERENT minion than the one the card is on (the Gargoyle moves its own
+blood onto the Jar of another vampire), +1 stealth, undirected. Test: slave Gargoyle offered,
+non-slave Gargoyle / other-clan master not, blood moves from Gargoyle (needs ≥1) to the Jar,
+which then enables the strike. Then tick 3.1020. Not ticked.
+Checked: (batch v0.13.36)
+Decision: do it — no owner decision needed (only big: slave data + a non-bearer actor).
+Resolved: v0.13.37 — slave table + `slaveBloodGrant` (wave-143); 3.1020 ticked.
 

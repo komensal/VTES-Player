@@ -24,12 +24,16 @@ blood gate is in the weapon sentence, so the action needs no blood.
 Assumption recorded: targets are READY minions (the shared `damageMinion`
 enumerator), as for every other "inflict damage" grant.
 
-## §3 — Gargoyle blood move (NOT built — queued)
+## §3 — Gargoyle blood move (built, v0.13.37)
 "Any Gargoyle enslaved to this vampire may move 1 blood to this card as a +1
-stealth action." Two gaps: (a) the engine has no slave trait — a minion's
-master clan ("Tremere slave", "Camarilla Tremere slave", "Sabbat Tremere
-antitribu slave"; 8 of the 23 Gargoyles have none) is nowhere in state; (b)
-`grantedAction` is announced by the minion the card is ON, but here the actor
-is a DIFFERENT minion (the Gargoyle) moving its own blood to another's card.
-Until both exist the Jar can never gain a blood, so its strike is unreachable
-in play: the card stays UNTICKED.
+stealth action." `permanent.slaveBloodGrant { amount, stealth }` →
+`permanentSlaveBloodGrant` (compile.ts), option id
+`act:<Name>:<cardId>:slaveblood:<actor>`. The actor is the Gargoyle, not the
+bearer. Slave trait: `src/cards/effects/slaves.ts` (name → master clan, from
+the printed text of the 8 slave Gargoyles; the other 15 print none).
+"Enslaved to this vampire" = the Gargoyle's master clan equals the bearer's
+clan, same controller. The Gargoyle needs ≥1 blood at announcement; the blood
+is burned from it and added to the card as a counter at resolution (an
+undirected action, so it cannot be blocked). The rulebook's other slave
+clauses (no directed actions without a ready master; lock to take over a
+blocked master's combat) are NOT built — out of scope for this card.

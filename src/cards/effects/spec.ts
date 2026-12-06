@@ -5460,6 +5460,12 @@ export interface CardSpec {
       amount: number;
       stealth?: number;
     };
+    /** "Any Gargoyle enslaved to this vampire may move 1 blood to this
+     *  card as a +N stealth action" (Jar of Skin Eaters): the actor is a
+     *  SLAVE (src/cards/effects/slaves.ts) of the bearer's clan, controlled
+     *  by the card's controller; it burns `amount` of its own blood and the
+     *  card gains that many counters. */
+    slaveBloodGrant?: { amount: number; stealth: number };
     /** "After a ready minion is burned or sent to torpor, their controller
      *  burns N pool" (Tension in the Ranks), "after THIS vampire goes to
      *  torpor…" (Fame). docs/pool-drain-design.md §4 */

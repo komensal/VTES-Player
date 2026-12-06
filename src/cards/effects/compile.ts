@@ -107,6 +107,7 @@ import type {
 import { isBlackHand, isInfernal, isSeraph, preventionBarred } from "../../engine/state.ts";
 import { blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, vampireMayVote } from "../../engine/derived.ts";
 import { summariseMode } from "./summary.ts";
+import { slaveOfClan } from "./slaves.ts";
 
 // ---------------------------------------------------------------------------
 // Shared helpers
@@ -11341,6 +11342,64 @@ export function permanentCounterGrant(
   };
 }
 
+/**
+ * "Any Gargoyle enslaved to this vampire may move 1 blood to this card as
+ * a +1 stealth action" (Jar of Skin Eaters). The acting minion is the
+ * SLAVE, not the bearer: a vampire of the Gargoyle's master clan carries
+ * the card, a ready slave controlled by the same Methuselah burns 1 of its
+ * own blood and the card gains it as a counter. Option id
+ * `act:<Name>:<cardId>:slaveblood:<actor>`. docs/jar-of-skin-eaters-design.md §3
+ */
+export function permanentSlaveBloodGrant(
+  spec: CardSpec,
+): Pick<CardHandler, "actionOptions" | "useActionOption" | "resolveGrantedAction"> {
+  const g = spec.permanent?.slaveBloodGrant;
+  return {
+    actionOptions(entry, owner, ctx) {
+      if (!g || ctx.window !== "turn.minion" || owner.minion === null) return [];
+      const bearer = findMinion(ctx.state, owner.minion);
+      if (!bearer || bearer.kind !== "vampire") return [];
+      const controller = entry.controller ?? owner.seat;
+      if (ctx.seat !== controller) return [];
+      const out: LegalOption[] = [];
+      for (const m of getSeat(ctx.state, controller).minions) {
+        if (!canAct(m) || m.id === bearer.id) continue;
+        // "Enslaved to this vampire": the slave's master clan is the bearer's.
+        if (slaveOfClan(m.name) !== bearer.clan) continue;
+        // The blood must exist to be moved.
+        if (m.blood < g.amount) continue;
+        if ((entry.grantedActionUses ?? []).some((u) => u.minion === m.id && u.key === "slaveBlood")) continue;
+        out.push({
+          id: `act:${spec.name}:${entry.card.id}:slaveblood:${m.id}`,
+          kind: "useEntryAction",
+          label: `${m.name}: move ${g.amount} blood to ${spec.name}`,
+          source: entry.card.id,
+          minion: m.id,
+          params: {},
+        });
+      }
+      return out;
+    },
+    useActionOption(entry, _owner, choice, ops) {
+      if (!g) return;
+      ops.announceEntryAction(entry, choice.minion, {
+        effect: { key: "slaveBlood" },
+        stealth: g.stealth,
+      });
+    },
+    resolveGrantedAction(entry, af, ops) {
+      if (!g || af.grantedEffect?.key !== "slaveBlood") return;
+      // The slave can have left play or lost blood since announcement.
+      const slave = findMinion(ops.state, af.acting);
+      if (!slave) return;
+      const amount = Math.min(g.amount, slave.blood);
+      if (amount <= 0) return;
+      ops.emit({ type: "BloodBurned", minion: slave.id, amount });
+      ops.addCounters(entry.card.id, amount);
+    },
+  };
+}
+
 export function permanentBleedGrant(
   spec: CardSpec,
 ): Pick<CardHandler, "actionOptions" | "useActionOption"> {
@@ -17817,6 +17876,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
   if (spec.permanent?.counterGrant) {
     // act:<Name>:<cardId>:counter:<actor>
     providers.push({ owns: (id) => id.includes(":counter:"), ...permanentCounterGrant(spec) });
+  }
+  if (spec.permanent?.slaveBloodGrant) {
+    // act:<Name>:<cardId>:slaveblood:<actor>
+    providers.push({ owns: (id) => id.includes(":slaveblood:"), ...permanentSlaveBloodGrant(spec) });
   }
   if (spec.permanent?.searchEquipGrant) {
     // act:<Name>:<cardId>:equip:<actor>

@@ -1055,7 +1055,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1017 101017 Jackal (Retainer)
 - [ ] 3.1018 101018 Jackie Therman (Retainer)
 - [x] 3.1019 101019 Jake Washington (Master)
-- [ ] 3.1020 101020 Jar of Skin Eaters (Equipment)
+- [x] 3.1020 101020 Jar of Skin Eaters (Equipment)
 - [ ] 3.1021 101021 Jar the Soul (Action)
 - [ ] 3.1022 101022 Jericho Founding (Political Action)
 - [x] 3.1023 101023 The Jones (Combat)
