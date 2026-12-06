@@ -240,7 +240,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.202 100202 Blood Hunt (Action)
 - [x] 3.203 100203 Blood of Acid (Combat)
 - [ ] 3.204 100204 Blood of Sandman (Action)
-- [ ] 3.205 100205 Blood of the Cobra (Combat)
+- [x] 3.205 100205 Blood of the Cobra (Combat)
 - [x] 3.206 100206 Blood of the Sabbat (Action)
 - [x] 3.207 100207 Blood Puppy (Master)
 - [x] 3.208 100208 Blood Rage (Combat)

@@ -4334,6 +4334,9 @@ export interface Strike {
   };
   /** "Strike: burn one Master Discipline card" (Weakness). */
   burnDiscipline?: boolean;
+  /** Played through Blood of the Cobra [QUI]: "use that strike as if it
+   *  were ranged … this strike is not a hand strike". */
+  asRangedCopy?: boolean;
   /** "For each damage inflicted by this strike (even if prevented), burn
    *  1 counter from this card" (Weighted Walking Stick) — the card whose
    *  counters this strike spends. */
@@ -4818,6 +4821,11 @@ export interface CombatFrame {
   paidContinuePresses?: { acting: number[]; opposing: number[] };
   /** The next round is hand strikes only (Grasp of the Python). */
   handStrikesOnlyNextRound?: boolean;
+  /** Blood of the Cobra [QUI] was played: this side must now play a
+   *  non-ranged strike requiring Quietus from hand, used as if ranged.
+   *  Cleared when that strike is chosen and at the round boundary.
+   *  docs/blood-of-the-cobra-design.md */
+  strikeAsRanged?: { acting: boolean; opposing: boolean };
   /** Minions immune to aggravated damage this round. */
   aggravatedImmuneRound?: MinionId[];
   /** Fear of the Void Below: every round starts at long range. */

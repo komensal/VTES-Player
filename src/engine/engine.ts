@@ -4750,6 +4750,7 @@ export class VtesEngine implements EngineOps {
             // "…cannot be used THIS ROUND (by either combatant)"
             // (Immortal Grapple) and the aim rider that rides one strike.
             cf.handStrikesOnly = cf.handStrikesOnlyNextRound === true;
+            delete cf.strikeAsRanged;
             delete cf.handStrikesOnlyNextRound;
             cf.aimRiders = { acting: [], opposing: [] };
             cf.aimStrikeBonus = { acting: 0, opposing: 0 };
@@ -8208,7 +8209,7 @@ export class VtesEngine implements EngineOps {
         if (!strike.handBonus && strike.damage === null && !strike.handStrike && strike.source !== "weapon") return;
       }
       if (strike.burnDiscipline) {
-        if (cf.range !== "close") return;
+        if (cf.range !== "close" && !strike.ranged) return;
         this.offerStrikeCardChoice(strike, source, victim, "burnDiscipline");
         if (strike.damage === null) return;
       }
@@ -8367,7 +8368,7 @@ export class VtesEngine implements EngineOps {
         // card that existed before wave 76 is close-range here, so the
         // narrowing changes nothing for them.
         // docs/aggravated-damage-design.md §2, undodgeable-strikes §2
-        if (!strike.ranged) {
+        if (!strike.ranged && !strike.asRangedCopy) {
           if (cf.handStrikesAggravated[from]) aggravated = true;
           if (cf.handStrikesAggravatedCombat?.[from]) aggravated = true;
           if (findMinion(this.state, from === "acting" ? cf.acting : cf.opposing)
@@ -9144,9 +9145,25 @@ export class VtesEngine implements EngineOps {
     }
   }
 
-  chooseCardStrike(play: CardPlayFrame, strike: CardStrikeParams): void {
+  armStrikeAsRanged(play: CardPlayFrame): void {
+    const cf = this.requireCombat();
+    (cf.strikeAsRanged ??= { acting: false, opposing: false })[this.sideOf(cf, play.minion)] = true;
+  }
+
+  chooseCardStrike(play: CardPlayFrame, strikeIn: CardStrikeParams): void {
     const cf = this.requireCombat();
     const side = this.sideOf(cf, play.minion);
+    // Blood of the Cobra [QUI]: "use that strike as if it were ranged (if
+    // the chosen strike is a hand strike, the hand strike's damage is not
+    // ranged and this strike is not a hand strike)". A melee weapon
+    // portion likewise stays close-range only [RTR 20010710].
+    let strike = strikeIn;
+    if (cf.strikeAsRanged?.[side]) {
+      cf.strikeAsRanged[side] = false;
+      strike = { ...strikeIn, asRangedCopy: true };
+      if (strikeIn.handStrike) strike.handStrike = false;
+      else if (!strikeIn.useWeapon) strike.ranged = true;
+    }
     if (cf.step === "range") {
       (cf.rangeStrikeAim ??= { acting: false, opposing: false })[side] = true;
     }
@@ -9184,6 +9201,7 @@ export class VtesEngine implements EngineOps {
           dodge: false,
           aggravated: (ws?.aggravated ?? false) || (strike.aggravated ?? false),
           stealBlood: 0,
+          ...(strike.asRangedCopy ? { asRangedCopy: true } : {}),
           ...(strike.undodgeable ? { undodgeable: true } : {}),
           ...(strike.firstStrike ? { firstStrike: true } : {}),
           ...(strike.capDamage !== undefined ? { capDamage: strike.capDamage } : {}),
@@ -9203,6 +9221,7 @@ export class VtesEngine implements EngineOps {
       source: "card",
       name: play.card.name,
       ...(strike.handStrike ? { handStrike: true } : {}),
+      ...(strike.asRangedCopy ? { asRangedCopy: true } : {}),
       handBonus: strike.handBonus ?? 0,
       damage: strike.damage ?? null,
       ranged: strike.ranged ?? false,
@@ -15459,7 +15478,57 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /**
+   * Blood of the Cobra [QUI] — "Play a non-ranged strike that requires
+   * Quietus from your hand and use that strike as if it were ranged".
+   *
+   * Armed (the card resolved): the side may only declare such a strike
+   * card, so every built-in strike and every other strike card leaves the
+   * list. Unarmed: the [QUI] mode is offered only while a copy is on the
+   * table that the vampire can pay for on top of it, so playing it can
+   * never strand the vampire. If a copy is cancelled and none remains, the
+   * obligation lapses rather than leaving no legal strike.
+   * docs/blood-of-the-cobra-design.md
+   */
+  private cobraFilter(seat: SeatId, options: LegalOption[]): LegalOption[] {
+    const cf = this.combatFrame();
+    if (!cf || !options.some((o) => o.kind === "playCard")) {
+      if (!cf?.strikeAsRanged || !(cf.strikeAsRanged.acting || cf.strikeAsRanged.opposing)) return options;
+    }
+    if (!cf) return options;
+    const side = cf.awaiting;
+    const copyable = (o: LegalOption): boolean =>
+      o.kind === "playCard" && this.registry[o.name]?.cobraCopyable?.(o.mode) === true;
+    if (cf.strikeAsRanged?.[side]) {
+      if (!options.some(copyable)) {
+        cf.strikeAsRanged[side] = false;
+        return options;
+      }
+      return options.filter(
+        (o) =>
+          o.kind !== "chooseStrike" &&
+          (!(o.kind === "playCard" && (this.registry[o.name]?.costTypes?.(o.mode, o.params?.["variant"]) ?? []).includes("strike")) ||
+            copyable(o)),
+      );
+    }
+    return options.filter((o) => {
+      if (o.kind !== "playCard" || this.registry[o.name]?.armsStrikeAsRanged?.(o.mode) !== true) return true;
+      const m = o.minion ? findMinion(this.state, o.minion) : null;
+      if (!m) return false;
+      const own = this.registry[o.name]?.bloodCost ?? 0;
+      return options.some(
+        (c) =>
+          c.kind === "playCard" &&
+          copyable(c) &&
+          c.minion === o.minion &&
+          c.card !== o.card &&
+          m.blood >= own + (this.registry[c.name]?.bloodCost ?? 0),
+      );
+    });
+  }
+
   private dp(seat: SeatId, window: WindowId, options: LegalOption[]): DecisionPoint {
+    if (window === "combat.chooseStrike") options = this.cobraFilter(seat, options);
     return { seq: this.state.decisionSeq, seat, window, options };
   }
 

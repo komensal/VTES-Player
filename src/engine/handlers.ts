@@ -107,6 +107,9 @@ export interface EngineOps {
   chooseCardStrike(play: CardPlayFrame, strike: CardStrikeParams): void;
   /** Gemini's Mirror superior. */
   startCoinMirror(play: CardPlayFrame): void;
+  /** Blood of the Cobra [QUI]: the next strike this side declares must be
+   *  a non-ranged Quietus strike card, used as if ranged. */
+  armStrikeAsRanged(play: CardPlayFrame): void;
   /** Olid Loa. */
   silenceFoeRetainers(play: CardPlayFrame): void;
   /** Revelation of Wrath: the damage the foe inflicted on this minion. */
@@ -1433,6 +1436,8 @@ export interface CardStrikeParams {
   /** Fixed damage (a card weapon-like strike, Body Flare). */
   damage?: number;
   ranged?: boolean;
+  /** Set by the engine when Blood of the Cobra [QUI] converted the strike. */
+  asRangedCopy?: boolean;
   aggravated?: boolean;
   /** If the opposing vampire would go to torpor, burn them instead. */
   burnInsteadOfTorpor?: boolean;
@@ -1680,6 +1685,11 @@ export interface CardHandler {
   ammoLoad?(mode: DisciplineLevel | null): AmmoLoad | undefined;
   /** "A vampire can play only one X each round/combat" (p. 32). */
   combatLimit?: "round" | "combat";
+  /** This mode is a non-ranged strike requiring Quietus — what Blood of
+   *  the Cobra [QUI] may play from hand. */
+  cobraCopyable?(mode: DisciplineLevel | null): boolean;
+  /** This mode is Blood of the Cobra's [QUI] "play a strike as ranged". */
+  armsStrikeAsRanged?(mode: DisciplineLevel | null): boolean;
   /** The same limit scoped to ONE MODE ("only one at superior each
    *  combat", Terror Frenzy), so the card's other mode stays free. */
   modeCombatLimit?(mode: DisciplineLevel | null, variant?: string): "round" | "combat" | undefined;

@@ -4040,6 +4040,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "strikeAttachSelfWeapon":
       case "strikeIncapacitate":
       case "strikeHandDodge":
+      case "chooseStrikeAsRanged":
       case "strikeSunSweep":
       case "krakenKiss":
       case "aimRetainer":
@@ -4275,6 +4276,18 @@ function modeProvidesManeuverOrPress(mode: CardMode): boolean {
     const r = (e as { riders?: { maneuver?: number; press?: number } }).riders;
     return !!(r?.maneuver || r?.press);
   });
+}
+
+/** A strike that is NOT ranged: a hand strike or a fixed-damage strike
+ *  printed without the R, or a close-range-only effect strike (Weakness). */
+function isNonRangedStrikeMode(mode: CardMode): boolean {
+  return mode.effects.some(
+    (e) =>
+      (e.kind === "strikeHandBonus" && !e.ranged) ||
+      (e.kind === "strikeDamage" && !e.ranged) ||
+      e.kind === "strikeBurnDiscipline" ||
+      (e.kind === "strikeAttachToVictim" && e.handStrike === true),
+  );
 }
 
 function isStrikeMode(mode: CardMode): boolean {
@@ -5653,6 +5666,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
       const mode = modeOf(spec, play.mode, play.params["variant"]);
       for (const e of mode.effects) {
         switch (e.kind) {
+          case "chooseStrikeAsRanged":
+            ops.armStrikeAsRanged(play);
+            break;
           case "initialStrikeStrength":
             ops.addInitialStrikeStrength(play, e.amount);
             break;
@@ -6860,6 +6876,15 @@ function compileCombatCard(spec: CardSpec): CardHandler {
     };
   }
   if (spec.combatLimit) handler.combatLimit = spec.combatLimit;
+  // Blood of the Cobra [QUI]: "Play a non-ranged strike that requires
+  // Quietus" — which of THIS card's modes qualify, and which mode arms the
+  // copy. docs/blood-of-the-cobra-design.md
+  handler.cobraCopyable = (mode) => {
+    const m = spec.modes.find((x) => x.level === mode);
+    return m !== undefined && m.discipline === "qui" && isNonRangedStrikeMode(m);
+  };
+  handler.armsStrikeAsRanged = (mode) =>
+    spec.modes.some((x) => x.level === mode && x.effects.some((e) => e.kind === "chooseStrikeAsRanged"));
   if (spec.bloodCostPerPlayedThisCombat) handler.costsPerCombatCopy = true;
   // A combat card that BECOMES a weapon (Zip Gun, Molotov Cocktail) gets
   // the same ability block an equipment card does. Until wave 55 this

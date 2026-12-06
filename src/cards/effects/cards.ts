@@ -21224,7 +21224,12 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }, { kind: "chooseStrikeAsRanged" }] }
+      // "[qui] Strike: 1R damage."
+      { level: "basic", discipline: "qui", effects: [{ kind: "strikeDamage", amount: 1, ranged: true, aggravated: false }] },
+      // "[QUI] Strike: ranged. Play a non-ranged strike that requires
+      // Quietus from your hand and use it as if it were ranged" —
+      // docs/blood-of-the-cobra-design.md.
+      { level: "superior", discipline: "qui", effects: [{ kind: "chooseStrikeAsRanged" }] },
     ],
   },
   {

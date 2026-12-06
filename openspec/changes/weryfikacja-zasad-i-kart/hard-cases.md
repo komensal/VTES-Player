@@ -72,10 +72,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.205 100205 | Blood of the Cobra — spec is a stub, rebuild
-Question: Printed: "[qui] Strike: 1R damage. [QUI] Strike: ranged. Play a non-ranged strike that requires Quietus [qui] from your hand and use that strike as if it were ranged (if the chosen strike is a hand strike, the hand strike's damage is not ranged and this strike is not a hand strike)." Spec has only `maneuver` + `chooseStrikeAsRanged` (empty case in compile.ts ~9433); basic 1R strike absent, superior's second-card clause absent. Ruling RTR 20010710.
-Decision: do it — no owner decision needed (needs a play-a-strike-from-hand-as-ranged mechanic + tests)
-
 ### 3.138 / 3.153 / 3.189 / 3.190 | Basilisk's Touch, Bestial Vengeance, Bliss, Blissful Agony — ticked with known gaps, re-opened
 Question: batch-log says these were ticked although: Basilisk's Touch — "weapon-strike negative not asserted" (v0.13.47); Bestial Vengeance — "long-range and burned-by-strike cases not asserted" (v0.13.48, LSJ 20090610 says it works at long range); Bliss / Blissful Agony — "both-play-it ordering approximated (acting first)" (v0.13.50). Add the missing positive+negative assertions; for the ordering, ask `rules-judge` once (impulse order when both combatants play it) and implement the verdict — if it cannot settle it, move only that part to "Waiting for a decision" with the card's sentence.
 Checked: owner re-opened them (2026-12-06), tasks.md lines un-ticked.
@@ -87,6 +83,9 @@ Checked: batch-log lines v0.13.41, .42, .46, .49.
 Decision: do it — no owner decision needed (unfinished verification, filed so later batches stop re-examining them)
 
 ## Resolved
+
+### 3.205 100205 | Blood of the Cobra (v0.13.55)
+Resolved: rebuilt; [qui] 1R strike, [QUI] arms `strikeAsRanged`, the next strike must be a non-ranged Quietus strike card (Dagon's Call, Scorpion's Touch, Vascular Explosion, Weakness) converted to ranged / non-hand (hand and melee-weapon portion stay close-only, RTR 20010710). docs/blood-of-the-cobra-design.md; wave-160.
 
 ### 3.203 100203 | Blood of Acid (v0.13.54)
 Resolved: rebuilt; reflectDamage{aggravated} armed per round (CombatFrame.acid), fired in resolveCombatDamage as a queued environmental packet after the strikes; close-range + before-strikes gates, combatLimit round. docs/blood-of-acid-design.md; wave-159.
