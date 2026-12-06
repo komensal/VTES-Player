@@ -72,10 +72,10 @@ Decision: —
 
 ## Decided — do next
 
-### 3.5 / 3.29 / 3.40 / 3.180 / 3.183 | Abandoning the Flesh, Aid from Bats, Alpha Glint, Blessed Blade, Blessing of Durga Syn — left unticked by combat batches B–F
-Question: batches v0.13.41–v0.13.49 skipped these without filing them: Abandoning the Flesh — torpor clause / Soul Gem / per-seat untested; Aid from Bats — Hidden Lurker ruling (TOM 19960521) unexercised; Alpha Glint — end-of-combat ruling RTR 20001020 not asserted, and "is a superior a strike?"; Blessed Blade — superior not asserted; Blessing of Durga Syn — cost unchecked. Finish each (assertions, fix if wrong). A genuinely ambiguous ruling → `rules-judge` once, then "Waiting for a decision" for that card only.
-Checked: batch-log lines v0.13.41, .42, .46, .49.
-Decision: do it — no owner decision needed (unfinished verification, filed so later batches stop re-examining them)
+### 3.5 / 3.29 / 3.40 / 3.180 — still unticked after v0.13.58 (3.183 Blessing of Durga Syn ticked)
+Question: remaining gaps, each a missing assertion (fix the card if the assertion fails): Abandoning the Flesh (3.5) — Soul Gem of Etrius NOT triggered [LSJ 20021010] and the vampire-in-torpor use; Aid from Bats (3.29) — superior optional press usable only in the current round [TOM 19960521]; Alpha Glint (3.40) — cards played at end of combat still playable after "combat ends" (Taste of Vitae, Disarm) [RTR 20001020]; Blessed Blade (3.180) — Blade of Bellona ruling (weapon maneuver then Blessed Blade strikes with that weapon, ANK 20180704) and cancel-grapple rulings (cost still paid, limited effect not triggered). A genuinely ambiguous ruling → `rules-judge` once, then "Waiting for a decision" for that card only.
+Checked: v0.13.58 verified the rest (Blessed Blade superior +3, Durga Syn cost 2 + no-equipment negative; wave 163 in equipment-stripping.test.ts).
+Decision: do it — no owner decision needed (unfinished verification; each needs a multi-card fixture)
 
 ## Resolved
 

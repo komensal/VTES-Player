@@ -448,3 +448,37 @@ describe("Blessing of Durga Syn (100183)", () => {
     expect(ids.some((x) => x.startsWith("play:Blessing of Durga Syn"))).toBe(false);
   });
 });
+
+describe("Blessed Blade / Blessing of Durga Syn — verify wave 163", () => {
+  it("Blessed Blade superior strikes with the weapon at +3 damage", () => {
+    const a = inCombat("Blessed Blade", { val: "superior" });
+    const v1 = a.state.seats[0]!.minions.find((m) => m.id === "V1")!;
+    v1.attached.push({
+      card: { id: "own-melee", name: "Bowl of Convergence" },
+      locked: false,
+      usedThisPhase: false,
+      statics: {},
+      tags: ["equipment", "weapon", "melee"],
+    });
+    const id = atStrike(a.engine).find((x) => x.startsWith("play:Blessed Blade:superior"));
+    expect(id).toBeDefined();
+    a.engine.choose(id!);
+    settle(a.engine);
+    const cf = a.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat frame");
+    expect(cf.strikes.acting?.handBonus).toBe(3);
+    expect(cf.strikes.acting?.handBonus).not.toBe(2);
+  });
+
+  it("Blessing of Durga Syn costs 2 blood (basic), none for a vampire without the discipline", () => {
+    const a = inCombat("Blessing of Durga Syn", { chi: "basic" });
+    const before = a.v1.blood;
+    const id = atStrike(a.engine).find((x) => x.startsWith("play:Blessing of Durga Syn:basic"));
+    expect(id).toBeDefined();
+    a.engine.choose(id!);
+    settle(a.engine);
+    expect(a.v1.blood).toBe(before - 2);
+    const none = inCombat("Blessing of Durga Syn", {});
+    expect(atStrike(none.engine).some((x) => x.startsWith("play:Blessing of Durga Syn"))).toBe(false);
+  });
+});

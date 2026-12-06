@@ -218,7 +218,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.180 100180 Blessed Blade (Combat)
 - [x] 3.181 100181 Blessed Resilience (Master)
 - [ ] 3.182 100182 Blessing of Chaos (Action)
-- [ ] 3.183 100183 Blessing of Durga Syn (Combat)
+- [x] 3.183 100183 Blessing of Durga Syn (Combat)
 - [x] 3.184 100184 Blessing of the Beast (Master)
 - [ ] 3.185 100185 Blessing of the Name (Action)
 - [x] 3.186 100186 Blessings of the Loa (Master)
