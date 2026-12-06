@@ -72,12 +72,15 @@ Decision: —
 
 ## Decided — do next
 
-### [REFLEX] frenzy cancel missing on two cards (found v0.13.60)
-Question: Predator's Transformation (36300) and Taking the Skin: Minion (37032) both print "[abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played" but their specs have only the stealth/bleed modifier mode — the reflex clause is not implemented. Add it (same shape as Predator's Mastery: cancelCombatCard keywords frenzy, playedOnSelf, costIsStillPaid) for these action modifiers, with a positive and negative test each. Check the other [REFLEX] abo cards for the same gap.
-Checked: found during the v0.13.60 cost sweep (card text vs. spec).
-Decision: do it — no owner decision needed (missing printed clause)
+### 3.1479 / 3.1928 | Predator's Transformation superior + Taking the Skin: Minion skin (found v0.13.61)
+Question: Both cards are only partly built (the [REFLEX] frenzy cancel landed in v0.13.61, wave-166). Missing: (1) Predator's Transformation superior "[ABO] [ACTION MODIFIER][COMBAT] Only usable when this vampire burns a minion controlled by your prey, either in combat or as a Ⓓ action. Your prey burns two pool. A vampire may play only one Predator's Transformation at superior each action." (2) Taking the Skin: Minion "Skin. Play when this vampire burns a minion. Put this card on this vampire and unlock him or her. This vampire may bleed an additional time this turn and gets +1 bleed and +1 stealth when bleeding. Burn this card during your discard phase. A minion can have only one skin." The spec still has only the old stealth/bleed modifier. The engine has no "this vampire burned a minion" trigger (ruling items 7164/7214/7338/7341/7794: Blood Brother Ambush and Conscripted Statue do NOT count as burning; Brick Laying / Consignment to Duat / Jar the Soul count as a Ⓓ action burning an ally). Build the burn-a-minion trigger (combat burn + directed-action burn, with those exclusions), then both clauses, with positive and negative tests; tick 3.1479, 3.1928, 8100-8102 and the 7164/7214/7338/7341/7794 items as they are exercised.
+Checked: spec text vs card text (cards.ts); no "burns a minion" hook in spec.ts / engine; Taking the Skin: Vulture already has attachSkin (reuse for the skin).
+Decision: do it — no owner decision needed (missing printed clauses; big: a new burn-a-minion trigger)
 
 ## Resolved
+
+### [REFLEX] frenzy cancel on Predator's Transformation / Taking the Skin: Minion (v0.13.61)
+Resolved: both cards moved to modifierOrCombat and got the [abo] [REFLEX] frenzy cancel (cost still paid); wave-166 tests (positive, negative without Abomination).
 
 ### 3.5 / 3.29 / 3.40 / 3.180 (v0.13.59)
 Resolved: wave 164 — Abandoning the Flesh (Soul Gem not triggered, torpor use), Aid from Bats (press not carried to round 2), Alpha Glint (Taste of Vitae playable after combat ends), Blessed Blade (engine: card strike with the weapon committed by its maneuver, ANK 20180704; reflex cancel keeps the grapple's cost). docs/committed-weapon-card-strike-design.md.

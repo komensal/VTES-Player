@@ -36298,11 +36298,12 @@ export const cardSpecs: CardSpec[] = [
     // Predator's Transformation [101479] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101479,
     name: "Predator's Transformation",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "abo", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
@@ -37030,11 +37031,12 @@ export const cardSpecs: CardSpec[] = [
     // Taking the Skin: Minion [101928] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 101928,
     name: "Taking the Skin: Minion",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "abo", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {
