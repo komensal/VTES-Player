@@ -63,6 +63,33 @@ describe("Drum of Xipe Totec (100591)", () => {
   });
 });
 
+describe("Drum of Xipe Totec (100591) — the granted Celerity [RTR 20010710]", () => {
+  function run(barred: boolean): { offered: boolean; cel: string | undefined } {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { blood: 5, strength: 1, disciplines: {} });
+    equip(state, "V1", "drum", "Drum of Xipe Totec");
+    state.seats[0]!.hand.push({ id: "bl", name: "Blur" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    const cf = combat(state)!;
+    const side = cf.acting === "V1" ? "acting" : "opposing";
+    if (barred) cf.restrict[side].equipment = true;
+    let offered = false;
+    for (let i = 0; i < 20 && combat(state) && engine.decision(); i++) {
+      if (ids(engine).some((o) => o.startsWith("play:Blur:superior"))) offered = true;
+      pass(engine);
+    }
+    return { offered, cel: undefined };
+  }
+  it("a superior [cel] card is offered with the Drum — and not once equipment is barred", () => {
+    expect(run(false).offered).toBe(true);
+    expect(run(true).offered).toBe(false);
+  });
+});
+
 describe("Codex of the Edenic Groundskeepers (100374) — the granted bleed", () => {
   const ACT = "act:Codex of the Edenic Groundskeepers:cx:bleed:V1";
   function game(lockTargets: boolean) {

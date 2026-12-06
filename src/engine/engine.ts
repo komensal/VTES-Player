@@ -2074,8 +2074,33 @@ export class VtesEngine implements EngineOps {
 
   // -- settle: transitions that need no decision ----------------------------
 
+  /** Mirror "barred from equipment" onto the combatants so `disciplinesOf`
+   *  (which sees no combat) can honour it. Writes only on change. */
+  private syncEquipmentBars(): void {
+    const cf = this.state.frames.find((f) => f.kind === "combat");
+    const want = new Map<MinionId, string[]>();
+    if (cf?.kind === "combat") {
+      for (const side of ["acting", "opposing"] as const) {
+        if (!equipmentBarred(cf, side)) continue;
+        const m = findMinion(this.state, cf[side]);
+        if (!m) continue;
+        const ids = m.attached.filter((p) => this.registry[p.card.name]?.isEquipment === true).map((p) => p.card.id);
+        if (ids.length > 0) want.set(m.id, ids);
+      }
+    }
+    for (const s of this.state.seats) {
+      for (const m of s.minions) {
+        const w = want.get(m.id);
+        const have = m.barredEquipment;
+        if (!w && have) delete m.barredEquipment;
+        else if (w && (!have || have.join() !== w.join())) m.barredEquipment = w;
+      }
+    }
+  }
+
   private settle(): void {
     for (;;) {
+      this.syncEquipmentBars();
       const top = this.top();
       if (!top) return;
       if (this.settleAnathema()) continue;

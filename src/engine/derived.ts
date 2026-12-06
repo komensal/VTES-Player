@@ -205,7 +205,10 @@ function underTreaty(m: MinionState, d: Record<string, DisciplineLevel>): Record
 }
 
 function ownDisciplines(m: MinionState): Record<string, DisciplineLevel> {
-  const boosts = m.attached.flatMap((p) =>
+  // Equipment the minion may not use right now gives nothing [RTR 20010710].
+  const barred = m.barredEquipment;
+  const attached = barred ? m.attached.filter((p) => !barred.includes(p.card.id)) : m.attached;
+  const boosts = attached.flatMap((p) =>
     p.statics.disciplineBoost && (p.statics.boostOnlyClan === undefined || p.statics.boostOnlyClan === m.clan)
       ? [p.statics.disciplineBoost] : [],
   );
@@ -214,17 +217,17 @@ function ownDisciplines(m: MinionState): Record<string, DisciplineLevel> {
   // (docs/burn-the-equipment-design.md §3).
   if (m.disciplineBoostUntilUnlock) boosts.push(m.disciplineBoostUntilUnlock);
   if (m.disciplineBoostUntilMaster) boosts.push(m.disciplineBoostUntilMaster.discipline);
-  for (const p of m.attached) boosts.push(...(p.statics.disciplineBoosts ?? []));
-  for (const p of m.attached) {
+  for (const p of attached) boosts.push(...(p.statics.disciplineBoosts ?? []));
+  for (const p of attached) {
     if (p.statics.counterDisciplines) boosts.push(...p.statics.counterDisciplines.slice(0, p.counters ?? 0));
   }
   // "…HAS superior Celerity [CEL]" — a grant at a level, not a step up
   // (docs/discipline-granting-equipment-design.md §1).
-  const grants = m.attached.flatMap((p) => [
+  const grants = attached.flatMap((p) => [
     ...(p.statics.disciplineGrant ? [p.statics.disciplineGrant] : []),
     ...(p.statics.disciplineGrants ?? []),
   ]);
-  const raises = m.attached.flatMap((p) => (p.statics.disciplineRaise ? [p.statics.disciplineRaise] : []));
+  const raises = attached.flatMap((p) => (p.statics.disciplineRaise ? [p.statics.disciplineRaise] : []));
   if (boosts.length === 0 && grants.length === 0 && raises.length === 0) return m.disciplines;
   const out: Record<string, DisciplineLevel> = { ...m.disciplines };
   for (const d of boosts) {

@@ -590,6 +590,12 @@ export interface MinionState {
    *  where it behaves exactly like `PermanentStatics.disciplineBoost`.
    *  docs/burn-the-equipment-design.md §3 */
   disciplineBoostUntilUnlock?: string;
+  /** Ids of attached EQUIPMENT entries this minion may not use right now
+   *  (its combat side is barred from equipment — Drawing Out the Beast).
+   *  DERIVED from the combat frame by `syncEquipmentBars` on every settle;
+   *  `ownDisciplines` skips their boosts and grants [RTR 20010710].
+   *  docs/equipment-barred-disciplines-design.md */
+  barredEquipment?: string[];
   /** +1 level of a Discipline until that Methuselah's next master phase
    *  (Camarilla Vitae Slave) — on the vampire, so it outlasts the card. */
   disciplineBoostUntilMaster?: { seat: SeatId; discipline: string };

@@ -100,7 +100,8 @@ Put new tests in a new file `tests/cards/library-verify-wave-<N>.test.ts`
    this batch, revert only your batch's broken part (with the file-edit
    tools, not `git stash`/`git reset`), put those items in
    `hard-cases.md`, and re-run until green. Never commit a red tree.
-4. Append ONE line to `CH/batch-log.md`:
+4. Append ONE line to `CH/batch-log.md` — take the time from
+   `date +"%Y-%m-%d %H:%M"`, never write it from memory:
    `YYYY-MM-DD HH:MM | vX.Y.ZZ | section | items ticked | fixes | hard-cases added`
 5. `git add -A` (the lock is gitignored) and commit:
    `verify: <mechanic> — <n> items (vX.Y.ZZ)`. **Never push.**

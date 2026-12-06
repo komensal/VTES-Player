@@ -626,7 +626,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.588 100588 Dreams of the Sphinx (Master)
 - [ ] 3.589 100589 Drink the Blood of Ahriman (Action)
 - [x] 3.590 100590 Drop Point Network (Master)
-- [ ] 3.591 100591 Drum of Xipe Totec (Equipment)
+- [x] 3.591 100591 Drum of Xipe Totec (Equipment)
 - [ ] 3.592 100592 Dual Form (Action)
 - [x] 3.593 100593 Duma Rafiki (Retainer)
 - [ ] 3.594 100594 Dummy Corporation (Master)

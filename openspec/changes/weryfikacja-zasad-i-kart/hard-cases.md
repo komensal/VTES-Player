@@ -67,18 +67,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.591 100591 | Drum of Xipe Totec — granted Celerity still usable while equipment is barred
-Question: "The minion cannot use the discipline nor the maneuver provided if some
-effect prevents him to use the equipment (eg. Drawing Out the Beast)" [RTR 20010710].
-The MANEUVER half is FIXED in v0.13.33 (CombatFrame.equipmentManeuvers, wave-140).
-The DISCIPLINE half is not: with cf.restrict[side].equipment set, a superior [cel]
-card (Blur) is still offered to the bearer, because disciplinesOf() reads the
-equipment grant with no combat context. Same likely for every disciplineGrant
-equipment (Changeling Skin Mask, Book of Going Forth...). Needs a combat-aware
-discipline read. Not ticked.
-Checked: (batch v0.13.33)
-Decision: do it — no owner decision needed (only big: a combat-aware disciplinesOf touching every discipline reader).
-
 ## Resolved
 
 ### 3.175 100175 | Blade of Bellona — the basic "equip from another minion" action
@@ -141,4 +129,17 @@ one-vehicle exclusivity is tested (vehicles-and-havens.test.ts).
 Checked: (batch v0.13.29 card-checker report)
 Decision: do it — no owner decision needed (only big: store + equip-from-store fixture).
 Resolved: v0.13.32 — tests only (library-verify-wave-139.test.ts); handler was right.
+
+### 3.591 100591 | Drum of Xipe Totec — granted Celerity still usable while equipment is barred
+Question: "The minion cannot use the discipline nor the maneuver provided if some
+effect prevents him to use the equipment (eg. Drawing Out the Beast)" [RTR 20010710].
+The MANEUVER half is FIXED in v0.13.33 (CombatFrame.equipmentManeuvers, wave-140).
+The DISCIPLINE half is not: with cf.restrict[side].equipment set, a superior [cel]
+card (Blur) is still offered to the bearer, because disciplinesOf() reads the
+equipment grant with no combat context. Same likely for every disciplineGrant
+equipment (Changeling Skin Mask, Book of Going Forth...). Needs a combat-aware
+discipline read. Not ticked.
+Checked: (batch v0.13.33)
+Decision: do it — no owner decision needed (only big: a combat-aware disciplinesOf touching every discipline reader).
+Resolved: v0.13.34 — MinionState.barredEquipment mirrored from the combat each settle (docs/equipment-barred-disciplines-design.md); Drum ticked.
 
