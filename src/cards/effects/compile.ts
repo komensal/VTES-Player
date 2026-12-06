@@ -11970,6 +11970,11 @@ function compileEquipment(spec: CardSpec): CardHandler {
     poolCost: spec.poolCost ?? 0,
     isActionCard: true,
     isEquipment: true,
+    equipExclusive: {
+      ...(spec.permanent?.exclusiveKey ? { key: spec.permanent.exclusiveKey } : {}),
+      ...(spec.permanent?.alsoExclusive ? { also: spec.permanent.alsoExclusive } : {}),
+      ...((spec.permanent?.tags ?? []).includes("vehicle") ? { vehicle: true } : {}),
+    },
     permanentStatics: spec.permanent?.statics ?? {},
     ...(spec.modes.some((m) => m.statics) ? {
       permanentEntry(mode: DisciplineLevel | null) {

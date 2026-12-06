@@ -46,22 +46,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.175 100175 | Blade of Bellona — the basic "equip from another minion" action
-Question: The engine has no basic "equip from another minion you control"
-action (rulebook, Equip: "Effect when equipping from another minion you
-control: Equip with an equipment card currently possessed by one of your
-other minions…"); it only has `equipFromHand`. So ANK 20180719-3 ("once in
-play, can be equipped from the minion it is on by another minion that does
-not meet the requirements") cannot be exercised.
-Checked: everything else on Blade of Bellona is tested in
-`library-verify-wave-126.test.ts`.
-Decision: build (owner, 2026-12-06). This is a BASIC RULE, not a card: read
-the Equip section of `docs/rules-reference/rulebook-fifth-edition.md` and
-its rulings, write `docs/equip-from-minion-design.md`, then add the action
-to the legal-move generator for every equipment card, with scenario tests
-(positive and negative: cost, who can equip, ready/locked, stealth,
-requirements per ANK 20180719-3). Then finish Blade of Bellona's ruling.
-
 ### 3.1816 101816 | Sniper Rifle — seven untested rulings
 Question: Seven rulings untested (RTR 20020501 not committed when another
 effect sets range; LSJ 20010814 Psyche! new combat cannot use Rifle to set
@@ -111,4 +95,20 @@ Decision: do it — no owner decision needed (only big: a multi-strike scenario)
 
 ## Resolved
 
-(none)
+### 3.175 100175 | Blade of Bellona — the basic "equip from another minion" action
+Question: The engine has no basic "equip from another minion you control"
+action (rulebook, Equip: "Effect when equipping from another minion you
+control: Equip with an equipment card currently possessed by one of your
+other minions…"); it only has `equipFromHand`. So ANK 20180719-3 ("once in
+play, can be equipped from the minion it is on by another minion that does
+not meet the requirements") cannot be exercised.
+Checked: everything else on Blade of Bellona is tested in
+`library-verify-wave-126.test.ts`.
+Decision: build (owner, 2026-12-06). This is a BASIC RULE, not a card: read
+the Equip section of `docs/rules-reference/rulebook-fifth-edition.md` and
+its rulings, write `docs/equip-from-minion-design.md`, then add the action
+to the legal-move generator for every equipment card, with scenario tests
+(positive and negative: cost, who can equip, ready/locked, stealth,
+requirements per ANK 20180719-3). Then finish Blade of Bellona's ruling.
+Resolved: v0.13.23 — `docs/equip-from-minion-design.md`, `tests/cards/equip-from-minion.test.ts`.
+

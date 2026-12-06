@@ -148,6 +148,9 @@ export type LegalOption =
       /** Rescue only: blood paid by the acting vampire (0/1/2), the rest
        *  by the rescued vampire (p. 23 split cost). */
       rescueActorPortion?: number;
+      /** The basic equip-from-another-minion action: the equipment cards
+       *  announced with it (`action` is "cardEffect"). */
+      equipCards?: CardInstanceId[];
     }
   | { id: string; kind: "endMinionPhase"; label: string }
   /** "Announce your intent to withdraw during your unlock phase" (p. 38) —

@@ -210,7 +210,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.172 100172 The Black Throne (Master)
 - [x] 3.173 100173 Blackmail (Action)
 - [ ] 3.174 100174 Blade Clot (Action Modifier/Combat)
-- [ ] 3.175 100175 Blade of Bellona (Equipment)
+- [x] 3.175 100175 Blade of Bellona (Equipment)
 - [x] 3.176 100176 Blade of Enoch (Equipment)
 - [x] 3.177 100177 Blanket of Night (Action Modifier)
 - [ ] 3.178 100178 Bleeding the Vine (Master)

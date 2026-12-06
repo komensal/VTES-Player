@@ -1286,6 +1286,9 @@ export class HeuristicAgent implements Agent {
         return reward - burnChance * burnCost;
       }
       case "cardEffect":
+        // Shuffling equipment between its own minions: legal, never a plan
+        // (docs/equip-from-minion-design.md §5). Scored below passing.
+        if (o.equipCards) return w.pass - 0.2;
         return w.playCard;
     }
     // A bleed aimed somewhere other than the prey (the option list can

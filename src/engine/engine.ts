@@ -14539,6 +14539,8 @@ export class VtesEngine implements EngineOps {
         for (const p of [...(rescuer?.attached ?? [])]) {
           this.registry[p.card.name]?.onBearerRescued?.(p, { seat: af.actingSeat, minion: af.acting }, this);
         }
+      } else if (af.equipMove) {
+        this.resolveEquipFromMinion(af);
       } else if (af.actionKind === "diablerize" && af.targetMinion) {
         // Cost none (p. 24). The diablerie resolution + blood hunt run
         // after the action frame pops (below), so the referendum sits
@@ -15821,6 +15823,9 @@ export class VtesEngine implements EngineOps {
         });
       }
     }
+    // The basic equip action's second form: take equipment off another of
+    // your minions (rulebook, Equip). docs/equip-from-minion-design.md
+    for (const m of actors) options.push(...this.equipFromMinionOptions(m));
     // Action cards: their handlers enumerate legal announcements here. A
     // hunt action card is a hunt, so Restricted Vitae bars it like the
     // basic one (docs/hunt-success-design.md §5).
@@ -16776,6 +16781,7 @@ export class VtesEngine implements EngineOps {
         this.announceAction(top as TurnFrame, option.minion, option.action, {
           targetMinion: option.targetMinion,
           rescueActorPortion: option.rescueActorPortion,
+          equipCards: option.equipCards,
         });
         return;
       case "endMinionPhase": {
@@ -18441,11 +18447,109 @@ export class VtesEngine implements EngineOps {
     if (toll > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: toll });
   }
 
+  /**
+   * Whether `entry` (on `source`) may be taken by `actor` as the basic
+   * "equip from another minion you control" action. Same gates as equipping
+   * from the hand where they exist for a card already in play: the actor
+   * can hold equipment at all, and its one-per-minion classes (vehicle,
+   * Kevlar Vest, Living Manse…) are not already taken. Requirements are
+   * deliberately NOT asked [ANK 20180719-3]. docs/equip-from-minion-design.md
+   */
+  private equipTakeLegal(actor: MinionState, source: MinionState, entry: PermanentInPlay): boolean {
+    if (source.id === actor.id || entry.card.id === source.id) return false;
+    const h = this.registry[entry.card.name];
+    if (!h?.isEquipment || !entry.tags.includes("equipment") || entry.tags.includes("notEquipment")) return false;
+    // "your other minions" — and the equipment must be yours to move.
+    if (source.controller !== actor.controller || (entry.controller ?? source.controller) !== actor.controller) return false;
+    // "While the bearer is ready, this equipment cannot be moved" (Eye of Hazimel).
+    if (!source.locked && entry.statics.untouchableWhileBearerReady === true) return false;
+    if (cannotBeEquipped(actor, "equipment")) return false;
+    return !this.equipClash(h, actor.attached.map((p) => p.tags));
+  }
+
+  /** Does equipment `h` already meet one of its one-per-minion classes
+   *  among `held` (tag lists of what the bearer carries)? */
+  private equipClash(h: CardHandler, held: string[][]): boolean {
+    const ex = h.equipExclusive;
+    if (!ex) return false;
+    return held.some((tags) =>
+      (ex.key !== undefined && tags.includes(ex.key)) ||
+      (ex.also !== undefined && tags.includes(ex.also)) ||
+      (ex.vehicle === true && tags.includes("vehicle")));
+  }
+
+  /** The announceable equip-from-minion options of `m`: every non-empty
+   *  set of compatible equipment cards from the controller's other minions
+   *  (the cards "must be announced as the action is announced"). */
+  private equipFromMinionOptions(m: MinionState): LegalOption[] {
+    if (cannotBeEquipped(m, "equipment")) return [];
+    const cands: Array<{ entry: PermanentInPlay; source: MinionState }> = [];
+    for (const source of getSeat(this.state, m.controller).minions) {
+      for (const entry of source.attached) {
+        if (this.equipTakeLegal(m, source, entry)) cands.push({ entry, source });
+      }
+    }
+    if (cands.length === 0) return [];
+    const compatible = (set: typeof cands): boolean =>
+      set.every((a, i) => set.every((b, j) => {
+        if (i === j) return true;
+        const h = this.registry[a.entry.card.name]!;
+        return !this.equipClash(h, [b.entry.tags]);
+      }));
+    const sets: Array<typeof cands> = [];
+    if (cands.length <= 6) {
+      for (let mask = 1; mask < (1 << cands.length); mask++) {
+        const set = cands.filter((_, i) => (mask & (1 << i)) !== 0);
+        if (compatible(set)) sets.push(set);
+      }
+    } else {
+      // Past six cards the full power set is a wall of options: every
+      // single card, every pair, each source minion's whole set, and all.
+      for (let i = 0; i < cands.length; i++) {
+        sets.push([cands[i]!]);
+        for (let j = i + 1; j < cands.length; j++) {
+          const pair = [cands[i]!, cands[j]!];
+          if (compatible(pair)) sets.push(pair);
+        }
+      }
+      for (const src of new Set(cands.map((c) => c.source.id))) {
+        const whole = cands.filter((c) => c.source.id === src);
+        if (whole.length > 2 && compatible(whole)) sets.push(whole);
+      }
+      if (cands.length > 2 && compatible(cands)) sets.push(cands);
+    }
+    return sets.map((set) => {
+      const ids = set.map((c) => c.entry.card.id);
+      return {
+        id: `equipfrom:${m.id}:${ids.join(",")}`,
+        kind: "takeAction" as const,
+        label: `${m.name}: equip with ${set.map((c) => `${c.entry.card.name} (from ${c.source.name})`).join(", ")}`,
+        minion: m.id,
+        action: "cardEffect" as const,
+        equipCards: ids,
+      };
+    });
+  }
+
+  /** Success of the equip-from-minion action: each announced card that is
+   *  still where it was, still legal for the actor, moves to it. A card
+   *  that fell out of play or changed hands meanwhile simply stays. */
+  private resolveEquipFromMinion(af: ActionFrame): void {
+    const actor = findMinion(this.state, af.acting);
+    if (!actor) return;
+    for (const id of af.equipMove ?? []) {
+      const source = this.state.seats.flatMap((s) => s.minions).find((x) => x.attached.some((p) => p.card.id === id));
+      const entry = source?.attached.find((p) => p.card.id === id);
+      if (!source || !entry || !this.equipTakeLegal(actor, source, entry)) continue;
+      this.emit({ type: "EquipmentMoved", cardId: id, from: source.id, to: actor.id });
+    }
+  }
+
   private announceAction(
     tf: TurnFrame,
     minionId: string,
     kind: ActionKind,
-    opts: { targetMinion?: MinionId | undefined; rescueActorPortion?: number | undefined } = {},
+    opts: { targetMinion?: MinionId | undefined; rescueActorPortion?: number | undefined; equipCards?: CardInstanceId[] | undefined } = {},
   ): void {
     const m = getMinion(this.state, minionId);
     const actionId = this.freshId("action-");
@@ -18482,6 +18586,9 @@ export class VtesEngine implements EngineOps {
       m.huntedThisPhase = true;
       m.mustHuntThisTurn = false;
       (m.cannotRepeat ??= []).push("stealHunt");
+    } else if (opts.equipCards) {
+      // Equip: undirected, +1 stealth by default (rulebook, Equip).
+      inherentStealth = 1;
     } else if (kind === "hunt" || kind === "leaveTorpor") {
       inherentStealth = 1; // +1 inherent stealth (p. 21, p. 24)
       // "…who did not hunt during that minion phase" (Thirst) is answered
@@ -18544,6 +18651,7 @@ export class VtesEngine implements EngineOps {
       grantedEffect: null,
       grantedCost: null,
       rescueSplit,
+      ...(opts.equipCards ? { equipMove: [...opts.equipCards] } : {}),
       step: "announce",
       declinedBlocks: [],
       played: [],

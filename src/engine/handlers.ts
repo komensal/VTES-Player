@@ -1734,6 +1734,10 @@ export interface CardHandler {
   cardKeywords?(): string[];
   /** Equipment: played as an equip action; attaches on success. */
   isEquipment?: boolean;
+  /** Equipment: the one-per-minion keys the equip action checks ("A minion
+   *  can have only one vehicle"); the move from another minion checks the
+   *  same ones. docs/equip-from-minion-design.md */
+  equipExclusive?: { key?: string; also?: string; vehicle?: boolean };
   /** Retainer: played as an employ retainer action (undirected, +1
    *  stealth, p. 22); attaches to the acting minion with life on success. */
   isRetainer?: boolean;

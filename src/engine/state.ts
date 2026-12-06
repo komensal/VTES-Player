@@ -3628,6 +3628,10 @@ export interface ActionFrame {
    *  (p. 23 — the cost is a detail defined at announcement, p. 25);
    *  `fromActor` + `fromVictim` = 2. Null for non-rescue actions. */
   rescueSplit: { fromActor: number; fromVictim: number } | null;
+  /** The basic "equip from another minion you control" action: the
+   *  equipment cards announced with it (rulebook, Equip). They move to
+   *  the acting minion on success; docs/equip-from-minion-design.md. */
+  equipMove?: CardInstanceId[];
   step: ActionStep;
   /** Sticky per-seat "declined to block" flags (p. 27 A.3), cleared only by
    *  a target change. Distinct from the freely-rewinding impulse cursor. */

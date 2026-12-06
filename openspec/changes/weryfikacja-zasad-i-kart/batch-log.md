@@ -10,3 +10,4 @@ One line per batch: date | version | section | items ticked | fixes | hard-cases
 2026-12-06 15:52 | v0.13.20 | 3 | 4 (Helicopter, Sport Bike, Stolen Police Cruiser, Unlicensed Taxicab) | none needed (tests only, wave-129; Taxicab now tested on real statics) | 0 (Ambulance, Delivery Truck left for a later vehicle batch)
 2026-12-06 16:01 | v0.13.21 | 3 | 4 (Ivory Bow, Righteous Blade, WP Grenade, Waxen Poetica) | none needed (tests only, wave-130) | 4 (Living Wood Staff, Kali's Fang, Talbot's Chainsaw, Sword of the Archangel)
 2026-12-06 16:09 | v0.13.22 | 3 | 4 (IR Goggles, Laptop Computer, Leather Jacket, Powder of Rigidity) | Kevlar Vest: one-per-minion exclusiveKey was missing | 2 (Kevlar Vest rulings, Monocle of Clarity empty)
+2026-12-06 16:45 | v0.13.23 | 3 (decided hard case) | 1 (3.175 Blade of Bellona) | built basic equip-from-another-minion action (docs/equip-from-minion-design.md, tests/cards/equip-from-minion.test.ts) | 0
