@@ -72,6 +72,14 @@ Decision: —
 
 ## Decided — do next
 
+### 3.203 100203 | Blood of Acid — spec is a stub, rebuild
+Question: Printed: "Only usable at close range before strikes are chosen. A vampire can play only one Blood of Acid each round. [vic] During each strike resolution this round, the opposing minion takes environmental damage equal to the amount of damage they successfully inflict on this vampire. [VIC] As above, but the damage is aggravated." Spec has only basic, `usable: []`, `reflectDamage` fixed amount 1 (reader compile.ts ~9422 needs a `target` param nobody sets), `oncePerRound` is an empty case; no superior, no close-range/before-strikes gate. Rulings: RTR 19970630/LSJ 20020708 (environmental), PIB 20150426, ANK 20170427/LSJ 20040805 (prevention order), ANK 20200517-2. Zero behavioural tests.
+Decision: do it — no owner decision needed (needs a new per-round reflect-damage mechanic + multi-window test)
+
+### 3.205 100205 | Blood of the Cobra — spec is a stub, rebuild
+Question: Printed: "[qui] Strike: 1R damage. [QUI] Strike: ranged. Play a non-ranged strike that requires Quietus [qui] from your hand and use that strike as if it were ranged (if the chosen strike is a hand strike, the hand strike's damage is not ranged and this strike is not a hand strike)." Spec has only `maneuver` + `chooseStrikeAsRanged` (empty case in compile.ts ~9433); basic 1R strike absent, superior's second-card clause absent. Ruling RTR 20010710.
+Decision: do it — no owner decision needed (needs a play-a-strike-from-hand-as-ranged mechanic + tests)
+
 ## Resolved
 
 ### 3.105 / 3.113 / 3.117 / 3.121 / 3.124 (+3.123, 3.125) | Ashes to Ashes, Aura Reading, Autonomic Mastery, Baal's Bloody Talons, Backstab (v0.13.45)
