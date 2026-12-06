@@ -5171,6 +5171,10 @@ export interface CombatFrame {
    *  ("can prevent 1 damage each combat", Guardian Angel) — never reset
    *  while the frame lives. docs/conditional-statics-design.md §4 */
   usedThisCombat: CardInstanceId[];
+  /** The part of `maneuverCredits` that comes from EQUIPMENT (Drum of Xipe
+   *  Totec). Not spendable while the side is barred from using equipment
+   *  (Drawing Out the Beast) [RTR 20010710]. */
+  equipmentManeuvers?: { acting: number; opposing: number };
   /** Gun-strike prevention points a card still holds this combat (Kevlar
    *  Vest: "can prevent 2 damage from gun strikes", spread over separate
    *  strikes [LSJ 20081210]; unused points carry over because it says

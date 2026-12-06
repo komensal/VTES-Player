@@ -7427,6 +7427,7 @@ export class VtesEngine implements EngineOps {
           auraBonus(this.state, getMinion(this.state, opposing), "maneuverPerCombat") +
           combatManeuvers(opposing),
       },
+      equipmentManeuvers: { acting: combatManeuvers(acting), opposing: combatManeuvers(opposing) },
       closeManeuvers: { acting: 0, opposing: 0 },
       preventCreditsFirstRound: { acting: 0, opposing: 0 },
       unlockForBlood: { acting: 0, opposing: 0 },
@@ -14448,7 +14449,13 @@ export class VtesEngine implements EngineOps {
           this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: pool });
         }
       }
-      if (af.actionKind === "bleed" && af.target !== null) {
+      // An equipment-provided bleed (Codex of the Edenic Groundskeepers)
+      // fizzles — successful, no effect — if the equipment is no longer
+      // attached to the acting minion [RTR 19960221].
+      const bleedSourceOk =
+        !af.equipmentSource ||
+        !!findMinion(this.state, af.acting)?.attached.some((p) => p.card.id === af.equipmentSource);
+      if (af.actionKind === "bleed" && af.target !== null && bleedSourceOk) {
         // "If more than 1 pool is bled in this action, ignore the excess"
         // (Contingency Planning): what is BLED is capped, so every reader
         // below — the burn and the success hooks — sees the capped figure.
@@ -16303,7 +16310,9 @@ export class VtesEngine implements EngineOps {
           const closeOnly = cf.closeManeuvers[cf.awaiting] > 0 && cf.range === "long";
           const first = cf.firstRoundCredits?.[cf.awaiting];
           if (!this.maneuverBarred(cf, cf.awaiting) &&
-              (cf.maneuverCredits[cf.awaiting] + (first?.maneuver ?? 0) + (first?.either ?? 0) +
+              (cf.maneuverCredits[cf.awaiting] -
+                (equipmentBarred(cf, cf.awaiting) ? cf.equipmentManeuvers?.[cf.awaiting] ?? 0 : 0) +
+                (first?.maneuver ?? 0) + (first?.either ?? 0) +
                 (cf.eitherCredits?.[cf.awaiting] ?? 0) > 0 || closeOnly || longOnly)) {
             options.push({
               id: "maneuver:credit",

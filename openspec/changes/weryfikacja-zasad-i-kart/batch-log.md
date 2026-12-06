@@ -20,3 +20,4 @@ One line per batch: date | version | section | items ticked | fixes | hard-cases
 2026-12-06 17:45 | v0.13.30 | 3 (decided hard case) | 0 (Ambulance partly done, not ticked) | Ambulance burn action now locks the Ambulance (wave-138 in ambulance.test.ts) | 0 (Ambulance's 2 remaining rulings re-queued)
 2026-12-06 17:50 | v0.13.31 | 3 (decided hard case) | 1 (3.45 Ambulance) | none needed (tests only: reaction survives continue, G00105 burn ordering) | 0
 2026-12-06 17:55 | v0.13.32 | 3 (decided hard case) | 1 (3.520 Delivery Truck) | none needed (tests only, wave-139) | 0
+2026-12-06 18:05 | v0.13.33 | 3 (equipment) | 2 (Codex of the Edenic Groundskeepers, Changeling Skin Mask) | equipment maneuver barred by Drawing Out the Beast (CombatFrame.equipmentManeuvers); equipment-provided bleed fizzles when detached (RTR 19960221); wave-140 | 1 waiting (Eye of Hazimel unpreventable) + 1 decided (Drum discipline half); Body Bag, Book of Going Forth untouched

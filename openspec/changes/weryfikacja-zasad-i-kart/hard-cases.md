@@ -54,7 +54,30 @@ Question: Card text: "Mictlantecuhtli is immune to damage from weapons. Each of 
 Checked: cards.ts:39715; compile.ts unlockPhaseDamage (applyEnvironmentalDamage); limitDamage has only immuneMeleeWeapons.
 Decision: —
 
+### 3.678 100678 | Eye of Hazimel — is its 5 damage subject to damage reduction/immunity?
+Question: "If this equipment is burned, it inflicts 5 UNPREVENTABLE environmental
+damage on the bearer." The death hook (cards.ts ~40287) calls
+applyEnvironmentalDamage(bearer, 5, false), which runs limitDamage(): a bearer with
+a damageReduction static or immuneNonAggravated takes less than 5 (or 0). Is
+"unpreventable" meant to bypass those printed limits, or only prevention cards?
+Also untested: combat cards cost the bearer 1 fewer blood, the Ⓓ combat-entering
+rush, the G00139 fizzle, and "cannot be moved" on the equipment-move path.
+Checked: (batch v0.13.33 card-checker report; no ruling on record)
+Decision: —
+
 ## Decided — do next
+
+### 3.591 100591 | Drum of Xipe Totec — granted Celerity still usable while equipment is barred
+Question: "The minion cannot use the discipline nor the maneuver provided if some
+effect prevents him to use the equipment (eg. Drawing Out the Beast)" [RTR 20010710].
+The MANEUVER half is FIXED in v0.13.33 (CombatFrame.equipmentManeuvers, wave-140).
+The DISCIPLINE half is not: with cf.restrict[side].equipment set, a superior [cel]
+card (Blur) is still offered to the bearer, because disciplinesOf() reads the
+equipment grant with no combat context. Same likely for every disciplineGrant
+equipment (Changeling Skin Mask, Book of Going Forth...). Needs a combat-aware
+discipline read. Not ticked.
+Checked: (batch v0.13.33)
+Decision: do it — no owner decision needed (only big: a combat-aware disciplinesOf touching every discipline reader).
 
 ## Resolved
 
