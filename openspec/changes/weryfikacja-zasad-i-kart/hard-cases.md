@@ -20,6 +20,10 @@ Decision: — | build | do it — no owner decision needed (<why>) | <owner's wo
 
 ## Waiting for a decision
 
+### 3.219 100219 | Bloodform — superior [VIC] "only before range is determined" not modelled; spec has an unprinted [qui] mode
+Question: card text "[VIC] Only usable before range is determined. This round, this vampire is immune to non-aggravated damage, cannot strike and gets 1 optional press, only usable to end combat." The spec has no timing restriction on the superior [vic] mode and a `chooseStrikeAsRanged` [qui] mode that the raw record does not print. Checked: data/vtes-raw.json record, rules:lookup (LSJ 20010627/20010629/20090304-1, group G00093/G00096), tests in kotm-rigor-etc / frenzy-direction-audit. Is the [qui] mode a legitimate printing omitted by the raw data, or stray (and should be removed)?
+Decision: —
+
 ### 3.144 100144 | Bear-Baiting — does it stand if stealth added AFTER it resolves makes the block fail?
 Question: Card: "Only usable when an older non-Anarch vampire successfully blocks. Compare the costs of the top cards … If yours is younger, this anarch takes 1 unpreventable damage (and combat occurs as normal). Otherwise, cancel the combat and place this card on the acting anarch." Built in the block-attempt window (v0.14.15, wave-210): it is offered while the block would succeed and resolves at once. Older branch: further stealth (Mask of a Thousand Faces) is barred per LSJ 20090322/ANK 20181003/LSJ 20010803. Younger branch: nothing stops another stealth card played afterwards in the same attempt from making the block fail, after the 1 damage and shuffles already happened — no ruling found. May stealth still be added after Bear-Baiting resolved (damage/attachment stand), or must the block be treated as already succeeded in both branches?
 Checked: rules:lookup Bear-Baiting; rules-judge (window); tests/cards/library-verify-wave-210.test.ts. Everything else of the card is asserted; only this edge is open.
@@ -117,7 +121,17 @@ Decision: —
 
 ## Decided — do next
 
-(none)
+### 3.231 100231 | Body of Sun — spec is a bare maneuver; printed card is a strike
+Decision: do it — no owner decision needed (big: new strike with 3 close / 1R long aggravated, same damage to the striker (environmental, LSJ 19970801) and to all retainers of both combatants; [PRO] mode: striker takes none, retainers still do). Needs a design note first.
+
+### 3.238 100238 | Bonecraft — spec only has actionStealth; printed card missing most clauses
+Decision: do it — no owner decision needed (big: [vic] strike 1 damage + attach to opposing minion, -1 strength after strike resolution ([VIC] -2), attached minion may burn it as +1 stealth action costing 2 blood, allies cannot pay; LSJ 19990106-2 rest applies if damage prevented, not if dodged).
+
+### 3.241 100241 | Botched Move — spec is a 2-point prevent; printed card is a reveal-top-two cancel
+Decision: do it — no owner decision needed (big: only usable as the opposing minion plays a Discipline-requiring card; reveal top 2 of its controller's library; matching copy cancels the card (cost paid), 1 unpreventable env damage (RTR 19970630), burn revealed copies; once per minion per combat; LSJ 20070214 any combat card incl. end of round; LSJ 20081120-2 unaffected by Dark Influences).
+
+### 3.237 100237 | Bone Spur — RTR 19960112 timing: may be played after both strikes are chosen
+Decision: do it — no owner decision needed (probe in wave-212: Bone Spur is offered only at combat.beforeStrikes, not after both strikes are chosen / before strike resolution; add that window and a test that a late play makes the current hand strike aggravated, and a negative once damage is resolved).
 
 ## Resolved
 
