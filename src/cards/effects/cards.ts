@@ -21268,9 +21268,15 @@ export const cardSpecs: CardSpec[] = [
     name: "Bonecraft",
     cardType: "combat",
     bloodCost: 1,
+    // "The attached minion can burn this card as a +1 stealth action that
+    // costs 2 blood (allies cannot pay blood costs)."
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { who: { bearerOnly: true, kind: "vampire" }, stealth: 1, cost: { blood: 2 } } },
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "[vic] Strike: 1 damage and put this card on the opposing minion.
+      // -1 strength (after the current strike resolution step)."
+      { level: "basic", discipline: "vic", effects: [{ kind: "strikeAttachToVictim", damage: 1, statics: { strength: -1 } }] },
+      { level: "superior", discipline: "vic", effects: [{ kind: "strikeAttachToVictim", damage: 1, statics: { strength: -2 } }] },
     ],
   },
   {

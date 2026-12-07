@@ -122,9 +122,6 @@ Decision: —
 ## Decided — do next
 
 
-### 3.238 100238 | Bonecraft — spec only has actionStealth; printed card missing most clauses
-Decision: do it — no owner decision needed (big: [vic] strike 1 damage + attach to opposing minion, -1 strength after strike resolution ([VIC] -2), attached minion may burn it as +1 stealth action costing 2 blood, allies cannot pay; LSJ 19990106-2 rest applies if damage prevented, not if dodged).
-
 ### 3.241 100241 | Botched Move — spec is a 2-point prevent; printed card is a reveal-top-two cancel
 Decision: do it — no owner decision needed (big: only usable as the opposing minion plays a Discipline-requiring card; reveal top 2 of its controller's library; matching copy cancels the card (cost paid), 1 unpreventable env damage (RTR 19970630), burn revealed copies; once per minion per combat; LSJ 20070214 any combat card incl. end of round; LSJ 20081120-2 unaffected by Dark Influences).
 
@@ -132,6 +129,9 @@ Decision: do it — no owner decision needed (big: only usable as the opposing m
 Decision: do it — no owner decision needed (probe in wave-212: Bone Spur is offered only at combat.beforeStrikes, not after both strikes are chosen / before strike resolution; add that window and a test that a late play makes the current hand strike aggravated, and a negative once damage is resolved).
 
 ## Resolved
+
+### 3.238 100238 | Bonecraft — rebuilt (v0.14.19, wave-214)
+Done: strikeAttachToVictim damage 1, strength -1/-2, vulnerableTo bearer-only vampire +1 stealth for 2 blood; LSJ 19990106-2 dodge/prevent tests.
 
 ### 3.146 100146 | Beast Meld — ruling tests (v0.14.16, wave-211)
 Done: LSJ 20010813/20010819-2 (no credit in a Psyche! follow-up; none without a block), LSJ 20010814-2 (credit again after Form of Mist second block) named; ANK ids covered by wave-167. Engine was already right.
