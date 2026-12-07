@@ -51,16 +51,26 @@ blocked every batch for six hours).
   count that as this batch. Do not start new cards on a dirty tree.
 - Read the last 10 lines of `CH/batch-log.md` to see what was done.
 
-## 2. Pick the batch (5–8 items, ONE mechanic)
+## 2. Pick the batch (aim for 8 items or more)
 
-- **Decided hard cases come FIRST.** Open `CH/hard-cases.md`. If the
-  section "## Decided — do next" has any entry, this batch is the OLDEST
-  one there (it may be larger than 8 items — a basic rule plus the cards
-  it unblocks). Its `Decision:` line is the owner's approval for that
-  work, kernel code included: write a short design note in
-  `docs/<mechanic>-design.md` first (owner rule: design before kernel
-  code), then build, test, and tick the related items in `tasks.md`.
-  When done, move the entry to "## Resolved" with the commit's version.
+Every batch pays the same fixed cost (start-up, reading, the full test
+suite, build, simulate, commit), so a batch that ticks one card is the
+most expensive way to tick it. Fill the batch.
+
+- **Decided hard cases come FIRST.** Open `CH/hard-cases.md` (it holds
+  only open entries; resolved ones live in `CH/hard-cases-resolved.md`,
+  which you never need to read). If "## Decided — do next" has entries,
+  take them OLDEST first, and **keep taking entries until the batch has
+  about 8 items** — do not stop after one small entry. One entry that is
+  large on its own (a basic rule plus the cards it unblocks, a new
+  mechanic) may be the whole batch. If the Decided entries give fewer
+  than ~5 items, top the batch up with fresh items (rules below).
+  Each `Decision:` line is the owner's approval for that work, kernel
+  code included: write a short design note in `docs/<mechanic>-design.md`
+  first when kernel code changes (owner rule: design before kernel code),
+  then build, test, and tick the related items in `tasks.md`. When an
+  entry is done, MOVE it (cut, not copy) to the END of
+  `CH/hard-cases-resolved.md`, with the commit's version.
   Entries under "## Waiting for a decision" are never touched.
 - **`CH/tasks.md` is ~800 KB. Never read it whole.** Use grep, e.g.
   `grep -n "^- \[ \] 3\." CH/tasks.md | head -40`.
@@ -69,7 +79,8 @@ blocked every batch for six hours).
 - Group by MECHANIC, not by list order: take the first unticked item, find
   others in the same section that share its mechanic (same card type and
   primitive — weapons, retainers, bleed modifiers, a political action
-  family…), and take 5–8 of them.
+  family…), and take 8–12 of them (8 is the target; up to 12 when they
+  are simple — trifles, plain modifiers, ruling tests only).
 - Skip any item already listed in `CH/hard-cases.md`.
 - Section 6: verify and implement, but **never edit
   `config/crypt-groups.json` or `config/v5-sets.json`** (widening is the
@@ -98,11 +109,21 @@ passing tests are not evidence.
   to `CH/hard-cases.md` under "## Waiting for a decision" in the format
   given there (the exact question with the card's sentence, what you
   checked, and `Decision: —`) and move on. Do not tick it.
-- **Work that is only BIG is not a hard case** (needs several cards, a
-  multi-card fixture, a long test). Put it under "## Decided — do next"
-  with `Decision: do it — no owner decision needed (<why it is big>)`,
-  so the next batch takes it. Only a question the owner must answer, or
-  data you lack, goes under "Waiting for a decision".
+- **Fix it NOW, do not queue it.** A missing assertion, a wrong
+  window, a missing clause or a small engine fix in a card of THIS batch
+  is finished in THIS batch. Queuing it costs a whole extra batch.
+- **Only work that is genuinely BIG goes to the queue**: a mechanic the
+  engine lacks, a multi-card fixture, or a change touching many cards.
+  Put it under "## Decided — do next" with
+  `Decision: do it — no owner decision needed (<why it is big>)`.
+  Several queued cards that share a mechanic go in ONE entry. Only a
+  question the owner must answer, or data you lack, goes under
+  "Waiting for a decision".
+- **Two attempts per item, then the owner.** An item that comes back from
+  "Decided — do next" and still cannot be closed is NOT re-queued: ask
+  `rules-judge` once if it is a rules question, then move it to "Waiting
+  for a decision" with the exact open question. Never queue the same
+  item a third time.
 - Tick `- [x]` in `CH/tasks.md` only when fixed + tested + green. Edit
   only the lines of your batch.
 - **Every ruling gets a named test.** For each ruling line that
