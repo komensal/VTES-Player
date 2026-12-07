@@ -77,17 +77,18 @@ Decision: —
 
 ## Decided — do next
 
-### 2.1 / 2.2 / 2.3 | Target Hand/Head/Leg — ticked although the report lists unverified rulings
-Question: none for the owner. docs/verification-report.md says PIB 20121031 (extra cost after cancel) and RTR 19960221 (dodge / combat-ends scenario) are not exercised. Add the assertions, then re-tick.
-Checked: external review 2026-12-07. Items un-ticked.
-Decision: do it — no owner decision needed
-
 ### Ask rules-judge first: bearer conditions, weapon-nullify timing, Abandoning the Flesh, Cobra copy, barred maneuvers (external review 2026-12-07)
 Question: for each, ask `rules-judge` once; if it confirms, fix + test; if not settled, move only that card to "Waiting for a decision" with its sentence. (1) Sword of the Archangel 3.2258 "this Salubri", Shilmulo Tarot 3.1767 "While this Ravnos is ready", Stolen Police Cruiser 3.1872 "This Anarch gets +1 bleed" — none checks the bearer's clan/sect after the equipment moves (Shilmulo: compile.ts ~16713 checks only isReady). (2) Blood Fury 3.201, Blood Rage 3.208, Soul Burn 3.1829: nullifyOpposingWeaponDamage fires on play; LSJ 20040928 says weapons still work after a dodge and a first-strike weapon strike is not blocked — the existing `strike.nullifyFoeWeapons` path (engine.ts ~8184) may be the right model. (3) Abandoning the Flesh 3.5 "(diablerie, if any, is canceled)": blood and equipment have already moved to the diablerist before the offer (engine.ts ~3389-3400); also delete the dead stub spec (cards.ts ~20775). (4) Blood of the Cobra 3.205 [QUI]: RTR 20010711 "the strike is ranged, but the hand or melee weapon portion … is still only effective at close range" — does a ranged-strike bonus see the copy? (5) Barred equipment removes ALL attached maneuvers, not only those "provided by the barred equipment" (RTR 20010711; engine.ts ~7388-7395). Also fix citations RTR 20010710 → 20010711 where rules:lookup gives 20010711 (wave-160, wave-140, blood-of-the-cobra-design.md, equipment-barred-disciplines-design.md).
 Checked: external review 2026-12-07; partial code check at v0.13.70. Items un-ticked.
 Decision: do it — no owner decision needed (rules-judge settles; only an unsettled card goes to Waiting)
 
 ## Resolved
+
+### 2.1 / 2.2 / 2.3 | Target Hand/Head/Leg — ticked although the report lists unverified rulings
+Question: none for the owner. docs/verification-report.md says PIB 20121031 (extra cost after cancel) and RTR 19960221 (dodge / combat-ends scenario) are not exercised. Add the assertions, then re-tick.
+Checked: external review 2026-12-07. Items un-ticked.
+Decision: do it — no owner decision needed
+Resolved in v0.13.86 (wave-187): PIB 20121031 + RTR 19960221 asserted; engine was already right.
 
 ### 3.1020 / 3.656 | Slave table incomplete; stored cards on burn (external review 2026-12-07)
 Question: none for the owner. slaves.ts lacks 7 Gargoyles whose printed text says slave: Chalcedony, Grotesque, Porphyry, Verbruch (Tremere slave); Chaundice, Fustuk, Sheela Na Gig (Tremere antitribu slave) — derive the table from vtes-raw.json text and test it against the raw data so it cannot drift. The Erciyes Fragments: spec field `removeFromGameWhenBurned` (cards.ts ~17409) has NO reader — cards held go to the ash heap instead of being removed from the game; also engine.ts ~1559 sends every stored card to the holder's ash heap — send each to its OWNER's.

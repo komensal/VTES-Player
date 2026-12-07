@@ -26,9 +26,9 @@ scenario test (positive + negative) is green. Library waves close with
 
 ## 2. Library card verification — wave 1 (Aim group)
 
-- [ ] 2.1 Target Hand (101938)
-- [ ] 2.2 Target Head (101939)
-- [ ] 2.3 Target Leg (101940)
+- [x] 2.1 Target Hand (101938)
+- [x] 2.2 Target Head (101939)
+- [x] 2.3 Target Leg (101940)
 
 ## 3. Library card verification — ALL library cards from `data/vtes-raw.json` (each its own checkbox)
 
@@ -5644,12 +5644,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8439.101935|Tangle Atropos' Hand — verify ruling against engine: "The action has not reached resolution. The same vampire can undertake the same action again, but not if it was blocked"
 - [ ] 8440.101935|Tangle Atropos' Hand — verify ruling against engine: "The action was still taken (eg. counts against {100645|Enkil Cog} or [OBF] {102097|Veil the Legions}). [ANK 20210124]" ([OBF], [ANK 20210124])
 - [x] 8441.101938|Target Hand — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
-- [ ] 8442.101938|Target Hand — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
+- [x] 8442.101938|Target Hand — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
 - [x] 8443.101939|Target Head — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
-- [ ] 8444.101939|Target Head — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
-- [ ] 8445.101939|Target Head — verify ruling against engine: "Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221]" ([RTR 19960221])
+- [x] 8444.101939|Target Head — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
+- [x] 8445.101939|Target Head — verify ruling against engine: "Can be played on a strike that does no damage, even a dodge or a combat ends, but has no effect in that case. [RTR 19960221]" ([RTR 19960221])
 - [x] 8446.101940|Target Leg — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
-- [ ] 8447.101940|Target Leg — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
+- [x] 8447.101940|Target Leg — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
 - [ ] 8448.101941|Target Retainer — verify ruling against engine: "Is played during the Strike phase even if you commit to a strike in the Determine Range phase (eg. {101982|Thrown Gate})."
 - [ ] 8449.101941|Target Retainer — verify ruling against engine: "If it is canceled, the strike resolves with the default target. [ANK 20200311]" ([ANK 20200311])
 - [ ] 8450.101941|Target Retainer — verify ruling against engine: "If it is canceled, any blood cost (eg. {101960|Terror Frenzy}) has to be paid. [PIB 20121031]" ([PIB 20121031])
