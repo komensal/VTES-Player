@@ -82,6 +82,10 @@ Decision: —
 
 ## Decided — do next
 
+(none)
+
+## Resolved
+
 ### 3.33 100033 / 3.39 100039 / 3.44 100044 | Akhenaten, Alia, Ambrosius — ruling tests missing (big, not a question)
 Question: none — handlers match the printed text; the work is named ruling tests.
 Checked: card-checker report (batch v0.13.92). Missing named tests:
@@ -93,8 +97,8 @@ PROGRESS v0.13.93 (wave-194, Akhenaten + shared allies group, DONE and named): A
 - Alia: ANK 20180111, LSJ 19980303, LSJ 20020218, LSJ 20080205-2, LSJ 20060417 (requirement-via-effect rulings), plus the shared-group ids above under her own name (ANK 20180928-1, LSJ 20060409, LSJ 20080512, RTR 19970630/LSJ 20080717, LSJ 20020503/20060126).
 - Ambrosius: DONE v0.13.94 (wave-195; engine fix: retrieved retainer now gets its basic-version life). 3.44 ticked.
 Decision: do it — no owner decision needed (many ruling fixtures across three cards; too big for the batch that found them)
+Resolved in v0.13.95 (wave-196): engine - an ally burned for lack of life waits for the pending oust (LSJ 20080512, burnDepleted); Akhenaten RTR 20010711 / ANK 20200813 and the whole shared group named under Alia; 3.33 and 3.39 ticked.
 
-## Resolved
 
 ### 3.57 100057 | Anarch Secession — spec has only the +1 stealth clause
 Question: none for the owner. Printed text: "+1 stealth action. Requires a ready, non-anarch, titled vampire. This vampire becomes Anarch. If he or she had a city title, put this card on him or her as a title card to represent the title of baron of the same city. Minions without titles cannot block this action." The spec (src/cards/effects/cards.ts, krcgId 100057) only has actionStealth 1: missing (1) requirement ready non-Anarch titled vampire, (2) permanent sect change to Anarch, (3) city-title -> baron title card attached, (4) only titled minions may block. No rulings in the snapshot. The cards.ts comment "fala 49 wierna" is no evidence; config/supported.json lists it as supported although it is partial.

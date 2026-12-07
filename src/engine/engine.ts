@@ -2811,6 +2811,11 @@ export class VtesEngine implements EngineOps {
         if (m.kind === "ally" && m.blood <= 0) {
           // Waiting on Heaven's Gate: leave it be.
           if (this.state.frames.some((f) => f.kind === "minionBurn" && f.minion === m.id)) continue;
+          // "If that leads to an oust, the oust is resolved before resolving
+          // effects triggered by the fact that they burn" [LSJ 20080512]:
+          // with the turn frame on top a seat is about to be ousted, and
+          // `settleTurn` does that next — so the burn waits for it.
+          if (this.top()?.kind === "turn" && this.oustVictims().length > 0) continue;
           if (this.offerHeavensGate(m)) return true;
           if (this.stealAllyInsteadOfBurn(m)) return true;
           this.burnMinion(m.id);
