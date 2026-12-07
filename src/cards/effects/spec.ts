@@ -1179,7 +1179,11 @@ export type EffectPrimitive =
       /** `continueAction`: "the action continues as normal" (Clan
        *  Loyalty). `ambush`: the card itself becomes an ally and fights
        *  the blocker instead (Blood Brother Ambush). */
-      outcome: "continueAction" | "ambush";
+      outcome: "continueAction" | "ambush" | "keepCombat";
+      /** `keepCombat`: the block's combat still happens, and the opposing
+       *  minion takes this much environmental damage during strike
+       *  resolution each round at close range (Conscripted Statue [vis]). */
+      closeRangeDamage?: number;
       /** "Only usable when this vampire is successfully blocked BY A
        *  VAMPIRE OF THE SAME CLAN." */
       requiresSameClanBlocker?: boolean;

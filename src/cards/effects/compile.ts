@@ -7611,27 +7611,31 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         // modifiers and both say "play before combat", which in this
         // engine is the first window of the combat the block produced.
         // docs/no-combat-design.md §1
-        const cbcMode = spec.modes.find((mo) =>
+        const cbcModes = spec.modes.filter((mo) =>
           mo.effects.some((e) => e.kind === "cancelBlockCombat"),
         );
-        if (cbcMode && cf?.fromBlock && cf.round === 1 && ctx.seat === cf.actingSeat) {
-          const eff = cbcMode.effects.find((e) => e.kind === "cancelBlockCombat");
+        if (cbcModes.length > 0 && cf?.fromBlock && cf.round === 1 && ctx.seat === cf.actingSeat) {
           const actor = findMinion(ctx.state, cf.acting);
           const blocker = findMinion(ctx.state, cf.opposing);
           if (!actor || !blocker) return [];
-          if (ctx.action?.noUnlock && eff?.kind === "cancelBlockCombat" && eff.unlockBlocker) return [];
-          if (!canPlayMode(actor, cbcMode, spec)) return [];
-          if (actor.blood < costOf(spec, ctx, actor, cbcMode).blood) return [];
-          if (
-            eff?.kind === "cancelBlockCombat" &&
-            eff.requiresSameClanBlocker &&
-            (blocker.kind !== "vampire" ||
-              blocker.clan === null ||
-              blocker.clan !== actor.clan)
-          ) {
-            return [];
+          const offered: LegalOption[] = [];
+          for (const cbcMode of cbcModes) {
+            const eff = cbcMode.effects.find((e) => e.kind === "cancelBlockCombat");
+            if (ctx.action?.noUnlock && eff?.kind === "cancelBlockCombat" && eff.unlockBlocker) continue;
+            if (!canPlayMode(actor, cbcMode, spec)) continue;
+            if (actor.blood < costOf(spec, ctx, actor, cbcMode).blood) continue;
+            if (
+              eff?.kind === "cancelBlockCombat" &&
+              eff.requiresSameClanBlocker &&
+              (blocker.kind !== "vampire" ||
+                blocker.clan === null ||
+                blocker.clan !== actor.clan)
+            ) {
+              continue;
+            }
+            offered.push(makeOption(spec, card, actor, cbcMode, {}));
           }
-          return [makeOption(spec, card, actor, cbcMode, {})];
+          return offered;
         }
         // Minor Irritation prevents the lock *before* combat. The unlock
         // cards wait until block resolution, including all resulting combats.
@@ -8615,12 +8619,24 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             const cf2 = ops.state.frames.find((f) => f.kind === "combat");
             const blocker =
               cf2?.kind === "combat" ? findMinion(ops.state, cf2.opposing) : null;
+            if (e.outcome === "keepCombat") {
+              // "…takes 1 damage during strike resolution each round of the
+              // resulting combat when the range is close": the combat goes
+              // on, with a Carrion Crows style rider (non-ranged = close
+              // range only; environmental, RTR 19970630).
+              if (e.closeRangeDamage) {
+                ops.addRoundDamage(play, {
+                  amount: e.closeRangeDamage, targets: "opposing", ranged: false, when: "strikeResolution",
+                });
+              }
+              break;
+            }
             if (e.outcome === "ambush") {
               // "Combat does not occur … this ally enters combat with the
               // blocking minion." The card leaves the cancelled combat
               // and starts its own.
               ops.cancelCombat("actionBlocked");
-              const ally = ops.putAllyFromCardInPlay(play, "basic");
+              const ally = ops.putAllyFromCardInPlay(play, play.mode ?? "basic");
               if (ally && blocker) ops.queueCombat(ally, blocker.id);
               break;
             }

@@ -4088,7 +4088,7 @@ export const cardSpecs: CardSpec[] = [
       strength: 2,
       bleed: 0,
       strike: { damage: 2, ranged: true },
-      playsAsVampire: { disciplines: { pot: "basic" } },
+      playsAsVampire: { capacity: 3, disciplines: { pot: "basic" } },
     },
     permanent: { where: "bearer", statics: { burnAtCombatEnd: true }, tags: [] },
     usable: [],
@@ -28392,14 +28392,23 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Conscripted Statue [100412] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Conscripted Statue [100412] — "Only usable when an action is blocked.
+    //  [vis] The opposing minion takes 1 damage during strike resolution
+    //  each round of the resulting combat when the range is close. [VIS]
+    //  Cancel the resulting combat and put this card into play: an ally
+    //  with 2 life and 2 strength that enters combat with the blocking
+    //  minion and gets an optional press. Burn this card after combat or
+    //  if the combat is canceled." Rebuilt v0.13.67 (wave-172).
     krcgId: 100412,
     name: "Conscripted Statue",
     cardType: "actionModifier",
     bloodCost: 0,
+    ally: { life: 2, strength: 2, bleed: 0 },
+    permanent: { where: "bearer", statics: { burnAtCombatEnd: true, pressPerCombat: 1 }, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "vis", effects: [{ kind: "cancelBlockCombat", outcome: "keepCombat", closeRangeDamage: 1 }] },
+      { level: "superior", discipline: "vis", effects: [{ kind: "cancelBlockCombat", outcome: "ambush" }] }
     ],
   },
   {
