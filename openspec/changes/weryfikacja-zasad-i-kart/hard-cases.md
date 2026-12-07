@@ -2,8 +2,9 @@
 
 Items a normal batch could not settle. See `batch-instructions.md` §2 and §4.
 
-- **Waiting for a decision** — a question only the owner can answer, or
-  data that is missing. Batches never touch these. The owner answers by
+- **Waiting for a decision** — a rules question `rules-judge` was UNSURE
+  about, a scope question, or missing data. Never "hard to build" — that
+  is built (owner 2026-12-07). Batches never touch these. The owner answers by
   writing on the `Decision:` line and moving the entry to "Decided".
 - **Decided — do next** — batches take the OLDEST ones here (about 8 items) before
   any ordinary item. The `Decision:` line is the approval.
@@ -71,7 +72,7 @@ question is not something the engine has, and AI seats cannot answer one.
 Remove it from the pool, or design a question/answer prompt?
 Checked: rulings LSJ 20021122-4, 20030908, 20021121-3, PIB 20111213,
 20021121-4, 20021212. (batch v0.13.22)
-Decision: owner 2026-12-07: design a question/answer prompt. Write docs/monocle-question-design.md ONLY (how a human asks, how human and AI seats answer truthfully, e.g. a menu of questions the engine can answer from state); no kernel code. Then move this entry back to "Waiting for a decision" with "Decision: — (design doc ready for owner review)".
+Decision: owner 2026-12-07: design AND build a question/answer prompt — write docs/monocle-question-design.md (how a human asks; how human and AI seats answer truthfully, e.g. a menu of questions the engine can answer from state), then implement and test it without waiting for review.
 
 ### 200871 | Lucian, the Perfect (G4) — printed clauses missing
 Question: Card text: "Strikes against Lucian cost an additional blood or life. A minion opposing Lucian may choose not to strike. +3 bleed." The handler (`flatCrypt(200871 …{ bleed: 3 })`) carries only the bleed. Found while verifying Sniper Rifle (LSJ 20071017 names Lucian). The mechanic exists (`foeStrikeTax`, used for Dam the Heart's River) but is not on Lucian; Lucian is a widened vampire (CLAUDE.md: ~590 print an empty ability).

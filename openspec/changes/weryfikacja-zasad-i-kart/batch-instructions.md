@@ -67,8 +67,8 @@ most expensive way to tick it. Fill the batch.
   than ~5 items, top the batch up with fresh items (rules below).
   Each `Decision:` line is the owner's approval for that work, kernel
   code included: write a short design note in `docs/<mechanic>-design.md`
-  first when kernel code changes (owner rule: design before kernel code),
-  then build, test, and tick the related items in `tasks.md`. When an
+  first when kernel code changes, then build at once — never wait for the
+  owner to review the note (owner 2026-12-07) — test, and tick the related items in `tasks.md`. When an
   entry is done, MOVE it (cut, not copy) to the END of
   `CH/hard-cases-resolved.md`, with the commit's version.
   Entries under "## Waiting for a decision" are never touched.
@@ -116,6 +116,14 @@ passing tests are not evidence.
     a decision": the exact question with the card's sentence, what you
     checked, **the rules-judge's suggested answer with its citations**,
     and `Decision: —`. Do not tick it; carry on with the rest.
+- **"Hard to build" is NEVER a question for the owner** (owner
+  2026-12-07): a card or rule that needs a new mechanic, a kernel
+  rebuild, a new prompt type or a design is BUILT — however large the
+  engine change. Write `docs/<mechanic>-design.md`, then implement and
+  test it without waiting for review. If it is too big for this batch,
+  file it under "Decided — do next" with `Decision: do it — build
+  (<why it is big>)`, never under "Waiting", and never propose removing
+  a card from the pool because it is hard.
 - **NOT owner questions — never put these under "Waiting":** what the
   printed text or the raw data already answers (e.g. a mode the card does
   not print → remove it), a vampire or card already in the pool whose

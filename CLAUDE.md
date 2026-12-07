@@ -219,7 +219,9 @@ seeded 4-seat games; invariants: non-empty unique options, blood in
 
 - Never auto-skip a player (per-seat auto-pass, default off; pass clock is
   host-only, never on a seat's own turn — `docs/pass-timeout-design.md` §0).
-- Design docs get owner review before kernel code.
+- Design doc BEFORE kernel code, but never wait for owner review: write it,
+  then build. "Hard to build / needs an engine rebuild" is never a question
+  for the owner — build it (2026-12-07).
 - Profiles are LOCAL ONLY; no backend, no public room list.
 - Stun: lock + stun counter; no normal unlock; counters held at turn start
   burn in that unlock phase.
