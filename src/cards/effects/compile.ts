@@ -4622,6 +4622,23 @@ function animalRetainersInHand(
   });
 }
 
+/** The minions a frenzy card is "played on" as it is played — the one
+ *  question every reflex ("cancel a frenzy card played on this vampire")
+ *  asks, whatever KIND of card the frenzy is. A frenzy MASTER and a frenzy
+ *  ACTION name their minions in their parameters (fixed before the as-played
+ *  window opens, p. 25); a frenzy COMBAT card lands on its own player or
+ *  on the other combatant (`frenzyOnOpponent`). The same three readings the
+ *  frenzy-shield path below makes (owner ruling 2026-10-28). */
+function frenzyVictims(play: CardPlayFrame, cf: CombatFrame | null | undefined): string[] {
+  if (play.asAction || play.isMaster) {
+    return [play.params["target"] ?? "", ...(play.params["chosen"] ?? "").split(",")].filter((id) => id !== "");
+  }
+  if (!cf || !play.minion) return [];
+  const own = play.minion === cf.acting ? cf.acting : cf.opposing;
+  const other = own === cf.acting ? cf.opposing : cf.acting;
+  return [play.frenzyOnOpponent ? other : own];
+}
+
 function compileCombatCard(spec: CardSpec): CardHandler {
   const handler: CardHandler = {
     name: spec.name,
@@ -4728,7 +4745,11 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           const hush = mode.effects.find((x) => x.kind === "cancelCombatCard");
           if (hush?.kind === "cancelCombatCard") {
             const p = ctx.pendingCard;
-            if (p && !p.canceled && p.isCombat === true && (!hush.keywords?.includes("frenzy") || p.isFrenzy)) {
+            // "Cancel a FRENZY card" is a question about the card's keyword,
+            // not its type: a Master frenzy (Frenzy, Battle Frenzy) is no
+            // combat card. Other keywords keep the combat-card gate.
+            const wantsFrenzy = hush.keywords?.includes("frenzy") === true;
+            if (p && !p.canceled && (wantsFrenzy ? p.isFrenzy === true : p.isCombat === true)) {
               outside.push(makeOption(spec, card, v, mode, {}));
             }
             continue;
@@ -5388,13 +5409,34 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // Seeker) — the same window with the strike condition dropped.
             const cc = mode.effects.find((x) => x.kind === "cancelCombatCard");
             if (cc?.kind === "cancelCombatCard") {
-              if (!pending || pending.isCombat !== true || pending.minion !== foe) continue;
-              if (cc.playedOnSelf && !pending.frenzyOnOpponent) continue;
+              if (!pending) continue;
+              // "Cancel a FRENZY card" is a question about the keyword, not
+              // the card type: a Master frenzy (Frenzy, Battle Frenzy) is no
+              // combat card, and its player is a Methuselah, not a minion.
+              const frenzyPlay = pending.isFrenzy === true && cc.keywords?.includes("frenzy") === true;
+              if (pending.isCombat !== true && !frenzyPlay) continue;
+              if (cc.playedOnSelf) {
+                // "…a frenzy card played ON THIS VAMPIRE" (the [abo]
+                // reflexes) — who plays it does not matter, whom it lands on
+                // does. docs/frenzy-cancels-design.md
+                if (!frenzyPlay || !frenzyVictims(pending, cf).includes(m.id)) continue;
+              } else if (pending.minion !== null && pending.minion !== foe) {
+                continue;
+              } else if (pending.minion === null) {
+                // "…as it is played BY THE OPPOSING MINION" (Bollix, Death
+                // Seeker): a Master card is played by a Methuselah, not a
+                // minion [ANK 20260424, vekn 82962: Bollix cannot cancel
+                // Rötschreck].
+                continue;
+              }
               if (pending.isFrenzy && cf.noFrenzyCancel?.[side]) continue;
               // "…cancel A GRAPPLE CARD as it is played" (Disengage) —
               // read off the frame's denormalized keywords, never the
-              // other card's spec.
-              if (cc.keywords && !cc.keywords.some((k) => pending.keywords?.includes(k))) {
+              // other card's spec. A bespoke frenzy master carries no
+              // keyword list, so "frenzy" is read off the frame flag.
+              if (cc.keywords &&
+                  !cc.keywords.some((k) => (k === "frenzy" ? pending.isFrenzy === true : false) ||
+                    pending.keywords?.includes(k))) {
                 continue;
               }
               // "…that would RESTRICT THIS ANARCH'S CHOICE OF STRIKES

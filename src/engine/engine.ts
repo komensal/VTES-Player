@@ -9160,9 +9160,13 @@ export class VtesEngine implements EngineOps {
   endPressForFrenzyTarget(): void {
     const cf = this.requireCombat();
     const pending = [...this.state.frames].reverse().find((f) => f.kind === "cardPlay" && f.isFrenzy);
-    if (pending?.kind !== "cardPlay" || !pending.minion) return;
-    const own = this.sideOf(cf, pending.minion);
-    const side = pending.frenzyOnOpponent ? (own === "acting" ? "opposing" : "acting") : own;
+    if (pending?.kind !== "cardPlay") return;
+    // A frenzy MASTER has no playing minion: its target is the minion it
+    // names (Tranquility superior: "the TARGET of the frenzy card").
+    const named = pending.isMaster ? pending.params["target"] : undefined;
+    if (!pending.minion && !named) return;
+    const own = this.sideOf(cf, (named ?? pending.minion)!);
+    const side = !named && pending.frenzyOnOpponent ? (own === "acting" ? "opposing" : "acting") : own;
     cf.pressesEndOnlyRound ??= { acting: 0, opposing: 0 };
     cf.pressesEndOnlyRound[side] += 1;
   }
