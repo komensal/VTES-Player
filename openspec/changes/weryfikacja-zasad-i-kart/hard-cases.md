@@ -136,6 +136,16 @@ Decision: —
 
 ## Decided — do next
 
+### 3.1781 101781 | The Signet of King Saul (+ Unleash Hell's Fury 102076)
+Question: ANK 20190501: "Unleash Hell's Fury cannot block the bearer." Signet: "Vampires with capacity 8 or more cannot attempt to block the bearer."
+Checked: Signet's `cannotBeBlockedBy.minCapacity` is right and tested. Unleash Hell's Fury (102076, flipped in supported.json) is registered as `prevent 2 + actionStealth` — not its printed text (an infernal blocker that burns for aggravated damage, rulings ANK 20210627/20220116, LSJ 20100210/20100301); no blocker model exists, so the ruling cannot be tested.
+Decision: do it — no owner decision needed (a new mechanic: UHF as an infernal 0-blood blocker; the Signet ruling test follows)
+
+### 3.1114 101114 + 3.1670 101670 | Living Manse, Sacré-Cœur Cathedral (locquipments)
+Question: RTR 19960112: "may be put on any minion if the controller changes; if the new controller has no minions, it is burned." LSJ 20080114: equipment while in hand/library/ash heap, both equipment and location when played (cost effects), only a location in play.
+Checked: both cards carry `notEquipment` + `location` tags and the LSJ 20090324 directed-at-controller rule is tested elsewhere. No handling exists for a bearer changing controller (re-attach or burn), and no test reads the "equipment when played" cost rule.
+Decision: do it — no owner decision needed (control-change handling for attached locquipments is a multi-card mechanic)
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.
