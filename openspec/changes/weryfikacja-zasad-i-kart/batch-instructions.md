@@ -72,9 +72,20 @@ most expensive way to tick it. Fill the batch.
   entry is done, MOVE it (cut, not copy) to the END of
   `CH/hard-cases-resolved.md`, with the commit's version.
   Entries under "## Waiting for a decision" are never touched.
+- **Then the PRIORITY LIST — the cards the owner plays** (owner
+  2026-12-07). Run `node CH/priority/next.cjs`: it prints the open cards of
+  the owner's Brujah deck (T1) and of the built-in preconstructed decks
+  (T2), first T1 then T2, each with its tasks.md item and its open ruling
+  items (section 7, ids like `7037.100052`). Fill the batch from the TOP
+  of that list: take the first card, add other listed cards that share
+  its mechanic (stay in T1 while T1 has any), up to the batch size. A
+  card counts as ONE unit with its open rulings: verify and tick the card
+  item AND each listed ruling item (`- [ ] 7037.100052|…`) together.
+  Only when the script prints `open priority cards: 0` do you move on to
+  the section order below.
 - **`CH/tasks.md` is ~800 KB. Never read it whole.** Use grep, e.g.
   `grep -n "^- \[ \] 3\." CH/tasks.md | head -40`.
-- Order of sections: **3** (library) → **4** (crypt) → **7** (rulings) →
+- Order of sections (after the priority list is empty): **3** (library) → **4** (crypt) → **7** (rulings) →
   **6** (cards outside the pool) → **1** → **5**.
 - Group by MECHANIC, not by list order: take the first unticked item, find
   others in the same section that share its mechanic (same card type and

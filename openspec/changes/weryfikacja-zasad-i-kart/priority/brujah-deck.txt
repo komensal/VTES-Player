@@ -1,0 +1,59 @@
+1	Anarch Free Press, The
+1	Fame
+1	Anarch Revolt
+1	Barrens, The
+1	Blood Doll
+1	Carfax Abbey
+1	Flames of Insurrection
+1	New Carthage
+1	Smiling Jack, The Anarch
+1	Society of Leopold
+1	Tension in the Ranks
+1	Warzone Hunting Ground
+4	Show of Force
+1	Chameleon
+1	Constant Revolution
+1	Enchant Kindred
+1	Fee Stake: New York
+1	Heart of the City
+1	Intimidation
+1	Legal Manipulations
+2	Make the Misere
+1	Open War
+1	Preternatural Strength
+1	Public Trust
+3	Line Brawl
+1	Crypt's Sons
+1	J. S. Simmons, Esq.
+4	Iron Glare
+1	Zephyr
+8	Dust Up
+4	Diversion
+4	Immortal Grapple
+3	Roundhouse
+1	Blur
+2	Bollix
+1	Decapitate
+1	Disarm
+2	Psyche!
+1	Pursuit
+1	Slam
+4	Taste of Vitae
+2	Torn Signpost
+3	Kine Resources Contested
+1	Anarch Salon
+1	Lay Low
+5	Organized Resistance
+4	Bait and Switch
+2	Touch of Pain
+1	On the Qui Vive
+1	Protection Racket
+Crypt:
+2	Theo Bell (G6)
+2	Saku Pihlajamaki
+2	Aline Gadeke
+2	Octane
+1	Valeriya Zinovieva
+1	Leumeah
+1	Elen Kamjian
+1	Ariane
