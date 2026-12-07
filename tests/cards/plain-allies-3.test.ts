@@ -152,7 +152,7 @@ describe("Amam the Devourer (100042)", () => {
     expect((state.seats[0]!.ashHeap ?? []).some((c) => c.id === "am")).toBe(false);
   });
 
-  it("allows its rush and torpor burn in the same turn [LSJ 20100909]", () => {
+  it("LSJ 20100909: allows its rush and torpor burn in the same turn", () => {
     const state = threeSeatGame();
     allyInPlay(state, "Alice", "am", "Amam the Devourer", 3);
     Object.assign(find(state, "M")!, { inTorpor: true });
@@ -185,7 +185,29 @@ describe("Amam the Devourer (100042)", () => {
     expect(amam.blood).toBe(3);
   });
 
-  it("does not shuffle when discarded [RTR 20010711]", () => {
+  it("NEGATIVE: a minion burned outside combat with Amam gives no life", () => {
+    const state = threeSeatGame();
+    const amam = allyInPlay(state, "Alice", "am", "Amam the Devourer", 3);
+    amam.blood = 2;
+    const engine = new VtesEngine(state, testRegistry);
+    engine.burnMinion("M");
+    expect(amam.blood).toBe(2);
+  });
+
+  it("ANK 20200813: shuffled into the library on burn, the burn's own effects still happen (MinionBurned emitted after the shuffle)", () => {
+    const state = threeSeatGame();
+    allyInPlay(state, "Alice", "am", "Amam the Devourer", 3);
+    const engine = new VtesEngine(state, testRegistry);
+    engine.burnMinion("am");
+    const burnIndex = state.eventLog.findIndex((e) => e.type === "MinionBurned" && e.minion === "am");
+    const shuffleIndex = state.eventLog.findIndex((e) => e.type === "PermanentShuffledIntoLibrary" && e.cardId === "am");
+    expect(burnIndex).toBeGreaterThanOrEqual(0);
+    expect(shuffleIndex).toBeGreaterThanOrEqual(0);
+    expect(shuffleIndex).toBeLessThan(burnIndex);
+    expect(state.seats[0]!.library.some((c) => c.id === "am")).toBe(true);
+  });
+
+  it("RTR 20010711: does not shuffle when discarded", () => {
     const state = threeSeatGame();
     state.seats[0]!.hand.push({ id: "am", name: "Amam the Devourer" });
     const engine = new VtesEngine(state, testRegistry);

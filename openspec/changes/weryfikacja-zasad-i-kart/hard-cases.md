@@ -82,6 +82,13 @@ Decision: —
 
 ## Decided — do next
 
+### 3.33 100033 / 3.39 100039 / 3.44 100044 | Akhenaten, Alia, Ambrosius — ruling tests missing (big, not a question)
+Question: none — handlers match the printed text; the work is named ruling tests.
+Checked: card-checker report (batch v0.13.92). Missing named tests:
+- Akhenaten + Alia ("allies who can play as a vampire" group): ANK 20180928-1 (last life: action modifier fails, strike ends before resolution), LSJ 20060409 (Burst of Sunlight aggravated = lose 1 life, not torpor), LSJ 20080512 (last life paying for an action still resolves), RTR 19970630 / LSJ 20080717 (no diablerie). Akhenaten also: LSJ 20010710/RTR 20010711 discard name. Alia also: ANK 20180111, LSJ 19980303, LSJ 20020218, LSJ 20080205-2, LSJ 20060417 (requirement-via-effect rulings), LSJ 20020503/LSJ 20060126 (independent, name the test).
+- Ambrosius: RBK equip / recruit-ally / employ-retainer (retainer retrieved needing a discipline comes in at the inferior version — pin with a discipline-requiring retainer), LSJ 20100204, LSJ 20040518-2, LSJ 20100302-1 (requirements ignored, X zero, moved minion can act this turn), LSJ 20010627/20010629/20090304-1 named in the immunity test.
+Decision: do it — no owner decision needed (many ruling fixtures across three cards; too big for the batch that found them)
+
 ## Resolved
 
 ### 3.57 100057 | Anarch Secession — spec has only the +1 stealth clause

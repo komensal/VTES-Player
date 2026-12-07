@@ -42782,7 +42782,6 @@ const abyssalHunter: CardHandler = {
     const actor = findMinion(ctx.state, owner.minion);
     if (!actor || !canAct(actor)) return [];
     return ctx.state.seats.flatMap((seat) => seat.minions)
-      .filter((target) => target.controller !== actor.controller && isReady(target))
       .map((target) => ({
         id: `act:Abyssal Hunter:${entry.card.id}:${target.id}`,
         kind: "useEntryAction" as const,
@@ -42805,7 +42804,9 @@ const abyssalHunter: CardHandler = {
     const target = af.targetMinion;
     if (target) ops.applyEnvironmentalDamage(target, 1, false, entry.card.id);
   },
-  onAnyUnlock(entry, _owner, unlockingSeat, ops) {
+  onAnyUnlock(entry, owner, unlockingSeat, ops) {
+    // "During YOUR unlock phase" — never a rival's.
+    if (owner.seat !== unlockingSeat) return;
     const targets = getSeat(ops.state, unlockingSeat).minions
       .filter((m) => m.kind === "vampire" && isReady(m));
     if (targets.length === 1) {

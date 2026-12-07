@@ -59,7 +59,7 @@ describe("Abyssal Hunter (100014)", () => {
     expect(vampire.blood).toBe(1);
   });
 
-  it("burns from ranged aggravated damage even when prevention is available", () => {
+  it("PIB 20110818: burns from ranged aggravated damage even when prevention is available", () => {
     const state = threeSeatGame();
     const hunter = addHunter(state, "Bob");
     state.seats[0]!.minions[0]!.blood = 4;

@@ -101,6 +101,25 @@ describe("Arcanum Investigator (100083)", () => {
     expect(ids).toContain("act:Arcanum Investigator:ai:granted:ai:burn:gun2");
   });
 
+  it("LSJ 20090324: the action is directed at the Methuselah controlling the equipment — only that seat may block", () => {
+    for (const [holder, seat, other] of [["M", "Bob", "Carol"], ["N", "Carol", "Bob"]] as const) {
+      const { state, engine: make } = withAlly("Arcanum Investigator", "ai");
+      find(state, holder).attached.push(entry("gun", ".44 Magnum", { tags: ["equipment"] }));
+      const engine = make();
+      runTrace(engine, [["Alice", "act:Arcanum Investigator:ai:granted:ai:burn:gun"]]);
+      const blockers = [...resolve(engine, state)];
+      expect(blockers).toEqual([seat]);
+      expect(blockers).not.toContain(other);
+      expect(inPlay(state, "gun")).toBe(false);
+    }
+  });
+
+  it("NEGATIVE SPACE: the Investigator's own controller's equipment is not offered", () => {
+    const { state, engine: make } = withAlly("Arcanum Investigator", "ai");
+    find(state, "V1").attached.push(entry("mine", ".44 Magnum", { tags: ["equipment"] }));
+    expect(options(make())).not.toContain("act:Arcanum Investigator:ai:granted:ai:burn:mine");
+  });
+
   it("NEGATIVE SPACE: a LOCATION is not equipment", () => {
     const { state, engine: make } = withAlly("Arcanum Investigator", "ai");
     state.seats[1]!.permanents.push(location("preyloc", "Alamut"));
