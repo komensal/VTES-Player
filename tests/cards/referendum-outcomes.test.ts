@@ -417,6 +417,36 @@ describe("Aura of Invincibility (100112)", () => {
     expect(minion(state, "V1").inTorpor).toBe(true);
   });
 
+  it("PIB 20150105 / LSJ 19980107: cannot be used during an automatically passing referendum (and is offered without one)", () => {
+    const auto = game();
+    auto.seats[0]!.autoPassReferendum = {};
+    const autoEngine = new VtesEngine(auto, testRegistry);
+    const autoSeen = drive(autoEngine, auto, [CALL]);
+    expect(resolved(auto).passed).toBe(true);
+    expect(autoSeen.some((s) => s.ids.some((id) => id.startsWith("play:Aura of Invincibility")))).toBe(false);
+    expect(aura(auto)).toBeUndefined();
+    expect(auto.seats[0]!.hand.some((c) => c.id === "aura")).toBe(true);
+
+    const normal = game();
+    const normalEngine = new VtesEngine(normal, testRegistry);
+    const normalSeen = drive(normalEngine, normal, [CALL, ["Alice", "play:Aura of Invincibility"], ["Alice", "vote:V1:for"]]);
+    expect(normalSeen.some((s) => s.ids.some((id) => id.startsWith("play:Aura of Invincibility")))).toBe(true);
+    expect(aura(normal)?.counters).toBe(1);
+  });
+
+  it("printed clause: only usable before any votes are cast — offered before the first vote, never after", () => {
+    const state = game();
+    const engine = new VtesEngine(state, testRegistry);
+    const seen = drive(engine, state, [CALL, ["Alice", "vote:V1:for"]]);
+    const polling = seen.filter((s) => s.window === "referendum.polling");
+    const before = polling.filter((s) => s.ids.includes("vote:V1:for"));
+    const after = polling.filter((s) => !s.ids.includes("vote:V1:for"));
+    expect(before.length).toBeGreaterThan(0);
+    expect(before.some((s) => s.ids.some((id) => id.startsWith("play:Aura of Invincibility")))).toBe(true);
+    expect(after.length).toBeGreaterThan(0);
+    expect(after.some((s) => s.ids.some((id) => id.startsWith("play:Aura of Invincibility")))).toBe(false);
+  });
+
   it("NEGATIVE SPACE: a CANCELLED referendum neither burns it nor sends the bearer to torpor", () => {
     const state = game();
     Object.assign(minion(state, "V1"), { disciplines: { aus: "basic" } });

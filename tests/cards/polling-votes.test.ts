@@ -64,6 +64,46 @@ describe("Bewitching Oration (100157) — action-modifier votes", () => {
   });
 });
 
+describe("Bewitching Oration (100157) — automatically passing referendum", () => {
+  function offeredBewitching(autoPass: boolean): { offered: boolean; stillInHand: boolean; passed: boolean } {
+    const state = threeSeatGame();
+    const alice = state.seats[0]!;
+    alice.minions[0]!.disciplines = { pre: "basic" };
+    alice.hand.push({ id: "au1", name: "Anarchist Uprising" });
+    alice.hand.push({ id: "bo1", name: "Bewitching Oration" });
+    if (autoPass) alice.autoPassReferendum = {};
+    const engine = new VtesEngine(state, testRegistry);
+    let offered = false;
+    let played = false;
+    for (let i = 0; i < 60; i++) {
+      if (state.eventLog.some((e) => e.type === "ReferendumResolved")) break;
+      const dp = engine.decision();
+      if (!dp) break;
+      const ids = dp.options.map((o) => o.id);
+      if (ids.some((id) => id.startsWith("play:Bewitching Oration"))) offered = true;
+      const pick = !played ? ids.find((id) => id.startsWith("play:Anarchist Uprising")) : undefined;
+      if (pick) played = true;
+      engine.choose(pick ?? ids.find((id) => id === "pass") ?? ids[0]!);
+    }
+    return {
+      offered,
+      stillInHand: alice.hand.some((c) => c.id === "bo1"),
+      passed: state.eventLog.some((e) => e.type === "ReferendumResolved" && e.passed === true),
+    };
+  }
+
+  it("PIB 20150105 / LSJ 19980107: cannot be used during a referendum that is automatically passing", () => {
+    const auto = offeredBewitching(true);
+    expect(auto.passed).toBe(true);
+    expect(auto.offered).toBe(false);
+    expect(auto.stillInHand).toBe(true);
+  });
+
+  it("PIB 20150105 / LSJ 19980107 (positive control): the same game without the automatic pass offers it in polling", () => {
+    expect(offeredBewitching(false).offered).toBe(true);
+  });
+});
+
 describe("Ominous Chorus (102278) — dual action-modifier/reaction", () => {
   it("is playable by the caller (as a modifier)", () => {
     const state = threeSeatGame();
