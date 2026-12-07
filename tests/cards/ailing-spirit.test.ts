@@ -116,3 +116,25 @@ describe("The Ailing Spirit (100030)", () => {
     expect(state.seats.flatMap((seat) => seat.minions).some((candidate) => candidate.id === "M")).toBe(false);
   });
 });
+
+describe("The Ailing Spirit — multi-discipline group rulings", () => {
+  it("LSJ 20011204-3: counts as requiring the discipline being used (dom, not obe)", () => {
+    const { state, engine } = game({ dom: "basic", obe: "basic" });
+    const option = engine.decision()!.options.find((o) => o.kind === "playCard" && o.card === "as" && o.id.includes("dom"));
+    expect(option).toBeDefined();
+    engine.choose(option!.id);
+    const played = state.eventLog.filter((e) => e.type === "CardPlayed" && e.cardId === "as").at(-1);
+    expect(played).toMatchObject({ discipline: "dom" });
+    expect(played).not.toMatchObject({ discipline: "obe" });
+  });
+
+  it("PIB 20130704: counts as requiring the discipline being used (obe, not dom)", () => {
+    const { state, engine } = game({ dom: "basic", obe: "basic" });
+    const option = engine.decision()!.options.find((o) => o.kind === "playCard" && o.card === "as" && o.id.includes("obe"));
+    expect(option).toBeDefined();
+    engine.choose(option!.id);
+    const played = state.eventLog.filter((e) => e.type === "CardPlayed" && e.cardId === "as").at(-1);
+    expect(played).toMatchObject({ discipline: "obe" });
+    expect(played).not.toMatchObject({ discipline: "dom" });
+  });
+});

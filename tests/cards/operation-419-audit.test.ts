@@ -80,7 +80,7 @@ describe("419 Operation", () => {
     expect(state.seats[0]!.permanents).toContain(card);
   });
 
-  it.each([0, 3])("lets the prey burn the Edge to recover %i counters and burn the card", (count) => {
+  it.each([0, 3])("ANK 20221011-3: lets the prey burn the Edge to recover %i counters and burn the card", (count) => {
     const { state, engine } = unlock(count);
     state.edge = "Bob";
     until(engine, () => engine.decision()?.seat === "Bob");
@@ -99,5 +99,22 @@ describe("419 Operation", () => {
     engine.choose("ability:419 Operation:op:collect");
     expect(state.seats[2]!.pool).toBe(9);
     expect(state.seats[1]!.pool).toBe(10);
+  });
+});
+
+describe("419 Operation — Edge gate (negative space)", () => {
+  it("ANK 20221011-3: without the Edge the prey cannot burn the card, even with no counters", () => {
+    const { state, engine } = unlock(0);
+    state.edge = null;
+    until(engine, () => engine.decision()?.seat === "Bob" || engine.decision()?.seat === "Alice");
+    for (let i = 0; i < 30; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      expect(dp.options.some((o) => o.id.startsWith("ability:419 Operation:op:burn"))).toBe(false);
+      const next = dp.options.find((o) => o.id === "pass");
+      if (!next) break;
+      engine.choose(next.id);
+    }
+    expect(state.seats[0]!.permanents.some((p) => p.card.id === "op")).toBe(true);
   });
 });

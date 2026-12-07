@@ -193,7 +193,7 @@ describe("Abbot (100006)", () => {
     expect(v.locked).toBe(false);
   });
 
-  it("applies intercept to an action targeting a permanent controlled by the bearer", () => {
+  it("LSJ 20061222: applies intercept to an action targeting a permanent controlled by the bearer", () => {
     const state = threeSeatGame();
     const bearer = find(state, "M");
     attach(bearer, "ab", "Abbot", { conditional: [{ intercept: 1, directedAtController: true }] });
@@ -212,7 +212,7 @@ describe("Abbot (100006)", () => {
     expect(currentIntercept(state, "action-permanent", "M")).toBe(1);
   });
 
-  it("does not apply intercept to a permanent controlled by another Methuselah", () => {
+  it("LSJ 20061222: does not apply intercept to a permanent controlled by another Methuselah", () => {
     const state = threeSeatGame();
     attach(find(state, "M"), "ab", "Abbot", { conditional: [{ intercept: 1, directedAtController: true }] });
     attach(find(state, "N"), "gear", "Test Equipment", {});

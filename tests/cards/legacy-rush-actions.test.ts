@@ -94,7 +94,7 @@ describe("Ambush (100046) — enter combat with a LOCKED minion", () => {
     expect(offered.some((o) => o.includes(":W"))).toBe(false);
   });
 
-  it("FIZZLES if the target unlocks before resolution", () => {
+  it("ANK 20210124: FIZZLES if the target unlocks before resolution (LSJ 20070411, LSJ 20090514 same group ruling)", () => {
     // The ruling, and the reason `lockedOnly` is now re-read at
     // resolution. The action still SUCCEEDS — the cost is paid — but no
     // combat happens.
@@ -114,6 +114,8 @@ describe("Ambush (100046) — enter combat with a LOCKED minion", () => {
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // C → resolve
     ]);
     expect(combatLive(state)).toBe(false);
+    // "considered successful": the action succeeded, only its effect is lost.
+    expect(state.eventLog.some((e) => e.type === "MinionActionSucceeded")).toBe(true);
   });
 
   it("…and DOES fight when the target is still locked — the control", () => {
@@ -160,3 +162,6 @@ describe("the admission path (§6)", () => {
     expect(wrong.map(([id, name]) => `${name} (${id})`)).toEqual([]);
   });
 });
+
+// LSJ 20070411: not applicable separately — same group ruling G00078 as ANK 20210124, asserted by the "ANK 20210124: FIZZLES" test above.
+// LSJ 20090514: not applicable separately — same group ruling G00078 as ANK 20210124, asserted by the "ANK 20210124: FIZZLES" test above.

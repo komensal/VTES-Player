@@ -102,6 +102,10 @@ Decision: —
 
 ## Decided — do next
 
+### 3.4 + 3.10 + 3.28 100004 + 100010 + 100028 | Abactor, Abomination, Ahrimane Protectorate — missing ruling tests / assertions
+Decision: do it — no owner decision needed (needs multi-card fixtures: blood-hunt referendum, werewolf ally, location target)
+Missing: Abactor — tests named LSJ 20100112 (Lay Low / Trophy: Diablerie), PIB 20121028 (referendum is part of resolution, no after-resolution cards before it), RBK once-per-turn special hunt (existing test at abactor-audit:183 has no id). Abomination — tests named RTR 20180303 (burn same-turn werewolf), LSJ 20020115, RTR 19990712, LSJ 20041201-2 (crypt -> burned), PIB 20121028 (mandatory additional strike). Ahrimane Protectorate — no rulings, but missing assertions: fail an action directed at a LOCATION you control, Unique, intercept only for an Ahrimane, declining the 1-blood unlock.
+
 ## Resolved
 
 ### 3.158 100158 | Beyond Reproach — referendum votes and burn (v0.14.04, wave-203)
