@@ -56,6 +56,7 @@ import {
   heldHostage,
   playCostFor,
   untargetableBy,
+  mastersBarredFrom,
   playCostModApplies,
   predatorOf,
   preyOf,
@@ -16643,6 +16644,13 @@ export class VtesEngine implements EngineOps {
       for (const opt of handler.options(card, ctx)) {
         if (opt.kind === "playCard" && this.bannedInCombat(opt.minion, card.name)) continue;
         if (opt.kind === "playCard" && this.barredByDisciplineWard(opt, handler)) continue;
+        // "Other Methuselahs cannot play master cards targeting" Mimir:
+        // any minion id the option names (its minion or any parameter).
+        if (opt.kind === "playCard" && handler.isMasterCard === true &&
+            [opt.minion, ...Object.values(opt.params)].some((v) => {
+              const t = typeof v === "string" ? findMinion(this.state, v) : null;
+              return t !== null && t !== undefined && mastersBarredFrom(t, seat);
+            })) continue;
         // "…cannot play reaction cards" (Blind Spot and the chosen-minion
         // bars) holds for every reaction, whichever handler enumerates it.
         if (opt.kind === "playCard" && handler.isReactionCard && this.reactionBarred(opt.minion)) continue;

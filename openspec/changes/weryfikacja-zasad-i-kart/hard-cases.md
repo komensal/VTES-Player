@@ -97,12 +97,13 @@ Decision: —
 
 ## Decided — do next
 
-### 3.85 100085 | Archon Investigation — ruling tests missing
+## Resolved
+
+### 3.85 100085 | Archon Investigation — ruling tests (resolved v0.13.98: wave-198; Secure Haven surcharge + Mimir ability built)
 Question: none for the owner. Missing named tests: LSJ 19980105 (before any "as the action would be successful" modifier, e.g. Spying Mission), LSJ 20010817 / PIB 20131013 (targets the bleeding vampire: Secure Haven costs one more; not playable on Mimir). Existing: cross-table-masters.test.ts:200.
 Checked: card-checker v0.13.96.
 Decision: do it — no owner decision needed (needs Spying Mission / Secure Haven / Mimir fixtures; big)
 
-## Resolved
 
 ### 3.33 100033 / 3.39 100039 / 3.44 100044 | Akhenaten, Alia, Ambrosius — ruling tests missing (big, not a question)
 Question: none — handlers match the printed text; the work is named ruling tests.

@@ -120,7 +120,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.82 100082 Arcanum Chapterhouse, Alexandria (Master)
 - [x] 3.83 100083 Arcanum Investigator (Ally)
 - [ ] 3.84 100084 Archon (Political Action)
-- [ ] 3.85 100085 Archon Investigation (Master)
+- [x] 3.85 100085 Archon Investigation (Master)
 - [x] 3.86 100086 Argent Baton (Equipment)
 - [x] 3.87 100087 Armor of Caine's Fury (Combat)
 - [ ] 3.88 100088 Armor of Terra (Action)

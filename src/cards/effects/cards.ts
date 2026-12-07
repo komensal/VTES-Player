@@ -39970,7 +39970,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200987, "Miguel Santo Domingo (G3)", { bleedForBlood: { blood: 1, amount: 1, target: "otherControlledSabbat" } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200988, "Mikael Birkholm (G6)", {}), // fala 47 wierna (300) vanilla
     flatCrypt(200989, "Miller Delmardigan, Teacher of Bahari (G2)", { strength: 1 }), // wierna fala 31 (500)
-    flatCrypt(200991, "Mimir (G5)", { bleed: 1 }), // fala 47 wierna (300) statics
+    flatCrypt(200991, "Mimir (G5)", { bleed: 1, mastersCannotTargetByOthers: true }), // "Other Methuselahs cannot play master cards targeting Mimir" — barred centrally in engine hand enumeration
     cryptPerm(200992, "Mina Grotius (G3)", { bleedForBlood: { blood: 1, amount: 1 } }), // wierna fala 31 (500)
     flatCrypt(200993, "Miranda Sanova (G1)", { blockerInterceptMods: [{ amount: -1, clans: ["Brujah"] }] }),
     cryptPerm(200995, "Miriam Benyona (G2)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: {} } }], statics: { rescueDiscount: { amount: 1 } } }),
@@ -40716,11 +40716,24 @@ const archonInvestigation: CardHandler = {
     if (currentBleed(ctx.state, af) < 4) return [];
     const seat = getSeat(ctx.state, ctx.seat);
     if (seat.outOfTurnMasterUsed) return [];
-    if (seat.pool <= 3) return []; // never oust yourself
     // Out-of-turn: only during another Methuselah's turn (p. 8).
     const turn = ctx.state.frames[0];
     if (turn && turn.kind === "turn" && turn.seat === ctx.seat) return [];
     const actor = findMinion(ctx.state, af.acting);
+    // The card TARGETS the bleeding vampire [LSJ 20010817, PIB 20131013]:
+    // another Methuselah's master aimed at a havened vampire costs one more
+    // (Secure Haven), and a vampire others' masters cannot target (Mimir)
+    // is not a legal target at all.
+    const price = playCostFor(
+      ctx.state,
+      { name: this.name, bloodCost: 0, poolCost: this.poolCost ?? 0, types: ["master"], requires: [] },
+      null,
+      af,
+      ctx.combat,
+      actor?.id ?? null,
+      ctx.seat,
+    );
+    if (seat.pool <= price.pool) return []; // never oust yourself
     return [
       {
         id: playOptionId(this.name, null, card.id),
@@ -40730,7 +40743,9 @@ const archonInvestigation: CardHandler = {
         name: this.name,
         minion: null,
         mode: null,
-        params: {},
+        // The target rides in `params.target`, which is what the engine
+        // prices the play against (so Secure Haven's surcharge is paid).
+        params: { target: af.acting },
       },
     ];
   },

@@ -620,6 +620,7 @@ const STATIC_TAGS: Partial<Record<keyof PermanentStatics, PlayEffectTag>> = {
   cannotPlayCardTypes: "deny",
   cannotPlayCardNames: "deny",
   untargetableByOthers: "deny",
+  mastersCannotTargetByOthers: "deny",
   opposingCannotCombatEnds: "deny",
   opposingHandSizePenalty: "deny",
   revealsOpposingHand: "deny",

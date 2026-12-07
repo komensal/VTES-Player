@@ -2139,6 +2139,10 @@ export interface PermanentStatics {
    *  does not stop bleeds — that falls out of the model.
    *  docs/granted-bleed-and-target-costs-design.md §3 */
   untargetableByOthers?: boolean;
+  /** "Other Methuselahs cannot play master cards targeting" the bearer
+   *  (Mimir). Narrower than `untargetableByOthers`: only MASTER cards are
+   *  barred, actions are not [PIB 20131013]. */
+  mastersCannotTargetByOthers?: boolean;
   /** "Allies cannot block this Anarch" (Libertas) — the PERSISTENT form
    *  of `ActionFrame.blockRestrictions.noAllies`, keyed on the bearer
    *  rather than on one action, so it covers every action they take.

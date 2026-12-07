@@ -2267,6 +2267,15 @@ export function playCostFor(
 }
 
 /**
+ * "Other Methuselahs cannot play master cards targeting" this minion
+ * (Mimir). Asked of a MASTER card play that names the minion.
+ */
+export function mastersBarredFrom(target: MinionState, playerSeat: SeatId): boolean {
+  return target.controller !== playerSeat &&
+    target.attached.some((p) => p.statics.mastersCannotTargetByOthers === true);
+}
+
+/**
  * "This minion cannot be the target of OTHER Methuselahs' actions"
  * (Secure Haven). Asked wherever an action picks a minion target; a bleed
  * targets a seat rather than a minion, so a haven never stops one.
