@@ -15,20 +15,24 @@ relative to it. `CH` = `openspec/changes/weryfikacja-zasad-i-kart`.
 Runs start every 10 minutes, so this step is what keeps exactly one batch
 going. Do it FIRST, before reading anything else.
 
-1. Take the lock atomically (Bash, from the working folder):
-   `( set -C; date -Iseconds > openspec/changes/weryfikacja-zasad-i-kart/.batch-lock ) && echo TOOK || echo BUSY`
-   `set -C` makes the write fail if the file already exists, so two runs
-   starting together cannot both take it.
-2. **BUSY** → look at the lock file's modification time
-   (`stat -c %y CH/.batch-lock`). If it is **less than 90 minutes old**,
-   another batch is running: **stop immediately**, change nothing, reply
-   only "batch already running — skipped". If it is older, the previous
-   batch died: delete the lock and go back to step 1.
-3. **While you work, refresh the lock** after each major step (facts
+Use ONLY the script below — never create, touch, stat or delete lock
+files by hand (a hand-made check kept the old lock fresh forever and
+blocked every batch for six hours).
+
+1. Take the lock (Bash, from the working folder):
+   `bash openspec/changes/weryfikacja-zasad-i-kart/batch-lock.sh take`
+   It prints `TOOK`, `TOOK (stale lock N min removed)` or `BUSY N min`.
+   It removes a lock older than 90 minutes by itself.
+2. **BUSY** → another batch is running: **stop immediately**, change
+   nothing, reply only "batch already running — skipped (N min)".
+3. **While you work, refresh the heartbeat** after each major step (facts
    gathered, each card fixed, before and after the checks):
-   `touch CH/.batch-lock`. A live batch must never look dead.
-4. **Always delete the lock at the end** (step 6), also when the batch
-   fails.
+   `bash CH/batch-lock.sh beat`. A live batch must never look dead.
+4. **Always release the lock at the end** (step 6), also when the batch
+   fails: `bash CH/batch-lock.sh release`.
+5. **Disk space:** right after TOOK run `df -h /c | tail -1`. If less than
+   5 GB is free, release the lock and reply only "disk almost full (<free>)
+   — skipped": `npm test` fails with ENOSPC on a full disk.
 
 ## 1. Clean start
 
@@ -147,7 +151,7 @@ Put new tests in a new file `tests/cards/library-verify-wave-<N>.test.ts`
 
 ## 6. Finish
 
-Delete `CH/.batch-lock`. Report in at most 6 lines: what was fixed,
+Run `bash CH/batch-lock.sh release`. Report in at most 6 lines: what was fixed,
 how many ticked, what went to hard-cases, how many `- [ ]` remain
 (`grep -c "^\s*- \[ \]" CH/tasks.md`), and ALWAYS the line
 `Hard cases: <n> waiting for your decision, <m> decided and queued`.

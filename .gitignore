@@ -27,3 +27,4 @@ impl_ids.ts
 
 # batch lock for unattended verification runs
 .batch-lock
+.batch-lock.d/
