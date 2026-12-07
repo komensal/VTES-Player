@@ -102,7 +102,7 @@ describe("Ablative Skin", () => {
     expect(state.eventLog.flatMap((e) => e.type === "DamagePrevented" && e.minion === "V1" ? [e.amount] : [])).toEqual([1, 2]);
   });
 
-  it.each(["basic", "superior"] as const)("%s handles aggravated damage according to the played version", (level) => {
+  it.each(["basic", "superior"] as const)("LSJ 20040812-2 / PIB 20130327: %s handles aggravated damage according to the played version", (level) => {
     const { state, engine } = attached(level);
     startCombat(state, engine).handStrikesAggravated.opposing = true;
     damageWindow(state, engine);
@@ -114,7 +114,7 @@ describe("Ablative Skin", () => {
     }
   });
 
-  it("cannot prevent Blood Fury damage barred to Fortitude cards", () => {
+  it("LSJ 19990216: cannot prevent Blood Fury damage barred to Fortitude cards", () => {
     const { state, engine, skin } = attached("superior");
     const blocker = state.seats[1]!.minions.find((m) => m.id === "M")!;
     blocker.disciplines = { tha: "superior" };

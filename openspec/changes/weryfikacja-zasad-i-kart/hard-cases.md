@@ -102,6 +102,15 @@ Decision: —
 
 ## Decided — do next
 
+### 3.68+3.72+3.75+3.88 100068+100072+100075+100088 | Anima Gathering, Anonymous Freight, Antithesis, Armor of Terra — specs are INERT (supported but most clauses missing)
+Missing (verified in cards.ts ~27225-27297, v0.14.07): 
+- Anima Gathering: [aus] must put the card on this acting vampire and choose ANOTHER minion you control (+2 intercept; [AUS] also +1 bleed); burn it if this minion unlocks; may choose not to unlock it. Spec has a wrong +1 bleed on [aus], no +2 intercept, no [AUS] mode, target anyMinion, no burn-on-unlock. Ruling LSJ 20060808-2 / LSJ 20060213: no burn if the vampire passes through the uncontrolled region (Banishment) and returns unlocked.
+- Anonymous Freight: "+3 stealth equip action. Requires a vampire. Equip this vampire with a non-location equipment from your hand (requirements and cost apply)". Spec has only the stealth. Rulings: group "Equip or employ another card from hand" (LSJ 20100130, ANK 20180925-2, LSJ 19991207, LSJ 20050913) and "Equip/Employ/Recruit action" (ANK 20180817, LSJ 20100303, LSJ 20100725, LSJ 20080803, TOM 19960130).
+- Antithesis: Ⓓ put on a non-Sabbat vampire capacity < 8; cannot hunt; if he must hunt he locks and goes to torpor; burn in his discard phase. Spec has only stealth 3.
+- Armor of Terra: [tha] put on a slave Gargoyle you control, [vis] on the acting Gargoyle ([VIS] + prevent 1 damage each combat); aggravated treated as normal; burn if torpor; one per Gargoyle. Spec has a bogus prevent and nothing else. Rulings LSJ 20011204-2 (non-slave Gargoyle may use [vis]/[VIS]), LSJ 20011204-3/PIB 20130704.
+Checked: card-checker + direct read of the specs; no handlers elsewhere. Every ruling needs a named test.
+Decision: do it — no owner decision needed (four cards, each needs a new mechanic/fixture; big)
+
 
 ## Resolved
 

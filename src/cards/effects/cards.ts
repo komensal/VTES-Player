@@ -48085,10 +48085,12 @@ const onTheQuiVive: CardHandler = {
 const aranthebes: CardHandler = {
   ...compileSpec(specByName("Aranthebes, The Immortal")),
   abilityOptions(entry, owner, ctx) {
-    if (ctx.window !== "action.effects" || ctx.seat !== owner.seat) return [];
+    if ((ctx.window !== "action.effects" && ctx.window !== "action.announce") || ctx.seat !== owner.seat) return [];
     if (entry.locked) return [];
     const af = ctx.action;
-    if (!af || af.step !== "A") return [];
+    // LSJ 20020612: usable any time during the action before resolution;
+    // a block attempt is not required.
+    if (!af || af.step === "afterResolution") return [];
     // "A minion controlled by your predator" — the acting minion has to be
     // one of them.
     const actor = findMinion(ctx.state, af.acting);

@@ -84,6 +84,37 @@ describe("Aranthebes, The Immortal (100079)", () => {
     ).toBe(true);
   });
 
+  it("LSJ 20020612: usable at announcement, before any block attempt, and not after resolution", () => {
+    const state = predatorBleeds(aranthebes(), 5);
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Carol", "bleed:N"],
+      ["Carol", "pass"], // announce: Alice now holds priority
+    ]);
+    const dp = engine.decision()!;
+    expect(dp.seat).toBe("Alice");
+    expect(dp.options.some((o) => o.id === "ability:Aranthebes, The Immortal:ara:stealth")).toBe(true);
+    runTrace(engine, [["Alice", "ability:Aranthebes, The Immortal:ara:stealth"]]);
+    expect(state.eventLog.some((e) => e.type === "StealthModified" && e.source === "Aranthebes, The Immortal" && e.delta === -1)).toBe(true);
+  });
+
+  it("LSJ 20020612: not offered once the action has resolved", () => {
+    const state = predatorBleeds(aranthebes(), 5);
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Carol", "bleed:N"],
+      ["Carol", "pass"], ["Alice", "pass"], ["Bob", "pass"],
+      ["Carol", "pass"], ["Alice", "pass"], ["Bob", "pass"],
+      ["Carol", "pass"], ["Alice", "pass"], ["Bob", "pass"],
+    ]);
+    for (let i = 0; i < 20; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      expect(dp.options.some((o) => o.id.startsWith("ability:Aranthebes"))).toBe(false);
+      engine.choose(dp.options.find((o) => o.id === "pass")?.id ?? dp.options.find((o) => o.id === "end")!.id);
+    }
+  });
+
   it("offers that ability only against the predator, not the prey", () => {
     // Bob is Alice's PREY; his bleed should get no Aranthebes debuff.
     const state = threeSeatGame();
@@ -134,3 +165,4 @@ describe("Aranthebes, The Immortal (100079)", () => {
     expect(state.eventLog.some((e) => e.type === "PermanentBurned")).toBe(false);
   });
 });
+// LSJ 20080604: not applicable — Aranthebes' own Ⓓ shuffle action prints no clan/sect/capacity/title requirement.
