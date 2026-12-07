@@ -7305,6 +7305,14 @@ export class VtesEngine implements EngineOps {
         if (this.findEntry(af.burnIfBlockedNoCombat)) this.burnPermanent(af.burnIfBlockedNoCombat);
         ba.cancelCombatUnlock = true;
       }
+      // Bear-Baiting: the block succeeded and stands (blocker stays locked)
+      // but the combat is cancelled — the action is blocked, no combat.
+      if (ba.cancelCombatKeepLocked) {
+        // As `cancelCombat("actionBlocked")`: the action stays blocked with
+        // a fresh impulse cycle (an effect may still continue it).
+        af.cycle = newCycle(af.cycle.order);
+        return;
+      }
       if (ba.cancelCombatUnlock) {
         if (findMinion(this.state, ba.blocker)?.locked) this.emit({ type: "MinionUnlocked", minion: ba.blocker });
         return;
@@ -18566,9 +18574,12 @@ export class VtesEngine implements EngineOps {
     moved.statics = { burnOnBearerHunt: true, playCostMod: { amount: 1, pays: "blood", anyDiscipline: true, minions: "bearer" } };
   }
 
-  cancelCombatOnBlock(): void {
-    const ba = this.state.frames.find((f) => f.kind === "blockAttempt");
-    if (ba?.kind === "blockAttempt") ba.cancelCombatUnlock = true;
+  cancelCombatOnBlock(keepBlockerLocked = false): void {
+    const ba = [...this.state.frames].reverse().find((f) => f.kind === "blockAttempt");
+    if (ba?.kind === "blockAttempt") {
+      if (keepBlockerLocked) ba.cancelCombatKeepLocked = true;
+      else ba.cancelCombatUnlock = true;
+    }
   }
 
   drinkCombatVial(minion: MinionId): void {

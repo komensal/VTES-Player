@@ -4045,6 +4045,9 @@ export interface BlockAttemptFrame {
   kind: "blockAttempt";
   /** A successful block fights no combat and leaves the blocker unlocked. */
   cancelCombatUnlock?: boolean;
+  /** Bear-Baiting: the block stands and the blocker stays locked, but no
+   *  combat occurs (the action is blocked). */
+  cancelCombatKeepLocked?: boolean;
   actionId: ActionId;
   blockerSeat: SeatId;
   blocker: MinionId;

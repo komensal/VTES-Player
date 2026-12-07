@@ -20,6 +20,11 @@ Decision: — | build | do it — no owner decision needed (<why>) | <owner's wo
 
 ## Waiting for a decision
 
+### 3.144 100144 | Bear-Baiting — does it stand if stealth added AFTER it resolves makes the block fail?
+Question: Card: "Only usable when an older non-Anarch vampire successfully blocks. Compare the costs of the top cards … If yours is younger, this anarch takes 1 unpreventable damage (and combat occurs as normal). Otherwise, cancel the combat and place this card on the acting anarch." Built in the block-attempt window (v0.14.15, wave-210): it is offered while the block would succeed and resolves at once. Older branch: further stealth (Mask of a Thousand Faces) is barred per LSJ 20090322/ANK 20181003/LSJ 20010803. Younger branch: nothing stops another stealth card played afterwards in the same attempt from making the block fail, after the 1 damage and shuffles already happened — no ruling found. May stealth still be added after Bear-Baiting resolved (damage/attachment stand), or must the block be treated as already succeeded in both branches?
+Checked: rules:lookup Bear-Baiting; rules-judge (window); tests/cards/library-verify-wave-210.test.ts. Everything else of the card is asserted; only this edge is open.
+Decision: —
+
 ### 3.94 100094 | Arson — may it burn the actor's OWN location?
 Question: Card: "Ⓓ Burn a location." No controller restriction is printed, yet with only the acting Methuselah's own Elder Library in play `play:Arson` is not offered at all (actionOnPermanent enumerator seems to list only other Methuselahs' permanents). Should a Methuselah be able to Arson their own location (an action directed at one's own card is not directed at another Methuselah, so nobody may block)? Replacement timing (LSJ 20001120, LSJ 20101021) and block ruling (LSJ 20090324) are pinned in wave-207.
 Checked: tests/cards/library-verify-wave-207.test.ts; handler cards.ts:1907.
@@ -112,16 +117,14 @@ Decision: —
 
 ## Decided — do next
 
-### 3.144 100144 Bear-Baiting — compare/shuffle/branches built (v0.14.14); WINDOW still wrong
-Decision: do it — no owner decision needed (engine rework: a new window).
-Done: `cryptTopContest` primitive (docs/bear-baiting-design.md), gate (older non-anarch vampire, both crypts non-empty), compare + shuffle both, younger = 1 environmental damage, else cancel + attach +2 bleed vs blocker's controller; wave-210 tests.
-Missing: rules-judge verdict — Bear-Baiting is played in the BLOCK-ATTEMPT window (after intercept >= stealth, before block resolution), the same window as Change of Target, because LSJ 20040312 says CoT stays playable after it in all three outcomes (CoT cannot be played once combat began, LSJ 19980224 / RTR 19991206). Currently it is offered in combat.beforeRange round 1, where CoT is not offered. Fix: offer it in the block-attempt window (use `ctx.blockAttempt`, `!forceFail && !cancelled`, intercept >= stealth), resolve compare/shuffle at once; on the cancel branch set a flag on the BlockAttemptFrame so `resolveBlockAttempt` (engine.ts ~7218) still locks the blocker and runs "when blocked" hooks but skips pushCombat and closes the action as blocked. Then add the LSJ 20040312 test (CoT after BB: younger / older / same) and ruling tests LSJ 20090322 / ANK 20181003 / LSJ 20010803 (Mask of a Thousand Faces cannot continue, Crypt's Sons / Momentary Delay can). Open question for the owner afterwards: if stealth added after it resolves makes the block fail, does the attachment/damage stand?
-
 ### 3.146 100146 Beast Meld — missing ruling tests (spec matches the text)
 Decision: do it — no owner decision needed (needs a second-block fixture, Form of Mist).
 Missing named tests: LSJ 20010813 / LSJ 20010819-2 (prevention only in the block-induced combat, not a follow-up combat e.g. Psyche!, and only if the block succeeds); LSJ 20010814-2 (prevention given again on a second block, e.g. after Form of Mist); ANK 20190425 and ANK 20181208 (superior as-announced ordering / action card replaced first) or "not applicable" comments. Existing: tests/cards/actor-riders.test.ts:42.
 
 ## Resolved
+
+### 3.144 100144 | Bear-Baiting window — moved to the block-attempt window (v0.14.15, wave-210)
+Done: offered in the block attempt (blocker older non-anarch, block would succeed, both crypts non-empty); older branch sets `cancelCombatKeepLocked` (block succeeds, blocker locked, no combat, fresh cycle); LSJ 20040312 CoT tests, Mask barred, Crypt's Sons continues; the stealth edge case was re-filed under Waiting.
 
 ### 3.97 100097 | The Art of Memory — rebuilt (v0.14.13, wave-209)
 Done: removeFromGameWhenPlayed, as-announced gate, post-resolution ash-heap retrieval + discard down; docs/art-of-memory-design.md.

@@ -11,8 +11,17 @@ The old spec (`prevent 2` + unconditional limited `modifyBleed 2`) did none of t
 
 ## Primitive
 
-`cryptTopContest { damage, attachBleed }`, offered in the same window as
-`cancelBlockCombat` (first window of a block-produced combat, acting seat).
+`cryptTopContest { damage, attachBleed }`, offered in the BLOCK-ATTEMPT
+window (v0.14.15; acting seat, `ctx.blockAttempt`, block would succeed) —
+the window Change of Target lives in, because LSJ 20040312 keeps CoT
+playable after Bear-Baiting in all three outcomes and CoT cannot be played
+once combat has begun. Earlier versions put it in the first combat window.
+On the cancel branch it sets `BlockAttemptFrame.cancelCombatKeepLocked`:
+`resolveBlockAttempt` still succeeds the block, locks the blocker and runs
+the "when blocked" hooks, then returns without `pushCombat`, leaving the
+action `blocked` with a fresh cycle. Further stealth is barred after it
+(Mask of a Thousand Faces, LSJ 20090322). Open: stealth after the younger
+branch (hard-cases.md).
 
 - Gate: blocker is a vampire, not an anarch, older (capacity) than the actor;
   BOTH crypts non-empty (RTR 20000501, LSJ 20070411-2).

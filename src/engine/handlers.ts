@@ -976,7 +976,7 @@ export interface EngineOps {
   endCombatFromOutside(): void;
   /** The current block, once it succeeds, fights no combat and leaves the
    *  blocker unlocked. */
-  cancelCombatOnBlock(): void;
+  cancelCombatOnBlock(keepBlockerLocked?: boolean): void;
   /** Vial of Garou Blood's effect on its drinker for the rest of combat. */
   drinkCombatVial(minion: MinionId): void;
   /** Move a card to the opposing minion as shackles. */

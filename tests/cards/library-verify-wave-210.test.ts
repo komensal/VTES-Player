@@ -58,18 +58,17 @@ function walkTo(t: T, prefix: string, limit = 8): boolean {
   }
   return ids(t).some((x) => x.startsWith(prefix));
 }
+/** Pass until the block attempt has resolved (the card and the block). */
+function resolveBlock(t: T) {
+  for (let i = 0; i < 8 && t.engine.decision() && ids(t).includes("pass"); i++) {
+    if (!t.state.frames.some((f) => f.kind === "blockAttempt" || f.kind === "cardPlay")) break;
+    t.engine.choose("pass");
+  }
+}
 function play(t: T) {
   expect(walkTo(t, BB)).toBe(true);
   t.engine.choose(ids(t).find((x) => x.startsWith(BB))!);
-  for (let i = 0; i < 6 && t.engine.decision(); i++) {
-    const o = ids(t);
-    if (!o.includes("pass")) break;
-    if (combat(t.state) && !o.some((x) => x.startsWith("choice:"))) {
-      // Younger branch: combat goes on, stop as soon as it is quiet.
-    }
-    t.engine.choose("pass");
-    if (!combat(t.state) && !t.state.frames.some((f) => f.kind === "cardPlay")) break;
-  }
+  resolveBlock(t);
 }
 const shuffled = (s: GameState, seat: string) =>
   s.eventLog.filter((e) => e.type === "CryptShuffled" && e.seat === seat).length;
@@ -102,7 +101,7 @@ describe("Bear-Baiting — yours is younger", () => {
     const before = find(t.state, "V1")!.blood;
     expect(walkTo(t, BB)).toBe(true);
     t.engine.choose(ids(t).find((x) => x.startsWith(BB))!);
-    for (let i = 0; i < 4 && t.engine.decision() && ids(t).includes("pass") && !damage(t.state).length; i++) t.engine.choose("pass");
+    resolveBlock(t);
     expect(shuffled(t.state, "Alice")).toBe(1);
     expect(shuffled(t.state, "Bob")).toBe(1);
     expect(shuffled(t.state, "Carol")).toBe(0);
@@ -113,13 +112,14 @@ describe("Bear-Baiting — yours is younger", () => {
     // Combat is NOT cancelled, the card is not attached, no bleed rider.
     expect(combat(t.state)).toBeDefined();
     expect(t.state.eventLog.some((e) => e.type === "CombatCancelled")).toBe(false);
+    expect(t.state.eventLog.some((e) => e.type === "CombatBegan")).toBe(true);
     expect(find(t.state, "V1")!.attached.some((p) => p.card.id === "bb")).toBe(false);
   });
   it("RTR 19970630: the damage is environmental (no source), so strike prevention cannot touch it", () => {
     const t = blocked({ mineTop: 3, theirTop: 6 });
     expect(walkTo(t, BB)).toBe(true);
     t.engine.choose(ids(t).find((x) => x.startsWith(BB))!);
-    for (let i = 0; i < 4 && t.engine.decision() && ids(t).includes("pass") && !damage(t.state).length; i++) t.engine.choose("pass");
+    resolveBlock(t);
     const d = damage(t.state)[0]!;
     expect(d).toMatchObject({ source: null, amount: 1 });
   });
@@ -133,7 +133,9 @@ describe("Bear-Baiting — yours is older or equal", () => {
       play(t);
       expect(shuffled(t.state, "Alice")).toBe(1);
       expect(shuffled(t.state, "Bob")).toBe(1);
-      expect(t.state.eventLog.some((e) => e.type === "CombatCancelled")).toBe(true);
+      // The block SUCCEEDED (LSJ 20040312 window) but no combat ever began.
+      expect(t.state.eventLog.some((e) => e.type === "BlockSucceeded")).toBe(true);
+      expect(t.state.eventLog.some((e) => e.type === "CombatBegan")).toBe(false);
       expect(combat(t.state)).toBeUndefined();
       // No damage on this branch; only the 1 blood cost.
       expect(damage(t.state)).toHaveLength(0);
@@ -167,3 +169,92 @@ describe("Bear-Baiting — yours is older or equal", () => {
 // Faces / Crypt's Sons continuation rulings (LSJ 20090322, ANK 20181003, LSJ 20010803)
 // are engine behaviour of `cancelCombat("actionBlocked")` shared with Ghoul Escort
 // (tests/cards/no-combat.test.ts) and asserted here by the blocked-action check.
+
+// --- Wave 210b: the BLOCK-ATTEMPT window (batch of v0.14.15) -------------------
+
+const offered = (t: T, prefix: string) => ids(t).filter((x) => x.startsWith(prefix));
+const CT = "play:Change of Target";
+
+describe("Bear-Baiting — window (LSJ 20040312)", () => {
+  it("is offered at the first decision of the block attempt, before the block resolves", () => {
+    const t = blocked();
+    expect(t.state.frames.some((f) => f.kind === "blockAttempt")).toBe(true);
+    expect(offered(t, BB)).toHaveLength(1);
+    expect(t.state.eventLog.some((e) => e.type === "BlockSucceeded")).toBe(false);
+  });
+  it("NEGATIVE: not offered once the combat has begun (the combat window is no longer its window)", () => {
+    const t = blocked();
+    const step = () => t.engine.choose(ids(t).includes("pass") ? "pass" : ids(t)[0]!);
+    for (let i = 0; i < 4 && !combat(t.state) && t.engine.decision(); i++) step();
+    expect(combat(t.state)).toBeDefined();
+    for (let i = 0; i < 12 && t.engine.decision() && combat(t.state); i++) {
+      expect(offered(t, BB)).toHaveLength(0);
+      step();
+    }
+  });
+  it("NEGATIVE: not offered when the block would not succeed (stealth beats intercept)", () => {
+    const t = blocked();
+    // Alice's V1 gets enough stealth to beat the blocker's intercept (0) — forced via the log-free
+    // route: a failing attempt is simulated by marking the frame.
+    const ba = t.state.frames.find((f) => f.kind === "blockAttempt");
+    if (ba?.kind === "blockAttempt") ba.forceFail = true;
+    expect(offered(t, BB)).toHaveLength(0);
+  });
+  for (const [label, mine, theirs] of [["younger", 3, 6], ["older", 6, 3], ["same age", 5, 5]] as const) {
+    it(`LSJ 20040312: Change of Target can still be played after Bear-Baiting (${label})`, () => {
+      const t = blocked({ mineTop: mine, theirTop: theirs, extraHand: ["Change of Target"] });
+      expect(offered(t, CT).length).toBeGreaterThan(0);
+      t.engine.choose(offered(t, BB)[0]!);
+      for (let i = 0; i < 6 && !offered(t, CT).length && ids(t).includes("pass"); i++) t.engine.choose("pass");
+      expect(offered(t, CT), `after BB: ${ids(t).join(",")}`).not.toHaveLength(0);
+      t.engine.choose(offered(t, CT)[0]!);
+      resolveBlock(t);
+      // The action ended unsuccessfully: no combat, the actor is unlocked, the bleed never resolved.
+      expect(combat(t.state)).toBeUndefined();
+      expect(t.state.eventLog.some((e) => e.type === "CombatBegan")).toBe(false);
+      expect(find(t.state, "V1")!.locked).toBe(false);
+    });
+  }
+});
+
+describe("Bear-Baiting — LSJ 20090322 / ANK 20181003 / LSJ 20010803: continuing a cancelled combat", () => {
+  it("LSJ 20090322 / ANK 20181003 / LSJ 20010803: Mask of a Thousand Faces cannot be used to continue it (older branch)", () => {
+    const t = blocked({ mineTop: 6, theirTop: 3, extraHand: ["Mask of a Thousand Faces"] });
+    Object.assign(find(t.state, "V1")!, { disciplines: { obf: "basic" } });
+    expect(offered(t, "play:Mask of a Thousand Faces").length, "positive control").toBeGreaterThan(0);
+    t.engine.choose(offered(t, BB)[0]!);
+    for (let i = 0; i < 6 && t.engine.decision() && t.state.frames.some((f) => f.kind === "cardPlay"); i++) t.engine.choose("pass");
+    expect(offered(t, "play:Mask of a Thousand Faces")).toHaveLength(0);
+    // And the action stays blocked once everything resolves.
+    resolveBlock(t);
+    expect(t.state.eventLog.some((e) => e.type === "BlockSucceeded")).toBe(true);
+    expect(t.state.eventLog.some((e) => e.type === "BlockFailed")).toBe(false);
+    expect(find(t.state, "W")!.locked).toBe(true);
+  });
+  it("LSJ 20090322 / ANK 20181003 / LSJ 20010803: Crypt's Sons CAN continue the action as if unblocked (older branch)", () => {
+    const t = blocked({ mineTop: 6, theirTop: 3 });
+    const cs = testRegistry["Crypt's Sons"]!.permanentEntry?.("basic");
+    find(t.state, "V1")!.attached.push({
+      card: { id: "cs", name: "Crypt's Sons" },
+      locked: false,
+      usedThisPhase: false,
+      statics: cs?.statics ?? {},
+      tags: cs?.tags ?? [],
+      ...(cs?.life !== undefined ? { life: cs.life } : {}),
+    });
+    const bobPool = t.state.seats[1]!.pool;
+    t.engine.choose(offered(t, BB)[0]!);
+    for (let i = 0; i < 6 && t.engine.decision() && t.state.frames.some((f) => f.kind === "cardPlay"); i++) t.engine.choose("pass");
+    expect(ids(t)).toContain("ability:Crypt's Sons:cs:breakblock");
+    t.engine.choose("ability:Crypt's Sons:cs:breakblock");
+    for (let i = 0; i < 20 && t.engine.decision() && t.state.frames.some((f) => f.kind === "action" || f.kind === "blockAttempt"); i++) {
+      t.engine.choose(ids(t).includes("pass") ? "pass" : ids(t)[0]!);
+    }
+    // The action continued: the bleed of 1 resolved against Bob; no combat occurred.
+    expect(t.state.eventLog.some((e) => e.type === "CombatBegan")).toBe(false);
+    expect(t.state.seats[1]!.pool).toBeLessThan(bobPool);
+  });
+  // LSJ 20010803 / Momentary Delay: not applicable — it needs an action blocked by a vampire of
+  // capacity 5 or less while its user has capacity 7 or more, and Bear-Baiting needs the blocker
+  // OLDER than the actor; the two conditions cannot hold together.
+});

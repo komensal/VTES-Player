@@ -4350,7 +4350,6 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       // and splitting it into two identically-resolving primitives to
       // satisfy this switch is how `modifyVotes`/`restrictVotes` drifted.
       // docs/combat-attachments-design.md §2
-      case "cryptTopContest":
       case "cancelBlockCombat":
         // "Play BEFORE COMBAT" / "when an action is blocked" — the first
         // window of the combat the block produced, which is where the
@@ -7387,6 +7386,10 @@ function effectsLegal(
         // blocker currently has enough intercept (p. 26).
         const ba = ctx.blockAttempt;
         if (!ba) return false;
+        // The block already succeeded and its combat was cancelled
+        // (Bear-Baiting): Mask of a Thousand Faces cannot be used to
+        // continue the action [LSJ 20090322] [ANK 20181003] [LSJ 20010803].
+        if (ba.cancelCombatKeepLocked) return false;
         if (
           currentIntercept(ctx.state, af.actionId, ba.blocker) <
           currentStealth(ctx.state, af.actionId)
@@ -7624,7 +7627,22 @@ function effectsLegal(
         if (ba.blocker === minion.id) return false;
         break;
       }
-      case "cryptTopContest":
+      case "cryptTopContest": {
+        // Bear-Baiting: "Only usable when an OLDER NON-ANARCH vampire
+        // SUCCESSFULLY blocks" — played in the block-attempt window (the
+        // one Change of Target lives in; LSJ 20040312 keeps CoT playable
+        // after it), while the block would succeed. Both top-of-crypt cards
+        // must exist to be compared [RTR 20000501] [LSJ 20070411-2].
+        // docs/bear-baiting-design.md
+        const ba = ctx.blockAttempt;
+        if (!ba || ba.forceFail || ba.cancelled || ba.asIfUnblocked) return false;
+        const blk = findMinion(ctx.state, ba.blocker);
+        if (!blk || blk.kind !== "vampire" || blk.sect === "anarch") return false;
+        if (capacityOf(blk) <= capacityOf(minion)) return false;
+        if (!blockWouldSucceed(ctx.state, af.actionId, ba.blocker)) return false;
+        if (!getSeat(ctx.state, ctx.seat).crypt[0] || !getSeat(ctx.state, blk.controller).crypt[0]) return false;
+        break;
+      }
       case "cancelBlockCombat":
         // Handled by its own branch, in the first window of the combat a
         // block produced. The generic modifier path would otherwise
@@ -7797,7 +7815,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         // engine is the first window of the combat the block produced.
         // docs/no-combat-design.md §1
         const cbcModes = spec.modes.filter((mo) =>
-          mo.effects.some((e) => e.kind === "cancelBlockCombat" || e.kind === "cryptTopContest"),
+          mo.effects.some((e) => e.kind === "cancelBlockCombat"),
         );
         if (cbcModes.length > 0 && cf?.fromBlock && cf.round === 1 && ctx.seat === cf.actingSeat) {
           const actor = findMinion(ctx.state, cf.acting);
@@ -7805,16 +7823,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           if (!actor || !blocker) return [];
           const offered: LegalOption[] = [];
           for (const cbcMode of cbcModes) {
-            const eff = cbcMode.effects.find((e) => e.kind === "cancelBlockCombat" || e.kind === "cryptTopContest");
-            // Bear-Baiting: "an OLDER NON-ANARCH vampire successfully
-            // blocks", and both top-of-crypt cards must exist to be compared
-            // [RTR 20000501] [LSJ 20070411-2]. docs/bear-baiting-design.md
-            if (eff?.kind === "cryptTopContest") {
-              if (!meetsRequirements(actor, spec)) continue;
-              if (blocker.kind !== "vampire" || blocker.sect === "anarch") continue;
-              if (capacityOf(blocker) <= capacityOf(actor)) continue;
-              if (!getSeat(ctx.state, ctx.seat).crypt[0] || !getSeat(ctx.state, blocker.controller).crypt[0]) continue;
-            }
+            const eff = cbcMode.effects.find((e) => e.kind === "cancelBlockCombat");
             if (ctx.action?.noUnlock && eff?.kind === "cancelBlockCombat" && eff.unlockBlocker) continue;
             if (!canPlayMode(actor, cbcMode, spec)) continue;
             if (actor.blood < costOf(spec, ctx, actor, cbcMode).blood) continue;
@@ -8813,8 +8822,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             // Bear-Baiting: compare the COSTS (capacities) of the two top
             // crypt cards, THEN shuffle both. Equal is not "younger", so it
             // takes the "otherwise" branch. docs/bear-baiting-design.md
-            const cf3 = ops.state.frames.find((f) => f.kind === "combat");
-            const bl = cf3?.kind === "combat" ? findMinion(ops.state, cf3.opposing) : null;
+            const ba3 = [...ops.state.frames].reverse().find((f) => f.kind === "blockAttempt");
+            const bl = ba3?.kind === "blockAttempt" ? findMinion(ops.state, ba3.blocker) : null;
             const me = play.minion ? findMinion(ops.state, play.minion) : undefined;
             if (!bl || !me) break;
             const mine = getSeat(ops.state, play.seat).crypt[0];
@@ -8828,7 +8837,11 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               // the combat then occurs as normal.
               ops.applyEnvironmentalDamage(me.id, e.damage, false);
             } else {
-              ops.cancelCombat("actionBlocked");
+              // The block still succeeds (blocker locked, "when blocked"
+              // hooks run) but no combat occurs and the action is blocked:
+              // Mask of a Thousand Faces cannot continue it [LSJ 20090322]
+              // [ANK 20181003] [LSJ 20010803].
+              ops.cancelCombatOnBlock(true);
               ops.attachToActorNow(play.card.id, spec.name, play.seat, {
                 conditional: [{ bleed: e.attachBleed, actionKinds: ["bleed"], targetSeat: bl.controller }],
               });
