@@ -80,9 +80,27 @@ Question: Card: "(if the chosen strike is a hand strike, the hand strike's damag
 Checked: rules-judge 2026-12-07 (settled: the strike is ranged for range checks; hand-strike bonuses do not apply; only the hand/melee damage part is ineffective at long range).
 Decision: —
 
+### 3.37 100037 | Alamut — may a LOCKED vampire receive the votes?
+Question: "you can burn X counters from this card to give a vampire you control +X votes." The handler offers only ready vampires (`isReady`); the card does not say ready. Should locked vampires be offered? Also the handler's `pool <= 1` guard on the gain is not printed.
+Checked: card-checker v0.13.96; no ruling on the card.
+Decision: —
+
+### 3.41 100041 | Alvusia — in which action steps may the +1 bleed be burned?
+Question: Group ruling G00117 (ANK 20231124, LSJ 19970718): "can only be used during a bleed action before Action Resolution." The handler allows every step except afterResolution, including "blocked" and steps A-C. Are all of those "before Action Resolution"?
+Checked: card-checker v0.13.96.
+Decision: —
+
+### 3.67 100067 | Angel of Berlin — spec is EMPTY (`usable: []`, no effects) yet supported
+Question: Printed: "Master: out-of-turn. Requires a ready imbued. Unlock an imbued, or equip a ready imbued you control with an equipment from your hand (requirements must be met; pay cost as normal). Not usable during combat." Imbued are out of scope, so the card can never do anything in this pool. Remove it from supported.json / implementedIds (scope call), or build it?
+Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, group G00131.
+Decision: —
+
 ## Decided — do next
 
-(none)
+### 3.85 100085 | Archon Investigation — ruling tests missing
+Question: none for the owner. Missing named tests: LSJ 19980105 (before any "as the action would be successful" modifier, e.g. Spying Mission), LSJ 20010817 / PIB 20131013 (targets the bleeding vampire: Secure Haven costs one more; not playable on Mimir). Existing: cross-table-masters.test.ts:200.
+Checked: card-checker v0.13.96.
+Decision: do it — no owner decision needed (needs Spying Mission / Secure Haven / Mimir fixtures; big)
 
 ## Resolved
 
