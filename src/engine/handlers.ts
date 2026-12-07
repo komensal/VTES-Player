@@ -1781,6 +1781,9 @@ export interface CardHandler {
    *  can have only one vehicle"); the move from another minion checks the
    *  same ones. docs/equip-from-minion-design.md */
   equipExclusive?: { key?: string; also?: string; vehicle?: boolean };
+  /** Equipment: extra stealth on an action that equips IT from another
+   *  minion (Unlicensed Taxicab, LSJ 20060222). */
+  extraEquipStealth?: number;
   /** Retainer: played as an employ retainer action (undirected, +1
    *  stealth, p. 22); attaches to the acting minion with life on success. */
   isRetainer?: boolean;

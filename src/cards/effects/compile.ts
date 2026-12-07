@@ -134,7 +134,9 @@ function rulesHold(
         break;
       }
       case "onlyDuringEquip":
-        if (!(af.card && ctx.registry[af.card.instance.name]?.isEquipment)) return false;
+        // An equip action is the equipment card played, or the basic
+        // equip-from-another-minion action (announced with its cards).
+        if (!((af.card && ctx.registry[af.card.instance.name]?.isEquipment) || (af.equipMove && af.equipMove.length > 0))) return false;
         break;
       case "notDuringBleed":
         if (af.actionKind === "bleed") return false;
@@ -12622,6 +12624,7 @@ function compileEquipment(spec: CardSpec): CardHandler {
     poolCost: spec.poolCost ?? 0,
     isActionCard: true,
     isEquipment: true,
+    ...(spec.permanent?.extraEquipStealth ? { extraEquipStealth: spec.permanent.extraEquipStealth } : {}),
     equipExclusive: {
       ...(spec.permanent?.exclusiveKey ? { key: spec.permanent.exclusiveKey } : {}),
       ...(spec.permanent?.alsoExclusive ? { also: spec.permanent.alsoExclusive } : {}),

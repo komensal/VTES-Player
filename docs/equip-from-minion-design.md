@@ -42,9 +42,21 @@ Owner approval: hard-cases.md, 3.175 ("build", 2026-12-06).
 
 ## 3. Enumeration
 
-All non-empty compatible subsets of the candidate cards (cap: with more than
-six candidates, every single, every pair, each source minion's whole set and
-the whole lot — the power set would be a wall).
+ONE source minion per action ("Equip with an equipment card currently
+possessed by one of your other minions. More than one equipment card can be
+taken from a minion in a single action"). For each source: every
+non-empty compatible subset of its cards (cap: past twelve cards on one
+minion, every single, every pair and the whole set). Cards of two sources
+are never offered together (wave-183).
+
+## 3b. The action is an equip action
+
+- Helicopter comes locked when taken this way [LSJ 20100119] —
+  `resolveEquipFromMinion` locks it after the move.
+- Unlicensed Taxicab: +1 stealth on the action equipping it, also with other
+  equipment in the same action [LSJ 20060222] (`CardHandler.extraEquipStealth`,
+  read in `announceAction`).
+- `onlyDuringEquip` (Hag's Wrinkles) is true for the equip-from-minion action.
 
 ## 4. Resolution
 

@@ -19048,27 +19048,29 @@ export class VtesEngine implements EngineOps {
         const h = this.registry[a.entry.card.name]!;
         return !this.equipClash(h, [b.entry.tags]);
       }));
+    // ONE source minion per action: "Equip with an equipment card currently
+    // possessed by one of your other minions. More than one equipment card
+    // can be taken from a minion in a single action" (rulebook, Equip).
+    // Every compatible non-empty subset of each source's cards.
     const sets: Array<typeof cands> = [];
-    if (cands.length <= 6) {
-      for (let mask = 1; mask < (1 << cands.length); mask++) {
-        const set = cands.filter((_, i) => (mask & (1 << i)) !== 0);
-        if (compatible(set)) sets.push(set);
-      }
-    } else {
-      // Past six cards the full power set is a wall of options: every
-      // single card, every pair, each source minion's whole set, and all.
-      for (let i = 0; i < cands.length; i++) {
-        sets.push([cands[i]!]);
-        for (let j = i + 1; j < cands.length; j++) {
-          const pair = [cands[i]!, cands[j]!];
-          if (compatible(pair)) sets.push(pair);
+    for (const src of new Set(cands.map((c) => c.source.id))) {
+      const own = cands.filter((c) => c.source.id === src);
+      if (own.length <= 12) {
+        for (let mask = 1; mask < (1 << own.length); mask++) {
+          const set = own.filter((_, i) => (mask & (1 << i)) !== 0);
+          if (compatible(set)) sets.push(set);
         }
+      } else {
+        // Past twelve cards on one minion the power set is a wall.
+        for (let i = 0; i < own.length; i++) {
+          sets.push([own[i]!]);
+          for (let j = i + 1; j < own.length; j++) {
+            const pair = [own[i]!, own[j]!];
+            if (compatible(pair)) sets.push(pair);
+          }
+        }
+        if (compatible(own)) sets.push(own);
       }
-      for (const src of new Set(cands.map((c) => c.source.id))) {
-        const whole = cands.filter((c) => c.source.id === src);
-        if (whole.length > 2 && compatible(whole)) sets.push(whole);
-      }
-      if (cands.length > 2 && compatible(cands)) sets.push(cands);
     }
     return sets.map((set) => {
       const ids = set.map((c) => c.entry.card.id);
@@ -19094,6 +19096,9 @@ export class VtesEngine implements EngineOps {
       const entry = source?.attached.find((p) => p.card.id === id);
       if (!source || !entry || !this.equipTakeLegal(actor, source, entry)) continue;
       this.emit({ type: "EquipmentMoved", cardId: id, from: source.id, to: actor.id });
+      // Equipped "even in a non-standard fashion": the Helicopter comes
+      // locked [LSJ 20100119].
+      if (entry.statics.locksOnEquip) this.emit({ type: "PermanentLocked", cardId: id });
     }
   }
 
@@ -19139,8 +19144,14 @@ export class VtesEngine implements EngineOps {
       m.mustHuntThisTurn = false;
       (m.cannotRepeat ??= []).push("stealHunt");
     } else if (opts.equipCards) {
-      // Equip: undirected, +1 stealth by default (rulebook, Equip).
+      // Equip: undirected, +1 stealth by default (rulebook, Equip). A card
+      // that adds stealth to the action equipping IT (Unlicensed Taxicab)
+      // does so also when taken from another minion, even with other
+      // equipment in the same action [LSJ 20060222].
       inherentStealth = 1;
+      for (const id of new Set(opts.equipCards.map((cid) => this.allEntries().find((e) => e.entry.card.id === cid)?.entry.card.name))) {
+        inherentStealth += (id ? this.registry[id]?.extraEquipStealth : 0) ?? 0;
+      }
     } else if (kind === "hunt" || kind === "leaveTorpor") {
       inherentStealth = 1; // +1 inherent stealth (p. 21, p. 24)
       // "…who did not hunt during that minion phase" (Thirst) is answered

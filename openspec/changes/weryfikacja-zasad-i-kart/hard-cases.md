@@ -77,10 +77,10 @@ Decision: —
 
 ## Decided — do next
 
-### Equip from another minion — one source, all subsets, counts as an equip action (external review 2026-12-07)
-Question: none for the owner. Rulebook p. ~1096 "Equip with an equipment card currently possessed by one of your other minions. More than one equipment card can be taken from a minion in a single action" — ONE source minion per action; engine.ts equipFromMinionOptions (~18985) mixes sources and, above 6 candidates, drops legal subsets (e.g. 3 of 7). The action is a plain cardEffect, so: Helicopter 3.909 "comes locked if it is equipped, even in a non-standard fashion [LSJ 20100119]" (locksOnEquip runs only in enterPermanent, ~14481); Unlicensed Taxicab 3.2075 extra stealth on equip-from-minion actions [LSJ 20060222]; Hag's Wrinkles 3.877 "Only usable during an equip action" not offered. Tests: two-source negative, subset of 7, Helicopter locked, Taxicab +2 stealth, Hag's Wrinkles offered.
-Checked: rulebook-fifth-edition.md ~1081-1103; engine.ts at v0.13.70. Items un-ticked.
-Decision: do it — no owner decision needed (rulebook + rulings explicit)
+### 3.2075 102078 | Unlicensed Taxicab — G00105 "if blocked" ordering not asserted (batch v0.13.81)
+Question: none for the owner. Group ruling G00105 (ANK 20220116 etc.): all "if blocked" effects are ordered by the acting Methuselah before any other card or effect. Taxicab's burn when blocked by a prince/archbishop is such an effect. Add a test with Taxicab plus another if-blocked effect (e.g. Crypt's Sons / Change of Target) proving the acting Methuselah orders them; then tick 3.2075. The equip-from-minion stealth (LSJ 20060222) is done and tested in wave-183.
+Checked: rules:lookup Unlicensed Taxicab. Item stays un-ticked.
+Decision: do it — no owner decision needed (needs a two-effect fixture)
 
 ### 3.989 100989 | Inscription — can only go on the acting vampire (external review 2026-12-07)
 Question: none for the owner. Text "Put this equipment on a ready vampire"; "The vampire receiving the card need not meet any of the requirements of the card to receive the Inscription [ANK 20230822] [LSJ 20031116]"; "The option to place the card on another minion can only be used when playing the card normally [LSJ 20090824] [LSJ 20051121]"; "The type of the action (equip/employ) does not change regardless of the target [ANK 20230408]". Spec lacks `permanent.anyBearer`. Assert each ruling.
@@ -260,3 +260,5 @@ Checked: rules:lookup for all three; compile.ts at v0.13.70. Items un-ticked.
 Decision: do it — no owner decision needed (rulings are explicit)
 Resolved in v0.13.77 (wave-179, docs/combat-windows-design.md).
 
+
+- Equip from another minion (v0.13.81): one source per action, all subsets, Helicopter locked, Taxicab +1 stealth, Hag's Wrinkles offered — wave-183; docs/equip-from-minion-design.md §3.
