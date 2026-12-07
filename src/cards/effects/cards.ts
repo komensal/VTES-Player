@@ -43879,15 +43879,103 @@ const wash = outOfTurnCancel({
  *  paid), and that Methuselah gains another master phase action."
  *  Out-of-turn cancel of another player's master; the canceled seat gains
  *  +1 master phase action (this turn). */
-const bleedingTheVine = outOfTurnCancel({
+const bleedingTheVine: CardHandler = {
   name: "Bleeding the Vine",
+  isUnique: true,
+  bloodCost: 0,
   poolCost: 1,
-  cancels: (p, ctx) => p.isMaster && p.seat !== ctx.seat && !p.isOutOfTurnMaster,
-  refund: true,
-  after(_play, canceled, ops) {
-    ops.gainMasterActions(canceled.seat, 1, "now");
+  isMasterCard: true,
+  options(card, ctx) {
+    if (ctx.window !== "turn.master") return [];
+    if (getSeat(ctx.state, ctx.seat).pool <= 1) return [];
+    if (seatControlsCopy(ctx.state, ctx.seat, this.name)) return [];
+    return [
+      {
+        id: playOptionId(this.name, null, card.id),
+        kind: "playCard",
+        label: "Bleeding the Vine — put in play",
+        card: card.id,
+        name: this.name,
+        minion: null,
+        mode: null,
+        params: {},
+      },
+    ];
   },
-});
+  resolve(play, ops) {
+    ops.putPermanentInPlay({
+      card: play.card,
+      seat: play.seat,
+      attachTo: null,
+      statics: {},
+      tags: ["Bleeding the Vine"],
+    });
+  },
+  abilityInAsPlayed: true,
+  // A PERMANENT master, not a one-shot out-of-turn card: the cancel is an
+  // ability of the card in play (it locks, so it spends no out-of-turn
+  // budget) and the unlock-phase upkeep is a choice raised once the card
+  // has unlocked — lock it, or burn 1 pool.
+  abilityOptions(entry, owner, ctx) {
+    const controller = entry.controller ?? owner.seat;
+    const pending = ctx.pendingCard;
+    if (ctx.window !== "card.asPlayed" || ctx.seat !== controller || entry.locked) return [];
+    if (!pending || pending.canceled || !pending.isMaster) return [];
+    // "another Methuselah" and "non-out-of-turn".
+    if (pending.seat === controller || pending.isOutOfTurnMaster) return [];
+    return [
+      {
+        id: `ability:Bleeding the Vine:${entry.card.id}:cancel`,
+        kind: "useAbility",
+        label: `Bleeding the Vine: lock to cancel ${pending.card.name}`,
+        source: entry.card.id,
+        params: { act: "cancel" },
+      },
+    ];
+  },
+  useAbility(entry, _owner, choice, ops) {
+    if (choice.params["act"] !== "cancel") return;
+    const top = ops.state.frames[ops.state.frames.length - 1];
+    if (top?.kind !== "cardPlay") return;
+    ops.lockPermanent(entry.card.id);
+    ops.cancelPendingCard(true);
+    ops.gainMasterActions(top.seat, 1, "now");
+  },
+  onControllerUnlock(entry, owner, ops) {
+    ops.raiseChoice({
+      seat: entry.controller ?? owner.seat,
+      cardName: "Bleeding the Vine",
+      cardId: entry.card.id,
+      key: "upkeep",
+      optional: false,
+    });
+  },
+  choiceOptions(frame, state) {
+    if (frame.key !== "upkeep") return [];
+    const out: LegalOption[] = [
+      {
+        id: `choice:Bleeding the Vine:${frame.cardId}:upkeep:lock`,
+        kind: "answerChoice" as const,
+        label: "Lock Bleeding the Vine",
+        params: { pick: "lock" },
+      },
+    ];
+    if (getSeat(state, frame.seat).pool >= 1) {
+      out.push({
+        id: `choice:Bleeding the Vine:${frame.cardId}:upkeep:burn`,
+        kind: "answerChoice" as const,
+        label: "Burn 1 pool",
+        params: { pick: "burn" },
+      });
+    }
+    return out;
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "upkeep") return;
+    if (choice.params["pick"] === "lock") ops.lockPermanent(frame.cardId);
+    else ops.emit({ type: "PoolBurned", seat: frame.seat, amount: 1 });
+  },
+};
 
 /** Gehenna cards in play, anywhere at the table. */
 function gehennaCardsInPlay(state: GameState): number {
@@ -46114,11 +46202,18 @@ const theBarrens: CardHandler = {
   },
   abilityOptions(entry, owner, ctx) {
     if (entry.locked) return [];
+    // ANK 20200616 (G00023): "can be used during an action, when the
+    // controller has the opportunity to play an effect". The windows below
+    // already stop for every seat; windows that open only when something is
+    // usable (action.afterResolution, referendum.*) are left out so the card
+    // does not add a stop after every action. Never the as-played window
+    // (RTR 20040501).
     const windows = [
       "turn.master",
       "turn.minion",
       "turn.influence",
       "turn.discard",
+      "action.announce",
       "action.effects",
       "combat.beforeRange",
       "combat.beforeStrikes",
@@ -50782,7 +50877,11 @@ const priorityContract: CardHandler = {
       controller: play.seat,
     });
     const entry = findEntryById(ops.state, play.card.id);
-    if (entry) entry.chosen = chosen;
+    if (entry) {
+      entry.chosen = chosen;
+      const c = findMinion(ops.state, chosen);
+      if (c) entry.chosenWas = { clan: c.clan, controller: c.controller };
+    }
   },
   onLeaveReady(entry, owner, info, ops) {
     if (info.minion !== owner.minion) return; // only its own bearer
@@ -51880,22 +51979,41 @@ const anarchFreePress: CardHandler = {
  * the pool's only contract today, but the clause is about contracts.
  * "Assamite" is the V5 Banu Haqim clan.
  */
+/** A minion of `leaver` carries a contract naming an Assamite `seat` controls. */
+function contractNamesAssamiteOf(state: GameState, leaver: MinionState, seat: SeatId): boolean {
+  return leaver.attached.some((p) => {
+    if (!p.tags.includes("contract") || !p.chosen) return false;
+    const chosen = findMinion(state, p.chosen);
+    // PIB 20150512: the effect works "even if the target is burned" — the
+    // contract remembers what was chosen.
+    if (!chosen) return p.chosenWas?.clan === "Banu Haqim" && p.chosenWas.controller === seat;
+    return chosen.kind === "vampire" && chosen.clan === "Banu Haqim" && chosen.controller === seat;
+  });
+}
 const blackThrone: CardHandler = {
   ...compileSpec(specByName("The Black Throne")),
   onLeaveReady(entry, owner, info, ops) {
     if (entry.locked) return;
     const seat = entry.controller ?? owner.seat;
     const leaver = findMinion(ops.state, info.minion);
-    if (!leaver) return;
-    const contracted = leaver.attached.some((p) => {
-      if (!p.tags.includes("contract") || !p.chosen) return false;
-      const chosen = findMinion(ops.state, p.chosen);
-      if (!chosen) return false;
-      return (
-        chosen.kind === "vampire" && chosen.clan === "Banu Haqim" && chosen.controller === seat
-      );
+    if (!leaver || !contractNamesAssamiteOf(ops.state, leaver, seat)) return;
+    ops.raiseChoice({
+      seat,
+      cardName: "The Black Throne",
+      cardId: entry.card.id,
+      key: "contractPayout",
+      optional: true,
     });
-    if (!contracted) return;
+  },
+  // ANK 20180129-2: a contracted minion also "leaves the ready region" when
+  // its controller is ousted. The oust removes every minion without the
+  // departure hook, so the card reads them here, just before it happens.
+  onSeatOusted(entry, owner, oustedSeat, ops) {
+    if (entry.locked) return;
+    const seat = entry.controller ?? owner.seat;
+    if (seat === oustedSeat || getSeat(ops.state, seat).ousted) return;
+    const victim = getSeat(ops.state, oustedSeat);
+    if (!victim.minions.some((m) => isReady(m) && contractNamesAssamiteOf(ops.state, m, seat))) return;
     ops.raiseChoice({
       seat,
       cardName: "The Black Throne",
@@ -52338,7 +52456,9 @@ const carversMeatPacking: CardHandler = {
     if (ctx.window === "turn.unlock") {
       // "During ANY unlock phase, ANY ready vampire can burn 2 blood to
       // burn any vampire's hostage counters" — every seat, every phase,
-      // and it does not lock the card.
+      // and it does not lock the card. ANK 20200729: the effect can be done
+      // only once per turn.
+      if (entry.usedThisTurn) return [];
       for (const actor of getSeat(ctx.state, ctx.seat).minions) {
         if (actor.kind !== "vampire" || !isReady(actor) || actor.blood < 2) continue;
         for (const victim of hostages(ctx.state)) {
@@ -52358,6 +52478,7 @@ const carversMeatPacking: CardHandler = {
   useAbility(entry, _owner, choice, ops) {
     const target = choice.params["target"];
     if (!target) return;
+    if (choice.params["do"] === "free") entry.usedThisTurn = true;
     if (choice.params["do"] === "feed") {
       ops.lockPermanent(entry.card.id);
       ops.emit({

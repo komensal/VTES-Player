@@ -253,3 +253,21 @@ Done: onActor putInPlayOnTarget, chosen intercept/bleed, burn-on-unlock, stay-lo
 Missing: [aus] Ⓓ lock an unlocked minion; [mel] same plus the target burns 1 blood or life; [MEL] Ⓓ put on a ready unlocked minion and lock them, attached minion burns 1 blood or life each time they announce an action or attempt to block, master-phase "lock and burn 1 pool to burn this card", one per minion. Rulings: group "Action targeting unlocked minion" (ANK 20210124 fizzle on locked target), group "Multi-discipline" (LSJ 20011204-3, PIB 20130704). No tests exist.
 Decision: do it — no owner decision needed (needs a new attach-with-triggers spec and several fixtures; big)
 Resolved: v0.14.11 — wave-208, docs/arts-traumatic-essence-design.md
+
+### 3.178 100178 | Bleeding the Vine — unlock-phase "lock this card or burn 1 pool" missing; ruling tests missing
+Question: Printed: "During your unlock phase, lock this card or burn 1 pool." Handler (cards.ts ~43883, outOfTurnCancel) has only the cancel; no unlock-phase upkeep (a choice: lock it, or burn 1 pool). Rulings LSJ 20061207/20061013/20080630/20011023/ANK 20190104/LSJ 19980212/LSJ 20030224/LSJ 20060106 have no named tests.
+Checked: card-checker 2026-12-07; retainer upkeep prompt pattern at cards.ts ~54992 (key "upkeep" choice).
+Decision: do it — no owner decision needed (a printed clause is missing; add the permanent unlock upkeep choice + ruling tests)
+Resolved: v0.14.23 (wave-217)
+
+### 3.303 100303 | Carver's Meat Packing — once-per-turn hostage burn (ANK 20200729) has no latch/test
+Question: ANK 20200729: the effect to burn a hostage counter can be done only once per turn. abilityOptions (cards.ts ~52346) has no latch, and one use burns ALL counters on the target.
+Checked: card-checker 2026-12-07; tests/cards/carvers-meat-packing.test.ts.
+Decision: do it — no owner decision needed (add a once-per-turn latch + test; ruling wording is explicit)
+Resolved: v0.14.23 (wave-217)
+
+### 3.172 100172 + 3.327 100327 | Black Throne payout when chosen Assamite is gone; Channel 10 cancel rulings; ruling-named tests for Barrens, Black Forest Base, Cave of Apples
+Question: Black Throne PIB 20150512 "can be used even if the target is burned" — code returns no payout when the chosen Assamite is no longer in play (findMinion null); ANK 20180129-2 (contracted minion leaves because controller ousted) untested. Channel 10 LSJ 20100505/ANK 20210124: unusable if first action cancelled "as played", usable if cancelled after being played. Missing named tests: Barrens RTR 20040501 / ANK 20200616, Black Forest Base LSJ 20091224 / ANK 20180719-4 / LSJ 20080604, Cave of Apples LSJ 20080604.
+Checked: card-checker 2026-12-07.
+Decision: do it — no owner decision needed (work is rulings-to-tests; judge only if PIB 20150512 'target' is ambiguous after reading it)
+Resolved: v0.14.23 (wave-217)

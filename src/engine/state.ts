@@ -2404,6 +2404,10 @@ export interface PermanentInPlay {
   /** "The chosen vampire" — an answer to a ChoiceFrame that a later
    *  clause on the same card reads back (The Rack). */
   chosen?: MinionId;
+  /** What `chosen` was when it was chosen (clan, controller): a contract
+   *  still answers (The Black Throne, PIB 20150512) after the chosen vampire
+   *  has left play and can no longer be read. */
+  chosenWas?: { clan: string | null; controller: SeatId };
   /** The Blood Brother circle selected for Achilles' Heel. */
   circle?: string;
   /** "Choose a location" — the CARD answer of the same kind (Guard Duty).

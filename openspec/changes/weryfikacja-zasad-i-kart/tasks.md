@@ -170,7 +170,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.132 100132 Banner of Neutrality (Reaction)
 - [x] 3.133 100133 Banshee Ironwail (Equipment)
 - [ ] 3.134 100134 Barrenness (Action)
-- [ ] 3.135 100135 The Barrens (Master)
+- [x] 3.135 100135 The Barrens (Master)
 - [x] 3.136 100136 Base Hunting Ground (Master)
 - [x] 3.137 100137 Baseball Bat (Equipment)
 - [x] 3.138 100138 Basilisk's Touch (Combat)
@@ -200,20 +200,20 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.162 100162 Biothaumaturgic Experiment (Action)
 - [ ] 3.163 100163 The Bitter and Sweet Story (Event)
 - [x] 3.164 100164 The Black Beast (Combat)
-- [ ] 3.165 100165 Black Forest Base (Master)
+- [x] 3.165 100165 Black Forest Base (Master)
 - [x] 3.166 100166 Black Gloves (Equipment)
 - [ ] 3.167 100167 Black Hand Emissary (Action)
 - [ ] 3.168 100168 Black Hand Ritual (Action)
 - [x] 3.169 100169 Black Metamorphosis (Action)
 - [x] 3.170 100170 Black Spiral Buddy (Ally)
 - [x] 3.171 100171 Black Sunrise (Reaction)
-- [ ] 3.172 100172 The Black Throne (Master)
+- [x] 3.172 100172 The Black Throne (Master)
 - [x] 3.173 100173 Blackmail (Action)
 - [ ] 3.174 100174 Blade Clot (Action Modifier/Combat)
 - [x] 3.175 100175 Blade of Bellona (Equipment)
 - [x] 3.176 100176 Blade of Enoch (Equipment)
 - [x] 3.177 100177 Blanket of Night (Action Modifier)
-- [ ] 3.178 100178 Bleeding the Vine (Master)
+- [x] 3.178 100178 Bleeding the Vine (Master)
 - [ ] 3.179 100179 Blessed Audience (Action)
 - [x] 3.180 100180 Blessed Blade (Combat)
 - [x] 3.181 100181 Blessed Resilience (Master)
@@ -338,7 +338,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.300 100300 Carrion Coffin (Action)
 - [ ] 3.301 100301 Carrion Crows (Combat)
 - [x] 3.302 100302 Carthage Remembered (Master)
-- [ ] 3.303 100303 Carver's Meat Packing and Storage (Master)
+- [x] 3.303 100303 Carver's Meat Packing and Storage (Master)
 - [ ] 3.304 100304 Caseless Rounds (Combat)
 - [x] 3.305 100305 Cat Burglary (Action)
 - [x] 3.306 100306 Catacombs (Equipment)
@@ -346,7 +346,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.308 100308 Cats' Guidance (Reaction)
 - [ ] 3.309 100309 Cauldron of Blood (Combat)
 - [x] 3.310 100310 Cavalier (Master)
-- [ ] 3.311 100311 Cave of Apples (Master)
+- [x] 3.311 100311 Cave of Apples (Master)
 - [ ] 3.312 100312 Celerity (Master)
 - [ ] 3.313 100313 Celestial Harmony (Action)
 - [x] 3.314 100314 Census Taker (Master)
@@ -362,7 +362,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.324 100324 Changeling (Action Modifier)
 - [x] 3.325 100325 Changeling Skin Mask (Equipment)
 - [x] 3.326 100326 Chanjelin Ward (Master)
-- [ ] 3.327 100327 Channel 10 (Master)
+- [x] 3.327 100327 Channel 10 (Master)
 - [ ] 3.328 100328 Channeling the Beast (Combat)
 - [ ] 3.329 100329 Chantry (Master)
 - [ ] 3.330 100330 Charge of the Buffalo (Action)
@@ -4304,7 +4304,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7099.100133|Banshee Ironwail — verify ruling against engine: "If a block is successful, the blood is burned before any other effect can be used (eg. {101494|Promise of 1528}). REVERSAL"
 - [ ] 7100.100134|Barrenness — verify ruling against engine: "'[mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum" ([mal], [MAL])
 - [ ] 7101.100134|Barrenness — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
-- [ ] 7102.100135|The Barrens — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [x] 7102.100135|The Barrens — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
 - [ ] 7103.100137|Baseball Bat — verify ruling against engine: "If put into play in a special way (eg. using {100392|Concealed Weapon}), it is replaced immediately. [LSJ 20080702-2]" ([LSJ 20080702-2])
 - [ ] 7104.100137|Baseball Bat — verify ruling against engine: "If played normally, it is not replaced if {100825|Gift of Bellona} is played after being blocked. [ANK 20200517-3]" ([ANK 20200517-3])
 - [ ] 7105.100142|Bauble — verify ruling against engine: "If it is burned by another mean than its effect, the weapon is not burned. [LSJ 20090113-1]" ([LSJ 20090113-1])
@@ -4336,10 +4336,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7131.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the card requires an Anarch)."
 - [ ] 7132.100162|Biothaumaturgic Experiment — verify ruling against engine: "When choosing a card whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
 - [ ] 7133.100163|The Bitter and Sweet Story — verify ruling against engine: "When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]" ([ANK 20230527-2])
-- [ ] 7134.100165|Black Forest Base — verify ruling against engine: "Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]" ([LSJ 20091224])
+- [x] 7134.100165|Black Forest Base — verify ruling against engine: "Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]" ([LSJ 20091224])
 - [x] 7135.100166|Black Gloves — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
-- [ ] 7136.100172|The Black Throne — verify ruling against engine: "The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready"
-- [ ] 7137.100172|The Black Throne — verify ruling against engine: "The contract effect can be used if a minion with a contract leaves the ready region because his controller is ousted."
+- [x] 7136.100172|The Black Throne — verify ruling against engine: "The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready"
+- [x] 7137.100172|The Black Throne — verify ruling against engine: "The contract effect can be used if a minion with a contract leaves the ready region because his controller is ousted."
 - [ ] 7138.100174|Blade Clot — verify ruling against engine: "Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire,"
 - [ ] 7139.100174|Blade Clot — verify ruling against engine: "The controller of a vampire with a clot counter in torpor chooses whether they stay there or burn. Allies cannot go to"
 - [ ] 7140.100176|Blade of Enoch — verify ruling against engine: "Can be equipped by a vampire with capacity less than 6, although he cannot use it to strike and does not gain immunity"
@@ -4455,7 +4455,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7250.100292|Capitalist — verify ruling against engine: "Cards and effects that can be played "after resolution" (and only them) can be played after the gain blood effect. [ANK"
 - [ ] 7251.100293|Car Bomb — verify ruling against engine: "Is to be used when the action is announced. [PIB 20150820]" ([PIB 20150820])
 - [ ] 7252.100298|Carlton Van Wyk — verify ruling against engine: "He can use his ability to burn a vampire who has committed diablerie the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
-- [ ] 7253.100303|Carver's Meat Packing and Storage — verify ruling against engine: "The effect to burn a hostage counter can be done only once per turn. [ANK 20200729] [RBK wording-templates]" ([ANK 20200729], [RBK wording-templates])
+- [x] 7253.100303|Carver's Meat Packing and Storage — verify ruling against engine: "The effect to burn a hostage counter can be done only once per turn. [ANK 20200729] [RBK wording-templates]" ([ANK 20200729], [RBK wording-templates])
 - [ ] 7254.100307|Catatonic Fear — verify ruling against engine: "'[PRE] Damage is done by the vampire (not environmental). [RTR 19970630] [LSJ 19990723]'" ([PRE], [RTR 19970630], [LSJ 19990723])
 - [ ] 7255.100307|Catatonic Fear — verify ruling against engine: "'[PRE] If the strike is dodged, no damage is done. [LSJ 19980526] [RTR 20041202] [LSJ 20070124]'" ([PRE], [LSJ 19980526], [RTR 20041202], [LSJ 20070124])
 - [ ] 7256.100308|Cats' Guidance — verify ruling against engine: "'[ani] Is played after all combats are handled. [RTR 19980623] [LSJ 20040219] [ANK 20221130]'" ([ani], [RTR 19980623], [LSJ 20040219], [ANK 20221130])
@@ -4483,7 +4483,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7278.100323|Change of Target — verify ruling against engine: "If used while leaving torpor, the blocker does not get an opportunity for diablerie. [LSJ 20050105-2]" ([LSJ 20050105-2])
 - [ ] 7279.100325|Changeling Skin Mask — verify ruling against engine: "The superior Obfuscate is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
 - [ ] 7280.100326|Chanjelin Ward — verify ruling against engine: "Applies to an action if any one of its targets would be enough to enable his effect. [LSJ 20080809-2] [RTR 20081119]" ([LSJ 20080809-2], [RTR 20081119])
-- [ ] 7281.100327|Channel 10 — verify ruling against engine: "Cannot be used if the first action was cancelled "as played" ({100545|Direct Intervention}) but can be used when the first"
+- [x] 7281.100327|Channel 10 — verify ruling against engine: "Cannot be used if the first action was cancelled "as played" ({100545|Direct Intervention}) but can be used when the first"
 - [ ] 7282.100330|Charge of the Buffalo — verify ruling against engine: "'[spi]/[SPI] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([spi], [SPI], [TOM 19960225])
 - [ ] 7283.100331|Charigger, The Axe — verify ruling against engine: "His replacement effect triggers before effects depending on the minion burning (eg. {101832|Soul Gem of Etrius}), but"
 - [ ] 7284.100334|Charming Lobby — verify ruling against engine: "The target Political Action card is announced when announcing the action. It must be in hand before replacing the Charming"
