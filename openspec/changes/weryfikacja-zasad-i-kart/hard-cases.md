@@ -134,17 +134,12 @@ Question: Brainwash: "Put this card on an uncontrolled minion in your prey's unc
 Checked: batch v0.14.27 read both specs and compile.ts:9995/10001/10067; tests/cards has no Brainwash or Cadet test; docs/transfer-currency-design.md:133 already flags Brainwash as needing this. Second return of this item from "Decided" (first queued v0.14.26).
 Decision: —
 
+### 3.1781 101781 | The Signet of King Saul + Unleash Hell's Fury (102076) — UHF needs a pseudo-minion blocker: design review before kernel code
+Question: UHF text: "[dai] Put this card in play. This card can attempt to block an action directed at you (or a card you control) and is considered a 9-capacity infernal vampire with +2 intercept during that attempt; if successful, the acting minion takes 1 unpreventable environmental aggravated damage and this card is burned." The spec in supported.json is `prevent 2 + actionStealth`, which is not the printed text. Building it means a blocker that is NOT a MinionState: `blockOptions`/`mayAttemptBlock`/`currentIntercept`/`declareBlock`/`BlockAttemptFrame.blocker` and every cancel/fail card are keyed by minion id. Rulings to honour: 0 blood while attempting (cannot pay blood costs, cannot "burn X blood to attempt to block" but CAN be blocked-by "any vampire attempting to block burns 1 blood"), can block even if locked, never locks, same minion for every attempt (ANK 20210627/20211207/20220116, LSJ 20100210/20100301/20091203, ANK 20230226/20211112-2/20230317), plus ANK 20190501 "cannot block the Signet's bearer" (9 capacity >= 8). Options: (a) a transient synthetic MinionState pushed for the attempt (touches every minion-array reader), (b) a `blocker: { pseudo: cardId }` variant on the frame, with derived reads taught the id. Or remove UHF from supported.json until built. Which, and may it be done as a design doc first (CLAUDE.md: design before kernel code)?
+Checked: v0.14.29 (second pass of this item — first queued v0.14.28): cards.ts:37534 spec; engine.ts blockOptions ~16700 / declareBlock ~17845 / startAutoBlock ~6280; derived.ts mayAttemptBlock ~2420; rules:lookup 102076. Signet's `cannotBeBlockedBy.minCapacity` clause itself is right and tested.
+Decision: —
+
 ## Decided — do next
-
-### 3.1781 101781 | The Signet of King Saul (+ Unleash Hell's Fury 102076)
-Question: ANK 20190501: "Unleash Hell's Fury cannot block the bearer." Signet: "Vampires with capacity 8 or more cannot attempt to block the bearer."
-Checked: Signet's `cannotBeBlockedBy.minCapacity` is right and tested. Unleash Hell's Fury (102076, flipped in supported.json) is registered as `prevent 2 + actionStealth` — not its printed text (an infernal blocker that burns for aggravated damage, rulings ANK 20210627/20220116, LSJ 20100210/20100301); no blocker model exists, so the ruling cannot be tested.
-Decision: do it — no owner decision needed (a new mechanic: UHF as an infernal 0-blood blocker; the Signet ruling test follows)
-
-### 3.1114 101114 + 3.1670 101670 | Living Manse, Sacré-Cœur Cathedral (locquipments)
-Question: RTR 19960112: "may be put on any minion if the controller changes; if the new controller has no minions, it is burned." LSJ 20080114: equipment while in hand/library/ash heap, both equipment and location when played (cost effects), only a location in play.
-Checked: both cards carry `notEquipment` + `location` tags and the LSJ 20090324 directed-at-controller rule is tested elsewhere. No handling exists for a bearer changing controller (re-attach or burn), and no test reads the "equipment when played" cost rule.
-Decision: do it — no owner decision needed (control-change handling for attached locquipments is a multi-card mechanic)
 
 ## Resolved
 

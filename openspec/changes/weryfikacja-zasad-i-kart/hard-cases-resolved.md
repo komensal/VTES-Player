@@ -285,3 +285,7 @@ Decision: do it — no owner decision needed (Brainwash needs a new target filte
 - Alvusia (100041): add ANK 20231124 / LSJ 19970718 named tests to alvusia.test.ts (bleed boost only during a bleed action before Action Resolution; ids currently only in abandoning-the-flesh.test.ts).
 Resolved: v0.14.27 (wave-221: Bureaucratic Overload burn test, Alvusia ids, Capitalist ANK 20190113). Brainwash split out to Waiting (needs uncontrolled-attachment mechanic).
 (Note v0.14.27: Alvusia 3.41 stays UNTICKED — its separate "Waiting for a decision" entry about action steps is still open; only the ruling-id tests were added.)
+
+### 3.1114 + 3.1670 | Living Manse, Sacré-Cœur Cathedral (locquipments)
+Decision: do it — no owner decision needed (control-change handling for attached locquipments is a multi-card mechanic)
+Resolved: v0.14.29 (wave-223): `relocatesOnControlChange` static + `relocateLocquipments` (engine) + `locquipment()` choice handler; RTR 19960112 and LSJ 20080114 tests. docs/locquipments-design.md. (Signet/Unleash Hell's Fury half of the pair moved to Waiting.)

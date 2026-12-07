@@ -1956,6 +1956,10 @@ export interface PermanentStatics {
    *  (Eye of Hazimel). Enforced where control changes and where the steal
    *  targets are listed. */
   untouchableWhileBearerReady?: boolean;
+  /** "May be put on any minion if the controller changes. If the new
+   *  controller has no minions, it is burned" [RTR 19960112] (Living
+   *  Manse, Sacré-Cœur Cathedral). Read by `relocateLocquipments`. */
+  relocatesOnControlChange?: boolean;
   /** "Other Methuselahs\' actions targeting this vampire cost an additional
    *  blood" (Chanjelin Ward). Carried by the TARGET and charged to the ACTOR
    *  when an action names this minion and its controller is another seat. */

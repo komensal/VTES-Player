@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, ashCombatOptions, vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -1501,7 +1501,7 @@ export const cardSpecs: CardSpec[] = [
     requiresClan: ["Tzimisce"],
     permanent: {
       where: "bearer",
-      statics: { bleed: 1 },
+      statics: { bleed: 1, relocatesOnControlChange: true },
       tags: ["location", "notEquipment"],
       notEquipment: true,
       exclusiveKey: "Living Manse",
@@ -3197,7 +3197,7 @@ export const cardSpecs: CardSpec[] = [
     unique: true,
     permanent: {
       where: "bearer",
-      statics: { cannotBeBlockedBy: { kinds: ["ally"] } },
+      statics: { cannotBeBlockedBy: { kinds: ["ally"] }, relocatesOnControlChange: true },
       tags: ["location", "notEquipment"],
       notEquipment: true,
     },
@@ -49796,6 +49796,31 @@ const powerbaseLosAngeles: CardHandler = {
  * Stealable by another Methuselah's vampire, which is what makes the
  * control-change branch reachable.
  */
+/**
+ * Living Manse / Sacré-Cœur Cathedral: when control changes the NEW
+ * controller picks any minion they control to carry it (RTR 19960112);
+ * the engine raises the "relocate" choice (`relocateLocquipments`).
+ */
+const locquipment = (name: string): CardHandler => ({
+  ...compileSpec(specByName(name)),
+  choiceOptions(frame, state, registry) {
+    const holder = state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === frame.cardId));
+    const entry = holder?.attached.find((p) => p.card.id === frame.cardId);
+    if (!holder || !entry) return [];
+    return locquipmentTargets(state, frame.seat, entry, holder.id, registry).map((m) => ({
+      id: `choice:${name}:${frame.cardId}:relocate:${m.id}`,
+      kind: "answerChoice" as const,
+      label: `${name}: put it on ${m.name}`,
+      params: { minion: m.id },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    const to = choice.params["minion"];
+    const holder = ops.state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === frame.cardId));
+    if (to && holder && holder.id !== to) ops.moveAttachment(frame.cardId, to, frame.seat);
+  },
+});
+
 const theRack: CardHandler = {
   ...compileSpec(specByName("The Rack")),
   resolve(play, ops) {
@@ -55545,6 +55570,8 @@ export function buildHandlerRegistry(): HandlerRegistry {
     underSiege,
     pitOfContemplation,
     theRack,
+    locquipment("Living Manse"),
+    locquipment("Sacré-Cœur Cathedral, France"),
     nodFragment,
     powerbaseLosAngeles,
     onTheQuiVive,

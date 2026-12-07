@@ -75,6 +75,7 @@ import {
   blindSpotted,
   coachBound,
   ashCombatOptions,
+  locquipmentTargets,
 } from "./derived.ts";
 import { rngInt } from "./rng.ts";
 import { drawRedirectSources } from "./draw-redirect.ts";
@@ -652,6 +653,38 @@ export class VtesEngine implements EngineOps {
     if (entry) this.registry[entry.card.name]?.onControlChanged?.(entry, to, this);
   }
 
+  /**
+   * Living Manse / Sacré-Cœur Cathedral: "May be put on any minion if the
+   * controller changes. If the new controller has no minions, it is
+   * burned" [RTR 19960112]. Called after every ControlChanged: for a
+   * stolen minion the cards on it, for a stolen attached card that card.
+   * One candidate → forced (stay, or move); several → the NEW controller
+   * chooses (docs/locquipments-design.md).
+   */
+  private relocateLocquipments(target: "minion" | "permanent", id: string): void {
+    const ids: CardInstanceId[] = [];
+    if (target === "minion") {
+      const m = findMinion(this.state, id);
+      for (const p of m?.attached ?? []) if (p.card.id !== m!.id && p.statics.relocatesOnControlChange) ids.push(p.card.id);
+    } else {
+      const e = this.allEntries().find((x) => x.entry.card.id === id);
+      if (e?.entry.statics.relocatesOnControlChange && this.state.seats.some((s) => s.minions.some((m) => m.attached.some((p) => p.card.id === id)))) ids.push(id);
+    }
+    for (const cardId of ids) {
+      const to = this.controllerOfEntry(cardId);
+      const entry = this.findEntry(cardId);
+      const holder = this.state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === cardId));
+      if (to === null || !entry || !holder) continue;
+      const cands = locquipmentTargets(this.state, to, entry, holder.id, this.registry);
+      if (cands.length === 0) { this.burnPermanent(cardId); continue; }
+      if (cands.length === 1) {
+        if (cands[0]!.id !== holder.id) this.moveAttachment(cardId, cands[0]!.id, to);
+        continue;
+      }
+      this.raiseChoice({ seat: to, cardName: entry.card.name, cardId, key: "relocate" });
+    }
+  }
+
   /** Hand size = 7 + statics (p. 7): draw up when it grows. */
   private handSizeOf(seatId: SeatId): number {
     return handSizeOf(this.state, seatId);
@@ -788,6 +821,7 @@ export class VtesEngine implements EngineOps {
     this.checkWithdrawal(ev);
     doomedByAnathema();
     if (titledFall) this.offerTitledFall(titledFall);
+    if (ev.type === "ControlChanged") this.relocateLocquipments(ev.target, ev.id);
     if (!this.quietControl && ((ev.type === "ControlChanged" && ev.target === "minion") || ev.type === "CombatBegan")) {
       this.offerHandChoices((h, card, seat) => h.onHandTrigger?.(card, seat, ev, this.state));
     }

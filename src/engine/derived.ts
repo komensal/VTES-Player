@@ -2773,3 +2773,29 @@ export function hasVoice(state: GameState, rf: ReferendumFrame, m: MinionState):
   if (v.votes + Math.max(v.for, v.against) > 0) return true;
   return (rf.bloodVoteOffers ?? []).some((o) => bloodVoteOfferFor(rf, o, m));
 }
+
+/**
+ * Where a relocatable location card (Living Manse, Sacré-Cœur Cathedral)
+ * may sit once its controller has changed: any minion the NEW controller
+ * has that can carry it — the current holder if theirs, and any other
+ * that is not barred from equipment or already holding its one-per-minion
+ * class. Empty → the card is burned [RTR 19960112].
+ */
+export function locquipmentTargets(
+  state: GameState,
+  seat: SeatId,
+  entry: PermanentInPlay,
+  holderId: MinionId,
+  registry: HandlerRegistry,
+): MinionState[] {
+  const ex = registry[entry.card.name]?.equipExclusive;
+  return getSeat(state, seat).minions.filter((m) => {
+    if (m.id === holderId) return true;
+    if (cannotBeEquipped(m, "equipment")) return false;
+    if (!ex) return true;
+    return !m.attached.some((p) =>
+      (ex.key !== undefined && p.tags.includes(ex.key)) ||
+      (ex.also !== undefined && p.tags.includes(ex.also)) ||
+      (ex.vehicle === true && p.tags.includes("vehicle")));
+  });
+}
