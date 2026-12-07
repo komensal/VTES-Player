@@ -11,22 +11,36 @@ on the model.
 
 ### Requirement: The bridge exists only on the local dev server
 The LLM bridge SHALL be available only when the game is served by the local
-dev server. It SHALL accept requests only from a loopback client. A production
-or static build SHALL contain no bridge, and LLM bot kinds there SHALL report
-themselves unavailable.
-
-#### Scenario: A request from another machine
-- **WHEN** a request reaches the bridge from a non-loopback address
-- **THEN** it is refused
+dev server. A production or static build SHALL contain no bridge, and LLM bot
+kinds there SHALL report themselves unavailable.
 
 #### Scenario: The static build
 - **WHEN** the game runs from a static build
 - **THEN** LLM bot kinds are shown as unavailable and are not selectable
 
+### Requirement: Bridge endpoints accept only the local game page
+Every bridge endpoint SHALL refuse a request unless all of these hold: it
+comes from a loopback address; its Origin is a localhost page whose host
+matches the request's Host; it uses the endpoint's method; its body is JSON
+and within a size limit. This SHALL hold even though the dev server listens
+on every network interface.
+
+#### Scenario: A request from another machine
+- **WHEN** a request reaches the bridge from a non-loopback address
+- **THEN** it is refused
+
+#### Scenario: A web page on another site
+- **WHEN** a browser page from another origin posts to the bridge
+- **THEN** it is refused
+
+#### Scenario: An oversized body
+- **WHEN** a request body exceeds the size limit
+- **THEN** it is refused before it is forwarded
+
 ### Requirement: Any OpenAI-compatible endpoint can be configured
 The bridge SHALL accept a configured base URL, model name and API key for any
 endpoint speaking the OpenAI chat-completions protocol. Local servers that
-need no key SHALL also be accepted.
+need no key SHALL also be accepted. The base URL SHALL use http or https.
 
 #### Scenario: A cloud provider
 - **WHEN** the base URL, model and key of a cloud provider are configured
@@ -38,9 +52,9 @@ need no key SHALL also be accepted.
 
 ### Requirement: Each LLM role has its own model
 The configuration SHALL name one default model and SHALL allow a separate
-model for each LLM role: `strategist` (round planning) and `playbook` (deck
-drafting). Every request SHALL name its role and use that role's model, or
-the default model when the role has none.
+model for each LLM role: `strategist` (round planning and consultations) and
+`playbook` (deck drafting and reviews). Every request SHALL name its role and
+use that role's model, or the default model when the role has none.
 
 #### Scenario: Different models per role
 - **GIVEN** the playbook role is set to model P and the strategist role to model S
@@ -52,9 +66,11 @@ the default model when the role has none.
 - **THEN** planning requests use the default model
 
 ### Requirement: The API key never leaves the server side
-The API key SHALL be read only by the dev server from a local environment
+The API key SHALL be read only on the server side from a local environment
 file excluded from version control. It MUST NOT be sent to the browser,
-written to a save, written to a game log, or echoed in an error message.
+written to a save, written to a game log, or echoed in an error message. The
+bridge SHALL NOT follow redirects, so the key is never sent to a host other
+than the configured one.
 
 #### Scenario: Inspecting what the browser receives
 - **WHEN** the browser loads settings or receives any bridge response
@@ -64,11 +80,23 @@ written to a save, written to a game log, or echoed in an error message.
 - **WHEN** the environment file holding the key exists in the project folder
 - **THEN** it is ignored by git
 
+#### Scenario: A redirect from the provider
+- **WHEN** the provider answers a request with a redirect to another host
+- **THEN** the request fails, and no request carrying the key goes to that host
+
+### Requirement: The configuration is read the same way everywhere
+The dev server and the command-line tools SHALL read the same local
+environment file, so a configuration that works in one works in the other.
+
+#### Scenario: The probe and the game agree
+- **WHEN** the owner configures a provider and runs the model probe from the terminal
+- **THEN** the probe uses the same base URL, models and key as the game
+
 ### Requirement: Cloud use is opt-in
 With no provider configured, the bridge SHALL make no request to any cloud
 service. The documentation SHALL state that a cloud provider receives the
-deciding bot's own view, including its hand, and nothing hidden from that
-seat.
+deciding bot's own view, including its hand, the deck lists when the
+open-decklists rule is on, and nothing hidden from that seat.
 
 #### Scenario: A fresh checkout
 - **WHEN** the game runs with no provider configured
@@ -77,7 +105,8 @@ seat.
 ### Requirement: Answers are structured and validated
 Every bot request SHALL ask the model for a JSON answer matching a declared
 schema. Requests for malformed or schema-violating answers SHALL be retried a
-bounded number of times before the request is declared failed.
+bounded number of times before the request is declared failed. An answer
+larger than a configured size SHALL be rejected.
 
 #### Scenario: A malformed answer
 - **WHEN** the model returns text that is not valid JSON for the schema
@@ -97,6 +126,16 @@ block the game indefinitely.
 - **WHEN** no answer arrives before the timeout
 - **THEN** the request fails, and the calling bot falls back
 
+### Requirement: Request pacing respects provider limits
+The bridge SHALL pace requests per model and MAY also cap them per provider
+account, so that a provider limiting a whole key is respected as well as one
+limiting each model.
+
+#### Scenario: An account-wide limit
+- **GIVEN** an account-wide cap of 30 requests per minute and two role models
+- **WHEN** both roles send requests in the same minute
+- **THEN** their total stays within 30
+
 ### Requirement: Connection test from the settings
 The settings SHALL offer a connection test that reports whether the
 configured endpoint answers and, for each LLM role, whether that role's model
@@ -113,8 +152,8 @@ is available, without revealing the key.
 
 ### Requirement: Usage is visible
 The bridge SHALL count requests, failures, retries and latency per bot kind,
-LLM role and model, plus token counts when the provider reports them. Bot comparisons and puzzle
-runs SHALL show these counts.
+LLM role and model, plus token counts when the provider reports them. Bot
+comparisons and puzzle runs SHALL show these counts.
 
 #### Scenario: A puzzle run with an LLM
 - **WHEN** a puzzle run with an LLM bot completes
@@ -125,7 +164,9 @@ A command SHALL compare candidate models for one LLM role at a time and name
 a recommended model for that role; the owner confirms the choice. For the
 strategist role it SHALL score the puzzle set: pass rate per category,
 failure rate and mean latency. For the playbook role it SHALL draft playbooks
-for reference precons: schema-valid rate, dropped card names, drafting time.
+for reference precons and report the schema-valid rate, dropped card names
+and drafting time, and SHALL save the drafts for the owner to read before
+confirming.
 
 #### Scenario: Comparing two models for the strategist role
 - **WHEN** the probe runs two models for the strategist role on the same puzzles
@@ -133,4 +174,4 @@ for reference precons: schema-valid rate, dropped card names, drafting time.
 
 #### Scenario: Comparing models for the playbook role
 - **WHEN** the probe runs two models for the playbook role on the same reference precons
-- **THEN** it prints one row per model with the schema-valid rate, dropped names and drafting time, and names the recommended model
+- **THEN** it prints one row per model with the schema-valid rate, dropped names and drafting time, names the recommended model, and saves each draft for the owner to read

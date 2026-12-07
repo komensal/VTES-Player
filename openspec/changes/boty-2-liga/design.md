@@ -6,39 +6,67 @@ See `proposal.md` (Why) for the motivation and the measurements. The current
 state that shapes the approach:
 
 - **Agent seam.** `Agent.decide(dp, options, view, masked?)` is synchronous.
-  `decideAsync?(dp, options, view, signal)` already exists, and the transport
-  pump uses it (`src/engine/agent.ts`). Bots are built in
-  `src/ui/botagent.ts` (`botAgentFor`). Precons already map to a playstyle
-  there (`deckPlaystyle`).
+  `decideAsync?(dp, options, view, signal)` already exists, but it gets **no
+  masked state** (`src/engine/agent.ts:632`). The transport passes `redactFor`
+  on the sync path only (`src/ui/transport.ts:822`), and `bot-comparison.ts`
+  passes it on neither path. Bots are built in `src/ui/botagent.ts`
+  (`botAgentFor`). Precons already map to a playstyle there
+  (`deckPlaystyle`).
+- **The transport reads bot internals.** It goes async for a single option
+  only when `"requests" in agent` (`transport.ts:782`), reads `.fallbacks` and
+  `.lastError` (`transport.ts:797`), and saves `.playstyle` via
+  `playstyleOf`. `bot-comparison.ts` tests `instanceof OllamaAgent`.
+- **Bots outlive rewinds.** `undo`, `undoToActionStart`, `restart` and `load`
+  replace the engine and keep the same agent objects (`transport.ts:631`,
+  646, 654, 683). `OllamaAgent` keeps a module-level memory keyed by a seat
+  that `botAgentFor` never passes, so every Ollama seat writes under
+  `"unknown"` (`ollama-agent.ts:38`, 246).
 - **Safety rules are duplicated:**
-  - the heuristic scores own-vampire diablerie at `selfOustGuard` (−1000) and
-    prices blood-hunt votes on its own minion negatively
-    (`src/ai/heuristic.ts`);
-  - `MlAgent` re-implements both as an `allowed[]` filter;
+  - the heuristic scores own-vampire diablerie at `selfOustGuard` (−1000),
+    prices blood-hunt votes on its own minion negatively, and prices a
+    referendum that ousts its own seat (`src/ai/heuristic.ts`);
+  - `MlAgent` re-implements part of this as an `allowed[]` filter;
   - `OllamaAgent` only filters influence and hopeless blocks.
 
   The tuner (`src/ai/trainer.ts`) mutates `voteBurnMyMinion` within
-  [−50, +10].
+  [−50, +10]. `scripts/simulate.mts`, `trainer.ts` and `scripts/aibench.mts`
+  construct `HeuristicAgent` directly, not through `botAgentFor`.
 - **Simulation is available.** `SearchAgent` clones the masked state, applies
   a move and runs to the end of the action at about 0.84 ms per option, with
   a 100% success rate (`docs/ai-v2-design.md` §3).
+- **Card roles exist.** Options carry a coarse effect summary
+  (`PlayEffectTag`: bleed, stealth, intercept, wake, combat, damage,
+  prevent, …), mapped from card primitives in `src/cards/effects/summary.ts`.
 - **Full replays already exist.** The dev server writes a full replay of
   every played game to `logs/*.log`: a `SETUP` JSON line plus one `>` option
-  id per decision (`docs/game-log-design.md`). The header does not record
-  which bot kind played each seat. Every engine event is kept in
-  `state.eventLog`.
+  id per decision (`docs/game-log-design.md`), and an undo writes
+  `~~ rewound to decision N ~~`. The header is written in the `GameLog`
+  constructor, before bots are seated, and records no bot kind. Loading a
+  file at the table (`loop.ts:1239`) reuses the same log. Every engine event
+  is kept in `state.eventLog`, and `redactFor` keeps a masked copy of it.
 - **The existing LLM path is the Ollama-only bridge.** `scripts/ollama-bridge.ts`
-  is loopback-only, Vite middleware, and hard-wired to `127.0.0.1:11434`.
-  Card texts come from `loadCatalog()`.
-- **Batch running.** `src/ai/batch.ts` (`runGame`, `runBatch`) is synchronous
-  and has no per-decision observer. `npm run bench` gives paired, rotated
-  matches with margins and controls (`docs/ai-bench-design.md`).
-- **Speed.** A full 5-seat game runs at 1.9 games/s on one thread.
+  is Vite middleware, hard-wired to `127.0.0.1:11434`, and guarded: loopback
+  address, same-origin localhost `Origin`, POST, JSON, 512 KB body. The dev
+  server listens on `0.0.0.0` with `allowedHosts: true`. Card texts come from
+  `loadCatalog()`.
+- **Batch running.** `src/ai/batch.ts` (`runGame(seed, state, …)`, `runBatch`)
+  is synchronous, receives a built state rather than a setup, and has no
+  per-decision observer. `npm run bench` gives paired, rotated matches with a
+  95% margin (`src/ai/bench.ts`, `docs/ai-bench-design.md`).
+- **Bundled decks.** `reg.precons` holds 42 entries: 32 published precons
+  (Fifth Edition and New Blood) and 10 tournament winners, whose names hold
+  `/`, `:` and emoji.
+- **Speed and size.** A full 5-seat game runs at 1.9 games/s on one thread. A
+  published precon averages 33 distinct cards, about 5,900 characters of card
+  text (about 1,500 tokens).
 - **Constraints:**
   - no new runtime dependency (only `peerjs`);
-  - the engine stays untouched, and cards are never special-cased;
+  - no game-mechanic change, and cards are never special-cased. The engine
+    changes only in its information projection (the open-decklists rule in
+    `redactFor`) and the `Agent` interface (an optional masked state on
+    `decideAsync`, an optional `reset`);
   - the information boundary is `redactFor`;
-  - every change bumps `PLATFORM_VERSION`.
+  - every implementation group bumps `PLATFORM_VERSION`.
 
 ## Goals / Non-Goals
 
@@ -52,15 +80,19 @@ state that shapes the approach:
   on puzzles (stage 1). **This is a go/no-go gate for stage 3.**
 - Give bots a plan at three levels: deck knowledge (playbook), a memory of
   this game (table read) and a plan for this round (intent + tactician)
-  (stages 2–3).
+  (stages 2–3), with the strategist on call for hard decisions.
 - Keep every stage measurable against a control.
 
 **The "second league" exam (acceptance yardstick for stage 3):**
 
-1. Zero `blunder`-severity detector hits per 100 games for the strategist.
-2. A puzzle pass rate above the heuristic's in every category.
-3. A positive VP margin against Balanced on paired 5-seat matches over at
-   least three precon archetypes.
+1. Zero `blunder`-severity detector hits per 100 seat-games for the
+   strategist. The report also gives the 95% upper bound (about 3/N for zero
+   hits in N seat-games).
+2. A pass rate on the held-out exam puzzles above the heuristic's in every
+   category.
+3. A VP margin against Balanced on paired, rotated 5-seat matches that is
+   positive and larger than its own 95% margin, reported per archetype over
+   at least three.
 4. The owner's judgement from playing.
 
 The thresholds for 2 and 3 are set by the owner after the stage-0b baseline
@@ -68,19 +100,20 @@ exists. Setting them earlier would be guessing.
 
 **Non-Goals:**
 
-- No engine or rules change. Card defects found by detectors go to
+- No game-mechanic or rules change. Card defects found by detectors go to
   `weryfikacja-zasad-i-kart`.
 - Stage 4 (a planner with a learned value network as an offline strategist),
   PPO repairs, imitation or distillation, and LLM-as-judge are later changes.
   The intent seam is built so stage 4 plugs in as one more strategist.
 - No bot on the published static site. LLM kinds are dev-server only.
-- No deeper opponent modelling or determinization of opponents' hands.
-- No knowledge of opponents' real deck lists. Precon recognition (D14) uses
-  public cards plus published precon lists only, and is off by default.
+- No inference of opponents' decks when lists are hidden (precon
+  recognition). The owner chose open decklists for this first phase.
+- No determinization of opponents' hands. The outlook gives chances, not
+  sampled hands.
 
 ## Decisions
 
-### D1. Safety is a decorator, not a per-agent rule
+### D1. Safety is a transparent decorator, not a per-agent rule
 
 The layer is a pure `guardedOptions(dp, options, view)` plus a `SafeAgent`
 wrapper around any `Agent`. The wrapper:
@@ -89,11 +122,28 @@ wrapper around any `Agent`. The wrapper:
    unguarded one exists;
 2. checks the returned id;
 3. replaces a guarded answer with the best unguarded option by the heuristic
-   score, and emits a log notice.
+   score, and queues a notice.
 
-`botAgentFor` and every CLI or bench factory wrap their agents. `MlAgent`'s
-private filter and the heuristic's diablerie and vote special cases then
-delegate to the shared predicate, so there is one place to read.
+**It is transparent.** It forwards the inner agent's `playstyle`,
+`requests`, `fallbacks`, `lastError` and `maxPromptTokens` through getters,
+defines `decideAsync` only when the inner agent has one, and forwards the
+explicit flag `asyncAlways` (D1b). Callers read telemetry from the wrapper
+exactly as from the bot, so `bot-comparison.ts` drops `instanceof OllamaAgent`
+for a telemetry read. Queued notices are drained by the transport into the
+existing `GameLog.note()`.
+
+**Self-oust** uses one helper, `poolCostOf(option)`, that knows every
+pool-cost shape `LegalOption` carries (the task enumerates them from
+`src/engine/options.ts`, one test per shape), plus a FOR vote on a referendum
+whose declared per-seat effect takes the own pool to zero, read the way
+`HeuristicAgent.oustWeight` reads it.
+
+`botAgentFor` and every CLI, bench, batch, AI Lab and comparison factory wrap
+their agents. `MlAgent`'s private filter and the heuristic's special cases
+delegate to the shared predicate, so there is one place to read. The direct
+`HeuristicAgent` constructions in `simulate.mts`, `trainer.ts` and
+`aibench.mts` are covered because the heuristic itself routes through the
+predicate.
 
 *Alternative:* add the missing guards to `OllamaAgent`. This was rejected
 because it is the third copy of one question, and the next bot kind would
@@ -102,6 +152,22 @@ miss them again (CLAUDE.md, "funnel through one helper").
 *Control:* `bench` with `SafeAgent(Heuristic)` against `Heuristic` must show
 0.000. The heuristic never picks a guarded option, but removing options could
 in principle shift its tie-break stream, and this control proves it does not.
+
+### D1b. The agent seam: masked state everywhere, explicit async, reset
+
+- `decideAsync(dp, options, view, signal, masked?)`: the optional fifth
+  parameter keeps old agents compiling. The transport and
+  `bot-comparison.ts` pass `redactFor(state, seat)` on every path.
+- `asyncAlways?: boolean` replaces the `"requests" in agent` test: an agent
+  that wants `decideAsync` even for one option says so. Ollama and the
+  strategist set it.
+- `reset?(): void`. The transport calls it on every engine replacement
+  (`undo`, `undoToActionStart`, `restart`, `load`). The strategist clears its
+  intent, table read, counters and event cursor. `OllamaAgent` clears its
+  memory. An answer arriving after a reset is discarded: the agent checks
+  `signal.aborted` before adopting anything.
+- `OllamaAgent` memory is keyed by the real seat (`botAgentFor` passes it)
+  and starts empty in each game.
 
 ### D2. Tuner bounds keep the sign
 
@@ -116,50 +182,88 @@ rejected because tuning its magnitude is legitimate. Only the sign is a rule.
 
 - A detector is a pure function. It receives a `DecisionRecord`: the
   decision, the options, the chosen id, the seat's view and masked state
-  before the choice, and the `eventLog` index at that moment.
-- Outcome detectors (`card-without-effect`, `permanent-never-used`) also
-  receive a later `OutcomeRecord` once the card's resolution is complete.
-  Effect is decided by an **event classification**: bookkeeping events
-  (cost paid, card moved to the ash heap, draw) versus effect events. An
-  unknown event type counts as an effect, which errs towards fewer false
-  positives.
+  before the choice, the command index and the `eventLog` index at that
+  moment. The observer context carries the game setup, so every hit is
+  reproducible: `runGame` gains a context argument with the setup, and
+  `runBatch` passes it.
+- `card-without-effect` is judged **at decision time** on the masked state,
+  with the D10 simulation: the play versus passing, same fingerprint. A hit
+  needs matching outcomes, a resolved card and no response by another seat.
+  This also keeps the "judged on what the seat knew" rule.
+- **Possible card defects** use an event classification over the card's
+  whole life: from the play to `CardResolved` and, when the card started an
+  action, on to that action's `ActionResolved`. Cost payment, the card's move
+  to the ash heap and the replacement draw are bookkeeping. A draw inside the
+  card's own resolution is an effect. An unknown event type counts as an
+  effect, which errs towards fewer false positives.
 - "Another seat responded" means that between the play and its resolution
   some other seat chose a non-pass option.
-- `runGame` gains an optional `observer` argument, and an async twin
-  `runGameAsync` drives agents with `decideAsync` for LLM kinds in Node.
-- The post-game report parses a log file (`SETUP` plus the `>` lines),
-  replays it with `replay()`-equivalent engine calls, and feeds the same
-  observer.
+- `runGame` gains an optional `observer`, and an async twin `runGameAsync`
+  drives agents with `decideAsync` for LLM kinds in Node.
+- The post-game report parses a log file (`SETUP`, the `>` lines and the
+  rewind markers: at `~~ rewound to decision N ~~` the command list is cut to
+  N), replays it, and feeds the same observer.
+- Rates are per 100 seat-games and per 1,000 decisions. Fallback decisions
+  after a provider failure are counted in their own column.
+
+| Detector | Severity | Fires when (judged on the masked state) |
+| --- | --- | --- |
+| `vote-burns-own-minion` | blunder | votes FOR a referendum whose declared effect burns an own minion, while against or abstain is offered |
+| `diablerie-own-vampire` | blunder | diablerie of an own vampire while another option is offered |
+| `self-oust` | blunder | an option taking own pool to 0 (any cost shape, or a FOR vote on an ousting referendum) while another option is offered |
+| `card-without-effect` | blunder | as above |
+| `diablerie-likely-burns-diablerist` | suspicious | diablerie of another seat's vampire when the public votes against the bot can pass a blood hunt |
+| `permanent-never-used` | suspicious | a permanent whose use was offered several times and never taken while it was in play |
+| `pool-to-brink` | suspicious | an option leaving own pool at or below a threshold when an option leaving more was offered and the predator has ready minions |
+| `hunt-at-full-blood` | suspicious | a hunt by a vampire already at capacity |
+| `bleed-not-prey` | suspicious | a bleed aimed at a seat other than the prey |
+| `hopeless-block` | suspicious | a block whose visible combat outcome is the blocker's torpor or burn, against an action of small visible cost |
 
 *Why judge on the masked state:* this is the same object the bot had, so a
 detector cannot call something a blunder because of a card the bot could not
 see.
 
-### D4. The bot kind goes into the log header
+### D4. One game per log, with the bot kinds in the header
 
-A new header line `bots      <seat>=<kind>[:<detail>], …` is added (for
-example `strategist:kimi-k2.6`). The parser treats a missing line as
-`unknown`, so older logs keep working.
+- A new header line `bots      <seat>=<kind>[:<detail>], …` (for example
+  `strategist:nemotron-3.5-super`). The header is written at the first
+  `observe`, not in the constructor, with the seat kinds handed over by the
+  transport once bots are seated. The parser treats a missing line as
+  `unknown`, so older logs keep working.
+- Loading a different game at the table (`history.load` with a different
+  setup) starts a new `GameLog` with its own file and header.
+- Tests: game B loaded after game A, an undo after `GAME OVER`, and a new
+  branch after a rewind.
 
-### D5. Profiles cross into Node as files
+### D5. Profiles and playbooks cross into workers and Node as data
 
 Trained weights and the neural model live in browser local storage. The AI
 Training Lab gains "download profile JSON". The CLIs take
 `--trained <file>` and `--neural <file>`. LLM kinds in Node use the provider
-client directly (D7), not the browser bridge.
+client directly (D7), not the browser bridge. Playbooks follow the same rule
+as `trainedBotWeights` in `ComparisonConfig`: the factory receives them as
+data, and `src/ai/` never reads storage. Precon playbooks are files the CLIs
+read directly.
 
 ### D6. Puzzles are a ratchet, not an exam, in `npm test`
 
-- Extracted puzzles are JSON (`tests/ai/puzzles/*.json`: setup, prefix, seat,
-  accepted or forbidden prefixes, category, severity, description).
-- Fixture puzzles are TS builders (`tests/ai/puzzles/fixtures/*.ts`).
+- Puzzles are JSON (setup, prefix, seat, accepted and forbidden prefixes,
+  category, severity, description) or TS fixture builders
+  (`tests/ai/puzzles/fixtures/*.ts`).
+- **Folders:** `tests/ai/puzzles/` (reviewed, counted), `candidates/`
+  (extracted from hits, not counted until promoted) and `exam/` (held out,
+  never used while tuning).
+- **Matching:** a forbidden match fails first; then, if accepted prefixes
+  exist, the choice must match one; otherwise it passes.
+- **Stale:** the replay diverges, the seat differs, or none of the puzzle's
+  accepted prefixes (or, for a forbidden-only puzzle, none of its forbidden
+  prefixes) is on offer.
 - The runner lives in `src/ai/puzzles/` (pure TS) and is used by the tests
   and the CLI.
 - `npm test` compares local kinds against a recorded baseline
   (`tests/ai/puzzles/baseline.json`: the ids each kind passes). A newly
   failing previously-passing puzzle is red. An improvement updates the
-  baseline deliberately.
-- Stale puzzles are counted, never red.
+  baseline deliberately. Stale puzzles are counted, never red.
 
 *Alternative:* require every puzzle to pass. This was rejected because the
 current bots fail many puzzles, and that is exactly what is being measured.
@@ -170,36 +274,47 @@ current bots fail many puzzles, and that is exactly what is being measured.
 chat-completions protocol to the configured base URL.
 
 - **Front doors:**
-  - the Vite middleware `/__vtes_llm/*`: loopback-only, `apply: "serve"`,
-    keeping the security rules of the Ollama bridge;
+  - the Vite middleware `/__vtes_llm/*`, `apply: "serve"`;
   - direct calls from CLIs.
 
   Browser-side agents get a `transport` function that posts to the
   middleware. Node-side agents get one that calls the client.
+- **One guard for every local endpoint.** The Ollama bridge's checks
+  (loopback address, `Origin` a localhost page matching `Host`, method, JSON,
+  body limit) move into one helper, used by the Ollama bridge, the LLM
+  bridge and the playbook save endpoint (D12). This matters because the dev
+  server listens on every interface.
 - **Configuration** comes from `.env.local`: `VTES_LLM_BASE_URL`,
   `VTES_LLM_MODEL` (the default model), `VTES_LLM_API_KEY`, `VTES_LLM_RPM`,
-  `VTES_LLM_TIMEOUT_MS`. **There is no `VITE_` prefix, so Vite never
-  exposes these to the client bundle.** `.env.local` is added to
-  `.gitignore`.
+  `VTES_LLM_RPM_TOTAL` (optional, per base URL), `VTES_LLM_TIMEOUT_MS`.
+  **There is no `VITE_` prefix, so Vite never exposes these to the client
+  bundle.** Vite does not put `.env.local` into `process.env` while the
+  config runs, so `vite.config.ts` calls `loadEnv(mode, cwd, "")` and hands
+  the values to the plugin. The CLIs read the same file through one small
+  reader, `scripts/llm/env.ts`. `.env.local` is added to `.gitignore`.
+- **The key stays with its host.** The base URL must be http or https.
+  Requests use `redirect: "error"`, so a redirect can never carry the key to
+  another host. Answers above a size cap are rejected.
 - **A model per role.** Every request names its role, `strategist` or
   `playbook`. `VTES_LLM_MODEL_STRATEGIST` and `VTES_LLM_MODEL_PLAYBOOK` are
   optional, and a role without one uses `VTES_LLM_MODEL`. Settings may
   override the model name per role only, validated against the existing
-  model-name regex. The intended split is a strong, slow model for playbooks
-  (drafted once per deck) and a model balancing quality and latency for the
-  strategist (1–3 calls per round per bot).
+  model-name regex. Both roles target large cloud models. The owner judges
+  local Ollama models too small for the strategist, so the strategist probe
+  runs on cloud candidates (Nemotron 3.5 Super VL, Kimi K3.1 Pro).
 - **Structured output.** The client sends `response_format` with a JSON
   schema. If the provider rejects that parameter with HTTP 400, the client
   remembers this per `(baseURL, model)` and falls back to a "JSON only"
   instruction plus local validation and retry. Reasoning output
   (`reasoning_content`, `<think>…</think>`) is stripped before parsing.
 - **Pacing.** A client-side token bucket per `(baseURL, model)` runs at
-  `VTES_LLM_RPM` (default 30, under the free NVIDIA tier's ~40 per model),
-  so two role models get two independent budgets. A 429 is honoured via
-  `Retry-After`, inside the timeout.
+  `VTES_LLM_RPM` (default 30, under the free NVIDIA tier's ~40 per model), and
+  an optional bucket per base URL runs at `VTES_LLM_RPM_TOTAL` for providers
+  that limit the whole key. A 429 is honoured via `Retry-After`, inside the
+  timeout.
 - The existing Ollama bot stays on its current bridge in this change, gaining
-  only the safety wrapper. Ollama `/v1` is reachable through the new client
-  as just another base URL.
+  the safety wrapper and the shared guard. Ollama `/v1` is reachable through
+  the new client as just another base URL.
 
 *Alternative:* a dedicated NVIDIA client. This was rejected because the same
 code then covers OpenRouter, Groq, LM Studio and Ollama, and model names
@@ -216,6 +331,8 @@ the roles.
 - That one definition produces the JSON schema sent to the LLM and a
   hand-written validator. No schema library is added (no new runtime
   dependency).
+- Validation resolves conflicts inside one intent: an actor also in reserve
+  is reserve only, and a card both held and avoided is avoided only.
 - References are resolved against the seat's view at the moment of use, not
   only at adoption, because minions die mid-round ("a target offered is not
   a target delivered").
@@ -225,61 +342,89 @@ the roles.
 `IntentTactician` wraps a `HeuristicAgent` and adds intent terms to
 `HeuristicAgent.score`. The terms vary across options, so they can change an
 argmax, unlike the measured dead terms in `richer-options-design.md` §8.
+Starting magnitudes are below. Task 5.7 tunes them on puzzles and a bench,
+but the precedence order is fixed.
 
-| Intent field | Effect on the score |
-| --- | --- |
-| posture | overlay of an existing playstyle: build/defend → `turtle`, pressure → `bruiser`, race → stronger bruiser |
-| `reserve` | −50 on `takeAction` by that minion; a soft prohibition, below safety (−1000) and above any weight |
-| actors | + bonus when the minion takes its preferred action kind |
-| avoid / hold | penalty on `playCard` of that name, lifted when the safety layer flags an own oust or burn as imminent |
-| `blockPolicy` | relation-dependent block bonus and minimum bleed |
-| influence target | bonus on `transferToVampire` for that crypt card |
-| politics | sign overlay on votes affecting the opposed seat |
+| Precedence | Intent field | Term | Ignored when |
+| --- | --- | --- | --- |
+| 1 | (safety) | guarded options removed (D1) | never |
+| 2 | `reserve` | −50 on `takeAction` by that minion | it is the only unguarded option left |
+| 2 | `avoid` | −50 on `playCard` of that name | the safety layer flags the own oust or an own burn as imminent |
+| 3 | `poolFloor` | −30 on an influence transfer leaving pool below the floor | no other influence option and the transfer is the only way forward |
+| 4 | `hold` | −8 on `playCard` of that name | the play ousts the prey or saves an own minion |
+| 4 | actors | +6 when the minion takes its preferred action kind, +2 for any action by it | the minion is in reserve (resolved at validation) |
+| 4 | `pressureTarget` | +4 on options whose target seat is the pressure target | no option names a target seat |
+| 4 | `influenceTarget` | +5 on `transferToVampire` for that crypt card | the floor (3) blocks it |
+| 4 | `blockPolicy` | +5 on blocks of allowed seats, −5 on blocks of excluded seats, and no bonus for a bleed below `minBleed` | the block is the only way to stop an own oust |
+| 4 | politics | +3 on a vote helping a supported seat, −3 on a vote helping an opposed seat | the vote is guarded |
+| — | posture | overlay of an existing playstyle: build/defend → `turtle`, pressure → `bruiser`, race → `bruiser` with the bleed weights ×1.5 | — |
 
-With no intent, the overlay is zero and the RNG stream is shared, so
-decisions are identical. Control: **0.000 on bench**.
+With no intent and the gate off (D10), the overlay is zero and the RNG stream
+is shared, so decisions are identical. Control: **0.000 on bench**.
 
 *Alternative:* let the LLM pick options directly. This was rejected because
 it means hundreds of calls per game, no plan continuity, and no cheap
-measurement. It is exactly what the current Ollama bot does.
+measurement. It is exactly what the current Ollama bot does. The
+consultation (D18) is the narrow exception: the LLM picks among at most five
+candidates the tactician has already scored.
 
 ### D10. The "changes nothing" gate reuses SearchAgent's simulation
 
 - For each non-pass option: clone the masked state, apply the option, run
   until the current action or combat resolves with every seat passing, and
-  take a **material fingerprint**: pools, VP, minions with blood, lock,
-  torpor and burned state, cards in play, the action's success, counters.
+  take a **material fingerprint**:
+  - pools and VP;
+  - minions with blood, lock, torpor and burned state;
+  - cards in play and counters;
+  - the action's success;
+  - every seat's zone sizes (hand, library, ash heap, crypt, uncontrolled
+    region);
+  - lasting effects held in state, such as effects until the end of the turn.
 - Compare it with the pass branch, ignoring the played card's own move to
-  the ash heap and its cost.
+  the ash heap, its cost and the draw that replaces it.
 - If every option matches pass, then out of turn the bot passes with no
   strategist or LLM call. In its own action, the tactician scores such a
   card below pass, unless the playbook marks cycling it.
 - A card that enters play (equipment, retainer, location) always counts as a
   change.
-- Measured with bench against a control before it becomes the default.
+- **A separate switch.** The gate has its own on/off setting. The
+  empty-intent control runs with it off. The gate is benched on its own
+  against the control before it becomes the default.
+- `card-without-effect` (D3) uses the same comparison, so the bot and the
+  judge agree on what "nothing" means.
 
 ### D11. The strategist is `decideAsync` plus a cheap synchronous path
 
-`StrategistAgent.decideAsync`:
+`StrategistAgent` sets `asyncAlways`, so it is asked asynchronously even when
+the first decision of its turn has one option. `decideAsync`:
 
 1. If this is the first own-turn decision, or a trigger is set, build the
    planning request.
 2. Await the strategist role's model through the provider client, bounded
    by the per-round cap and timeout.
-3. Validate the intent, adopt it, log its reason.
-4. Delegate to `IntentTactician`.
+3. Check `signal.aborted`, validate the intent, adopt it, log its reason.
+4. Delegate to `IntentTactician`, which may consult (D18).
 
 `decide` (sync) delegates to the tactician with the current intent, so the
 synchronous batch runner still works.
 
-- **Triggers** come from comparing successive views: own minion burned or
-  torpid, ousted set changed, pool below threshold, a new referendum by
-  another seat.
-- **The public-event summary is built from view diffs, not from the engine
-  log.** The log narrates hidden draws, as `logs/*.log` shows.
-- **Planning input:** view, own `deckList`, playbook, visible card texts
-  (`loadCatalog`), the summary, the previous table read (D13) and, when the
-  setting is on, suspected precon lists (D14).
+- **Triggers and the public-event summary come from the masked event log.**
+  The agent keeps the event index of its last plan and reads
+  `masked.eventLog` from there: own minion burned or torpid, an oust, a
+  referendum called by another seat, plus the pool threshold from the view.
+  An event that began and ended between two decisions is still seen. The
+  summary is narrated against the masked state, so hidden cards stay face
+  down, and it carries no card instance ids. This replaces "view diffs".
+  The narrated `logs/*.log` file is never read, because it names hidden
+  draws.
+- **Planning input:** view, own `deckList`, every seat's `deckList` when open
+  decklists are on (D14), the playbook, card texts for every listed or
+  visible card with each text sent once, the summary, the previous table read
+  (D13) and the outlook (D17). Five full precons cost about 7,500 tokens of
+  text before duplicates are removed: fine for the cloud models, too much for
+  a small local model.
+- **Only the strategist reads lists.** The tactician reads the intent and the
+  playbook. It never needs a deck list.
 - **The adopted intent JSON** goes into the log as a comment line, so a run
   can be re-analysed without the LLM.
 - **Prefetch** (planning during the predator's turn) is a later option and
@@ -291,18 +436,25 @@ synchronous batch runner still works.
 the D7 client with the playbook role's model and a larger context: the full
 deck list and card texts.
 
-The key is a deterministic content hash: sorted crypt ids plus library names
-with counts.
+**Identity and freshness are two things.** A playbook is stored under its
+deck identity and carries `madeFor`, a deterministic content hash (sorted
+crypt ids plus library names with counts). When the deck's hash differs from
+`madeFor`, the playbook is outdated but still found.
 
-| Deck kind | Storage |
-| --- | --- |
-| Bundled precon | `config/playbooks/<set>--<name>.json`, written by a dev-server endpoint only on the owner's save, committed after review |
-| Saved deck | browser local storage, under the hash |
+| Deck kind | Identity | Storage |
+| --- | --- | --- |
+| Bundled precon | set + name | `config/playbooks/<slug>-<hash8>.json`, where the slug is `[a-z0-9-]` from set and name and `hash8` comes from set + name, so odd characters never reach the file system |
+| Saved deck | its library name (unique; a rename carries the playbook) | browser local storage |
 
-An outdated playbook is one whose hash differs from its deck's. The UI offers
-keep, edit or regenerate, and regenerating over an edited playbook needs
-confirmation. The playbook's default posture supersedes `deckPlaystyle` when
-present.
+- **Saves** gain an optional `botPlaybooks: { seat: identity }`. On load a
+  strategist seat gets that playbook. When the field is absent, the playbook
+  is found by the content hash of the seat's resolved list.
+- **The save endpoint** (dev server only) uses the shared guard (D7),
+  accepts only a precon in the server's own precon list, writes only inside
+  `config/playbooks/`, and writes atomically (temporary file, then rename).
+- The UI offers keep, edit or regenerate for an outdated playbook, and
+  regenerating over an edited playbook needs confirmation. The playbook's
+  default posture supersedes `deckPlaystyle` when present.
 
 ### D13. The table read is the strategist's game memory
 
@@ -315,42 +467,47 @@ The three layers, from slowest to fastest:
  INTENT     per round   each plan              "what I do this round"
 ```
 
-- `src/ai/table-read.ts` holds the shape (per-opponent archetype, threat,
-  revealed key cards, note; own game plan) and its validator, built the same
-  way as the intent (D8): one definition, one JSON schema, one validator.
+- `src/ai/table-read.ts` holds the shape (per opponent: archetype, threat,
+  key cards, what is already spent, note; plus its own game plan) and its
+  validator, built the same way as the intent (D8).
+- With open decklists, the archetype and key cards come from the lists, and
+  the read records what the lists cannot say: what has been played and spent,
+  who is attacking whom, pool trends and the plan. A key card not in the
+  seat's list (rule on), or never seen in public (rule off), is dropped.
 - **One request, two outputs.** The planning answer schema is
   `{ intent, tableRead }`, so the memory costs no extra LLM call.
-- The previous table read is part of every planning input. The input's
-  public-event summary (built from view diffs, D11) carries what is new since
-  then: reveals, plays, ash heaps.
-- The table read is per game and not stored in saves. After a load, the next
-  plan starts fresh from the public state, which a person reloading the game
-  could also see. It is logged as a comment line, like the intent.
+- The previous table read is part of every planning and consultation input.
+  The public-event summary (D11) carries what is new since then.
+- The table read is per game and not stored in saves. A reset (D1b) discards
+  it, and the next plan starts fresh from the public state, which a person
+  reloading the game could also see. It is logged as a comment line, like the
+  intent.
 
 *Alternative:* a separate "table read" LLM call on every reveal. Rejected:
 more calls for information that matters only at the next plan.
 
-### D14. Precon recognition is a public-information matcher
+### D14. Open decklists are a table rule in the information projection
 
-- Setting `botsRecognisePrecons`, **off by default**. Turning it on extends
-  the owner's 2026-09-06 information ruling with *product knowledge*: what a
-  seasoned player knows about the published V5 precons.
-- The matcher sees, per opponent seat, only public card names: face-up
-  minions, cards in play, and the ash heap.
-- It compares them with every bundled precon list (the same source as
-  `preconDeck()` in `src/ui/deckimport.ts`, moved behind a pure function the
-  AI can import) and respects copy counts.
-- It requires **exactly one** fitting precon and a minimum number of distinct
-  revealed cards. The threshold is a constant tuned in tests.
-- A contradicting public card drops the suspicion for the rest of the game.
-- The real `deckList` is never an input. `redactFor` already strips it, and
-  the matcher takes the redacted state only, so the boundary holds by
-  construction. The boundary test (task 7.6) adds a positive control that
-  leaks a real list.
+- `GameSetup.openDecklists?: boolean`, opt-in like `randomSeating` in
+  `src/ui/decks.ts`, so every existing save and snapshot replays unchanged.
+  `buildGame` copies it into the game state.
+- `redactFor` keeps every seat's `deckList` when the rule is on. Hands,
+  library order and the face-down crypt are masked exactly as before. Because
+  bots, the human UI, network peers, detectors and puzzles all read
+  `redactFor`, the rule has one implementation and the same answer for
+  humans and bots.
+- The lobby has a switch, remembered in settings. The table shows a decklist
+  panel per seat when the rule is on.
+- The owner decision "the AI sees only `redactFor(state, seat)`" stays true.
+  `CLAUDE.md` records the table rule beside it (owner, 2026-12-07).
+- **This replaces precon recognition** in this change. A matcher over public
+  cards was designed earlier, and is left for a later change about games with
+  hidden lists. Tournament decks, New Blood half-decks and the match
+  threshold are then that change's questions.
 
-*Alternative:* give bots the opponents' real lists in local play, because the
-owner knows the bots' decks anyway. Rejected: it breaks the ruling and lets
-bots "read" a custom deck no human could.
+*Alternative:* hand the lists to the strategist through a side channel.
+Rejected: it would give bots information the human lacks, and it would
+bypass the one boundary every reader shares.
 
 ### D15. Auto-draft before the first turn
 
@@ -372,12 +529,67 @@ outrank a fresh draft.
 - The UI lists the amendments with accept and reject per item. Accepted
   amendments set `reviewed: true` and count as owner edits.
 - Triggered on request after a game with a strategist seat, not
-  automatically. It runs once per game, at the owner's choice, with the
-  playbook role's model.
+  automatically, once per strategist seat. Two seats on the same deck give
+  two reviews, and their amendments are accepted or rejected one by one
+  against the one playbook.
 
 *Alternative:* apply amendments automatically. Rejected: one game is a tiny
 sample, and an unattended learner can drift. The owner's approval is the
 regulariser.
+
+### D17. The table outlook is computed, not guessed
+
+`src/ai/outlook.ts` is pure TS over the masked state. It turns the question
+"do I act, or keep a vampire back to block?" into numbers the model weighs:
+
+- **Card roles** come from the effect summary tags (stealth, intercept, wake,
+  bleed, combat, damage, prevent) per card name. A card with no summary is
+  listed by name as "unclassified", so the model can read its text.
+- **Chances in an opponent's hand.** Let N be the seat's hand size plus
+  library size (both public). Let K be the copies of a role in its list
+  minus the copies already seen (played, in play, ash heap, removed). Let h
+  be the hand size. The chance of at least one is
+  `1 − C(N−K, h) / C(N, h)`. With lists hidden (rule off), it is "unknown".
+- **Own side**, exact: intercept and wake cards in hand, and the counts left
+  in the library.
+- **Reach.** For each opponent's ready minion, which of our ready minions
+  could block it, from visible intercept against visible stealth, with the
+  hand chances beside it.
+- **Punish.** For each such pairing, whether a block likely ends with the
+  actor in torpor or burned: our strength, damage and combat cards in hand
+  against the actor's blood, capacity and its expected combat cards
+  (yes/maybe/no).
+- **Deterrence line.** For the predator: "minion X unlocked can block and
+  likely punish K of your predator's N ready minions".
+
+Fixture tests pin each figure. The outlook is part of the boundary test.
+
+### D18. The tactician consults the strategist on hard decisions
+
+- **When.** The tactician consults when the decision is consequential and it
+  is unsure:
+  - consequential means: a `takeAction` decision of the minion phase (act,
+    which minion, or end and keep minions back), a block, a vote, or a play
+    costing pool or a minion;
+  - unsure means: the intent does not settle it (no actor, reserve or policy
+    covers it), or its two best candidates are within a margin.
+  
+  The D10 gate runs first, and a passed decision is never consulted. It
+  works in and out of the bot's own turn.
+- **Request.** The same seat-safe input as a plan (D11, D17), the decision,
+  at most five candidates after safety (option id, the tactician's score, a
+  one-line summary from the label and effect tags), and the tactician's own
+  pick.
+- **Answer.** `{ choice: <candidate id> | "tactician", intentUpdate?, reason }`.
+  An id outside the candidates is ignored, and the tactician's pick is
+  played. `intentUpdate` is validated like an intent and replaces the
+  matching fields for the rest of the round. The reason goes to the log.
+- **Limits.** A per-round consultation cap, separate from the planning cap.
+  On failure the tactician's pick is played, with a notice.
+
+*Alternative:* consult on every turn-start decision. Rejected: the
+turn-start plan already decides actors and reserve, so a consultation is for
+what the plan did not settle or what changed since.
 
 ## Risks / Trade-offs
 
@@ -385,13 +597,24 @@ regulariser.
   the heuristic on puzzles in at least the table and cards categories, stop
   before stage 3 and report to the owner. Stages 0a, 0b and 2 still stand on
   their own.
+- **[The stage-1 probe measures per-decision play, not planning]** → it is a
+  cheap filter on general VTES competence. The strategist itself is measured
+  in the exam (9.1–9.3).
 - **[Free-tier terms and limits]** NVIDIA's free tier is rate-limited
   (~40 RPM) and described as evaluation use → it is configurable per
-  provider, any OpenAI-compatible endpoint works, the token bucket stays
-  under the limit, and the owner reviews the provider's terms.
+  provider, any OpenAI-compatible endpoint works, the buckets stay under the
+  limits, and the owner reviews the provider's terms.
 - **[Privacy]** A cloud provider receives the bot seat's view including its
-  hand → opt-in only, documented in `docs/ollama-bots.md`, never other
-  seats' hidden cards (boundary test with a positive control).
+  hand, and the deck lists when open decklists are on → opt-in only,
+  documented in `docs/ollama-bots.md`, never other seats' hidden cards
+  (boundary test with a positive control).
+- **[Prompt size]** All lists plus texts cost about 7,500 tokens per plan →
+  texts are sent once each, and a per-deck brief cached by content hash is
+  the fallback if latency or cost bites.
+- **[Consultations slow the game]** → own cap per round, the gate first, and
+  only consequential, unsure decisions. The owner accepts thinking time.
+- **[The outlook misclassifies a card]** → unclassified cards are listed by
+  name with their text, and fixture tests pin every figure.
 - **[Slow, noisy LLM measurement]** → puzzles are the primary fast signal,
   benches with LLM kinds run overnight, and logged intents allow
   re-analysis.
@@ -400,55 +623,54 @@ regulariser.
   samples before a detector counts towards the exam.
 - **[Puzzles rot as card verification changes the engine]** → stale status,
   never red. The baseline ratchet is updated deliberately.
+- **[Overfitting to the puzzles]** → the exam set is held out, and the exam
+  also needs a bench margin from whole games.
 - **[Inert cards make bots look dumb]** → separate "possible card defect"
   list for `weryfikacja-zasad-i-kart`.
 - **[The safety filter changes heuristic behaviour]** → D1 bench control at
   0.000.
 - **[The changes-nothing gate misjudges delayed value]** → permanents always
-  count as a change, cycling is allowed via the playbook, and bench
-  measurement comes before the default.
+  count as a change, zone sizes and lasting effects are in the fingerprint,
+  cycling is allowed via the playbook, and the gate is benched on its own.
 - **[The owner is new to terminals]** → `.env.local` setup is documented
   step by step, and the settings screen shows "provider configured: yes/no"
   and runs the connection test.
-- **[A precon suspicion is wrong]**, for example a modified precon → the
-  suspicion needs a unique fit and is dropped at the first contradicting
-  card. A human makes the same mistake, which fits "like people".
 - **[The table read drifts or hallucinates]** → it is rebuilt from public
-  facts at every plan, invalid fields are dropped, and references are checked
-  against the view (D8).
+  facts at every plan, invalid fields are dropped, key cards are checked
+  against the lists, and references are checked against the view (D8).
 - **[Auto-draft delays the game start]** → it happens once per deck, the
   timeout falls back to no playbook, and precons are drafted in advance
-  (task 6.8).
+  (task 6.9).
 - **[Post-game amendments overfit one game]** → each amendment carries a
   reason and needs the owner's approval, and nothing applies automatically.
 
 ## Migration Plan
 
-- No save or log format break: one new optional header line, read as
+- No save or log format break: `openDecklists` and `botPlaybooks` are
+  optional and absent in old saves, and the new header line is read as
   `unknown` when absent.
 - Tuned profiles with an inverted safety sign are clamped on load.
-- The Ollama bot keeps its bridge and settings, gaining only the safety
-  wrapper.
-- New bot kinds are opt-in. The only default-behaviour change is the safety
-  layer, which removes self-harm and nothing else.
-- Precon recognition ships off, and the table read is not stored in saves,
-  so neither changes an existing save.
+- The Ollama bot keeps its bridge and settings, gaining the safety wrapper,
+  the shared guard, a per-seat memory and a reset.
+- New bot kinds and the open-decklists rule are opt-in. The only
+  default-behaviour changes are the safety layer, which removes self-harm and
+  nothing else, and bots being reset on rewinds.
+- The table read is not stored in saves, so it changes no existing save.
 - `docs/ollama-bots.md` "no cloud request" sentence → opt-in rule (owner
   decision on record in this change).
-- Rollback: unselect the strategist. Removing `.env.local` disables every
-  cloud path.
+- Rollback: unselect the strategist, switch open decklists off. Removing
+  `.env.local` disables every cloud path.
 
 ## Open Questions
 
-- Default re-plan thresholds (the pool level) and the per-round planning cap.
-  Tune after stage 3's first runs.
-- Default token-bucket RPM per provider. It depends on the limit the owner's
-  account actually shows.
-- Which model wins each role. Starting candidates: Kimi K3.1 Pro for the
+- Default re-plan thresholds (the pool level), the per-round planning cap,
+  the consultation cap and the "unsure" margin. Tune after stage 3's first
+  runs.
+- Default token-bucket RPM per model and per key. It depends on the limits
+  the owner's account actually shows.
+- Which cloud model wins each role. Candidates: Kimi K3.1 Pro for the
   playbook role; Nemotron 3.5 Super VL and Kimi K3.1 Pro for the strategist
   role. Free API access to Kimi K3.1 Pro through NVIDIA is reported but
   unconfirmed. The probe decides per role, and the owner confirms.
 - Whether to enable planning prefetch during the predator's turn (built
   later, if at all).
-- The minimum number of distinct revealed cards before a precon can be
-  suspected. Set from test games, without changing the matcher.

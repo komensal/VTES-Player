@@ -4,7 +4,8 @@
 
 Makes a bot a specialist of the deck it plays. A short playbook says what the
 deck is for and how to play it. An LLM drafts it once per deck, the owner can
-correct it, and both the strategist and the tactician read it.
+correct it, and both the strategist and the tactician read it. For the
+tactician, the playbook and the round intent are all the guidance it needs.
 
 ## ADDED Requirements
 
@@ -33,14 +34,36 @@ with a warning visible to the owner.
 - **WHEN** a generated playbook names a card that is not in the deck
 - **THEN** that entry is dropped, and the owner sees a warning naming it
 
-### Requirement: A playbook is tied to its deck's contents
-A playbook SHALL be keyed to the exact contents of its deck. When the deck's
-contents change, its playbook SHALL be marked outdated. The owner can then
-keep it, edit it or regenerate it.
+### Requirement: A playbook belongs to a deck and records the contents it was made for
+A playbook SHALL be stored under its deck's identity (a bundled precon's set
+and name, or a saved deck), and SHALL record the exact contents of the deck it
+was made for. When the deck's contents change, its playbook SHALL still be
+found and SHALL be marked outdated. The owner can then keep it, edit it or
+regenerate it.
 
 #### Scenario: A deck is edited
 - **WHEN** the owner adds a card to a deck that has a playbook
-- **THEN** the playbook is marked outdated, and it is not silently replaced
+- **THEN** the old playbook is still found for that deck, marked outdated, and not silently replaced
+
+### Requirement: A loaded game finds its seats' playbooks
+A saved game SHALL record which playbook each strategist seat used. When the
+game is loaded, each strategist seat SHALL get that playbook again. When the
+save records none, the playbook SHALL be looked up by the exact contents of
+the seat's deck.
+
+#### Scenario: Resuming a precon game
+- **GIVEN** a strategist seat played a precon with a playbook and the game was saved
+- **WHEN** the owner loads the save
+- **THEN** that seat plays with the same playbook
+
+### Requirement: Bots receive playbooks from their caller
+Bot code SHALL receive playbooks from whoever creates the bot. It SHALL NOT
+read browser storage itself, so the same bots work in the page, in background
+workers and in the command-line tools.
+
+#### Scenario: A comparison in a background worker
+- **WHEN** a bot comparison runs in a background worker for a deck with a playbook
+- **THEN** the bots in the worker use that playbook
 
 ### Requirement: The LLM drafts a playbook on request
 On the owner's request, a playbook SHALL be drafted for a chosen deck (a
@@ -76,14 +99,18 @@ as it is and notify the owner. It SHALL NOT draft a replacement on its own.
 
 ### Requirement: A finished game can be reviewed to improve the playbook
 After a game in which a strategist played a deck, the owner SHALL be able to
-request a playbook review. The playbook role's model SHALL receive the game
-from that seat's perspective (its views, its own cards, public events, the
-outcome) and the playbook, and SHALL return proposed amendments, each with a
-reason.
+request a playbook review for each strategist seat separately. The playbook
+role's model SHALL receive the game from that seat's perspective (its views,
+its own cards, public events, the outcome) and the playbook, and SHALL return
+proposed amendments, each with a reason.
 
 #### Scenario: Reviewing after a loss
 - **WHEN** the owner requests a review after a game in which the strategist was ousted early
 - **THEN** a list of proposed amendments to that deck's playbook is shown, each with its reason
+
+#### Scenario: Two strategist seats
+- **WHEN** a game had two strategist seats and the owner requests reviews
+- **THEN** each seat's review is built from its own perspective and lists amendments for its own deck's playbook
 
 ### Requirement: Amendments apply only with the owner's approval
 Each proposed amendment SHALL be accepted or rejected by the owner one by one.
@@ -100,7 +127,7 @@ reviewed seat during the game.
 
 #### Scenario: Opponents' hands after the game
 - **WHEN** a review request is built for a finished game
-- **THEN** it contains no card from other seats' hands, libraries or face-down crypts
+- **THEN** it contains no card from other seats' hands, library order or face-down crypts
 - **AND** a boundary test with a positive control checks review requests
 
 ### Requirement: The owner's edits are never overwritten silently
@@ -114,11 +141,26 @@ SHALL NOT be replaced by a regeneration without the owner's confirmation.
 ### Requirement: Playbooks persist on the owner's machine
 Playbooks SHALL persist across sessions on the owner's machine. Playbooks for
 bundled precons SHALL be storable as project files, so a reviewed playbook can
-be kept with the project.
+be kept with the project. A precon playbook's file name SHALL be derived
+safely from its deck identity, whatever characters the deck's name contains.
 
 #### Scenario: Restarting the game
 - **WHEN** the owner restarts the game and opens a deck that has a playbook
 - **THEN** the playbook is still there, with the owner's edits
+
+#### Scenario: A deck name with a slash
+- **WHEN** the owner saves a playbook for a deck whose name contains "/" and ":"
+- **THEN** it is stored as one file inside the playbooks folder
+
+### Requirement: Saving a precon playbook is guarded
+The endpoint that saves a precon playbook as a project file SHALL accept only
+the local game page, as the LLM bridge does. It SHALL write only inside the
+playbooks folder, only for a precon the server knows, and atomically, so an
+interrupted save never leaves a broken file.
+
+#### Scenario: A path outside the folder
+- **WHEN** a save request names a deck whose derived path would leave the playbooks folder
+- **THEN** the request is refused and nothing is written
 
 ### Requirement: The tactician uses the playbook without an LLM
 A bot with a playbook and no strategist SHALL still use it:
