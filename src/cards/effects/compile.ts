@@ -6558,8 +6558,25 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               ...(e.firstStrike ? { firstStrike: true } : {}),
               ...(e.noPreventEquipment ? { noPreventEquipment: true } : {}),
               ...(e.nullifyFoeWeapons ? { nullifyFoeWeapons: true } : {}),
-              damage: e.amount + (e.vsAllyBonus && opposingIsAlly(ops.state, play.minion) ? e.vsAllyBonus : 0),
-              ranged: e.ranged,
+              ...(e.longRangeAmount !== undefined
+                ? (() => {
+                    // Body of Sun: "3 damage if at close range or 1R damage
+                    // if at long range" — the amount and the R follow the
+                    // range the card is played at.
+                    const cfr = [...ops.state.frames].reverse().find((f) => f.kind === "combat");
+                    const long = cfr?.kind === "combat" && cfr.range === "long";
+                    const amount = long ? e.longRangeAmount! : e.amount;
+                    return {
+                      damage: amount,
+                      ranged: long,
+                      ...(e.sharedDamage ? { sharedDamage: { amount, striker: e.sharedDamage.striker } } : {}),
+                    };
+                  })()
+                : {
+                    damage: e.amount + (e.vsAllyBonus && opposingIsAlly(ops.state, play.minion) ? e.vsAllyBonus : 0),
+                    ranged: e.ranged,
+                    ...(e.sharedDamage ? { sharedDamage: { amount: e.amount, striker: e.sharedDamage.striker } } : {}),
+                  }),
               aggravated: e.aggravated,
               ...(mode.effects.some((effect) => effect.kind === "burnInsteadOfTorpor")
                 ? { burnInsteadOfTorpor: true }

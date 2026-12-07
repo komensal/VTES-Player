@@ -1333,6 +1333,15 @@ export type EffectPrimitive =
       /** "…can burn X blood and randomly discard X cards to inflict X
        *  additional non-aggravated damage this strike" (Eruption of Vitae). */
       burnDiscardX?: boolean;
+      /** "3 damage if at close range or 1R damage if at long range" (Body of
+       *  Sun) — `amount` is the close-range damage (not ranged), this is the
+       *  long-range amount (ranged). `ranged` stays true so the strike is
+       *  legal at both ranges. docs/body-of-sun-design.md */
+      longRangeAmount?: number;
+      /** "The same amount of damage is inflicted on this striking minion and
+       *  on all retainers employed by either combatant" (Body of Sun).
+       *  `striker: false` is the [PRO] level: the striker takes none. */
+      sharedDamage?: { striker: boolean };
       riders?: {
         maneuver?: number;
         /** "…maneuver, only usable to get to close range" (Slam superior). */

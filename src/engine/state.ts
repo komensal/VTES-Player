@@ -4345,6 +4345,9 @@ export interface Strike {
   /** Eye of Unforgiving Heaven: damage only vampires and demons, retainers
    *  included. */
   sunSweep?: boolean;
+  /** Body of Sun: the same aggravated damage lands on the striker (unless
+   *  `striker` is false) and on every retainer of both combatants. */
+  sharedDamage?: { amount: number; striker: boolean };
   pressOnUndodged?: boolean;
   parry?: number;
   moveToVictim?: boolean;

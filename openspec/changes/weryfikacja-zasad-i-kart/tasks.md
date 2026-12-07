@@ -266,7 +266,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.228 100228 Body Arsenal (Combat)
 - [ ] 3.229 100229 Body Bag (Equipment)
 - [x] 3.230 100230 Body Flare (Combat)
-- [ ] 3.231 100231 Body of Sun (Combat)
+- [x] 3.231 100231 Body of Sun (Combat)
 - [x] 3.232 100232 Bollix (Combat)
 - [x] 3.233 100233 Bomb (Equipment)
 - [ ] 3.234 100234 Bond (Action)

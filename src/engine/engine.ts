@@ -8856,6 +8856,7 @@ export class VtesEngine implements EngineOps {
     for (const from of ["acting", "opposing"] as const) {
       const s = from === "acting" ? sa : so;
       if (s?.sunSweep && resolves(from)) this.sweepDemons(cf, from, s);
+      if (s?.sharedDamage && resolves(from)) this.shareStrikeDamage(cf, from, s);
     }
     if (phase !== "first" && cf.strikeRound === "normal") this.siphonDarkness(cf);
     if (phase !== "first" && cf.strikeRound === "normal") {
@@ -9173,6 +9174,31 @@ export class VtesEngine implements EngineOps {
     this.emit({ type: "StrikeChosen", minion, strike: name });
   }
 
+  /** Body of Sun: "The same amount of aggravated damage is inflicted on this
+   *  striking minion and on all retainers employed by either combatant."
+   *  The striker's damage is environmental [LSJ 19970801] and is skipped at
+   *  [PRO]. The striker's own side is never reached by the opponent's dodge
+   *  (p. 33: a dodge cancels effects ON the dodging minion), the opposing
+   *  side's retainers are spared only when that minion dodged.
+   *  docs/body-of-sun-design.md */
+  private shareStrikeDamage(cf: CombatFrame, from: "acting" | "opposing", strike: Strike): void {
+    const shared = strike.sharedDamage;
+    if (!shared) return;
+    const striker = findMinion(this.state, cf[from]);
+    if (shared.striker && striker) {
+      this.pushPendingDamage(cf, { minion: striker.id, amount: shared.amount, source: null, aggravated: true });
+    }
+    const dodged = cf.strikes[from === "acting" ? "opposing" : "acting"]?.dodge === true && !strike.undodgeable;
+    for (const side of ["acting", "opposing"] as const) {
+      if (side !== from && dodged) continue;
+      const bearer = findMinion(this.state, cf[side]);
+      for (const p of [...(bearer?.attached ?? [])]) {
+        if (p.card.id === bearer!.id || !p.tags.includes("retainer") || p.life === undefined) continue;
+        this.burnRetainerLife(p.card.id, Math.min(p.life, shared.amount));
+      }
+    }
+  }
+
   /** Eye of Unforgiving Heaven: the demon retainers on both combatants,
    *  and the promise of pool should the striker burn. */
   private sweepDemons(cf: CombatFrame, from: "acting" | "opposing", strike: Strike): void {
@@ -9480,6 +9506,7 @@ export class VtesEngine implements EngineOps {
       dodge: strike.dodge ?? false,
       aggravated: strike.aggravated ?? false,
       ...(strike.sunSweep ? { sunSweep: true } : {}),
+      ...(strike.sharedDamage ? { sharedDamage: strike.sharedDamage } : {}),
       ...(strike.burnInsteadOfTorpor ? { burnInsteadOfTorpor: true } : {}),
       ...(strike.onDamage ? { onDamage: { ...strike.onDamage } } : {}),
       ...(strike.extraNormalDamage ? { extraNormalDamage: strike.extraNormalDamage } : {}),

@@ -121,8 +121,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.231 100231 | Body of Sun — spec is a bare maneuver; printed card is a strike
-Decision: do it — no owner decision needed (big: new strike with 3 close / 1R long aggravated, same damage to the striker (environmental, LSJ 19970801) and to all retainers of both combatants; [PRO] mode: striker takes none, retainers still do). Needs a design note first.
 
 ### 3.238 100238 | Bonecraft — spec only has actionStealth; printed card missing most clauses
 Decision: do it — no owner decision needed (big: [vic] strike 1 damage + attach to opposing minion, -1 strength after strike resolution ([VIC] -2), attached minion may burn it as +1 stealth action costing 2 blood, allies cannot pay; LSJ 19990106-2 rest applies if damage prevented, not if dodged).

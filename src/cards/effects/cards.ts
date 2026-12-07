@@ -21233,7 +21233,21 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 4,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "maneuver" }] }
+      // "[pro] Strike: 3 aggravated damage if at close range or 1R aggravated
+      // damage if at long range. The same amount of aggravated damage is
+      // inflicted on this striking minion and on all retainers employed by
+      // either combatant." The striker's damage is environmental [LSJ
+      // 19970801]. docs/body-of-sun-design.md
+      {
+        level: "basic", discipline: "pro",
+        effects: [{ kind: "strikeDamage", amount: 3, longRangeAmount: 1, ranged: true, aggravated: true, sharedDamage: { striker: true } }],
+      },
+      // "[PRO] As above, but this striking minion takes no damage from this
+      // card, although his or her retainers still do."
+      {
+        level: "superior", discipline: "pro",
+        effects: [{ kind: "strikeDamage", amount: 3, longRangeAmount: 1, ranged: true, aggravated: true, sharedDamage: { striker: false } }],
+      },
     ],
   },
   {

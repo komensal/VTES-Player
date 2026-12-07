@@ -1393,6 +1393,7 @@ export interface EngineOps {
 
 export interface CardStrikeParams {
   sunSweep?: boolean;
+  sharedDamage?: { amount: number; striker: boolean };
   burnDiscipline?: boolean;
   /** A dodge that is also a hand strike. */
   alsoHand?: boolean;
