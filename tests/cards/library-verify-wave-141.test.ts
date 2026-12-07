@@ -86,7 +86,7 @@ describe("Shilmulo Tarot (101767)", () => {
     expect(o.some((i) => i.includes(":V1:"))).toBe(true);
     expect(o.some((i) => i.includes(":V2:"))).toBe(false);
   });
-  it("if it leaves play, the cards stored on it are burned [LSJ 20021128]", () => {
+  it("LSJ 20021128: if it leaves play, the cards stored on it are burned", () => {
     const { state, engine } = table("Shilmulo Tarot", "Ravnos", "V1");
     state.seats[0]!.hand = [];
     const tarot = find(state, "V1").attached.find((p) => p.card.id === "inplay")!;
@@ -96,5 +96,12 @@ describe("Shilmulo Tarot (101767)", () => {
     expect(heap).toContain("s1");
     expect(heap).toContain("s2");
     expect(find(state, "V1").attached.some((p) => p.card.id === "inplay")).toBe(false);
+  });
+  it("ANK 20180719-3: once in play it can be equipped from its minion by a non-Ravnos", () => {
+    const { state, engine: e2 } = table("Shilmulo Tarot", "Ravnos", "V1");
+    state.seats[0]!.hand = [];
+    expect(ids(e2).some((i) => i.startsWith("equipfrom:") && i.includes("V2"))).toBe(true);
+    const none = table("Shilmulo Tarot", "Ravnos");
+    expect(ids(none.engine).some((i) => i.startsWith("equipfrom:"))).toBe(false);
   });
 });

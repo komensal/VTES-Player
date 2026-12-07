@@ -434,7 +434,7 @@ describe("Shilmulo Tarot (101767)", () => {
 
   const ADD_TOP = "ability:Shilmulo Tarot:tarot:addTop";
 
-  it("takes nothing when merely put into play, not equipped (LSJ 20090506)", () => {
+  it("LSJ 20090506: takes nothing when merely put into play, not equipped", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { clan: "Ravnos" });
     alice(state).library.push(

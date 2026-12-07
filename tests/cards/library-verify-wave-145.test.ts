@@ -17,7 +17,7 @@ function equip(s: GameState, minion: string, id: string, name: string): Permanen
 const ids = (e: VtesEngine) => e.decision()?.options.map((o) => o.id) ?? [];
 
 describe("Shilmulo Tarot — second copy [ANK 20221028, LSJ 20090428-1]", () => {
-  it("a rival's copy is put into play, takes its 2 cards, THEN goes face down in the contest", () => {
+  it("ANK 20221028 / LSJ 20090428-1: a rival's copy is put into play, takes its 2 cards, THEN goes face down in the contest", () => {
     const state = threeSeatGame();
     const alice = state.seats[0]!;
     alice.pool = 10;
@@ -47,7 +47,7 @@ describe("Shilmulo Tarot — second copy [ANK 20221028, LSJ 20090428-1]", () => 
 });
 
 describe("Shilmulo Tarot — stored cards have no limit [PIB 20110712-2]", () => {
-  it("with 7 cards already on it, the unlock-phase ability still stores the top card", () => {
+  it("PIB 20110712-2: with 7 cards already on it, the unlock-phase ability still stores the top card", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { clan: "Ravnos" });
     const tarot = equip(state, "V1", "tarot", "Shilmulo Tarot");
