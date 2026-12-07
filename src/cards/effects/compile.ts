@@ -4210,7 +4210,25 @@ function addCombatAftermath(
 const ANY_COMBAT_WINDOWS: readonly string[] = [
   "combat.beforeRange", "combat.range", "combat.beforeStrikes", "combat.chooseStrike",
   "combat.beforeResolution", "combat.damageResolution", "combat.press",
+  "combat.afterStrikeDamage", "combat.endOfRound",
 ];
+/** Backstab: before strike resolution, even after strikes are selected. */
+const BEFORE_RESOLUTION_WINDOWS: readonly string[] = [
+  "combat.beforeRange", "combat.range", "combat.beforeStrikes", "combat.chooseStrike",
+  "combat.beforeResolution",
+];
+/** Blood to Water: after range is chosen, before resolution. */
+const AFTER_RANGE_BEFORE_RESOLUTION_WINDOWS: readonly string[] = [
+  "combat.beforeStrikes", "combat.chooseStrike", "combat.beforeResolution",
+];
+
+/** The set of windows a multi-window mode is offered in, or null. */
+function multiWindowsOf(mode: CardMode): readonly string[] | null {
+  if (mode.usable?.includes("anyCombatWindow")) return ANY_COMBAT_WINDOWS;
+  if (mode.usable?.includes("anyWindowBeforeResolution")) return BEFORE_RESOLUTION_WINDOWS;
+  if (mode.usable?.includes("afterRangeBeforeResolution")) return AFTER_RANGE_BEFORE_RESOLUTION_WINDOWS;
+  return null;
+}
 
 function combatWindowFor(mode: CardMode): WindowId | null {
   // A strike card with an optional maneuver is declared in the range step,
@@ -4836,8 +4854,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           // offered in the press window once an end-of-combat press stands.
           const queuedEndMode = ctx.window === "combat.press" && mode.effects.some((e) => e.kind === "queueCombat") && mode.usable?.includes("onlyIfCombatWouldEnd");
           // "Can be played at any time in combat" (Apparition, LSJ 20010315).
-          const anyCombatWindow = !!mode.usable?.includes("anyCombatWindow") &&
-            ANY_COMBAT_WINDOWS.includes(ctx.window);
+          const anyCombatWindow = multiWindowsOf(mode)?.includes(ctx.window) === true;
           if (window !== ctx.window && !strikeWithoutManeuver && !queuedEndMode && !anyCombatWindow) continue;
         }
         // A before-range credit can also carry a limited additional strike
@@ -5043,10 +5060,16 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         // prevent yet" (Apparition, LSJ 20010315): offered in every combat
         // window to the seat being asked, bypassing the per-window gates
         // below (they belong to the effects that name a window).
-        if (mode.usable?.includes("anyCombatWindow") && ANY_COMBAT_WINDOWS.includes(ctx.window)) {
+        if (multiWindowsOf(mode)?.includes(ctx.window)) {
           if (ctx.window === "combat.damageResolution") {
             if (cf.pendingDamage[0]?.minion !== m.id) continue;
-          } else if (cf.awaiting !== side) continue;
+          } else if (
+            // Range and press alternate sides via `awaiting`; the other windows (before
+            // range / strikes / resolution, end of round) ask `ctx.seat`,
+            // who is already the seat being asked.
+            (ctx.window === "combat.range" || ctx.window === "combat.press") &&
+              cf.awaiting !== side
+          ) continue;
           options.push(makeOption(spec, card, m, mode, {}));
           continue;
         }

@@ -3922,6 +3922,14 @@ export type UsabilityRule =
    *  which a combat card may be played, not just the one its effect names.
    *  docs/anytime-in-combat-design.md */
   | "anyCombatWindow"
+  /** "Can be played at any time BEFORE STRIKE RESOLUTION, including after
+   *  both minions have selected their strikes" (Backstab, LSJ 20000215):
+   *  every combat window from before range through before resolution. */
+  | "anyWindowBeforeResolution"
+  /** "Must be played AFTER RANGE IS CHOSEN, can be played before or after
+   *  strikes are chosen" (Blood to Water, ANK 20200703 / LSJ 20031008):
+   *  before strikes, while choosing them, and before resolution. */
+  | "afterRangeBeforeResolution"
   /** "+1 stealth, EVEN IF stealth is not yet needed" (Form of the Cobra)
    *  — overrides the p. 26 "only when needed" gate for this mode. */
   | "evenIfNotNeeded"

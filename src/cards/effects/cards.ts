@@ -19705,13 +19705,13 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "basic",
         discipline: "tha",
-        usable: ["onlyAtCloseRange", "onlyAfterFirstRound"],
+        usable: ["onlyAtCloseRange", "onlyAfterFirstRound", "afterRangeBeforeResolution"],
         effects: [{ kind: "bloodToWater", vampireBlood: 3, burnAlly: true }],
       },
       {
         level: "superior",
         discipline: "tha",
-        usable: ["onlyAtCloseRange", "onlyAfterFirstRound", "onlyAgainstVampire"],
+        usable: ["onlyAtCloseRange", "onlyAfterFirstRound", "onlyAgainstVampire", "afterRangeBeforeResolution"],
         effects: [{ kind: "bloodToWater", vampireBlood: 5, burnAlly: false }],
       },
     ],
@@ -21067,10 +21067,11 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 2,
     usable: ["onlyByBlocker", "onlyFirstRound"],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "firstStrikeRound" }] },
+      { level: "basic", discipline: "cel", usable: ["anyWindowBeforeResolution"], effects: [{ kind: "firstStrikeRound" }] },
       {
         level: "superior",
         discipline: "cel",
+        usable: ["anyWindowBeforeResolution"],
         effects: [
           { kind: "firstStrikeRound" },
           { kind: "combatCredits", additionalStrike: { count: 1, limited: true } },

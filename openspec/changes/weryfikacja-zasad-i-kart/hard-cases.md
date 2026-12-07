@@ -77,11 +77,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.124 / 3.214 / 3.76 | Backstab, Blood to Water, Apparition — combat windows too narrow (external review 2026-12-07)
-Question: none for the owner. Backstab: "Can be played at any time before strike resolution, including after both minions have selected their strikes. [LSJ 20000215]" — firstStrikeRound is offered only in combat.beforeRange. Blood to Water: "Must be played after range is chosen, can be played before or after strikes are chosen. [ANK 20200703] [LSJ 20031008]" — offered only in combat.beforeResolution. Apparition: "at any time in combat" [LSJ 20010315] — ANY_COMBAT_WINDOWS (compile.ts ~4205) lacks end-of-round and after-strike-damage windows. Widen each card's windows; one positive test per newly opened window and a negative one for a window the text excludes.
-Checked: rules:lookup for all three; compile.ts at v0.13.70. Items un-ticked.
-Decision: do it — no owner decision needed (rulings are explicit)
-
 ### 3.189 / 3.2005 / 3.232 + [abo] REFLEX cards | Frenzy-card cancels only see COMBAT frenzy cards (external review 2026-12-07)
 Question: none for the owner. Bliss "Cancel a frenzy card as it is played", Tranquility, Bollix and the 13 [abo] "[REFLEX] Cancel a frenzy card played on this vampire" cards (Devil-Channel: Back/Feet/Hands, Invoke Poison Glands, Invoking the Beast, Predator's Communion/Mastery/Transformation, Taking the Skin: Minion/Vulture, Taming the Beast, Unseen Hibernation, Whistling Up the Beast). compile.ts ~5363 `pending.isCombat !== true → continue` and ~4708 `p.isCombat === true`, and compileCombatCard returns [] with no combat frame, so a Master frenzy (Frenzy, Battle Frenzy, Brujah Frenzy) or an action frenzy (Deep Song) is never cancelable. Gate on `pending.isFrenzy`, keep the "played by the opposing minion" check only where the text says so. Tests: Bliss vs Master frenzy in combat, Bliss vs Deep Song outside combat, Tranquility vs Frenzy, one [abo] card vs Battle Frenzy, plus a non-frenzy negative.
 Checked: compile.ts at v0.13.70. Ticked items among these un-ticked.
@@ -260,3 +255,10 @@ Resolved: v0.13.48 (docs/bestial-vengeance-design.md, wave-155)
 
 ### 3.189 / 3.190 | Bliss, Blissful Agony — both-play-it choice — resolved v0.13.57 (wave-162)
 Built: engine-owned choice frame `blissfulOrder` (docs/blissful-agony-design.md).
+
+### 3.124 / 3.214 / 3.76 | Backstab, Blood to Water, Apparition — combat windows too narrow (external review 2026-12-07)
+Question: none for the owner. Backstab: "Can be played at any time before strike resolution, including after both minions have selected their strikes. [LSJ 20000215]" — firstStrikeRound is offered only in combat.beforeRange. Blood to Water: "Must be played after range is chosen, can be played before or after strikes are chosen. [ANK 20200703] [LSJ 20031008]" — offered only in combat.beforeResolution. Apparition: "at any time in combat" [LSJ 20010315] — ANY_COMBAT_WINDOWS (compile.ts ~4205) lacks end-of-round and after-strike-damage windows. Widen each card's windows; one positive test per newly opened window and a negative one for a window the text excludes.
+Checked: rules:lookup for all three; compile.ts at v0.13.70. Items un-ticked.
+Decision: do it — no owner decision needed (rulings are explicit)
+Resolved in v0.13.77 (wave-179, docs/combat-windows-design.md).
+
