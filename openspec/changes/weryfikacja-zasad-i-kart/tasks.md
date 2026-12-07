@@ -288,7 +288,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.250 100250 Breath of the Dragon (Combat)
 - [ ] 3.251 100251 Bribes (Action Modifier)
 - [x] 3.252 100252 Brick by Brick (Combat)
-- [ ] 3.253 100253 Brick Laying (Action)
+- [x] 3.253 100253 Brick Laying (Action)
 - [x] 3.254 100254 Brigitte Gebauer (Ally)
 - [x] 3.255 100255 Brinksmanship (Political Action)
 - [ ] 3.256 100256 Brother in Arms (Action)
@@ -4416,7 +4416,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7211.100245|Brainwash — verify ruling against engine: "You can only target a vampire by position, the target Methuselah can shuffle their crypt. If you have no clue (tokens,"
 - [ ] 7212.100245|Brainwash — verify ruling against engine: "A brainwashed advanced vampire can still merge with their base version in play. [LSJ 20030422]" ([LSJ 20030422])
 - [x] 7213.100250|Breath of the Dragon — verify ruling against engine: "Damage done to the striking minion is environmental. [LSJ 19970801]" ([LSJ 19970801])
-- [ ] 7214.100253|Brick Laying — verify ruling against engine: ""[POT] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([POT])
+- [x] 7214.100253|Brick Laying — verify ruling against engine: ""[POT] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([POT])
 - [ ] 7215.100257|Brother's Blood — verify ruling against engine: "Can be played even if there is no damage yet, can be used to heal and prevent destruction at the same time. [LSJ 20100527]" ([LSJ 20100527])
 - [ ] 7216.100260|Brujah Debate — verify ruling against engine: "If more than one Brujah shares the highest capacity amount, the controller chooses which of them to lock during her master"
 - [ ] 7217.100260|Brujah Debate — verify ruling against engine: "Can lock a locked Brujah. [LSJ 20010508]" ([LSJ 20010508])

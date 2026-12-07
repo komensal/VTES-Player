@@ -62,6 +62,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   actionMarkRedList: "deny",
   actionDamageMinion: "damage",
   actionBurnBloodOrDamage: "damage",
+  actionBurnHavenOrLock: "deny",
   actionDamageEachReady: "damage",
   actionUnlockSelf: "unlock",
   actionSelfDamageRegardless: "damage",

@@ -81,8 +81,9 @@ Question: Horseshoes is DONE (wave-168: burning an ally counts as a directed act
 (5) Conscripted Statue (100412) and Blood Brother Ambush (100195): Statue spec is press-only (missing [vis] 1 damage per close round, [VIS] cancel + 2/2 ally, burn after/if canceled); 7164/7338 "playing vampire not considered having burned a minion" needs a burn-record probe. Check also the capacity-3 clause of the Ambush ally and the canceled-combat burn.
 (6) 8102 [ANK 20181208] "Replace the action card (if any) before playing it" not exercised.
 Checked: card-checker report v0.13.63; wave-167/168; creditBurn in engine.ts.
+DONE v0.13.65 (wave-170): (1) Brick Laying rebuilt (new actionBurnHavenOrLock; haven id or minion id as the single announced target; ally-or-younger filter; superior 1 damage; no stealth). Note for (3): "Burn this card after this acting minion enters combat or leaves the ready region" — "acting" minion is ambiguous for an attached card (attached minion?); ask rules-judge before building.
 DONE v0.13.64 (wave-169): (2) Jar the Soul and (4) Cryptic Mission rebuilt (new actionBurnBloodOrDamage; lockVampire.thenBurnBloodOrLife; engine fix: lockVampire's chosen target never reached the action frame, so every lockVampire card locked nothing). STILL OPEN: (1) Brick Laying, (3) Consignment to Duat, (5), (6) — also re-check that the other lockVampire cards (cards.ts ~27544, 34536-34573, 28954) now lock and are tested.
-Decision: do it — no owner decision needed (big: remaining stub rebuilds; take one or two cards per batch, Brick Laying + Consignment to Duat next)
+Decision: do it — no owner decision needed (big: remaining stub rebuilds; take one or two cards per batch, Consignment to Duat next, then (5),(6))
 
 ## Resolved
 

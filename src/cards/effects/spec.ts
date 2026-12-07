@@ -3464,6 +3464,12 @@ export type EffectPrimitive =
    *  or retainer" (Cryptic Mission). Target chosen at announcement; the
    *  superior adds "the acting vampire gains N blood from the blood bank". */
   | { kind: "actionBurnBloodOrDamage"; amount: number; actorGainsBlood?: number }
+  /** "Ⓓ Burn a haven on an ally or younger vampire, or lock an ally or younger
+   *  vampire" (Brick Laying); the superior adds "inflict N damage on that
+   *  minion". One pick at announcement: a haven's card id (burn it) or a
+   *  minion id (lock it). [ANK 20220507] an ally burned by the damage counts
+   *  as a directed action burning it. */
+  | { kind: "actionBurnHavenOrLock"; damage?: number }
   /** Red List's Ⓓ payoff: "The chosen minion becomes Red List." The minion
    *  is chosen at announcement by the paired `blockRestriction` (who
    *  "chosen", chosenScope "readyAllyOrYounger"); this marks it on success. */

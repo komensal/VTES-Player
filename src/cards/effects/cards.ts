@@ -27870,18 +27870,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Brick Laying [100253] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Brick Laying [100253] — "[pot] Ⓓ Burn a haven on an ally or younger
+    // vampire, or lock an ally or younger vampire. [POT] As above, and inflict
+    // 1 damage on that minion." No stealth is printed (wave 170).
     krcgId: 100253,
     name: "Brick Laying",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "pot",
-        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire" }]
-      },
+      { level: "basic", discipline: "pot", effects: [{ kind: "actionBurnHavenOrLock" }] },
+      { level: "superior", discipline: "pot", effects: [{ kind: "actionBurnHavenOrLock", damage: 1 }] },
     ],
   },
   {

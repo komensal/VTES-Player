@@ -1605,6 +1605,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionLockMinion" ||
       e.kind === "actionDamageMinion" ||
       e.kind === "actionBurnBloodOrDamage" ||
+      e.kind === "actionBurnHavenOrLock" ||
       e.kind === "actionMarkRedList" ||
       e.kind === "takeControlOfMinion" ||
       e.kind === "attachToOpponent" ||
@@ -1962,6 +1963,22 @@ function enumerateActionTargets(
             filter.notTitles.includes(m.title)) continue;
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "actionBurnHavenOrLock") {
+    // "Burn a haven on an ally or YOUNGER vampire, or lock an ally or younger
+    // vampire" (Brick Laying): the minion id locks, a haven's card id burns it.
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (m.kind !== "ally" && !(actor && capacityOf(m) < capacityOf(actor))) continue;
+        if (untargetableBy(m, seatId, actor)) continue;
+        if (isReady(m) && !m.locked) targets.push(m.id);
+        for (const p of m.attached) {
+          if (p.card.id !== m.id && p.tags.includes("haven")) targets.push(p.card.id);
+        }
       }
     }
     return targets;
@@ -2640,6 +2657,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = target;
           params.noCombat = true;
         }
+        if (e.kind === "actionBurnHavenOrLock") {
+          // The pick is a minion (lock) or a haven's id (burn): direct the
+          // action at the minion either way, never to fight.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no target`);
+          const bearer = ops.state.seats
+            .flatMap((s) => s.minions)
+            .find((x) => x.id === target || x.attached.some((p) => p.card.id === target && p.card.id !== x.id));
+          params.targetMinion = bearer?.id ?? target;
+          params.noCombat = true;
+        }
         if (e.kind === "actionBurnBloodOrDamage") {
           // Named for directedness (p. 25), never to fight. A retainer is
           // directed at its BEARER's controller; the retainer itself rides in
@@ -3283,6 +3311,25 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // (the next settle would be after the action frame is gone).
             if (m2.kind === "ally" && m2.blood <= 0) ops.burnMinion(m2.id);
           }
+          break;
+        }
+        case "actionBurnHavenOrLock": {
+          const target = af.card?.params["target"] ?? af.targetMinion;
+          if (!target) break;
+          let victim = findMinion(ops.state, target);
+          if (victim) {
+            if (!victim.locked) ops.emit({ type: "MinionLocked", minion: victim.id });
+          } else {
+            // A haven: burn it (if it is still there) and hit its bearer.
+            const holder = ops.state.seats
+              .flatMap((s) => s.minions)
+              .find((x) => x.attached.some((p) => p.card.id === target && p.card.id !== x.id && p.tags.includes("haven")));
+            if (holder) {
+              ops.burnPermanent(target);
+              victim = holder;
+            }
+          }
+          if (victim && e.damage) ops.applyEnvironmentalDamage(victim.id, e.damage, false);
           break;
         }
         case "actionBurnBloodOrDamage": {
