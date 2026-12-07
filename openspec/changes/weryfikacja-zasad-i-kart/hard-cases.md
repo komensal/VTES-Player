@@ -82,13 +82,14 @@ Decision: —
 
 ## Decided — do next
 
+## Resolved
+
 ### Blood Fury 3.201 / Blood Rage 3.208 / Soul Burn 3.1829 / Shilmulo Tarot 3.1767 — ruling tests still missing (rest of the external review 2026-12-07)
 Question: none for the owner. Engine fixed in v0.13.87 (nullify at strike resolution; rules-judge verdict LSJ 20040928, ANK 20170519). Still missing, each as a test whose name starts with the ruling id: Blood Fury/Rage/Soul Burn — TOM 19960225 (additional damage inherits properties), LSJ 19980216 (no protection from self-inflicted weapon damage), LSJ 20040928 first-strike half (foe's FIRST-STRIKE weapon strike is unaffected unless Soul Burn also has first strike; foe's later weapon strike IS), ANK 20170519 (Ivory Bow / Rötschreck: nullified only at resolution), LSJ 20050628 (opponent cannot play prevention of that discipline, incl. for cycling); the dodge half is done (wave-188). Shilmulo Tarot — PIB 20110712-2, ANK 20221028, LSJ 20090428-1, LSJ 20090506, ANK 20180719-3, LSJ 20021128 named tests (bearer-clan gate done, wave-188).
 Checked: wave-188 asserts Abandoning the Flesh, bearer gates, timing; no engine gap known for the remaining ids.
 Decision: do it — no owner decision needed (many ruling fixtures; big, not ambiguous)
 Resolved in v0.13.88 (wave-189 + renamed Shilmulo tests in waves 141/145/library-search): all ids named; engine already right.
 
-## Resolved
 
 ### 2.1 / 2.2 / 2.3 | Target Hand/Head/Leg — ticked although the report lists unverified rulings
 Question: none for the owner. docs/verification-report.md says PIB 20121031 (extra cost after cancel) and RTR 19960221 (dodge / combat-ends scenario) are not exercised. Add the assertions, then re-tick.
