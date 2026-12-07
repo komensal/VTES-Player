@@ -124,7 +124,18 @@ Question: Card: "any vampire attempting to block that vampire burns 1 blood." Th
 Checked: wave-203 pins every other Archon ruling (RTR 20030519 per-copy rush, LSJ 19980225, LSJ 20100909; LSJ 20080604 n/a); only the no-blood block is missing. wave-201 pins one copy, LSJ 19980225 cumulative, same-vampire-twice; the no-blood clause fails against the engine. Also affects Archon (same blockToll).
 Decision: —
 
+### 3.67 100067 | Angel of Berlin — IMBUED-only master, supported but EMPTY
+Question: Card: "Master: out-of-turn. Requires a ready imbued. Unlock an imbued, or equip a ready imbued you control with an equipment from your hand…". The spec has `modes: [{effects: []}]` and no handler, yet supported.json lists it true. Imbued are out of scope (CLAUDE.md), so it can never do anything here. Remove it from supported, or build it?
+Checked: card-checker 2026-12-07; rulings LSJ 20060410 + group G00131 (equip outside an action); no test.
+Decision: —
+
 ## Decided — do next
+
+### 3.245 + 3.269 + 3.41 | Brainwash target filter + burn clause; Bureaucratic Overload burn test; Alvusia ruling ids
+Decision: do it — no owner decision needed (Brainwash needs a new target filter and a burn-as-action grant; the others are test-only)
+- Brainwash (100245): spec targets `anyMinion`; text: "uncontrolled minion in your prey's uncontrolled region". Add the filter (compare Blood Bond targetFilter ~cards.ts:27818) and verify "Any minion may burn this card as a +1 stealth Ⓓ action" (no vulnerableTo in the spec). Tests for LSJ 20010211, LSJ 20040728, LSJ 20030422 (all three missing; no Brainwash test exists).
+- Bureaucratic Overload (100269): add a test for the "any vampire calls a referendum to burn it as a +1 stealth political action" clause (pattern: tests/cards/fee-stake.test.ts "the referendum that burns it").
+- Alvusia (100041): add ANK 20231124 / LSJ 19970718 named tests to alvusia.test.ts (bleed boost only during a bleed action before Action Resolution; ids currently only in abandoning-the-flesh.test.ts).
 
 
 ## Resolved
