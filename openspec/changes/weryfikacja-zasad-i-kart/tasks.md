@@ -3773,8 +3773,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7145.201093 Papa Legba (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7146.201094 Pariah (G2) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7147.201095 Parmenides (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7148.201096 Parnassus (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7149.201097 Patrick (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7148.201096 Parnassus (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7149.201097 Patrick (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7150.201098 Patrizia Giovanni, Collector of Secrets (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7151.201099 Paul Calderone (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7152.201100 Paul Cordwood (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3819,7 +3819,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7191.201140 Quentin (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7192.201141 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7193.201142 Quentin King III (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7194.201143 Qufur am-Heru (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7194.201143 Qufur am-Heru (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7195.201144 Quincy, The Trapper (G3) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7196.201145 Quinton McDonnell (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7197.201146 Quira, The Bitch Queen (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4350,8 +4350,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7145.100182|Blessing of Chaos — verify ruling against engine: "The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action,"
 - [ ] 7146.100183|Blessing of Durga Syn — verify ruling against engine: "Cannot be used if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
 - [ ] 7147.100184|Blessing of the Beast — verify ruling against engine: "The number of cards to put on it is announced when the card is played, they must be in hand before drawing the replacement"
-- [ ] 7148.100189|Bliss — verify ruling against engine: "'[dom][pre] [COMBAT] Can be used during a combat by a vampire in torpor. [LSJ 20020416]'" ([dom], [pre], [COMBAT], [LSJ 20020416])
-- [ ] 7149.100189|Bliss — verify ruling against engine: "'[dom][pre] [COMBAT][REACTION] Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]'" ([dom], [pre], [COMBAT], [REACTION], [ANK 20181101])
+- [x] 7148.100189|Bliss — verify ruling against engine: "'[dom][pre] [COMBAT] Can be used during a combat by a vampire in torpor. [LSJ 20020416]'" ([dom], [pre], [COMBAT], [LSJ 20020416])
+- [x] 7149.100189|Bliss — verify ruling against engine: "'[dom][pre] [COMBAT][REACTION] Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]'" ([dom], [pre], [COMBAT], [REACTION], [ANK 20181101])
 - [x] 7150.100190|Blissful Agony — verify ruling against engine: "'[val] Damage is environmental. [RTR 19970630]'" ([val], [RTR 19970630])
 - [x] 7151.100190|Blissful Agony — verify ruling against engine: "'[val] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([val])
 - [x] 7152.100190|Blissful Agony — verify ruling against engine: "'[VAL] If dodged, there is no new combat. [LSJ 20051020]'" ([VAL], [LSJ 20051020])
@@ -4396,7 +4396,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7191.100229|Body Bag — verify ruling against engine: "Can be equipped by a non-Anarch and would still count as a haven, although the rest of his effect does not apply. [LSJ"
 - [ ] 7192.100231|Body of Sun — verify ruling against engine: "'[pro] Damage done to the striking minion is environmental. [LSJ 19970801]'" ([pro], [LSJ 19970801])
 - [ ] 7193.100232|Bollix — verify ruling against engine: "'[tha] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([tha], [TOM 19960225])
-- [ ] 7194.100232|Bollix — verify ruling against engine: "'[tha] Does not protect from weapons if played at long range. [ANK 20230823]'" ([tha], [ANK 20230823])
+- [x] 7194.100232|Bollix — verify ruling against engine: "'[tha] Does not protect from weapons if played at long range. [ANK 20230823]'" ([tha], [ANK 20230823])
 - [x] 7195.100233|Bomb — verify ruling against engine: "Using the provided action does not force the minion to strike with it if he is blocked. [LSJ 19971215]" ([LSJ 19971215])
 - [x] 7196.100233|Bomb — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 7197.100233|Bomb — verify ruling against engine: "'When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat"

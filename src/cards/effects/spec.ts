@@ -1375,7 +1375,14 @@ export type EffectPrimitive =
     }
   | { kind: "cancelDiablerie"; burnDiablerist: number }
   | { kind: "burnBothDiablerie" }
-  | { kind: "nullifyOpposingWeaponDamage"; scope?: "combat" }
+  | {
+      kind: "nullifyOpposingWeaponDamage";
+      scope?: "combat";
+      /** "Does not protect from weapons if played at long range"
+       *  (Bollix [tha], ANK 20230823): the nullify is skipped unless the
+       *  range is close when the card is played. */
+      closeOnly?: boolean;
+    }
   /** "After combat ends, <do X>" — a rider on a "Strike: combat ends"
    *  card (Catatonic Fear, Pass Through Shadow, Form of Mist).
    *  docs/after-combat-ends-design.md §1 */
@@ -3995,6 +4002,11 @@ export type UsabilityRule =
    *  (Bliss: "Can be used during a combat by a vampire in torpor"
    *  [LSJ 20020416]). */
   | "byOutsideVampireInTorporToo"
+  /** A frenzy cancel that may ALSO be played with no combat at all, against
+   *  an ACTION or Master frenzy card (Bliss: "[COMBAT][REACTION] Cancel a
+   *  frenzy card as it is played, if any" — never against its own
+   *  Methuselah's card). docs/frenzy-cancels-design.md */
+  | "alsoOutsideCombat"
   /** As above, but "an UNLOCKED vampire not involved in the combat"
    *  (Martyr's Resilience). */
   | "byOutsideUnlockedVampire"

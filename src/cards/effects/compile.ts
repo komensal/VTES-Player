@@ -4631,7 +4631,10 @@ function animalRetainersInHand(
  *  frenzy-shield path below makes (owner ruling 2026-10-28). */
 function frenzyVictims(play: CardPlayFrame, cf: CombatFrame | null | undefined): string[] {
   if (play.asAction || play.isMaster) {
-    return [play.params["target"] ?? "", ...(play.params["chosen"] ?? "").split(",")].filter((id) => id !== "");
+    const named = [play.params["target"] ?? "", ...(play.params["chosen"] ?? "").split(",")].filter((id) => id !== "");
+    // An action frenzy that names nobody (Deep Song basic) lands on the
+    // vampire that plays it.
+    return named.length === 0 && play.asAction && play.minion ? [play.minion] : named;
   }
   if (!cf || !play.minion) return [];
   const own = play.minion === cf.acting ? cf.acting : cf.opposing;
@@ -4720,7 +4723,34 @@ function compileCombatCard(spec: CardSpec): CardHandler {
       }
 
       const cf = ctx.combat;
-      if (!cf) return [];
+      if (!cf) {
+        // No combat: only a frenzy cancel can still act, against an ACTION
+        // or Master frenzy card as it is played (Bliss "if any"; the [abo]
+        // [REFLEX] cards, LSJ 20091004). Tranquility is a combat card with
+        // no "if any": it is never offered here.
+        const pend = ctx.pendingCard;
+        if (ctx.window !== "card.asPlayed" || !pend || pend.canceled || pend.isFrenzy !== true) return [];
+        const noCombat: LegalOption[] = [];
+        for (const mode of spec.modes) {
+          const cc0 = mode.effects.find((x) => x.kind === "cancelCombatCard");
+          if (cc0?.kind !== "cancelCombatCard" || cc0.keywords?.includes("frenzy") !== true) continue;
+          const bliss = mode.usable?.includes("alsoOutsideCombat") === true;
+          if (!bliss && cc0.playedOnSelf !== true) continue;
+          // Bliss: a reaction to ANOTHER Methuselah's card.
+          if (bliss && pend.seat === ctx.seat) continue;
+          const torpor0 = mode.usable?.includes("byOutsideVampireInTorporToo") === true;
+          const victims = frenzyVictims(pend, null);
+          for (const v of getSeat(ctx.state, ctx.seat).minions) {
+            if (v.kind !== "vampire") continue;
+            if (!isReady(v) && !(torpor0 && v.inTorpor)) continue;
+            if (cc0.playedOnSelf === true && !victims.includes(v.id)) continue;
+            if (v.blood < costOf(spec, ctx, v, mode).blood) continue;
+            if (!meetsRequirements(v, spec) || !canPlayMode(v, mode, spec)) continue;
+            noCombat.push(makeOption(spec, card, v, mode, {}));
+          }
+        }
+        return noCombat;
+      }
 
       // "Only usable by a vampire not involved in the combat" (p. 28) —
       // and such a card may come from ANY Methuselah, so this runs before
@@ -6267,6 +6297,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             break;
           }
           case "nullifyOpposingWeaponDamage":
+            if (e.closeOnly) {
+              const cfn = ops.state.frames.find((f) => f.kind === "combat");
+              if (cfn?.kind === "combat" && cfn.range !== "close") break;
+            }
             if (e.scope === "combat") ops.nullifyOpposingWeaponDamageCombat(play);
             else ops.nullifyOpposingWeaponDamage(play);
             break;

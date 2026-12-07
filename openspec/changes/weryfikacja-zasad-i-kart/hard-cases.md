@@ -77,9 +77,9 @@ Decision: —
 
 ## Decided — do next
 
-### 3.189 / 3.2005 / 3.232 + [abo] REFLEX cards | Frenzy cancels OUTSIDE COMBAT (partly done v0.13.78)
-Question: none for the owner. DONE in v0.13.78 (wave-180, rules-judge 2026-12-07): Bliss/Tranquility/[abo] reflex now see Master frenzy cards in combat (gate on `isFrenzy`; reflex uses "played on this vampire" via `frenzyVictims`); Bollix does NOT cancel a Master [ANK 20260424, vekn 82962]; Tranquility superior press goes to the Master frenzy's target. STILL MISSING (verdicts): (a) Bliss ([COMBAT][REACTION], "if any") may cancel an ACTION frenzy card (Deep Song, Enrage, Bloodlust) with NO combat, as a reaction (not against its own Methuselah's action; cost still paid) — compile.ts options returns [] when `!ctx.combat`; (b) [abo] REFLEX cards may cancel an action frenzy card played on their vampire outside combat [LSJ 20091004 "At the reflex level, right"; RBK p.13]; (c) Tranquility: NO outside combat (combat card only) — assert negative; (d) tests for Bollix vs a combat frenzy (Terror Frenzy) positive, plus Bollix/Tranquility/Bliss ruling ids (G00058/G00155 cancel rulings, TOM 19960225, ANK 20230823) named. Items stay un-ticked.
-Checked: compile.ts at v0.13.78.
+### 3.189 / 3.2005 / 3.232 + [abo] REFLEX cards | Frenzy cancels — remaining assertions (mostly done v0.13.79)
+Question: none for the owner. DONE v0.13.78-79 (wave-180/181): Master frenzy cancels in combat; Bliss ("if any") and the [abo] reflex cancel an ACTION frenzy outside combat (Bliss never against its own Methuselah's card, torpor ok); Tranquility never outside combat; Bollix cancels Terror Frenzy; Bollix [tha] does not nullify weapons at long range (ANK 20230823, engine fix `closeOnly`). STILL MISSING before ticking 3.189 / 3.2005 / 3.232 / 7193: (a) Bliss superior (strikeCombatEnds) and Bliss G00058 clauses (cost still paid G00155 asserted only for the card's own cost, a limited effect cancelled does not trigger its limit LSJ 20030224); (b) Tranquility rulings TOM 19960521 (optional press only the current round) and its G00058 ids named in a test; (c) Bollix TOM 19960225 (+1 damage of the [tha] strike inherits the base damage's properties) asserted on Bollix itself; Bollix [cel] maneuver/press modes. Remaining items stay un-ticked.
+Checked: compile.ts at v0.13.79.
 Decision: do it — no owner decision needed (verdicts above)
 
 ### Equip from another minion — one source, all subsets, counts as an equip action (external review 2026-12-07)

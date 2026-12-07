@@ -5100,7 +5100,7 @@ export const cardSpecs: CardSpec[] = [
         discipline: "tha",
         effects: [
           { kind: "strikeHandBonus", bonus: 1, riders: { noPreventBy: ["for"] } },
-          { kind: "nullifyOpposingWeaponDamage" },
+          { kind: "nullifyOpposingWeaponDamage", closeOnly: true },
         ],
       },
     ],
@@ -21164,7 +21164,7 @@ export const cardSpecs: CardSpec[] = [
       // "[dom][pre] [COMBAT][REACTION] Cancel a frenzy card as it is played.
       // Usable by a vampire not involved in the current combat" (p. 28;
       // ANK 20181101; torpor LSJ 20020416). Needs BOTH disciplines.
-      { level: "basic", discipline: { all: ["dom", "pre"] }, usable: ["byOutsideVampireInTorporToo"], effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], costIsStillPaid: true }] },
+      { level: "basic", discipline: { all: ["dom", "pre"] }, usable: ["byOutsideVampireInTorporToo", "alsoOutsideCombat"], effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], costIsStillPaid: true }] },
       // "[DOM][PRE] [COMBAT] Strike: combat ends."
       { level: "superior", discipline: { all: ["dom", "pre"] }, effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] }
     ],
