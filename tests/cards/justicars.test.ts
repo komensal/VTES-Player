@@ -81,7 +81,7 @@ describe("the Camarilla clause", () => {
     expect(ids).not.toContain("terms:W"); // Sabbat Lasombra
   });
 
-  it("Tremere Justicar does not print it, so a Sabbat Tremere qualifies", () => {
+  it("LSJ 20041026: Tremere Justicar does not print it, yet a Sabbat Tremere is NOT a legal target", () => {
     const state = threeSeatGame();
     Object.assign(state.seats[0]!.minions[0]!, { clan: "Tremere", sect: "camarilla" });
     Object.assign(state.seats[1]!.minions[0]!, { clan: "Tremere", sect: "sabbat" });
@@ -91,6 +91,6 @@ describe("the Camarilla clause", () => {
 
     const ids = engine.decision()!.options.map((o) => o.id);
     expect(ids).toContain("terms:V1");
-    expect(ids).toContain("terms:W");
+    expect(ids).not.toContain("terms:W");
   });
 });

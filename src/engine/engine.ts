@@ -1999,7 +1999,17 @@ export class VtesEngine implements EngineOps {
         const idx = seat.minions.findIndex((m) => m.id === ev.minion);
         if (idx < 0) throw new Error(`no minion to banish: ${ev.minion}`);
         const [m] = seat.minions.splice(idx, 1);
-        const home = getSeat(this.state, m!.owner ?? ev.seat);
+        // ANK 20200408-2 / RTR 20000501: the LAST PERMANENT controller's
+        // region (not necessarily the owner) — a loan is broken first.
+        // Every other emitter prints "owner's" and keeps owner placement.
+        const home = getSeat(
+          this.state,
+          ev.home === "lastController" ? (m!.controlRevertsTo ?? ev.seat) : (m!.owner ?? ev.seat),
+        );
+        delete m!.controlRevertsTo;
+        delete m!.controlRevertsAt;
+        delete m!.controlRevertsAfterAction;
+        delete m!.mustBleedOnLoan;
         m!.controller = home.id;
         // An as-enter choice granted by a vampire's text is no longer in
         // force after it leaves play; a future entry may make a new choice.
@@ -2011,6 +2021,9 @@ export class VtesEngine implements EngineOps {
         // ready region anew (The Peace of Khetamon sends the torpid there).
         m!.inTorpor = false;
         m!.locked = false;
+        // LSJ 20060213 / LSJ 20060908: the vampire AND all cards on it come
+        // back unlocked (not an "unlock" for Anima Gathering and the like).
+        for (const a of m!.attached) a.locked = false;
         home.uncontrolled.push({ card: m!, counters: m!.blood });
         break;
       }
@@ -16651,6 +16664,13 @@ export class VtesEngine implements EngineOps {
       for (const opt of handler.options(card, ctx)) {
         if (opt.kind === "playCard" && this.bannedInCombat(opt.minion, card.name)) continue;
         if (opt.kind === "playCard" && this.barredByDisciplineWard(opt, handler)) continue;
+        // LSJ 20100129 / ANK 20191228: a political action whose terms cannot
+        // be met cannot be played (asked of the final handler, so a bespoke
+        // override is always the one consulted).
+        if (opt.kind === "playCard" && handler.referendumTermsPossible && opt.minion) {
+          const caller = findMinion(this.state, opt.minion);
+          if (caller && !handler.referendumTermsPossible(this.state, caller)) continue;
+        }
         // "Other Methuselahs cannot play master cards targeting" Mimir:
         // any minion id the option names (its minion or any parameter).
         if (opt.kind === "playCard" && handler.isMasterCard === true &&

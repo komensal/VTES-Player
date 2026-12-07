@@ -3177,7 +3177,14 @@ export type GameEvent =
       /** Votes each vampire cast, for `GameState.lastReferendum`. */
       votesByMinion?: Record<MinionId, number>;
     }
-  | { type: "MovedToUncontrolled"; seat: SeatId; minion: MinionId }
+  | {
+      type: "MovedToUncontrolled";
+      seat: SeatId;
+      minion: MinionId;
+      /** Default: the OWNER's region ("owner's uncontrolled region" cards).
+       *  "lastController": Banishment (ANK 20200408-2 / RTR 20000501). */
+      home?: "owner" | "lastController";
+    }
   /** "Control can change through game effects" (p. 16) — a minion or a
    *  card in play passes to another Methuselah. Ownership is untouched. */
   | {

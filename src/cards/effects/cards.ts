@@ -47380,6 +47380,12 @@ const parityShift: CardHandler = {
  *  staying with it (blood becomes counters). */
 const banishment: CardHandler = {
   ...compileSpec(specByName("Banishment")),
+  referendumTermsPossible(state, caller) {
+    // LSJ 20100129: playable only when some ready vampire is younger.
+    return state.seats.some(
+      (s) => !s.ousted && s.minions.some((m) => m.kind === "vampire" && isReady(m) && capacityOf(m) < capacityOf(caller)),
+    );
+  },
   referendumTerms(frame, state) {
     const announced = state.eventLog.find(
       (ev) => ev.type === "ActionAnnounced" && ev.actionId === frame.actionId,
@@ -47409,7 +47415,7 @@ const banishment: CardHandler = {
     if (!target) return;
     const m = findMinion(ops.state, target);
     if (!m || !isReady(m)) return; // left play or torpored mid-referendum
-    ops.emit({ type: "MovedToUncontrolled", seat: m.controller, minion: m.id });
+    ops.emit({ type: "MovedToUncontrolled", seat: m.controller, minion: m.id, home: "lastController" });
   },
 };
 
@@ -47437,6 +47443,10 @@ function titleGrant(opts: {
   return {
     ...compileSpec(specByName(opts.name)),
     isTitleGrant: true,
+    // LSJ 20100129 / LSJ 20041026: no valid target, no play.
+    referendumTermsPossible(state) {
+      return state.seats.some((s) => !s.ousted && s.minions.some((m) => m.kind === "vampire" && opts.eligible(m)));
+    },
     referendumTerms(frame, state) {
       const options: LegalOption[] = [];
       for (const s of state.seats) {
@@ -47510,14 +47520,15 @@ const investiture: CardHandler = titleGrant({
   banSect: "camarilla",
 });
 
-const JUSTICAR_HANDLERS: CardHandler[] = JUSTICAR_CLANS.map(([, clan, camarillaOnly]) =>
+const JUSTICAR_HANDLERS: CardHandler[] = JUSTICAR_CLANS.map(([, clan]) =>
   titleGrant({
     name: `${clan} Justicar`,
     title: "justicar",
     // "Choose a ready CAMARILLA Lasombra" against "choose a ready
-    // Tremere" — four print the sect clause and four do not.
-    eligible: (m) =>
-      isReady(m) && m.clan === clan && (!camarillaOnly || m.sect === "camarilla"),
+    // Tremere" — four print the sect clause and four do not, but group
+    // G00034 [LSJ 20041026] settles it: only a Camarilla vampire can be
+    // chosen for ANY Justicar (the title is a Camarilla title).
+    eligible: (m) => isReady(m) && m.clan === clan && m.sect === "camarilla",
     // "each ready Brujah" / "each Tremere" / "each Banu Haqim" — three
     // phrasings of one rule, since only a ready vampire casts votes.
     voteBonusClan: clan,

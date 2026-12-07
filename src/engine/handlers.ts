@@ -1987,6 +1987,10 @@ export interface CardHandler {
   /** Referendum step 1: the caller's term choices (p. 27). Empty/absent
    *  means the referendum has no terms and goes straight to polling. */
   referendumTerms?(frame: ReferendumFrame, state: GameState): LegalOption[];
+  /** LSJ 20100129 / ANK 20191228: a political action whose terms cannot be
+   *  met cannot be played. Bespoke-terms cards answer for the calling
+   *  vampire (Banishment's "younger" is measured from it). */
+  referendumTermsPossible?(state: GameState, caller: MinionState): boolean;
   /** Riders that depend on the terms just chosen (Trumped-Up Charges). */
   referendumTermsChosen?(frame: ReferendumFrame, state: GameState): void;
   /** "Remove this card from the game" however it leaves (Reinforcements). */

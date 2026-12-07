@@ -102,11 +102,9 @@ Decision: —
 
 ## Decided — do next
 
-### 3.84 / 3.131 / 3.158 / 3.262 | Archon, Banishment, Beyond Reproach, Brujah Justicar — missing assertions (batch v0.14.02)
-Missing: Archon: ids RTR 20030519 (per-copy rush, on Archon not Templar), LSJ 19980225 + LSJ 19970707 (block toll), LSJ 20080604 (granted rush requires prince/justicar? rushGrant has no requirement field — check), LSJ 20100909. Banishment: ANK 20221019-3 (Secure Haven no protection), PIB 20140122/TOM 19951209 (re-influence, capacity), LSJ 20010809-2/-3, TOM 19960210, RTR 20000501 (remembered effects, uncontrolled region of last permanent controller), LSJ 20060213/20060908 (returns unlocked), ANK 20200408-2, LSJ 20100129/ANK 20191228 (illegal terms). Beyond Reproach: requiresTitle prince and the stealth-1 burn by any vampire untested. Brujah Justicar: no scenario test at all; LSJ 20041026 (G00034: only a Camarilla vampire can be chosen — the spec has no sect filter), LSJ 20100129/ANK 20191228.
-Decision: do it — no owner decision needed (many multi-card political fixtures; big)
-
-
+### 3.84 / 3.158 | Archon, Beyond Reproach — missing assertions (batch v0.14.03; Banishment 3.131 and Brujah Justicar 3.262 done in v0.14.03)
+Missing: Archon: ids RTR 20030519 (per-copy rush, on Archon not Templar), LSJ 19980225 + LSJ 19970707 (cumulative block toll; a blood-less vampire can still block, burning what it can), LSJ 20100909 (two granted actions not cross-restrictive), LSJ 20080604 (n/a unless an action requirement exists — Archon prints none; note as n/a). Beyond Reproach: "one less vote" (votes: -1) never asserted for a primogen in an actual referendum, and the +1 stealth burn by any vampire (vulnerableTo) untested.
+Decision: do it — no owner decision needed (multi-copy / referendum fixtures; big)
 
 ## Resolved
 
@@ -324,3 +322,6 @@ Resolved in v0.13.77 (wave-179, docs/combat-windows-design.md).
 
 ### 3.2075 102078 | Unlicensed Taxicab — G00105 "if blocked" ordering (v0.13.82)
 Resolved: wave-184 — burn applied at the block with Rebel's if-blocked gain, before any decision/combat; archbishop, any action kind, untitled/other-minion negatives. Ordering choice is unobservable between independent effects (recorded in the test header).
+
+### 3.131 / 3.262 | Banishment, Brujah Justicar — resolved v0.14.03
+Banishment lands in last permanent controller's region (ANK 20200408-2), attached cards unlocked, no-younger-vampire gate (LSJ 20100129); Justicars now require a Camarilla target (LSJ 20041026) and any title grant without a target is unplayable. Tests: wave-202.

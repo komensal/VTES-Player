@@ -166,7 +166,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.128 100128 Baltimore Purge (Action)
 - [x] 3.129 100129 Bamba (Action)
 - [ ] 3.130 100130 Bang Nakh
-- [ ] 3.131 100131 Banishment (Political Action)
+- [x] 3.131 100131 Banishment (Political Action)
 - [ ] 3.132 100132 Banner of Neutrality (Reaction)
 - [x] 3.133 100133 Banshee Ironwail (Equipment)
 - [ ] 3.134 100134 Barrenness (Action)
@@ -297,7 +297,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.259 100259 The Bruisers (Ally)
 - [ ] 3.260 100260 Brujah Debate (Master)
 - [x] 3.261 100261 Brujah Frenzy (Master)
-- [ ] 3.262 100262 Brujah Justicar (Political Action)
+- [x] 3.262 100262 Brujah Justicar (Political Action)
 - [ ] 3.263 100263 Brutal Influence (Action)
 - [ ] 3.264 100264 Brute Force (Combat)
 - [ ] 3.265 100265 Bujo (Action)
