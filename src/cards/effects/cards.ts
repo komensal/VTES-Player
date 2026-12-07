@@ -21280,14 +21280,26 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Botched Move [100241] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Botched Move [100241] — "Only usable as the opposing minion plays a
+    // card that requires a Discipline. The opposing minion's controller
+    // reveals the top two cards of his or her library (before drawing to
+    // replace). If another copy of the same combat card is revealed, the
+    // played card is canceled (cost is still paid), the opposing minion
+    // takes 1 unpreventable damage, and all revealed copies are burned. A
+    // minion may play only one Botched Move each combat."
+    // docs/botched-move-design.md
     krcgId: 100241,
     name: "Botched Move",
     cardType: "combat",
     bloodCost: 0,
+    combatLimit: "combat",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [{ kind: "cancelCombatCard", needsDiscipline: true, costIsStillPaid: true, revealCopy: { count: 2, damage: 1 } }],
+      },
     ],
   },
 

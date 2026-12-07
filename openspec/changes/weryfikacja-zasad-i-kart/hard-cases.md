@@ -122,13 +122,13 @@ Decision: —
 ## Decided — do next
 
 
-### 3.241 100241 | Botched Move — spec is a 2-point prevent; printed card is a reveal-top-two cancel
-Decision: do it — no owner decision needed (big: only usable as the opposing minion plays a Discipline-requiring card; reveal top 2 of its controller's library; matching copy cancels the card (cost paid), 1 unpreventable env damage (RTR 19970630), burn revealed copies; once per minion per combat; LSJ 20070214 any combat card incl. end of round; LSJ 20081120-2 unaffected by Dark Influences).
-
 ### 3.237 100237 | Bone Spur — RTR 19960112 timing: may be played after both strikes are chosen
 Decision: do it — no owner decision needed (probe in wave-212: Bone Spur is offered only at combat.beforeStrikes, not after both strikes are chosen / before strike resolution; add that window and a test that a late play makes the current hand strike aggravated, and a negative once damage is resolved).
 
 ## Resolved
+
+### 3.241 100241 | Botched Move — rebuilt (v0.14.20, wave-215)
+Done: cancelCombatCard + needsDiscipline + revealCopy (top two, copy cancels, cost paid, 1 env damage, copies burned), replacement held until the as-played window closes, Dark Influences exempt, once per combat; docs/botched-move-design.md.
 
 ### 3.238 100238 | Bonecraft — rebuilt (v0.14.19, wave-214)
 Done: strikeAttachToVictim damage 1, strength -1/-2, vulnerableTo bearer-only vampire +1 stealth for 2 blood; LSJ 19990106-2 dodge/prevent tests.

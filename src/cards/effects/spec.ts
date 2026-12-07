@@ -2603,6 +2603,17 @@ export type EffectPrimitive =
       /** "…and the target of the frenzy card gets an optional press, only
        *  usable to end combat" (Tranquility superior). */
       targetEndPress?: boolean;
+      /** "Only usable as the opposing minion plays a card that requires a
+       *  Discipline" (Botched Move) — matched against
+       *  `CardPlayFrame.requiresDiscipline`. */
+      needsDiscipline?: boolean;
+      /** Botched Move: the played card's controller reveals the top
+       *  `count` cards of their library (before drawing to replace). Only
+       *  if another copy of the played card is revealed is it cancelled;
+       *  then the opposing minion takes `damage` unpreventable (environmental)
+       *  damage and every revealed copy is burned [RTR 19970630].
+       *  docs/botched-move-design.md */
+      revealCopy?: { count: number; damage: number };
     }
   /** "If the OPPOSING minion's strike successfully inflicts any damage on
    *  this minion this round, the opposing minion gets an optional press"

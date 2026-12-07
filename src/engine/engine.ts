@@ -5886,6 +5886,9 @@ export class VtesEngine implements EngineOps {
     const parent = this.top();
     const handler = this.handler(cp.card.name);
     if (!cp.canceled) {
+      // The replacement that waited for Botched Move's reveal is owed now:
+      // the window is closed and the card was not cancelled.
+      if (cp.heldReplacement?.kind === "asPlayedReveal") this.drawToReplace(cp.seat);
       // Held for `cancelPendingCard`'s check that a card cancelling
       // another declared that it does (docs/out-of-turn-cancels-design.md §4).
       const outer = this.resolvingPlay;
@@ -11825,6 +11828,10 @@ export class VtesEngine implements EngineOps {
       case "ownAction":
         // Cancelled as played, the action was never announced, so nothing
         // was moved onto one.
+        return true;
+      case "asPlayedReveal":
+        // Held only until the as-played window closes; a cancelled card is
+        // replaced normally, which is this draw.
         return true;
     }
   }
@@ -19731,6 +19738,9 @@ export class VtesEngine implements EngineOps {
     /** The card ANNOUNCES an action once it resolves (an action card), so
      *  "after this action" means an action that does not exist yet. */
     ownAction?: boolean;
+    /** The opposing controller may answer with a card that reveals the
+     *  library top before this replacement (Botched Move). */
+    holdForReveal?: boolean;
   }): HeldReplacement | undefined {
     const seat = getSeat(this.state, args.seat);
     const handler = args.handler;
@@ -19738,6 +19748,10 @@ export class VtesEngine implements EngineOps {
     const cfForDraw = this.combatFrame();
     if (!args.fromHand) {
       // nothing to replace
+    } else if (args.holdForReveal && !handler.delayedReplace && !handler.delayedReplaceUntil && !args.delayedByAction) {
+      // Botched Move reveals "before drawing to replace" — wait for the
+      // as-played window (resolveCardPlay / the cancel path draws).
+      return { kind: "asPlayedReveal" };
     } else if (handler.delayedReplace === "afterResolve") {
       // Drawn in `resolveCardPlay` instead, once this card's own effect is
       // done (docs/hand-churn-design.md §2).
@@ -20180,10 +20194,25 @@ export class VtesEngine implements EngineOps {
     // Veil of Darkness reveals "before drawing to replace", so it is read
     // before the replacement is scheduled.
     const veil = this.veilOfDarkness(option);
+    // Botched Move: a combat card requiring a Discipline, played while the
+    // OPPOSING controller holds a card that reveals "before drawing to
+    // replace" — keep the replacement back until the window closes.
+    const requiresDiscipline =
+      !!handler.isCombatCard &&
+      (handler.requiresDisciplines?.(option.mode, option.params["variant"]) ?? []).length > 0;
+    const cfReveal = this.combatFrame();
+    const holdForReveal = (() => {
+      if (!requiresDiscipline || !cfReveal || !option.minion) return false;
+      const foeId = option.minion === cfReveal.acting ? cfReveal.opposing : cfReveal.acting;
+      const foe = findMinion(this.state, foeId);
+      if (!foe) return false;
+      return getSeat(this.state, foe.controller).hand.some((c) => this.registry[c.name]?.revealsOpposingReplacement);
+    })();
     const heldReplacement = this.scheduleReplacement({
       seat: seat.id,
       cardId: card.id,
       handler,
+      holdForReveal,
       fromHand: store === null,
       delayedByAction,
       ownAction: asAction,
@@ -20226,6 +20255,8 @@ export class VtesEngine implements EngineOps {
         : {}),
       ...(heldReplacement ? { heldReplacement } : {}),
       isCombat: !!this.handler(card.name).isCombatCard,
+      ...(requiresDiscipline ? { requiresDiscipline: true } : {}),
+      ...(handler.revealsOpposingReplacement ? { shieldExempt: true } : {}),
       isReaction: !!this.handler(card.name).isReactionCard,
       isFrenzy: !!this.handler(card.name).isFrenzy,
       // "Cancel a STRIKE card as it is played" (The Vozhd of Gravesend) —
@@ -20320,7 +20351,8 @@ export class VtesEngine implements EngineOps {
    *  for the next cancel (§4, reading 2, owner ruling 2026-10-06).
    *  docs/out-of-turn-cancels-design.md §4 */
   private applyCancelShields(cancel: CardPlayFrame, target: CardPlayFrame): void {
-    if (!cancel.cancels || !isMinionCardPlay(target) || target.seat === cancel.seat) return;
+    // Botched Move "is not affected by a Dark Influences in play" [LSJ 20081120-2].
+    if (!cancel.cancels || cancel.shieldExempt || !isMinionCardPlay(target) || target.seat === cancel.seat) return;
     const shield = this.allEntries().find(
       ({ entry }) => this.registry[entry.card.name]?.cancelShield === true,
     );

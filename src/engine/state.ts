@@ -731,7 +731,12 @@ export type HeldReplacement =
    *  Baseball Bat): held on the card play until the card announces its
    *  action, then moved onto that action's `drawAfter`.
    *  docs/equip-unlocks-design.md §3 */
-  | { kind: "ownAction" };
+  | { kind: "ownAction" }
+  /** A combat card requiring a Discipline, played while the opposing
+   *  minion's controller holds a Botched Move: the replacement draw waits
+   *  until the as-played window closes, because that card reveals the top of
+   *  the library "before drawing to replace". docs/botched-move-design.md */
+  | { kind: "asPlayedReveal" };
 
 export interface PlayCostMod {
   /** A modifier an attached card radiates only while its bearer is ready,
@@ -5957,6 +5962,11 @@ export interface CardPlayFrame {
    *  Hide the Mind). A dual-typed card is both, which matches the printed
    *  type line. docs/discipline-filtered-design.md §5 */
   isCombat: boolean;
+  /** The played card requires a Discipline (Botched Move's trigger). */
+  requiresDiscipline?: boolean;
+  /** A cancel that Dark Influences' shield does not answer (Botched Move,
+   *  LSJ 20081120-2). */
+  shieldExempt?: boolean;
   isReaction: boolean;
   /** This play declares a STRIKE (its mode's window is
    *  `combat.chooseStrike`), denormalized for the same reason as the

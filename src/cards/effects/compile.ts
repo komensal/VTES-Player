@@ -5513,6 +5513,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                 continue;
               }
               if (pending.isFrenzy && cf.noFrenzyCancel?.[side]) continue;
+              // "Only usable as the opposing minion plays a card that
+              // requires a Discipline" (Botched Move).
+              if (cc.needsDiscipline && pending.requiresDiscipline !== true) continue;
               // "…cancel A GRAPPLE CARD as it is played" (Disengage) —
               // read off the frame's denormalized keywords, never the
               // other card's spec. A bespoke frenzy master carries no
@@ -6277,6 +6280,23 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // Either way the card has still been PLAYED, which is the ash
             // heap's business and not this call's [ANK 20190104].
             if (e.targetEndPress) ops.endPressForFrenzyTarget();
+            if (e.revealCopy) {
+              // Botched Move: the played card's controller reveals the top
+              // cards of their library; only another copy of the played
+              // card cancels it (cost still paid) and costs its player
+              // damage. The replacement draw has not happened yet.
+              const pend = ops.state.frames[ops.state.frames.length - 1];
+              if (pend?.kind !== "cardPlay") break;
+              const lib = getSeat(ops.state, pend.seat).library;
+              const revealed = lib.slice(0, e.revealCopy.count);
+              for (const c of revealed) ops.emit({ type: "LibraryTopRevealed", seat: pend.seat, name: c.name });
+              const copies = revealed.filter((c) => c.name === pend.card.name);
+              if (copies.length === 0) break;
+              ops.cancelPendingCard(false);
+              if (pend.minion) ops.applyEnvironmentalDamage(pend.minion, e.revealCopy.damage, false);
+              for (const c of copies) ops.emit({ type: "LibraryTopBurned", seat: pend.seat, cardId: c.id, name: c.name });
+              break;
+            }
             ops.cancelPendingCard(!e.costIsStillPaid);
             break;
           case "pressToStrikerIfDamaged":
@@ -7278,6 +7298,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
     };
   }
   if (spec.combatLimit) handler.combatLimit = spec.combatLimit;
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "cancelCombatCard" && e.revealCopy))) {
+    handler.revealsOpposingReplacement = true;
+  }
   // Blood of the Cobra [QUI]: "Play a non-ranged strike that requires
   // Quietus" — which of THIS card's modes qualify, and which mode arms the
   // copy. docs/blood-of-the-cobra-design.md

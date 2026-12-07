@@ -1692,6 +1692,10 @@ export interface CardHandler {
   /** Combat cards: recorded per round/combat for the "only one X each
    *  round/combat" limit; the limit itself is enforced in options(). */
   isCombatCard?: boolean;
+  /** Botched Move: this card, held in hand, reveals the top of the PLAYER's
+   *  library "before drawing to replace" — the engine keeps the opposing
+   *  replacement draw back until the as-played window closes. */
+  revealsOpposingReplacement?: boolean;
   /** Cost grows by one per copy already played this combat. */
   costsPerCombatCopy?: boolean;
   /** The load an AMMO card puts into a gun, or undefined for every other
