@@ -1027,6 +1027,13 @@ export interface PermanentStatics {
   /** "Burn this card during your discard phase" (Taking the Skin: Minion) —
    *  swept as its controller's discard phase opens. */
   burnAtDiscardPhase?: boolean;
+  /** "Burn this card during THIS VAMPIRE's discard phase" (Antithesis) —
+   *  the BEARER's controller's, not the card player's. */
+  burnAtBearerDiscardPhase?: boolean;
+  /** Armor of Terra [VIS]: the bearer may prevent 1 damage each combat. */
+  grantsPrevent?: boolean;
+  /** "If he must hunt, he locks and goes to torpor" (Antithesis). */
+  huntTorporLocks?: boolean;
   /** "+N stealth when bleeding" on the BEARER's own bleed actions (Taking the
    *  Skin: Minion) — the per-minion sibling of the aura `bleedStealth`. */
   bleedStealth?: number;

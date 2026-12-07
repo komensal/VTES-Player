@@ -780,6 +780,8 @@ export type EffectPrimitive =
    *  has `attachedTo: null`; this one attaches to the actor.
    */
   | { kind: "putInPlayOnSelf"; counters?: number; tags?: string[]; statics?: PermanentStatics; locked?: boolean;
+      /** "…on this acting Gargoyle": the actor must be of this clan. */
+      actorClan?: string;
       /** "A vampire can have only one <this>." */
       onePerBearer?: boolean }
   /**
@@ -811,6 +813,12 @@ export type EffectPrimitive =
         sect?: Sect;
         notSect?: Sect;
         minCapacity?: number;
+        /** "capacity LESS THAN 8" is `maxCapacity: 7` (Antithesis). */
+        maxCapacity?: number;
+        clan?: string;
+        /** "a SLAVE Gargoyle" (Armor of Terra [tha]) — the printed slave
+         *  trait table in slaves.ts. */
+        slaveOnly?: boolean;
         notActor?: boolean;
         youngerThanActor?: boolean;
         /** "…on a vampire who is not a prince, a justicar or an Inner
@@ -5449,7 +5457,9 @@ export interface CardSpec {
     /** Burn blood once per round to prevent all damage from a subtype. */
     preventFromTagEachRound?: { blood: number; tag: string };
     /** This minion can prevent their own damage once each combat. */
-    preventSelfEachCombat?: { /** "…each round" rather than each combat (Blood Shield). */
+    preventSelfEachCombat?: { /** Offered only while the entry carries `statics.grantsPrevent` (Armor of Terra [VIS] only). */
+      gated?: boolean;
+      /** "…each round" rather than each combat (Blood Shield). */
       perRound?: boolean;
       /** "If used to prevent damage from a hand strike made by a vampire
        *  with capacity N or less, that vampire burns M blood." */

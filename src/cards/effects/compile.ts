@@ -2389,6 +2389,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
               m.attached.some((p) => p.tags.includes(spec.name))) {
             continue;
           }
+          // "…put this card on this acting Gargoyle" (Armor of Terra [vis]).
+          if (mode.effects.some((e) => e.kind === "putInPlayOnSelf" && e.actorClan !== undefined && m.clan !== e.actorClan)) {
+            continue;
+          }
           const putTarget = mode.effects.find(
             (e) => e.kind === "putInPlayOnTarget",
           ) as Extract<EffectPrimitive, { kind: "putInPlayOnTarget" }> | undefined;
@@ -2407,6 +2411,9 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (filter?.sect !== undefined && t.sect !== filter.sect) continue;
               if (filter?.notSect !== undefined && t.sect === filter.notSect) continue;
               if (filter?.minCapacity !== undefined && capacityOf(t) < filter.minCapacity) continue;
+              if (filter?.maxCapacity !== undefined && capacityOf(t) > filter.maxCapacity) continue;
+              if (filter?.clan !== undefined && t.clan !== filter.clan) continue;
+              if (filter?.slaveOnly === true && slaveOfClan(t.name) === undefined) continue;
               if (filter?.notActor && t.id === m.id) continue;
               if (putTarget.onePerBearer && t.attached.some((p) => p.tags.includes(spec.name))) continue;
               if (untargetableBy(t, ctx.seat, m)) continue;
@@ -3960,7 +3967,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
     )
   ) {
     handler.putsInPlayOnSuccess = (modeLevel, playParams, actor) => {
-      const mode = modeOf(spec, modeLevel, undefined);
+      // Two modes of one level (Armor of Terra [tha] on a chosen slave,
+      // [vis] on the actor): the play's params say which was played —
+      // a chosen target means the put-on-target mode.
+      const sameLevel = spec.modes.filter((m) => m.level === modeLevel);
+      const mode = sameLevel.length > 1
+        ? (sameLevel.find((m) => m.effects.some((e) => e.kind === "putInPlayOnTarget") === (playParams?.["target"] !== undefined)) ?? sameLevel[0]!)
+        : modeOf(spec, modeLevel, undefined);
       const eff =
         mode.effects.find(
           (e) =>
@@ -20436,6 +20449,7 @@ function addCryptAbilities(
       const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
       const cf = ctx.combat;
       const damage = cf?.pendingDamage[0];
+      if (preventSelf.gated && !entry.statics.grantsPrevent) return out;
       if (bearer && bearer.controller === ctx.seat && ctx.window === "combat.damageResolution" &&
           cf && damage && damage.minion === bearer.id && !damage.unpreventable && !damage.preventOnlyBy &&
           !(preventSelf.nonAggravatedOnly && damage.aggravated) &&

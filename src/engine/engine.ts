@@ -2823,6 +2823,9 @@ export class VtesEngine implements EngineOps {
         const turn = this.state.frames[this.state.frames.length - 1];
         if (turn?.kind === "turn" && turn.phase === "minion" && turn.seat === seat.id && !m.inTorpor &&
             mustHunt(m) && m.attached.some((p) => p.statics.huntBecomesTorpor)) {
+          if (!m.locked && m.attached.some((p) => p.statics.huntTorporLocks)) {
+            this.emit({ type: "MinionLocked", minion: m.id });
+          }
           this.sendToTorpor(m.id);
           return true;
         }
@@ -18162,7 +18165,10 @@ export class VtesEngine implements EngineOps {
         // "Burn this card during your discard phase" (Taking the Skin:
         // Minion). Ids first: burning edits the lists being walked.
         const lapsing = this.allEntries()
-          .filter(({ entry, owner }) => entry.statics.burnAtDiscardPhase && (entry.controller ?? owner.seat) === tf.seat)
+          .filter(({ entry, owner }) =>
+            (entry.statics.burnAtDiscardPhase && (entry.controller ?? owner.seat) === tf.seat) ||
+            (entry.statics.burnAtBearerDiscardPhase && owner.minion !== null &&
+              findMinion(this.state, owner.minion)?.controller === tf.seat))
           .map(({ entry }) => entry.card.id);
         for (const id of lapsing) if (this.findEntry(id)) this.burnPermanent(id);
         // "+1 hand size until your next DISCARD PHASE" (Fotini) — it

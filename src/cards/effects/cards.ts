@@ -27269,26 +27269,73 @@ export const cardSpecs: CardSpec[] = [
   {
     // Antithesis [100075]
     // +3 stealth action.
-    // Ⓓ Put this card on a non-Sabbat vampire with capacity less than 8.
+    // Ⓓ Put this card on a non-Sabbat vampire with capacity less than 8. The vampire with this card cannot hunt. If he or she must hunt, he or she locks and goes to torpor instead. Burn this card during this vampire's discard phase.
+    // docs/antithesis-armor-design.md
     krcgId: 100075,
     name: "Antithesis",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "jud", effects: [{ kind: "actionStealth", amount: 3 }] }
+      {
+        level: "basic",
+        discipline: "jud",
+        effects: [
+          { kind: "actionStealth", amount: 3 },
+          {
+            kind: "putInPlayOnTarget",
+            target: "anyMinion",
+            directed: true,
+            tags: ["Antithesis"],
+            targetFilter: { kind: "vampire", notSect: "sabbat", maxCapacity: 7, inTorporToo: true },
+            statics: { cannotHunt: true, huntBecomesTorpor: true, huntTorporLocks: true, burnAtBearerDiscardPhase: true },
+          },
+        ],
+      },
     ],
   },
   {
-    // Armor of Terra [100088] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Armor of Terra [100088]
+    // +1 stealth action. [tha] put on a slave Gargoyle you control; [vis] on this acting Gargoyle;
+    // [VIS] and the Gargoyle may prevent 1 damage each combat. Aggravated as normal; burn on torpor;
+    // one per Gargoyle. docs/antithesis-armor-design.md
     krcgId: 100088,
     name: "Armor of Terra",
     cardType: "action",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["Armor of Terra"], preventSelfEachCombat: { amount: 1, gated: true } },
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "prevent", base: 1, perBloodX: false }, { kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "prevent", base: 1, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "tha",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnTarget", target: "ownMinion", onePerBearer: true, tags: ["Armor of Terra"],
+            targetFilter: { kind: "vampire", clan: "Gargoyle", slaveOnly: true },
+            statics: { treatsAggravatedAsNormalInCombat: true, burnOnTorpor: true },
+          },
+        ],
+      },
+      {
+        level: "basic",
+        discipline: "vis",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnSelf", onePerBearer: true, actorClan: "Gargoyle", tags: ["Armor of Terra"],
+            statics: { treatsAggravatedAsNormalInCombat: true, burnOnTorpor: true } },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "vis",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnSelf", onePerBearer: true, actorClan: "Gargoyle", tags: ["Armor of Terra"],
+            statics: { treatsAggravatedAsNormalInCombat: true, burnOnTorpor: true, grantsPrevent: true } },
+        ],
+      },
     ],
   },
   {
