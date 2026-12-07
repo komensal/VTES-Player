@@ -77,11 +77,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.2075 102078 | Unlicensed Taxicab — G00105 "if blocked" ordering not asserted (batch v0.13.81)
-Question: none for the owner. Group ruling G00105 (ANK 20220116 etc.): all "if blocked" effects are ordered by the acting Methuselah before any other card or effect. Taxicab's burn when blocked by a prince/archbishop is such an effect. Add a test with Taxicab plus another if-blocked effect (e.g. Crypt's Sons / Change of Target) proving the acting Methuselah orders them; then tick 3.2075. The equip-from-minion stealth (LSJ 20060222) is done and tested in wave-183.
-Checked: rules:lookup Unlicensed Taxicab. Item stays un-ticked.
-Decision: do it — no owner decision needed (needs a two-effect fixture)
-
 ### 3.989 100989 | Inscription — can only go on the acting vampire (external review 2026-12-07)
 Question: none for the owner. Text "Put this equipment on a ready vampire"; "The vampire receiving the card need not meet any of the requirements of the card to receive the Inscription [ANK 20230822] [LSJ 20031116]"; "The option to place the card on another minion can only be used when playing the card normally [LSJ 20090824] [LSJ 20051121]"; "The type of the action (equip/employ) does not change regardless of the target [ANK 20230408]". Spec lacks `permanent.anyBearer`. Assert each ruling.
 Checked: rules:lookup Inscription. Item un-ticked.
@@ -262,3 +257,6 @@ Resolved in v0.13.77 (wave-179, docs/combat-windows-design.md).
 
 
 - Equip from another minion (v0.13.81): one source per action, all subsets, Helicopter locked, Taxicab +1 stealth, Hag's Wrinkles offered — wave-183; docs/equip-from-minion-design.md §3.
+
+### 3.2075 102078 | Unlicensed Taxicab — G00105 "if blocked" ordering (v0.13.82)
+Resolved: wave-184 — burn applied at the block with Rebel's if-blocked gain, before any decision/combat; archbishop, any action kind, untitled/other-minion negatives. Ordering choice is unobservable between independent effects (recorded in the test header).

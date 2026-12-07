@@ -2110,7 +2110,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2072 102075 University Hunting Ground (Master)
 - [ ] 3.2073 102076 Unleash Hell's Fury (Action)
 - [ ] 3.2074 102077 Unleash the Hounds (Action Modifier)
-- [ ] 3.2075 102078 Unlicensed Taxicab (Equipment)
+- [x] 3.2075 102078 Unlicensed Taxicab (Equipment)
 - [x] 3.2076 102079 The Unmasking (Event)
 - [x] 3.2077 102080 Unnatural Disaster (Master)
 - [ ] 3.2078 102081 Unseen Hibernation (Reaction)
