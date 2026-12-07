@@ -95,7 +95,18 @@ Question: Printed: "Master: out-of-turn. Requires a ready imbued. Unlock an imbu
 Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, group G00131.
 Decision: —
 
+### 3.285-ish 100284 | Camarilla Exemplary — LSJ 19970707 "a vampire with no blood can still block, they burn what they can"
+Question: Card: "any vampire attempting to block that vampire burns 1 blood." The engine's block enumeration (tollAffordable) hides `block:` for a vampire whose blood is below the toll (and blood 0 = not ready), so a blocker with 0 blood (or 1 blood facing two copies) cannot block. Ruling LSJ 19970707 says it can block and burns what it can. Is that 1997 ruling still valid under current torpor rules (0 blood = torpor), or must a short-blooded blocker be allowed to block?
+Checked: wave-201 pins one copy, LSJ 19980225 cumulative, same-vampire-twice; the no-blood clause fails against the engine. Also affects Archon (same blockToll).
+Decision: —
+
 ## Decided — do next
+
+### 3.84 / 3.131 / 3.158 / 3.262 | Archon, Banishment, Beyond Reproach, Brujah Justicar — missing assertions (batch v0.14.02)
+Missing: Archon: ids RTR 20030519 (per-copy rush, on Archon not Templar), LSJ 19980225 + LSJ 19970707 (block toll), LSJ 20080604 (granted rush requires prince/justicar? rushGrant has no requirement field — check), LSJ 20100909. Banishment: ANK 20221019-3 (Secure Haven no protection), PIB 20140122/TOM 19951209 (re-influence, capacity), LSJ 20010809-2/-3, TOM 19960210, RTR 20000501 (remembered effects, uncontrolled region of last permanent controller), LSJ 20060213/20060908 (returns unlocked), ANK 20200408-2, LSJ 20100129/ANK 20191228 (illegal terms). Beyond Reproach: requiresTitle prince and the stealth-1 burn by any vampire untested. Brujah Justicar: no scenario test at all; LSJ 20041026 (G00034: only a Camarilla vampire can be chosen — the spec has no sect filter), LSJ 20100129/ANK 20191228.
+Decision: do it — no owner decision needed (many multi-card political fixtures; big)
+
+
 
 ## Resolved
 

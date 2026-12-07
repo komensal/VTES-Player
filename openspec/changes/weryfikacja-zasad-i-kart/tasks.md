@@ -150,7 +150,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.112 100112 Aura of Invincibility (Action Modifier)
 - [x] 3.113 100113 Aura Reading (Combat)
 - [x] 3.114 100114 Auspex (Master)
-- [ ] 3.115 100115 Autarkis Persecution (Political Action)
+- [x] 3.115 100115 Autarkis Persecution (Political Action)
 - [x] 3.116 100116 Auto-da-fé (Political Action)
 - [x] 3.117 100117 Autonomic Mastery (Combat)
 - [x] 3.118 100118 Aversion (Reaction)
