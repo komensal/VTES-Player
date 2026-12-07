@@ -28422,7 +28422,8 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Consignment to Duat"] }, { kind: "drainBloodLifeEachTurn", amount: 1 }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionStealBloodOrLife", amount: 1 }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Consignment to Duat"], onePerBearer: true, linkActor: true, directed: true, targetFilter: {}, statics: { unlockBurnBloodElseTorpor: true, burnWhenLinkedEntersCombat: true, burnWhenLinkedLeavesReady: true } }] }
     ],
   },
   {

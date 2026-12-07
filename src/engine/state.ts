@@ -1011,6 +1011,14 @@ export interface PermanentStatics {
   inscriptionLevel?: "basic" | "superior";
   /** "Burn this card during your next unlock phase". */
   burnAtUnlockPhase?: boolean;
+  /** "During the attached minion's unlock phase, they burn 1 blood or life. If
+   *  they cannot, they go to torpor" (Consignment to Duat). */
+  unlockBurnBloodElseTorpor?: boolean;
+  /** "Burn this card after this acting minion enters combat" — the acting
+   *  minion is the entry's `linkedMinion`, wherever the card sits. */
+  burnWhenLinkedEntersCombat?: boolean;
+  /** "…or leaves the ready region" (same link). */
+  burnWhenLinkedLeavesReady?: boolean;
   /** "Burn this card during your discard phase" (Taking the Skin: Minion) —
    *  swept as its controller's discard phase opens. */
   burnAtDiscardPhase?: boolean;

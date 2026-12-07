@@ -450,7 +450,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.412 100412 Conscripted Statue (Action Modifier)
 - [ ] 3.413 100413 Consecration Rites (Action)
 - [ ] 3.414 100414 Conservative Agitation (Political Action)
-- [ ] 3.415 100415 Consignment to Duat (Action)
+- [x] 3.415 100415 Consignment to Duat (Action)
 - [ ] 3.416 100416 Constant Revolution (Action)
 - [ ] 3.417 100417 Consume the Dead (Action/Reaction)
 - [ ] 3.418 100418 Contagion (Action)
@@ -4542,8 +4542,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7337.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([vis])
 - [ ] 7338.100412|Conscripted Statue — verify ruling against engine: "'[VIS] The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}, but" ([VIS])
 - [ ] 7339.100414|Conservative Agitation — verify ruling against engine: "Cannot allocate all X points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
-- [ ] 7340.100415|Consignment to Duat — verify ruling against engine: "'[ser] Can target a vampire with no blood. [RTR 20010711]'" ([ser], [RTR 20010711])
-- [ ] 7341.100415|Consignment to Duat — verify ruling against engine: ""[ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([ser])
+- [x] 7340.100415|Consignment to Duat — verify ruling against engine: "'[ser] Can target a vampire with no blood. [RTR 20010711]'" ([ser], [RTR 20010711])
+- [x] 7341.100415|Consignment to Duat — verify ruling against engine: ""[ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([ser])
 - [ ] 7342.100416|Constant Revolution — verify ruling against engine: "The cards are all discarded at once (no replace). One cannot discard more cards than they have in hand, the rest must"
 - [ ] 7343.100417|Consume the Dead — verify ruling against engine: "The burn option can only be used if you do not control a ready Nagaraja (no matter the presence or absence of a valid"
 - [ ] 7344.100418|Contagion — verify ruling against engine: "'[DAI] Stealing the minion is part of the strike resolution, it does not happen if the strike is not selected and it can" ([DAI])

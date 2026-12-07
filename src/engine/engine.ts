@@ -4094,6 +4094,17 @@ export class VtesEngine implements EngineOps {
             );
             // "Burn this card during THEIR unlock phase" — the bearer's.
             if (p.statics.burnAtBearerUnlock) this.burnPermanent(p.card.id);
+            // "During the attached minion's unlock phase, they burn 1 blood
+            // or life. If they cannot, they go to torpor" (Consignment to Duat).
+            if (p.statics.unlockBurnBloodElseTorpor) {
+              const host = findMinion(this.state, m.id);
+              if (host && host.blood > 0) {
+                this.emit({ type: "BloodBurned", minion: host.id, amount: 1 });
+                if (host.kind === "ally" && host.blood <= 0) this.burnMinion(host.id);
+              } else if (host && host.kind === "vampire" && !host.inTorpor) {
+                this.sendToTorpor(host.id);
+              }
+            }
           }
         }
         for (const p of [...seat.permanents]) {
@@ -6551,6 +6562,11 @@ export class VtesEngine implements EngineOps {
     for (const { entry, owner } of this.allEntries()) {
       this.registry[entry.card.name]?.onLeaveReady?.(entry, owner, info, this);
     }
+    for (const { entry } of [...this.allEntries()]) {
+      if (entry.statics.burnWhenLinkedLeavesReady && entry.linkedMinion === minion) {
+        this.burnPermanent(entry.card.id);
+      }
+    }
   }
 
   /**
@@ -7626,6 +7642,14 @@ export class VtesEngine implements EngineOps {
     });
     for (const { entry, owner } of entering) {
       this.registry[entry.card.name]?.onCombatBegan?.(entry, owner, this);
+    }
+    // "Burn this card after this acting minion enters combat" (Consignment to
+    // Duat): the link is the minion that played it, the card may sit anywhere.
+    for (const { entry } of [...this.allEntries()]) {
+      if (entry.statics.burnWhenLinkedEntersCombat && entry.linkedMinion &&
+          (entry.linkedMinion === acting || entry.linkedMinion === opposing)) {
+        this.burnPermanent(entry.card.id);
+      }
     }
   }
 

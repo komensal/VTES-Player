@@ -1606,6 +1606,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionDamageMinion" ||
       e.kind === "actionBurnBloodOrDamage" ||
       e.kind === "actionBurnHavenOrLock" ||
+      e.kind === "actionStealBloodOrLife" ||
       e.kind === "actionMarkRedList" ||
       e.kind === "takeControlOfMinion" ||
       e.kind === "attachToOpponent" ||
@@ -1995,6 +1996,18 @@ function enumerateActionTargets(
           if (p.card.id === m.id || p.life === undefined) continue;
           targets.push(p.card.id);
         }
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "actionStealBloodOrLife") {
+    // "…from a READY minion" — any seat's, a vampire with no blood too
+    // [RTR 20010711].
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (!isReady(m) || untargetableBy(m, seatId, actor)) continue;
+        targets.push(m.id);
       }
     }
     return targets;
@@ -2680,6 +2693,19 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = bearer?.id ?? target;
           params.noCombat = true;
         }
+        if (e.kind === "actionStealBloodOrLife") {
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no target`);
+          params.targetMinion = target;
+          params.noCombat = true;
+        }
+        if (e.kind === "putInPlayOnTarget" && e.directed) {
+          // "Ⓓ Put this card on a ready minion": directed, never a fight.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no target`);
+          params.targetMinion = target;
+          params.noCombat = true;
+        }
         if (e.kind === "actionMarkRedList") {
           // Named for directedness and the block restriction, not a combat.
           params.targetMinion = play.params["target"] ?? "";
@@ -3309,6 +3335,24 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (n > 0) ops.emit({ type: "BloodBurned", minion: m2.id, amount: n });
             // Burned HERE, inside the directed action, so it is credited to it
             // (the next settle would be after the action frame is gone).
+            if (m2.kind === "ally" && m2.blood <= 0) ops.burnMinion(m2.id);
+          }
+          break;
+        }
+        case "actionStealBloodOrLife": {
+          const target = af.card?.params["target"] ?? af.targetMinion;
+          const m2 = target ? findMinion(ops.state, target) : null;
+          if (!m2) break;
+          // A vampire with no blood is a legal target that gives nothing.
+          const n = Math.min(m2.blood, e.amount);
+          if (n > 0) {
+            ops.emit({ type: "BloodBurned", minion: m2.id, amount: n });
+            const actor = findMinion(ops.state, af.acting);
+            if (actor && actor.kind === "vampire" && actor.id !== m2.id) {
+              ops.emit({ type: "BloodGained", minion: actor.id, amount: n });
+            }
+            // An emptied ally burns HERE, inside the directed action, so the
+            // burn is credited to it [ANK 20220507].
             if (m2.kind === "ally" && m2.blood <= 0) ops.burnMinion(m2.id);
           }
           break;

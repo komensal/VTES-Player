@@ -83,7 +83,8 @@ Question: Horseshoes is DONE (wave-168: burning an ally counts as a directed act
 Checked: card-checker report v0.13.63; wave-167/168; creditBurn in engine.ts.
 DONE v0.13.65 (wave-170): (1) Brick Laying rebuilt (new actionBurnHavenOrLock; haven id or minion id as the single announced target; ally-or-younger filter; superior 1 damage; no stealth). Note for (3): "Burn this card after this acting minion enters combat or leaves the ready region" — "acting" minion is ambiguous for an attached card (attached minion?); ask rules-judge before building.
 DONE v0.13.64 (wave-169): (2) Jar the Soul and (4) Cryptic Mission rebuilt (new actionBurnBloodOrDamage; lockVampire.thenBurnBloodOrLife; engine fix: lockVampire's chosen target never reached the action frame, so every lockVampire card locked nothing). STILL OPEN: (1) Brick Laying, (3) Consignment to Duat, (5), (6) — also re-check that the other lockVampire cards (cards.ts ~27544, 34536-34573, 28954) now lock and are tested.
-Decision: do it — no owner decision needed (big: remaining stub rebuilds; take one or two cards per batch, Consignment to Duat next, then (5),(6))
+DONE v0.13.66 (wave-171): (3) Consignment to Duat rebuilt (actionStealBloodOrLife; superior attach with unlockBurnBloodElseTorpor / burnWhenLinkedEntersCombat / burnWhenLinkedLeavesReady; "this acting minion" read as the player of the card). STILL OPEN: (5), (6), and the re-check of the other lockVampire cards.
+Decision: do it — no owner decision needed (big: remaining stub rebuilds; take one or two cards per batch, (5) Conscripted Statue / Blood Brother Ambush next, then (6))
 
 ## Resolved
 

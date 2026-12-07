@@ -800,6 +800,9 @@ export type EffectPrimitive =
       target?: "ownMinion" | "anyMinion";
       /** "A vampire may have only one <this>." */
       onePerBearer?: boolean;
+      /** "Ⓓ Put this card on a minion": the action is DIRECTED at the chosen
+       *  minion (p. 25) without fighting it. */
+      directed?: boolean;
       /** The acting vampire is remembered on the card (`linkedMinion`). */
       linkActor?: boolean;
       /** Filters on the chosen target (Kaymakli Barrier-style). */
@@ -3470,6 +3473,13 @@ export type EffectPrimitive =
    *  minion id (lock it). [ANK 20220507] an ally burned by the damage counts
    *  as a directed action burning it. */
   | { kind: "actionBurnHavenOrLock"; damage?: number }
+  /** "Ⓓ Steal N blood or life (becoming blood) from a ready minion"
+   *  (Consignment to Duat basic): the target loses N blood (a vampire) or N
+   *  life (an ally), the acting minion gains that many blood from the bank. A
+   *  target with nothing to give still makes a legal action [RTR 20010711];
+   *  an ally emptied this way burns, credited to the directed action
+   *  [ANK 20220507]. */
+  | { kind: "actionStealBloodOrLife"; amount: number }
   /** Red List's Ⓓ payoff: "The chosen minion becomes Red List." The minion
    *  is chosen at announcement by the paired `blockRestriction` (who
    *  "chosen", chosenScope "readyAllyOrYounger"); this marks it on success. */
