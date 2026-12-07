@@ -86,4 +86,33 @@ describe("Ashur Tablets", () => {
     expect(alice.ashHeap.some(c => c.id === "third")).toBe(false);
   });
 
+  it("PIB 20130119: can be played with no card in the ash heap (pool still gained)", () => {
+    const { alice, engine } = game();
+    alice.ashHeap = [];
+    const pool = alice.pool;
+    play(engine);
+    expect(alice.pool).toBe(pool + 3);
+    expect(alice.ashHeap.some(c => c.id === "third")).toBe(false);
+  });
+  it("LSJ 20091030: played without announcing targets — no choice before the third copy, choice only once it enters play", () => {
+    const early = game(0);
+    early.engine.choose("play:Ashur Tablets:-:third");
+    expect(early.engine.decision()!.window).not.toBe("choice");
+    runTrace(early.engine, [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
+    expect(early.engine.decision()!.window).not.toBe("choice");
+    const third = game();
+    third.engine.choose("play:Ashur Tablets:-:third");
+    expect(third.engine.decision()!.window).not.toBe("choice"); // none while it is only announced
+    runTrace(third.engine, [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
+    expect(third.engine.decision()!.window).toBe("choice");
+  });
+  it("LSJ 20081129: the card moved to hand is shown — a public event names it, the shuffled ones are not named as hand cards", () => {
+    const { state, engine } = game();
+    play(engine);
+    engine.choose("choice:Ashur Tablets:third:ashurHand:b");
+    engine.choose("choice:Ashur Tablets:third:ashurMore:a");
+    engine.choose("choice:Ashur Tablets:third:ashurMore:done");
+    const taken = state.eventLog.filter((e: { type: string }) => e.type === "CardTakenFromAshHeap") as Array<{ cardId: string }>;
+    expect(taken.map(e => e.cardId)).toEqual(["b"]);
+  });
 });
