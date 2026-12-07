@@ -77,6 +77,22 @@ describe("Agent of Power (100025)", () => {
     expect(disciplinesOf(find(state, "V1")).ani).toBe("basic");
   });
 
+  it("LSJ 20100422: provides its Discipline and is unique when put into play by Bima-style effects", () => {
+    const { state, engine } = setup();
+    const play = {
+      card: { id: "ap", name: "Agent of Power" },
+      seat: "Alice",
+      minion: null,
+      mode: null,
+      params: { target: "V1", discipline: "cel" },
+    } as unknown as CardPlayFrame;
+    testRegistry["Agent of Power"]!.resolve!(play, engine);
+    expect(testRegistry["Agent of Power"]!.isUnique).toBe(true);
+    expect(disciplinesOf(find(state, "V1")).cel).toBe("basic");
+    // negative space: the discipline not chosen is not granted
+    expect(disciplinesOf(find(state, "V1")).ani).toBeUndefined();
+  });
+
   it("Dual Form keeps the copied Discipline after Agent of Power burns [LSJ 20071005-1]", () => {
     const { state, engine } = setup();
     engine.choose("play:Agent of Power:-:V1:ap:ani");

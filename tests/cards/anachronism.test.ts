@@ -71,3 +71,38 @@ describe("Anachronism (100050)", () => {
     expect(cannotHaveRangedWeapon(bearer, "Blade", { weaponProfile: { ranged: false } })).toBe(false);
   });
 });
+
+describe("Anachronism — LSJ 20060825", () => {
+  it("LSJ 20060825: a weapon that provides ranged strikes (Kerrie) counts as a ranged weapon", () => {
+    const kerrie = testRegistry["Kerrie"]!;
+    const bearer = { id: "x", attached: [{ card: { id: "x", name: "Anachronism" }, statics: { cannotHaveRangedWeapons: true } }] } as unknown as MinionState;
+    expect(kerrie.weaponProfile?.ranged).toBe(false); // its main strike is melee-range
+    expect(cannotHaveRangedWeapon(bearer, "Kerrie", kerrie as any)).toBe(true);
+    // negative: without the restriction Kerrie is fine
+    const free = { id: "y", attached: [] } as unknown as MinionState;
+    expect(cannotHaveRangedWeapon(free, "Kerrie", kerrie as any)).toBe(false);
+    // negative: a purely melee weapon is not caught
+    const blade = { weaponProfile: { ranged: false, providesRanged: false } };
+    expect(cannotHaveRangedWeapon(bearer, "Blade", blade)).toBe(false);
+  });
+
+  it("LSJ 20060825: playing Anachronism burns a held Kerrie but keeps the Ivory Bow", () => {
+    const { state, engine } = setup(7);
+    const bob = state.seats[1]!.minions[0]!;
+    engine.putPermanentInPlay({ card: { id: "kerrie", name: "Kerrie" }, seat: "Bob", attachTo: bob.id, statics: {}, tags: ["weapon", "melee"] });
+    const opt = engine.decision()!.options.find((o) => o.id.startsWith("play:Anachronism"))!;
+    engine.choose(opt.id);
+    for (let i = 0; i < 40; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      const ids = dp.options.map((o) => o.id);
+      if (ids.includes("pass")) engine.choose("pass");
+      else if (ids.includes("end")) engine.choose("end");
+      else break;
+      if ((state.frames[0] as any).phase !== "master") break;
+    }
+    const names = minion(state, bob.id).attached.map((p) => p.card.name);
+    expect(names).not.toContain("Kerrie");
+    expect(names).toContain("Ivory Bow");
+  });
+});

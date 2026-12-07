@@ -97,6 +97,10 @@ Decision: —
 
 ## Decided — do next
 
+### 3.12+3.18 100012+100018 | Absolution of the Diabolist, Aching Beauty — missing assertions
+Missing: Absolution: no test pins "playable during your minion phase" (negative: not offered outside own turn). Aching Beauty: LSJ 20091125 Obedience and Horrific Countenance cases (pool still burns), group ruling ordering of all "if blocked" effects (Crypt's Sons / Change of Target) unasserted.
+Decision: do it — no owner decision needed (needs multi-card fixtures)
+
 ## Resolved
 
 ### 3.85 100085 | Archon Investigation — ruling tests (resolved v0.13.98: wave-198; Secure Haven surcharge + Mimir ability built)

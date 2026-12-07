@@ -46226,7 +46226,8 @@ const anachronism: CardHandler = {
     const burn = bearer.attached
       .filter((p) => {
         const w = ops.registry[p.card.name]?.weaponProfile;
-        return w?.ranged === true && p.card.name !== "Ivory Bow";
+        // [LSJ 20060825]: a weapon providing ranged strikes (Kerrie) counts.
+        return (w?.ranged === true || w?.providesRanged === true) && p.card.name !== "Ivory Bow";
       })
       .map((p) => p.card.id);
     ops.putPermanentInPlay({

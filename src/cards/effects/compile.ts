@@ -355,10 +355,11 @@ export function playedCardCostsBlood(
 export function cannotHaveRangedWeapon(
   bearer: MinionState,
   name: string,
-  h: { weaponProfile?: { ranged: boolean } },
+  h: { weaponProfile?: { ranged: boolean; providesRanged?: boolean } },
 ): boolean {
   const restricted = bearer.attached.find((p) => p.card.id === bearer.id)?.statics.cannotHaveRangedWeapons;
-  return !!restricted && h.weaponProfile?.ranged === true && name !== "Ivory Bow";
+  const ranged = h.weaponProfile?.ranged === true || h.weaponProfile?.providesRanged === true;
+  return !!restricted && ranged && name !== "Ivory Bow";
 }
 
 export function meetsRequirements(m: MinionState, spec: CardSpec): boolean {
@@ -13190,6 +13191,7 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
       damage: w.combatEndsStrike ? 0 : (w.damage ?? 1 + (w.handBonus ?? 0)),
       aggravated: w.aggravated,
       ranged: w.ranged,
+      providesRanged: w.ranged || w.altStrike?.ranged === true,
     };
     // The weapon's STRIKE, as opposed to the measure above. "Strike: hand
     // strike OR USE A MELEE WEAPON STRIKE at +N damage" (Anticipation, Undead

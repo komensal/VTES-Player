@@ -1745,6 +1745,10 @@ export interface CardHandler {
      * (docs/ai-combat-range-design.md §5.1).
      */
     ranged: boolean;
+    /** Does the weapon provide ANY ranged strike — its main one or an
+     *  alternative (Kerrie)? "All weapons that provide ranged strikes are
+     *  considered ranged weapons" [LSJ 20060825] (Anachronism). */
+    providesRanged?: boolean;
   };
   /** Does this MODE restrict the opposing minion's CHOICE OF STRIKES?
    *  Answered centrally in `compileSpec` and stamped onto
