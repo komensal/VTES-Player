@@ -135,7 +135,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.97 100097 The Art of Memory (Action Modifier)
 - [x] 3.98 100098 The Art of Pain (Master)
 - [x] 3.99 100099 Art Scam (Action)
-- [ ] 3.100 100100 Art's Traumatic Essence (Action)
+- [x] 3.100 100100 Art's Traumatic Essence (Action)
 - [x] 3.101 100101 Artistically Inept (Master)
 - [x] 3.102 100102 As the Crow (Action Modifier)
 - [x] 3.103 100103 Asanbonsam Ghoul (Ally)

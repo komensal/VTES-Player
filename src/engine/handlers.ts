@@ -1977,6 +1977,11 @@ export interface CardHandler {
      *  cannot be used until it unlocks, which is the turn's delay the card
      *  is paying for. docs/uncontrolled-graduation-design.md §3 */
     locked?: boolean;
+    /** "Put this card on a ready unlocked minion AND LOCK THEM" (Art's
+     *  Traumatic Essence): the bearer is locked as the card arrives, and an
+     *  already-locked bearer at resolution fizzles the action [ANK
+     *  20210124]. */
+    lockBearer?: boolean;
   } | null;
   /** "Put this master card in play as a seat-level permanent" (Carthage
    *  Remembered, Form of Corruption, etc.) — instead of going to ash heap

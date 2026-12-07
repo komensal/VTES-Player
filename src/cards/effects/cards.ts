@@ -27396,11 +27396,36 @@ export const cardSpecs: CardSpec[] = [
     name: "Art's Traumatic Essence",
     cardType: "action",
     bloodCost: 0,
+    // "During their master phase, they can lock and burn 1 pool to burn
+    // this card." (docs/arts-traumatic-essence-design.md)
+    permanent: {
+      where: "bearer",
+      statics: { burnBloodOrLifeOnAction: 1, burnBloodOrLifeOnBlockAttempt: 1 },
+      tags: ["Art's Traumatic Essence"],
+      bearerMasterPhaseBurn: { pool: 1 },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "superior", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }] },
+      { level: "basic", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire", fizzleIfLocked: true }] },
+      { level: "basic", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire", fizzleIfLocked: true, thenBurnBloodOrLife: 1 }] },
+      {
+        level: "superior",
+        discipline: "mel",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnTarget",
+            target: "anyMinion",
+            tags: ["Art's Traumatic Essence"],
+            onePerBearer: true,
+            directed: true,
+            lockTarget: true,
+            unlockedTargetsOnly: true,
+            targetFilter: {},
+            statics: { burnBloodOrLifeOnAction: 1, burnBloodOrLifeOnBlockAttempt: 1 },
+          },
+        ],
+      },
     ],
   },
   {

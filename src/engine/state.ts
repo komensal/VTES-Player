@@ -1019,6 +1019,12 @@ export interface PermanentStatics {
   /** "During the attached minion's unlock phase, they burn 1 blood or life. If
    *  they cannot, they go to torpor" (Consignment to Duat). */
   unlockBurnBloodElseTorpor?: boolean;
+  /** "The attached minion burns N blood or life each time they announce an
+   *  action" (Art's Traumatic Essence): a vampire burns blood, an ally
+   *  loses life (an emptied ally burns at the next settle). */
+  burnBloodOrLifeOnAction?: number;
+  /** "…or attempt to block" — the same burn at each block attempt. */
+  burnBloodOrLifeOnBlockAttempt?: number;
   /** "Burn this card after this acting minion enters combat" — the acting
    *  minion is the entry's `linkedMinion`, wherever the card sits. */
   burnWhenLinkedEntersCombat?: boolean;

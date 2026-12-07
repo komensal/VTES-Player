@@ -805,6 +805,11 @@ export type EffectPrimitive =
       target?: "ownMinion" | "anyMinion";
       /** "A vampire may have only one <this>." */
       onePerBearer?: boolean;
+      /** "…and lock them" (Art's Traumatic Essence): the target is locked
+       *  as the card arrives; a target locked by then fizzles. */
+      lockTarget?: boolean;
+      /** "Put this card on a ready UNLOCKED minion". */
+      unlockedTargetsOnly?: boolean;
       /** "Put this card on THIS ACTING VAMPIRE and choose ANOTHER minion
        *  you control" (Anima Gathering): the card sits on the actor, and the
        *  minion chosen at announcement is its `chosenMinion`. */
@@ -3505,6 +3510,10 @@ export type EffectPrimitive =
        *  burns at the next settle, credited to the directed action); an
        *  empty vampire just fails to burn [TOM 19951212-2]. */
       thenBurnBloodOrLife?: number;
+      /** "Lock an UNLOCKED minion" (Art's Traumatic Essence): a target
+       *  locked by resolution fizzles — cost paid, successful, no effect
+       *  [ANK 20210124]. */
+      fizzleIfLocked?: boolean;
     }
   /** "Ⓓ Burn N blood on a vampire, or do N unpreventable damage to any ally
    *  or retainer" (Cryptic Mission). Target chosen at announcement; the
@@ -5661,6 +5670,11 @@ export interface CardSpec {
       /** "If your prey controls no vampires in torpor, burn this card." */
       whenPreyHasNoTorpor?: boolean;
     };
+    /** "During THEIR master phase, [the attached minion] can lock and burn
+     *  N pool to burn this card" (Art's Traumatic Essence): the BEARER's
+     *  controller's own master phase, the bearer ready and unlocked, and
+     *  the pool affordable. */
+    bearerMasterPhaseBurn?: { pool: number };
     /** "Methuselahs can … during their master phase to burn this card" —
      *  the printed removal price, offered to EVERY Methuselah and only
      *  when they can pay it. docs/pool-drain-design.md §7 */

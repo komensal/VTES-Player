@@ -2419,6 +2419,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (filter?.clan !== undefined && t.clan !== filter.clan) continue;
               if (filter?.slaveOnly === true && slaveOfClan(t.name) === undefined) continue;
               if (filter?.notActor && t.id === m.id) continue;
+              if (putTarget.unlockedTargetsOnly && t.locked) continue;
               if (putTarget.onePerBearer && t.attached.some((p) => p.tags.includes(spec.name))) continue;
               if (untargetableBy(t, ctx.seat, m)) continue;
               push(mode, { target: t.id });
@@ -3350,6 +3351,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         case "lockVampire": {
           const who = af.targetMinion;
           const m2 = who ? findMinion(ops.state, who) : null;
+          if (m2?.locked && e.fizzleIfLocked) break; // fizzles [ANK 20210124]
           if (m2 && !m2.locked) ops.emit({ type: "MinionLocked", minion: m2.id });
           // "…and burn N blood or life from the target minion" — an empty
           // vampire simply fails to burn [TOM 19951212-2]; an emptied ally
@@ -4022,6 +4024,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
          *  putInPlayOnTarget). Seat-level putInPlayOnSuccess leaves null. */
         attachedTo?: MinionId;
         linkedMinion?: MinionId;
+        lockBearer?: boolean;
       } = {
         tags: eff.tags ?? [spec.name, "location"],
       };
@@ -4039,6 +4042,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (chosen !== undefined) r.chosenMinion = chosen;
       } else if (eff.kind === "putInPlayOnTarget" && chosen !== undefined) r.attachedTo = chosen;
       if (eff.kind === "putInPlayOnTarget" && eff.linkActor && actor !== undefined) r.linkedMinion = actor;
+      if (eff.kind === "putInPlayOnTarget" && eff.lockTarget) r.lockBearer = true;
       // "Choose X minions and put this card in play" (Bloodlust): the
       // minions picked before announcement, as a list.
       if (eff.kind === "putInPlayOnSuccess" && eff.chooseOwnMinions) {
@@ -18460,6 +18464,36 @@ export function compileSpec(printed: CardSpec): CardHandler {
         return;
       }
       priorUse?.(entry, owner, choice, ops);
+    };
+  }
+  if (perm?.bearerMasterPhaseBurn) {
+    const price = perm.bearerMasterPhaseBurn.pool;
+    // The bearer may be another Methuselah's minion: the ability belongs to
+    // THEIR controller, not to whoever played the card.
+    handler.abilityAnySeat = true;
+    handler.abilityOptions = (entry, owner, ctx) => {
+      if (ctx.window !== "turn.master" || ctx.seat !== ctx.turnSeat) return [];
+      if (!owner.minion) return [];
+      const bearer = findMinion(ctx.state, owner.minion);
+      if (!bearer || bearer.controller !== ctx.seat) return [];
+      if (!isReady(bearer) || bearer.locked) return [];
+      if (getSeat(ctx.state, ctx.seat).pool < price) return [];
+      return [{
+        id: `ability:${spec.name}:${entry.card.id}:bearerBurn`,
+        kind: "useAbility",
+        label: `${bearer.name}: lock and burn ${price} pool to burn ${spec.name}`,
+        source: entry.card.id,
+        params: { seat: ctx.seat },
+      }];
+    };
+    handler.useAbility = (entry, owner, choice, ops) => {
+      const seatId = choice.params["seat"] ?? owner.seat;
+      if (owner.minion) {
+        const bearer = findMinion(ops.state, owner.minion);
+        if (bearer && !bearer.locked) ops.emit({ type: "MinionLocked", minion: bearer.id });
+      }
+      ops.emit({ type: "PoolBurned", seat: seatId, amount: price });
+      ops.burnPermanent(entry.card.id);
     };
   }
   if (perm?.masterPhaseBurn) {

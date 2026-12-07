@@ -112,10 +112,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.100 100100 | Art's Traumatic Essence — handler has only the +1 stealth
-Missing: [aus] Ⓓ lock an unlocked minion; [mel] same plus the target burns 1 blood or life; [MEL] Ⓓ put on a ready unlocked minion and lock them, attached minion burns 1 blood or life each time they announce an action or attempt to block, master-phase "lock and burn 1 pool to burn this card", one per minion. Rulings: group "Action targeting unlocked minion" (ANK 20210124 fizzle on locked target), group "Multi-discipline" (LSJ 20011204-3, PIB 20130704). No tests exist.
-Decision: do it — no owner decision needed (needs a new attach-with-triggers spec and several fixtures; big)
-
 ## Resolved
 
 ### 3.158 100158 | Beyond Reproach — referendum votes and burn (v0.14.04, wave-203)
@@ -346,3 +342,8 @@ Resolved in v0.14.06: tests wave-204 + engine fix (action-created vampires are p
 
 ### 3.68+3.72 100068+100072 | Anima Gathering, Anonymous Freight — inert specs (v0.14.09, wave-206)
 Done: onActor putInPlayOnTarget, chosen intercept/bleed, burn-on-unlock, stay-locked choice, playFromHand equip with excludeTags, isEquipAction. docs/anima-freight-design.md.
+
+### 3.100 100100 | Art's Traumatic Essence — handler has only the +1 stealth
+Missing: [aus] Ⓓ lock an unlocked minion; [mel] same plus the target burns 1 blood or life; [MEL] Ⓓ put on a ready unlocked minion and lock them, attached minion burns 1 blood or life each time they announce an action or attempt to block, master-phase "lock and burn 1 pool to burn this card", one per minion. Rulings: group "Action targeting unlocked minion" (ANK 20210124 fizzle on locked target), group "Multi-discipline" (LSJ 20011204-3, PIB 20130704). No tests exist.
+Decision: do it — no owner decision needed (needs a new attach-with-triggers spec and several fixtures; big)
+Resolved: v0.14.11 — wave-208, docs/arts-traumatic-essence-design.md

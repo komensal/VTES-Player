@@ -5448,6 +5448,9 @@ export class VtesEngine implements EngineOps {
       this.emit({ type: "StealthModified", actionId: af.actionId, delta: owed.nextActionStealth.amount, source: owed.nextActionStealth.source });
       delete owed.nextActionStealth;
     }
+    // "…burns 1 blood or life each time they announce an action" (Art's
+    // Traumatic Essence): one burn per attached copy's static.
+    this.burnForAttachedToll(owed, "burnBloodOrLifeOnAction");
     const info = {
       minion: af.acting,
       seat: af.actingSeat,
@@ -7041,9 +7044,27 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** Burns N blood (a vampire) or life (an ally) from a minion for each
+   *  attached card carrying the named static. A minion with nothing left
+   *  simply burns nothing [TOM 19951212-2]; an emptied ally burns at the
+   *  next settle. */
+  private burnForAttachedToll(
+    m: MinionState | null | undefined,
+    key: "burnBloodOrLifeOnAction" | "burnBloodOrLifeOnBlockAttempt",
+  ): void {
+    if (!m) return;
+    for (const p of m.attached) {
+      const n = p.statics[key];
+      if (!n) continue;
+      const burn = Math.min(findMinion(this.state, m.id)?.blood ?? 0, n);
+      if (burn > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: burn });
+    }
+  }
+
   /** Notify in-play cards that a block was declared, before the attempt
    *  resolves (Rebel). */
   private notifyBlockDeclared(af: ActionFrame, blocker: MinionId): void {
+    this.burnForAttachedToll(findMinion(this.state, blocker), "burnBloodOrLifeOnBlockAttempt");
     const info = {
       actionId: af.actionId,
       blocker,
@@ -14464,6 +14485,12 @@ export class VtesEngine implements EngineOps {
       // "Put this card in play with N counters" (Under Siege) — a seat-level
       // permanent, not attached, not burned.
       const entry = inPlayEntry;
+      // "…and lock them": a bearer already locked (or gone) by resolution
+      // makes the action fizzle — successful, no effect [ANK 20210124].
+      if (entry.lockBearer) {
+        const b = entry.attachedTo ? findMinion(this.state, entry.attachedTo) : null;
+        if (!b || b.locked) return false;
+      }
       const ev: Extract<GameEvent, { type: "PermanentEnteredPlay" }> = {
         type: "PermanentEnteredPlay",
         seat: af.actingSeat,
@@ -14489,6 +14516,9 @@ export class VtesEngine implements EngineOps {
       // which is the only order in which there is a card to lock.
       if (entry.locked === true) {
         this.emit({ type: "PermanentLocked", cardId: af.card.instance.id });
+      }
+      if (entry.lockBearer && entry.attachedTo) {
+        this.emit({ type: "MinionLocked", minion: entry.attachedTo });
       }
       // `onEnterPlay` is documented as firing "from both entry paths", and
       // these two action paths were neither of them: a card that puts
