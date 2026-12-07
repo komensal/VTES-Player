@@ -2475,6 +2475,7 @@ export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionStat
   if (noAllies && m.kind === "ally") return false;
   if (br.noVampires && m.kind === "vampire") return false;
   if (br.noTitled && m.kind === "vampire" && m.title !== null) return false;
+  if (br.noUntitled && (m.kind !== "vampire" || m.title === null)) return false;
   if (br.cannotBlock.includes(m.id) || br.barredSeats?.includes(m.controller)) return false;
   if (blindSpotted(state, af, m.id)) return false;
   if (coachBound(af, m)) return false;

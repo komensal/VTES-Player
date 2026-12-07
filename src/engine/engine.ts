@@ -12625,7 +12625,7 @@ export class VtesEngine implements EngineOps {
 
   /** "X cannot block this action" (Seduction, Visions of Gehenna). */
   restrictBlocking(
-    who: "allies" | "vampires" | "titled" | "chosen" | "all",
+    who: "allies" | "vampires" | "titled" | "untitled" | "chosen" | "all",
     chosen?: MinionId,
   ): void {
     const af = this.action();
@@ -12639,6 +12639,7 @@ export class VtesEngine implements EngineOps {
     } else if (who === "allies") af.blockRestrictions.noAllies = true;
     else if (who === "vampires") af.blockRestrictions.noVampires = true;
     else if (who === "titled") af.blockRestrictions.noTitled = true;
+    else if (who === "untitled") af.blockRestrictions.noUntitled = true;
     else if (chosen) af.blockRestrictions.cannotBlock.push(chosen);
   }
 
@@ -14441,7 +14442,7 @@ export class VtesEngine implements EngineOps {
       // equipment (Heart of the City, Preternatural Strength). "…on a
       // MINION YOU CONTROL" (Biothaumaturgic Experiment superior) chooses
       // its bearer at announcement, and it rides in the params.
-      const entry = handler.attachOnSuccess(af.card.mode, af.card.params);
+      const entry = handler.attachOnSuccess(af.card.mode, af.card.params, findMinion(this.state, af.acting));
       if (!entry) return false;
       // `params.target` is the bearer ONLY when the card names its own
       // bearer. Otherwise it belongs to another clause of the same card —

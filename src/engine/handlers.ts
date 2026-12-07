@@ -836,7 +836,7 @@ export interface EngineOps {
   /** "X cannot block this action" — allies/vampires/titled outright, or a
    *  chosen vampire by id (Seduction, Visions of Gehenna; p. 26). */
   restrictBlocking(
-    who: "allies" | "vampires" | "titled" | "chosen" | "all",
+    who: "allies" | "vampires" | "titled" | "untitled" | "chosen" | "all",
     chosen?: MinionId,
   ): void;
   /** "Minions [without X] must burn 1 blood [or life] to attempt to block
@@ -1908,7 +1908,7 @@ export interface CardHandler {
    *  mode that does not attach** — a card can carry the clause on one
    *  printed version only (Biothaumaturgic Experiment), and the other
    *  version must go to the ash heap like any other action card. */
-  attachOnSuccess?(mode: DisciplineLevel | null, playParams?: Record<string, string>): {
+  attachOnSuccess?(mode: DisciplineLevel | null, playParams?: Record<string, string>, actor?: MinionState | null): {
     statics: PermanentStatics;
     tags: string[];
     /** "Burn all other condemnation cards on this minion" — attached cards

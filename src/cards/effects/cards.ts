@@ -27171,14 +27171,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Anarch Secession [100057] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Anarch Secession [100057] — "+1 stealth action. Requires a ready,
+    // non-anarch, titled vampire. This vampire becomes Anarch. If he or she
+    // had a city title, put this card on him or her as a title card to
+    // represent the title of baron of the same city. Minions without titles
+    // cannot block this action." docs/anarch-secession-design.md
     krcgId: 100057,
     name: "Anarch Secession",
     cardType: "action",
     bloodCost: 0,
+    requiresTitled: true,
+    requiresNotSect: ["anarch"],
+    requiresReady: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "blockRestriction", who: "untitled" },
+          { kind: "attachSelf", grantsTitle: "baron", onlyIfActorCityTitle: true },
+          { kind: "actorBecomesSect", to: "anarch" },
+        ],
+      },
     ],
   },
   {

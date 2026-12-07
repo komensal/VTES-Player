@@ -378,6 +378,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   seizeWeapon: "damage",
   blindSpot: "unlock",
   changeSect: "unlock",
+  actorBecomesSect: "unlock",
   successUnlockGrant: "unlock",
   searchCryptThenFeed: "search",
   infernalElderFeeds: "bloodGain",

@@ -663,7 +663,7 @@ export type EffectPrimitive =
       kind: "blockRestriction";
       /** "all" is "this action is UNBLOCKABLE" (Mantle of the Moon) — the
        *  union of the allies and vampires bars, not a new kind of state. */
-      who: "allies" | "vampires" | "titled" | "chosen" | "all" | "alliesAndYounger";
+      who: "allies" | "vampires" | "titled" | "untitled" | "chosen" | "all" | "alliesAndYounger";
       /** Red List's pick: "a ready ally or a ready younger vampire" — any
        *  seat, ready only. */
       chosenScope?: "younger" | "locked" | "any" | "readyAllyOrYounger" | "smallOrAlly" | "ally" | "allyOrYounger" | "titledOrYounger";
@@ -951,6 +951,12 @@ export type EffectPrimitive =
        *  docs/fee-stake-design.md §2 */
       grantsTitle?: VampireTitle;
       grantsTitleCity?: string;
+      /** Anarch Secession: "If he or she had a city title, put this card
+       *  on him or her … baron of the SAME city". The card attaches only
+       *  when the acting vampire holds a city title (prince, baron,
+       *  archbishop) at resolution, and the baron's city is theirs. A
+       *  vampire without one leaves the card to burn as an ordinary action. */
+      onlyIfActorCityTitle?: boolean;
       /** Extra statics the attached card grants, beyond the shorthand
        *  fields above (Phantasmagoria's −1 stealth, Tier of Souls'
        *  bleed-against-prey). */
@@ -1616,6 +1622,10 @@ export type EffectPrimitive =
   | { kind: "lockFailedBlockers" }
   /** "Unlock this vampire" in the after-resolution window (Freak Drive). */
   | { kind: "unlockActor" }
+  /** "This vampire becomes Anarch" (Anarch Secession) — the acting vampire
+   *  PERMANENTLY changes sect when the action succeeds. A title that does
+   *  not fit the new sect goes dormant (the MinionSectChanged reducer). */
+  | { kind: "actorBecomesSect"; to: Sect }
   /**
    * "Unlock this vampire AT THE END OF THE TURN" (Zephyr basic) — the same
    * payoff as `unlockActor` one clock later, so the vampire is still locked

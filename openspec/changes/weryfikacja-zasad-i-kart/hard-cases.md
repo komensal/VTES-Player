@@ -82,12 +82,13 @@ Decision: —
 
 ## Decided — do next
 
+## Resolved
+
 ### 3.57 100057 | Anarch Secession — spec has only the +1 stealth clause
 Question: none for the owner. Printed text: "+1 stealth action. Requires a ready, non-anarch, titled vampire. This vampire becomes Anarch. If he or she had a city title, put this card on him or her as a title card to represent the title of baron of the same city. Minions without titles cannot block this action." The spec (src/cards/effects/cards.ts, krcgId 100057) only has actionStealth 1: missing (1) requirement ready non-Anarch titled vampire, (2) permanent sect change to Anarch, (3) city-title -> baron title card attached, (4) only titled minions may block. No rulings in the snapshot. The cards.ts comment "fala 49 wierna" is no evidence; config/supported.json lists it as supported although it is partial.
 Checked: card-checker 2026-12-07: grep for secession in src/ and tests/ finds only the spec.
 Decision: do it — no owner decision needed (needs a permanent sect-change mechanic + title-card attach + block restriction; big)
-
-## Resolved
+Resolved in v0.13.91 (wave-192, docs/anarch-secession-design.md): gate, permanent sect change, baron title card for a city title, untitled minions barred from blocking.
 
 ### Blood Fury 3.201 / Blood Rage 3.208 / Soul Burn 3.1829 / Shilmulo Tarot 3.1767 — ruling tests still missing (rest of the external review 2026-12-07)
 Question: none for the owner. Engine fixed in v0.13.87 (nullify at strike resolution; rules-judge verdict LSJ 20040928, ANK 20170519). Still missing, each as a test whose name starts with the ruling id: Blood Fury/Rage/Soul Burn — TOM 19960225 (additional damage inherits properties), LSJ 19980216 (no protection from self-inflicted weapon damage), LSJ 20040928 first-strike half (foe's FIRST-STRIKE weapon strike is unaffected unless Soul Burn also has first strike; foe's later weapon strike IS), ANK 20170519 (Ivory Bow / Rötschreck: nullified only at resolution), LSJ 20050628 (opponent cannot play prevention of that discipline, incl. for cycling); the dodge half is done (wave-188). Shilmulo Tarot — PIB 20110712-2, ANK 20221028, LSJ 20090428-1, LSJ 20090506, ANK 20180719-3, LSJ 20021128 named tests (bearer-clan gate done, wave-188).

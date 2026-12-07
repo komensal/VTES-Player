@@ -2807,6 +2807,15 @@ function compileActionCard(spec: CardSpec): CardHandler {
         af.actionKind !== "bleed" || currentBleed(ops.state, af) >= 1;
       for (const e of mode.effects) {
         switch (e.kind) {
+          case "actorBecomesSect": {
+            // "This vampire becomes Anarch" (Anarch Secession) — permanent.
+            const afS = af;
+            const who = afS ? findMinion(ops.state, afS.acting) : null;
+            if (who && who.kind === "vampire" && who.sect !== e.to) {
+              ops.emit({ type: "MinionSectChanged", minion: who.id, sect: e.to });
+            }
+            break;
+          }
           case "becomesVampire": {
             // The token itself entered play through
             // `becomesVampireOnSuccess`, which the engine runs before the
@@ -3832,7 +3841,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
     },
   };
   if (hasAttachSelf) {
-    handler.attachOnSuccess = (modeLevel, playParams) => {
+    handler.attachOnSuccess = (modeLevel, playParams, actor) => {
       // Two printed versions at one level (Condemnation's [ser] lock and
       // [dai] attach) are told apart by their variant.
       const mode = modeOf(spec, modeLevel, playParams?.["variant"]);
@@ -3842,6 +3851,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
       // The clause can sit on ONE printed version only (Biothaumaturgic
       // Experiment): the other version burns as normal.
       if (!eff) return null;
+      // Anarch Secession: only a vampire holding a CITY title leaves the card
+      // behind as a baron title card, and it is a baron of THAT city.
+      let cityFromActor: string | undefined;
+      if (eff.onlyIfActorCityTitle) {
+        if (!actor || actor.title === null || !CITY_TITLES.includes(actor.title)) return null;
+        cityFromActor = actor.titleCity;
+      }
       // The shorthand fields, then anything the card spells out in full.
       const statics: PermanentStatics = { ...(eff.statics ?? {}) };
       if (eff.bleed) statics.bleed = eff.bleed;
@@ -3867,6 +3883,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         r.grantsTitle = eff.grantsTitle;
         r.tags = [...r.tags, "title"];
         if (eff.grantsTitleCity !== undefined) r.grantsTitleCity = eff.grantsTitleCity;
+        else if (cityFromActor !== undefined) r.grantsTitleCity = cityFromActor;
       }
       // Only a card that names its own bearer reads `params.target` as
       // one; otherwise that param belongs to a different clause (§9).

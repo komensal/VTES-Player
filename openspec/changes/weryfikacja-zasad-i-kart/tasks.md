@@ -92,7 +92,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.54 100054 Anarch Railroad (Master)
 - [x] 3.55 100055 Anarch Revolt (Master)
 - [x] 3.56 100056 Anarch Salon (Political Action)
-- [ ] 3.57 100057 Anarch Secession (Action)
+- [x] 3.57 100057 Anarch Secession (Action)
 - [x] 3.58 100058 Anarch Troublemaker (Master)
 - [x] 3.59 100059 Anarchist Uprising (Political Action)
 - [x] 3.60 100060 Anathema (Political Action)

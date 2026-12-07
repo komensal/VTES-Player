@@ -3974,6 +3974,9 @@ export interface ActionFrame {
     noAllies: boolean;
     noVampires: boolean;
     noTitled: boolean;
+    /** "Minions without titles cannot block this action" (Anarch Secession):
+     *  an ally has no title, so it is barred too. */
+    noUntitled?: boolean;
     cannotBlock: MinionId[];
     /** Methuselahs whose minions can no longer attempt to block. */
     barredSeats?: SeatId[];
