@@ -5753,6 +5753,20 @@ export interface DiablerieOfferFrame {
   offerSeat: SeatId;
 }
 
+/** A leave-torpor action blocked by a vampire (p. 24): before the
+ *  blocker's diablerie offer, the acting seat may play a card usable "when
+ *  an action is blocked" even though no combat occurs (Blood Brother
+ *  Ambush, ruling 7162 [RTR 20010711]). Pass opens the diablerie offer;
+ *  a played Ambush queues its own combat and the offer never appears. */
+export interface TorporBlockWindowFrame {
+  kind: "torporBlockWindow";
+  /** The acting (torpid) vampire's controller — the seat that decides. */
+  seat: SeatId;
+  blocker: MinionId;
+  blockerSeat: SeatId;
+  victim: MinionId;
+}
+
 /** "Only usable when this vampire is being diablerized" (Crimson Fury,
  *  [ani]/[ANI]) — a reactive window opened BEFORE the diablerie commits,
  *  addressed to the victim's controller. The card costs 1 blood and is
@@ -5976,6 +5990,7 @@ export type Frame =
   | CardPlayFrame
   | ReferendumFrame
   | DiablerieOfferFrame
+  | TorporBlockWindowFrame
   | DiablerieInterruptFrame
   | DiablerieSuccessFrame
   | MinionBurnFrame

@@ -53,6 +53,9 @@ export type WindowId =
    *  the stack (docs/referendum-margin-design.md §2). */
   | "referendum.afterResolution"
   | "diablerie.offer"
+  /** A leave-torpor action was blocked by a vampire: before the blocker's
+   *  diablerie offer, Blood Brother Ambush may be played (ruling 7162). */
+  | "action.blockedTorpor"
   /** A Methuselah has no pool and is about to be ousted (Life Boon) —
    *  docs/victory-points-design.md §1. */
   | "oust"

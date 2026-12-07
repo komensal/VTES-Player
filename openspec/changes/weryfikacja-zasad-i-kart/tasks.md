@@ -230,7 +230,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.192 100192 Blood Agony (Combat)
 - [x] 3.193 100193 Blood Awakening (Action Modifier/Reaction)
 - [x] 3.194 100194 Blood Bond (Action)
-- [ ] 3.195 100195 Blood Brother Ambush (Action Modifier)
+- [x] 3.195 100195 Blood Brother Ambush (Action Modifier)
 - [x] 3.196 100196 Blood Buff (Master)
 - [ ] 3.197 100197 Blood Clots (Action)
 - [ ] 3.198 100198 Blood Cult Awareness Network (Event)
@@ -4364,7 +4364,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7159.100190|Blissful Agony — verify ruling against engine: "'[VAL] If the combat continues (e.g. {101950|Telepathic Tracking}), the card has no effect (no new combat occurs afterwards)." ([VAL])
 - [ ] 7160.100190|Blissful Agony — verify ruling against engine: "'[VAL] Queues a combat. No other combat can be queued afterwards (e.g. {101507|Psyche!} cannot be used). [LSJ 19971003]'" ([VAL], [LSJ 19971003])
 - [x] 7161.100191|Blithe Acceptance — verify ruling against engine: "'[OBF] If a new combat begins (eg. {101507|Psyche!}), you need to burn 1 blood again (or the card). [ANK 20230527]'" ([OBF], [ANK 20230527])
-- [ ] 7162.100195|Blood Brother Ambush — verify ruling against engine: "Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity"
+- [x] 7162.100195|Blood Brother Ambush — verify ruling against engine: "Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity"
 - [x] 7163.100195|Blood Brother Ambush — verify ruling against engine: "No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]" ([LSJ 20010806-2])
 - [x] 7164.100195|Blood Brother Ambush — verify ruling against engine: "'The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent"
 - [ ] 7165.100198|Blood Cult Awareness Network — verify ruling against engine: "Affects actions that add counters to vampires in the uncontroled region conditionally (eg {102067|Undue Influence}, {102248|Feast"

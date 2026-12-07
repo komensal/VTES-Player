@@ -7598,8 +7598,27 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
     ...(spec.ally
       ? { allyEntry: allyEntryFor(spec), permanentTags: allyTags(spec) }
       : {}),
+    ...(spec.modes.some((mo) => mo.effects.some((e) => e.kind === "cancelBlockCombat" && e.outcome === "ambush"))
+      ? { ambushesBlockedTorpor: true }
+      : {}),
 
     options(card, ctx) {
+      // A blocked leave-torpor action has no combat to cancel, but the
+      // Ambush ally still enters combat with the blocker (ruling 7162).
+      if (ctx.window === "action.blockedTorpor") {
+        const bf = ctx.state.frames.find((f) => f.kind === "torporBlockWindow");
+        if (bf?.kind !== "torporBlockWindow" || ctx.seat !== bf.seat) return [];
+        const actor = findMinion(ctx.state, bf.victim);
+        if (!actor || !meetsRequirements(actor, spec)) return [];
+        const offered: LegalOption[] = [];
+        for (const mo of spec.modes) {
+          if (!mo.effects.some((e) => e.kind === "cancelBlockCombat" && e.outcome === "ambush")) continue;
+          if (!canPlayMode(actor, mo, spec)) continue;
+          if (actor.blood < costOf(spec, ctx, actor, mo).blood) continue;
+          offered.push(makeOption(spec, card, actor, mo, {}));
+        }
+        return offered;
+      }
       // "After block resolution: unlock the vampire that blocked" (Cats'
       // Guidance, Forced Vigilance) — offered in the first window of the
       // combat that a successful block produced, to the locked blocker.
@@ -8617,8 +8636,15 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         switch (e.kind) {
           case "cancelBlockCombat": {
             const cf2 = ops.state.frames.find((f) => f.kind === "combat");
+            // A blocked leave-torpor action has no combat frame; the window
+            // frame names the blocker instead (ruling 7162).
+            const tbw = ops.state.frames.find((f) => f.kind === "torporBlockWindow");
             const blocker =
-              cf2?.kind === "combat" ? findMinion(ops.state, cf2.opposing) : null;
+              cf2?.kind === "combat"
+                ? findMinion(ops.state, cf2.opposing)
+                : tbw?.kind === "torporBlockWindow"
+                  ? findMinion(ops.state, tbw.blocker)
+                  : null;
             if (e.outcome === "keepCombat") {
               // "…takes 1 damage during strike resolution each round of the
               // resulting combat when the range is close": the combat goes

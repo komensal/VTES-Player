@@ -2072,6 +2072,10 @@ export interface CardHandler {
    *  second set of rules. A vampire with a bare sect/title line has no
    *  spec at all and gets no entry (docs/crypt-plan.md §2). */
   cryptEntry?(): { statics: PermanentStatics; tags: string[] };
+  /** "Only usable when an action is blocked. Combat does not occur…" and
+   *  usable by a torpid actor (Blood Brother Ambush, ruling 7162): offered
+   *  in the post-block window of a blocked leave-torpor action. */
+  ambushesBlockedTorpor?: boolean;
   allyEntry?(mode: DisciplineLevel | null): {
     life: number;
     strength: number;

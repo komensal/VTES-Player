@@ -72,14 +72,14 @@ Decision: —
 
 ## Decided — do next
 
-### 7162 / lockVampire re-check | Blood Brother Ambush by a torpid Brujah antitribu (split v0.13.68)
-Question: none for the owner. Ruling 7162 [RTR 20010711]: "Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity to commit diablerie." Probed in wave-173: a blocked leave-torpor (torpid V1, Brujah antitribu, pot basic, Ambush in hand) offers NO Ambush at all — engine.ts ~7236 pushes the diablerieOffer straight after the block succeeds and never opens a combat/modifier window for leaveTorpor. Needs: a window after the block of a leave-torpor action where Ambush (and Statue? no — Statue [vis] needs combat) is offered; playing it cancels the (non-existent) combat, creates the ally, queues ally-vs-blocker combat, and the diablerieOffer is NOT pushed; blood cost 2 paid by the torpid vampire (blood must be there). Assert: offered only to a Brujah antitribu, positive + negative (blocker keeps no diablerie; control without Ambush gets the offer, see tests/engine/diablerie.test.ts "offers the blocker a diablerise").
-Also still open: re-check the other lockVampire cards (cards.ts ~27544, 34536-34573, 28954) now lock and are tested.
-Tick afterwards: 3.195 (Blood Brother Ambush), 7162.
-DONE v0.13.68 (wave-173): Statue + Ambush rulings asserted — environmental/dodge-proof/combat-ends/torpor-during-first-strike (7336/7337), burn credit for both cards (7338/7164: opponent credited when the ally dies in combat, nobody for the end-of-combat burn, Taking the Skin offers), no modifier after Ambush (7163), Ambush strike 2R + 3 life, Statue ally press offered; 8102 (Predator's Transformation: action card already replaced when the as-announced modifier is offered). Ticked 3.412, 7163, 7164, 7336-7338, 8102.
-Decision: do it — no owner decision needed (big: a new post-block window for blocked leave-torpor actions, plus the lockVampire re-check)
+### lockVampire re-check | other cards that lock a target vampire (split v0.13.69)
+Question: none for the owner. Since v0.13.64 `lockVampire` delivers its target to the action frame. Re-check the other lockVampire cards (cards.ts ~27544, 34536-34573, 28954): printed text vs handler, positive + negative assertions that the target really locks. The torpid-actor Ambush window (7162) is DONE in v0.13.69.
+Decision: do it — no owner decision needed (big: several cards to re-verify)
 
 ## Resolved
+
+### 7162 | Blood Brother Ambush by a torpid Brujah antitribu (v0.13.69)
+Resolved: new window `action.blockedTorpor` (frame `torporBlockWindow`) opened after a blocked leave-torpor, before the diablerie offer; Ambush offered to the torpid actor (clan + blood checked), playing it queues the ally-vs-blocker combat and the diablerie offer never appears; Decline opens the offer as before. wave-174. Ticked 3.195, 7162.
 
 ### 3.1479 / 3.1928 | Predator's Transformation superior + Taking the Skin: Minion skin (v0.13.62)
 Resolved: burn-a-minion trigger built (creditBurn on the combat / action frame; usable rules afterBurningMinion, afterBurningPreyMinion, onlyIfNoSkin, oncePerActionByVampireAtSuperior); PT superior (combat + action halves), Skin (attach+unlock, extra bleed, +1 bleed/+1 stealth when bleeding, burn at discard phase); PT basic now "only as announced, even if not needed". docs/burn-a-minion-design.md; wave-167.

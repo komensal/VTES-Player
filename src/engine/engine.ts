@@ -93,6 +93,7 @@ import type {
   ActionFrame,
   ActionKind,
   BlockAttemptFrame,
+  TorporBlockWindowFrame,
   CardInstance,
   DelayedDrawCondition,
   HeldReplacement,
@@ -2211,6 +2212,14 @@ export class VtesEngine implements EngineOps {
       if (top.kind === "torpor" && cycleQuiescent(top.cycle)) {
         this.pop();
         this.sendPendingToTorpor();
+        continue;
+      }
+
+      // Blood Brother Ambush played in the blocked-torpor window (ruling
+      // 7162): its ally's combat is queued, and the blocker "loses the
+      // opportunity to commit diablerie" — the window just closes.
+      if (top.kind === "torporBlockWindow" && (this.action()?.queuedCombats.length ?? 0) > 0) {
+        this.pop();
         continue;
       }
 
@@ -7244,6 +7253,18 @@ export class VtesEngine implements EngineOps {
         // path below is not reached today — but p. 24 gives the
         // opportunity to a blocking VAMPIRE, and a gone one is not that.
         const blocker = findMinion(this.state, ba.blocker);
+        // Blood Brother Ambush may be played by the torpid actor first
+        // (ruling 7162): it replaces the diablerie opportunity.
+        if (blocker && this.torporBlockWindowOptions(af.actingSeat, af.acting, ba.blocker, ba.blockerSeat)) {
+          this.state.frames.push({
+            kind: "torporBlockWindow",
+            seat: af.actingSeat,
+            blocker: ba.blocker,
+            blockerSeat: ba.blockerSeat,
+            victim: af.acting,
+          });
+          return;
+        }
         if (blocker && canCommitDiablerie(this.state, blocker)) {
           this.state.frames.push({
             kind: "diablerieOffer",
@@ -15530,6 +15551,11 @@ export class VtesEngine implements EngineOps {
           ...this.handlerOptions(seat, "torpor"),
         ]);
       }
+      case "torporBlockWindow":
+        return this.dp(top.seat, "action.blockedTorpor", [
+          passOption("Decline"),
+          ...this.handlerOptions(top.seat, "action.blockedTorpor"),
+        ]);
       case "diablerieOffer": {
         const victim = getMinion(this.state, top.victim);
         const diablerist = getMinion(this.state, top.diablerist);
@@ -16437,6 +16463,19 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** Is a card playable in the blocked-torpor window (Blood Brother Ambush)?
+   *  Asked BEFORE the frame exists, so the frame is pushed on a throwaway
+   *  copy of the stack top for the enumeration. */
+  private torporBlockWindowOptions(seat: SeatId, victim: MinionId, blocker: MinionId, blockerSeat: SeatId): boolean {
+    const frame: TorporBlockWindowFrame = { kind: "torporBlockWindow", seat, blocker, blockerSeat, victim };
+    this.state.frames.push(frame);
+    try {
+      return this.handlerOptions(seat, "action.blockedTorpor").length > 0;
+    } finally {
+      this.state.frames.pop();
+    }
+  }
+
   private handlerOptions(seat: SeatId, window: WindowId): LegalOption[] {
     return this.withOrunView(seat, "", () => this.handlerOptionsInner(seat, window));
   }
@@ -16475,6 +16514,7 @@ export class VtesEngine implements EngineOps {
     for (const card of getSeat(this.state, seat).hand) {
       const handler = this.registry[card.name];
       if (!handler) continue;
+      if (window === "action.blockedTorpor" && !handler.ambushesBlockedTorpor) continue;
       if (barred.includes(card.name)) continue;
       const quiet = this.referendumFrame()?.noModifiers === true &&
         (handler.costTypes?.(null) ?? []).includes("actionModifier");
@@ -17909,6 +17949,16 @@ export class VtesEngine implements EngineOps {
         // (settle resolves the underlying af.step "blocked").
         this.pop();
         return;
+      case "torporBlockWindow": {
+        // No Ambush: on to the blocker's diablerie opportunity (p. 24).
+        const { blocker: bid, blockerSeat, victim } = top;
+        this.pop();
+        const b = findMinion(this.state, bid);
+        if (b && canCommitDiablerie(this.state, b)) {
+          this.state.frames.push({ kind: "diablerieOffer", diablerist: bid, victim, offerSeat: blockerSeat });
+        }
+        return;
+      }
       case "combat":
         this.applyCombatPass(top);
         return;
@@ -20004,6 +20054,8 @@ export class VtesEngine implements EngineOps {
         return this.combatDecision(top).seat;
       case "diablerieOffer":
         return top.offerSeat;
+      case "torporBlockWindow":
+        return top.seat;
       case "diablerieInterrupt":
       case "diablerieSuccess":
       case "minionBurn":
