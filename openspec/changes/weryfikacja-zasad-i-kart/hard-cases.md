@@ -117,11 +117,12 @@ Decision: —
 
 ## Decided — do next
 
-### 3.146 100146 Beast Meld — missing ruling tests (spec matches the text)
-Decision: do it — no owner decision needed (needs a second-block fixture, Form of Mist).
-Missing named tests: LSJ 20010813 / LSJ 20010819-2 (prevention only in the block-induced combat, not a follow-up combat e.g. Psyche!, and only if the block succeeds); LSJ 20010814-2 (prevention given again on a second block, e.g. after Form of Mist); ANK 20190425 and ANK 20181208 (superior as-announced ordering / action card replaced first) or "not applicable" comments. Existing: tests/cards/actor-riders.test.ts:42.
+(none)
 
 ## Resolved
+
+### 3.146 100146 | Beast Meld — ruling tests (v0.14.16, wave-211)
+Done: LSJ 20010813/20010819-2 (no credit in a Psyche! follow-up; none without a block), LSJ 20010814-2 (credit again after Form of Mist second block) named; ANK ids covered by wave-167. Engine was already right.
 
 ### 3.144 100144 | Bear-Baiting window — moved to the block-attempt window (v0.14.15, wave-210)
 Done: offered in the block attempt (blocker older non-anarch, block would succeed, both crypts non-empty); older branch sets `cancelCombatKeepLocked` (block succeeds, blocker locked, no combat, fresh cycle); LSJ 20040312 CoT tests, Mask barred, Crypt's Sons continues; the stealth edge case was re-filed under Waiting.

@@ -181,7 +181,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.143 100143 Bay and Howl (Master)
 - [ ] 3.144 100144 Bear-Baiting (Action Modifier)
 - [x] 3.145 100145 Bear's Skin (Combat)
-- [ ] 3.146 100146 Beast Meld (Action Modifier)
+- [x] 3.146 100146 Beast Meld (Action Modifier)
 - [ ] 3.147 100147 The Becoming (Action)
 - [ ] 3.148 100148 Becoming of Ennoia (Event)
 - [x] 3.149 100149 Behind You! (Combat)
