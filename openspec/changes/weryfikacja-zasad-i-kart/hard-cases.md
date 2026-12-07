@@ -77,11 +77,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.189 / 3.2005 / 3.232 + [abo] REFLEX cards | Frenzy cancels — remaining assertions (mostly done v0.13.79)
-Question: none for the owner. DONE v0.13.78-79 (wave-180/181): Master frenzy cancels in combat; Bliss ("if any") and the [abo] reflex cancel an ACTION frenzy outside combat (Bliss never against its own Methuselah's card, torpor ok); Tranquility never outside combat; Bollix cancels Terror Frenzy; Bollix [tha] does not nullify weapons at long range (ANK 20230823, engine fix `closeOnly`). STILL MISSING before ticking 3.189 / 3.2005 / 3.232 / 7193: (a) Bliss superior (strikeCombatEnds) and Bliss G00058 clauses (cost still paid G00155 asserted only for the card's own cost, a limited effect cancelled does not trigger its limit LSJ 20030224); (b) Tranquility rulings TOM 19960521 (optional press only the current round) and its G00058 ids named in a test; (c) Bollix TOM 19960225 (+1 damage of the [tha] strike inherits the base damage's properties) asserted on Bollix itself; Bollix [cel] maneuver/press modes. Remaining items stay un-ticked.
-Checked: compile.ts at v0.13.79.
-Decision: do it — no owner decision needed (verdicts above)
-
 ### Equip from another minion — one source, all subsets, counts as an equip action (external review 2026-12-07)
 Question: none for the owner. Rulebook p. ~1096 "Equip with an equipment card currently possessed by one of your other minions. More than one equipment card can be taken from a minion in a single action" — ONE source minion per action; engine.ts equipFromMinionOptions (~18985) mixes sources and, above 6 candidates, drops legal subsets (e.g. 3 of 7). The action is a plain cardEffect, so: Helicopter 3.909 "comes locked if it is equipped, even in a non-standard fashion [LSJ 20100119]" (locksOnEquip runs only in enterPermanent, ~14481); Unlicensed Taxicab 3.2075 extra stealth on equip-from-minion actions [LSJ 20060222]; Hag's Wrinkles 3.877 "Only usable during an equip action" not offered. Tests: two-source negative, subset of 7, Helicopter locked, Taxicab +2 stealth, Hag's Wrinkles offered.
 Checked: rulebook-fifth-edition.md ~1081-1103; engine.ts at v0.13.70. Items un-ticked.
@@ -108,6 +103,9 @@ Checked: external review 2026-12-07; partial code check at v0.13.70. Items un-ti
 Decision: do it — no owner decision needed (rules-judge settles; only an unsettled card goes to Waiting)
 
 ## Resolved
+
+### 3.189 / 3.2005 / 3.232 / 7193 | Frenzy cancels — Bliss, Tranquility, Bollix ruling assertions (v0.13.80)
+Resolved: wave-182 — G00155 cost paid (Bliss), ANK 20190104 canceled card still played, immediacy LSJ 20061207, Tranquility TOM 19960521 round-only press, Bollix [tha] TOM 19960225 one packet + Fortitude not offered, [cel] maneuver/press effects, [pre] cancel cost not paid; remaining ids recorded as not applicable in the test header. No engine change.
 
 ### 3.66 100066 | Anesthetic Touch — [obe] hand strike, combat ends after resolution (v0.13.76)
 Resolved: new strike flag `endsCombatAfterStrike` (spec/compile/state/engine); the [obe] modes are now a real hand strike (damage, preventable) and combat ends after resolution even when dodged; wave-178 asserts LSJ 20011210-1/-2/-3.
