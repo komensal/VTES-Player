@@ -193,7 +193,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.155 100155 Bestow Vigor (Action)
 - [x] 3.156 100156 Betrayer (Master)
 - [ ] 3.157 100157 Bewitching Oration (Action Modifier)
-- [ ] 3.158 100158 Beyond Reproach (Political Action)
+- [x] 3.158 100158 Beyond Reproach (Political Action)
 - [ ] 3.159 100159 Big Game (Action)
 - [x] 3.160 100160 Bima (Ally)
 - [x] 3.161 100161 Bind the Night-Walker (Reaction)

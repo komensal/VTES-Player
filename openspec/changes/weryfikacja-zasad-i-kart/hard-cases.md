@@ -95,18 +95,17 @@ Question: Printed: "Master: out-of-turn. Requires a ready imbued. Unlock an imbu
 Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, group G00131.
 Decision: —
 
-### 3.285-ish 100284 | Camarilla Exemplary — LSJ 19970707 "a vampire with no blood can still block, they burn what they can"
+### 3.285-ish + 3.84 100284 + 100084 | Camarilla Exemplary AND Archon (3.84 stays unticked for this alone) — LSJ 19970707 "a vampire with no blood can still block, they burn what they can"
 Question: Card: "any vampire attempting to block that vampire burns 1 blood." The engine's block enumeration (tollAffordable) hides `block:` for a vampire whose blood is below the toll (and blood 0 = not ready), so a blocker with 0 blood (or 1 blood facing two copies) cannot block. Ruling LSJ 19970707 says it can block and burns what it can. Is that 1997 ruling still valid under current torpor rules (0 blood = torpor), or must a short-blooded blocker be allowed to block?
-Checked: wave-201 pins one copy, LSJ 19980225 cumulative, same-vampire-twice; the no-blood clause fails against the engine. Also affects Archon (same blockToll).
+Checked: wave-203 pins every other Archon ruling (RTR 20030519 per-copy rush, LSJ 19980225, LSJ 20100909; LSJ 20080604 n/a); only the no-blood block is missing. wave-201 pins one copy, LSJ 19980225 cumulative, same-vampire-twice; the no-blood clause fails against the engine. Also affects Archon (same blockToll).
 Decision: —
 
 ## Decided — do next
 
-### 3.84 / 3.158 | Archon, Beyond Reproach — missing assertions (batch v0.14.03; Banishment 3.131 and Brujah Justicar 3.262 done in v0.14.03)
-Missing: Archon: ids RTR 20030519 (per-copy rush, on Archon not Templar), LSJ 19980225 + LSJ 19970707 (cumulative block toll; a blood-less vampire can still block, burning what it can), LSJ 20100909 (two granted actions not cross-restrictive), LSJ 20080604 (n/a unless an action requirement exists — Archon prints none; note as n/a). Beyond Reproach: "one less vote" (votes: -1) never asserted for a primogen in an actual referendum, and the +1 stealth burn by any vampire (vulnerableTo) untested.
-Decision: do it — no owner decision needed (multi-copy / referendum fixtures; big)
-
 ## Resolved
+
+### 3.158 100158 | Beyond Reproach — referendum votes and burn (v0.14.04, wave-203)
+Done: primogen vote -1 asserted in a real referendum, any-vampire +1 stealth burn asserted.
 
 ### 3.12+3.18 100012+100018 | Absolution of the Diabolist, Aching Beauty — missing assertions
 Missing: Absolution: no test pins "playable during your minion phase" (negative: not offered outside own turn). Aching Beauty: LSJ 20091125 Obedience and Horrific Countenance cases (pool still burns), group ruling ordering of all "if blocked" effects (Crypt's Sons / Change of Target) unasserted.
