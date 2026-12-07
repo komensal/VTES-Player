@@ -60,6 +60,7 @@ function intoCombat(hand: string[], setup: (s: GameState) => void = () => {}, sw
   const state = threeSeatGame();
   Object.assign(find(state, "V1"), { blood: 5, strength: 1, disciplines: { pot: "basic", ser: "basic", for: "basic" } });
   Object.assign(find(state, "M"), { blood: 5, strength: 1 });
+  Object.assign(find(state, swordOn), { clan: "Salubri" }); // "this Salubri can burn 1 blood…"
   equip(state, swordOn, "sw", "Sword of the Archangel");
   hand.forEach((n, i) => state.seats[0]!.hand.push({ id: `h${i}`, name: n }));
   setup(state);

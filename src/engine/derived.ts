@@ -1856,6 +1856,8 @@ function uncappedIntercept(
     for (const p of actor.attached) {
       const pen = p.statics.opposingInterceptPenalty;
       if (!pen) continue;
+      // "This Anarch" — a bearer of another sect has none of it.
+      if (pen.bearerSect !== undefined && (actor.kind !== "vampire" || actor.sect !== pen.bearerSect)) continue;
       if (
         blockerMatchesFilter(holder, actor, {
           ...(pen.kinds ? { kinds: pen.kinds } : {}),

@@ -302,6 +302,7 @@ describe("Sword of the Archangel (102261)", () => {
     // Bob's M carries the Sword; Alice's V1 plays Immortal Grapple.
     const { state, engine } = intoCombat((s) => {
       equip(s, "M", "sw", "Sword of the Archangel");
+      Object.assign(find(s, "M"), { clan: "Salubri" });
       Object.assign(find(s, "V1"), { disciplines: { pot: "basic" }, blood: 5 });
       s.seats[0]!.hand.push({ id: "ig", name: "Immortal Grapple" });
     });

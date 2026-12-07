@@ -75,12 +75,17 @@ Question: Card: "Lock a ready vampire." A locked vampire is still in the ready r
 Checked: compile.ts lockVampire enumerator; no ruling on record. (batch v0.13.70)
 Decision: —
 
+### 3.205 100205 | Blood of the Cobra — does a "+N damage to ranged strikes" bonus apply to the copied hand/melee portion?
+Question: Card: "(if the chosen strike is a hand strike, the hand strike's damage is not ranged and this strike is not a hand strike)". RTR 20010711: "the strike is ranged, but the hand or melee weapon portion of the strike is still only effective at close range." Should a bonus that adds damage to RANGED strikes (e.g. Noluthando's rangedDamageBonus) add to that hand / melee damage? The card's words point to no; no ruling covers it. Engine: engine.ts pushPendingDamage reads cf.strikes[side].ranged.
+Checked: rules-judge 2026-12-07 (settled: the strike is ranged for range checks; hand-strike bonuses do not apply; only the hand/melee damage part is ineffective at long range).
+Decision: —
+
 ## Decided — do next
 
-### Ask rules-judge first: bearer conditions, weapon-nullify timing, Abandoning the Flesh, Cobra copy, barred maneuvers (external review 2026-12-07)
-Question: for each, ask `rules-judge` once; if it confirms, fix + test; if not settled, move only that card to "Waiting for a decision" with its sentence. (1) Sword of the Archangel 3.2258 "this Salubri", Shilmulo Tarot 3.1767 "While this Ravnos is ready", Stolen Police Cruiser 3.1872 "This Anarch gets +1 bleed" — none checks the bearer's clan/sect after the equipment moves (Shilmulo: compile.ts ~16713 checks only isReady). (2) Blood Fury 3.201, Blood Rage 3.208, Soul Burn 3.1829: nullifyOpposingWeaponDamage fires on play; LSJ 20040928 says weapons still work after a dodge and a first-strike weapon strike is not blocked — the existing `strike.nullifyFoeWeapons` path (engine.ts ~8184) may be the right model. (3) Abandoning the Flesh 3.5 "(diablerie, if any, is canceled)": blood and equipment have already moved to the diablerist before the offer (engine.ts ~3389-3400); also delete the dead stub spec (cards.ts ~20775). (4) Blood of the Cobra 3.205 [QUI]: RTR 20010711 "the strike is ranged, but the hand or melee weapon portion … is still only effective at close range" — does a ranged-strike bonus see the copy? (5) Barred equipment removes ALL attached maneuvers, not only those "provided by the barred equipment" (RTR 20010711; engine.ts ~7388-7395). Also fix citations RTR 20010710 → 20010711 where rules:lookup gives 20010711 (wave-160, wave-140, blood-of-the-cobra-design.md, equipment-barred-disciplines-design.md).
-Checked: external review 2026-12-07; partial code check at v0.13.70. Items un-ticked.
-Decision: do it — no owner decision needed (rules-judge settles; only an unsettled card goes to Waiting)
+### Blood Fury 3.201 / Blood Rage 3.208 / Soul Burn 3.1829 / Shilmulo Tarot 3.1767 — ruling tests still missing (rest of the external review 2026-12-07)
+Question: none for the owner. Engine fixed in v0.13.87 (nullify at strike resolution; rules-judge verdict LSJ 20040928, ANK 20170519). Still missing, each as a test whose name starts with the ruling id: Blood Fury/Rage/Soul Burn — TOM 19960225 (additional damage inherits properties), LSJ 19980216 (no protection from self-inflicted weapon damage), LSJ 20040928 first-strike half (foe's FIRST-STRIKE weapon strike is unaffected unless Soul Burn also has first strike; foe's later weapon strike IS), ANK 20170519 (Ivory Bow / Rötschreck: nullified only at resolution), LSJ 20050628 (opponent cannot play prevention of that discipline, incl. for cycling); the dodge half is done (wave-188). Shilmulo Tarot — PIB 20110712-2, ANK 20221028, LSJ 20090428-1, LSJ 20090506, ANK 20180719-3, LSJ 20021128 named tests (bearer-clan gate done, wave-188).
+Checked: wave-188 asserts Abandoning the Flesh, bearer gates, timing; no engine gap known for the remaining ids.
+Decision: do it — no owner decision needed (many ruling fixtures; big, not ambiguous)
 
 ## Resolved
 

@@ -116,6 +116,7 @@ describe("Unlicensed Taxicab — the real statics", () => {
 describe("Stolen Police Cruiser — +1 bleed", () => {
   const bleedPool = (cruiser: boolean) => {
     const state = threeSeatGame();
+    find(state, "V1").sect = "anarch"; // "This Anarch gets +1 bleed"
     if (cruiser) equip(state, "V1", "spc", "Stolen Police Cruiser");
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [["Alice", "bleed:V1"]]);

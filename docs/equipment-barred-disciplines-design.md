@@ -1,6 +1,6 @@
 # Equipment barred in combat takes its disciplines too
 
-Drum of Xipe Totec [RTR 20010710]: "The minion cannot use the discipline nor
+Drum of Xipe Totec [RTR 20010711]: "The minion cannot use the discipline nor
 the maneuver provided if some effect prevents him to use the equipment (eg.
 Drawing Out the Beast)."
 

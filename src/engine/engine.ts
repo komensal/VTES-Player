@@ -2262,11 +2262,8 @@ export class VtesEngine implements EngineOps {
               if (m && !this.offerAbandoningTheFlesh(m)) this.burnMinionNow(m.id);
             }
           } else if (frame.diablerie) {
-            this.completeDiablerieAfterBurnDecision(
-              frame.diablerie.diablerist,
-              frame.diablerie.victim,
-              frame.diablerie.fromSuccessfulAction,
-            );
+            // Abandoning the Flesh declined: diablerie proceeds from step 1.
+            this.commitDiablerie(frame.diablerie.diablerist, frame.diablerie.victim, frame.diablerie.fromSuccessfulAction, true, true);
           } else {
             this.burnMinionNow(frame.minion);
           }
@@ -3427,7 +3424,13 @@ export class VtesEngine implements EngineOps {
     this.emit({ type: "VictoryPointGained", seat: seatId });
   }
 
-  commitDiablerie(diablerist: MinionId, victim: MinionId, fromSuccessfulAction = false, reformDeclined = false): void {
+  commitDiablerie(
+    diablerist: MinionId,
+    victim: MinionId,
+    fromSuccessfulAction = false,
+    reformDeclined = false,
+    abandonDeclined = false,
+  ): void {
     // Recheck at commitment: a restriction can change after announcement.
     const d = findMinion(this.state, diablerist);
     if (!d || !canCommitDiablerie(this.state, d)) return;
@@ -3436,6 +3439,11 @@ export class VtesEngine implements EngineOps {
     // A victim who saves themselves leaves the diablerist with nothing
     // [LSJ 19970224], so Reform Body is asked before step 1.
     if (!reformDeclined && this.offerReform(v, { diablerist, victim, fromSuccessfulAction })) return;
+    // Abandoning the Flesh: "(diablerie, if any, is canceled)". The steps of
+    // diablerie are one unit (p. 34) and an effect played when the vampire
+    // "would be burned" comes before ALL of it [LSJ 20020311] — so it is
+    // asked before blood or equipment moves, like Reform Body above.
+    if (!abandonDeclined && this.offerAbandoningTheFlesh(v, { diablerist, victim, fromSuccessfulAction })) return;
     // 1. All the victim's blood moves to the diablerist (excess drains).
     if (v.blood > 0) {
       this.emit({ type: "BloodGained", minion: diablerist, amount: v.blood });
@@ -3443,10 +3451,6 @@ export class VtesEngine implements EngineOps {
     // 2. The diablerist takes the victim's equipment — BEFORE the burn,
     //    or there would be nothing left to take.
     this.takeDiablerieEquipment(diablerist, v);
-    // Abandoning the Flesh replaces the burn BEFORE DiablerieCommitted and
-    // cancels the diablerie. Declining resumes the ordinary sequence without
-    // duplicating blood or equipment movement from steps 1–2 above.
-    if (this.offerAbandoningTheFlesh(v, { diablerist, victim, fromSuccessfulAction })) return;
     this.completeDiablerieAfterBurnDecision(diablerist, victim, fromSuccessfulAction);
   }
 
@@ -7497,11 +7501,14 @@ export class VtesEngine implements EngineOps {
     };
     // The maneuver sibling: "the attached minion gets 1 optional maneuver
     // each combat" (Biothaumaturgic Experiment superior).
-    const combatManeuvers = (minionId: MinionId): number => {
+    const combatManeuvers = (minionId: MinionId, equipmentOnly = false): number => {
       let n = 0;
       const bearer = getMinion(this.state, minionId);
       for (const p of bearer.attached) {
         if (cannotUseEquipmentEntry(bearer, p, this.registry[p.card.name]?.isEquipment === true)) continue;
+        // Only the barred EQUIPMENT's own maneuver is lost when equipment
+        // cannot be used [RTR 20010711] — never another card's.
+        if (equipmentOnly && this.registry[p.card.name]?.isEquipment !== true) continue;
         n += p.statics.maneuverPerCombat ?? 0;
       }
       return n;
@@ -7594,7 +7601,7 @@ export class VtesEngine implements EngineOps {
           auraBonus(this.state, getMinion(this.state, opposing), "maneuverPerCombat") +
           combatManeuvers(opposing),
       },
-      equipmentManeuvers: { acting: combatManeuvers(acting), opposing: combatManeuvers(opposing) },
+      equipmentManeuvers: { acting: combatManeuvers(acting, true), opposing: combatManeuvers(opposing, true) },
       closeManeuvers: { acting: 0, opposing: 0 },
       preventCreditsFirstRound: { acting: 0, opposing: 0 },
       unlockForBlood: { acting: 0, opposing: 0 },
@@ -8476,8 +8483,14 @@ export class VtesEngine implements EngineOps {
       // STRIKING side, and only a real weapon: a card-granted
       // fixed-damage strike is not one. The strike still happens — it
       // just inflicts nothing. docs/discipline-filtered-design.md §4
+      // The opposing strike resolves in this very step (simultaneous, p. 30)
+      // and may sit later in the loop, so its flag is read here too; one
+      // that resolves in a LATER step (first strike) is not [LSJ 20040928].
+      const foeSideNow = from === "acting" ? "opposing" : "acting";
+      const foeStrikeNow = from === "acting" ? so : sa;
       if (strike.source === "weapon" &&
-          (cf.weaponDamageNullified[from] || cf.weaponDamageNullifiedCombat?.[from])) return;
+          (cf.weaponDamageNullified[from] || cf.weaponDamageNullifiedCombat?.[from] ||
+            (foeStrikeNow?.nullifyFoeWeapons === true && !foeStrikeNow.dodge && resolves(foeSideNow)))) return;
       let amount: number;
       // A hand strike is aggravated if the strike itself is, or if "this
       // vampire's hand strikes are aggravated this round" (Claws of the
@@ -13466,7 +13479,16 @@ export class VtesEngine implements EngineOps {
     const cf = this.requireCombat();
     const other = this.sideOf(cf, play.minion) === "acting" ? "opposing" : "acting";
     const opponent = other === "acting" ? cf.acting : cf.opposing;
-    if (getMinion(this.state, opponent).kind === "vampire") cf.weaponDamageNullified[other] = true;
+    if (getMinion(this.state, opponent).kind !== "vampire") return;
+    // The nullification starts when THIS card's strike resolves, not when
+    // the card is played: a dodged / canceled strike leaves the foe's
+    // weapons alone, and a weapon strike that resolved earlier (first
+    // strike) is unaffected [LSJ 20040928, ANK 20170519]. It rides on the
+    // chosen strike and the resolution path (`nullifyFoeWeapons`) sets the
+    // round flag.
+    const mine = cf.strikes[this.sideOf(cf, play.minion)];
+    if (mine && !mine.declined) mine.nullifyFoeWeapons = true;
+    else cf.weaponDamageNullified[other] = true;
   }
 
   /** "This combat, combat cards cost the OPPOSING vampire +1 blood"

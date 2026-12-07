@@ -8,7 +8,7 @@
  *   from your hand and use that strike as if it were ranged (if the chosen
  *   strike is a hand strike, the hand strike's damage is not ranged and this
  *   strike is not a hand strike).
- *   Ruling RTR 20010710: a hand / melee weapon strike chosen this way is
+ *   Ruling RTR 20010711: a hand / melee weapon strike chosen this way is
  *   ranged, but the hand or melee weapon portion is still close-range only.
  */
 import { describe, expect, it } from "vitest";
@@ -174,7 +174,7 @@ describe("Blood of the Cobra [QUI] — play a non-ranged Quietus strike as if ra
     expect(cfOf(t).strikeAsRanged.acting).toBe(false);
   });
 
-  it("Dagon's Call through the Cobra is NOT a hand strike (RTR 20010710 / printed clause)", () => {
+  it("Dagon's Call through the Cobra is NOT a hand strike (RTR 20010711 / printed clause)", () => {
     const t = combat(["Blood of the Cobra", "Dagon's Call"], "close");
     play(t, "play:Blood of the Cobra:superior");
     play(t, "play:Dagon's Call:basic");
@@ -283,7 +283,7 @@ describe("Blood of the Cobra — rulings and riders on the copy", () => {
     card: { id: "club1", name: "Meat Cleaver" }, locked: false, usedThisPhase: false, statics: {},
     tags: ["equipment", "weapon", "melee"],
   } as never);
-  it("Scorpion's Touch's melee-weapon variant through the Cobra: weapon portion hits at close range, not at long (RTR 20010710)", () => {
+  it("Scorpion's Touch's melee-weapon variant through the Cobra: weapon portion hits at close range, not at long (RTR 20010711)", () => {
     const run = (range: "close" | "long") => {
       const t = combat(["Blood of the Cobra", "Scorpion's Touch"], range, (st) => { cleaver(find(st, "V1")); });
       play(t, "play:Blood of the Cobra:superior");

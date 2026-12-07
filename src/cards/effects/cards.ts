@@ -1419,7 +1419,7 @@ export const cardSpecs: CardSpec[] = [
       // The grapple and aim cards (Immortal Grapple, Mighty Grapple, the
       // Target cards…) carry `keywords`, which this filters on (§5;
       // weapon-riders.test.ts, library-verify-wave-135.test.ts).
-      cancelKeywordCard: { blood: 1, keywords: ["grapple", "aim"] },
+      cancelKeywordCard: { blood: 1, keywords: ["grapple", "aim"], bearerClans: ["Salubri"] },
       unlockOnKill: true,
     },
     permanent: { where: "bearer", statics: {}, tags: ["weapon", "melee"] },
@@ -14876,9 +14876,12 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["anarch"],
     permanent: {
       where: "bearer",
+      // "This Anarch gets +1 bleed" / "…get -1 intercept against this
+      // Anarch": a bearer of another sect has neither (ANK 20180719-3,
+      // LSJ 20040301: equipping is not using).
       statics: {
-        bleed: 1,
-        opposingInterceptPenalty: { amount: 1, kinds: ["ally"], younger: true },
+        conditional: [{ bleed: 1, bearerSect: "anarch" }],
+        opposingInterceptPenalty: { amount: 1, kinds: ["ally"], younger: true, bearerSect: "anarch" },
       },
       tags: ["vehicle"],
       vulnerableTo: {
@@ -17465,6 +17468,7 @@ export const cardSpecs: CardSpec[] = [
         fillOnEntry: { from: "libraryTop", count: 2, onlyWhenEquipped: true },
         redirectsDraw: true,
         requiresReadyBearer: true,
+        requiresBearerClans: ["Ravnos"],
         addTopInUnlockPhase: true,
       },
     },
@@ -20769,17 +20773,6 @@ export const cardSpecs: CardSpec[] = [
         discipline: null,
         effects: [{ kind: "modifyStealth", amount: 1 }],
       },
-    ],
-  },
-  {
-    // Abandoning the Flesh [100005] — fala 49 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 100005,
-    name: "Abandoning the Flesh",
-    cardType: "modifierOrReaction",
-    bloodCost: 0,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
     ],
   },
   {

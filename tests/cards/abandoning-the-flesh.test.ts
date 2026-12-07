@@ -52,7 +52,7 @@ describe("Abandoning the Flesh (100005)", () => {
     expect(state.eventLog.some((event) => event.type === "MinionBurned" && event.minion === vampire.id)).toBe(true);
   });
 
-  it("does not replace a blood-hunt burn [LSJ 20070417]", () => {
+  it("LSJ 20070417: does not replace a blood-hunt burn", () => {
     const { state, vampire, engine } = game();
     engine.burnMinion(vampire.id, "bloodHunt");
     expect(state.frames.some((frame) => frame.kind === "minionBurn")).toBe(false);
@@ -82,7 +82,7 @@ describe("Abandoning the Flesh (100005)", () => {
     expect(state.seats[1]!.permanents.some((entry) => entry.card.id === "atf")).toBe(true);
   });
 
-  it("locks the permanent for +1 bleed only before action resolution", () => {
+  it("ANK 20231124 / LSJ 19970718: locks the permanent for +1 bleed only before action resolution", () => {
     const { state, vampire, engine } = game();
     engine.burnMinion(vampire.id);
     settleCards(engine, state, true);
@@ -117,7 +117,27 @@ describe("Abandoning the Flesh (100005)", () => {
     expect(state.eventLog.some((event) => event.type === "MinionBurned" && event.minion === second.id)).toBe(true);
   });
 
-  it("does not trigger Soul Gem of Etrius, which only reacts to a burn [LSJ 20021010]", () => {
+  it("ANK 20231124 / LSJ 19970718 (negative): after action resolution begins the +1 bleed is not offered", () => {
+    const { state, vampire, engine } = game();
+    engine.burnMinion(vampire.id);
+    settleCards(engine, state, true);
+    state.seats[0]!.minions.push(makeMinion("V2", "Alice", { disciplines: { dem: "basic" }, blood: 2 }));
+    engine.choose("bleed:V2");
+    const ability = "ability:Abandoning the Flesh:atf:bleed";
+    let late = 0;
+    for (let i = 0; i < 40 && state.frames.some((frame) => frame.kind === "action"); i++) {
+      const af = state.frames.find((frame) => frame.kind === "action");
+      const dp = engine.decision()!;
+      if (af?.kind === "action" && af.step !== "A" && af.step !== "C") {
+        late++;
+        expect(dp.options.some((option) => option.id === ability)).toBe(false);
+      }
+      engine.choose(dp.options.find((option) => option.id === "pass")!.id);
+    }
+    expect(late).toBeGreaterThan(0);
+  });
+
+  it("LSJ 20021010: does not trigger Soul Gem of Etrius, which only reacts to a burn", () => {
     const { state, vampire, engine } = game();
     state.seats[0]!.crypt = [makeMinion("heir", "Alice", { name: "Heir", capacity: 3 })];
     vampire.attached.push({ card: { id: "gem", name: "Soul Gem of Etrius" }, locked: false, usedThisPhase: false, statics: { notTakenInDiablerie: true }, tags: [] });

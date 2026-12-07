@@ -4,7 +4,7 @@ Printed: "[qui] Strike: 1R damage. [QUI] Strike: ranged. Play a non-ranged
 strike that requires Quietus [qui] from your hand and use that strike as if
 it were ranged (if the chosen strike is a hand strike, the hand strike's
 damage is not ranged and this strike is not a hand strike)."
-Ruling RTR 20010710: a hand / melee weapon strike chosen this way is ranged,
+Ruling RTR 20010711: a hand / melee weapon strike chosen this way is ranged,
 but the hand or melee weapon portion is still only effective at close range.
 
 The old spec was a stub (a `maneuver` the card does not print + an empty

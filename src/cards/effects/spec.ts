@@ -4728,6 +4728,9 @@ export interface CardSpec {
       redirectsDraw?: boolean;
       /** "…while this Ravnos is ready" — gates `redirectsDraw` only. */
       requiresReadyBearer?: boolean;
+      /** "While this Ravnos is ready" — the redirect works only for a bearer
+       *  of these clans (equipment can be moved to another, ANK 20180719-3). */
+      requiresBearerClans?: string[];
       /** "If this location has no cards on it, burn it." */
       burnWhenEmpty?: boolean;
       /** "During your unlock phase, you can move the top card of your
@@ -6646,6 +6649,10 @@ export interface CardSpec {
       /** "…and the bearer's initial strike this round must be or have been
        *  with this weapon (not usable otherwise)" (Joumlon's Axe). */
       commitStrike?: boolean;
+      /** "…this Salubri can burn 1 blood to cancel…" (Sword of the
+       *  Archangel): the clause is the clan's, so a bearer of another clan
+       *  (equipment moved to them, ANK 20180719-3) cannot use it. */
+      bearerClans?: string[];
     };
     /** "Once each turn, if the opposing vampire is burned during this
      *  weapon's strike resolution and the bearer remains ready, the

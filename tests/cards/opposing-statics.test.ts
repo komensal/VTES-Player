@@ -83,6 +83,7 @@ function blockerGame(): GameState {
 describe("the shared 'allies and younger vampires' filter", () => {
   it("PERSISTENT (Stolen Police Cruiser): allies and younger vampires only", () => {
     const state = blockerGame();
+    find(state, "V1").sect = "anarch"; // "…against this Anarch"
     attach(state, "V1", "spc", "Stolen Police Cruiser");
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
@@ -130,8 +131,9 @@ describe("the shared 'allies and younger vampires' filter", () => {
 
   it("Stolen Police Cruiser's other two clauses", () => {
     const state = blockerGame();
+    find(state, "V1").sect = "anarch";
     const p = attach(state, "V1", "spc", "Stolen Police Cruiser");
-    expect(p.statics.bleed).toBe(1);
+    expect(p.statics.conditional).toEqual([{ bleed: 1, bearerSect: "anarch" }]);
 
     // "Vampires can burn this card as a Ⓓ action that costs 1 pool; if
     // that action is successful, this Anarch is locked and does not
@@ -156,6 +158,38 @@ describe("the shared 'allies and younger vampires' filter", () => {
     expect(find(state, "V1").locked).toBe(true);
     expect(find(state, "V1").skipNextUnlock).toBe(true);
     expect(seatOf(state, "Bob").pool).toBe(9); // the action's 1 pool
+  });
+
+  it("ANK 20180719-3 / LSJ 20040301: a non-Anarch bearer has no −1 intercept and is not locked when it burns", () => {
+    const state = blockerGame();
+    find(state, "V1").sect = "camarilla";
+    attach(state, "V1", "spc", "Stolen Police Cruiser");
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    const a = currentActionId(state);
+    expect(currentIntercept(state, a, "BA")).toBe(0);
+    expect(currentIntercept(state, a, "W")).toBe(0);
+
+    const s2 = blockerGame();
+    find(s2, "V1").sect = "camarilla";
+    attach(s2, "V1", "spc", "Stolen Police Cruiser");
+    const tf = s2.frames[0]!;
+    if (tf.kind !== "turn") throw new Error("no turn frame");
+    tf.seat = "Bob";
+    const e2 = new VtesEngine(s2, testRegistry);
+    runTrace(e2, [["Bob", "act:Stolen Police Cruiser:spc:burn:W"]]);
+    for (let i = 0; i < 24; i++) {
+      const dp = e2.decision();
+      if (!dp || !s2.frames.some((f) => f.kind === "action")) break;
+      runTrace(e2, [[dp.seat, (dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id]]);
+    }
+    // the vehicle still burns (anyone may burn it), but "this Anarch is locked…" does not happen
+    expect(find(s2, "V1").attached.some((x) => x.card.id === "spc")).toBe(false);
+    expect(find(s2, "V1").locked).toBe(false);
+    expect(find(s2, "V1").skipNextUnlock ?? false).toBe(false);
   });
 });
 

@@ -1,5 +1,5 @@
 /** Equipment verify: Drum of Xipe Totec's maneuver and the Drawing Out the
- *  Beast ruling [RTR 20010710]; Codex of the Edenic Groundskeepers' granted
+ *  Beast ruling [RTR 20010711]; Codex of the Edenic Groundskeepers' granted
  *  bleed (+3, 1 blood); Changeling Skin Mask's "Unique". */
 import { describe, expect, it } from "vitest";
 import type { CombatFrame, GameState, MinionState, PermanentInPlay } from "../../src/engine/index.ts";
@@ -52,7 +52,7 @@ describe("Drum of Xipe Totec (100591)", () => {
     expect(combat(state)!.range).toBe("long");
   });
 
-  it("NEGATIVE SPACE: a bearer barred from equipment (Drawing Out the Beast) cannot spend the maneuver [RTR 20010710]", () => {
+  it("NEGATIVE SPACE: a bearer barred from equipment (Drawing Out the Beast) cannot spend the maneuver [RTR 20010711]", () => {
     const { state, engine } = intoCombat(true);
     // Drawing Out the Beast's "cannot use equipment" restriction on the bearer's side.
     const cf = combat(state)!;
@@ -63,7 +63,7 @@ describe("Drum of Xipe Totec (100591)", () => {
   });
 });
 
-describe("Drum of Xipe Totec (100591) — the granted Celerity [RTR 20010710]", () => {
+describe("Drum of Xipe Totec (100591) — the granted Celerity [RTR 20010711]", () => {
   function run(barred: boolean): { offered: boolean; cel: string | undefined } {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { blood: 5, strength: 1, disciplines: {} });

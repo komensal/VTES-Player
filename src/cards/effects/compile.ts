@@ -12484,7 +12484,9 @@ export function vulnerableGrant(
       const penalty = v?.bearerPenalty;
       if (penalty) {
         const bearer = bearerOf(ops.state, entry.card.id);
-        if (bearer) {
+        // "this Anarch is locked" — nothing happens to a bearer of another
+        // sect who was merely handed the vehicle (LSJ 20040301).
+        if (bearer && (!spec.requiresSect || (bearer.kind === "vampire" && bearer.sect !== null && spec.requiresSect.includes(bearer.sect)))) {
           if (penalty.lock && !bearer.locked) {
             ops.emit({ type: "MinionLocked", minion: bearer.id });
           }
@@ -13419,6 +13421,7 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
         if (
           bearer &&
           pending &&
+          (!ck.bearerClans || (bearer.clan !== null && ck.bearerClans.includes(bearer.clan))) &&
           (!ck.commitStrike ||
             ((cf.strikes[side] === null || cf.strikes[side]!.weaponCard === entry.card.id) &&
               (cf.committedStrike[side] === null || cf.committedStrike[side] === entry.card.id))) &&
@@ -16822,6 +16825,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         if (!st.requiresReadyBearer) return true;
         // "While this Ravnos is ready" — the equipment's bearer.
         const m = owner.minion === null ? null : findMinion(state, owner.minion);
+        if (m !== null && st.requiresBearerClans && (m.clan === null || !st.requiresBearerClans.includes(m.clan))) return false;
         return m !== null && isReady(m);
       };
     }

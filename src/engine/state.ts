@@ -2014,7 +2014,7 @@ export interface PermanentStatics {
    *  the ACTING minion, so it holds for every action they take. The
    *  action-scoped twin is `ActionInterceptModified.filter`, and both
    *  read one helper. docs/opposing-statics-design.md §1 */
-  opposingInterceptPenalty?: { amount: number; kinds?: MinionKind[]; younger?: boolean };
+  opposingInterceptPenalty?: { amount: number; kinds?: MinionKind[]; younger?: boolean; bearerSect?: Sect };
   /** "Vampires attempting to block the attached vampire burn 1 blood"
    *  (Archon) — the persistent twin of `ActionFrame.blockCosts`, keyed on
    *  the bearer rather than on one action. docs/opposing-statics-design.md §2 */
