@@ -1126,6 +1126,15 @@ export interface PermanentStatics {
   noSuperiorCards?: boolean;
   /** "…can burn this card during their unlock phase instead of unlocking". */
   burnAtUnlockInstead?: boolean;
+  /** "Burn this card if this minion unlocks" (Anima Gathering). */
+  burnWhenBearerUnlocks?: boolean;
+  /** "During your unlock phase, you may choose not to unlock this minion as
+   *  normal" (Anima Gathering). */
+  mayStayLocked?: boolean;
+  /** The entry's `chosenMinion` gets this much intercept / bleed
+   *  (Anima Gathering), wherever the card sits. */
+  chosenIntercept?: number;
+  chosenBleed?: number;
   /** Mummify: cannot take a leave torpor action; burns on leaving torpor. */
   cannotLeaveTorpor?: boolean;
   burnOnLeaveTorpor?: boolean;

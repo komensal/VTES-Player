@@ -27223,7 +27223,12 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Anima Gathering [100068] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Anima Gathering [100068]
+    // +1 stealth action.
+    // [aus] Put this card on this acting vampire and choose another minion you control. Burn this card if
+    // this minion unlocks. During your unlock phase, you may choose not to unlock this minion as normal.
+    // The chosen minion gets +2 intercept. [AUS] As above, and the chosen minion also gets +1 bleed.
+    // LSJ 20060808-2 / LSJ 20060213: no burn when the vampire returns unlocked from the uncontrolled region.
     krcgId: 100068,
     name: "Anima Gathering",
     cardType: "action",
@@ -27234,9 +27239,28 @@ export const cardSpecs: CardSpec[] = [
         level: "basic",
         discipline: "aus",
         effects: [
-          { kind: "modifyBleed", amount: 1, limited: true },
           { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Anima Gathering"] },
+          {
+            kind: "putInPlayOnTarget",
+            target: "ownMinion",
+            onActor: true,
+            tags: ["Anima Gathering"],
+            statics: { burnWhenBearerUnlocks: true, mayStayLocked: true, chosenIntercept: 2 },
+          },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "aus",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnTarget",
+            target: "ownMinion",
+            onActor: true,
+            tags: ["Anima Gathering"],
+            statics: { burnWhenBearerUnlocks: true, mayStayLocked: true, chosenIntercept: 2, chosenBleed: 1 },
+          },
         ],
       },
     ],
@@ -27245,13 +27269,22 @@ export const cardSpecs: CardSpec[] = [
     // Anonymous Freight [100072]
     // +3 stealth equip action. Requires a vampire.
     // Equip this vampire with a non-location equipment card from your hand (requirements and cost apply as normal).
+    // G00128 / G00132: the card is named at announcement (in hand); requirements apply to the equipment only.
     krcgId: 100072,
     name: "Anonymous Freight",
     cardType: "action",
     bloodCost: 0,
+    requiresVampire: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 3 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 3 },
+          { kind: "playFromHand", types: ["equipment"], excludeTags: ["location"] },
+        ],
+      },
     ],
   },
   {

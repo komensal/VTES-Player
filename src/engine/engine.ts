@@ -4077,6 +4077,14 @@ export class VtesEngine implements EngineOps {
           if (swap) {
             this.raiseChoice({ seat: m.controller, cardName: swap.card.name, cardId: swap.card.id, key: "burnAtUnlock", params: { host: m.id } });
           }
+          // "During your unlock phase, you may choose not to unlock this
+          // minion as normal" (Anima Gathering): asked only of a locked
+          // minion that would unlock; the answer "unlock" unlocks as normal
+          // (and so burns the card — `burnWhenBearerUnlocks`).
+          const hold = suppressed || !m.locked ? undefined : m.attached.find((p) => p.statics.mayStayLocked);
+          if (hold) {
+            this.raiseChoice({ seat: m.controller, cardName: hold.card.name, cardId: hold.card.id, key: "stayLocked", params: { host: m.id } });
+          }
           for (const p of m.attached.filter((x) => x.statics.burnAtUnlockPhase)) this.burnPermanent(p.card.id);
           // Unconditional: the ruling burns them "during that unlock
           // phase", whether or not the minion was locked to begin with.
@@ -4085,7 +4093,7 @@ export class VtesEngine implements EngineOps {
           // normal" (Touch of Oblivion): only when unlocking is what
           // would otherwise happen, so no counter is wasted on a minion
           // that is unlocked already or held down by something else.
-          const paidFor = m.locked && !suppressed && this.spendUnlockSink(m);
+          const paidFor = m.locked && !suppressed && !hold && this.spendUnlockSink(m);
           // "Every Nosferatu burns 1 ADDITIONAL blood to unlock during his
           // or her controller's unlock phase" (Whispers of the Nictuku) —
           // a price on the unlock itself, charged by a card that may sit in
@@ -4096,7 +4104,7 @@ export class VtesEngine implements EngineOps {
             m.locked && !suppressed && !paidFor ? this.unlockSurchargeFor(m) : 0;
           if (m.locked && !suppressed && !paidFor && surcharge > m.blood) {
             // Cannot pay: it stays locked, and nothing is burned.
-          } else if (m.locked && !suppressed && !paidFor && !swap) {
+          } else if (m.locked && !suppressed && !paidFor && !swap && !hold) {
             if (surcharge > 0) {
               this.emit({ type: "BloodBurned", minion: m.id, amount: surcharge });
             }
@@ -11191,6 +11199,20 @@ export class VtesEngine implements EngineOps {
     this.reconcileHandSizeDown(seat, cardName, cardId, shuffleAfter);
   }
 
+  /** The unlock phase's own unlock of one minion, answered late by a choice
+   *  ("you may choose not to unlock this minion as normal"): the same sink,
+   *  surcharge and disease steps as the sweep, then the unlock. */
+  unlockAsNormal(minion: MinionId): void {
+    const m = findMinion(this.state, minion);
+    if (!m || !m.locked || isInfernal(m) || (m.counters?.["stun"] ?? 0) > 0) return;
+    if (this.spendUnlockSink(m)) return;
+    const surcharge = this.unlockSurchargeFor(m);
+    if (surcharge > m.blood) return;
+    if (surcharge > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: surcharge });
+    this.diseaseOnUnlock(m.id);
+    this.emit({ type: "MinionUnlocked", minion: m.id });
+  }
+
   /** The blood a vampire must burn to unlock, summed over every seat's
    *  cards in play — the card is not necessarily in the vampire's
    *  controller's play area. `allEntries`, because a clause like this one
@@ -14372,7 +14394,7 @@ export class VtesEngine implements EngineOps {
     // to its arrival in play" [LSJ 20061218] follows from reading the
     // table now rather than at end of turn.
     if (
-      handler.isEquipment &&
+      (handler.isEquipment || handler.isEquipAction) &&
       this.state.seats.some((s) => s.permanents.some((p) => p.statics.unlockAfterEquip))
     ) {
       const actor = findMinion(this.state, af.acting);

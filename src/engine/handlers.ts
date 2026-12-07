@@ -1207,6 +1207,9 @@ export interface EngineOps {
   /** Burn life from a retainer; at 0 life the retainer is burned (p. 22). */
   retainerDamage(minion: MinionId, amount: number): void;
   equipFromHand(seat: SeatId, cardId: CardInstanceId, bearer: MinionId): void;
+  /** Unlock one minion the way the unlock phase does (sink, surcharge,
+   *  disease) — for a choice answered after the sweep. */
+  unlockAsNormal(minion: MinionId): void;
   burnRetainerLife(cardId: CardInstanceId, amount: number): void;
   /** "Remove a vampire from the game" (Golconda: Inner Peace) — p. 16
    *  names it as a fate distinct from burning, so a card keyed on
@@ -1782,6 +1785,10 @@ export interface CardHandler {
   cardKeywords?(): string[];
   /** Equipment: played as an equip action; attaches on success. */
   isEquipment?: boolean;
+  /** An action CARD whose effect equips from hand (Anonymous Freight): "an
+   *  action of the appropriate type for the chosen card" [TOM 19960130] —
+   *  so it is an equip action for the cards that ask. */
+  isEquipAction?: boolean;
   /** Equipment: the one-per-minion keys the equip action checks ("A minion
    *  can have only one vehicle"); the move from another minion checks the
    *  same ones. docs/equip-from-minion-design.md */

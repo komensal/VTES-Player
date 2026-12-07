@@ -19,6 +19,9 @@ export interface PlayFromHandFilter {
   tags?: string[];
   /** "a NON-UNIQUE equipment" (Contraband). */
   nonUniqueOnly?: boolean;
+  /** "a NON-LOCATION equipment" (Anonymous Freight) — permanent tags the
+   *  incoming card must NOT carry. */
+  excludeTags?: string[];
   /** "…ignoring requirements (pay cost as normal)" (Biothaumaturgic
    *  Experiment) — drops the discipline and clan/sect/title gates, and
    *  nothing else. */
@@ -802,6 +805,10 @@ export type EffectPrimitive =
       target?: "ownMinion" | "anyMinion";
       /** "A vampire may have only one <this>." */
       onePerBearer?: boolean;
+      /** "Put this card on THIS ACTING VAMPIRE and choose ANOTHER minion
+       *  you control" (Anima Gathering): the card sits on the actor, and the
+       *  minion chosen at announcement is its `chosenMinion`. */
+      onActor?: boolean;
       /** "Ⓓ Put this card on a minion": the action is DIRECTED at the chosen
        *  minion (p. 25) without fighting it. */
       directed?: boolean;

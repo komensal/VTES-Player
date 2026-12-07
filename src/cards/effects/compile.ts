@@ -136,7 +136,7 @@ function rulesHold(
       case "onlyDuringEquip":
         // An equip action is the equipment card played, or the basic
         // equip-from-another-minion action (announced with its cards).
-        if (!((af.card && ctx.registry[af.card.instance.name]?.isEquipment) || (af.equipMove && af.equipMove.length > 0))) return false;
+        if (!((af.card && (ctx.registry[af.card.instance.name]?.isEquipment || ctx.registry[af.card.instance.name]?.isEquipAction)) || (af.equipMove && af.equipMove.length > 0))) return false;
         break;
       case "notDuringBleed":
         if (af.actionKind === "bleed") return false;
@@ -865,6 +865,8 @@ export function playFromHandChoices(
       // "a NON-UNIQUE equipment" (Contraband) — the printed keyword, a
       // different question from whether this seat already has a copy.
       if (filter.nonUniqueOnly && h.isUnique) continue;
+      // "a NON-LOCATION equipment" (Anonymous Freight).
+      if ((filter.excludeTags ?? []).some((t) => tags.includes(t))) continue;
       // "The weapon cannot inflict (WITH A REGULAR STRIKE) aggravated
       // damage or 4 or more damage" (Concealed Weapon, §4). A card with
       // no weapon profile may still be a printed weapon, but its damage
@@ -2404,6 +2406,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 : ctx.state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions);
             const filter = putTarget.targetFilter;
             for (const t of pool) {
+              // "…and choose ANOTHER minion you control" (Anima Gathering).
+              if (putTarget.onActor && t.id === m.id) continue;
               if (filter?.kind !== undefined && t.kind !== filter.kind) continue;
               if (filter !== undefined && filter.inTorporToo !== true && !isReady(t)) continue;
               if (filter?.youngerThanActor === true && capacityOf(t) >= capacityOf(m)) continue;
@@ -3955,6 +3959,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
       };
     };
   }
+  // "+3 stealth EQUIP action … equip this vampire with … from your hand"
+  // (Anonymous Freight): an equip action [TOM 19960130].
+  if (
+    spec.cardType === "action" &&
+    spec.modes.some((m) => m.effects.some((e) => e.kind === "playFromHand" && e.types.length === 1 && e.types[0] === "equipment"))
+  ) {
+    handler.isEquipAction = true;
+  }
   if (
     spec.modes.some((m) =>
       m.effects.some(
@@ -4021,7 +4033,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
       // "putInPlayOnSelf": attach to the acting minion.
       if (eff.kind === "putInPlayOnSelf" && actor !== undefined) r.attachedTo = actor;
       // "putInPlayOnTarget": attach to the target chosen at announcement.
-      if (eff.kind === "putInPlayOnTarget" && chosen !== undefined) r.attachedTo = chosen;
+      if (eff.kind === "putInPlayOnTarget" && eff.onActor && actor !== undefined) {
+        // On the acting vampire; the chosen minion is only NAMED by it.
+        r.attachedTo = actor;
+        if (chosen !== undefined) r.chosenMinion = chosen;
+      } else if (eff.kind === "putInPlayOnTarget" && chosen !== undefined) r.attachedTo = chosen;
       if (eff.kind === "putInPlayOnTarget" && eff.linkActor && actor !== undefined) r.linkedMinion = actor;
       // "Choose X minions and put this card in play" (Bloodlust): the
       // minions picked before announcement, as a list.
@@ -12980,6 +12996,36 @@ function addBurnAtUnlock(spec: CardSpec, handler: CardHandler): void {
   };
 }
 
+/**
+ * Anima Gathering: "Burn this card if this minion unlocks. During your
+ * unlock phase, you may choose not to unlock this minion as normal."
+ * Any unlock of the host burns the card (the `MinionUnlocked` hook); a
+ * vampire that leaves play and returns unlocked does not "unlock"
+ * [LSJ 20060808-2] [LSJ 20060213], so it emits no such event.
+ */
+function addStayLocked(spec: CardSpec, handler: CardHandler): void {
+  const priorUnlocked = handler.onBearerUnlocked?.bind(handler);
+  handler.onBearerUnlocked = (entry, owner, ops) => {
+    priorUnlocked?.(entry, owner, ops);
+    if (entry.statics.burnWhenBearerUnlocks) ops.burnPermanent(entry.card.id);
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "stayLocked") return priorChoices?.(frame, state, registry) ?? [];
+    return ["unlock", "stay"].map((d) => ({
+      id: `choice:${spec.name}:${frame.cardId}:stayLocked:${d}`,
+      kind: "answerChoice" as const,
+      label: d === "stay" ? `${spec.name}: do not unlock as normal` : `${spec.name}: unlock as normal (burns it)`,
+      params: { do: d, host: frame.params["host"]! },
+    }));
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "stayLocked") { priorApply?.(frame, choice, ops); return; }
+    if (choice.params["do"] === "unlock") ops.unlockAsNormal(choice.params["host"]!);
+  };
+}
+
 /** Roll: the card itself in place of its replacement. */
 function addSelfRedraw(spec: CardSpec, handler: CardHandler): void {
   const priorResolve = handler.resolve.bind(handler);
@@ -18798,6 +18844,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addOpponentAttachBehaviour(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "trackerMark"))) addTracker(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "attachToActorAfter"))) addBurnAtUnlock(spec, handler);
+  if (spec.modes.some((m) => m.effects.some((x) => x.kind === "putInPlayOnTarget" && x.statics?.mayStayLocked))) addStayLocked(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "strikeAttachToVictim" && x.statics?.creeping))) {
     addCreeping(spec, handler);
   }

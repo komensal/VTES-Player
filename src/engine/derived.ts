@@ -414,6 +414,8 @@ function bleedOf(
   if (turn?.kind === "turn") {
     bleed += (turn.bleedBonuses ?? []).filter(b => b.minion === acting.id).reduce((sum, b) => sum + b.amount, 0);
   }
+  // "The chosen minion also gets +1 bleed" (Anima Gathering superior).
+  bleed += chosenBonus(state, acting.id, "chosenBleed");
   // Persistent +bleed statics from attached cards (Heart of the City).
   const liveAction = actionId === null ? undefined : state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
   const noEquipment = liveAction?.kind === "action" && liveAction.noEquipmentBleed === true;
@@ -1790,6 +1792,20 @@ function mithraicTarget(state: GameState, af: { targetMinion?: MinionId | null; 
   return false;
 }
 
+/** The sum of a "chosen minion gets +N" static over every card in play that
+ *  names `minion` as its `chosenMinion`, wherever that card sits. */
+function chosenBonus(state: GameState, minion: MinionId, key: "chosenIntercept" | "chosenBleed"): number {
+  let n = 0;
+  for (const s of state.seats) {
+    for (const m of s.minions) {
+      for (const p of m.attached) {
+        if (p.chosenMinion === minion) n += p.statics[key] ?? 0;
+      }
+    }
+  }
+  return n;
+}
+
 function uncappedIntercept(
   state: GameState,
   actionId: ActionId,
@@ -1810,6 +1826,9 @@ function uncappedIntercept(
       if (p.statics.watchChosen && p.chosenMinion === watched.acting) intercept += p.statics.watchChosen.intercept;
     }
   }
+  // "The chosen minion gets +2 intercept" (Anima Gathering): the card sits
+  // on ANOTHER minion and names this one.
+  intercept += chosenBonus(state, minion, "chosenIntercept");
   for (const p of holder?.attached ?? []) {
     intercept += p.statics.intercept ?? 0;
     if (p.statics.interceptDirected &&

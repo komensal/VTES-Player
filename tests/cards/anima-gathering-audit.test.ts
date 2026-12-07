@@ -35,16 +35,17 @@ function animaGame() {
 }
 
 describe("Anima Gathering (100068)", () => {
-  it("putInPlayOnTarget: attaches to the chosen minion after a successful action", () => {
+  it("putInPlayOnTarget (onActor): the card goes on the ACTING vampire and names the chosen minion (printed text: 'put this card on this acting vampire and choose another minion')", () => {
     const { state, engine } = animaGame();
     const ids = engine.decision()!.options.map((o) => o.id);
     expect(ids).toContain("play:Anima Gathering:basic:V1:V2:ag");
 
     resolveUnblocked(engine, "play:Anima Gathering:basic:V1:V2:ag");
 
-    const v2 = find(state, "V2");
-    expect(v2.attached.some((p) => p.card.name === "Anima Gathering")).toBe(true);
-    const entry = v2.attached.find((p) => p.card.name === "Anima Gathering")!;
+    expect(find(state, "V2").attached.some((p) => p.card.name === "Anima Gathering")).toBe(false);
+    const entry = find(state, "V1").attached.find((p) => p.card.name === "Anima Gathering")!;
+    expect(entry).toBeTruthy();
+    expect(entry.chosenMinion).toBe("V2");
     expect(entry.tags).toContain("Anima Gathering");
     expect(entry.locked).toBe(false);
   });

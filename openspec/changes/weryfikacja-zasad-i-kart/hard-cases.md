@@ -102,16 +102,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.68+3.72 100068+100072 | Anima Gathering, Anonymous Freight (Antithesis 3.75 and Armor of Terra 3.88 DONE in v0.14.08) — specs are INERT (supported but most clauses missing)
-Missing (verified in cards.ts ~27225-27297, v0.14.07): 
-- Anima Gathering: [aus] must put the card on this acting vampire and choose ANOTHER minion you control (+2 intercept; [AUS] also +1 bleed); burn it if this minion unlocks; may choose not to unlock it. Spec has a wrong +1 bleed on [aus], no +2 intercept, no [AUS] mode, target anyMinion, no burn-on-unlock. Ruling LSJ 20060808-2 / LSJ 20060213: no burn if the vampire passes through the uncontrolled region (Banishment) and returns unlocked.
-- Anonymous Freight: "+3 stealth equip action. Requires a vampire. Equip this vampire with a non-location equipment from your hand (requirements and cost apply)". Spec has only the stealth. Rulings: group "Equip or employ another card from hand" (LSJ 20100130, ANK 20180925-2, LSJ 19991207, LSJ 20050913) and "Equip/Employ/Recruit action" (ANK 20180817, LSJ 20100303, LSJ 20100725, LSJ 20080803, TOM 19960130).
-- (Antithesis — done v0.14.08, wave-205)
-- (Armor of Terra — done v0.14.08, wave-205)
-Checked: card-checker + direct read of the specs; no handlers elsewhere. Every ruling needs a named test.
-Decision: do it — no owner decision needed (four cards, each needs a new mechanic/fixture; big)
-
-
 ## Resolved
 
 ### 3.158 100158 | Beyond Reproach — referendum votes and burn (v0.14.04, wave-203)
@@ -339,3 +329,6 @@ Banishment lands in last permanent controller's region (ANK 20200408-2), attache
 Decision: do it — no owner decision needed (needs multi-card fixtures: blood-hunt referendum, werewolf ally, location target)
 Missing: Abactor — tests named LSJ 20100112 (Lay Low / Trophy: Diablerie), PIB 20121028 (referendum is part of resolution, no after-resolution cards before it), RBK once-per-turn special hunt (existing test at abactor-audit:183 has no id). Abomination — tests named RTR 20180303 (burn same-turn werewolf), LSJ 20020115, RTR 19990712, LSJ 20041201-2 (crypt -> burned), PIB 20121028 (mandatory additional strike). Ahrimane Protectorate — no rulings, but missing assertions: fail an action directed at a LOCATION you control, Unique, intercept only for an Ahrimane, declining the 1-blood unlock.
 Resolved in v0.14.06: tests wave-204 + engine fix (action-created vampires are plain action cards in the ash heap / burned instead of returning to crypt).
+
+### 3.68+3.72 100068+100072 | Anima Gathering, Anonymous Freight — inert specs (v0.14.09, wave-206)
+Done: onActor putInPlayOnTarget, chosen intercept/bleed, burn-on-unlock, stay-locked choice, playFromHand equip with excludeTags, isEquipAction. docs/anima-freight-design.md.
