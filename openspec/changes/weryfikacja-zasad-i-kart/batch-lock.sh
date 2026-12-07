@@ -12,7 +12,7 @@
 # skipping run and blocked all batches from 2026-12-07 02:36 to 08:45.)
 cd "$(dirname "$0")" || exit 1
 L=.batch-lock.d
-STALE_MIN=90
+STALE_MIN=30
 
 age_min() {
   local now beat

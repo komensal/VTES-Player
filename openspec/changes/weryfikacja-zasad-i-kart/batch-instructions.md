@@ -22,7 +22,7 @@ blocked every batch for six hours).
 1. Take the lock (Bash, from the working folder):
    `bash openspec/changes/weryfikacja-zasad-i-kart/batch-lock.sh take`
    It prints `TOOK`, `TOOK (stale lock N min removed)` or `BUSY N min`.
-   It removes a lock older than 90 minutes by itself.
+   It removes a lock older than 30 minutes by itself.
 2. **BUSY** → another batch is running: **stop immediately**, change
    nothing, reply only "batch already running — skipped (N min)".
 3. **While you work, refresh the heartbeat** after each major step (facts
