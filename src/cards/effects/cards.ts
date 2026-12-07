@@ -13606,10 +13606,18 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "handStrikesAggravated" }] },
+      // RTR 19960112: may be played any time before strike resolution,
+      // even after both strikes have been chosen.
+      {
+        level: "basic",
+        discipline: "pro",
+        usable: ["anyWindowBeforeResolution"],
+        effects: [{ kind: "handStrikesAggravated" }],
+      },
       {
         level: "superior",
         discipline: "pro",
+        usable: ["anyWindowBeforeResolution"],
         effects: [{ kind: "handStrikesAggravatedCombat" }],
       },
     ],

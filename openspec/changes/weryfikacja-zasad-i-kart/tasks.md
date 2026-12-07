@@ -272,7 +272,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.234 100234 Bond (Action)
 - [ ] 3.235 100235 Bond with the Mountain (Combat)
 - [ ] 3.236 100236 Bonding (Action Modifier)
-- [ ] 3.237 100237 Bone Spur (Combat)
+- [x] 3.237 100237 Bone Spur (Combat)
 - [x] 3.238 100238 Bonecraft (Combat)
 - [ ] 3.239 100239 The Book of Going Forth by Night (Equipment)
 - [ ] 3.240 100240 Border Skirmish (Action)

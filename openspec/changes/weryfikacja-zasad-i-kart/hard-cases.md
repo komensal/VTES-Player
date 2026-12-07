@@ -122,9 +122,6 @@ Decision: —
 ## Decided — do next
 
 
-### 3.237 100237 | Bone Spur — RTR 19960112 timing: may be played after both strikes are chosen
-Decision: do it — no owner decision needed (probe in wave-212: Bone Spur is offered only at combat.beforeStrikes, not after both strikes are chosen / before strike resolution; add that window and a test that a late play makes the current hand strike aggravated, and a negative once damage is resolved).
-
 ## Resolved
 
 ### 3.241 100241 | Botched Move — rebuilt (v0.14.20, wave-215)
