@@ -102,9 +102,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.4 + 3.10 + 3.28 100004 + 100010 + 100028 | Abactor, Abomination, Ahrimane Protectorate — missing ruling tests / assertions
-Decision: do it — no owner decision needed (needs multi-card fixtures: blood-hunt referendum, werewolf ally, location target)
-Missing: Abactor — tests named LSJ 20100112 (Lay Low / Trophy: Diablerie), PIB 20121028 (referendum is part of resolution, no after-resolution cards before it), RBK once-per-turn special hunt (existing test at abactor-audit:183 has no id). Abomination — tests named RTR 20180303 (burn same-turn werewolf), LSJ 20020115, RTR 19990712, LSJ 20041201-2 (crypt -> burned), PIB 20121028 (mandatory additional strike). Ahrimane Protectorate — no rulings, but missing assertions: fail an action directed at a LOCATION you control, Unique, intercept only for an Ahrimane, declining the 1-blood unlock.
 
 ## Resolved
 
@@ -328,3 +325,8 @@ Resolved: wave-184 — burn applied at the block with Rebel's if-blocked gain, b
 
 ### 3.131 / 3.262 | Banishment, Brujah Justicar — resolved v0.14.03
 Banishment lands in last permanent controller's region (ANK 20200408-2), attached cards unlocked, no-younger-vampire gate (LSJ 20100129); Justicars now require a Camarilla target (LSJ 20041026) and any title grant without a target is unplayable. Tests: wave-202.
+
+### 3.4 + 3.10 + 3.28 100004 + 100010 + 100028 | Abactor, Abomination, Ahrimane Protectorate — missing ruling tests / assertions
+Decision: do it — no owner decision needed (needs multi-card fixtures: blood-hunt referendum, werewolf ally, location target)
+Missing: Abactor — tests named LSJ 20100112 (Lay Low / Trophy: Diablerie), PIB 20121028 (referendum is part of resolution, no after-resolution cards before it), RBK once-per-turn special hunt (existing test at abactor-audit:183 has no id). Abomination — tests named RTR 20180303 (burn same-turn werewolf), LSJ 20020115, RTR 19990712, LSJ 20041201-2 (crypt -> burned), PIB 20121028 (mandatory additional strike). Ahrimane Protectorate — no rulings, but missing assertions: fail an action directed at a LOCATION you control, Unique, intercept only for an Ahrimane, declining the 1-blood unlock.
+Resolved in v0.14.06: tests wave-204 + engine fix (action-created vampires are plain action cards in the ash heap / burned instead of returning to crypt).

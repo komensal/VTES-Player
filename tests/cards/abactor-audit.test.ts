@@ -64,7 +64,7 @@ describe("Abactor", () => {
     expect(actor.blood).toBe(5);
   });
 
-  it("finishes the referendum before offering Freak Drive", () => {
+  it("PIB 20121028: finishes the referendum before offering Freak Drive (after-resolution cards wait)", () => {
     const { state, actor, engine } = table();
     state.seats[0]!.hand.push({ id: "fd", name: "Freak Drive" });
     announce(engine);
@@ -126,7 +126,7 @@ describe("Abactor", () => {
     expect(actor.lastDiablerieTurn).toBeUndefined();
   });
 
-  it("does not call a blood hunt against a vampire with Trophy: Diablerie", () => {
+  it("LSJ 20100112: does not call a blood hunt against a vampire with Trophy: Diablerie", () => {
     const { state, actor, engine } = table();
     actor.attached.push(entry("trophy", "Trophy: Diablerie",
       testRegistry["Trophy: Diablerie"]!.trophy!.statics(undefined as never, actor)));
@@ -180,7 +180,7 @@ describe("Abactor", () => {
     expect(state.eventLog.some((event) => event.type === "MinionBurned" && event.minion === actor.id)).toBe(false);
   });
 
-  it("does not offer the special hunt again in the same turn", () => {
+  it("RBK action-card-or-card-in-play: does not offer the special hunt again in the same turn", () => {
     const { state, engine } = table();
     announce(engine);
     advanceUntil(engine, () => !action(state));

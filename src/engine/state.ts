@@ -399,6 +399,11 @@ export interface MinionState {
    *  from Childe of the Revolution). A burned token vampire goes back to
    *  crypt, not ash heap. */
   crypt?: boolean;
+  /** A LIBRARY card that became a vampire (Abomination). Not a crypt
+   *  card: burned, it is only the action card in the ash heap, never a
+   *  vampire there [LSJ 20020115]; sent to the crypt, it burns instead
+   *  [LSJ 20041201-2]. */
+  actionCard?: true;
   /** Snapshot of this vampire as it was when burned, for Childe of the
    *  Revolution (a token returning to crypt can come back later). */
   burntVampire?: MinionState;

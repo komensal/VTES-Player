@@ -1251,6 +1251,12 @@ export class VtesEngine implements EngineOps {
         if (i < 0) break;
         const [u] = seat.uncontrolled.splice(i, 1);
         seat.pool += u!.counters;
+        if (u!.card.actionCard === true) {
+          // An action-created vampire would be put into the crypt: it is
+          // burned instead (its card to the ash heap) [LSJ 20041201-2].
+          (seat.ashHeap ??= []).push({ id: u!.card.id, name: u!.card.name });
+          break;
+        }
         // The cards on it were burned by the events before this one.
         u!.card.attached = [];
         u!.card.blood = 0;
@@ -1887,7 +1893,7 @@ export class VtesEngine implements EngineOps {
           ...(ev.mustHuntThisTurn ? { mustHuntThisTurn: true } : {}),
           playedSinceUnlock: [],
           attached: [],
-          ...(ev.crypt ? { crypt: true } : {}),
+          ...(ev.crypt ? { crypt: true } : { actionCard: true as const }),
         });
         break;
       }
@@ -1910,6 +1916,11 @@ export class VtesEngine implements EngineOps {
           if (isTokenVampire) {
             const burntAsMinion: MinionState = { ...burnt, crypt: true, burntVampire: JSON.parse(JSON.stringify({ ...snapshot, attached: [] })) as MinionState };
             (getSeat(this.state, owner).crypt ??= []).push(burntAsMinion);
+          } else if (burnt.actionCard === true) {
+            // An ACTION-created vampire (Abomination): its own card rides as
+            // a self-attached entry that `PermanentBurned` files as the plain
+            // action card. It is not a vampire card in the ash heap, so no
+            // second, vampire-marked entry [LSJ 20020115].
           } else {
             // A normal vampire card goes to the ash heap with its burntVampire
             // snapshot for Summon History (p. 34).
