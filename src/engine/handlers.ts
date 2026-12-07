@@ -2029,6 +2029,10 @@ export interface CardHandler {
     keyword?: string;
     /** "…it is then removed from the game." */
     removeFromGame?: boolean;
+    /** "When that card is burned, remove it from the game instead"
+     *  (Erciyes): a card stored here that is burned — when the holder
+     *  leaves play [LSJ 20021128] — is removed from the game, not filed. */
+    removeWhenBurned?: boolean;
     /** "You can move any aim card the bearer uses to this card." */
     catchesAim?: boolean;
     /** "THIS Gangrel can play these cards": the bearer and nobody else. */

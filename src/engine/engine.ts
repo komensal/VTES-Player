@@ -1452,7 +1452,13 @@ export class VtesEngine implements EngineOps {
         // A burned vampire keeps what it takes to bring it back.
         const [taken] = i >= 0 ? pile.splice(i, 1) : [];
         const holder = this.findPermanent(ev.holder);
-        (holder.stored ??= []).push(taken?.crypt ? { ...taken } : { id: ev.cardId, name: ev.name });
+        // The card keeps the seat whose pile it came from as its OWNER, so
+        // that burning the holder files it in the right ash heap (p. 16).
+        (holder.stored ??= []).push(
+          taken?.crypt
+            ? { ...taken }
+            : { id: ev.cardId, name: ev.name, owner: taken?.owner ?? seat.id },
+        );
         holder.storedFaceUp = ev.faceUp;
         break;
       }
@@ -1556,7 +1562,14 @@ export class VtesEngine implements EngineOps {
           // holder; each card goes to ITS owner's ash heap, the holder's
           // owner being the only owner the store knows.
           for (const held of leaving.entry.stored ?? []) {
-            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, held);
+            const heldOwner = held.owner ?? leaving.entry.owner ?? leaving.owner.seat;
+            if (this.registry[leaving.entry.card.name]?.storePlay?.removeWhenBurned) {
+              // "When that card is burned, remove it from the game instead"
+              // (The Erciyes Fragments).
+              this.emit({ type: "CardRemovedFromGame", seat: heldOwner, cardId: held.id, name: held.name });
+            } else {
+              this.toAshHeap(heldOwner, held);
+            }
           }
         }
         for (const seat of this.state.seats) {
@@ -5975,6 +5988,9 @@ export class VtesEngine implements EngineOps {
 
   private afterPlayedCardFiled(cp: CardPlayFrame): void {
     if (cp.removeAfterPlay) {
+      // Only a card that was burned (filed) is removed; one that entered
+      // play is not "burned" yet.
+      if (!(getSeat(this.state, cp.seat).ashHeap ?? []).some((c) => c.id === cp.card.id)) return;
       this.emit({ type: "CardRemovedFromGame", seat: cp.seat, cardId: cp.card.id, name: cp.card.name });
       return;
     }
@@ -11399,9 +11415,10 @@ export class VtesEngine implements EngineOps {
     if (!entry || i < 0) return;
     const [card] = entry.stored!.splice(i, 1);
     if (!card) return;
+    const owner = card.owner ?? this.controllerOfEntry(holder) ?? this.state.seats[0]!.id;
     this.emit({
-      type: "CardToAshHeap",
-      seat: this.controllerOfEntry(holder) ?? this.state.seats[0]!.id,
+      type: this.registry[entry.card.name]?.storePlay?.removeWhenBurned ? "CardRemovedFromGame" : "CardToAshHeap",
+      seat: owner,
       cardId: card.id,
       name: card.name,
     });

@@ -16,12 +16,19 @@
  */
 export const SLAVE_OF: Readonly<Record<string, string>> = {
   Cedric: "Tremere",
+  Chalcedony: "Tremere",
+  Grotesque: "Tremere",
+  Porphyry: "Tremere",
+  Verbruch: "Tremere",
   "Fidus, The Shrunken Beast": "Tremere",
   "Luma, Stone Beauty": "Tremere",
   Rusticus: "Tremere",
   "Saxum, Master of Slaves": "Tremere",
   "Ublo-Satha": "Tremere",
+  Chaundice: "Tremere antitribu",
+  Fustuk: "Tremere antitribu",
   Pugfar: "Tremere antitribu",
+  "Sheela Na Gig": "Tremere antitribu",
   Tupdog: "Tremere antitribu",
 };
 

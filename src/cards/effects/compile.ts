@@ -17022,6 +17022,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         ...(st.playableFrom.bearer === true ? { bearerOnly: true } : {}),
         ...(st.playableFrom.clan !== undefined ? { clan: st.playableFrom.clan } : {}),
         ...(st.burnWhenEmpty === true ? { burnWhenEmpty: true } : {}),
+        ...(st.removeFromGameWhenBurned === true ? { removeFromGame: true, removeWhenBurned: true } : {}),
         ...(st.playableFrom.inscription === true ? { inscription: true } : {}),
       };
     }

@@ -77,11 +77,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.1020 / 3.656 | Slave table incomplete; stored cards on burn (external review 2026-12-07)
-Question: none for the owner. slaves.ts lacks 7 Gargoyles whose printed text says slave: Chalcedony, Grotesque, Porphyry, Verbruch (Tremere slave); Chaundice, Fustuk, Sheela Na Gig (Tremere antitribu slave) — derive the table from vtes-raw.json text and test it against the raw data so it cannot drift. The Erciyes Fragments: spec field `removeFromGameWhenBurned` (cards.ts ~17409) has NO reader — cards held go to the ash heap instead of being removed from the game; also engine.ts ~1559 sends every stored card to the holder's ash heap — send each to its OWNER's.
-Checked: grep on vtes-raw.json and the tree at v0.13.70. Jar item un-ticked.
-Decision: do it — no owner decision needed
-
 ### 2.1 / 2.2 / 2.3 | Target Hand/Head/Leg — ticked although the report lists unverified rulings
 Question: none for the owner. docs/verification-report.md says PIB 20121031 (extra cost after cancel) and RTR 19960221 (dodge / combat-ends scenario) are not exercised. Add the assertions, then re-tick.
 Checked: external review 2026-12-07. Items un-ticked.
@@ -93,6 +88,12 @@ Checked: external review 2026-12-07; partial code check at v0.13.70. Items un-ti
 Decision: do it — no owner decision needed (rules-judge settles; only an unsettled card goes to Waiting)
 
 ## Resolved
+
+### 3.1020 / 3.656 | Slave table incomplete; stored cards on burn (external review 2026-12-07)
+Question: none for the owner. slaves.ts lacks 7 Gargoyles whose printed text says slave: Chalcedony, Grotesque, Porphyry, Verbruch (Tremere slave); Chaundice, Fustuk, Sheela Na Gig (Tremere antitribu slave) — derive the table from vtes-raw.json text and test it against the raw data so it cannot drift. The Erciyes Fragments: spec field `removeFromGameWhenBurned` (cards.ts ~17409) has NO reader — cards held go to the ash heap instead of being removed from the game; also engine.ts ~1559 sends every stored card to the holder's ash heap — send each to its OWNER's.
+Checked: grep on vtes-raw.json and the tree at v0.13.70. Jar item un-ticked.
+Decision: do it — no owner decision needed
+Resolved in v0.13.85 (wave-186).
 
 ### 3.989 100989 | Inscription (v0.13.84)
 Resolved: wave-185 asserts every ruling; engine fix: a card put on a holder from hand now draws up to hand size at once (p. 7, ANK 20180627-1, rules-judge); "Do not replace" ignored on fill and use; hand copy stays playable; stored Rutor's Hand works (suspected bug did not reproduce — earlier trace was wrong); Hunger of Marduk spec now onlyBeforeRange.
