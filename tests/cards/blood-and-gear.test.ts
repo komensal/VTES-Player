@@ -336,17 +336,32 @@ describe("Blood Trade (100215)", () => {
   });
 
   it("bars a boon from being played at all", () => {
+    // Life Boon is out-of-turn: walk Alice's passes until CAROL is asked.
+    const offered = (withTrade: boolean) => {
+      const state = phase(game(), "Alice", "minion");
+      seatOf(state, "Bob").pool = 0;
+      seatOf(state, "Carol").hand.push({ id: "cb", name: "Life Boon" });
+      if (!withTrade) seatOf(state, "Carol").permanents = [];
+      const engine = new VtesEngine(state, testRegistry);
+      for (let i = 0; i < 30; i++) {
+        const dp = engine.decision();
+        if (!dp) return false;
+        if (dp.seat === "Carol" && dp.options.some((o) => o.id.startsWith("play:Life Boon"))) return true;
+        const next = dp.options.find((o) => o.id === "pass") ?? dp.options.find((o) => o.id === "end");
+        if (!next) return false;
+        engine.choose(next.id);
+      }
+      return false;
+    };
+    // With the event in play, the boon has no play option; without it, it has.
+    expect(offered(true)).toBe(false);
+    expect(offered(false)).toBe(true);
+  });
+
+  it("LSJ 20040531-2: does not prevent Consanguineous Boon to be played", () => {
     const state = phase(game(), "Alice", "minion");
     Object.assign(find(state, "V1"), { sect: "anarch", title: "baron" });
     seatOf(state, "Alice").hand.push({ id: "cb", name: "Consanguineous Boon" });
-    // With the event in play, the boon has no play option; without it, it has.
-    expect(
-      optionIds(new VtesEngine(state, testRegistry)).some((i) =>
-        i.startsWith("play:Consanguineous Boon"),
-      ),
-    ).toBe(false);
-
-    seatOf(state, "Carol").permanents = [];
     expect(
       optionIds(new VtesEngine(state, testRegistry)).some((i) =>
         i.startsWith("play:Consanguineous Boon"),

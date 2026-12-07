@@ -15263,7 +15263,9 @@ export const cardSpecs: CardSpec[] = [
     name: "Consanguineous Boon",
     cardType: "politicalAction",
     bloodCost: 0,
-    keywords: ["boon"],
+    // No "boon" keyword: Blood Trade bars boons by keyword, and LSJ
+    // 20040531-2 says it "does not prevent Consanguineous Boon to be
+    // played". Nothing else reads the keyword of a political action.
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [{ kind: "refClanBoon", poolPerVampire: 1 }] },
