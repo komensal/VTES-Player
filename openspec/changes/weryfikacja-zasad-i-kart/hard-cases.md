@@ -70,13 +70,21 @@ Question: Card: "This vampire can burn 1 blood and the Flaming Candle as they an
 Checked: compile.ts announceUnblockable (~21251, ~21563); tests last-equipment-modifiers + wave-141/145 (LSJ 20060209 and uniqueness done). (batch v0.13.39)
 Decision: —
 
+### 3.173 100173 | Blackmail / lockVampire — may a locked vampire be targeted?
+Question: Card: "Lock a ready vampire." A locked vampire is still in the ready region, so it seems a legal (if pointless) target; the engine's lockVampire enumerator hides already-locked minions (compile.ts ~1952). Should the basic be offered on a locked vampire (no effect)? Edged Illusion's damage half already lets a locked minion be chosen.
+Checked: compile.ts lockVampire enumerator; no ruling on record. (batch v0.13.70)
+Decision: —
+
 ## Decided — do next
 
-### lockVampire re-check | other cards that lock a target vampire (split v0.13.69)
-Question: none for the owner. Since v0.13.64 `lockVampire` delivers its target to the action frame. Re-check the other lockVampire cards (cards.ts ~27544, 34536-34573, 28954): printed text vs handler, positive + negative assertions that the target really locks. The torpid-actor Ambush window (7162) is DONE in v0.13.69.
-Decision: do it — no owner decision needed (big: several cards to re-verify)
+### 3.397-3.400 | Condemnation family (Betrayed, Doomed, Languid, Mute) — attach halves missing (split v0.13.70)
+Question: none for the owner. Specs (cards.ts ~34541-34588) stop at +1 stealth and a basic lock with no "younger vampire" filter; Languid has no lock at all and a press effect its text lacks. Build from the printed text: lock a YOUNGER vampire (youngerThanActor, kind vampire); [dai] "Requires an infernal vampire" put-in-play on a ready minion (Mute: ready vampire) — Betrayed: bleed actions cost +1 blood (allies cannot pay) + [DAI] controller burns top library card in unlock; Doomed: -1 stealth + [DAI] pool burn 1 when blocked (group G00105 ordering); Languid: -1 strength + [DAI] cannot press; Mute: -3 votes (votes, not ballots; PIB 20110802; net-negative rule G00146) + [DAI] burn 1 blood after a referendum passes; all: burn other Condemnation cards on the minion; Multi-discipline G00086 (PIB 20130704). No tests exist for any of them; also check config/supported.json (flags them true) and the comment at cards.ts:34542.
+Decision: do it — no owner decision needed (big: four cards, five new statics/triggers)
 
 ## Resolved
+
+### lockVampire re-check (v0.13.70)
+Resolved: Blackmail basic lock / torpid-not-offered, Edged Illusion basic (locked target still damaged, torpid out) and superior (engine fix: untargetable minions are skipped, RTR 20080808; Secure Haven fixture) — wave-175. Jar the Soul done v0.13.64; Condemnation family split out above.
 
 ### 7162 | Blood Brother Ambush by a torpid Brujah antitribu (v0.13.69)
 Resolved: new window `action.blockedTorpor` (frame `torporBlockWindow`) opened after a blocked leave-torpor, before the diablerie offer; Ambush offered to the torpid actor (clan + blood checked), playing it queues the ally-vs-blocker combat and the diablerie offer never appears; Decline opens the offer as before. wave-174. Ticked 3.195, 7162.

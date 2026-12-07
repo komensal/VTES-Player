@@ -3468,8 +3468,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
           }
           case "actionDamageEachReady": {
             if (af.target === null) break;
+            // "If some minions cannot be targeted because of another effect,
+            // the action will simply have no effect on those" [RTR 20080808].
+            const edActor = findMinion(ops.state, af.acting);
             for (const id of getSeat(ops.state, af.target).minions.filter(isReady).map((m) => m.id)) {
-              if (findMinion(ops.state, id)) ops.applyEnvironmentalDamage(id, e.amount, false);
+              const hit = findMinion(ops.state, id);
+              if (hit && !(edActor && untargetableBy(hit, edActor.controller, edActor))) {
+                ops.applyEnvironmentalDamage(id, e.amount, false);
+              }
             }
             break;
           }

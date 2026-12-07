@@ -4690,7 +4690,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7485.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] When the retained political action is played, requirements must be met, it provides 1 vote and can be canceled" ([MEL])
 - [ ] 7486.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] The retained political action cannot be played with {100334|Charming Lobby}. [ANK 20201029]'" ([MEL], [ANK 20201029])
 - [ ] 7487.100610|Ecstasy — verify ruling against engine: "'[SER] The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]'" ([SER], [ANK 20180206])
-- [ ] 7488.100615|Edged Illusion — verify ruling against engine: "'[CHI] If some minions cannot be targeted because of another effect, the action will simply have no effect on the things" ([CHI])
+- [x] 7488.100615|Edged Illusion — verify ruling against engine: "'[CHI] If some minions cannot be targeted because of another effect, the action will simply have no effect on the things" ([CHI])
 - [x] 7489.100615|Edged Illusion — verify ruling against engine: "'[CHI] Targets each ready minion(s) of the chosen methuselah [LSJ 20071024]'" ([CHI], [LSJ 20071024])
 - [ ] 7490.100618|Elder Intervention — verify ruling against engine: "Can be used during any bleed attempt made against you, not just ones declared against you. [RTR 19960530]" ([RTR 19960530])
 - [ ] 7491.100620|Elder Library — verify ruling against engine: "If there is another copy in play, it enters contest without modifying the hand size. [ANK 20221028]" ([ANK 20221028])
