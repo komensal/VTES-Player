@@ -129,14 +129,12 @@ Question: Card: "Master: out-of-turn. Requires a ready imbued. Unlock an imbued,
 Checked: card-checker 2026-12-07; rulings LSJ 20060410 + group G00131 (equip outside an action); no test.
 Decision: —
 
+### 3.245 + 3.275 | Brainwash, Cadet — attachment to a minion in the UNCONTROLLED region (batch v0.14.27)
+Question: Brainwash: "Put this card on an uncontrolled minion in your prey's uncontrolled region. This card remains in play. No transfers can be used to move blood to or from that card. Any minion may burn this card as a +1 stealth Ⓓ action." Cadet: "Put this card on a Sabbat vampire in your uncontrolled region who is not Black Hand. While this Sabbat vampire is controlled, he or she is Black Hand. This card remains in play, even when the vampire is in the uncontrolled region." Both are effect-less shells today: `blockTransfers` and `makeBlackHand` are no-ops in compile.ts, Brainwash's target is `anyMinion` (no uncontrolled filter), Cadet's spec has no Sabbat / not-Black-Hand / uncontrolled restriction, and getMinion/findMinion/allEntries ignore uncontrolled crypt cards (verification-report 0.13.08). Building this needs a new mechanic: a card attached by crypt POSITION to an uncontrolled vampire (target by position, LSJ 20040728; follows the vampire when it becomes controlled, LSJ 20010211; merge with advanced version, LSJ 20030422), transfers barred to/from that card, the burn-as-action grant, and Black Hand while controlled. Owner rule: design doc before kernel code. May I write `docs/uncontrolled-attachments-design.md` and build it?
+Checked: batch v0.14.27 read both specs and compile.ts:9995/10001/10067; tests/cards has no Brainwash or Cadet test; docs/transfer-currency-design.md:133 already flags Brainwash as needing this. Second return of this item from "Decided" (first queued v0.14.26).
+Decision: —
+
 ## Decided — do next
-
-### 3.245 + 3.269 + 3.41 | Brainwash target filter + burn clause; Bureaucratic Overload burn test; Alvusia ruling ids
-Decision: do it — no owner decision needed (Brainwash needs a new target filter and a burn-as-action grant; the others are test-only)
-- Brainwash (100245): spec targets `anyMinion`; text: "uncontrolled minion in your prey's uncontrolled region". Add the filter (compare Blood Bond targetFilter ~cards.ts:27818) and verify "Any minion may burn this card as a +1 stealth Ⓓ action" (no vulnerableTo in the spec). Tests for LSJ 20010211, LSJ 20040728, LSJ 20030422 (all three missing; no Brainwash test exists).
-- Bureaucratic Overload (100269): add a test for the "any vampire calls a referendum to burn it as a +1 stealth political action" clause (pattern: tests/cards/fee-stake.test.ts "the referendum that burns it").
-- Alvusia (100041): add ANK 20231124 / LSJ 19970718 named tests to alvusia.test.ts (bleed boost only during a bleed action before Action Resolution; ids currently only in abandoning-the-flesh.test.ts).
-
 
 ## Resolved
 
