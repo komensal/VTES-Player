@@ -3454,7 +3454,16 @@ export type EffectPrimitive =
          *  eligible by default. Without it a filter means READY only. */
         inTorporToo?: boolean;
       };
+      /** "…and burn N blood or life from the target minion" (Jar the Soul
+       *  superior): a vampire loses blood, an ally loses life (an empty ally
+       *  burns at the next settle, credited to the directed action); an
+       *  empty vampire just fails to burn [TOM 19951212-2]. */
+      thenBurnBloodOrLife?: number;
     }
+  /** "Ⓓ Burn N blood on a vampire, or do N unpreventable damage to any ally
+   *  or retainer" (Cryptic Mission). Target chosen at announcement; the
+   *  superior adds "the acting vampire gains N blood from the blood bank". */
+  | { kind: "actionBurnBloodOrDamage"; amount: number; actorGainsBlood?: number }
   /** Red List's Ⓓ payoff: "The chosen minion becomes Red List." The minion
    *  is chosen at announcement by the paired `blockRestriction` (who
    *  "chosen", chosenScope "readyAllyOrYounger"); this marks it on success. */

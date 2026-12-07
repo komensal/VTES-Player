@@ -28541,7 +28541,11 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "tha", effects: [{ kind: "prevent", base: 2, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
+      // +1 stealth action. [tha] Ⓓ Burn 1 blood on a vampire, or do 1
+      // unpreventable damage to any ally or retainer. [THA] As above, and the
+      // acting vampire gains 1 blood from the blood bank. [ANK 20220507]
+      { level: "basic", discipline: "tha", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBurnBloodOrDamage", amount: 1 }] },
+      { level: "superior", discipline: "tha", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBurnBloodOrDamage", amount: 1, actorGainsBlood: 1 }] },
     ],
   },
   {
@@ -30191,8 +30195,8 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
-      { level: "superior", discipline: "nec", effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire" }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire", thenBurnBloodOrLife: 1 }] },
     ],
   },
   {

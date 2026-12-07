@@ -512,7 +512,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.474 100474 The Crusader Sword (Equipment)
 - [ ] 3.475 100475 Cry Wolf (Ally)
 - [ ] 3.476 100476 Crypt's Sons (Retainer)
-- [ ] 3.477 100477 Cryptic Mission (Action)
+- [x] 3.477 100477 Cryptic Mission (Action)
 - [ ] 3.478 100478 Cryptic Rider (Action Modifier)
 - [ ] 3.479 100479 Cull the Herd (Action)
 - [x] 3.480 100480 Cultivated Blood Shortage (Master)
@@ -1056,7 +1056,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1018 101018 Jackie Therman (Retainer)
 - [x] 3.1019 101019 Jake Washington (Master)
 - [x] 3.1020 101020 Jar of Skin Eaters (Equipment)
-- [ ] 3.1021 101021 Jar the Soul (Action)
+- [x] 3.1021 101021 Jar the Soul (Action)
 - [ ] 3.1022 101022 Jericho Founding (Political Action)
 - [x] 3.1023 101023 The Jones (Combat)
 - [x] 3.1024 101024 Joseph Pander (Master)
@@ -4568,7 +4568,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7363.100475|Cry Wolf — verify ruling against engine: "If you manage to unlock it during the unlock phase, it does not need to burn. [LSJ 20031014]" ([LSJ 20031014])
 - [ ] 7364.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, the blocking minion is still locked. [LSJ 20080611] [ANK 20210131]" ([LSJ 20080611], [ANK 20210131])
 - [ ] 7365.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, reactions cards pertaining to that combat (eg. {101309|Obedience}) cannot be used afterwards."
-- [ ] 7366.100477|Cryptic Mission — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
+- [x] 7366.100477|Cryptic Mission — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
 - [ ] 7367.100478|Cryptic Rider — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
 - [ ] 7368.100478|Cryptic Rider — verify ruling against engine: "Can be used after a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
 - [x] 7369.100483|Curse of Nitocris — verify ruling against engine: "Only moves when a Methuselah gets the Edge who does not already have the Edge. [LSJ 19971006]" ([LSJ 19971006])
@@ -4995,8 +4995,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7790.101020|Jar of Skin Eaters — verify ruling against engine: "Using the Jar action does not force the minion to strike with it if he is blocked. [LSJ 19971215]" ([LSJ 19971215])
 - [ ] 7791.101020|Jar of Skin Eaters — verify ruling against engine: "'{100819|Ghoul Retainer} is not the bearer so he can use the Jar even if it has no counter on it. [ANK 20171003]'" ([ANK 20171003])
 - [ ] 7792.101020|Jar of Skin Eaters — verify ruling against engine: "'When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat"
-- [ ] 7793.101021|Jar the Soul — verify ruling against engine: "'Does not damage vampires: an empty vampire will simply attempt to burn blood and fail. [TOM 19951212-2]'" ([TOM 19951212-2])
-- [ ] 7794.101021|Jar the Soul — verify ruling against engine: ""[SER] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([SER])
+- [x] 7793.101021|Jar the Soul — verify ruling against engine: "'Does not damage vampires: an empty vampire will simply attempt to burn blood and fail. [TOM 19951212-2]'" ([TOM 19951212-2])
+- [x] 7794.101021|Jar the Soul — verify ruling against engine: ""[SER] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([SER])
 - [ ] 7795.101026|Journal of Hrorsh — verify ruling against engine: "Equipping it does not put a counter on it [LSJ 20100207-2]" ([LSJ 20100207-2])
 - [ ] 7796.101026|Journal of Hrorsh — verify ruling against engine: "If multiple copies of the card are in play, one must pay for each of them (they stack). [ANK 20200703-4]" ([ANK 20200703-4])
 - [ ] 7797.101026|Journal of Hrorsh — verify ruling against engine: "The effect must be applied during the unlock phase, but other effects can be applied before. If an effect applied before"

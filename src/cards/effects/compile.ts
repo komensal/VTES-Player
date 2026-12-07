@@ -1604,6 +1604,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionUnlockMinion" ||
       e.kind === "actionLockMinion" ||
       e.kind === "actionDamageMinion" ||
+      e.kind === "actionBurnBloodOrDamage" ||
       e.kind === "actionMarkRedList" ||
       e.kind === "takeControlOfMinion" ||
       e.kind === "attachToOpponent" ||
@@ -1961,6 +1962,22 @@ function enumerateActionTargets(
             filter.notTitles.includes(m.title)) continue;
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "actionBurnBloodOrDamage") {
+    // "Burn blood on a VAMPIRE, or damage any ALLY or RETAINER" (Cryptic
+    // Mission) — torpid vampires too; retainers are the attached cards with
+    // a life total, never a bearer's own self-entry.
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (!untargetableBy(m, seatId, actor)) targets.push(m.id);
+        for (const p of m.attached) {
+          if (p.card.id === m.id || p.life === undefined) continue;
+          targets.push(p.card.id);
+        }
       }
     }
     return targets;
@@ -2614,6 +2631,27 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = play.params["target"] ?? "";
           params.noCombat = true;
         }
+        if (e.kind === "lockVampire") {
+          // "Ⓓ Lock a ready minion": the pick must REACH the frame (wave 87's
+          // lesson) — offered-but-undelivered meant nothing was ever locked.
+          // Named for directedness (p. 25), never to fight.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no minion to lock`);
+          params.targetMinion = target;
+          params.noCombat = true;
+        }
+        if (e.kind === "actionBurnBloodOrDamage") {
+          // Named for directedness (p. 25), never to fight. A retainer is
+          // directed at its BEARER's controller; the retainer itself rides in
+          // the card's own target param.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no target`);
+          const bearer = ops.state.seats
+            .flatMap((s) => s.minions)
+            .find((x) => x.id === target || x.attached.some((p) => p.card.id === target && p.card.id !== x.id));
+          params.targetMinion = bearer?.id ?? target;
+          params.noCombat = true;
+        }
         if (e.kind === "actionMarkRedList") {
           // Named for directedness and the block restriction, not a combat.
           params.targetMinion = play.params["target"] ?? "";
@@ -3235,6 +3273,41 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const who = af.targetMinion;
           const m2 = who ? findMinion(ops.state, who) : null;
           if (m2 && !m2.locked) ops.emit({ type: "MinionLocked", minion: m2.id });
+          // "…and burn N blood or life from the target minion" — an empty
+          // vampire simply fails to burn [TOM 19951212-2]; an emptied ally
+          // burns at the next settle, credited to this directed action.
+          if (m2 && e.thenBurnBloodOrLife !== undefined) {
+            const n = Math.min(m2.blood, e.thenBurnBloodOrLife);
+            if (n > 0) ops.emit({ type: "BloodBurned", minion: m2.id, amount: n });
+            // Burned HERE, inside the directed action, so it is credited to it
+            // (the next settle would be after the action frame is gone).
+            if (m2.kind === "ally" && m2.blood <= 0) ops.burnMinion(m2.id);
+          }
+          break;
+        }
+        case "actionBurnBloodOrDamage": {
+          const target = af.card?.params["target"] ?? af.targetMinion;
+          if (!target) break;
+          const m2 = findMinion(ops.state, target);
+          if (m2 && m2.kind === "vampire") {
+            // Burning blood is not damage: nothing to prevent or reduce.
+            const n = Math.min(m2.blood, e.amount);
+            if (n > 0) ops.emit({ type: "BloodBurned", minion: m2.id, amount: n });
+          } else if (m2) {
+            ops.applyEnvironmentalDamage(m2.id, e.amount, false);
+          } else {
+            // A retainer: it may have left play since announcement.
+            const held = ops.state.seats
+              .flatMap((s) => s.minions.flatMap((x) => x.attached))
+              .find((p) => p.card.id === target && p.life !== undefined);
+            if (held) ops.burnRetainerLife(target, Math.min(held.life ?? 0, e.amount));
+          }
+          if (e.actorGainsBlood) {
+            const actor = findMinion(ops.state, af.acting);
+            if (actor && actor.kind === "vampire") {
+              ops.emit({ type: "BloodGained", minion: actor.id, amount: e.actorGainsBlood });
+            }
+          }
           break;
         }
           case "actionDamageMinion": {

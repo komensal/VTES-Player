@@ -81,7 +81,8 @@ Question: Horseshoes is DONE (wave-168: burning an ally counts as a directed act
 (5) Conscripted Statue (100412) and Blood Brother Ambush (100195): Statue spec is press-only (missing [vis] 1 damage per close round, [VIS] cancel + 2/2 ally, burn after/if canceled); 7164/7338 "playing vampire not considered having burned a minion" needs a burn-record probe. Check also the capacity-3 clause of the Ambush ally and the canceled-combat burn.
 (6) 8102 [ANK 20181208] "Replace the action card (if any) before playing it" not exercised.
 Checked: card-checker report v0.13.63; wave-167/168; creditBurn in engine.ts.
-Decision: do it — no owner decision needed (big: four-plus stub rebuilds; take one or two cards per batch, Jar the Soul + Cryptic Mission first)
+DONE v0.13.64 (wave-169): (2) Jar the Soul and (4) Cryptic Mission rebuilt (new actionBurnBloodOrDamage; lockVampire.thenBurnBloodOrLife; engine fix: lockVampire's chosen target never reached the action frame, so every lockVampire card locked nothing). STILL OPEN: (1) Brick Laying, (3) Consignment to Duat, (5), (6) — also re-check that the other lockVampire cards (cards.ts ~27544, 34536-34573, 28954) now lock and are tested.
+Decision: do it — no owner decision needed (big: remaining stub rebuilds; take one or two cards per batch, Brick Laying + Consignment to Duat next)
 
 ## Resolved
 
