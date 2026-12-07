@@ -121,7 +121,7 @@ function playBoth(t: T, answer: "acting" | "opposing" | null, lockAfterPlays: st
 }
 
 describe("Blissful Agony [VAL] — both vampires play it", () => {
-  it("the acting Methuselah is asked which resolves; 'acting' queues the acting side's combat", () => {
+  it("PIB 20120225 / LSJ 20011215: the acting Methuselah is asked which resolves; 'acting' queues the acting side's combat", () => {
     const t = both();
     const r = playBoth(t, "acting");
     expect(r.asked).toBe(true);
@@ -160,7 +160,7 @@ describe("Blissful Agony [VAL] — one side only: no choice", () => {
     take(t, (o) => o === "block:W");
     const r = playBoth(t, null);
     expect(r.asked).toBe(false);
-    expect(r.queued).toEqual({ acting: "W", opposing: "N" });
+    expect(r.queued).toMatchObject({ acting: "W", opposing: "N" });
   });
   it("Alice's chosen minion is in torpor at resolution: only Bob's follow-up is valid, no question, Bob's combat is queued", () => {
     const t = both();

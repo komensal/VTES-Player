@@ -5672,7 +5672,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             if (restart && restart.kind === "startNewRound") {
               // Replacement effects that continue this combat cannot be
               // played once a new combat is queued [ANK 20191219].
-              if (cf.queuedFollowupCombat) continue;
+              if (cf.queuedFollowupCombat?.via === "psyche") continue; // Psyche! only: Blissful Agony is interrupted by a continuation [ANK 20191219 #98308, #98317]
               if (m.blood < (restart.bloodCost ?? 0)) continue;
               options.push(makeOption(spec, card, m, mode, {}));
               break;

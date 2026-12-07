@@ -186,7 +186,7 @@ describe("Blissful Agony", () => {
     expect(o).toBeDefined();
     expect(ids(t).filter((x) => x.startsWith('play:Blissful Agony:superior:')).some((x) => x.includes(':M:') || x.includes(':W:'))).toBe(false);
   });
-  it('[VAL] is not offered against an ally [PIB 20111105]', () => {
+  it('PIB 20111105: [VAL] is not offered against an ally', () => {
     const t = board(['Blissful Agony'], [], { disciplines: { val: 'superior' } }, {});
     t.state.seats[1]!.library.push({ id: 'wg', name: 'War Ghoul' });
     t.engine.putAllyFromZone({ seat: 'Bob', cardId: 'wg', zone: 'library' });
@@ -197,7 +197,7 @@ describe("Blissful Agony", () => {
     take(t, (o) => o === 'block:wg');
     expect(everOffered(t, (o) => o.startsWith('play:Blissful Agony:superior'))).toBe(false);
   });
-  it('[VAL] with a dodge makes no new combat [LSJ 20051020]', () => {
+  it('LSJ 20051020: [VAL] with a dodge makes no new combat', () => {
     const t = board(['Blissful Agony'], ['Dodge'], { disciplines: { val: 'superior' } }, {});
     take(t, (o) => o === 'bleed:V1');
     take(t, (o) => o === 'block:W');

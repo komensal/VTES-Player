@@ -8165,7 +8165,7 @@ export class VtesEngine implements EngineOps {
         });
       } else if (actingFu ?? opposingFu) {
         const only = (actingFu ?? opposingFu)!;
-        cf.queuedFollowupCombat = { acting: only.foe, opposing: only.chosen };
+        cf.queuedFollowupCombat = { acting: only.foe, opposing: only.chosen, via: "endsThenEnters" };
       }
       cf.combatEndsFollowups = [];
       cf.endedPrematurely = true;
@@ -9681,6 +9681,9 @@ export class VtesEngine implements EngineOps {
     if (cf.endedPrematurely) {
       cf.endedPrematurely = false;
       cf.afterCombatEnds = cf.afterCombatEnds.filter((r) => !r.lostIfFollowupCombat);
+      // Blissful Agony's queued combat is lost when the combat continues
+      // [RTR 20020501, ANK 20191219 #98308].
+      if (cf.queuedFollowupCombat?.via === "endsThenEnters") delete cf.queuedFollowupCombat;
     }
     cf.willContinue = true;
   }
@@ -11807,7 +11810,7 @@ export class VtesEngine implements EngineOps {
   /** Psyche!: start a new combat after the current combat's aftermath. */
   queueCombatAfterCurrent(): void {
     const cf = this.requireCombat();
-    cf.queuedFollowupCombat = { acting: cf.acting, opposing: cf.opposing };
+    cf.queuedFollowupCombat = { acting: cf.acting, opposing: cf.opposing, via: "psyche" };
   }
 
   /** Obedience (LSJ 19991025): before a queued combat begins, offer the
@@ -20470,7 +20473,7 @@ export class VtesEngine implements EngineOps {
       const foe = frame.params[`${side}Foe`];
       const cf = this.combatFrame();
       if (cf && chosen && foe && !cf.queuedFollowupCombat && !this.followupCombatPending()) {
-        cf.queuedFollowupCombat = { acting: foe, opposing: chosen };
+        cf.queuedFollowupCombat = { acting: foe, opposing: chosen, via: "endsThenEnters" };
       }
       return;
     }

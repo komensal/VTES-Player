@@ -4586,7 +4586,7 @@ export interface AmmoLoad {
 export interface CombatFrame {
   kind: "combat";
   /** Psyche!: the next combat starts after this combat's aftermath. */
-  queuedFollowupCombat?: { acting: MinionId; opposing: MinionId };
+  queuedFollowupCombat?: { acting: MinionId; opposing: MinionId; via?: "psyche" | "endsThenEnters" };
   acting: MinionId;
   actingSeat: SeatId;
   opposing: MinionId;

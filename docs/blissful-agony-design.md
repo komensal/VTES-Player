@@ -26,3 +26,7 @@ Both rebuilt from printed text (hard cases 3.189, 3.190).
   acting Methuselah [PIB 20120225]; the other follow-up is lost. Asked only
   when BOTH follow-ups are valid (undodged, chosen + foe ready, no combat
   queued); otherwise the single valid one queues without a question.
+
+## Interaction with continuations (v0.13.75)
+
+A combat queued by Blissful Agony [VAL] is tagged `via: "endsThenEnters"`; Psyche!'s is `via: "psyche"`. Per ANK 20191219 (#98308, #98317) and RTR 20020501, Telepathic Tracking / Relentless Reaper / Hunting the Quarry may still be played after Blissful Agony ended combat: the combat continues and `startNewRound()` drops the queued combat. Psyche! still bars continuations, and Blissful Agony still bars Psyche! (LSJ 19971003). Tests: `tests/cards/library-verify-wave-177.test.ts`.

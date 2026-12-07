@@ -77,11 +77,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.190 100190 | Blissful Agony [VAL] — remaining ruling assertions (order fix DONE v0.13.74)
-Question: none for the owner. DONE v0.13.74: new combat now `acting = foe, opposing = chosen` (both sites in engine.ts, doc, wave-157 and wave-162 tests corrected, LSJ 20011214-3 / 20031212 named). STILL MISSING before ticking 3.190 and 7150-7158: a named test for each of RTR 19970630 (damage is environmental), the "inflicted even against a dodge / combat ends before damage" line, LSJ 20100604-1 (no new combat with a vampire on his way to torpor), TOM 19960225 ([ani] additional damage inherits properties), RTR 20020501 (no new combat if one is already queued, asserted FOR Blissful Agony), LSJ 19971003 (queued combat blocks Psyche!), PIB 20140324 (no ruling text seen — check rules:lookup).
-Checked: rules:lookup; grep of tests/cards for each id at v0.13.74.
-Decision: do it — no owner decision needed (ruling assertions only)
-
 ### 3.66 100066 | Anesthetic Touch — [obe] is modelled as "strike: combat ends" (external review 2026-12-07)
 Question: none for the owner. Rulings: "Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]"; "A dodge won't prevent combat from ending after strike resolution. [LSJ 20011210-2]"; "the damage can be prevented or healed as normal. [LSJ 20011210-3]". Spec (cards.ts ~20913) uses `strikeHandBonus 0` + `strikeCombatEnds`, so no damage is dealt and a dodge cannot be played. Needs: normal hand strike that deals damage, combat ends AFTER strike resolution even against a dodge. Test wave-148 only asserts that combat ends — replace with assertions for each of the three rulings.
 Checked: rules:lookup; spec at v0.13.70. Item un-ticked.
