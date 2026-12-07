@@ -773,6 +773,15 @@ export class VtesEngine implements EngineOps {
     }
     if (!(ev.type === "MinionSectChanged" && ev.override !== undefined)) this.syncSectOverrides();
     if (ev.type === "PermanentEnteredPlay" || ev.type === "EquipmentMoved") this.enforceRingWards();
+    // Blood Weakens: "…or until a Methuselah's hand is empty" releases the held draws.
+    if (ev.type === "CardLeftZone" && ev.zone === "hand" && getSeat(this.state, ev.seat).hand.length === 0) {
+      for (const f of this.state.frames) {
+        if (f.kind !== "action" || !f.drawAfterWeakened?.length) continue;
+        const held = f.drawAfterWeakened;
+        f.drawAfterWeakened = [];
+        for (const seatId of held) this.drawToReplace(seatId);
+      }
+    }
     // A withdrawal in progress is broken by losing blood or pool, or by a
     // minion entering combat (p. 38). Checked at the one point every event
     // passes through, so no future emit site can forget it.
@@ -15380,6 +15389,8 @@ export class VtesEngine implements EngineOps {
     }
     // "Do not replace until after this action" comes due now.
     for (const seatId of af.drawAfter) this.drawToReplace(seatId);
+    for (const seatId of af.drawAfterWeakened ?? []) this.drawToReplace(seatId);
+    af.drawAfterWeakened = [];
     // "Only usable AFTER ACTION RESOLUTION" (Freak Drive and its family):
     // an impulse before the frame leaves the stack, so a card can still
     // read what the action was and how it went. Opened only when some seat
@@ -18531,11 +18542,16 @@ export class VtesEngine implements EngineOps {
     // considered Independent" - a temporary override that never outranks a
     // more recent one, and gives the underlying sect back when it leaves.
     const noSabbat = this.state.seats.some((x) => x.permanents.some((p) => p.statics.noSabbat));
+    const noCamarilla = this.state.seats.some((x) => x.permanents.some((p) => p.statics.noCamarilla));
     for (const seat of this.state.seats) {
       for (const m of [...seat.minions]) {
         let want: Sect | undefined;
         for (const p of m.attached) if (p.statics.sectOverride !== undefined) want = p.statics.sectOverride;
         if (want === undefined && noSabbat && m.kind === "vampire" && (m.underlyingSect ?? m.sect) === "sabbat") {
+          want = "independent";
+        }
+        // Fall of the Camarilla: the same override for Camarilla vampires.
+        if (want === undefined && noCamarilla && m.kind === "vampire" && (m.underlyingSect ?? m.sect) === "camarilla") {
           want = "independent";
         }
         if (want !== undefined) {
@@ -19741,12 +19757,14 @@ export class VtesEngine implements EngineOps {
     /** The opposing controller may answer with a card that reveals the
      *  library top before this replacement (Botched Move). */
     holdForReveal?: boolean;
+    /** Blood Weakens already queued this draw on the action. */
+    heldByWeakness?: boolean;
   }): HeldReplacement | undefined {
     const seat = getSeat(this.state, args.seat);
     const handler = args.handler;
     const afForDraw = this.action();
     const cfForDraw = this.combatFrame();
-    if (!args.fromHand) {
+    if (!args.fromHand || args.heldByWeakness) {
       // nothing to replace
     } else if (args.holdForReveal && !handler.delayedReplace && !handler.delayedReplaceUntil && !args.delayedByAction) {
       // Botched Move reveals "before drawing to replace" — wait for the
@@ -20184,8 +20202,18 @@ export class VtesEngine implements EngineOps {
     // "Those cards are not replaced until the end of the action" (Consign
     // to Oblivion superior) — the same deferral as the static handler
     // flag, decided at play time from the action rather than the card.
+    // Blood Weakens: a Discipline card a minion plays during an action is not
+    // replaced until the action ends or some hand is empty; a diablerist
+    // ignores it until a Gehenna event is played [ANK 20201015].
+    const weakened =
+      !!afForDraw && !!option.minion &&
+      this.state.seats.some((s) => s.permanents.some((p) => p.statics.bloodWeakens)) &&
+      (handler.requiresDisciplines?.(option.mode, option.params["variant"]) ?? []).length > 0 &&
+      findMinion(this.state, option.minion)?.ignoresGehennaTax !== true &&
+      !this.state.seats.some((s) => s.hand.length === 0);
+    if (weakened) (afForDraw!.drawAfterWeakened ??= []).push(seat.id);
     const delayedByAction =
-      !!afForDraw &&
+      !!afForDraw && !weakened &&
       (handler.costTypes?.(option.mode, option.params["variant"]) ?? []).some((t) =>
         afForDraw.delayReplaceTypes.includes(t),
       );
@@ -20215,6 +20243,7 @@ export class VtesEngine implements EngineOps {
       holdForReveal,
       fromHand: store === null,
       delayedByAction,
+      heldByWeakness: weakened,
       ownAction: asAction,
     });
     // The as-played window: only cancel-as-played and wake effects may be

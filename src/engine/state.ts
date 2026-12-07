@@ -1106,6 +1106,10 @@ export interface PermanentStatics {
   allyInterceptVsVampires?: number;
   /** Fall of the Sabbat: "There is no Sabbat" - Sabbat vampires are Independent. */
   noSabbat?: boolean;
+  /** Fall of the Camarilla: "There is no Camarilla" - Camarilla vampires are Independent. */
+  noCamarilla?: boolean;
+  /** Blood Weakens: Discipline cards minions play in an action are not replaced until it ends. */
+  bloodWeakens?: boolean;
   /** The Fourth Cycle: "Gehenna events cannot be played". */
   noGehennaPlay?: boolean;
   /** Veil of Darkness. */
@@ -3833,6 +3837,8 @@ export interface ActionFrame {
    *  `delayedReplace: "afterAction"`, matched against the same card
    *  types a `PlayCostMod` names. */
   delayReplaceTypes: PlayCostCardType[];
+  /** Blood Weakens: seats whose replacement for a Discipline card is held to the end of this action. */
+  drawAfterWeakened?: SeatId[];
   /** "The chosen minion cannot play reaction cards this action"
    *  (Unleashing the Bestial Soul). Read where `canReact` gates reaction
    *  enumeration; it does NOT stop them blocking — the card says

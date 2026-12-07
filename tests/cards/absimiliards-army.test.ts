@@ -83,7 +83,7 @@ describe("Absimiliard's Army (100011)", () => {
     expect(state.seats[1]!.minions.some((minion) => minion.id === "bob-ghoul" && minion.name === "Ghoul")).toBe(true);
   });
 
-  it("removes a burned ghoul from the game but still triggers the burn and Tension", () => {
+  it("LSJ 20090920: removes a burned ghoul from the game but still triggers the burn and Tension", () => {
     const { state, engine } = game();
     playArmy(engine, state);
     unlock(state, "Alice", 1);
@@ -128,5 +128,32 @@ describe("Absimiliard's Army (100011)", () => {
     expect(state.seats[1]!.ousted).toBe(true);
     expect(state.seats[0]!.permanents.some((entry) => entry.card.id === "army")).toBe(false);
     expect(state.drawWhenCondition ?? []).toEqual([]);
+  });
+});
+
+describe("Absimiliard's Army — named rulings", () => {
+  function ghoulOnBoard() {
+    const { state, engine } = game();
+    playArmy(engine, state);
+    unlock(state, "Alice", 1);
+    engine.choose("ability:Absimiliard's Army:army:ghoul:Alice");
+    return { state, engine, ghoul: state.seats[0]!.minions.find((m) => m.id === "library-ghoul")! };
+  }
+  it("LSJ 20040531: putting the top card in play as a ghoul is not playing the card", () => {
+    const { state } = ghoulOnBoard();
+    expect(state.eventLog.some((e) => e.type === "CardPlayed" && e.cardId === "library-ghoul")).toBe(false);
+    expect(state.seats[0]!.library.some((c) => c.id === "library-ghoul")).toBe(false);
+  });
+  it("LSJ 20040623 / LSJ 20071003: the ghoul's name is the nameless one, not the card's, and it does not contest", () => {
+    const { state, ghoul } = ghoulOnBoard();
+    expect(ghoul.name).toBe("Ghoul");
+    expect(ghoul.name).not.toBe("Conditioning");
+    expect(state.eventLog.some((e) => e.type === "ContestBegan")).toBe(false);
+  });
+  it("ANK 20200203-2 / LSJ 20060515: ghouls are monsters, not mortal", () => {
+    const { ghoul } = ghoulOnBoard();
+    const tags = ghoul.attached[0]!.tags;
+    expect(tags).toContain("ghoul");
+    expect(tags).not.toContain("mortal");
   });
 });

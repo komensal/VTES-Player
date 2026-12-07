@@ -126,11 +126,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.11 + 3.163 + 3.217 + 3.695 | Absimiliard's Army, Bitter and Sweet Story, Blood Weakens, Fall of the Camarilla (batch v0.14.24)
-Question: (a) Absimiliard's Army 100011: engine whole, but no test names LSJ 20040531 (top card put in play is not "playing"), LSJ 20040623/20071003 (name ignored, does not contest), LSJ 20090920, PIB 20121031 (Gehenna check at play only), ANK 20200203-2 / LSJ 20060515 (ghouls are monsters, not mortal) — write those tests. (b) Bitter and Sweet Story 100163: ANK 20230527-2 "When the controller is ousted, their predator does not draw cards" — no ousted-controller path/test exists; check and pin. (c) Blood Weakens 100217: handler EMPTY — "Do not replace until a vampire commits diablerie. During an action, cards minions play requiring 1+ Disciplines are not replaced until the end of that action or until a Methuselah's hand is empty. Vampires who commit diablerie ignore this effect until a Gehenna event is played." ANK 20201015, LSJ 20080805. (d) Fall of the Camarilla 100695: handler has no clause — "Requires 3 or more other Gehenna events in play. Do not replace as long as this card is in play. There is no Camarilla. Instead, Camarilla vampires are considered Independent." LSJ 20040519, 20080510, 20100811, ANK 20190619, LSJ 20060904 (Camarilla titles lost), LSJ 20050124/ANK 20230503, PIB 20121031. Needs a sect-override static (cf. noSabbat, engine.ts ~18530).
-Checked: card-checker 2026-12-07; wave-218 (Becoming, Conquest) and Blood Trade are done.
-Decision: do it — no owner decision needed (empty handlers / missing mechanic, big)
-
 
 ## Resolved
 

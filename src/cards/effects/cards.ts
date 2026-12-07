@@ -37889,6 +37889,8 @@ export const cardSpecs: CardSpec[] = [
     name: "Blood Weakens",
     cardType: "event",
     bloodCost: 0,
+    delayedReplaceUntil: "diablerie",
+    permanent: { where: "seat", statics: { bloodWeakens: true }, tags: ["event", "gehenna"] },
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [] }
@@ -37956,7 +37958,9 @@ export const cardSpecs: CardSpec[] = [
     name: "Fall of the Camarilla",
     cardType: "event",
     bloodCost: 0,
-    permanent: { where: "seat", statics: {}, tags: ["event", "gehenna"] },
+    delayedReplace: "whileInPlay",
+    requiresOtherGehennaEvents: 3,
+    permanent: { where: "seat", statics: { noCamarilla: true }, tags: ["event", "gehenna"] },
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [] }
