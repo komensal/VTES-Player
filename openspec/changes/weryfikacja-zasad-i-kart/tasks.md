@@ -972,7 +972,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.934 100934 Horrid Form (Combat)
 - [x] 3.935 100935 Horrid Reality (Combat)
 - [ ] 3.936 100936 Horrific Countenance (Action Modifier)
-- [ ] 3.937 100937 Horseshoes (Action)
+- [x] 3.937 100937 Horseshoes (Action)
 - [ ] 3.938 100938 Hospital Food (Master)
 - [ ] 3.939 100939 Hostile Takeover (Master)
 - [x] 3.940 100940 Houngan (Master)
@@ -4923,7 +4923,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7718.100935|Horrid Reality — verify ruling against engine: "If no weapon can be found, the cost is still paid. [TOM 19951212-1]" ([TOM 19951212-1])
 - [ ] 7719.100935|Horrid Reality — verify ruling against engine: "If the weapon retrieved has requirements that the vampire does not meet, then it is burned. [RTR 20010711]" ([RTR 20010711])
 - [ ] 7720.100935|Horrid Reality — verify ruling against engine: "The weapon is burned or returned to the library if it is still in play, even if it is not on the minion anymore (eg. {101655|Rowan"
-- [ ] 7721.100937|Horseshoes — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
+- [x] 7721.100937|Horseshoes — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
 - [ ] 7722.100938|Hospital Food — verify ruling against engine: "The action is successful even if no blood is gained. [LSJ 20050720-2]" ([LSJ 20050720-2])
 - [ ] 7723.100939|Hostile Takeover — verify ruling against engine: "The bidding is conducted in an open format, similar to a referendum. The player who played the card conducts the auction."
 - [ ] 7724.100939|Hostile Takeover — verify ruling against engine: "A Methuselah must be able to pay for their bid. Since the controller pays a reduce cost, they can bid up to twice their"

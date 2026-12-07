@@ -72,10 +72,16 @@ Decision: —
 
 ## Decided — do next
 
-### 7164 / 7214 / 7338 / 7341 / 7366 / 7721 / 7794 / 8100 / 8101 / 8102 | burn-a-minion rulings still unexercised (found v0.13.62)
-Question: The burn-a-minion trigger exists (v0.13.62, docs/burn-a-minion-design.md) and is exercised by Anisa Marianna Lopez (directed burn) and a combat hand-strike burn. These ruling items name cards that cannot yet exercise it: (a) Brick Laying, Jar the Soul, Consignment to Duat, Cryptic Mission, Horseshoes — "If it burns an ally as a result, this counts as a directed action burning an ally (eg. Trophies, Predator's Transformation)" (7214, 7341, 7366, 7721, 7794, 8100 [ANK 20220507]) — those specs are stubs (Brick Laying only locks; Jar the Soul has two bleed modifiers; Consignment to Duat has no burn); rebuild each from its printed text, then assert that Predator's Transformation / Taking the Skin are offered after the burn. (b) Blood Brother Ambush (7164) and Conscripted Statue (7338): "The vampire playing it is not considered having burned a minion (eg. for Taking the Skin: Minion)" — the engine already credits nobody for the burnAtCombatEnd sweep (burnMinion(id, "sideEffect")), but the burn happens after End of Round, so the exclusion cannot be seen through a card offer; needs a probe on the burn record or a Blood Brother Ambush ally burned by damage in-round. Conscripted Statue's ruling wants its press burning scenario built. (c) 8101 is ticked (wave 167); 8102 [ANK 20181208] "Replace the action card (if any) before playing it" is not exercised.
-Checked: wave-167 (22 tests); creditBurn in engine.ts; card specs for the five cards above.
-Decision: do it — no owner decision needed (big: five stub cards to rebuild before their rulings can be exercised)
+### 7214 / 7341 / 7366 / 7721 / 7794 / 8100 / 7164 / 7338 / 8102 | burn-a-minion rulings: four stub cards to rebuild (split v0.13.63)
+Question: Horseshoes is DONE (wave-168: burning an ally counts as a directed action burning it; PT offered; negatives). Still open, each a separate rebuild from printed text, then assert Predator's Transformation / Taking the Skin are offered after an ally burn [ANK 20220507]:
+(1) Brick Laying (100253): "[pot] Ⓓ Burn a haven on an ally or younger vampire, or lock an ally or younger vampire. [POT] As above, and inflict 1 damage on that minion." Spec only has +1 stealth (not printed) and lockVampire; missing: haven-burn option, ally-or-younger filter, superior damage.
+(2) Jar the Soul (101021): "+1 stealth action. [nec] Ⓓ Lock a ready minion. [NEC] As above, and burn 1 blood or life from the target minion." Spec is two bleed -1 modifiers (wrong); needs stealth, lock ready minion, superior burn blood/life (TOM 19951212-2: empty vampire just fails).
+(3) Consignment to Duat (100415): "+1 stealth action. [ser] Ⓓ Steal 1 blood or life from a ready minion. [SER] Ⓓ Put on a ready minion; unlock phase burn 1 blood or life, else torpor; burn after acting minion enters combat/leaves ready; only one per minion." Spec has one mode only (attach, drain each turn); missing the [ser] steal mode (RTR 20010711 target with no blood), superior distinction, one-per-minion, burn conditions.
+(4) Cryptic Mission (100477): "+1 stealth action. [tha] Ⓓ Burn 1 blood on a vampire, or 1 unpreventable damage to any ally or retainer. [THA] As above, and the acting vampire gains 1 blood from the bank." Spec is a bogus prevent 2; missing everything.
+(5) Conscripted Statue (100412) and Blood Brother Ambush (100195): Statue spec is press-only (missing [vis] 1 damage per close round, [VIS] cancel + 2/2 ally, burn after/if canceled); 7164/7338 "playing vampire not considered having burned a minion" needs a burn-record probe. Check also the capacity-3 clause of the Ambush ally and the canceled-combat burn.
+(6) 8102 [ANK 20181208] "Replace the action card (if any) before playing it" not exercised.
+Checked: card-checker report v0.13.63; wave-167/168; creditBurn in engine.ts.
+Decision: do it — no owner decision needed (big: four-plus stub rebuilds; take one or two cards per batch, Jar the Soul + Cryptic Mission first)
 
 ## Resolved
 
