@@ -12,6 +12,7 @@ import type { CardRegistry } from "../types.ts";
 
 import type {
   ActionFrame,
+  BurnRecord,
   CardActionParams,
   CardHandler,
   CardInstance,
@@ -50,6 +51,7 @@ import {
   auraBlocksPolitical,
   bleedAnnounceTax,
   bleedBarred,
+  bleedSpent,
   cannotAttemptBleed,
   canAct,
   canReact,
@@ -277,6 +279,10 @@ function rulesHold(
       case "onlyAtLongRange":
       case "onlyAtCloseRange":
       case "oncePerTurnPerVampireAtSuperior":
+      case "oncePerActionByVampireAtSuperior":
+      case "afterBurningMinion":
+      case "afterBurningPreyMinion":
+      case "onlyIfNoSkin":
       case "oncePerCombatAtSuperior":
       case "oncePerActionAtSuperior":
       case "onlyAfterFirstRound":
@@ -296,6 +302,30 @@ function rulesHold(
       case "afterBlockResolution":
         break; // per-minion / combat rules, checked elsewhere
     }
+  }
+  return true;
+}
+
+/**
+ * The per-minion half of the burn clauses (docs/burn-a-minion-design.md):
+ * "play when this vampire burns a minion" (Taking the Skin: Minion),
+ * "…a minion controlled by your prey" (Predator's Transformation) and "a
+ * minion can have only one skin". `burns` is the record of the combat or
+ * the action being read; rules the mode does not print are not asked.
+ */
+function burnRulesHold(
+  rules: UsabilityRule[] | undefined,
+  state: GameState,
+  m: MinionState,
+  burns: BurnRecord[],
+): boolean {
+  for (const rule of rules ?? []) {
+    if (rule === "afterBurningMinion" && !burns.some((b) => b.burner === m.id)) return false;
+    if (rule === "afterBurningPreyMinion") {
+      const prey = preyOf(state, m.controller);
+      if (!burns.some((b) => b.burner === m.id && b.victimController === prey)) return false;
+    }
+    if (rule === "onlyIfNoSkin" && m.attached.some((p) => p.tags.includes("skin"))) return false;
   }
   return true;
 }
@@ -2252,7 +2282,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           if (mode.effects.some(e => e.kind === "lockPreyMinion") &&
               !getSeat(ctx.state, preyOf(ctx.state, ctx.seat)).minions.some(isReady)) continue;
           // An enhanced bleed is still a bleed action: once per turn (p. 20).
-          if (bleeds && (m.bledThisTurn || cannotAttemptBleed(ctx.state, m))) continue;
+          if (bleeds && (bleedSpent(m) || cannotAttemptBleed(ctx.state, m))) continue;
           // "Cannot be played when the target crypt is empty"
           // [RTR 20000501] — the SAME ruling Effective Management carries
           // (a master), so the same gate, on the same effect.
@@ -4016,6 +4046,11 @@ function combatWindowFor(mode: CardMode): WindowId | null {
   if (mode.usable?.includes("onlyBeforeRange")) return "combat.beforeRange";
   if (mode.usable?.includes("atChooseStrike")) return "combat.chooseStrike";
   if (mode.usable?.includes("atBeforeStrikes")) return "combat.beforeStrikes";
+  // "Play when this vampire burns a minion": the end of the round, where a
+  // burn that ended the combat is still readable. The action half of such
+  // a card says `afterResolutionByActor` and stays a modifier mode.
+  if ((mode.usable?.includes("afterBurningMinion") || mode.usable?.includes("afterBurningPreyMinion")) &&
+      !mode.usable.includes("afterResolutionByActor")) return "combat.endOfRound";
   for (const e of mode.effects) {
     switch (e.kind) {
       case "strikeHandBonus":
@@ -4717,6 +4752,12 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         ) {
           continue;
         }
+        if (
+          mode.level === "superior" && mode.usable?.includes("oncePerActionByVampireAtSuperior") &&
+          ctx.action?.played.some((p) => p.card === spec.name && p.mode === "superior" && p.minion === m.id)
+        ) {
+          continue;
+        }
         if (m.blood < costOf(spec, ctx, m, mode).blood) continue;
         // RANGE GATES, hoisted above the window switch. They used to sit
         // inside `combat.chooseStrike`, so a card played in any other
@@ -5407,6 +5448,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             break;
           }
           case "combat.endOfRound": {
+            // "Play when this vampire burns a minion" — the burn is a
+            // finished fact on the frame by now, and a combat that a burn
+            // ended prematurely still reaches this window.
+            if (!burnRulesHold(mode.usable, ctx.state, m, cf.burns ?? [])) continue;
             // "Only usable at close range at the end of a round during
             // which this vampire successfully inflicted more damage than
             // the opposing vampire. Not usable by a vampire being burned
@@ -5666,6 +5711,13 @@ function compileCombatCard(spec: CardSpec): CardHandler {
       const mode = modeOf(spec, play.mode, play.params["variant"]);
       for (const e of mode.effects) {
         switch (e.kind) {
+          case "burnPoolPrey": {
+            // "Your prey burns two pool" (Predator's Transformation, the
+            // combat half).
+            const preySeat = preyOf(ops.state, play.seat);
+            if (preySeat) ops.emit({ type: "PoolBurned", seat: preySeat, amount: e.amount });
+            break;
+          }
           case "chooseStrikeAsRanged":
             ops.armStrikeAsRanged(play);
             break;
@@ -6451,6 +6503,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // way Rewilding's did: the card has to be ON them first, or
             // `onLeaveReady` fires with nothing attached to see.
             if (bearer && e.torporTarget) ops.sendToTorpor(bearer);
+            // "…and unlock him or her" (Taking the Skin: Minion).
+            if (e.unlockSelf && play.minion && findMinion(ops.state, play.minion)?.locked) {
+              ops.emit({ type: "MinionUnlocked", minion: play.minion });
+            }
             break;
           }
           case "combatBloodStore":
@@ -7938,6 +7994,11 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             continue;
           }
           if (!rulesHold(mode.usable, ctx, af)) continue;
+          if (!burnRulesHold(mode.usable, ctx.state, m, af.burns ?? [])) continue;
+          // "A vampire may play only one <card> at superior each action"
+          // (Predator's Transformation).
+          if (mode.level === "superior" && mode.usable?.includes("oncePerActionByVampireAtSuperior") &&
+              af.played.some((p) => p.card === spec.name && p.mode === "superior" && p.minion === m.id)) continue;
           // Waits for the combat the block produces (offered there instead).
           if (mode.usable?.includes("afterBlockResolution") &&
               mode.effects.some((e) => e.kind === "cancelResultingCombat" || e.kind === "firstStrikeRound")) continue;
@@ -11623,7 +11684,7 @@ export function permanentBleedGrant(
         if (m.kind !== "vampire" || !canAct(m)) continue;
         // One bleed per minion per turn (p. 20) — the same gate the
         // built-in bleed option uses.
-        if (m.bledThisTurn || cannotAttemptBleed(ctx.state, m)) continue;
+        if (bleedSpent(m) || cannotAttemptBleed(ctx.state, m)) continue;
         if (g.who.clan !== undefined && m.clan !== g.who.clan) continue;
         if (g.who.sect !== undefined && m.sect !== g.who.sect) continue;
         if (g.who.minCapacity !== undefined && capacityOf(m) < g.who.minCapacity) continue;

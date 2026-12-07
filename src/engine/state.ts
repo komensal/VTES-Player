@@ -1011,6 +1011,15 @@ export interface PermanentStatics {
   inscriptionLevel?: "basic" | "superior";
   /** "Burn this card during your next unlock phase". */
   burnAtUnlockPhase?: boolean;
+  /** "Burn this card during your discard phase" (Taking the Skin: Minion) —
+   *  swept as its controller's discard phase opens. */
+  burnAtDiscardPhase?: boolean;
+  /** "+N stealth when bleeding" on the BEARER's own bleed actions (Taking the
+   *  Skin: Minion) — the per-minion sibling of the aura `bleedStealth`. */
+  bleedStealth?: number;
+  /** "This vampire may bleed an additional time this turn" (Taking the Skin:
+   *  Minion) — one extra bleed, spent on the entry (extraBleedSpent). */
+  extraBleed?: boolean;
   /** Sleep Unseen superior: the escape needs the superior level. */
   untargetableNeedsSuperior?: boolean;
   /** Year of Fortune: "each chosen Methuselah gets +1 hand size". */
@@ -2246,6 +2255,8 @@ export interface PermanentAura {
  *  and tags are denormalized from the handler at entry so derived values
  *  never need the registry. */
 export interface PermanentInPlay {
+  /** The `extraBleed` static has been used for this card. */
+  extraBleedSpent?: boolean;
   /** "Once each action" (Trophy: Domain). */
   usedOnAction?: string;
   /** Turns skipped under First Tradition: The Masquerade. */
@@ -3428,7 +3439,17 @@ export interface ActionCardRef {
   params: Record<string, string>;
 }
 
+/** A minion burned, and the minion credited with burning it (a combat
+ *  opponent, or the acting minion of a directed action). */
+export interface BurnRecord {
+  burner: MinionId;
+  victim: MinionId;
+  victimController: SeatId;
+}
+
 export interface ActionFrame {
+  /** Minions burned while this action resolved, with the burner credited. */
+  burns?: BurnRecord[];
   /** "…to make the action unblockable" (Trophy: No Questions). */
   noBlocks?: boolean;
   /** Minions barred from blocking this one action (Creeping Infection). */
@@ -5020,6 +5041,9 @@ export interface CombatFrame {
    *  damage actually inflicted; the name is enough, since a weapon's
    *  strike carries its card's name. docs/weapon-riders-design.md §6 */
   burnedByStrike?: string[];
+  /** Minions burned in this combat and who is credited with it
+   *  (docs/burn-a-minion-design.md). */
+  burns?: BurnRecord[];
   /** Damage each weapon has inflicted this combat (Wooden Stake). */
   weaponDamage?: Record<string, number>;
   /** The mirror: "the opposing minion CANNOT strike: combat ends during

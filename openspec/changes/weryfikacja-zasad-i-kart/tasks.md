@@ -1514,7 +1514,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1476 101476 Precognizant Mobility (Action)
 - [x] 3.1477 101477 Predator's Communion (Reaction)
 - [x] 3.1478 101478 Predator's Mastery (Action Modifier)
-- [ ] 3.1479 101479 Predator's Transformation (Action Modifier/Combat)
+- [x] 3.1479 101479 Predator's Transformation (Action Modifier/Combat)
 - [ ] 3.1480 101480 Presence (Master)
 - [ ] 3.1481 101481 Pressing Flesh (Action)
 - [ ] 3.1482 101482 Preternatural Evasion (Combat)
@@ -1963,7 +1963,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1925 101925 Tainted Spring (Action Modifier)
 - [ ] 3.1926 101926 Tainted Vitae (Reaction)
 - [x] 3.1927 101927 Tajdid (Master)
-- [ ] 3.1928 101928 Taking the Skin: Minion (Action Modifier/Combat)
+- [x] 3.1928 101928 Taking the Skin: Minion (Action Modifier/Combat)
 - [x] 3.1929 101929 Taking the Skin: Vulture (Reaction)
 - [x] 3.1930 101930 Talaq, The Immortal (Ally)
 - [x] 3.1931 101931 Talbot's Chainsaw (Equipment)
@@ -5303,7 +5303,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8098.101475|Precognition — verify ruling against engine: "'[AUS] The prevention does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010819-2]'" ([AUS], [CEL], [LSJ 20010819-2])
 - [ ] 8099.101475|Precognition — verify ruling against engine: "'[AUS] The prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of" ([AUS], [PRO])
 - [ ] 8100.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Any directed action that ends up burning an ally counts as a directed action burning an ally" ([abo], [ACTION MODIFIER])
-- [ ] 8101.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing" ([abo], [ACTION MODIFIER])
+- [x] 8101.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing" ([abo], [ACTION MODIFIER])
 - [ ] 8102.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([abo], [ACTION MODIFIER], [ANK 20181208])
 - [ ] 8103.101481|Pressing Flesh — verify ruling against engine: "Can be used on an Imbued, it comes back as a zombie ally and is not an Imbued anymore. It has no Creed and cannot use"
 - [ ] 8104.101481|Pressing Flesh — verify ruling against engine: "A card burned while representing something else (eg. an ally raised by {101046|Khazar's Diary (Endless Night)}) is not"

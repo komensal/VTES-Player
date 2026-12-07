@@ -999,6 +999,25 @@ export function cannotAttemptBleed(state: GameState, minion: MinionState): boole
   return turn?.kind === "turn" && (turn.cannotBleedSeats?.includes(minion.controller) ?? false);
 }
 
+/** "One bleed per minion per turn" (p. 20), unless a card on the minion
+ *  grants an additional bleed that has not been used yet (Taking the Skin:
+ *  Minion). The ONE read behind every "has this minion bled" gate. */
+export function bleedSpent(m: MinionState): boolean {
+  if (!m.bledThisTurn) return false;
+  return !m.attached.some((p) => p.statics.extraBleed === true && p.extraBleedSpent !== true);
+}
+
+/** Records a bleed announcement: the first one marks the turn, a second
+ *  spends the additional-bleed grant. */
+export function noteBleed(m: MinionState): void {
+  if (m.bledThisTurn) {
+    const grant = m.attached.find((p) => p.statics.extraBleed === true && p.extraBleedSpent !== true);
+    if (grant) grant.extraBleedSpent = true;
+    return;
+  }
+  m.bledThisTurn = true;
+}
+
 export function bleedBarred(m: MinionState, target: SeatId | null): boolean {
   if (target === null) return false;
   return m.attached.some((p) => p.statics.cannotBleedController && p.controller === target);
@@ -1358,6 +1377,10 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
         }
       }
       for (const p of acting.attached) stealth += p.statics.stealth ?? 0;
+      // "+1 stealth when bleeding" on the bearer (Taking the Skin: Minion).
+      if (announced.actionKind === "bleed") {
+        for (const p of acting.attached) stealth += p.statics.bleedStealth ?? 0;
+      }
       if (announced.actionKind === "bleed" && announced.target && acting.linkedSeats?.includes(announced.target)) stealth += 1;
       if (announced.actionKind === "rescue") {
         for (const p of acting.attached) stealth += p.statics.rescueStealth ?? 0;

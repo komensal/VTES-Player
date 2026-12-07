@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, ashCombatOptions, vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, ashCombatOptions, vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -36295,15 +36295,37 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Predator's Transformation [101479] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Predator's Transformation [101479]
+    // [abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+    // [abo] [ACTION MODIFIER] Only usable as the action is announced. +1
+    //   stealth, even if stealth is not yet needed.
+    // [ABO] [ACTION MODIFIER][COMBAT] Only usable when this vampire burns a
+    //   minion controlled by your prey, either in combat or as a directed
+    //   action. Your prey burns two pool. A vampire may play only one
+    //   Predator's Transformation at superior each action.
+    // docs/burn-a-minion-design.md
     krcgId: 101479,
     name: "Predator's Transformation",
     cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", discipline: "abo", usable: ["onlyAsAnnounced", "evenIfNotNeeded"], effects: [{ kind: "modifyStealth", amount: 1 }] },
       { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
+      // The action-modifier half: after the directed action resolved.
+      {
+        level: "superior",
+        discipline: "abo",
+        usable: ["afterResolutionByActor", "afterBurningPreyMinion", "oncePerActionByVampireAtSuperior"],
+        effects: [{ kind: "burnPoolPrey", amount: 2 }],
+      },
+      // The combat half: at the end of the round in which it burned them.
+      {
+        level: "superior",
+        discipline: "abo",
+        usable: ["afterBurningPreyMinion", "oncePerActionByVampireAtSuperior"],
+        effects: [{ kind: "burnPoolPrey", amount: 2 }],
+      },
     ],
   },
   {
@@ -37028,14 +37050,39 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Taking the Skin: Minion [101928] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Taking the Skin: Minion [101928]
+    // [abo] [REFLEX] Cancel a frenzy card played on this vampire as it is played.
+    // [abo] Skin. Play when this vampire burns a minion. Put this card on
+    //   this vampire and unlock him or her. This vampire may bleed an
+    //   additional time this turn and gets +1 bleed and +1 stealth when
+    //   bleeding. Burn this card during your discard phase. A minion can
+    //   have only one skin.
+    // docs/burn-a-minion-design.md
     krcgId: 101928,
     name: "Taking the Skin: Minion",
     cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyStealth", amount: 1 }] },
+      // The action-modifier half: after the directed action resolved.
+      {
+        level: "basic",
+        discipline: "abo",
+        usable: ["afterResolutionByActor", "afterBurningMinion", "onlyIfNoSkin"],
+        effects: [
+          { kind: "afterResolutionAttach", tags: ["skin"], statics: { bleed: 1, bleedStealth: 1, extraBleed: true, burnAtDiscardPhase: true } },
+          { kind: "unlockActor" },
+        ],
+      },
+      // The combat half: at the end of the round in which it burned one.
+      {
+        level: "basic",
+        discipline: "abo",
+        usable: ["afterBurningMinion", "onlyIfNoSkin"],
+        effects: [
+          { kind: "attachInCombat", to: "self", when: "endOfRound", unlockSelf: true, tags: ["skin"], statics: { bleed: 1, bleedStealth: 1, extraBleed: true, burnAtDiscardPhase: true } },
+        ],
+      },
       { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
@@ -50263,7 +50310,7 @@ const platinumProtocol: CardHandler = {
     const prey = getSeat(ctx.state, preyOf(ctx.state, ctx.seat));
     const opts: LegalOption[] = [];
     for (const m of seat.minions) {
-      if (m.kind !== "vampire" || !canAct(m) || m.bledThisTurn || cannotAttemptBleed(ctx.state, m) || m.sect !== "anarch") continue;
+      if (m.kind !== "vampire" || !canAct(m) || bleedSpent(m) || cannotAttemptBleed(ctx.state, m) || m.sect !== "anarch") continue;
       // Tainted Vitae's announcement tax (docs/hunt-success-design.md §3).
       if (m.blood < bleedAnnounceTax(m, prey.id)) continue;
       const mk = (params: Record<string, string>): LegalOption => ({

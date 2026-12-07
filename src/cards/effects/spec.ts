@@ -2708,6 +2708,8 @@ export type EffectPrimitive =
        *  docs/before-range-attachments-design.md §2, §4 */
       to: "self" | "opposing" | "anyInCombat" | "gunOnSelf";
       when: "beforeRange" | "endOfRound";
+      /** "…and unlock him or her" (Taking the Skin: Minion). */
+      unlockSelf?: boolean;
       statics?: PermanentStatics;
       tags?: string[];
       /** "…on a NOSFERATU in combat" — the target's clan, not the
@@ -3789,6 +3791,20 @@ export type UsabilityRule =
   /** "Only one <card> can be played each turn." */
   | "oncePerTurn"
   | "oncePerTurnPerVampireAtSuperior"
+  /** "A vampire may play only one <card> at superior each ACTION"
+   *  (Predator's Transformation) — per vampire, over the whole action. */
+  | "oncePerActionByVampireAtSuperior"
+  /** "Play when this vampire burns a minion" (Taking the Skin: Minion):
+   *  the playing minion is credited with a burn in this combat (read at
+   *  `combat.endOfRound`) or this action (read after resolution).
+   *  docs/burn-a-minion-design.md */
+  | "afterBurningMinion"
+  /** "Only usable when this vampire burns a minion controlled by your
+   *  PREY, either in combat or as a directed action" (Predator's
+   *  Transformation). */
+  | "afterBurningPreyMinion"
+  /** "A minion can have only one skin" (Taking the Skin: Minion). */
+  | "onlyIfNoSkin"
   | "oncePerUnlockPhase"
   /** "Only usable by a … vampire" — allies cannot play it, even when no
    *  discipline requirement would stop them (Wake with Evening's

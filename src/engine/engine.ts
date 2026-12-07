@@ -30,8 +30,10 @@ import {
   costSourceAvailable,
   auraFillsHunt,
   bleedAnnounceTax,
+  bleedSpent,
   cannotAttemptBleed,
   huntBonusOf,
+  noteBleed,
   huntGain,
   huntingRestricted,
   stealHuntTargets,
@@ -2840,17 +2842,43 @@ export class VtesEngine implements EngineOps {
     return true;
   }
 
-  burnMinion(minionId: MinionId, cause: "bloodHunt" | "other" = "other"): void {
+  burnMinion(minionId: MinionId, cause: "bloodHunt" | "other" | "sideEffect" = "other"): void {
     const m = getMinion(this.state, minionId);
     // Blood Hunt is not an action: no combat, modifier or reaction card can
     // answer it [LSJ 20070417]. Every other burn first offers Abandoning.
     if (cause !== "bloodHunt" && (this.offerReform(m) || this.offerAbandoningTheFlesh(m))) return;
-    this.burnMinionNow(minionId);
+    // A side-effect burn (Blood Brother Ambush leaving at combat end) is
+    // credited to nobody [ANK 20220916]; docs/burn-a-minion-design.md §2.
+    this.burnMinionNow(minionId, false, cause !== "sideEffect");
+  }
+
+  /**
+   * "This vampire burns a minion" (Taking the Skin: Minion, Predator's
+   * Transformation): who is credited, recorded on the combat or the action
+   * the burn happened in. In combat the opponent is ALWAYS considered to
+   * have burned the minion [LSJ 20090922]; outside it only a directed
+   * action aimed at that minion counts, never a referendum or a side-effect
+   * of the action [RTR 19960124, ANK 20181022]. docs/burn-a-minion-design.md
+   */
+  private creditBurn(victim: MinionState): void {
+    const top = this.state.frames[this.state.frames.length - 1];
+    if (top?.kind === "referendum") return;
+    const cf = this.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind === "combat") {
+      const burner = cf.acting === victim.id ? cf.opposing : cf.opposing === victim.id ? cf.acting : null;
+      if (burner) (cf.burns ??= []).push({ burner, victim: victim.id, victimController: victim.controller });
+      return;
+    }
+    const af = this.action();
+    if (af && af.directed && af.targetMinion === victim.id && af.acting !== victim.id) {
+      (af.burns ??= []).push({ burner: af.acting, victim: victim.id, victimController: victim.controller });
+    }
   }
 
   /** The actual burn after any replacement decision has been declined. */
-  private burnMinionNow(minionId: MinionId, byDiablerie = false): void {
+  private burnMinionNow(minionId: MinionId, byDiablerie = false, credited = true): void {
     const m = getMinion(this.state, minionId);
+    if (credited) this.creditBurn(m);
     const hunter = !byDiablerie && m.redList === true ? this.redListBurner(minionId) : null;
     const brawl = this.state.frames.find((f) => f.kind === "combat");
     if (brawl?.kind === "combat" && m.kind === "ally" && (brawl.acting === minionId || brawl.opposing === minionId)) {
@@ -5934,7 +5962,7 @@ export class VtesEngine implements EngineOps {
     if (params.actionKind === "bleed") {
       // An enhanced bleed follows all bleed rules (p. 23): one bleed per
       // minion per turn, prey as default target, directed.
-      m.bledThisTurn = true;
+      noteBleed(m);
       target = preyOf(this.state, seat);
       directed = true;
     }
@@ -10021,7 +10049,7 @@ export class VtesEngine implements EngineOps {
     // target, directed. docs/granted-bleed-design.md
     const actionKind = args.actionKind ?? "cardEffect";
     if (actionKind === "bleed") {
-      m.bledThisTurn = true;
+      noteBleed(m);
       target = preyOf(this.state, seat);
       directed = true;
     }
@@ -13960,7 +13988,7 @@ export class VtesEngine implements EngineOps {
     for (const id of [cf.acting, cf.opposing]) {
       const m = findMinion(this.state, id);
       if (!m) continue;
-      if (m.attached.some((p) => p.statics.burnAtCombatEnd)) this.burnMinion(m.id);
+      if (m.attached.some((p) => p.statics.burnAtCombatEnd)) this.burnMinion(m.id, "sideEffect");
     }
   }
 
@@ -16061,7 +16089,7 @@ export class VtesEngine implements EngineOps {
     const mustBleed = actors.filter(
       (m) =>
         !stuck.has(m.id) &&
-        !m.bledThisTurn &&
+        !bleedSpent(m) &&
         !cannotAttemptBleed(this.state, m) &&
         canRepeatAction(this.state, m, "bleed") &&
         // A bleed she cannot announce is not one she must make — "cannot
@@ -16100,7 +16128,7 @@ export class VtesEngine implements EngineOps {
       // "…must burn 1 additional blood to announce a bleed action against
       // you" (Tainted Vitae): a bleed it cannot pay for is not offered.
       if (
-        !m.bledThisTurn &&
+        !bleedSpent(m) &&
         !cannotAttemptBleed(this.state, m) &&
         canRepeatAction(this.state, m, "bleed") &&
         m.blood >= bleedAnnounceTax(m, preySeat)
@@ -17911,6 +17939,12 @@ export class VtesEngine implements EngineOps {
         tf.phase = "discard";
         // "You receive by default one discard phase action" (p. 37).
         tf.discardActionsLeft = 1;
+        // "Burn this card during your discard phase" (Taking the Skin:
+        // Minion). Ids first: burning edits the lists being walked.
+        const lapsing = this.allEntries()
+          .filter(({ entry, owner }) => entry.statics.burnAtDiscardPhase && (entry.controller ?? owner.seat) === tf.seat)
+          .map(({ entry }) => entry.card.id);
+        for (const id of lapsing) if (this.findEntry(id)) this.burnPermanent(id);
         // "+1 hand size until your next DISCARD PHASE" (Fotini) — it
         // lifts as the phase OPENS, before the hand is measured, which is
         // what makes it different from an end-of-turn grant.
@@ -18964,7 +18998,7 @@ export class VtesEngine implements EngineOps {
     let targetMinion: MinionId | null = null;
     let rescueSplit: { fromActor: number; fromVictim: number } | null = null;
     if (kind === "bleed") {
-      m.bledThisTurn = true; // one bleed per minion per turn (p. 20)
+      noteBleed(m); // one bleed per minion per turn (p. 20)
       target = preyOf(this.state, tf.seat); // default target: your prey
       directed = true;
     } else if (kind === "hunt" && opts.targetMinion) {
