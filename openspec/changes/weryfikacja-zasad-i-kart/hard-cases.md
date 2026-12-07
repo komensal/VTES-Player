@@ -20,6 +20,16 @@ Decision: — | build | do it — no owner decision needed (<why>) | <owner's wo
 
 ## Waiting for a decision
 
+### 3.94 100094 | Arson — may it burn the actor's OWN location?
+Question: Card: "Ⓓ Burn a location." No controller restriction is printed, yet with only the acting Methuselah's own Elder Library in play `play:Arson` is not offered at all (actionOnPermanent enumerator seems to list only other Methuselahs' permanents). Should a Methuselah be able to Arson their own location (an action directed at one's own card is not directed at another Methuselah, so nobody may block)? Replacement timing (LSJ 20001120, LSJ 20101021) and block ruling (LSJ 20090324) are pinned in wave-207.
+Checked: tests/cards/library-verify-wave-207.test.ts; handler cards.ts:1907.
+Decision: —
+
+### 3.110 100110 | Augur — IMBUED card, spec only carries +1 stealth, yet supported
+Question: Printed: "+1 stealth action. Look at the hands of your predator and prey and at the top three cards of your library. This acting imbued unlocks at the end of the action." Imbued are out of scope (CLAUDE.md) so the card can never be played in this pool, and the look-at-hands/top-three clauses need a reveal prompt that does not exist. Remove it from supported, or build the reveal prompt?
+Checked: card-checker 2026-12-07: handler cards.ts:34341 mode viz actionStealth 1 only; no tests.
+Decision: —
+
 ### 3.1115 101115 | Living Wood Staff — in the pool but EMPTY
 Question: The entry is whole-but-empty and `supported: true`: no weapon
 profile, no strength damage, no "Imbued inflict +X", no Cleave exemption,
@@ -101,6 +111,10 @@ Checked: wave-203 pins every other Archon ruling (RTR 20030519 per-copy rush, LS
 Decision: —
 
 ## Decided — do next
+
+### 3.100 100100 | Art's Traumatic Essence — handler has only the +1 stealth
+Missing: [aus] Ⓓ lock an unlocked minion; [mel] same plus the target burns 1 blood or life; [MEL] Ⓓ put on a ready unlocked minion and lock them, attached minion burns 1 blood or life each time they announce an action or attempt to block, master-phase "lock and burn 1 pool to burn this card", one per minion. Rulings: group "Action targeting unlocked minion" (ANK 20210124 fizzle on locked target), group "Multi-discipline" (LSJ 20011204-3, PIB 20130704). No tests exist.
+Decision: do it — no owner decision needed (needs a new attach-with-triggers spec and several fixtures; big)
 
 ## Resolved
 
