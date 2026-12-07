@@ -132,7 +132,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.94 100094 Arson (Action)
 - [x] 3.95 100095 Art Museum (Master)
 - [x] 3.96 100096 The Art of Love (Master)
-- [ ] 3.97 100097 The Art of Memory (Action Modifier)
+- [x] 3.97 100097 The Art of Memory (Action Modifier)
 - [x] 3.98 100098 The Art of Pain (Master)
 - [x] 3.99 100099 Art Scam (Action)
 - [x] 3.100 100100 Art's Traumatic Essence (Action)

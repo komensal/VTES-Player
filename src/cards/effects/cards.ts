@@ -34340,16 +34340,17 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // The Art of Memory [100097] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // The Art of Memory [100097] — verified v0.14.13 (docs/art-of-memory-design.md)
     krcgId: 100097,
     name: "The Art of Memory",
     requiresBlackHand: true,
     requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    removeFromGameWhenPlayed: true,
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "retrievePlayedAfterResolution", ifSuccessful: true }] }
     ],
   },
   {

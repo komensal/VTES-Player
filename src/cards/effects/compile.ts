@@ -9059,6 +9059,17 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             });
             break;
           }
+          case "retrievePlayedAfterResolution": {
+            if (!play.minion) throw new Error(`${spec.name}: no playing minion`);
+            ops.addAfterResolutionRetrieve({
+              minion: play.minion,
+              seat: play.seat,
+              ...(e.ifSuccessful ? { ifSuccessful: true } : {}),
+              cardName: spec.name,
+              cardId: play.card.id,
+            });
+            break;
+          }
           case "unlockForBlood": {
             // "This vampire can burn N blood to unlock AFTER ACTION
             // RESOLUTION" — offered as an optional choice, like
@@ -15461,6 +15472,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   if (spec.delayedReplaceUntil) handler.delayedReplaceUntil = spec.delayedReplaceUntil;
   if (spec.successUnlocksActor) handler.successUnlocksActor = spec.successUnlocksActor;
   if (spec.huntAction) handler.huntAction = true;
+  if (spec.removeFromGameWhenPlayed) handler.removeFromGameWhenPlayed = true;
   if (spec.rush?.mandatory) handler.mandatoryRush = true;
   if (spec.bloodHuntAfterSuccess) handler.bloodHuntAfterSuccess = true;
   // The printed type line, for cancel-as-played effects that name a type.
@@ -17654,6 +17666,29 @@ export function compileSpec(printed: CardSpec): CardHandler {
         if (!payer || !target) return;
         ops.emit({ type: "BloodBurned", minion: payer, amount: unlockAfter.blood });
         ops.emit({ type: "MinionUnlocked", minion: target });
+      },
+    };
+  }
+  // The Art of Memory: one card this vampire played, ash heap → hand, then
+  // discard down. Optional, so declining is a plain pass.
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "retrievePlayedAfterResolution"))) {
+    choiceByKey["retrievePlayed"] = {
+      options: (frame, state) => {
+        const ids = new Set((frame.params["ids"] ?? "").split(",").filter(Boolean));
+        return (getSeat(state, frame.seat).ashHeap ?? [])
+          .filter((c) => ids.has(c.id))
+          .map((c) => ({
+            id: `choice:${spec.name}:${frame.cardId}:retrievePlayed:${c.id}`,
+            kind: "answerChoice" as const,
+            label: `${spec.name}: take ${c.name} from your ash heap`,
+            params: { take: c.id },
+          }));
+      },
+      apply: (frame, choice, ops) => {
+        const take = choice.params["take"];
+        if (!take) return;
+        ops.takeFromAshHeap(frame.seat, take);
+        ops.discardDownToHandSize(frame.seat, spec.name, frame.cardId);
       },
     };
   }

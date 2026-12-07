@@ -3736,7 +3736,7 @@ export interface ActionFrame {
   /** `mode` lets a per-action limit be scoped to ONE mode ("only one
    *  Form of Mist at superior each action") the way
    *  `oncePerCombatAtSuperior` does for a combat. */
-  played: Array<{ minion: MinionId; card: string; mode?: DisciplineLevel | null }>;
+  played: Array<{ minion: MinionId; card: string; mode?: DisciplineLevel | null; cardId?: CardInstanceId }>;
   /** A regular modifier or reaction was played; announcement-only effects
    * cannot be played later, even if that card was cancelled. */
   announcementWindowClosed?: boolean;
@@ -3766,6 +3766,16 @@ export interface ActionFrame {
     payer: MinionId;
     target: MinionId;
     blood: number;
+    ifSuccessful?: boolean;
+    cardName: string;
+    cardId: CardInstanceId;
+  }>;
+  /** The Art of Memory: "move one card played by this vampire during this
+   *  action from your ash heap to your hand" — offered after resolution.
+   *  docs/art-of-memory-design.md */
+  afterResolutionRetrieves?: Array<{
+    minion: MinionId;
+    seat: SeatId;
     ifSuccessful?: boolean;
     cardName: string;
     cardId: CardInstanceId;

@@ -148,6 +148,7 @@ describe("Form of Mist (100771)", () => {
     const af = state.frames.find((f) => f.kind === "action");
     if (af?.kind !== "action") throw new Error("no action");
     expect(af.played).toContainEqual({
+      cardId: "a0",
       minion: "V1",
       card: "Form of Mist",
       mode: "superior",

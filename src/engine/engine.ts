@@ -14763,6 +14763,13 @@ export class VtesEngine implements EngineOps {
     af.afterResolutionUnlocks = [...(af.afterResolutionUnlocks ?? []), entry];
   }
 
+  /** The Art of Memory — see `ActionFrame.afterResolutionRetrieves`. */
+  addAfterResolutionRetrieve(entry: NonNullable<ActionFrame["afterResolutionRetrieves"]>[number]): void {
+    const af = this.action();
+    if (!af) return;
+    af.afterResolutionRetrieves = [...(af.afterResolutionRetrieves ?? []), entry];
+  }
+
   /** Fever Pitch superior: the card played as the bleed modifier waits on
    *  the action until it resolves (`ActionFrame.heldAfterResolution`). */
   holdAfterResolution(entry: NonNullable<ActionFrame["heldAfterResolution"]>[number]): void {
@@ -14848,6 +14855,20 @@ export class VtesEngine implements EngineOps {
           optional: true,
         });
       }
+      for (const r of af.awaitingBloodHunt || af.pendingSuccessChoices || af.pendingSuccessCombats ? [] : af.afterResolutionRetrieves ?? []) {
+        if (r.ifSuccessful && !success) continue;
+        const ids = this.playedCardIdsBy(af, r.minion);
+        const heap = getSeat(this.state, r.seat).ashHeap ?? [];
+        if (!heap.some((c) => ids.has(c.id))) continue;
+        this.raiseChoice({
+          seat: r.seat,
+          cardName: r.cardName,
+          cardId: r.cardId,
+          key: "retrievePlayed",
+          params: { minion: r.minion, ids: [...ids].join(",") },
+          optional: true,
+        });
+      }
       const tf = this.state.frames[0];
       const actor = findMinion(this.state, af.acting);
       if (success && !af.noUnlock && tf?.kind === "turn" && actor && actor.locked && actor.blood >= 1) {
@@ -14865,6 +14886,16 @@ export class VtesEngine implements EngineOps {
       this.deferredChoices = [];
       for (const c of queued) this.raiseChoice(c);
     }
+  }
+
+  /** Ids of the cards `minion` played during this action: its modifiers and
+   *  reactions, plus the action card itself when it is the actor
+   *  (LSJ 20041115). */
+  private playedCardIdsBy(af: ActionFrame, minion: MinionId): Set<CardInstanceId> {
+    const ids = new Set<CardInstanceId>();
+    for (const p of af.played) if (p.minion === minion && p.cardId) ids.add(p.cardId);
+    if (af.acting === minion && af.card) ids.add(af.card.instance.id);
+    return ids;
   }
 
   /** Spend the counters this action announced it would pay with, and
@@ -20082,7 +20113,7 @@ export class VtesEngine implements EngineOps {
     }
     const af = this.action();
     if (af && option.minion) {
-      af.played.push({ minion: option.minion, card: card.name, mode: option.mode });
+      af.played.push({ minion: option.minion, card: card.name, mode: option.mode, cardId: card.id });
     }
     // During polling the action frame has popped — or, for a blood hunt
     // pushed mid-action, sits BELOW the referendum — so the referendum keeps
@@ -20141,7 +20172,9 @@ export class VtesEngine implements EngineOps {
       params: option.params,
       asAction,
       isMaster,
-      ...(store?.card && this.registry[store.card.name]?.storePlay?.removeFromGame ? { removeAfterPlay: true } : {}),
+      ...((store?.card && this.registry[store.card.name]?.storePlay?.removeFromGame) || handler.removeFromGameWhenPlayed
+        ? { removeAfterPlay: true }
+        : {}),
       // docs/out-of-turn-cancels-design.md §2
       ...(handler.isEventCard ? { isEvent: true } : {}),
       ...(isGehennaCard(handler) ? { isGehenna: true } : {}),

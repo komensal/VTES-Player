@@ -1281,6 +1281,15 @@ export interface EngineOps {
     cardName: string;
     cardId: CardInstanceId;
   }): void;
+  /** The Art of Memory: registered on the action frame, offered once the
+   *  action has resolved. docs/art-of-memory-design.md */
+  addAfterResolutionRetrieve(entry: {
+    minion: MinionId;
+    seat: SeatId;
+    ifSuccessful?: boolean;
+    cardName: string;
+    cardId: CardInstanceId;
+  }): void;
   /** "Lock when an anarch announces a hunting action. If that action is
    *  successful, the anarch gains an additional blood" (Hospital Food) — the
    *  announcement-time sibling of the after-resolution payout, and the reason
@@ -1653,6 +1662,8 @@ export interface CardHandler {
   /** An EVENT card: put into play with a discard phase action, once each
    *  game (p. 37). docs/events-design.md §1 */
   isEventCard?: boolean;
+  /** "Remove this card from the game when it is played" (The Art of Memory). */
+  removeFromGameWhenPlayed?: boolean;
   /** This card CHANGES THE TARGET OF A BLEED in this mode (Deflection and
    *  its family) — what Narrow Minds taxes (minion cards only), Two Wrongs
    *  shields against and Contingency Planning cancels. Per MODE, because

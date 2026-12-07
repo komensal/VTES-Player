@@ -419,6 +419,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   blockAttemptFailsIfAllyYounger: "deny",
   moveBloodFromReadyClanToUncontrolled: "bloodGain",
   unlockAfterResolution: "unlock",
+  retrievePlayedAfterResolution: "board",
   unlockMinion: "unlock",
   unlockSelf: "unlock",
   unlockViaCorruption: "unlock",

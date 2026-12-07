@@ -112,11 +112,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.97 100097 The Art of Memory — spec does not match the printed text
-Decision: do it — no owner decision needed (a build: the spec is wrong, not ambiguous).
-Printed: "Requires a Black Hand vampire. Only usable when the action is announced. Remove this card from the game when it is played. If the action is successful, move one card played by this vampire during this action from your ash heap to your hand. Discard down to your hand size."
-Gap: cards.ts:34344 gives +1 stealth (not printed), `usable: []` (no as-announced gate), no remove-from-game, no ash-heap-to-hand, no hand-size discard. Rulings to name in tests: LSJ 20031112 (applied after resolution incl. combats), LSJ 20041115 (may retrieve the action card itself), ANK 20190425 (as-announced ordering), ANK 20181208 (replace the action card first). No scenario test exists.
-
 ### 3.144 100144 Bear-Baiting — spec does not match the printed text
 Decision: do it — no owner decision needed (a build: crypt-top cost comparison + two branches).
 Printed: "Requires a ready anarch. Only usable when an older non-Anarch vampire successfully blocks. Compare the costs of the top cards in your crypt and the blocker's crypt and shuffle both. If yours is younger, this anarch takes 1 unpreventable damage (and combat occurs as normal). Otherwise, cancel the combat and place this card on the acting anarch. This anarch gets +2 bleed when bleeding the blocking vampire's controller."
@@ -127,6 +122,9 @@ Decision: do it — no owner decision needed (needs a second-block fixture, Form
 Missing named tests: LSJ 20010813 / LSJ 20010819-2 (prevention only in the block-induced combat, not a follow-up combat e.g. Psyche!, and only if the block succeeds); LSJ 20010814-2 (prevention given again on a second block, e.g. after Form of Mist); ANK 20190425 and ANK 20181208 (superior as-announced ordering / action card replaced first) or "not applicable" comments. Existing: tests/cards/actor-riders.test.ts:42.
 
 ## Resolved
+
+### 3.97 100097 | The Art of Memory — rebuilt (v0.14.13, wave-209)
+Done: removeFromGameWhenPlayed, as-announced gate, post-resolution ash-heap retrieval + discard down; docs/art-of-memory-design.md.
 
 ### 3.158 100158 | Beyond Reproach — referendum votes and burn (v0.14.04, wave-203)
 Done: primogen vote -1 asserted in a real referendum, any-vampire +1 stealth burn asserted.

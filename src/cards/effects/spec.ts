@@ -270,6 +270,14 @@ export type EffectPrimitive =
       target: "self" | "actingMinion";
       ifSuccessful?: boolean;
     }
+  /** "If the action is successful, move one card played by this vampire
+   *  during this action from your ash heap to your hand. Discard down to
+   *  your hand size" (The Art of Memory). Registered when the modifier
+   *  resolves, offered as an optional pick once the action has resolved
+   *  (after every combat) — LSJ 20031112. The action card itself counts when
+   *  this vampire is the actor (LSJ 20041115).
+   *  docs/art-of-memory-design.md */
+  | { kind: "retrievePlayedAfterResolution"; ifSuccessful?: boolean }
   /** "This vampire can burn N blood to unlock AFTER ACTION RESOLUTION"
    *  (Carrion Coffin) — offered as an optional choice after the action
    *  resolves, like unlockAfterResolution but with blood cost paid by the
@@ -6898,6 +6906,9 @@ export interface CardSpec {
   requiresNonSterile?: boolean;
   /** Printed Black Hand / Seraph requirements apply to the acting minion. */
   requiresBlackHand?: boolean;
+  /** "Remove this card from the game when it is played" (The Art of Memory):
+   *  the card is removed from the game instead of staying in the ash heap. */
+  removeFromGameWhenPlayed?: boolean;
   requiresSeraph?: boolean;
   /** "Requires a cardinal, regent or Inquisitor" (Auto-da-fé): either one of
    *  these titles, or a card in play on the minion carrying the tag. */
