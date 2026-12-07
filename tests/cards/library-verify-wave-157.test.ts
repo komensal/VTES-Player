@@ -168,16 +168,17 @@ describe("Blissful Agony", () => {
     take(t, (o) => o.startsWith('play:Blissful Agony:basic:V1:val'));
     expect(everOffered(t, (o) => o.startsWith('play:Blissful Agony:basic:V1:val'))).toBe(false);
   });
-  it('[VAL] ends combat and the opposing vampire enters combat with the chosen minion, who goes first', () => {
+  it('LSJ 20011214-3 / LSJ 20031212: [VAL] the opposing vampire enters combat with the chosen minion and goes first (acting = foe)', () => {
     const t = fight({ disciplines: { val: 'superior' } });
     take(t, (o) => o.startsWith('play:Blissful Agony:superior:V1:N:'));
     let seen: { acting: string; opposing: string } | null = null;
     for (let i = 0; i < 60 && t.state.frames.length > 1; i++) {
       const cf = t.state.frames.find((f) => f.kind === 'combat');
-      if (cf && cf.kind === 'combat' && cf.acting === 'N') seen = { acting: cf.acting, opposing: cf.opposing };
+      if (cf && cf.kind === 'combat' && cf.opposing === 'N') seen = { acting: cf.acting, opposing: cf.opposing };
       passive(t);
     }
-    expect(seen).toEqual({ acting: 'N', opposing: 'W' });
+    // "In the new combat, the opponent goes first": W (the foe) is acting, N (chosen) is opposing.
+    expect(seen).toEqual({ acting: 'W', opposing: 'N' });
   });
   it('[VAL] offers no minion of the opposing vampire controller as the chosen minion', () => {
     const t = fight({ disciplines: { val: 'superior' } });
@@ -205,7 +206,7 @@ describe("Blissful Agony", () => {
     let dodged = false;
     for (let i = 0; i < 60 && t.state.frames.length > 1; i++) {
       const cf = t.state.frames.find((f) => f.kind === 'combat');
-      if (cf && cf.kind === 'combat' && cf.acting === 'N') newCombat = true;
+      if (cf && cf.kind === 'combat' && cf.opposing === 'N') newCombat = true;
       const dodge = ids(t).find((o) => o.startsWith('play:Dodge:'));
       if (dodge) { dodged = true; runTrace(t.engine, [[t.engine.decision()!.seat, dodge]]); continue; }
       passive(t);

@@ -127,15 +127,16 @@ describe("Blissful Agony [VAL] — both vampires play it", () => {
     expect(r.asked).toBe(true);
     expect(r.seen.sort()).toEqual(r.seen.slice().sort());
     expect(r.seen.length).toBe(2);
-    expect(r.queued?.opposing).toBe("W");
-    expect(r.queued?.acting).toBe("N");
+    // [LSJ 20011214-3] the opponent goes first: foe W acts, chosen N opposes.
+    expect(r.queued?.acting).toBe("W");
+    expect(r.queued?.opposing).toBe("N");
   });
   it("'opposing' queues the OTHER side's combat instead; the acting side's is lost", () => {
     const t = both();
     const r = playBoth(t, "opposing");
     expect(r.asked).toBe(true);
-    expect(r.queued?.opposing).toBe("V1");
-    expect(r.queued?.acting).not.toBe("N");
+    expect(r.queued?.acting).toBe("V1");
+    expect(r.queued?.opposing).not.toBe("N");
   });
   it("only the acting Methuselah (Alice) is asked", () => {
     const t = both();
@@ -159,13 +160,14 @@ describe("Blissful Agony [VAL] — one side only: no choice", () => {
     take(t, (o) => o === "block:W");
     const r = playBoth(t, null);
     expect(r.asked).toBe(false);
-    expect(r.queued).toEqual({ acting: "N", opposing: "W" });
+    expect(r.queued).toEqual({ acting: "W", opposing: "N" });
   });
   it("Alice's chosen minion is in torpor at resolution: only Bob's follow-up is valid, no question, Bob's combat is queued", () => {
     const t = both();
     const r = playBoth(t, null, "N");
     expect(r.asked).toBe(false);
-    expect(r.queued?.opposing).toBe("V1");
+    expect(r.queued?.acting).toBe("V1");
+    expect(r.queued?.opposing).not.toBe("N");
   });
   it("control: with N still ready the same fixture DOES ask", () => {
     const t = both();

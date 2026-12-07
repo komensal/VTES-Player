@@ -8133,7 +8133,7 @@ export class VtesEngine implements EngineOps {
       // [VAL]): queued only if this strike resolved undodged, both are
       // still ready, and no other combat is already queued — so with both
       // players playing it, the acting side's resolves and the other is
-      // lost [PIB 20120225]. The chosen minion goes first [LSJ 20011214-3].
+      // lost [PIB 20120225]. The OPPOSING vampire is the acting one in the new combat ("the opponent goes first", LSJ 20011214-3, LSJ 20031212): acting = foe, opposing = chosen.
       const validFollowups: Array<{ from: "acting" | "opposing"; chosen: MinionId; foe: MinionId }> = [];
       for (const fu of cf.combatEndsFollowups ?? []) {
         const strike = cf.strikes[fu.from];
@@ -8165,7 +8165,7 @@ export class VtesEngine implements EngineOps {
         });
       } else if (actingFu ?? opposingFu) {
         const only = (actingFu ?? opposingFu)!;
-        cf.queuedFollowupCombat = { acting: only.chosen, opposing: only.foe };
+        cf.queuedFollowupCombat = { acting: only.foe, opposing: only.chosen };
       }
       cf.combatEndsFollowups = [];
       cf.endedPrematurely = true;
@@ -20470,7 +20470,7 @@ export class VtesEngine implements EngineOps {
       const foe = frame.params[`${side}Foe`];
       const cf = this.combatFrame();
       if (cf && chosen && foe && !cf.queuedFollowupCombat && !this.followupCombatPending()) {
-        cf.queuedFollowupCombat = { acting: chosen, opposing: foe };
+        cf.queuedFollowupCombat = { acting: foe, opposing: chosen };
       }
       return;
     }

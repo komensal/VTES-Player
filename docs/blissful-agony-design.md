@@ -19,7 +19,7 @@ Both rebuilt from printed text (hard cases 3.189, 3.190).
   minion not controlled by the opposing vampire's controller (the target rides
   in the option id). At strike resolution, if the foe did not dodge
   (LSJ 20051020) and both are ready, `cf.queuedFollowupCombat` is set with the
-  CHOSEN minion as acting (it goes first, LSJ 20011214-3). Not against an ally
+  FOE (the opposing vampire) as acting and the CHOSEN minion as opposing ("the opponent goes first", LSJ 20011214-3, LSJ 20031212; corrected v0.13.74 — it had been inverted). Not against an ally
   (PIB 20111105); not when a combat is already queued (RTR 20020501).
 - Both sides play it (wave 162, v0.13.57): a built-in choice frame
   `choice:Blissful Agony:blissfulOrder:resolve:acting|opposing` goes to the
