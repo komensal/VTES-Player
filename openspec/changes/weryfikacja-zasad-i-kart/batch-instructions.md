@@ -105,10 +105,20 @@ passing tests are not evidence.
   printed clause and every ruling that can be exercised needs a positive
   AND a negative assertion. A gap you only "note" is not done.
 - **Genuinely ambiguous ruling** → ask the **`rules-judge`** subagent
-  (Opus) once. If it cannot settle it, or data is missing, add the item
-  to `CH/hard-cases.md` under "## Waiting for a decision" in the format
-  given there (the exact question with the card's sentence, what you
-  checked, and `Decision: —`) and move on. Do not tick it.
+  (Opus) once. The OWNER decides rules questions (owner decision
+  2026-12-07), so an open rules question goes to `CH/hard-cases.md` under
+  "## Waiting for a decision" in the format given there: the exact
+  question with the card's sentence, what you checked, **the rules-judge's
+  suggested answer with its citations**, and `Decision: —`. Do not tick it.
+- **NOT owner questions — never put these under "Waiting":** what the
+  printed text or the raw data already answers (e.g. a mode the card does
+  not print → remove it), a vampire or card already in the pool whose
+  printed text is missing (building it is not widening — build it), and
+  work that is only big (→ "Decided — do next").
+- **Imbued / conviction items** are in scope (owner 2026-12-07) but are
+  built under their own change: list them under "## Imbued expansion —
+  parked for its own change" in `CH/hard-cases.md` and move on. Batches
+  never take entries from that section.
 - **Fix it NOW, do not queue it.** A missing assertion, a wrong
   window, a missing clause or a small engine fix in a card of THIS batch
   is finished in THIS batch. Queuing it costs a whole extra batch.

@@ -35,7 +35,9 @@ attempts failed to fix. Never read `registry.json`, `catalog.json` or
 - **Library** = V5 product line (`config/v5-sets.json`) **plus legacy
   cards that are implemented** (`config/supported.json` admits them).
 - **Crypt** = V5 plus every vampire group (`config/crypt-groups.json`,
-  owner decision 2026-12-04). Imbued excluded. **~590 widened vampires
+  owner decision 2026-12-04). **Imbued + conviction are IN SCOPE** (owner
+  2026-12-07): fully playable per the rules, whatever engine change it
+  takes — its own change, not yet started. **~590 widened vampires
   print an ability with an empty implementation** — open for the owner
   (`docs/verification-report.md`).
 - **Widening is a pipeline** (`docs/pool-widening-design.md`): the builder
@@ -86,7 +88,7 @@ attempts failed to fix. Never read `registry.json`, `catalog.json` or
 alpha is used; `docs/pages-design.md`); deploying is the owner's act.
 (2) Widen the pool (§6 library tranches T1→T3, then §7 crypt clan waves).
 If a family needs a missing mechanic, **BUILD IT** (owner rule). Sequence
-**by mechanic, never alphabetically**. Conviction is out of scope.
+**by mechanic, never alphabetically**.
 (3) AI — weight-tweaking is exhausted; the open problem is the value
 function and opponent modelling. Current state of every AI item:
 `docs/ai-improvements-roadmap-2026-09-18.md`. Playstyles are a feel
@@ -225,6 +227,8 @@ seeded 4-seat games; invariants: non-empty unique options, blood in
 - The AI sees only `redactFor(state, seat)`; it knows its deck's
   composition, never its order.
 - The blocked list is empty.
+- Open rules questions are the OWNER's call; `rules-judge` only suggests
+  an answer (2026-12-07).
 
 ## Known deviations (intentional)
 
