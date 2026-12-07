@@ -447,7 +447,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.409 100409 Conquest of Humanity (Event)
 - [ ] 3.410 100410 Consanguineous Boon (Political Action)
 - [ ] 3.411 100411 Consanguineous Condemnation (Political Action)
-- [ ] 3.412 100412 Conscripted Statue (Action Modifier)
+- [x] 3.412 100412 Conscripted Statue (Action Modifier)
 - [ ] 3.413 100413 Consecration Rites (Action)
 - [ ] 3.414 100414 Conservative Agitation (Political Action)
 - [x] 3.415 100415 Consignment to Duat (Action)
@@ -4365,8 +4365,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7160.100190|Blissful Agony — verify ruling against engine: "'[VAL] Queues a combat. No other combat can be queued afterwards (e.g. {101507|Psyche!} cannot be used). [LSJ 19971003]'" ([VAL], [LSJ 19971003])
 - [x] 7161.100191|Blithe Acceptance — verify ruling against engine: "'[OBF] If a new combat begins (eg. {101507|Psyche!}), you need to burn 1 blood again (or the card). [ANK 20230527]'" ([OBF], [ANK 20230527])
 - [ ] 7162.100195|Blood Brother Ambush — verify ruling against engine: "Can be used by a Brujah Antitribu taking an action while in torpor. If this happens, the blocker loses the opportunity"
-- [ ] 7163.100195|Blood Brother Ambush — verify ruling against engine: "No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]" ([LSJ 20010806-2])
-- [ ] 7164.100195|Blood Brother Ambush — verify ruling against engine: "'The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent"
+- [x] 7163.100195|Blood Brother Ambush — verify ruling against engine: "No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]" ([LSJ 20010806-2])
+- [x] 7164.100195|Blood Brother Ambush — verify ruling against engine: "'The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent"
 - [ ] 7165.100198|Blood Cult Awareness Network — verify ruling against engine: "Affects actions that add counters to vampires in the uncontroled region conditionally (eg {102067|Undue Influence}, {102248|Feast"
 - [ ] 7166.100199|Blood Doll — verify ruling against engine: "Can be used when the vampire is in torpor. [PIB 20150522]" ([PIB 20150522])
 - [ ] 7167.100201|Blood Fury — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
@@ -4538,9 +4538,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7333.100396|Condemn the Sins of the Father — verify ruling against engine: "Is directed at all Methuselah controlling one of the chosen targets. [RTR 20081119] [ANK 20180917]" ([RTR 20081119], [ANK 20180917])
 - [ ] 7334.100396|Condemn the Sins of the Father — verify ruling against engine: "Only affects votes, and not ballots. [PIB 20110802]" ([PIB 20110802])
 - [x] 7335.100405|Confusion — verify ruling against engine: "'[DEM] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([DEM], [ANK 20171023], [RTR 19941109])
-- [ ] 7336.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is environmental. [RTR 19970630]'" ([vis], [RTR 19970630])
-- [ ] 7337.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([vis])
-- [ ] 7338.100412|Conscripted Statue — verify ruling against engine: "'[VIS] The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}, but" ([VIS])
+- [x] 7336.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is environmental. [RTR 19970630]'" ([vis], [RTR 19970630])
+- [x] 7337.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([vis])
+- [x] 7338.100412|Conscripted Statue — verify ruling against engine: "'[VIS] The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}, but" ([VIS])
 - [ ] 7339.100414|Conservative Agitation — verify ruling against engine: "Cannot allocate all X points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
 - [x] 7340.100415|Consignment to Duat — verify ruling against engine: "'[ser] Can target a vampire with no blood. [RTR 20010711]'" ([ser], [RTR 20010711])
 - [x] 7341.100415|Consignment to Duat — verify ruling against engine: ""[ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([ser])
@@ -5304,7 +5304,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8099.101475|Precognition — verify ruling against engine: "'[AUS] The prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of" ([AUS], [PRO])
 - [ ] 8100.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Any directed action that ends up burning an ally counts as a directed action burning an ally" ([abo], [ACTION MODIFIER])
 - [x] 8101.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing" ([abo], [ACTION MODIFIER])
-- [ ] 8102.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([abo], [ACTION MODIFIER], [ANK 20181208])
+- [x] 8102.101479|Predator's Transformation — verify ruling against engine: "'[abo] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([abo], [ACTION MODIFIER], [ANK 20181208])
 - [ ] 8103.101481|Pressing Flesh — verify ruling against engine: "Can be used on an Imbued, it comes back as a zombie ally and is not an Imbued anymore. It has no Creed and cannot use"
 - [ ] 8104.101481|Pressing Flesh — verify ruling against engine: "A card burned while representing something else (eg. an ally raised by {101046|Khazar's Diary (Endless Night)}) is not"
 - [ ] 8105.101482|Preternatural Evasion — verify ruling against engine: "'[CEL] The blood is burned when playing the card. [ANK 20200703-2]'" ([CEL], [ANK 20200703-2])
