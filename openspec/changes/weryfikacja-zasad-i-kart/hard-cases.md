@@ -81,6 +81,51 @@ Decision: —
 Question: none for the owner. Specs (cards.ts ~34541-34588) stop at +1 stealth and a basic lock with no "younger vampire" filter; Languid has no lock at all and a press effect its text lacks. Build from the printed text: lock a YOUNGER vampire (youngerThanActor, kind vampire); [dai] "Requires an infernal vampire" put-in-play on a ready minion (Mute: ready vampire) — Betrayed: bleed actions cost +1 blood (allies cannot pay) + [DAI] controller burns top library card in unlock; Doomed: -1 stealth + [DAI] pool burn 1 when blocked (group G00105 ordering); Languid: -1 strength + [DAI] cannot press; Mute: -3 votes (votes, not ballots; PIB 20110802; net-negative rule G00146) + [DAI] burn 1 blood after a referendum passes; all: burn other Condemnation cards on the minion; Multi-discipline G00086 (PIB 20130704). No tests exist for any of them; also check config/supported.json (flags them true) and the comment at cards.ts:34542.
 Decision: do it — no owner decision needed (big: four cards, five new statics/triggers)
 
+### 3.190 100190 | Blissful Agony [VAL] — new combat has acting/opposing reversed (external review 2026-12-07)
+Question: none for the owner. Ruling: "[VAL] In the new combat, the opponent goes first. [LSJ 20011214-3] [LSJ 20031212]" — the OPPOSING vampire is acting, the chosen minion is opposing. engine.ts ~8137 and ~20434 set `{ acting: chosen, opposing: foe }`; the comment at ~8105 and docs/blissful-agony-design.md §22 invert the ruling; tests wave-157 (~171-181) and wave-162 (~130-162) assert the wrong order. Fix both sites, the doc, and the tests (assert from the ruling, not from current behaviour).
+Checked: rules:lookup Blissful Agony; code at v0.13.70. Item un-ticked.
+Decision: do it — no owner decision needed (ruling is explicit)
+
+### 3.66 100066 | Anesthetic Touch — [obe] is modelled as "strike: combat ends" (external review 2026-12-07)
+Question: none for the owner. Rulings: "Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]"; "A dodge won't prevent combat from ending after strike resolution. [LSJ 20011210-2]"; "the damage can be prevented or healed as normal. [LSJ 20011210-3]". Spec (cards.ts ~20913) uses `strikeHandBonus 0` + `strikeCombatEnds`, so no damage is dealt and a dodge cannot be played. Needs: normal hand strike that deals damage, combat ends AFTER strike resolution even against a dodge. Test wave-148 only asserts that combat ends — replace with assertions for each of the three rulings.
+Checked: rules:lookup; spec at v0.13.70. Item un-ticked.
+Decision: do it — no owner decision needed (rulings are explicit)
+
+### 3.124 / 3.214 / 3.76 | Backstab, Blood to Water, Apparition — combat windows too narrow (external review 2026-12-07)
+Question: none for the owner. Backstab: "Can be played at any time before strike resolution, including after both minions have selected their strikes. [LSJ 20000215]" — firstStrikeRound is offered only in combat.beforeRange. Blood to Water: "Must be played after range is chosen, can be played before or after strikes are chosen. [ANK 20200703] [LSJ 20031008]" — offered only in combat.beforeResolution. Apparition: "at any time in combat" [LSJ 20010315] — ANY_COMBAT_WINDOWS (compile.ts ~4205) lacks end-of-round and after-strike-damage windows. Widen each card's windows; one positive test per newly opened window and a negative one for a window the text excludes.
+Checked: rules:lookup for all three; compile.ts at v0.13.70. Items un-ticked.
+Decision: do it — no owner decision needed (rulings are explicit)
+
+### 3.189 / 3.2005 / 3.232 + [abo] REFLEX cards | Frenzy-card cancels only see COMBAT frenzy cards (external review 2026-12-07)
+Question: none for the owner. Bliss "Cancel a frenzy card as it is played", Tranquility, Bollix and the 13 [abo] "[REFLEX] Cancel a frenzy card played on this vampire" cards (Devil-Channel: Back/Feet/Hands, Invoke Poison Glands, Invoking the Beast, Predator's Communion/Mastery/Transformation, Taking the Skin: Minion/Vulture, Taming the Beast, Unseen Hibernation, Whistling Up the Beast). compile.ts ~5363 `pending.isCombat !== true → continue` and ~4708 `p.isCombat === true`, and compileCombatCard returns [] with no combat frame, so a Master frenzy (Frenzy, Battle Frenzy, Brujah Frenzy) or an action frenzy (Deep Song) is never cancelable. Gate on `pending.isFrenzy`, keep the "played by the opposing minion" check only where the text says so. Tests: Bliss vs Master frenzy in combat, Bliss vs Deep Song outside combat, Tranquility vs Frenzy, one [abo] card vs Battle Frenzy, plus a non-frenzy negative.
+Checked: compile.ts at v0.13.70. Ticked items among these un-ticked.
+Decision: do it — no owner decision needed (text is explicit; big: ~16 cards share one gate)
+
+### Equip from another minion — one source, all subsets, counts as an equip action (external review 2026-12-07)
+Question: none for the owner. Rulebook p. ~1096 "Equip with an equipment card currently possessed by one of your other minions. More than one equipment card can be taken from a minion in a single action" — ONE source minion per action; engine.ts equipFromMinionOptions (~18985) mixes sources and, above 6 candidates, drops legal subsets (e.g. 3 of 7). The action is a plain cardEffect, so: Helicopter 3.909 "comes locked if it is equipped, even in a non-standard fashion [LSJ 20100119]" (locksOnEquip runs only in enterPermanent, ~14481); Unlicensed Taxicab 3.2075 extra stealth on equip-from-minion actions [LSJ 20060222]; Hag's Wrinkles 3.877 "Only usable during an equip action" not offered. Tests: two-source negative, subset of 7, Helicopter locked, Taxicab +2 stealth, Hag's Wrinkles offered.
+Checked: rulebook-fifth-edition.md ~1081-1103; engine.ts at v0.13.70. Items un-ticked.
+Decision: do it — no owner decision needed (rulebook + rulings explicit)
+
+### 3.989 100989 | Inscription — can only go on the acting vampire (external review 2026-12-07)
+Question: none for the owner. Text "Put this equipment on a ready vampire"; "The vampire receiving the card need not meet any of the requirements of the card to receive the Inscription [ANK 20230822] [LSJ 20031116]"; "The option to place the card on another minion can only be used when playing the card normally [LSJ 20090824] [LSJ 20051121]"; "The type of the action (equip/employ) does not change regardless of the target [ANK 20230408]". Spec lacks `permanent.anyBearer`. Assert each ruling.
+Checked: rules:lookup Inscription. Item un-ticked.
+Decision: do it — no owner decision needed
+
+### 3.1020 / 3.656 | Slave table incomplete; stored cards on burn (external review 2026-12-07)
+Question: none for the owner. slaves.ts lacks 7 Gargoyles whose printed text says slave: Chalcedony, Grotesque, Porphyry, Verbruch (Tremere slave); Chaundice, Fustuk, Sheela Na Gig (Tremere antitribu slave) — derive the table from vtes-raw.json text and test it against the raw data so it cannot drift. The Erciyes Fragments: spec field `removeFromGameWhenBurned` (cards.ts ~17409) has NO reader — cards held go to the ash heap instead of being removed from the game; also engine.ts ~1559 sends every stored card to the holder's ash heap — send each to its OWNER's.
+Checked: grep on vtes-raw.json and the tree at v0.13.70. Jar item un-ticked.
+Decision: do it — no owner decision needed
+
+### 2.1 / 2.2 / 2.3 | Target Hand/Head/Leg — ticked although the report lists unverified rulings
+Question: none for the owner. docs/verification-report.md says PIB 20121031 (extra cost after cancel) and RTR 19960221 (dodge / combat-ends scenario) are not exercised. Add the assertions, then re-tick.
+Checked: external review 2026-12-07. Items un-ticked.
+Decision: do it — no owner decision needed
+
+### Ask rules-judge first: bearer conditions, weapon-nullify timing, Abandoning the Flesh, Cobra copy, barred maneuvers (external review 2026-12-07)
+Question: for each, ask `rules-judge` once; if it confirms, fix + test; if not settled, move only that card to "Waiting for a decision" with its sentence. (1) Sword of the Archangel 3.2258 "this Salubri", Shilmulo Tarot 3.1767 "While this Ravnos is ready", Stolen Police Cruiser 3.1872 "This Anarch gets +1 bleed" — none checks the bearer's clan/sect after the equipment moves (Shilmulo: compile.ts ~16713 checks only isReady). (2) Blood Fury 3.201, Blood Rage 3.208, Soul Burn 3.1829: nullifyOpposingWeaponDamage fires on play; LSJ 20040928 says weapons still work after a dodge and a first-strike weapon strike is not blocked — the existing `strike.nullifyFoeWeapons` path (engine.ts ~8184) may be the right model. (3) Abandoning the Flesh 3.5 "(diablerie, if any, is canceled)": blood and equipment have already moved to the diablerist before the offer (engine.ts ~3389-3400); also delete the dead stub spec (cards.ts ~20775). (4) Blood of the Cobra 3.205 [QUI]: RTR 20010711 "the strike is ranged, but the hand or melee weapon portion … is still only effective at close range" — does a ranged-strike bonus see the copy? (5) Barred equipment removes ALL attached maneuvers, not only those "provided by the barred equipment" (RTR 20010711; engine.ts ~7388-7395). Also fix citations RTR 20010710 → 20010711 where rules:lookup gives 20010711 (wave-160, wave-140, blood-of-the-cobra-design.md, equipment-barred-disciplines-design.md).
+Checked: external review 2026-12-07; partial code check at v0.13.70. Items un-ticked.
+Decision: do it — no owner decision needed (rules-judge settles; only an unsettled card goes to Waiting)
+
 ## Resolved
 
 ### lockVampire re-check (v0.13.70)

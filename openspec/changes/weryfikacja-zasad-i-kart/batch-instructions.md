@@ -101,6 +101,15 @@ passing tests are not evidence.
   data you lack, goes under "Waiting for a decision".
 - Tick `- [x]` in `CH/tasks.md` only when fixed + tested + green. Edit
   only the lines of your batch.
+- **Every ruling gets a named test.** For each ruling line that
+  `rules:lookup` prints for the card, the test file must contain a test
+  whose name starts with that ruling's id (e.g.
+  `it("LSJ 20011210-1: ends combat after resolution, still deals damage")`),
+  or a comment `// <ruling id>: not applicable — <why>` naming it. Before
+  ticking, grep the test file for every id. Write each assertion from the
+  RULING's sentence, never from what the code currently does — a test
+  copied from current behaviour hides the bug (Anesthetic Touch, Blissful
+  Agony and Backstab were ticked that way and were wrong).
 - **No tick with a known gap.** If you would have to write "not
   asserted", "untested", "approximated" or "left for later" about any
   clause or ruling of an item, that item is NOT done: do not tick it.
