@@ -34539,51 +34539,62 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Condemnation: Betrayed [100397] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Condemnation: Betrayed [100397]: +1 stealth action. [ser] Ⓓ lock a
+    // younger vampire; [dai] (requires an infernal vampire) Ⓓ put this card
+    // on a ready minion and burn every other Condemnation card there; [DAI]
+    // adds the library burn. docs/condemnation-design.md
     krcgId: 100397,
     name: "Condemnation: Betrayed",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire" }] },
-      { level: "basic", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire" }] }
+      { level: "basic", variant: "lock", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire", targetFilter: { kind: "vampire", youngerThanActor: true, inTorporToo: true } }] },
+      { level: "basic", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", target: "anyMinion", stacks: true, targetFilter: {}, tags: ["Condemnation"], burnsOthersWithTag: "Condemnation", statics: { bleedActionBloodTax: 1 } }] },
+      { level: "superior", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", target: "anyMinion", stacks: true, targetFilter: {}, tags: ["Condemnation"], burnsOthersWithTag: "Condemnation", statics: { bleedActionBloodTax: 1, unlockBurnLibrary: 1 } }] },
     ],
   },
   {
-    // Condemnation: Doomed [100398] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Condemnation: Doomed [100398]: [obf] lock a younger vampire; [dai]
+    // attach, -1 stealth; [DAI] adds a pool burn when the minion is blocked.
     krcgId: 100398,
     name: "Condemnation: Doomed",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire" }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire" }] }
+      { level: "basic", variant: "lock", discipline: "obf", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire", targetFilter: { kind: "vampire", youngerThanActor: true, inTorporToo: true } }] },
+      { level: "basic", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", target: "anyMinion", stacks: true, targetFilter: {}, tags: ["Condemnation"], burnsOthersWithTag: "Condemnation", statics: { stealth: -1 } }] },
+      { level: "superior", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", target: "anyMinion", stacks: true, targetFilter: {}, tags: ["Condemnation"], burnsOthersWithTag: "Condemnation", statics: { stealth: -1, blockedOwnPoolBurn: 1 } }] },
     ],
   },
   {
-    // Condemnation: Languid [100399] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Condemnation: Languid [100399]: [pre] lock a younger vampire; [dai]
+    // attach, -1 strength; [DAI] the minion cannot press in combat.
     krcgId: 100399,
     name: "Condemnation: Languid",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "press", continueOnly: false }, { kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "press", continueOnly: false }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", variant: "lock", discipline: "pre", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire", targetFilter: { kind: "vampire", youngerThanActor: true, inTorporToo: true } }] },
+      { level: "basic", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", target: "anyMinion", stacks: true, targetFilter: {}, tags: ["Condemnation"], burnsOthersWithTag: "Condemnation", statics: { strength: -1 } }] },
+      { level: "superior", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", target: "anyMinion", stacks: true, targetFilter: {}, tags: ["Condemnation"], burnsOthersWithTag: "Condemnation", statics: { strength: -1, cannotPress: true } }] },
     ],
   },
   {
-    // Condemnation: Mute [100400] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Condemnation: Mute [100400]: [chi] lock a younger vampire; [dai]
+    // attach to a ready VAMPIRE, -3 votes (votes, not ballots; net negative
+    // votes clamp at the tally); [DAI] burns 1 blood after a referendum passes.
     krcgId: 100400,
     name: "Condemnation: Mute",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire" }] },
-      { level: "basic", discipline: "chi", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire" }] }
+      { level: "basic", variant: "lock", discipline: "chi", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockVampire", targetFilter: { kind: "vampire", youngerThanActor: true, inTorporToo: true } }] },
+      { level: "basic", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", target: "anyMinion", stacks: true, targetFilter: { kind: "vampire" }, tags: ["Condemnation"], burnsOthersWithTag: "Condemnation", statics: { votes: -3 } }] },
+      { level: "superior", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", target: "anyMinion", stacks: true, targetFilter: { kind: "vampire" }, tags: ["Condemnation"], burnsOthersWithTag: "Condemnation", statics: { votes: -3, burnBloodAfterReferendumPass: 1 } }] },
     ],
   },
   {

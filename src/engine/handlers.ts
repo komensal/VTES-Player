@@ -1904,9 +1904,12 @@ export interface CardHandler {
    *  mode that does not attach** — a card can carry the clause on one
    *  printed version only (Biothaumaturgic Experiment), and the other
    *  version must go to the ash heap like any other action card. */
-  attachOnSuccess?(mode: DisciplineLevel | null): {
+  attachOnSuccess?(mode: DisciplineLevel | null, playParams?: Record<string, string>): {
     statics: PermanentStatics;
     tags: string[];
+    /** "Burn all other condemnation cards on this minion" — attached cards
+     *  with this tag, other than this one, burn as it lands. */
+    burnsOthersWithTag?: string;
     /** "…LOCKED" (Rutor's Hand). */
     locked?: boolean;
     /** True when the card names its OWN bearer ("put this card on a

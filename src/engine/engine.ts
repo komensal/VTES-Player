@@ -4103,6 +4103,13 @@ export class VtesEngine implements EngineOps {
             );
             // "Burn this card during THEIR unlock phase" — the bearer's.
             if (p.statics.burnAtBearerUnlock) this.burnPermanent(p.card.id);
+            // "…the attached minion's controller burns the top card of
+            // their library during their unlock phase" (Condemnation: Betrayed).
+            for (let i = 0; i < (p.statics.unlockBurnLibrary ?? 0); i++) {
+              const top = getSeat(this.state, seat.id).library[0];
+              if (!top) break;
+              this.emit({ type: "LibraryTopBurned", seat: seat.id, cardId: top.id, name: top.name });
+            }
             // "During the attached minion's unlock phase, they burn 1 blood
             // or life. If they cannot, they go to torpor" (Consignment to Duat).
             if (p.statics.unlockBurnBloodElseTorpor) {
@@ -5238,6 +5245,8 @@ export class VtesEngine implements EngineOps {
         this.emit({ type: "BloodHuntCalled", diablerist: rf.bloodHuntTarget });
         this.burnMinion(rf.bloodHuntTarget, "bloodHunt");
       }
+      // A blood hunt referendum is "a referendum" (V5 glossary, p. 35).
+      this.burnBloodAfterReferendumPass();
       return;
     }
     // "After the referendum effects are applied" is NOT the line after
@@ -5296,8 +5305,23 @@ export class VtesEngine implements EngineOps {
     for (const { entry, owner } of this.allEntries()) {
       this.registry[entry.card.name]?.onReferendumPassed?.(entry, owner, info, this);
     }
+    this.burnBloodAfterReferendumPass();
     for (const r of am.riders) this.applyAfterEffect(r, am);
     return true;
+  }
+
+  /** "…the attached vampire burns 1 blood after a referendum passes"
+   *  (Condemnation: Mute [DAI]) — any referendum, political or blood hunt,
+   *  whoever called it. */
+  private burnBloodAfterReferendumPass(): void {
+    for (const { entry, owner } of this.allEntries()) {
+      const burn = entry.statics.burnBloodAfterReferendumPass;
+      const host = burn && owner.minion ? findMinion(this.state, owner.minion) : null;
+      if (burn && host && host.kind === "vampire") {
+        const n = Math.min(host.blood, burn);
+        if (n > 0) this.emit({ type: "BloodBurned", minion: host.id, amount: n });
+      }
+    }
   }
 
   private applyAfterEffect(
@@ -7036,6 +7060,13 @@ export class VtesEngine implements EngineOps {
       const gain = p.statics.blockSuccessGain ?? 0;
       if (gain > 0) this.emit({ type: "BloodGained", minion: blockerMinion.id, amount: gain });
     }
+    // "If the attached minion is blocked, their controller burns N pool
+    // before block resolution" (Condemnation: Doomed [DAI]) — a penalty,
+    // so a Methuselah with less pool pays what they have.
+    for (const p of actor.attached) {
+      const own = Math.min(getSeat(this.state, actor.controller).pool, p.statics.blockedOwnPoolBurn ?? 0);
+      if (own > 0) this.emit({ type: "PoolBurned", seat: actor.controller, amount: own });
+    }
     for (const p of actor.attached) {
       const toll = p.statics.blockedPoolToll;
       if (!toll) continue;
@@ -7818,7 +7849,7 @@ export class VtesEngine implements EngineOps {
     const way = toContinue ? "continue" : "end";
     const me = findMinion(this.state, cf[side]);
     const foe = findMinion(this.state, cf[side === "acting" ? "opposing" : "acting"]);
-    return (me?.attached.some((p) => p.statics.cannotPressTo === way) ?? false) ||
+    return (me?.attached.some((p) => p.statics.cannotPressTo === way || p.statics.cannotPress === true) ?? false) ||
       (foe?.attached.some((p) => p.statics.opposingCannotPressTo === way) ?? false);
   }
 
@@ -14355,7 +14386,7 @@ export class VtesEngine implements EngineOps {
       // equipment (Heart of the City, Preternatural Strength). "…on a
       // MINION YOU CONTROL" (Biothaumaturgic Experiment superior) chooses
       // its bearer at announcement, and it rides in the params.
-      const entry = handler.attachOnSuccess(af.card.mode);
+      const entry = handler.attachOnSuccess(af.card.mode, af.card.params);
       if (!entry) return false;
       // `params.target` is the bearer ONLY when the card names its own
       // bearer. Otherwise it belongs to another clause of the same card —
@@ -14364,6 +14395,14 @@ export class VtesEngine implements EngineOps {
       // (docs/action-attachments-design.md §9).
       const chosen = entry.bearerFromTarget ? af.card.params["target"] : undefined;
       const bearer = chosen && findMinion(this.state, chosen) ? chosen : af.acting;
+      // "Burn all other condemnation cards on this minion" — the older
+      // cards go before the new one lands, so it is never among them.
+      if (entry.burnsOthersWithTag !== undefined) {
+        const host = findMinion(this.state, bearer);
+        for (const p of [...(host?.attached ?? [])]) {
+          if (p.tags.includes(entry.burnsOthersWithTag)) this.burnPermanent(p.card.id);
+        }
+      }
       this.emit({
         type: "PermanentEnteredPlay",
         seat: af.actingSeat,

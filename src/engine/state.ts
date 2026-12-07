@@ -1812,6 +1812,23 @@ export interface PermanentStatics {
   allDamageAggravatedVsClans?: string[];
   /** "X cannot use presses to continue / to end combat". */
   cannotPressTo?: "continue" | "end";
+  /** "The attached minion cannot press in combat" (Condemnation: Languid
+   *  [DAI]) — both ways, unlike `cannotPressTo`. */
+  cannotPress?: boolean;
+  /** "Bleed actions cost the attached minion +N blood (allies cannot pay
+   *  blood costs)" (Condemnation: Betrayed) — read through
+   *  `bleedAnnounceTax`, so every bleed announcement and gate sees it. */
+  bleedActionBloodTax?: number;
+  /** "…and the attached minion's controller burns the top card of their
+   *  library during their unlock phase" (Condemnation: Betrayed [DAI]). */
+  unlockBurnLibrary?: number;
+  /** "If the attached minion is blocked, their controller burns N pool
+   *  before block resolution" (Condemnation: Doomed [DAI]) — the
+   *  BLOCKED side's controller, the mirror of `blockedPoolToll`. */
+  blockedOwnPoolBurn?: number;
+  /** "…the attached vampire burns N blood after a referendum passes"
+   *  (Condemnation: Mute [DAI]). */
+  burnBloodAfterReferendumPass?: number;
   /** "Minions in combat with X cannot press to continue combat". */
   opposingCannotPressTo?: "continue" | "end";
   /** "X cannot use maneuvers to maneuver to long range". */

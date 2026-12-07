@@ -979,7 +979,12 @@ export function bleedAnnounceTax(m: MinionState, target: SeatId | null): number 
   // the basic bleed, a bleed action card, a granted bleed — so one line
   // closes all three doors. docs/boons-design.md §4
   if (bleedBarred(m, target)) return Infinity;
-  return m.attached.reduce(
+  // "Bleed actions cost the attached minion +1 blood (allies cannot pay
+  // blood costs)" (Condemnation: Betrayed): against ANY target, and an
+  // ally has no blood to pay it with, so it is a bar.
+  const flat = m.attached.reduce((n, p) => n + (p.statics.bleedActionBloodTax ?? 0), 0);
+  if (flat > 0 && m.kind === "ally") return Infinity;
+  return flat + m.attached.reduce(
     (n, p) =>
       p.controller === target ? n + (p.statics.bleedAgainstControllerBloodTax ?? 0) : n,
     0,

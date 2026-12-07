@@ -77,10 +77,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.397-3.400 | Condemnation family (Betrayed, Doomed, Languid, Mute) — attach halves missing (split v0.13.70)
-Question: none for the owner. Specs (cards.ts ~34541-34588) stop at +1 stealth and a basic lock with no "younger vampire" filter; Languid has no lock at all and a press effect its text lacks. Build from the printed text: lock a YOUNGER vampire (youngerThanActor, kind vampire); [dai] "Requires an infernal vampire" put-in-play on a ready minion (Mute: ready vampire) — Betrayed: bleed actions cost +1 blood (allies cannot pay) + [DAI] controller burns top library card in unlock; Doomed: -1 stealth + [DAI] pool burn 1 when blocked (group G00105 ordering); Languid: -1 strength + [DAI] cannot press; Mute: -3 votes (votes, not ballots; PIB 20110802; net-negative rule G00146) + [DAI] burn 1 blood after a referendum passes; all: burn other Condemnation cards on the minion; Multi-discipline G00086 (PIB 20130704). No tests exist for any of them; also check config/supported.json (flags them true) and the comment at cards.ts:34542.
-Decision: do it — no owner decision needed (big: four cards, five new statics/triggers)
-
 ### 3.190 100190 | Blissful Agony [VAL] — new combat has acting/opposing reversed (external review 2026-12-07)
 Question: none for the owner. Ruling: "[VAL] In the new combat, the opponent goes first. [LSJ 20011214-3] [LSJ 20031212]" — the OPPOSING vampire is acting, the chosen minion is opposing. engine.ts ~8137 and ~20434 set `{ acting: chosen, opposing: foe }`; the comment at ~8105 and docs/blissful-agony-design.md §22 invert the ruling; tests wave-157 (~171-181) and wave-162 (~130-162) assert the wrong order. Fix both sites, the doc, and the tests (assert from the ruling, not from current behaviour).
 Checked: rules:lookup Blissful Agony; code at v0.13.70. Item un-ticked.
@@ -127,6 +123,9 @@ Checked: external review 2026-12-07; partial code check at v0.13.70. Items un-ti
 Decision: do it — no owner decision needed (rules-judge settles; only an unsettled card goes to Waiting)
 
 ## Resolved
+
+### 3.397-3.400 | Condemnation family (Betrayed, Doomed, Languid, Mute) — attach halves missing (split v0.13.70) (v0.13.73)
+Resolved: all four built (lock half younger-vampire, per-mode requiresInfernal, attachSelf burnsOthersWithTag, statics bleedActionBloodTax/unlockBurnLibrary/blockedOwnPoolBurn/cannotPress/burnBloodAfterReferendumPass incl. blood hunt per rules-judge); wave-176; docs/condemnation-design.md.
 
 ### lockVampire re-check (v0.13.70)
 Resolved: Blackmail basic lock / torpid-not-offered, Edged Illusion basic (locked target still damaged, torpid out) and superior (engine fix: untargetable minions are skipped, RTR 20080808; Secure Haven fixture) — wave-175. Jar the Soul done v0.13.64; Condemnation family split out above.

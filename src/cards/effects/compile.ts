@@ -554,6 +554,7 @@ function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
     return false;
   }
   if (mode.minCapacity !== undefined && (m.kind !== "vampire" || capacityOf(m) < mode.minCapacity)) return false;
+  if (mode.requiresInfernal && (m.kind !== "vampire" || !isInfernal(m))) return false;
   if (mode.level === "superior" && mode.discipline !== null && m.attached.some((p) => p.statics.noSuperiorCards)) return false;
   return disciplineOk(m, mode) || superiorAsThough(m, mode, spec);
 }
@@ -3829,8 +3830,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
     },
   };
   if (hasAttachSelf) {
-    handler.attachOnSuccess = (modeLevel) => {
-      const mode = modeOf(spec, modeLevel, undefined);
+    handler.attachOnSuccess = (modeLevel, playParams) => {
+      // Two printed versions at one level (Condemnation's [ser] lock and
+      // [dai] attach) are told apart by their variant.
+      const mode = modeOf(spec, modeLevel, playParams?.["variant"]);
       const eff = mode.effects.find((e) => e.kind === "attachSelf") as
         | Extract<EffectPrimitive, { kind: "attachSelf" }>
         | undefined;
@@ -3850,8 +3853,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
         bearerFromTarget?: boolean;
         grantsTitle?: VampireTitle;
         grantsTitleCity?: string;
+        burnsOthersWithTag?: string;
       } = { statics, tags: [spec.name, ...(eff.tags ?? [])] };
       if (eff.locked) r.locked = true;
+      if (eff.burnsOthersWithTag !== undefined) r.burnsOthersWithTag = eff.burnsOthersWithTag;
       // "…to represent the unique Anarch title of Baron of Boston" — the
       // "title" tag is what the master path already sets, so a card in
       // play that IS a title is recognisable the same way whichever

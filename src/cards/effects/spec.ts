@@ -941,6 +941,9 @@ export type EffectPrimitive =
       tags?: string[];
       /** "Put this card on this vampire, LOCKED" (Rutor's Hand). */
       locked?: boolean;
+      /** "Burn all other condemnation cards on this minion" — every other
+       *  attached card carrying this tag is burned as this one lands. */
+      burnsOthersWithTag?: string;
       /** "…to represent the unique Anarch title of Baron OF BOSTON"
        *  (Fee Stake) — the Praxis Seizure clause on an ACTION rather than
        *  on a referendum. The city is what the title contests on (p. 39),
@@ -4014,6 +4017,9 @@ export type UsabilityRule =
 export interface CardMode {
   /** "[cel] Requires a vampire with capacity 5 or more." */
   minCapacity?: number;
+  /** "[dai] Requires an infernal vampire." — a requirement of THIS printed
+   *  version only (Condemnation), unlike the card-level `requiresInfernal`. */
+  requiresInfernal?: boolean;
   level: DisciplineLevel;
   /** KRCG discipline abbreviation(s): a string or array = "any one of
    *  these" ("[cel] or [pre]"); `{ all: [...] }` = "requires all"
