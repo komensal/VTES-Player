@@ -4351,6 +4351,8 @@ export interface Strike {
   /** "Combat ends after this strike resolves, unless it is dodged"
    *  (Autonomic Mastery [DOM]). */
   endsCombatUnlessDodged?: boolean;
+  /** Combat ends after this strike resolves, dodged or not (Anesthetic Touch). */
+  endsCombatAfterStrike?: boolean;
   /** "Strike: steal N blood" — moves N blood/life from the victim to the
    *  striker instead of dealing damage (p. 33); ranged. 0 = not a steal. */
   stealBlood: number;

@@ -101,7 +101,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.63 100063 The Ancestor's Talisman (Equipment)
 - [ ] 3.64 100064 Ancient Influence (Political Action)
 - [ ] 3.65 100065 Ancilla Empowerment (Political Action)
-- [ ] 3.66 100066 Anesthetic Touch (Combat)
+- [x] 3.66 100066 Anesthetic Touch (Combat)
 - [ ] 3.67 100067 Angel of Berlin (Master)
 - [ ] 3.68 100068 Anima Gathering (Action)
 - [x] 3.69 100069 Animal Magnetism (Action Modifier)
@@ -4253,9 +4253,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7048.100060|Anathema — verify ruling against engine: "It is controlled by the controller of the minion it's on - it is not removed when another Methuselah is ousted. [PIB 20121028]" ([PIB 20121028])
 - [ ] 7049.100063|The Ancestor's Talisman — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
 - [ ] 7050.100064|Ancient Influence — verify ruling against engine: "Applies a pool gain then a pool loss. {101406|Poison Pill} register a 5 pool loss in all cases, a Methuselah cannot withdraw"
-- [ ] 7051.100066|Anesthetic Touch — verify ruling against engine: "Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]" ([LSJ 20011210-1])
-- [ ] 7052.100066|Anesthetic Touch — verify ruling against engine: "A dodge won't prevent combat from ending after strike resolution. [LSJ 20011210-2]" ([LSJ 20011210-2])
-- [ ] 7053.100066|Anesthetic Touch — verify ruling against engine: "Does not end combat until after strike resolution, so the damage can be prevented or healed as normal. [LSJ 20011210-3]" ([LSJ 20011210-3])
+- [x] 7051.100066|Anesthetic Touch — verify ruling against engine: "Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]" ([LSJ 20011210-1])
+- [x] 7052.100066|Anesthetic Touch — verify ruling against engine: "A dodge won't prevent combat from ending after strike resolution. [LSJ 20011210-2]" ([LSJ 20011210-2])
+- [x] 7053.100066|Anesthetic Touch — verify ruling against engine: "Does not end combat until after strike resolution, so the damage can be prevented or healed as normal. [LSJ 20011210-3]" ([LSJ 20011210-3])
 - [ ] 7054.100067|Angel of Berlin — verify ruling against engine: "May be played after a block is successful before combat begins. [LSJ 20060410]" ([LSJ 20060410])
 - [ ] 7055.100068|Anima Gathering — verify ruling against engine: "Anima Gathering does not burn if the vampire moves through the uncontrolled region (via {100131|Banishment}, etc.) and"
 - [ ] 7056.100071|The Ankara Citadel, Turkey — verify ruling against engine: "Concerning the cost of the cards, multiplications and divisions are applied first, followed by additions and subtractions."

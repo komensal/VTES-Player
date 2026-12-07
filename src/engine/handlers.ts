@@ -1393,6 +1393,7 @@ export interface CardStrikeParams {
   onDamage?: { burnAlly: boolean; torporVampire?: boolean };
   burnVictimAlly?: boolean;
   endsCombatUnlessDodged?: boolean;
+  endsCombatAfterStrike?: boolean;
   handBonus?: number;
   /** This is still a hand strike even though a combat card declared it. */
   handStrike?: boolean;

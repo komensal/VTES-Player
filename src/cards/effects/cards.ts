@@ -20910,15 +20910,12 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "basic",
         discipline: "obe",
-        effects: [{ kind: "strikeHandBonus", bonus: 0 }, { kind: "strikeCombatEnds", unlockSelf: false }],
+        effects: [{ kind: "strikeHandBonus", bonus: 0, endsCombatAfterStrike: true }],
       },
       {
         level: "superior",
         discipline: "obe",
-        effects: [
-          { kind: "strikeHandBonus", bonus: 0, firstStrike: true },
-          { kind: "strikeCombatEnds", unlockSelf: false },
-        ],
+        effects: [{ kind: "strikeHandBonus", bonus: 0, firstStrike: true, endsCombatAfterStrike: true }],
       },
     ],
   },

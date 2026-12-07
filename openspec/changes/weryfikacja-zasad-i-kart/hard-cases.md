@@ -77,11 +77,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.66 100066 | Anesthetic Touch — [obe] is modelled as "strike: combat ends" (external review 2026-12-07)
-Question: none for the owner. Rulings: "Does not end combat as a strike; it ends combat after strike resolution. It is still just a hand strike. [LSJ 20011210-1]"; "A dodge won't prevent combat from ending after strike resolution. [LSJ 20011210-2]"; "the damage can be prevented or healed as normal. [LSJ 20011210-3]". Spec (cards.ts ~20913) uses `strikeHandBonus 0` + `strikeCombatEnds`, so no damage is dealt and a dodge cannot be played. Needs: normal hand strike that deals damage, combat ends AFTER strike resolution even against a dodge. Test wave-148 only asserts that combat ends — replace with assertions for each of the three rulings.
-Checked: rules:lookup; spec at v0.13.70. Item un-ticked.
-Decision: do it — no owner decision needed (rulings are explicit)
-
 ### 3.124 / 3.214 / 3.76 | Backstab, Blood to Water, Apparition — combat windows too narrow (external review 2026-12-07)
 Question: none for the owner. Backstab: "Can be played at any time before strike resolution, including after both minions have selected their strikes. [LSJ 20000215]" — firstStrikeRound is offered only in combat.beforeRange. Blood to Water: "Must be played after range is chosen, can be played before or after strikes are chosen. [ANK 20200703] [LSJ 20031008]" — offered only in combat.beforeResolution. Apparition: "at any time in combat" [LSJ 20010315] — ANY_COMBAT_WINDOWS (compile.ts ~4205) lacks end-of-round and after-strike-damage windows. Widen each card's windows; one positive test per newly opened window and a negative one for a window the text excludes.
 Checked: rules:lookup for all three; compile.ts at v0.13.70. Items un-ticked.
@@ -118,6 +113,9 @@ Checked: external review 2026-12-07; partial code check at v0.13.70. Items un-ti
 Decision: do it — no owner decision needed (rules-judge settles; only an unsettled card goes to Waiting)
 
 ## Resolved
+
+### 3.66 100066 | Anesthetic Touch — [obe] hand strike, combat ends after resolution (v0.13.76)
+Resolved: new strike flag `endsCombatAfterStrike` (spec/compile/state/engine); the [obe] modes are now a real hand strike (damage, preventable) and combat ends after resolution even when dodged; wave-178 asserts LSJ 20011210-1/-2/-3.
 
 ### 3.397-3.400 | Condemnation family (Betrayed, Doomed, Languid, Mute) — attach halves missing (split v0.13.70) (v0.13.73)
 Resolved: all four built (lock half younger-vampire, per-mode requiresInfernal, attachSelf burnsOthersWithTag, statics bleedActionBloodTax/unlockBurnLibrary/blockedOwnPoolBurn/cannotPress/burnBloodAfterReferendumPass incl. blood hunt per rules-judge); wave-176; docs/condemnation-design.md.

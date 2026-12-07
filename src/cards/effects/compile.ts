@@ -5956,6 +5956,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               ...(e.capDamage !== undefined ? { capDamage: e.capDamage } : {}),
               ...(e.onDamage ? { onDamage: e.onDamage } : {}),
               ...(e.endsCombatUnlessDodged ? { endsCombatUnlessDodged: true } : {}),
+              ...(e.endsCombatAfterStrike ? { endsCombatAfterStrike: true } : {}),
               // "Strike: STRENGTH RANGED damage" (Earthshock) — strength for
               // the amount, but the blow reaches (§2).
               ...(e.ranged ? { ranged: true } : {}),

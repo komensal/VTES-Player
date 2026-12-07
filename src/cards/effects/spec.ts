@@ -1085,6 +1085,10 @@ export type EffectPrimitive =
        *  job after resolving, not a "combat ends" strike, which resolves
        *  first and cannot be dodged. docs/talons-and-autonomic-design.md §3 */
       endsCombatUnlessDodged?: boolean;
+      /** "Combat ends immediately AFTER the resolution of this strike" (Anesthetic
+       *  Touch [obe]) — a normal hand strike (damage, prevention) and the combat
+       *  ends even when it is dodged [LSJ 20011210-1/-2/-3]. */
+      endsCombatAfterStrike?: boolean;
       /** "…with 1 optional press, only usable to continue combat, this
        *  round" (Mighty Grapple, Grasp of the Python). */
       continuePressRound?: number;

@@ -8214,6 +8214,10 @@ export class VtesEngine implements EngineOps {
       // A dodge deals no damage; a minion whose own strike is a dodge is
       // protected from the opposing strike's effects (p. 33).
       if (strike.dodge && !strike.alsoHand) return;
+      // "Combat ends after the resolution of this strike" (Anesthetic Touch
+      // [obe]) — a dodge cannot stop it [LSJ 20011210-2]; damage still lands
+      // and can be prevented as normal [LSJ 20011210-3].
+      if (strike.endsCombatAfterStrike) cf.combatEndsAfterDamage = true;
       const victimStrike = from === "acting" ? cf.strikes.opposing : cf.strikes.acting;
       const victim = from === "acting" ? cf.opposing : cf.acting;
       const source = from === "acting" ? cf.acting : cf.opposing;
@@ -9388,6 +9392,7 @@ export class VtesEngine implements EngineOps {
       ...(strike.burnRetainer ? { burnRetainer: strike.burnRetainer } : {}),
       ...(strike.burnVictimAlly ? { burnVictimAlly: true } : {}),
       ...(strike.endsCombatUnlessDodged ? { endsCombatUnlessDodged: true } : {}),
+      ...(strike.endsCombatAfterStrike ? { endsCombatAfterStrike: true } : {}),
       ...(strike.stealEquipment ? { stealEquipment: strike.stealEquipment } : {}),
       ...(strike.preventOnlyBy?.length ? { preventOnlyBy: [...strike.preventOnlyBy] } : {}),
       ...(strike.unlockFoe ? { unlockFoe: true } : {}),
