@@ -821,6 +821,7 @@ export interface EngineOps {
     lockBlocker?: boolean;
     barController?: boolean;
     hold?: { card: CardInstance; seat: SeatId; name: string };
+    afterBlocked?: boolean;
   }): void;
   /** The minion attempting to block right now, if any. */
   attemptingBlocker(): MinionId | null;

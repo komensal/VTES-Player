@@ -12578,10 +12578,17 @@ export class VtesEngine implements EngineOps {
     lockBlocker?: boolean;
     barController?: boolean;
     hold?: { card: CardInstance; seat: SeatId; name: string };
+    /** The card is itself an "if blocked" effect used after the block was
+     *  declared (Crypt's Sons): every other "if blocked" effect — Aching
+     *  Beauty's pool toll — is applied first [ANK 20220116 group ruling]. */
+    afterBlocked?: boolean;
   } = {}): void {
     const ba = this.blockAttempt();
     if (!ba) return;
     const af = this.action();
+    if (opts.afterBlocked && af && blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
+      this.chargeBlockedPoolTolls(af, ba.blocker);
+    }
     const blocker = findMinion(this.state, ba.blocker);
     if (opts.blocker && (!blocker || !blockerFits(opts.blocker, blocker, af ? findMinion(this.state, af.acting) : null))) return;
     ba.forceFail = true;

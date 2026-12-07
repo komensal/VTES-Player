@@ -22626,7 +22626,7 @@ function addRetainerAbilities(spec: CardSpec, handler: CardHandler): void {
             ops.emit({ type: "MinionLocked", minion: ba.blocker });
           }
         }
-        ops.failBlockAttempt();
+        ops.failBlockAttempt({ afterBlocked: true });
         return;
       case "retainerIntercept": {
         const af = ops.action();
