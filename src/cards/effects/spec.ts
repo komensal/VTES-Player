@@ -1240,6 +1240,15 @@ export type EffectPrimitive =
        *  the remainder of the turn." */
       barBlockerClanThisTurn?: boolean;
     }
+  /** "Only usable when an OLDER NON-ANARCH vampire successfully blocks.
+   *  Compare the costs of the top cards in your crypt and the blocker's
+   *  crypt and shuffle both. If yours is younger, this anarch takes N
+   *  unpreventable damage (and combat occurs as normal). Otherwise, cancel
+   *  the combat and place this card on the acting anarch. This anarch gets
+   *  +M bleed when bleeding the blocking vampire's controller"
+   *  (Bear-Baiting). Not playable when either crypt is empty [RTR 20000501]
+   *  [LSJ 20070411-2]. docs/bear-baiting-design.md */
+  | { kind: "cryptTopContest"; damage: number; attachBleed: number }
   | {
       kind: "strikeCombatEnds";
       unlockSelf: boolean;

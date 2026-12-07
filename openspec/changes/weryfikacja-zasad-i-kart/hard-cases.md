@@ -112,10 +112,10 @@ Decision: —
 
 ## Decided — do next
 
-### 3.144 100144 Bear-Baiting — spec does not match the printed text
-Decision: do it — no owner decision needed (a build: crypt-top cost comparison + two branches).
-Printed: "Requires a ready anarch. Only usable when an older non-Anarch vampire successfully blocks. Compare the costs of the top cards in your crypt and the blocker's crypt and shuffle both. If yours is younger, this anarch takes 1 unpreventable damage (and combat occurs as normal). Otherwise, cancel the combat and place this card on the acting anarch. This anarch gets +2 bleed when bleeding the blocking vampire's controller."
-Gap: cards.ts:27504 has `prevent: 2` and unconditional `modifyBleed 2`, no compare/shuffle, no damage branch, no cancel/attach branch, `usable: []`. Rulings: G00126 RTR 20000501 / LSJ 20070411-2 (not playable with an empty target crypt), RTR 19970630 (damage is environmental), LSJ 20040312 (Change of Target after it), LSJ 20090322 / ANK 20181003 / LSJ 20010803 (cancelled combat: still blocked, Mask of a Thousand Faces cannot continue, Crypt's Sons / Momentary Delay can). No test exists.
+### 3.144 100144 Bear-Baiting — compare/shuffle/branches built (v0.14.14); WINDOW still wrong
+Decision: do it — no owner decision needed (engine rework: a new window).
+Done: `cryptTopContest` primitive (docs/bear-baiting-design.md), gate (older non-anarch vampire, both crypts non-empty), compare + shuffle both, younger = 1 environmental damage, else cancel + attach +2 bleed vs blocker's controller; wave-210 tests.
+Missing: rules-judge verdict — Bear-Baiting is played in the BLOCK-ATTEMPT window (after intercept >= stealth, before block resolution), the same window as Change of Target, because LSJ 20040312 says CoT stays playable after it in all three outcomes (CoT cannot be played once combat began, LSJ 19980224 / RTR 19991206). Currently it is offered in combat.beforeRange round 1, where CoT is not offered. Fix: offer it in the block-attempt window (use `ctx.blockAttempt`, `!forceFail && !cancelled`, intercept >= stealth), resolve compare/shuffle at once; on the cancel branch set a flag on the BlockAttemptFrame so `resolveBlockAttempt` (engine.ts ~7218) still locks the blocker and runs "when blocked" hooks but skips pushCombat and closes the action as blocked. Then add the LSJ 20040312 test (CoT after BB: younger / older / same) and ruling tests LSJ 20090322 / ANK 20181003 / LSJ 20010803 (Mask of a Thousand Faces cannot continue, Crypt's Sons / Momentary Delay can). Open question for the owner afterwards: if stealth added after it resolves makes the block fail, does the attachment/damage stand?
 
 ### 3.146 100146 Beast Meld — missing ruling tests (spec matches the text)
 Decision: do it — no owner decision needed (needs a second-block fixture, Form of Mist).

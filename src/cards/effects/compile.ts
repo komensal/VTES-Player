@@ -4350,6 +4350,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       // and splitting it into two identically-resolving primitives to
       // satisfy this switch is how `modifyVotes`/`restrictVotes` drifted.
       // docs/combat-attachments-design.md §2
+      case "cryptTopContest":
       case "cancelBlockCombat":
         // "Play BEFORE COMBAT" / "when an action is blocked" — the first
         // window of the combat the block produced, which is where the
@@ -7623,6 +7624,7 @@ function effectsLegal(
         if (ba.blocker === minion.id) return false;
         break;
       }
+      case "cryptTopContest":
       case "cancelBlockCombat":
         // Handled by its own branch, in the first window of the combat a
         // block produced. The generic modifier path would otherwise
@@ -7795,7 +7797,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         // engine is the first window of the combat the block produced.
         // docs/no-combat-design.md §1
         const cbcModes = spec.modes.filter((mo) =>
-          mo.effects.some((e) => e.kind === "cancelBlockCombat"),
+          mo.effects.some((e) => e.kind === "cancelBlockCombat" || e.kind === "cryptTopContest"),
         );
         if (cbcModes.length > 0 && cf?.fromBlock && cf.round === 1 && ctx.seat === cf.actingSeat) {
           const actor = findMinion(ctx.state, cf.acting);
@@ -7803,7 +7805,16 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           if (!actor || !blocker) return [];
           const offered: LegalOption[] = [];
           for (const cbcMode of cbcModes) {
-            const eff = cbcMode.effects.find((e) => e.kind === "cancelBlockCombat");
+            const eff = cbcMode.effects.find((e) => e.kind === "cancelBlockCombat" || e.kind === "cryptTopContest");
+            // Bear-Baiting: "an OLDER NON-ANARCH vampire successfully
+            // blocks", and both top-of-crypt cards must exist to be compared
+            // [RTR 20000501] [LSJ 20070411-2]. docs/bear-baiting-design.md
+            if (eff?.kind === "cryptTopContest") {
+              if (!meetsRequirements(actor, spec)) continue;
+              if (blocker.kind !== "vampire" || blocker.sect === "anarch") continue;
+              if (capacityOf(blocker) <= capacityOf(actor)) continue;
+              if (!getSeat(ctx.state, ctx.seat).crypt[0] || !getSeat(ctx.state, blocker.controller).crypt[0]) continue;
+            }
             if (ctx.action?.noUnlock && eff?.kind === "cancelBlockCombat" && eff.unlockBlocker) continue;
             if (!canPlayMode(actor, cbcMode, spec)) continue;
             if (actor.blood < costOf(spec, ctx, actor, cbcMode).blood) continue;
@@ -8798,6 +8809,32 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       if (!af) throw new Error(`${spec.name} resolved outside an action`);
       for (const e of mode.effects) {
         switch (e.kind) {
+          case "cryptTopContest": {
+            // Bear-Baiting: compare the COSTS (capacities) of the two top
+            // crypt cards, THEN shuffle both. Equal is not "younger", so it
+            // takes the "otherwise" branch. docs/bear-baiting-design.md
+            const cf3 = ops.state.frames.find((f) => f.kind === "combat");
+            const bl = cf3?.kind === "combat" ? findMinion(ops.state, cf3.opposing) : null;
+            const me = play.minion ? findMinion(ops.state, play.minion) : undefined;
+            if (!bl || !me) break;
+            const mine = getSeat(ops.state, play.seat).crypt[0];
+            const theirs = getSeat(ops.state, bl.controller).crypt[0];
+            if (!mine || !theirs) break;
+            const younger = capacityOf(mine) < capacityOf(theirs);
+            ops.emit({ type: "CryptShuffled", seat: play.seat });
+            if (bl.controller !== play.seat) ops.emit({ type: "CryptShuffled", seat: bl.controller });
+            if (younger) {
+              // Environmental, so no strike prevention reaches it [RTR 19970630];
+              // the combat then occurs as normal.
+              ops.applyEnvironmentalDamage(me.id, e.damage, false);
+            } else {
+              ops.cancelCombat("actionBlocked");
+              ops.attachToActorNow(play.card.id, spec.name, play.seat, {
+                conditional: [{ bleed: e.attachBleed, actionKinds: ["bleed"], targetSeat: bl.controller }],
+              });
+            }
+            break;
+          }
           case "cancelBlockCombat": {
             const cf2 = ops.state.frames.find((f) => f.kind === "combat");
             // A blocked leave-torpor action has no combat frame; the window

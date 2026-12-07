@@ -184,6 +184,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   selfDamageAfterAction: "damage",
   strikeWeaponCost: "damage",
   cancelBlockCombat: "stealth",
+  cryptTopContest: "stealth",
   haymaker: "damage",
   strikePreventHandStrike: "prevent",
   strikeDamage: "damage",

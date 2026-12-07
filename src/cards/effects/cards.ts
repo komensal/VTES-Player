@@ -27501,7 +27501,7 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Bear-Baiting [100144] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Bear-Baiting [100144] — crypt-top cost contest (docs/bear-baiting-design.md)
     krcgId: 100144,
     name: "Bear-Baiting",
     requiresSect: ["anarch"],
@@ -27510,7 +27510,7 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyBleed", amount: 2, limited: true }, { kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: null, effects: [{ kind: "cryptTopContest", damage: 1, attachBleed: 2 }] }
     ],
   },
   {
