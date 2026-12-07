@@ -104,12 +104,18 @@ passing tests are not evidence.
 - **Test gaps** → **add the missing assertions BEFORE ticking**: every
   printed clause and every ruling that can be exercised needs a positive
   AND a negative assertion. A gap you only "note" is not done.
-- **Genuinely ambiguous ruling** → ask the **`rules-judge`** subagent
-  (Opus) once. The OWNER decides rules questions (owner decision
-  2026-12-07), so an open rules question goes to `CH/hard-cases.md` under
-  "## Waiting for a decision" in the format given there: the exact
-  question with the card's sentence, what you checked, **the rules-judge's
-  suggested answer with its citations**, and `Decision: —`. Do not tick it.
+- **Not sure what the rules say? Ask Opus first.** Do NOT guess and do
+  NOT send it to the owner yet: ask the **`rules-judge`** subagent (Opus)
+  once, with the card's exact sentence, the question and what you
+  checked. Its answer ends with `Confidence: SURE` or `Confidence: UNSURE`.
+  - **SURE** → that verdict IS the decision: build it, test it (the test
+    names the ruling ids it cites), tick the item, and append one entry to
+    `CH/rules-judge-verdicts.md` (format at the top of that file) so the
+    owner can review it and overrule it later.
+  - **UNSURE** → put the item in `CH/hard-cases.md` under "## Waiting for
+    a decision": the exact question with the card's sentence, what you
+    checked, **the rules-judge's suggested answer with its citations**,
+    and `Decision: —`. Do not tick it; carry on with the rest.
 - **NOT owner questions — never put these under "Waiting":** what the
   printed text or the raw data already answers (e.g. a mode the card does
   not print → remove it), a vampire or card already in the pool whose
@@ -131,8 +137,9 @@ passing tests are not evidence.
   "Waiting for a decision".
 - **Two attempts per item, then the owner.** An item that comes back from
   "Decided — do next" and still cannot be closed is NOT re-queued: ask
-  `rules-judge` once if it is a rules question, then move it to "Waiting
-  for a decision" with the exact open question. Never queue the same
+  `rules-judge` once if it is a rules question (SURE → apply and log as
+  above), otherwise move it to "Waiting for a decision" with the exact
+  open question. Never queue the same
   item a third time.
 - Tick `- [x]` in `CH/tasks.md` only when fixed + tested + green. Edit
   only the lines of your batch.
