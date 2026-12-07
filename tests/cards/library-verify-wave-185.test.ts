@@ -106,8 +106,97 @@ describe("Inscription — ruling assertions", () => {
     expect(ids(engine).some((i) => i.startsWith("play:Theft of Vitae"))).toBe(false);
   });
 
-  // ANK 20180627-1: NOT asserted yet — see hard-cases.md 3.989. Using a stored Rutor's
-  // Hand through Inscription leaves V1 neither locked nor carrying the Hand, which looks
-  // wrong; the "same card still playable from hand" and "Do not replace ignored" clauses
-  // need a proper fixture. Item stays un-ticked.
+  it("Hunger of Marduk 'Only usable before range is determined': offered at before-range, never once RangeSet is on record (stored through Inscription too)", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { disciplines: {}, blood: 6, strength: 1, clan: "Banu Haqim" });
+    Object.assign(find(state, "M"), { blood: 6, strength: 1 });
+    find(state, "V1").attached.push({
+      card: { id: "ins", name: "Inscription" }, locked: false, usedThisPhase: false,
+      statics: { inscriptionLevel: "basic" }, tags: ["Inscription"],
+      stored: [{ id: "hm", name: "Hunger of Marduk" }], storedFaceUp: true,
+    } as never);
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    let before = 0;
+    let after = 0;
+    for (let i = 0; i < 60 && engine.decision(); i++) {
+      const dp = engine.decision()!;
+      const rangeKnown = state.eventLog.some((e) => e.type === "RangeSet");
+      const offered = dp.options.some((o) => o.id.startsWith("play:Hunger of Marduk"));
+      if (offered) { if (rangeKnown) after++; else before++; }
+      engine.choose((dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id);
+    }
+    expect(before).toBeGreaterThan(0);  // positive control: it IS offered before range
+    expect(after).toBe(0);              // the printed restriction
+    expect(state.eventLog.some((e) => e.type === "RangeSet")).toBe(true); // the walk did get past range
+  });
+
+  // ANK 20180627-1 — three clauses, each written from the ruling's own sentence.
+  const libCards = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `lib${i}`, name: "Conditioning" }));
+  const stored = (name: string, id: string) => ({
+    card: { id: "ins", name: "Inscription" }, locked: false, usedThisPhase: false,
+    statics: { inscriptionLevel: "basic" }, tags: ["Inscription"],
+    stored: [{ id, name }], storedFaceUp: true,
+  });
+
+  it("ANK 20180627-1 (a): 'Do not replace' is ignored when Inscription is played — Mirror Walk put on it is replaced at once", () => {
+    const { state, engine } = game([{ id: "mw", name: "Mirror Walk" }], (s) => { s.seats[0]!.library.push(...libCards(20)); });
+    const play = ids(engine).find((i) => i.startsWith("play:Inscription"))!;
+    runTrace(engine, [["Alice", play], ...undirected]);
+    runTrace(engine, [["Alice", "choice:Inscription:ins:fillStore:hand:mw"]]);
+    const seat = (engine as unknown as { state: GameState }).state.seats[0]!;
+    expect(seat.delayedDrawsDiscard ?? 0).toBe(0);          // no "until your next discard phase" draw recorded
+    expect(seat.hand.length).toBe(7);                        // p. 7: drawn up to hand size at once, not at the discard phase
+    expect(seat.hand.some((c) => c.id === "mw" || c.id === "ins")).toBe(false);
+  });
+
+  it("ANK 20180627-1 (b): 'Do not replace' is ignored when the stored card is used — nothing deferred, nothing drawn", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { disciplines: {}, blood: 4, clan: "Toreador" });
+    find(state, "V1").attached.push(stored("Mirror Walk", "mw") as never);
+    state.seats[0]!.library.push(...libCards(5));
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+    ]);
+    const used = ids(engine).find((i) => i.startsWith("play:Mirror Walk:basic:V1:mw")) ?? "";
+    expect(used).not.toBe("");
+    const handBefore = state.seats[0]!.hand.length;
+    const libBefore = state.seats[0]!.library.length;
+    runTrace(engine, [["Alice", used]]);
+    const st = (engine as unknown as { state: GameState }).state;
+    expect(st.seats[0]!.delayedDrawsDiscard ?? 0).toBe(0);
+    expect(st.seats[0]!.hand.length).toBe(handBefore);
+    expect(st.seats[0]!.library.length).toBe(libBefore);
+    expect(find(st, "V1").attached.some((p) => p.card.id === "ins")).toBe(false); // burned to use it
+  });
+
+  it("ANK 20180627-1 (c): a stored action (Rutor's Hand) is not 'played normally' — a hand copy stays playable; the actor locks and the Hand lands locked", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { disciplines: { tha: "basic" }, blood: 4, clan: "Toreador" });
+    find(state, "V1").attached.push(stored("Rutor's Hand", "rh") as never);
+    state.seats[0]!.hand.push({ id: "rh2", name: "Rutor's Hand" });
+    const engine = new VtesEngine(state, testRegistry);
+    const offered = ids(engine);
+    expect(offered).toContain("play:Rutor's Hand:basic:V1:rh");   // from the Inscription
+    expect(offered).toContain("play:Rutor's Hand:basic:V1:rh2");  // from the hand: the same card is still playable
+    runTrace(engine, [["Alice", "play:Rutor's Hand:basic:V1:rh"]]);
+    for (let i = 0; i < 40 && engine.decision(); i++) {
+      if (state.eventLog.some((e) => e.type === "ActionResolved")) break;
+      const dp = engine.decision()!;
+      engine.choose((dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id);
+    }
+    const v1 = find(state, "V1");
+    expect(v1.attached.map((p) => p.card.id)).toEqual(["rh"]);  // Inscription burned, Hand attached
+    expect(v1.attached[0]!.locked).toBe(true);                   // "put this card on this vampire, locked"
+    expect(v1.locked).toBe(true);                                // the action locked the actor
+    expect(state.seats[0]!.hand.some((c) => c.id === "rh2")).toBe(true); // hand copy untouched
+  });
 });

@@ -12428,6 +12428,10 @@ export class VtesEngine implements EngineOps {
       ...(fromSeatId !== seatId ? { fromSeat: fromSeatId } : {}),
       faceUp: args.faceUp,
     });
+    // p. 7: "whenever an effect … removes cards from your hand, immediately
+    // draw up to your hand size" — a card put on a holder is no longer in
+    // the hand, and "Do not replace" is ignored [ANK 20180627-1].
+    if (args.from === "hand") this.drawUpToHandSize(fromSeatId);
   }
 
   /** Spend the current master phase action (p. 10) — for an ability that

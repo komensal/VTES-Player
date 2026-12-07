@@ -833,7 +833,7 @@ export const cardSpecs: CardSpec[] = [
     cardType: "combat",
     bloodCost: 0,
     requiresClan: ["Banu Haqim"],
-    usable: [],
+    usable: ["onlyBeforeRange"],
     modes: [
       {
         level: "basic",

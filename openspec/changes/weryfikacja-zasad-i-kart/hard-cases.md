@@ -77,12 +77,6 @@ Decision: —
 
 ## Decided — do next
 
-### 3.989 100989 | Inscription — can only go on the acting vampire (external review 2026-12-07)
-Question: none for the owner. Text "Put this equipment on a ready vampire"; "The vampire receiving the card need not meet any of the requirements of the card to receive the Inscription [ANK 20230822] [LSJ 20031116]"; "The option to place the card on another minion can only be used when playing the card normally [LSJ 20090824] [LSJ 20051121]"; "The type of the action (equip/employ) does not change regardless of the target [ANK 20230408]". Spec lacks `permanent.anyBearer`. Assert each ruling.
-Checked: rules:lookup Inscription. Item un-ticked.
-Progress (v0.13.83, wave-185): no `anyBearer` is CORRECT (card goes on the acting vampire; tested: LSJ 20090824/20051121/20050313, ANK 20230408, ANK 20230822, ANK 20230816-2, LSJ 20031116, PIB 20121014). wave-144's "clan requirement still applies" test is VACUOUS (Cauldron of Blood has no clan requirement) — wave-185 uses Hunger of Marduk (Banu Haqim) instead. STILL MISSING: ANK 20180627-1 clauses (a) hand copy of the same card stays playable after the stored use, (b) "Do not replace" ignored on fill and use. SUSPECTED BUG: in a trace using a stored Rutor's Hand via Inscription, V1 ended neither locked nor carrying the Hand (attached [] , locked false) — check `storePlay.inscription` for attachSelf/lock handling. Also check Hunger of Marduk spec `usable: []` against its printed "only usable before range is determined".
-Decision: do it — no owner decision needed
-
 ### 3.1020 / 3.656 | Slave table incomplete; stored cards on burn (external review 2026-12-07)
 Question: none for the owner. slaves.ts lacks 7 Gargoyles whose printed text says slave: Chalcedony, Grotesque, Porphyry, Verbruch (Tremere slave); Chaundice, Fustuk, Sheela Na Gig (Tremere antitribu slave) — derive the table from vtes-raw.json text and test it against the raw data so it cannot drift. The Erciyes Fragments: spec field `removeFromGameWhenBurned` (cards.ts ~17409) has NO reader — cards held go to the ash heap instead of being removed from the game; also engine.ts ~1559 sends every stored card to the holder's ash heap — send each to its OWNER's.
 Checked: grep on vtes-raw.json and the tree at v0.13.70. Jar item un-ticked.
@@ -99,6 +93,9 @@ Checked: external review 2026-12-07; partial code check at v0.13.70. Items un-ti
 Decision: do it — no owner decision needed (rules-judge settles; only an unsettled card goes to Waiting)
 
 ## Resolved
+
+### 3.989 100989 | Inscription (v0.13.84)
+Resolved: wave-185 asserts every ruling; engine fix: a card put on a holder from hand now draws up to hand size at once (p. 7, ANK 20180627-1, rules-judge); "Do not replace" ignored on fill and use; hand copy stays playable; stored Rutor's Hand works (suspected bug did not reproduce — earlier trace was wrong); Hunger of Marduk spec now onlyBeforeRange.
 
 ### 3.189 / 3.2005 / 3.232 / 7193 | Frenzy cancels — Bliss, Tranquility, Bollix ruling assertions (v0.13.80)
 Resolved: wave-182 — G00155 cost paid (Bliss), ANK 20190104 canceled card still played, immediacy LSJ 20061207, Tranquility TOM 19960521 round-only press, Bollix [tha] TOM 19960225 one packet + Fortitude not offered, [cel] maneuver/press effects, [pre] cancel cost not paid; remaining ids recorded as not applicable in the test header. No engine change.
