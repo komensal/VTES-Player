@@ -79,7 +79,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.41 100041 Alvusia (Master)
 - [x] 3.42 100042 Amam the Devourer (Ally)
 - [x] 3.43 100043 Amaranth (Combat)
-- [ ] 3.44 100044 Ambrosius, The Ferryman (Ally)
+- [x] 3.44 100044 Ambrosius, The Ferryman (Ally)
 - [x] 3.45 100045 Ambulance (Equipment)
 - [ ] 3.46 100046 Ambush (Action)
 - [x] 3.47 100047 Amria (Combat)

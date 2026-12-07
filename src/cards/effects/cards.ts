@@ -42400,6 +42400,7 @@ const ambrosius: CardHandler = {
     if (basic) {
       entry.statics = basic.statics;
       entry.tags = [...basic.tags];
+      if (basic.life !== undefined) entry.life = basic.life;
     }
     entry.statics.pathos = true;
     ops.addCounters(retainerId, 3);

@@ -91,7 +91,7 @@ PROGRESS v0.13.93 (wave-194, Akhenaten + shared allies group, DONE and named): A
 - ENGINE GAP (found by wave-194 probe): LSJ 20080512 second sentence "If that leads to an oust, the oust is resolved before resolving effects triggered by the fact that they burn." An ally that pays its last life for an action burns at announcement, so Akhenaten's shuffle (`shuffleIntoLibraryOnBurn`, compile.ts addAllyBurnRules → onLeaveReady) fires BEFORE the Ousted event (probe: Akhenaten life 1 plays Legal Manipulations [pre] on Bob at pool 2 → PermanentShuffledIntoLibrary index 14, Ousted index 12 expected earlier). Fix idea: when the burned ally is the acting minion of a live action frame, queue its burn-triggered effects and flush them after the action resolves + oust check; then add the probe test.
 - Akhenaten only: LSJ 20010710 / RTR 20010711 discard name.
 - Alia: ANK 20180111, LSJ 19980303, LSJ 20020218, LSJ 20080205-2, LSJ 20060417 (requirement-via-effect rulings), plus the shared-group ids above under her own name (ANK 20180928-1, LSJ 20060409, LSJ 20080512, RTR 19970630/LSJ 20080717, LSJ 20020503/20060126).
-- Ambrosius: all (RBK equip/recruit-ally/employ-retainer, LSJ 20100204, 20040518-2, 20100302-1, immunity ids LSJ 20010627/20010629/20090304-1).
+- Ambrosius: DONE v0.13.94 (wave-195; engine fix: retrieved retainer now gets its basic-version life). 3.44 ticked.
 Decision: do it — no owner decision needed (many ruling fixtures across three cards; too big for the batch that found them)
 
 ## Resolved
