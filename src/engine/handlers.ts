@@ -953,7 +953,7 @@ export interface EngineOps {
   /** "The action ends (unsuccessfully)" before block resolution: the
    *  pending block attempt is CANCELLED, not failed, so the blocker is
    *  not locked for blocking (p. 47). docs/end-action-design.md §3 */
-  endAction(args?: { unlockActor?: boolean; lockBlocker?: boolean }): void;
+  endAction(args?: { unlockActor?: boolean; lockBlocker?: boolean; blockDoesNotHappen?: boolean }): void;
   /** Cancel a queued follow-up combat (Obedience LSJ 19991025). */
   cancelQueuedCombat(): void;
   /** "…cannot perform the same action again this turn" — for the acting

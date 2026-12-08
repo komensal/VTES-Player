@@ -272,7 +272,7 @@ describe("Archon (100084)", () => {
     ]);
     const on = find(state, "W").attached.find((p) => p.card.name === "Archon");
     expect(on).toBeDefined();
-    expect(on!.statics.blockToll).toEqual({ amount: 1, payWith: "blood", kinds: ["vampire"] });
+    expect(on!.statics.blockToll).toEqual({ amount: 1, payWith: "blood", kinds: ["vampire"], burnWhatYouCan: true });
     expect(on!.statics.noBloodHunt).toBe(true);
   });
 

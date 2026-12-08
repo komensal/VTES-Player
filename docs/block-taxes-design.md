@@ -120,3 +120,14 @@ Three gates, all named in CLAUDE.md, all of which bit once here:
 - The impulse order on somebody else's turn is the engine's business: the
   two traces that guessed it were replaced by a walker that asks the engine
   whose impulse it is and prefers `pass`.
+
+## §7 — Camarilla Exemplary / Archon: burn what you can
+
+LSJ 19970707 says a vampire with no blood can still block these cards and
+"they burn what they can". Their persistent `blockToll` entries therefore
+carry `burnWhatYouCan`: that portion of the toll is clamped to the blood
+left after every ordinary, must-pay-in-full toll. It never makes the block
+illegal. This is deliberately not a global relaxation of `blockCosts` —
+Tenebrous Form and other prices still have to be paid in full. Zero blood
+does not itself send a vampire to torpor (rulebook p. 21), so a zero-blood
+vampire remains a legal blocker and a two-copy toll takes only what is there.

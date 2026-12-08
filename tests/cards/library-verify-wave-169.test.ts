@@ -88,10 +88,13 @@ describe("Jar the Soul", () => {
     expect(find(t.state, "W").locked).toBe(true);
   });
 
-  it("negative: an already locked minion is not a target; the basic mode never burns the ally", () => {
+  it("a locked ready minion remains a legal no-effect target; basic never burns the ally", () => {
     const t = build("Jar the Soul", "nec", { locked: true });
-    expect(ids(t).some(JAR(":W", "basic"))).toBe(false);
-    expect(ids(t).some(JAR(":M", "basic"))).toBe(true);
+    expect(ids(t).some(JAR(":W", "basic"))).toBe(true);
+    take(t, JAR(":W", "basic"));
+    settle(t);
+    expect(find(t.state, "W").locked).toBe(true);
+    expect(find(t.state, "W").blood).toBe(3);
     const u = build("Jar the Soul", "nec", { ...ally, blood: 1 });
     take(u, JAR(":W", "basic"));
     settle(u);

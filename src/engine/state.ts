@@ -404,6 +404,10 @@ export interface MinionState {
    *  vampire there [LSJ 20020115]; sent to the crypt, it burns instead
    *  [LSJ 20041201-2]. */
   actionCard?: true;
+  /** Unleash Hell's Fury: a frame-local vampire that exists only for this
+   *  block attempt. The value is the permanent's card-instance id (also the
+   *  minion id); it is never inserted into a seat's minion array. */
+  pseudoCardId?: CardInstanceId;
   /** Snapshot of this vampire as it was when burned, for Childe of the
    *  Revolution (a token returning to crypt can come back later). */
   burntVampire?: MinionState;
@@ -2079,6 +2083,15 @@ export interface PermanentStatics {
   /** "Vampires attempting to block the attached vampire burn 1 blood"
    *  (Archon) — the persistent twin of `ActionFrame.blockCosts`, keyed on
    *  the bearer rather than on one action. docs/opposing-statics-design.md §2 */
+  /** A card in play that becomes a vampire only while attempting to block
+   *  an action directed at its controller (Unleash Hell's Fury). */
+  pseudoBlocker?: {
+    capacity: number;
+    intercept: number;
+    infernal?: boolean;
+    successDamage: { amount: number; aggravated: boolean };
+    burnOnSuccess: boolean;
+  };
   blockToll?: {
     amount: number;
     payWith: "blood" | "bloodOrLife";
@@ -2095,6 +2108,9 @@ export interface PermanentStatics {
      *  a blocker the card's controller has corrupted.
      *  docs/crypt-wave-5.md §3 */
     yourCorruption?: boolean;
+    /** LSJ 19970707 (Camarilla Exemplary / Archon): a short-blooded
+     *  vampire may still attempt the block and burns only what it has. */
+    burnWhatYouCan?: boolean;
   };
   /** "\<Clan\> get +N strength in combat with \<this vampire\>" (Kevin
    *  Jackson) — a bonus the BEARER hands to whoever is fighting them, the
@@ -3581,6 +3597,10 @@ export interface ActionFrame {
    *  Keep the interruption even if the vampire subsequently returns. */
   preReferendumCombat?: { actingLeftReady: boolean };
   actionId: ActionId;
+  /** Transient vampires represented by cards in play during their block
+   *  attempts (Unleash Hell's Fury). Kept off every seat's minion array so
+   *  they cannot act or be targeted as ordinary minions. */
+  pseudoMinions?: Record<MinionId, MinionState>;
   actionKind: ActionKind;
   /** Non-null when the action was announced with an action card. */
   card: ActionCardRef | null;
@@ -4116,6 +4136,15 @@ export interface BlockAttemptFrame {
    *  that reads a successful block sees one [RTR 20080808], and the
    *  blocker is not locked. docs/boons-design.md §2 */
   asIfUnblocked?: boolean;
+  /** A pseudo-minion's mandatory successful-block payoff has already fired;
+   *  the frame remains open only for later effects such as Change of Target. */
+  pseudoPayoffDone?: boolean;
+  /** The Kiss of Ra cancels the block itself: unlike Mirror Walk, a
+   *  pseudo-minion's successful-block payoff must not fire. */
+  blockDoesNotHappen?: boolean;
+  /** Mirror Walk charges the blocked-pool tolls when it ends the action;
+   *  the successful pseudo-block path must not charge them a second time. */
+  poolTollsCharged?: boolean;
 }
 
 /**
@@ -6281,6 +6310,11 @@ export function findMinion(state: GameState, id: MinionId): MinionState | null {
   for (const seat of state.seats) {
     const m = seat.minions.find((x) => x.id === id);
     if (m) return m;
+  }
+  for (const frame of state.frames) {
+    if (frame.kind !== "action") continue;
+    const pseudo = frame.pseudoMinions?.[id];
+    if (pseudo) return pseudo;
   }
   return null;
 }

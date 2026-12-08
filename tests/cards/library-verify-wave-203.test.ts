@@ -103,6 +103,17 @@ describe("Archon (100084) rulings", () => {
     expect(find(none.state, "M").blood).toBe(5);
   });
 
+  it("LSJ 19970707: zero blood still blocks; two copies take only the blood available", () => {
+    const empty = blockGame(1, 0);
+    empty.engine.choose("block:M");
+    expect(find(empty.state, "M").blood).toBe(0);
+    expect(empty.state.eventLog.some((e) => e.type === "BlockDeclared" && e.blocker === "M")).toBe(true);
+    const short = blockGame(2, 1);
+    short.engine.choose("block:M");
+    expect(find(short.state, "M").blood).toBe(0);
+    expect(short.state.eventLog.some((e) => e.type === "BlockDeclared" && e.blocker === "M")).toBe(true);
+  });
+
   it("LSJ 20100909: the rush and the burn referendum are not cross-restrictive", () => {
     const state = archonBearer(1);
     const engine = new VtesEngine(state, testRegistry);
@@ -118,8 +129,6 @@ describe("Archon (100084) rulings", () => {
   // LSJ 20080604: not applicable — Archon prints no action requirement
   // (the printed "requires a prince or justicar" is for playing the card,
   // and the granted rush requires nothing).
-  // LSJ 19970707: not exercised here — the blood-less block is filed in
-  // hard-cases.md (Camarilla Exemplary entry, "Also affects Archon").
 });
 
 describe("Beyond Reproach (100158) — referendum fixtures", () => {

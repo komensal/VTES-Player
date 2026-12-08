@@ -283,6 +283,54 @@ describe("Blood of the Cobra — rulings and riders on the copy", () => {
     card: { id: "club1", name: "Meat Cleaver" }, locked: false, usedThisPhase: false, statics: {},
     tags: ["equipment", "weapon", "melee"],
   } as never);
+  const rangedBonus = (v: MinionState) => v.attached.push({
+    card: { id: "nol", name: "Noluthando (G7)" }, locked: false, usedThisPhase: false,
+    statics: { rangedDamageBonus: 1 }, tags: [],
+  } as never);
+  const firstHit = (t: T) => (t.state.eventLog as any[]).find((e) =>
+    e.type === "DamageInflicted" && e.minion === "W" && e.source === "V1")?.amount;
+  it("RTR 20010711: rangedDamageBonus does not increase the copied hand portion", () => {
+    const run = (bonus: boolean) => {
+      const t = combat(["Blood of the Cobra", "Dagon's Call"], "close", (s) => {
+        find(s, "V1").strength = 3;
+        if (bonus) rangedBonus(find(s, "V1"));
+      });
+      play(t, "play:Blood of the Cobra:superior");
+      play(t, "play:Dagon's Call:basic");
+      end(t);
+      return firstHit(t);
+    };
+    expect(run(false)).toBe(3);
+    expect(run(true)).toBe(3);
+  });
+  it("RTR 20010711 (positive control): rangedDamageBonus still increases an ordinary ranged strike", () => {
+    const run = (bonus: boolean) => {
+      const t = combat(["Blood of the Cobra"], "close", (s) => {
+        if (bonus) rangedBonus(find(s, "V1"));
+      });
+      play(t, "play:Blood of the Cobra:basic");
+      end(t);
+      return firstHit(t);
+    };
+    expect(run(false)).toBe(1);
+    expect(run(true)).toBe(2);
+  });
+  it("RTR 20010711: rangedDamageBonus does not increase the copied melee-weapon portion", () => {
+    const run = (bonus: boolean) => {
+      const t = combat(["Blood of the Cobra", "Scorpion's Touch"], "close", (s) => {
+        cleaver(find(s, "V1"));
+        if (bonus) rangedBonus(find(s, "V1"));
+      });
+      play(t, "play:Blood of the Cobra:superior");
+      const weapon = ids(t).find((o) => o.startsWith("play:Scorpion's Touch:basic") && o.includes("club1"));
+      expect(weapon).toBeDefined();
+      runTrace(t.engine, [["Alice", weapon!]]);
+      for (let i = 0; i < 10 && t.engine.decision()?.window === "card.asPlayed"; i++) passive(t);
+      end(t);
+      return firstHit(t);
+    };
+    expect(run(true)).toBe(run(false));
+  });
   it("Scorpion's Touch's melee-weapon variant through the Cobra: weapon portion hits at close range, not at long (RTR 20010711)", () => {
     const run = (range: "close" | "long") => {
       const t = combat(["Blood of the Cobra", "Scorpion's Touch"], range, (st) => { cleaver(find(st, "V1")); });

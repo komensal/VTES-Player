@@ -76,7 +76,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.38 100038 Alastor (Political Action)
 - [x] 3.39 100039 Alia, God's Messenger (Ally)
 - [x] 3.40 100040 Alpha Glint (Combat)
-- [ ] 3.41 100041 Alvusia (Master)
+- [x] 3.41 100041 Alvusia (Master)
 - [x] 3.42 100042 Amam the Devourer (Ally)
 - [x] 3.43 100043 Amaranth (Combat)
 - [x] 3.44 100044 Ambrosius, The Ferryman (Ally)
@@ -119,7 +119,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.81 100081 Arcane Library (Master)
 - [x] 3.82 100082 Arcanum Chapterhouse, Alexandria (Master)
 - [x] 3.83 100083 Arcanum Investigator (Ally)
-- [ ] 3.84 100084 Archon (Political Action)
+- [x] 3.84 100084 Archon (Political Action)
 - [x] 3.85 100085 Archon Investigation (Master)
 - [x] 3.86 100086 Argent Baton (Equipment)
 - [x] 3.87 100087 Armor of Caine's Fury (Combat)
@@ -240,7 +240,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.202 100202 Blood Hunt (Action)
 - [x] 3.203 100203 Blood of Acid (Combat)
 - [ ] 3.204 100204 Blood of Sandman (Action)
-- [ ] 3.205 100205 Blood of the Cobra (Combat)
+- [x] 3.205 100205 Blood of the Cobra (Combat)
 - [x] 3.206 100206 Blood of the Sabbat (Action)
 - [x] 3.207 100207 Blood Puppy (Master)
 - [x] 3.208 100208 Blood Rage (Combat)
@@ -319,7 +319,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.281 100281 Call the Lamprey (Combat)
 - [ ] 3.282 100282 Call the Wild Hunt (Combat)
 - [ ] 3.283 100283 Camaraderie (Reaction)
-- [ ] 3.284 100284 Camarilla Exemplary (Political Action)
+- [x] 3.284 100284 Camarilla Exemplary (Political Action)
 - [ ] 3.285 100285 Camarilla Threat (Political Action)
 - [x] 3.286 100286 Camarilla Vitae Slave (Retainer)
 - [x] 3.287 100287 Camera Phone (Equipment)
@@ -1816,7 +1816,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1778 101778 Side Strike (Combat)
 - [ ] 3.1779 101779 Sideslip (Combat)
 - [ ] 3.1780 101780 Sight Beyond Sight (Master)
-- [ ] 3.1781 101781 The Signet of King Saul (Equipment)
+- [x] 3.1781 101781 The Signet of King Saul (Equipment)
 - [x] 3.1782 101782 Silence of Death (Combat)
 - [ ] 3.1783 101783 Sins of the Cauchemar (Reaction)
 - [ ] 3.1784 101784 Siphon (Action)
@@ -2108,7 +2108,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2070 102073 Unholy Radiance (Action Modifier/Reaction)
 - [ ] 3.2071 102074 Unity (Master)
 - [x] 3.2072 102075 University Hunting Ground (Master)
-- [ ] 3.2073 102076 Unleash Hell's Fury (Action)
+- [x] 3.2073 102076 Unleash Hell's Fury (Action)
 - [ ] 3.2074 102077 Unleash the Hounds (Action Modifier)
 - [x] 3.2075 102078 Unlicensed Taxicab (Equipment)
 - [x] 3.2076 102079 The Unmasking (Event)
@@ -4263,9 +4263,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7058.100078|Approximation of Loyalty — verify ruling against engine: "'[pre] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([pre])
 - [ ] 7059.100078|Approximation of Loyalty — verify ruling against engine: "'[pre] Replace the action card (if any) before playing it. [ANK 20181208]'" ([pre], [ANK 20181208])
 - [ ] 7060.100083|Arcanum Investigator — verify ruling against engine: "His action is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"" ([LSJ 20090324])
-- [ ] 7061.100084|Archon — verify ruling against engine: "'Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform"
-- [ ] 7062.100084|Archon — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
-- [ ] 7063.100084|Archon — verify ruling against engine: "A vampire with no blood can still block, they burn what they can. [LSJ 19970707]" ([LSJ 19970707])
+- [x] 7061.100084|Archon — verify ruling against engine: "'Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform"
+- [x] 7062.100084|Archon — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
+- [x] 7063.100084|Archon — verify ruling against engine: "A vampire with no blood can still block, they burn what they can. [LSJ 19970707]" ([LSJ 19970707])
 - [ ] 7064.100085|Archon Investigation — verify ruling against engine: "Must be played before action resolution, before any modifier or reaction played "as the action would be successful" are"
 - [ ] 7065.100085|Archon Investigation — verify ruling against engine: "Targets the bleeding vampire (eg. costs one more against {101711|Secure Haven}, cannot be played on {200991|Mimir}). [LSJ"
 - [ ] 7066.100088|Armor of Terra — verify ruling against engine: "'[vis], [VIS] Can be used by a non-slave Gargoyle. [LSJ 20011204-2]'" ([vis], [VIS], [LSJ 20011204-2])
@@ -4379,7 +4379,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7174.100203|Blood of Acid — verify ruling against engine: "Damage is applied even if the wielder goes to torpor as a result of the opponent's strike. [PIB 20150426]" ([PIB 20150426])
 - [x] 7175.100203|Blood of Acid — verify ruling against engine: "Proceed with strikes damage prevention (acting player first), then the target can prevent Blood of Acid damage, if any."
 - [x] 7176.100203|Blood of Acid — verify ruling against engine: "'The damage is done after the strike damage is done: a single instantaneous prevention card (eg. {101817|Soak}) cannot"
-- [ ] 7177.100205|Blood of the Cobra — verify ruling against engine: "'[QUI] If the chosen strike says to make a hand strike or a melee weapon strike, then the strike is ranged, but the hand" ([QUI])
+- [x] 7177.100205|Blood of the Cobra — verify ruling against engine: "'[QUI] If the chosen strike says to make a hand strike or a melee weapon strike, then the strike is ranged, but the hand" ([QUI])
 - [ ] 7178.100208|Blood Rage — verify ruling against engine: "'[THA] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([THA], [TOM 19960225])
 - [ ] 7179.100208|Blood Rage — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
 - [ ] 7180.100208|Blood Rage — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
@@ -4445,9 +4445,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7240.100282|Call the Wild Hunt — verify ruling against engine: "Does not render immune to a previously-played Frenzy card. [LSJ 20040210]" ([LSJ 20040210])
 - [ ] 7241.100282|Call the Wild Hunt — verify ruling against engine: "'[ANI][PRO] you choose X and then discard that many animals form your hand and cannot use any animals drawn to replace" ([ANI], [PRO])
 - [ ] 7242.100282|Call the Wild Hunt — verify ruling against engine: "'[ANI][PRO] The damage is environmental. [LSJ 20060217]'" ([ANI], [PRO], [LSJ 20060217])
-- [ ] 7243.100284|Camarilla Exemplary — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
-- [ ] 7244.100284|Camarilla Exemplary — verify ruling against engine: "A vampire with no blood can still block, they burn what they can. [LSJ 19970707]" ([LSJ 19970707])
-- [ ] 7245.100284|Camarilla Exemplary — verify ruling against engine: "The same vampire can be chosen multiple times if multiple copies are played. [LSJ 19970707]" ([LSJ 19970707])
+- [x] 7243.100284|Camarilla Exemplary — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
+- [x] 7244.100284|Camarilla Exemplary — verify ruling against engine: "A vampire with no blood can still block, they burn what they can. [LSJ 19970707]" ([LSJ 19970707])
+- [x] 7245.100284|Camarilla Exemplary — verify ruling against engine: "The same vampire can be chosen multiple times if multiple copies are played. [LSJ 19970707]" ([LSJ 19970707])
 - [ ] 7246.100286|Camarilla Vitae Slave — verify ruling against engine: "Is neither a Ghoul nor a mortal, it has no subtype. [ANK 20230308]" ([ANK 20230308])
 - [ ] 7247.100286|Camarilla Vitae Slave — verify ruling against engine: "The vampire keeps his chosen Discipline at superior until his controller's next unlock phase even if the retainer is burned"
 - [ ] 7248.100289|Can't Take it with You — verify ruling against engine: "Each Methuselah burns 1 pool for each equipment, each location and each retainer. [LSJ 20071005-2]" ([LSJ 20071005-2])
@@ -5518,7 +5518,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8313.101771|Shoulder Drop — verify ruling against engine: "Is played and inflicts damage after the strikes have been resolved and inflicted damage, before any other pair of strikes"
 - [ ] 8314.101773|Shroud Mastery — verify ruling against engine: "'[NEC] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([NEC])
 - [ ] 8315.101773|Shroud Mastery — verify ruling against engine: "'[NEC] Replace the action card (if any) before playing it. [ANK 20181208]'" ([NEC], [ANK 20181208])
-- [ ] 8316.101781|The Signet of King Saul — verify ruling against engine: ""{102076|Unleash Hell's Fury} cannot block the bearer. [ANK 20190501]"" ([ANK 20190501])
+- [x] 8316.101781|The Signet of King Saul — verify ruling against engine: ""{102076|Unleash Hell's Fury} cannot block the bearer. [ANK 20190501]"" ([ANK 20190501])
 - [ ] 8317.101783|Sins of the Cauchemar — verify ruling against engine: "'[AUS] Can be played even if no block attempt is made, several minions can play it on the same action. [LSJ 19990611]'" ([AUS], [LSJ 19990611])
 - [ ] 8318.101784|Siphon — verify ruling against engine: "Vampires with no blood can be chosen [RTR 20010711] [PIB 20110725]" ([RTR 20010711], [PIB 20110725])
 - [ ] 8319.101784|Siphon — verify ruling against engine: "The cards are chosen when the action is successful, not as part of the terms of the action. [PIB 20110725]" ([PIB 20110725])
@@ -5729,15 +5729,15 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8524.102069|Undying Thirst — verify ruling against engine: "Has no effect on a vampire that cannot commit diablerie (eg. because of {100943|Humanitas}). [LSJ 20050324-2]" ([LSJ 20050324-2])
 - [ ] 8525.102072|Unholy Penance — verify ruling against engine: "'[PRE] The additional effect takes place after the end of combat. [RTR 19970630]'" ([PRE], [RTR 19970630])
 - [ ] 8526.102074|Unity — verify ruling against engine: "You can cut however you want (eg. count cards, cut only one or two). [LSJ 20060413]" ([LSJ 20060413])
-- [ ] 8527.102076|Unleash Hell's Fury — verify ruling against engine: "If the action is blocked, no other effect can be used (e.g. {100476|Crypt's Sons}, {100323|Change of Target}) before burning"
-- [ ] 8528.102076|Unleash Hell's Fury — verify ruling against engine: "If the block is successful, the aggravated damage is inflicted and the card burned even if the action is ended (e.g. {101223|Mirror"
-- [ ] 8529.102076|Unleash Hell's Fury — verify ruling against engine: "If {101062|The Kiss of Ra} or {100617|Elder Impersonation} are used, the block does not happen. [LSJ 20100210]" ([LSJ 20100210])
-- [ ] 8530.102076|Unleash Hell's Fury — verify ruling against engine: "Unleash Hell's Fury is not locked if {100687|Faceless Night} was played. Also, it can attempt to block even if locked."
-- [ ] 8531.102076|Unleash Hell's Fury — verify ruling against engine: ""It is a Vampire with 0 blood while attempting to block.\nIt cannot pay blood costs to play cards (eg {100618|Elder Intervention}).\n\"
-- [ ] 8532.102076|Unleash Hell's Fury — verify ruling against engine: "Once it is attempting to block, its intercept can be affected by other cards normally (e.g. {101067|KRCG News Radio})."
-- [ ] 8533.102076|Unleash Hell's Fury — verify ruling against engine: "Is not a minion when it burns (e.g. does not trigger {101958|Tension in the Ranks}). [ANK 20230317]" ([ANK 20230317])
-- [ ] 8534.102076|Unleash Hell's Fury — verify ruling against engine: "The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
-- [ ] 8535.102076|Unleash Hell's Fury — verify ruling against engine: "Is considered the same minion for every block attempt. Cards that prevent future block attempts by the same minion (e.g."
+- [x] 8527.102076|Unleash Hell's Fury — verify ruling against engine: "If the action is blocked, no other effect can be used (e.g. {100476|Crypt's Sons}, {100323|Change of Target}) before burning"
+- [x] 8528.102076|Unleash Hell's Fury — verify ruling against engine: "If the block is successful, the aggravated damage is inflicted and the card burned even if the action is ended (e.g. {101223|Mirror"
+- [x] 8529.102076|Unleash Hell's Fury — verify ruling against engine: "If {101062|The Kiss of Ra} or {100617|Elder Impersonation} are used, the block does not happen. [LSJ 20100210]" ([LSJ 20100210])
+- [x] 8530.102076|Unleash Hell's Fury — verify ruling against engine: "Unleash Hell's Fury is not locked if {100687|Faceless Night} was played. Also, it can attempt to block even if locked."
+- [x] 8531.102076|Unleash Hell's Fury — verify ruling against engine: ""It is a Vampire with 0 blood while attempting to block.\nIt cannot pay blood costs to play cards (eg {100618|Elder Intervention}).\n\"
+- [x] 8532.102076|Unleash Hell's Fury — verify ruling against engine: "Once it is attempting to block, its intercept can be affected by other cards normally (e.g. {101067|KRCG News Radio})."
+- [x] 8533.102076|Unleash Hell's Fury — verify ruling against engine: "Is not a minion when it burns (e.g. does not trigger {101958|Tension in the Ranks}). [ANK 20230317]" ([ANK 20230317])
+- [x] 8534.102076|Unleash Hell's Fury — verify ruling against engine: "The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [x] 8535.102076|Unleash Hell's Fury — verify ruling against engine: "Is considered the same minion for every block attempt. Cards that prevent future block attempts by the same minion (e.g."
 - [ ] 8536.102078|Unlicensed Taxicab — verify ruling against engine: "Offers the additional stealth on actions to equip it from another friendly minion as well, even with other equipment in"
 - [ ] 8537.102082|Unwholesome Bond — verify ruling against engine: "Can be used by {200094|Angelo} or {201052|New Blood} on a uncontrolled vampire with no circle designation, even another"
 - [ ] 8538.102087|Vagabond Mystic — verify ruling against engine: "His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]" ([LSJ 20001111])

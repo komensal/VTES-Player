@@ -54,6 +54,14 @@ describe("Camarilla Exemplary (100284)", () => {
     expect(find(state, "M").blood).toBe(3);
   });
 
+  it("LSJ 19970707: a short-blooded blocker still blocks and burns only what it has", () => {
+    for (const [copies, blood] of [[1, 0], [2, 0], [2, 1]] as const) {
+      const { state } = blockGame(copies, blood);
+      expect(find(state, "M").blood).toBe(0);
+      expect(state.eventLog.some((e) => e.type === "BlockDeclared" && e.blocker === "M")).toBe(true);
+    }
+  });
+
   it("LSJ 19970707: the same vampire can be chosen again while a copy is on it", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { title: "prince", sect: "camarilla", capacity: 6, blood: 4 });

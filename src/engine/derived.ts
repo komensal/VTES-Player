@@ -2028,6 +2028,7 @@ export function blockTollFor(
     return null;
   }
   let toll = 0;
+  let burnWhatYouCan = 0;
   // "Any Giovanni burns 1 additional blood when attempting to block."
   if (state) {
     for (const s of state.seats) {
@@ -2069,9 +2070,14 @@ export function blockTollFor(
     // one they cannot pay, which is what "allies cannot burn blood" on
     // Where the Veil Thins spells out.
     if (minion.kind === "ally" && c.payWith === "blood") return null;
-    toll += c.amount;
+    if ("burnWhatYouCan" in c && c.burnWhatYouCan === true) burnWhatYouCan += c.amount;
+    else toll += c.amount;
   }
-  return minion.blood >= toll ? toll : null;
+  if (minion.blood < toll) return null;
+  // LSJ 19970707 is specific to the marked persistent tolls, not a general
+  // licence to underpay every price: ordinary tolls are paid in full first;
+  // Camarilla Exemplary / Archon then take whatever blood remains (even 0).
+  return toll + Math.min(burnWhatYouCan, minion.blood - toll);
 }
 
 // ---------------------------------------------------------------------------

@@ -6494,7 +6494,7 @@ export class VtesEngine implements EngineOps {
    */
   private lockBlockerForBlocking(blocker: MinionId, actor: MinionId): void {
     const m = findMinion(this.state, blocker);
-    if (!m) return;
+    if (!m || m.pseudoCardId) return;
     const blocked = findMinion(this.state, actor);
     // "…does not lock for blocking a vampire THE SAME AGE OR YOUNGER"
     // (Atonement): age is capacity, and an ally has none, so the clause
@@ -7288,6 +7288,27 @@ export class VtesEngine implements EngineOps {
     const af = this.action();
     if (!af) throw new Error("block attempt without an action");
     this.pop();
+    const pseudo = findMinion(this.state, ba.blocker);
+    if (ba.pseudoPayoffDone) {
+      delete af.pseudoMinions?.[ba.blocker];
+      if (ba.forceFail) {
+        // A later effect (Crypt's Sons) continues the action as if unblocked;
+        // Fury's damage and burn still stand [ANK 20220116].
+        af.blockedBy = null;
+        af.step = "A";
+        cycleRewind(af.cycle);
+      }
+      // Otherwise the action stays blocked (or was ended by Change of Target
+      // / Mirror Walk). There is never a pseudo-minion combat.
+      return;
+    }
+    // Mirror Walk ends the action before block resolution, but Fury's
+    // successful-block payoff still happens [LSJ 20100301 / ANK 20220116].
+    // The Kiss of Ra instead says the block does not happen [LSJ 20100210].
+    if (ba.cancelled && pseudo?.pseudoCardId && af.step === "blocked" &&
+        !ba.blockDoesNotHappen && blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
+      ba.cancelled = false;
+    }
     if (ba.cancelled) {
       // WITHDRAWN, not failed. The blocker is not locked (locking follows
       // a successful block, p. 25) and is NOT added to `cannotBlock`:
@@ -7412,7 +7433,25 @@ export class VtesEngine implements EngineOps {
         }
         // The mirror of the bearer's blood toll above, paid by the
         // blocking minion's controller in pool.
-        this.chargeBlockedPoolTolls(af, ba.blocker);
+        if (!ba.poolTollsCharged) this.chargeBlockedPoolTolls(af, ba.blocker);
+      }
+      const pseudoSource = this.findEntry(ba.blocker);
+      const pseudoSpec = pseudo?.pseudoCardId ? pseudoSource?.statics.pseudoBlocker : undefined;
+      if (pseudo?.pseudoCardId && pseudoSpec) {
+        af.blockedBy = ba.blocker;
+        af.step = "blocked";
+        this.applyEnvironmentalDamage(
+          af.acting,
+          pseudoSpec.successDamage.amount,
+          pseudoSpec.successDamage.aggravated,
+        );
+        if (pseudoSpec.burnOnSuccess && this.findEntry(ba.blocker)) this.burnPermanent(ba.blocker);
+        // Reopen the attempt for effects that are legal AFTER Fury's mandatory
+        // payoff (Change of Target, Crypt's Sons). No lock and no combat.
+        ba.pseudoPayoffDone = true;
+        ba.cycle = newCycle(ba.cycle.order);
+        this.state.frames.push(ba);
+        return;
       }
       this.lockBlockerForBlocking(ba.blocker, af.acting);
       af.blockedBy = ba.blocker;
@@ -12550,7 +12589,7 @@ export class VtesEngine implements EngineOps {
    * flag that neither locks them nor spends their right to try again,
    * where `failBlockAttempt` would do both.
    */
-  endAction(args: { unlockActor?: boolean; lockBlocker?: boolean } = {}): void {
+  endAction(args: { unlockActor?: boolean; lockBlocker?: boolean; blockDoesNotHappen?: boolean } = {}): void {
     // (blocker penalties and the acting minion's burn are applied by the card)
     const af = this.action();
     if (!af) return;
@@ -12560,6 +12599,7 @@ export class VtesEngine implements EngineOps {
       // it applies whenever this block would have succeeded.
       if (blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
         this.chargeBlockedPoolTolls(af, ba.blocker);
+        ba.poolTollsCharged = true;
       }
       // "Contrary to Change of Target, Mirror Walk explicitly locks the
       // blocking minion" (p. 49) — the one difference between the two. It is
@@ -12571,6 +12611,7 @@ export class VtesEngine implements EngineOps {
         this.lockBlockerForBlocking(ba.blocker, af.acting);
       }
       ba.cancelled = true;
+      if (args.blockDoesNotHappen) ba.blockDoesNotHappen = true;
     }
     if (args.unlockActor) {
       const actor = findMinion(this.state, af.acting);
@@ -15472,7 +15513,7 @@ export class VtesEngine implements EngineOps {
     // went, and never before.
     for (const id of af.failedBlockersToLock ?? []) {
       const m = findMinion(this.state, id);
-      if (m && !m.locked) this.emit({ type: "MinionLocked", minion: id });
+      if (m && !m.pseudoCardId && !m.locked) this.emit({ type: "MinionLocked", minion: id });
     }
     for (const p of af.notBlockPenalties) {
       if (af.blockedBy !== p.minion) {
@@ -16937,11 +16978,10 @@ export class VtesEngine implements EngineOps {
     if (!blockEligibleSeats(this.state, af).includes(seat)) return [];
     if (af.declinedBlocks.includes(seat)) return [];
     const options: LegalOption[] = [];
-    for (const m of getSeat(this.state, seat).minions) {
-      if (!canReact(m)) continue;
+    const offer = (m: MinionState) => {
       // Every per-minion bar, shared with the forced block an "unlock and
       // attempt to block" queues (docs/master-intercept-design.md §1).
-      if (!mayAttemptBlock(this.state, af, m)) continue;
+      if (!mayAttemptBlock(this.state, af, m)) return;
       const toll = blockTollFor(af, m, findMinion(this.state, af.acting), this.state)!;
       // The numbers this decision turns on. They are computed here anyway
       // (the toll to know the minion may attempt at all), so reporting
@@ -16962,6 +17002,52 @@ export class VtesEngine implements EngineOps {
         wouldSucceed: intercept >= stealth,
         toll,
       });
+    };
+    for (const m of getSeat(this.state, seat).minions) {
+      if (canReact(m)) offer(m);
+    }
+    // A pseudo-minion is represented by a card in play, not by a seat minion.
+    // Its own lock state is irrelevant (LSJ 20100210); only an action directed
+    // at its controller (or that controller's card) can be attempted.
+    for (const { entry, owner } of this.allEntries()) {
+      const spec = entry.statics.pseudoBlocker;
+      if (!spec || owner.seat !== seat) continue;
+      const targetController = af.target ??
+        (af.targetMinion ? findMinion(this.state, af.targetMinion)?.controller : null);
+      if (!af.directed || targetController !== seat) continue;
+      const pseudo = (af.pseudoMinions ??= {})[entry.card.id] ??= {
+        id: entry.card.id,
+        pseudoCardId: entry.card.id,
+        name: entry.card.name,
+        kind: "vampire",
+        controller: owner.seat,
+        owner: owner.seat,
+        blood: 0,
+        capacity: spec.capacity,
+        strength: 0,
+        bleedAmount: 0,
+        locked: entry.locked,
+        awake: true,
+        inTorpor: false,
+        infernal: spec.infernal === true,
+        disciplines: {},
+        bledThisTurn: false,
+        calledPoliticalThisTurn: false,
+        title: null,
+        clan: null,
+        sect: null,
+        cannotActThisTurn: false,
+        playedSinceUnlock: [],
+        attached: [{
+          card: entry.card,
+          controller: owner.seat,
+          locked: false,
+          usedThisPhase: false,
+          statics: { intercept: spec.intercept },
+          tags: [...entry.tags],
+        }],
+      };
+      offer(pseudo);
     }
     return options;
   }
@@ -19106,7 +19192,14 @@ export class VtesEngine implements EngineOps {
     if (pd.source !== null && pd.fromStrike && amount > 0) {
       const striker = findMinion(this.state, pd.source);
       const side = pd.source === cf.acting ? "acting" : "opposing";
-      if (striker && cf.strikes[side]?.ranged) {
+      const strike = cf.strikes[side];
+      const copiedHandOrMelee = strike?.asRangedCopy === true &&
+        (pd.fromHandStrike === true || pd.fromMeleeWeaponStrike === true);
+      // Blood of the Cobra makes the STRIKE ranged, but its copied hand /
+      // melee portion is not ranged damage [RTR 20010711]. A ranged-strike
+      // damage bonus therefore does not reach that portion (owner ruling
+      // 2026-12-07); an ordinary ranged strike still receives it.
+      if (striker && strike?.ranged && !copiedHandOrMelee) {
         for (const p of striker.attached) amount += p.statics.rangedDamageBonus ?? 0;
       }
     }

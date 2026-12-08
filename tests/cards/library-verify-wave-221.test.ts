@@ -82,6 +82,46 @@ describe("Alvusia (100041) — group G00117 rulings", () => {
     expect(ids(engine).some((i) => i.startsWith("ability:Alvusia:alv:bleed:"))).toBe(true);
   });
 
+  const step = (state: GameState) => {
+    const af = state.frames.find((f) => f.kind === "action");
+    return af?.kind === "action" ? af.step : undefined;
+  };
+  const bleedBoost = (engine: VtesEngine) => ids(engine).some((i) => i.startsWith("ability:Alvusia:alv:bleed:"));
+
+  it("ANK 20231124: offered at announcement and in state C before Action Resolution", () => {
+    const announced = setup();
+    runTrace(announced.engine, [["Alice", "bleed:V1"]]);
+    expect(step(announced.state)).toBe("announce");
+    expect(bleedBoost(announced.engine)).toBe(true);
+
+    const resolving = setup();
+    runTrace(resolving.engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(step(resolving.state)).toBe("C");
+    expect(bleedBoost(resolving.engine)).toBe(true);
+  });
+
+  it("ANK 20231124: offered while a block attempt is pending, but not once it has succeeded", () => {
+    const { state, engine } = setup();
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+    ]);
+    expect(step(state)).toBe("B");
+    expect(bleedBoost(engine)).toBe(true);
+    for (let i = 0; i < 20 && step(state) !== "blocked"; i++) {
+      const dp = engine.decision()!;
+      runTrace(engine, [[dp.seat, dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id]]);
+    }
+    expect(step(state)).toBe("blocked");
+    expect(bleedBoost(engine)).toBe(false);
+    expect(ids(engine).some((i) => i.startsWith("ability:Alvusia:alv:strength:"))).toBe(true);
+  });
+
   it("LSJ 19970718: not offered once the action has resolved", () => {
     const { state, engine } = setup();
     find(state, "V1").disciplines = { for: "basic" };

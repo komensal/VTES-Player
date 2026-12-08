@@ -80,7 +80,13 @@ describe("batch 11 audit: observed behavior", () => {
     expect(without.options).toContain("block:ally");
     expect(without.options).toContain("block:M"); // vampire without blood can block when untaxed
     expect(withCard.options).toContain("block:W"); // a vampire with blood can pay
-    expect(withCard.options).not.toContain("block:M");
+    if (card === "Sabbat Priest") {
+      expect(withCard.options).not.toContain("block:M");
+    } else {
+      // LSJ 19970707: Exemplary / Archon let a short-blooded vampire
+      // attempt and burn what it can (including nothing).
+      expect(withCard.options).toContain("block:M");
+    }
     expect(withCard.options).toContain("block:ally");
     const ally = withCard.state.seats[1]!.minions.find((m) => m.id === "ally")!;
     const life = ally.blood;

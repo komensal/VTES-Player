@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import type { PermanentInPlay } from "../../src/engine/index.ts";
 import { VtesEngine } from "../../src/engine/index.ts";
-import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
+import { makeMinion, runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function alamut(counters: number): PermanentInPlay {
   return { card: { id: "al1", name: "Alamut" }, locked: false, usedThisPhase: false, statics: {}, tags: ["location"], counters };
@@ -42,8 +42,10 @@ describe("Alamut (100037)", () => {
     expect(state.seats[0]!.permanents.find((p) => p.card.id === "al1")!.counters).toBe(2);
   });
 
-  it("burns counters during polling for votes", () => {
+  it("burns counters during polling to give a LOCKED vampire votes", () => {
     const state = threeSeatGame();
+    state.seats[0]!.minions[0]!.locked = true;
+    state.seats[0]!.minions.push(makeMinion("V2", "Alice"));
     state.seats[0]!.permanents.push(alamut(3));
     state.seats[0]!.hand.push({ id: "krc1", name: "Kine Resources Contested" });
     const engine = new VtesEngine(state, testRegistry);
@@ -60,6 +62,16 @@ describe("Alamut (100037)", () => {
     const resolved = state.eventLog.find((e) => e.type === "ReferendumResolved")!;
     expect(resolved).toMatchObject({ passed: true, votesFor: 2 });
     expect(state.seats[0]!.permanents.find((p) => p.card.id === "al1")!.counters).toBe(1); // 3 − 2
+  });
+
+  it("offers the master at 1 pool: the printed text has no survival guard", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.pool = 1;
+    state.seats[0]!.minions[0]!.clan = "Banu Haqim";
+    state.seats[0]!.hand.push({ id: "al", name: "Alamut" });
+    Object.assign(state.frames[0]!, { phase: "master", masterActionsLeft: 1 });
+    const engine = new VtesEngine(state, testRegistry);
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("play:Alamut"))).toBe(true);
   });
 
   it("does not gain counters for another clan's successful bleed", () => {

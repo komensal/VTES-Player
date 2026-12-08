@@ -46,6 +46,15 @@ describe("Blackmail (wave 175)", () => {
     expect(offered.some((i) => i.includes(":M:"))).toBe(true);
   });
 
+  it("basic offers a LOCKED ready vampire and succeeds with no further lock effect", () => {
+    const t = start("Blackmail", { disciplines: { obf: "basic" } }, (s) => void (find(s, "M").locked = true));
+    const target = targets(t, "basic").find((i) => i.includes(":M:"));
+    expect(target).toBeDefined();
+    resolve(t, target!);
+    expect(find(t.state, "M").locked).toBe(true);
+    expect(t.state.eventLog.some((e) => e.type === "MinionLocked" && e.minion === "M")).toBe(false);
+  });
+
   it("superior does not lock the bearer", () => {
     const t = start("Blackmail", { disciplines: { obf: "superior" } });
     resolve(t, targets(t, "superior").find((i) => i.includes(":M:"))!);

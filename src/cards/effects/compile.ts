@@ -1961,7 +1961,10 @@ function enumerateActionTargets(
     for (const s of state.seats) {
       if (s.ousted) continue;
       for (const m of s.minions) {
-        if (!isReady(m) || m.locked) continue; // nothing to lock
+        // A locked vampire is still in the ready region and is a legal target
+        // of "Lock a ready vampire" (Blackmail owner ruling 2026-12-07). A
+        // card that specifically requires an UNLOCKED target still excludes it.
+        if (!isReady(m) || (m.locked && e.fizzleIfLocked)) continue;
         if (filter?.kind !== undefined && m.kind !== filter.kind) continue;
         if (filter?.unlockedOnly === true && !m.locked) continue; // only locked ones
         if (filter?.youngerThanActor === true &&
@@ -7619,6 +7622,14 @@ function effectsLegal(
         break;
       }
       case "endAction": {
+        // Fury's mandatory payoff precedes later end-the-action effects
+        // [ANK 20210627 / 20211207 / 20220116]. Mirror Walk is simultaneous;
+        // The Kiss of Ra cancels the block itself, so both remain legal here.
+        const pendingPseudo = ctx.blockAttempt ?
+          findMinion(ctx.state, ctx.blockAttempt.blocker)?.pseudoCardId : undefined;
+        if (pendingPseudo && !ctx.blockAttempt!.pseudoPayoffDone && !e.lockBlocker && !e.blockerLacks) {
+          return false;
+        }
         if (e.actingSect && (!ctx.blockAttempt || findMinion(ctx.state, af.acting)?.sect !== e.actingSect)) return false;
         if (e.blocker) {
           const target = ctx.blockAttempt ? findMinion(ctx.state, ctx.blockAttempt.blocker) : null;
@@ -9497,6 +9508,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             ops.endAction({
               ...(e.unlockActor ? { unlockActor: true } : {}),
               ...(e.lockBlocker ? { lockBlocker: true } : {}),
+              ...(e.blockerLacks ? { blockDoesNotHappen: true } : {}),
             });
             break;
           }
@@ -22658,7 +22670,8 @@ function addRetainerAbilities(spec: CardSpec, handler: CardHandler): void {
     if (ra.breakBlock && life >= ra.breakBlock.life) {
       const af = ctx.action;
       const ba = ctx.blockAttempt;
-      if (af && ba && af.acting === bearer.id) {
+      const pseudoPending = ba && findMinion(ctx.state, ba.blocker)?.pseudoCardId && !ba.pseudoPayoffDone;
+      if (af && ba && af.acting === bearer.id && !pseudoPending) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:breakblock`,
           kind: "useAbility",

@@ -12228,7 +12228,7 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["camarilla"],
     permanent: {
       where: "bearer",
-      statics: { blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"] } },
+      statics: { blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"], burnWhatYouCan: true } },
       tags: ["Camarilla Exemplary"],
     },
     usable: [],
@@ -14965,7 +14965,7 @@ export const cardSpecs: CardSpec[] = [
     permanent: {
       where: "bearer",
       statics: {
-        blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"] },
+        blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"], burnWhatYouCan: true },
         noBloodHunt: true,
       },
       tags: ["Archon"],
@@ -37542,16 +37542,40 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Unleash Hell's Fury [102076] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Unleash Hell's Fury [102076] — the card in play is a vampire only
+    // during its block attempt (docs/pseudo-minion-blockers-design.md).
     krcgId: 102076,
     name: "Unleash Hell's Fury",
     cardType: "action",
     bloodCost: 0,
     poolCost: 2,
     unique: true,
+    burnOption: true,
+    requiresInfernal: true,
+    permanent: {
+      where: "seat",
+      statics: {
+        pseudoBlocker: {
+          capacity: 9,
+          intercept: 2,
+          infernal: true,
+          successDamage: { amount: 1, aggravated: true },
+          burnOnSuccess: true,
+        },
+      },
+      tags: ["Unleash Hell's Fury"],
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "prevent", base: 2, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "dai", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnSuccess", tags: ["Unleash Hell's Fury"] },
+      ] },
+      { level: "superior", discipline: "dai", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnSuccess", tags: ["Unleash Hell's Fury"] },
+        { kind: "unlockActor" },
+      ] },
     ],
   },
   {
@@ -42638,7 +42662,7 @@ const alvusia: CardHandler = {
     const options: LegalOption[] = [];
     for (const minion of getSeat(ctx.state, owner.seat).minions) {
       if (!isSlaveGargoyle(minion)) continue;
-      if (ctx.action.actionKind === "bleed") {
+      if (ctx.action.actionKind === "bleed" && ctx.action.step !== "blocked") {
         options.push({
           id: `ability:Alvusia:${entry.card.id}:bleed:${minion.id}`,
           kind: "useAbility",
@@ -50361,6 +50385,21 @@ const underSiege: CardHandler = {
   },
 };
 
+/** LSJ 20091203: Fury's burn option is available when every infernal
+ *  vampire the controller has is in torpor. The ordinary requirement helper
+ *  ignores readiness, so this card supplies the ruling's narrower check. */
+const unleashHellFury: CardHandler = {
+  ...compileSpec(specByName("Unleash Hell's Fury")),
+  resolveCardAction(af, ops) {
+    if (af.card?.mode !== "superior") return;
+    const actor = findMinion(ops.state, af.acting);
+    if (actor?.locked) ops.emit({ type: "MinionUnlocked", minion: actor.id });
+  },
+  burnOptionDiscardable(state, seatId) {
+    return !getSeat(state, seatId).minions.some((m) => isInfernal(m) && isReady(m));
+  },
+};
+
 /** Alamut (100037) — bespoke counter location. Accumulate: after a Banu
  *  Haqim (Assamite) you control successfully bleeds a Methuselah, add the
  *  pool lost as counters. Spend: during polling, burn X counters to give a
@@ -50373,7 +50412,6 @@ const alamut: CardHandler = {
   options(card, ctx) {
     if (ctx.window !== "turn.master") return [];
     if (seatControlsCopy(ctx.state, ctx.seat, this.name)) return [];
-    if (getSeat(ctx.state, ctx.seat).pool <= 1) return [];
     return [
       {
         id: playOptionId(this.name, null, card.id),
@@ -55619,6 +55657,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     powerbaseMontreal,
     caveOfApples,
     heartrender,
+    unleashHellFury,
     alamut,
     deadPool,
     constantRevolution,
