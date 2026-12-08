@@ -17912,36 +17912,44 @@ export function compileSpec(printed: CardSpec): CardHandler {
     };
   }
   if (perm?.unlockDrain || perm?.selfBurn?.whenPreyHasNoTorpor) {
+    const fireDrain = (
+      d: NonNullable<NonNullable<CardSpec["permanent"]>["unlockDrain"]>,
+      entry: PermanentInPlay,
+      owner: { seat: SeatId; minion: MinionId | null },
+      unlockingSeat: SeatId,
+      ops: EngineOps,
+    ): void => {
+      const controller = entry.controller ?? owner.seat;
+      const prey = preyOf(ops.state, controller);
+      // "Each of your PREDATOR AND PREY" (Arcanum Chapterhouse) — named, not
+      // left to fall through: `whose !== "any"` used to mean "prey", and a
+      // third value reaching that test would have charged the prey alone.
+      // docs/stores-you-fill-design.md §4
+      const whoseOk =
+        d.whose === "any" ||
+        unlockingSeat === prey ||
+        (d.whose === "predatorOrPrey" && unlockingSeat === predatorOf(ops.state, controller));
+      const applies =
+        whoseOk && drainConditionHolds(ops.state, d.when, unlockingSeat, owner.minion);
+      if (!applies) return;
+      const seat = getSeat(ops.state, unlockingSeat);
+      // "…for EACH vampire in torpor they control" (Augury of Doom), or
+      // "…for EACH HUNTING GROUND he or she controls" (Arcanum).
+      const times = d.perTorporVampire
+        ? seat.minions.filter((m) => m.kind === "vampire" && m.inTorpor).length
+        : d.perHuntingGround
+          ? seat.permanents.filter((p) => p.tags.includes("huntingGround")).length
+          : 1;
+      const amount = d.amount * times;
+      if (amount > 0 && !seat.ousted) {
+        ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount });
+      }
+    };
     handler.onAnyUnlock = (entry, owner, unlockingSeat, ops) => {
       const controller = entry.controller ?? owner.seat;
       const prey = preyOf(ops.state, controller);
       const d = perm.unlockDrain;
-      if (d) {
-        // "Each of your PREDATOR AND PREY" (Arcanum Chapterhouse) — named, not
-        // left to fall through: `whose !== "any"` used to mean "prey", and a
-        // third value reaching that test would have charged the prey alone.
-        // docs/stores-you-fill-design.md §4
-        const whoseOk =
-          d.whose === "any" ||
-          unlockingSeat === prey ||
-          (d.whose === "predatorOrPrey" && unlockingSeat === predatorOf(ops.state, controller));
-        const applies =
-          whoseOk && drainConditionHolds(ops.state, d.when, unlockingSeat, owner.minion);
-        if (applies) {
-          const seat = getSeat(ops.state, unlockingSeat);
-          // "…for EACH vampire in torpor they control" (Augury of Doom), or
-          // "…for EACH HUNTING GROUND he or she controls" (Arcanum).
-          const times = d.perTorporVampire
-            ? seat.minions.filter((m) => m.kind === "vampire" && m.inTorpor).length
-            : d.perHuntingGround
-              ? seat.permanents.filter((p) => p.tags.includes("huntingGround")).length
-              : 1;
-          const amount = d.amount * times;
-          if (amount > 0 && !seat.ousted) {
-            ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount });
-          }
-        }
-      }
+      if (d && !d.atEnd) fireDrain(d, entry, owner, unlockingSeat, ops);
       // "If your prey controls no vampires in torpor … burn this card" —
       // read at the same moment, and off the same board state, as the
       // count above (design §5).
@@ -17952,6 +17960,12 @@ export function compileSpec(printed: CardSpec): CardHandler {
         if (none) ops.burnPermanent(entry.card.id);
       }
     };
+    if (perm.unlockDrain?.atEnd) {
+      const d = perm.unlockDrain;
+      handler.onAnyUnlockEnd = (entry, owner, unlockingSeat, ops) => {
+        fireDrain(d, entry, owner, unlockingSeat, ops);
+      };
+    }
   }
   // "If you control the Edge during your unlock phase, burn this card"
   // (King's Rising) — YOUR unlock phase, so it fires on the controller's

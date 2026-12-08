@@ -126,26 +126,31 @@ describe("Smiling Jack, The Anarch (101811)", () => {
     expect(seatOf(state, "Bob").pool).toBe(8);
   });
 
-  it("RULING (p. 50): the units mix freely between vampires and the pool", () => {
-    const state = withJack(2);
-    const bloodBefore = find(state, "W").blood;
+  it("ANK 20181006: pool and different vampires can pay the units in any combination", () => {
+    const state = withJack(3);
+    const wBefore = find(state, "W").blood;
+    const mBefore = find(state, "M").blood;
     let n = 0;
-    payToll(state, "Bob", (ids) =>
-      n++ === 0 ? firstMatching(ids, ":unlockToll:pool") : firstMatching(ids, ":unlockToll:blood:W"),
-    );
+    const { asked } = payToll(state, "Bob", (ids) => {
+      const pick = n++ === 0 ? ":unlockToll:pool" : n === 2 ? ":unlockToll:blood:W" : ":unlockToll:blood:M";
+      return firstMatching(ids, pick);
+    });
+    expect(asked).toBe(3);
     expect(seatOf(state, "Bob").pool).toBe(9);
-    expect(find(state, "W").blood).toBe(bloodBefore - 1);
+    expect(find(state, "W").blood).toBe(wBefore - 1);
+    expect(find(state, "M").blood).toBe(mBefore - 1);
   });
 
-  it("RULING (p. 50): an EMPTY vampire is not a way to pay", () => {
-    // "Failing to burn 1 blood from an empty vampire will not lessen the
-    // obligation" — so a 0-blood vampire is not offered at all, and the
-    // unit still has to come from the pool.
+  it("LSJ 19971212: an empty vampire cannot reduce the per-counter obligation", () => {
     const state = withJack(1);
     for (const m of seatOf(state, "Bob").minions) m.blood = 0;
-    const ids = tollOptions(state, "Bob");
+    const engine = atUnlock(state, "Bob");
+    const ids = (engine.decision()?.options ?? []).map((o) => o.id)
+      .filter((o) => o.includes(":unlockToll:"));
     expect(ids.some((o) => o.includes(":blood:"))).toBe(false);
     expect(ids).toEqual([expect.stringContaining(":unlockToll:pool")]);
+    engine.choose(firstMatching(ids, ":unlockToll:pool"));
+    expect(seatOf(state, "Bob").pool).toBe(9); // the whole unit is still paid
   });
 
   it("only VAMPIRE blood pays it — an ally is not offered", () => {

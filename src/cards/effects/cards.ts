@@ -9089,6 +9089,7 @@ export const cardSpecs: CardSpec[] = [
       where: "seat",
       statics: {},
       tags: [],
+      vulnerableTo: { via: "politicalAction", stealth: 1 },
     },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
@@ -17596,7 +17597,7 @@ export const cardSpecs: CardSpec[] = [
       where: "seat",
       statics: {},
       tags: ["Anarch Revolt"],
-      unlockDrain: { whose: "any", amount: 1, when: { kind: "noReadySect", sect: "anarch" } },
+      unlockDrain: { whose: "any", amount: 1, atEnd: true, when: { kind: "noReadySect", sect: "anarch" } },
       vulnerableTo: { via: "politicalAction", stealth: 1 },
     },
     usable: [],
@@ -52010,6 +52011,45 @@ const distantFriend: CardHandler = {
   },
 };
 
+/** Flames of Insurrection (100740) — the political burn compiles from the
+ * spec. The combat trigger belongs to the ANARCH'S controller, which can be
+ * different on each leave when two Anarchs fight [ANK 20180627-2]. */
+const flamesOfInsurrection: CardHandler = {
+  ...compileSpec(specByName("Flames of Insurrection")),
+  onCombatLeave(entry, _owner, info, ops) {
+    const anarch = findMinion(ops.state, info.other);
+    if (!anarch || anarch.kind !== "vampire" || anarch.sect !== "anarch") return;
+    const seat = getSeat(ops.state, anarch.controller);
+    if (!seat.uncontrolled.some((u) => u.card.kind === "vampire")) return;
+    ops.raiseChoice({
+      seat: anarch.controller,
+      cardName: "Flames of Insurrection",
+      cardId: entry.card.id,
+      key: "counter",
+      optional: true,
+    });
+  },
+  choiceOptions(frame, state) {
+    return getSeat(state, frame.seat).uncontrolled
+      .filter((u) => u.card.kind === "vampire")
+      .map((u) => ({
+        id: `choice:Flames of Insurrection:${frame.cardId}:counter:${u.card.id}`,
+        kind: "answerChoice" as const,
+        label: `Move 1 counter from the bank to ${u.card.name}`,
+        params: { target: u.card.id },
+      }));
+  },
+  applyChoice(frame, choice, ops) {
+    const target = choice.params["target"];
+    const uncontrolled = getSeat(ops.state, frame.seat).uncontrolled.find(
+      (u) => u.card.id === target && u.card.kind === "vampire",
+    );
+    if (uncontrolled) {
+      ops.emit({ type: "UncontrolledBloodAdded", seat: frame.seat, minion: uncontrolled.card.id, amount: 1 });
+    }
+  },
+};
+
 /**
  * The Anarch Free Press (100052) — the intercept clause compiles from the
  * spec; the hunt clause is the bespoke half.
@@ -55677,6 +55717,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     wallStreetNight,
     carversMeatPacking,
     weekOfNightmares,
+    flamesOfInsurrection,
     anarchFreePress,
     blackThrone,
     dabbler,

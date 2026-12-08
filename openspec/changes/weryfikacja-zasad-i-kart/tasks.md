@@ -332,7 +332,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.294 100294 Cardinal Benediction (Political Action)
 - [ ] 3.295 100295 Cardinal Sin: Failure of Mission (Reaction)
 - [ ] 3.296 100296 Cardinal Sin: Insubordination (Reaction)
-- [ ] 3.297 100297 Carfax Abbey (Master)
+- [x] 3.297 100297 Carfax Abbey (Master)
 - [ ] 3.298 100298 Carlton Van Wyk (Ally)
 - [x] 3.299 100299 Carnivale (Master)
 - [ ] 3.300 100300 Carrion Coffin (Action)
@@ -775,7 +775,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.737 100737 First Tradition: The Masquerade (Political Action)
 - [ ] 3.738 100738 Fists of Death (Combat)
 - [x] 3.739 100739 Flak Jacket (Equipment)
-- [ ] 3.740 100740 Flames of Insurrection (Master)
+- [x] 3.740 100740 Flames of Insurrection (Master)
 - [x] 3.741 100741 Flames of the Netherworld (Combat)
 - [x] 3.742 100742 Flamethrower (Equipment)
 - [x] 3.743 100743 Flaming Candle (Equipment)
@@ -1312,7 +1312,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1274 101274 Nest of Eagles (Reaction)
 - [ ] 3.1275 101275 Netwar (Reaction)
 - [x] 3.1276 101276 Neutral Guard (Action Modifier)
-- [ ] 3.1277 101277 New Carthage (Master)
+- [x] 3.1277 101277 New Carthage (Master)
 - [x] 3.1278 101278 New in Town (Master)
 - [ ] 3.1279 101279 The New Inquisition (Event)
 - [ ] 3.1280 101280 New Management (Action)
@@ -1846,7 +1846,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1808 101808 Slum Hunting Ground (Master)
 - [ ] 3.1809 101809 Smash and Grab (Action)
 - [x] 3.1810 101810 Smear Campaign (Master)
-- [ ] 3.1811 101811 Smiling Jack, The Anarch (Master)
+- [x] 3.1811 101811 Smiling Jack, The Anarch (Master)
 - [x] 3.1812 101812 Smite (Combat)
 - [x] 3.1813 101813 Smoke and Mirrors (Action Modifier)
 - [x] 3.1814 101814 Smoke Grenade (Equipment)
@@ -4239,10 +4239,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7034.100048|Amulet of Temporal Perception — verify ruling against engine: "A second copy allows a second use in the same turn. [ANK 20230316]" ([ANK 20230316])
 - [ ] 7035.100050|Anachronism — verify ruling against engine: "All weapons that provide ranged strikes are considered "ranged weapons" (eg. {101039|Kerrie}). [LSJ 20060825]" ([LSJ 20060825])
 - [ ] 7036.100051|Ananasi Vampirephile — verify ruling against engine: "Can use {101342|Pack Alpha} to put a retainer requiring [ani] in play. [LSJ 20060417]" ([ani], [LSJ 20060417])
-- [ ] 7037.100052|The Anarch Free Press — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
-- [ ] 7038.100052|The Anarch Free Press — verify ruling against engine: "Using it for the hunt bonus does not make the hunt an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
-- [ ] 7039.100055|Anarch Revolt — verify ruling against engine: "The cost is cumulative if they are multiple copies in play. [LSJ 19980225]" ([LSJ 19980225])
-- [ ] 7040.100055|Anarch Revolt — verify ruling against engine: "If a Methuselah controls no ready Anarch by the end of the unlock phase, they must burn 1 pool, even if they had a ready"
+- [x] 7037.100052|The Anarch Free Press — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [x] 7038.100052|The Anarch Free Press — verify ruling against engine: "Using it for the hunt bonus does not make the hunt an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
+- [x] 7039.100055|Anarch Revolt — verify ruling against engine: "The cost is cumulative if they are multiple copies in play. [LSJ 19980225]" ([LSJ 19980225])
+- [x] 7040.100055|Anarch Revolt — verify ruling against engine: "If a Methuselah controls no ready Anarch by the end of the unlock phase, they must burn 1 pool, even if they had a ready"
 - [ ] 7041.100058|Anarch Troublemaker — verify ruling against engine: "Can lock a vampire that is already locked. [PIB 20121031]" ([PIB 20121031])
 - [ ] 7042.100060|Anathema — verify ruling against engine: "Burns the target vampire when the target is reduced to zero blood in combat, regardless of the source of the loss. [RTR"
 - [ ] 7043.100060|Anathema — verify ruling against engine: "'Will not burn a vampire for entering a combat with zero blood: there must be an actual blood loss. [RTR 19980623]'" ([RTR 19980623])
@@ -4368,7 +4368,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7163.100195|Blood Brother Ambush — verify ruling against engine: "No other modifier can be played afterwards, combat begins immediately. [LSJ 20010806-2]" ([LSJ 20010806-2])
 - [x] 7164.100195|Blood Brother Ambush — verify ruling against engine: "'The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent"
 - [ ] 7165.100198|Blood Cult Awareness Network — verify ruling against engine: "Affects actions that add counters to vampires in the uncontroled region conditionally (eg {102067|Undue Influence}, {102248|Feast"
-- [ ] 7166.100199|Blood Doll — verify ruling against engine: "Can be used when the vampire is in torpor. [PIB 20150522]" ([PIB 20150522])
+- [x] 7166.100199|Blood Doll — verify ruling against engine: "Can be used when the vampire is in torpor. [PIB 20150522]" ([PIB 20150522])
 - [ ] 7167.100201|Blood Fury — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 7168.100201|Blood Fury — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
 - [ ] 7169.100201|Blood Fury — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
@@ -4772,7 +4772,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7567.100733|Fire Dance — verify ruling against engine: "The decision to skip the turn is made before the unlock phase. If the turn is not skipped, other unlock effects (eg. using"
 - [ ] 7568.100733|Fire Dance — verify ruling against engine: "One or the other condition must be met fully for it to be burned. It is not burned if the controller skips two turns and"
 - [ ] 7569.100733|Fire Dance — verify ruling against engine: "The burn pool effect is cumulative with other copies (if there are two of them, you burn 4 pool to play your turn), the"
-- [ ] 7570.100740|Flames of Insurrection — verify ruling against engine: "If two Anarchs are in combat and both go to torpor, both controllers can benefit from the effect. [ANK 20180627-2]" ([ANK 20180627-2])
+- [x] 7570.100740|Flames of Insurrection — verify ruling against engine: "If two Anarchs are in combat and both go to torpor, both controllers can benefit from the effect. [ANK 20180627-2]" ([ANK 20180627-2])
 - [x] 7571.100743|Flaming Candle — verify ruling against engine: "Is not burned if another effect make the vampire burn 1 blood upon action declaration. [RTR 20020501]" ([RTR 20020501])
 - [x] 7572.100743|Flaming Candle — verify ruling against engine: "If it has been equipped or played already, an effect can still "put it into play" provided it is not an "equip" action"
 - [x] 7573.100743|Flaming Candle — verify ruling against engine: "Once in play, it can be moved (eg. {100908|Heidelberg Castle, Germany}), or equipped by another minion from the minion"
@@ -5540,8 +5540,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8335.101806|Sleight of Hand — verify ruling against engine: "This is an "equip action" [TOM 19960130]" ([TOM 19960130])
 - [ ] 8336.101807|The Slow Withering — verify ruling against engine: "The additional cost is paid at the same time the normal cost is paid. [ANK 20190625]" ([ANK 20190625])
 - [ ] 8337.101809|Smash and Grab — verify ruling against engine: ""[ani] If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's\" ([ani])
-- [ ] 8338.101811|Smiling Jack, The Anarch — verify ruling against engine: "Each other player must burn a pool or a vampire blood for each counter on Jack. Failing to burn a blood from an empty"
-- [ ] 8339.101811|Smiling Jack, The Anarch — verify ruling against engine: "Other Methuselah can pay with any combination of pool and different vampires to meet the total number of counters. [ANK"
+- [x] 8338.101811|Smiling Jack, The Anarch — verify ruling against engine: "Each other player must burn a pool or a vampire blood for each counter on Jack. Failing to burn a blood from an empty"
+- [x] 8339.101811|Smiling Jack, The Anarch — verify ruling against engine: "Other Methuselah can pay with any combination of pool and different vampires to meet the total number of counters. [ANK"
 - [ ] 8340.101813|Smoke and Mirrors — verify ruling against engine: "'[chi] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([chi])
 - [ ] 8341.101813|Smoke and Mirrors — verify ruling against engine: "'[chi] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([chi], [PRO])
 - [ ] 8342.101814|Smoke Grenade — verify ruling against engine: "'Still burns when used if the opponent uses a "strike: combat ends" too. It does not burn if combat ends before strike"

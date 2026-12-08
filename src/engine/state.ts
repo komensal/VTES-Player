@@ -3454,6 +3454,9 @@ export interface TurnFrame {
   oncePerTurnCards?: string[];
   /** Unlock-phase permanent abilities declined/finished (Vessel etc.). */
   unlockAbilitiesDone: boolean;
+  /** End-of-unlock automatic effects have run (Anarch Revolt). Optional so
+   *  older saves and scenario fixtures remain loadable. */
+  unlockEndDone?: boolean;
   /** Infernal unlock choices already used this phase, keyed by minion id. */
   infernalUnlockUsed?: MinionId[];
   /** Other seats that passed their "during any Methuselah's unlock phase"

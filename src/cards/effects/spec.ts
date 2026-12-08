@@ -4880,6 +4880,9 @@ export interface CardSpec {
        *  "each of your PREDATOR AND PREY" (Arcanum Chapterhouse). */
       whose: "any" | "prey" | "predatorOrPrey";
       amount: number;
+      /** Read the condition after every unlock window has closed, at the
+       *  end of the phase (Anarch Revolt [LSJ 20080106]). */
+      atEnd?: boolean;
       /** What must hold for the drain to apply. Absent = unconditional. */
       when?:
         | { kind: "noReadySect"; sect: Sect }

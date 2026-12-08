@@ -58,6 +58,10 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
+### 3.698 + 7546.100698 100698 | Fame — acting Methuselah orders unlock effects
+Question: Printed: "During each Methuselah's unlock phase, if this vampire is in torpor, that Methuselah burns 1 pool." [LSJ 20110121]: "Paying a pool during the unlock phase can be ordered with other unlock effects by the acting Methuselah, but must be handled before another Methuselah has the opportunity to use an unlock effect." The engine applies `onAnyUnlock` automatically in table order and offers no acting-player ordering choice. Build a general, serializable unlock-effect sequencer and test Fame with multiple effects, including the cross-seat boundary.
+Checked: raw text 100698; `npm run rules:lookup -- "Fame"`; `pool-drain.test.ts`; `compile.ts` unlockDrain; `engine.ts` unlock sweep and `nextUnlockAbilitySeat`; `docs/pool-drain-design.md`. The basic torpor and on-torpor drains are already tested, but the ordering clause is not implemented and this item stays unticked.
+Decision: do it — no owner decision needed (general unlock-phase effect sequencer plus multi-card fixtures; too big for this batch).
 
 ## Resolved
 

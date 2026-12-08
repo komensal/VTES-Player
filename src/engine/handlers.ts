@@ -2218,6 +2218,14 @@ export interface CardHandler {
     unlockingSeat: SeatId,
     ops: EngineOps,
   ): void;
+  /** Automatic card text at the END of a Methuselah's unlock phase, after
+   *  every optional unlock window has closed (Anarch Revolt [LSJ 20080106]). */
+  onAnyUnlockEnd?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    unlockingSeat: SeatId,
+    ops: EngineOps,
+  ): void;
   /** "After your prey is ousted, burn this card" (War of Ages, Augury of
    *  Doom). Fired for every card in play **before** the `Ousted` event:
    *  "your prey" is an adjacency relation and the oust rewrites it, so

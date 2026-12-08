@@ -18,7 +18,7 @@ import type {
   PermanentInPlay,
   ReferendumFrame,
 } from "../../src/engine/index.ts";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { vampireVotes, VtesEngine } from "../../src/engine/index.ts";
 import { makeMinion, runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function must(state: GameState, id: string): MinionState {
@@ -260,6 +260,34 @@ describe("New Carthage (101277)", () => {
       runTrace(engine, [[dp.seat, "pass"]]);
     }
     expect(offered(engine).some((i) => i.startsWith("vote:W:"))).toBe(false);
+  });
+
+  it("ANK 20251125: a net-negative vampire contributes no votes and never subtracts from the tally", () => {
+    const { state, engine } = inPolling((s) => {
+      s.seats[0]!.permanents.push(location("L1", "New Carthage", { auras }));
+      Object.assign(must(s, "W"), { clan: "Ventrue", title: "primogen" });
+    });
+    toPolling(engine, state);
+    const rf = referendum(state);
+    rf.voteModifiers = [{ amount: -1 }]; // 1 title −1 Carthage −1 here = net −1
+    expect(vampireVotes(state, rf, must(state, "W")).votes).toBe(0);
+    for (let i = 0; i < 4; i++) {
+      const dp = engine.decision()!;
+      if (dp.seat === "Bob") break;
+      runTrace(engine, [[dp.seat, "pass"]]);
+    }
+    expect(offered(engine).some((i) => i.startsWith("vote:W:"))).toBe(false);
+  });
+
+  it("LSJ 20050221-2: negative modifiers are clamped only after all vote sources are summed", () => {
+    const { state, engine } = inPolling((s) => {
+      s.seats[0]!.permanents.push(location("L1", "New Carthage", { auras }));
+      Object.assign(must(s, "W"), { clan: "Ventrue", title: "primogen" });
+    });
+    toPolling(engine, state);
+    const rf = referendum(state);
+    rf.voteModifiers = [{ amount: -1 }, { amount: 2 }];
+    expect(vampireVotes(state, rf, must(state, "W")).votes).toBe(1);
   });
 
   it("also grants the titled Brujah +1 bleed", () => {

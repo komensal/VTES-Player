@@ -4108,6 +4108,7 @@ export class VtesEngine implements EngineOps {
 
     if (tf.phase === "unlock") {
       if (!tf.unlockDone) {
+        tf.unlockEndDone = false;
         // "If you have met these conditions WHEN YOU WOULD START YOUR
         // UNLOCK PHASE, you successfully withdraw" (p. 38) — before the
         // unlock sweep, because a seat that has just left the game has no
@@ -4352,6 +4353,15 @@ export class VtesEngine implements EngineOps {
             this.raiseChoice({ seat: tf.seat, cardName: "Sabbat Threat", cardId: `threat-${tf.seat}`, key: "threat" });
           } else {
             this.emit({ type: "PoolBurned", seat: tf.seat, amount: threatened.threatCounters! });
+          }
+          return true;
+        }
+        if (!tf.unlockEndDone) {
+          tf.unlockEndDone = true;
+          // "By the END of the unlock phase" (Anarch Revolt
+          // [LSJ 20080106]) — after every optional unlock window closed.
+          for (const { entry, owner } of [...this.allEntries()]) {
+            this.registry[entry.card.name]?.onAnyUnlockEnd?.(entry, owner, tf.seat, this);
           }
           return true;
         }

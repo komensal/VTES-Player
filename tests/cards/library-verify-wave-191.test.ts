@@ -161,30 +161,55 @@ describe("Anarch Revolt (100055) — rulings", () => {
     expect(unlockPhase(state, "Carol")["Carol"]).toBe(1);
   });
 
-  it("LSJ 20080106: no ready Anarch at the END of the unlock phase burns 1 even if one was ready earlier", () => {
-    const state = threeSeatGame();
-    state.seats[0]!.permanents.push(inPlay("ar1"));
-    // Bob's Anarch is ready at the start but goes to torpor before the phase ends:
-    // modelled by checking at the end — a torpor Anarch does not count.
-    Object.assign(find(state, "W"), { sect: "anarch", inTorpor: false });
+  function heldUnlock(state: GameState): VtesEngine {
     const tf = state.frames[0]!;
     if (tf.kind !== "turn") throw new Error("fixture");
     tf.seat = "Bob";
     tf.phase = "unlock";
     tf.unlockDone = false;
-    const before = state.seats[1]!.pool;
-    const engine = new VtesEngine(state, testRegistry);
-    // Take the Anarch out of the ready region before the drain is read.
-    find(state, "W").inTorpor = true;
-    engine.decision();
-    expect(before - state.seats[1]!.pool).toBe(1);
-  });
+    tf.edgeDone = false;
+    tf.unlockAbilitiesDone = false;
+    state.edge = "Bob"; // keep the phase open so the early state is observable
+    return new VtesEngine(state, testRegistry);
+  }
 
-  it("LSJ 20080106: an Anarch still ready at the end of the unlock phase means no burn (negative)", () => {
+  function finishUnlock(engine: VtesEngine, state: GameState): void {
+    for (let i = 0; i < 12; i++) {
+      const tf = state.frames[0]!;
+      if (tf.kind !== "turn" || tf.phase !== "unlock") return;
+      const dp = engine.decision();
+      if (!dp) return;
+      const pass = dp.options.find((o) => o.id === "pass");
+      if (!pass) throw new Error(`no pass in ${dp.window}`);
+      engine.choose(pass.id);
+    }
+    throw new Error("unlock did not finish");
+  }
+
+  it("LSJ 20080106: no ready Anarch at the END of the unlock phase burns 1 even if one was ready earlier", () => {
     const state = threeSeatGame();
     state.seats[0]!.permanents.push(inPlay("ar1"));
-    find(state, "W").sect = "anarch";
-    expect(unlockPhase(state, "Bob")["Bob"]).toBe(0);
+    Object.assign(find(state, "W"), { sect: "anarch", inTorpor: false });
+    const before = state.seats[1]!.pool;
+    const engine = heldUnlock(state);
+    expect(engine.decision()!.window).toBe("turn.unlock");
+    expect(state.seats[1]!.pool).toBe(before); // not at the START of the phase
+    find(state, "W").inTorpor = true; // lost before the end-of-phase read
+    finishUnlock(engine, state);
+    expect(state.seats[1]!.pool).toBe(before - 1);
+  });
+
+  it("LSJ 20080106: gaining a ready Anarch before the end prevents the burn (negative)", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.permanents.push(inPlay("ar1"));
+    find(state, "W").sect = "camarilla";
+    const before = state.seats[1]!.pool;
+    const engine = heldUnlock(state);
+    expect(engine.decision()!.window).toBe("turn.unlock");
+    expect(state.seats[1]!.pool).toBe(before);
+    Object.assign(find(state, "W"), { sect: "anarch", inTorpor: false });
+    finishUnlock(engine, state);
+    expect(state.seats[1]!.pool).toBe(before);
   });
 });
 

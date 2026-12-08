@@ -185,3 +185,17 @@ say "master phase action", so it does not consume one; Tension's does.
 - p. 36 — the surviving predator gains 6 pool when their prey is ousted.
 - p. 43 — every card an ousted Methuselah controls is removed from play.
 - p. 44 — a victory point for ousting your prey.
+
+## 9. Anarch Revolt reads the END of the unlock phase
+
+[LSJ 20080106] is explicit: a Methuselah who had a ready Anarch earlier in
+the unlock phase still burns 1 pool if they control none **by the end** of
+it. The ordinary `onAnyUnlock` sweep is too early: optional unlock abilities
+and the other seats' unlock windows have not finished yet.
+
+`unlockDrain.atEnd` therefore moves a drain to the new `onAnyUnlockEnd`
+hook. The engine calls it once, after every unlock window has closed and
+before the phase becomes master. This is a separate hook rather than a
+card-name branch: the card registers its compiled handler, and the phase
+boundary remains shared engine machinery. Anarch Revolt is the only current
+user; Fame and the other drains keep their ordinary timing.
