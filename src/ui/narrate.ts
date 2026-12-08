@@ -373,6 +373,11 @@ export function narrate(ev: GameEvent, state: GameState): LogLine | null {
         text: `${ev.seat} withdraws from the game for 1 victory point. Their predator gets nothing.`,
         weight: "major",
       };
+    case "MonocleAnswered":
+      return {
+        text: `${ev.asker} uses Monocle of Clarity to ask ${ev.answerer}: “${ev.question}” ${ev.answerer} answers ${ev.answer.toUpperCase()}.`,
+        weight: "normal",
+      };
     case "CardsRevealed":
       // WHAT was seen is deliberately not named: the log is read by
       // whoever is at the screen, and the look is the actor's alone.

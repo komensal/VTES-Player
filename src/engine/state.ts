@@ -2966,6 +2966,8 @@ export type GameEvent =
    * read a name out of it is the one that was shown the card.
    */
   | { type: "CardsRevealed"; to: SeatId; cards: CardInstanceId[] }
+  /** Monocle of Clarity: the public question and its truthful yes/no answer. */
+  | { type: "MonocleAnswered"; cardId: CardInstanceId; asker: SeatId; answerer: SeatId; question: string; answer: "yes" | "no" }
   // Influence phase (p. 35–36) and torpor transitions.
   | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[] }
   | { type: "CountersChanged"; cardId: CardInstanceId; delta: number }

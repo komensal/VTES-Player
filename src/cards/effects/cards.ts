@@ -20292,10 +20292,11 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "superior",
         discipline: "vic",
+        usable: ["onlyBeforeRange"],
         effects: [
           { kind: "roundNonAggravatedShield", amount: null },
           { kind: "cannotStrikeThisRound" },
-          { kind: "press", continueOnly: false, endOnly: true },
+          { kind: "endOnlyPressCredit" },
         ],
       },
     ],

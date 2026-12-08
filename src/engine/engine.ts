@@ -12964,6 +12964,12 @@ export class VtesEngine implements EngineOps {
   applyEnvironmentalDamage(minion: MinionId, amount: number, aggravated: boolean, inflictedBy?: MinionId): void {
     if (!findMinion(this.state, minion)) return;
     if (inflictedBy !== undefined && this.immuneToDamage(minion, inflictedBy, false)) return;
+    // Bloodform's round-long immunity is not strike prevention: it also
+    // covers direct environmental packets, including unpreventable ones
+    // [LSJ 20010627, LSJ 20010629, LSJ 20090304-1].
+    const cf = this.combatFrame();
+    const side = cf?.acting === minion ? "acting" : cf?.opposing === minion ? "opposing" : null;
+    if (!aggravated && side && cf?.nonAggravatedShieldRound?.[side]?.amount === null) return;
     // Reductions of a minion's strikes leave environmental damage alone
     // [PIB 20111017].
     amount = this.limitDamage(minion, amount, aggravated, false, false);

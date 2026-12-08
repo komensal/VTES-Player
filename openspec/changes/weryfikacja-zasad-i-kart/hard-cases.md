@@ -58,22 +58,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.219 100219 | Bloodform — superior [VIC] "only before range is determined" not modelled; spec has an unprinted [qui] mode
-Question: card text "[VIC] Only usable before range is determined. This round, this vampire is immune to non-aggravated damage, cannot strike and gets 1 optional press, only usable to end combat." The spec has no timing restriction on the superior [vic] mode and a `chooseStrikeAsRanged` [qui] mode that the raw record does not print. Checked: data/vtes-raw.json record, rules:lookup (LSJ 20010627/20010629/20090304-1, group G00093/G00096), tests in kotm-rigor-etc / frenzy-direction-audit. Is the [qui] mode a legitimate printing omitted by the raw data, or stray (and should be removed)?
-Decision: do it — settled by the data, no owner decision needed: data/vtes-raw.json prints only [vic] and [VIC]; remove the unprinted [qui] mode and add the superior's "only usable before range is determined" timing, with tests for both.
-
-### 3.1240 101240 | Monocle of Clarity — in the pool but EMPTY
-Question: The entry is whole-but-empty and `supported: true`: no ability
-at all. Printed: "Unique equipment. During your unlock phase, if bearer is
-ready, you can ask any Methuselah a yes-or-no question pertaining to the
-game. He or she must answer "yes" or "no" truthfully. If the question
-pertains to the future, the answer is not binding." A human-answered
-question is not something the engine has, and AI seats cannot answer one.
-Remove it from the pool, or design a question/answer prompt?
-Checked: rulings LSJ 20021122-4, 20030908, 20021121-3, PIB 20111213,
-20021121-4, 20021212. (batch v0.13.22)
-Decision: owner 2026-12-07: design AND build a question/answer prompt — write docs/monocle-question-design.md (how a human asks; how human and AI seats answer truthfully, e.g. a menu of questions the engine can answer from state), then implement and test it without waiting for review.
-
 ### 200871 | Lucian, the Perfect (G4) — printed clauses missing
 Question: Card text: "Strikes against Lucian cost an additional blood or life. A minion opposing Lucian may choose not to strike. +3 bleed." The handler (`flatCrypt(200871 …{ bleed: 3 })`) carries only the bleed. Found while verifying Sniper Rifle (LSJ 20071017 names Lucian). The mechanic exists (`foeStrikeTax`, used for Dam the Heart's River) but is not on Lucian; Lucian is a widened vampire (CLAUDE.md: ~590 print an empty ability).
 Checked: cards.ts:39625; crypt-printed-statics-audit.test.ts:62.

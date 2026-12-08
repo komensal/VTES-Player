@@ -289,3 +289,21 @@ Resolved: v0.14.27 (wave-221: Bureaucratic Overload burn test, Alvusia ids, Capi
 ### 3.1114 + 3.1670 | Living Manse, Sacré-Cœur Cathedral (locquipments)
 Decision: do it — no owner decision needed (control-change handling for attached locquipments is a multi-card mechanic)
 Resolved: v0.14.29 (wave-223): `relocatesOnControlChange` static + `relocateLocquipments` (engine) + `locquipment()` choice handler; RTR 19960112 and LSJ 20080114 tests. docs/locquipments-design.md. (Signet/Unleash Hell's Fury half of the pair moved to Waiting.)
+
+### 3.219 100219 | Bloodform — superior [VIC] "only before range is determined" not modelled; spec has an unprinted [qui] mode
+Question: card text "[VIC] Only usable before range is determined. This round, this vampire is immune to non-aggravated damage, cannot strike and gets 1 optional press, only usable to end combat." The spec has no timing restriction on the superior [vic] mode and a `chooseStrikeAsRanged` [qui] mode that the raw record does not print. Checked: data/vtes-raw.json record, rules:lookup (LSJ 20010627/20010629/20090304-1, group G00093/G00096), tests in kotm-rigor-etc / frenzy-direction-audit. Is the [qui] mode a legitimate printing omitted by the raw data, or stray (and should be removed)?
+Decision: do it — settled by the data, no owner decision needed: data/vtes-raw.json prints only [vic] and [VIC]; remove the unprinted [qui] mode and add the superior's "only usable before range is determined" timing, with tests for both.
+Resolved: v0.14.36 (wave-224): superior is before-range-only, only [vic]/[VIC] disciplines remain, the press uses the round-scoped ending-only credit, and immunity also covers direct non-aggravated environmental packets; all six direct/group ruling ids have named tests.
+
+### 3.1240 101240 | Monocle of Clarity — in the pool but EMPTY
+Question: The entry is whole-but-empty and `supported: true`: no ability
+at all. Printed: "Unique equipment. During your unlock phase, if bearer is
+ready, you can ask any Methuselah a yes-or-no question pertaining to the
+game. He or she must answer "yes" or "no" truthfully. If the question
+pertains to the future, the answer is not binding." A human-answered
+question is not something the engine has, and AI seats cannot answer one.
+Remove it from the pool, or design a question/answer prompt?
+Checked: rulings LSJ 20021122-4, 20030908, 20021121-3, PIB 20111213,
+20021121-4, 20021212. (batch v0.13.22)
+Decision: owner 2026-12-07: design AND build a question/answer prompt — write docs/monocle-question-design.md (how a human asks; how human and AI seats answer truthfully, e.g. a menu of questions the engine can answer from state), then implement and test it without waiting for review.
+Resolved: v0.14.36 (wave-224): docs/monocle-question-design.md plus structured target/question/answer prompts, state-checked truthful factual answers, inexact deck and non-binding future answers, once-per-unlock-phase latch and public `MonocleAnswered` log; all six ruling ids have named tests.

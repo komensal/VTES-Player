@@ -646,6 +646,97 @@ function garrote(spec: CardSpec): CardHandler {
   };
 }
 
+type MonocleQuestion = {
+  code: string;
+  text: string;
+  knowledge: "present" | "deck" | "future";
+  truth?: (state: GameState, seat: SeatId) => boolean;
+};
+
+/** Fixed, shared wording is what lets a human or an AI answer the same
+ *  question without a natural-language guess (docs/monocle-question-design.md). */
+const MONOCLE_QUESTIONS: MonocleQuestion[] = [
+  { code: "pool", text: "Is your pool greater than 0?", knowledge: "present",
+    truth: (state, seat) => getSeat(state, seat).pool > 0 },
+  { code: "ready", text: "Do you control at least one ready minion?", knowledge: "present",
+    truth: (state, seat) => getSeat(state, seat).minions.some(isReady) },
+  { code: "hand", text: "Do you have at least one card in your hand?", knowledge: "present",
+    truth: (state, seat) => getSeat(state, seat).hand.length > 0 },
+  { code: "poolAndHand", text: "Is your pool greater than 0 AND do you have at least one card in your hand?", knowledge: "present",
+    truth: (state, seat) => getSeat(state, seat).pool > 0 && getSeat(state, seat).hand.length > 0 },
+  { code: "deckMaster", text: "Does your library contain at least one master card, to the best of your knowledge?", knowledge: "deck" },
+  { code: "futureBleed", text: "Do you currently intend to bleed during your next minion phase? (This answer is not binding.)", knowledge: "future" },
+];
+
+function monocleOfClarity(spec: CardSpec): CardHandler {
+  const base = compileSpec(spec);
+  const question = (code: string): MonocleQuestion =>
+    MONOCLE_QUESTIONS.find((q) => q.code === code) ?? MONOCLE_QUESTIONS[0]!;
+  const answer = (frame: Parameters<NonNullable<CardHandler["choiceOptions"]>>[0], q: MonocleQuestion, value: "yes" | "no"): LegalOption => ({
+    id: `choice:${spec.name}:${frame.cardId}:answer:${value}`,
+    kind: "answerChoice",
+    label: `${q.text} — ${value.toUpperCase()}`,
+    params: { answer: value },
+  });
+  return extend(base, {
+    abilityOptions(entry, owner, ctx) {
+      const bearer = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+      const controller = controllerOf(entry, owner);
+      if (ctx.window !== "turn.unlock" || ctx.turnSeat !== controller || ctx.seat !== controller ||
+          entry.usedThisPhase || !bearer || !isReady(bearer)) return [];
+      return ctx.state.seats.filter((s) => !s.ousted).map((s) => ({
+        id: `ability:${spec.name}:${entry.card.id}:ask:${s.id}`,
+        kind: "useAbility" as const,
+        label: `${spec.name}: ask ${s.id} a yes/no question`,
+        source: entry.card.id,
+        params: { target: s.id },
+      }));
+    },
+    useAbility(entry, owner, choice, ops) {
+      entry.usedThisPhase = true;
+      ops.raiseChoice({
+        seat: controllerOf(entry, owner), cardName: spec.name, cardId: entry.card.id,
+        key: "question", params: { target: choice.params["target"]! }, optional: false,
+      });
+    },
+    choiceOptions(frame, state, registry) {
+      if (frame.key === "question") {
+        return MONOCLE_QUESTIONS.map((q) => ({
+          id: `choice:${spec.name}:${frame.cardId}:question:${q.code}`,
+          kind: "answerChoice" as const,
+          label: q.text,
+          params: { question: q.code },
+        }));
+      }
+      if (frame.key === "answer") {
+        const q = question(frame.params["question"] ?? "");
+        if (q.knowledge !== "present") return [answer(frame, q, "yes"), answer(frame, q, "no")];
+        return [answer(frame, q, q.truth!(state, frame.seat) ? "yes" : "no")];
+      }
+      return base.choiceOptions?.(frame, state, registry) ?? [];
+    },
+    applyChoice(frame, choice, ops) {
+      if (frame.key === "question") {
+        ops.raiseChoice({
+          seat: frame.params["target"]!, cardName: spec.name, cardId: frame.cardId,
+          key: "answer", params: { asker: frame.seat, question: choice.params["question"]! }, optional: false,
+        });
+        return;
+      }
+      if (frame.key === "answer") {
+        const q = question(frame.params["question"] ?? "");
+        ops.emit({
+          type: "MonocleAnswered", cardId: frame.cardId,
+          asker: frame.params["asker"]! as SeatId, answerer: frame.seat,
+          question: q.text, answer: choice.params["answer"] === "no" ? "no" : "yes",
+        });
+        return;
+      }
+      base.applyChoice?.(frame, choice, ops);
+    },
+  });
+}
+
 export function equipmentHandlers(
   specByName: (name: string) => CardSpec,
   requiresDiscipline: (name: string) => boolean,
@@ -672,6 +763,7 @@ export function equipmentHandlers(
     ["Learjet", learjet],
     ["Pier 13, Port of Baltimore", pier13(specOfEquipment)],
     ["Garrote", garrote],
+    ["Monocle of Clarity", monocleOfClarity],
   ];
   return builders.map(([name, build]) => build(specByName(name)));
 }

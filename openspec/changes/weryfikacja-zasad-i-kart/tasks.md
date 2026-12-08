@@ -254,7 +254,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.216 100216 Blood Turnip (Master)
 - [x] 3.217 100217 Blood Weakens (Event)
 - [x] 3.218 100218 Bloodbath (Action)
-- [ ] 3.219 100219 Bloodform (Combat)
+- [x] 3.219 100219 Bloodform (Combat)
 - [x] 3.220 100220 Blooding (Action)
 - [x] 3.221 100221 Blooding by the Code (Master)
 - [ ] 3.222 100222 Bloodlust (Action)
@@ -1275,7 +1275,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1237 101237 Momentum's Edge (Master)
 - [ ] 3.1238 101238 Monastery of Shadows (Master)
 - [ ] 3.1239 101239 Monkey Wrench (Action Modifier)
-- [ ] 3.1240 101240 Monocle of Clarity (Equipment)
+- [x] 3.1240 101240 Monocle of Clarity (Equipment)
 - [ ] 3.1241 101241 Monomancy (Action)
 - [ ] 3.1242 101242 Monster (Master)
 - [ ] 3.1243 101243 Morgue Hunting Ground (Master)
@@ -4390,7 +4390,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7185.100216|Blood Turnip — verify ruling against engine: "When entering combat with an opposing Anarch, they get the blood and decide where Blood Turnip goes (the blood does not"
 - [ ] 7186.100217|Blood Weakens — verify ruling against engine: "You do not replace cards that require a discipline during any action. [ANK 20201015]" ([ANK 20201015])
 - [ ] 7187.100218|Bloodbath — verify ruling against engine: "The target does not get an extra vote if it already has or subsequently gains a title. If the target loses his title,"
-- [ ] 7188.100219|Bloodform — verify ruling against engine: "'[VIC] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([VIC], [LSJ 20010627], [LSJ 20010629])
+- [x] 7188.100219|Bloodform — verify ruling against engine: "'[VIC] Immune means damage is not inflicted, even if non-preventable or outside combat. [LSJ 20010627] [LSJ 20010629]" ([VIC], [LSJ 20010627], [LSJ 20010629])
 - [ ] 7189.100221|Blooding by the Code — verify ruling against engine: "Can be played on a vampire with superior Valeren [VAL]. [LSJ 20051012]" ([VAL], [LSJ 20051012])
 - [ ] 7190.100224|Bloodstorm of Chorazin — verify ruling against engine: "The action ends unsuccessfully immediately, no other action modifier or reaction can be played afterwards. [RTR 20180719]" ([RTR 20180719])
 - [ ] 7191.100229|Body Bag — verify ruling against engine: "Can be equipped by a non-Anarch and would still count as a haven, although the rest of his effect does not apply. [LSJ"
@@ -5163,11 +5163,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7958.101235|Molotov Cocktail — verify ruling against engine: "'If the opponent strikes: combat ends, this strike is not resolved and the Cocktail is not put on this minion, even if"
 - [ ] 7959.101236|Momentary Delay — verify ruling against engine: "Can be used if a Slave locked to enter combat instead of the blocking minion, if the other conditions are met. [ANK 20200114]" ([ANK 20200114])
 - [ ] 7960.101236|Momentary Delay — verify ruling against engine: "Is played after resolution, but still during the action. Cards and effects that played "after resolution" (eg. {100788|Freak"
-- [ ] 7961.101240|Monocle of Clarity — verify ruling against engine: "The answer must be "yes" or "no", to the best of the player's knowledge. [LSJ 20021122-4]" ([LSJ 20021122-4])
-- [ ] 7962.101240|Monocle of Clarity — verify ruling against engine: "The owner and target Methuselah have to agree on the meanings of the terms of the question (eg. "bounce" card). In case"
-- [ ] 7963.101240|Monocle of Clarity — verify ruling against engine: "The answer may be inexact when pertaining to an unverifiable element, such as the deck's content. A judge cannot be called"
-- [ ] 7964.101240|Monocle of Clarity — verify ruling against engine: "The owner must indicate that they are using the Monocle to ask the question, by whatever method passes for such an indication."
-- [ ] 7965.101240|Monocle of Clarity — verify ruling against engine: "You can ask a question about multiple things using conjunctions, as long as the question as a whole can be answered by"
+- [x] 7961.101240|Monocle of Clarity — verify ruling against engine: "The answer must be "yes" or "no", to the best of the player's knowledge. [LSJ 20021122-4]" ([LSJ 20021122-4])
+- [x] 7962.101240|Monocle of Clarity — verify ruling against engine: "The owner and target Methuselah have to agree on the meanings of the terms of the question (eg. "bounce" card). In case"
+- [x] 7963.101240|Monocle of Clarity — verify ruling against engine: "The answer may be inexact when pertaining to an unverifiable element, such as the deck's content. A judge cannot be called"
+- [x] 7964.101240|Monocle of Clarity — verify ruling against engine: "The owner must indicate that they are using the Monocle to ask the question, by whatever method passes for such an indication."
+- [x] 7965.101240|Monocle of Clarity — verify ruling against engine: "You can ask a question about multiple things using conjunctions, as long as the question as a whole can be answered by"
 - [ ] 7966.101241|Monomancy — verify ruling against engine: "The card is not put on the target vampire if he or she uses another effect than Monomancy to end combat. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7967.101242|Monster — verify ruling against engine: "Is used after combat effectively ends and can be order against other cards and effects played after combat (eg. {101503|Provision"
 - [ ] 7968.101244|Morphean Blow — verify ruling against engine: "'[val] If the combat continues or a new combat begins, the card is not put on the opposing minion, he can act and block." ([val])
