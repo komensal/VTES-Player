@@ -6357,6 +6357,7 @@ export class VtesEngine implements EngineOps {
       actorCombatRider: {
         prevent: 0,
         strength: 0,
+        optionalStrength: 0,
         maneuver: 0,
         press: 0,
         handStrikesAggravated: false,
@@ -7631,6 +7632,7 @@ export class VtesEngine implements EngineOps {
       if (cf) {
         cf.preventCredits.acting += own.prevent;
         cf.strengthBonus.acting += own.strength;
+        cf.optionalStrengthFirstRound = own.optionalStrength;
         cf.maneuverCredits.acting += own.maneuver;
         cf.pressesCombat.acting += own.press;
         if (own.maneuverOrPress) (cf.eitherCredits ??= { acting: 0, opposing: 0 }).acting += own.maneuverOrPress;
@@ -10597,6 +10599,7 @@ export class VtesEngine implements EngineOps {
       actorCombatRider: {
         prevent: 0,
         strength: 0,
+        optionalStrength: 0,
         maneuver: 0,
         press: 0,
         handStrikesAggravated: false,
@@ -12177,6 +12180,7 @@ export class VtesEngine implements EngineOps {
   grantActorCombatRider(riders: {
     prevent?: number;
     strength?: number;
+    optionalStrength?: number;
     maneuver?: number;
     press?: number;
     handStrikesAggravated?: boolean;
@@ -12201,6 +12205,7 @@ export class VtesEngine implements EngineOps {
     if (riders.foeNoCombatEnds) cur.foeNoCombatEnds = true;
     cur.prevent += riders.prevent ?? 0;
     cur.strength += riders.strength ?? 0;
+    cur.optionalStrength = (cur.optionalStrength ?? 0) + (riders.optionalStrength ?? 0);
     cur.maneuver += riders.maneuver ?? 0;
     cur.press += riders.press ?? 0;
     if (riders.handStrikesAggravated) cur.handStrikesAggravated = true;
@@ -17322,6 +17327,24 @@ export class VtesEngine implements EngineOps {
     return out;
   }
 
+  /** Show of Force: the printed "can gain" makes the first-round strength
+   *  rider an offer, never an automatic bonus. Passing declines it for this
+   *  window; taking it rewinds the impulse like any other effect. */
+  private optionalStrengthOptions(cf: CombatFrame, seat: SeatId): LegalOption[] {
+    const amount = cf.optionalStrengthFirstRound ?? 0;
+    if (cf.step !== "beforeRange" || cf.round !== 1 || seat !== cf.actingSeat || amount <= 0) {
+      return [];
+    }
+    const actor = findMinion(this.state, cf.acting);
+    return [{
+      id: "strength:actorRider",
+      kind: "useAbility",
+      label: `${actor?.name ?? "Acting minion"}: gain +${amount} strength this combat`,
+      source: "actorCombatRider:strength",
+      params: {},
+    }];
+  }
+
   private combatDecision(cf: CombatFrame): DecisionPoint {
     switch (cf.step) {
       case "beforeRange":
@@ -17340,6 +17363,7 @@ export class VtesEngine implements EngineOps {
         return this.dp(seat, window, [
           passOption(),
           ...this.unlockForBloodOptions(cf, seat),
+          ...this.optionalStrengthOptions(cf, seat),
           ...this.handlerOptions(seat, window),
           ...this.abilityOptionsFor(seat, window),
         ]);
@@ -17997,6 +18021,17 @@ export class VtesEngine implements EngineOps {
           if (jar) this.addCounters(jar.card.id, 1);
           if (surcharge > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: surcharge });
           this.emit({ type: "MinionUnlocked", minion: m.id });
+          return;
+        }
+        if (option.source === "actorCombatRider:strength") {
+          if (top.kind !== "combat" || top.step !== "beforeRange" || top.round !== 1) {
+            throw new Error("actor strength rider outside the first before-range window");
+          }
+          const amount = top.optionalStrengthFirstRound ?? 0;
+          if (amount <= 0) throw new Error("stale actor strength rider");
+          top.strengthBonus.acting += amount;
+          top.optionalStrengthFirstRound = 0;
+          cycleRewind(top.cycle);
           return;
         }
         // A rider's offer, not a card in play: "burn N blood to unlock
@@ -19915,6 +19950,7 @@ export class VtesEngine implements EngineOps {
       actorCombatRider: {
         prevent: 0,
         strength: 0,
+        optionalStrength: 0,
         maneuver: 0,
         press: 0,
         handStrikesAggravated: false,

@@ -2804,6 +2804,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const riders: Parameters<EngineOps["grantActorCombatRider"]>[0] = {};
           if (e.prevent) riders.prevent = e.prevent;
           if (e.strength) riders.strength = e.strength;
+          if (e.optionalStrength) riders.optionalStrength = e.optionalStrength;
           if (e.maneuver) riders.maneuver = e.maneuver;
           if (e.press) riders.press = e.press;
           if (e.handStrikesAggravated) riders.handStrikesAggravated = true;
@@ -9716,6 +9717,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             const riders: {
               prevent?: number;
               strength?: number;
+              optionalStrength?: number;
               maneuver?: number;
               press?: number;
               handStrikesAggravated?: boolean;
@@ -9733,6 +9735,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (e.firstRoundLong) riders.firstRoundLong = true;
             if (e.prevent) riders.prevent = e.prevent;
             if (e.strength) riders.strength = e.strength;
+            if (e.optionalStrength) riders.optionalStrength = e.optionalStrength;
             if (e.maneuver) riders.maneuver = e.maneuver;
             if (e.press) riders.press = e.press;
             if (e.handStrikesAggravated) riders.handStrikesAggravated = true;
@@ -28445,10 +28448,9 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
   // cards from your library IF THIS VAMPIRE IS READY. Discard down to your
   // hand size afterward" (Servitor of Irad, docs/hand-churn-design.md §5).
   //
-  // "You MAY" with no cost is taken: this project's direction is that a
-  // costless, purely beneficial option is taken (Show of Force) while one
-  // with a price is asked. The discard-down that follows is p. 7's, and it IS
-  // asked — it is a real choice about which cards to lose.
+  // This Gehenna draw is automatic by the card's recorded implementation;
+  // the discard-down that follows is p. 7's, and it IS asked — it is a real
+  // choice about which cards to lose.
   if (perm?.gehennaDraw) {
     const gd = perm.gehennaDraw;
     const priorGehenna = handler.onGehennaPlayed;

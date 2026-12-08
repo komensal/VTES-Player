@@ -5697,10 +5697,10 @@ export const cardSpecs: CardSpec[] = [
     //  this vampire can gain +1 strength that combat.
     //  [POT][PRE] As above, but at +2 bleed and +2 strength."
     //
-    // Pure data — `actorCombatRider.strength` is combat-scoped, which is
-    // what "that combat" means. RECORDED READING: the card says "can
-    // gain" and the rider applies it unconditionally; a costless, purely
-    // beneficial bonus is auto-taken. docs/bleed-riders-sweep.md §2
+    // `optionalStrength` is offered before range in the first round of the
+    // resulting combat and, if taken, lasts that combat. The printed "can
+    // gain" is a choice even though the bonus is costless and beneficial.
+    // docs/bleed-riders-sweep.md §2
     krcgId: 101772,
     name: "Show of Force",
     cardType: "action",
@@ -5712,7 +5712,7 @@ export const cardSpecs: CardSpec[] = [
         discipline: { all: ["pot", "pre"] },
         effects: [
           { kind: "actionBleed", bonus: 1 },
-          { kind: "actorCombatRider", strength: 1 },
+          { kind: "actorCombatRider", optionalStrength: 1 },
         ],
       },
       {
@@ -5720,7 +5720,7 @@ export const cardSpecs: CardSpec[] = [
         discipline: { all: ["pot", "pre"] },
         effects: [
           { kind: "actionBleed", bonus: 2 },
-          { kind: "actorCombatRider", strength: 2 },
+          { kind: "actorCombatRider", optionalStrength: 2 },
         ],
       },
     ],
@@ -46784,9 +46784,10 @@ const bloodDoll: CardHandler = {
  *  vampire. During his or her controller's unlock phase, the vampire
  *  with this card either burns 1 blood or is burned (the controller's
  *  choice). The vampire with this card can move it to any other vampire
- *  as a +1 stealth action."
- *  Bespoke: attach to any ready vampire in the master phase; unlock-phase
- *  burn-or-burned handled by the seat's unlock sweep (§4). */
+ *  as a +1 stealth Ⓓ action."
+ *  Bespoke: the text does not require a ready target; upkeep is a mandatory
+ *  unlock effect ordered by the bearer's controller, and relocation is an
+ *  action granted to the bearer. */
 const societyOfLeopold: CardHandler = {
   name: "Society of Leopold",
   bloodCost: 0,
@@ -46800,7 +46801,7 @@ const societyOfLeopold: CardHandler = {
     for (const s of ctx.state.seats) {
       if (s.ousted) continue;
       for (const m of s.minions) {
-        if (m.kind !== "vampire" || !isReady(m)) continue;
+        if (m.kind !== "vampire") continue;
         out.push({
           id: playOptionId(this.name, null, m.id, card.id),
           kind: "playCard",
@@ -46821,10 +46822,99 @@ const societyOfLeopold: CardHandler = {
     ops.putPermanentInPlay({
       card: play.card,
       seat: play.seat,
+      controller: play.seat,
       attachTo: target,
       statics: {},
       tags: [],
     });
+  },
+  automaticUnlockEffects(_entry, owner, unlockingSeat, state) {
+    const bearer = owner.minion === null ? null : findMinion(state, owner.minion);
+    if (!bearer || bearer.controller !== unlockingSeat) return [];
+    return [{ key: "upkeep", label: `${this.name}: ${bearer.name} burns 1 blood or is burned` }];
+  },
+  resolveAutomaticUnlockEffect(_entry, owner, _unlockingSeat, key, ops) {
+    if (key !== "upkeep" || owner.minion === null) return;
+    const bearer = findMinion(ops.state, owner.minion);
+    if (!bearer) return;
+    ops.raiseChoice({
+      seat: bearer.controller,
+      cardName: this.name,
+      cardId: _entry.card.id,
+      key: "upkeep",
+      params: { minion: bearer.id },
+      optional: false,
+    });
+  },
+  choiceOptions(frame, state) {
+    if (frame.key !== "upkeep") return [];
+    const bearer = findMinion(state, frame.params["minion"] ?? "");
+    if (!bearer) return [];
+    const out: LegalOption[] = [];
+    if (bearer.blood >= 1) {
+      out.push({
+        id: `choice:${this.name}:${frame.cardId}:upkeep:pay`,
+        kind: "answerChoice",
+        label: `${bearer.name}: burn 1 blood`,
+        params: { pick: "pay" },
+      });
+    }
+    out.push({
+      id: `choice:${this.name}:${frame.cardId}:upkeep:burn`,
+      kind: "answerChoice",
+      label: `${bearer.name}: burn the vampire`,
+      params: { pick: "burn" },
+    });
+    return out;
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "upkeep") return;
+    const bearer = findMinion(ops.state, frame.params["minion"] ?? "");
+    if (!bearer) return;
+    if (choice.params["pick"] === "pay" && bearer.blood >= 1) {
+      ops.emit({ type: "BloodBurned", minion: bearer.id, amount: 1 });
+    } else {
+      ops.burnMinion(bearer.id);
+    }
+  },
+  actionOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.minion" || owner.minion === null || ctx.seat !== owner.seat) return [];
+    const actor = findMinion(ctx.state, owner.minion);
+    if (!actor || !canAct(actor)) return [];
+    const out: LegalOption[] = [];
+    for (const s of ctx.state.seats) {
+      if (s.ousted) continue;
+      for (const target of s.minions) {
+        if (target.kind !== "vampire" || target.id === actor.id) continue;
+        if (untargetableBy(target, ctx.seat, actor)) continue;
+        out.push({
+          id: `act:${this.name}:${entry.card.id}:${target.id}:${actor.id}`,
+          kind: "useEntryAction",
+          label: `${actor.name}: move ${this.name} to ${target.name} (+1 stealth)`,
+          source: entry.card.id,
+          minion: actor.id,
+          params: { target: target.id },
+        });
+      }
+    }
+    return out;
+  },
+  useActionOption(_entry, _owner, choice, ops) {
+    const target = choice.params["target"];
+    if (!target || choice.minion === null) throw new Error("Society of Leopold: no move target or actor");
+    ops.announceEntryAction(_entry, choice.minion, {
+      targetMinion: target,
+      stealth: 1,
+      effect: { key: "move" },
+    });
+  },
+  resolveGrantedAction(entry, af, ops) {
+    if (af.grantedEffect?.key !== "move" || !af.targetMinion) return;
+    const actor = findMinion(ops.state, af.acting);
+    const target = findMinion(ops.state, af.targetMinion);
+    if (!actor || !target || target.kind !== "vampire" || target.id === actor.id) return;
+    if (!actor.attached.some((p) => p.card.id === entry.card.id)) return;
+    ops.moveAttachment(entry.card.id, target.id, entry.controller ?? entry.owner ?? af.actingSeat);
   },
 };
 

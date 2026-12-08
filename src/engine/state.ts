@@ -3970,6 +3970,8 @@ export interface ActionFrame {
     foeNoCombatEnds?: boolean;
     prevent: number;
     strength: number;
+    /** Optional strength offered before range in round one (Show of Force). */
+    optionalStrength: number;
     maneuver: number;
     press: number;
     handStrikesAggravated: boolean;
@@ -4832,6 +4834,9 @@ export interface CombatFrame {
   /** Additive "gets +N strength this combat" (Form of the Wolf) — stacks
    *  on top of the printed strength or the override, whole-combat scope. */
   strengthBonus: { acting: number; opposing: number };
+  /** "Before range is determined during the first round, this vampire can
+   *  gain +N strength that combat" (Show of Force). Zero after it is taken. */
+  optionalStrengthFirstRound?: number;
   /** Combat-long bonus to hand-strike damage, not to strength or weapons. */
   handStrikeDamageBonus?: { acting: number; opposing: number };
   strikeDamageBonus?: { acting: number; opposing: number };

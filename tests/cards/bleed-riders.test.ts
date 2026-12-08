@@ -46,7 +46,7 @@ describe("Show of Force (101772)", () => {
     expect(state.seats[1]!.pool).toBe(poolBefore - 2);
   });
 
-  it("carries the strength into the combat a block produces", () => {
+  it("offers +2 strength before range after a block, and applies it only when taken", () => {
     const state = game("Show of Force", { pot: "superior", pre: "superior" });
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
@@ -59,8 +59,13 @@ describe("Show of Force (101772)", () => {
     ]);
     const cf = state.frames.find((f) => f.kind === "combat");
     expect(cf).toBeDefined();
-    // +2 strength for the acting side, the whole combat.
+    expect(engine.decision()).toMatchObject({ seat: "Alice", window: "combat.beforeRange" });
+    // "Can gain" is optional: nothing is applied before the actor chooses.
+    expect(cf!.kind === "combat" ? cf!.strengthBonus.acting : 0).toBe(0);
+    expect(engine.decision()!.options.some((o) => o.id === "strength:actorRider")).toBe(true);
+    runTrace(engine, [["Alice", "strength:actorRider"]]);
     expect(cf!.kind === "combat" ? cf!.strengthBonus.acting : 0).toBe(2);
+    expect(engine.decision()!.options.some((o) => o.id === "strength:actorRider")).toBe(false);
   });
 });
 

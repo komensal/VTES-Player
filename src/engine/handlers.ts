@@ -877,6 +877,8 @@ export interface EngineOps {
   grantActorCombatRider(riders: {
     prevent?: number;
     strength?: number;
+    /** Optional first-round before-range strength (Show of Force). */
+    optionalStrength?: number;
     maneuver?: number;
     press?: number;
     handStrikesAggravated?: boolean;

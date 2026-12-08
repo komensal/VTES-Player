@@ -16,3 +16,10 @@ Citations: <ruling ids / rulebook pages>
 Test: <test file and test name>
 ```
 
+### v0.14.41 | 3.1772 Show of Force
+judge: kimi
+Question: "If this action is blocked, before range is determined during the first round of the resulting combat, this vampire can gain +1 strength that combat" (superior: +2). May the engine apply that strength automatically because it is costless and beneficial?
+Verdict: No. "Can gain" makes the strength optional: offer it before range in round one and apply it only when taken; passing leaves strength unchanged.
+Citations: Show of Force's official printed text, card 101772; no ruling entry in the local snapshot.
+Test: tests/cards/bleed-riders.test.ts — "offers +2 strength before range after a block, and applies it only when taken"; tests/cards/library-verify-wave-229.test.ts — "printed 'can gain': declining the first before-range offer leaves strength unchanged".
+

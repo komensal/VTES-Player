@@ -329,6 +329,9 @@ export type EffectPrimitive =
       longManeuver?: number;
       prevent?: number;
       strength?: number;
+      /** "Before range is determined during the first round, this vampire
+       *  can gain +N strength that combat" (Show of Force). */
+      optionalStrength?: number;
       maneuver?: number;
       press?: number;
       handStrikesAggravated?: boolean;

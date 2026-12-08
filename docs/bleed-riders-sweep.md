@@ -36,16 +36,13 @@ Five cards, four small primitives, **no kernel sequencing change**.
 | 100652 | Entrancement | bleed +1 | steal an ally |
 | 102320 | Enthrall | bleed +1 | burn 1 blood to draw a crypt card |
 
-**Show of Force is pure data.** `actionBleed` + `actorCombatRider.strength`
-(the actor-riders gate) covers it exactly: the card says "+N strength that
-combat", and that field is combat-scoped.
-
-*Reading taken:* the card says the vampire **can** gain the strength, and
-the rider applies it unconditionally. A pure, costless, strictly beneficial
-bonus is auto-taken. This is a deliberate exception to the direction the
-project has otherwise moved (Cave of Apples' and Dead Pool's optional
-riders were made real choices) — those had costs or downsides attached and
-this does not. Flagged for review rather than hidden.
+**Show of Force uses `actionBleed` + `actorCombatRider.optionalStrength`.**
+When the bleed is blocked, the acting vampire gets an offer in the first
+before-range window of the resulting combat. Taking it adds the strength for
+that whole combat; declining leaves the actor without the bonus. The card
+says the vampire **can** gain the strength, so a costless beneficial bonus is
+still a real choice, not an automatic effect. (Corrected in the v0.14.41
+verification batch; the earlier auto-take reading is superseded.)
 
 ## 3. The four new primitives
 
