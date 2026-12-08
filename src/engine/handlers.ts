@@ -2218,6 +2218,25 @@ export interface CardHandler {
     unlockingSeat: SeatId,
     ops: EngineOps,
   ): void;
+  /** Actual automatic effects the acting Methuselah may order with optional
+   *  unlock abilities [LSJ 20110121]. Return nothing when the card's
+   *  condition does not currently hold: pending effects are legal options,
+   *  not speculative no-op buttons. The queue stores only the returned key
+   *  and label plus the card id. docs/pool-drain-design.md §10 */
+  automaticUnlockEffects?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    unlockingSeat: SeatId,
+    state: GameState,
+  ): Array<{ key: string; label: string }>;
+  /** Resolve one descriptor previously returned by automaticUnlockEffects. */
+  resolveAutomaticUnlockEffect?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    unlockingSeat: SeatId,
+    key: string,
+    ops: EngineOps,
+  ): void;
   /** Automatic card text at the END of a Methuselah's unlock phase, after
    *  every optional unlock window has closed (Anarch Revolt [LSJ 20080106]). */
   onAnyUnlockEnd?(

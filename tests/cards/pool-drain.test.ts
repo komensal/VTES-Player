@@ -39,7 +39,22 @@ function unlockPhase(state: GameState, seat: string): Record<string, number> {
   tf.seat = seat;
   tf.phase = "unlock";
   tf.unlockDone = false;
-  new VtesEngine(state, testRegistry).decision();
+  tf.unlockAbilitiesDone = false;
+  const engine = new VtesEngine(state, testRegistry);
+  // Ordinary unlock drains are now ordered through legal options
+  // [LSJ 20110121]. These older clause tests have no optional effect to
+  // interleave, so resolve every pending drain before reading the pools.
+  for (let i = 0; i < 20; i++) {
+    const dp = engine.decision();
+    const pending = dp?.options.find((o) => o.id.startsWith("unlockEffect:"));
+    if (!dp || !pending) break;
+    engine.choose(pending.id);
+  }
+  const dp = engine.decision();
+  const end = dp?.window === "turn.unlock" && dp.seat === seat
+    ? dp.options.find((o) => o.id === "pass")
+    : undefined;
+  if (end) engine.choose(end.id); // also reaches end-of-unlock drains
   return Object.fromEntries(
     state.seats.map((s) => [s.id, (before[s.id] ?? 0) - s.pool]),
   );

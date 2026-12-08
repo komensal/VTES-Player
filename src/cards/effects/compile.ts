@@ -17912,15 +17912,15 @@ export function compileSpec(printed: CardSpec): CardHandler {
     };
   }
   if (perm?.unlockDrain || perm?.selfBurn?.whenPreyHasNoTorpor) {
-    const fireDrain = (
+    const drainAmount = (
       d: NonNullable<NonNullable<CardSpec["permanent"]>["unlockDrain"]>,
       entry: PermanentInPlay,
       owner: { seat: SeatId; minion: MinionId | null },
       unlockingSeat: SeatId,
-      ops: EngineOps,
-    ): void => {
+      state: GameState,
+    ): number => {
       const controller = entry.controller ?? owner.seat;
-      const prey = preyOf(ops.state, controller);
+      const prey = preyOf(state, controller);
       // "Each of your PREDATOR AND PREY" (Arcanum Chapterhouse) — named, not
       // left to fall through: `whose !== "any"` used to mean "prey", and a
       // third value reaching that test would have charged the prey alone.
@@ -17928,11 +17928,11 @@ export function compileSpec(printed: CardSpec): CardHandler {
       const whoseOk =
         d.whose === "any" ||
         unlockingSeat === prey ||
-        (d.whose === "predatorOrPrey" && unlockingSeat === predatorOf(ops.state, controller));
+        (d.whose === "predatorOrPrey" && unlockingSeat === predatorOf(state, controller));
       const applies =
-        whoseOk && drainConditionHolds(ops.state, d.when, unlockingSeat, owner.minion);
-      if (!applies) return;
-      const seat = getSeat(ops.state, unlockingSeat);
+        whoseOk && drainConditionHolds(state, d.when, unlockingSeat, owner.minion);
+      if (!applies) return 0;
+      const seat = getSeat(state, unlockingSeat);
       // "…for EACH vampire in torpor they control" (Augury of Doom), or
       // "…for EACH HUNTING GROUND he or she controls" (Arcanum).
       const times = d.perTorporVampire
@@ -17940,24 +17940,70 @@ export function compileSpec(printed: CardSpec): CardHandler {
         : d.perHuntingGround
           ? seat.permanents.filter((p) => p.tags.includes("huntingGround")).length
           : 1;
-      const amount = d.amount * times;
-      if (amount > 0 && !seat.ousted) {
-        ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount });
+      return seat.ousted ? 0 : d.amount * times;
+    };
+    const fireDrain = (
+      d: NonNullable<NonNullable<CardSpec["permanent"]>["unlockDrain"]>,
+      entry: PermanentInPlay,
+      owner: { seat: SeatId; minion: MinionId | null },
+      unlockingSeat: SeatId,
+      ops: EngineOps,
+    ): void => {
+      const amount = drainAmount(d, entry, owner, unlockingSeat, ops.state);
+      if (amount > 0) ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount });
+    };
+    const shouldSelfBurn = (
+      entry: PermanentInPlay,
+      owner: { seat: SeatId; minion: MinionId | null },
+      unlockingSeat: SeatId,
+      state: GameState,
+    ): boolean => {
+      if (!perm.selfBurn?.whenPreyHasNoTorpor) return false;
+      const prey = preyOf(state, entry.controller ?? owner.seat);
+      return unlockingSeat === prey && !getSeat(state, prey).minions.some(
+        (m) => m.kind === "vampire" && m.inTorpor,
+      );
+    };
+    // Ordinary drains are actual pending effects, not an eager table-order
+    // sweep: the acting Methuselah orders them with Vessel, Hunting Grounds
+    // and other unlock effects, and cannot pass until they are handled
+    // [LSJ 20110121]. End-of-phase drains keep their separate timing.
+    const priorAutomatic = handler.automaticUnlockEffects?.bind(handler);
+    handler.automaticUnlockEffects = (entry, owner, unlockingSeat, state) => {
+      const effects = priorAutomatic?.(entry, owner, unlockingSeat, state) ?? [];
+      const d = perm.unlockDrain;
+      if (!d || d.atEnd) return effects;
+      const amount = drainAmount(d, entry, owner, unlockingSeat, state);
+      const selfBurn = shouldSelfBurn(entry, owner, unlockingSeat, state);
+      if (amount <= 0 && !selfBurn) return effects;
+      return [...effects, {
+        key: "unlockDrain",
+        label: amount > 0
+          ? `${spec.name}: ${unlockingSeat} burns ${amount} pool`
+          : `${spec.name}: burn this card`,
+      }];
+    };
+    const priorResolveAutomatic = handler.resolveAutomaticUnlockEffect?.bind(handler);
+    handler.resolveAutomaticUnlockEffect = (entry, owner, unlockingSeat, key, ops) => {
+      const d = perm.unlockDrain;
+      if (key === "unlockDrain" && d && !d.atEnd) {
+        fireDrain(d, entry, owner, unlockingSeat, ops);
+        // Augury reads the torpor count and its self-burn at one moment;
+        // re-read both when the selected effect resolves (design §5).
+        if (shouldSelfBurn(entry, owner, unlockingSeat, ops.state)) {
+          ops.burnPermanent(entry.card.id);
+        }
+        return;
       }
+      priorResolveAutomatic?.(entry, owner, unlockingSeat, key, ops);
     };
     handler.onAnyUnlock = (entry, owner, unlockingSeat, ops) => {
-      const controller = entry.controller ?? owner.seat;
-      const prey = preyOf(ops.state, controller);
-      const d = perm.unlockDrain;
-      if (d && !d.atEnd) fireDrain(d, entry, owner, unlockingSeat, ops);
-      // "If your prey controls no vampires in torpor … burn this card" —
-      // read at the same moment, and off the same board state, as the
-      // count above (design §5).
-      if (perm.selfBurn?.whenPreyHasNoTorpor && unlockingSeat === prey) {
-        const none = !getSeat(ops.state, prey).minions.some(
-          (m) => m.kind === "vampire" && m.inTorpor,
-        );
-        if (none) ops.burnPermanent(entry.card.id);
+      // A non-end drain carries the self-burn in its pending effect so the
+      // two still read one board state. Other self-burn users keep their
+      // existing eager timing.
+      if (perm.unlockDrain && !perm.unlockDrain.atEnd) return;
+      if (shouldSelfBurn(entry, owner, unlockingSeat, ops.state)) {
+        ops.burnPermanent(entry.card.id);
       }
     };
     if (perm.unlockDrain?.atEnd) {

@@ -20,7 +20,14 @@ function unlockPhase(state: GameState, seat: string): Record<string, number> {
   tf.seat = seat;
   tf.phase = "unlock";
   tf.unlockDone = false;
-  new VtesEngine(state, testRegistry).decision();
+  tf.unlockAbilitiesDone = false;
+  const engine = new VtesEngine(state, testRegistry);
+  for (let i = 0; i < 20; i++) {
+    const dp = engine.decision();
+    const pending = dp?.options.find((o) => o.id.startsWith("unlockEffect:"));
+    if (!dp || !pending) break;
+    engine.choose(pending.id);
+  }
   return Object.fromEntries(state.seats.map((s) => [s.id, (before[s.id] ?? 0) - s.pool]));
 }
 

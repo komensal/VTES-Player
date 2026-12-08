@@ -4109,6 +4109,7 @@ export class VtesEngine implements EngineOps {
     if (tf.phase === "unlock") {
       if (!tf.unlockDone) {
         tf.unlockEndDone = false;
+        tf.pendingUnlockEffects = [];
         // "If you have met these conditions WHEN YOU WOULD START YOUR
         // UNLOCK PHASE, you successfully withdraw" (p. 38) — before the
         // unlock sweep, because a seat that has just left the game has no
@@ -4307,7 +4308,19 @@ export class VtesEngine implements EngineOps {
         // 2026-08-31, which was invisible while every user was a location,
         // and wrong the moment one sat on a vampire (Fame).
         for (const { entry, owner } of this.allEntries()) {
-          this.registry[entry.card.name]?.onAnyUnlock?.(entry, owner, seat.id, this);
+          const handler = this.registry[entry.card.name];
+          // Actual automatic effects wait for the acting Methuselah to order
+          // them with optional unlock effects [LSJ 20110121]. The descriptor
+          // is plain state, so a save/load cannot lose the pending choice.
+          for (const effect of handler?.automaticUnlockEffects?.(entry, owner, seat.id, this.state) ?? []) {
+            tf.pendingUnlockEffects!.push({
+              cardId: entry.card.id,
+              cardName: entry.card.name,
+              key: effect.key,
+              label: effect.label,
+            });
+          }
+          handler?.onAnyUnlock?.(entry, owner, seat.id, this);
         }
         this.offerHandChoices((h, card, other) => other === seat.id ? null : h.onRivalUnlock?.(card, other, seat.id, this.state));
         if (!seat.withdrawing && [...this.allEntries()].some(({ entry }) => entry.statics.forcesWithdrawal) &&
@@ -16223,7 +16236,11 @@ export class VtesEngine implements EngineOps {
             });
           }
           options.push(...ownAbilities);
-          options.push(passOption("End unlock phase"));
+          // Mandatory effects may be ordered with optional ones, but the
+          // acting Methuselah cannot pass while one remains [LSJ 20110121].
+          if ((tf.pendingUnlockEffects?.length ?? 0) === 0) {
+            options.push(passOption("End unlock phase"));
+          }
           return this.dp(tf.seat, "turn.unlock", options);
         }
         const other = this.nextUnlockAbilitySeat(tf);
@@ -16323,8 +16340,19 @@ export class VtesEngine implements EngineOps {
    * docs/burn-option-design.md
    */
   private unlockWindowOptions(seat: SeatId): LegalOption[] {
-    const out = this.abilityOptionsFor(seat, "turn.unlock");
     const tf = this.state.frames[0];
+    const pending = tf?.kind === "turn" && tf.phase === "unlock" &&
+      tf.seat === seat && !tf.unlockAbilitiesDone
+      ? tf.pendingUnlockEffects ?? []
+      : [];
+    const out: LegalOption[] = pending.map((effect) => ({
+      id: `unlockEffect:${effect.cardId}:${effect.key}`,
+      kind: "useAbility",
+      label: effect.label,
+      source: effect.cardId,
+      params: { unlockEffect: effect.key },
+    }));
+    out.push(...this.abilityOptionsFor(seat, "turn.unlock"));
     if (!tf || tf.kind !== "turn") return out;
     if (tf.phase === "unlock" && tf.seat === seat && !tf.unlockAbilitiesDone) {
       const controller = getSeat(this.state, seat);
@@ -17925,6 +17953,32 @@ export class VtesEngine implements EngineOps {
         return;
       }
       case "useAbility": {
+        const automaticUnlockKey = option.params["unlockEffect"];
+        if (automaticUnlockKey !== undefined) {
+          if (top.kind !== "turn" || top.phase !== "unlock") {
+            throw new Error("automatic unlock effect outside unlock phase");
+          }
+          const pendingIndex = (top.pendingUnlockEffects ?? []).findIndex(
+            (effect) => effect.cardId === option.source && effect.key === automaticUnlockKey,
+          );
+          const located = this.allEntries().find(({ entry }) => entry.card.id === option.source);
+          const handler = located ? this.handler(located.entry.card.name) : null;
+          if (pendingIndex < 0 || !located || !handler?.resolveAutomaticUnlockEffect) {
+            throw new Error(`stale automatic unlock effect: ${option.source}:${automaticUnlockKey}`);
+          }
+          // Remove the descriptor before invoking card code: the effect may
+          // raise a choice or burn its source, and neither may leave the same
+          // mandatory option available a second time.
+          top.pendingUnlockEffects!.splice(pendingIndex, 1);
+          handler.resolveAutomaticUnlockEffect(
+            located.entry,
+            located.owner,
+            top.seat,
+            automaticUnlockKey,
+            this,
+          );
+          return;
+        }
         if (option.params["redListMark"] !== undefined) {
           this.spendMasterAction();
           this.emit({ type: "RedListMarked", minion: option.params["redListMark"]! });

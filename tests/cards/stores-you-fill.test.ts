@@ -163,6 +163,7 @@ describe("Arcanum Chapterhouse, Alexandria (100082) — a tax on your neighbours
     const state = game("Bob");
     const engine = new VtesEngine(state, testRegistry);
     engine.decision();
+    engine.choose("unlockEffect:ac:unlockDrain");
     expect(state.seats[1]!.pool).toBe(8);
   });
 
@@ -170,6 +171,7 @@ describe("Arcanum Chapterhouse, Alexandria (100082) — a tax on your neighbours
     const state = game("Carol");
     const engine = new VtesEngine(state, testRegistry);
     engine.decision();
+    engine.choose("unlockEffect:ac:unlockDrain");
     expect(state.seats[2]!.pool).toBe(9);
   });
 

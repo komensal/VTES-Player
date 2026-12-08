@@ -3415,6 +3415,16 @@ export interface HandSizeGrant {
   until?: "discardPhase";
 }
 
+/** An automatic unlock effect awaiting the acting Methuselah's ordering
+ *  choice. Only serializable identifiers and display text live here; the
+ *  card's handler supplies the behaviour when the option resolves. */
+export interface PendingUnlockEffect {
+  cardId: CardInstanceId;
+  cardName: string;
+  key: string;
+  label: string;
+}
+
 export interface TurnFrame {
   /** Minions who have played a card requiring Auspex during the current
    *  action — kept here because a rush's combat outlives its action. */
@@ -3454,6 +3464,10 @@ export interface TurnFrame {
   oncePerTurnCards?: string[];
   /** Unlock-phase permanent abilities declined/finished (Vessel etc.). */
   unlockAbilitiesDone: boolean;
+  /** Actual automatic effects awaiting the acting Methuselah's ordering
+   *  choice [LSJ 20110121]. Optional so older saves and fixtures load.
+   *  No pass is offered while this is non-empty. docs/pool-drain-design.md §10 */
+  pendingUnlockEffects?: PendingUnlockEffect[];
   /** End-of-unlock automatic effects have run (Anarch Revolt). Optional so
    *  older saves and scenario fixtures remain loadable. */
   unlockEndDone?: boolean;

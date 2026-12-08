@@ -4184,8 +4184,8 @@
   {
     "id": 100698,
     "name": "Fame",
-    "status": "REVIEWED_NO_ISSUE_FOUND",
-    "evidence": "Wąski zakres: -3 pool kontrolera po torpor i -1 każdego gracza w unlock przy torpor; pool-drain.test.ts. Nie jest to pełna weryfikacja interakcji."
+    "status": "FIXED_TARGETED",
+    "evidence": "Potwierdzony błąd kolejności: obowiązkowa opłata w unlock była wykonywana automatycznie przed innymi efektami. Tekst karty 100698 i LSJ 20110121; naprawiono ogólny, serializowany sequencer efektów unlock. Testy pool-drain.test.ts i library-verify-wave-228.test.ts: Vessel + Hunting Ground, dwie opłaty w obu kolejnościach, zakaz pass, granica między graczami, save/load i gotowy nosiciel."
   },
   {
     "id": 100699,

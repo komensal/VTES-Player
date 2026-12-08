@@ -733,7 +733,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.695 100695 Fall of the Camarilla (Event)
 - [x] 3.696 100696 Fall of the Sabbat (Event)
 - [x] 3.697 100697 False Resonance (Action Modifier)
-- [ ] 3.698 100698 Fame (Master)
+- [x] 3.698 100698 Fame (Master)
 - [ ] 3.699 100699 Familial Bond (Reaction)
 - [x] 3.700 100700 Fanfare for Elysium (Political Action)
 - [ ] 3.701 100701 Fantasy World (Action)
@@ -4748,7 +4748,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7543.100696|Fall of the Sabbat — verify ruling against engine: "Vampires with a Sabbat title lose the benefit from it until they becomre Sabbat again. They immediately yield the title"
 - [ ] 7544.100696|Fall of the Sabbat — verify ruling against engine: "An "impersonator" (eg. {201456|Vlad Tepes}) can still play cards requiring Sabbat or a Sabbat title. [LSJ 20050124] [ANK" ([LSJ 20050124])
 - [ ] 7545.100697|False Resonance — verify ruling against engine: "'[CHI] Cannot be used to get stealth then cancel the [aus] card that provided intercept to the blocking minion. [ANK 20180201]'" ([CHI], [aus], [ANK 20180201])
-- [ ] 7546.100698|Fame — verify ruling against engine: "Paying a pool during the unlock phase can be ordered with other unlock effects by the acting Methuselah, but must be handled"
+- [x] 7546.100698|Fame — verify ruling against engine: "Paying a pool during the unlock phase can be ordered with other unlock effects by the acting Methuselah, but must be handled"
 - [ ] 7547.100699|Familial Bond — verify ruling against engine: "Cannot be played if intercept is not required (as per the rules, section 6.2.2). [ANK 20200329]" ([ANK 20200329])
 - [ ] 7548.100699|Familial Bond — verify ruling against engine: "A locked vampire cannot use the "lock to fight" effect, even if he uses a wake effect. [PIB 20121107]" ([PIB 20121107])
 - [ ] 7549.100703|Far Mastery — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])

@@ -199,3 +199,35 @@ before the phase becomes master. This is a separate hook rather than a
 card-name branch: the card registers its compiled handler, and the phase
 boundary remains shared engine machinery. Anarch Revolt is the only current
 user; Fame and the other drains keep their ordinary timing.
+
+## 10. Acting-player ordering of ordinary drains
+
+[LSJ 20110121] settles two points: an acting Methuselah may order a mandatory
+unlock effect with their other unlock effects, but may not pass while a
+mandatory effect is pending; and all of those effects are handled before
+another Methuselah gets an unlock window. The old eager `onAnyUnlock` sweep
+made every drain run in table order before the acting player could use Vessel
+or a Hunting Ground, so it could not express that ruling.
+
+`TurnFrame.pendingUnlockEffects` is therefore a serializable queue of actual
+automatic effects. A handler enumerates them through
+`automaticUnlockEffects`; the engine exposes each as an ordinary legal option
+in the acting seat's unlock window and calls `resolveAutomaticUnlockEffect`
+for the selected entry. This is card-independent engine machinery, not a Fame
+branch. Handlers enumerate only effects whose conditions currently hold, so a
+ready Fame bearer does not produce a spurious mandatory button.
+
+The shared non-end `unlockDrain` compiler path is the first producer: its
+condition and amount calculation is shared by enumeration and resolution, so
+an offered drain cannot disagree with the one that resolves. End-of-unlock
+drains stay in `onAnyUnlockEnd`, since [LSJ 20080106] expressly fixes their
+later timing. Existing eager hooks remain valid for effects not yet described
+through this interface; new ordering-sensitive automatic effects should use
+the queue rather than firing inside `onAnyUnlock`.
+
+While the acting seat's queue is non-empty, its `pass` option is withheld.
+Optional abilities and the Edge decision remain available, allowing either
+order. `nextUnlockAbilitySeat` cannot be reached until that queue is empty,
+which enforces the cross-seat boundary. The descriptors contain only ids,
+names, keys and labels; saving and restoring a game therefore preserves the
+pending choice without storing functions or engine objects.
