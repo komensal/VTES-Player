@@ -1916,7 +1916,7 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "basic",
         discipline: null,
-        effects: [{ kind: "actionOnPermanent", what: "location", outcome: "burn" }],
+        effects: [{ kind: "actionOnPermanent", what: "location", outcome: "burn", own: true }],
       },
     ],
   },
@@ -26378,7 +26378,7 @@ export const cardSpecs: CardSpec[] = [
       // "If the bearer is ready during your unlock phase, this weapon inflicts
       // 3 unpreventable damage on a ready minion you control." The controller
       // picks, not the prey.
-      unlockPhaseDamage: { amount: 3, chooser: "controller" },
+      unlockPhaseDamage: { amount: 3, chooser: "controller", weapon: true },
       tags: ["weapon", "melee"],
     },
     usable: [],
@@ -28101,15 +28101,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Cadet [100275] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Cadet [100275] — Sabbat, not already Black Hand, one per vampire.
     krcgId: 100275,
     name: "Cadet",
     cardType: "master",
+    trifle: true,
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: { grantsBlackHandWhileControlled: true },
+      tags: ["Cadet"],
+      uncontrolledAttach: { scope: "own", sect: "sabbat", notBlackHand: true, onePerBearer: true },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "putInPlayTrifle" }, { kind: "makeBlackHand" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Location: your minions may burn 1 blood on an uncontrolled minion of your prey
@@ -34536,15 +34541,20 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Brainwash [100245] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Brainwash [100245] — on the prey's uncontrolled vampire by POSITION.
     krcgId: 100245,
     name: "Brainwash",
     cardType: "master",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: { blockTransfersOnThisMinion: true },
+      tags: ["Brainwash"],
+      uncontrolledAttach: { scope: "prey", byPosition: true },
+      vulnerableTo: { stealth: 1 },
+    },
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Brainwash"] }, { kind: "blockTransfers" }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Brujah Frenzy [100261] — fala 45 wierna (300) pełna zgodność bez wydmuszek
@@ -40027,7 +40037,10 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200868, "Lucas Halton (G3)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200869, "Luccia Paciola (G1)", { strength: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     cryptPerm(200870, "Lucian (G1)", { abilityStrikes: [{ kind: "stealEquipment" }] }),
-    flatCrypt(200871, "Lucian, the Perfect (G4)", { bleed: 3 }), // wierna fala 31 (500): przejrzane // fala 28 wierna (500+)
+    flatCrypt(200871, "Lucian, the Perfect (G4)", {
+      bleed: 3,
+      bearerStrikeTax: { amount: 1, mayDecline: true, declineOnlyIfUncommitted: true },
+    }),
     cryptPerm(200872, "Lucina (G3)", { statics: { conditional: [{strength: 1, inCombatWith: {kind: "vampire", maxCapacity: 4}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200873, "Lucinde, Alastor (G3)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200874, "Lucita (G2)", { blockerInterceptMods: [{ amount: -1, sect: "sabbat", younger: true }] }),
@@ -40117,7 +40130,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200981, "Michael diCarlo (G4)", {}), // wierna fala 31 (500): przejrzane
     cryptPerm(200982, "Michael Luther (G3)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(200983, "Michaela (G5)", {}), // wierna fala 31 (500): przejrzane
-    flatCrypt(200984, "Mictlantecuhtli (G5)", { strength: 1 }), // wierna fala 31 (500)
+    flatCrypt(200984, "Mictlantecuhtli (G5)", { strength: 1, immuneWeapons: true }),
     flatCrypt(200985, "Midget (G3)", {}), // wierna fala 31 (500): przejrzane
     cryptPerm(200986, "Miguel Cordovera (G5)", { statics: { bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200987, "Miguel Santo Domingo (G3)", { bleedForBlood: { blood: 1, amount: 1, target: "otherControlledSabbat" } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -40689,8 +40702,21 @@ const eyeOfHazimel: CardHandler = {
       .flatMap((s) => s.minions)
       .find((m) => m.attached.some((p) => p.card.id === entry.card.id));
     if (!bearer || bearer.kind !== "vampire") return;
-    ops.applyEnvironmentalDamage(bearer.id, 5, false);
+    ops.applyEnvironmentalDamage(bearer.id, 5, false, undefined, { bypassLimits: true });
   },
+};
+
+/** Mictlantecuhtli: the other ready vampires gain their blood in the same
+ *  pre-blood-hunt hook Regent already uses. The weapon immunity is a static. */
+const mictlantecuhtliDiablerie: NonNullable<CardHandler["onDiablerie"]> = (_entry, owner, info, ops) => {
+  if (owner.minion === null || info.diablerist !== owner.minion) return;
+  const mict = findMinion(ops.state, owner.minion);
+  if (!mict) return;
+  for (const m of getSeat(ops.state, mict.controller).minions) {
+    if (m.id !== mict.id && m.kind === "vampire" && isReady(m)) {
+      ops.emit({ type: "BloodGained", minion: m.id, amount: 1 });
+    }
+  }
 };
 
 /**
@@ -55366,6 +55392,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
   for (const spec of cryptSpecs) {
     registry[spec.name] = compileSpec(spec);
   }
+  registry["Mictlantecuhtli (G5)"]!.onDiablerie = mictlantecuhtliDiablerie;
   // Ambrosius's pathos counters are a retainer-scoped upkeep, independent
   // of which card the retainer is. Preserve each card's own hooks.
   for (const handler of Object.values(registry)) {

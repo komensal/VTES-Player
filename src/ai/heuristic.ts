@@ -730,6 +730,8 @@ export class HeuristicAgent implements Agent {
         return poolAfter(view, me, o.poolBurn ?? 0) <= 0 ? w.selfOustGuard : w.influenceOut;
       case "cryptDraw":
         return poolAfter(view, me, 1) <= 0 ? w.selfOustGuard : w.cryptDraw;
+      case "mergeVampire":
+        return poolAfter(view, me, 1) <= 0 ? w.selfOustGuard : w.influenceOut;
       case "transferToPool":
         // Pulling counters back off a vampire undoes your own influence —
         // and is precisely what a seat about to be ousted should do with

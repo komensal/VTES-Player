@@ -20,8 +20,10 @@ On the cancel branch it sets `BlockAttemptFrame.cancelCombatKeepLocked`:
 `resolveBlockAttempt` still succeeds the block, locks the blocker and runs
 the "when blocked" hooks, then returns without `pushCombat`, leaving the
 action `blocked` with a fresh cycle. Further stealth is barred after it
-(Mask of a Thousand Faces, LSJ 20090322). Open: stealth after the younger
-branch (hard-cases.md).
+(Mask of a Thousand Faces, LSJ 20090322). Owner decision 2026-12-07: on
+the younger branch further stealth remains legal; if it makes the block
+fail, the damage and shuffles stand and no combat begins. The older
+branch remains blocked and keeps its attachment.
 
 - Gate: blocker is a vampire, not an anarch, older (capacity) than the actor;
   BOTH crypts non-empty (RTR 20000501, LSJ 20070411-2).

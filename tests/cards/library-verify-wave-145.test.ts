@@ -71,7 +71,7 @@ describe("Shilmulo Tarot — stored cards have no limit [PIB 20110712-2]", () =>
 });
 
 describe("Flaming Candle — put into play by an effect [LSJ 20060209]", () => {
-  it("a copy attached bars the equip/play option, yet an effect can still put a second into play", () => {
+  it("LSJ 20060209: a copy attached bars the equip/play option, yet an effect can still put a second into play", () => {
     const state = threeSeatGame();
     state.seats[0]!.pool = 10;
     Object.assign(find(state, "V1"), { clan: "Tzimisce", blood: 6 });

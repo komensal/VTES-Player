@@ -631,6 +631,12 @@ export interface MinionState {
   cannotRepeat?: string[];
   /** Equipment, retainers, and on-vampire masters (Blood Doll). */
   attached: PermanentInPlay[];
+  /** True while this card is in the uncontrolled region rather than crypt
+   *  or controlled play. Optional so existing fixtures read as controlled. */
+  inUncontrolledRegion?: boolean;
+  /** Banishment: cards stacked here are OUT OF PLAY until the vampire
+   *  returns, unlike Brainwash/Cadet's ordinary uncontrolled attachments. */
+  attachmentsOutOfPlay?: boolean;
 }
 
 export interface CardInstance {
@@ -1217,11 +1223,16 @@ export interface PermanentStatics {
   votesIfUntitled?: number;
   /** "This Sabbat vampire is Black Hand" (Blooding). */
   grantsBlackHand?: boolean;
+  /** Cadet: Black Hand only while this Sabbat vampire is CONTROLLED. */
+  grantsBlackHandWhileControlled?: boolean;
   /** "That Black Hand vampire … is a Seraph" (Seraph). */
   grantsSeraph?: boolean;
   /** "Vampires with a capacity less than N do not unlock as normal" (Snipe
    *  Hunt), whoever controls them. */
   noUnlockBelowCapacity?: number;
+  /** Brainwash: no transfers may move counters to or from this particular
+   *  uncontrolled vampire. Other blood movement and influencing out remain. */
+  blockTransfersOnThisMinion?: boolean;
   /** Blood moved from the blood bank to the bearer as the card enters play. */
   bloodOnEnter?: number;
   strengthPerLife?: boolean;
@@ -1232,6 +1243,16 @@ export interface PermanentStatics {
   immuneNonAggravated?: boolean;
   /** "Not affected by damage from melee weapons." */
   immuneMeleeWeapons?: boolean;
+  /** "Immune to damage from weapons" (Mictlantecuhtli), any range and
+   *  including non-preventable weapon damage. */
+  immuneWeapons?: boolean;
+  /** Strikes against this bearer cost blood/life. The opposing minion may
+   *  decline unless their strike was committed (Lucian, the Perfect). */
+  bearerStrikeTax?: {
+    amount: number;
+    mayDecline: boolean;
+    declineOnlyIfUncommitted?: boolean;
+  };
   /** "If any effect does more than N damage, ignore the excess." */
   maxDamagePerEffect?: number;
   /** "Opposing vampires with capacity N or less cannot strike in the first
@@ -2969,7 +2990,7 @@ export type GameEvent =
   /** Monocle of Clarity: the public question and its truthful yes/no answer. */
   | { type: "MonocleAnswered"; cardId: CardInstanceId; asker: SeatId; answerer: SeatId; question: string; answer: "yes" | "no" }
   // Influence phase (p. 35–36) and torpor transitions.
-  | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[] }
+  | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[]; uncontrolledSeat?: SeatId }
   | { type: "CountersChanged"; cardId: CardInstanceId; delta: number }
   /** `removed`: the card leaves play WITHOUT reaching the ash heap —
    *  "removed from the game … cannot be retrieved or affected in any way"
@@ -3019,6 +3040,10 @@ export type GameEvent =
   | { type: "PoolMovedToUncontrolled"; seat: SeatId; minion: MinionId }
   | { type: "CounterMovedToPool"; seat: SeatId; minion: MinionId }
   | { type: "CryptCardDrawn"; seat: SeatId; minion: MinionId }
+  /** An advanced/base pair merges during influence. The advanced card's
+   *  stats replace the base's; controlled cards/counters stay and the
+   *  uncontrolled card's other attachments/counters burn (rulebook p. 38). */
+  | { type: "VampireMerged"; seat: SeatId; controlled: MinionId; uncontrolled: MinionId }
   /** A chosen crypt vampire leaves the crypt for the uncontrolled region
    *  (not the top card, unlike `CryptCardDrawn`). Summon History's
    *  "search your crypt … and put that vampire in play" goes through it,
@@ -4376,6 +4401,9 @@ export interface Strike {
   alsoHand?: boolean;
   /** No strike was made: declined, or the minion may not strike. */
   declined?: boolean;
+  /** A strike CARD already paid this strike's surcharge through `priceOf`;
+   *  `payStrikeTaxes` must not charge it a second time. */
+  strikeTaxCharged?: boolean;
   noPreventEquipment?: boolean;
   nullifyFoeWeapons?: boolean;
   incapacitateTags?: string[];
@@ -5043,6 +5071,13 @@ export interface CombatFrame {
   damageTakenBonus?: { acting: number; opposing: number };
   /** Dam the Heart's River [QUI]: blood or life each strike costs a side. */
   strikeTax?: { acting: number; opposing: number };
+  /** Persistent strike surcharge from the opposing bearer's own text. Keyed
+   *  by the TAXED side. Card strikes pay through `priceOf`; the others pay
+   *  at declaration alongside `strikeTax`. */
+  bearerStrikeTax?: {
+    acting: NonNullable<PermanentStatics["bearerStrikeTax"]> | null;
+    opposing: NonNullable<PermanentStatics["bearerStrikeTax"]> | null;
+  };
   /** Sides that cannot cancel frenzy cards this combat (Taming the Beast). */
   noFrenzyCancel?: { acting: boolean; opposing: boolean };
   /** Rockheart [VIS]: halve later strike damage to these sides. */
@@ -6308,7 +6343,10 @@ export function isSeraph(m: MinionState): boolean {
 }
 
 export function isBlackHand(m: MinionState): boolean {
-  return m.blackHand === true || m.attached.some((p) => p.statics.grantsBlackHand === true);
+  return m.blackHand === true || m.attached.some((p) =>
+    p.statics.grantsBlackHand === true ||
+    (p.statics.grantsBlackHandWhileControlled === true && m.inUncontrolledRegion !== true && m.sect === "sabbat"),
+  );
 }
 
 /** May take an action: ready, unlocked, and not a just-recruited ally

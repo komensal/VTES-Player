@@ -8,10 +8,11 @@ const loc = (id: string, name: string): PermanentInPlay => ({
   card: { id, name }, locked: false, usedThisPhase: false, statics: {}, tags: ["location"],
 });
 
-function arsonGame() {
+function arsonGame(target: "Bob" | "Alice" = "Bob") {
   const state = threeSeatGame();
   state.seats[0]!.minions[0]!.blood = 3;
-  state.seats[1]!.permanents.push(loc("bl", "Elder Library"));
+  const owner = target === "Bob" ? state.seats[1]! : state.seats[0]!;
+  owner.permanents.push(loc("bl", "Elder Library"));
   state.seats[0]!.hand = [{ id: "ac", name: "Arson" }];
   state.seats[0]!.library.unshift({ id: "lib1", name: "Conditioning" });
   return { state, engine: new VtesEngine(state, testRegistry) };
@@ -75,11 +76,29 @@ describe("Arson (100094)", () => {
       ["Alice", arsonOpt(engine)],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
-      ["Alice", "pass"],
+      ["Alice", "pass"]
     ]);
     const d = engine.decision()!;
     expect(d.seat).toBe("Bob");
     expect(d.options.some((o) => o.id.startsWith("block:"))).toBe(true);
+  });
+
+  it("may burn the actor's OWN location, with no block attempt legal", () => {
+    const { state, engine } = arsonGame("Alice");
+    expect(arsonOpt(engine)).toBeDefined();
+    runTrace(engine, [["Alice", arsonOpt(engine)]]);
+    for (let i = 0; i < 20 && !state.eventLog.some((e) => e.type === "ActionAnnounced"); i++) {
+      const dp = engine.decision()!;
+      expect(dp.options.some((o) => o.id.startsWith("block:"))).toBe(false);
+      runTrace(engine, [[dp.seat, "pass"]]);
+    }
+    expect(state.eventLog.find((e) => e.type === "ActionAnnounced")).toMatchObject({ directed: false, target: null });
+    for (let i = 0; i < 20 && state.frames.some((f) => f.kind === "action"); i++) {
+      const dp = engine.decision()!;
+      expect(dp.options.some((o) => o.id.startsWith("block:"))).toBe(false);
+      runTrace(engine, [[dp.seat, "pass"]]);
+    }
+    expect(state.seats[0]!.permanents.some((p) => p.card.id === "bl")).toBe(false);
   });
 });
 

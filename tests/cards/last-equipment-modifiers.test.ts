@@ -288,6 +288,8 @@ describe("Bowl of Convergence (100243)", () => {
 // §3 — Flaming Candle
 // ---------------------------------------------------------------------------
 
+// RTR 20020501: not applicable — the pool has no other effect that makes a
+// vampire burn 1 blood when announcing an action (owner decision 2026-12-07).
 describe("Flaming Candle (100743)", () => {
   it("burns 1 blood and itself as the action is announced, barring vampires", () => {
     const state = threeSeatGame();

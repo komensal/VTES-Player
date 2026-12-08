@@ -1011,7 +1011,13 @@ export interface EngineOps {
    *  window (p. 31). The one place after-resolution damage is applied, so
    *  a card answering a pay-to-opt-out question lands it the same way the
    *  engine would have (docs/ledger-closeout.md §10). */
-  applyEnvironmentalDamage(minion: MinionId, amount: number, aggravated: boolean, inflictedBy?: MinionId): void;
+  applyEnvironmentalDamage(
+    minion: MinionId,
+    amount: number,
+    aggravated: boolean,
+    inflictedBy?: MinionId,
+    provenance?: { weapon?: boolean; bypassLimits?: boolean },
+  ): void;
   queueFollowupCombat(acting: MinionId, opposing: MinionId): void;
   followupCombatPending(): boolean;
   damageAfterThisCombat(minion: MinionId, amount: number): void;
@@ -1058,6 +1064,9 @@ export interface EngineOps {
     /** A minion this card is ABOUT but not attached to (Slaughtering the
      *  Herd). docs/taking-actions-design.md §6 */
     linkedMinion?: MinionId;
+    /** When `attachTo` names an uncontrolled vampire, the region's seat.
+     *  The entry lives in that card's own `attached` array. */
+    uncontrolledSeat?: SeatId;
   }): void;
   /** Ask one Methuselah a question as part of this card's resolution
    *  (docs/choice-frames-design.md). Optional questions get a decline. */
@@ -1532,6 +1541,8 @@ export interface CardActionParams {
    *  action card that targets a CARD IN PLAY, directed at its controller.
    *  docs/permanent-target-actions-design.md */
   targetPermanent?: CardInstanceId;
+  /** No block attempt is legal (Arson aimed at the actor's own location). */
+  noBlocks?: boolean;
   /** "Ⓓ Stun an unlocked vampire" (Mind Numb): this action names a minion
    *  for directedness but does NOT enter combat with it on success.
    *  docs/stun-design.md §6 */
@@ -1785,6 +1796,10 @@ export interface CardHandler {
    *  so no card reads another card's spec.
    *  docs/vozhd-allies-design.md §5 */
   isStrikeCard?(mode: DisciplineLevel | null, variant?: string): boolean;
+  /** Does this MODE's strike target a card attached to the opposing minion
+   *  rather than that minion (Canine Horde superior)? Lucian's surcharge
+   *  exempts these [LSJ 20090528-2]. */
+  strikeTargetsAttachedCard?(mode: DisciplineLevel | null, variant?: string): boolean;
   /** Does this MODE grant additional strikes (an `additionalStrike` effect)?
    *  Used to offer the card in the post-first-pair grant window rather than
    *  in the initial choose-strike window (p. 32). */

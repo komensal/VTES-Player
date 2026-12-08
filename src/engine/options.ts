@@ -472,7 +472,8 @@ export type LegalOption =
     }
   | { id: string; kind: "transferToPool"; label: string; minion: MinionId }
   | { id: string; kind: "cryptDraw"; label: string }
-  | { id: string; kind: "influenceOut"; label: string; minion: MinionId; poolBurn?: number };
+  | { id: string; kind: "influenceOut"; label: string; minion: MinionId; poolBurn?: number }
+  | { id: string; kind: "mergeVampire"; label: string; controlled: MinionId; uncontrolled: MinionId };
 
 export interface DecisionPoint {
   seq: number;

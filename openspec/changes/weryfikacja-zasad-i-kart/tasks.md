@@ -129,7 +129,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.91 100091 Arms of the Abyss (Combat)
 - [x] 3.92 100092 Army of Apparitions (Reaction)
 - [x] 3.93 100093 Army of Rats (Action)
-- [ ] 3.94 100094 Arson (Action)
+- [x] 3.94 100094 Arson (Action)
 - [x] 3.95 100095 Art Museum (Master)
 - [x] 3.96 100096 The Art of Love (Master)
 - [x] 3.97 100097 The Art of Memory (Action Modifier)
@@ -179,7 +179,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.141 100141 Battle Frenzy (Master)
 - [ ] 3.142 100142 Bauble (Action)
 - [x] 3.143 100143 Bay and Howl (Master)
-- [ ] 3.144 100144 Bear-Baiting (Action Modifier)
+- [x] 3.144 100144 Bear-Baiting (Action Modifier)
 - [x] 3.145 100145 Bear's Skin (Combat)
 - [x] 3.146 100146 Beast Meld (Action Modifier)
 - [ ] 3.147 100147 The Becoming (Action)
@@ -280,7 +280,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.242 100242 Bounty (Master)
 - [x] 3.243 100243 Bowl of Convergence (Equipment)
 - [x] 3.244 100244 Boxed In (Combat)
-- [ ] 3.245 100245 Brainwash (Master)
+- [x] 3.245 100245 Brainwash (Master)
 - [x] 3.246 100246 Brass Knuckles (Equipment)
 - [x] 3.247 100247 Bravo (Master)
 - [ ] 3.248 100248 Break the Code (Event)
@@ -310,7 +310,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.272 100272 Burnt Offerings (Reaction)
 - [ ] 3.273 100273 Burst of Sunlight (Combat)
 - [ ] 3.274 100274 Business Pressure (Action Modifier)
-- [ ] 3.275 100275 Cadet (Master)
+- [x] 3.275 100275 Cadet (Master)
 - [x] 3.276 100276 Caiaphas Smith (Ally)
 - [x] 3.277 100277 Cairo Int'l Airport (Master)
 - [x] 3.278 100278 The Call (Action)
@@ -713,7 +713,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.675 100675 Extortion (Reaction)
 - [ ] 3.676 100676 Extremis Boon (Master)
 - [x] 3.677 100677 Exuding Blood (Combat)
-- [ ] 3.678 100678 Eye of Hazimel (Equipment)
+- [x] 3.678 100678 Eye of Hazimel (Equipment)
 - [x] 3.679 100679 Eye of Unforgiving Heaven (Combat)
 - [ ] 3.680 100680 Eyes of Argus (Reaction)
 - [ ] 3.681 100681 Eyes of Blades (Combat)
@@ -778,7 +778,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.740 100740 Flames of Insurrection (Master)
 - [x] 3.741 100741 Flames of the Netherworld (Combat)
 - [x] 3.742 100742 Flamethrower (Equipment)
-- [ ] 3.743 100743 Flaming Candle (Equipment)
+- [x] 3.743 100743 Flaming Candle (Equipment)
 - [ ] 3.744 100744 Flash (Combat)
 - [x] 3.745 100745 Flash Grenade (Equipment)
 - [ ] 3.746 100746 Fleecing the Gaje (Action)
@@ -3540,7 +3540,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6912.200868 Lucas Halton (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6913.200869 Luccia Paciola (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6914.200870 Lucian (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6915.200871 Lucian, the Perfect (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6915.200871 Lucian, the Perfect (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6916.200872 Lucina (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6917.200873 Lucinde, Alastor (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6918.201700 Lucinde, Alastor (G7) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3654,7 +3654,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7026.200982 Michael Luther (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7027.200983 Michaela (G5) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7028.201644 Mickey Wheeler (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7029.200984 Mictlantecuhtli (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7029.200984 Mictlantecuhtli (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7030.200985 Midget (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7031.200986 Miguel Cordovera (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7032.200987 Miguel Santo Domingo (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4310,9 +4310,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7105.100142|Bauble — verify ruling against engine: "If it is burned by another mean than its effect, the weapon is not burned. [LSJ 20090113-1]" ([LSJ 20090113-1])
 - [ ] 7106.100142|Bauble — verify ruling against engine: "It cannot be burned if the target equipment is not in play. [RTR 20080808]" ([RTR 20080808])
 - [ ] 7107.100142|Bauble — verify ruling against engine: "Still cannot be burned if the target equipment was burned and somehow returned to play. [LSJ 20040726] [ANK 20191031]" ([LSJ 20040726], [ANK 20191031])
-- [ ] 7108.100144|Bear-Baiting — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
-- [ ] 7109.100144|Bear-Baiting — verify ruling against engine: "'{100323|Change of Target} can be played after Bear-Baiting (younger, older, or the same age). [LSJ 20040312]'" ([LSJ 20040312])
-- [ ] 7110.100144|Bear-Baiting — verify ruling against engine: "If the combat is canceled, the action is still blocked, {101179|Mask of a Thousand Faces} cannot be used to continue it,"
+- [x] 7108.100144|Bear-Baiting — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
+- [x] 7109.100144|Bear-Baiting — verify ruling against engine: "'{100323|Change of Target} can be played after Bear-Baiting (younger, older, or the same age). [LSJ 20040312]'" ([LSJ 20040312])
+- [x] 7110.100144|Bear-Baiting — verify ruling against engine: "If the combat is canceled, the action is still blocked, {101179|Mask of a Thousand Faces} cannot be used to continue it,"
 - [ ] 7111.100146|Beast Meld — verify ruling against engine: "'[ani][pro] The damage prevention can only be used if the block is successful, and only in the resulting (block-induced)" ([ani], [pro])
 - [ ] 7112.100146|Beast Meld — verify ruling against engine: "'[ani][pro] The damage prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([ani], [pro], [PRO])
 - [ ] 7113.100146|Beast Meld — verify ruling against engine: "'[ANI][PRO] Cards and effects that are played "as the action is announced" must be played before playing "regular" action" ([ANI], [PRO])
@@ -4412,9 +4412,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7207.100241|Botched Move — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
 - [ ] 7208.100241|Botched Move — verify ruling against engine: "Can be played against any combat card, even those played at the end of the round. [LSJ 20070214]" ([LSJ 20070214])
 - [ ] 7209.100241|Botched Move — verify ruling against engine: "Is not affected by a {100493|Dark Influences} in play. [LSJ 20081120-2]" ([LSJ 20081120-2])
-- [ ] 7210.100245|Brainwash — verify ruling against engine: "Only transfers are forbidden, other movements are not affected (eg. {100845|Govern the Unaligned} at superior [DOM])." ([DOM])
-- [ ] 7211.100245|Brainwash — verify ruling against engine: "You can only target a vampire by position, the target Methuselah can shuffle their crypt. If you have no clue (tokens,"
-- [ ] 7212.100245|Brainwash — verify ruling against engine: "A brainwashed advanced vampire can still merge with their base version in play. [LSJ 20030422]" ([LSJ 20030422])
+- [x] 7210.100245|Brainwash — verify ruling against engine: "Only transfers are forbidden, other movements are not affected (eg. {100845|Govern the Unaligned} at superior [DOM])." ([DOM])
+- [x] 7211.100245|Brainwash — verify ruling against engine: "You can only target a vampire by position, the target Methuselah can shuffle their crypt. If you have no clue (tokens,"
+- [x] 7212.100245|Brainwash — verify ruling against engine: "A brainwashed advanced vampire can still merge with their base version in play. [LSJ 20030422]" ([LSJ 20030422])
 - [x] 7213.100250|Breath of the Dragon — verify ruling against engine: "Damage done to the striking minion is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [x] 7214.100253|Brick Laying — verify ruling against engine: ""[POT] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([POT])
 - [ ] 7215.100257|Brother's Blood — verify ruling against engine: "Can be played even if there is no damage yet, can be used to heal and prevent destruction at the same time. [LSJ 20100527]" ([LSJ 20100527])
@@ -4438,7 +4438,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7233.100273|Burst of Sunlight — verify ruling against engine: "Damage done to the striking minion is environmental, it is inflicted regardless of the range. [LSJ 19970801] [ANK 20221212]" ([LSJ 19970801], [ANK 20221212])
 - [ ] 7234.100274|Business Pressure — verify ruling against engine: "Each Methuselah must decide how much pool to burn for it during the resolution of the effect. It does not give an ability"
 - [ ] 7235.100274|Business Pressure — verify ruling against engine: "Cannot be used before the terms are set. [RTR 20040501]" ([RTR 20040501])
-- [ ] 7236.100275|Cadet — verify ruling against engine: "The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]" ([LSJ 20070322])
+- [x] 7236.100275|Cadet — verify ruling against engine: "The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]" ([LSJ 20070322])
 - [ ] 7237.100280|Call the Great Beast — verify ruling against engine: "The action to put the 11th counter on it is an action to put a vampire into play, a sterile vampire cannot do it (eg."
 - [ ] 7238.100280|Call the Great Beast — verify ruling against engine: "You cannot  play Call the Great Beast with an 11-capacity vampire if you already control a Call the Great Beast vampire."
 - [ ] 7239.100281|Call the Lamprey — verify ruling against engine: "'[OBT] Can be played against a vampire with no blood. [RTR 20010711]'" ([OBT], [RTR 20010711])
@@ -4773,9 +4773,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7568.100733|Fire Dance — verify ruling against engine: "One or the other condition must be met fully for it to be burned. It is not burned if the controller skips two turns and"
 - [ ] 7569.100733|Fire Dance — verify ruling against engine: "The burn pool effect is cumulative with other copies (if there are two of them, you burn 4 pool to play your turn), the"
 - [ ] 7570.100740|Flames of Insurrection — verify ruling against engine: "If two Anarchs are in combat and both go to torpor, both controllers can benefit from the effect. [ANK 20180627-2]" ([ANK 20180627-2])
-- [ ] 7571.100743|Flaming Candle — verify ruling against engine: "Is not burned if another effect make the vampire burn 1 blood upon action declaration. [RTR 20020501]" ([RTR 20020501])
-- [ ] 7572.100743|Flaming Candle — verify ruling against engine: "If it has been equipped or played already, an effect can still "put it into play" provided it is not an "equip" action"
-- [ ] 7573.100743|Flaming Candle — verify ruling against engine: "Once in play, it can be moved (eg. {100908|Heidelberg Castle, Germany}), or equipped by another minion from the minion"
+- [x] 7571.100743|Flaming Candle — verify ruling against engine: "Is not burned if another effect make the vampire burn 1 blood upon action declaration. [RTR 20020501]" ([RTR 20020501])
+- [x] 7572.100743|Flaming Candle — verify ruling against engine: "If it has been equipped or played already, an effect can still "put it into play" provided it is not an "equip" action"
+- [x] 7573.100743|Flaming Candle — verify ruling against engine: "Once in play, it can be moved (eg. {100908|Heidelberg Castle, Germany}), or equipped by another minion from the minion"
 - [x] 7574.100745|Flash Grenade — verify ruling against engine: "If the opponent dodges, the "is locked and does not unlock as normal" effect do not apply, but it still burns. [RTR 20041202]" ([RTR 20041202])
 - [ ] 7575.100745|Flash Grenade — verify ruling against engine: "'Still burns when used if the opponent uses a "strike: combat ends" too. It does not if combat ends before strike resolution"
 - [ ] 7576.100749|Flesh of Marble — verify ruling against engine: "'[pro] Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin" ([pro])
@@ -5637,7 +5637,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8432.101926|Tainted Vitae — verify ruling against engine: "'[abo] [ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but" ([abo], [ACTION MODIFIER])
 - [ ] 8433.101930|Talaq, The Immortal — verify ruling against engine: "While he can play cards that require [qui] or [tha], he does not actually have those Disciplines. He does not benefit" ([qui], [tha])
 - [ ] 8434.101931|Talbot's Chainsaw — verify ruling against engine: "Using the Chainsaw action to enter combat or preventing damage with it does not force the minion to strike with it. [LSJ"
-- [ ] 8435.101931|Talbot's Chainsaw — verify ruling against engine: "The damage inflicted during the unlock phase is weapon damage, it is neither inflicted by the wearer nor environmental."
+- [x] 8435.101931|Talbot's Chainsaw — verify ruling against engine: "The damage inflicted during the unlock phase is weapon damage, it is neither inflicted by the wearer nor environmental."
 - [ ] 8436.101932|Talith — verify ruling against engine: "'The "strike: destroy weapon" cannot be chosen if there is no weapon to destroy. [RTR 19980928]'" ([RTR 19980928])
 - [ ] 8437.101934|Taming the Beast — verify ruling against engine: "'[abo] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([abo], [TOM 19960225])
 - [ ] 8438.101935|Tangle Atropos' Hand — verify ruling against engine: "'No reaction or modifier can be played afterwards: the action ends immediately. [RTR 20180719]'" ([RTR 20180719])
@@ -6068,9 +6068,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8863.200865|Lubomira Hradok — verify ruling against engine: "Lubomira is the one not to unlock as normal. [PIB 20110915-1]" ([PIB 20110915-1])
 - [ ] 8864.200870|Lucian — verify ruling against engine: "Cannot attempt to steal a piece of equipment that he is prohibited from having (eg. a second {101081|Leather Jacket})."
 - [ ] 8865.200870|Lucian — verify ruling against engine: "The stolen equipment cannot be used until the next round. [LSJ 19980206] [RBK steal-equipment]" ([LSJ 19980206], [RBK steal-equipment])
-- [ ] 8866.200871|Lucian, the Perfect — verify ruling against engine: "Strikes that deal damage after combat are affected (eg. [PRE] {100307|Catatonic Fear}). [LSJ 20031118]" ([PRE], [LSJ 20031118])
-- [ ] 8867.200871|Lucian, the Perfect — verify ruling against engine: "Strikes that target cards on him, are not affected (eg. {101941|Target Retainer}, {100290|Canine Horde}). [LSJ 20090528-2]" ([LSJ 20090528-2])
-- [ ] 8868.200871|Lucian, the Perfect — verify ruling against engine: "When using a card that locks you into a strike (eg {100001|.44 Magnum} s maneuver) you cannot chose not to strike [LSJ"
+- [x] 8866.200871|Lucian, the Perfect — verify ruling against engine: "Strikes that deal damage after combat are affected (eg. [PRE] {100307|Catatonic Fear}). [LSJ 20031118]" ([PRE], [LSJ 20031118])
+- [x] 8867.200871|Lucian, the Perfect — verify ruling against engine: "Strikes that target cards on him, are not affected (eg. {101941|Target Retainer}, {100290|Canine Horde}). [LSJ 20090528-2]" ([LSJ 20090528-2])
+- [x] 8868.200871|Lucian, the Perfect — verify ruling against engine: "When using a card that locks you into a strike (eg {100001|.44 Magnum} s maneuver) you cannot chose not to strike [LSJ"
 - [ ] 8869.200885|Luna Giovanni — verify ruling against engine: "Her ability does not apply to the political action card played for a current action (it is in limbo). [LSJ 20070927]" ([LSJ 20070927])
 - [ ] 8870.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [ANK 20220808]" ([ANK 20220808])
 - [ ] 8871.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK"

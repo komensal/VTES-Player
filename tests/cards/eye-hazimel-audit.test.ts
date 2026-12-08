@@ -40,4 +40,21 @@ describe("Eye of Hazimel burn damage (batch 2)", () => {
     (engine as unknown as { burnPermanent(id: string): void }).burnPermanent("eye");
     expect(v.blood).toBe(0);
   });
+
+  it("unpreventable means all 5 land through damage reduction", () => {
+    const { v, engine } = setup();
+    v.attached.push({ card: { id: "dr", name: "damage reduction fixture" }, locked: false, usedThisPhase: false,
+      statics: { damageReduction: { amount: 3 } }, tags: [] });
+    (engine as unknown as { burnPermanent(id: string): void }).burnPermanent("eye");
+    expect(v.blood).toBe(3);
+    expect(engine.state.eventLog).toContainEqual(expect.objectContaining({ type: "DamageInflicted", minion: "V1", amount: 5 }));
+  });
+
+  it("unpreventable means all 5 land through non-aggravated immunity", () => {
+    const { v, engine } = setup();
+    v.attached.push({ card: { id: "im", name: "immunity fixture" }, locked: false, usedThisPhase: false,
+      statics: { immuneNonAggravated: true }, tags: [] });
+    (engine as unknown as { burnPermanent(id: string): void }).burnPermanent("eye");
+    expect(v.blood).toBe(3);
+  });
 });

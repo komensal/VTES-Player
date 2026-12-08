@@ -3613,6 +3613,9 @@ export type EffectPrimitive =
       what: "location" | "equipment";
       outcome: "burn" | "steal";
       poolFromController?: number;
+      /** The actor's own cards are legal too (Arson's unqualified "Burn a
+       *  location"). An own-card target is undirected at announcement. */
+      own?: boolean;
       /** "…a location that is FREE OR COSTS 1 blood or pool" (New Management)
        *  — the printed cost, pool or blood alike, read off the registry.
        *  INCLUSIVE, like the referendum primitives' `maxCapacity`.
@@ -4411,6 +4414,16 @@ export interface CardSpec {
       oncePerTurn?: boolean;
       /** What a passed referendum does. */
       effect: { gainPool: number; redListBearer?: boolean };
+    };
+    /** Put this master on an uncontrolled vampire. The attachment lives on
+     *  `UncontrolledEntry.card` and travels when the vampire is controlled. */
+    uncontrolledAttach?: {
+      scope: "own" | "prey";
+      /** Brainwash targets a face-down card by POSITION, never by name. */
+      byPosition?: boolean;
+      sect?: Sect;
+      notBlackHand?: boolean;
+      onePerBearer?: boolean;
     };
     /** Master that attaches to a chosen own vampire of this clan on play
      *  (Sight Beyond Sight), applying `statics` to the bearer. */
@@ -6258,9 +6271,8 @@ export interface CardSpec {
       /** `burnPermanent`: which kind of card in play it destroys. */
       what?: "location" | "equipment" | "retainer" | "equipmentOrLocation" | "huntingGroundOrBloodDoll";
       /** `burnPermanent`: whose cards are legal targets. Omitted = any
-       *  other Methuselah's, the scope every `actionOnPermanent` action
-       *  card already uses. Never your own: these are Ⓓ actions, and the
-       *  convention is set by Arson, whose text is equally unqualified.
+       *  other Methuselah's. `actionOnPermanent` uses the same default;
+       *  Arson alone opts into its own locations with `own: true`.
        *  docs/destroyer-allies-design.md §2 */
       scope?: "prey" | "predator" | "predatorOrPrey";
       stealth?: number;
@@ -6368,6 +6380,9 @@ export interface CardSpec {
        *  (Talbot's Chainsaw: "inflicts 3 unpreventable damage on a ready
        *  minion YOU control"). */
       chooser?: "prey" | "controller";
+      /** This damage is inflicted BY THE WEAPON (Talbot's Chainsaw), so
+       *  weapon-damage immunity applies [LSJ 20090304-1]. */
+      weapon?: boolean;
     };
     /** "If \<this vampire\> is ready at the start of your discard phase,
      *  you get +N discard phase actions" (Sreelekha). p. 37 grants one by

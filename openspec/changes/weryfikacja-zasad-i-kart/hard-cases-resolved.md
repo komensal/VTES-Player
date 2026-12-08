@@ -307,3 +307,51 @@ Checked: rulings LSJ 20021122-4, 20030908, 20021121-3, PIB 20111213,
 20021121-4, 20021212. (batch v0.13.22)
 Decision: owner 2026-12-07: design AND build a question/answer prompt — write docs/monocle-question-design.md (how a human asks; how human and AI seats answer truthfully, e.g. a menu of questions the engine can answer from state), then implement and test it without waiting for review.
 Resolved: v0.14.36 (wave-224): docs/monocle-question-design.md plus structured target/question/answer prompts, state-checked truthful factual answers, inexact deck and non-binding future answers, once-per-unlock-phase latch and public `MonocleAnswered` log; all six ruling ids have named tests.
+
+### 200871 | Lucian, the Perfect (G4) — printed clauses missing
+Question: Card text: "Strikes against Lucian cost an additional blood or life. A minion opposing Lucian may choose not to strike. +3 bleed." The handler (`flatCrypt(200871 …{ bleed: 3 })`) carries only the bleed. Found while verifying Sniper Rifle (LSJ 20071017 names Lucian). The mechanic exists (`foeStrikeTax`, used for Dam the Heart's River) but is not on Lucian; Lucian is a widened vampire (CLAUDE.md: ~590 print an empty ability).
+Checked: cards.ts:39625; crypt-printed-statics-audit.test.ts:62.
+Decision: do it — no owner decision needed: the vampire is already in the pool, so building its printed text is not widening (CLAUDE.md "No partial cards"). Build every printed clause (a "damage from weapons" immunity static for Mictlantecuhtli) with tests.
+Resolved: v0.14.37 (wave-225): persistent bearer strike surcharge, declining except committed strikes, attached-card strike exemption, cost-reduction integration, ally-last-life timing and +3 bleed; all direct/group ruling ids tested.
+
+### 200984 | Mictlantecuhtli (G5) — weapon immunity missing (blocks the Talbot's Chainsaw ruling)
+Question: Card text: "Mictlantecuhtli is immune to damage from weapons. Each of your other ready vampires gains 1 blood after he commits diablerie (before the blood hunt is called). +1 strength." The handler carries only `{ strength: 1 }`. LSJ 20090304-1 / LSJ 20100514 say Talbot's Chainsaw's unlock-phase damage is weapon damage ("neither inflicted by the wearer nor environmental"), so he takes none of it; the engine applies it as source-less environmental damage and has no weapon-damage immunity at all. Fixing needs a "damage from weapons" immunity static plus the diablerie clause on a widened vampire (CLAUDE.md: never widen without the owner).
+Checked: cards.ts:39715; compile.ts unlockPhaseDamage (applyEnvironmentalDamage); limitDamage has only immuneMeleeWeapons.
+Decision: do it — no owner decision needed: the vampire is already in the pool, so building its printed text is not widening (CLAUDE.md "No partial cards"). Build every printed clause (a "damage from weapons" immunity static for Mictlantecuhtli) with tests.
+Resolved: v0.14.37 (wave-225): `immuneWeapons` works for strikes and Talbot's unlock packet, with hand/ordinary-vampire negative controls; the controller's other ready vampires gain 1 blood before the hunt; +1 strength pinned. Task 8435 also ticked.
+
+### 3.245 + 3.275 | Brainwash, Cadet — attachment to a minion in the UNCONTROLLED region (batch v0.14.27)
+Question: Brainwash: "Put this card on an uncontrolled minion in your prey's uncontrolled region. This card remains in play. No transfers can be used to move blood to or from that card. Any minion may burn this card as a +1 stealth Ⓓ action." Cadet: "Put this card on a Sabbat vampire in your uncontrolled region who is not Black Hand. While this Sabbat vampire is controlled, he or she is Black Hand. This card remains in play, even when the vampire is in the uncontrolled region." Both are effect-less shells today: `blockTransfers` and `makeBlackHand` are no-ops in compile.ts, Brainwash's target is `anyMinion` (no uncontrolled filter), Cadet's spec has no Sabbat / not-Black-Hand / uncontrolled restriction, and getMinion/findMinion/allEntries ignore uncontrolled crypt cards (verification-report 0.13.08). Building this needs a new mechanic: a card attached by crypt POSITION to an uncontrolled vampire (target by position, LSJ 20040728; follows the vampire when it becomes controlled, LSJ 20010211; merge with advanced version, LSJ 20030422), transfers barred to/from that card, the burn-as-action grant, and Black Hand while controlled. Owner rule: design doc before kernel code. May I write `docs/uncontrolled-attachments-design.md` and build it?
+Checked: batch v0.14.27 read both specs and compile.ts:9995/10001/10067; tests/cards has no Brainwash or Cadet test; docs/transfer-currency-design.md:133 already flags Brainwash as needing this. Second return of this item from "Decided" (first queued v0.14.26).
+Decision: owner 2026-12-07: yes — write docs/uncontrolled-attachments-design.md, then build and test it without waiting for review.
+Resolved: v0.14.37 (wave-225): attachments live on the uncontrolled MinionState and travel through graduation/Banishment; Brainwash targets by position, bars only transfers and grants its +1-stealth burn action; Cadet filters targets and grants Black Hand only while controlled Sabbat. Advanced merging added with uncontrolled cards/counters burned and base text retained; all three Brainwash rulings and Cadet's ruling tested.
+
+### 3.144 100144 | Bear-Baiting — does it stand if stealth added AFTER it resolves makes the block fail?
+Question: Card: "Only usable when an older non-Anarch vampire successfully blocks. Compare the costs of the top cards … If yours is younger, this anarch takes 1 unpreventable damage (and combat occurs as normal). Otherwise, cancel the combat and place this card on the acting anarch." Built in the block-attempt window (v0.14.15, wave-210): it is offered while the block would succeed and resolves at once. Older branch: further stealth (Mask of a Thousand Faces) is barred per LSJ 20090322/ANK 20181003/LSJ 20010803. Younger branch: nothing stops another stealth card played afterwards in the same attempt from making the block fail, after the 1 damage and shuffles already happened — no ruling found. May stealth still be added after Bear-Baiting resolved (damage/attachment stand), or must the block be treated as already succeeded in both branches?
+Checked: rules:lookup Bear-Baiting; rules-judge (window); tests/cards/library-verify-wave-210.test.ts. Everything else of the card is asserted; only this edge is open.
+Decision: owner 2026-12-07: yes — stealth may still be added after Bear-Baiting resolved: the 1 damage / attachment stand and the block fails. Build and test both branches.
+Resolved: v0.14.37 (wave-210 additions): Lost in Crowds after the younger branch fails the block while damage and both shuffles stand; the older branch bars further stealth and keeps the block/attachment. All ruling ids named or explicitly marked not applicable.
+
+### 3.94 100094 | Arson — may it burn the actor's OWN location?
+Question: Card: "Ⓓ Burn a location." No controller restriction is printed, yet with only the acting Methuselah's own Elder Library in play `play:Arson` is not offered at all (actionOnPermanent enumerator seems to list only other Methuselahs' permanents). Should a Methuselah be able to Arson their own location (an action directed at one's own card is not directed at another Methuselah, so nobody may block)? Replacement timing (LSJ 20001120, LSJ 20101021) and block ruling (LSJ 20090324) are pinned in wave-207.
+Checked: tests/cards/library-verify-wave-207.test.ts; handler cards.ts:1907.
+Decision: owner 2026-12-07: yes — Arson may burn the actor's OWN location (nothing printed forbids it; not directed at another Methuselah, so it cannot be blocked). Offer it and test.
+Resolved: v0.14.37 (wave-207 addition): `actionOnPermanent.own` includes the actor's locations and marks the own-card action no-blocks; the location burns with no block option.
+
+### 3.678 100678 | Eye of Hazimel — is its 5 damage subject to damage reduction/immunity?
+Question: "If this equipment is burned, it inflicts 5 UNPREVENTABLE environmental
+damage on the bearer." The death hook (cards.ts ~40287) calls
+applyEnvironmentalDamage(bearer, 5, false), which runs limitDamage(): a bearer with
+a damageReduction static or immuneNonAggravated takes less than 5 (or 0). Is
+"unpreventable" meant to bypass those printed limits, or only prevention cards?
+Also untested: combat cards cost the bearer 1 fewer blood, the Ⓓ combat-entering
+rush, the G00139 fizzle, and "cannot be moved" on the equipment-move path.
+Checked: (batch v0.13.33 card-checker report; no ruling on record)
+Decision: owner 2026-12-07: yes — "unpreventable" bypasses damage reduction and immunity too: the bearer always takes the full 5. Also finish the untested clauses listed above.
+Resolved: v0.14.37 (wave-225 + audit): burn damage bypasses reduction and non-aggravated immunity for all 5; combat discount, rush and G00139 fizzle, equip-from-minion block while ready, stats, cost/uniqueness and unlock upkeep all tested.
+
+### 3.743 100743 | Flaming Candle — RTR 20020501 "not burned if another effect makes the vampire burn 1 blood"
+Question: Card: "This vampire can burn 1 blood and the Flaming Candle as they announce an action to make that action unblockable by vampires." Ruling RTR 20020501: "Is not burned if another effect make the vampire burn 1 blood upon action declaration." Which other effect is meant, and what exactly is spared: the Candle's own burn only (the 1 blood still goes once), or is the unblockable effect also granted with no Candle cost? The engine has no second "burn 1 blood on declaration" effect to exercise it against.
+Checked: compile.ts announceUnblockable (~21251, ~21563); tests last-equipment-modifiers + wave-141/145 (LSJ 20060209 and uniqueness done). (batch v0.13.39)
+Decision: owner 2026-12-07: yes — RTR 20020501 is not applicable: the pool has no other effect that burns 1 blood on action declaration. Pin it with a `// RTR 20020501: not applicable — …` comment and tick if the rest is done.
+Resolved: v0.14.37: RTR 20020501 marked not applicable as decided; LSJ 20060209 effect entry and ANK 20221103 move/equip-from-minion paths have named tests.

@@ -268,6 +268,10 @@ function contestName(m: MinionState): string {
     : m.name;
 }
 
+function isAdvancedVampire(m: MinionState): boolean {
+  return m.kind === "vampire" && /\((?:g\s*\d+\s+adv|adv)\)\s*$/i.test(m.name);
+}
+
 function clanWhenControlled(m: MinionState): string | null {
   if (!m.clanChanges) return m.clan;
   // Temporary card effects overlay permanent changes even when the
@@ -470,6 +474,11 @@ export class VtesEngine implements EngineOps {
         const a = m.attached.find((x) => x.card.id === cardId);
         if (a) return a;
       }
+      for (const u of seat.uncontrolled) {
+        if (u.card.attachmentsOutOfPlay) continue;
+        const a = (u.card.attached ?? []).find((x) => x.card.id === cardId);
+        if (a) return a;
+      }
     }
     return null;
   }
@@ -495,6 +504,11 @@ export class VtesEngine implements EngineOps {
       for (const m of seat.minions) {
         const att = m.attached.find((x) => x.card.id === cardId);
         if (att) return att.controller ?? m.controller;
+      }
+      for (const u of seat.uncontrolled) {
+        if (u.card.attachmentsOutOfPlay) continue;
+        const att = (u.card.attached ?? []).find((x) => x.card.id === cardId);
+        if (att) return att.controller ?? u.card.controller;
       }
     }
     return null;
@@ -1208,6 +1222,8 @@ export class VtesEngine implements EngineOps {
         if (!card || card.id !== ev.minion) {
           throw new Error(`crypt draw mismatch for ${ev.seat}`);
         }
+        card.inUncontrolledRegion = true;
+        delete card.attachmentsOutOfPlay;
         seat.uncontrolled.push({ card, counters: 0 });
         break;
       }
@@ -1216,7 +1232,11 @@ export class VtesEngine implements EngineOps {
         const i = seat.crypt.findIndex((c) => c.id === ev.minion);
         if (i < 0) throw new Error(`no crypt vampire ${ev.minion}`);
         const [card] = seat.crypt.splice(i, 1);
-        if (card) seat.uncontrolled.push({ card, counters: 0 });
+        if (card) {
+          card.inUncontrolledRegion = true;
+          delete card.attachmentsOutOfPlay;
+          seat.uncontrolled.push({ card, counters: 0 });
+        }
         break;
       }
       case "AshVampireSummoned": {
@@ -1240,6 +1260,7 @@ export class VtesEngine implements EngineOps {
           calledPoliticalThisTurn: false,
           cannotActThisTurn: false,
           attached: [],
+          inUncontrolledRegion: true,
         };
         seat.uncontrolled.push({ card, counters: 0 });
         break;
@@ -1274,6 +1295,43 @@ export class VtesEngine implements EngineOps {
         findUncontrolled(this.state, ev.seat, ev.minion).card.chosenCircle = ev.circle;
         break;
       }
+      case "VampireMerged": {
+        const seat = getSeat(this.state, ev.seat);
+        const controlled = seat.minions.find((m) => m.id === ev.controlled);
+        const index = seat.uncontrolled.findIndex((u) => u.card.id === ev.uncontrolled);
+        if (!controlled || index < 0) break;
+        const [incoming] = seat.uncontrolled.splice(index, 1);
+        if (!incoming) break;
+        const incomingSelf = (incoming.card.attached ?? []).filter((p) => p.card.id === incoming.card.id);
+        // Base TEXT remains through its self-entry. Only an incoming
+        // ADVANCED printing replaces capacity, Disciplines and other stats;
+        // if the advanced card was already controlled, its stats stay put.
+        if (isAdvancedVampire(incoming.card)) {
+          controlled.name = incoming.card.name;
+          controlled.capacity = incoming.card.capacity;
+          controlled.disciplines = { ...incoming.card.disciplines };
+          controlled.clan = incoming.card.clan;
+          controlled.sect = incoming.card.sect;
+          controlled.title = incoming.card.title;
+          controlled.strength = incoming.card.strength;
+          controlled.bleedAmount = incoming.card.bleedAmount;
+          for (const key of [
+            "underlyingSect", "dormantTitle", "blackHand", "seraph", "infernal",
+            "path", "titleCity", "sterile", "bloodCursed", "scarce", "printedCircle",
+            "nonUnique", "cannotUseDisciplines", "permanentCapacityDelta",
+          ] as const) {
+            if (incoming.card[key] === undefined) delete controlled[key];
+            else Object.assign(controlled, { [key]: incoming.card[key] });
+          }
+        }
+        controlled.attached.push(...incomingSelf);
+        delete controlled.inUncontrolledRegion;
+        delete controlled.attachmentsOutOfPlay;
+        // Counters on the controlled vampire remain, subject to the merged
+        // capacity; the uncontrolled counters burned rather than moving.
+        controlled.blood = Math.min(controlled.blood, capacityOf(controlled));
+        break;
+      }
       case "VampireEnteredPlay": {
         const seat = getSeat(this.state, ev.seat);
         const idx = seat.uncontrolled.findIndex((u) => u.card.id === ev.minion);
@@ -1281,6 +1339,8 @@ export class VtesEngine implements EngineOps {
         const [entry] = seat.uncontrolled.splice(idx, 1);
         if (!entry) throw new Error("unreachable");
         entry.card.blood = ev.blood; // excess over capacity already drained
+        delete entry.card.inUncontrolledRegion;
+        delete entry.card.attachmentsOutOfPlay;
         entry.card.locked = false; // enters play face up, unlocked (p. 36)
         entry.card.owner ??= ev.seat; // p. 16: ownership, fixed for the game
         entry.card.clan = clanWhenControlled(entry.card);
@@ -1399,7 +1459,10 @@ export class VtesEngine implements EngineOps {
         // even on another Methuselah's minion.
         if (ev.controller !== undefined) entry.controller = ev.controller;
         entry.owner = ev.controller ?? ev.seat;
-        if (ev.attachedTo !== null) {
+        if (ev.uncontrolledSeat !== undefined && ev.attachedTo !== null) {
+          const host = findUncontrolled(this.state, ev.uncontrolledSeat, ev.attachedTo).card;
+          (host.attached ??= []).push(entry);
+        } else if (ev.attachedTo !== null) {
           getMinion(this.state, ev.attachedTo).attached.push(entry);
         } else {
           getSeat(this.state, ev.seat).permanents.push(entry);
@@ -1627,6 +1690,10 @@ export class VtesEngine implements EngineOps {
           for (const m of seat.minions) {
             m.attached = m.attached.filter((p) => p.card.id !== ev.cardId);
             removeClanChange(m, ev.cardId);
+          }
+          for (const u of seat.uncontrolled) {
+            u.card.attached = (u.card.attached ?? []).filter((p) => p.card.id !== ev.cardId);
+            removeClanChange(u.card, ev.cardId);
           }
         }
         break;
@@ -2073,6 +2140,8 @@ export class VtesEngine implements EngineOps {
         if (m!.clanChanges) m!.clan = m!.clanChanges.filter((c) => c.source === undefined).at(-1)?.clan ?? null;
         // Out of play: it is neither locked nor in torpor, and will enter the
         // ready region anew (The Peace of Khetamon sends the torpid there).
+        m!.inUncontrolledRegion = true;
+        m!.attachmentsOutOfPlay = true;
         m!.inTorpor = false;
         m!.locked = false;
         // LSJ 20060213 / LSJ 20060908: the vampire AND all cards on it come
@@ -4598,7 +4667,7 @@ export class VtesEngine implements EngineOps {
           // "before resolution" is played here and nowhere else
           // ([RTR 19990105]); when nobody has one, the step is skipped
           // entirely and resolution follows declaration as it always did.
-          this.payStrikeTaxes(cf);
+          if (this.payStrikeTaxes(cf)) return true;
           if (this.openBeforeResolution(cf)) return true;
           this.resolveStrikes(cf);
           return true;
@@ -6237,6 +6306,7 @@ export class VtesEngine implements EngineOps {
       // like every other action detail (docs/rush-outcome-design.md §2).
       combatOutcome: params.combatOutcome ?? null,
       targetPermanent: params.targetPermanent ?? null,
+      ...(params.noBlocks ? { noBlocks: true } : {}),
       ...(params.diablerie ? { diablerie: true } : {}),
       ...(params.bleedPoolCap !== undefined ? { bleedPoolCap: params.bleedPoolCap } : {}),
       ...(params.noCombat ? { noCombatOnSuccess: true } : {}),
@@ -6683,6 +6753,13 @@ export class VtesEngine implements EngineOps {
           // A card that has lost its abilities for the combat (Olid Loa).
           if (p.silenced) continue;
           out.push({ entry: p, owner: { seat: p.controller ?? s.id, minion: m.id } });
+        }
+      }
+      for (const u of [...s.uncontrolled]) {
+        if (u.card.attachmentsOutOfPlay) continue;
+        for (const p of [...(u.card.attached ?? [])]) {
+          if (p.silenced) continue;
+          out.push({ entry: p, owner: { seat: p.controller ?? u.card.controller, minion: null } });
         }
       }
     }
@@ -7640,6 +7717,24 @@ export class VtesEngine implements EngineOps {
     const openingManeuvers = { acting: bearerFirst(acting), opposing: bearerFirst(opposing) };
     const eitherPerCombat = (id: MinionId): number =>
       getMinion(this.state, id).attached.reduce((n, p) => n + (p.statics.eitherPerCombat ?? 0), 0);
+    // Lucian, the Perfect: strikes against the bearer carry his surcharge.
+    // Key it by the TAXED side, so all later reads use the ordinary side
+    // tables rather than reversing the combatants again.
+    const bearerTax = (side: "acting" | "opposing"): NonNullable<PermanentStatics["bearerStrikeTax"]> | null => {
+      const foe = getMinion(this.state, side === "acting" ? opposing : acting);
+      let amount = 0;
+      let mayDecline = false;
+      let declineOnlyIfUncommitted = false;
+      for (const p of foe.attached) {
+        const tax = p.statics.bearerStrikeTax;
+        if (!tax) continue;
+        amount += tax.amount;
+        mayDecline ||= tax.mayDecline;
+        declineOnlyIfUncommitted ||= tax.declineOnlyIfUncommitted === true;
+      }
+      return amount > 0 ? { amount, mayDecline, declineOnlyIfUncommitted } : null;
+    };
+    const openingBearerTax = { acting: bearerTax("acting"), opposing: bearerTax("opposing") };
     this.state.frames.push({
       kind: "combat",
       eitherCredits: { acting: eitherPerCombat(acting), opposing: eitherPerCombat(opposing) },
@@ -7666,6 +7761,7 @@ export class VtesEngine implements EngineOps {
       awaiting: "acting",
       declines: 0,
       strikes: { acting: null, opposing: null },
+      ...(openingBearerTax.acting || openingBearerTax.opposing ? { bearerStrikeTax: openingBearerTax } : {}),
       strikeRound: "normal",
       additionalStrikes: { acting: 0, opposing: 0 },
       forcedAdditionalStrike: { acting: null, opposing: null },
@@ -9514,6 +9610,7 @@ export class VtesEngine implements EngineOps {
         cf.strikes[side] = {
           source: "weapon",
           name: entry.card.name,
+          strikeTaxCharged: true,
           weaponCard: strike.useWeapon,
           handBonus: fixed === null ? (ws?.handBonus ?? 0) + cardBonus : 0,
           damage: fixed === null ? null : fixed + cardBonus,
@@ -9542,6 +9639,7 @@ export class VtesEngine implements EngineOps {
     cf.strikes[side] = {
       source: "card",
       name: play.card.name,
+      strikeTaxCharged: true,
       ...(strike.handStrike ? { handStrike: true } : {}),
       ...(strike.asRangedCopy ? { asRangedCopy: true } : {}),
       handBonus: strike.handBonus ?? 0,
@@ -10112,16 +10210,31 @@ export class VtesEngine implements EngineOps {
     this.pushPendingDamage(cf, { minion: cf[other], amount, source: play.minion!, aggravated: false, requiresSourceReady: true });
   }
 
-  /** Strikes are paid at declaration [LSJ 20070829-1]. */
-  private payStrikeTaxes(cf: CombatFrame): void {
+  /** Strikes are paid at declaration [LSJ 20070829-1]. A card strike was
+   *  already charged through `priceOf`; hand and weapon-ability strikes pay
+   *  here. Returns true when paying emptied an ally and combat must settle
+   *  its departure BEFORE strike resolution [LSJ 20090703]. */
+  private payStrikeTaxes(cf: CombatFrame): boolean {
     for (const side of ["acting", "opposing"] as const) {
-      const tax = cf.strikeTax?.[side] ?? 0;
       const strike = cf.strikes[side];
       const m = findMinion(this.state, cf[side]);
-      if (tax <= 0 || !strike || strike.declined || !m) continue;
+      if (!strike || strike.declined || strike.strikeTaxCharged || !m) continue;
+      const targetsAttachedCard = strike.burnEquipment !== undefined || strike.stealEquipment !== undefined ||
+        strike.burnRetainer !== undefined || cf.retainerAim?.[side] !== undefined;
+      const tax = (cf.strikeTax?.[side] ?? 0) +
+        (targetsAttachedCard ? 0 : (cf.bearerStrikeTax?.[side]?.amount ?? 0));
+      if (tax <= 0) continue;
       const amount = Math.min(tax, m.blood);
       if (amount > 0) this.emit({ type: "BloodBurned", minion: m.id, amount });
+      if (m.kind === "ally" && m.blood <= 0) {
+        // The ordinary replacement cards get their say before the burn;
+        // every one of them ends this combat or removes the combatant.
+        if (this.offerHeavensGate(m) || this.stealAllyInsteadOfBurn(m)) return true;
+        this.burnMinion(m.id);
+        return true;
+      }
     }
+    return false;
   }
 
   addCombatEnvDamage(play: CardPlayFrame, amount: number, closeOnly: boolean): void {
@@ -10579,6 +10692,8 @@ export class VtesEngine implements EngineOps {
     controller?: SeatId;
     againstSeat?: SeatId;
     linkedMinion?: MinionId;
+    /** Attach to a vampire in this seat's uncontrolled region. */
+    uncontrolledSeat?: SeatId;
   }): void {
     // A BOON is a printed keyword, and "burn all boons" (Blood Trade) reads
     // the entry's tags — so every boon in play carries the tag, whichever
@@ -10605,6 +10720,7 @@ export class VtesEngine implements EngineOps {
     if (args.unblockable !== undefined) ev.unblockable = args.unblockable;
     if (args.againstSeat !== undefined) ev.againstSeat = args.againstSeat;
     if (args.linkedMinion !== undefined) ev.linkedMinion = args.linkedMinion;
+    if (args.uncontrolledSeat !== undefined) ev.uncontrolledSeat = args.uncontrolledSeat;
     this.emit(ev);
     this.notifyEnterPlay(args.card.id);
   }
@@ -11238,6 +11354,35 @@ export class VtesEngine implements EngineOps {
     tf.transfersLeft -= n;
   }
 
+  /** Advanced rules (rulebook pp. 38–39): merge a controlled base/advanced
+   *  with its opposite printing from the same seat's uncontrolled region.
+   *  The uncontrolled card's counters and OTHER cards burn; its self-entry
+   *  moves onto the controlled vampire so both cards' text remains available. */
+  private mergeVampire(seatId: SeatId, controlledId: MinionId, uncontrolledId: MinionId): void {
+    const controlled = findMinion(this.state, controlledId);
+    const incoming = getSeat(this.state, seatId).uncontrolled.find((u) => u.card.id === uncontrolledId);
+    if (!controlled || controlled.controller !== seatId || !incoming) return;
+    if (contestName(controlled) !== contestName(incoming.card)) return;
+    if (isAdvancedVampire(controlled) === isAdvancedVampire(incoming.card)) return;
+    this.emit({ type: "PoolBurned", seat: seatId, amount: 1 });
+    for (const p of [...(incoming.card.attached ?? [])]) {
+      // The crypt card itself is the one thing that MOVES to the controlled
+      // vampire. Every other stacked card burns [LSJ 20030418/20030421].
+      if (p.card.id === incoming.card.id) continue;
+      if (incoming.card.attachmentsOutOfPlay) {
+        // Banished cards are already OUT OF PLAY, so `burnPermanent`'s
+        // in-play lookup must not run. File once, then let the event remove
+        // the stacked entry (its allEntries lookup deliberately skips it).
+        this.toAshHeap(p.owner ?? p.controller ?? incoming.card.controller, p.card);
+        this.emit({ type: "PermanentBurned", cardId: p.card.id, name: p.card.name });
+      } else {
+        this.burnPermanent(p.card.id);
+      }
+    }
+    this.emit({ type: "VampireMerged", seat: seatId, controlled: controlledId, uncontrolled: uncontrolledId });
+    this.notifyUncontrolledLeft(uncontrolledId);
+  }
+
   /**
    * "Move that vampire from your uncontrolled region to your ready region,
    * with any counters he or she has" (Gather, Tomb of Rameses III) — the
@@ -11654,12 +11799,21 @@ export class VtesEngine implements EngineOps {
     payerSeat?: SeatId | null,
     outsideAction = false,
   ): { blood: number; pool: number } {
+    let bloodCost = Math.max(0, handler.bloodCost + (handler.modeBloodDelta?.(mode, variant) ?? 0) + (handler.minionBloodDelta?.(minion) ?? 0));
+    const cf = this.combatFrame();
+    const side = minion && cf ? (cf.acting === minion.id ? "acting" : cf.opposing === minion.id ? "opposing" : null) : null;
+    if (cf && side && handler.isStrikeCard?.(mode, variant)) {
+      bloodCost += cf.strikeTax?.[side] ?? 0;
+      if (!handler.strikeTargetsAttachedCard?.(mode, variant)) {
+        bloodCost += cf.bearerStrikeTax?.[side]?.amount ?? 0;
+      }
+    }
     return playCostFor(
       this.state,
       {
         name: handler.name,
         outsideAction,
-        bloodCost: Math.max(0, handler.bloodCost + (handler.modeBloodDelta?.(mode, variant) ?? 0) + (handler.minionBloodDelta?.(minion) ?? 0)),
+        bloodCost,
         poolCost: (payerSeat ? handler.poolCostFor?.(this.state, payerSeat) : undefined) ?? handler.poolCost ?? 0,
         types: handler.costTypes?.(mode, variant) ?? [],
         requires: handler.requiresDisciplines?.(mode, variant) ?? [],
@@ -12949,10 +13103,22 @@ export class VtesEngine implements EngineOps {
   }
 
   /** The victim's printed limits on damage: immunity, reduction and cap. */
-  private limitDamage(minion: MinionId, amount: number, aggravated: boolean, fromMinion: boolean, melee: boolean): number {
+  private limitDamage(
+    minion: MinionId,
+    amount: number,
+    aggravated: boolean,
+    fromMinion: boolean,
+    melee: boolean,
+    weapon = false,
+    bypassLimits = false,
+  ): number {
     let out = amount;
     for (const p of findMinion(this.state, minion)?.attached ?? []) {
       const s = p.statics;
+      // Immunity to weapons is a statement about provenance, not prevention:
+      // it still applies when that weapon's damage is non-preventable.
+      if (s.immuneWeapons && weapon) return 0;
+      if (bypassLimits) continue;
       if (s.immuneNonAggravated && !aggravated) return 0;
       if (s.immuneMeleeWeapons && melee) return 0;
       if (s.damageReduction && (fromMinion || !s.damageReduction.fromMinion)) out -= s.damageReduction.amount;
@@ -12961,18 +13127,33 @@ export class VtesEngine implements EngineOps {
     return Math.max(0, out);
   }
 
-  applyEnvironmentalDamage(minion: MinionId, amount: number, aggravated: boolean, inflictedBy?: MinionId): void {
+  applyEnvironmentalDamage(
+    minion: MinionId,
+    amount: number,
+    aggravated: boolean,
+    inflictedBy?: MinionId,
+    provenance: { weapon?: boolean; bypassLimits?: boolean } = {},
+  ): void {
     if (!findMinion(this.state, minion)) return;
-    if (inflictedBy !== undefined && this.immuneToDamage(minion, inflictedBy, false)) return;
+    if (!provenance.bypassLimits && inflictedBy !== undefined && this.immuneToDamage(minion, inflictedBy, false)) return;
     // Bloodform's round-long immunity is not strike prevention: it also
     // covers direct environmental packets, including unpreventable ones
-    // [LSJ 20010627, LSJ 20010629, LSJ 20090304-1].
+    // [LSJ 20010627, LSJ 20010629, LSJ 20090304-1]. Eye of Hazimel's explicit
+    // owner ruling is the exception: its five always land in full.
     const cf = this.combatFrame();
     const side = cf?.acting === minion ? "acting" : cf?.opposing === minion ? "opposing" : null;
-    if (!aggravated && side && cf?.nonAggravatedShieldRound?.[side]?.amount === null) return;
+    if (!provenance.bypassLimits && !aggravated && side && cf?.nonAggravatedShieldRound?.[side]?.amount === null) return;
     // Reductions of a minion's strikes leave environmental damage alone
     // [PIB 20111017].
-    amount = this.limitDamage(minion, amount, aggravated, false, false);
+    amount = this.limitDamage(
+      minion,
+      amount,
+      aggravated,
+      false,
+      false,
+      provenance.weapon === true,
+      provenance.bypassLimits === true,
+    );
     if (amount <= 0) return;
     this.emit({ type: "DamageInflicted", minion, amount, source: null, aggravated });
     this.applyResolvedDamage({ minion, amount, source: null, aggravated });
@@ -16222,6 +16403,15 @@ export class VtesEngine implements EngineOps {
           }
         }
       }
+      for (const u of s.uncontrolled) {
+        if (u.card.attachmentsOutOfPlay) continue;
+        for (const p of u.card.attached ?? []) {
+          const h = this.registry[p.card.name];
+          if (h?.actionOptions) {
+            options.push(...h.actionOptions(p, { seat: p.controller ?? u.card.controller, minion: null }, ctx));
+          }
+        }
+      }
       for (const p of s.permanents) {
         const h = this.registry[p.card.name];
         if (h?.actionOptions) {
@@ -16268,11 +16458,15 @@ export class VtesEngine implements EngineOps {
     // is free (p. 36). docs/transfer-currency-design.md §3
     const barred = seat.permanents.some((p) => p.statics.barsUncontrolledTransfers);
     for (const u of seat.uncontrolled) {
+      // Brainwash bars only transfers to/from THIS vampire. Other blood
+      // movement and influencing out are deliberately separate options.
+      const brainwashed = !u.card.attachmentsOutOfPlay &&
+        (u.card.attached ?? []).some((p) => p.statics.blockTransfersOnThisMinion);
       // Not past capacity: those counters "drain back to the blood bank"
       // the instant the vampire enters play (p. 6), so the transfer would
       // burn a pool counter for nothing. Found in an owner playtest —
       // 8 counters onto a 7-capacity vampire (docs/futile-options-design.md).
-      if (!barred && tf.transfersLeft >= 1 && seat.pool >= 1 && uncontrolledCanTakeCounters(u)) {
+      if (!barred && !brainwashed && tf.transfersLeft >= 1 && seat.pool >= 1 && uncontrolledCanTakeCounters(u)) {
         options.push({
           id: `inf:add:${u.card.id}`,
           kind: "transferToVampire",
@@ -16281,7 +16475,7 @@ export class VtesEngine implements EngineOps {
           playableCards: this.playableFromHand(seat, u.card),
         });
       }
-      if (!barred && tf.transfersLeft >= 2 && u.counters >= 1) {
+      if (!barred && !brainwashed && tf.transfersLeft >= 2 && u.counters >= 1) {
         options.push({
           id: `inf:take:${u.card.id}`,
           kind: "transferToPool",
@@ -16307,6 +16501,24 @@ export class VtesEngine implements EngineOps {
           minion: u.card.id,
           poolBurn,
         });
+      }
+    }
+    // Advanced rules (rulebook p. 38): the controlled base/advanced and
+    // its opposite printing in the same seat's uncontrolled region may
+    // merge for 4 transfers + 1 pool. Two ordinary bases do NOT pair.
+    if (tf.transfersLeft >= 4 && seat.pool >= 1) {
+      for (const u of seat.uncontrolled) {
+        for (const controlled of seat.minions) {
+          if (controlled.kind !== "vampire" || contestName(controlled) !== contestName(u.card)) continue;
+          if (isAdvancedVampire(controlled) === isAdvancedVampire(u.card)) continue;
+          options.push({
+            id: `inf:merge:${controlled.id}:${u.card.id}`,
+            kind: "mergeVampire",
+            label: `Merge ${u.card.name} with ${controlled.name} (4 transfers + 1 pool)`,
+            controlled: controlled.id,
+            uncontrolled: u.card.id,
+          });
+        }
       }
     }
     if (tf.transfersLeft >= 4 && seat.pool >= 1 && seat.crypt.length > 0) {
@@ -17360,15 +17572,34 @@ export class VtesEngine implements EngineOps {
         });
       }
       options.push(...this.abilityOptionsFor(seat, "combat.chooseStrike"));
-        const tax = cf.strikeTax?.[side] ?? 0;
-        if (tax > 0) {
+        const genericTax = cf.strikeTax?.[side] ?? 0;
+        const bearerTax = cf.bearerStrikeTax?.[side] ?? null;
+        const committed = committedCard !== null && this.findEntry(committedCard) !== null;
+        const bearerMayDecline = bearerTax?.mayDecline === true &&
+          !(bearerTax.declineOnlyIfUncommitted && committed);
+        const mayDecline = genericTax > 0 || bearerMayDecline;
+        if (genericTax + (bearerTax?.amount ?? 0) > 0) {
           const striker = findMinion(this.state, cf[side]);
+          const unfiltered = [...options];
           for (let i = options.length - 1; i >= 0; i--) {
             const o = options[i]!;
-            const own = o.kind === "playCard" ? this.registry[o.name]?.bloodCost ?? 0 : 0;
-            if (o.id !== "strike:decline" && (striker?.blood ?? 0) < tax + own) options.splice(i, 1);
+            if (o.id === "strike:decline") continue;
+            let due: number;
+            if (o.kind === "playCard") {
+              const h = this.registry[o.name];
+              due = h ? this.priceOf(h, o.mode ?? null, o.params?.["variant"], striker, o.minion ?? cf[side], seat).blood : 0;
+            } else {
+              const targetsAttachedCard = o.kind === "chooseStrike" &&
+                (o.strike === "burnEquipment" || o.strike === "stealEquipment" || cf.retainerAim?.[side] !== undefined);
+              due = genericTax + (targetsAttachedCard ? 0 : (bearerTax?.amount ?? 0));
+            }
+            if ((striker?.blood ?? 0) < due) options.splice(i, 1);
           }
-          if (!options.some((o) => o.id === "strike:decline")) {
+          // A committed strike cannot always be declined (Lucian's .44
+          // ruling). Never leave an empty menu: the declaration still pays
+          // what the striker has, and an ally's last life ends combat first.
+          if (options.length === 0 && !mayDecline) options.push(...unfiltered);
+          if (mayDecline && !options.some((o) => o.id === "strike:decline")) {
             options.push({ id: "strike:decline", kind: "chooseStrike", label: "Do not strike", strike: "decline" });
           }
         }
@@ -17722,6 +17953,12 @@ export class VtesEngine implements EngineOps {
       case "influenceOut": {
         const tf = top as TurnFrame;
         this.moveUncontrolledToReady(tf.seat, option.minion);
+        return;
+      }
+      case "mergeVampire": {
+        const tf = top as TurnFrame;
+        tf.transfersLeft -= 4;
+        this.mergeVampire(tf.seat, option.controlled, option.uncontrolled);
         return;
       }
       case "gainEdgePool": {
@@ -18750,7 +18987,14 @@ export class VtesEngine implements EngineOps {
       if (left <= 0) return;
       pd = { ...pd, amount: left };
     }
-    const limited = this.limitDamage(pd.minion, pd.amount, pd.aggravated, pd.source !== null, pd.fromMeleeWeaponStrike === true);
+    const limited = this.limitDamage(
+      pd.minion,
+      pd.amount,
+      pd.aggravated,
+      pd.source !== null,
+      pd.fromMeleeWeaponStrike === true,
+      pd.weaponCard !== undefined,
+    );
     if (limited <= 0 && pd.amount > 0) return;
     if (limited !== pd.amount) pd = { ...pd, amount: limited };
     if (pd.fromStrike && (pd.fromHandStrike || pd.fromMeleeWeaponStrike) && !pd.unpreventable && !pd.preventOnlyBy) {

@@ -2208,9 +2208,9 @@ function enumerateActionTargets(
 /**
  * Cards in play that "Ⓓ Burn a location" / "…an equipment" / "Ⓓ Steal a
  * location" can name. Locations sit at seat level and equipment on
- * minions, so both zones are scanned; a card the actor's own Methuselah
- * controls is excluded, since every card in this family says the target
- * belongs to someone else by being a directed action.
+ * minions, so both zones are scanned. Own cards are excluded by default;
+ * Arson's unqualified text opts in with `own` (an own-card target is then
+ * undirected at announcement).
  */
 function enumeratePermanentTargets(
   state: GameState,
@@ -2230,7 +2230,7 @@ function enumeratePermanentTargets(
     return (h.poolCost ?? 0) + (h.bloodCost ?? 0) <= e.maxCost;
   };
   for (const s of state.seats) {
-    if (s.ousted || s.id === seatId) continue;
+    if (s.ousted || (!e.own && s.id === seatId)) continue;
     if (e.what === "location") {
       for (const p of s.permanents) {
         if (p.tags.includes("location") && cheapEnough(p.card.name)) out.push(p.card.id);
@@ -2763,6 +2763,9 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const permanent = play.params["permanent"];
           if (!permanent) throw new Error(`${spec.name}: no target card in play`);
           params.targetPermanent = permanent;
+          // Arson may target the actor's own location. It is not directed
+          // at another Methuselah and admits no block attempt.
+          if (ops.controllerOfEntry(permanent) === play.seat) params.noBlocks = true;
         }
       }
       if (anyRider) params.rushRiders = riders;
@@ -10864,6 +10867,30 @@ function compileMasterCard(spec: CardSpec): CardHandler {
         }
         return options;
       }
+      if (spec.permanent?.uncontrolledAttach) {
+        const a = spec.permanent.uncontrolledAttach;
+        const seats = a.scope === "own" ? [seat] : [getSeat(ctx.state, preyOf(ctx.state, ctx.seat))];
+        for (const s of seats) {
+          if (s.ousted) continue;
+          for (let position = 0; position < s.uncontrolled.length; position++) {
+            const u = s.uncontrolled[position]!;
+            if (a.sect !== undefined && u.card.sect !== a.sect) continue;
+            if (a.notBlackHand && isBlackHand(u.card)) continue;
+            if (a.onePerBearer && (u.card.attached ?? []).some((p) => p.card.name === spec.name)) continue;
+            const params: Record<string, string> = {
+              uncontrolledSeat: s.id,
+              position: String(position),
+            };
+            options.push(makeMasterOption(
+              spec,
+              card,
+              params,
+              a.byPosition ? `on ${s.id}'s uncontrolled card #${position + 1}` : `on ${u.card.name}`,
+            ));
+          }
+        }
+        return options;
+      }
       if (spec.permanent?.attachClan) {
         // "Put this card on a [clan] you control" (Sight Beyond Sight).
         for (const m of seat.minions) {
@@ -11267,10 +11294,22 @@ function compileMasterCard(spec: CardSpec): CardHandler {
             });
           }
         }
+        const uncontrolled = spec.permanent.uncontrolledAttach;
+        let uncontrolledTarget: { cardId: MinionId; seat: SeatId } | null = null;
+        if (uncontrolled) {
+          const regionSeat = play.params["uncontrolledSeat"] as SeatId | undefined;
+          const position = Number(play.params["position"] ?? "-1");
+          const u = regionSeat ? getSeat(ops.state, regionSeat).uncontrolled[position] : undefined;
+          // The position chosen at announcement no longer holds a card:
+          // the master resolves without putting anything in play.
+          if (!u) return;
+          uncontrolledTarget = { cardId: u.card.id, seat: regionSeat! };
+        }
         const attaches =
           spec.permanent.attachClan ||
           spec.permanent.attachAnyMinion ||
-          spec.permanent.attach !== undefined;
+          spec.permanent.attach !== undefined ||
+          uncontrolled !== undefined;
         const tags = [...(spec.permanent.tags ?? [])];
         // "A vampire can have only one archetype" — the exclusivity key
         // rides as a tag so the next copy can see it (§5).
@@ -11281,7 +11320,7 @@ function compileMasterCard(spec: CardSpec): CardHandler {
           seat: play.seat,
           // attachClan / attachAnyMinion / attach masters go on the
           // chosen minion.
-          attachTo: attaches ? (play.params["target"] ?? null) : null,
+          attachTo: uncontrolledTarget?.cardId ?? (attaches ? (play.params["target"] ?? null) : null),
           statics: spec.permanent.statics,
           tags,
         };
@@ -11315,6 +11354,7 @@ function compileMasterCard(spec: CardSpec): CardHandler {
             .map((m) => capacityOf(m));
           args.counters = sizes.length > 0 ? Math.max(...sizes) : 0;
         }
+        if (uncontrolledTarget) args.uncontrolledSeat = uncontrolledTarget.seat;
         if (spec.permanent.aura) args.aura = spec.permanent.aura;
         if (spec.permanent.auras) args.auras = spec.permanent.auras;
         if (spec.permanent.costSource) args.costSource = spec.permanent.costSource;
@@ -11322,7 +11362,8 @@ function compileMasterCard(spec: CardSpec): CardHandler {
         // it, even if it is played on a card controlled by another
         // Methuselah" (p. 16).
         const foreign =
-          spec.permanent.attach !== undefined && spec.permanent.attach.scope !== "own";
+          (spec.permanent.attach !== undefined && spec.permanent.attach.scope !== "own") ||
+          (uncontrolled?.scope === "prey");
         if (spec.permanent.attachAnyMinion || foreign) {
           args.controller = play.seat;
         }
@@ -15687,6 +15728,12 @@ export function compileSpec(printed: CardSpec): CardHandler {
   handler.isStrikeCard = (mode, variant) => {
     if (spec.modes.length === 0) return false;
     return isStrikeMode(modeOf(spec, mode, variant));
+  };
+  handler.strikeTargetsAttachedCard = (mode, variant) => {
+    if (spec.modes.length === 0) return false;
+    return modeOf(spec, mode, variant).effects.some(
+      (e) => e.kind === "strikeDestroyEquipment" || e.kind === "strikeStealEquipment",
+    );
   };
   // Does this MODE grant additional strikes (an `additionalStrike` effect)?
   // Offered in the post-first-pair grant window (p. 32), not in the
@@ -21284,7 +21331,10 @@ function addCryptAbilities(
         // "UNPREVENTABLE" needs no modelling: prevention lives in
         // combat's damage window and there is none here
         // (docs/block-tax-design.md — Daring the Dawn's reading).
-        if (m) ops.applyEnvironmentalDamage(m, upd.amount, upd.aggravated ?? false);
+        if (m) ops.applyEnvironmentalDamage(m, upd.amount, upd.aggravated ?? false, undefined, {
+          weapon: upd.weapon === true,
+          bypassLimits: true,
+        });
       },
     };
   }

@@ -145,4 +145,19 @@ describe("equip from another minion — resolution", () => {
     }
     expect(holder(state, "e0")).toBeUndefined();
   });
+
+  it("ANK 20221103: Flaming Candle can move by an effect or be equipped from its minion", () => {
+    const { state, engine } = game(["Flaming Candle"]);
+    expect(fromIds(engine)).toContain("equipfrom:V2:e0");
+    announce(engine, "equipfrom:V2:e0");
+    for (let i = 0; i < 20 && holder(state, "e0") !== "V2"; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      runTrace(engine, [[dp.seat, dp.options.some((o) => o.id === "pass") ? "pass" : dp.options[0]!.id]]);
+    }
+    expect(holder(state, "e0")).toBe("V2");
+    // The effect-driven route (Heidelberg and similar) uses the same move.
+    engine.moveAttachment("e0", "V1", "Alice");
+    expect(holder(state, "e0")).toBe("V1");
+  });
 });
