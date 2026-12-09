@@ -20766,24 +20766,39 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // "+1 stealth action. Requires a baron. Take control of a younger
+    // "+1 stealth action. Requires a baron. Ⓓ Take control of a younger
     //  vampire with capacity of X who entered play since your last minion
     //  phase. That vampire becomes Anarch."
-    //  blood_cost: X — the player chooses how much blood to pay; that sets
-    //  the capacity ceiling of the vampire they can take. The take-control
-    //  effect itself is engine-side (not in this spec).
+    // X and the target are chosen and paid/fixed at announcement (p. 25).
+    // Your own vampire is legal [LSJ 20080803-2]; merging is not entering
+    // play [PIB 20150728]. A Baron requirement also requires an Anarch
+    // [LSJ 20080603] [LSJ 20050128]. docs/chameleon-design.md
     krcgId: 100320,
     name: "Chameleon",
     cardType: "action",
     bloodCost: 0,
     poolCost: 0,
     requiresTitle: ["baron"],
+    requiresSect: ["anarch"],
     usable: [],
     modes: [
       {
         level: "basic",
         discipline: null,
-        effects: [{ kind: "modifyStealth", amount: 1 }],
+        effects: [
+          { kind: "variableBloodX" },
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "stealMinionOnSuccess",
+            kindFilter: "vampire",
+            ownAllowed: true,
+            includeTorpor: true,
+            youngerThanActor: true,
+            maxCapacityFromX: true,
+            enteredSinceLastMinionPhase: true,
+            becomesAnarch: true,
+          },
+        ],
       },
     ],
   },

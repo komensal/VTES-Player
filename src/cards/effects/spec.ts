@@ -3633,10 +3633,24 @@ export type EffectPrimitive =
       kind: "actionBurnAttachedCard";
       unlockBearerAtNextDiscard?: boolean;
     }
-  /** "Ⓓ Steal an ally controlled by another Methuselah" (Entrancement) —
-   *  control moves on a successful action; the target is fixed at
-   *  announcement like every other action target (p. 25). */
-  | { kind: "stealMinionOnSuccess"; kindFilter: "ally" | "vampire" }
+  /** "Ⓓ Steal an ally controlled by another Methuselah" (Entrancement) and
+   *  Chameleon's filtered vampire control change. Control moves on a
+   *  successful action; the target is fixed at announcement (p. 25). */
+  | {
+      kind: "stealMinionOnSuccess";
+      kindFilter: "ally" | "vampire";
+      /** Chameleon may target your own vampire [LSJ 20080803-2]. */
+      ownAllowed?: boolean;
+      /** Include torpid vampires when the card does not say "ready". */
+      includeTorpor?: boolean;
+      youngerThanActor?: boolean;
+      /** Capacity no greater than this play's `variableBloodX`. */
+      maxCapacityFromX?: boolean;
+      /** Actual entry since the actor's previous minion phase; merging is not
+       *  entering play [PIB 20150728]. */
+      enteredSinceLastMinionPhase?: boolean;
+      becomesAnarch?: boolean;
+    }
   /** "…this vampire can burn N blood to draw 1 card from your crypt"
    *  (Enthrall) — a crypt card drawn goes to the uncontrolled region
    *  (p. 3). Optional, so it is offered as a choice. */

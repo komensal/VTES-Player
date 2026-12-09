@@ -6211,6 +6211,10 @@ export interface GameState {
    *  (Toy Chest Test) reads these. */
   openTurnSeat?: SeatId;
   lastTurnEndedAt?: Partial<Record<SeatId, number>>;
+  /** The next event-log index when each seat's last minion phase ended.
+   *  Chameleon accepts an actual entry at or after this boundary: "entered
+   *  play since your last minion phase". docs/chameleon-design.md §3 */
+  lastMinionPhaseEndedAt?: Partial<Record<SeatId, number>>;
   /** Clans for which the Blood Curse does not bar diablerie for this game.
    * The trait itself and any other diablerie restrictions are unaffected. */
   bloodCurseDiablerieExceptions?: string[];

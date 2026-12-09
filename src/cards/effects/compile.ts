@@ -1796,6 +1796,8 @@ function enumerateActionTargets(
   /** What the card being played requires, for targets that are protected
    *  from a named Discipline (Aggressive Corpse). */
   cardDisciplines: string[] = [],
+  /** The X already chosen at announcement, for a capacity-of-X target. */
+  xBlood?: number,
 ): string[] {
   const seat = getSeat(state, seatId);
   const targets: string[] = [];
@@ -2122,15 +2124,22 @@ function enumerateActionTargets(
       }
     }
   } else if (e.kind === "stealMinionOnSuccess") {
-    // "…controlled by ANOTHER Methuselah" — never your own.
+    // Entrancement says "another Methuselah"; Chameleon explicitly permits
+    // your own vampire [LSJ 20080803-2]. Its text also omits "ready".
     for (const s of state.seats) {
-      if (s.ousted || s.id === seatId) continue;
+      if (s.ousted || (s.id === seatId && e.ownAllowed !== true)) continue;
       for (const m of s.minions) {
-        if (m.kind !== e.kindFilter || !isReady(m)) continue;
-        // This branch was the ONE minion-targeting branch that never asked
-        // (docs/library-audit.md §2): Secure Haven's "cannot be the target
-        // of other Methuselahs' actions" and Aggressive Corpse's
-        // Discipline bar both apply to a steal like any other action.
+        if (m.kind !== e.kindFilter || (e.includeTorpor !== true && !isReady(m))) continue;
+        if (e.youngerThanActor === true && capacityOf(m) >= capacityOf(actor)) continue;
+        if (e.maxCapacityFromX === true && capacityOf(m) > (xBlood ?? 0)) continue;
+        if (e.enteredSinceLastMinionPhase === true) {
+          const since = state.lastMinionPhaseEndedAt?.[seatId] ?? 0;
+          // A merge does not refresh this timestamp [PIB 20150728].
+          if (m.enteredPlayAt === undefined || m.enteredPlayAt < since) continue;
+        }
+        // Secure Haven's "cannot be the target of other Methuselahs'
+        // actions" and Aggressive Corpse's Discipline bar apply to a steal
+        // like any other action (docs/library-audit.md §2).
         if (untargetableBy(m, seatId, actor, cardDisciplines)) continue;
         targets.push(m.id);
       }
@@ -2431,7 +2440,25 @@ function compileActionCard(spec: CardSpec): CardHandler {
           }
           if (mode.effects.some((e) => e.kind === "variableBloodX")) {
             // X is paid at play, so it cannot exceed the blood the vampire has.
-            for (let x = 0; x <= m.blood; x++) push(mode, { xBlood: String(x) });
+            // Chameleon also fixes its target now (p. 25): offer the affordable
+            // X × legal-target cross-product, never a resolution-time search.
+            const xTarget = targetRider(mode);
+            for (let x = 0; x <= m.blood; x++) {
+              if (xTarget) {
+                for (const t of enumerateActionTargets(
+                  ctx.state,
+                  ctx.seat,
+                  m,
+                  xTarget,
+                  modeDisciplines(mode),
+                  x,
+                )) {
+                  push(mode, { target: t, xBlood: String(x) });
+                }
+              } else {
+                push(mode, { xBlood: String(x) });
+              }
+            }
             continue;
           }
           const chooseOwn = chooseOwnMinionsOf(mode);
@@ -2678,6 +2705,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (e.kind === "takeControlOfMinion") {
           // Ⓓ take control: named for directedness; no combat (it is a loan).
           params.targetMinion = play.params["target"] ?? "";
+          params.noCombat = true;
+        }
+        if (e.kind === "stealMinionOnSuccess") {
+          // Ⓓ control change, not a rush. An own-vampire Chameleon target
+          // makes the action undirected through the ordinary target seat.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no steal target`);
+          params.targetMinion = target;
           params.noCombat = true;
         }
         if (e.kind === "lockVampire") {
@@ -3533,9 +3568,27 @@ function compileActionCard(spec: CardSpec): CardHandler {
           case "stealMinionOnSuccess": {
             const target = af.card?.params["target"];
             if (!target) throw new Error(`${spec.name}: no steal target`);
-            // It can leave play between announcement and resolution.
-            if (!findMinion(ops.state, target)) break;
+            // It can leave play or stop meeting a printed condition between
+            // announcement and resolution; re-derive rather than trusting the
+            // announcement snapshot.
+            const stolen = findMinion(ops.state, target);
+            const actor = findMinion(ops.state, af.acting);
+            if (!stolen || stolen.kind !== e.kindFilter) break;
+            if (e.ownAllowed !== true && stolen.controller === af.actingSeat) break;
+            if (e.includeTorpor !== true && !isReady(stolen)) break;
+            if (e.youngerThanActor === true &&
+                (!actor || capacityOf(stolen) >= capacityOf(actor))) break;
+            if (e.maxCapacityFromX === true &&
+                capacityOf(stolen) > Number(af.card?.params["xBlood"] ?? "0")) break;
+            if (e.enteredSinceLastMinionPhase === true) {
+              const since = ops.state.lastMinionPhaseEndedAt?.[af.actingSeat] ?? 0;
+              if (stolen.enteredPlayAt === undefined || stolen.enteredPlayAt < since) break;
+            }
             ops.changeMinionControl(target, af.actingSeat);
+            const after = findMinion(ops.state, target);
+            if (e.becomesAnarch === true && after?.kind === "vampire" && after.sect !== "anarch") {
+              ops.emit({ type: "MinionSectChanged", minion: target, sect: "anarch" });
+            }
             break;
           }
           case "actionSteal": {
@@ -15595,8 +15648,14 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // card author has to remember it (docs/discipline-filtered-design.md §2).
   // Total by construction: this runs on EVERY card play, so a spec with
   // no modes must answer "requires nothing" rather than throw.
-  handler.requiresDisciplines = (mode, variant) =>
-    spec.modes.length === 0 ? [] : modeDisciplines(modeOf(spec, mode, variant));
+  handler.requiresDisciplines = (mode, variant) => {
+    if (spec.modes.length === 0) return [];
+    // [LSJ 20011204-3] [PIB 20130704]: a played card requires the mode being
+    // used; in hand, library or ash heap it requires ANY AND/OR ALL of its
+    // printed Disciplines. Null means no played mode has been selected.
+    if (mode === null) return [...new Set(spec.modes.flatMap(modeDisciplines))];
+    return modeDisciplines(modeOf(spec, mode, variant));
+  };
   // "Cards requiring 1 or more Disciplines AT THE SUPERIOR LEVEL" (The
   // Slow Withering) — the level half of the same question, asked of the
   // chosen mode. docs/gehenna-taxes-design.md §2

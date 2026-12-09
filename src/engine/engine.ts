@@ -2007,6 +2007,8 @@ export class VtesEngine implements EngineOps {
           ...(ev.mustHuntThisTurn ? { mustHuntThisTurn: true } : {}),
           playedSinceUnlock: [],
           attached: [],
+          // Chameleon reads actual entry, not the later action's resolution.
+          enteredPlayAt: this.state.eventLog.length,
           ...(ev.crypt ? { crypt: true } : { actionCard: true as const }),
         });
         break;
@@ -17977,6 +17979,16 @@ export class VtesEngine implements EngineOps {
         return;
       case "endMinionPhase": {
         const tf = top as TurnFrame;
+        // Record the next event index as the boundary. A vampire entering
+        // immediately afterward has enteredPlayAt === this value and therefore
+        // entered SINCE the phase; one already in play has a smaller index.
+        // During Madness Network the queue head is the seat whose extra minion
+        // phase is closing, not the seat whose ordinary turn this is.
+        const endingMinionPhaseSeat = tf.networkQueue?.[0] ?? tf.seat;
+        this.state.lastMinionPhaseEndedAt = {
+          ...(this.state.lastMinionPhaseEndedAt ?? {}),
+          [endingMinionPhaseSeat]: this.state.eventLog.length,
+        };
         // Madness Network: after the turn's own minion phase, each other
         // Methuselah with an unlocked Malkavian is asked in turn.
         if (tf.networkQueue) {

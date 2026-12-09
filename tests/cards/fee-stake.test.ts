@@ -62,6 +62,7 @@ describe("the title it grants", () => {
     const v1 = find(state, "V1")!;
     expect(v1.title).toBe("baron");
     expect(v1.titleCity).toBe("Boston");
+    expect(state.eventLog.some((e) => e.type === "StealthModified" && e.delta === 1)).toBe(true);
   });
 
   it("the clan clause is on the three cards that print it, and reads the CALLER", () => {
@@ -117,6 +118,35 @@ describe("the title it grants", () => {
   });
 });
 
+describe("LSJ 20070808-2: a contested Fee Stake title", () => {
+  it("turns the card face down out of play and disables its provided action", () => {
+    const state = threeSeatGame();
+    const first = find(state, "V1")!;
+    const second = find(state, "W")!;
+    Object.assign(first, { sect: "anarch", capacity: 5, title: "baron", titleCity: "New York" });
+    Object.assign(second, { sect: "anarch", capacity: 5, title: "baron", titleCity: "New York" });
+    for (const [bearer, id] of [[first, "ny-a"], [second, "ny-b"]] as const) {
+      bearer.attached.push({
+        card: { id, name: "Fee Stake: New York" },
+        locked: false,
+        usedThisPhase: false,
+        statics: {},
+        tags: ["Baron of New York", "title"],
+      });
+    }
+    const engine = new VtesEngine(state, testRegistry);
+    engine.decision(); // contest sweep
+    expect(first.attached.some((p) => p.card.id === "ny-a")).toBe(false);
+    expect(second.attached.some((p) => p.card.id === "ny-b")).toBe(false);
+    expect(state.seats[0]!.contested?.some((c) => c.card.id === "ny-a")).toBe(true);
+    expect(state.seats[1]!.contested?.some((c) => c.card.id === "ny-b")).toBe(true);
+    expect(ids(engine).some((id) => id.startsWith("act:Fee Stake: New York"))).toBe(false);
+  });
+});
+
+// ANK 20180307-1: not applicable — Priscii sub-referendum votes are not
+// modelled, so the Fee Stake modifier has no such votes to reduce.
+
 describe("the referendum that burns it", () => {
   it("is offered to any vampire, and seeds the -1 on non-Anarch titles", () => {
     const state = threeSeatGame();
@@ -146,5 +176,30 @@ describe("the referendum that burns it", () => {
     expect(rf?.kind === "referendum" && rf.voteModifiers).toEqual([
       { amount: -1, titledOnly: true, notSect: "anarch" },
     ]);
+    if (rf?.kind !== "referendum") throw new Error("no referendum");
+    // The modifier is real at the vote read: Prince 2 → 1, while an Anarch
+    // Baron's title and an untitled vampire are not reduced.
+    expect(vampireVotes(state, rf, find(state, "W")!).votes).toBe(1);
+    const modifiers = rf.voteModifiers ?? [];
+    rf.voteModifiers = [];
+    const anarchTitleVotes = vampireVotes(state, rf, baron).votes;
+    rf.voteModifiers = modifiers;
+    expect(vampireVotes(state, rf, baron).votes).toBe(anarchTitleVotes);
+    expect(vampireVotes(state, rf, find(state, "M")!).votes).toBe(0);
+
+    // A passing referendum carries out the printed burn, and the political
+    // action itself has its printed +1 stealth. Vote FOR explicitly: the
+    // generic pass-first driver is not a referendum outcome control.
+    for (let i = 0; i < 40 && state.frames.some((f) => f.kind === "referendum"); i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      const pick = dp.options.find((o) => o.id.endsWith(":for")) ??
+        dp.options.find((o) => o.id === "pass") ?? dp.options[0]!;
+      runTrace(engine, [[dp.seat, pick.id]]);
+    }
+    settle(engine);
+    expect(state.seats[0]!.permanents.some((p) => p.card.id === "fs")).toBe(false);
+    expect(state.seats[0]!.ashHeap?.some((c) => c.id === "fs")).toBe(true);
+    expect(state.eventLog.some((e) => e.type === "StealthModified" && e.delta === 1)).toBe(true);
   });
 });
