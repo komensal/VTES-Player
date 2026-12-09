@@ -354,6 +354,7 @@ describe("Tension in the Ranks (101958)", () => {
     const engine = new VtesEngine(state, testRegistry);
     const carol = seatOf(state, "Carol").pool;
     engine.burnMinion("N");
+    engine.decision(); // pay AFTER the departure, at the settle boundary
     expect(seatOf(state, "Carol").pool).toBe(carol - 1);
   });
 

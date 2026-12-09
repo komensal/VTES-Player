@@ -211,8 +211,8 @@ describe("Constant Revolution (100416)", () => {
     expect(seatOf(state, "Alice").pool).toBe(10);
   });
 
-  it("a unit paid from the hand burns a card at random AND REPLACES it (p. 7)", () => {
-    const state = withRevolution(1);
+  it("LSJ 20090618: one split discards together without replacement, capped by hand size", () => {
+    const state = withRevolution(3);
     const bob = seatOf(state, "Bob");
     bob.hand = [
       { id: "b1", name: "Conditioning" },
@@ -222,15 +222,22 @@ describe("Constant Revolution (100416)", () => {
       { id: "bl1", name: "Conditioning" },
       { id: "bl2", name: "Conditioning" },
     ];
-    payToll(state, "Bob", (ids) => firstMatching(ids, ":unlockToll:hand"));
-    // "Whenever an effect … removes cards from your hand, immediately …
-    // draw up to match your hand size" — so the hand is the same size and
-    // the library is one shorter. The punishment is card quality, not
-    // hand size (that is Mirror Walk's, which prints "do not replace").
-    expect(bob.hand.length).toBe(2);
-    expect(bob.library.length).toBe(1);
-    expect(bob.pool).toBe(10);
-    expect((bob.ashHeap ?? []).length).toBe(1);
+    let offered: string[] = [];
+    const { asked } = payToll(state, "Bob", (ids) => {
+      offered = ids;
+      return firstMatching(ids, ":unlockToll:hand:2");
+    });
+    // X=3, but only two hand cards exist: no hand:3 answer is legal. The
+    // selected two cards are burnt together and the remaining unit is pool.
+    expect(asked).toBe(1);
+    expect(offered.some((id) => id.endsWith(":unlockToll:pool"))).toBe(true);
+    expect(offered.some((id) => id.includes(":unlockToll:hand:1"))).toBe(true);
+    expect(offered.some((id) => id.includes(":unlockToll:hand:2"))).toBe(true);
+    expect(offered.some((id) => id.includes(":unlockToll:hand:3"))).toBe(false);
+    expect(bob.hand).toEqual([]);
+    expect(bob.library.length).toBe(2); // no replacement draws
+    expect(bob.pool).toBe(9);
+    expect((bob.ashHeap ?? []).length).toBe(2);
   });
 
   it("NEGATIVE SPACE: with an empty hand only the pool option is offered", () => {

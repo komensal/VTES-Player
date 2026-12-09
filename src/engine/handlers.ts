@@ -97,6 +97,16 @@ export interface EngineOps {
   /** Innermost action frame, if any. */
   action(): ActionFrame | null;
   emit(ev: GameEvent): void;
+  /** Queue Tension's "after a ready minion…" drain at the settle boundary;
+   *  simultaneous records are ordered by the acting Methuselah
+   *  [LSJ 20090208-2]. docs/pool-drain-design.md §11 */
+  queueLeaveReadyDrain(args: {
+    cardId: CardInstanceId;
+    cardName: string;
+    minion: MinionId;
+    controller: SeatId;
+    amount: number;
+  }): void;
   /** Action cards call this from resolve(): lock the minion, announce the
    *  action, push the ActionFrame. The engine owns the mechanics; the
    *  handler owns the card-specific parameters. */
@@ -519,7 +529,9 @@ export interface EngineOps {
   grappleNextRound(): void;
   immuneToAggravatedThisRound(minion: MinionId): void;
   opposingDiscardsRandom(minion: MinionId, count: number): void;
-  discardOwnRandom(seat: SeatId, count: number): void;
+  /** Randomly burn cards from this seat's hand. Constant Revolution's
+   *  simultaneous discards pass replace:false [LSJ 20090618]. */
+  discardOwnRandom(seat: SeatId, count: number, replace?: boolean): void;
   longRangeCombat(minion: MinionId, opposingDiscards: number): void;
   restrictToHandStrikes(): void;
   /** "If another round of combat occurs, that round is at close range

@@ -6231,6 +6231,19 @@ export interface GameState {
   turnOrderReversed?: boolean;
   /** Anathema burns waiting for the current effect to finish. */
   pendingAnathema?: Array<{ minion: MinionId; opponent: SeatId }>;
+  /** Tension in the Ranks drains captured before their minions left ready,
+   *  paid at the settle boundary. Multiple simultaneous records are ordered
+   *  by the acting Methuselah [LSJ 20090208-2]. Plain data for save/replay.
+   *  docs/pool-drain-design.md §11 */
+  pendingLeaveReadyDrains?: Array<{
+    cardId: CardInstanceId;
+    cardName: string;
+    minion: MinionId;
+    /** Kept for the order prompt after the minion has left play. */
+    minionName: string;
+    controller: SeatId;
+    amount: number;
+  }>;
   /** Veles' Hunt failed once. */
   velesHuntsBarred?: boolean;
   /** Last Stand: who takes the turn after this one. */

@@ -5718,6 +5718,9 @@ export interface CardSpec {
       how?: "burned" | "torpor";
       /** Fame: only when the leaver is this card's own bearer. */
       bearerOnly?: boolean;
+      /** Tension: queue simultaneous drains so the acting Methuselah chooses
+       *  their order [LSJ 20090208-2]. docs/pool-drain-design.md §11 */
+      actingOrders?: boolean;
     };
     /** When this card takes itself out of play (docs/pool-drain-design.md §5). */
     selfBurn?: {

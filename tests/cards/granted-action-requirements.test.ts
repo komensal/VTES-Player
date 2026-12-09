@@ -323,7 +323,9 @@ describe("a card requiring a title requires that title's sect (pp. 39–40)", ()
     expect(handlers["Conditioning"]?.requiresSects?.()).toEqual([]);
   });
 
-  it("Powerbase: Los Angeles unlocks an Anarch after discarding Open War", () => {
+  // LSJ 20050128: the same Baron-requires-Anarch rule, with the other
+  // contemporary citation retained beside the scenario that exercises it.
+  it("LSJ 20080603: Powerbase: Los Angeles unlocks an Anarch after discarding Open War", () => {
     const state = threeSeatGame();
     const tf = state.frames[0]!;
     if (tf.kind === "turn") {

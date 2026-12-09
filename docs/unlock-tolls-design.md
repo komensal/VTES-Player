@@ -21,10 +21,13 @@ currency:
 | **Constant Revolution** | "During each other Methuselah's unlock phase, that Methuselah burns X pool **and/or cards at random from their hand**, where X is the number of counters on this card." |
 | **The Gate of Acheron** | "During your prey's unlock phase, for each counter on this card, they burn 1 pool **or remove a library card at random in their ash heap from the game**." |
 
-All three are **one toll of X units, each unit paid one of two ways, by
-the Methuselah whose unlock phase it is** — and for once that is not a
-reading. The rulebook rules Smiling Jack by name (p. 50), and settles
-every question the mechanism raises:
+All three are **one toll of X units paid by the Methuselah whose unlock
+phase it is**. Smiling Jack and The Gate of Acheron offer their two
+currencies one unit at a time. Constant Revolution is the exception:
+[LSJ 20090618] requires its chosen hand cards to be discarded together,
+without replacement, so its player chooses the hand/pool split once. The
+rulebook rules Smiling Jack by name (p. 50), and settles the per-unit
+mechanism shared by the other two cards:
 
 > **Smiling Jack, The Anarch.** "If you control Smiling Jack, The Anarch
 > during your unlock phase, you have to move 1 pool to the card **even if
@@ -33,12 +36,14 @@ every question the mechanism raises:
 > between multiple vampires and the pool**. **Failing to burn 1 blood
 > from an empty vampire will not lessen the obligation.**"
 
-Four things, all of which the design below inherits: the accumulator is
+Four things, inherited where the printed text matches: the accumulator is
 **mandatory** and is not gated on being able to afford it; the toll is
-**per unit**, not per card; the units **mix freely** across payers, which
-is why it is a repeated one-unit question rather than a split; and an
-**empty vampire is not a way out** — a vampire with no blood is not a
-legal way to pay, and the unit still has to come from somewhere.
+**per unit**, not per card; Smiling Jack's units **mix freely** across
+payers, which is why they are a repeated one-unit question rather than a
+split; and an **empty vampire is not a way out** — a vampire with no blood
+is not a legal way to pay, and the unit still has to come from somewhere.
+Constant Revolution keeps the mandatory X-unit total but not the repeated
+question: its direct ruling explicitly makes the hand cards simultaneous.
 
 **It also finds a live bug.** Smiling Jack's accumulator was written
 `if (pool >= 1)`, so a Methuselah on their last pool quietly stopped
@@ -73,12 +78,18 @@ The toll is raised from `onAnyUnlock`, which fires inside the unlock
 sweep — not inside action resolution — so `raiseChoice` pushes the frame
 immediately rather than queueing it.
 
-**One frame at a time, re-raised, not X frames pushed at once.** The
-`targetDiscard` shape: `params.left` carries the remaining count, `apply`
-pays one unit and re-raises while `left > 1`. Pushing X frames up front
-would compute every option list against a board state that the first
-answer has already changed — the payer's pool falls, a vampire runs out
-of blood, the ash heap empties.
+**One frame at a time, re-raised, not X frames pushed at once** for the
+blood and ash-heap alternatives. The `targetDiscard` shape: `params.left`
+carries the remaining count, `apply` pays one unit and re-raises while
+`left > 1`. Pushing X frames up front would compute every option list
+against a board state that the first answer has already changed — the
+payer's pool falls, a vampire runs out of blood, the ash heap empties.
+
+**Constant Revolution instead asks for one split.** Its options are
+`pool` (zero hand cards) and `hand:N` for every N from 1 through
+`min(X, hand size)`. The remaining X−N units are pool. This is still one
+mandatory choice with no way to underpay, and it makes the direct ruling's
+cap explicit: nobody can choose more hand cards than they hold.
 
 **Non-optional.** "That Methuselah burns…" is not an offer. The payer
 chooses *how*, never *whether* — the same reading Shroud of Decay takes,
@@ -108,13 +119,15 @@ zone (`ash-heap-design.md` §2), so there is nothing there that is not a
 library card. The filter is written as the card prints it and correctly
 selects everything.
 
-**Citation on record: a burnt hand card IS replaced.** p. 7 — "Whenever
-an effect changes your hand size or **adds or removes cards from your
-hand, immediately discard down to or draw up to match your hand size**."
-So Constant Revolution's unit passes `replace: true`, and the punishment
-it deals is card quality and library depth, not hand size. This is the
-opposite of Shroud of Decay's forced discard-down, which is a hand-size
-reduction and passes `false`; the two look alike and are not.
+**Citation on record: Constant Revolution's hand cards are NOT replaced.**
+[LSJ 20090618] says directly: "The cards are all discarded at once (no
+replace). One cannot discard more cards than they have in hand, the rest
+must be pool." The chosen N cards are therefore selected randomly without
+replacement in one engine operation, with `replace: false`; the other X−N
+units burn pool. This card-specific ruling settles the timing where the
+general hand-refill passage (p. 7) would otherwise suggest immediate
+replacement after each card. The old per-unit `replace: true`
+implementation and its test were wrong.
 
 ## 3. `permanent.unlockCounter`
 

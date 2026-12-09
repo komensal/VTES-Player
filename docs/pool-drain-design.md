@@ -231,3 +231,32 @@ order. `nextUnlockAbilitySeat` cannot be reached until that queue is empty,
 which enforces the cross-seat boundary. The descriptors contain only ids,
 names, keys and labels; saving and restoring a game therefore preserves the
 pending choice without storing functions or engine objects.
+
+## 11. Tension orders simultaneous departures
+
+[LSJ 20090208-2] gives the acting Methuselah the order of Tension in the
+Ranks' pool burns when several ready minions burn or enter torpor
+simultaneously. Emitting each `PoolBurned` directly from `onLeaveReady`
+made table order the answer and also charged before the departure that the
+card says "after".
+
+Tension's `leaveReadyDrain` therefore sets `actingOrders`. The compiler
+queues plain serializable `{cardId, cardName, minion, minionName,
+controller, amount}` records through `queueLeaveReadyDrain`; Fame and other
+drains keep their immediate behaviour. At the settle boundary, after the
+synchronous effect has queued every simultaneous departure:
+
+- one record resolves automatically, so an ordinary departure asks no
+  extra question;
+- multiple records raise a mandatory `leaveReadyDrainOrder` choice for the
+  acting Methuselah (the action/combat actor, else the turn seat). Each
+  answer pays the selected controller and re-offers any remainder.
+
+The departure hook still captures the controller before the minion leaves,
+but the pool event now happens after the burn/torpor event. `removed` is
+not one of Tension's printed triggers and never queues a drain. An
+incapacitated Imbued is not ready, so [LSJ 20060409-2] also queues nothing;
+`torporPending` is not treated the same way, since a vampire's eventual
+arrival in torpor is still a printed trigger. The queue lives on
+`GameState`, so save/replay preserves both the records and their chosen
+order.

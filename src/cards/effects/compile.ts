@@ -16874,16 +16874,17 @@ export function compileSpec(printed: CardSpec): CardHandler {
     };
   }
   // "For each counter on this card, that Methuselah burns 1 pool or
-  // <something else>" — one unit at a time, asked of the payer
-  // (docs/unlock-tolls-design.md §2). The rulebook rules Smiling Jack by
-  // name: the units "mix between multiple vampires and the pool", so this
-  // is a repeated one-unit question, not a split chosen up front.
+  // <something else>" — asked of the payer (docs/unlock-tolls-design.md §2).
+  // Smiling Jack mixes blood and pool one unit at a time (p. 50). Constant
+  // Revolution's random hand cards are different [LSJ 20090618]: choose one
+  // hand/pool split, discard those cards together, and do not replace them.
   if (perm?.unlockToll) {
     const toll = perm.unlockToll;
     choiceByKey["unlockToll"] = {
       options: (frame, state) => {
         const seat = getSeat(state, frame.seat);
         const left = frame.params["left"] ?? "1";
+        const leftN = Number(left);
         const of = ` (${left} left)`;
         // Pool is always payable. A Methuselah who cannot afford it is a
         // Methuselah being ousted, which is the ordinary path, not an
@@ -16892,11 +16893,23 @@ export function compileSpec(printed: CardSpec): CardHandler {
           {
             id: `choice:${spec.name}:${frame.cardId}:unlockToll:pool`,
             kind: "answerChoice" as const,
-            label: `Burn 1 pool${of}`,
-            params: { pay: "pool", left },
+            label: toll.alternative === "randomDiscard" ? `Burn ${left} pool` : `Burn 1 pool${of}`,
+            params: { pay: "pool", left, ...(toll.alternative === "randomDiscard" ? { hand: "0" } : {}) },
           },
         ];
-        if (toll.alternative === "blood") {
+        if (toll.alternative === "randomDiscard") {
+          // [LSJ 20090618]: at most the cards actually in hand; every other
+          // unit must be pool. One answer fixes the whole X-unit split.
+          for (let n = 1; n <= Math.min(leftN, seat.hand.length); n++) {
+            const pool = leftN - n;
+            out.push({
+              id: `choice:${spec.name}:${frame.cardId}:unlockToll:hand:${n}`,
+              kind: "answerChoice" as const,
+              label: `Burn ${n} random hand card${n === 1 ? "" : "s"} and ${pool} pool`,
+              params: { pay: "hand", hand: String(n), left },
+            });
+          }
+        } else if (toll.alternative === "blood") {
           for (const m of seat.minions) {
             // "…or a VAMPIRE blood", and "failing to burn 1 blood from an
             // empty vampire will not lessen the obligation" (p. 50) — so
@@ -16909,13 +16922,6 @@ export function compileSpec(printed: CardSpec): CardHandler {
               params: { pay: "blood", pick: m.id, left },
             });
           }
-        } else if (toll.alternative === "randomDiscard" && seat.hand.length > 0) {
-          out.push({
-            id: `choice:${spec.name}:${frame.cardId}:unlockToll:hand`,
-            kind: "answerChoice" as const,
-            label: `Burn a card at random from your hand${of}`,
-            params: { pay: "hand", left },
-          });
         } else if (
           toll.alternative === "removeAshHeapCard" &&
           // "a LIBRARY card at random in their ash heap" (The Gate of
@@ -16933,21 +16939,24 @@ export function compileSpec(printed: CardSpec): CardHandler {
       },
       apply: (frame, choice, ops) => {
         const seat = getSeat(ops.state, frame.seat);
+        if (toll.alternative === "randomDiscard") {
+          const units = Number(choice.params["left"] ?? "1");
+          const requested = Number(choice.params["hand"] ?? "0");
+          // Re-derive the cap at resolution: a stale or hand-edited option
+          // can never discard more cards than are actually there.
+          const hand = Math.max(0, Math.min(units, requested, seat.hand.length));
+          const pool = units - hand;
+          if (pool > 0) ops.emit({ type: "PoolBurned", seat: frame.seat, amount: pool });
+          // One synchronous random-without-replacement operation, no draws
+          // between cards and no replacement afterwards [LSJ 20090618].
+          if (hand > 0) ops.discardOwnRandom(frame.seat, hand, false);
+          return;
+        }
         switch (choice.params["pay"]) {
           case "blood": {
             const pick = choice.params["pick"];
             if (pick && findMinion(ops.state, pick)) {
               ops.emit({ type: "BloodBurned", minion: pick, amount: 1 });
-            }
-            break;
-          }
-          case "hand": {
-            if (seat.hand.length > 0) {
-              const card = seat.hand[ops.randomIndex(seat.hand.length)]!;
-              // Replaced: "whenever an effect … removes cards from your
-              // hand, immediately … draw up to match your hand size"
-              // (p. 7). Unlike a discard-DOWN, which is a hand-size cut.
-              ops.discardFromHand(frame.seat, card.id, true);
             }
             break;
           }
@@ -18091,13 +18100,29 @@ export function compileSpec(printed: CardSpec): CardHandler {
   if (perm?.leaveReadyDrain) {
     const d = perm.leaveReadyDrain;
     handler.onLeaveReady = (entry, owner, info, ops) => {
+      // "burned or sent to torpor" does not include removal from the game.
+      if (info.how === "removed") return;
+      // An incapacitated imbued is not ready and pays no Tension
+      // [LSJ 20060409-2]. Vampires never carry this flag; torporPending is
+      // deliberately not checked because their arrival still triggers it.
+      if (findMinion(ops.state, info.minion)?.incapacitated) return;
       if (d.how !== undefined && info.how !== d.how) return;
       if (d.bearerOnly && info.minion !== owner.minion) return;
       if (getSeat(ops.state, info.controller).ousted) return;
       // The leaver's controller is read from `info`, which the engine
       // captures BEFORE the minion leaves — the reason this hook fires
       // ahead of the event (design §4).
-      ops.emit({ type: "PoolBurned", seat: info.controller, amount: d.amount });
+      if (d.actingOrders) {
+        ops.queueLeaveReadyDrain({
+          cardId: entry.card.id,
+          cardName: spec.name,
+          minion: info.minion,
+          controller: info.controller,
+          amount: d.amount,
+        });
+      } else {
+        ops.emit({ type: "PoolBurned", seat: info.controller, amount: d.amount });
+      }
     };
   }
   if (perm?.selfBurn?.onPreyOusted) {

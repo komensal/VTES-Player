@@ -204,6 +204,10 @@ const TROPHY_MOVE = "trophyMove";
  *  from — and the answer ends by playing the card.
  *  docs/bearer-rush-grants-design.md §5 */
 const PRE_PLAY_PICK = "prePlayPick";
+/** Tension in the Ranks: the acting Methuselah orders simultaneous pool
+ *  burns [LSJ 20090208-2]. Engine-owned because the ordered records are a
+ *  game-level queue, not a choice handled by whichever copy left play. */
+const LEAVE_READY_DRAIN_ORDER = "leaveReadyDrainOrder";
 
 /**
  * "An action to enter combat": the test that starts a successful rush's
@@ -2273,6 +2277,10 @@ export class VtesEngine implements EngineOps {
       // p. 31–32) — checked before any frame transition so a combat with a
       // burned combatant ends before its next step.
       if (this.burnDepleted()) continue;
+      // After the whole departure sweep, never between two simultaneous
+      // burnDepleted() iterations: Tension's actor orders the collected
+      // pool burns [LSJ 20090208-2].
+      if (this.settleLeaveReadyDrains()) continue;
 
       let stateChecked = false;
       for (const { entry, owner } of this.allEntries()) {
@@ -3415,6 +3423,43 @@ export class VtesEngine implements EngineOps {
     }
     this.emit({ type: "TitleYielded", minion: m.id, title: m.titleContest.title });
     return;
+  }
+
+  /** Capture Tension's payer and minion before the departure removes them.
+   *  Payment waits for settle so one simultaneous effect can queue every
+   *  departure before the acting Methuselah chooses an order. */
+  queueLeaveReadyDrain(args: {
+    cardId: CardInstanceId;
+    cardName: string;
+    minion: MinionId;
+    controller: SeatId;
+    amount: number;
+  }): void {
+    const minionName = findMinion(this.state, args.minion)?.name ?? args.minion;
+    (this.state.pendingLeaveReadyDrains ??= []).push({ ...args, minionName });
+  }
+
+  private settleLeaveReadyDrains(): boolean {
+    const pending = this.state.pendingLeaveReadyDrains ?? [];
+    if (pending.length === 0) return false;
+    // The existing frame reads the live queue; do not stack a duplicate.
+    const top = this.top();
+    if (top?.kind === "choice" && top.key === LEAVE_READY_DRAIN_ORDER) return false;
+    if (pending.length === 1) {
+      const next = pending.shift()!;
+      delete this.state.pendingLeaveReadyDrains;
+      this.emit({ type: "PoolBurned", seat: next.controller, amount: next.amount });
+      return true;
+    }
+    const first = pending[0]!;
+    const seat = this.action()?.actingSeat ?? this.combatFrame()?.actingSeat ?? this.turnSeat();
+    this.raiseChoice({
+      seat,
+      cardName: first.cardName,
+      cardId: first.cardId,
+      key: LEAVE_READY_DRAIN_ORDER,
+    });
+    return true;
   }
 
   /** Combatants under an Anathema who still have blood as `ev` arrives
@@ -10075,9 +10120,11 @@ export class VtesEngine implements EngineOps {
     return gone;
   }
 
-  /** "Burn X blood and randomly discard X cards" — the discard half. */
-  discardOwnRandom(seat: SeatId, count: number): void {
-    this.discardRandomCards(seat, count, true);
+  /** "Burn X blood and randomly discard X cards" — the discard half.
+   *  Constant Revolution passes false: its hand cards are simultaneous and
+   *  are not replaced [LSJ 20090618]. */
+  discardOwnRandom(seat: SeatId, count: number, replace = true): void {
+    this.discardRandomCards(seat, count, replace);
   }
 
   longRangeCombat(minion: MinionId, opposingDiscards: number): void {
@@ -21015,6 +21062,14 @@ export class VtesEngine implements EngineOps {
         params: { minion: id },
       }));
     }
+    if (frame.key === LEAVE_READY_DRAIN_ORDER) {
+      return (this.state.pendingLeaveReadyDrains ?? []).map((drain) => ({
+        id: `choice:${frame.cardName}:${frame.cardId}:${LEAVE_READY_DRAIN_ORDER}:${drain.cardId}:${drain.minion}`,
+        kind: "answerChoice" as const,
+        label: `${frame.cardName}: ${drain.minionName} — ${drain.controller} burns ${drain.amount} pool`,
+        params: { drainCard: drain.cardId, minion: drain.minion },
+      }));
+    }
     if (frame.key === HAND_SIZE_DOWN) {
       return getSeat(this.state, frame.seat).hand.map((c) => ({
         id: `choice:${frame.cardName}:${frame.cardId}:${HAND_SIZE_DOWN}:${c.id}`,
@@ -21239,6 +21294,18 @@ export class VtesEngine implements EngineOps {
       // Another pick owed? Ask it. Otherwise the play goes ahead with every
       // detail fixed, and the as-played window opens on it as usual.
       if (!this.raisePrePlayPick(next)) this.playCard(next);
+      return;
+    }
+    if (frame.key === LEAVE_READY_DRAIN_ORDER) {
+      const pending = this.state.pendingLeaveReadyDrains ?? [];
+      const index = pending.findIndex(
+        (drain) => drain.cardId === option.params["drainCard"] && drain.minion === option.params["minion"],
+      );
+      if (index >= 0) {
+        const [next] = pending.splice(index, 1);
+        if (next) this.emit({ type: "PoolBurned", seat: next.controller, amount: next.amount });
+      }
+      if (pending.length === 0) delete this.state.pendingLeaveReadyDrains;
       return;
     }
     if (frame.key === HAND_SIZE_DOWN) {

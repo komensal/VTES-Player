@@ -6748,8 +6748,8 @@ export const cardSpecs: CardSpec[] = [
       statics: {},
       tags: ["Constant Revolution"],
       unlockCounter: { amount: 1 },
-      // "and/or": the mix is chosen a unit at a time, which is exactly
-      // what p. 50's Smiling Jack ruling describes for the sibling card.
+      // "and/or": one split; the chosen cards burn together with no
+      // replacement and any units beyond hand size must be pool [LSJ 20090618].
       unlockToll: { whose: "others", alternative: "randomDiscard" },
       vulnerableTo: { who: { kind: "vampire" }, cost: { pool: 1 } },
     },
@@ -17804,7 +17804,7 @@ export const cardSpecs: CardSpec[] = [
       where: "seat",
       statics: {},
       tags: ["Tension in the Ranks"],
-      leaveReadyDrain: { amount: 1 },
+      leaveReadyDrain: { amount: 1, actingOrders: true },
       masterPhaseBurn: { usesMasterAction: true, discardMasters: 2 },
     },
     usable: [],
@@ -48756,6 +48756,8 @@ const openWar: CardHandler = {
   abilityAnySeat: true,
   abilityOptions(entry, _owner, ctx) {
     if (ctx.window !== "turn.master" || ctx.seat !== ctx.turnSeat) return [];
+    const tf = ctx.state.frames.find((f) => f.kind === "turn");
+    if (tf?.kind !== "turn" || tf.masterActionsLeft <= 0) return [];
     if (getSeat(ctx.state, ctx.seat).pool < 1) return [];
     return [
       {
@@ -48770,6 +48772,8 @@ const openWar: CardHandler = {
   useAbility(entry, owner, choice, ops) {
     const seat = choice.params["seat"];
     if (!seat) return;
+    // "use a master phase action" — not a free once-per-phase ability.
+    ops.spendMasterAction();
     ops.emit({ type: "PoolBurned", seat, amount: 1 });
     ops.addCounters(entry.card.id, 1);
     // "If this card has 4 counters, burn it and gain 4 pool" — the

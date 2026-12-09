@@ -97,6 +97,7 @@ describe("Absimiliard's Army (100011)", () => {
     });
     const before = state.seats[0]!.pool;
     engine.burnMinion("library-ghoul");
+    engine.decision(); // Tension pays after the burn, at the settle boundary
     expect(state.seats[0]!.pool).toBe(before - 1);
     expect(state.eventLog.some((event) => event.type === "MinionBurned" && event.minion === "library-ghoul")).toBe(true);
     expect(state.eventLog.some((event) => event.type === "MinionRemovedFromGame" && event.minion === "library-ghoul")).toBe(true);

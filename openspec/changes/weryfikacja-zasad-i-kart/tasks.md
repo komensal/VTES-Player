@@ -451,7 +451,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.413 100413 Consecration Rites (Action)
 - [ ] 3.414 100414 Conservative Agitation (Political Action)
 - [x] 3.415 100415 Consignment to Duat (Action)
-- [ ] 3.416 100416 Constant Revolution (Action)
+- [x] 3.416 100416 Constant Revolution (Action)
 - [ ] 3.417 100417 Consume the Dead (Action/Reaction)
 - [ ] 3.418 100418 Contagion (Action)
 - [ ] 3.419 100419 Contingency Planning (Master)
@@ -1359,7 +1359,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1321 101321 On the Qui Vive (Reaction)
 - [ ] 3.1322 101322 Open Dossier (Reaction)
 - [ ] 3.1323 101323 Open Grate (Combat)
-- [ ] 3.1324 101324 Open War (Action)
+- [x] 3.1324 101324 Open War (Action)
 - [x] 3.1325 101325 Ophidian Gaze (Reaction)
 - [ ] 3.1326 101326 Opium Den (Master)
 - [ ] 3.1327 101327 Oppugnant Night (Action)
@@ -1990,7 +1990,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1952 101955 Temptation of Greater Power (Master)
 - [x] 3.1953 101956 Tend the Flock (Master)
 - [x] 3.1954 101957 Tenebrous Form (Action Modifier)
-- [ ] 3.1955 101958 Tension in the Ranks (Master)
+- [x] 3.1955 101958 Tension in the Ranks (Master)
 - [ ] 3.1956 101959 Terra Incognita (Reaction)
 - [ ] 3.1957 101960 Terror Frenzy (Combat)
 - [x] 3.1958 101961 Terrorists (Ally)
@@ -4544,7 +4544,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7339.100414|Conservative Agitation — verify ruling against engine: "Cannot allocate all X points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
 - [x] 7340.100415|Consignment to Duat — verify ruling against engine: "'[ser] Can target a vampire with no blood. [RTR 20010711]'" ([ser], [RTR 20010711])
 - [x] 7341.100415|Consignment to Duat — verify ruling against engine: ""[ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([ser])
-- [ ] 7342.100416|Constant Revolution — verify ruling against engine: "The cards are all discarded at once (no replace). One cannot discard more cards than they have in hand, the rest must"
+- [x] 7342.100416|Constant Revolution — verify ruling against engine: "The cards are all discarded at once (no replace). One cannot discard more cards than they have in hand, the rest must"
 - [ ] 7343.100417|Consume the Dead — verify ruling against engine: "The burn option can only be used if you do not control a ready Nagaraja (no matter the presence or absence of a valid"
 - [ ] 7344.100418|Contagion — verify ruling against engine: "'[DAI] Stealing the minion is part of the strike resolution, it does not happen if the strike is not selected and it can" ([DAI])
 - [ ] 7345.100423|Coordinate Attacks — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
@@ -5673,8 +5673,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8468.101954|Temptation — verify ruling against engine: "There is no stack in VTES; no effect can be used in response to the decision to burn the counters (e.g. {201274|Shalmath}"
 - [ ] 8469.101954|Temptation — verify ruling against engine: "If Temptation has 0 counters, you may still burn all counters to unlock and take control of a vampire with 0 blood. [LSJ"
 - [ ] 8470.101956|Tend the Flock — verify ruling against engine: "The blood comes from the blood bank. [ANK 20190311]" ([ANK 20190311])
-- [ ] 8471.101958|Tension in the Ranks — verify ruling against engine: "Pool is not paid when an imbued is incapacitated. [LSJ 20060409-2]" ([LSJ 20060409-2])
-- [ ] 8472.101958|Tension in the Ranks — verify ruling against engine: "When several minions burn or enter Torpor simultaneously, the acting Methuselah sets the order in wich the pool is burned."
+- [x] 8471.101958|Tension in the Ranks — verify ruling against engine: "Pool is not paid when an imbued is incapacitated. [LSJ 20060409-2]" ([LSJ 20060409-2])
+- [x] 8472.101958|Tension in the Ranks — verify ruling against engine: "When several minions burn or enter Torpor simultaneously, the acting Methuselah sets the order in wich the pool is burned."
 - [ ] 8473.101960|Terror Frenzy — verify ruling against engine: "'[ANI] Also affects the cost of combat cards played at then of a round or combat (eg. {100549|Disarm}, {101950|Telepathic" ([ANI])
 - [ ] 8474.101964|Thanks for the Donation — verify ruling against engine: "If your prey cannot afford to contest, she pays what she has, she is ousted, and you still yield. [RTR 20010711]" ([RTR 20010711])
 - [ ] 8475.101966|Theft of Vitae — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])

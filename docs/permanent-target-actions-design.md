@@ -68,7 +68,11 @@ makes it the interesting one:
    their pool to this card. If this card has 4 counters, burn it and gain
    4 pool."** `abilityAnySeat` (built for Week of Nightmares) makes the
    ability visible to every seat, gated on it being that seat's own master
-   phase.
+   phase. It is not one of the free master-phase abilities: enumeration
+   also requires `masterActionsLeft > 0`, and resolution calls
+   `spendMasterAction()`. Verification caught both missing halves; a test
+   has another Methuselah fund the fourth counter, proves that funder pays
+   while the controller gains, and proves no second funding action remains.
 
 ### The payout — an owner ruling
 
