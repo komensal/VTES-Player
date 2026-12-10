@@ -1764,6 +1764,23 @@ export interface CardHandler {
     handBonus: number;
     ranged: boolean;
     aggravated: boolean;
+    /** No damage packet exists to receive a +N effect [RTR 19960221]. */
+    nonDamaging?: boolean;
+    burnAfterUse?: boolean;
+    aggravatedVsClans?: string[];
+    noUnlockOnDamage?: boolean;
+    flash?: boolean;
+    doubleMend?: boolean;
+    torporVictim?: boolean;
+    drain?: boolean;
+    pressOnUndodged?: boolean;
+    unpreventable?: boolean;
+    moveToVictim?: boolean;
+    combatEnds?: boolean;
+    handStrike?: boolean;
+    perCounterDamage?: boolean;
+    selfDamageAtCloseRange?: { amount: number; aggravated?: boolean };
+    selfDamageOnStrike?: { amount: number; aggravated?: boolean; oncePerCombat?: boolean };
   };
   /** "Each strike the bearer makes at close range must be with this
    *  weapon if possible." */

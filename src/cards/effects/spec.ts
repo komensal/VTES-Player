@@ -4120,9 +4120,10 @@ export type UsabilityRule =
   | "onlyFirstRound"
   /** "Only usable at the end of a round during which this vampire
    *  successfully INFLICTED MORE DAMAGE than the opposing vampire"
-   *  (Disarm). Read off `CombatFrame.damageTakenThisRound`, which is
-   *  incremented after prevention — so it already means "successfully
-   *  inflicted". docs/combat-attachments-design.md §4 */
+   *  (Disarm). Read off `CombatFrame.damageTakenThisRound`, incremented
+   *  after prevention, minus its environmental subset — environmental
+   *  damage is not inflicted by a combatant [LSJ 20010812].
+   *  docs/combat-attachments-design.md §§4, 10 */
   | "onlyIfInflictedMoreThisRound"
   /** "Not usable by a vampire being burned or going to torpor" (Disarm).
    *  End of Round runs even when a combatant has just left the ready
@@ -6697,6 +6698,9 @@ export interface CardSpec {
     handBonus?: number;
     ranged: boolean;
     aggravated: boolean;
+    /** The printed strike has no damage packet at all (Rowan Ring), so a
+     *  +N strike card cannot manufacture one [RTR 19960221]. */
+    nonDamaging?: boolean;
     maneuverPerCombat?: boolean;
     /** "This strike is both a hand strike and a melee weapon strike"
      *  (Bundi). */

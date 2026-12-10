@@ -5845,8 +5845,12 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             if (mode.usable?.includes("onlyAtCloseRange") && cf.range !== "close") continue;
             if (mode.usable?.includes("byStillReadyCombatant") && !isReady(m)) continue;
             if (mode.usable?.includes("onlyIfInflictedMoreThisRound")) {
-              const mine = cf.damageTakenThisRound[side];
-              const theirs = cf.damageTakenThisRound[side === "acting" ? "opposing" : "acting"];
+              const other = side === "acting" ? "opposing" : "acting";
+              // Carrion Crows is environmental: it is not damage inflicted
+              // by either combatant [LSJ 20010812]. Subtract that subset
+              // from BOTH outputs before comparing them.
+              const mine = cf.damageTakenThisRound[side] - (cf.environmentalDamageTakenThisRound?.[side] ?? 0);
+              const theirs = cf.damageTakenThisRound[other] - (cf.environmentalDamageTakenThisRound?.[other] ?? 0);
               if (theirs <= mine) continue;
             }
             // "Only usable at the end of a round of combat in which THIS
@@ -5854,8 +5858,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // minion" (Street Cred) — the same comparison read the other
             // way round: "inflicted" is the other side's `damageTaken`.
             if (mode.usable?.includes("onlyAfterInflictedMore")) {
-              const inflicted = cf.damageTakenThisRound[side === "acting" ? "opposing" : "acting"];
-              const suffered = cf.damageTakenThisRound[side];
+              const other = side === "acting" ? "opposing" : "acting";
+              const inflicted = cf.damageTakenThisRound[other] - (cf.environmentalDamageTakenThisRound?.[other] ?? 0);
+              const suffered = cf.damageTakenThisRound[side] - (cf.environmentalDamageTakenThisRound?.[side] ?? 0);
               if (inflicted <= suffered) continue;
             }
             // "Only usable if COMBAT WOULD END" — a finished fact by the
@@ -13482,6 +13487,26 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
       handBonus: w.handBonus ?? 0,
       ranged: w.ranged,
       aggravated: w.aggravated,
+      ...(w.nonDamaging ? { nonDamaging: true } : {}),
+      ...(w.burnAfterUse ? { burnAfterUse: true } : {}),
+      ...(w.aggravatedVsClans ? { aggravatedVsClans: [...w.aggravatedVsClans] } : {}),
+      ...(w.noUnlockOnDamage ? { noUnlockOnDamage: true } : {}),
+      ...(w.flash ? { flash: true } : {}),
+      ...(w.doubleMend ? { doubleMend: true } : {}),
+      ...(w.torporStrike ? { torporVictim: true } : {}),
+      ...(w.drainStrike ? { drain: true } : {}),
+      ...(w.pressOnUndodged ? { pressOnUndodged: true } : {}),
+      ...(w.unpreventable ? { unpreventable: true } : {}),
+      ...(w.moveToVictim ? { moveToVictim: true } : {}),
+      ...(w.combatEndsStrike ? { combatEnds: true } : {}),
+      ...(w.countsAsHandStrike ? { handStrike: true } : {}),
+      ...(w.soulCounters ? { perCounterDamage: true } : {}),
+      ...(w.selfDamageAtCloseRange
+        ? { selfDamageAtCloseRange: { ...w.selfDamageAtCloseRange } }
+        : {}),
+      ...(w.selfDamageOnStrike
+        ? { selfDamageOnStrike: { ...w.selfDamageOnStrike } }
+        : {}),
     };
     const priorOptions = handler.abilityOptions?.bind(handler);
     const priorUse = handler.useAbility?.bind(handler);

@@ -114,3 +114,20 @@ The fix is a **real** card: Meat Cleaver, `damage: null, handBonus: 1`. A
 fixture that invents a card invents its rules too — the same lesson as the
 duplicate instance id in wave 71, one level up: **what the fixture puts on the
 table has to be a thing the registry knows.**
+
+## §6 — A non-damaging weapon stays non-damaging (wave 233)
+
+RTR 19960221 is explicit: a strike that does not say it deals damage cannot be
+made damaging by a +N effect; its example is Lucky Blow with Rowan Ring. A
+fixed `damage: 0` is therefore not enough information for the shared
+"hand strike or use a melee weapon strike at +N" adapter. `spec.weapon` now
+marks the three non-damaging weapon strikes (`Rowan Ring`, `Flash Grenade` and
+`Elixir of Distillation`) with `nonDamaging: true`; `weaponStrike` carries that
+fact, and the adapter does not add the card's bonus to those strikes.
+
+The same adapter used to copy only damage/range/aggravation. "Use a melee
+weapon strike" means the weapon's whole strike, so `weaponStrike` now also
+carries its printed riders and the adapter copies them onto the chosen strike.
+The Decapitate + Rowan Ring scenario asserts both halves of the ruling: no
+damage packet is manufactured, while the Ring still sends its target to
+torpor and moves with them.

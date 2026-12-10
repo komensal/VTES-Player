@@ -5405,6 +5405,10 @@ export interface CombatFrame {
    *  input `autoPreventAfterFirst` reads ("successfully inflicted", not
    *  merely queued). Reset at the round boundary. */
   damageTakenThisRound: { acting: number; opposing: number };
+  /** The environmental subset of `damageTakenThisRound` (`source: null`).
+   *  Cards asking what a combatant itself inflicted subtract this on both
+   *  sides; optional for combat frames saved before wave 233. */
+  environmentalDamageTakenThisRound?: { acting: number; opposing: number };
   /** "This combat, frenzy cards cannot be used on this vampire"
    *  (Tranquility Shield) — a gate on OPTIONS: a frenzy mode is not
    *  offered when the combatant it would be used on is immune.

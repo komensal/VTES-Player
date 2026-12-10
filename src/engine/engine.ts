@@ -5091,6 +5091,7 @@ export class VtesEngine implements EngineOps {
             // Flesh of Marble asks "in a given round", so the tally of
             // what has landed starts over.
             cf.damageTakenThisRound = { acting: 0, opposing: 0 };
+            cf.environmentalDamageTakenThisRound = { acting: 0, opposing: 0 };
             delete cf.foeDamageRound;
             delete cf.retainerAim;
             this.claimKrakens(cf);
@@ -7942,6 +7943,7 @@ export class VtesEngine implements EngineOps {
       roundDamage: [],
       autoPreventAfterFirst: { acting: null, opposing: null },
       damageTakenThisRound: { acting: 0, opposing: 0 },
+      environmentalDamageTakenThisRound: { acting: 0, opposing: 0 },
       frenzyImmune: { acting: false, opposing: false },
       frenzyRestrict: { acting: false, opposing: false },
       nonFrenzyRestrict: {
@@ -9723,7 +9725,8 @@ export class VtesEngine implements EngineOps {
         const cardBonus = strike.handBonus ?? 0;
         // A FIXED-damage weapon (a gun) ignores `handBonus` at resolution, so
         // the card's bonus has to fold into the number; a strength-based one
-        // (every melee weapon in the pool) takes it as a bonus.
+        // takes it as a bonus. A NON-DAMAGING strike has no packet to boost
+        // at all [RTR 19960221] — Decapitate + Rowan Ring still deals none.
         const fixed = ws?.damage ?? null;
         cf.strikes[side] = {
           source: "weapon",
@@ -9731,13 +9734,43 @@ export class VtesEngine implements EngineOps {
           strikeTaxCharged: true,
           weaponCard: strike.useWeapon,
           handBonus: fixed === null ? (ws?.handBonus ?? 0) + cardBonus : 0,
-          damage: fixed === null ? null : fixed + cardBonus,
+          damage: fixed === null ? null : ws?.nonDamaging ? fixed : fixed + cardBonus,
           ranged: ws?.ranged ?? false,
-          combatEnds: false,
+          combatEnds: ws?.combatEnds ?? false,
           unlockSelf: false,
           dodge: false,
           aggravated: (ws?.aggravated ?? false) || (strike.aggravated ?? false),
           stealBlood: 0,
+          ...(ws?.handStrike ? { handStrike: true } : {}),
+          ...(ws?.perCounterDamage ? { perCounterDamage: true } : {}),
+          ...(ws?.burnAfterUse ? { burnWeaponAfterStrike: true } : {}),
+          ...(ws?.aggravatedVsClans ? { aggravatedVsClans: [...ws.aggravatedVsClans] } : {}),
+          ...(ws?.noUnlockOnDamage ? { noUnlockOnDamage: true } : {}),
+          ...(ws?.flash ? { flash: true } : {}),
+          ...(ws?.doubleMend ? { doubleMend: true } : {}),
+          ...(ws?.torporVictim ? { torporVictim: true } : {}),
+          ...(ws?.drain ? { drain: true } : {}),
+          ...(ws?.pressOnUndodged ? { pressOnUndodged: true } : {}),
+          ...(ws?.unpreventable || strike.unpreventable ? { unpreventable: true } : {}),
+          ...(ws?.moveToVictim ? { moveToVictim: true } : {}),
+          ...(ws?.selfDamageAtCloseRange
+            ? {
+                bearerSelfDamage: {
+                  amount: ws.selfDamageAtCloseRange.amount,
+                  aggravated: ws.selfDamageAtCloseRange.aggravated ?? false,
+                },
+              }
+            : {}),
+          ...(ws?.selfDamageOnStrike
+            ? {
+                bearerSelfDamage: {
+                  amount: ws.selfDamageOnStrike.amount,
+                  aggravated: ws.selfDamageOnStrike.aggravated ?? false,
+                  anyRange: true,
+                  ...(ws.selfDamageOnStrike.oncePerCombat ? { oncePerCombat: true } : {}),
+                },
+              }
+            : {}),
           ...(strike.asRangedCopy ? { asRangedCopy: true } : {}),
           ...(strike.undodgeable ? { undodgeable: true } : {}),
           ...(strike.firstStrike ? { firstStrike: true } : {}),
@@ -9746,6 +9779,7 @@ export class VtesEngine implements EngineOps {
             ? { attachToVictim: { ...strike.attachToVictim, cardId: play.card.id, name: play.card.name, controller: play.seat } }
             : {}),
         };
+        cf.gunUses[strike.useWeapon] = (cf.gunUses[strike.useWeapon] ?? 0) + 1;
         this.emit({
           type: "StrikeChosen",
           minion: play.minion,
@@ -19540,8 +19574,15 @@ export class VtesEngine implements EngineOps {
   private resolveCombatDamage(cf: CombatFrame, pd: PendingDamage): void {
     const side = pd.minion === cf.acting ? "acting" : pd.minion === cf.opposing ? "opposing" : null;
     // Only a point that actually lands counts as "successfully inflicted";
-    // a fully prevented item never reaches here.
-    if (side && pd.amount > 0) cf.damageTakenThisRound[side] += pd.amount;
+    // a fully prevented item never reaches here. Keep the environmental
+    // subset separate: Carrion Crows lands, but no combatant inflicted it
+    // [LSJ 20010812].
+    if (side && pd.amount > 0) {
+      cf.damageTakenThisRound[side] += pd.amount;
+      if (pd.source === null) {
+        (cf.environmentalDamageTakenThisRound ??= { acting: 0, opposing: 0 })[side] += pd.amount;
+      }
+    }
     const before = findMinion(this.state, pd.minion);
     const wasInPlay = !!before;
     // "Blood LOST to damage" is not "damage taken": a vampire who cannot

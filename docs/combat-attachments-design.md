@@ -165,3 +165,19 @@ it, and so does Guardian Angel.
    not the Show of Force one.
 4. **A bearer buy-off has no timing restriction** (§5) — the card prints
    none.
+
+## 10. Environmental damage is not inflicted by a combatant (wave 233)
+
+LSJ 20010812 settles the exact Carrion Crows + Disarm case: with one hand
+damage on each side, the Crows' extra point does not let the Crows' player use
+Disarm, because environmental damage is not inflicted by the vampire.
+
+`damageTakenThisRound` remains the total applied to a combatant, which Flesh
+of Marble needs. A second, optional `environmentalDamageTakenThisRound` tally
+records the subset whose pending packet has `source: null`. The two usability
+rules that ask what a combatant *inflicted* (`onlyIfInflictedMoreThisRound`
+and `onlyAfterInflictedMore`) subtract that subset on BOTH sides before
+comparing. The tally is updated in the single `resolveCombatDamage` chokepoint
+and reset beside the total at a round boundary. Being optional keeps older
+serialized combat frames valid; an absent tally means no recorded environmental
+subset, matching the old fixtures that set the total directly.

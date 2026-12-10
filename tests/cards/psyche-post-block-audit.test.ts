@@ -25,14 +25,15 @@ function advance(e:VtesEngine, pred:()=>boolean, max=200) {
  expect(pred()).toBe(true);
 }
 describe('Psyche! and post-block reactions',()=>{
- it('follows a combat-ending strike and keeps the action alive until the second combat and Cats Guidance',()=>{
-  const {state,engine}=setup();
-  advance(engine,()=>engine.decision()?.options.some(o=>o.id.startsWith('play:Majesty:basic'))===true);
-  engine.choose(engine.decision()!.options.find(o=>o.id.startsWith('play:Majesty:basic'))!.id);
+ it('LSJ 19980109 / RTR 20020501: Majesty unlock survives Psyche and Cats Guidance waits for both combats',()=>{
+  const {state,engine,actor}=setup();
+  advance(engine,()=>engine.decision()?.options.some(o=>o.id.startsWith('play:Majesty:superior'))===true);
+  engine.choose(engine.decision()!.options.find(o=>o.id.startsWith('play:Majesty:superior'))!.id);
   advance(engine,()=>engine.decision()?.options.some(o=>o.id.startsWith('play:Psyche!:superior'))===true);
   engine.choose(engine.decision()!.options.find(o=>o.id.startsWith('play:Psyche!:superior'))!.id);
   advance(engine,()=>state.eventLog.filter(e=>e.type==='CombatBegan').length===2);
   expect(state.eventLog.filter(e=>e.type==='CombatEnded')).toHaveLength(1);
+  expect(actor.locked).toBe(false);
   expect(state.eventLog.some(e=>e.type==='ActionResolved')).toBe(false);
   expect(engine.decision()!.options.some(o=>o.id.startsWith("play:Cats' Guidance:basic"))).toBe(false);
   const resumed=new VtesEngine(JSON.parse(JSON.stringify(state)) as GameState,testRegistry);
@@ -42,7 +43,7 @@ describe('Psyche! and post-block reactions',()=>{
   expect(cats).toBeDefined(); resumed.choose(cats!.id);
   advance(resumed,()=>!resumed.state.seats[1]!.minions.find(m=>m.id==='M')!.locked);
  });
- it('loses Catatonic Fear’s post-combat damage when Psyche schedules a new combat',()=>{
+ it('LSJ 19980109 / RTR 20020501: loses Catatonic Fear’s post-combat damage when Psyche schedules a new combat',()=>{
   const {state,engine,blocker}=setup();
   state.seats[0]!.hand=state.seats[0]!.hand.filter(c=>c.name!=='Majesty');
   state.seats[0]!.hand.push({id:'fear',name:'Catatonic Fear'});
@@ -53,7 +54,7 @@ describe('Psyche! and post-block reactions',()=>{
   advance(engine,()=>state.eventLog.filter(e=>e.type==='CombatBegan').length===2);
   expect(blocker.blood).toBe(5);
  });
- it('loses Form of Mist continuation, and cannot queue a second combat or continue the first',()=>{
+ it('RTR 20020501: cannot queue a second combat; Form of Mist continuation and continuing the first are lost',()=>{
   const {state,engine,actor}=setup();
   actor.disciplines.pro='superior'; actor.disciplines.cel='superior'; actor.disciplines.aus='superior';
   state.seats[0]!.hand=state.seats[0]!.hand.filter(c=>c.name!=='Majesty');
@@ -206,7 +207,7 @@ describe('Psyche! and post-block reactions',()=>{
   expect(resumed.state.seats[1]!.pool).toBe(9);
  });
 
- it('allows Form of Mist to continue the action from the final Psyche combat',()=>{
+ it('LSJ 20021213: allows Form of Mist to continue the action from the final Psyche combat',()=>{
   const {state,engine,actor}=setup();
   actor.disciplines.pro='superior';
   state.seats[0]!.hand.push({id:'mist',name:'Form of Mist'});
