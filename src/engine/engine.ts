@@ -8225,6 +8225,13 @@ export class VtesEngine implements EngineOps {
     // "…this vampire CANNOT STRIKE this round" (Bloodform [VIC]) — the
     // minion still takes part in the round; it simply declares nothing.
     if (cf.cannotStrikeRound?.[side]) return false;
+    // A weapon maneuver already committed that weapon's strike. When
+    // Immortal Grapple bars every non-hand strike, that minion gets NO
+    // strike [TOM 19951217], rather than an empty menu. A commitment to a
+    // weapon that has since left play is no commitment (the ordinary hand
+    // strike remains available).
+    const committed = cf.committedStrike[side];
+    if (cf.handStrikesOnly && committed !== null && this.findEntry(committed) !== null) return false;
     // "Infernal minions cannot … strike against this minion" (True Faith).
     const me = findMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
     const foe = findMinion(this.state, side === "acting" ? cf.opposing : cf.acting);

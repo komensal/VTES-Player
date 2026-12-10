@@ -511,7 +511,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.473 100473 Crusade: Washington, D.C. (Political Action)
 - [x] 3.474 100474 The Crusader Sword (Equipment)
 - [ ] 3.475 100475 Cry Wolf (Ally)
-- [ ] 3.476 100476 Crypt's Sons (Retainer)
+- [x] 3.476 100476 Crypt's Sons (Retainer)
 - [x] 3.477 100477 Cryptic Mission (Action)
 - [ ] 3.478 100478 Cryptic Rider (Action Modifier)
 - [ ] 3.479 100479 Cull the Herd (Action)
@@ -598,7 +598,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.560 100560 Distraction (Action)
 - [ ] 3.561 100561 Dive Bomb (Action)
 - [ ] 3.562 100562 Dive into Madness (Action)
-- [ ] 3.563 100563 Diversion (Combat)
+- [x] 3.563 100563 Diversion (Combat)
 - [ ] 3.564 100564 Diversity (Political Action)
 - [x] 3.565 100565 Divine Image (Action Modifier)
 - [ ] 3.566 100566 Divine Sign (Action)
@@ -632,7 +632,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.594 100594 Dummy Corporation (Master)
 - [ ] 3.595 100595 Dusk Work (Action Modifier)
 - [x] 3.596 100596 Dust to Dust (Combat)
-- [ ] 3.597 100597 Dust Up (Combat)
+- [x] 3.597 100597 Dust Up (Combat)
 - [ ] 3.598 100598 Eagle's Sight (Reaction)
 - [x] 3.599 100599 Ears of the Hare (Reaction)
 - [ ] 3.600 100600 Earth Control (Action Modifier)
@@ -994,7 +994,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.956 100956 Ilomba (Retainer)
 - [ ] 3.957 100957 Immaculate Vitae (Reaction)
 - [x] 3.958 100958 Immense Size (Combat)
-- [ ] 3.959 100959 Immortal Grapple (Combat)
+- [x] 3.959 100959 Immortal Grapple (Combat)
 - [x] 3.960 100960 Imperator (Political Action)
 - [ ] 3.961 100961 Imperial Decree (Action)
 - [x] 3.962 100962 Imposing Phantasm (Combat)
@@ -1043,14 +1043,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1005 101005 Invoke Poison Glands (Combat)
 - [ ] 3.1006 101006 Invoking the Beast (Combat)
 - [x] 3.1007 101007 IR Goggles (Equipment)
-- [ ] 3.1008 101008 Iron Glare (Action Modifier)
+- [x] 3.1008 101008 Iron Glare (Action Modifier)
 - [x] 3.1009 101009 Iron Heart (Reaction)
 - [ ] 3.1010 101010 Irregular Protocol (Reaction)
 - [ ] 3.1011 101011 Ishtarri Kholo (Action Modifier/Reaction)
 - [x] 3.1012 101012 Ishtarri Warlord (Master)
 - [x] 3.1013 101013 Island of Yiaros (Master)
 - [x] 3.1014 101014 Ivory Bow (Equipment)
-- [ ] 3.1015 101015 J. S. Simmons, Esq. (Retainer)
+- [x] 3.1015 101015 J. S. Simmons, Esq. (Retainer)
 - [ ] 3.1016 101016 Jack of Both Sides (Action)
 - [x] 3.1017 101017 Jackal (Retainer)
 - [ ] 3.1018 101018 Jackie Therman (Retainer)
@@ -2237,7 +2237,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2199 102202 Young Bloods (Ally)
 - [x] 3.2200 102203 Zaire River Ferry (Equipment)
 - [ ] 3.2201 102204 Zapaderin (Action Modifier)
-- [ ] 3.2202 102205 Zephyr (Action Modifier)
+- [x] 3.2202 102205 Zephyr (Action Modifier)
 - [ ] 3.2203 102206 Zillah's Tears (Action)
 - [x] 3.2204 102207 Zillah's Valley (Master)
 - [ ] 3.2205 102208 Zip Gun (Combat)
@@ -2247,7 +2247,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2209 102212 Zoo Hunting Ground (Master)
 - [ ] 3.2210 102213 Creeping Sabotage (Action)
 - [ ] 3.2211 102214 Protected District (Reaction)
-- [ ] 3.2212 102215 Roundhouse (Combat)
+- [x] 3.2212 102215 Roundhouse (Combat)
 - [ ] 3.2213 102216 The Warrens (Reaction)
 - [ ] 3.2214 102217 47th Street Royals (Ally)
 - [ ] 3.2215 102218 Bait and Switch (Reaction)
@@ -4566,8 +4566,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7361.100475|Cry Wolf — verify ruling against engine: "His ability continues to apply fully if he is not a werewolf (eg. {101481|Pressing Flesh}). [LSJ 20100212]" ([LSJ 20100212])
 - [ ] 7362.100475|Cry Wolf — verify ruling against engine: "If he unlocks after having performed his mandatory action, he's free to take any action. [LSJ 20090226]" ([LSJ 20090226])
 - [ ] 7363.100475|Cry Wolf — verify ruling against engine: "If you manage to unlock it during the unlock phase, it does not need to burn. [LSJ 20031014]" ([LSJ 20031014])
-- [ ] 7364.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, the blocking minion is still locked. [LSJ 20080611] [ANK 20210131]" ([LSJ 20080611], [ANK 20210131])
-- [ ] 7365.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, reactions cards pertaining to that combat (eg. {101309|Obedience}) cannot be used afterwards."
+- [x] 7364.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, the blocking minion is still locked. [LSJ 20080611] [ANK 20210131]" ([LSJ 20080611], [ANK 20210131])
+- [x] 7365.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, reactions cards pertaining to that combat (eg. {101309|Obedience}) cannot be used afterwards."
 - [x] 7366.100477|Cryptic Mission — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
 - [ ] 7367.100478|Cryptic Rider — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
 - [ ] 7368.100478|Cryptic Rider — verify ruling against engine: "Can be used after a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
@@ -4643,7 +4643,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7438.100557|Disputed Territory — verify ruling against engine: "If used to "change" the control of a location or equipment representing a location to the same Methuselah, the location"
 - [ ] 7439.100559|Distant Friend — verify ruling against engine: "Cannot be burned during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
 - [ ] 7440.100562|Dive into Madness — verify ruling against engine: "'[dem] can be played by a vampire with superior Dementation [DEM]. [PIB 20130311]'" ([dem], [DEM], [PIB 20130311])
-- [ ] 7441.100563|Diversion — verify ruling against engine: "'[tha] can target a vampire with no blood. [RTR 20010711]'" ([tha], [RTR 20010711])
+- [x] 7441.100563|Diversion — verify ruling against engine: "'[tha] can target a vampire with no blood. [RTR 20010711]'" ([tha], [RTR 20010711])
 - [ ] 7442.100565|Divine Image — verify ruling against engine: "'[SER] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([SER], [LSJ 20100218], [RTR 20180511-2])
 - [ ] 7443.100568|Dog Pack — verify ruling against engine: ""If put on a minion after an opponent as declared a \"strike: combat ends\" (eg. using {101342|Pack Alpha} or {101899|Summon\"
 - [ ] 7444.100570|Domain Challenge — verify ruling against engine: "Locked minions are counted after the referendum is completed. [RTR 19941109]" ([RTR 19941109])
@@ -4675,8 +4675,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7470.100592|Dual Form — verify ruling against engine: "'[PRO] If they are more than two Dual Forms of the same vampires, all the others are burned when one leaves the ready" ([PRO])
 - [ ] 7471.100592|Dual Form — verify ruling against engine: "'[PRO] If more than one go to torpor at the same time (eg. from {100615|Edged Illusion}), the controller chooses which" ([PRO])
 - [ ] 7472.100592|Dual Form — verify ruling against engine: "'[PRO] The reduction in capacity is permanent, even if the Dual Form is burned. It still applies in the uncontrolled region" ([PRO])
-- [ ] 7473.100597|Dust Up — verify ruling against engine: "'[ani] [pot] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([ani], [pot], [TOM 19960225])
-- [ ] 7474.100597|Dust Up — verify ruling against engine: "'[cel] The additional strike is not optional: you cannot play it for the dodge only if you already played it for a (limited)" ([cel])
+- [x] 7473.100597|Dust Up — verify ruling against engine: "'[ani] [pot] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([ani], [pot], [TOM 19960225])
+- [x] 7474.100597|Dust Up — verify ruling against engine: "'[cel] The additional strike is not optional: you cannot play it for the dodge only if you already played it for a (limited)" ([cel])
 - [ ] 7475.100598|Eagle's Sight — verify ruling against engine: "'[AUS] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements" ([AUS])
 - [ ] 7476.100598|Eagle's Sight — verify ruling against engine: "'[AUS] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another" ([AUS])
 - [ ] 7477.100601|Earth Meld — verify ruling against engine: "'[PRO] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]'" ([PRO], [RTR 20020501])
@@ -4946,8 +4946,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7741.100956|Ilomba — verify ruling against engine: "His effect applies to each point of damage. (eg. if 3 damage is done to him, the minion it is on burns 3). [ANK 20180525]" ([ANK 20180525])
 - [ ] 7742.100956|Ilomba — verify ruling against engine: "If damage is done simultaneously to Ilomba and its owner, the controller chooses the order of resolution. [LSJ 20090617-2]" ([LSJ 20090617-2])
 - [ ] 7743.100957|Immaculate Vitae — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
-- [ ] 7744.100959|Immortal Grapple — verify ruling against engine: "If a minion is committed to a strike other than a hand strike (e.g. used a maneuver from a gun), then he gets no strike."
-- [ ] 7745.100959|Immortal Grapple — verify ruling against engine: "Is still considered played if it is canceled as it is played (eg. {100333|Charismatic Aura}). A second one cannot be played"
+- [x] 7744.100959|Immortal Grapple — verify ruling against engine: "If a minion is committed to a strike other than a hand strike (e.g. used a maneuver from a gun), then he gets no strike."
+- [x] 7745.100959|Immortal Grapple — verify ruling against engine: "Is still considered played if it is canceled as it is played (eg. {100333|Charismatic Aura}). A second one cannot be played"
 - [ ] 7746.100962|Imposing Phantasm — verify ruling against engine: "The opposing minion get their blood back even if they changed controller. [ANK 20220525]" ([ANK 20220525])
 - [ ] 7747.100964|Improvised Flamethrower — verify ruling against engine: "If any ranged damage is inflicted at long range, even if it is prevented or ignored, the Flamethrower will burn and inflict"
 - [ ] 7748.100964|Improvised Flamethrower — verify ruling against engine: "When range was set to long (e.g. {101276|Neutral Guard}, {101816|Sniper Rifle}), or the range default is long (e.g. [dai]{100711|Fear" ([dai])
@@ -5834,8 +5834,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8629.102202|Young Bloods — verify ruling against engine: "If they are burned by a strike, the blood gained from burning them is awarded after strike resolution (it cannot normally"
 - [ ] 8630.102204|Zapaderin — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
 - [ ] 8631.102204|Zapaderin — verify ruling against engine: "Multiple copies can be played by different minions on the same action. [ANK 20200515]" ([ANK 20200515])
-- [ ] 8632.102205|Zephyr — verify ruling against engine: "Can be played if the action "failed" [RTR 20180719]" ([RTR 20180719])
-- [ ] 8633.102205|Zephyr — verify ruling against engine: "Cannot be played if the action "fizzles" (is unblocked at resolution, but has no effect because some requirement cannot"
+- [x] 8632.102205|Zephyr — verify ruling against engine: "Can be played if the action "failed" [RTR 20180719]" ([RTR 20180719])
+- [x] 8633.102205|Zephyr — verify ruling against engine: "Cannot be played if the action "fizzles" (is unblocked at resolution, but has no effect because some requirement cannot"
 - [ ] 8634.102208|Zip Gun — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 8635.102208|Zip Gun — verify ruling against engine: "No damage is done to the bearer if he does not strike with the gun (eg. if it is destroyed with first strike). [LSJ 20100310]" ([LSJ 20100310])
 - [ ] 8636.102223|Form of the Bat — verify ruling against engine: "The maneuver, and equipment restriction, apply only in the combat resulting from a successful block. They do not carry"

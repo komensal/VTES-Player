@@ -23,3 +23,10 @@ Verdict: No. "Can gain" makes the strength optional: offer it before range in ro
 Citations: Show of Force's official printed text, card 101772; no ruling entry in the local snapshot.
 Test: tests/cards/bleed-riders.test.ts — "offers +2 strength before range after a block, and applies it only when taken"; tests/cards/library-verify-wave-229.test.ts — "printed 'can gain': declining the first before-range offer leaves strength unchanged".
 
+### v0.14.44 | 3.476 Crypt's Sons
+judge: kimi
+Question: The card says "If this Anarch is blocked, they can burn 1 life from this retainer before block resolution to lock the blocking minion and continue the action as if unblocked." Does group ruling LSJ 20070808-1 require an action card already to be in the ash heap for this trigger?
+Verdict: No — Confidence: SURE. Crypt's Sons acts before block resolution. Rulebook p. 27 burns the action card only when the blocked action reaches block resolution, so this trigger leaves it in limbo; the ash-heap requirement governs later continuations of an already-blocked action.
+Citations: Crypt's Sons printed text; LSJ 20070808-1; rulebook fifth edition p. 27, "Resolve the Action" (docs/rules-reference/rulebook-fifth-edition.md lines 1452-1462).
+Test: tests/cards/library-verify-wave-232.test.ts — "LSJ 20070808-1: the ash-heap continuation rule does not apply before block resolution".
+
