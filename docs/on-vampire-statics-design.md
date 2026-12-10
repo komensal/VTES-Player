@@ -38,7 +38,7 @@ vampire via a normal (non-equip) action.
 - Preternatural Strength's "cannot play cards named Torn Signpost" rider is
   unmodeled (a per-card play restriction with no other card that needs the
   mechanism yet).
-- A "strength of N this combat" set-effect (Torn Signpost, Form of the
-  Wolf) replaces the printed+attached base rather than stacking with the
-  attached +strength — a set overrides, a bonus adds. Revisit if a card
-  needs both to compose.
+- A "strength of N this combat" set-effect (Torn Signpost) replaces only
+  the printed/dynamic base. Attached and every other +X strength effect add
+  to that value [LSJ 20100813]; the earlier contrary note was a bug, fixed
+  in v0.14.46 (docs/base-strength-design.md, wave 234).

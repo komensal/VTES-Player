@@ -5844,6 +5844,16 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // or going to torpor." (Disarm — §4.)
             if (mode.usable?.includes("onlyAtCloseRange") && cf.range !== "close") continue;
             if (mode.usable?.includes("byStillReadyCombatant") && !isReady(m)) continue;
+            // Taste of Vitae cannot be played against an ally [PIB 20121028],
+            // but remains legal when the opposing VAMPIRE was burned
+            // [LSJ 20031201-2]. Read the kind captured at combat start after
+            // the minion has left play; disappearance alone is not permission.
+            if (mode.effects.some((e) => e.kind === "gainOpposingBloodLost")) {
+              const other = side === "acting" ? "opposing" : "acting";
+              const foe = findMinion(ctx.state, cf[other]);
+              const foeKind = foe?.kind ?? cf.combatantKinds?.[other];
+              if (foeKind !== "vampire") continue;
+            }
             if (mode.usable?.includes("onlyIfInflictedMoreThisRound")) {
               const other = side === "acting" ? "opposing" : "acting";
               // Carrion Crows is environmental: it is not damage inflicted

@@ -61,6 +61,12 @@ usable rule read at End of Round: the player must still be ready. The
 existing **`byStillReadyCombatant`** (built for Disarm) says exactly
 that, so this card adds nothing.
 
+**2026-12-10 verification:** the card also cannot be played against an ally
+[PIB 20121028], although a burned opposing vampire does not make it illegal
+[LSJ 20031201-2]. `CombatFrame.combatantKinds` now preserves the distinction
+after a burn; see docs/taste-of-vitae-design.md. Wave 234 also covers the
+press/premature-end and shared-impulse rulings.
+
 ## 3. Hunger of Marduk — a granted steal-blood strike
 
 "This round, this vampire can strike, ranged: **steal 1 blood or life**

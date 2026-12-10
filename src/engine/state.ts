@@ -4747,6 +4747,12 @@ export interface CombatFrame {
   actingSeat: SeatId;
   opposing: MinionId;
   opposingSeat: SeatId;
+  /** The combatants' kinds when this combat began. A burned combatant is no
+   *  longer on the board at end of round, but Taste of Vitae must still
+   *  distinguish a burned vampire (legal [LSJ 20031201-2]) from a burned
+   *  ally (illegal [PIB 20121028]). Optional for previously saved frames;
+   *  every newly pushed combat records it. docs/taste-of-vitae-design.md */
+  combatantKinds?: { acting: MinionKind; opposing: MinionKind };
   /** True when this combat arose from a successful block (the `opposing`
    *  minion is the blocker) — Cats' Guidance / Forced Vigilance's "a vampire
    *  who has blocked" post-block-resolution window keys off this. */

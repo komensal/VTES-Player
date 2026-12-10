@@ -7861,6 +7861,10 @@ export class VtesEngine implements EngineOps {
       actingSeat,
       opposing,
       opposingSeat,
+      combatantKinds: {
+        acting: getMinion(this.state, acting).kind,
+        opposing: getMinion(this.state, opposing).kind,
+      },
       fromBlock,
       // What the blocker carried when it BLOCKED (Sniper Rifle: "only if
       // equipped when blocking" [LSJ 20021028]).
@@ -8536,23 +8540,27 @@ export class VtesEngine implements EngineOps {
     // prevention and mending run acting-minion-first (p. 29).
     const strengthOf = (side: "acting" | "opposing"): number => {
       const minion = getMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
-      // Persistent +strength statics (Preternatural Strength) fold into the
-      // printed base; a "strength of N this combat" override replaces it.
+      // Torn Signpost sets BASE strength (it can reduce Rock Cat's 3 to 2
+      // [PIB 20130303]); every separate +X strength effect then adds to it
+      // [LSJ 20100813]. Keep those two layers separate: an override must not
+      // erase attached, aura, conditional or opposing-minion bonuses.
       let base = minion.strength;
-      for (const p of minion.attached) base += p.statics.strength ?? 0;
       if (minion.attached.some((p) => p.statics.strengthPerLife)) base += minion.blood;
+      let additive = 0;
+      for (const p of minion.attached) additive += p.statics.strength ?? 0;
       // Cards in play that radiate strength onto a clan (Gangrel Revel).
-      base += auraBonus(this.state, minion, "strength");
+      additive += auraBonus(this.state, minion, "strength");
       // "While you have the Edge, Anxo gets +1 strength" — a crypt card's
       // conditional static. Read with NO action: a combat can outlive the
       // action that started it (a rush pushes it after the frame pops),
       // so only board conditions are meaningful here.
-      base += conditionalStaticNoAction(this.state, minion, "strength");
+      additive += conditionalStaticNoAction(this.state, minion, "strength");
       // "Brujah get +1 strength in combat with him" (Kevin Jackson) — a
       // bonus granted by the OTHER combatant, read off the live frame.
-      base += opposingGrantedStrength(this.state, minion);
+      additive += opposingGrantedStrength(this.state, minion);
       return (
         (cf.strengthOverride[side] ?? base) +
+        additive +
         cf.strengthBonus[side] +
         cf.strengthBonusRound[side] +
         (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
