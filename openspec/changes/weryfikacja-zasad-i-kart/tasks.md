@@ -1110,7 +1110,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1072 101072 Lapse (Combat)
 - [x] 3.1073 101073 Laptop Computer (Equipment)
 - [x] 3.1074 101074 Last Stand (Master)
-- [ ] 3.1075 101075 Lay Low (Action Modifier/Combat)
+- [x] 3.1075 101075 Lay Low (Action Modifier/Combat)
 - [x] 3.1076 101076 Lazarene Inquisitor (Master)
 - [x] 3.1077 101077 Lead Fist (Combat)
 - [x] 3.1078 101078 Leadership Vacuum (Master)
@@ -2404,10 +2404,10 @@ This section covers **every crypt card in `data/vtes-raw.json`** (all generation
 
 For each crypt card: if it prints an ability, verify the ability against its handler (and rulings from VEKN.net rulebooks and usenet.krcg.org) and add a scenario test; if it prints only sect/title/clan text (no ability), confirm no handler is needed. Tick when done.
 
-- [ ] 4.1 200132 Ariane (G5) (Brujah)
+- [x] 4.1 200132 Ariane (G5) (Brujah)
 - [ ] 4.2 200303 Crow (G5) (Gangrel)
 - [ ] 4.3 201521 Casey Snyder (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.4 201526 Leumeah (G6) (Brujah)
+- [x] 4.4 201526 Leumeah (G6) (Brujah)
 - [ ] 4.5 201529 Alexa Draper (G6) (Ventrue)
 - [ ] 4.6 201530 Alexander Silverson (G6) (Malkavian)
 - [ ] 4.7 201531 Alice Chen (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
@@ -2454,7 +2454,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.48 201572 Trevon Parker (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.49 201573 Wauneka (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.50 201574 Kuyén (G6) (Gangrel)
-- [ ] 4.51 201576 Aline Gädeke (G6) (Brujah)
+- [x] 4.51 201576 Aline Gädeke (G6) (Brujah)
 - [ ] 4.52 201577 Aluc Romas de Leon (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.53 201578 Asmin Kobane (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.54 201579 Atiena (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
@@ -2463,7 +2463,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.57 201582 Crystal Lynn (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.58 201583 Dario Ziggler (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.59 201584 Doctor Morocco (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.60 201585 Elen Kamjian (G6) (Brujah)
+- [x] 4.60 201585 Elen Kamjian (G6) (Brujah)
 - [ ] 4.61 201586 Elisha Tucker (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.62 201587 Farah Sarroub (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.63 201588 Faruq Abd al-Qadir (G6) (Ministry)
@@ -2487,12 +2487,12 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.81 201606 Nathan Turner (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.82 201607 Nayarana (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.83 201608 Nonu Dis (G6) (Ministry)
-- [ ] 4.84 201609 Octane (G6) (Brujah)
+- [x] 4.84 201609 Octane (G6) (Brujah)
 - [ ] 4.85 201610 Rayne (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.86 201611 Ruslan Fedorenko (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.87 201612 Siarhei Levchenko (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.88 201613 Theo Bell (G6) (Brujah)
-- [ ] 4.89 201614 Valeriya Zinovieva (G6) (Brujah) — printed ability to verify
+- [x] 4.88 201613 Theo Bell (G6) (Brujah)
+- [x] 4.89 201614 Valeriya Zinovieva (G6) (Brujah) — printed ability to verify
 - [ ] 4.90 201615 Vivian VI (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.91 201623 Abraham DuSable (G6) (Tremere)
 - [ ] 4.92 201624 Amelia Locke (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
@@ -2507,7 +2507,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.101 201655 Arjun Shah (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.102 201656 Oluwafunmilayo (G6) (Banu Haqim)
 - [ ] 4.103 201657 Anita Wainwright (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.104 201658 Saku Pihlajamäki (G6) (Brujah) — printed ability to verify
+- [x] 4.104 201658 Saku Pihlajamäki (G6) (Brujah) — printed ability to verify
 - [ ] 4.105 201659 Keegan (G6) (Gangrel)
 - [ ] 4.106 201660 Ragnar Nordstrom (G6) (Gangrel)
 - [ ] 4.107 201661 "Coach" Tyrone Soros (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
@@ -5032,11 +5032,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7827.101074|Last Stand — verify ruling against engine: "When an oust occurs, effects (eg. {101388|Perfectionist}) and Action Modifiers (eg. {100788|Freak Drive}) can be played"
 - [ ] 7828.101074|Last Stand — verify ruling against engine: "When an oust occurs, the current minion phase ends (eg. {201393|Tupdog} burns). [LSJ 20090731]" ([LSJ 20090731])
 - [ ] 7829.101074|Last Stand — verify ruling against engine: "'When an oust occurs, there is no discard phase: the new turns begins immediately (eg. {102079|The Unmasking} is not replaced)."
-- [ ] 7830.101075|Lay Low — verify ruling against engine: "The anarch can return to play when it again has blood >= capacity on it at the end of its Methuselah's influence phase."
-- [ ] 7831.101075|Lay Low — verify ruling against engine: "The anarch will remember all effects that had been applied to him, just as contested vampires do. This includes gained"
-- [ ] 7832.101075|Lay Low — verify ruling against engine: "'"for the rest of the game" effects pointing at the anarch from other sources will resume if and when the vampire comes"
-- [ ] 7833.101075|Lay Low — verify ruling against engine: ""\"breaking any temporary control effects\" means the anarch is placed in his last permanent controller's uncontrolled\"
-- [ ] 7834.101075|Lay Low — verify ruling against engine: "If the vampire is permanently controlled by a Methuselah other than his owner, it goes to that Methuselah uncontrolled"
+- [x] 7830.101075|Lay Low — verify ruling against engine: "The anarch can return to play when it again has blood >= capacity on it at the end of its Methuselah's influence phase."
+- [x] 7831.101075|Lay Low — verify ruling against engine: "The anarch will remember all effects that had been applied to him, just as contested vampires do. This includes gained"
+- [x] 7832.101075|Lay Low — verify ruling against engine: "'"for the rest of the game" effects pointing at the anarch from other sources will resume if and when the vampire comes"
+- [x] 7833.101075|Lay Low — verify ruling against engine: ""\"breaking any temporary control effects\" means the anarch is placed in his last permanent controller's uncontrolled\"
+- [x] 7834.101075|Lay Low — verify ruling against engine: "If the vampire is permanently controlled by a Methuselah other than his owner, it goes to that Methuselah uncontrolled"
 - [x] 7835.101077|Lead Fist — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 7836.101078|Leadership Vacuum — verify ruling against engine: "The votes include bonus votes from cards or ability (eg. {200448|Eze, The Demon Prince}, {101091|Legendary Vampire}) but"
 - [ ] 7837.101078|Leadership Vacuum — verify ruling against engine: "Priscus ballots are not taken into account. [ANK 20211009] [LSJ 20041025]" ([ANK 20211009], [LSJ 20041025])
@@ -6249,12 +6249,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9044.201506|Zhenga — verify ruling against engine: "The allies brought into play by her ability are not "played in the normal way" (eg. {100545|Direct Intervention} cannot"
 - [ ] 9045.201506|Zhenga — verify ruling against engine: "Her ability does not work with {101401|Piper} (not an action). [LSJ 20090115-1] [ANK 20170309]" ([LSJ 20090115-1], [ANK 20170309])
 - [ ] 9046.201574|Kuyén — verify ruling against engine: "Their ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])
-- [ ] 9047.201576|Aline Gädeke — verify ruling against engine: "Can unlock after a vampire performs an action to become Anarch. [ANK 20220814]" ([ANK 20220814])
-- [ ] 9048.201585|Elen Kamjian — verify ruling against engine: "If she unlocks after having performed her mandatory bleed, she is free to take any action. [LSJ 20090226] [ANK 20211009-2]" ([LSJ 20090226], [ANK 20211009-2])
-- [ ] 9049.201585|Elen Kamjian — verify ruling against engine: "Another bleed action (eg. {100752|Flurry of Action}) does not count as the bleed action her ability forces her to take."
-- [ ] 9050.201585|Elen Kamjian — verify ruling against engine: "If her ability makes a bleed mandatory but she has performed a bleed already this turn, she is stuck and cannot act. [ANK"
+- [x] 9047.201576|Aline Gädeke — verify ruling against engine: "Can unlock after a vampire performs an action to become Anarch. [ANK 20220814]" ([ANK 20220814])
+- [x] 9048.201585|Elen Kamjian — verify ruling against engine: "If she unlocks after having performed her mandatory bleed, she is free to take any action. [LSJ 20090226] [ANK 20211009-2]" ([LSJ 20090226], [ANK 20211009-2])
+- [x] 9049.201585|Elen Kamjian — verify ruling against engine: "Another bleed action (eg. {100752|Flurry of Action}) does not count as the bleed action her ability forces her to take."
+- [x] 9050.201585|Elen Kamjian — verify ruling against engine: "If her ability makes a bleed mandatory but she has performed a bleed already this turn, she is stuck and cannot act. [ANK"
 - [ ] 9051.201608|Nonu Dis — verify ruling against engine: "His ability can be used only once per master phase. [ANK 20220617]" ([ANK 20220617])
-- [ ] 9052.201613|Theo Bell — verify ruling against engine: "Can be merged with {201363|Theo Bell (G2 ADV)} if you get to control one (eg. {100852|Graverobbing}). [ANK 20220805-2]" ([ANK 20220805-2])
+- [x] 9052.201613|Theo Bell — verify ruling against engine: "Can be merged with {201363|Theo Bell (G2 ADV)} if you get to control one (eg. {100852|Graverobbing}). [ANK 20220805-2]" ([ANK 20220805-2])
 - [ ] 9053.201621|Karl Schrekt — verify ruling against engine: "If Karl changes sect, he is still considered Camarilla when playing a card requiring a Justicar.  (e.g. he can vote when"
 - [ ] 9054.201621|Karl Schrekt — verify ruling against engine: "When he changes Sects, he can't play votes that "requires a titled camarilla Vampire" (e.g. {102270|Camarilla's Iron Fist})"
 - [ ] 9055.201627|Evan Klein — verify ruling against engine: "Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ"

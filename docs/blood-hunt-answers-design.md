@@ -45,11 +45,20 @@ Sudden Reversal for the same stated reason: their window fits no spec shape.
   card to use that guard, and the comment above it had been describing a
   hypothetical for a year.
 
-Everything Lay Low's parentheses promise is also already true: `MovedToUncontrolled`
-turns blood into counters, keeps attached cards with the vampire and out of play,
-and lands it in its **owner's** region — which *is* "breaking any temporary
-control effects". The sixth parenthetical this project has met that describes
-existing rules rather than asking for new behaviour.
+`MovedToUncontrolled` turns blood into counters and keeps attached cards with
+the vampire, out of play until it returns. The original wave incorrectly
+equated Lay Low's destination with the **owner's** region. RTR 20000501 and ANK
+20200408-2 (both reconfirmed by ANK 20210630) settle the actual destination:
+like Banishment, Lay Low uses the **last permanent controller's** region and
+breaks a temporary loan first. Lay Low therefore emits the event with
+`home: "lastController"`; it does not get a second zone-move implementation.
+
+The same ruling also distinguishes ousting the permanent controller from
+ousting the owner. The `Ousted` reducer already removed the ready region and
+permanents but left the ousted seat's uncontrolled array behind. It now removes
+that region too. A Lay Low vampire owned by somebody else remains in its
+permanent controller's region when its owner is ousted, and is removed when
+that controller is ousted (p. 43; ANK 20200408-2).
 
 **Two gates on Absolution worth stating.** Its out-of-turn master budget is the
 ordinary one (p. 8: it costs the next master phase, even if the card is

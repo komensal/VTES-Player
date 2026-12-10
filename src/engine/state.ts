@@ -415,6 +415,10 @@ export interface MinionState {
   disciplines: Record<string, DisciplineLevel>;
   /** One bleed action per minion per turn (p. 20). */
   bledThisTurn: boolean;
+  /** Elen Kamjian's compulsory BASIC bleed was announced this turn. Another
+   *  bleed action does not set this; after unlocking she is free to act
+   *  [LSJ 20090226 / ANK 20211009-2]. Reset at her controller's unlock phase. */
+  mandatoryBleedThisTurn?: boolean;
   /** "Red List minion" — the Red List action's chosen minion (Big Game's
    *  rider). Set by the Red List payoff; absent otherwise. */
   redList?: boolean;

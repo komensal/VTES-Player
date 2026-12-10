@@ -1208,6 +1208,10 @@ export class VtesEngine implements EngineOps {
         seat.ousted = true;
         seat.minions = [];
         seat.permanents = [];
+        // The uncontrolled region is controlled too (p. 43). In particular,
+        // Lay Low removes a vampire when its LAST PERMANENT controller is
+        // ousted, but not when only its owner is [ANK 20200408-2].
+        seat.uncontrolled = [];
         break;
       }
       case "PoolMovedToUncontrolled": {
@@ -2128,7 +2132,7 @@ export class VtesEngine implements EngineOps {
         const [m] = seat.minions.splice(idx, 1);
         // ANK 20200408-2 / RTR 20000501: the LAST PERMANENT controller's
         // region (not necessarily the owner) — a loan is broken first.
-        // Every other emitter prints "owner's" and keeps owner placement.
+        // Emitters whose card says "owner's" omit `home` and keep owner placement.
         const home = getSeat(
           this.state,
           ev.home === "lastController" ? (m!.controlRevertsTo ?? ev.seat) : (m!.owner ?? ev.seat),
@@ -4274,6 +4278,7 @@ export class VtesEngine implements EngineOps {
           }
           m.awake = false;
           m.bledThisTurn = false;
+          m.mandatoryBleedThisTurn = false;
           m.calledPoliticalThisTurn = false;
           m.attemptedActionThisTurn = false;
           m.blockedSinceUnlock = false;
@@ -16841,28 +16846,34 @@ export class VtesEngine implements EngineOps {
     // A bleed goes at the prey unless something redirects it later
     // (p. 21), so that is the target its value is computed against.
     const preySeat = preyOf(this.state, tf.seat);
-    const mustBleed = actors.filter(
-      (m) =>
-        !stuck.has(m.id) &&
-        !bleedSpent(m) &&
-        !cannotAttemptBleed(this.state, m) &&
+    const owesCryptBleed = (m: MinionState): boolean =>
+      m.mandatoryBleedThisTurn !== true && m.attached.some(
+        (p) => p.statics.mustBleed && (!p.statics.mustBleed.whileControlsLocked || controlsLocked),
+      );
+    // ANK 20211009-2: another bleed action does not discharge Elen's basic
+    // bleed. If she has already spent her one bleed when the obligation
+    // applies, she is STUCK; an additional-bleed grant does not rewrite that
+    // ruling. The shared final filter removes every action by her, not the
+    // actions of her other minions.
+    for (const m of actors) if (owesCryptBleed(m) && m.bledThisTurn) stuck.add(m.id);
+    const mustBleed = actors.filter((m) => {
+      if (stuck.has(m.id)) return false;
+      const cryptBleed = owesCryptBleed(m);
+      // A borrowed minion on a Spirit Marionette loan must bleed its
+      // controller's prey — unless it must hunt, which is the mandatory
+      // action instead (Spirit Marionette ruling).
+      const loanBleed = m.mustBleedOnLoan === true && !mustHunt(m);
+      if (!cryptBleed && !loanBleed) return false;
+      if (cryptBleed ? m.bledThisTurn : bleedSpent(m)) return false;
+      // A bleed she cannot announce is not one she must make — "cannot
+      // bleed you" (Minor Boon), or an announcement tax she cannot pay
+      // (Tainted Vitae). docs/boons-design.md §4
+      return !cannotAttemptBleed(this.state, m) &&
         canRepeatAction(this.state, m, "bleed") &&
-        // A bleed she cannot announce is not one she must make — "cannot
-        // bleed you" (Minor Boon), or an announcement tax she cannot pay
-        // (Tainted Vitae). This gate asked neither. docs/boons-design.md §4
         m.blood >= bleedAnnounceTax(m, preySeat) &&
         // …and a toll she cannot pay on top of it (Enrage superior).
-        this.tollAffordable(m, "other", bleedAnnounceTax(m, preySeat)) &&
-        // A borrowed minion on a Spirit Marionette loan must bleed its
-        // controller's prey — unless it must hunt, which is the mandatory
-        // action instead (Spirit Marionette ruling).
-        (
-          (m.mustBleedOnLoan === true && !mustHunt(m)) ||
-          m.attached.some(
-            (p) => p.statics.mustBleed && (!p.statics.mustBleed.whileControlsLocked || controlsLocked),
-          )
-        ),
-    );
+        this.tollAffordable(m, "other", bleedAnnounceTax(m, preySeat));
+    });
     const bleedValue = (m: MinionState): number =>
       prospectiveBleed(this.state, m, preySeat);
     if (mustBleed.length > 0) {
@@ -19954,6 +19965,18 @@ export class VtesEngine implements EngineOps {
     if (!(kind === "hunt" && mustHunt(m))) {
       tf.nonMandatoryActions = (tf.nonMandatoryActions ?? 0) + 1;
     }
+    // Elen's obligation is discharged only by her compulsory BASIC bleed,
+    // not by Flurry of Action or another granted bleed [ANK 20211009-2].
+    // Read the board before this announcement locks her (the same reason the
+    // +1 bleed read excludes herself), and retain it if she later unlocks.
+    const compulsoryCryptBleed = kind === "bleed" && m.attached.some((p) => {
+      const mb = p.statics.mustBleed;
+      if (!mb) return false;
+      if (!mb.whileControlsLocked) return true;
+      return getSeat(this.state, m.controller).minions.some(
+        (other) => other.id !== m.id && isReady(other) && other.locked,
+      );
+    });
     // "Taking an action locks the acting minion" (p. 19); all details are
     // fixed at announcement (p. 25).
     this.emit({ type: "MinionLocked", minion: m.id });
@@ -19964,6 +19987,7 @@ export class VtesEngine implements EngineOps {
     let targetMinion: MinionId | null = null;
     let rescueSplit: { fromActor: number; fromVictim: number } | null = null;
     if (kind === "bleed") {
+      if (compulsoryCryptBleed) m.mandatoryBleedThisTurn = true;
       noteBleed(m); // one bleed per minion per turn (p. 20)
       target = preyOf(this.state, tf.seat); // default target: your prey
       directed = true;

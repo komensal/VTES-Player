@@ -70,6 +70,24 @@ The compulsion and the bonus are **one sentence**, so both read the same
 condition; a bonus that applied while she was free would be inventing
 text. A test pins 2 while compelled and 1 while free.
 
+### 2.1 The compulsory bleed is a distinct obligation
+
+LSJ 20090226 and ANK 20211009-2 add three facts that `bledThisTurn` alone
+cannot represent. Announcing her compulsory basic bleed discharges the
+obligation even if she later unlocks; another bleed action such as Flurry of
+Action does not discharge it; and if she has already spent her one bleed when
+the obligation applies, she is stuck rather than being offered a different
+action.
+
+`MinionState.mandatoryBleedThisTurn` records announcement of the basic bleed
+while her own static compels it, and resets with the other per-turn action
+latches. It is deliberately separate from `bledThisTurn`, which continues to
+enforce the one-bleed rule for every basic, card and granted bleed. The legal
+move generator owes the basic bleed only while that new latch is unset. If
+`bledThisTurn` is already set first, Elen joins the same `stuck` set used by
+the mandatory-hunt rule, so every action enumerator is filtered for her while
+her other minions remain free to act.
+
 ---
 
 ## 3. "After playing a master card" needs no bookkeeping

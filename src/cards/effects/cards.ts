@@ -43749,11 +43749,11 @@ const layLow: CardHandler = {
   resolve(play, ops) {
     const m = play.minion ? findMinion(ops.state, play.minion) : null;
     if (!m) return;
-    // Banishment's event, and everything the card's parentheses promise is
-    // already what it does: blood becomes counters, attached cards travel with
-    // the vampire and are out of play, and the vampire lands in its OWNER's
-    // uncontrolled region — which IS "breaking any temporary control effects".
-    ops.emit({ type: "MovedToUncontrolled", seat: m.controller, minion: m.id });
+    // RTR 20000501 / ANK 20200408-2 / ANK 20210630: like Banishment, this
+    // breaks a temporary loan and lands in the LAST PERMANENT controller's
+    // region, which is not necessarily the owner's. Cards and counters stay
+    // with the vampire, out of play, and resume when it returns.
+    ops.emit({ type: "MovedToUncontrolled", seat: m.controller, minion: m.id, home: "lastController" });
   },
 };
 
