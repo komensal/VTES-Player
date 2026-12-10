@@ -38,7 +38,10 @@ attempt has two doors: the declared one (`blockOptions`) and the forced one
 an "unlock and attempt to block" queues (`startAutoBlock`). The forced door
 read only the toll, which was a live defect: Eluding the Arms of Morpheus
 could push a vampire with "cannot block" into an attempt. Both doors now
-call the predicate.
+call the predicate. Verification also moved the same read into card
+enumeration: LSJ 20010714-2 says the card **cannot be used**, so a barred
+vampire is not offered Eluding and does not unlock before the queued attempt
+is rejected.
 
 **Seat eligibility stays separate.** `blockEligibleSeats` answers who may
 block at all; the new cards ask it through `canForceBlock` (`cards.ts`),
@@ -118,5 +121,7 @@ case and its negative space:
 - Guard Duty does nothing for a stolen location or for an action aimed
   elsewhere.
 
-The forced-block fix is pinned through Eluding the Arms of Morpheus: the
-vampire unlocks, and no attempt starts.
+The forced-block fix is pinned through Eluding the Arms of Morpheus: a
+barred vampire is not offered the card and stays locked, while an unbarred
+locked vampire in the same fixture remains a legal positive control
+[LSJ 20010714-2].

@@ -19207,9 +19207,10 @@ export const cardSpecs: CardSpec[] = [
     //  [OBL] Usable by a locked vampire. Choose a locked wraith or zombie
     //  ally you control. The chosen ally wakes."
     //
-    // The superior drops the word "ONLY", which is the whole difference:
-    // it may be played by an unlocked vampire, because the vampire is not
-    // the one waking. So `byLockedMinion` sits on the basic mode alone —
+    // The superior drops the word "ONLY": an unlocked vampire retains the
+    // ordinary p. 12 reaction permission, and "Usable by a locked vampire"
+    // also admits a locked one. The vampire is not the one waking. So
+    // `byLockedMinion` sits on basic and `alsoByLockedMinion` on superior —
     // the "widen the candidates if any mode wants it, then gate per mode"
     // shape the reaction compiler already uses.
     krcgId: 102294,
@@ -19227,6 +19228,7 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "superior",
         discipline: "obl",
+        usable: ["alsoByLockedMinion"],
         effects: [{ kind: "wakeOther", who: "undeadAlly" }],
       },
     ],

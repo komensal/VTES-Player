@@ -216,6 +216,13 @@ test that asserted the positive case.
 
 ## 7. Readings on record
 
+- **Shadow Sentinel superior works in both lock states.** Rulebook p. 12
+  already lets a ready unlocked minion play a reaction. Its "Usable by a
+  locked vampire" sentence adds the locked case; unlike basic's "Only usable
+  by a locked vampire", it does not remove the ordinary unlocked case. The
+  superior mode therefore carries `alsoByLockedMinion`. Verification found
+  that without it the unlocked case worked but the printed locked case was
+  rejected by the normal reaction gate.
 - **Screamer's two clauses have different windows.** "Burn to give a
   minion controlled by your predator or prey −1 stealth" is a stealth
   effect and lives where stealth is read (during an action); "burn as an

@@ -17416,7 +17416,9 @@ export class VtesEngine implements EngineOps {
    * (docs/blocker-riders-design.md §3).
    */
   private unlockForBloodOptions(cf: CombatFrame, seat: SeatId): LegalOption[] {
-    if (this.action()?.noUnlock) return [];
+    // "After block resolution" is the resulting combat's first impulse
+    // cycle, not every later combat window (docs/blocker-riders-design.md §3).
+    if (cf.step !== "beforeRange" || cf.round !== 1 || this.action()?.noUnlock) return [];
     const out: LegalOption[] = [];
     for (const side of ["acting", "opposing"] as const) {
       const cost = cf.unlockForBlood[side];

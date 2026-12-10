@@ -47,9 +47,11 @@ sibling.
 - **Truth in Darkness offers an option, not an effect.** "They can burn 1
   blood to unlock after block resolution" is a choice the blocker makes
   once the combat has begun, so the rider sets
-  `CombatFrame.unlockForBlood` and the `beforeRange` window offers a
-  built-in `unlock:blood` to that side — the shape `maneuver:credit`
-  already uses.
+  `CombatFrame.unlockForBlood` and the first `beforeRange` impulse cycle
+  offers a built-in `unlock:blood` to that side — the shape
+  `maneuver:credit` already uses. This is the post-block-resolution window,
+  not a license to wait until before strikes or end of round: once that
+  cycle has been passed, the option is no longer available.
 - **Night Terrors grants a STRIKE.** `StrikeKind` was `"hand"` and
   nothing else: the built-in strike option hard-coded `HAND_STRIKE`. It
   gains `"combatEnds"`, offered to the blocker in the first round when

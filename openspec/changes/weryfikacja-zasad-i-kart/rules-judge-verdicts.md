@@ -58,3 +58,10 @@ Verdict: Confidence: SURE — no. The rulebook distinguishes the successful unbl
 Citations: rulebook fifth edition pp. 46–47, "Do I get the Edge if I bleed for 0? Is the action successful?" (docs/rules-reference/rulebook-fifth-edition.md lines 2984–2993); Touch of Pain printed text.
 Test: tests/cards/library-verify-wave-235.test.ts — "rulebook pp. 46–47: an unblocked bleed reduced to zero is not a successful bleed".
 
+### v0.14.50 | 3.2291 Shadow Sentinel
+judge: kimi
+Question: Superior says "Usable by a locked vampire. Choose a locked wraith or zombie ally you control. The chosen ally wakes." May both locked and unlocked vampires play this mode, unlike basic's "Only usable by a locked vampire"?
+Verdict: Confidence: SURE — yes. Rulebook p. 12 already permits a ready unlocked minion to play a reaction; the superior sentence adds the locked case rather than restricting the ordinary unlocked case. The playing vampire does not wake; only the chosen ally does.
+Citations: Shadow Sentinel printed text, card 102294; rulebook fifth edition p. 12, "Reaction cards" (docs/rules-reference/rulebook-fifth-edition.md lines 643–650).
+Test: tests/cards/library-verify-wave-238.test.ts — "printed [OBL]: a locked vampire may wake the chosen ally without waking itself" and the unlocked-player controls in "printed [OBL]: wakes either a wraith or a zombie, never an ordinary ally" plus wraith-zombie.test.ts.
+

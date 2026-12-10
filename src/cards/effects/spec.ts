@@ -248,10 +248,10 @@ export type EffectPrimitive =
   | { kind: "restrictVotes"; sect: Sect }
   | { kind: "wake" }
   /** "Choose a locked wraith or zombie ally you control. The CHOSEN ally
-   *  wakes" (Shadow Sentinel superior). Unlike `wake`, the player need not
-   *  be locked — the superior drops the "Only" from "Only usable by a
-   *  locked vampire" — and the target rides in the option id.
-   *  docs/wraith-zombie-design.md §4 */
+   *  wakes" (Shadow Sentinel superior). Unlike `wake`, the playing vampire
+   *  may be either locked or unlocked: p. 12 permits the latter normally,
+   *  while "Usable by a locked vampire" admits the former. The target rides
+   *  in the option id. docs/wraith-zombie-design.md §7 */
   | { kind: "wakeOther"; who: "undeadAlly" | "youngerLockedVampire" }
   /** "If the action is successful, this vampire can burn 1 blood to unlock
    *  AFTER ACTION RESOLUTION" (Paths in Two Worlds superior), and "after

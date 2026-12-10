@@ -47,6 +47,7 @@ import {
   canCommitDiablerie,
   influenceMovePoolBurn,
   blockEligibleSeats,
+  mayAttemptBlock,
   blockWouldSucceed,
   auraBlocksPolitical,
   bleedAnnounceTax,
@@ -7565,6 +7566,13 @@ function effectsLegal(
         if (!e.ignoreRestrictions && !blockEligibleSeats(ctx.state, af).includes(ctx.seat)) {
           return false;
         }
+        // A forced block has the same per-minion gates as a declared one.
+        // Checking only when the queued attempt starts would charge the card
+        // and unlock a minion that could never attempt it [LSJ 20010714-2].
+        if (!mayAttemptBlock(ctx.state, af, minion)) return false;
+        // This is an effect's mandatory burn, not the card's reducible play
+        // cost. It must be affordable in full [ANK 20210226].
+        if (e.bloodCost !== undefined && minion.blood < e.bloodCost) return false;
         break;
       }
       case "unlockMinion":

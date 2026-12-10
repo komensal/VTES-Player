@@ -163,6 +163,22 @@ leaves play (owner-flagged).
 
 **Wave 2 is 8/8 — the whole unlock-and-block cluster is done.**
 
+## Verification: the option must pass the same gates as the attempt
+
+Second Tradition: Domain's verification exposed two option/resolution
+mismatches in the generic primitive. `startAutoBlock` already consulted
+`mayAttemptBlock`, but `effectsLegal` checked only seat eligibility: a minion
+with a printed "cannot block" bar could therefore pay, unlock, and only then
+have its queued attempt discarded. The unlock-and-block group ruling says the
+card cannot be used at all in that state [LSJ 20010714-2]. Enumeration now uses
+the same total `mayAttemptBlock` predicate as the queued attempt.
+
+The same primitive carries an effect's mandatory blood burn. That burn is not
+the card's play cost and is not reduced by a play-cost modifier; a minion who
+cannot pay it cannot play the card [ANK 20210226]. `effectsLegal` therefore
+checks `unlockAndAttemptBlock.bloodCost` against the reacting minion's blood,
+while resolution continues to emit the full printed burn.
+
 ## Open questions for you
 
 1. **Unlock vs wake.** These cards say "unlock" (persists) rather than
