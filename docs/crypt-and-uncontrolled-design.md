@@ -47,6 +47,13 @@ phase-6 "who has looked at this card" gap is untouched.
 `CryptCardDrawn` already does that — the reading the bleed-riders wave
 recorded for `cryptDrawOnBleedSuccess`.
 
+**Verification wave 237:** an empty crypt makes Family Gathering
+unplayable, not a harmless no-op. Its reveal instruction has no target
+card, and the move-or-reveal-from-crypt group ruling explicitly bars the
+play [RTR 20000501, LSJ 20070411-2]. The `cryptPeek` option gate belongs
+beside the other master-play requirements; the resolver's empty-array
+guard remains only a total-read safeguard.
+
 ## 2. Transfers as a currency
 
 Wider View is the first card to **spend transfers on something other

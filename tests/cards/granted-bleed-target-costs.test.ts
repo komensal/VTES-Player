@@ -335,7 +335,10 @@ describe("Walker Grimes — master cards targeting him cost his controller +1 po
     const price = { name: "Villein", bloodCost: 0, poolCost: 0, types: ["master" as const], requires: [] };
     expect(playCostFor(state, price, null, null, null, "V1", "Bob").pool).toBe(0);
     state.seats[0]!.pool = 1;
-    expect(engine.decision()!.options.some(o => o.kind === "playCard" && o.name === "Villein" && o.params["target"] === "V1")).toBe(false);
+    // Villein pays even an external surcharge simultaneously with its
+    // payout, so last-pool play is legal while the target moves blood
+    // [LSJ 20020620]. This is not the ordinary pay-then-oust master gate.
+    expect(engine.decision()!.options.some(o => o.kind === "playCard" && o.name === "Villein" && o.params["target"] === "V1")).toBe(true);
     state.seats[0]!.pool = 10;
     engine.choose(own.id);
     expect(state.seats[0]!.pool).toBe(9);

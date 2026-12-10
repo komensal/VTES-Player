@@ -10934,6 +10934,10 @@ function compileMasterCard(spec: CardSpec): CardHandler {
       // control a ready vampire of that sect/clan to play the card
       // (docs/lock-grant-locations-design.md §6).
       if (!controllerMeetsRequirements(ctx.state, ctx.seat, spec)) return [];
+      // A move-or-reveal-from-crypt effect has no legal play without a
+      // target card [RTR 20000501, LSJ 20070411-2]. Family Gathering is not
+      // a harmless no-op when its controller's crypt is empty.
+      if (masterMode.effects.some((e) => e.kind === "cryptPeek") && seat.crypt.length === 0) return [];
       // "Only one Instability may be played each turn" — by NAME and
       // across the table, so the record is on the turn frame.
       if (spec.oncePerTurnByName) {
@@ -11022,8 +11026,14 @@ function compileMasterCard(spec: CardSpec): CardHandler {
           // Villein raises its own price on a vampire already carrying
           // one (design §2).
           const cost = costOf(spec, ctx, null, masterMode, m.id);
-          if (seat.pool <= cost.pool) continue;
           const move = spec.permanent.bloodToPool;
+          // Villein's surcharge is paid simultaneously with its payout, so
+          // a target moving blood can keep its controller in the game even
+          // when the price consumes their last pool [LSJ 20020620]. Less
+          // pool than the price remains illegal [ANK 20210714].
+          const survivesPayment = seat.pool > cost.pool ||
+            (move !== undefined && seat.pool === cost.pool && m.blood > 0);
+          if (!survivesPayment) continue;
           if (move) {
             // "Move 2 to 5 blood from that vampire to your pool"
             // (Villein) — the amount is chosen as the card is played, so

@@ -202,6 +202,9 @@ describe("Family Gathering (102289)", () => {
     expect(alice.permanents.some((p) => p.card.id === "fg")).toBe(false);
     expect(alice.ashHeap?.some((c) => c.id === "fg")).toBe(true);
     expect(state.eventLog.some((e) => e.type === "PermanentEnteredPlay" && e.cardId === "fg")).toBe(false);
+    const turn = state.frames.find((f) => f.kind === "turn");
+    expect(turn?.kind === "turn" && turn.trifleGained).toBe(true);
+    expect(turn?.kind === "turn" && turn.masterActionsLeft).toBe(1);
   });
 
   it("anything else goes to the BOTTOM of the crypt", () => {
@@ -213,11 +216,15 @@ describe("Family Gathering (102289)", () => {
     expect(alice.crypt.map((c) => c.id)).toEqual(["C2", "C1"]);
   });
 
-  it("an EMPTY crypt is harmless", () => {
+  it("RTR 20000501: an EMPTY crypt makes the card unplayable", () => {
+    // LSJ 20070411-2: the same move-or-reveal-from-crypt group ruling.
     const state = gatheringGame("Hecata");
     seatOf(state, "Alice").crypt = [];
-    play(state);
-    expect(seatOf(state, "Alice").uncontrolled).toEqual([]);
+    const engine = atPhase(state, "Alice", "master");
+    expect(optionIds(engine).some((o) => o.startsWith("play:Family Gathering"))).toBe(false);
+    // Positive control: with a card to reveal, the same fixture is legal.
+    seatOf(state, "Alice").crypt.push(makeMinion("C3", "Alice", { clan: "Ventrue" }));
+    expect(optionIds(engine).some((o) => o.startsWith("play:Family Gathering"))).toBe(true);
   });
 });
 

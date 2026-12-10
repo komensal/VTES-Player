@@ -99,6 +99,16 @@ What differs is who chooses and when:
 predator takes control" — no "you can". The Rebel precedent: "gains", not
 "can gain", fires from the hook with nothing asked.
 
+**Verification wave 237 — the two timing rulings.** The handover fires as
+the discard phase opens, before the outgoing controller's discard-phase
+decision. They therefore cannot lock The Coven one last time, including
+by asking retroactively after forgetting the mandatory move; control has
+already passed [LSJ 20100723, PIB 20111002]. Its ordinary lock ability is
+also legal in the `combat.damageResolution` impulse. That window is where
+damage is prevented, before the synchronous mend/destruction settlement;
+The Coven is not an additional mend or destruction-prevention effect and
+is not offered in `combat.wouldGoTorpor` [PIB 20121031].
+
 ## 5. Archon Investigation: an out-of-turn master with a condition
 
 > "Out-of-turn. Only usable if a minion is bleeding you and the bleed

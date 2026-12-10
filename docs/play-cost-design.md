@@ -155,3 +155,20 @@ want it, rather than bolted on for one clause. Also missing and smaller:
 a **seat scope** on `PlayCostMod` ("cost YOU +1 pool" — the controlling
 Methuselah only, not the whole table). Nothing built this wave uses it, so
 it is not built; the Minion Tap clause is what would need it.
+
+## 8. Verification wave 237 — Villein's simultaneous cost and payout
+
+Both extensions above are now implemented. One affordability exception
+remains card-specific and follows directly from Villein's rulings. The
+ordinary master gate requires `pool > cost` so the payment itself cannot
+oust the player. Villein instead pays its surcharge at the same time as
+its blood-to-pool payout, with no intervening oust [LSJ 20020620]. Thus a
+Villein whose target will move at least 1 blood may be announced when
+`pool === cost`; the as-played window resolves before the turn-frame oust
+sweep, and the payout leaves the player standing. Having less pool than
+the surcharge is still illegal [ANK 20210714], and an empty-blood target
+cannot use the equality exception merely to oust its controller.
+
+The announced amount is not a guarantee about the later resolution: if
+the target has less blood then, Villein moves only what remains
+[LSJ 20100216, ANK 20180512-2].

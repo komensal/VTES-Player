@@ -41327,7 +41327,10 @@ const theCoven: CardHandler = {
   abilityOptions(entry, owner, ctx) {
     const controller = entry.controller ?? owner.seat;
     if (ctx.seat !== controller || entry.locked) return [];
-    if (!ctx.window.startsWith("turn.")) return [];
+    // Damage resolution is an impulse window too: The Coven may be locked
+    // there, but not later while damage is mended or destruction prevented
+    // [PIB 20121031]. The would-go-torpor window has no permanent abilities.
+    if (!ctx.window.startsWith("turn.") && ctx.window !== "combat.damageResolution") return [];
     const out: LegalOption[] = [];
     for (const m of getSeat(ctx.state, controller).minions) {
       if (m.kind !== "vampire" || !isReady(m)) continue;
