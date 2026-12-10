@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { VtesEngine, currentIntercept } from "../../src/engine/index.ts";
 import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 describe("Aire of Elation (100031)", () => {
@@ -98,10 +98,8 @@ describe("Protection Racket (101501)", () => {
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // resolve attempt
     ]);
 
-    const ev = state.eventLog.find(
-      (e) => e.type === "InterceptModified" && e.minion === "W",
-    );
-    return ev && ev.type === "InterceptModified" ? ev.delta : 0;
+    const af = state.frames.find((frame) => frame.kind === "action");
+    return af?.kind === "action" ? currentIntercept(state, af.actionId, "W") : 0;
   }
 
   it("adds +2 intercept when the acting minion is titled", () => {

@@ -127,6 +127,7 @@ describe("Bait and Switch (102218)", () => {
 
     const baron = bleedDeclined([{ id: "bs", name: "Bait and Switch" }], {
       title: "baron",
+      sect: "anarch",
     });
     expect(
       baron.engine.decision()!.options.some((o) => o.id.startsWith("play:Bait and Switch")),
@@ -136,7 +137,7 @@ describe("Bait and Switch (102218)", () => {
   it("redirects with no age clause at all", () => {
     const { state, engine } = bleedDeclined(
       [{ id: "bs", name: "Bait and Switch" }],
-      { title: "baron", capacity: 2 },
+      { title: "baron", sect: "anarch", capacity: 2 },
       { capacity: 9 }, // a much older actor
     );
     const opt = engine

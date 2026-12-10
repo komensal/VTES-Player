@@ -152,3 +152,22 @@ This closes the "you can" deviation: the attach is a choice, not automatic.
 The exclusive-tag gate applies only to a card with an attaching mode, so a
 second copy played as a bleed modifier on a vampire that already has one is
 filed, and the first copy stays.
+
+## 8. Wakes after resolution and as a card is played (2026-12-10)
+
+Wake effects are legal after action resolution [LSJ 20091123]. The generic
+`action.afterResolution` probe and per-mode gate therefore admit a mode with
+`wake` / `wakeOther` as well as the two explicit after-resolution usability
+rules. This does not admit ordinary reactions: their mode still needs its
+own after-resolution clause. A wake played there lasts to the end of the
+action, so it can enable a reaction later in that same window.
+
+The p. 7 as-played permission is narrower: wakes may answer a card as it is
+played during an action, but not in combat or with no action [ANK 20210817].
+The ordinary modifier/reaction path rejects `card.asPlayed` while a combat
+frame exists; the earlier cancel-specific paths are untouched.
+
+Wave 235 tests all three windows. In particular, a locked vampire wakes only
+after the bleed has resolved and then plays Touch of Pain in that window;
+On the Qui Vive also answers Conditioning as played, but is absent during
+Pursuit's combat as-played window and during an empty minion phase.

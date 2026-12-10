@@ -15628,6 +15628,8 @@ export const cardSpecs: CardSpec[] = [
     cardType: "reaction",
     bloodCost: 0,
     requiresTitle: ["baron"],
+    // A Baron requirement also requires an Anarch [LSJ 20080603, LSJ 20050128].
+    requiresSect: ["anarch"],
     usable: ["bleedTargetsYou", "afterBlocksDeclined"],
     modes: [
       {
@@ -48221,7 +48223,7 @@ const organizedResistance: CardHandler = {
     const seat = getSeat(ctx.state, ctx.seat);
     // "Usable by a locked baron" — the baron reacts while locked.
     const baron = seat.minions.find(
-      (m) => m.kind === "vampire" && m.title === "baron" && isReady(m) && m.locked,
+      (m) => m.kind === "vampire" && m.title === "baron" && m.sect === "anarch" && isReady(m) && m.locked,
     );
     if (!baron) return [];
     if (af.played.some((p) => p.minion === baron.id && p.card === "Organized Resistance")) {
@@ -48258,7 +48260,10 @@ const organizedResistance: CardHandler = {
     // Use 2: unlock a locked Anarch you control → force-block with +1.
     if (af.step === "A" && !ba && !af.noUnlock && blockEligibleSeats(ctx.state, af).includes(ctx.seat)) {
       for (const m of seat.minions) {
-        if (m.kind === "vampire" && m.sect === "anarch" && isReady(m) && m.locked) {
+        if (
+          m.kind === "vampire" && m.sect === "anarch" && isReady(m) && m.locked &&
+          mayAttemptBlock(ctx.state, af, m)
+        ) {
           opts.push(mk({ use: "unlock", target: m.id }, `unlock ${m.name} to block (+1 intercept)`));
         }
       }

@@ -1,7 +1,7 @@
 /** Intercept reactions rewritten to their text (wave 59). */
 import { describe, expect, it } from "vitest";
 import type { GameState, MinionState } from "../../src/engine/index.ts";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { VtesEngine, currentIntercept } from "../../src/engine/index.ts";
 import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 type T = { state: GameState; engine: VtesEngine };
@@ -85,8 +85,9 @@ describe("Ministry", () => {
     bobPlays(t);
     runTrace(t.engine, [["Bob", of(t, "W")[0]!]]);
     until(t, (x) => intercept(x).length > 0);
-    expect(intercept(t)).toEqual(["W:3"]);
-    const af = t.state.frames.find((f) => f.kind === "action") as { blockPenalties: unknown[] };
+    const af = t.state.frames.find((f) => f.kind === "action");
+    if (af?.kind !== "action") throw new Error("no action");
+    expect(currentIntercept(t.state, af.actionId, "W")).toBe(3);
     expect(af.blockPenalties).toEqual([{ minion: "W", kind: "lock" }]);
   });
   it("is for the Black Hand only", () => {

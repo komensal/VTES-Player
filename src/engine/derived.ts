@@ -1909,6 +1909,35 @@ function uncappedIntercept(
       ev.minion === minion
     ) {
       intercept += ev.delta;
+      const conditional = ev.conditional;
+      if (conditional && watched?.kind === "action") {
+        const condition = conditional.when;
+        let holds = false;
+        switch (condition.kind) {
+          case "selfClan":
+            holds = holder?.clan === condition.clan;
+            break;
+          case "selfTitled":
+            holds = holder != null && holder.title !== null;
+            break;
+          case "actingTitled":
+            holds = actor != null && actor.title !== null;
+            break;
+          case "targetPoolAtMost":
+            holds = watched.target !== null && getSeat(state, watched.target).pool <= condition.value;
+            break;
+          case "actingSmall":
+            holds = actor != null && (actor.kind === "ally" || capacityOf(actor) <= condition.capacity);
+            break;
+          case "actingSect":
+            holds = actor?.sect === condition.sect;
+            break;
+          case "actingCorrupted":
+            holds = Object.values(actor?.corruption ?? {}).some((n) => n > 0);
+            break;
+        }
+        if (holds) intercept += conditional.amount;
+      }
     }
     // "Minions get -1 intercept" (Unthinkable Humiliation superior) — one
     // event covering every minion, rather than one per minion, so a minion

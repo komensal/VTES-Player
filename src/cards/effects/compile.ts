@@ -8246,6 +8246,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       }
       const af = ctx.action;
       if (!af) return [];
+      // Wakes may answer a card as it is played during an action, but not
+      // during combat [ANK 20210817]. Cancel-specific paths returned above.
+      if (ctx.window === "card.asPlayed" && ctx.combat) return [];
       // Modifiers and reactions live in the action's effect windows; wake
       // effects are additionally legal inside the as-played window (p. 44).
       // "Only usable after action resolution" (Freak Drive) lives in its
@@ -8259,7 +8262,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       const afterOnly =
         wantsAfter("afterResolutionByActor") || wantsAfter("afterResolutionByTarget");
       if (ctx.window === "action.afterResolution") {
-        if (!afterOnly) return [];
+        // A wake is also legal here [LSJ 20091123]; non-wake modes still
+        // need one of the explicit after-resolution clauses below.
+        if (!afterOnly && !hasWake) return [];
       } else {
         const windowOk =
           ctx.window === "action.effects" ||
@@ -8409,7 +8414,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               seatControlsCopy(ctx.state, ctx.seat, spec.name)) continue;
           const modeAfter = spec.usable.includes("afterResolutionByActor") || spec.usable.includes("afterResolutionByTarget") ||
             (mode.usable?.includes("afterResolutionByActor") ?? false) || (mode.usable?.includes("afterResolutionByTarget") ?? false);
-          if ((ctx.window === "action.afterResolution") !== modeAfter) continue;
+          const modeWakes = mode.effects.some((effect) => effect.kind === "wake" || effect.kind === "wakeOther");
+          if (ctx.window === "action.afterResolution") {
+            if (!modeAfter && !modeWakes) continue;
+          } else if (modeAfter) continue;
           if (mode.level === "superior" && (mode.usable?.includes("oncePerTurnPerVampireAtSuperior") ?? false)) {
             const log = ctx.state.eventLog;
             const turnStart = log.map((e) => e.type).lastIndexOf("TurnBegan");
@@ -9195,7 +9203,13 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               type: "InterceptModified",
               actionId: af.actionId,
               minion: play.minion,
-              delta: e.amount + conditionalExtra(e.bonus, play, af, ops),
+              delta: e.amount,
+              // Unlike a bleed bonus, conditional intercept is a LIVE read:
+              // Protection Racket's extra comes and goes with the actor's
+              // title during the action [ANK 20190416].
+              ...(e.bonus
+                ? { conditional: { amount: e.bonus.extra, when: e.bonus.when } }
+                : {}),
               source: spec.name,
             });
             break;

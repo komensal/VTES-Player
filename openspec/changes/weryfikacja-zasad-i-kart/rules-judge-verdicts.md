@@ -30,3 +30,31 @@ Verdict: No — Confidence: SURE. Crypt's Sons acts before block resolution. Rul
 Citations: Crypt's Sons printed text; LSJ 20070808-1; rulebook fifth edition p. 27, "Resolve the Action" (docs/rules-reference/rulebook-fifth-edition.md lines 1452-1462).
 Test: tests/cards/library-verify-wave-232.test.ts — "LSJ 20070808-1: the ash-heap continuation rule does not apply before block resolution".
 
+### v0.14.47 | 3.1056 Kine Resources Contested
+judge: kimi
+Question: "Allocate 4 points among two or more Methuselahs." May a target receive more points than its remaining pool, and should the engine clamp an ousted seat's resulting negative pool to zero?
+Verdict: Confidence: SURE — allocation may exceed the target's pool. The full allocated amount burns; an ousted seat can retain a negative total, which Life Boon explicitly compensates, so do not clamp it.
+Citations: LSJ 20020819; RTR 19970630 (Life Boon); Kine Resources Contested printed text.
+Test: tests/cards/library-verify-wave-235.test.ts — "LSJ 20020819: allocation may exceed a Methuselah's remaining pool" and "LSJ 20000309: simultaneous ousts award prey VPs, but only survivors gain the six pool".
+
+### v0.14.47 | 3.1501 Protection Racket
+judge: kimi
+Question: "+1 intercept, with an additional +1 intercept if the acting minion is titled." Is the additional point fixed when the card resolves, or re-evaluated if the acting vampire changes sect and loses/regains its title?
+Verdict: Confidence: SURE — it is a live conditional modifier: the extra intercept is lost when the condition stops holding and regained if it holds again during that action.
+Citations: ANK 20190416; Protection Racket printed text; MinionSectChanged's sect-compatible title handling.
+Test: tests/cards/library-verify-wave-235.test.ts — "ANK 20190416 (8116.101501): the additional intercept is lost and regained as the actor's sect changes".
+
+### v0.14.47 | 3.1321 On the Qui Vive
+judge: kimi
+Question: May this wake be played after action resolution or while another card is being played, and may it be played in combat or with no action?
+Verdict: Confidence: SURE — it is legal after action resolution and in an action's as-a-card-is-played window, but not during combat or with no action. The wake lasts to the end of that action and can enable a later reaction.
+Citations: LSJ 20091123; ANK 20210817; rulebook p. 44 wake duration.
+Test: tests/cards/library-verify-wave-235.test.ts — "LSJ 20091123: wakes after action resolution and thereby enables a later reaction" and both "ANK 20210817" tests.
+
+### v0.14.47 | 3.1996 Touch of Pain
+judge: kimi
+Question: "Only usable when a bleed against you is successful" — does an unblocked bleed reduced to zero qualify, despite Touch of Pain not repeating the words "for 1 or more"?
+Verdict: Confidence: SURE — no. The rulebook distinguishes the successful unblocked bleed ACTION from the BLEED itself, which is successful only at amount 1 or more; Touch of Pain asks about the bleed.
+Citations: rulebook fifth edition pp. 46–47, "Do I get the Edge if I bleed for 0? Is the action successful?" (docs/rules-reference/rulebook-fifth-edition.md lines 2984–2993); Touch of Pain printed text.
+Test: tests/cards/library-verify-wave-235.test.ts — "rulebook pp. 46–47: an unblocked bleed reduced to zero is not a successful bleed".
+

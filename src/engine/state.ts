@@ -2771,6 +2771,20 @@ export interface SeatState {
 // Events — past-tense facts, the only mutations (§7)
 // ---------------------------------------------------------------------------
 
+/** A conditional component of an action-scoped intercept modifier. Unlike a
+ *  bleed modifier's snapshot bonus, this is re-read against the live board:
+ *  Protection Racket's extra intercept comes and goes with the actor's title
+ *  [ANK 20190416]. Kept structurally identical to the card spec's
+ *  ModifierCondition without making the engine import card code. */
+export type InterceptCondition =
+  | { kind: "selfClan"; clan: string }
+  | { kind: "selfTitled" }
+  | { kind: "actingTitled" }
+  | { kind: "targetPoolAtMost"; value: number }
+  | { kind: "actingSmall"; capacity: number }
+  | { kind: "actingSect"; sect: Sect }
+  | { kind: "actingCorrupted" };
+
 export type GameEvent =
   | { type: "TurnBegan"; seat: SeatId; turnNumber: number }
   /** `cardTypes` is the printed type line of the card that announced this
@@ -2865,7 +2879,14 @@ export type GameEvent =
   | { type: "CardDiscarded"; seat: SeatId; cardId: CardInstanceId }
   | { type: "BleedAmountModified"; actionId: ActionId; delta: number; source: string; limited: boolean }
   | { type: "StealthModified"; actionId: ActionId; delta: number; source: string }
-  | { type: "InterceptModified"; actionId: ActionId; minion: MinionId; delta: number; source: string }
+  | {
+      type: "InterceptModified";
+      actionId: ActionId;
+      minion: MinionId;
+      delta: number;
+      source: string;
+      conditional?: { amount: number; when: InterceptCondition };
+    }
   | { type: "TargetChanged"; actionId: ActionId; from: SeatId; to: SeatId }
   | { type: "BlocksDeclined"; actionId: ActionId; seat: SeatId }
   | { type: "BlockDeclared"; actionId: ActionId; seat: SeatId; blocker: MinionId }

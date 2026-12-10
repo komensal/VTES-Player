@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { VtesEngine, currentIntercept } from "../../src/engine/index.ts";
 import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 describe("The Warrens (102216)", () => {
@@ -35,10 +35,9 @@ describe("The Warrens (102216)", () => {
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // Warrens as-played
     ]);
 
-    const ev = state.eventLog.find(
-      (e) => e.type === "InterceptModified" && e.minion === "M",
-    );
-    expect(ev && ev.type === "InterceptModified" ? ev.delta : 0).toBe(3);
+    const af = state.frames.find((frame) => frame.kind === "action");
+    if (af?.kind !== "action") throw new Error("no action");
+    expect(currentIntercept(state, af.actionId, "M")).toBe(3);
   });
 });
 

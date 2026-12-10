@@ -1091,7 +1091,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1053 101053 Kindred Segregation (Political Action)
 - [x] 3.1054 101054 Kindred Society Games (Master)
 - [ ] 3.1055 101055 Kindred Spirits (Action)
-- [ ] 3.1056 101056 Kine Resources Contested (Political Action)
+- [x] 3.1056 101056 Kine Resources Contested (Political Action)
 - [ ] 3.1057 101057 King of the Mountain (Combat)
 - [ ] 3.1058 101058 King's Favor (Reaction)
 - [ ] 3.1059 101059 King's Rising (Master)
@@ -1356,7 +1356,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1318 101318 Old Friends (Action Modifier)
 - [x] 3.1319 101319 Olid Loa (Combat)
 - [ ] 3.1320 101320 Omael Kuman (Retainer)
-- [ ] 3.1321 101321 On the Qui Vive (Reaction)
+- [x] 3.1321 101321 On the Qui Vive (Reaction)
 - [ ] 3.1322 101322 Open Dossier (Reaction)
 - [ ] 3.1323 101323 Open Grate (Combat)
 - [x] 3.1324 101324 Open War (Action)
@@ -1536,7 +1536,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1498 101498 Protean (Master)
 - [x] 3.1499 101499 Protect Thine Own (Political Action)
 - [x] 3.1500 101500 Protected Resources (Master)
-- [ ] 3.1501 101501 Protection Racket (Reaction)
+- [x] 3.1501 101501 Protection Racket (Reaction)
 - [ ] 3.1502 101502 Protracted Investment (Master)
 - [ ] 3.1503 101503 Provision of the Silsila (Action Modifier/Reaction)
 - [x] 3.1504 101504 Proxy Kissed (Master)
@@ -2031,7 +2031,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1993 101996 Tortured Confession (Combat)
 - [ ] 3.1994 101997 Total Insanity (Action)
 - [x] 3.1995 101998 Touch of Clarity (Action Modifier/Reaction)
-- [ ] 3.1996 101999 Touch of Pain (Reaction)
+- [x] 3.1996 101999 Touch of Pain (Reaction)
 - [x] 3.1997 102000 Tourette's Voice (Reaction)
 - [x] 3.1998 102001 Tower of London (Master)
 - [ ] 3.1999 102002 Toy Chest Test (Master)
@@ -2250,7 +2250,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2212 102215 Roundhouse (Combat)
 - [ ] 3.2213 102216 The Warrens (Reaction)
 - [ ] 3.2214 102217 47th Street Royals (Ally)
-- [ ] 3.2215 102218 Bait and Switch (Reaction)
+- [x] 3.2215 102218 Bait and Switch (Reaction)
 - [ ] 3.2216 102219 Deep Ecology (Reaction)
 - [ ] 3.2217 102220 Double Deuce (Ally)
 - [ ] 3.2218 102221 Enchanting Gaze (Action Modifier)
@@ -2262,7 +2262,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2224 102227 Hunger of Marduk (Combat)
 - [ ] 3.2225 102228 Hunter's Mark (Action)
 - [x] 3.2226 102229 Line Brawl (Action)
-- [ ] 3.2227 102230 Organized Resistance (Reaction)
+- [x] 3.2227 102230 Organized Resistance (Reaction)
 - [ ] 3.2228 102231 Party Out Of Bounds (Reaction)
 - [ ] 3.2229 102232 The Platinum Protocol (Action)
 - [ ] 3.2230 102233 Revelation of the Serpent (Action Modifier)
@@ -5021,7 +5021,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7816.101053|Kindred Segregation — verify ruling against engine: "One can decide to burn an ally with no pool cost (not paying zero). [ANK 20190724]" ([ANK 20190724])
 - [ ] 7817.101053|Kindred Segregation — verify ruling against engine: "Imbued can be kept by paying 0 pool, as they have a "pool cost to recruit" of zero. [LSJ 20060409]" ([LSJ 20060409])
 - [ ] 7818.101054|Kindred Society Games — verify ruling against engine: "If a vampire has two copies of Kindred Society Games, each copy exerts its own effect. Unlocking the vampire normally"
-- [ ] 7819.101056|Kine Resources Contested — verify ruling against engine: "Cannot allocate 4 points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
+- [x] 7819.101056|Kine Resources Contested — verify ruling against engine: "Cannot allocate 4 points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
 - [ ] 7820.101057|King of the Mountain — verify ruling against engine: "'[FOR] Damage dealt to the opponent is environmental. [RTR 19970630] [LSJ 19970801]'" ([FOR], [RTR 19970630], [LSJ 19970801])
 - [ ] 7821.101062|The Kiss of Ra — verify ruling against engine: "When used by an acting vampire in torpor, there is no opportunity to diablerize the acting vampire, as the action is ended"
 - [ ] 7822.101062|The Kiss of Ra — verify ruling against engine: "The action has not reached resolution, it is effectively canceled. The same vampire can undertake the same action again,"
@@ -5318,7 +5318,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8113.101500|Protected Resources — verify ruling against engine: "All cards which modify the bleed amount are applied before Protected Resources's effect. [TOM 19960413]" ([TOM 19960413])
 - [ ] 8114.101500|Protected Resources — verify ruling against engine: "'Does not alter the bleed amount: it merely limits the maximum amount of pool the target of the bleed burns for the successful"
 - [x] 8115.101500|Protected Resources — verify ruling against engine: "If you perform a bleed action that resolves as a bleed for 0, you don't burn your Protected Resources. [LSJ 20030701-1]" ([LSJ 20030701-1])
-- [ ] 8116.101501|Protection Racket — verify ruling against engine: "The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The"
+- [x] 8116.101501|Protection Racket — verify ruling against engine: "The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The"
 - [ ] 8117.101503|Provision of the Silsila — verify ruling against engine: "Can be used even if the target is burned of if the contract is burned when the target leaves the ready region (eg. {101487|Priority"
 - [ ] 8118.101503|Provision of the Silsila — verify ruling against engine: "Is used after combat effectively ends and can be order before or after other cards and effects played after combat (eg."
 - [ ] 8119.101504|Proxy Kissed — verify ruling against engine: "Can be played on a vampire who already has a Proxy Kissed (and was moved to uncontrolled and re-influenced). [LSJ 20050720-1]" ([LSJ 20050720-1])
