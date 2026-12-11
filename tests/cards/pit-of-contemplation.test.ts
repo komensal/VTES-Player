@@ -18,7 +18,7 @@ function pit(counters: number): PermanentInPlay {
     locked: false,
     usedThisPhase: false,
     statics: {},
-    tags: ["Pit of Contemplation", "location"],
+    tags: ["Pit of Contemplation"],
     counters,
   };
 }
@@ -48,6 +48,8 @@ describe("Pit of Contemplation (102291)", () => {
 
     const entry = state.seats[0]!.permanents.find((p) => p.card.name === "Pit of Contemplation");
     expect(entry?.counters).toBe(1);
+    expect(state.eventLog.some((e) =>
+      e.type === "StealthModified" && e.source === "Pit of Contemplation" && e.delta === 1)).toBe(true);
     // Only a Hecata may play it ("Requires…", via the card's clan).
     expect(state.seats[0]!.minions[0]!.locked).toBe(true);
   });

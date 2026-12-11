@@ -190,6 +190,10 @@ Ordered so each card adds exactly one new thing, cheapest first:
 | 1 ✅ | **Pit of Contemplation** (102291) | self-grant, no target: +1 stealth action adding a counter (§4.1 minus targeting); unlock-phase burn → move a predator/prey vampire under capacity X to its owner's uncontrolled region (reuses the politics `MovedToUncontrolled` op) |
 | 2 ✅ | **Creeping Sabotage** (102213) + **Army of Rats** (100093) | the family's simplest members: cross-seat grant (§4.4) + `targetPermanent` (§4.1) + burn outcome, on top of an unlock-phase drip the kernel already had (`onControllerUnlock`). Army of Rats adds a cross-copy per-turn cap. Both compile the burn clause from `vulnerableTo` with zero bespoke code. |
 
+**Verification correction:** Pit of Contemplation prints "Unique.", not
+"Unique location." Its permanent must not carry the `location` tag; The
+Gate of Acheron already follows the same printed-text distinction.
+
 **Re-scoped after reading the full card texts** (the original picks below
 were chosen from one survey line each and are heavier than they looked).
 What each remaining burn-family card still needs on top of `vulnerableTo`:

@@ -7410,7 +7410,8 @@ export const cardSpecs: CardSpec[] = [
     permanent: {
       where: "seat",
       statics: {},
-      tags: ["Pit of Contemplation", "location"],
+      // NOT a location: the card prints "Unique.", not "Unique location.".
+      tags: ["Pit of Contemplation"],
       // "Vampires can burn this card as a Ⓓ action."
       vulnerableTo: { who: { kind: "vampire" } },
     },

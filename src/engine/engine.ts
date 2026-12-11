@@ -23,6 +23,7 @@ import {
   uncontrolledCanTakeCounters,
   blockEligibleSeats,
   blockTollFor,
+  additionalBlockTollFor,
   rescueDiscountFor,
   blockWouldSucceed,
   blockerFits,
@@ -6815,10 +6816,23 @@ export class VtesEngine implements EngineOps {
     return [{ id: `penalty:intercept:${ba.blocker}`, kind: "blockerPenalty", label: `${g.source}: burn 1 blood for -1 intercept on ${blocker.name}`, minion: ba.blocker }];
   }
 
+  /** Toll introduced after this attempt was declared. `null` means the
+   *  blocker cannot pay it and may resign. Static and library tolls already
+   *  settled at declaration are not consulted a second time. */
+  private additionalBlockToll(ba: BlockAttemptFrame): number | null | undefined {
+    const blocker = findMinion(this.state, ba.blocker);
+    if (!blocker) return 0;
+    return additionalBlockTollFor(ba.deferredCosts ?? [], blocker);
+  }
+
   private cancelBlockOptions(ba: BlockAttemptFrame, seat: SeatId): LegalOption[] {
-    if (!ba.mayCancel || ba.cancelled || seat !== ba.blockerSeat) return [];
+    const additional = this.additionalBlockToll(ba);
+    const newlyTaxed = additional === null || (additional ?? 0) > 0;
+    if ((!ba.mayCancel && !newlyTaxed) || ba.cancelled || seat !== ba.blockerSeat) return [];
     const m = findMinion(this.state, ba.blocker);
-    if (!m || m.kind !== "vampire") return [];
+    // Dawn Operation names a vampire; LSJ 20031121-2's withdrawal from a
+    // newly imposed blood/life toll applies to any minion.
+    if (!m || (!newlyTaxed && m.kind !== "vampire")) return [];
     return [
       {
         id: `cancelblock:${ba.blocker}`,
@@ -7452,6 +7466,14 @@ export class VtesEngine implements EngineOps {
       // Otherwise the action stays blocked (or was ended by Change of Target
       // / Mirror Walk). There is never a pseudo-minion combat.
       return;
+    }
+    // A cost imposed only after the attempt began offers a resignation
+    // instead of retroactively charging an already declared block. If the
+    // blocker stays, only the new difference is due [LSJ 20031121-2].
+    const additionalToll = this.additionalBlockToll(ba);
+    if (!ba.cancelled && additionalToll === null) ba.cancelled = true;
+    if (!ba.cancelled && additionalToll) {
+      this.emit({ type: "BloodBurned", minion: ba.blocker, amount: additionalToll });
     }
     // Mirror Walk ends the action before block resolution, but Fury's
     // successful-block payoff still happens [LSJ 20100301 / ANK 20220116].
@@ -13246,7 +13268,10 @@ export class VtesEngine implements EngineOps {
   ): void {
     const af = this.action();
     if (!af) throw new Error("imposeBlockCost outside an action");
-    af.blockCosts.push({ ...cost, source });
+    const imposed = { ...cost, source };
+    af.blockCosts.push(imposed);
+    const attempt = this.blockAttempt();
+    if (attempt) (attempt.deferredCosts ??= []).push(imposed);
     this.emit({
       type: "BlockCostImposed",
       actionId: af.actionId,

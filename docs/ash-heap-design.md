@@ -112,6 +112,15 @@ established); `[OBL]` "remove 7 cards in your prey's ash heap from the
 game to burn 3 of their pool" — enumerated only when there are 7 to
 remove, since a card that provably cannot pay its own cost is not offered.
 
+**Verification correction [LSJ 20090710]:** the acting player chooses all
+seven cards; the ash heap has no order. The old resolver's `slice(0, 7)`
+was therefore not an implementation detail but a rules error. Superior
+resolution now raises a repeated, non-optional ChoiceFrame addressed to
+the actor, re-reading the prey's heap after every removal. The final
+selection burns the 3 pool; selecting the heap's last-listed card first is
+a required regression test so an accidentally ordered implementation
+cannot pass.
+
 **Psychophagia** (102302) — full. A **+1 stealth hunt action** (the
 `actionKind` matters: it is a hunt, so p. 21's rules apply) that removes
 an ally card from *any* ash heap for 3 blood, or 2 blood and an unlock.

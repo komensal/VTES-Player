@@ -4188,6 +4188,10 @@ export interface BlockAttemptFrame {
   blockerSeat: SeatId;
   blocker: MinionId;
   cycle: ImpulseCycle;
+  /** Action costs imposed only after this attempt was declared. These
+   *  offer a withdrawal or are charged at resolution; costs already paid
+   *  at declaration are deliberately absent [LSJ 20031121-2]. */
+  deferredCosts?: ActionFrame["blockCosts"];
   /** "Their block attempt fails, and they cannot attempt to block this
    *  action again" (Enchanting Gaze) — set by burning a corruption counter;
    *  resolveBlockAttempt fails it and adds the blocker to `cannotBlock`. */

@@ -237,6 +237,13 @@ test that asserted the positive case.
   play-as-a-vampire: `playsAsVampire` puts Disciplines on the ally and
   every enumerator reads `disciplinesOf`, so the restriction is a filter
   at the one place action cards are enumerated, not a second mechanism.
+  [LSJ 19980303] distinguishes that *permission to meet requirements*
+  from actually possessing the Discipline. Verification therefore adds an
+  `actualDisciplinesOf` query for rules such as Where the Veil Thins's
+  "minions without Oblivion": an ally's play-as-a-vampire record is not an
+  actual Discipline exemption. `disciplinesOf` remains the requirement
+  query, so the ally can still play the printed basic-Oblivion non-action
+  cards, but only at basic level [ANK 20180111].
 - **Heartrender removes ITSELF as the cost of its own action**, so the
   action's actor is gone by resolution. The removal is therefore part of
   resolution, not announcement — announcing an action with a minion that

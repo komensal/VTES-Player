@@ -190,6 +190,14 @@ export function disciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
   return underTreaty(m, ownDisciplines(m));
 }
 
+/** Disciplines a minion actually HAS, rather than merely meets while
+ *  playing cards as a vampire [LSJ 19980303]. AllyEntry.disciplines is the
+ *  play-as-a-vampire permission used by requirement checks; stripping that
+ *  record leaves real Disciplines granted by other cards in place. */
+export function actualDisciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
+  return m.kind === "ally" ? disciplinesOf({ ...m, disciplines: {} }) : disciplinesOf(m);
+}
+
 /** "Each Follower of Set is considered to have a level of Blood Sorcery
  *  equal to their level of Serpentis. Each Tremere … Serpentis equal to
  *  their level of Blood Sorcery" — lowering too [LSJ 20080205]. */
@@ -2048,6 +2056,42 @@ export function libraryBlockToll(state: GameState, actor: MinionState): number {
   return n;
 }
 
+function evaluateActionBlockCosts(
+  costs: ActionFrame["blockCosts"],
+  minion: MinionState,
+): { toll: number; burnWhatYouCan: number } | null {
+  let toll = 0;
+  let burnWhatYouCan = 0;
+  for (const c of costs) {
+    // Permission to PLAY a Discipline's cards as a vampire is not actually
+    // HAVING that Discipline [LSJ 19980303], so it grants no exemption.
+    if (c.exemptDiscipline && actualDisciplinesOf(minion)[c.exemptDiscipline]) continue;
+    // "VAMPIRES must burn 1 blood to attempt to block" — checked BEFORE
+    // the allies-cannot-pay-blood rule below, or a vampires-only toll
+    // would bar allies from blocking instead of leaving them alone.
+    if (c.kinds && !c.kinds.includes(minion.kind)) continue;
+    // Allies hold life, not blood (p. 22): a cost printed as "1 blood" is
+    // one they cannot pay, which is what "allies cannot burn blood" on
+    // Where the Veil Thins spells out.
+    if (minion.kind === "ally" && c.payWith === "blood") return null;
+    if ("burnWhatYouCan" in c && c.burnWhatYouCan === true) burnWhatYouCan += c.amount;
+    else toll += c.amount;
+  }
+  return { toll, burnWhatYouCan };
+}
+
+/** Only the action costs imposed after a block was declared. Keeping this
+ *  separate avoids re-charging (or re-checking) static and library tolls
+ *  already settled at declaration [LSJ 20031121-2]. */
+export function additionalBlockTollFor(
+  costs: ActionFrame["blockCosts"],
+  minion: MinionState,
+): number | null {
+  const evaluated = evaluateActionBlockCosts(costs, minion);
+  if (!evaluated || minion.blood < evaluated.toll) return null;
+  return evaluated.toll + Math.min(evaluated.burnWhatYouCan, minion.blood - evaluated.toll);
+}
+
 export function blockTollFor(
   af: ActionFrame,
   minion: MinionState,
@@ -2106,19 +2150,10 @@ export function blockTollFor(
       return [{ ...t, source: p.card.name }];
     }),
   ];
-  for (const c of costs) {
-    if (c.exemptDiscipline && disciplinesOf(minion)[c.exemptDiscipline]) continue;
-    // "VAMPIRES must burn 1 blood to attempt to block" — checked BEFORE
-    // the allies-cannot-pay-blood rule below, or a vampires-only toll
-    // would bar allies from blocking instead of leaving them alone.
-    if (c.kinds && !c.kinds.includes(minion.kind)) continue;
-    // Allies hold life, not blood (p. 22): a cost printed as "1 blood" is
-    // one they cannot pay, which is what "allies cannot burn blood" on
-    // Where the Veil Thins spells out.
-    if (minion.kind === "ally" && c.payWith === "blood") return null;
-    if ("burnWhatYouCan" in c && c.burnWhatYouCan === true) burnWhatYouCan += c.amount;
-    else toll += c.amount;
-  }
+  const evaluated = evaluateActionBlockCosts(costs, minion);
+  if (!evaluated) return null;
+  toll += evaluated.toll;
+  burnWhatYouCan += evaluated.burnWhatYouCan;
   if (minion.blood < toll) return null;
   // LSJ 19970707 is specific to the marked persistent tolls, not a general
   // licence to underpay every price: ordinary tolls are paid in full first;

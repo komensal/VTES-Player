@@ -65,6 +65,25 @@ Three interception points, all of which had to agree:
    *attempt*, so it pays the same toll, and simply does not happen if the
    vampire cannot.
 
+### Verification correction: a tax added during the attempt
+
+[LSJ 20031121-2] settles the case the original three points missed. When
+Tenebrous Form (the same "burn 1 blood **to** attempt" wording as Where
+the Veil Thins) is played *after* a minion has started attempting, "the
+would-be blocker … simply resigns his attempt once the TF is played if he
+doesn't want to pay the blood to make the attempt." The blocker therefore
+pays nothing when withdrawing from that newly taxed attempt.
+
+A `BlockAttemptFrame` now records only the action costs imposed after its
+declaration. Such a cost creates two legal paths: withdraw through the
+same cancelled-attempt path Dawn Operation uses, or continue and pay that
+new cost when the open attempt resolves. Taxes known at declaration keep
+their original immediate timing; withdrawal never refunds those, and the
+resolution path never re-checks them. A blocker who cannot pay the new
+cost may withdraw rather than being trapped in an illegal attempt. This is
+not a general free cancel: with no newly added toll, the option still
+requires a card such as Dawn Operation.
+
 ## 4. Action-wide intercept (new)
 
 `modifyBlockerIntercept` (previous wave) pushes down the minion currently

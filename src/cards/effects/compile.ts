@@ -3708,18 +3708,28 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // vampire is in the heap and is not one of "N cards".
             const heap = (getSeat(ops.state, heapSeat).ashHeap ?? []).filter((c) => !c.crypt);
             const one = af.card?.params["card"];
+            const chosenCount = !one && e.count > 1 && !e.cardTypes && af.card !== undefined;
             if (one) {
               // "Remove AN ALLY in any Methuselah's ash heap".
               ops.removeFromAshHeap(heapSeat, one);
+            } else if (chosenCount && af.card) {
+              // [LSJ 20090710]: the ACTOR chooses the cards; there is no
+              // ash-heap order. A repeated frame re-reads the heap after
+              // each answer, and the last removal pays the pool effect.
+              ops.raiseChoice({
+                seat: af.actingSeat,
+                cardName: spec.name,
+                cardId: af.card.instance.id,
+                key: "removeAshHeap",
+                params: { heap: heapSeat, left: String(e.count), burnPool: String(e.burnPool ?? 0) },
+                optional: false,
+              });
             } else {
-              // "Remove 7 cards in your prey's ash heap" — the cards are
-              // not named on the card, so the top N go. Re-read here
-              // rather than at announcement: the heap can have changed.
               for (const c of heap.slice(0, e.count)) {
                 ops.removeFromAshHeap(heapSeat, c.id);
               }
             }
-            if (e.burnPool) {
+            if (e.burnPool && !chosenCount) {
               ops.emit({ type: "PoolBurned", seat: heapSeat, amount: e.burnPool });
             }
             const payoff = af.card?.params["payoff"];
@@ -16885,6 +16895,52 @@ export function compileSpec(printed: CardSpec): CardHandler {
       };
     }
   }
+  // "Remove N cards in your prey's ash heap" (Shroud of Decay superior).
+  // The ACTOR picks each card [LSJ 20090710]; an ash heap has no order.
+  if (spec.modes.some((m) => m.effects.some((e) =>
+    e.kind === "actionRemoveFromAshHeap" && e.count > 1 && !e.cardTypes))) {
+    choiceByKey["removeAshHeap"] = {
+      options: (frame, state) => {
+        const heapSeat = frame.params["heap"]!;
+        return (getSeat(state, heapSeat).ashHeap ?? []).filter((c) => !c.crypt).map((c) => ({
+          id: `choice:${spec.name}:${frame.cardId}:removeAshHeap:${c.id}`,
+          kind: "answerChoice" as const,
+          label: `Remove ${c.name} from ${heapSeat}'s ash heap`,
+          params: {
+            pick: c.id,
+            heap: heapSeat,
+            left: frame.params["left"] ?? "1",
+            burnPool: frame.params["burnPool"] ?? "0",
+          },
+        }));
+      },
+      apply: (frame, choice, ops) => {
+        const heapSeat = choice.params["heap"] ?? frame.params["heap"]!;
+        const pick = choice.params["pick"];
+        if (!pick) return;
+        ops.removeFromAshHeap(heapSeat, pick);
+        const left = Number(choice.params["left"] ?? "1") - 1;
+        const remaining = (getSeat(ops.state, heapSeat).ashHeap ?? []).filter((c) => !c.crypt).length;
+        if (left > 0 && remaining > 0) {
+          ops.raiseChoice({
+            seat: frame.seat,
+            cardName: spec.name,
+            cardId: frame.cardId,
+            key: "removeAshHeap",
+            params: {
+              heap: heapSeat,
+              left: String(left),
+              burnPool: choice.params["burnPool"] ?? frame.params["burnPool"] ?? "0",
+            },
+            optional: false,
+          });
+          return;
+        }
+        const burnPool = Number(choice.params["burnPool"] ?? frame.params["burnPool"] ?? "0");
+        if (burnPool > 0) ops.emit({ type: "PoolBurned", seat: heapSeat, amount: burnPool });
+      },
+    };
+  }
   // "…the target Methuselah discards N cards of their choice" (Shroud of
   // Decay). Repeated, non-optional: the target picks WHICH cards go, not
   // whether. docs/ash-heap-design.md §6
@@ -23921,9 +23977,14 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       const af = ctx.action;
       const aimed = af.targetMinion ? findMinion(ctx.state, af.targetMinion) : null;
       const kindOk = bfa.targetKind === "minion" || aimed?.kind === "ally";
-      // "As it is ANNOUNCED": state A, before any block attempt (the
-      // fail-block cluster's reading of the phrase).
-      if (aimed && aimed.controller === owner.seat && kindOk && af.step === "A" && !ctx.blockAttempt) {
+      // "As it is ANNOUNCED": before a regular modifier closes the
+      // announcement-only window [ANK 20190425], and never again after a
+      // block was declared. The acting player gets the first such impulse
+      // [LSJ 20081105]; state A reopening after a failed attempt is not a
+      // second announcement.
+      if (aimed && aimed.controller === owner.seat && kindOk && af.step === "A" &&
+          !af.announcementWindowClosed && !ctx.blockAttempt &&
+          !ctx.state.eventLog.some((e) => e.type === "BlockDeclared" && e.actionId === af.actionId)) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:failaction`,
           kind: "useAbility",

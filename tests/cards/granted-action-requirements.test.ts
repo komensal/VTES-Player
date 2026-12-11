@@ -99,7 +99,7 @@ describe("a granted action requires the clan its grant lists [LSJ 20080604]", ()
   const pit = (s: GameState) =>
     s.seats[0]!.permanents.push(
       inPlay("pit1", "Pit of Contemplation", {
-        tags: ["Pit of Contemplation", "location"],
+        tags: ["Pit of Contemplation"],
         counters: 1,
       }),
     );
@@ -108,7 +108,7 @@ describe("a granted action requires the clan its grant lists [LSJ 20080604]", ()
       asVampire(makeMinion("AN", "Alice", { clan: "Hecata", blood: 2 }), '"Mother" Anja Giovanni (G6)'),
     );
 
-  it("Cappadocian Crypt pays after The Gate of Acheron's counter action", () => {
+  it("LSJ 20080604: Cappadocian Crypt pays after The Gate of Acheron's Hecata counter action", () => {
     const state = hecataGame((s) => (gate(s), crypt(s)));
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [["Alice", "act:The Gate of Acheron:ga:counter:V1"], ...RESOLVE]);
@@ -116,7 +116,7 @@ describe("a granted action requires the clan its grant lists [LSJ 20080604]", ()
     expect(walkTo(engine, "ability:Cappadocian Crypt:L1:blood:", 3)).toBe(true);
   });
 
-  it("…and after Pit of Contemplation's counter action", () => {
+  it("LSJ 20080604: Cappadocian Crypt pays after Pit of Contemplation's Hecata counter action", () => {
     const state = hecataGame((s) => (pit(s), crypt(s)));
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [["Alice", "act:Pit of Contemplation:pit1:counter:V1"], ...RESOLVE]);

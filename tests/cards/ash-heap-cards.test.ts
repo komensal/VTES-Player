@@ -66,7 +66,7 @@ function setup(
 function playAndResolve(engine: VtesEngine, state: GameState, optionId: string): void {
   runTrace(engine, [[engine.decision()!.seat, optionId]]);
   for (let i = 0; i < 40; i++) {
-    if (!state.frames.some((f) => f.kind === "action" || f.kind === "cardPlay")) return;
+    if (!state.frames.some((f) => f.kind === "action" || f.kind === "cardPlay" || f.kind === "choice")) return;
     const dp = engine.decision();
     if (!dp) return;
     const pick = dp.options.find((o) => o.id === "pass") ?? dp.options[0]!;
