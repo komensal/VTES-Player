@@ -348,7 +348,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.310 100310 Cavalier (Master)
 - [x] 3.311 100311 Cave of Apples (Master)
 - [x] 3.312 100312 Celerity (Master)
-- [ ] 3.313 100313 Celestial Harmony (Action)
+- [x] 3.313 100313 Celestial Harmony (Action)
 - [x] 3.314 100314 Census Taker (Master)
 - [x] 3.315 100315 Centralized Background Check (Master)
 - [ ] 3.316 100316 Chain of Command (Action)
@@ -1204,7 +1204,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1166 101166 Mark of Damnation (Action)
 - [ ] 3.1167 101167 Mark of the Damned (Political Action)
 - [x] 3.1168 101168 Mark V (Equipment)
-- [ ] 3.1169 101169 Marked Path (Action Modifier)
+- [x] 3.1169 101169 Marked Path (Action Modifier)
 - [ ] 3.1170 101170 Marked Territory (Action)
 - [ ] 3.1171 101171 Market Square (Master)
 - [x] 3.1172 101172 The Marrakesh Codex (Master)
@@ -1442,7 +1442,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1404 101404 Poacher's Hunting Ground (Master)
 - [ ] 3.1405 101405 Pocket Out of Time (Action Modifier)
 - [ ] 3.1406 101406 Poison Pill (Reaction)
-- [ ] 3.1407 101407 Poison the Well of Life (Action)
+- [x] 3.1407 101407 Poison the Well of Life (Action)
 - [x] 3.1408 101408 Poker (Equipment)
 - [x] 3.1409 101409 Polaris Coach (Equipment)
 - [x] 3.1410 101410 Police Department (Master)
@@ -2125,7 +2125,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2087 102090 Vanish from the Mind's Eye (Combat)
 - [x] 3.2088 102091 Vascular Explosion (Combat)
 - [ ] 3.2089 102092 Vast Wealth (Master)
-- [ ] 3.2090 102093 Vaticination (Action)
+- [x] 3.2090 102093 Vaticination (Action)
 - [ ] 3.2091 102094 Vaulderie (Action)
 - [x] 3.2092 102095 Veil of Darkness (Event)
 - [x] 3.2093 102096 Veil of Silence (Reaction)
@@ -2312,7 +2312,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2274 102277 Oblivion (Master)
 - [ ] 3.2275 102278 Ominous Chorus (Action Modifier/Reaction)
 - [ ] 3.2276 102279 Pass Through Shadow (Combat)
-- [ ] 3.2277 102280 Shadow Cast (Action Modifier)
+- [x] 3.2277 102280 Shadow Cast (Action Modifier)
 - [x] 3.2278 102281 Shadow Cloak (Action Modifier)
 - [ ] 3.2279 102282 Stygian Shroud (Action Modifier)
 - [ ] 3.2280 102283 Touch of Oblivion (Combat)
@@ -5112,7 +5112,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7907.101159|Malleable Visage — verify ruling against engine: "Does not change the acting minion (for purposes of the "No Repeat Actions" rule, among other things) and may be played"
 - [ ] 7908.101159|Malleable Visage — verify ruling against engine: "Requires a ready, unlocked vampire. [RTR 20010711]" ([RTR 20010711])
 - [ ] 7909.101160|Manstopper Rounds — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
-- [ ] 7910.101169|Marked Path — verify ruling against engine: "If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire is not"
+- [x] 7910.101169|Marked Path — verify ruling against engine: "If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire is not"
 - [ ] 7911.101174|Martinelli's Ring — verify ruling against engine: "The bearer cannot use [ser] or [dem] cards on themselves (eg. {101251|Mummify}). [LSJ 20080212]" ([ser], [dem], [LSJ 20080212])
 - [ ] 7912.101175|Martyr's Resilience — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
 - [ ] 7913.101175|Martyr's Resilience — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
@@ -5751,7 +5751,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8546.102092|Vast Wealth — verify ruling against engine: "If the equipment cannot be legally placed on the vampire (e.g. a second vehicle or a second {101073|Laptop Computer}),"
 - [ ] 8547.102092|Vast Wealth — verify ruling against engine: "Vast Wealth's ability is not usable if the vampire does not share the same controller as Vast Wealth. [RTR 19951017]" ([RTR 19951017])
 - [ ] 8548.102092|Vast Wealth — verify ruling against engine: "You do not show cards when you search. [PIB 20121028]" ([PIB 20121028])
-- [ ] 8549.102093|Vaticination — verify ruling against engine: "You do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
+- [x] 8549.102093|Vaticination — verify ruling against engine: "You do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
 - [ ] 8550.102095|Veil of Darkness — verify ruling against engine: "The card that has no effect still counts as played, if it was an action, the vampire is not locked and can perform another"
 - [ ] 8551.102095|Veil of Darkness — verify ruling against engine: "Does not affect allies who play cards requiring a Discipline "as a vampire". [LSJ 20050606]" ([LSJ 20050606])
 - [ ] 8552.102095|Veil of Darkness — verify ruling against engine: "The effect needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct"
@@ -5866,7 +5866,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8661.102263|Unleashing the Bestial Soul — verify ruling against engine: "An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]" ([ANK 20231028])
 - [ ] 8662.102270|Camarilla's Iron Fist — verify ruling against engine: "Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there"
 - [ ] 8663.102273|Loup — verify ruling against engine: "Can be used even if the stealth is not currently needed. [LSJ 20011214-2]" ([LSJ 20011214-2])
-- [ ] 8664.102280|Shadow Cast — verify ruling against engine: "'[OBL] If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire" ([OBL])
+- [x] 8664.102280|Shadow Cast — verify ruling against engine: "'[OBL] If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire" ([OBL])
 - [ ] 8665.102283|Touch of Oblivion — verify ruling against engine: "'[OBL] an opposing vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBL], [LSJ 20090622-2])
 - [ ] 8666.102293|Bone Shambler — verify ruling against engine: "A copy that was recruited this turn can be locked to grant the bleed bonus. [ANK 20180517]" ([ANK 20180517])
 - [ ] 8667.102295|Shroud of Decay — verify ruling against engine: "'[OBL] The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]'" ([OBL], [LSJ 20090710])

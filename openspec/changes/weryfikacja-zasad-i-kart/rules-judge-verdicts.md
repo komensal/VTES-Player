@@ -72,3 +72,17 @@ Verdict: Confidence: SURE — they are played after the whole referendum effect,
 Citations: G00087 RTR 19951110; LSJ 19980107; PIB 20150105; both cards' printed text.
 Test: tests/cards/library-verify-wave-239.test.ts — the RTR 19951110 oust tests and the LSJ 19980107 / PIB 20150105 automatic-pass tests for both cards.
 
+### v0.14.52 | 3.2277 Shadow Cast + 3.1169 Marked Path
+judge: kimi
+Question: Both cards allow a later burn during an action directed at "the same Methuselah (or same set of Methuselahs)". If the bearer’s controller is in either target set, is that controller part of the comparison? May an original {A,B} match a later {B} when A controls the bearer?
+Verdict: Confidence: SURE — remove the bearer’s current controller from both sets, then compare the remaining sets exactly. The ruling’s Marked Path example expressly permits original {A,B} to match later {B}; other external sets still do not match.
+Citations: LSJ 20100527, including the thread’s concrete Marked Path answer; both cards’ printed text.
+Test: tests/cards/library-verify-wave-240.test.ts — the two "LSJ 20100527" tests for Marked Path and Shadow Cast, each with positive and negative real-action comparisons.
+
+### v0.14.52 | 3.2277 Shadow Cast + 3.1169 Marked Path (after-combat timing)
+judge: kimi
+Question: G00006 says these modifiers are played after resolution, "after all combats (if any) are handled, but still during the action". May the engine open `action.afterResolution` after a successful rush but before that rush’s combat?
+Verdict: Confidence: SURE — no. The ordinary successful rush and any Psyche follow-up must finish before the after-resolution probe, while the action remains on the stack. Queue that rush through `pendingSuccessCombats` rather than opening the window first.
+Citations: G00006 PIB 20150915, LSJ 19981028 and ANK 20190425; RTR 20020501 for the follow-up-combat queue.
+Test: tests/cards/library-verify-wave-240.test.ts — all six PIB 20150915 / LSJ 19981028 / ANK 20190425 successful-Ambush tests; tests/cards/psyche-post-block-audit.test.ts — "keeps the rush action alive while Psyche queues its follow-up combat".
+

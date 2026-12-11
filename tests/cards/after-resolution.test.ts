@@ -216,6 +216,7 @@ describe("Shadow Cast (102280)", () => {
     const { state } = placed();
     const entry = attached(state, "V1", "sc")!;
     entry.againstSeat = "Carol"; // a different Methuselah
+    entry.againstSeats = ["Carol"];
     Object.assign(find(state, "V1"), { locked: false, bledThisTurn: false });
 
     const e2 = new VtesEngine(state, testRegistry);

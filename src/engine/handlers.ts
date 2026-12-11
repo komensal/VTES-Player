@@ -226,9 +226,13 @@ export interface EngineOps {
       targetMinion?: MinionId | null;
       /** A Methuselah the action is aimed at ("steal the Edge"). */
       targetSeat?: SeatId;
+      /** Every Methuselah targeted by a multi-target granted action. */
+      targetSeats?: SeatId[];
       /** A card in play this action targets ("burn this card as a Ⓓ
        *  action") — directed at that card's controller. */
       targetPermanent?: CardInstanceId | null;
+      /** Every card in play targeted by a multi-card granted action. */
+      targetPermanents?: CardInstanceId[];
       /** The action's own stealth bonus ("as a +1 stealth action"). */
       stealth?: number;
       /** "…as a Ⓓ action that costs 2 pool / 1 blood" — paid at
@@ -1075,6 +1079,8 @@ export interface EngineOps {
     controller?: SeatId;
     /** Shadow Cast: the Methuselah the placing action was directed at. */
     againstSeat?: SeatId;
+    /** Marked Path / Shadow Cast: the placing action's complete target set. */
+    againstSeats?: SeatId[];
     /** A minion this card is ABOUT but not attached to (Slaughtering the
      *  Herd). docs/taking-actions-design.md §6 */
     linkedMinion?: MinionId;
@@ -1551,10 +1557,17 @@ export interface CardActionParams {
    *  card that targets a SEAT rather than a minion, chosen at
    *  announcement. Directed, so only that Methuselah may block (p. 25). */
   targetSeat?: SeatId;
+  /** Every Methuselah targeted at announcement, including the acting seat
+   *  when the printed action chooses them (Celestial Harmony superior,
+   *  Vaticination). docs/directed-target-sets-design.md §2 */
+  targetSeats?: SeatId[];
   /** "Ⓓ Burn a location" / "Ⓓ Steal a location" played from hand — an
    *  action card that targets a CARD IN PLAY, directed at its controller.
    *  docs/permanent-target-actions-design.md */
   targetPermanent?: CardInstanceId;
+  /** All cards in play targeted by one announcement (Poison the Well of Life
+   *  superior). Their controllers form the directed target set. */
+  targetPermanents?: CardInstanceId[];
   /** No block attempt is legal (Arson aimed at the actor's own location). */
   noBlocks?: boolean;
   /** "Ⓓ Stun an unlocked vampire" (Mind Numb): this action names a minion

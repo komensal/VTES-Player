@@ -2487,9 +2487,15 @@ export interface PermanentInPlay {
    *  docs/library-search-design.md §5 */
   stored?: CardInstance[];
   /** "During an action directed at the SAME Methuselah" (Shadow Cast) —
-   *  the seat the action that placed this card was directed at.
+   *  the seat the action that placed this card was directed at. Kept for
+   *  singleton readers and old saves; `againstSeats` is the complete set.
    *  docs/after-resolution-design.md §5 */
   againstSeat?: SeatId;
+  /** The complete Methuselah target set of the action that placed this card
+   *  (Marked Path / Shadow Cast). Includes the bearer’s controller when the
+   *  action targeted them too; LSJ 20100527 is applied when sets are compared.
+   *  docs/directed-target-sets-design.md §3 */
+  againstSeats?: SeatId[];
   /** "Give pool to a Methuselah with no pool to keep them in the game"
    *  (Life Boon) — the Methuselah who owes this card's controller: whose
    *  unlock phases it may steal from, and whose next victory point it
@@ -2804,7 +2810,7 @@ export type GameEvent =
    *  card-driven action read as "V1 takes an action" and the log never
    *  said which — the commonest line in the game, saying the least
    *  (owner report). */
-  | { type: "ActionAnnounced"; actionId: ActionId; actionKind: ActionKind; acting: MinionId; seat: SeatId; target: SeatId | null; directed: boolean; targetMinion?: MinionId | null; targetPermanent?: CardInstanceId | null; cardName?: string; cardTypes?: PlayCostCardType[]; cardTags?: string[]; cardDisciplines?: string[]; cardSects?: Sect[] }
+  | { type: "ActionAnnounced"; actionId: ActionId; actionKind: ActionKind; acting: MinionId; seat: SeatId; target: SeatId | null; directed: boolean; targetSeats?: SeatId[]; targetMinion?: MinionId | null; targetPermanent?: CardInstanceId | null; targetPermanents?: CardInstanceId[]; cardName?: string; cardTypes?: PlayCostCardType[]; cardTags?: string[]; cardDisciplines?: string[]; cardSects?: Sect[] }
   | {
       type: "CardPlayed";
       cardId: CardInstanceId;
@@ -3031,7 +3037,7 @@ export type GameEvent =
   /** Monocle of Clarity: the public question and its truthful yes/no answer. */
   | { type: "MonocleAnswered"; cardId: CardInstanceId; asker: SeatId; answerer: SeatId; question: string; answer: "yes" | "no" }
   // Influence phase (p. 35–36) and torpor transitions.
-  | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[]; uncontrolledSeat?: SeatId }
+  | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; againstSeats?: SeatId[]; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[]; uncontrolledSeat?: SeatId }
   | { type: "CountersChanged"; cardId: CardInstanceId; delta: number }
   /** `removed`: the card leaves play WITHOUT reaching the ash heap —
    *  "removed from the game … cannot be retrieved or affected in any way"
@@ -3663,10 +3669,15 @@ export interface ActionFrame {
   political?: boolean;
   acting: MinionId;
   actingSeat: SeatId;
-  /** Current target Methuselah for directed actions (bleed); null for
+  /** Primary target Methuselah for directed actions (bleed); null for
    *  undirected actions (hunt). Updated by TargetChanged, which reopens
-   *  blocks (§3.4). */
+   *  blocks (§3.4). `targetSeats` retains the complete set for actions that
+   *  target several Methuselahs. */
   target: SeatId | null;
+  /** Every Methuselah targeted at announcement, including the acting seat
+   *  when the card chooses them. Optional for singleton/old saved actions.
+   *  docs/directed-target-sets-design.md §2 */
+  targetSeats?: SeatId[];
   directed: boolean;
   /** Non-null for actions directed at a minion (rush; later diablerie,
    *  rescue — docs/rush-actions-design.md). Directedness derives from
@@ -3788,6 +3799,10 @@ export interface ActionFrame {
    *  controller, who is therefore the only seat that may block (p. 25 via
    *  p. 19's Ⓓ reminder; docs/granted-actions-design.md §3). */
   targetPermanent: CardInstanceId | null;
+  /** Every card in play targeted at announcement, for a multi-card action
+   *  such as Poison the Well of Life superior. `targetPermanent` remains the
+   *  primary target for singleton readers. */
+  targetPermanents?: CardInstanceId[];
   /** A card in play spent when this action succeeds. */
   burnOnSuccess?: CardInstanceId;
   /** A card in play spent if this action is blocked, with no combat. */
@@ -3916,8 +3931,13 @@ export interface ActionFrame {
    * wait until those choices (including redirected draws) have finished. */
   pendingSuccessChoices?: { entered?: boolean; continued?: boolean };
   /** Success effects are complete, but queued combats must finish before
-   * action resolution and its after-resolution window can complete. */
-  pendingSuccessCombats?: { entered: boolean };
+   * action resolution and its after-resolution window can complete.
+   * `continued` resumes Go-getter's success tail rather than the ordinary
+   * resolution tail. */
+  pendingSuccessCombats?: { entered: boolean; continued?: boolean };
+  /** The ordinary successful rush has been queued (or fizzled) already, so
+   * `finishAction` cannot push a second copy after the after-resolution window. */
+  successRushHandled?: boolean;
   /** Seats whose card replacement waits "until after this action". */
   drawAfter: SeatId[];
   /** "Reaction cards cost +1 blood or life" (Consign to Oblivion), "the
@@ -4104,11 +4124,17 @@ export interface ActionFrame {
      *  declining leaves the card in the ash heap. */
     optional?: boolean;
   }>;
-  /** "Queue a combat between them" (Hedonism) — a combat between two
-   *  minions NEITHER of which is the acting minion, entered only once this
-   *  action is off the stack. Same shape as `afterResolutionDamage`.
-   *  docs/other-vampire-modifiers-design.md */
-  queuedCombats: Array<{ a: MinionId; b: MinionId; outcome?: AfterCombatRider }>;
+  /** Combats belonging to this action's success resolution (Hedonism and
+   *  ordinary rushes). Riders preserve a rush's maneuver/press credits;
+   * `acting` preserves the actor for pre-combat reactions and role inversion.
+   *  docs/other-vampire-modifiers-design.md; docs/directed-target-sets-design.md §3 */
+  queuedCombats: Array<{
+    a: MinionId;
+    b: MinionId;
+    outcome?: AfterCombatRider;
+    riders?: RushRiders | null;
+    acting?: MinionId;
+  }>;
   /** The action card diablerizes (Cloak of Blood). */
   diablerie?: boolean;
   /** The acting vampire goes to torpor once the action is over (Day Operation). */

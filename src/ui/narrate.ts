@@ -86,7 +86,11 @@ export function narrate(ev: GameEvent, state: GameState): LogLine | null {
     // -- actions -----------------------------------------------------------
     case "ActionAnnounced": {
       const who = M(ev.acting);
-      const at = ev.target ? ` targeting ${ev.target}` : "";
+      const at = ev.targetSeats && ev.targetSeats.length > 1
+        ? ` targeting ${ev.targetSeats.join(", ")}`
+        : ev.target
+          ? ` targeting ${ev.target}`
+          : "";
       const kind =
         ev.actionKind === "bleed"
           ? `bleeds ${ev.target ?? "their prey"}`

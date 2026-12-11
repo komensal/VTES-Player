@@ -1459,6 +1459,7 @@ export class VtesEngine implements EngineOps {
         if (ev.counterSink !== undefined) entry.counterSink = ev.counterSink;
         if (ev.preventsUnlock !== undefined) entry.preventsUnlock = ev.preventsUnlock;
         if (ev.againstSeat !== undefined) entry.againstSeat = ev.againstSeat;
+        if (ev.againstSeats !== undefined) entry.againstSeats = [...ev.againstSeats];
         if (ev.linkedMinion !== undefined) entry.linkedMinion = ev.linkedMinion;
         if (ev.chosenMinion !== undefined) entry.chosenMinion = ev.chosenMinion;
         if (ev.chosenMinions !== undefined) entry.chosenMinions = [...ev.chosenMinions];
@@ -2217,6 +2218,9 @@ export class VtesEngine implements EngineOps {
       const af = this.action();
       if (af && af.actionId === ev.actionId) {
         af.target = ev.to;
+        // A redirect names one new bleed target; no stale multi-target set
+        // may survive beside the new primary target.
+        af.targetSeats = [ev.to];
         af.declinedBlocks = [];
         if (af.step === "C") af.step = "A";
         af.cycle = newCycle(
@@ -2469,12 +2473,22 @@ export class VtesEngine implements EngineOps {
             const a = findMinion(this.state, q.a);
             const b = findMinion(this.state, q.b);
             if (a && b && isReady(a) && isReady(b)) {
-              this.pushCombat(a.id, a.controller, b.id, b.controller, null, false, q.outcome ?? null);
+              this.pushCombat(
+                a.id,
+                a.controller,
+                b.id,
+                b.controller,
+                q.riders ?? null,
+                false,
+                q.outcome ?? null,
+                q.acting,
+              );
             }
           } else {
-            const { entered } = top.pendingSuccessCombats;
+            const { entered, continued } = top.pendingSuccessCombats;
             delete top.pendingSuccessCombats;
-            this.resolveAction(top, true, entered);
+            if (continued) this.finishContinuedAction(top);
+            else this.resolveAction(top, true, entered);
           }
           continue;
         }
@@ -2483,8 +2497,15 @@ export class VtesEngine implements EngineOps {
         if (top.pendingSuccessChoices?.entered !== undefined) {
           const pending = top.pendingSuccessChoices;
           delete top.pendingSuccessChoices;
-          if (pending.continued) this.finishContinuedAction(top);
-          else this.resolveAction(top, true, pending.entered);
+          if (pending.continued) {
+            if (top.queuedCombats.length > 0) {
+              top.pendingSuccessCombats = { entered: pending.entered ?? false, continued: true };
+            } else {
+              this.finishContinuedAction(top);
+            }
+          } else {
+            this.resolveAction(top, true, pending.entered);
+          }
           continue;
         }
         // A reaction ("unlock and attempt to block") queued a forced block;
@@ -6290,6 +6311,16 @@ export class VtesEngine implements EngineOps {
 
     let target: SeatId | null = null;
     let directed = false;
+    const targetPermanents = params.targetPermanents === undefined
+      ? undefined
+      : [...new Set(params.targetPermanents)];
+    const targetSeats = params.targetSeats !== undefined
+      ? [...new Set(params.targetSeats)]
+      : targetPermanents !== undefined
+        ? [...new Set(targetPermanents
+            .map((id) => this.controllerOfEntry(id))
+            .filter((seat): seat is SeatId => seat !== null))]
+        : undefined;
     if (params.actionKind === "bleed") {
       // An enhanced bleed follows all bleed rules (p. 23): one bleed per
       // minion per turn, prey as default target, directed.
@@ -6327,6 +6358,13 @@ export class VtesEngine implements EngineOps {
       // SEAT: directed, so only that Methuselah may block (p. 25).
       target = params.targetSeat;
       directed = true;
+    }
+    if (targetSeats !== undefined && targetSeats.length > 0) {
+      // The complete set is public and fixed at announcement (p. 25). Keep
+      // the first EXTERNAL target in the legacy singleton field; an action
+      // aimed only at its controller remains undirected.
+      target = targetSeats.find((id) => id !== seat) ?? null;
+      directed = target !== null;
     }
     if (params.political) {
       // One political action per vampire per turn (p. 24) — recorded at
@@ -6371,9 +6409,11 @@ export class VtesEngine implements EngineOps {
       seat,
       target,
       directed,
+      ...(targetSeats !== undefined ? { targetSeats } : {}),
       cardName: play.card.name,
       ...(params.targetMinion ? { targetMinion: params.targetMinion } : {}),
       ...(params.targetPermanent ? { targetPermanent: params.targetPermanent } : {}),
+      ...(targetPermanents !== undefined ? { targetPermanents } : {}),
       ...(announcedTypes.length > 0 ? { cardTypes: announcedTypes } : {}),
       ...(announcedTags.length > 0 ? { cardTags: announcedTags } : {}),
       ...(announcedDisciplines.length > 0 ? { cardDisciplines: announcedDisciplines } : {}),
@@ -6395,6 +6435,7 @@ export class VtesEngine implements EngineOps {
       actingSeat: seat,
       target,
       directed,
+      ...(targetSeats !== undefined ? { targetSeats } : {}),
       targetMinion: params.targetMinion ?? null,
       rushRiders: params.rushRiders
         ? {
@@ -6414,6 +6455,7 @@ export class VtesEngine implements EngineOps {
       // like every other action detail (docs/rush-outcome-design.md §2).
       combatOutcome: params.combatOutcome ?? null,
       targetPermanent: params.targetPermanent ?? null,
+      ...(targetPermanents !== undefined ? { targetPermanents } : {}),
       ...(params.noBlocks ? { noBlocks: true } : {}),
       ...(params.diablerie ? { diablerie: true } : {}),
       ...(params.bleedPoolCap !== undefined ? { bleedPoolCap: params.bleedPoolCap } : {}),
@@ -10568,7 +10610,9 @@ export class VtesEngine implements EngineOps {
       effect?: { key: string; params?: Record<string, string> };
       targetMinion?: MinionId | null;
       targetSeat?: SeatId;
+      targetSeats?: SeatId[];
       targetPermanent?: CardInstanceId | null;
+      targetPermanents?: CardInstanceId[];
       stealth?: number;
       cost?: { pool?: number; blood?: number; burnEdge?: boolean };
       riders?: { maneuver?: number; press?: number };
@@ -10635,6 +10679,16 @@ export class VtesEngine implements EngineOps {
     if (actionKind === "hunt") { m.huntedThisPhase = true; m.mustHuntThisTurn = false; }
     const targetMinion = args.targetMinion ?? null;
     const targetPermanent = args.targetPermanent ?? null;
+    const targetPermanents = args.targetPermanents === undefined
+      ? undefined
+      : [...new Set(args.targetPermanents)];
+    const targetSeats = args.targetSeats !== undefined
+      ? [...new Set(args.targetSeats)]
+      : targetPermanents !== undefined
+        ? [...new Set(targetPermanents
+            .map((id) => this.controllerOfEntry(id))
+            .filter((controller): controller is SeatId => controller !== null))]
+        : undefined;
     const targetController =
       args.targetSeat !== undefined ? args.targetSeat
       : targetMinion !== null
@@ -10645,6 +10699,10 @@ export class VtesEngine implements EngineOps {
     if (targetController !== null && targetController !== seat) {
       target = targetController;
       directed = true;
+    }
+    if (targetSeats !== undefined && targetSeats.length > 0) {
+      target = targetSeats.find((id) => id !== seat) ?? null;
+      directed = target !== null;
     }
     // A granted action is an action (p. 20): Kaymakli Barrier's surcharge
     // and Enrage superior's toll reach it. Both were charged only on the
@@ -10671,9 +10729,11 @@ export class VtesEngine implements EngineOps {
       seat,
       target,
       directed,
+      ...(targetSeats !== undefined ? { targetSeats } : {}),
       cardName: entry.card.name,
       ...(targetMinion !== null ? { targetMinion } : {}),
       ...(targetPermanent !== null ? { targetPermanent } : {}),
+      ...(targetPermanents !== undefined ? { targetPermanents } : {}),
       // A political action is a type of action whatever provided it
       // (p. 24), and `cardTypes` is what the conditional statics ask
       // (Oluwafunmilayo's "+1 intercept against political actions").
@@ -10702,8 +10762,10 @@ export class VtesEngine implements EngineOps {
       actingSeat: seat,
       target,
       directed,
+      ...(targetSeats !== undefined ? { targetSeats } : {}),
       targetMinion,
       targetPermanent,
+      ...(targetPermanents !== undefined ? { targetPermanents } : {}),
       ...(args.referendumSource ? { referendumSource: args.referendumSource } : {}),
       rushRiders: {
         maneuver: args.riders?.maneuver ?? 0,
@@ -10891,6 +10953,7 @@ export class VtesEngine implements EngineOps {
      *  the card — a master on another Methuselah's minion (p. 16). */
     controller?: SeatId;
     againstSeat?: SeatId;
+    againstSeats?: SeatId[];
     linkedMinion?: MinionId;
     /** Attach to a vampire in this seat's uncontrolled region. */
     uncontrolledSeat?: SeatId;
@@ -10919,6 +10982,7 @@ export class VtesEngine implements EngineOps {
     if (args.preventsUnlock !== undefined) ev.preventsUnlock = args.preventsUnlock;
     if (args.unblockable !== undefined) ev.unblockable = args.unblockable;
     if (args.againstSeat !== undefined) ev.againstSeat = args.againstSeat;
+    if (args.againstSeats !== undefined) ev.againstSeats = [...args.againstSeats];
     if (args.linkedMinion !== undefined) ev.linkedMinion = args.linkedMinion;
     if (args.uncontrolledSeat !== undefined) ev.uncontrolledSeat = args.uncontrolledSeat;
     this.emit(ev);
@@ -15428,6 +15492,46 @@ export class VtesEngine implements EngineOps {
    * One function with two callers rather than two copies of the rule: the
    * alternative was a second, drifting definition of what success does.
    */
+  /** Put the ordinary successful rush into the same serializable queue as
+   * other success combats. G00006 after-resolution cards may not be played
+   * until this combat (and any combat queued behind it) has finished. */
+  private queueSuccessfulRushCombat(af: ActionFrame): void {
+    if (af.successRushHandled || af.grantedEdgeCostUnpaid || !af.targetMinion || !entersCombat(af)) return;
+    af.successRushHandled = true;
+    const actor = findMinion(this.state, af.acting);
+    const target = findMinion(this.state, af.targetMinion);
+    // A locked-only target is re-read at resolution, not just announcement.
+    const lockedOk = !af.rushRequiresLockedTarget || target?.locked === true;
+    const sourceOk = !af.equipmentSource || !!actor?.attached.some((p) => p.card.id === af.equipmentSource);
+    if (actor && isReady(actor) && target && isReady(target) && lockedOk && sourceOk) {
+      if (af.lockTargetOnSuccess && !target.locked) {
+        this.emit({ type: "MinionLocked", minion: target.id });
+      }
+      const [a, b] = af.invertCombatRoles
+        ? [target.id, af.acting]
+        : [af.acting, target.id];
+      af.queuedCombats.push({
+        a,
+        b,
+        riders: af.rushRiders,
+        acting: af.acting,
+        ...(af.combatOutcome ? { outcome: af.combatOutcome } : {}),
+      });
+    } else if (
+      af.card &&
+      af.combatOutcome?.kind === "outcome" &&
+      af.combatOutcome.effect.kind === "attachToActor"
+    ) {
+      // No combat means no outcome rider will burn the held-aside card.
+      this.emit({
+        type: "CardBurned",
+        cardId: af.card.instance.id,
+        name: af.card.instance.name,
+        seat: af.actingSeat,
+      });
+    }
+  }
+
   private applySuccessEffects(af: ActionFrame): boolean {
     let entered = false;
     {
@@ -15641,6 +15745,9 @@ export class VtesEngine implements EngineOps {
       if (af.card) {
         this.handler(af.card.instance.name).resolveCardAction?.(af, this);
       }
+      // The rush is part of this success resolution, before ActionResolved
+      // and before any G00006 after-resolution modifier may be played.
+      this.queueSuccessfulRushCombat(af);
     }
     return entered;
   }
@@ -15887,6 +15994,10 @@ export class VtesEngine implements EngineOps {
       af.pendingSuccessChoices.continued = true;
       return;
     }
+    if (af.queuedCombats.length > 0) {
+      af.pendingSuccessCombats = { entered, continued: true };
+      return;
+    }
     this.finishContinuedAction(af);
   }
 
@@ -16046,7 +16157,10 @@ export class VtesEngine implements EngineOps {
     // that names a minion only for directedness (Mind Numb). That second
     // opt-out did not exist: `grantedEffect` is null for every hand play,
     // so a stun would have rushed its victim (docs/stun-design.md §6).
-    if (success && !af.grantedEdgeCostUnpaid && af.targetMinion && entersCombat(af)) {
+    if (success && !af.successRushHandled && !af.grantedEdgeCostUnpaid && af.targetMinion && entersCombat(af)) {
+      // Compatibility fallback for a success path that did not pass through
+      // applySuccessEffects. Ordinary rushes were queued before the window.
+      af.successRushHandled = true;
       const actor = findMinion(this.state, af.acting);
       const target = findMinion(this.state, af.targetMinion);
       // "…with a LOCKED minion", re-read HERE. A target that unlocked

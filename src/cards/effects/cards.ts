@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -24338,14 +24338,26 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Marked Path [101169] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Only usable after a successful directed action. Both modes attach;
+    // basic later burns for +1 stealth, superior for +2.
     krcgId: 101169,
     name: "Marked Path",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "obf",
+        usable: ["afterResolutionByActor", "ifActionSucceeded", "ifActionDirected"],
+        effects: [{ kind: "afterResolutionAttach", tags: ["markedPath", "markedPathBasic"], recordTarget: true }],
+      },
+      {
+        level: "superior",
+        discipline: "obf",
+        usable: ["afterResolutionByActor", "ifActionSucceeded", "ifActionDirected"],
+        effects: [{ kind: "afterResolutionAttach", tags: ["markedPath", "markedPathSuperior"], recordTarget: true }],
+      },
     ],
   },
   {
@@ -31736,14 +31748,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Poison the Well of Life [101407] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth action. Basic burns one hunting ground; superior burns all
+    // hunting grounds controlled by other Methuselahs.
     krcgId: 101407,
     name: "Poison the Well of Life",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "qui",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionOnPermanent", what: "huntingGround", outcome: "burn" },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "qui",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionOnPermanent", what: "huntingGround", outcome: "burn", all: true },
+        ],
+      },
     ],
   },
   {
@@ -33789,14 +33817,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Vaticination [102093] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // +3 stealth action. Look at every hand, including your own, and discard
+    // one card from among them. The True Brujah icon is added by withPrintedClan.
     krcgId: 102093,
     name: "Vaticination",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 3 },
+          { kind: "peekAndDiscard", whose: "all", count: 1 },
+        ],
+      },
     ],
   },
   {
@@ -47181,56 +47217,72 @@ function specByName(name: string): CardSpec {
  * the ability the attached card then carries. Offered under the ordinary
  * p. 26 gate — stealth only when it is needed.
  */
-/**
- * Shadow Cast (102280) — the compiled modifier plus what the copy it
- * leaves on the vampire can do:
- *
- *   "During an action directed at the SAME Methuselah or same set of
- *    Methuselahs, this vampire can burn this card to get +1 stealth."
- *
- * `entry.againstSeat` is the seat the placing action was directed at,
- * recorded when the card attached (docs/after-resolution-design.md §5) —
- * without it this would be a free +1 stealth on any action at all.
- */
-const shadowCast: CardHandler = {
-  ...compileSpec(specByName("Shadow Cast")),
-  abilityOptions(entry, owner, ctx) {
-    if (!entry.tags.includes("shadowCast")) return [];
-    if (owner.minion === null || ctx.seat !== owner.seat) return [];
-    const af = ctx.action;
-    const ba = ctx.blockAttempt;
-    if (!af || !ba || af.acting !== owner.minion) return [];
-    // "…directed at the same Methuselah".
-    if (!af.directed || af.target === null || af.target !== entry.againstSeat) return [];
-    // p. 26: stealth only when it is needed.
-    if (
-      currentIntercept(ctx.state, af.actionId, ba.blocker) <
-      currentStealth(ctx.state, af.actionId)
-    ) {
-      return [];
-    }
-    return [
-      {
-        id: `ability:Shadow Cast:${entry.card.id}:stealth`,
+/** Marked Path / Shadow Cast: compare the complete announced target sets.
+ * LSJ 20100527 says the bearer's controller is ignored when present in either
+ * set, so an original {A, B} matches a later {B} when A controls the bearer. */
+function sameMethuselahSet(
+  af: ActionFrame,
+  entry: PermanentInPlay,
+  bearerController: SeatId,
+): boolean {
+  if (!af.directed) return false;
+  const normalize = (seats: SeatId[]): SeatId[] =>
+    [...new Set(seats.filter((seat) => seat !== bearerController))].sort();
+  const current = normalize(actionTargetSeats(af));
+  const recorded = normalize(
+    entry.againstSeats ?? (entry.againstSeat !== undefined ? [entry.againstSeat] : []),
+  );
+  return recorded.length > 0 && current.length === recorded.length &&
+    current.every((seat, i) => seat === recorded[i]);
+}
+
+function burnForSetStealth(
+  name: "Marked Path" | "Shadow Cast",
+  tag: "markedPath" | "shadowCast",
+  amount: (entry: PermanentInPlay) => number,
+): CardHandler {
+  return {
+    ...compileSpec(specByName(name)),
+    abilityOptions(entry, owner, ctx) {
+      if (!entry.tags.includes(tag)) return [];
+      if (owner.minion === null || ctx.seat !== owner.seat) return [];
+      const af = ctx.action;
+      const ba = ctx.blockAttempt;
+      if (!af || !ba || af.acting !== owner.minion) return [];
+      if (!sameMethuselahSet(af, entry, owner.seat)) return [];
+      // p. 26: stealth only when it is needed.
+      if (currentIntercept(ctx.state, af.actionId, ba.blocker) < currentStealth(ctx.state, af.actionId)) {
+        return [];
+      }
+      const stealth = amount(entry);
+      return [{
+        id: `ability:${name}:${entry.card.id}:stealth`,
         kind: "useAbility",
-        label: "Shadow Cast: burn it for +1 stealth",
+        label: `${name}: burn it for +${stealth} stealth`,
         source: entry.card.id,
         params: {},
-      },
-    ];
-  },
-  useAbility(entry, _owner, _choice, ops) {
-    const af = ops.action();
-    if (!af) return;
-    ops.emit({
-      type: "StealthModified",
-      actionId: af.actionId,
-      delta: 1,
-      source: "Shadow Cast",
-    });
-    ops.burnPermanent(entry.card.id);
-  },
-};
+      }];
+    },
+    useAbility(entry, _owner, _choice, ops) {
+      const af = ops.action();
+      if (!af) return;
+      ops.emit({
+        type: "StealthModified",
+        actionId: af.actionId,
+        delta: amount(entry),
+        source: name,
+      });
+      ops.burnPermanent(entry.card.id);
+    },
+  };
+}
+
+const shadowCast = burnForSetStealth("Shadow Cast", "shadowCast", () => 1);
+const markedPath = burnForSetStealth(
+  "Marked Path",
+  "markedPath",
+  (entry) => entry.tags.includes("markedPathSuperior") ? 2 : 1,
+);
 
 /**
  * Shadow Cloak (102281) — the protection is a static on the attached
@@ -55726,6 +55778,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     unlicensedTaxicab,
     secureHaven,
     passThroughShadow,
+    markedPath,
     shadowCast,
     shadowCloak,
     feverPitch,

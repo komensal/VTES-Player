@@ -1953,8 +1953,9 @@ export type EffectPrimitive =
   | { kind: "removeFromGameTarget"; scope: "mortalOrGhoul" | "nonWraithOrSmallVampire" }
   /** "Choose a Methuselah. That Methuselah selects all but one of the cards
    *  in his or her hand and shows them to you" (Celestial Harmony [aus]);
-   *  `all` is the superior's "all Methuselahs are chosen". The look is
-   *  recorded as knowledge; which card stays hidden is the OWNER's pick. */
+   *  `all` is the superior's "all Methuselahs are chosen". The target or
+   *  target set is fixed at announcement (p. 25); the look is recorded as
+   *  knowledge and which card stays hidden is the OWNER's pick. */
   | { kind: "showHandAllButOne"; all: boolean }
   /** "Contest a card" (Clio's Kiss, etc.) — contest a card in play. §4 */
   | { kind: "contestCard" }
@@ -2363,7 +2364,7 @@ export type EffectPrimitive =
    *  take, which is the phase-6 "who has looked at this card" gap, a
    *  property of PlayerView rather than of this card.
    *  docs/last-buildable-design.md §2 */
-  | { kind: "peekAndDiscard"; whose: "prey"; count: number }
+  | { kind: "peekAndDiscard"; whose: "prey" | "all"; count: number }
   /** "If this vampire is \<clan\> and the bleed is successful, they can
    *  burn N blood during your next discard phase to unlock" (Fiendish
    *  Tongue). The permission outlives its own card — the action card is
@@ -3613,8 +3614,11 @@ export type EffectPrimitive =
    *  docs/permanent-target-actions-design.md */
   | {
       kind: "actionOnPermanent";
-      what: "location" | "equipment";
+      what: "location" | "equipment" | "huntingGround";
       outcome: "burn" | "steal";
+      /** "Burn ALL hunting grounds controlled by other Methuselahs" — one
+       *  announcement carrying the complete card and controller target sets. */
+      all?: boolean;
       poolFromController?: number;
       /** The actor's own cards are legal too (Arson's unqualified "Burn a
        *  location"). An own-card target is undirected at announcement. */

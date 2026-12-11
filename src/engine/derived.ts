@@ -328,10 +328,25 @@ export function sequencingOrder(
   return order;
 }
 
+/** Every Methuselah targeted by an announced action. New multi-target frames
+ *  carry the complete set; singleton frames and old saved logs fall back to
+ *  their primary target. The acting seat is deliberately retained here —
+ *  cards such as Vaticination target it too; block eligibility removes it.
+ *  docs/directed-target-sets-design.md §2 */
+export function actionTargetSeats(
+  action: { target: SeatId | null; targetSeats?: SeatId[] },
+): SeatId[] {
+  return action.targetSeats !== undefined
+    ? [...new Set(action.targetSeats)]
+    : action.target === null
+      ? []
+      : [action.target];
+}
+
 /** Directed: only the targeted Methuselah(s) may block; undirected: prey
  *  first, then predator (rulebook p. 25). */
 export function defendersFor(state: GameState, af: ActionFrame): SeatId[] {
-  if (af.directed) return af.target === null ? [] : [af.target];
+  if (af.directed) return actionTargetSeats(af).filter((seat) => seat !== af.actingSeat);
   const base = [preyOf(state, af.actingSeat), predatorOf(state, af.actingSeat)];
   if (!burnsMadnessNetwork(state, af)) return base;
   // "…that any unlocked Malkavian (in addition to the normally eligible
@@ -1112,11 +1127,14 @@ function conditionHolds(
   if (c.bearerClan !== undefined && bearer.clan !== c.bearerClan) return false;
   if (needsAction && !announced) return false;
   if (announced) {
+    const targetedSeats = actionTargetSeats(announced);
+    const targetedPermanents = announced.targetPermanents ??
+      (announced.targetPermanent ? [announced.targetPermanent] : []);
     if (c.actionRequiresSect !== undefined && !announced.cardSects?.includes(c.actionRequiresSect)) return false;
     if (c.actionKinds && !c.actionKinds.includes(announced.actionKind)) return false;
     if (c.builtInOnly && announced.cardName !== undefined) return false;
     if (c.controller?.targetHasEdge === true &&
-        !(announced.directed && announced.target !== null && state.edge === announced.target)) return false;
+        !(announced.directed && state.edge !== null && targetedSeats.includes(state.edge))) return false;
     if (c.targetMinion) {
       const t = announced.targetMinion ? findMinion(state, announced.targetMinion) : null;
       const f = c.targetMinion;
@@ -1127,16 +1145,16 @@ function conditionHolds(
     }
     if (c.actionRequiresDiscipline &&
         !c.actionRequiresDiscipline.some((d) => announced.cardDisciplines?.includes(d))) return false;
-    if (c.targetsLocation && !(announced.directed && announced.targetPermanent &&
+    if (c.targetsLocation && !(announced.directed && targetedPermanents.length > 0 &&
         state.seats.some((s) => [...s.permanents, ...s.minions.flatMap((m) => m.attached)]
-          .some((p) => p.card.id === announced.targetPermanent && p.tags.includes("location"))))) return false;
+          .some((p) => targetedPermanents.includes(p.card.id) && p.tags.includes("location"))))) return false;
     if (c.excludedActionKinds?.includes(announced.actionKind)) return false;
     if (c.targetReady) {
-      if (!announced.directed || announced.target === null) return false;
-      const target = state.seats.find((s) => s.id === announced.target && !s.ousted);
-      if (!target) return false;
+      if (!announced.directed || targetedSeats.length === 0) return false;
+      const targets = state.seats.filter((s) => targetedSeats.includes(s.id) && !s.ousted);
+      if (targets.length === 0) return false;
       const f = c.targetReady.minion;
-      const matches = target.minions.some((m) =>
+      const matches = targets.some((target) => target.minions.some((m) =>
         isReady(m) &&
         (f.kind === undefined || m.kind === f.kind) &&
         (f.clans === undefined || (m.clan !== null && f.clans.includes(m.clan))) &&
@@ -1145,7 +1163,7 @@ function conditionHolds(
         (f.titled === undefined || (m.kind === "vampire" && (m.title !== null) === f.titled)) &&
         (f.titles === undefined || (m.kind === "vampire" && m.title !== null && f.titles.includes(m.title))) &&
         (f.minCapacity === undefined || (m.kind === "vampire" && capacityOf(m) >= f.minCapacity)),
-      );
+      ));
       if (matches !== c.targetReady.exists) return false;
     }
     if (c.actionCardTypes) {
@@ -1155,22 +1173,22 @@ function conditionHolds(
     // "…directed at their controller" includes actions aimed at a card
     // controlled by that Methuselah, not only at the Methuselah itself
     // [LSJ 20061222]. Read current control for minion/permanent targets.
-    if (c.targetSeat !== undefined && !(announced.directed && announced.target === c.targetSeat)) return false;
+    if (c.targetSeat !== undefined && !(announced.directed && targetedSeats.includes(c.targetSeat))) return false;
     if (c.directedAtController) {
       if (!announced.directed) return false;
-      const seatTarget = announced.target === bearer.controller;
+      const seatTarget = targetedSeats.includes(bearer.controller);
       const minionTarget = announced.targetMinion !== undefined && announced.targetMinion !== null &&
         findMinion(state, announced.targetMinion)?.controller === bearer.controller;
       let permanentTarget = false;
-      if (announced.targetPermanent) {
+      if (targetedPermanents.length > 0) {
         for (const seat of state.seats) {
           for (const entry of seat.permanents) {
-            if (entry.card.id === announced.targetPermanent &&
+            if (targetedPermanents.includes(entry.card.id) &&
                 (entry.controller ?? seat.id) === bearer.controller) permanentTarget = true;
           }
           for (const m of seat.minions) {
             for (const entry of m.attached) {
-              if (entry.card.id === announced.targetPermanent &&
+              if (targetedPermanents.includes(entry.card.id) &&
                   (entry.controller ?? m.controller) === bearer.controller) permanentTarget = true;
             }
           }
@@ -1204,12 +1222,11 @@ function conditionHolds(
       if (f.older === true && capacityOf(a) <= capacityOf(bearer)) return false;
     }
     if (c.controller?.targetControlsClan) {
-      if (announced.target === null) return false;
-      const seat = state.seats.find((s) => s.id === announced.target);
+      if (targetedSeats.length === 0) return false;
       const clans = c.controller.targetControlsClan;
-      if (!seat || !seat.minions.some((m) => m.clan !== null && clans.includes(m.clan))) {
-        return false;
-      }
+      const matches = state.seats.some((seat) => targetedSeats.includes(seat.id) &&
+        seat.minions.some((m) => m.clan !== null && clans.includes(m.clan)));
+      if (!matches) return false;
     }
   }
   // "The bearer with (superior) Auspex …" (Bowl of Convergence). Derived,

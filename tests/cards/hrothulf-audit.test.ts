@@ -90,7 +90,13 @@ describe("Hrothulf (G3)", () => {
       engine.choose(pick.id);
     }
     expect(played).toBe(true);
-    for (let i = 0; i < 30 && state.frames.some(f => f.kind === "action"); i++) engine.choose("pass");
+    // The continued rush is a real second combat; G00006 keeps the action
+    // alive until that combat and the after-resolution tail have finished.
+    for (let i = 0; i < 100 && state.frames.some(f => f.kind === "combat" || f.kind === "action"); i++) {
+      const dp = engine.decision()!;
+      const pick = dp.options.find(o => o.id === "pass") ?? dp.options.find(o => o.id === "strike:hand") ?? dp.options.find(o => o.id === "press:end") ?? dp.options[0]!;
+      engine.choose(pick.id);
+    }
     expect(state.eventLog.filter(e => e.type === "EdgeBurned" && e.seat === "Alice")).toHaveLength(1);
     expect(state.eventLog.some(e => e.type === "ActionContinued")).toBe(true);
     expect(state.eventLog.filter(e => e.type === "CombatBegan")).toHaveLength(2);

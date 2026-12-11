@@ -73,7 +73,7 @@ describe('Psyche! and post-block reactions',()=>{
   expect(af?.kind==='action' && af.step).toBe('blocked');
  });
 
- it('starts the queued combat without an action frame after a rush',()=>{
+ it('keeps the rush action alive while Psyche queues its follow-up combat',()=>{
   const state=threeSeatGame();
   const actor=state.seats[0]!.minions[0]!;
   Object.assign(actor,{strength:0,blood:5,disciplines:{cel:'superior'}});
@@ -84,7 +84,9 @@ describe('Psyche! and post-block reactions',()=>{
   const rush=engine.decision()!.options.find(o=>o.kind==='playCard' && o.name==='Ambush' && o.params.target==='M');
   expect(rush).toBeDefined();engine.choose(rush!.id);
   advance(engine,()=>engine.decision()?.options.some(o=>o.id.startsWith('play:Psyche!:superior'))===true);
-  expect(state.frames.some(f=>f.kind==='action')).toBe(false);
+  // G00006: after-resolution cards wait for ALL combats, so Psyche's
+  // end-of-combat window still has the action beneath it.
+  expect(state.frames.some(f=>f.kind==='action')).toBe(true);
   engine.choose(engine.decision()!.options.find(o=>o.id.startsWith('play:Psyche!:superior'))!.id);
   advance(engine,()=>state.frames.some(f=>f.kind==='combat' && !!f.queuedFollowupCombat));
   const copy=JSON.parse(JSON.stringify(state)) as GameState;

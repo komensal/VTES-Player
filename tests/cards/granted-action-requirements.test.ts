@@ -182,8 +182,9 @@ describe("a granted action requires the clan its grant lists [LSJ 20080604]", ()
       ...RESOLVE,
     ]);
     expect(handlers["Umbrous Clutch"]?.requiresClans?.() ?? []).not.toContain("Hecata");
+    // G00006: Anja's after-resolution unlock waits for the rush combat.
+    expect(walkTo(engine, 'choice:"Mother" Anja Giovanni (G6)', 40)).toBe(true);
     expect(succeeded(state)).toBe(true);
-    expect(walkTo(engine, 'choice:"Mother" Anja Giovanni (G6)', 3)).toBe(true);
   });
 
   it("finds Gangrel as well as Hecata action grants in the registry", () => {

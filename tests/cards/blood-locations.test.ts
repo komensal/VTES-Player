@@ -360,6 +360,16 @@ describe("Cappadocian Crypt (102298)", () => {
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // A
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // C → resolves
     ]);
+    // G00006: "after resolution" also means after the successful rush's
+    // combat, not immediately after the unblocked action is declared successful.
+    for (let i = 0; i < 80 && engine.decision()?.window !== "action.afterResolution"; i++) {
+      const current = engine.decision()!;
+      const pick = current.options.find((o) => o.id === "pass") ??
+        current.options.find((o) => o.id === "strike:hand") ??
+        current.options.find((o) => o.id === "press:end") ??
+        current.options[0]!;
+      engine.choose(pick.id);
+    }
     const dp = engine.decision()!;
     expect(dp.window).toBe("action.afterResolution");
     const ids = dp.options.filter((o) => o.id.startsWith("ability:Cappadocian Crypt"));

@@ -62,11 +62,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.2277 + 8664.102280 102280 | Shadow Cast
-Question: Superior says "During an action directed at the same Methuselah or same set of Methuselahs, this vampire can burn this card to get +1 stealth." LSJ 20100527 says that when the set includes the vampire's controller, the controller is ignored in the set comparison. The engine has only one `ActionFrame.target` and one `PermanentInPlay.againstSeat`, so the multi-target sentence and ruling are not modelled.
-Checked: Official raw text and rules lookup; the LSJ 20100527 thread's Marked Path example explicitly allows an original {A,B} target set to match a later {B} set; `shadowCast.abilityOptions` currently compares only `af.target === entry.againstSeat`. Existing and wave-239 tests cover single-target positive/negative cases, basic stealth and blocked/undirected exclusion, not a multi-target set.
-Decision: do it — no owner decision needed (a real directed-target-set model touches action announcement, target records, block eligibility and permanent serialization; it is an engine-wide mechanic, not a Shadow Cast-only string comparison).
-
 
 ## Resolved
 

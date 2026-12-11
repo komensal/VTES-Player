@@ -42,6 +42,7 @@ import type {
 import {
   actionCardTypes,
   actionRequiresClans,
+  actionTargetSeats,
   receivedVictoryPointSinceLastTurn,
   committedDiablerieSinceLastTurn,
   canCommitDiablerie,
@@ -2252,9 +2253,12 @@ function enumeratePermanentTargets(
   };
   for (const s of state.seats) {
     if (s.ousted || (!e.own && s.id === seatId)) continue;
-    if (e.what === "location") {
+    if (e.what === "location" || e.what === "huntingGround") {
       for (const p of s.permanents) {
-        if (p.tags.includes("location") && cheapEnough(p.card.name)) out.push(p.card.id);
+        const matches = e.what === "location"
+          ? p.tags.includes("location")
+          : p.tags.includes("huntingGround") || p.tags.includes("hunting ground");
+        if (matches && cheapEnough(p.card.name)) out.push(p.card.id);
       }
     } else {
       for (const m of s.minions) {
@@ -2498,16 +2502,34 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 push(mode, { target: t });
               }
             }
+          } else if (mode.effects.some((e) => e.kind === "showHandAllButOne")) {
+            // Celestial Harmony's Methuselah target is fixed at announcement
+            // (p. 25), never picked by a resolution-time seat menu. Superior
+            // chooses every standing Methuselah, including the actor.
+            const eff = mode.effects.find((e) => e.kind === "showHandAllButOne") as Extract<
+              EffectPrimitive,
+              { kind: "showHandAllButOne" }
+            >;
+            if (eff.all) {
+              push(mode, {});
+            } else {
+              for (const s of ctx.state.seats) {
+                if (!s.ousted && s.id !== ctx.seat) push(mode, { seat: s.id });
+              }
+            }
           } else if (mode.effects.some((e) => e.kind === "actionOnPermanent")) {
-            // "Ⓓ Burn a location" — one option per legal card in play,
-            // fixed at announcement (p. 25). Equipment lives on minions,
-            // locations at seat level, so both zones are scanned.
+            // "Ⓓ Burn a location" — legal cards are fixed at announcement
+            // (p. 25). The `all` form is ONE option carrying every target,
+            // not a second resolution-time selection.
             const eff = mode.effects.find((e) => e.kind === "actionOnPermanent") as Extract<
               EffectPrimitive,
               { kind: "actionOnPermanent" }
             >;
-            for (const t of enumeratePermanentTargets(ctx.state, ctx.seat, eff, ctx.registry)) {
-              push(mode, { permanent: t });
+            const targets = enumeratePermanentTargets(ctx.state, ctx.seat, eff, ctx.registry);
+            if (eff.all) {
+              if (targets.length > 0) push(mode, { permanents: targets.join(",") });
+            } else {
+              for (const t of targets) push(mode, { permanent: t });
             }
           } else if (mode.effects.some((e) => e.kind === "playFromHand")) {
             // "Employ an animal retainer from your hand" — the hand card
@@ -2603,6 +2625,19 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (r.forcedHandStrike) riders.forcedHandStrike = r.forcedHandStrike;
       };
       for (const e of mode.effects) {
+        if (e.kind === "showHandAllButOne") {
+          if (e.all) {
+            params.targetSeats = ops.state.seats.filter((s) => !s.ousted).map((s) => s.id);
+          } else {
+            const targetSeat = play.params["seat"];
+            if (!targetSeat) throw new Error(`${spec.name}: no Methuselah target`);
+            params.targetSeat = targetSeat;
+          }
+        }
+        if (e.kind === "peekAndDiscard" && e.whose === "all") {
+          // Vaticination explicitly includes the acting Methuselah's hand.
+          params.targetSeats = ops.state.seats.filter((s) => !s.ousted).map((s) => s.id);
+        }
         if (e.kind === "capBleed") {
           // "If more than N pool is bled with this action, ignore the
           // excess" — recorded at announcement, so the cap covers every
@@ -2807,12 +2842,21 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetSeat = seat;
         }
         if (e.kind === "actionOnPermanent") {
-          const permanent = play.params["permanent"];
-          if (!permanent) throw new Error(`${spec.name}: no target card in play`);
-          params.targetPermanent = permanent;
-          // Arson may target the actor's own location. It is not directed
-          // at another Methuselah and admits no block attempt.
-          if (ops.controllerOfEntry(permanent) === play.seat) params.noBlocks = true;
+          if (e.all) {
+            const permanents = (play.params["permanents"] ?? "").split(",").filter(Boolean);
+            if (permanents.length === 0) throw new Error(`${spec.name}: no target cards in play`);
+            params.targetPermanents = permanents;
+            // Preserve the primary target for old readers; the complete list
+            // and every controller are carried beside it.
+            params.targetPermanent = permanents[0]!;
+          } else {
+            const permanent = play.params["permanent"];
+            if (!permanent) throw new Error(`${spec.name}: no target card in play`);
+            params.targetPermanent = permanent;
+            // Arson may target the actor's own location. It is not directed
+            // at another Methuselah and admits no block attempt.
+            if (ops.controllerOfEntry(permanent) === play.seat) params.noBlocks = true;
+          }
         }
       }
       if (anyRider) params.rushRiders = riders;
@@ -3231,33 +3275,22 @@ function compileActionCard(spec: CardSpec): CardHandler {
             break;
           }
           case "showHandAllButOne": {
-            // "Choose a Methuselah. That Methuselah selects all but one of
-            // the cards in his or her hand and shows them to you" — the
-            // seat is chosen at resolution (basic), or every other
-            // Methuselah is queued (superior). The OWNER then picks which
-            // card stays hidden; the rest is recorded as seen.
+            // The target (or complete superior target set) was fixed at
+            // announcement. Each OWNER now picks which card stays hidden;
+            // the rest is recorded as seen. Superior's "all" includes Alice.
             if (!af.card) break;
-            if (e.all) {
-              const queue = ops.state.seats
-                .filter((s) => !s.ousted && s.id !== af.actingSeat)
-                .map((s) => s.id);
-              if (queue.length > 0) {
-                ops.raiseChoice({
-                  seat: queue[0]!,
-                  cardName: spec.name,
-                  cardId: af.card.instance.id,
-                  key: "showHandAllButOne",
-                  params: { viewer: af.actingSeat, stage: "hide", queue: queue.join(",") },
-                  optional: false,
-                });
-              }
-            } else {
+            const queue = e.all
+              ? actionTargetSeats(af)
+              : af.target !== null
+                ? [af.target]
+                : [];
+            if (queue.length > 0) {
               ops.raiseChoice({
-                seat: af.actingSeat,
+                seat: queue[0]!,
                 cardName: spec.name,
                 cardId: af.card.instance.id,
                 key: "showHandAllButOne",
-                params: { viewer: af.actingSeat, stage: "pickSeat" },
+                params: { viewer: af.actingSeat, stage: "hide", queue: queue.join(",") },
                 optional: false,
               });
             }
@@ -3514,19 +3547,21 @@ function compileActionCard(spec: CardSpec): CardHandler {
             break;
           }
           case "actionOnPermanent": {
-            const id = af.targetPermanent;
-            if (!id) break;
-            // It can leave play between announcement and resolution.
-            const owner = ops.controllerOfEntry(id);
-            if (owner === null) break;
-            // Rewilding: "…and burn 2 pool from its controller" — read
-            // BEFORE the card leaves play, since burning it may change
-            // what `controllerOfEntry` can find.
-            if (e.poolFromController) {
-              ops.emit({ type: "PoolBurned", seat: owner, amount: e.poolFromController });
+            const ids = af.targetPermanents ?? (af.targetPermanent ? [af.targetPermanent] : []);
+            for (const id of ids) {
+              // Each announced card can leave play between announcement and
+              // resolution; a different card that replaced it is not a target.
+              const owner = ops.controllerOfEntry(id);
+              if (owner === null) continue;
+              // Rewilding: "…and burn 2 pool from its controller" — read
+              // BEFORE the card leaves play, since burning it may change
+              // what `controllerOfEntry` can find.
+              if (e.poolFromController) {
+                ops.emit({ type: "PoolBurned", seat: owner, amount: e.poolFromController });
+              }
+              if (e.outcome === "steal") ops.changePermanentControl(id, af.actingSeat);
+              else ops.burnPermanent(id);
             }
-            if (e.outcome === "steal") ops.changePermanentControl(id, af.actingSeat);
-            else ops.burnPermanent(id);
             break;
           }
           case "actionBurnEdgeForPreyPool": {
@@ -3742,22 +3777,18 @@ function compileActionCard(spec: CardSpec): CardHandler {
             break;
           }
           case "peekAndDiscard": {
-            // "Look at your prey's hand and discard one card of your
-            // choice from it" — the choice belongs to the ACTOR, and the
-            // prey's seat rides in the params. An empty hand raises
-            // nothing (a frame with no answers would hang the settle loop
-            // — the fuzz found that with The Rack).
+            // The choice belongs to the ACTOR. Revelations names its prey;
+            // Vaticination names every announced hand, including its own.
+            // Empty combined hands raise nothing rather than a dead frame.
             if (!af.card) break;
-            const victim = preyOf(ops.state, af.actingSeat);
-            const seen = getSeat(ops.state, victim).hand;
+            const victims = e.whose === "all"
+              ? actionTargetSeats(af)
+              : [preyOf(ops.state, af.actingSeat)];
+            const seen = victims.flatMap((victim) => getSeat(ops.state, victim).hand);
             if (seen.length === 0) break;
-            // THE LOOK IS THE EVENT. Recorded here, at the moment the card
-            // says "look at your prey's hand", and not in the choice's
-            // option list — an option list is a pure read, and the actor
-            // has seen the hand whether or not they go on to discard from
-            // it. Without this the actor forgot the cards they did not
-            // take the instant the frame popped
-            // (docs/knowledge-design.md).
+            // THE LOOK IS THE EVENT, not a side effect of rendering options.
+            // The actor saw every listed card whether or not they discard it;
+            // a replacement drawn later is deliberately absent [PIB 20121031].
             ops.emit({
               type: "CardsRevealed",
               to: af.actingSeat,
@@ -3768,7 +3799,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
               cardName: spec.name,
               cardId: af.card.instance.id,
               key: "peekDiscard",
-              params: { victim, left: String(e.count) },
+              params: {
+                ...(e.whose === "all" ? { victims: victims.join(",") } : { victim: victims[0]! }),
+                left: String(e.count),
+              },
             });
             break;
           }
@@ -9731,9 +9765,11 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               attachTo: e.where === "controller" ? null : play.minion,
               statics: e.statics ?? {},
               tags: [spec.name, ...e.tags],
-              // "…directed at the SAME Methuselah" (Shadow Cast): the seat
-              // is fixed now, from the action that placed the card.
+              // "…directed at the SAME Methuselah or same set of
+              // Methuselahs": both the legacy singleton and the complete set
+              // are fixed now, from the action that placed the card.
               ...(e.recordTarget && af3.target ? { againstSeat: af3.target } : {}),
+              ...(e.recordTarget ? { againstSeats: actionTargetSeats(af3) } : {}),
             });
             break;
           }
@@ -16657,11 +16693,11 @@ export function compileSpec(printed: CardSpec): CardHandler {
     };
   }
   // "Choose a Methuselah. That Methuselah selects all but one of the cards
-  // in his or her hand and shows them to you" (Celestial Harmony). Two
-  // stages: the actor picks the seat (basic only), then that seat's OWNER
-  // picks the single card that stays hidden. The look itself is the
-  // `CardsRevealed` event (docs/knowledge-design.md), so the actor remembers
-  // the shown cards after the frame is gone.
+  // in his or her hand and shows them to you" (Celestial Harmony). The seat
+  // or complete superior set is fixed at announcement (p. 25); here each
+  // OWNER picks the single card that stays hidden. The look itself is the
+  // `CardsRevealed` event, so the actor remembers the shown cards after the
+  // frame is gone.
   if (
     spec.modes.some((m) =>
       m.effects.some((e) => e.kind === "showHandAllButOne"),
@@ -16669,17 +16705,6 @@ export function compileSpec(printed: CardSpec): CardHandler {
   ) {
     choiceByKey["showHandAllButOne"] = {
       options: (frame, state) => {
-        const viewer = frame.params["viewer"] ?? frame.seat;
-        if (frame.params["stage"] === "pickSeat") {
-          return state.seats
-            .filter((s) => !s.ousted && s.id !== viewer)
-            .map((s) => ({
-              id: `choice:${spec.name}:${frame.cardId}:showHandAllButOne:seat:${s.id}`,
-              kind: "answerChoice" as const,
-              label: `Choose ${s.id}`,
-              params: { pick: s.id },
-            }));
-        }
         const hand = getSeat(state, frame.seat).hand;
         if (hand.length <= 1) {
           // All-but-one of a zero- or one-card hand is no cards at all.
@@ -16699,20 +16724,6 @@ export function compileSpec(printed: CardSpec): CardHandler {
       },
       apply: (frame, choice, ops) => {
         const viewer = (frame.params["viewer"] ?? frame.seat) as SeatId;
-        if (frame.params["stage"] === "pickSeat") {
-          const picked = choice.params["pick"] as SeatId | undefined;
-          if (picked) {
-            ops.raiseChoice({
-              seat: picked,
-              cardName: spec.name,
-              cardId: frame.cardId,
-              key: "showHandAllButOne",
-              params: { viewer, stage: "hide" },
-              optional: false,
-            });
-          }
-          return;
-        }
         const hidden = choice.params["pick"];
         const revealed = hidden === "none"
           ? []
@@ -16918,14 +16929,22 @@ export function compileSpec(printed: CardSpec): CardHandler {
   if (spec.modes.some((m) => m.effects.some((e) => e.kind === "peekAndDiscard"))) {
     choiceByKey["peekDiscard"] = {
       options: (frame, state) => {
-        const victim = frame.params["victim"];
-        if (!victim) return [];
-        return getSeat(state, victim).hand.map((c) => ({
+        const victims = frame.params["victims"] !== undefined
+          ? frame.params["victims"]!.split(",").filter(Boolean)
+          : frame.params["victim"] !== undefined
+            ? [frame.params["victim"]!]
+            : [];
+        return victims.flatMap((victim) => getSeat(state, victim).hand.map((c) => ({
           id: `choice:${spec.name}:${frame.cardId}:peekDiscard:${c.id}`,
           kind: "answerChoice" as const,
           label: `Discard ${c.name} from ${victim}'s hand`,
-          params: { pick: c.id, victim, left: frame.params["left"] ?? "1" },
-        }));
+          params: {
+            pick: c.id,
+            victim,
+            ...(frame.params["victims"] !== undefined ? { victims: frame.params["victims"]! } : {}),
+            left: frame.params["left"] ?? "1",
+          },
+        })));
       },
       apply: (frame, choice, ops) => {
         const pick = choice.params["pick"];
@@ -16935,13 +16954,19 @@ export function compileSpec(printed: CardSpec): CardHandler {
         // took it out.
         ops.discardFromHand(victim, pick, true);
         const left = Number(choice.params["left"] ?? "1") - 1;
-        if (left > 0 && getSeat(ops.state, victim).hand.length > 0) {
+        const remainingVictims = frame.params["victims"]?.split(",").filter(Boolean) ?? [victim];
+        if (left > 0 && remainingVictims.some((id) => getSeat(ops.state, id).hand.length > 0)) {
           ops.raiseChoice({
             seat: frame.seat,
             cardName: spec.name,
             cardId: frame.cardId,
             key: "peekDiscard",
-            params: { victim, left: String(left) },
+            params: {
+              ...(frame.params["victims"] !== undefined
+                ? { victims: frame.params["victims"]! }
+                : { victim }),
+              left: String(left),
+            },
           });
         }
       },
