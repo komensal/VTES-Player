@@ -5836,12 +5836,11 @@ export interface ReferendumFrame {
    *  result, no effects, and the calling card is returned rather than
    *  burned. Dropped by settle instead of being tallied. */
   cancelled?: boolean;
-  /** "terms" and "polling" are the two steps of p. 27–28;
-   *  "afterResolution" is the impulse a tallied referendum offers before
-   *  its frame leaves the stack (docs/referendum-margin-design.md §2) — on
-   *  a pass AND on a fail since wave 110, so every card played there checks
-   *  `passed` itself (docs/referendum-outcomes-design.md §4.4). */
-  step: "terms" | "polling" | "afterResolution";
+  /** "terms" and "polling" are the two steps of p. 27–28.
+   *  "afterResolution" is the pre-effect impulse for answers to the tally;
+   *  "afterEffects" is the post-resolution payout impulse required by RTR
+   *  19951110 (docs/referendum-margin-design.md §7). */
+  step: "terms" | "polling" | "afterResolution" | "afterEffects";
   /** The tally, recorded when it is taken so the after-resolution window
    *  can read it and the second pass does not recompute it. `margin` is
    *  votesFor − votesAgainst — "each vote by which the referendum
@@ -6301,10 +6300,19 @@ export interface GameState {
     depth: number;
     lost: Record<SeatId, number>;
     riders: ReferendumAfterEffect[];
+    /** The resolved frame, retained for the post-effect payout impulse.
+     *  Plain data so a save during the referendum effect can resume it. */
+    frame: ReferendumFrame;
     /** Each seat's predator when the referendum was called, read before
      *  any oust rewires the table (Donald Cargill still applies if the
      *  predator is ousted by the referendum, LSJ 20090115-2). */
     predatorAtCall?: Record<SeatId, SeatId>;
+  };
+  /** A resolved referendum waiting for every effect/hook choice to finish
+   *  before its post-effect payout impulse can open. */
+  referendumAfterEffects?: {
+    frame: ReferendumFrame;
+    depth: number;
   };
   /** Event card NAMES put into play this game. *"Each event card may only
    *  be played once each game"* (p. 37) — a bar that outlives the card

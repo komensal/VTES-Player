@@ -281,6 +281,14 @@ describe("Shadow Cloak (102281)", () => {
 
     const tf = state.frames[0]!;
     if (tf.kind === "turn") {
+      tf.seat = "Bob";
+      tf.phase = "unlock";
+      tf.unlockDone = false;
+    }
+    new VtesEngine(state, testRegistry).decision();
+    // "YOUR unlock phase": another Methuselah's unlock does not burn it.
+    expect(attached(state, "V1", "sk")).toBeDefined();
+    if (tf.kind === "turn") {
       tf.seat = "Alice";
       tf.phase = "unlock";
       tf.unlockDone = false;

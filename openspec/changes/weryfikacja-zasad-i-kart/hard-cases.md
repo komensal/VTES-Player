@@ -21,7 +21,11 @@ Decision: — | build | do it — no owner decision needed (<why>) | <owner's wo
 
 ## Waiting for a decision
 
-(none)
+### 3.2271 102274 | Amici Noctis
+Question: Printed: "For each vote by which the referendum passed, distribute 1 blood from the blood bank among the ready Lasombra you control and your pool. A vampire cannot gain more than 1 blood this way. You cannot gain more than 1 pool this way or more than 2 pool this way if this acting Lasombra is titled." When enough capped recipients exist, must the player distribute the full margin rather than an arbitrary smaller amount? If the margin exceeds the combined caps, is the card unusable or does the player distribute the capped maximum?
+Checked: Official raw card text; `npm run rules:lookup -- "Amici Noctis"` (no direct ruling; G00006 covers ordering and G00087 covers post-effect timing/automatic passes only); rulebook pp. 28 and 35; handler `distributePerVoteMargin` currently offers every subset/pool split up to the margin. `docs/referendum-margin-design.md` §4 calls partial distribution a reading, not an official ruling. Wave 239 tests automatic-pass zero, post-oust timing and a full two-point distribution, but deliberately does not assert that a partial positive-margin distribution is legal.
+Suggested answer (rules-judge kimi, Confidence: UNSURE): the printed "for each vote" suggests distributing as close to the full margin as the caps permit, not freely choosing less; the excess-cap case is not settled by the checked sources. Citations: Amici Noctis printed text; G00087 RTR 19951110, LSJ 19980107 and PIB 20150105 address different questions.
+Decision: —
 
 ## Imbued expansion — parked for its own change
 
@@ -57,6 +61,11 @@ Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, grou
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully playable — built under its own change, not by verify batches.
 
 ## Decided — do next
+
+### 3.2277 + 8664.102280 102280 | Shadow Cast
+Question: Superior says "During an action directed at the same Methuselah or same set of Methuselahs, this vampire can burn this card to get +1 stealth." LSJ 20100527 says that when the set includes the vampire's controller, the controller is ignored in the set comparison. The engine has only one `ActionFrame.target` and one `PermanentInPlay.againstSeat`, so the multi-target sentence and ruling are not modelled.
+Checked: Official raw text and rules lookup; the LSJ 20100527 thread's Marked Path example explicitly allows an original {A,B} target set to match a later {B} set; `shadowCast.abilityOptions` currently compares only `af.target === entry.againstSeat`. Existing and wave-239 tests cover single-target positive/negative cases, basic stealth and blocked/undirected exclusion, not a multi-target set.
+Decision: do it — no owner decision needed (a real directed-target-set model touches action announcement, target records, block eligibility and permanent serialization; it is an engine-wide mechanic, not a Shadow Cast-only string comparison).
 
 
 ## Resolved

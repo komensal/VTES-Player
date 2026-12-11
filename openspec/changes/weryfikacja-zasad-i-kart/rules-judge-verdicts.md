@@ -65,3 +65,10 @@ Verdict: Confidence: SURE — yes. Rulebook p. 12 already permits a ready unlock
 Citations: Shadow Sentinel printed text, card 102294; rulebook fifth edition p. 12, "Reaction cards" (docs/rules-reference/rulebook-fifth-edition.md lines 643–650).
 Test: tests/cards/library-verify-wave-238.test.ts — "printed [OBL]: a locked vampire may wake the chosen ally without waking itself" and the unlocked-player controls in "printed [OBL]: wakes either a wraith or a zombie, never an ordinary ally" plus wraith-zombie.test.ts.
 
+### v0.14.51 | 3.2128 Voter Captivation + 3.2271 Amici Noctis (timing only)
+judge: kimi
+Question: Both cards say "Only usable after resolution of a political action whose referendum passed." Are they played before or after the referendum's effect, and may they be played when an automatic pass gives a zero margin?
+Verdict: Confidence: SURE — they are played after the whole referendum effect, so they cannot prevent that effect from ousting the acting Methuselah. They remain playable after an automatic pass; its margin is zero, so the play gains/distributes nothing. This verdict settles timing only, not Amici Noctis's positive-margin allocation question in hard-cases.md.
+Citations: G00087 RTR 19951110; LSJ 19980107; PIB 20150105; both cards' printed text.
+Test: tests/cards/library-verify-wave-239.test.ts — the RTR 19951110 oust tests and the LSJ 19980107 / PIB 20150105 automatic-pass tests for both cards.
+

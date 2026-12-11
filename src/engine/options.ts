@@ -49,9 +49,11 @@ export type WindowId =
   | "combat.endOfRound"
   | "referendum.terms"
   | "referendum.polling"
-  /** After a PASSED referendum has been tallied, before its frame leaves
-   *  the stack (docs/referendum-margin-design.md §2). */
+  /** After a referendum has been tallied, before its effect is applied. */
   | "referendum.afterResolution"
+  /** After a passed referendum's whole effect, including any oust
+   *  (docs/referendum-margin-design.md §7). */
+  | "referendum.afterEffects"
   | "diablerie.offer"
   /** A leave-torpor action was blocked by a vampire: before the blocker's
    *  diablerie offer, Blood Brother Ambush may be played (ruling 7162). */

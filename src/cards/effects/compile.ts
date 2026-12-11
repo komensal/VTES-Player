@@ -1163,7 +1163,9 @@ function referendumPayoutOptions(
       // referendum".
       out.push(makeOption(spec, card, caller, mode, {}));
     } else if (e.kind === "bloodPerVoteMargin") {
-      if (margin <= 0) continue;
+      // Automatic passes have margin 0 but still allow the play
+      // [LSJ 19980107] [PIB 20150105]. Its single option gains nothing.
+      if (margin < 0) continue;
       // "…move UP TO N of those blood to your pool instead": the split is
       // chosen at play time, one option per amount (the `x=N` shape).
       const maxPool = Math.min(e.toPool ?? 0, margin);
@@ -1171,7 +1173,13 @@ function referendumPayoutOptions(
         out.push(makeOption(spec, card, caller, mode, p > 0 ? { x: String(p) } : {}));
       }
     } else if (e.kind === "distributePerVoteMargin") {
-      if (margin <= 0) continue;
+      if (margin < 0) continue;
+      if (margin === 0) {
+        // The automatically passing referendum still permits the card; its
+        // zero margin makes the empty distribution the only legal one.
+        out.push(makeOption(spec, card, caller, mode, { to: "-", x: "0" }));
+        continue;
+      }
       const titled = caller.title !== null;
       const poolCap = Math.min(titled ? e.poolCapIfTitled : e.poolCap, margin);
       const eligible = getSeat(ctx.state, ctx.seat)
@@ -8233,10 +8241,13 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         return out;
       }
       const afterRef = wantsRef("afterReferendumPassed");
-      if (ctx.window === "referendum.afterResolution" || afterRef) {
-        if (!afterRef || ctx.window !== "referendum.afterResolution") return [];
+      if (ctx.window === "referendum.afterEffects" || afterRef) {
+        // RTR 19951110: these payouts are legal only after the referendum's
+        // whole effect, including an oust it causes — not in the pre-effect
+        // impulse used by blood-hunt answers.
+        if (!afterRef || ctx.window !== "referendum.afterEffects") return [];
         const rf = ctx.referendum;
-        if (!rf || rf.step !== "afterResolution" || rf.passed !== true) return [];
+        if (!rf || rf.step !== "afterEffects" || rf.passed !== true) return [];
         // An action modifier is played by the acting minion — here, the
         // vampire that called the referendum.
         if (ctx.seat !== rf.caller || rf.callingMinion === null) return [];

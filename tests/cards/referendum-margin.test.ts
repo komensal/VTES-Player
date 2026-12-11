@@ -126,19 +126,20 @@ describe("the window itself", () => {
     expect(engine.decision()!.window).not.toBe("referendum.afterResolution");
   });
 
-  it("opens on a passed referendum, with the margin recorded", () => {
+  it("opens after the passed referendum's effect, with the margin recorded", () => {
     const { state, engine } = passedReferendum([{ id: "vc", name: "Voter Captivation" }], {
       disciplines: { pre: "basic" },
     });
     const dp = engine.decision()!;
-    expect(dp.window).toBe("referendum.afterResolution");
+    expect(dp.window).toBe("referendum.afterEffects");
     const rf = state.frames.find((f) => f.kind === "referendum");
     if (rf?.kind !== "referendum") throw new Error("no referendum");
     // A prince voted 2 for, nobody against.
     expect(rf.margin).toBe(2);
     expect(rf.passed).toBe(true);
-    // The result has NOT been announced yet — the window is before the pop.
-    expect(state.eventLog.some((e) => e.type === "ReferendumResolved")).toBe(false);
+    // RTR 19951110: the result and its effect precede the payout window.
+    expect(state.eventLog.some((e) => e.type === "ReferendumResolved")).toBe(true);
+    expect(state.referendumAftermath).toBeUndefined();
   });
 
   it("offers no vote options — the polling step is over", () => {
@@ -281,7 +282,7 @@ describe("Amici Noctis (102274)", () => {
     }
 
     const dp = engine.decision()!;
-    expect(dp.window).toBe("referendum.afterResolution");
+    expect(dp.window).toBe("referendum.afterEffects");
     const ids = dp.options.filter((o) => o.id.startsWith("play:Amici Noctis")).map((o) => o.id);
     // The Brujah is never a recipient.
     expect(ids.every((i) => !i.includes("A3"))).toBe(true);

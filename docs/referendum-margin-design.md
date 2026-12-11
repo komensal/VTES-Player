@@ -107,3 +107,29 @@ this is a modifier.
   are chosen only then.
 - p. 28 — the polling step and the tally; ties fail.
 - p. 35 — blood counters come from the blood bank.
+
+## 7. Post-effect payouts and automatic passes (v0.14.51)
+
+The group ruling attached to Voter Captivation and Amici Noctis settles two
+points the first implementation had backwards:
+
+- **RTR 19951110:** these cards are played after the referendum is
+  resolved. If its effect ousts the acting Methuselah, there is no
+  opportunity to play them to prevent that oust.
+- **LSJ 19980107 / PIB 20150105:** they may be played after an
+  automatically passing referendum, whose margin is zero.
+
+The pre-effect `referendum.afterResolution` impulse remains for answers
+that must act before the result is applied (for example the blood-hunt
+answers). Cards using `afterReferendumPassed` instead move to a distinct
+`referendum.afterEffects` impulse. The resolved referendum frame is kept
+as plain data in `referendumAftermath`; after its effect, any oust, the
+pass hooks and the after-effect riders have all finished, that frame is
+re-pushed with `step: "afterEffects"`. Its impulse reads the recorded
+margin, then pops without emitting a second result or applying the effect
+again. An ousted caller has no legal play and therefore gets no window.
+
+A zero margin is not a reason to suppress the card. Voter Captivation
+offers one zero-gain play (one per discipline level), and Amici Noctis one
+empty distribution; their effects move no blood or pool. Positive margins
+keep the existing split/subset enumeration.

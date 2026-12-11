@@ -217,7 +217,7 @@ export interface PlayerView {
     /** The calling vampire, for the p. 28 modifier/reaction split. Null
      *  for a blood hunt, which has no calling minion. */
     callingMinion: MinionId | null;
-    step: "terms" | "polling" | "afterResolution";
+    step: "terms" | "polling" | "afterResolution" | "afterEffects";
     /**
      * The caller's declared choices — structured params, not prose, so a
      * scorer never has to parse card text. Empty until the terms step has

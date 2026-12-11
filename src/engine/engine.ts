@@ -2327,6 +2327,7 @@ export class VtesEngine implements EngineOps {
       // of them opens is part of the effect too.
       // docs/referendum-outcomes-design.md §4.1
       if (this.closeReferendumAftermath()) continue;
+      if (this.openReferendumAfterEffects()) continue;
 
       // Trophy: Diablerie stays in play through the blood hunt it prevents,
       // then burns when the whole successful diablerie action is complete.
@@ -2592,6 +2593,16 @@ export class VtesEngine implements EngineOps {
           if (terms.length === 0) {
             // No terms to choose — straight to polling (p. 27).
             top.step = "polling";
+            continue;
+          }
+          return;
+        }
+        // The resolved frame was re-pushed only for post-effect payouts.
+        // Closing this impulse pops it without announcing or applying the
+        // referendum a second time (RTR 19951110; design §7).
+        if (top.step === "afterEffects") {
+          if (cycleQuiescent(top.cycle)) {
+            this.pop();
             continue;
           }
           return;
@@ -5511,6 +5522,7 @@ export class VtesEngine implements EngineOps {
       depth: this.state.frames.length,
       lost: {},
       riders: [...(rf.afterEffects ?? [])],
+      frame: { ...rf, step: "afterEffects" },
       predatorAtCall: Object.fromEntries(this.state.seats.map((s) => [s.id, predatorOf(this.state, s.id)])),
     };
     this.handler(rf.handlerName ?? rf.cardName).applyReferendum?.(rf, this);
@@ -5553,6 +5565,26 @@ export class VtesEngine implements EngineOps {
     }
     this.burnBloodAfterReferendumPass();
     for (const r of am.riders) this.applyAfterEffect(r, am);
+    // RTR 19951110: Voter Captivation / Amici Noctis are playable only
+    // after the referendum has resolved. If its effect ousted the caller,
+    // the probe below finds no legal play and no window opens. Keep this as
+    // a separate settle step because a pass hook may itself have raised a
+    // choice; the payout impulse goes above that choice only after it ends.
+    this.state.referendumAfterEffects = { frame: am.frame, depth: am.depth };
+    return true;
+  }
+
+  /** Open the post-effect referendum impulse once every effect and hook
+   *  choice has finished. The frame carries the recorded margin and play
+   *  history; it is popped after the impulse without resolving again. */
+  private openReferendumAfterEffects(): boolean {
+    const pending = this.state.referendumAfterEffects;
+    if (!pending || this.state.frames.length !== pending.depth) return false;
+    delete this.state.referendumAfterEffects;
+    const rf: ReferendumFrame = { ...pending.frame, step: "afterEffects" };
+    this.state.frames.push(rf);
+    if (this.anyPlayIn("referendum.afterEffects")) cycleRewind(rf.cycle);
+    else this.pop();
     return true;
   }
 
@@ -16159,13 +16191,16 @@ export class VtesEngine implements EngineOps {
           );
         }
         const seat = cycleSeat(top.cycle);
-        if (top.step === "afterResolution") {
-          // The vote is over: no more vote sources, only the cards that
-          // answer a passed referendum.
-          return this.dp(seat, "referendum.afterResolution", [
+        if (top.step === "afterResolution" || top.step === "afterEffects") {
+          // The vote is over: no more vote sources. Pre-effect answers and
+          // post-effect payouts deliberately use different windows.
+          const window = top.step === "afterEffects"
+            ? "referendum.afterEffects" as const
+            : "referendum.afterResolution" as const;
+          return this.dp(seat, window, [
             passOption(),
-            ...this.notPlayedTwice(top, this.handlerOptions(seat, "referendum.afterResolution")),
-            ...this.abilityOptionsFor(seat, "referendum.afterResolution"),
+            ...this.notPlayedTwice(top, this.handlerOptions(seat, window)),
+            ...this.abilityOptionsFor(seat, window),
           ]);
         }
         // Whether the outcome is already settled, computed ONCE for the
