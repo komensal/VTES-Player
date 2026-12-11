@@ -38504,6 +38504,7 @@ export const cryptSpecs: CardSpec[] = [
       unlocks: "actor",
       bloodCost: 1,
       oncePerTurn: true,
+      requiresBearerReady: true,
       requiresClan: ["Hecata"],
       requiresDiscipline: ["obl"],
     },

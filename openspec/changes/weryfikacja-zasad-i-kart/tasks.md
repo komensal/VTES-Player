@@ -2551,18 +2551,18 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.145 201714 María del Toro (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.146 201715 Rinaldo Albizzi (G6) (Lasombra) — printed ability to verify
 - [ ] 4.147 201716 Yewon Ong (G6) (Lasombra)
-- [ ] 4.148 201717 Alek König (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.149 201718 Gebeyehu Abdu (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.150 201719 Hiromitsu Asano (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.151 201720 Holliday "Burgundy" Hall (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.152 201721 Lenelle, Mambo of Birmingham (G6) (Hecata)
-- [ ] 4.153 201722 Marchesa Liliana (G6) (Hecata)
-- [ ] 4.154 201723 Monica Giovanni (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.155 201724 Mora, the Death Seer (G6) (Hecata)
-- [ ] 4.156 201725 "Mother" Anja Giovanni (G6) (Hecata)
-- [ ] 4.157 201726 Parijat, the Dark Oracle (G6) (Hecata)
-- [ ] 4.158 201727 Peter St. John (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.159 201728 Tommaso Sforza (G6) (Hecata)
+- [x] 4.148 201717 Alek König (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.149 201718 Gebeyehu Abdu (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.150 201719 Hiromitsu Asano (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.151 201720 Holliday "Burgundy" Hall (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.152 201721 Lenelle, Mambo of Birmingham (G6) (Hecata)
+- [x] 4.153 201722 Marchesa Liliana (G6) (Hecata)
+- [x] 4.154 201723 Monica Giovanni (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.155 201724 Mora, the Death Seer (G6) (Hecata)
+- [x] 4.156 201725 "Mother" Anja Giovanni (G6) (Hecata)
+- [x] 4.157 201726 Parijat, the Dark Oracle (G6) (Hecata)
+- [x] 4.158 201727 Peter St. John (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.159 201728 Tommaso Sforza (G6) (Hecata)
 - [ ] 4.160 201729 Dafina Hanganu (G6) (Lasombra) — printed ability to verify
 - [ ] 4.161 201730 Egidia Arrú (G6) (Lasombra)
 - [ ] 4.162 201731 Hel-Blá (G6) (Hecata)
@@ -6261,8 +6261,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9056.201633|Maila — verify ruling against engine: "Her ability can only be used once during each of your turns. [RBK wording-templates] [ANK 20230122]" ([RBK wording-templates], [ANK 20230122])
 - [ ] 9057.201641|The Guardian — verify ruling against engine: "When using his ability, the opponent is the acting minion and play their combat effects first. [ANK 20221102]" ([ANK 20221102])
 - [ ] 9058.201648|Regina Blake — verify ruling against engine: "She can use her ability to pay for equipments that are locations while in play (eg. {101345|Palatial Estate}). [LSJ 20080107]" ([LSJ 20080107])
-- [ ] 9059.201726|Parijat, the Dark Oracle — verify ruling against engine: "'If a card forces a block attempt (eg, {101706|Second Tradition: Domain}), burning the top of their library is part of"
-- [ ] 9060.201726|Parijat, the Dark Oracle — verify ruling against engine: "If you cannot burn a card from the top of your library (e.g., your library is empty), you cannot attempt to block wraith"
+- [x] 9059.201726|Parijat, the Dark Oracle — verify ruling against engine: "'If a card forces a block attempt (eg, {101706|Second Tradition: Domain}), burning the top of their library is part of"
+- [x] 9060.201726|Parijat, the Dark Oracle — verify ruling against engine: "If you cannot burn a card from the top of your library (e.g., your library is empty), you cannot attempt to block wraith"
 - [ ] 9061.201776|Věnceslava, The Implacable — verify ruling against engine: "Their ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK"
 - [ ] 9062.201776|Věnceslava, The Implacable — verify ruling against engine: "If one is ousted while having temporary control of a minion, the minion is removed from the game.  (Reversal of Previous"
 - [ ] 9063.201776|Věnceslava, The Implacable — verify ruling against engine: "The stolen minion is removed from the game when he should return to a Methuselah who has been ousted. [ANK 20181110]" ([ANK 20181110])

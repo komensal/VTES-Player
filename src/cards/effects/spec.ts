@@ -6007,6 +6007,9 @@ export interface CardSpec {
       bloodCost?: number;
       /** "ONCE EACH TURN…" */
       oncePerTurn?: boolean;
+      /** "IF <the bearer> IS READY" (Anja). Not the family default:
+       *  Aline explicitly works in torpor [LSJ 20011022]. */
+      requiresBearerReady?: boolean;
       /** "DURING YOUR TURN…" (Sakura) — the bearer's controller's turn. */
       ownTurnOnly?: boolean;
       /** "…a successful POLITICAL action (even if the referendum

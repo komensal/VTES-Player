@@ -49,6 +49,7 @@ import {
   influenceMovePoolBurn,
   blockEligibleSeats,
   mayAttemptBlock,
+  libraryBlockToll,
   blockWouldSucceed,
   auraBlocksPolitical,
   bleedAnnounceTax,
@@ -7459,6 +7460,7 @@ function effectsLegal(
   af: ActionFrame,
   minion: MinionState,
   cardName: string,
+  replacementBeforeEffect: boolean,
 ): boolean {
   for (const e of effects) {
     // Superior The Sleeping Mind also bars unlocks in the post-resolution
@@ -7622,6 +7624,14 @@ function effectsLegal(
         // Checking only when the queued attempt starts would charge the card
         // and unlock a minion that could never attempt it [LSJ 20010714-2].
         if (!mayAttemptBlock(ctx.state, af, minion)) return false;
+        // Parijat's library burn is part of a forced-block card's cost and
+        // is paid AFTER its replacement [ANK 20260317]. If this hand play
+        // replaces immediately, one card must remain for each library toll.
+        if (replacementBeforeEffect) {
+          const actor = findMinion(ctx.state, af.acting);
+          const libraryToll = actor ? libraryBlockToll(ctx.state, actor) : 0;
+          if (libraryToll > 0 && getSeat(ctx.state, ctx.seat).library.length <= libraryToll) return false;
+        }
         // This is an effect's mandatory burn, not the card's reducible play
         // cost. It must be affordable in full [ANK 20210226].
         if (e.bloodCost !== undefined && minion.blood < e.bloodCost) return false;
@@ -8589,11 +8599,20 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           ) {
             continue;
           }
+          // A normal hand play draws its replacement before resolving.
+          // Forced blocks need that knowledge for Parijat [ANK 20260317];
+          // stores and delayed replacements leave the library untouched.
+          const replacementBeforeEffect =
+            getSeat(ctx.state, ctx.seat).hand.some((c) => c.id === card.id) &&
+            spec.delayedReplace === undefined &&
+            spec.delayedReplaceUntil === undefined &&
+            !(ctx.registry[spec.name]?.costTypes?.(mode.level, mode.variant) ?? [])
+              .some((type) => af.delayReplaceTypes.includes(type));
           // "even if stealth is not yet needed" (Form of the Cobra) skips
           // the p. 26 only-when-needed gate for this mode.
           if (
             !mode.usable?.includes("evenIfNotNeeded") &&
-            !effectsLegal(mode.effects, ctx, af, m, spec.name)
+            !effectsLegal(mode.effects, ctx, af, m, spec.name, replacementBeforeEffect)
           ) {
             continue;
           }
@@ -19425,6 +19444,9 @@ function addCryptAbilities(
       prior?.(entry, owner, info, ops);
       const bearer = owner.minion === null ? null : findMinion(ops.state, owner.minion);
       if (!bearer || !info.success) return;
+      // Only cards that print "if <the bearer> is ready" get this gate:
+      // Aline's torpor ruling is a deliberate sibling exception.
+      if (ua.requiresBearerReady && !isReady(bearer)) return;
       // Nothing to do for a bearer who is not locked — unless the clause
       // unlocks somebody ELSE.
       const controller = entry.controller ?? owner.seat;
@@ -19509,7 +19531,6 @@ function addCryptAbilities(
         cardName: spec.name,
         cardId: entry.card.id,
       });
-      if (ua.oncePerTurn) entry.usedThisTurn = true;
     };
 
     // The op RAISES the question; somebody has to ANSWER it. The
@@ -19541,6 +19562,12 @@ function addCryptAbilities(
         const cost = ua.bloodCost ?? 0;
         if (cost > 0) ops.emit({ type: "BloodBurned", minion: payer, amount: cost });
         ops.emit({ type: "MinionUnlocked", minion: target });
+        // "Once each turn" limits USE, not the optional offer. Declining
+        // leaves the ability available for a later eligible action.
+        if (ua.oncePerTurn) {
+          const source = findMinion(ops.state, payer)?.attached.find((p) => p.card.id === frame.cardId);
+          if (source) source.usedThisTurn = true;
+        }
       },
     };
   }
