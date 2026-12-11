@@ -166,3 +166,39 @@ Its three riders are all existing primitives: `modifyBleed`,
 3. **Graverobbing's move to the ready region is optional and costs 2
    blood** (§5) — one option per choice, fixed at announcement.
 4. **Slaughtering the Herd MOVES blood rather than burning it** (§6).
+
+## 10. Puppet Master's next-phase window and mid-action control (wave 244)
+
+The verification against Puppet Master's printed text and its group rulings
+found four engine gaps, all settled directly by the cited sources:
+
+- **The target belongs to another Methuselah.** The card prints `Ⓓ`, so an
+  own-minion target is not a legal alternate target (rulebook p. 25). A locked
+  younger vampire remains legal [PIB 20150412].
+- **"During your next minion phase" is one whole phase, not one
+  `turn.minion` decision and not every later turn.** The cash-in is therefore
+  available during actions and combat in that phase [LSJ 20001201]. The event
+  log already records both `PermanentEnteredPlay` and `TurnBegan`: the handler
+  derives the controller's first turn begun after entry and compares its
+  `turnNumber` with the current minion phase. No second calendar or saved
+  latch is needed.
+- **Control changes do not reopen an action.** When the action's
+  `targetMinion` changes controller, the target Methuselah follows that
+  minion, but `declinedBlocks` is retained and no `TargetChanged` is emitted
+  [PIB 20150501]. The old controller stays declined; the new controller may
+  block if eligible and has not declined. `attachToOpponent` revalidates its
+  printed target restriction at resolution, so an illegal target fizzles with
+  the action successful and no attachment [LSJ 20020725]. If a non-target
+  blocker changes to a seat that cannot block, the attempt emits `BlockFailed`
+  without Enchanting Gaze's additional cannot-retry penalty [LSJ 20080326].
+- **Pending combat damage precedes the move.** A borrow involving a
+  combatant with declared or queued damage is deferred on the combat frame.
+  The strikes and all queued damage resolve, then control changes and combat
+  goes to End of Round [LSJ 20020618]. With no such damage, control changes
+  immediately and combat ends. This lives in `borrowMinion`, not in Puppet
+  Master, so every user of the shared control operation gets the same rule.
+
+The other group rulings need no Puppet-specific exception: the infernal paid
+unlock remains available despite `preventsUnlock` [LSJ 20050114], torpor and
+all attachments travel on return [LSJ 20010119], and an ousted party causes
+removal rather than an illegal return [ANK 20181110 / LSJ 20081105].

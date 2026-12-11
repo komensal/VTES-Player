@@ -2214,7 +2214,9 @@ function enumerateActionTargets(
     const scope =
       e.whose === "predator" ? [predatorOf(state, seatId)] : state.seats.map((s) => s.id);
     for (const s of state.seats) {
-      if (s.ousted || !scope.includes(s.id)) continue;
+      // Both cards print Ⓓ: an own-minion target is not an alternative
+      // directed target (rulebook p. 25).
+      if (s.ousted || s.id === seatId || !scope.includes(s.id)) continue;
       for (const m of s.minions) {
         if (m.kind !== "vampire" || m.id === actor.id) continue;
         // "…on a YOUNGER vampire" — `capacityOf`, so a granted point
@@ -2715,6 +2717,15 @@ function compileActionCard(spec: CardSpec): CardHandler {
           // "Ⓓ Put this card on a minion": the Ⓓ makes it directed, and
           // directedness derives from the named minion's controller
           // (p. 25). It does NOT fight them — the Mind Numb shape.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no attach target`);
+          params.targetMinion = target;
+          params.noCombat = true;
+        }
+        if (e.kind === "attachToOpponent") {
+          // Puppet Master / Slaughtering the Herd print Ⓓ. The chosen
+          // minion must reach the frame so directed blocking and later
+          // control changes follow that same target; this is not a rush.
           const target = play.params["target"];
           if (!target) throw new Error(`${spec.name}: no attach target`);
           params.targetMinion = target;
@@ -3680,6 +3691,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (!target || !af.card) throw new Error(`${spec.name}: no attach target`);
             const bearer = findMinion(ops.state, target);
             if (!bearer) break;
+            const actor = findMinion(ops.state, af.acting);
+            // Re-derive the printed target at resolution. Control may have
+            // changed after announcement: the action keeps the same minion,
+            // but a now-illegal target fizzles (successful, no effect)
+            // [LSJ 20020725].
+            if (!actor || bearer.kind !== "vampire" || bearer.controller === af.actingSeat) break;
+            if (e.whose === "younger" && capacityOf(bearer) >= capacityOf(actor)) break;
+            if (e.whose === "predator" && bearer.controller !== predatorOf(ops.state, af.actingSeat)) break;
             ops.putPermanentInPlay({
               card: af.card.instance,
               seat: bearer.controller,
@@ -15980,6 +15999,12 @@ export function compileSpec(printed: CardSpec): CardHandler {
       spec.modes.some(
         (m) => (mode === null || m.level === mode) && m.usable?.includes("ifActionWouldSucceed"),
       );
+    handler.closesActionEffectsWhenPlayed = (mode) =>
+      spec.modes.some(
+        (m) => (mode === null || m.level === mode) &&
+          m.usable?.includes("ifActionWouldSucceed") &&
+          m.effects.some((e) => e.kind === "failAction"),
+      );
   }
   // "Only one X may be played in a game" — read by the engine's one hand-play
   // enumerator, so it holds for every card TYPE rather than for the one type
@@ -22834,6 +22859,10 @@ function addDeclinedBleedBonus(spec: CardSpec, handler: CardHandler): void {
     if (d.sameSeat && entry.againstSeat !== undefined && info.target !== entry.againstSeat) {
       return;
     }
+    // Once one or more Missions burn for this bonus, only would-succeed
+    // effects remain until resolution [LSJ 19980105].
+    const af = ops.action();
+    if (af) af.bleedWouldSucceedOnly = true;
     if (d.burnSelf !== false) ops.burnPermanent(entry.card.id);
     ops.emit({
       type: "BleedAmountModified",
@@ -24331,6 +24360,28 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
   };
 }
 
+/** Puppet Master: exactly the controller's FIRST minion phase after the
+ * attachment entered play. The event log is already the calendar, so there is
+ * no second saved turn counter to drift. [LSJ 20001201] */
+function opponentAttachCashInPhase(
+  state: GameState,
+  entry: PermanentInPlay,
+  controller: SeatId,
+): boolean {
+  const tf = state.frames.find((f) => f.kind === "turn");
+  if (tf?.kind !== "turn" || tf.seat !== controller || tf.phase !== "minion") return false;
+  const entered = state.eventLog.findIndex(
+    (e) => e.type === "PermanentEnteredPlay" && e.cardId === entry.card.id,
+  );
+  // Hand-built scenario fixtures sometimes attach the entry directly. They
+  // have no entry event to date; preserve their old "current phase" meaning.
+  if (entered < 0) return true;
+  const turns = state.eventLog.slice(entered + 1).flatMap(
+    (e) => e.type === "TurnBegan" && e.seat === controller ? [e.turnNumber] : [],
+  );
+  return turns.length === 1 && turns[0] === tf.turnNumber;
+}
+
 /**
  * What an `attachToOpponent` card does once it is sitting on somebody
  * else's vampire (docs/taking-actions-design.md §6).
@@ -24395,10 +24446,9 @@ function addOpponentAttachBehaviour(spec: CardSpec, handler: CardHandler): void 
   handler.abilityOptions = (entry, owner, ctx) => {
     const out: LegalOption[] = baseOptions ? [...baseOptions(entry, owner, ctx)] : [];
     const controller = entry.controller ?? owner.seat;
-    // "During YOUR next minion phase" — the card's controller, on their
-    // own turn (the 2026-08-02 `turnSeat` bug).
-    if (ctx.window !== "turn.minion") return out;
-    if (ctx.seat !== controller || ctx.turnSeat !== controller) return out;
+    // "During YOUR next minion phase" — the WHOLE phase, including an
+    // action or combat inside it, and no later phase [LSJ 20001201].
+    if (ctx.seat !== controller || !opponentAttachCashInPhase(ctx.state, entry, controller)) return out;
     const bearer = owner.minion === null ? null : findMinion(ctx.state, owner.minion);
     if (!bearer) return out;
     out.push({

@@ -4196,6 +4196,9 @@ export interface BlockAttemptFrame {
    *  action again" (Enchanting Gaze) — set by burning a corruption counter;
    *  resolveBlockAttempt fails it and adds the blocker to `cannotBlock`. */
   forceFail?: boolean;
+  /** Control changed and this attempt became illegal: emit BlockFailed but
+   *  do NOT add Enchanting Gaze's cannot-retry penalty [LSJ 20080326]. */
+  failWithoutBar?: boolean;
   /** "If a vampire is currently attempting to block, they can cancel their
    *  block attempt" (Dawn Operation) — the offer, set on the attempt that
    *  is underway. A re-attempt is a NEW frame with this unset, which is
@@ -5629,6 +5632,14 @@ export interface CombatFrame {
   disciplineBans?: Array<{ minion: MinionId; disciplines: string[] }>;
   /** Damage awaiting prevention + mend, acting minion's first (p. 29). */
   pendingDamage: PendingDamage[];
+  /** A combatant borrowed while strikes or damage are still to resolve.
+   *  Damage finishes before control moves and combat ends [LSJ 20020618]. */
+  pendingBorrows?: Array<{
+    minion: MinionId;
+    to: SeatId;
+    until: "endOfTurn" | "borrowerUnlock" | "endOfNextAction";
+    mustBleedOnLoan?: boolean;
+  }>;
   willContinue: boolean;
   /** The most recent press played this round ended the combat (a cancel of a standing continue). Psyche! superior is offered then, while the other side still answers. */
   endPressPlayed?: boolean;

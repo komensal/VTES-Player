@@ -205,6 +205,24 @@ lands *after* the defender has already declined to block, and a defender
 who spent the action's one limited bonus should not also be shielded
 from it.
 
+### Wave 244 — the closed window survives cancellation and stacked burns
+
+Two paths were missing the ruling's second half. Playing superior Spying
+Mission now arms `bleedWouldSucceedOnly` **as the card is played**, before its
+as-played cancellation window. Cancelling it therefore does not reopen
+ordinary modifiers or reactions [LSJ 20050607 / LSJ 20050608]; only other
+would-succeed effects remain until action resolution. The after-resolution
+window is deliberately outside that filter.
+
+The attached-copy path arms the same flag when one or more copies burn for
++2. `notifyBlocksDeclined` already iterates a snapshot of all entries, so every
+copy against that Methuselah burns and adds its bonus before impulses resume
+[ANK 20200609]. No card such as Archon Investigation may be inserted between
+those burns and resolution [LSJ 19980105 / LSJ 20110502]. A cancellation cost
+that ousts the target is handled by the ordinary oust frame before the bleed
+resolves, which the wave's test pins by event order rather than inventing a
+Spying-specific oust rule.
+
 ---
 
 ## 7. Go-getter — PARTIAL, and the deferral is now costed

@@ -1715,6 +1715,10 @@ export interface CardHandler {
    *  [LSJ 20090205]. Per MODE, for the reason `redirectsBleed` is.
    *  docs/boons-design.md §3 */
   playableWhenActionWouldSucceed?(mode: DisciplineLevel | null): boolean;
+  /** Spying Mission superior: playing this mode closes ordinary modifiers
+   *  and reactions until action resolution, even if it is cancelled as
+   *  played [LSJ 20050607 / LSJ 20050608]. Per MODE, like the timing query. */
+  closesActionEffectsWhenPlayed?(mode: DisciplineLevel | null): boolean;
   /** In-play ability usable at the would-be-successful bleed timing. */
   abilityWhenActionWouldSucceed?: boolean;
   /** Trifles refund one master phase action per phase (p. 10). */

@@ -43831,6 +43831,9 @@ interface OutOfTurnCancel {
   burnPool?: number;
   /** "…and its cost is not paid". */
   refund: boolean;
+  /** Direct Intervention: the cancellation cost may oust the payer, whose
+   *  oust is then handled before the bleed [LSJ 20050607 / LSJ 20050608]. */
+  allowSelfOust?: boolean;
   /** What the card does once the cancel has landed, given the play it hit. */
   after?(play: CardPlayFrame, canceled: CardPlayFrame, ops: EngineOps): void;
 }
@@ -43858,8 +43861,11 @@ function outOfTurnCancel(d: OutOfTurnCancel): CardHandler {
       const pending = ctx.pendingCard;
       if (!pending || pending.canceled || !d.cancels(pending, ctx)) return [];
       if (!outOfTurnOpen(ctx, { ownTurn: d.ownTurn === true })) return [];
-      // Never oust yourself: the pool must survive the card AND the burn.
-      if (getSeat(ctx.state, ctx.seat).pool <= d.poolCost + (d.burnPool ?? 0)) return [];
+      // Never oust yourself except where a ruling expressly allows the
+      // cancellation cost to do so (Direct Intervention, LSJ 20050607/08).
+      const pool = getSeat(ctx.state, ctx.seat).pool;
+      const cost = d.poolCost + (d.burnPool ?? 0);
+      if (d.allowSelfOust ? pool < cost : pool <= cost) return [];
       return [
         {
           id: playOptionId(d.name, null, card.id),
@@ -43904,6 +43910,7 @@ const directIntervention = outOfTurnCancel({
   poolCost: 1,
   cancels: (p) => isMinionCardPlay(p),
   refund: true,
+  allowSelfOust: true,
 });
 
 /** Dark Influences (100493): "Out-of-turn. Cancel a minion card as it is

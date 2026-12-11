@@ -154,3 +154,13 @@ non-neighbour; Emergency Preparations' unlock mode under two Gehenna cards
 and on a capacity-7 vampire; the shield not tripped by a master cancel or
 by cancelling your own card. Also the three defects: the ash heap, the
 released replacement, and the trifle seat.
+
+## §9 Direct Intervention may spend the cancelling player's last pool (wave 244)
+
+The factory's blanket `pool <= cost` prohibition was too broad for Direct
+Intervention. The Spying Mission rulings expressly say that if the
+cancellation's cost ousts a player, the oust is handled before the bleed
+resolves [LSJ 20050607 / LSJ 20050608]. `OutOfTurnCancel` therefore has an
+opt-in `allowSelfOust`, set only by Direct Intervention; the other factory
+users retain the old guard. The engine's ordinary oust frame supplies the
+ordering, so no Spying- or cancellation-specific oust path is added.

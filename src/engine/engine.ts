@@ -558,11 +558,40 @@ export class VtesEngine implements EngineOps {
   ): void {
     const m = getMinion(this.state, minionId);
     if (m.controller === to) return;
+    const cf = this.combatFrame();
+    if (cf && (cf.acting === minionId || cf.opposing === minionId)) {
+      // "If used to steal a vampire in combat, combat ends. Any damage yet
+      // to resolve still resolves before the change of control."
+      // [LSJ 20020618] Declared strikes count as damage yet to resolve even
+      // though resolveStrikes has not put their packets on the queue yet.
+      const outstanding = cf.pendingDamage.length > 0 ||
+        (cf.pendingStrikeTorpor?.length ?? 0) > 0 || cf.step === "beforeResolution";
+      if (outstanding) {
+        cf.pendingBorrows = [
+          ...(cf.pendingBorrows ?? []).filter((b) => b.minion !== minionId),
+          { minion: minionId, to, until, ...(opts.mustBleedOnLoan ? { mustBleedOnLoan: true } : {}) },
+        ];
+        cf.combatEndsAfterDamage = true;
+        return;
+      }
+      this.completeBorrowMinion(minionId, to, until, opts);
+      this.endCombatFromOutside();
+      return;
+    }
+    this.completeBorrowMinion(minionId, to, until, opts);
+  }
+
+  private completeBorrowMinion(
+    minionId: MinionId,
+    to: SeatId,
+    until: "endOfTurn" | "borrowerUnlock" | "endOfNextAction",
+    opts: { mustBleedOnLoan?: boolean },
+  ): void {
+    const m = getMinion(this.state, minionId);
+    if (m.controller === to) return;
     // Set BEFORE the move: `changeMinionControl` relocates the object
     // between seats, and the return address has to travel with it.
     m.controlRevertsTo = m.controller;
-    // Default `endOfTurn` so Puppet Master, which was here first and says
-    // nothing about a duration, means exactly what it always meant.
     if (until === "borrowerUnlock") m.controlRevertsAt = "borrowerUnlock";
     else if (until === "endOfNextAction") {
       m.controlRevertsAt = "endOfNextAction";
@@ -2168,6 +2197,30 @@ export class VtesEngine implements EngineOps {
   }
 
   private applyToFrames(ev: GameEvent): void {
+    if (ev.type === "ControlChanged" && ev.target === "minion") {
+      const af = this.action();
+      if (af) {
+        if (af.targetMinion === ev.id) {
+          // The minion remains the target; its CONTROLLER follows the move.
+          // This is not TargetChanged: declines stay final and blocks do not
+          // reopen [PIB 20150501 / LSJ 20020725].
+          if (af.target === ev.from || af.target === null) af.target = ev.to;
+          if (af.targetSeats) {
+            af.targetSeats = [...new Set(af.targetSeats.map((s) => s === ev.from ? ev.to : s))];
+          }
+          const targets = af.targetSeats ?? (af.target === null ? [] : [af.target]);
+          af.directed = targets.some((s) => s !== af.actingSeat);
+        }
+        const ba = this.blockAttempt();
+        if (ba && ba.actionId === af.actionId && ba.blocker === ev.id) {
+          const blocker = findMinion(this.state, ev.id);
+          if (!blocker || !blockEligibleSeats(this.state, af).includes(blocker.controller) ||
+              !mayAttemptBlock(this.state, af, blocker)) {
+            ba.failWithoutBar = true;
+          }
+        }
+      }
+    }
     if (ev.type === "BlockFailed") {
       // "Minions who attempt to block this action and fail become locked
       // before action resolution" (Faceless Night). Recorded here, at the
@@ -2531,6 +2584,14 @@ export class VtesEngine implements EngineOps {
           continue;
         }
         if (top.step === "C" && cycleQuiescent(top.cycle)) {
+          // If cancelling Spying Mission (or another would-succeed effect)
+          // ousted the target, finish that oust BEFORE resolving the bleed
+          // [LSJ 20050607 / LSJ 20050608]. processOusts preserves any Life
+          // Boon window instead of bypassing it.
+          if (this.oustVictims().length > 0) {
+            this.processOusts();
+            continue;
+          }
           if (top.reopenBlocks) {
             top.reopenBlocks = false;
             const entered = this.applySuccessEffects(top);
@@ -4828,6 +4889,21 @@ export class VtesEngine implements EngineOps {
           // end the round exactly as they would for any combatant who is
           // no longer ready (p. 30).
           return true;
+        }
+        if (cf.pendingDamage.length === 0 && cf.pendingBorrows?.length) {
+          // Every declared strike and queued packet is done. NOW the
+          // combatant changes control, and the branch below ends combat
+          // [LSJ 20020618]. A vampire burned by that damage cannot move.
+          const borrowed = cf.pendingBorrows;
+          delete cf.pendingBorrows;
+          for (const b of borrowed) {
+            if (findMinion(this.state, b.minion)) {
+              this.completeBorrowMinion(b.minion, b.to, b.until, {
+                ...(b.mustBleedOnLoan ? { mustBleedOnLoan: true } : {}),
+              });
+            }
+          }
+          cf.combatEndsAfterDamage = true;
         }
         if (cf.pendingDamage.length === 0) {
           // A burned combatant (ally) no longer exists — "no longer
@@ -7511,11 +7587,12 @@ export class VtesEngine implements EngineOps {
       this.notifyBlocksDeclined(af);
       return;
     }
-    if (ba.forceFail) {
-      // "Their block attempt fails, and they cannot attempt to block this
-      // action again" (Enchanting Gaze). Does not lock the blocker.
+    if (ba.forceFail || ba.failWithoutBar) {
+      // Enchanting Gaze additionally bars a retry; a control change that
+      // makes the attempt illegal only fails it [LSJ 20080326]. Neither
+      // path locks the blocker.
       this.emit({ type: "BlockFailed", actionId: ba.actionId, blocker: ba.blocker });
-      if (!af.blockRestrictions.cannotBlock.includes(ba.blocker)) {
+      if (ba.forceFail && !af.blockRestrictions.cannotBlock.includes(ba.blocker)) {
         af.blockRestrictions.cannotBlock.push(ba.blocker);
       }
       this.chargeFailedBlock(af, ba.blocker);
@@ -20795,6 +20872,12 @@ export class VtesEngine implements EngineOps {
       // A regular modifier/reaction marks the end of the announcement-only
       // window even if it is subsequently cancelled as played.
       topAtPlay.announcementWindowClosed = true;
+    }
+    if (topAtPlay?.kind === "action" && topAtPlay.step === "C" &&
+        handler.closesActionEffectsWhenPlayed?.(option.mode) === true) {
+      // Spying Mission closes ordinary modifiers/reactions AS IT IS PLAYED.
+      // Cancellation does not reopen them [LSJ 20050607 / LSJ 20050608].
+      topAtPlay.bleedWouldSucceedOnly = true;
     }
     // "A vampire can play only one X each round/combat" (p. 32): record
     // the play against the current combat now.
