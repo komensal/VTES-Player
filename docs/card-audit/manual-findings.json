@@ -8114,8 +8114,8 @@
   {
     "id": 101353,
     "name": "Parity Shift",
-    "status": "REVIEWED_NO_ISSUE_FOUND",
-    "evidence": "Wąski zakres: political action z wymaganiem prince/justicar i redystrybucją 3 pool; osobny handler filtruje cel według pool, politics.test.ts. Pełnego pokrycia nie stwierdzono."
+    "status": "FIXED_TARGETED",
+    "evidence": "Weryfikacja v0.14.57 potwierdziła błąd: handler zawsze pobierał 3 pool i wypłacał pierwotną alokację także przy mniejszej puli celu. LSJ 20010606 (zwłaszcza m2, m9, m10, m13) nakazuje pobrać tylko pozostałą pulę i pozwala wywołującemu rozdzielić ją w granicach pierwotnych udziałów; LSJ 20041004 potwierdza niezmienność terms, a LSJ 20100527 możliwość sfinansowania Life Boon przyznaną pulą. Dodano choice shortfall i testy library-verify-wave-245.test.ts. ANK 20221021 w zadaniu 8049.101353 jest błędnie przypisany: oficjalny wątek dotyczy Patagia, nie Parity Shift."
   },
   {
     "id": 101354,
@@ -13616,8 +13616,8 @@
   {
     "id": 102270,
     "name": "Camarilla's Iron Fist",
-    "status": "REVIEWED_NO_ISSUE_FOUND",
-    "evidence": "Wąski zakres: political action z wymaga titled Camarilla, alokuje 5 między co najmniej dwa cele i daje 1 pool wybranemu; referendum-terms.test.ts."
+    "status": "FIXED_TARGETED",
+    "evidence": "Weryfikacja v0.14.57: potwierdzony błąd — przy dwóch Methuselah karta była oferowana mimo braku legalnych terms. ANK 20241106 oraz grupa G00158 (LSJ 20100129, ANK 20191228) wymagają beneficiary plus co najmniej dwóch innych Methuselah; dodano wspólną bramkę refAllocateBurn. Testy library-verify-wave-245.test.ts sprawdzają także LSJ 20000622 (minimum dwa cele), G00135/LSJ 20020819 (alokacja ponad pulę) i G00015/LSJ 20000309 (jednoczesne ousty i wypłaty)."
   },
   {
     "id": 102271,
@@ -13653,7 +13653,7 @@
     "id": 102276,
     "name": "Expulsion",
     "status": "FIXED_TARGETED",
-    "evidence": "Wyjaśniono, że wymaganie dotyczy wywołującego wampira przy political action; sprawdzane są primogen/prince, nie tytuł innego kontrolowanego wampira. tests/cards/abstain-gate.test.ts."
+    "evidence": "Wyjaśniono, że wymaganie dotyczy wywołującego wampira przy political action; sprawdzane są primogen/prince, nie tytuł innego kontrolowanego wampira. tests/cards/abstain-gate.test.ts. Weryfikacja v0.14.57 nie stwierdziła nowej rozbieżności; library-verify-wave-245.test.ts sprawdza zero/jeden/dwa wybory, negatywny failed referendum, rzeczywiste zakazy block/reaction/votes, wyjątek dla innych minionów i ballots oraz koniec zakazu z końcem tury."
   },
   {
     "id": 102277,

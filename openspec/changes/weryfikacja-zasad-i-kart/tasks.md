@@ -1388,7 +1388,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1350 101350 Papillon (Master)
 - [x] 3.1351 101351 Paragon (Master)
 - [x] 3.1352 101352 Paris Opera House (Master)
-- [ ] 3.1353 101353 Parity Shift (Political Action)
+- [x] 3.1353 101353 Parity Shift (Political Action)
 - [ ] 3.1354 101354 Park Hunting Ground (Master)
 - [x] 3.1355 101355 The Parthenon (Master)
 - [ ] 3.1356 101356 Passion (Action)
@@ -2302,13 +2302,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2264 102267 The Vozhd of Sofia (Ally)
 - [ ] 3.2265 102268 Banu Haqim Justicar (Political Action)
 - [x] 3.2266 102269 Camarilla Conclave (Master)
-- [ ] 3.2267 102270 Camarilla's Iron Fist (Political Action)
+- [x] 3.2267 102270 Camarilla's Iron Fist (Political Action)
 - [x] 3.2268 102271 Confiscation (Political Action)
 - [ ] 3.2269 102272 Lasombra Justicar (Political Action)
 - [ ] 3.2270 102273 Loup (Action Modifier)
 - [ ] 3.2271 102274 Amici Noctis (Action Modifier)
 - [x] 3.2272 102275 Arms of Ahriman (Combat)
-- [ ] 3.2273 102276 Expulsion (Political Action)
+- [x] 3.2273 102276 Expulsion (Political Action)
 - [x] 3.2274 102277 Oblivion (Master)
 - [ ] 3.2275 102278 Ominous Chorus (Action Modifier/Reaction)
 - [x] 3.2276 102279 Pass Through Shadow (Combat)
@@ -5248,10 +5248,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8043.101342|Pack Alpha — verify ruling against engine: "Cost reductions apply. [RTR 20070707] [ANK 20230824]" ([RTR 20070707], [ANK 20230824])
 - [ ] 8044.101348|Panacea — verify ruling against engine: "'[aus] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {200587|Helena (ADV)}). The" ([aus])
 - [ ] 8045.101349|Pandora's Whisper — verify ruling against engine: "The card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
-- [ ] 8046.101353|Parity Shift — verify ruling against engine: "The pool awarded can be used to play {101103|Life Boon} to save the target from an oust. [LSJ 20100527]" ([LSJ 20100527])
-- [ ] 8047.101353|Parity Shift — verify ruling against engine: "If the target has less than 3 pool when referendum passes, the Methuselah calling the referendum chooses how to distribute"
-- [ ] 8048.101353|Parity Shift — verify ruling against engine: "Changes in pool during the referendum (after terms are chosen) do not affect the outcome. [LSJ 20041004]" ([LSJ 20041004])
-- [ ] 8049.101353|Parity Shift — verify ruling against engine: "Can only be used when the vampire its on is in combat himself. [ANK 20221021]" ([ANK 20221021])
+- [x] 8046.101353|Parity Shift — verify ruling against engine: "The pool awarded can be used to play {101103|Life Boon} to save the target from an oust. [LSJ 20100527]" ([LSJ 20100527])
+- [x] 8047.101353|Parity Shift — verify ruling against engine: "If the target has less than 3 pool when referendum passes, the Methuselah calling the referendum chooses how to distribute"
+- [x] 8048.101353|Parity Shift — verify ruling against engine: "Changes in pool during the referendum (after terms are chosen) do not affect the outcome. [LSJ 20041004]" ([LSJ 20041004])
+- [x] 8049.101353|Parity Shift — verify ruling against engine: "Can only be used when the vampire its on is in combat himself. [ANK 20221021]" ([ANK 20221021])
 - [x] 8050.101360|Path of Death and the Soul — verify ruling against engine: "You cannot choose a Discipline card that all your vampires already have at superior. [LSJ 20031209]" ([LSJ 20031209])
 - [x] 8051.101360|Path of Death and the Soul — verify ruling against engine: "If you fail to find a Discipline card, you still get the blood. [LSJ 20031209]" ([LSJ 20031209])
 - [ ] 8052.101380|Peace Treaty — verify ruling against engine: "Only requires that the pool cost be paid in order to keep the weapon. Blood costs, if any, need not be repaid to keep"
@@ -5864,7 +5864,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8659.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction only applies in the combat resulting from a successful block. It does not carry over to" ([PRO])
 - [ ] 8660.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form" ([PRO], [PRO])
 - [ ] 8661.102263|Unleashing the Bestial Soul — verify ruling against engine: "An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]" ([ANK 20231028])
-- [ ] 8662.102270|Camarilla's Iron Fist — verify ruling against engine: "Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there"
+- [x] 8662.102270|Camarilla's Iron Fist — verify ruling against engine: "Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there"
 - [ ] 8663.102273|Loup — verify ruling against engine: "Can be used even if the stealth is not currently needed. [LSJ 20011214-2]" ([LSJ 20011214-2])
 - [x] 8664.102280|Shadow Cast — verify ruling against engine: "'[OBL] If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire" ([OBL])
 - [x] 8665.102283|Touch of Oblivion — verify ruling against engine: "'[OBL] an opposing vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBL], [LSJ 20090622-2])

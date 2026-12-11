@@ -47839,7 +47839,56 @@ const parityShift: CardHandler = {
     const victim = frame.terms["victim"];
     const alloc = frame.terms["alloc"];
     if (!victim || !alloc) return;
-    ops.emit({ type: "PoolBurned", seat: victim, amount: 3 });
+    // Later pool changes do not invalidate the terms [LSJ 20041004], but a
+    // Methuselah cannot lose more pool than they have [LSJ 20010606].
+    const available = Math.min(3, Math.max(0, getSeat(ops.state, victim).pool));
+    if (available > 0) ops.emit({ type: "PoolBurned", seat: victim, amount: available });
+    if (available === 3) {
+      for (const [seat, x] of parseAlloc(alloc)) {
+        ops.emit({ type: "PoolGained", seat, amount: x });
+      }
+      return;
+    }
+    if (available === 0) return;
+    // On a shortfall the caller distributes what remains, within the stated
+    // allocation's per-recipient bounds [LSJ 20010606]. The referendum's
+    // aftermath scope keeps the subsequent oust behind this choice.
+    ops.raiseChoice({
+      seat: frame.caller,
+      cardName: "Parity Shift",
+      cardId: frame.cardInstanceId ?? frame.actionId,
+      key: "shortfall",
+      params: { alloc, available: String(available) },
+      optional: false,
+    });
+  },
+
+  choiceOptions(frame, _state) {
+    if (frame.key !== "shortfall") return [];
+    const original = frame.params["alloc"];
+    const available = Number(frame.params["available"]);
+    if (!original || !Number.isInteger(available) || available <= 0) return [];
+    const stated = parseAlloc(original);
+    return enumerateAllocations(
+      stated.map(([seat]) => seat),
+      available,
+      0,
+      stated.map(([, amount]) => amount),
+    ).map((distribution) => {
+      const alloc = allocToParams(distribution);
+      return {
+        id: `choice:Parity Shift:${frame.cardId}:shortfall:${alloc}`,
+        kind: "answerChoice" as const,
+        label: `Distribute the remaining ${available} pool: ${alloc}`,
+        params: { alloc },
+      };
+    });
+  },
+
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "shortfall") return;
+    const alloc = choice.params["alloc"];
+    if (!alloc) return;
     for (const [seat, x] of parseAlloc(alloc)) {
       ops.emit({ type: "PoolGained", seat, amount: x });
     }

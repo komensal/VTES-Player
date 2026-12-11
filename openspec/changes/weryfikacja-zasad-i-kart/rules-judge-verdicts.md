@@ -86,3 +86,10 @@ Verdict: Confidence: SURE — no. The ordinary successful rush and any Psyche fo
 Citations: G00006 PIB 20150915, LSJ 19981028 and ANK 20190425; RTR 20020501 for the follow-up-combat queue.
 Test: tests/cards/library-verify-wave-240.test.ts — all six PIB 20150915 / LSJ 19981028 / ANK 20190425 successful-Ambush tests; tests/cards/psyche-post-block-audit.test.ts — "keeps the rush action alive while Psyche queues its follow-up combat".
 
+### v0.14.57 | 3.1353 Parity Shift + 8047.101353
+judge: kimi
+Question: Parity Shift says to "allocate 3 of their pool among 1 or more other Methuselahs". If the chosen Methuselah has fewer than 3 pool when the referendum passes, do recipients still gain the announced amounts, and how is the shortfall distributed?
+Verdict: Confidence: SURE — the chosen Methuselah loses only the pool they still have; the blood bank supplies nothing. The caller distributes that available amount among the original recipients, each receiving between zero and that recipient's original share. Later pool changes do not invalidate the terms, and awarded pool is available before the resulting oust for a Life Boon rescue.
+Citations: LSJ 20010606 messages 2, 9, 10 and 13; LSJ 20041004; LSJ 20100527; Parity Shift printed text, card 101353.
+Test: tests/cards/library-verify-wave-245.test.ts — "LSJ 20010606 (8047.101353): burns only the remaining pool and offers every bounded redistribution", plus the LSJ 20041004 and LSJ 20100527 scenarios.
+

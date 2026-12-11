@@ -14933,6 +14933,22 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
       return options;
     },
 
+    referendumTermsPossible(state) {
+      if (primitive?.kind !== "refAllocateBurn") return true;
+      const standing = state.seats.filter((s) => !s.ousted).length;
+      const points = primitive.points === "numSeats" ? standing : primitive.points;
+      // Every allocation gives at least one point to each of minTargets.
+      if (points < primitive.minTargets) return false;
+      if (primitive.beneficiary) {
+        // The beneficiary plus two or more OTHER Methuselahs: two players
+        // cannot make legal terms, so the action cannot be played
+        // [ANK 20241106; LSJ 20100129; ANK 20191228].
+        return standing >= primitive.minTargets + 1;
+      }
+      const targets = standing - (primitive.excludeSelf ? 1 : 0);
+      return targets >= primitive.minTargets;
+    },
+
     resolve(play, ops) {
       // The political action: undirected, +1 stealth (p. 24).
       ops.announceCardAction(play, {
