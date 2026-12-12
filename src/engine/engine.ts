@@ -11691,7 +11691,8 @@ export class VtesEngine implements EngineOps {
    *  (Wider View) — the uncontrolled region's counterpart to
    *  `removeMinionFromGame`, which only knows about minions in PLAY. */
   removeUncontrolledFromGame(seatId: SeatId, minion: MinionId): void {
-    this.emit({ type: "UncontrolledRemovedFromGame", seat: seatId, minion });
+    const name = findUncontrolled(this.state, seatId, minion).card.name;
+    this.emit({ type: "UncontrolledRemovedFromGame", seat: seatId, minion, name });
     this.notifyUncontrolledLeft(minion);
   }
 

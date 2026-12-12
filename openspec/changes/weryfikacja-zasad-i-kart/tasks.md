@@ -1662,7 +1662,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1624 101624 Revelation of Ecstasy (Action)
 - [ ] 3.1625 101625 Revelation of the Sire (Action)
 - [x] 3.1626 101626 Revelation of Wrath (Combat)
-- [ ] 3.1627 101627 Revelations (Action)
+- [x] 3.1627 101627 Revelations (Action)
 - [ ] 3.1628 101628 Revenant (Retainer)
 - [x] 3.1629 101629 Reversal of Fortunes (Political Action)
 - [x] 3.1630 101630 Revocation of Tyre (Political Action)
@@ -2212,7 +2212,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2174 102177 Whistling Up the Beast (Combat)
 - [x] 3.2175 102178 White Nights Massacre (Event)
 - [x] 3.2176 102179 White Phosphorus Grenade (Equipment)
-- [ ] 3.2177 102180 Wider View (Master)
+- [x] 3.2177 102180 Wider View (Master)
 - [ ] 3.2178 102181 The Wildebeest (Action)
 - [ ] 3.2179 102182 Will of the Council (Action)
 - [ ] 3.2180 102183 Will-o'-the-Wisp (Action Modifier)
@@ -2409,10 +2409,10 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.3 201521 Casey Snyder (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.4 201526 Leumeah (G6) (Brujah)
 - [ ] 4.5 201529 Alexa Draper (G6) (Ventrue)
-- [ ] 4.6 201530 Alexander Silverson (G6) (Malkavian)
+- [x] 4.6 201530 Alexander Silverson (G6) (Malkavian)
 - [ ] 4.7 201531 Alice Chen (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.8 201532 Andi Liu (G6) (Malkavian)
-- [ ] 4.9 201533 Ashley (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.8 201532 Andi Liu (G6) (Malkavian)
+- [x] 4.9 201533 Ashley (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.10 201534 Aunt Linda (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.11 201535 Ayelech (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.12 201536 Baixinho (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
@@ -2422,12 +2422,12 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.16 201540 Catalina Vega (G6) (Toreador)
 - [ ] 4.17 201541 Chelsea Blake (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.18 201542 Chrysanthemum (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.19 201543 Colette (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.20 201544 Donny Kowalczyk (G6) (Malkavian)
+- [x] 4.19 201543 Colette (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.20 201544 Donny Kowalczyk (G6) (Malkavian)
 - [ ] 4.21 201545 The Dowager (G6) (Nosferatu)
-- [ ] 4.22 201546 Dr. Stephen Norton (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.22 201546 Dr. Stephen Norton (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.23 201547 Flávio Gonçalves (G6) (Toreador)
-- [ ] 4.24 201548 Gelasia Fotiou (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.24 201548 Gelasia Fotiou (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.25 201549 Horace Radcliffe (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.26 201550 Horst von Brühl (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.27 201551 Inês Tristão (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
@@ -2438,7 +2438,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.32 201556 Lloyd Brooks (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.33 201557 Madison (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.34 201558 Massimo Falconi (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.35 201559 Meaghan (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.35 201559 Meaghan (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.36 201560 Min-seo (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.37 201561 Mkhokheli (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.38 201562 Naomi Stewart (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
@@ -5403,7 +5403,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8198.101626|Revelation of Wrath — verify ruling against engine: "Does not count environmental damage. [ANK 20200925]" ([ANK 20200925])
 - [ ] 8199.101626|Revelation of Wrath — verify ruling against engine: "Can be played by a vampire going to torpor. Can be played by a vampire who is about to burn. [ANK 20201122] [ANK 20200926]" ([ANK 20201122], [ANK 20200926])
 - [ ] 8200.101626|Revelation of Wrath — verify ruling against engine: "Does not allow to take control of the opponent. [ANK 20200925] [ANK 20211105]" ([ANK 20200925], [ANK 20211105])
-- [ ] 8201.101627|Revelations — verify ruling against engine: "'[aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]'" ([aus], [LSJ 20100119], [PIB 20121031])
+- [x] 8201.101627|Revelations — verify ruling against engine: "'[aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]'" ([aus], [LSJ 20100119], [PIB 20121031])
 - [ ] 8202.101631|Revolutionary Council — verify ruling against engine: "Unlocked Anarchs are chosen when choosing terms. They still count if they get locked during the vote. [LSJ 20081203]" ([LSJ 20081203])
 - [ ] 8203.101634|Riddle Phantastique — verify ruling against engine: "If put into play with no counters, it burns immediately. [LSJ 20070307]" ([LSJ 20070307])
 - [ ] 8204.101634|Riddle Phantastique — verify ruling against engine: "The burn option can only be used if you do not control a ready Kiasyd (no matter the presence or absence of a valid target)."
@@ -5809,7 +5809,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8604.102175|Whispers from the Dead — verify ruling against engine: "The card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
 - [ ] 8605.102179|White Phosphorus Grenade — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 8606.102179|White Phosphorus Grenade — verify ruling against engine: "'Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2]" ([LSJ 20001127-2])
-- [ ] 8607.102180|Wider View — verify ruling against engine: "Cards removed from the game are public. [LSJ 20080314]" ([LSJ 20080314])
+- [x] 8607.102180|Wider View — verify ruling against engine: "Cards removed from the game are public. [LSJ 20080314]" ([LSJ 20080314])
 - [ ] 8608.102183|Will-o'-the-Wisp — verify ruling against engine: "'[CHI] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([CHI])
 - [ ] 8609.102183|Will-o'-the-Wisp — verify ruling against engine: "'[CHI] Replace the action card (if any) before playing it. [ANK 20181208]'" ([CHI], [ANK 20181208])
 - [ ] 8610.102186|Winged Second — verify ruling against engine: "The "Second" is not in combat, none of their or their rertainers combat-related abilities apply (eg. {201076|Oliver Thrace},"

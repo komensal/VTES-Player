@@ -13,7 +13,8 @@
 
 import { describe, expect, it } from "vitest";
 import type { GameState, MinionState, PermanentInPlay } from "../../src/engine/index.ts";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { redactFor, VtesEngine } from "../../src/engine/index.ts";
+import { narrate } from "../../src/ui/narrate.ts";
 import { makeMinion, runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function find(state: GameState, id: string): MinionState {
@@ -245,6 +246,31 @@ describe("Wider View (102180)", () => {
     return state;
   }
 
+  it("printed text: plays for 1 pool as a trifle and stays in play", () => {
+    const state = threeSeatGame();
+    seatOf(state, "Alice").hand.push({ id: "wv-new", name: "Wider View" });
+    const engine = atPhase(state, "Alice", "master");
+    const play = optionIds(engine).find((id) => id.startsWith("play:Wider View"));
+    expect(play).toBeDefined();
+    runTrace(engine, [["Alice", play!]]);
+    for (let i = 0; i < 6; i++) {
+      const dp = engine.decision();
+      if (!dp || dp.window !== "card.asPlayed") break;
+      runTrace(engine, [[dp.seat, "pass"]]);
+    }
+    expect(seatOf(state, "Alice").pool).toBe(9);
+    expect(seatOf(state, "Alice").permanents.some((permanent) => permanent.card.id === "wv-new")).toBe(true);
+    const turn = state.frames[0]!;
+    expect(turn.kind === "turn" && turn.trifleGained).toBe(true);
+    expect(turn.kind === "turn" && turn.masterActionsLeft).toBe(1);
+
+    const poor = threeSeatGame();
+    seatOf(poor, "Alice").pool = 0;
+    seatOf(poor, "Alice").hand.push({ id: "wv-poor", name: "Wider View" });
+    const poorEngine = atPhase(poor, "Alice", "master");
+    expect(optionIds(poorEngine).some((id) => id.startsWith("play:Wider View"))).toBe(false);
+  });
+
   it("1 transfer: draw from the crypt and REMOVE an uncontrolled vampire", () => {
     const state = viewGame(2);
     const engine = new VtesEngine(state, testRegistry);
@@ -259,6 +285,25 @@ describe("Wider View (102180)", () => {
     expect(tf.kind === "turn" && tf.transfersLeft).toBe(1);
   });
 
+  it("LSJ 20080314: the removed crypt card is public to every seat", () => {
+    const state = viewGame(1);
+    seatOf(state, "Alice").uncontrolled[0]!.card.name = "Meaghan (G6)";
+    const before = redactFor(state, "Bob");
+    expect(before.seats[0]!.uncontrolled[0]!.card.name).toBe("");
+    expect(before.eventLog.some((event) => event.type === "UncontrolledRemovedFromGame")).toBe(false);
+
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "ability:Wider View:wv:cryptdraw:U1"]]);
+    for (const seat of ["Alice", "Bob", "Carol"]) {
+      const publicState = redactFor(state, seat);
+      const removed = publicState.eventLog.find((event) => event.type === "UncontrolledRemovedFromGame");
+      if (removed?.type !== "UncontrolledRemovedFromGame") throw new Error("no public removal event");
+      expect(removed.name).toBe("Meaghan (G6)");
+      expect(narrate(removed, publicState)?.text).toBe("Alice removes Meaghan (G6) from the game.");
+    }
+    expect((seatOf(state, "Alice").ashHeap ?? []).some((card) => card.name === "Meaghan (G6)")).toBe(false);
+  });
+
   it("4 transfers: burn it for 2 pool", () => {
     const state = viewGame(4);
     const engine = new VtesEngine(state, testRegistry);
@@ -267,6 +312,8 @@ describe("Wider View (102180)", () => {
     runTrace(engine, [["Alice", "ability:Wider View:wv:cashout"]]);
     expect(seatOf(state, "Alice").pool).toBe(pool + 2);
     expect(seatOf(state, "Alice").permanents).toEqual([]);
+    const turn = state.frames[0]!;
+    expect(turn.kind === "turn" && turn.transfersLeft).toBe(0);
   });
 
   it("NEGATIVE SPACE: neither is offered without the transfers", () => {
@@ -282,6 +329,29 @@ describe("Wider View (102180)", () => {
     const ids = optionIds(new VtesEngine(noTargets, testRegistry));
     expect(ids.some((o) => o.includes(":cryptdraw:"))).toBe(false);
     expect(ids).toContain("ability:Wider View:wv:cashout"); // the control
+
+    const noCrypt = viewGame(4);
+    seatOf(noCrypt, "Alice").crypt = [];
+    const noCryptIds = optionIds(new VtesEngine(noCrypt, testRegistry));
+    expect(noCryptIds.some((id) => id.includes(":cryptdraw:"))).toBe(false);
+    expect(noCryptIds).toContain("ability:Wider View:wv:cashout");
+
+    const threeTransfers = viewGame(3);
+    const threeIds = optionIds(new VtesEngine(threeTransfers, testRegistry));
+    expect(threeIds.some((id) => id.includes(":cryptdraw:"))).toBe(true);
+    expect(threeIds).not.toContain("ability:Wider View:wv:cashout");
+
+    const wrongPhase = viewGame(4);
+    const wrongTurn = wrongPhase.frames[0]!;
+    if (wrongTurn.kind !== "turn") throw new Error("no turn frame");
+    wrongTurn.phase = "minion";
+    expect(optionIds(new VtesEngine(wrongPhase, testRegistry)).some((id) => id.includes("Wider View"))).toBe(false);
+
+    const wrongSeat = viewGame(4);
+    const otherTurn = wrongSeat.frames[0]!;
+    if (otherTurn.kind !== "turn") throw new Error("no turn frame");
+    otherTurn.seat = "Bob";
+    expect(optionIds(new VtesEngine(wrongSeat, testRegistry)).some((id) => id.includes("Wider View"))).toBe(false);
   });
 });
 

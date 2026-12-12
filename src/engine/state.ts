@@ -3117,7 +3117,7 @@ export type GameEvent =
    *  (Wider View) — removal, not burning (p. 16), and the uncontrolled
    *  region's counterpart to `MinionRemovedFromGame`, which only knows
    *  about minions in PLAY. */
-  | { type: "UncontrolledRemovedFromGame"; seat: SeatId; minion: MinionId }
+  | { type: "UncontrolledRemovedFromGame"; seat: SeatId; minion: MinionId; name: string }
   /** A circle chosen as a vampire enters, recorded before contesting. */
   | { type: "VampireCircleChosen"; seat: SeatId; minion: MinionId; circle: string }
   | { type: "VampireEnteredPlay"; seat: SeatId; minion: MinionId; blood: number }

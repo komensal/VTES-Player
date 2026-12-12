@@ -203,6 +203,32 @@ describe("Revelations (101627)", () => {
     return state;
   }
 
+  it("printed text: both modes cost 1 blood and give the action +1 stealth", () => {
+    for (const mode of ["basic", "superior"] as const) {
+      const state = game(mode);
+      const engine = new VtesEngine(state, testRegistry);
+      runTrace(engine, [["Alice", `play:Revelations:${mode}`]]);
+      if (mode === "basic") expect(walkTo(engine, "choice:Revelations")).toBe(true);
+      settleToMinionPhase(engine);
+      expect(find(state, "V1").blood).toBe(3);
+      expect(state.eventLog.some((event) =>
+        event.type === "StealthModified" && event.source === "Revelations" && event.delta === 1,
+      )).toBe(true);
+    }
+  });
+
+  it("printed text: the modes require their printed Auspex levels", () => {
+    const noAuspex = game("basic");
+    find(noAuspex, "V1").disciplines = {};
+    const noAuspexIds = optionIds(new VtesEngine(noAuspex, testRegistry));
+    expect(noAuspexIds.some((id) => id.startsWith("play:Revelations"))).toBe(false);
+
+    const basicOnly = game("basic");
+    const basicOnlyIds = optionIds(new VtesEngine(basicOnly, testRegistry));
+    expect(basicOnlyIds.some((id) => id.startsWith("play:Revelations:basic"))).toBe(true);
+    expect(basicOnlyIds.some((id) => id.startsWith("play:Revelations:superior"))).toBe(false);
+  });
+
   it("basic: the actor is asked which of the PREY's cards to discard", () => {
     const engine = new VtesEngine(game("basic"), testRegistry);
     runTrace(engine, [["Alice", "play:Revelations:basic"]]);
@@ -287,10 +313,9 @@ describe("Revelations (101627)", () => {
     expect(JSON.stringify(carol)).not.toContain("Deflection");
   });
 
-  it("basic: a card drawn AFTER the look is not known", () => {
+  it("LSJ 20100119 / PIB 20121031: the replacement drawn after the look is not shown", () => {
     // `known` is a subset of the hand, never the whole of it: the owner
-    // may have drawn since. Getting this wrong would turn a memory into
-    // an open hand.
+    // draws the replacement only AFTER the one look and the discard.
     const state = game("basic");
     seatOf(state, "Bob").library = [{ id: "b3", name: "Blood Doll" }];
     const engine = new VtesEngine(state, testRegistry);
@@ -298,6 +323,15 @@ describe("Revelations (101627)", () => {
     expect(walkTo(engine, "choice:Revelations")).toBe(true);
     runTrace(engine, [["Alice", "choice:Revelations:rv:peekDiscard:b1"]]);
     settleToMinionPhase(engine);
+
+    const revealAt = engine.state.eventLog.findIndex((event) => event.type === "CardsRevealed");
+    const replacementAt = engine.state.eventLog.findIndex((event) =>
+      event.type === "CardDrawn" && event.cardId === "b3");
+    expect(revealAt).toBeGreaterThanOrEqual(0);
+    expect(replacementAt).toBeGreaterThan(revealAt);
+    const reveal = engine.state.eventLog[revealAt]!;
+    expect(reveal.type === "CardsRevealed" && reveal.cards).not.toContain("b3");
+    expect(engine.state.knowledge?.["Alice"] ?? []).not.toContain("b3");
 
     const hand = seatOf(engine.state, "Bob").hand;
     expect(hand.some((c) => c.id === "b3"), "Bob never drew — fixture wrong").toBe(true);
@@ -376,7 +410,7 @@ describe("Revelations (101627)", () => {
     expect(openHandsFor(state, "Alice")).toEqual(["Carol"]);
   });
 
-  it("superior: any minion can burn it as a Ⓓ action", () => {
+  it("superior: any minion can burn it as a Ⓓ action, ending the open hand", () => {
     const state = threeSeatGame();
     const tf = state.frames[0]!;
     if (tf.kind !== "turn") throw new Error("no turn frame");
@@ -385,7 +419,13 @@ describe("Revelations (101627)", () => {
       entry("rv", "Revelations", { statics: { opensPreyHand: true } }),
     );
     const engine = new VtesEngine(state, testRegistry);
-    expect(optionIds(engine).some((o) => o.startsWith("act:Revelations"))).toBe(true);
+    const burn = optionIds(engine).find((id) => id.startsWith("act:Revelations"));
+    expect(burn).toBeDefined();
+    expect(openHandsFor(state, "Alice")).toEqual(["Bob"]); // positive control
+    runTrace(engine, [["Bob", burn!]]);
+    settleToMinionPhase(engine);
+    expect(seatOf(state, "Alice").permanents.some((permanent) => permanent.card.id === "rv")).toBe(false);
+    expect(openHandsFor(state, "Alice")).toEqual([]);
   });
 });
 
