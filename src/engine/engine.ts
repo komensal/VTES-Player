@@ -48,6 +48,7 @@ import {
   defendersFor,
   disciplinesOf,
   handSizeOf,
+  cardsTowardHandSize,
   auraBlocksHunt,
   actionKeyOf,
   canRepeatAction,
@@ -3612,7 +3613,7 @@ export class VtesEngine implements EngineOps {
     // supply a draw (Shilmulo Tarot holding cards) means the hand is not yet
     // as full as it can be, so the library being empty is not the end.
     if (this.drawRedirectSources(seatId).length > 0) return false;
-    return seat.library.length === 0 && seat.hand.length < handSizeOf(this.state, seatId);
+    return seat.library.length === 0 && cardsTowardHandSize(this.state, seatId) < handSizeOf(this.state, seatId);
   }
 
   /**
@@ -11214,7 +11215,7 @@ export class VtesEngine implements EngineOps {
         this.deferredChoices.some((f) => f.seat === seatId && f.params?.["resumeDrawUp"] === "1")) return;
     const seat = getSeat(this.state, seatId);
     for (;;) {
-      if (seat.hand.length >= handSizeOf(this.state, seatId)) return;
+      if (cardsTowardHandSize(this.state, seatId) >= handSizeOf(this.state, seatId)) return;
       const before = seat.hand.length;
       if (!this.drawToReplace(seatId, "extra", true)) return;
       // drawFromLibrary does nothing on an empty library.
@@ -12807,7 +12808,7 @@ export class VtesEngine implements EngineOps {
       // "(discard down afterward)" — p. 7's standing rule spelled out on
       // the card: a hand over its size sheds one, chosen by its OWNER,
       // who need not be the Methuselah who played the cancel.
-      if (getSeat(this.state, rf.caller).hand.length > this.handSizeOf(rf.caller)) {
+      if (cardsTowardHandSize(this.state, rf.caller) > this.handSizeOf(rf.caller)) {
         this.raiseChoice({
           seat: rf.caller,
           cardName: "Telepathic Vote Counting",
@@ -15936,7 +15937,7 @@ export class VtesEngine implements EngineOps {
     }
     if (af.card && !entered && af.returnActionCard) {
       this.returnCardToHand(af.actingSeat, af.card.instance.id, af.card.instance.name);
-      if (getSeat(this.state, af.actingSeat).hand.length > this.handSizeOf(af.actingSeat)) {
+      if (cardsTowardHandSize(this.state, af.actingSeat) > this.handSizeOf(af.actingSeat)) {
         this.discardDownToHandSize(af.actingSeat, "Red Herring", af.card.instance.id);
       }
     } else if (af.card && !entered) {
@@ -21362,7 +21363,7 @@ export class VtesEngine implements EngineOps {
   ): void {
     const seat = getSeat(this.state, seatId);
     if (seat.ousted) return;
-    if (seat.hand.length <= handSizeOf(this.state, seatId)) {
+    if (cardsTowardHandSize(this.state, seatId) <= handSizeOf(this.state, seatId)) {
       if (shuffleAfter) this.shuffleLibrary(seatId);
       return;
     }

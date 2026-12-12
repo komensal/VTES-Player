@@ -53,3 +53,19 @@ polling to give each Lasombra you control +1 vote").
 - A justicar/cardinal placed on a vampire that already holds a title simply
   overwrites `title` — the "one title per vampire" contest is not modeled
   (consistent with the existing own-duplicate-only stance).
+
+## 2026-12-12 verification: political-action-only vote locks
+
+Power Structure says "During the polling step **of a political action**".
+ANK 20190606-2 applies that sentence directly: it cannot be locked during a
+blood-hunt referendum, because a blood hunt is not a political action. A
+`referendum.polling` window alone is therefore not a sufficient gate for this
+card. `permanent.lockGrant` gains an opt-in `politicalActionOnly` flag; when
+set, both enumeration and the ordinary political control use
+`ctx.referendum?.variant === "political"`. Other vote locations retain their
+own printed timing rather than inheriting Power Structure's restriction.
+
+The raw Lasombra icon is also a real play requirement (rulebook pp. 7–8 and
+RTR 20001020's Power Structure erratum). The registry already supplies that
+requirement; wave 246 pins wrong-clan and torpor negatives plus ready-locked
+and zero-pool positives, so no bespoke gate is added.

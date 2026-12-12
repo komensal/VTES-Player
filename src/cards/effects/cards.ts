@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -9166,7 +9166,7 @@ export const cardSpecs: CardSpec[] = [
       where: "seat",
       statics: {},
       tags: [],
-      lockGrant: { grant: "votes", amount: 1, clan: "Lasombra", ownOnly: true, perClanMinion: true },
+      lockGrant: { grant: "votes", amount: 1, clan: "Lasombra", ownOnly: true, perClanMinion: true, politicalActionOnly: true },
     },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
@@ -49522,7 +49522,7 @@ const nehemiah: CardHandler = {
       params: { act: "bury", card: card.id },
     }));
     // A draw may also be redirected from a store when the library is empty.
-    if (seat.hand.length < handSizeOf(ctx.state, seat.id)) {
+    if (cardsTowardHandSize(ctx.state, seat.id) < handSizeOf(ctx.state, seat.id)) {
       out.push({
         id: `ability:${nehemiahName}:${entry.card.id}:bury:none`,
         kind: "useAbility",
@@ -50199,7 +50199,7 @@ const nodFragment: CardHandler = {
       cardId: entry.card.id, key: "discardDown", choiceCount: 0 });
   },
   choiceOptions(frame, state) {
-    if (getSeat(state, frame.seat).hand.length <= handSizeOf(state, frame.seat)) return [];
+    if (cardsTowardHandSize(state, frame.seat) <= handSizeOf(state, frame.seat)) return [];
     return getSeat(state, frame.seat).hand.map((c) => ({
       id: `choice:Fragment of the Book of Nod:${frame.cardId}:discardDown:${c.id}`,
       kind: "answerChoice" as const,
@@ -50218,7 +50218,7 @@ const nodFragment: CardHandler = {
 
 /** Re-raise the discard-down question while the hand is over its size. */
 function raiseDiscardDown(ops: EngineOps, seat: SeatId, cardId: string): void {
-  if (getSeat(ops.state, seat).hand.length <= handSizeOf(ops.state, seat)) return;
+  if (cardsTowardHandSize(ops.state, seat) <= handSizeOf(ops.state, seat)) return;
   ops.raiseChoice({
     seat,
     cardName: "Fragment of the Book of Nod",

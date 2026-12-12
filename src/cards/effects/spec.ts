@@ -4327,6 +4327,10 @@ export interface CardSpec {
        *  granted total is `amount` × (# of your ready vampires of the
        *  clan/sect), rather than a flat `amount`. */
       perClanMinion?: boolean;
+      /** "During the polling step OF A POLITICAL ACTION" (Power Structure).
+       *  A blood-hunt referendum has polling but no political action, so it
+       *  does not offer this lock [ANK 20190606-2]. */
+      politicalActionOnly?: boolean;
       /** "…a Ravnos with capacity 5 or more you control" (Kumpania).
        *  Read through capacityOf(), so a granted +1 capacity counts. */
       minCapacity?: number;

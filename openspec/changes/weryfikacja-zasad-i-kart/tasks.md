@@ -623,7 +623,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.585 100585 Drawing Out the Beast (Combat)
 - [ ] 3.586 100586 Dread Gaze (Reaction)
 - [ ] 3.587 100587 Dream World (Action)
-- [ ] 3.588 100588 Dreams of the Sphinx (Master)
+- [x] 3.588 100588 Dreams of the Sphinx (Master)
 - [ ] 3.589 100589 Drink the Blood of Ahriman (Action)
 - [x] 3.590 100590 Drop Point Network (Master)
 - [x] 3.591 100591 Drum of Xipe Totec (Equipment)
@@ -655,7 +655,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.617 100617 Elder Impersonation (Action Modifier)
 - [ ] 3.618 100618 Elder Intervention (Reaction)
 - [ ] 3.619 100619 Elder Kindred Network (Reaction)
-- [ ] 3.620 100620 Elder Library (Master)
+- [x] 3.620 100620 Elder Library (Master)
 - [ ] 3.621 100621 Elder Michaelis's Hold (Reaction)
 - [x] 3.622 100622 The Eldest Are Kholo (Action Modifier/Reaction)
 - [x] 3.623 100623 The Eldest Command Undeath (Political Action)
@@ -901,7 +901,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.863 100863 Guard Dogs (Reaction)
 - [ ] 3.864 100864 Guard Duty (Action)
 - [x] 3.865 100865 Guarded Rubrics (Equipment)
-- [ ] 3.866 100866 Guardian Angel (Master)
+- [x] 3.866 100866 Guardian Angel (Master)
 - [x] 3.867 100867 Guardian Ghoul (Ally)
 - [x] 3.868 100868 Guardian Vigil (Reaction)
 - [x] 3.869 100869 Guide and Mentor (Master)
@@ -932,7 +932,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.894 100894 The Haunting (Action)
 - [x] 3.895 100895 Haven Affinity (Master)
 - [ ] 3.896 100896 Haven Hunting (Action)
-- [ ] 3.897 100897 Haven Uncovered (Master)
+- [x] 3.897 100897 Haven Uncovered (Master)
 - [x] 3.898 100898 Hawg (Equipment)
 - [ ] 3.899 100899 Hay Ride (Action Modifier)
 - [ ] 3.900 100900 Haymaker (Combat)
@@ -1139,7 +1139,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1101 101101 Liberty Club Intrigue (Action)
 - [ ] 3.1102 101102 Library Hunting Ground (Master)
 - [ ] 3.1103 101103 Life Boon (Master)
-- [ ] 3.1104 101104 Life in the City (Master)
+- [x] 3.1104 101104 Life in the City (Master)
 - [ ] 3.1105 101105 Lifeless Tongues (Action)
 - [x] 3.1106 101106 Light Intensifying Goggles (Equipment)
 - [ ] 3.1107 101107 Lightning Reflexes (Combat)
@@ -1450,7 +1450,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1412 101412 Political Antagonist (Ally)
 - [ ] 3.1413 101413 Political Backlash (Reaction)
 - [x] 3.1414 101414 Political Flux (Political Action)
-- [ ] 3.1415 101415 Political Hunting Ground (Master)
+- [x] 3.1415 101415 Political Hunting Ground (Master)
 - [x] 3.1416 101416 Political Seizure (Master)
 - [ ] 3.1417 101417 Political Stranglehold (Political Action)
 - [ ] 3.1418 101418 Political Struggle (Action)
@@ -1465,7 +1465,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1427 101427 Powder of Rigidity (Equipment)
 - [ ] 3.1428 101428 Power of All (Reaction)
 - [x] 3.1429 101429 Power of One (Action Modifier)
-- [ ] 3.1430 101430 Power Structure (Master)
+- [x] 3.1430 101430 Power Structure (Master)
 - [ ] 3.1431 101431 Powerbase: Barranquilla (Master)
 - [ ] 3.1432 101432 Powerbase: Berlin (Master)
 - [x] 3.1433 101433 Powerbase: Cape Verde (Master)
@@ -1931,7 +1931,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1893 101893 Succubus Club (Master)
 - [ ] 3.1894 101894 Succulent Vitae (Action Modifier)
 - [ ] 3.1895 101895 Sudario Refraction (Action)
-- [ ] 3.1896 101896 Sudden Reversal (Master)
+- [x] 3.1896 101896 Sudden Reversal (Master)
 - [ ] 3.1897 101897 Summon History (Action)
 - [ ] 3.1898 101898 Summon Soul (Action)
 - [ ] 3.1899 101899 Summon Spirit Beast (Combat/Reaction)
@@ -4660,11 +4660,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7455.100584|Draught of the Soul — verify ruling against engine: "'[ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but must" ([ACTION MODIFIER])
 - [ ] 7456.100585|Drawing Out the Beast — verify ruling against engine: "'[ANI] The additional damage done during the press step is environmental. [RTR 19970630]'" ([ANI], [RTR 19970630])
 - [ ] 7457.100585|Drawing Out the Beast — verify ruling against engine: "Cannot be played against an ally. [PIB 20121028]" ([PIB 20121028])
-- [ ] 7458.100588|Dreams of the Sphinx — verify ruling against engine: "Cannot move blood to Imbued in the uncontrolled region. [LSJ 20070516]" ([LSJ 20070516])
-- [ ] 7459.100588|Dreams of the Sphinx — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
-- [ ] 7460.100588|Dreams of the Sphinx — verify ruling against engine: "Cards that are not replaced count against the hand size. [ANK 20180318]" ([ANK 20180318])
-- [ ] 7461.100588|Dreams of the Sphinx — verify ruling against engine: "The hand size bonus (as well as other "at the end of the turn" effects) ends at the end of the discard phase, that is"
-- [ ] 7462.100588|Dreams of the Sphinx — verify ruling against engine: "You cannot lock the card "in response to" another copy being played (in order to use it before it becomes contested)."
+- [x] 7458.100588|Dreams of the Sphinx — verify ruling against engine: "Cannot move blood to Imbued in the uncontrolled region. [LSJ 20070516]" ([LSJ 20070516])
+- [x] 7459.100588|Dreams of the Sphinx — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [x] 7460.100588|Dreams of the Sphinx — verify ruling against engine: "Cards that are not replaced count against the hand size. [ANK 20180318]" ([ANK 20180318])
+- [x] 7461.100588|Dreams of the Sphinx — verify ruling against engine: "The hand size bonus (as well as other "at the end of the turn" effects) ends at the end of the discard phase, that is"
+- [x] 7462.100588|Dreams of the Sphinx — verify ruling against engine: "You cannot lock the card "in response to" another copy being played (in order to use it before it becomes contested)."
 - [ ] 7463.100589|Drink the Blood of Ahriman — verify ruling against engine: "During the unlock phase, the controller chooses between burning 1 blood or the card. Reversal of previous rulings. [ANK"
 - [ ] 7464.100591|Drum of Xipe Totec — verify ruling against engine: "The minion cannot use the discipline nor the maneuver provided if some effect prevents him to use the equipment (eg. {100585|Drawing"
 - [ ] 7465.100592|Dual Form — verify ruling against engine: ""[PRO] A vampire's capacity can never be reduced below one. [RTR 19990712]"" ([PRO], [RTR 19990712])
@@ -4693,7 +4693,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7488.100615|Edged Illusion — verify ruling against engine: "'[CHI] If some minions cannot be targeted because of another effect, the action will simply have no effect on the things" ([CHI])
 - [x] 7489.100615|Edged Illusion — verify ruling against engine: "'[CHI] Targets each ready minion(s) of the chosen methuselah [LSJ 20071024]'" ([CHI], [LSJ 20071024])
 - [ ] 7490.100618|Elder Intervention — verify ruling against engine: "Can be used during any bleed attempt made against you, not just ones declared against you. [RTR 19960530]" ([RTR 19960530])
-- [ ] 7491.100620|Elder Library — verify ruling against engine: "If there is another copy in play, it enters contest without modifying the hand size. [ANK 20221028]" ([ANK 20221028])
+- [x] 7491.100620|Elder Library — verify ruling against engine: "If there is another copy in play, it enters contest without modifying the hand size. [ANK 20221028]" ([ANK 20221028])
 - [ ] 7492.100623|The Eldest Command Undeath — verify ruling against engine: "If you play {102131|Voter Captivation} on the referendum, you can move up to 2 counters to your pool, and 0 to your vampire."
 - [ ] 7493.100627|Elixir of Distillation — verify ruling against engine: "Does not burn if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]" ([LSJ 20001127-2], [LSJ 20010806-1], [LSJ 19981006])
 - [ ] 7494.100627|Elixir of Distillation — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
@@ -5291,14 +5291,14 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8086.101426|Pounce — verify ruling against engine: "If used with First Strike (e.g. Shadow Feint) it prevents the opponents normal non-dodge non-combat ends strike from resolving"
 - [ ] 8087.101429|Power of One — verify ruling against engine: "'[pre] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([pre], [ANK 20171023], [RTR 19941109])
 - [ ] 8088.101429|Power of One — verify ruling against engine: "'[pot] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([pot], [LSJ 20100218], [RTR 20180511-2])
-- [ ] 8089.101430|Power Structure — verify ruling against engine: "Cannot be used during a Blood Hunt referendum, since there is no political action. [ANK 20190606-2]" ([ANK 20190606-2])
-- [ ] 8090.101430|Power Structure — verify ruling against engine: "'{100347|Church of the Order of St. Blaise} may be used to add a counter to it before it burns if it has zero counters."
-- [ ] 8091.101430|Power Structure — verify ruling against engine: "Blood moved to it by a Ventrue action comes from the Ventrue. [LSJ 19970414]" ([LSJ 19970414])
-- [ ] 8092.101430|Power Structure — verify ruling against engine: "The action to move blood to this card is considered to be an action requiring Ventrue. [LSJ 20080604]" ([LSJ 20080604])
-- [ ] 8093.101430|Power Structure — verify ruling against engine: "A card requiring a Baron (eg. {101324|Open War}) is a card requiring an Anarch. [LSJ 20050128] [LSJ 20080603]" ([LSJ 20050128], [LSJ 20080603])
-- [ ] 8094.101430|Power Structure — verify ruling against engine: "The action to steal the blood from your powerbase cannot be attempted by your own vampires. [RTR 19980928]" ([RTR 19980928])
-- [ ] 8095.101430|Power Structure — verify ruling against engine: "Takes into account effects that change who is considered the acting vampire in combat (eg.{100515|Deep Song}). [ANK 20230814]" ([ANK 20230814])
-- [ ] 8096.101430|Power Structure — verify ruling against engine: "The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]" ([ANK 20221102])
+- [x] 8089.101430|Power Structure — verify ruling against engine: "Cannot be used during a Blood Hunt referendum, since there is no political action. [ANK 20190606-2]" ([ANK 20190606-2])
+- [x] 8090.101430|Power Structure — verify ruling against engine: "'{100347|Church of the Order of St. Blaise} may be used to add a counter to it before it burns if it has zero counters."
+- [x] 8091.101430|Power Structure — verify ruling against engine: "Blood moved to it by a Ventrue action comes from the Ventrue. [LSJ 19970414]" ([LSJ 19970414])
+- [x] 8092.101430|Power Structure — verify ruling against engine: "The action to move blood to this card is considered to be an action requiring Ventrue. [LSJ 20080604]" ([LSJ 20080604])
+- [x] 8093.101430|Power Structure — verify ruling against engine: "A card requiring a Baron (eg. {101324|Open War}) is a card requiring an Anarch. [LSJ 20050128] [LSJ 20080603]" ([LSJ 20050128], [LSJ 20080603])
+- [x] 8094.101430|Power Structure — verify ruling against engine: "The action to steal the blood from your powerbase cannot be attempted by your own vampires. [RTR 19980928]" ([RTR 19980928])
+- [x] 8095.101430|Power Structure — verify ruling against engine: "Takes into account effects that change who is considered the acting vampire in combat (eg.{100515|Deep Song}). [ANK 20230814]" ([ANK 20230814])
+- [x] 8096.101430|Power Structure — verify ruling against engine: "The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]" ([ANK 20221102])
 - [x] 8097.101475|Precognition — verify ruling against engine: "'[AUS] The damage prevention can only be used if the block is successful, and only in the resulting (block-induced) combat." ([AUS])
 - [x] 8098.101475|Precognition — verify ruling against engine: "'[AUS] The prevention does not carry over to a follow-up combat (eg. [CEL] {101507|Psyche!}). [LSJ 20010819-2]'" ([AUS], [CEL], [LSJ 20010819-2])
 - [x] 8099.101475|Precognition — verify ruling against engine: "'[AUS] The prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of" ([AUS], [PRO])
@@ -5613,8 +5613,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8408.101895|Sudario Refraction — verify ruling against engine: "Any copy of the named card can be fetched upon resolution, except the current Sudario Refraction. [LSJ 20090722] [ANK" ([LSJ 20090722])
 - [ ] 8409.101895|Sudario Refraction — verify ruling against engine: "If no copy of a named card is in the ash heap upon resolution (eg. {100656|The Erciyes Fragments} was used to take it),"
 - [ ] 8410.101895|Sudario Refraction — verify ruling against engine: "If the library is empty and the hand is not full, you draw the returned cards up to hand size before discarding at random."
-- [ ] 8411.101896|Sudden Reversal — verify ruling against engine: "Can only cancel master cards that are played from the hand in the normal fashion. [RTR 20001020]" ([RTR 20001020])
-- [ ] 8412.101896|Sudden Reversal — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [LSJ 20090626]" ([LSJ 20090626])
+- [x] 8411.101896|Sudden Reversal — verify ruling against engine: "Can only cancel master cards that are played from the hand in the normal fashion. [RTR 20001020]" ([RTR 20001020])
+- [x] 8412.101896|Sudden Reversal — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [LSJ 20090626]" ([LSJ 20090626])
 - [ ] 8413.101897|Summon History — verify ruling against engine: "You must decide the value of X (blood cost) when playing the card. [LSJ 20100314]" ([LSJ 20100314])
 - [ ] 8414.101897|Summon History — verify ruling against engine: "If used to fetch a card with a variable cost of X, X is zero (eg. {101563|Reanimated Corpse}), whatever cost was announced"
 - [ ] 8415.101898|Summon Soul — verify ruling against engine: "'[NEC] Is removed from play as part of the resolution, it cannot be retrieved by {101776|Shroudsight}. [ANK 20170331]'" ([NEC], [ANK 20170331])

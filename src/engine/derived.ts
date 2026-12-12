@@ -582,6 +582,41 @@ export function bleedAuraAgainst(
   return total;
 }
 
+/**
+ * Physical hand cards plus replacements still waiting to be drawn. ANK
+ * 20180318: both occupy hand-size slots, cumulatively with every hand-size
+ * bonus or penalty; pending replacements do NOT change `handSizeOf` itself.
+ */
+export function cardsTowardHandSize(state: GameState, seatId: SeatId): number {
+  const seat = getSeat(state, seatId);
+  let count = seat.hand.length + seat.delayedDraws +
+    (seat.delayedDrawsDiscard ?? 0) + (seat.delayedDrawsMaster ?? 0) +
+    (seat.heldMinionDraws ?? 0);
+  count += (state.drawWhenLeavesPlay ?? []).filter((draw) => draw.seat === seatId).length;
+  count += (state.drawWhenCondition ?? []).filter((draw) => draw.seat === seatId).length;
+  for (const frame of state.frames) {
+    if (frame.kind === "turn") {
+      count += (frame.drawAfterTurn ?? []).filter((seat) => seat === seatId).length;
+    } else if (frame.kind === "action") {
+      count += frame.drawAfter.filter((seat) => seat === seatId).length;
+      count += (frame.drawAfterWeakened ?? []).filter((seat) => seat === seatId).length;
+    } else if (frame.kind === "combat") {
+      count += (frame.drawAfterCombat ?? []).filter((seat) => seat === seatId).length;
+    } else if (frame.kind === "cardPlay") {
+      // The other held kinds are already represented by a seat/game/frame
+      // queue above. These three exist only on the card-play frame.
+      if (frame.seat === seatId &&
+          (frame.heldReplacement?.kind === "afterResolve" ||
+           frame.heldReplacement?.kind === "asPlayedReveal" ||
+           frame.heldReplacement?.kind === "ownAction")) count++;
+    } else if (frame.kind === "choice" && frame.seat === seatId && frame.key === "drawFrom") {
+      // A redirected replacement is still pending until its source is chosen.
+      count++;
+    }
+  }
+  return count;
+}
+
 /** Hand size = 7 + statics from cards in play (p. 7). */
 export function handSizeOf(state: GameState, seatId: SeatId): number {
   let size = 7;

@@ -93,3 +93,17 @@ Verdict: Confidence: SURE — the chosen Methuselah loses only the pool they sti
 Citations: LSJ 20010606 messages 2, 9, 10 and 13; LSJ 20041004; LSJ 20100527; Parity Shift printed text, card 101353.
 Test: tests/cards/library-verify-wave-245.test.ts — "LSJ 20010606 (8047.101353): burns only the remaining pool and offers every bounded redistribution", plus the LSJ 20041004 and LSJ 20100527 scenarios.
 
+### v0.14.58 | 3.1430 Power Structure + 8089.101430
+judge: kimi
+Question: Power Structure says "During the polling step of a political action, you can lock this card to give each Lasombra you control +1 vote." Is a blood-hunt referendum's polling step sufficient?
+Verdict: Confidence: SURE — no. A blood hunt is a referendum but not a political action, so the lock is offered only when the live referendum has the `political` variant.
+Citations: ANK 20190606-2; Power Structure printed text, card 101430.
+Test: tests/cards/library-verify-wave-246.test.ts — "ANK 20190606-2 (8089.101430): unavailable in a blood hunt, available in political polling".
+
+### v0.14.58 | 3.588 Dreams of the Sphinx + 7460.100588
+judge: kimi
+Question: How do cards awaiting replacement interact with Dreams of the Sphinx's +2 hand size and its later discard-down? Does "cards that are not replaced count against the hand size" reduce the numeric hand-size value?
+Verdict: Confidence: SURE — physical hand cards and pending replacements together occupy hand-size slots, cumulatively with bonuses and penalties, but pending replacements do not change `handSizeOf`. Six physical cards plus one pending replacement fill size 7; Dreams draws exactly two to reach size 9, and expiry discards exactly two back to six physical plus one pending.
+Citations: ANK 20180318, especially the full answer's cumulative/examples section; rulebook fifth edition p. 7, "Drawing Cards" (docs/rules-reference/rulebook-fifth-edition.md lines 375–389).
+Test: tests/cards/library-verify-wave-246.test.ts — "ANK 20180318 (7460.100588): pending replacements and hand-size changes are cumulative".
+

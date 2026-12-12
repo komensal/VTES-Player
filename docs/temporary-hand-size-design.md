@@ -164,3 +164,26 @@ look identical in code.
 - **A grant whose seat cannot draw simply gets nothing**: an empty
   library draws no cards (p. 7), and the expiry's "are you over?" test
   then finds nothing to discard. The bonus is not a debt.
+
+## 6. Pending replacements occupy hand slots (2026-12-12)
+
+ANK 20180318 (task 7460.100588) settles a subtle distinction: cards awaiting
+replacement count against hand size, and this is cumulative with hand-size
+bonuses and penalties, but those pending cards do **not** themselves change
+the numeric result of `handSizeOf`. Thus six physical cards plus one pending
+replacement fill a hand size of 7. If Dreams raises that size to 9, exactly
+two cards are drawn (to eight physical plus one pending), not three.
+
+The engine adds one derived `cardsTowardHandSize(state, seat)` read:
+`seat.hand.length` plus every outstanding replacement. It covers seat
+unlock/discard/master and Meddling-held draws, game condition/leave-play
+draws, and turn/action/combat replacement queues. A `CardPlayFrame`'s
+`heldReplacement` is counted only for the kinds not already present in one
+of those queues (`afterResolve`, `asPlayedReveal`, and `ownAction`), avoiding
+double counting. `handSizeOf` remains the numeric size.
+
+`drawUpToHandSize`, hand-size discard-down, and the existing return-to-hand
+checks compare that occupancy against `handSizeOf`; they no longer compare
+physical hand length alone. The wave-246 ANK test drives both directions:
+two draws with one replacement pending, then two discards when Dreams
+expires, leaving six physical cards plus the still-pending replacement.

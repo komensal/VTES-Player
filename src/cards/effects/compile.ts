@@ -10704,6 +10704,7 @@ function addLockGrant(spec: CardSpec, handler: CardHandler): void {
       if (lg.grant === "votes") {
         // "Lock this location during the polling step … to get +N votes."
         if (ctx.window !== "referendum.polling" || ctx.seat !== owner.seat) return [];
+        if (lg.politicalActionOnly && ctx.referendum?.variant !== "political") return [];
         if (lg.perClanMinion) {
           // "Give each [clan] you control +N votes" (Power Structure).
           const n = getSeat(ctx.state, owner.seat).minions.filter(

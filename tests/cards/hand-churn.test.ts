@@ -12,7 +12,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { GameState, MinionState, PermanentInPlay } from "../../src/engine/index.ts";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { cardsTowardHandSize, VtesEngine } from "../../src/engine/index.ts";
 import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function seatOf(state: GameState, id: string): GameState["seats"][number] {
@@ -152,9 +152,14 @@ describe("Lupine Assault (101133)", () => {
     // All three seats were asked, not just the card's player.
     expect([...seen].sort()).toEqual(["Alice", "Bob", "Carol"]);
     for (const seat of state.seats) {
-      expect(seat.hand.length).toBe(7);
+      // Lupine Assault itself is not replaced until Alice's unlock phase.
+      // Her six physical cards plus that pending replacement fill seven
+      // hand-size slots [ANK 20180318]; the other seats hold seven cards.
+      expect(seat.hand.length).toBe(seat.id === "Alice" ? 6 : 7);
+      expect(cardsTowardHandSize(state, seat.id)).toBe(7);
       expect((seat.ashHeap ?? []).length).toBeGreaterThanOrEqual(5);
     }
+    expect(seatOf(state, "Alice").delayedDraws).toBe(1);
   });
 
   it("can only be played once in a game", () => {
