@@ -379,6 +379,24 @@ export function blockEligibleSeats(state: GameState, af: ActionFrame): SeatId[] 
   );
 }
 
+/** The live contribution of one bleed-modifier event. Most events are fixed
+ *  snapshots; Foreshadowing Destruction's conditional component is derived
+ *  again from the current target and pool [RTR 20191031]. The limited-slot
+ *  gate uses this same read, so a lost bonus stops occupying that slot. */
+export function effectiveBleedModifierDelta(
+  state: GameState,
+  af: Pick<ActionFrame, "target">,
+  event: Extract<GameEvent, { type: "BleedAmountModified" }>,
+): number {
+  let delta = event.delta;
+  const conditional = event.conditional;
+  if (conditional && af.target !== null &&
+      getSeat(state, af.target).pool <= conditional.when.value) {
+    delta += conditional.amount;
+  }
+  return delta;
+}
+
 /** Base bleed = acting minion's bleed amount, plus modifier events for
  *  this action ("all modifications … remain in effect for the duration of
  *  the action", p. 26). */
@@ -548,7 +566,7 @@ function bleedOf(
   if (actionId !== null) {
     for (const ev of state.eventLog) {
       if (ev.type === "BleedAmountModified" && ev.actionId === actionId) {
-        bleed += ev.delta;
+        bleed += effectiveBleedModifierDelta(state, af, ev);
       }
     }
   }

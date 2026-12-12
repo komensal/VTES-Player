@@ -75,6 +75,7 @@ import {
   drawRedirectSources,
   currentBleed,
   currentIntercept,
+  effectiveBleedModifierDelta,
   isToreadorOrAntitribuClan,
   isUndeadAlly,
   hasFlight,
@@ -737,7 +738,7 @@ function hasLimitedBleedIncrease(state: GameState, af: ActionFrame): boolean {
       ev.type === "BleedAmountModified" &&
       ev.actionId === af.actionId &&
       ev.limited &&
-      ev.delta > 0,
+      effectiveBleedModifierDelta(state, af, ev) > 0,
   );
 }
 
@@ -7507,7 +7508,10 @@ function effectsLegal(
         if (e.spendCorruption && !getSeat(ctx.state, af.target ?? ctx.seat).minions.some((x) => af.target && (x.corruption?.[ctx.seat] ?? 0) > 0)) return false;
         if (
           e.limited &&
-          (e.amount > 0 || e.xRange !== undefined || e.perTargetAsh !== undefined) &&
+          (e.amount > 0 || e.xRange !== undefined || e.perTargetAsh !== undefined ||
+            (e.bonus !== undefined && e.bonus.extra > 0 &&
+              e.bonus.when.kind === "targetPoolAtMost" && af.target !== null &&
+              getSeat(ctx.state, af.target).pool <= e.bonus.when.value)) &&
           hasLimitedBleedIncrease(ctx.state, af)
         ) {
           return false;
@@ -9134,6 +9138,12 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           }
           case "modifyBleed": {
             let counted: number | null = null;
+            // Foreshadowing Destruction is a lingering conditional, not a
+            // snapshot: the live target's pool controls both the +3 and its
+            // occupation of the limited slot [RTR 20191031].
+            const lingeringTargetPool = e.bonus?.when.kind === "targetPoolAtMost"
+              ? e.bonus.when.value
+              : null;
             if (e.perReadyUnlockedClan !== undefined) {
               const of = getSeat(ops.state, play.seat).minions.filter((x) =>
                 x.clan === e.perReadyUnlockedClan && isReady(x));
@@ -9161,9 +9171,12 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
                   ? -currentStealth(ops.state, af.actionId)
                   : e.xRange
                     ? Number(play.params["x"] ?? "0")
-                    : e.amount) + conditionalExtra(e.bonus, play, af, ops),
+                    : e.amount) + (lingeringTargetPool !== null ? 0 : conditionalExtra(e.bonus, play, af, ops)),
               source: spec.name,
               limited: e.limited,
+              ...(lingeringTargetPool !== null && e.bonus
+                ? { conditional: { amount: e.bonus.extra, when: { kind: "targetPoolAtMost" as const, value: lingeringTargetPool } } }
+                : {}),
             });
             break;
           }

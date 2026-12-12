@@ -2795,6 +2795,12 @@ export type InterceptCondition =
   | { kind: "actingSect"; sect: Sect }
   | { kind: "actingCorrupted" };
 
+/** A live conditional component of an action-scoped bleed modifier.
+ *  Foreshadowing Destruction's +3 appears and disappears with the current
+ *  target's pool, and occupies the limited slot only while it contributes
+ *  [PIB 20110817] [RTR 20191031] [ANK 20211019-2]. */
+export type BleedCondition = { kind: "targetPoolAtMost"; value: number };
+
 export type GameEvent =
   | { type: "TurnBegan"; seat: SeatId; turnNumber: number }
   /** `cardTypes` is the printed type line of the card that announced this
@@ -2887,7 +2893,7 @@ export type GameEvent =
    *  into hand in place of a library draw. */
   | { type: "StoredCardDrawn"; seat: SeatId; holder: CardInstanceId; cardId: CardInstanceId }
   | { type: "CardDiscarded"; seat: SeatId; cardId: CardInstanceId }
-  | { type: "BleedAmountModified"; actionId: ActionId; delta: number; source: string; limited: boolean }
+  | { type: "BleedAmountModified"; actionId: ActionId; delta: number; source: string; limited: boolean; conditional?: { amount: number; when: BleedCondition } }
   | { type: "StealthModified"; actionId: ActionId; delta: number; source: string }
   | {
       type: "InterceptModified";
