@@ -22097,7 +22097,11 @@ function addCryptAbilities(
           // it on a stablemate's bleed, where the discard bought nothing:
           // `modifyBleed` is action-scoped, so it would have raised
           // ANOTHER vampire's bleed. Owner-reported, 2026-09-06.
-          open = af !== null && af.actionKind === "bleed" && af.acting === bearer.id;
+          open = af !== null && af.actionKind === "bleed" && af.acting === bearer.id &&
+            // G00117 [ANK 20231124; LSJ 19970718]: a bleed increase is
+            // usable only before action resolution. In particular, this
+            // ability must not keep the after-resolution window open.
+            af.step !== "afterResolution" && af.resolvedSuccess === undefined;
           break;
         case "anyAction":
           open = af !== null;

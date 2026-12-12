@@ -55,6 +55,15 @@ sibling of `addRoundStrengthTo`, since Kasim's bonus is "that combat".
 so there is one implementation, the shape `setHandStrikesAggravatedFor`
 took in wave 3.
 
+**Bleed timing (verified in wave 250).** Larissa's G00117 group ruling
+[ANK 20231124; LSJ 19970718] says that an ability which increases bleed
+can be used only during a bleed action **before action resolution**.
+Consequently `discardFor.when: "bleedAction"` also requires the action
+not to have resolved. Without that gate, Larissa's own ability made the
+after-resolution probe non-empty and offered a discard which could no
+longer affect the resolved bleed. The same shared gate covers Marchesa
+Liliana's identical bleed-action timing.
+
 ---
 
 ## 2. "And/or" is a UNION, and one modifier not two

@@ -2413,10 +2413,10 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.7 201531 Alice Chen (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.8 201532 Andi Liu (G6) (Malkavian)
 - [x] 4.9 201533 Ashley (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.10 201534 Aunt Linda (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.10 201534 Aunt Linda (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.11 201535 Ayelech (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.12 201536 Baixinho (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.13 201537 Belinde (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.12 201536 Baixinho (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.13 201537 Belinde (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.14 201538 Bret Stryker (G6) (Toreador)
 - [ ] 4.15 201539 Brock Sterling (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.16 201540 Catalina Vega (G6) (Toreador)
@@ -2424,17 +2424,17 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.18 201542 Chrysanthemum (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.19 201543 Colette (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.20 201544 Donny Kowalczyk (G6) (Malkavian)
-- [ ] 4.21 201545 The Dowager (G6) (Nosferatu)
+- [x] 4.21 201545 The Dowager (G6) (Nosferatu)
 - [x] 4.22 201546 Dr. Stephen Norton (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.23 201547 Flávio Gonçalves (G6) (Toreador)
 - [x] 4.24 201548 Gelasia Fotiou (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.25 201549 Horace Radcliffe (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.25 201549 Horace Radcliffe (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.26 201550 Horst von Brühl (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.27 201551 Inês Tristão (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.28 201552 Kathy Glens (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.29 201553 Larissa Moreira (G6) (Nosferatu)
+- [x] 4.29 201553 Larissa Moreira (G6) (Nosferatu)
 - [ ] 4.30 201554 Lauren (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.31 201555 Lenny Burkhead (G6) (Nosferatu) — printed ability to verify
+- [x] 4.31 201555 Lenny Burkhead (G6) (Nosferatu) — printed ability to verify
 - [ ] 4.32 201556 Lloyd Brooks (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.33 201557 Madison (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.34 201558 Massimo Falconi (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
@@ -2447,12 +2447,12 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.41 201565 Oshri Dahan (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.42 201566 Patrik Söderberg (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.43 201567 Rosalina Cortez (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.44 201568 Ryan (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.45 201569 Sully (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.44 201568 Ryan (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.45 201569 Sully (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.46 201570 Sybren van Oosten (G6) (Ventrue) — printed ability to verify
 - [ ] 4.47 201571 Tamoszius (G6) (Toreador)
 - [ ] 4.48 201572 Trevon Parker (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.49 201573 Wauneka (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.49 201573 Wauneka (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.50 201574 Kuyén (G6) (Gangrel)
 - [x] 4.51 201576 Aline Gädeke (G6) (Brujah)
 - [ ] 4.52 201577 Aluc Romas de Leon (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed

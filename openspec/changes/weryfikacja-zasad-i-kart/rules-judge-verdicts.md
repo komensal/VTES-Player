@@ -107,3 +107,10 @@ Verdict: Confidence: SURE — physical hand cards and pending replacements toget
 Citations: ANK 20180318, especially the full answer's cumulative/examples section; rulebook fifth edition p. 7, "Drawing Cards" (docs/rules-reference/rulebook-fifth-edition.md lines 375–389).
 Test: tests/cards/library-verify-wave-246.test.ts — "ANK 20180318 (7460.100588): pending replacements and hand-size changes are cumulative".
 
+### v0.14.62 | 4.29 Larissa Moreira
+judge: kimi
+Question: Larissa says "During a bleed action, Larissa can discard a card requiring Animalism [ani] to get +1 bleed." May she use that ability after the bleed action has resolved?
+Verdict: Confidence: SURE — no. The ability may be used during her bleed action only before action resolution; it must not be offered in the after-resolution window or during a non-bleed action.
+Citations: G00117, ANK 20231124 and LSJ 19970718; Larissa Moreira's printed text, card 201553.
+Test: tests/cards/library-verify-wave-250.test.ts — "ANK 20231124: the bleed increase is usable only during a bleed and before action resolution" and the corresponding "LSJ 19970718" test.
+
