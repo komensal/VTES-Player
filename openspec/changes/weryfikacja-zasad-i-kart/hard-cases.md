@@ -62,6 +62,10 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
+### 3.515 + 7395.100515 + 7396.100515 | Deep Song — Obedience and Nar-Sheptha combat-role timing
+Question: Printed: "[ani] Ⓓ Bleed with +1 bleed. [ANI] Frenzy. Ⓓ Enter combat with and lock a vampire. The target vampire is considered the acting minion during that combat." Finish the card and both ruling assertions: ANK 20200702 requires the simultaneous lock/combat effects to be lost when Obedience ends the action; ANK 20211022 requires a later acting-minion change, specifically Nar-Sheptha, to take precedence.
+Checked: Official raw text and `npm run rules:lookup -- "Deep Song"` and `"Nar-Sheptha"`; existing ordinary basic/superior scenarios in `last-buildable.test.ts` and cancellation coverage in wave 181. `src/cards/effects/cards.ts` gives Nar-Sheptha only `retainerLife: 1`, omitting its printed +2 hand size and dynamic role override; `CombatFrame.acting` has no later-effect override or burn-restoration mechanism. No named tests yet assert either Deep Song ruling.
+Decision: do it — no owner decision needed (a dynamic combat-role override with burn restoration, Nar-Sheptha's hand-size and new-combat lifecycle, and multi-card kernel fixtures; write the design note first).
 
 ## Resolved
 
