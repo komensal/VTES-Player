@@ -249,3 +249,21 @@ flexible bucket exists to launder it through, asserted on the option list
 before any vote is cast; and the primogen's own title vote still casts
 afterwards, so the two sources are spent independently. Both fail against
 the pre-2026-09-18 code, which offered `vote:grant:for`.
+
+---
+
+## 10. Crypt discard-for-vote abilities use the same polling limits (2026-12-12)
+
+Yewon Ong and Alexa Draper use `permanent.discardFor` rather than playing a
+card, but their polling abilities follow the same official limits. PIB
+20150105 / LSJ 19980107 (G00022) prohibit using them in an automatically
+passing referendum. LSJ 20011022 (G00027) permits them in torpor, while ANK
+20220705 (G00040) permits them while locked but only once per referendum.
+
+The primitive therefore gates the polling arm with `referendumOpenToPlay`
+and records the crypt entry in the referendum's existing `voteSalesUsed`
+latch after the discard buys votes. It deliberately has no ready/unlocked
+gate: torpor and locking do not disable these abilities. A second card in
+hand cannot buy a second vote in the same referendum, while the normal
+positive polling path still discards exactly one qualifying card and grants
+exactly one vote. Coverage is in `tests/cards/library-verify-wave-248.test.ts`.

@@ -22081,9 +22081,15 @@ function addCryptAbilities(
       const targets: Array<{ id: MinionId; name: string; extra: string }> = [];
       let open = false;
       switch (sale.when) {
-        case "polling":
-          open = ctx.window === "referendum.polling" && ctx.referendum !== null;
+        case "polling": {
+          const rf = ctx.referendum;
+          // PIB 20150105 / LSJ 19980107: no vote ability during an
+          // automatically passing referendum. ANK 20220705: a crypt's
+          // non-locking polling ability is usable once per referendum.
+          open = ctx.window === "referendum.polling" && rf !== null &&
+            referendumOpenToPlay(rf) && !rf.voteSalesUsed?.includes(entry.card.id);
           break;
+        }
         case "bleedAction":
           // "During a bleed action, <bearer> can discard … to get +1
           // BLEED" — the bonus is the bearer's own, so the bearer has to
@@ -22247,12 +22253,15 @@ function addCryptAbilities(
       const [grant, targetId] = (choice.params["grant"] ?? "").split(":");
       const af = ops.action();
       switch (grant) {
-        case "votes":
+        case "votes": {
           // "<They> can discard a card … to get +1 vote" — the vampire's
           // own, cast with its group. docs/vampire-votes-design.md §3
           if (owner.minion === null) throw new Error(`${spec.name}: no vampire to vote`);
           ops.grantVotes({ minion: owner.minion }, sale.amount);
+          const rf = ops.state.frames.find((f) => f.kind === "referendum");
+          if (rf?.kind === "referendum") (rf.voteSalesUsed ??= []).push(entry.card.id);
           break;
+        }
         case "bleed":
           if (af) {
             ops.emit({

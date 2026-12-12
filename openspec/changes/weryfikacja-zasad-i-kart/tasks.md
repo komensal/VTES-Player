@@ -2542,15 +2542,15 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.136 201690 Whisper (G6) (Tzimisce)
 - [ ] 4.137 201691 Yael (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.138 201692 Zafira (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.139 201708 Aintzane Arriaga (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.140 201709 Araceli "Celia" Rivera (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.141 201710 Azucena (G6) (Lasombra)
-- [ ] 4.142 201711 Braden White (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.143 201712 Gnaeus Aemilius Augustinus (G6) (Lasombra)
-- [ ] 4.144 201713 Kamaluddin (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.145 201714 María del Toro (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.146 201715 Rinaldo Albizzi (G6) (Lasombra) — printed ability to verify
-- [ ] 4.147 201716 Yewon Ong (G6) (Lasombra)
+- [x] 4.139 201708 Aintzane Arriaga (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.140 201709 Araceli "Celia" Rivera (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.141 201710 Azucena (G6) (Lasombra)
+- [x] 4.142 201711 Braden White (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.143 201712 Gnaeus Aemilius Augustinus (G6) (Lasombra)
+- [x] 4.144 201713 Kamaluddin (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.145 201714 María del Toro (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.146 201715 Rinaldo Albizzi (G6) (Lasombra) — printed ability to verify
+- [x] 4.147 201716 Yewon Ong (G6) (Lasombra)
 - [x] 4.148 201717 Alek König (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.149 201718 Gebeyehu Abdu (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.150 201719 Hiromitsu Asano (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
