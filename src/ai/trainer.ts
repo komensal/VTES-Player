@@ -15,6 +15,9 @@ import type { GameState, SeatId } from "../engine/state.ts";
 import { HeuristicAgent, DEFAULT_WEIGHTS, type Weights } from "./heuristic.ts";
 import { PLAYSTYLES, PLAYSTYLES_LIST } from "./playstyles.ts";
 import { runGame } from "./batch.ts";
+import { enforceSafetySigns } from "./safety.ts";
+
+export { SAFETY_SIGNS } from "./safety.ts";
 
 export const TRAINABLE_WEIGHT_KEYS = [
   "bleedPrey",
@@ -119,7 +122,7 @@ export interface TrainingReport {
   cancelled: boolean;
 }
 
-interface RandomState { value: number }
+export interface RandomState { value: number }
 
 function random01(rng: RandomState): number {
   let x = rng.value | 0;
@@ -136,17 +139,17 @@ function baselineWeights(): TunableWeights {
   return out;
 }
 
-function randomWeights(rng: RandomState): TunableWeights {
+export function randomWeights(rng: RandomState): TunableWeights {
   const out: TunableWeights = {};
   for (const key of TRAINABLE_WEIGHT_KEYS) {
     const base = DEFAULT_WEIGHTS[key];
     const radius = Math.max(1, Math.abs(base)) * 0.55;
     out[key] = base + (random01(rng) * 2 - 1) * radius;
   }
-  return out;
+  return enforceSafetySigns(out);
 }
 
-function mutate(parent: TunableWeights, rng: RandomState): TunableWeights {
+export function mutate(parent: TunableWeights, rng: RandomState): TunableWeights {
   const out: TunableWeights = {};
   for (const key of TRAINABLE_WEIGHT_KEYS) {
     const base = DEFAULT_WEIGHTS[key];
@@ -155,7 +158,7 @@ function mutate(parent: TunableWeights, rng: RandomState): TunableWeights {
     const bound = Math.max(1, Math.abs(base)) * 1.5;
     out[key] = Math.max(base - bound, Math.min(base + bound, center + (random01(rng) * 2 - 1) * radius));
   }
-  return out;
+  return enforceSafetySigns(out);
 }
 
 function freshPopulation(size: number, rng: RandomState): Array<{ id: string; weights: TunableWeights }> {

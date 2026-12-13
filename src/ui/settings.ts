@@ -13,6 +13,7 @@
 
 import { isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import type { Weights } from "../ai/heuristic.ts";
+import { enforceSafetySigns } from "../ai/safety.ts";
 import { isMlModel, type MlModel } from "../ai/ml-agent.ts";
 import { cleanKeybinds, DEFAULT_KEYBINDS, type KeyAction } from "./keybinds.ts";
 import { nameProblem } from "./profile.ts";
@@ -286,7 +287,9 @@ function cleanTrainedWeights(value: unknown): Partial<Weights> | null {
     const n = input[key];
     if (typeof n === "number" && Number.isFinite(n)) out[key] = Math.max(-100, Math.min(100, n));
   }
-  return Object.keys(out).length ? out : null;
+  // A profile saved before the sign rule may carry a weight that rewards
+  // self-harm; it is put back on its sign before any bot sees it.
+  return Object.keys(out).length ? enforceSafetySigns(out) : null;
 }
 
 function cleanTrainedMlModel(value: unknown): MlModel | null {

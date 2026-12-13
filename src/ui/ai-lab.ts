@@ -6,7 +6,9 @@ import type { DeckList } from "./decks.ts";
 import type { SeatId } from "../engine/state.ts";
 import { buildTrainingState, TRAINING_SEATS, TRAINING_REGISTRY } from "./training-games.ts";
 export { buildTrainingState, TRAINING_SEATS } from "./training-games.ts";
+import type { Agent } from "../engine/agent.ts";
 import { HeuristicAgent } from "../ai/heuristic.ts";
+import { SafeAgent } from "../ai/safe-agent.ts";
 import { MlAgent, type MlDecisionSample, type MlModel } from "../ai/ml-agent.ts";
 import { PLAYSTYLES } from "../ai/playstyles.ts";
 import { runGame } from "../ai/batch.ts";
@@ -53,12 +55,13 @@ const ML_OPPONENT_STYLES = ["balanced", "bruiser", "stalker", "turtle", "politic
 export function runLocalMlEpisode(model: MlModel, seed: number, gameIndex: number, candidateDeck?: DeckList): MlTrainingEpisode {
   const candidateSeat = TRAINING_SEATS[gameIndex % TRAINING_SEATS.length]!;
   const candidate = new MlAgent({ model, seed: seed ^ 0x1f123bb5, explore: true });
-  const agents: Record<SeatId, MlAgent | HeuristicAgent> = {};
+  const agents: Record<SeatId, Agent> = {};
   const start = Math.abs(seed + gameIndex * 3) % ML_OPPONENT_STYLES.length;
   let opponent = 0;
   for (const seat of TRAINING_SEATS) {
     if (seat === candidateSeat) {
-      agents[seat] = candidate;
+      // Behind the shared safety layer; the samples are still the MlAgent's own.
+      agents[seat] = new SafeAgent(candidate);
       continue;
     }
     const style = ML_OPPONENT_STYLES[(start + opponent) % ML_OPPONENT_STYLES.length]!;

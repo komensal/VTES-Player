@@ -631,8 +631,31 @@ export interface Agent {
     view: PlayerView,
     masked?: GameState,
   ): string;
-  /** Optional remote decision; synchronous agents remain unchanged. */
-  decideAsync?(dp: DecisionPoint, options: LegalOption[], view: PlayerView, signal: AbortSignal): Promise<string>;
+  /**
+   * Optional remote decision; synchronous agents remain unchanged.
+   * `masked` is the same object `decide` gets, on every path that asks
+   * (docs/ai-safety-guards-design.md §3); optional so old agents compile.
+   */
+  decideAsync?(
+    dp: DecisionPoint,
+    options: LegalOption[],
+    view: PlayerView,
+    signal: AbortSignal,
+    masked?: GameState,
+  ): Promise<string>;
+  /**
+   * The agent wants `decideAsync` even for a single option (an LLM bot
+   * that answers every decision). An explicit flag, so the table never
+   * guesses it from which telemetry fields an agent happens to carry.
+   */
+  readonly asyncAlways?: boolean;
+  /**
+   * Forget everything remembered from the game as it was. Called on every
+   * path that replaces the engine under the agent (undo, rewind to an
+   * action's start, restart, load): a bot must not act on an abandoned
+   * future.
+   */
+  reset?(): void;
 }
 
 /** Always passes when possible; otherwise takes the first option. Useful

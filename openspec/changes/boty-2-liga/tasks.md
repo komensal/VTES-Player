@@ -7,33 +7,33 @@ tools only.
 
 ## 1. Stage 0a — One safety layer for every bot
 
-- [ ] 1.1 Add the shared guard predicate in `src/ai/safety.ts`. It covers:
+- [x] 1.1 Add the shared guard predicate in `src/ai/safety.ts`. It covers:
   - own-vampire diablerie;
   - votes FOR a referendum that burns an own minion, including a blood hunt on the own diablerist;
   - self-oust through `poolCostOf(option)`, which reads every pool-cost shape `LegalOption` carries in `src/engine/options.ts` (card cost, entry-action cost, ability `poolBurn` and `infernalUnlock`, influence transfer and burn, crypt draw, payment to cancel, burning pool for intercept, and any other shape found there);
   - a FOR vote on a referendum whose declared per-seat effect takes the own pool to 0.
 
   Verify with `tests/ai/safety.test.ts`: a positive and a negative control per rule and per pool-cost shape, another seat's torpid vampire, and a directed grant offering only "for".
-- [ ] 1.2 Extend the agent seam in `src/engine/agent.ts`:
+- [x] 1.2 Extend the agent seam in `src/engine/agent.ts`:
   - an optional fifth `masked` parameter on `decideAsync`;
   - an `asyncAlways` flag;
   - an optional `reset()`.
 
   In `src/ui/transport.ts`, pass `redactFor` on the async path, replace the `"requests" in agent` test with `asyncAlways`, and call `reset()` on `undo`, `undoToActionStart`, `restart` and `load`. In `src/ui/bot-comparison.ts`, pass the masked state on both paths. Verify with tests that an async decision receives the masked state, that a single-option decision goes async for an `asyncAlways` agent, and that each of the four paths resets every agent. `tests/ai/information-boundary.test.ts` stays green.
-- [ ] 1.3 Add the transparent `SafeAgent` wrapper. It:
+- [x] 1.3 Add the transparent `SafeAgent` wrapper. It:
   - filters guarded options when an unguarded one exists, checks the returned id, replaces a guarded answer with the best unguarded one by heuristic score, and still resolves when every option is guarded;
   - queues notices that the transport drains into `GameLog.note()`;
   - forwards `playstyle`, `requests`, `fallbacks`, `lastError`, `maxPromptTokens`, `asyncAlways` and `reset`, and defines `decideAsync` only when the inner agent has one.
 
   Replace `instanceof OllamaAgent` in `bot-comparison.ts` with a telemetry read. Verify with stub-agent tests for: a replaced answer, the notice in the log, a forced choice, an async single-option passthrough, and a wrapped Bruiser keeping its playstyle through save and load.
-- [ ] 1.4 Route the heuristic's own-diablerie, own-burn-vote and own-oust special cases, and `MlAgent`'s `allowed[]` filter, through the shared predicate. This also covers the direct `HeuristicAgent` constructions in `scripts/simulate.mts`, `src/ai/trainer.ts` and `scripts/aibench.mts`. Verify that the existing `tests/ai/heuristic.test.ts`, `ml-agent.test.ts` and `vote-scoring.test.ts` stay green unchanged.
-- [ ] 1.5 Wrap every bot built by `botAgentFor`, and by the bench, batch, AI Lab and bot-comparison factories, in `SafeAgent`. Make `botAgentFor` pass the seat to `OllamaAgent`, and key its memory per seat and per game, cleared by `reset()`. Verify with tests that:
+- [x] 1.4 Route the heuristic's own-diablerie, own-burn-vote and own-oust special cases, and `MlAgent`'s `allowed[]` filter, through the shared predicate. This also covers the direct `HeuristicAgent` constructions in `scripts/simulate.mts`, `src/ai/trainer.ts` and `scripts/aibench.mts`. Verify that the existing `tests/ai/heuristic.test.ts`, `ml-agent.test.ts` and `vote-scoring.test.ts` stay green unchanged.
+- [x] 1.5 Wrap every bot built by `botAgentFor`, and by the bench, batch, AI Lab and bot-comparison factories, in `SafeAgent`. Make `botAgentFor` pass the seat to `OllamaAgent`, and key its memory per seat and per game, cleared by `reset()`. Verify with tests that:
   - one guarded position put to every bot kind (all playstyles, trained, neural, and Ollama with a stub transport) is never answered with the guarded option;
   - two Ollama seats do not share memory;
   - an undo clears the memory of choices after the restored point.
-- [ ] 1.6 Add `SAFETY_SIGNS` to the tuner: enforce it in `randomWeights` and `mutate`, and clamp a loaded tuned profile in settings parsing. Verify with tests that 10,000 seeded mutations keep `voteBurnMyMinion < 0`, and that a saved profile with `+5` loads as a penalty.
-- [ ] 1.7 Run the safety control `npm run bench` with `SafeAgent(Heuristic)` against `Heuristic`, 80 deals on 5 seats. Verify the gap is 0.000, and record the run in `docs/ai-safety-guards-design.md`, which also documents the rules, the decorator, the agent seam and the reset.
-- [ ] 1.8 Note in `docs/ollama-bots.md` that the shared safety layer now applies to the Ollama bot and that its memory is per seat. Then bump the version and run the four green checks.
+- [x] 1.6 Add `SAFETY_SIGNS` to the tuner: enforce it in `randomWeights` and `mutate`, and clamp a loaded tuned profile in settings parsing. Verify with tests that 10,000 seeded mutations keep `voteBurnMyMinion < 0`, and that a saved profile with `+5` loads as a penalty.
+- [x] 1.7 Run the safety control `npm run bench` with `SafeAgent(Heuristic)` against `Heuristic`, 80 deals on 5 seats. Verify the gap is 0.000, and record the run in `docs/ai-safety-guards-design.md`, which also documents the rules, the decorator, the agent seam and the reset.
+- [x] 1.8 Note in `docs/ollama-bots.md` that the shared safety layer now applies to the Ollama bot and that its memory is per seat. Then bump the version and run the four green checks.
 
 ## 2. Stage 0b — Blunder detectors and reports
 

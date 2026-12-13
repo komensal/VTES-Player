@@ -1,6 +1,8 @@
 import type { DeckList } from "./decks.ts";
 import { VtesEngine } from "../engine/engine.ts";
 import { viewFor, type Agent } from "../engine/agent.ts";
+import { redactFor } from "../engine/index.ts";
+import { SafeAgent } from "../ai/safe-agent.ts";
 import { buildHandlerRegistry } from "../cards/effects/cards.ts";
 import { HeuristicAgent } from "../ai/heuristic.ts";
 import { MlAgent, type MlModel } from "../ai/ml-agent.ts";
@@ -32,13 +34,19 @@ export async function comparisonGame(config: ComparisonConfig, kind: ComparedBot
   } else if (kind === "trained") {
     if (!config.trained) throw new Error("No trained heuristic profile is saved.");
     candidate = new HeuristicAgent({ seed: seed ^ seatSeed(candidateSeat), weights: config.trained });
-  } else if (kind === "ollama" || kind === "ollama-unguided") candidate = new OllamaAgent(config.model, seed ^ seatSeed(candidateSeat), kind === "ollama");
+  } else if (kind === "ollama" || kind === "ollama-unguided") candidate = new OllamaAgent(config.model, seed ^ seatSeed(candidateSeat), kind === "ollama", candidateSeat);
   else candidate = new HeuristicAgent({ seed: seed ^ seatSeed(candidateSeat) });
+  // Every compared bot sits behind the shared safety layer, so a comparison
+  // measures the bot, not a self-harming move it should never have made.
+  const safeCandidate = new SafeAgent(candidate);
   const opponentStyles = ["balanced", "bruiser", "stalker", "turtle", "politician"] as const;
   const agents: Record<string, Agent> = {};
   for (const [i, seat] of TRAINING_SEATS.entries()) {
-    agents[seat] = seat === candidateSeat ? candidate : new HeuristicAgent({ seed: seed ^ seatSeed(seat), weights: PLAYSTYLES[opponentStyles[i]!] });
+    agents[seat] = seat === candidateSeat ? safeCandidate : new SafeAgent(new HeuristicAgent({ seed: seed ^ seatSeed(seat), weights: PLAYSTYLES[opponentStyles[i]!] }));
   }
+  // Telemetry is read off the wrapper, which forwards it; a bot that has
+  // none (heuristic, neural) reads as zero, with no `instanceof` on a kind.
+  const telemetry = safeCandidate;
   let steps = 0, decisions = 0, decisionMs = 0;
   for (;;) {
     const dp = engine.decision();
@@ -46,18 +54,20 @@ export async function comparisonGame(config: ComparisonConfig, kind: ComparedBot
     if (++steps > 20_000) throw new Error(`Game seed ${seed} exceeded 20000 decisions.`);
     const agent = agents[dp.seat]!;
     const view = viewFor(engine.state, dp.seat);
+    // The masked state on BOTH paths, as the table gives it.
+    const masked = redactFor(engine.state, dp.seat);
     const start = performance.now();
     const id = agent.decideAsync && dp.options.length > 1
-      ? await agent.decideAsync(dp, dp.options, view, new AbortController().signal)
-      : agent.decide(dp, dp.options, view);
+      ? await agent.decideAsync(dp, dp.options, view, new AbortController().signal, masked)
+      : agent.decide(dp, dp.options, view, masked);
     if (dp.seat === candidateSeat && dp.options.length > 1) { decisions++; decisionMs += performance.now() - start; }
-    if (candidate instanceof OllamaAgent && candidate.fallbacks) throw new Error(`Comparison stopped: Ollama fell back to Balanced (${candidate.lastError}). No fallback game is scored as an LLM result.`);
+    if (telemetry.fallbacks) throw new Error(`Comparison stopped: Ollama fell back to Balanced (${telemetry.lastError}). No fallback game is scored as an LLM result.`);
     if (!dp.options.some((option) => option.id === id)) throw new Error("Bot returned an invalid option.");
     engine.choose(id);
   }
   const seat = engine.state.seats.find((s) => s.id === candidateSeat)!;
   const end = [...engine.state.eventLog].reverse().find((e) => e.type === "GameEnded");
   return { vp: seat.victoryPoints, win: !!end && end.type === "GameEnded" && end.winner === candidateSeat, ousted: seat.ousted, decisions, decisionMs,
-    ollamaRequests: candidate instanceof OllamaAgent ? candidate.requests : 0, fallbacks: candidate instanceof OllamaAgent ? candidate.fallbacks : 0,
-    maxPromptTokens: candidate instanceof OllamaAgent ? candidate.maxPromptTokens : null };
+    ollamaRequests: telemetry.requests ?? 0, fallbacks: telemetry.fallbacks ?? 0,
+    maxPromptTokens: telemetry.maxPromptTokens ?? null };
 }

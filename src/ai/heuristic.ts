@@ -27,6 +27,7 @@ import type { Agent, PlayerView } from "../engine/agent.ts";
 import type { DecisionPoint, LegalOption, PlayEffect, PlayEffectTag, WindowId } from "../engine/options.ts";
 import { TITLE_VOTES, type MinionState, type SeatId } from "../engine/state.ts";
 import { predatorOf, preyOf, relationTo } from "./seats.ts";
+import { isOwnDiablerie, referendumBurnsOwnMinion, referendumOustsSeat, selfOusts } from "./safety.ts";
 
 /**
  * Every weight the policy uses, in one place so it can be read, argued
@@ -727,11 +728,11 @@ export class HeuristicAgent implements Agent {
       case "influenceOut":
         // Scarce and table taxes can make an otherwise free graduation
         // lethal. Never prefer self-ousting to a legal alternative.
-        return poolAfter(view, me, o.poolBurn ?? 0) <= 0 ? w.selfOustGuard : w.influenceOut;
+        return selfOusts(o, view) ? w.selfOustGuard : w.influenceOut;
       case "cryptDraw":
-        return poolAfter(view, me, 1) <= 0 ? w.selfOustGuard : w.cryptDraw;
+        return selfOusts(o, view) ? w.selfOustGuard : w.cryptDraw;
       case "mergeVampire":
-        return poolAfter(view, me, 1) <= 0 ? w.selfOustGuard : w.influenceOut;
+        return selfOusts(o, view) ? w.selfOustGuard : w.influenceOut;
       case "transferToPool":
         // Pulling counters back off a vampire undoes your own influence —
         // and is precisely what a seat about to be ousted should do with
@@ -750,7 +751,7 @@ export class HeuristicAgent implements Agent {
         return w.diablerize;
 
       case "useAbility":
-        if (o.params["poolBurn"] !== undefined && poolAfter(view, me, Number(o.params["poolBurn"])) <= 0) return w.selfOustGuard;
+        if (selfOusts(o, view)) return w.selfOustGuard;
         // Unlocking an infernal minion costs pool, unlike a free ability.
         // Never deliberately oust ourselves, and preserve pool at the floor.
         if (o.params["infernalUnlock"] !== undefined) {
@@ -933,7 +934,7 @@ export class HeuristicAgent implements Agent {
   ): number {
     const w = this.w;
     const base = w.answerChoice;
-    if (o.params["poolBurn"] !== undefined && poolAfter(view, me, Number(o.params["poolBurn"])) <= 0) return w.selfOustGuard;
+    if (selfOusts(o, view)) return w.selfOustGuard;
     const wildHuntX = o.params["wildHuntX"];
     if (wildHuntX !== undefined) return base + Number(wildHuntX) * w.strikeDamage;
 
@@ -1081,7 +1082,7 @@ export class HeuristicAgent implements Agent {
     // The exemption is the one that matters: a seat with nothing in play
     // influences at full price, because hoarding pool behind an empty
     // table is a slower way of losing, not a way of surviving.
-    if (poolAfter(view, me, 1) <= 0 || (!this.boardless(view, me) && poolAfter(view, me, 1) <= w.poolFloor)) {
+    if (selfOusts(o, view) || (!this.boardless(view, me) && poolAfter(view, me, 1) <= w.poolFloor)) {
       return w.selfOustGuard;
     }
     const entry = seat?.uncontrolled.find((u) => u.card?.id === o.minion);
@@ -1254,6 +1255,7 @@ export class HeuristicAgent implements Agent {
       case "rescue":
         return w.rescue;
       case "diablerize": {
+        if (isOwnDiablerie(o, view)) return w.selfOustGuard;
         // Diablerising your own vampire destroys one of your own assets and
         // brings a blood hunt back on you — never worth it. The engine
         // allows any torpid vampire as a target (only self is excluded), so
@@ -1261,7 +1263,6 @@ export class HeuristicAgent implements Agent {
         const found = findMinion(view, o.targetMinion ?? "");
         const victim = found?.m;
         if (!victim) return w.diablerize;
-        if (found.seat === me) return w.selfOustGuard;
         // A bigger vampire is more blood and a bigger trophy; the prey's
         // vampire is worth slightly more still.
         const rel = relationTo(view, me, found.seat);
@@ -1385,7 +1386,7 @@ export class HeuristicAgent implements Agent {
       // Burning an 11-capacity vampire is a bigger deal than burning a
       // 1-capacity one, whichever seat it belongs to — so the urgency to
       // vote one way or the other scales with what would be lost or gained.
-      if (target.seat === me) return w.voteBurnMyMinion - cap;
+      if (referendumBurnsOwnMinion(view)) return w.voteBurnMyMinion - cap;
       return w.voteBurnTheirMinion + cap * 0.5;
     }
 
@@ -1398,8 +1399,7 @@ export class HeuristicAgent implements Agent {
         // The cliff. A seat this would take to zero is ousted, and the
         // seat that profits is their PREDATOR — 1 victory point and 6
         // pool (p. 44, p. 36), whoever caused it.
-        const pool = seatOf(view, seat)?.pool ?? 0;
-        if (delta < 0 && pool + delta <= 0) {
+        if (referendumOustsSeat(view, seat)) {
           value += this.oustWeight(view, me, seat);
         }
       }

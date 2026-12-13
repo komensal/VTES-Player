@@ -19,6 +19,7 @@ import type { Agent } from "../engine/agent.ts";
 import { HeuristicAgent } from "../ai/heuristic.ts";
 import { OllamaAgent } from "../ai/ollama-agent.ts";
 import { MlAgent } from "../ai/ml-agent.ts";
+import { SafeAgent } from "../ai/safe-agent.ts";
 import { PLAYSTYLES, isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import deckPlaystyles from "../../config/deck-playstyles.json" with { type: "json" };
 import type { DeckSource } from "./newgame.ts";
@@ -97,10 +98,10 @@ export function botAgentFor(seat: string, opts: BotAgentOptions = {}): StyledAge
       ? (opts.settings?.trainedBotWeights ?? loadSettings().trainedBotWeights)
       : null;
   if (style === "ollama") {
-    return Object.assign(new OllamaAgent(settings.ollamaModel ?? "qwen3:8b", seatSeed(seat)), { playstyle: style });
+    return styled(new OllamaAgent(settings.ollamaModel ?? "qwen3:8b", seatSeed(seat), true, seat), style);
   }
   if (style === "neural" && settings.trainedMlModel) {
-    return Object.assign(new MlAgent({ model: settings.trainedMlModel, seed: seatSeed(seat) }), { playstyle: style });
+    return styled(new MlAgent({ model: settings.trainedMlModel, seed: seatSeed(seat) }), style);
   }
   const agent = new HeuristicAgent({
     seed: seatSeed(seat),
@@ -109,5 +110,14 @@ export function botAgentFor(seat: string, opts: BotAgentOptions = {}): StyledAge
     // profile when present and a conservative static fallback otherwise.
     weights: trainedWeights ?? PLAYSTYLES[style],
   });
-  return Object.assign(agent, { playstyle: style }) as StyledAgent;
+  return styled(agent, style);
+}
+
+/**
+ * Stamp the style on the bot, then put it behind the shared safety layer
+ * (docs/ai-safety-guards-design.md §2): EVERY bot this file builds is
+ * wrapped, so a new kind cannot forget it. The wrapper forwards the style.
+ */
+function styled(agent: Agent, style: Playstyle): StyledAgent {
+  return new SafeAgent(Object.assign(agent, { playstyle: style })) as unknown as StyledAgent;
 }

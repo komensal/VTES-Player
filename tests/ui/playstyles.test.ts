@@ -17,6 +17,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_WEIGHTS } from "../../src/ai/heuristic.ts";
 import { createInitialMlModel, MlAgent } from "../../src/ai/ml-agent.ts";
+import { SafeAgent } from "../../src/ai/safe-agent.ts";
 import { PLAYSTYLES, PLAYSTYLES_LIST, PLAYSTYLE_LABELS, isPlaystyle } from "../../src/ai/playstyles.ts";
 import registry from "../../src/cards/registry.json" with { type: "json" };
 import deckPlaystyles from "../../config/deck-playstyles.json" with { type: "json" };
@@ -132,7 +133,9 @@ describe("the agent the factory builds", () => {
       settings: { ...DEFAULT_SETTINGS, trainedBotWeights: { bleedPrey: 99 } },
     });
     expect(playstyleOf(agent)).toBe("trained");
-    expect(Reflect.get(agent, "w").bleedPrey).toBe(99);
+    // The factory puts every bot behind the safety layer; the weights are the bot's own.
+    expect(agent).toBeInstanceOf(SafeAgent);
+    expect(Reflect.get((agent as unknown as SafeAgent).inner, "w").bleedPrey).toBe(99);
   });
 
   it("uses the saved neural model for the neural playstyle", () => {
@@ -142,7 +145,8 @@ describe("the agent the factory builds", () => {
     };
     const agent = botAgentFor("Alice", { playstyle: "neural", settings: settingsWithModel });
     expect(playstyleOf(agent)).toBe("neural");
-    expect(agent).toBeInstanceOf(MlAgent);
+    expect(agent).toBeInstanceOf(SafeAgent);
+    expect((agent as unknown as SafeAgent).inner).toBeInstanceOf(MlAgent);
   });
 
   it("reports null for an agent built elsewhere", () => {

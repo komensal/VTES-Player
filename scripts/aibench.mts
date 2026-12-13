@@ -19,6 +19,7 @@
 import { formatMatch, runMatch, type PolicySpec } from "../src/ai/bench.ts";
 import { DEFAULT_SEARCH_WEIGHTS, SearchAgent, type SearchWeights } from "../src/ai/search.ts";
 import { DEFAULT_WEIGHTS, HeuristicAgent, type Weights } from "../src/ai/heuristic.ts";
+import { SafeAgent } from "../src/ai/safe-agent.ts";
 import { PLAYSTYLES, PLAYSTYLES_LIST, isPlaystyle, type Playstyle } from "../src/ai/playstyles.ts";
 import { buildHandlerRegistry } from "../src/cards/effects/cards.ts";
 import { preconDeck, supportedPrecons } from "../src/ui/deckimport.ts";
@@ -153,7 +154,13 @@ function main(): void {
       process.exit(1);
     }
   }
-  const challenger: PolicySpec = styleSpec
+  // `--safe` puts the challenger behind the shared safety layer. With no
+  // other flag it is the SAFETY CONTROL: SafeAgent(heuristic) against the
+  // bare heuristic must come out a dead heat, 0.000
+  // (docs/ai-safety-guards-design.md §5). The lookahead agent is always
+  // wrapped, because nothing else makes it obey the same rules.
+  const safeFlag = process.argv.includes("--safe");
+  const rawChallenger: PolicySpec = styleSpec
     ? {
         name: styleSpec,
         make: (s) => new HeuristicAgent({ seed: s, weights: PLAYSTYLES[styleSpec as Playstyle] }),
@@ -175,6 +182,10 @@ function main(): void {
           make: (s) => new HeuristicAgent({ seed: s, weights: parseWeights(weightSpec) }),
         }
       : { name: "current default", make: (s) => new HeuristicAgent({ seed: s }) };
+  const challenger: PolicySpec =
+    safeFlag || searchSpec
+      ? { name: `${rawChallenger.name} (safe)`, make: (s) => new SafeAgent(rawChallenger.make(s)) }
+      : rawChallenger;
   const baseline: PolicySpec = againstStyleSpec
     ? {
         name: againstStyleSpec,
@@ -198,7 +209,8 @@ function main(): void {
       (searchSpec ? `\nchallenger: SEARCH agent (${searchSpec})` : "") +
       (weightSpec ? `\nchallenger weights: ${weightSpec}` : "") +
       (againstSpec ? `\nagainst:    ${againstSpec}` : "") +
-      (weightSpec || againstSpec || searchSpec || styleSpec || againstStyleSpec
+      (safeFlag ? `\nchallenger: behind the safety layer (SafeAgent)` : "") +
+      (weightSpec || againstSpec || searchSpec || styleSpec || againstStyleSpec || safeFlag
         ? ""
         : `\nCONTROL RUN: both sides are the default policy`),
   );

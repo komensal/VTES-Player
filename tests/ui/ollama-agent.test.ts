@@ -4,6 +4,7 @@ import { buildGame, type DeckDef, type GameSetup } from "../../src/ui/decks.ts";
 import { VtesEngine, viewFor } from "../../src/engine/index.ts";
 import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
 import { OllamaAgent, ollamaPrompt } from "../../src/ai/ollama-agent.ts";
+import { SafeAgent } from "../../src/ai/safe-agent.ts";
 import { LocalTransport } from "../../src/ui/transport.ts";
 import { comparisonGame, comparisonPosition, type ComparisonConfig } from "../../src/ui/bot-comparison.ts";
 import { botAgentFor } from "../../src/ui/botagent.ts";
@@ -312,8 +313,12 @@ describe("local Ollama agent", () => {
 
   it("constructs distinct seat agents from one configured model", () => {
     const settings = { ...DEFAULT_SETTINGS, ollamaModel: "qwen3:8b" };
-    const a = botAgentFor("Alice", { playstyle: "ollama", settings });
-    const b = botAgentFor("Bob", { playstyle: "ollama", settings });
+    const wa = botAgentFor("Alice", { playstyle: "ollama", settings });
+    const wb = botAgentFor("Bob", { playstyle: "ollama", settings });
+    // Every factory bot sits behind the safety layer; the Ollama agent is inside it.
+    expect(wa).toBeInstanceOf(SafeAgent);
+    const a = (wa as unknown as SafeAgent).inner;
+    const b = (wb as unknown as SafeAgent).inner;
     expect(a).toBeInstanceOf(OllamaAgent);
     expect(a).not.toBe(b);
     if (!(a instanceof OllamaAgent) || !(b instanceof OllamaAgent)) throw new Error("expected Ollama agents");
