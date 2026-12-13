@@ -71,13 +71,18 @@ need no LLM at all.
 - **Stage 1 — an LLM provider bridge.** One local dev-server bridge to any
   OpenAI-compatible endpoint (NVIDIA NIM, OpenRouter, Groq, Ollama `/v1`,
   LM Studio), with a separately configurable model per LLM role
-  (strategist, playbook) falling back to one default model. The API key is
+  (strategist, playbook) falling back to one default model, and ordered
+  backup models for when a model refuses or hangs. The API key is
   read server-side from `.env.local` and never reaches the browser, a save,
-  a log, git or another host. A CLI compares candidate models for each role
-  (the strategist on the puzzles) before anything else is built on them.
-  **The strategist role targets a large cloud model** (Nemotron 3.5 Super VL
-  or Kimi K3.1 Pro). The owner judges local Ollama models too small to be the
-  strategist.
+  a log, git or another host. **The strategist role targets a large cloud model**: Kimi K3.1 Pro first,
+  then Inkling 2 Small and GLM-5.3 Flash. The owner judges local Ollama models
+  too small to be the strategist.
+- **Stage 1 — a model trial in the AI Training Lab** (owner's idea,
+  2026-12-13). Before anything is built on a model, it plays: 100 random
+  tables with Balanced bots in every seat, then the same tables again with
+  each listed model in one of those seats, making every choice itself. The trial removes models that
+  fail, stall, blunder or clearly lose. It does not depend on puzzles, which
+  stay as extra evidence where the owner can confirm them.
   **BREAKING (owner decision):** `docs/ollama-bots.md` currently promises that
   the application sends no request to a cloud LLM. This change makes cloud
   providers an explicit, opt-in choice.
@@ -148,9 +153,11 @@ designed so that stage 4 plugs in later as another strategist.
 - `bot-position-puzzles`: the puzzle format and matching rules,
   fixture-built and candidate puzzles, the held-out exam set, a runner for
   any agent, and stale-puzzle handling.
+- `bot-model-trial`: validating LLM models by played games, on the same
+  tables as a Balanced reference, from the AI Training Lab or a command.
 - `llm-provider-bridge`: a local-only bridge to OpenAI-compatible endpoints,
-  server-side key handling, provider and per-role model settings, timeouts
-  and fallback.
+  server-side key handling, provider and per-role model settings, backup
+  models, timeouts and fallback.
 - `bot-turn-intent`: the intent schema, its validation, how the tactician
   applies each field under the safety layer, and the "does this change
   anything" gate.
@@ -193,10 +200,12 @@ None. `openspec/specs/` holds no capability yet.
   - the open-decklists switch in the lobby and a decklist panel at the table;
   - the game log header lists bot kinds once bots are seated, and a loaded
     game starts a new log;
+  - a model-trial panel in the AI Training Lab, built on the existing bot
+    comparison;
   - a playbook view and editor, with a post-game review screen that accepts
     or rejects amendments one by one.
 - **Scripts and npm commands:** a blunder report (mass games or one log),
-  a puzzle runner, and an LLM model probe.
+  a puzzle runner, a model trial, and an LLM model probe.
 - **Tests:** `tests/ai/` gains safety, detector, puzzle, intent, outlook and
   strategist tests. The LLM tests use a stubbed provider, so `npm test` never
   touches the network. `tests/ai/information-boundary.test.ts` gains the

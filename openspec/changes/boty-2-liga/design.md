@@ -76,8 +76,9 @@ state that shapes the approach:
 - Measure bot quality synthetically: detectors, a post-game report and
   puzzles. This gives a baseline per existing bot kind before any new bot
   exists (stage 0b).
-- Find out cheaply whether an LLM is worth building on, using a model probe
-  on puzzles (stage 1). **This is a go/no-go gate for stage 3.**
+- Find out cheaply whether an LLM is worth building on, using a trial of
+  played games on matched tables (stage 1, D7b). **This is a go/no-go gate for
+  stage 3.**
 - Give bots a plan at three levels: deck knowledge (playbook), a memory of
   this game (table read) and a plan for this round (intent + tactician)
   (stages 2–3), with the strategist on call for hard decisions.
@@ -89,13 +90,14 @@ state that shapes the approach:
    strategist. The report also gives the 95% upper bound (about 3/N for zero
    hits in N seat-games).
 2. A pass rate on the held-out exam puzzles above the heuristic's in every
-   category.
+   category. This applies only if the owner has confirmed an exam set;
+   otherwise it is recorded as not applied, and 1, 3 and 4 decide.
 3. A VP margin against Balanced on paired, rotated 5-seat matches that is
    positive and larger than its own 95% margin, reported per archetype over
    at least three.
 4. The owner's judgement from playing.
 
-The thresholds for 2 and 3 are set by the owner after the stage-0b baseline
+The thresholds for 3, and for 2 when it applies, are set by the owner after the stage-0b baseline
 exists. Setting them earlier would be guessing.
 
 **Non-Goals:**
@@ -226,7 +228,7 @@ see.
 ### D4. One game per log, with the bot kinds in the header
 
 - A new header line `bots      <seat>=<kind>[:<detail>], …` (for example
-  `strategist:nemotron-3.5-super`). The header is written at the first
+  `strategist:kimi-k3.1-pro`). The header is written at the first
   `observe`, not in the constructor, with the seat kinds handed over by the
   transport once bots are seated. The parser treats a missing line as
   `unknown`, so older logs keep working.
@@ -300,8 +302,23 @@ chat-completions protocol to the configured base URL.
   optional, and a role without one uses `VTES_LLM_MODEL`. Settings may
   override the model name per role only, validated against the existing
   model-name regex. Both roles target large cloud models. The owner judges
-  local Ollama models too small for the strategist, so the strategist probe
-  runs on cloud candidates (Nemotron 3.5 Super VL, Kimi K3.1 Pro).
+  local Ollama models too small for the strategist, so the model trial (D7b)
+  runs on cloud candidates: Kimi K3.1 Pro, Inkling 2 Small and GLM-5.3 Flash.
+- **Why these candidates (checked 2026-12-13).** All three are labelled "Free
+  Endpoint" on build.nvidia.com. On the Artificial Analysis index they score
+  47, 31 and 28, against 14 for Nemotron 3.5 Super VL and 12 for Nemotron 3
+  Ultra, which are therefore dropped. Mistral Large 4 (26) is shut down at
+  NVIDIA on 2026-12-15. MiniMax M3.1 Flash (29) is licensed for research and
+  development only, so it is a reserve. The index does not measure VTES play.
+- **Backup models.** `VTES_LLM_FALLBACK_MODELS` is an optional ordered list
+  at the same provider. When a role's model still fails after its retries
+  (refused, overloaded, timed out, withdrawn, or no valid answer), the client
+  asks the next one. The whole chain shares one deadline, with part of it
+  kept for the backups, and a failed model is skipped for a cooldown so that
+  later requests do not wait for it again. A rejected key stops the chain,
+  because every model shares the key. Each answer names the model that gave
+  it, and the log shows it. Trials and probes switch backups off, so a score
+  always belongs to one model.
 - **Structured output.** The client sends `response_format` with a JSON
   schema. If the provider rejects that parameter with HTTP 400, the client
   remembers this per `(baseURL, model)` and falls back to a "JSON only"
@@ -325,6 +342,67 @@ playbook model through a paid API). Deferred: one key is simpler for the
 owner to set up, and per-role providers can be added later without changing
 the roles.
 
+### D7b. Models are validated by played games, not by puzzles
+
+The owner doubts that enough puzzles can be written and confirmed, so the
+first validation is a trial of whole games (owner's idea, 2026-12-13).
+
+- **Same tables.** A deal is a seed that fixes five random published precons,
+  the seating and the shuffles. The reference run puts Balanced in all five
+  seats. Each model then replays every deal from the same candidate seat,
+  with Balanced in the other four. The candidate seat rotates over the deals,
+  so 100 deals use every seat 20 times. Games start from turn one with full
+  decks, not from the lab's mid-game snapshots. After the first different
+  choice the games diverge; the match is in the starting conditions.
+- **Built on what exists.** `src/ui/bot-comparison.ts` already plays matched
+  pairs from one seed, in a worker, and refuses to score a fallback game. It
+  grows from two bots to a reference plus a list of models, with all-Balanced
+  opponents as a setting. The panel sits beside "Bot comparison" in the AI
+  Training Lab, and `npm run bots:trial` runs the same core.
+- **What the model decides: everything** (owner, 2026-12-13). Every decision
+  of its seat with more than one legal option goes to the model: influence,
+  masters, actions, action modifiers and reactions, blocks, all combat
+  choices, votes and discards. Only a forced choice sends no request. The
+  safety layer stays on and its interventions are counted. The existing
+  Ollama agent's shortcut for ordinary influence is switched off here.
+- **Two different bots.** In this trial the model is asked about each
+  decision on its own, with no plan between them (the *direct* bot). The
+  strategist of stage 3 is a different bot: the model plans a round, and the
+  tactician carries the plan out. Task 9.3 plays both on the same tables, so
+  the better one is chosen by results.
+- **Cost.** Measured over 20 full five-seat Balanced games (Fifth Edition
+  precons): a seat has 72 real choices per game on average (middle 80%: 52 to
+  94). So 100 games are about 7,200 requests per model. At 30 requests per
+  minute that is at least 4 hours per model, and longer when the model thinks
+  slowly. Several games therefore run at once, within the request limits. A
+  daily cap, which some users report at NVIDIA, would stretch this to weeks;
+  the pilot game and the first 10 games show it early.
+- **What is scored.** Per model: games completed, request failures, latency,
+  `blunder` and `suspicious` hits (D3), how often the safety layer had to
+  replace the model's choice, wins, and the mean paired VP difference with
+  its 95% margin.
+- **What 100 games can say.** The default is 100 deals (owner, 2026-12-13).
+  After the first 10 the trial checks reliability only, and stops a model
+  that cannot finish its games or fails too often. Playing strength is judged
+  on all the deals. VP is noisy, so even 100 may not separate two close
+  models. A model is **eliminated** when it cannot
+  finish its games, when its failure rate is above the limit, when it makes
+  clearly more `blunder` hits than the reference (the whole 95% margin of the
+  paired difference is above zero), or when its whole VP margin lies below
+  zero. The others are **kept**. The report never calls a kept model
+  better unless its margin clears zero; the owner can add deals for the
+  finalists.
+- **Long runs.** Finished games are stored as they end, so a trial survives
+  a rate limit, a reload or a cancel, and resumes at the next missing game.
+  A game with a failed request is set aside and replayed on resume, never
+  scored. Before a run the panel shows the estimated requests and time from
+  one pilot game.
+
+*Alternative:* puzzles as the gate. Kept only as extra evidence: they are
+fast, but they depend on answers the owner can confirm.
+*Alternative:* four copies of the model at one table. Rejected: it costs four
+times the requests, and the model would mostly play against itself.
+
 ### D8. Intent is one TS definition with two outputs
 
 - `src/ai/intent.ts` defines the intent shape once.
@@ -342,7 +420,7 @@ the roles.
 `IntentTactician` wraps a `HeuristicAgent` and adds intent terms to
 `HeuristicAgent.score`. The terms vary across options, so they can change an
 argmax, unlike the measured dead terms in `richer-options-design.md` §8.
-Starting magnitudes are below. Task 5.7 tunes them on puzzles and a bench,
+Starting magnitudes are below. Task 5.7 tunes them on fixture positions and a bench,
 but the precedence order is fixed.
 
 | Precedence | Intent field | Term | Ignored when |
@@ -593,21 +671,26 @@ what the plan did not settle or what changed since.
 
 ## Risks / Trade-offs
 
-- **[LLM quality unknown]** → Stage 1 is a gate: if no configured model beats
-  the heuristic on puzzles in at least the table and cards categories, stop
-  before stage 3 and report to the owner. Stages 0a, 0b and 2 still stand on
+- **[LLM quality unknown]** → Stage 1 is a gate: if the model trial
+  eliminates every candidate, stop before stage 3 and report to the owner. Stages 0a, 0b and 2 still stand on
   their own.
-- **[The stage-1 probe measures per-decision play, not planning]** → it is a
+- **[A trial is long and still noisy]** → unreliable models stop after 10
+  games, games run in parallel and resume, every result carries its margin,
+  and deals can be added (D7b).
+- **[The stage-1 trial measures per-decision play, not planning]** → it is a
   cheap filter on general VTES competence. The strategist itself is measured
   in the exam (9.1–9.3).
-- **[Free-tier terms and limits]** NVIDIA's free tier is rate-limited
-  (~40 RPM) and described as evaluation use → it is configurable per
-  provider, any OpenAI-compatible endpoint works, the buckets stay under the
-  limits, and the owner reviews the provider's terms.
+- **[Free-tier terms and limits]** NVIDIA's trial terms allow testing and
+  evaluation only, not production use, and users report refusals and hangs
+  beyond the ~40 RPM limit → fine for the trial, while regular play may need
+  a paid endpoint. It is configurable per provider, any OpenAI-compatible
+  endpoint works, the buckets stay under the limits, and backup models cover
+  refusals.
 - **[Privacy]** A cloud provider receives the bot seat's view including its
   hand, and the deck lists when open decklists are on → opt-in only,
   documented in `docs/ollama-bots.md`, never other seats' hidden cards
-  (boundary test with a positive control).
+  (boundary test with a positive control). Player names are sent as they are:
+  they are nicknames at a local table with one human (owner, 2026-12-13).
 - **[Prompt size]** All lists plus texts cost about 7,500 tokens per plan →
   texts are sent once each, and a per-deck brief cached by content hash is
   the fallback if latency or cost bites.
@@ -615,8 +698,8 @@ what the plan did not settle or what changed since.
   only consequential, unsure decisions. The owner accepts thinking time.
 - **[The outlook misclassifies a card]** → unclassified cards are listed by
   name with their text, and fixture tests pin every figure.
-- **[Slow, noisy LLM measurement]** → puzzles are the primary fast signal,
-  benches with LLM kinds run overnight, and logged intents allow
+- **[Slow, noisy LLM measurement]** → detector hits give many signals per
+  game where VP gives one, trials and benches with LLM kinds run overnight, and logged intents allow
   re-analysis.
 - **[Detector false positives]** → every detector has positive and negative
   controls, `suspicious` is separate from `blunder`, and the owner reviews
@@ -669,8 +752,10 @@ what the plan did not settle or what changed since.
 - Default token-bucket RPM per model and per key. It depends on the limits
   the owner's account actually shows.
 - Which cloud model wins each role. Candidates: Kimi K3.1 Pro for the
-  playbook role; Nemotron 3.5 Super VL and Kimi K3.1 Pro for the strategist
-  role. Free API access to Kimi K3.1 Pro through NVIDIA is reported but
-  unconfirmed. The probe decides per role, and the owner confirms.
+  playbook role; Kimi K3.1 Pro, Inkling 2 Small and GLM-5.3 Flash for the
+  strategist role. NVIDIA lists all three as free endpoints, but none has
+  been called from this project yet. The model trial decides the strategist,
+  the drafts decide the playbook model, and the owner confirms both.
+- The trial's failure-rate limit. Set it after the first pilot games.
 - Whether to enable planning prefetch during the predator's turn (built
   later, if at all).

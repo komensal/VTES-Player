@@ -60,6 +60,9 @@ tools only.
 
 ## 3. Stage 0b — Position puzzles
 
+This group is extra evidence. No other group waits for it: models are chosen
+by the trial in group 4.
+
 - [ ] 3.1 Add the puzzle format, loader and runner in `src/ai/puzzles/`. The runner:
   - uses the normal decision path and the masked view;
   - checks forbidden prefixes first, then accepted ones;
@@ -74,27 +77,39 @@ tools only.
 - [ ] 3.5 Add the baseline ratchet `tests/ai/puzzles.test.ts` plus `tests/ai/puzzles/baseline.json` over the reviewed set (not the exam set). It runs the local kinds, fails only on a previously passing puzzle, and never fails on a stale one. Verify that `npm test` passes offline with no LLM configured.
 - [ ] 3.6 Add `npm run bots:puzzles -- --kind <kind> --set reviewed|exam|candidates --repeat <k>`, reporting pass, fail, stale and fallback counts per category and severity, with a failure list. Document it in `docs/ai-puzzles.md`, including that the exam set is never used for tuning. Then bump the version and run the four green checks.
 
-## 4. Stage 1 — LLM provider bridge and model probe
+## 4. Stage 1 — LLM provider bridge and model trial
 
 - [ ] 4.1 Add the provider client `scripts/llm/client.ts`, covering:
   - OpenAI chat completions, with JSON-schema `response_format` and a remembered downgrade after HTTP 400;
   - reasoning-text stripping, bounded retry of malformed answers, and an answer size cap;
   - an http/https base-URL check and `redirect: "error"`;
+  - ordered backup models under one overall deadline, with a cooldown for a failed model, no backup on a rejected key, the answering model's name in every result, and a switch that turns backups off for measurements;
   - a timeout, a token bucket per `(baseURL, model)`, an optional bucket per base URL, and 429 `Retry-After`.
 
   Verify with stubbed-fetch unit tests (no network) for each path, including two models keeping independent budgets under a shared per-key cap, and a redirect that fails without a second request.
-- [ ] 4.2 Load the configuration from `.env.local`: `VTES_LLM_BASE_URL`, `VTES_LLM_MODEL` as the default, optional `VTES_LLM_MODEL_STRATEGIST` and `VTES_LLM_MODEL_PLAYBOOK`, `VTES_LLM_API_KEY`, `VTES_LLM_RPM`, optional `VTES_LLM_RPM_TOTAL`, `VTES_LLM_TIMEOUT_MS`, no `VITE_` prefix. `vite.config.ts` reads it with `loadEnv(mode, cwd, "")` and passes it to the plugin; the CLIs read it with `scripts/llm/env.ts`. Resolve each request's model from its role, and add `.env.local` to `.gitignore`. Verify with tests that:
+- [ ] 4.2 Load the configuration from `.env.local`: `VTES_LLM_BASE_URL`, `VTES_LLM_MODEL` as the default, optional `VTES_LLM_MODEL_STRATEGIST` and `VTES_LLM_MODEL_PLAYBOOK`, optional `VTES_LLM_FALLBACK_MODELS` (comma-separated, in order), `VTES_LLM_API_KEY`, `VTES_LLM_RPM`, optional `VTES_LLM_RPM_TOTAL`, `VTES_LLM_TIMEOUT_MS`, no `VITE_` prefix. `vite.config.ts` reads it with `loadEnv(mode, cwd, "")` and passes it to the plugin; the CLIs read it with `scripts/llm/env.ts`. Resolve each request's model from its role, and add `.env.local` to `.gitignore`. Verify with tests that:
   - a role without its own model uses the default;
   - the dev server and a CLI read the same values;
   - the key never appears in any response, error or log line;
   - `git check-ignore .env.local` succeeds.
 - [ ] 4.3 Extract the Ollama bridge's checks into one shared local-only guard (loopback address, `Origin` a localhost page matching `Host`, method, JSON, body limit). Use it for the Ollama bridge and the new Vite middleware `/__vtes_llm/*` (`apply: "serve"`) for chat and connection test. Verify with tests that refuse a non-loopback address, a foreign origin, a wrong method, a non-JSON body and an oversized body; that the Ollama bridge tests stay green; and that the `npx vite build` output contains no bridge route.
 - [ ] 4.4 Add settings for provider status (configured yes/no), a model-name override per role (strategist, playbook) and a connection-test button that reports each role's model. LLM kinds show as unavailable in the static build. Verify in the running app that a wrong playbook model is reported unavailable while the strategist model is reported available.
-- [ ] 4.5 Add usage counters per role and model (requests, failures, retries, fallbacks, mean latency, tokens when reported), shown in puzzle and probe reports and in bot comparison. Verify they appear in a stubbed puzzle run report.
-- [ ] 4.6 Add a per-decision LLM puzzle agent for probing only. It uses the same card-text and rules context as the Ollama agent, wrapped in `SafeAgent`. Verify with a stub-transport test.
-- [ ] 4.7 Add `npm run bots:probe -- --role strategist --models a,b --repeat 3`, printing one row per model (pass rate per category, failure rate, latency) and the recommended model for the role. Verify with a stub-transport test of the output shape and the recommendation.
-- [ ] 4.8 Write `docs/llm-provider-setup.md`, step by step for the owner: get a key, create `.env.local` with the default and per-role models, run the connection test, run the probe. In `docs/ollama-bots.md`, replace the "no cloud request" sentence with the opt-in rule and what a provider receives (the bot's own view, and the deck lists when open decklists are on). Then bump the version and run the four green checks.
-- [ ] 4.9 Gate: run the strategist-role probe on the owner's cloud candidates (Nemotron 3.5 Super VL, Kimi K3.1 Pro) against the heuristic's puzzle baseline. Record the results and the chosen strategist model in `docs/llm-provider-setup.md`. The owner decides go or no-go for groups 6–9. Verify that the decision and the chosen model are recorded.
+- [ ] 4.5 Add usage counters per role and model (requests, failures, retries, fallbacks, mean latency, tokens when reported), shown in trial, puzzle and probe reports and in bot comparison. Verify they appear in a stubbed puzzle run report.
+- [ ] 4.6 Add a per-decision LLM agent for trials and puzzles only. It uses the same card-text and rules context as the Ollama agent, wrapped in `SafeAgent`. It asks the model at every decision with more than one legal option, with the ordinary-influence shortcut switched off. Verify with stub-transport tests over a whole game: influence, an action modifier, a reaction, a strike, a vote and a discard each send a request, and a forced choice sends none.
+- [ ] 4.7 Add `npm run bots:probe -- --role strategist --models a,b --repeat 3`, printing one row per model (pass rate per category, failure rate, latency) and the recommended model for the role. It runs on the reviewed puzzles of group 3 and says so when there are none. Verify with a stub-transport test of the output shape, the recommendation and the empty set.
+- [ ] 4.8 Add the model-trial core by extending `src/ui/bot-comparison.ts` (design D7b):
+  - a deal builder that draws five distinct published precons, the seating and the shuffles from the seed, with full decks from turn one;
+  - a Balanced reference in all five seats, then each model on the same deals and the same rotating seat;
+  - the detectors of group 2 as an observer, the count of choices replaced by the safety layer, and the paired VP difference with its 95% margin;
+  - the kept or eliminated verdict with its reason;
+  - a reliability check after 10 deals that stops a failing model;
+  - several games running at once within the request limits;
+  - a game with a failed request set aside, and finished games stored for resuming and extending.
+
+  Verify with stub-transport tests: identical starting states for every model on a deal, each seat tested twice in every 10 deals, the same results whether games run one by one or in parallel, the early stop, a stub that always answers as Balanced would scoring a difference of exactly 0, each elimination reason, a close result not called better, resume after a failure, and an extension that replays nothing. Add the information-boundary test with a positive control.
+- [ ] 4.9 Add the "Model trial" panel to the AI Training Lab beside "Bot comparison": model list, deals (default 100), seed, the estimate from one pilot game, progress per model, cancel, resume, extend, and the report table. Add `npm run bots:trial -- --models a,b,c --deals 100 --seed 7` on the same core. Verify that the lab and the command play the same tables for one seed, and check the panel in the running app, including with no provider configured.
+- [ ] 4.10 Write `docs/llm-provider-setup.md`, step by step for the owner: get a key, create `.env.local` with the default, per-role and backup models, run the connection test, run the model trial, read its report. In `docs/ollama-bots.md`, replace the "no cloud request" sentence with the opt-in rule and what a provider receives (the bot's own view with the table's nicknames, and the deck lists when open decklists are on). Then bump the version and run the four green checks.
+- [ ] 4.11 Gate: check that each candidate still exists at the provider, then play one pilot game per model, then run the model trial with 100 deals on Kimi K3.1 Pro, Inkling 2 Small and GLM-5.3 Flash. Extend it with more deals for the finalists if the owner wants. Record the reports, the chosen strategist model and the backup order in `docs/llm-provider-setup.md`. The owner decides go or no-go for groups 6–9. Verify that the decision and the chosen model are recorded.
 
 ## 5. Stage 2 — Turn intent, tactician and the "changes nothing" gate
 
@@ -113,7 +128,7 @@ tools only.
   - a card that only draws counts as a change.
 
   Bench the gate on against off (no intent) and record the numbers before switching it on by default.
-- [ ] 5.7 Smoke-test hand-written intents on puzzles and a short bench, showing the overlay changes outcomes (for example, a reserve blocker survives a predator's bleed). Tune the D9 starting magnitudes without changing the precedence. Record this in `docs/ai-turn-intent-design.md`.
+- [ ] 5.7 Smoke-test hand-written intents on fixture positions and a short bench, showing the overlay changes outcomes (for example, a reserve blocker survives a predator's bleed). Tune the D9 starting magnitudes without changing the precedence. Record this in `docs/ai-turn-intent-design.md`.
 - [ ] 5.8 Finish `docs/ai-turn-intent-design.md` (schema, overlay table, precedence, gate), then bump the version and run the four green checks.
 
 ## 6. Stage 3 — Deck playbooks
@@ -177,10 +192,10 @@ tools only.
 
 ## 9. The "second league" exam (integration)
 
-- [ ] 9.1 Score the strategist on the held-out exam puzzles with `--set exam --repeat 3`, compare it with the heuristic per category (fallback answers excluded), and record the result in `docs/ai-strategist-design.md`.
+- [ ] 9.1 If the owner has confirmed an exam set (task 3.4), score the strategist on the held-out exam puzzles with `--set exam --repeat 3`, compare it with the heuristic per category (fallback answers excluded), and record the result in `docs/ai-strategist-design.md`. Without a confirmed set, record the criterion as not applied. Then run the model trial with the full strategist on the chosen model and its first backup, and record that report too.
 - [ ] 9.2 Run the blunder mass report with the strategist. Target: zero `blunder` hits per 100 seat-games. Record the result with its 95% upper bound.
-- [ ] 9.3 Run paired, rotated 5-seat benches overnight on at least three precon archetypes, in three arms: strategist against Balanced with open decklists on; the same with them off; and tactician plus playbook without any LLM against Balanced, to show what the LLM adds. Record each margin with its 95% margin, per archetype.
-- [ ] 9.4 The owner sets the thresholds for exam criteria 2 and 3 from the baseline, plays games against the strategist, and the verdict is recorded.
+- [ ] 9.3 Run paired, rotated 5-seat benches overnight on at least three precon archetypes, in four arms: strategist against Balanced with open decklists on; the same with them off; tactician plus playbook without any LLM against Balanced, to show what the LLM adds; and the direct bot of task 4.6, where the same model makes every choice, against Balanced. If the direct bot beats the strategist, report it to the owner, who decides which one becomes the playable bot. Record each margin with its 95% margin, per archetype.
+- [ ] 9.4 The owner sets the threshold for exam criterion 3, and for 2 when it applies, from the baseline, plays games against the strategist, and the verdict is recorded.
 - [ ] 9.5 Update the `CLAUDE.md` status and AI queue entry in place (file kept under 15 KB) and the pointer in `docs/ai-improvements-roadmap-2026-09-18.md`. Run the final `typecheck`, `test`, `vite build` and `simulate`.
 
 ## Workflow follow-up

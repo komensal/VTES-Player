@@ -65,6 +65,36 @@ use that role's model, or the default model when the role has none.
 - **WHEN** the strategist role has no model of its own
 - **THEN** planning requests use the default model
 
+### Requirement: Backup models take over when a model fails
+The configuration SHALL allow an ordered list of backup models at the same
+provider. When a role's model still fails after its retries, the bridge SHALL
+ask the next model in the list, within the same overall request timeout. A
+model that has just failed SHALL be skipped for a cooldown period. A rejected
+API key SHALL NOT trigger a backup. Every answer SHALL name the model that
+gave it.
+
+#### Scenario: The main model is overloaded
+- **GIVEN** the strategist model keeps refusing requests and one backup is configured
+- **WHEN** the strategist plans a round
+- **THEN** the backup model answers, and the game log names it
+
+#### Scenario: Every model fails
+- **WHEN** the main model and all backups fail or the timeout is reached
+- **THEN** the request fails, and the calling bot falls back
+
+#### Scenario: A rejected key
+- **WHEN** the provider rejects the API key
+- **THEN** no backup model is asked, and the error says that the key was rejected
+
+### Requirement: Measurements use one model
+A model trial, probe or puzzle run SHALL use only the model under test, with
+backup models switched off.
+
+#### Scenario: A failure during a trial
+- **GIVEN** backup models are configured
+- **WHEN** the model under test fails during a trial
+- **THEN** no backup answers for it, and the failure is counted against that model
+
 ### Requirement: The API key never leaves the server side
 The API key SHALL be read only on the server side from a local environment
 file excluded from version control. It MUST NOT be sent to the browser,
@@ -162,15 +192,18 @@ comparisons and puzzle runs SHALL show these counts.
 ### Requirement: Model probe command
 A command SHALL compare candidate models for one LLM role at a time and name
 a recommended model for that role; the owner confirms the choice. For the
-strategist role it SHALL score the puzzle set: pass rate per category,
-failure rate and mean latency. For the playbook role it SHALL draft playbooks
-for reference precons and report the schema-valid rate, dropped card names
-and drafting time, and SHALL save the drafts for the owner to read before
-confirming.
+strategist role it SHALL score the reviewed puzzles: pass rate per category,
+failure rate and mean latency. That score is extra evidence beside the model
+trial and SHALL NOT be required for choosing a model.
 
 #### Scenario: Comparing two models for the strategist role
 - **WHEN** the probe runs two models for the strategist role on the same puzzles
 - **THEN** it prints one row per model with pass rates, failures and latency, and names the recommended model
+
+### Requirement: The probe compares playbook drafts
+For the playbook role the probe SHALL draft playbooks for reference precons
+and report the schema-valid rate, dropped card names and drafting time. It
+SHALL save the drafts for the owner to read before confirming.
 
 #### Scenario: Comparing models for the playbook role
 - **WHEN** the probe runs two models for the playbook role on the same reference precons

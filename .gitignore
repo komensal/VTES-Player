@@ -12,6 +12,9 @@ logs/
 # Saved games — one player's position, not part of the project.
 saves/
 
+# LLM provider key and settings for this machine. Never commit it.
+.env.local
+
 # Local Claude Code settings for this machine.
 .claude/
 
