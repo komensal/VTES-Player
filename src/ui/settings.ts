@@ -14,6 +14,7 @@
 import { isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import type { Weights } from "../ai/heuristic.ts";
 import { enforceSafetySigns } from "../ai/safety.ts";
+import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
 import { isMlModel, type MlModel } from "../ai/ml-agent.ts";
 import { cleanKeybinds, DEFAULT_KEYBINDS, type KeyAction } from "./keybinds.ts";
 import { nameProblem } from "./profile.ts";
@@ -96,6 +97,13 @@ export interface UiSettings {
   botPlaystyles: string[];
   /** Locally installed Ollama model tag; not an external URL. */
   ollamaModel?: string;
+  /**
+   * Model-name overrides for the cloud language-model roles (openspec
+   * boty-2-liga). Empty means "the model named in .env.local". Only a NAME is
+   * stored here: the provider, its address and its key live on the server side.
+   */
+  llmModelStrategist?: string;
+  llmModelPlaybook?: string;
   /** Best custom policy saved from the local AI Training Lab. */
   trainedBotWeights?: Partial<Weights> | null;
   /** Locally trained PyTorch network, exported to browser inference weights. */
@@ -217,6 +225,8 @@ export const DEFAULT_SETTINGS: UiSettings = {
   // unset entry and a chosen "Default" must behave identically.
   botPlaystyles: [],
   ollamaModel: "qwen3:8b",
+  llmModelStrategist: "",
+  llmModelPlaybook: "",
   trainedBotWeights: null,
   trainedMlModel: null,
   keybinds: { ...DEFAULT_KEYBINDS },
@@ -246,6 +256,11 @@ export function seatSeed(seat: string): number {
  * list is positional, so removing a blank third entry would silently
  * promote the fourth name to the third bot.
  */
+/** A saved model-name override: a valid name, or "" for "use the configured model". */
+function cleanLlmModel(value: unknown): string {
+  return typeof value === "string" && LLM_MODEL_NAME.test(value.trim()) ? value.trim() : "";
+}
+
 function cleanBotNames(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -373,6 +388,8 @@ export function loadSettings(): UiSettings {
       botNames: cleanBotNames(parsed.botNames),
       botPlaystyles: cleanBotPlaystyles(parsed.botPlaystyles),
       ollamaModel: typeof parsed.ollamaModel === "string" && /^[a-zA-Z0-9_.:/-]{1,120}$/.test(parsed.ollamaModel) ? parsed.ollamaModel : "qwen3:8b",
+      llmModelStrategist: cleanLlmModel(parsed.llmModelStrategist),
+      llmModelPlaybook: cleanLlmModel(parsed.llmModelPlaybook),
       trainedBotWeights: cleanTrainedWeights(parsed.trainedBotWeights),
       trainedMlModel: cleanTrainedMlModel(parsed.trainedMlModel),
       keybinds: cleanKeybinds(parsed.keybinds),

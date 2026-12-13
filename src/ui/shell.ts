@@ -19,6 +19,10 @@ import { createInitialMlModel, isMlModel, type MlModel } from "../ai/ml-agent.ts
 import { MlWorkerPool } from "./ml-worker-pool.ts";
 import type { ComparedBot, ComparisonConfig, ComparisonPair } from "./bot-comparison.ts";
 import { botAgentFor, playstyleOf } from "./botagent.ts";
+import { llmBridgeAvailable, llmBridgeStatus, llmBridgeTest, type LlmOverrides } from "../ai/llm-browser-transport.ts";
+import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
+import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
+import { llmUsageTable } from "./llm-usage-view.ts";
 import type { CatalogCard, CatalogFile } from "../cards/catalog.ts";
 import { disciplineName, loadCatalog } from "../cards/catalog.ts";
 import type { CardQuery, CardView, Facets, SearchScope, SortDir, SortKey } from "./cardsearch.ts";
@@ -232,6 +236,10 @@ export class Shell {
   private cardDbError = "";
   private botNameError = "";
   private ollamaStatus = "";
+  /** The cloud provider line of the settings panel; null until the bridge has been asked. */
+  private llmProviderLine: string | null = null;
+  /** The last connection test, as markup built from our own sentences. */
+  private llmTestMarkup = "";
   /** Which seat's deck panel is open on the new-game screen. */
   private editingDeck: number | null = null;
 
@@ -855,6 +863,7 @@ export class Shell {
         <label class="field"><span>Local Ollama model</span><input id="ollama-model" value="${esc(settings.ollamaModel ?? "qwen3:8b")}" maxlength="120" /></label>
         <button id="ollama-test">Test Ollama connection</button> <span id="ollama-status" class="note">${esc(this.ollamaStatus)}</span>
         <p class="note dim">Install and run Ollama locally with this model. Local Vite server required; model is shared but each bot sees only its own cards. Unavailable Ollama falls back to Balanced.</p>
+        ${this.llmProviderMarkup(settings)}
         <p class="note dim">${settings.trainedMlModel ? "A trained neural model is available locally." : "No neural model is saved yet; the Neural network option uses the safe Balanced fallback until you train one in AI Training Lab."}</p>
         <div class="row">
           <button id="botnames-save" class="primary">Save names</button>
@@ -1926,7 +1935,7 @@ Library:
   private comparisonMarkup(): string {
     const c = this.compareConfig;
     const disabled = this.compareRunning || this.mlRunning || this.trainerRunning ? " disabled" : "";
-    const options: Array<[ComparedBot, string]> = [["ollama", "Ollama LLM (card guidance)"], ["ollama-unguided", "Ollama LLM (without card guidance)"], ["balanced", "Balanced"], ["neural", "Saved neural model"], ["trained", "Saved trained heuristic"]];
+    const options: Array<[ComparedBot, string]> = [["ollama", "Ollama LLM (card guidance)"], ["ollama-unguided", "Ollama LLM (without card guidance)"], ["direct", "Cloud LLM, every choice (needs a provider)"], ["balanced", "Balanced"], ["neural", "Saved neural model"], ["trained", "Saved trained heuristic"]];
     const select = (selected: ComparedBot) => options.map(([value, label]) => `<option value="${value}"${selected === value ? " selected" : ""}>${label}</option>`).join("");
     const rows = this.comparePairs.length ? (["a", "b"] as const).map((key) => {
       const games = this.comparePairs.map((pair) => pair[key]);
@@ -1939,6 +1948,8 @@ Library:
       const maxTokens = counts.length ? Math.max(...counts) : "—";
       return `<tr><td>${esc(options.find(([id]) => id === c[key])?.[1] ?? c[key])}</td><td>${games.length}</td><td>${mean.toFixed(2)}</td><td>${wins}</td><td>${decisions ? (ms / decisions / 1000).toFixed(2) : "—"}</td><td>${calls}</td><td>${maxTokens}</td></tr>`;
     }).join("") : "";
+    // The cloud-model counters of every game, summed per bot kind, role and model.
+    const llmUsage = this.comparePairs.reduce<LlmUsageSnapshot>((sum, pair) => mergeUsage(mergeUsage(sum, pair.a.llmUsage), pair.b.llmUsage), []);
     const delta = this.comparePairs.length ? this.comparePairs.reduce((sum, p) => sum + p.a.vp - p.b.vp, 0) / this.comparePairs.length : null;
     return `<div class="supported trainer-compare"><div class="sethead">Bot comparison</div>
       <p class="note">Each deal is played at all five seats by both bots against the same opponents and initial decks. One matched pair is two games. LLM games can be slow. Neural evaluation uses greedy decisions, without training exploration.</p>
@@ -1949,7 +1960,7 @@ Library:
         <label class="field"><span>Seed</span><input id="compare-seed" type="number" value="${c.seed}"${disabled} /></label>
       </div><div class="row"><button id="compare-run" class="primary"${disabled}>Run comparison</button><button id="compare-resume"${!disabled && this.compareRunConfig && this.comparePairs.length < this.compareRunConfig.deals * 5 ? "" : " disabled"}>Resume previous comparison</button><button id="compare-cancel"${this.compareRunning ? "" : " disabled"}>Cancel</button></div>
       <p class="note">${this.comparePairs.length * 2}/${c.deals * 10} games completed in matched pairs. ${this.compareRunConfig?.deckLabel ? `Deck: ${esc(this.compareRunConfig.deckLabel)}. ` : ""}${esc(this.compareMessage)}</p>
-      ${rows ? `<table class="lbtable"><thead><tr><th>Bot</th><th>Games</th><th>Mean VP</th><th>Wins</th><th>Seconds / decision</th><th>LLM requests</th><th>Max prompt tokens reported</th></tr></thead><tbody>${rows}</tbody></table><p class="note">A − B: ${delta! >= 0 ? "+" : ""}${delta!.toFixed(2)} VP. Small samples are noisy; changing seed tests new deals.</p>` : ""}
+      ${rows ? `<table class="lbtable"><thead><tr><th>Bot</th><th>Games</th><th>Mean VP</th><th>Wins</th><th>Seconds / decision</th><th>LLM requests</th><th>Max prompt tokens reported</th></tr></thead><tbody>${rows}</tbody></table><p class="note">A − B: ${delta! >= 0 ? "+" : ""}${delta!.toFixed(2)} VP. Small samples are noisy; changing seed tests new deals.</p>${llmUsage.length ? `<div class="sethead">Cloud LLM usage</div>${llmUsageTable(llmUsage)}` : ""}` : ""}
       <p class="note dim">Compare guided and unguided Ollama to measure the card advice; both use the same model and context selection. Token counts are reported by Ollama and do not prove the prompt was not truncated. LLM fallback games are not counted. Resume retains completed pairs in this page until a new comparison or reload. Comparison uses the local Vite/Ollama bridge on this computer, not the cloud preview.</p>
     </div>`;
   }
@@ -1963,7 +1974,7 @@ Library:
       this.compareConfig = { a: config.a, b: config.b, deals: config.deals, seed: config.seed };
     } else {
       const read = (id: string) => this.root.querySelector<HTMLInputElement | HTMLSelectElement>(id)?.value ?? "";
-      const valid = (value: string): value is ComparedBot => ["balanced", "trained", "neural", "ollama", "ollama-unguided"].includes(value);
+      const valid = (value: string): value is ComparedBot => ["balanced", "trained", "neural", "ollama", "ollama-unguided", "direct"].includes(value);
       const a = read("#compare-a"), b = read("#compare-b");
       if (!valid(a) || !valid(b)) return;
       const deals = Number(read("#compare-deals")), seed = Number(read("#compare-seed"));
@@ -1973,7 +1984,7 @@ Library:
       this.compareConfig = { a, b, deals: Number.isFinite(deals) ? Math.max(1, Math.min(100, Math.floor(deals))) : 1, seed: Number.isFinite(seed) ? Math.floor(seed) | 0 : 4242 };
       const selection = this.selectedLabDeck();
       if (!selection) return;
-      config = { ...this.compareConfig, model: settings.ollamaModel ?? "qwen3:8b", neural: settings.trainedMlModel ?? null, trained: settings.trainedBotWeights ?? null,
+      config = { ...this.compareConfig, model: settings.ollamaModel ?? "qwen3:8b", ...(settings.llmModelStrategist ? { llmModel: settings.llmModelStrategist } : {}), neural: settings.trainedMlModel ?? null, trained: settings.trainedBotWeights ?? null,
         deckLabel: selection.label, ...(selection.deck ? { candidateDeck: selection.deck } : {}) };
       this.comparePairs = [];
       this.compareRunConfig = config;
@@ -1984,6 +1995,12 @@ Library:
       const status = await this.checkOllama(config.model);
       if (!this.compareRunning || this.compareRunId !== runId) return;
       if (!status.startsWith("Connected:")) { this.compareMessage = status; this.compareRunning = false; this.paint(); return; }
+    }
+    if ([config.a, config.b].includes("direct")) {
+      // Ask the bridge, not the provider: a comparison with no provider configured would only fail on its first request.
+      const status = await llmBridgeStatus(config.llmModel ? { strategist: config.llmModel } : {});
+      if (!this.compareRunning || this.compareRunId !== runId) return;
+      if (!status?.configured) { this.compareMessage = status ? "No cloud provider is configured (see the settings)." : "Cloud language-model bots are not available in this build."; this.compareRunning = false; this.paint(); return; }
     }
     try {
       const worker = new Worker(new URL("./bot-comparison-worker.ts", import.meta.url), { type: "module" });
@@ -3918,6 +3935,77 @@ Library:
     });
   }
 
+  /**
+   * Cloud language-model settings (openspec boty-2-liga, task 4.4): whether a
+   * provider is configured, a model name per role, and a connection test. The
+   * provider, its address and its key are set in `.env.local` and are not
+   * shown or stored here; only model NAMES are. In a static build there is no
+   * bridge, so the section says so and its controls are off.
+   */
+  private llmProviderMarkup(settings: ReturnType<typeof loadSettings>): string {
+    const available = llmBridgeAvailable();
+    const line = available ? (this.llmProviderLine ?? "Checking the provider…") : "Cloud language-model bots are not available in this build: they need the local game server (Play VTES.bat).";
+    const off = available ? "" : " disabled";
+    return `<div class="sethead">Cloud language model (optional)</div>
+        <p class="note" id="llm-provider-line">${esc(line)}</p>
+        <label class="field"><span>Strategist model</span><input id="llm-model-strategist" value="${esc(settings.llmModelStrategist ?? "")}" placeholder="from .env.local" maxlength="120"${off} /></label>
+        <label class="field"><span>Playbook model</span><input id="llm-model-playbook" value="${esc(settings.llmModelPlaybook ?? "")}" placeholder="from .env.local" maxlength="120"${off} /></label>
+        <button id="llm-test"${off}>Test provider connection</button> <span id="llm-test-output" class="note">${this.llmTestMarkup}</span>
+        <p class="note dim">The provider's address and key are set in .env.local on this computer and never reach the browser. A blank model uses the one named there. A cloud provider receives the bot's own view of the table, including its hand. Names are saved with "Save names".</p>`;
+  }
+
+  /** The model names typed in the settings panel, or why they are not usable. */
+  private readLlmModels(): { overrides: LlmOverrides; problem: string | null } {
+    const overrides: LlmOverrides = {};
+    for (const [role, id] of [["strategist", "#llm-model-strategist"], ["playbook", "#llm-model-playbook"]] as const) {
+      const value = this.root.querySelector<HTMLInputElement>(id)?.value.trim() ?? "";
+      if (value === "") continue;
+      if (!LLM_MODEL_NAME.test(value)) return { overrides, problem: `Invalid ${role} model name.` };
+      overrides[role] = value;
+    }
+    return { overrides, problem: null };
+  }
+
+  /** One role of a connection test, in our own words. */
+  private llmRoleLine(label: string, role: { model: string; state: "available" | "unavailable" | "unknown" } | null): string {
+    if (!role) return `${label}: not checked.`;
+    const verdict = role.state === "available" ? "available" : role.state === "unavailable" ? "unavailable (the provider does not offer it)" : "could not be checked";
+    return `${label}: ${role.model} — ${verdict}.`;
+  }
+
+  private async checkLlm(): Promise<void> {
+    const { overrides, problem } = this.readLlmModels();
+    const show = (lines: string[]): void => {
+      this.llmTestMarkup = lines.map(esc).join("<br>");
+      const out = this.root.querySelector<HTMLElement>("#llm-test-output");
+      if (out) out.innerHTML = this.llmTestMarkup;
+    };
+    if (problem) { show([problem]); return; }
+    show(["Testing the provider…"]);
+    const result = await llmBridgeTest(overrides);
+    if (!result) { show(["The local game server did not answer the test."]); return; }
+    if (!result.configured) { show(["No provider is configured. Set it up in .env.local."]); return; }
+    show([
+      result.reachable ? "The provider answered." : (result.message ?? "The provider did not answer."),
+      this.llmRoleLine("Strategist", result.roles.strategist),
+      this.llmRoleLine("Playbook", result.roles.playbook),
+    ]);
+  }
+
+  /** Ask the bridge who is configured, once, and put it on the provider line. */
+  private loadLlmProviderLine(): void {
+    if (!llmBridgeAvailable() || this.llmProviderLine !== null || !this.root.querySelector("#llm-provider-line")) return;
+    this.llmProviderLine = "Checking the provider…";
+    const settings = loadSettings();
+    void llmBridgeStatus({ ...(settings.llmModelStrategist ? { strategist: settings.llmModelStrategist } : {}), ...(settings.llmModelPlaybook ? { playbook: settings.llmModelPlaybook } : {}) }).then((status) => {
+      this.llmProviderLine = !status ? "The local game server did not answer."
+        : !status.configured ? `No provider is configured. Set it up in .env.local.${status.problems.length ? ` ${status.problems.join(" ")}` : ""}`
+        : `Provider configured: ${status.host ?? "unknown host"}${status.hasKey ? "" : " (no API key)"}. Strategist model: ${status.roles.strategist ?? "none"}. Playbook model: ${status.roles.playbook ?? "none"}.${status.fallbackModels.length ? ` Backup models: ${status.fallbackModels.length}.` : ""}`;
+      const el = this.root.querySelector<HTMLElement>("#llm-provider-line");
+      if (el) el.textContent = this.llmProviderLine;
+    });
+  }
+
   private async checkOllama(model: string): Promise<string> {
     try {
       const response = await fetch("/__vtes_ollama/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model }), signal: AbortSignal.timeout(10_000) });
@@ -3928,6 +4016,8 @@ Library:
   }
 
   private wireBotNames(): void {
+    this.loadLlmProviderLine();
+    this.on("#llm-test", () => void this.checkLlm());
     this.on("#ollama-test", () => {
       const model = this.root.querySelector<HTMLInputElement>("#ollama-model")?.value.trim() || "qwen3:8b";
       this.ollamaStatus = "Checking Ollama…";
@@ -3970,6 +4060,14 @@ Library:
       const model = this.root.querySelector<HTMLInputElement>("#ollama-model")?.value.trim() || "qwen3:8b";
       if (!/^[a-zA-Z0-9_.:/-]{1,120}$/.test(model)) { this.botNameError = "Invalid Ollama model name."; this.paint(); return; }
       settings.ollamaModel = model;
+      // The cloud model names are inputs of the same panel; a blank one is "use .env.local".
+      if (llmBridgeAvailable()) {
+        const llm = this.readLlmModels();
+        if (llm.problem) { this.botNameError = llm.problem; this.paint(); return; }
+        settings.llmModelStrategist = llm.overrides.strategist ?? "";
+        settings.llmModelPlaybook = llm.overrides.playbook ?? "";
+        this.llmProviderLine = null; // ask again: the roles' models may have changed
+      }
       // The row saves as a ROW. Two save buttons in one panel would be a
       // worse UI than one that saves what is in front of you.
       settings.botPlaystyles = Array.from(

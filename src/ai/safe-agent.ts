@@ -25,6 +25,7 @@ import type { Agent, PlayerView } from "../engine/agent.ts";
 import type { GameState } from "../engine/state.ts";
 import type { DecisionPoint, LegalOption } from "../engine/options.ts";
 import { HeuristicAgent } from "./heuristic.ts";
+import type { LlmUsage } from "./llm-usage.ts";
 import { guardedOptions, type GuardReason } from "./safety.ts";
 
 const REASON_TEXT: Record<GuardReason, string> = {
@@ -129,6 +130,10 @@ export class SafeAgent implements Agent {
   }
   get maxPromptTokens(): number | null | undefined {
     return (this.inner as { maxPromptTokens?: number | null }).maxPromptTokens;
+  }
+  /** A language-model bot's usage counters (src/ai/llm-usage.ts), or undefined for any other. */
+  get usage(): LlmUsage | undefined {
+    return (this.inner as { usage?: LlmUsage }).usage;
   }
   get asyncAlways(): boolean {
     return this.inner.asyncAlways === true;

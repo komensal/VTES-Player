@@ -1,0 +1,439 @@
+/**
+ * THE PROVIDER CLIENT (openspec boty-2-liga, D7). Server-side Node, no DOM.
+ *
+ * Speaks OpenAI chat completions to the configured base URL. The Vite bridge
+ * (`bridge.ts`) and the command-line tools are two front doors onto this one
+ * class, so the same request is paced, retried and failed the same way in both.
+ *
+ * WHAT IT PROMISES
+ *  - The key is sent to the configured host and nowhere else: `redirect:
+ *    "error"`, and a redirect that slips through anyway is a failure.
+ *  - Nothing the provider SAYS comes out. A failure is a code and a fixed
+ *    sentence of ours (`LLM_ERROR_TEXT`); a response body, a header or a
+ *    fetch error message is never copied into a result, a log line or an
+ *    exception, because provider errors echo account ids and sometimes keys.
+ *  - A request ends: one overall deadline, a share of it kept for backups.
+ *  - A failed model is skipped for a cooldown, a rejected key stops the chain
+ *    (every model shares it), and `noBackup` makes a measurement one model's.
+ *
+ * Measured on the real provider (2026-12-13): answers take 11-290 s, overload
+ * is HTTP 503 or 429 with NO `Retry-After`, a model can answer 404 for minutes
+ * and then work again, and reasoning counts towards `max_tokens` (a cut-off
+ * answer, `finish_reason: "length"`, is a failure, not an answer).
+ */
+
+import {
+  LLM_ERROR_TEXT, llmFailure, validateJson,
+  type LlmAttempt, type LlmChatRequest, type LlmChatResult, type LlmErrorCode,
+} from "../../src/ai/llm-types.ts";
+import { modelChain, type LlmConfig } from "./env.ts";
+
+/** Time, injectable so tests never wait. */
+export interface Clock {
+  now(): number;
+  /** Run `fn` after `ms`; the returned function cancels it. */
+  setTimer(ms: number, fn: () => void): () => void;
+}
+
+export const realClock: Clock = {
+  now: () => Date.now(),
+  setTimer: (ms, fn) => {
+    const timer = setTimeout(fn, ms);
+    return () => clearTimeout(timer);
+  },
+};
+
+export interface LlmClientOptions {
+  config: LlmConfig;
+  fetch?: typeof fetch;
+  clock?: Clock;
+  random?: () => number;
+  /** Receives one short line per request; never a body, header or provider text. */
+  log?: (line: string) => void;
+  /** Largest response body read, in bytes. */
+  maxResponseBytes?: number;
+  /** Extra tries for an answer that is not valid JSON for the schema. */
+  maxMalformed?: number;
+  /** Extra tries for an overloaded provider or a dropped connection, per model. */
+  maxRetries?: number;
+  /** How long a failed model is skipped when a backup can answer. */
+  cooldownMs?: number;
+  /** The same for HTTP 404, which has been seen to last minutes and then clear. */
+  unavailableCooldownMs?: number;
+  /** Share of the remaining deadline a model may use while a backup still waits. */
+  primaryShare?: number;
+}
+
+export const DEFAULT_MAX_TOKENS = 8000;
+
+/** Outcome of asking one model. */
+type ModelOutcome =
+  | { ok: true; value: unknown; attempt: LlmAttempt }
+  | { ok: false; error: LlmErrorCode; attempt: LlmAttempt; fatal: boolean };
+
+type Raced<T> = { kind: "ok"; value: T } | { kind: "timeout" } | { kind: "aborted" } | { kind: "error"; error: unknown };
+
+/** What one HTTP request came to. */
+type Wire =
+  | { kind: "response"; status: number; retryAfterMs: number | null; body: string | null; bodyTooLarge: boolean }
+  | { kind: "redirect" }
+  | { kind: "network" };
+
+/** Models whose failure should not be held against them for long, and those where it is ours. */
+const COOLS_DOWN: ReadonlySet<LlmErrorCode> = new Set(["overloaded", "timeout", "network", "provider_error"]);
+
+export class LlmClient {
+  private readonly config: LlmConfig;
+  private readonly doFetch: typeof fetch;
+  private readonly clock: Clock;
+  private readonly random: () => number;
+  private readonly log: ((line: string) => void) | undefined;
+  private readonly maxResponseBytes: number;
+  private readonly maxMalformed: number;
+  private readonly maxRetries: number;
+  private readonly cooldownMs: number;
+  private readonly unavailableCooldownMs: number;
+  private readonly primaryShare: number;
+  /** `(baseURL, model)` pairs the provider refused a JSON schema for. */
+  private readonly downgraded = new Set<string>();
+  /** When a model may be asked again. */
+  private readonly coolUntil = new Map<string, number>();
+  /** The earliest time the next request to a bucket may go out. */
+  private readonly nextSlot = new Map<string, number>();
+
+  constructor(options: LlmClientOptions) {
+    this.config = options.config;
+    this.doFetch = options.fetch ?? ((input, init) => fetch(input, init));
+    this.clock = options.clock ?? realClock;
+    this.random = options.random ?? Math.random;
+    this.log = options.log;
+    this.maxResponseBytes = options.maxResponseBytes ?? 256 * 1024;
+    this.maxMalformed = options.maxMalformed ?? 2;
+    this.maxRetries = options.maxRetries ?? 3;
+    this.cooldownMs = options.cooldownMs ?? 120_000;
+    this.unavailableCooldownMs = options.unavailableCooldownMs ?? 300_000;
+    this.primaryShare = options.primaryShare ?? 0.6;
+  }
+
+  private key(model: string): string {
+    return `${this.config.baseUrl}|${model}`;
+  }
+
+  /** Ask for one JSON answer. Never throws: every failure is a result. */
+  async chat(request: LlmChatRequest, signal?: AbortSignal): Promise<LlmChatResult> {
+    const start = this.clock.now();
+    const deadline = start + this.config.timeoutMs;
+    const noBackup = request.noBackup === true;
+    const chain = modelChain(this.config, request.role, request.model, noBackup);
+    let candidates = noBackup ? chain : chain.filter((m) => (this.coolUntil.get(this.key(m)) ?? 0) <= start);
+    if (candidates.length === 0) candidates = [chain[0]!];
+    const attempts: LlmAttempt[] = chain
+      .filter((m) => !candidates.includes(m))
+      .map((model) => ({ model, ok: false, retries: 0, latencyMs: 0, skipped: true }));
+
+    let lastModel = candidates[0]!;
+    let lastError: LlmErrorCode = "timeout";
+    for (const [i, model] of candidates.entries()) {
+      const now = this.clock.now();
+      const remaining = deadline - now;
+      if (remaining <= 0) break;
+      lastModel = model;
+      const budget = i === candidates.length - 1 ? remaining : remaining * this.primaryShare;
+      const outcome = await this.runModel(model, request, now + budget, signal);
+      attempts.push(outcome.attempt);
+      this.note(request, outcome);
+      if (outcome.ok) {
+        return { ok: true, value: outcome.value, model, latencyMs: this.clock.now() - start, attempts };
+      }
+      lastError = outcome.error;
+      if (outcome.error === "aborted") break;
+      if (COOLS_DOWN.has(outcome.error)) this.coolUntil.set(this.key(model), this.clock.now() + this.cooldownMs);
+      if (outcome.error === "model_unavailable") this.coolUntil.set(this.key(model), this.clock.now() + this.unavailableCooldownMs);
+      if (outcome.fatal) break;
+    }
+    return { ok: false, error: lastError, message: LLM_ERROR_TEXT[lastError], model: lastModel, latencyMs: this.clock.now() - start, attempts };
+  }
+
+  /** Models the provider lists, for the connection test. Never throws. */
+  async listModels(signal?: AbortSignal): Promise<{ ok: true; models: string[] } | { ok: false; error: LlmErrorCode }> {
+    const raced = await this.race(Math.min(this.config.timeoutMs, 30_000), signal, async (inner) => {
+      const response = await this.doFetch(`${this.config.baseUrl}/models`, { method: "GET", headers: this.headers(), redirect: "error", signal: inner });
+      if (response.status >= 300 && response.status < 400) { void response.body?.cancel(); return { error: "redirect" as LlmErrorCode }; }
+      if (!response.ok) { void response.body?.cancel(); return { error: this.statusError(response.status) }; }
+      const text = await this.readCapped(response);
+      return text === null ? { error: "too_large" as LlmErrorCode } : { text };
+    });
+    if (raced.kind === "timeout") return { ok: false, error: "timeout" };
+    if (raced.kind === "aborted") return { ok: false, error: "aborted" };
+    if (raced.kind === "error") return { ok: false, error: this.isRedirectError(raced.error) ? "redirect" : "network" };
+    if ("error" in raced.value) return { ok: false, error: raced.value.error };
+    try {
+      const parsed = JSON.parse(raced.value.text) as { data?: Array<{ id?: unknown }> };
+      const models = (Array.isArray(parsed.data) ? parsed.data : []).flatMap((m) => (typeof m?.id === "string" ? [m.id] : []));
+      return { ok: true, models };
+    } catch {
+      return { ok: false, error: "provider_error" };
+    }
+  }
+
+  // ---- one model --------------------------------------------------------
+
+  private async runModel(model: string, request: LlmChatRequest, modelDeadline: number, signal: AbortSignal | undefined): Promise<ModelOutcome> {
+    const started = this.clock.now();
+    let retries = 0, malformed = 0, transient = 0;
+    let status: number | undefined;
+    let tokens: { promptTokens?: number; completionTokens?: number } = {};
+    const done = (error: LlmErrorCode | null, value?: unknown, fatal = false): ModelOutcome => {
+      const attempt: LlmAttempt = {
+        model, ok: error === null, retries, latencyMs: this.clock.now() - started,
+        ...(error !== null ? { error } : {}), ...(status !== undefined ? { status } : {}), ...tokens,
+      };
+      return error === null ? { ok: true, value, attempt } : { ok: false, error, attempt, fatal };
+    };
+
+    let corrective = false;
+    for (;;) {
+      if (signal?.aborted) return done("aborted", undefined, true);
+      const remaining = modelDeadline - this.clock.now();
+      if (remaining <= 0) return done("timeout");
+      const wait = this.reserve(model, remaining);
+      if (wait === null) return done("timeout");
+      if (wait > 0) {
+        const slept = await this.race(wait, signal, () => new Promise<never>(() => undefined));
+        if (slept.kind === "aborted") return done("aborted", undefined, true);
+      }
+
+      const useSchema = !this.downgraded.has(this.key(model));
+      const body = JSON.stringify(this.body(model, request, useSchema, corrective));
+      const sentAt = this.clock.now();
+      const raced = await this.race(Math.max(1, modelDeadline - sentAt), signal, (inner) => this.send(body, inner));
+      if (raced.kind === "aborted") return done("aborted", undefined, true);
+      if (raced.kind === "timeout") return done("timeout");
+      const wire: Wire = raced.kind === "ok" ? raced.value : this.isRedirectError(raced.error) ? { kind: "redirect" } : { kind: "network" };
+
+      if (wire.kind === "redirect") return done("redirect", undefined, true);
+      let retryAfterMs: number | null = null;
+      let failure: LlmErrorCode | null = null;
+      if (wire.kind === "network") failure = "network";
+      else {
+        status = wire.status;
+        if (wire.status >= 300 && wire.status < 400) return done("redirect", undefined, true);
+        if (wire.status === 401 || wire.status === 403) return done("key_rejected", undefined, true);
+        if (wire.status === 404) return done("model_unavailable");
+        if (wire.status === 400) {
+          if (useSchema) { this.downgraded.add(this.key(model)); retries++; continue; }
+          return done("bad_request");
+        }
+        if (wire.status === 408 || wire.status === 429 || wire.status >= 500) {
+          failure = wire.status === 429 || wire.status === 503 ? "overloaded" : "provider_error";
+          retryAfterMs = wire.retryAfterMs;
+        } else if (wire.status < 200 || wire.status >= 300) return done("bad_request");
+        else if (wire.bodyTooLarge || wire.body === null) return done("too_large");
+        else {
+          const answer = this.readAnswer(wire.body, request);
+          if (answer.tokens) tokens = answer.tokens;
+          if (answer.kind === "ok") return done(null, answer.value);
+          if (answer.kind === "truncated") return done("truncated");
+          if (malformed >= this.maxMalformed) return done("invalid_answer");
+          malformed++; retries++; corrective = true;
+          continue;
+        }
+      }
+
+      // A transient failure: back off, inside this model's share of the deadline.
+      if (transient >= this.maxRetries) return done(failure);
+      const backoff = Math.min(30_000, 2000 * 2 ** transient) * (0.75 + 0.5 * this.random());
+      // The provider's own delay when it gives one; it often gives none.
+      const delay = retryAfterMs ?? backoff;
+      if (this.clock.now() + delay >= modelDeadline) return done(failure);
+      transient++; retries++;
+      this.nextSlot.set(this.key(model), Math.max(this.nextSlot.get(this.key(model)) ?? 0, this.clock.now() + delay));
+      const slept = await this.race(delay, signal, () => new Promise<never>(() => undefined));
+      if (slept.kind === "aborted") return done("aborted", undefined, true);
+    }
+  }
+
+  private headers(): Record<string, string> {
+    return {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...(this.config.apiKey ? { Authorization: `Bearer ${this.config.apiKey}` } : {}),
+    };
+  }
+
+  private body(model: string, request: LlmChatRequest, useSchema: boolean, corrective: boolean): Record<string, unknown> {
+    const jsonOnly = `Reply with only one JSON object and no other text. It must match this JSON schema: ${JSON.stringify(request.schema.schema)}`;
+    const system = [request.system, useSchema ? null : jsonOnly].filter((s): s is string => !!s).join("\n\n");
+    const messages: Array<{ role: string; content: string }> = [
+      ...(system ? [{ role: "system", content: system }] : []),
+      { role: "user", content: request.prompt },
+      ...(corrective ? [{ role: "user", content: "Your last answer was not valid JSON for the schema. Reply again with only the JSON object." }] : []),
+    ];
+    return {
+      model, messages, stream: false, temperature: corrective ? 0.2 : 0,
+      max_tokens: request.maxTokens ?? DEFAULT_MAX_TOKENS,
+      ...(useSchema ? { response_format: { type: "json_schema", json_schema: { name: request.schema.name, strict: true, schema: request.schema.schema } } } : {}),
+    };
+  }
+
+  private async send(body: string, signal: AbortSignal): Promise<Wire> {
+    let response: Response;
+    try {
+      response = await this.doFetch(`${this.config.baseUrl}/chat/completions`, { method: "POST", headers: this.headers(), body, redirect: "error", signal });
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return this.isRedirectError(error) ? { kind: "redirect" } : { kind: "network" };
+    }
+    const retryAfterMs = this.parseRetryAfter(response.headers.get("retry-after"));
+    if (response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
+      void response.body?.cancel().catch(() => undefined);
+      return { kind: "redirect" };
+    }
+    if (response.status < 200 || response.status >= 300) {
+      // The body of an error is never read: it can hold an account id or an echoed key.
+      void response.body?.cancel().catch(() => undefined);
+      return { kind: "response", status: response.status, retryAfterMs, body: null, bodyTooLarge: false };
+    }
+    try {
+      const text = await this.readCapped(response);
+      return { kind: "response", status: response.status, retryAfterMs, body: text, bodyTooLarge: text === null };
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return { kind: "network" };
+    }
+  }
+
+  /** The text of a response, or null when it is larger than the cap. */
+  private async readCapped(response: Response): Promise<string | null> {
+    const max = this.maxResponseBytes;
+    const declared = Number(response.headers.get("content-length"));
+    if (Number.isFinite(declared) && declared > max) { void response.body?.cancel().catch(() => undefined); return null; }
+    if (!response.body) {
+      const text = await response.text();
+      return text.length > max ? null : text;
+    }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > max) { void reader.cancel().catch(() => undefined); return null; }
+      chunks.push(value);
+    }
+    const all = new Uint8Array(size);
+    let at = 0;
+    for (const chunk of chunks) { all.set(chunk, at); at += chunk.length; }
+    return new TextDecoder().decode(all);
+  }
+
+  /** Read the model's answer out of a chat-completions envelope. */
+  private readAnswer(
+    text: string, request: LlmChatRequest,
+  ): { kind: "ok"; value: unknown; tokens?: { promptTokens?: number; completionTokens?: number } } | { kind: "truncated" | "malformed"; tokens?: { promptTokens?: number; completionTokens?: number } } {
+    let envelope: { choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>; usage?: { prompt_tokens?: unknown; completion_tokens?: unknown } };
+    try { envelope = JSON.parse(text); } catch { return { kind: "malformed" }; }
+    const prompt = envelope.usage?.prompt_tokens, completion = envelope.usage?.completion_tokens;
+    const tokens = {
+      ...(typeof prompt === "number" && Number.isSafeInteger(prompt) && prompt >= 0 ? { promptTokens: prompt } : {}),
+      ...(typeof completion === "number" && Number.isSafeInteger(completion) && completion >= 0 ? { completionTokens: completion } : {}),
+    };
+    const choice = envelope.choices?.[0];
+    // Reasoning arrives in `reasoning_content` and is ignored; only `content` is the answer.
+    if (choice?.finish_reason === "length") return { kind: "truncated", tokens };
+    const content = choice?.message?.content;
+    if (typeof content !== "string") return { kind: "malformed", tokens };
+    const value = extractJson(content);
+    if (value === undefined || validateJson(value, request.schema.schema) !== null) return { kind: "malformed", tokens };
+    return { kind: "ok", value, tokens };
+  }
+
+  // ---- pacing, time, small helpers --------------------------------------
+
+  /**
+   * Reserve the next slot for a request to `model`: one per `60000 / rpm` ms
+   * for the model, and one per `60000 / rpmTotal` ms for the base URL when a
+   * cap on the whole key is set. Returns how long to wait, or null when the
+   * wait would outlast `remaining`. A bucket with a burst of one: strictly
+   * within the limit in every window, which a larger burst would not be.
+   */
+  private reserve(model: string, remaining: number): number | null {
+    const now = this.clock.now();
+    const modelKey = this.key(model);
+    const total = this.config.rpmTotal;
+    const slot = Math.max(now, this.nextSlot.get(modelKey) ?? 0, total ? this.nextSlot.get(this.config.baseUrl) ?? 0 : 0);
+    if (slot - now > remaining) return null;
+    this.nextSlot.set(modelKey, slot + 60_000 / this.config.rpm);
+    if (total) this.nextSlot.set(this.config.baseUrl, slot + 60_000 / total);
+    return slot - now;
+  }
+
+  /** Run `fn` against a timeout and a caller's signal. `fn` gets a signal that fires on either. */
+  private race<T>(ms: number, signal: AbortSignal | undefined, fn: (signal: AbortSignal) => Promise<T>): Promise<Raced<T>> {
+    const inner = new AbortController();
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (result: Raced<T>): void => {
+        if (settled) return;
+        settled = true;
+        cancel();
+        signal?.removeEventListener("abort", onAbort);
+        resolve(result);
+      };
+      const cancel = this.clock.setTimer(ms, () => { inner.abort(); finish({ kind: "timeout" }); });
+      const onAbort = (): void => { inner.abort(); finish({ kind: "aborted" }); };
+      if (signal?.aborted) { onAbort(); return; }
+      signal?.addEventListener("abort", onAbort, { once: true });
+      fn(inner.signal).then((value) => finish({ kind: "ok", value }), (error: unknown) => finish({ kind: "error", error }));
+    });
+  }
+
+  private isRedirectError(error: unknown): boolean {
+    const text = (e: unknown): string => (e instanceof Error ? e.message : "");
+    const cause = (error as { cause?: unknown } | null)?.cause;
+    return /redirect/i.test(text(error)) || /redirect/i.test(text(cause));
+  }
+
+  private statusError(status: number): LlmErrorCode {
+    if (status === 401 || status === 403) return "key_rejected";
+    if (status === 429 || status === 503) return "overloaded";
+    return status >= 500 ? "provider_error" : "bad_request";
+  }
+
+  private parseRetryAfter(header: string | null): number | null {
+    if (header === null || header.trim() === "") return null;
+    const seconds = Number(header);
+    if (Number.isFinite(seconds) && seconds >= 0) return Math.min(seconds * 1000, 3_600_000);
+    const date = Date.parse(header);
+    return Number.isNaN(date) ? null : Math.max(0, date - this.clock.now());
+  }
+
+  /** One fixed line per finished model; nothing from the provider. */
+  private note(request: LlmChatRequest, outcome: ModelOutcome): void {
+    const a = outcome.attempt;
+    this.log?.(`llm ${request.role} ${a.model}: ${outcome.ok ? "ok" : outcome.error}${a.status !== undefined ? ` (HTTP ${a.status})` : ""} after ${(a.latencyMs / 1000).toFixed(1)} s, ${a.retries} retries`);
+  }
+}
+
+/** The JSON a model wrote, with reasoning and code fences taken off; undefined when there is none. */
+export function extractJson(content: string): unknown | undefined {
+  let text = content.replace(/<think>[\s\S]*?<\/think>/gi, "");
+  const stray = text.toLowerCase().lastIndexOf("</think>");
+  if (stray >= 0) text = text.slice(stray + "</think>".length);
+  if (/<think>/i.test(text)) return undefined; // reasoning never closed: no answer follows
+  text = text.trim();
+  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(text);
+  if (fenced) text = fenced[1]!.trim();
+  try { return JSON.parse(text); } catch { /* fall through to the outermost braces */ }
+  const open = text.indexOf("{"), close = text.lastIndexOf("}");
+  if (open >= 0 && close > open) {
+    try { return JSON.parse(text.slice(open, close + 1)); } catch { /* no JSON */ }
+  }
+  return undefined;
+}
+
+/** A request that could not even start (no provider configured). */
+export function notConfigured(model = ""): LlmChatResult {
+  return llmFailure("not_configured", model);
+}
