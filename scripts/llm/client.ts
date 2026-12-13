@@ -27,6 +27,7 @@ import {
   type LlmAttempt, type LlmChatRequest, type LlmChatResult, type LlmErrorCode,
 } from "../../src/ai/llm-types.ts";
 import { modelChain, type LlmConfig } from "./env.ts";
+import { nodeFetch } from "./node-fetch.ts";
 
 /** Time, injectable so tests never wait. */
 export interface Clock {
@@ -107,7 +108,8 @@ export class LlmClient {
 
   constructor(options: LlmClientOptions) {
     this.config = options.config;
-    this.doFetch = options.fetch ?? ((input, init) => fetch(input, init));
+    // Not the built-in fetch: it gives up on a slow answer after 300 s (see node-fetch.ts).
+    this.doFetch = options.fetch ?? nodeFetch;
     this.clock = options.clock ?? realClock;
     this.random = options.random ?? Math.random;
     this.log = options.log;

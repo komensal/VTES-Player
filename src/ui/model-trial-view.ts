@@ -35,7 +35,7 @@ export function trialReportHtml(r: TrialReport): string {
     return `<li><b>${esc(m.name)}</b>: ${m.verdict === "eliminated" ? "eliminated" : "kept"}<ul>${why}</ul></li>`;
   }).join("");
   const pairs = r.pairings.map((p) => `<li>${esc(p.a)} against ${esc(p.b)}: ${p.stat.mean >= 0 ? "+" : "-"}${Math.abs(p.stat.mean).toFixed(2)} ±${p.stat.margin.toFixed(2)} VP over ${p.stat.n} deals. ${p.better ? `${esc(p.better)} is better.` : "The margin does not separate them."}</li>`).join("");
-  return `<table class="lbtable trial-report"><thead><tr><th>Model</th><th>Games</th><th>Mean VP</th><th>VP vs Balanced (±95%)</th><th>Wins</th><th>Blunder hits / 100</th><th>Suspicious / 100</th><th>Choices replaced</th><th>Requests</th><th>Failed</th><th>Retries</th><th>Mean answer</th><th>Tokens (prompt + answer)</th><th>Verdict</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table>`
+  return `<table class="lbtable trial-report"><thead><tr><th>Model</th><th>Games</th><th>Mean VP</th><th>VP vs Balanced (±95%)</th><th>Wins</th><th>Blunder hits / 100 seat-games</th><th>Suspicious / 100 seat-games</th><th>Choices replaced</th><th>Requests</th><th>Failed</th><th>Retries</th><th>Mean answer</th><th>Tokens (prompt + answer)</th><th>Verdict</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table>`
     + (reasons ? `<ul class="trial-reasons">${reasons}</ul>` : "")
     + (pairs ? `<div class="sethead">Kept models against one another</div><ul>${pairs}</ul>` : "")
     + (r.usage.length ? `<div class="sethead">Cloud LLM usage</div>${llmUsageTable(r.usage)}` : "")

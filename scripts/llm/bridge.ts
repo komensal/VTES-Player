@@ -20,9 +20,9 @@
  */
 
 import type { Plugin } from "vite";
-import { LLM_MODEL_NAME, LLM_ROLES, LLM_ERROR_TEXT, llmFailure, type LlmChatRequest, type LlmErrorCode, type LlmRole, type LlmRoleTest, type LlmTestResult } from "../../src/ai/llm-types.ts";
+import { LLM_MODEL_NAME, LLM_ROLES, LLM_ERROR_TEXT, llmFailure, type LlmChatRequest, type LlmChatResult, type LlmErrorCode, type LlmRole, type LlmRoleTest, type LlmTestResult } from "../../src/ai/llm-types.ts";
 import { guardedJson, type Reply } from "../local-guard.ts";
-import { LlmClient, type Clock } from "./client.ts";
+import { LlmClient, realClock, type Clock } from "./client.ts";
 import { modelForRole, publicStatus, resolveLlmConfig, scrubSecret } from "./env.ts";
 
 export interface LlmBridgeOptions {
@@ -32,11 +32,16 @@ export interface LlmBridgeOptions {
   fetch?: typeof fetch;
   /** For tests: the clock the client uses. */
   clock?: Clock;
+  /** For tests: the clock the chat route's keep-alive spaces run on (default: `clock`, else real time). */
+  heartbeatClock?: Clock;
   /** Where one safe line per request goes; defaults to the dev server's log. */
   log?: (line: string) => void;
 }
 
 const NAME = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** A request that has run this long starts sending a space this often. */
+export const HEARTBEAT_MS = 20_000;
 
 /** Read an optional per-role model override out of a request body. */
 function overridesOf(body: unknown): Partial<Record<LlmRole, string | null>> {
@@ -84,6 +89,7 @@ export function llmBridge(options: LlmBridgeOptions): Plugin {
   const resolved = resolveLlmConfig(options.env);
   const config = resolved.config;
   const secret = config?.apiKey ?? null;
+  const heartbeatClock = options.heartbeatClock ?? options.clock ?? realClock;
   return {
     name: "vtes-llm-bridge",
     apply: "serve",
@@ -124,8 +130,29 @@ export function llmBridge(options: LlmBridgeOptions): Plugin {
           const parsed = parseChat(body);
           if (!parsed.ok) { reply(400, { error: parsed.error }); return; }
           // No provider configured: answer from here, so nothing leaves the machine.
-          const result = client ? await client.chat(parsed.request, controller.signal) : llmFailure("not_configured", "");
-          send(reply, 200, result);
+          // A slow model can think for minutes, and a browser may drop a response that sends no
+          // byte for that long. After HEARTBEAT_MS the headers go out (200, JSON: this path's
+          // status is always 200) and a space follows every HEARTBEAT_MS until the answer; JSON
+          // parsers ignore leading whitespace. The guard's refusals came before this point.
+          let started = false;
+          let stop: () => void = () => undefined;
+          const beat = (): void => {
+            if (res.writableEnded || res.destroyed) return;
+            if (!started) {
+              started = true;
+              res.statusCode = 200;
+              res.setHeader("Content-Type", "application/json; charset=utf-8");
+              res.setHeader("Cache-Control", "no-store");
+              res.flushHeaders?.();
+            }
+            res.write(" ");
+            stop = heartbeatClock.setTimer(HEARTBEAT_MS, beat);
+          };
+          stop = heartbeatClock.setTimer(HEARTBEAT_MS, beat);
+          let result: LlmChatResult;
+          try { result = client ? await client.chat(parsed.request, controller.signal) : llmFailure("not_configured", ""); } catch { result = llmFailure("network", ""); } finally { stop(); }
+          if (!started) { send(reply, 200, result); return; }
+          if (!res.writableEnded && !res.destroyed) res.end(scrubSecret(JSON.stringify(result), secret));
         });
       });
     },

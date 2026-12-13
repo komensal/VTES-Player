@@ -58,7 +58,7 @@ Open a terminal in the project folder. In File Explorer, click the address bar, 
 npm run bots:trial -- --models nvidia/nemotron-3-ultra-550b-a55b,nvidia/nemotron-3.5-super-vl-120b-a12b,moonshotai/kimi-k3.1-pro,z-ai/glm-5.3-flash,thinkingmachines/inkling-2-small --pilot
 ```
 
-This plays one game per model and prints only an estimate: the number of requests, the mean answer time, and how long 100 deals would take at least. Expect it to take from minutes to an hour, because each answer can take a while. You should end with lines like "Estimate for 100 deals: ...". Nothing else is changed.
+This plays one game per model and prints only an estimate: the number of requests, the mean answer time, and how long 100 deals would take at least. The models play one after another, and one game needs dozens of answers of about half a minute to several minutes each, so one game can take an hour or more per model: the pilot can run for several hours with five models. You can also run the models one at a time, each in its own terminal with its own results folder, so that two terminals never write the same results file, for example `--models moonshotai/kimi-k3.1-pro --pilot --dir trials-kimi` in one and `--models z-ai/glm-5.3-flash --pilot --dir trials-glm` in another (give the same `--dir` again to resume that one). You should end with lines like "Estimate for 100 deals: ...". Nothing else is changed.
 
 ## 5. The real trial
 
@@ -85,7 +85,7 @@ If the provider is overloaded, a request waits and retries by itself (up to the 
 For every model there is a row, under a row for Balanced (the reference):
 
 - **VP difference** against Balanced on the same tables, with a 95% margin. If the whole margin is above zero the model scored better; below zero, worse; if the margin includes zero the result is too close to call.
-- **Wins**, and **blunder** and **suspicious** hits (per 100 decisions) from the game checks.
+- **Wins**, and **blunder** and **suspicious** hits from the game checks, counted per 100 seat-games (per 100 games the model played in its seat).
 - **Replaced choices**: how often the safety layer had to replace the model's choice.
 - **Failed requests**, **retries** and **mean answer time**: how reliable and how fast the provider is.
 - **Tokens**: prompt and answer, when the provider reports them.

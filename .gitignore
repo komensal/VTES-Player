@@ -13,7 +13,7 @@ logs/
 saves/
 
 # Model-trial results (scripts/trial-cli.ts): hours of provider answers, local to this machine.
-trials/
+trials*/
 
 # LLM provider key and settings for this machine. Never commit it.
 .env.local
