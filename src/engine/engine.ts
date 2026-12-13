@@ -15,6 +15,7 @@
  */
 
 import {
+  contestName,
   maneuverBarredByStatics,
   auraBonus,
   mayAttemptBlock,
@@ -270,13 +271,6 @@ const CONTEST = "contest";
  *  which follow-up combat resolves [PIB 20120225]. Engine-owned: the
  *  question arises at strike resolution, from neither card. */
 const BLISSFUL_ORDER = "blissfulOrder";
-
-/** Catalog group and ADV suffixes distinguish printings, not vampire names. */
-function contestName(m: MinionState): string {
-  return m.kind === "vampire"
-    ? m.name.replace(/\s*\((?:g\s*\d+(?:\s+adv)?|adv)\)\s*$/i, "").trim()
-    : m.name;
-}
 
 function isAdvancedVampire(m: MinionState): boolean {
   return m.kind === "vampire" && /\((?:g\s*\d+\s+adv|adv)\)\s*$/i.test(m.name);

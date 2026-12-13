@@ -224,6 +224,34 @@ describe("local Ollama agent", () => {
     expect(alice.minions.some((m) => m.id === "near")).toBe(true);
   });
 
+  it("says when a copy of the vampire is already in play, and only then", () => {
+    const state = threeSeatGame();
+    const [alice, bob] = [state.seats[0]!, state.seats[1]!];
+    alice.minions.push(makeMinion("in-play", "Alice", { name: "Kassandra Tassaki (G6)", capacity: 6 }));
+    bob.minions.push(makeMinion("bobs", "Bob", { name: "Warmaksan (G6)", capacity: 5 }));
+    alice.minions.push(makeMinion("plural", "Alice", { name: "Many (G6)", capacity: 3, nonUnique: true }));
+    const waiting = (id: string, name: string, extra = {}) => ({ card: makeMinion(id, "Alice", { name, capacity: 6, ...extra }), counters: 1 });
+    alice.uncontrolled = [waiting("second", "Kassandra Tassaki (G6 ADV)"), waiting("shared", "Warmaksan (G6)"), waiting("fresh", "Farah Sarroub (G6)"), waiting("copy", "Many (G6)", { nonUnique: true })];
+    const turn = state.frames[0]!;
+    if (turn.kind !== "turn") throw new Error("fixture");
+    turn.phase = "influence"; turn.transfersLeft = 4;
+    const dp = new VtesEngine(state, testRegistry).decision()!;
+    const prompt = JSON.parse(ollamaPrompt(dp, dp.options, viewFor(state, "Alice")));
+    const note = (id: string) => {
+      const o = prompt.options.find((x: { id: string }) => x.id === `inf:add:${id}`);
+      expect(o).toBeDefined();
+      return o.uniqueNote;
+    };
+    expect(note("second")).toMatch(/You already have this vampire in play/);
+    expect(note("shared")).toMatch(/^Bob already has this vampire/);
+    expect(note("fresh")).toBeUndefined();
+    expect(note("copy")).toBeUndefined();
+    expect(prompt.influenceContext.uniqueVampires).toMatch(/only one copy/);
+    // The note is for the model: the options themselves, and their number, are the engine's.
+    expect(prompt.options.map((o: { id: string }) => o.id)).toEqual(dp.options.map((o) => o.id));
+    expect(dp.options.some((o) => "uniqueNote" in o)).toBe(false);
+  });
+
   it("uses effective capacity and leaves contested entries to the model", async () => {
     const state = threeSeatGame();
     const alice = state.seats[0]!;

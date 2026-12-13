@@ -6,7 +6,7 @@ import { HeuristicAgent } from "./heuristic.ts";
 import { loadCatalog } from "../cards/catalog.ts";
 import { RULE_SECTIONS, ruleText } from "../ui/rules.ts";
 import { preyOf, predatorOf } from "./seats.ts";
-import { capacityOf } from "../engine/derived.ts";
+import { capacityOf, contestName } from "../engine/derived.ts";
 
 const RULES: Record<string, string[]> = {
   combat: ["combat", "damage"], referendum: ["titles", "terms", "actions"], action: ["actions", "blocking"],
@@ -97,6 +97,23 @@ export function visibleCardNames(options: LegalOption[], view: PlayerView): stri
   return [...names];
 }
 
+/** What the model is told about uniqueness when it spends pool on vampires (p. 17). */
+export const UNIQUE_VAMPIRES = "Every vampire is unique: only one copy of the same vampire may be in play. While you have a vampire in play, a second copy of it cannot enter play for you, so pool moved onto that copy does nothing unless the first one leaves play. If another Methuselah has the same vampire in play, bringing yours in contests it: both copies go out of play and each of you pays 1 pool in every unlock phase or yields, which burns the copy. An option with a uniqueNote is such a case.";
+
+/**
+ * The same vampire already face up on the table, said on the option that pays
+ * for a further copy: two of the first models put 6 pool each into a second
+ * copy of a vampire they already had (trial of 2026-12-13). Public facts only.
+ */
+function uniqueNote(o: LegalOption, view: PlayerView): string | null {
+  if (o.kind !== "transferToVampire" && o.kind !== "influenceOut") return null;
+  const card = view.seats.find((s) => s.id === view.you)?.uncontrolled.find((u) => u.card?.id === o.minion)?.card;
+  if (!card || card.kind !== "vampire" || card.nonUnique) return null;
+  const holders = view.seats.filter((s) => s.minions.some((m) => m.kind === "vampire" && !m.nonUnique && contestName(m) === contestName(card))).map((s) => s.id);
+  if (holders.includes(view.you)) return "You already have this vampire in play. This second copy cannot enter play while the first is there.";
+  return holders.length ? `${holders.join(" and ")} already has this vampire in play. Bringing yours in contests it.` : null;
+}
+
 /**
  * Compile a compact, masked decision. All supplied options and essential
  * state are retained; if those alone exceed the byte budget, fail rather
@@ -131,6 +148,7 @@ export function ollamaPrompt(dp: DecisionPoint, options: LegalOption[], view: Pl
   const own = view.seats.find((seat) => seat.id === view.you);
   const influenceContext = dp.window === "turn.influence" && own ? {
     guidance: "A transfer moves pool to one uncontrolled vampire, not to the blood bank. Concentrate on finishing a vampire; counters there do nothing until it enters play. Moving a fully funded vampire to ready is a separate option and normally costs no transfer. Preserve pool: reaching zero ousts you. Consider card effects, entry costs and contests; do not undo progress without a good reason.",
+    uniqueVampires: UNIQUE_VAMPIRES,
     candidates: own.uncontrolled.filter((u) => u.card).map((u) => ({
       id: u.card!.id, capacity: capacityOf(u.card!), counters: u.counters,
       remaining: Math.max(0, capacityOf(u.card!) - u.counters),
@@ -151,7 +169,7 @@ export function ollamaPrompt(dp: DecisionPoint, options: LegalOption[], view: Pl
     relationships: { prey: preyOf(view, view.you), predator: predatorOf(view, view.you) },
     contextNote: "Some card texts, rules and ash heaps may be omitted for space. A null ashHeap is unknown here, not empty. Effects not shown are unknown. Options are the supplied choices, not predictions of outcomes.",
     memory: memory.length ? { recent: memory.map(m => ({ seq: m.seq, window: m.window, chosenId: m.chosenId, chosenName: m.chosenName, optionCount: m.optionCount })) } : undefined,
-    pendingCard: view.pendingCard, window: dp.window, options, relevantCardTexts: {} as Record<string, string>,
+    pendingCard: view.pendingCard, window: dp.window, options: options.map((o) => { const note = uniqueNote(o, view); return note ? { ...o, uniqueNote: note } : o; }), relevantCardTexts: {} as Record<string, string>,
   };
   const fits = () => bytes(JSON.stringify(prompt)) <= budget;
   if (!fits()) throw new OllamaContextTooLargeError();
