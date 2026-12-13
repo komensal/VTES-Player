@@ -28499,13 +28499,22 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
         !cf.usedThisCombat.includes(entry.card.id) &&
         !(cf.grantedStrikes?.[side] ?? []).some((g) => g.kind === strikeGrant.kind)
       ) {
-        out.push({
-          id: `ability:${spec.name}:${entry.card.id}:grantstrike`,
-          kind: "useAbility",
-          label: `${spec.name}: strike ${strikeGrant.kind}`,
-          source: entry.card.id,
-          params: { act: "grantStrike" },
-        });
+        // A strike that is barred right now would spend the use (and the
+        // blood) for no option at all — the equipment grant's own guards.
+        const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
+        const barred =
+          (strikeGrant.kind === "combatEnds" && !(foe && !combatEndsBarred(bearer, foe))) ||
+          ((strikeGrant.kind === "dodge" || strikeGrant.kind === "combatEnds") &&
+            strikeBarredThisRound(cf, side, strikeGrant.kind, foe));
+        if (!barred) {
+          out.push({
+            id: `ability:${spec.name}:${entry.card.id}:grantstrike`,
+            kind: "useAbility",
+            label: `${spec.name}: strike ${strikeGrant.kind}`,
+            source: entry.card.id,
+            params: { act: "grantStrike" },
+          });
+        }
       }
     }
     // "Lock this card and burn 1 pool OR 1 blood from a ready <clan> you
