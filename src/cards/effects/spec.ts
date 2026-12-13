@@ -3648,8 +3648,8 @@ export type EffectPrimitive =
       /** Include torpid vampires when the card does not say "ready". */
       includeTorpor?: boolean;
       youngerThanActor?: boolean;
-      /** Capacity no greater than this play's `variableBloodX`. */
-      maxCapacityFromX?: boolean;
+      /** "With capacity OF X": exactly this play's `variableBloodX`. */
+      capacityIsX?: boolean;
       /** Actual entry since the actor's previous minion phase; merging is not
        *  entering play [PIB 20150728]. */
       enteredSinceLastMinionPhase?: boolean;
@@ -5561,7 +5561,9 @@ export interface CardSpec {
       handStrikeBurn?: { maxCapacity: number; blood: number };
       amount: number; nonAggravatedOnly?: boolean; opposingStrikeOnly?: boolean };
     /** Burn blood for bleed during an action; recipients and limits are
-     * explicitly described because several vampires can assist others. */
+     * explicitly described because several vampires can assist others.
+     * Usable while locked or in torpor: none of these texts says "ready"
+     * [LSJ 20100705; ANK 20220705]. */
     bleedForBlood?: {
       blood: number;
       amount: number;

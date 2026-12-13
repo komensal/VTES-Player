@@ -511,7 +511,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.473 100473 Crusade: Washington, D.C. (Political Action)
 - [x] 3.474 100474 The Crusader Sword (Equipment)
 - [ ] 3.475 100475 Cry Wolf (Ally)
-- [x] 3.476 100476 Crypt's Sons (Retainer)
+- [ ] 3.476 100476 Crypt's Sons (Retainer)
 - [x] 3.477 100477 Cryptic Mission (Action)
 - [ ] 3.478 100478 Cryptic Rider (Action Modifier)
 - [ ] 3.479 100479 Cull the Herd (Action)

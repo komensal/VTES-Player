@@ -45,9 +45,10 @@ describe("Alvusia (100041)", () => {
 
   it("burns a counter for +1 bleed only before resolution and burns when empty", () => {
     const { state, engine } = setup();
-    state.seats[0]!.minions.push(makeAlly("Gargoyle Slave", "Alice", 3));
+    const slave = makeAlly("Gargoyle Slave", "Alice", 3);
+    state.seats[0]!.minions.push(slave);
     runTrace(engine, [
-      ["Alice", "bleed:V1"],
+      ["Alice", "bleed:Gargoyle Slave"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
     ]);
     engine.choose("ability:Alvusia:alv:bleed:Gargoyle Slave");

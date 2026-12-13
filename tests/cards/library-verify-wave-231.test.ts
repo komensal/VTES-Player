@@ -64,6 +64,11 @@ describe("Chameleon (100320)", () => {
     expect(find(state, "V1").blood).toBe(0);
   });
 
+  it("printed \"with capacity of X\": X is exactly the capacity, never more", () => {
+    const { engine } = chameleonGame(); // V1 has 4 blood, W capacity 2
+    expect(chameleonIds(engine).filter((id) => id.includes(":W:"))).toEqual(["play:Chameleon:basic:V1:W:2:ch"]);
+  });
+
   it("is +1 stealth, takes control without combat, and makes the target Anarch", () => {
     const { state, engine } = chameleonGame();
     resolveUnblocked(engine, "play:Chameleon:basic:V1:W:2:ch");

@@ -24,7 +24,20 @@ Decision: — | build | do it — no owner decision needed (<why>) | <owner's wo
 ### 3.2271 102274 | Amici Noctis
 Question: Printed: "For each vote by which the referendum passed, distribute 1 blood from the blood bank among the ready Lasombra you control and your pool. A vampire cannot gain more than 1 blood this way. You cannot gain more than 1 pool this way or more than 2 pool this way if this acting Lasombra is titled." When enough capped recipients exist, must the player distribute the full margin rather than an arbitrary smaller amount? If the margin exceeds the combined caps, is the card unusable or does the player distribute the capped maximum?
 Checked: Official raw card text; `npm run rules:lookup -- "Amici Noctis"` (no direct ruling; G00006 covers ordering and G00087 covers post-effect timing/automatic passes only); rulebook pp. 28 and 35; handler `distributePerVoteMargin` currently offers every subset/pool split up to the margin. `docs/referendum-margin-design.md` §4 calls partial distribution a reading, not an official ruling. Wave 239 tests automatic-pass zero, post-oust timing and a full two-point distribution, but deliberately does not assert that a partial positive-margin distribution is legal.
-Suggested answer (rules-judge kimi, Confidence: UNSURE): the printed "for each vote" suggests distributing as close to the full margin as the caps permit, not freely choosing less; the excess-cap case is not settled by the checked sources. Citations: Amici Noctis printed text; G00087 RTR 19951110, LSJ 19980107 and PIB 20150105 address different questions.
+Suggested answer (rules-judge Opus 2026-12-13, Confidence: UNSURE): yes — hand out min(margin, ready Lasombra + pool cap), the player choosing only WHO receives; the excess is lost and the card stays playable. "Distribute" has no "up to"/"can", unlike Erlik (200434) "can distribute up to 5 blood" and Voter Captivation (102131) "move up to 2"; the caps limit the gain, not the play. No direct ruling exists.
+Earlier suggestion (kimi, UNSURE): the printed "for each vote" suggests distributing as close to the full margin as the caps permit, not freely choosing less; the excess-cap case is not settled by the checked sources. Citations: Amici Noctis printed text; G00087 RTR 19951110, LSJ 19980107 and PIB 20150105 address different questions.
+Decision: —
+
+### 3.1240 101240 | Monocle of Clarity — is a menu of questions enough?
+Question: Printed: "you can ask any Methuselah a yes-or-no question pertaining to the game." The engine offers a fixed menu of 6 questions (docs/monocle-question-design.md), not any question. Keep the menu, or let a human type a question to a human (an AI answering only the menu)?
+Checked: review of the kimi commits 2026-12-13; LSJ 20021122-4, LSJ 20030908, LSJ 20021212. The menu is correct for what it offers, but it is a subset of the card (no-partial-cards rule).
+Suggested answer: free text between human seats, menu when an AI asks or answers.
+Decision: —
+
+### 3.678 100678 | Eye of Hazimel — the recorded decision contradicts rulings
+Question: Printed: "it inflicts 5 unpreventable environmental damage on the bearer." The owner decided on 2026-12-07 that this bypasses immunity and reduction, on a question that said "no ruling on record". There are rulings, and they say the opposite. Keep the decision, or follow the rulings?
+Checked: G00026 "Immune means damage is not inflicted, even if non-preventable or outside combat" [LSJ 20010627, LSJ 20010629, LSJ 20090304-1]; LSJ 20100514 (reducing or being immune works on unpreventable damage, said of Talbot's Chainsaw). Talbot's Chainsaw and Gnaeus Aemilius Augustinus follow the rulings since v0.14.64; only Eye of Hazimel still bypasses them.
+Suggested answer (rules-judge Opus, SURE on the rulings): follow the rulings.
 Decision: —
 
 ## Imbued expansion — parked for its own change
@@ -61,6 +74,11 @@ Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, grou
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully playable — built under its own change, not by verify batches.
 
 ## Decided — do next
+
+### 3.476 100476 + 100476 siblings | Crypt's Sons — "continue as if unblocked" needs the action card in the ash heap
+Question: LSJ 20070808-1 (G00099): the continuation moves the action card from the ash heap back to limbo; "if the action card is not in the ash heap, then the action cannot be continued". Crypt's Sons never checks this. It can only be seen with Reinforcements (101590, removed from the game even if blocked) and Massassi's Honor (101186, takes the cards out of the ash heap); Wamukota (201463) prints the same clause and also meets Swarm (101914, goes onto the acting minion when blocked).
+Checked: rules-judge Opus 2026-12-13, SURE (rulebook p. 27: the card is burned AND THEN the block is resolved); it overrules kimi's v0.14.44 verdict. Reinforcements, Massassi's Honor and Wamukota are stubs today, so the condition cannot be tested before they are built.
+Decision: do it — no owner decision needed (big: build Reinforcements, Massassi's Honor and Wamukota's ability, then refuse breakBlock when the action card would not be in the ash heap; 3.476 was un-ticked for this)
 
 ## Resolved
 

@@ -92,11 +92,29 @@ describe("paid bleed crypt abilities", () => {
     }
   });
 
-  it("a vampire in torpor cannot use an in-play ability", () => {
-    const { engine, bearer, actor } = table(200119, 200734);
-    bearer.inTorpor = true;
+  it.each([
+    [201102, "Paul Forrest, False Prophet (G4)", { clan: "Ravnos" }],
+    [201376, "Toby (G4)", { sect: "anarch" }],
+    // No ruling of their own; the rule is general: "if it doesn't require
+    // it to be ready, then it can use it when in torpor" [LSJ 20100705].
+    [200119, "Anu Diptinatpa (G6)", {}],
+    [200987, "Miguel Santo Domingo (G3)", { sect: "sabbat" }],
+  ] as const)("ANK 20220705 / LSJ 20100705: %s %s can be used while locked or in torpor", (id, name, properties) => {
+    for (const condition of [{ locked: true }, { inTorpor: true }]) {
+      const { state, engine, bearer, actor } = table(id, 200734);
+      Object.assign(actor, properties);
+      Object.assign(bearer, condition);
+      engine.choose(`bleed:${actor.id}`);
+      engine.choose(`ability:${name}:${bearer.id}:bleedForBlood`);
+      expect(bearer.blood).toBe(4);
+      expect(currentBleed(state, action(state))).toBe(2);
+    }
+    // Still a cost: an empty vampire in torpor has nothing to burn.
+    const { engine, bearer, actor } = table(id, 200734);
+    Object.assign(actor, properties);
+    Object.assign(bearer, { inTorpor: true, blood: 0 });
     engine.choose(`bleed:${actor.id}`);
-    expect(engine.decision()!.options.some(o => o.id === `ability:Anu Diptinatpa (G6):${bearer.id}:bleedForBlood`)).toBe(false);
+    expect(engine.decision()!.options.some(o => o.id === `ability:${name}:${bearer.id}:bleedForBlood`)).toBe(false);
   });
 
   it("Anu can assist another Methuselah’s bleed during their priority", () => {

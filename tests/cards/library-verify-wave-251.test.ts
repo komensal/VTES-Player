@@ -236,20 +236,34 @@ describe("Cats' Guidance — printed modes and rulings", () => {
   });
 
   it("RBK reaction-cards (7257.100308): a blocker in torpor cannot play the basic unlock", () => {
-    const t = reactingBlock("Cats' Guidance", "superior");
-    intoCombat(t);
-    find(t.state, "M").inTorpor = true;
-    while (t.state.frames.some((frame) => frame.kind === "action")) {
-      const dp = t.engine.decision();
-      if (!dp) break;
-      expect(dp.options.some((option) => option.id.startsWith("play:Cats' Guidance:basic"))).toBe(false);
-      const choice = dp.options.find((option) => option.id === "pass") ??
-        dp.options.find((option) => option.id === "strike:hand") ??
-        dp.options.find((option) => option.id === "press:end") ?? dp.options[0];
-      if (!choice) break;
-      t.engine.choose(choice.id);
-    }
-    expect(t.state.frames.some((frame) => frame.kind === "action")).toBe(false);
+    // Same game twice, walked to Bob's after-resolution window. Freak Drive
+    // keeps that window open for the table whether or not Cats is playable.
+    const offeredAfterBlock = (inTorpor: boolean): boolean => {
+      const state = threeSeatGame();
+      Object.assign(find(state, "V1"), { blood: 5, strength: 0, disciplines: { for: "superior" } });
+      Object.assign(find(state, "M"), { blood: 5, strength: 0, disciplines: { ani: "basic" } });
+      state.seats[0]!.hand.push({ id: "fd", name: "Freak Drive" });
+      state.seats[1]!.hand.push({ id: "cats", name: "Cats' Guidance" });
+      const engine = new VtesEngine(state, testRegistry);
+      engine.choose("bleed:V1");
+      engine.choose(reach(engine, prefix("block:M")).id);
+      intoCombat({ state, engine });
+      find(state, "M").inTorpor = inTorpor;
+      let reached = false;
+      let offered = false;
+      for (let i = 0; i < 60 && state.frames.some((frame) => frame.kind === "action"); i++) {
+        const dp = engine.decision()!;
+        reached ||= dp.window === "action.afterResolution";
+        offered ||= dp.options.some((o) => o.id.startsWith("play:Cats' Guidance:basic:M"));
+        engine.choose((dp.options.find((o) => o.id === "pass") ??
+          dp.options.find((o) => o.id === "strike:hand") ??
+          dp.options.find((o) => o.id === "press:end") ?? dp.options[0]!).id);
+      }
+      expect(reached).toBe(true);
+      return offered;
+    };
+    expect(offeredAfterBlock(false)).toBe(true);
+    expect(offeredAfterBlock(true)).toBe(false);
   });
 });
 
@@ -341,21 +355,24 @@ describe("Instinctive Reaction — printed modes and rulings", () => {
   });
 
   it("printed (negative): a minion controlled by your predator must be acting", () => {
-    const state = threeSeatGame();
-    Object.assign(find(state, "M"), { disciplines: { ani: "basic" } });
-    Object.assign(find(state, "N"), { disciplines: { ani: "basic" } });
-    state.seats[1]!.hand.push({ id: "ir-m", name: "Instinctive Reaction" });
-    state.seats[2]!.hand.push({ id: "ir-n", name: "Instinctive Reaction" });
-    const engine = new VtesEngine(state, testRegistry);
-    runTrace(engine, [
-      ["Alice", "hunt:V1"],
-      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
-      ["Alice", "pass"], ["Bob", "block:M"], ["Alice", "pass"],
-    ]);
-    expect(ids(engine).some((id) => id.startsWith("play:Instinctive Reaction:basic:M"))).toBe(true);
-    runTrace(engine, [["Bob", "pass"]]);
-    expect(engine.decision()!.seat).toBe("Carol");
-    expect(ids(engine).some((id) => id.startsWith("play:Instinctive Reaction:basic:N"))).toBe(false);
+    // Carol's predator is Bob. In both games CAROL is the one blocking, at
+    // 0 intercept against 1 stealth: the only difference is who acts. (With a
+    // non-blocking Carol the card is absent whatever its condition says.)
+    const offeredToBlockingCarol = (actingSeat: "Alice" | "Bob"): boolean => {
+      const state = threeSeatGame();
+      Object.assign(state.frames[0]!, { seat: actingSeat });
+      Object.assign(find(state, "N"), { disciplines: { ani: "basic" } });
+      state.seats[2]!.hand.push({ id: "ir-n", name: "Instinctive Reaction" });
+      const engine = new VtesEngine(state, testRegistry);
+      engine.choose(reach(engine, prefix(actingSeat === "Alice" ? "hunt:V1" : "hunt:M")).id);
+      engine.choose(reach(engine, prefix("block:N")).id);
+      const dp = until(engine, (d) => d.seat === "Carol" && d.window !== "card.asPlayed");
+      expect(action(state).actingSeat).toBe(actingSeat);
+      expect(state.frames.find((f) => f.kind === "blockAttempt")).toMatchObject({ blocker: "N" });
+      return dp.options.some((o) => o.id.startsWith("play:Instinctive Reaction:basic:N"));
+    };
+    expect(offeredToBlockingCarol("Bob")).toBe(true);
+    expect(offeredToBlockingCarol("Alice")).toBe(false);
   });
 
   it("LSJ 20010813 (7778.100995): no successful block means no maneuver", () => {

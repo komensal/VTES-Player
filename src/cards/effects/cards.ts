@@ -5604,6 +5604,8 @@ export const cardSpecs: CardSpec[] = [
     cardType: "action",
     bloodCost: 0,
     requiresTitle: ["baron"],
+    // A Baron requirement counts as requiring an Anarch [LSJ 20080603; LSJ 20050128].
+    requiresSect: ["anarch"],
     permanent: {
       where: "seat",
       statics: {},
@@ -20801,7 +20803,7 @@ export const cardSpecs: CardSpec[] = [
             ownAllowed: true,
             includeTorpor: true,
             youngerThanActor: true,
-            maxCapacityFromX: true,
+            capacityIsX: true,
             enteredSinceLastMinionPhase: true,
             becomesAnarch: true,
           },
@@ -26422,7 +26424,9 @@ export const cardSpecs: CardSpec[] = [
       // 3 unpreventable damage on a ready minion you control." The controller
       // picks, not the prey.
       unlockPhaseDamage: { amount: 3, chooser: "controller", weapon: true },
-      tags: ["weapon", "melee"],
+      // "Unique weapon", never "melee weapon": not one for Werewolf Pack,
+      // Martinelli's Ring and the like.
+      tags: ["weapon"],
     },
     usable: [],
     modes: [
@@ -42733,7 +42737,11 @@ const alvusia: CardHandler = {
     const options: LegalOption[] = [];
     for (const minion of getSeat(ctx.state, owner.seat).minions) {
       if (!isSlaveGargoyle(minion)) continue;
-      if (ctx.action.actionKind === "bleed" && ctx.action.step !== "blocked") {
+      // "Give a SLAVE GARGOYLE you control +1 bleed": the bonus is that
+      // Gargoyle's own, and `BleedAmountModified` is action-scoped, so it
+      // has to be the one bleeding (the Larissa reading in `discardFor`).
+      if (ctx.action.actionKind === "bleed" && ctx.action.step !== "blocked" &&
+          ctx.action.acting === minion.id) {
         options.push({
           id: `ability:Alvusia:${entry.card.id}:bleed:${minion.id}`,
           kind: "useAbility",
@@ -48331,7 +48339,7 @@ const doggedPursuit: CardHandler = {
 };
 
 /**
- * Organized Resistance (102230) — bespoke: a locked baron's reaction whose
+ * Organized Resistance (102230) — bespoke: a baron's reaction (locked or not) whose
  * effect targets a *different* Anarch you control. Two uses: give the
  * currently-blocking Anarch +1 intercept (when needed), or unlock a locked
  * Anarch you control so it force-blocks with +1 intercept.
@@ -48346,14 +48354,14 @@ const organizedResistance: CardHandler = {
     const af = ctx.action;
     if (ctx.window !== "action.effects" || !af || ctx.seat === af.actingSeat) return [];
     const seat = getSeat(ctx.state, ctx.seat);
-    // "Usable by a locked baron" — the baron reacts while locked.
+    // "Usable by a locked baron" PERMITS a locked one; the restrictive
+    // phrase is "ONLY usable by a locked …". An unlocked ready minion may
+    // always play a reaction, so either will do.
     const baron = seat.minions.find(
-      (m) => m.kind === "vampire" && m.title === "baron" && m.sect === "anarch" && isReady(m) && m.locked,
+      (m) => m.kind === "vampire" && m.title === "baron" && m.sect === "anarch" && isReady(m) &&
+        !af.played.some((p) => p.minion === m.id && p.card === "Organized Resistance"),
     );
     if (!baron) return [];
-    if (af.played.some((p) => p.minion === baron.id && p.card === "Organized Resistance")) {
-      return [];
-    }
     const mk = (params: Record<string, string>, label: string): LegalOption => ({
       id: playOptionId("Organized Resistance", "basic", baron.id, ...Object.values(params), card.id),
       kind: "playCard",

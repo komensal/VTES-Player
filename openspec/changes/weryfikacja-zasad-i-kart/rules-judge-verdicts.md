@@ -29,6 +29,7 @@ Question: The card says "If this Anarch is blocked, they can burn 1 life from th
 Verdict: No — Confidence: SURE. Crypt's Sons acts before block resolution. Rulebook p. 27 burns the action card only when the blocked action reaches block resolution, so this trigger leaves it in limbo; the ash-heap requirement governs later continuations of an already-blocked action.
 Citations: Crypt's Sons printed text; LSJ 20070808-1; rulebook fifth edition p. 27, "Resolve the Action" (docs/rules-reference/rulebook-fifth-edition.md lines 1452-1462).
 Test: tests/cards/library-verify-wave-232.test.ts — "LSJ 20070808-1: the ash-heap continuation rule does not apply before block resolution".
+Overruled: rules-judge Opus 2026-12-13 (see v0.14.64 below) — the card IS already in the ash heap. Queued in hard-cases.md.
 
 ### v0.14.47 | 3.1056 Kine Resources Contested
 judge: kimi
@@ -114,3 +115,23 @@ Verdict: Confidence: SURE — no. The ability may be used during her bleed actio
 Citations: G00117, ANK 20231124 and LSJ 19970718; Larissa Moreira's printed text, card 201553.
 Test: tests/cards/library-verify-wave-250.test.ts — "ANK 20231124: the bleed increase is usable only during a bleed and before action resolution" and the corresponding "LSJ 19970718" test.
 
+### v0.14.64 | 3.476 Crypt's Sons
+judge: Opus
+Question: Is the action card already in the ash heap when Crypt's Sons is used "before block resolution", so that LSJ 20070808-1 applies?
+Verdict: Confidence: SURE — yes. The card is burned first, then the block is resolved; if it is not in the ash heap the action cannot be continued.
+Citations: rulebook p. 27; G00099 LSJ 20070808-1; Wamukota (201463), same wording with the same ruling.
+Test: none yet — queued in hard-cases.md (the cards that show it are stubs).
+
+### v0.14.64 | Talbot's Chainsaw (101931), Gnaeus Aemilius Augustinus (201712)
+judge: Opus
+Question: Does "3 unpreventable damage" in the unlock phase ignore printed immunity and damage reduction? Is the Chainsaw a melee weapon?
+Verdict: Confidence: SURE — no to both. Immunity, reduction and per-effect caps are not prevention and still apply. The card prints "Unique weapon", not "melee weapon".
+Citations: G00026 LSJ 20010627, LSJ 20010629, LSJ 20090304-1; LSJ 20100514; printed text.
+Test: tests/cards/talbot-chainsaw-unlock.test.ts — "... still applies to unpreventable damage" (4 cases) and "101931 prints \"Unique weapon\", not a melee weapon".
+
+### v0.14.64 | Anu Diptinatpa (200119), Miguel Santo Domingo (200987), Paul Forrest (201102), Toby (201376)
+judge: Opus
+Question: May "can burn 1 blood to give the acting … +1 bleed" be used from torpor when the card does not say "ready"?
+Verdict: Confidence: SURE — yes, a general rule and not one for the named cards only.
+Citations: LSJ 20100705 ("If it doesn't require it to be ready, then it can use it when in torpor" — "Correct"); ANK 20220705; rulebook p. 35.
+Test: tests/cards/paid-bleed-batch-audit.test.ts — "ANK 20220705 / LSJ 20100705: ... can be used while locked or in torpor".

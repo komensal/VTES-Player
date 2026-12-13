@@ -199,13 +199,22 @@ describe("Organized Resistance (102230)", () => {
   });
   // LSJ 20050128: same Require a Baron group rule asserted by LSJ 20080603 above.
 
-  it("printed (negative): requires a LOCKED baron, and its intercept mode requires a live need", () => {
-    const unlocked = organizedGame((s) => { find(s, "M").locked = true; });
-    find(unlocked.state, "W").locked = false;
-    unlocked.engine.choose("bleed:V1");
-    stateA(unlocked.engine, unlocked.state, "Bob");
-    expect(ids(unlocked.engine).some((id) => id.startsWith("play:Organized Resistance"))).toBe(false);
+  it("printed: \"usable by a locked baron\" permits a locked one and does not bar an unlocked one; a non-baron never may", () => {
+    const offered = (locked: boolean, title: "baron" | null): boolean => {
+      const t = organizedGame((s) => {
+        find(s, "M").locked = true;
+        Object.assign(find(s, "W"), { locked, title });
+      });
+      t.engine.choose("bleed:V1");
+      stateA(t.engine, t.state, "Bob");
+      return ids(t.engine).includes("play:Organized Resistance:basic:W:unlock:M:or");
+    };
+    expect(offered(true, "baron")).toBe(true);
+    expect(offered(false, "baron")).toBe(true);
+    expect(offered(true, null)).toBe(false);
+  });
 
+  it("printed (negative): its intercept mode requires a live need", () => {
     const noNeed = organizedGame();
     noNeed.engine.choose("bleed:V1");
     noNeed.engine.choose(reach(noNeed.engine, prefix("block:M")).id);
