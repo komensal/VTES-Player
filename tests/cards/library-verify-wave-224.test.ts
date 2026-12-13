@@ -110,6 +110,21 @@ describe("Bloodform (100219)", () => {
     expect(setup.state.eventLog.some((e) => e.type === "DamageMended" && e.minion === "M")).toBe(false);
   });
 
+  it("LSJ 20010627 (7188.100219): immune means no damage even from an UNPREVENTABLE combat strike", () => {
+    const struck = (immune: boolean): number => {
+      const setup = intoCombat("Bloodform", "M");
+      equip(setup.state, "V1", "coag", "Enhanced Coagulant");
+      if (immune) runTrace(setup.engine, [["Alice", "pass"], ["Bob", "play:Bloodform:superior:M:bf"]]);
+      passTo(setup.engine, () => setup.state.eventLog.some((e) => e.type === "StrikeChosen" && e.minion === "V1"),
+        (options) => options.find((id) => id === "ability:Enhanced Coagulant:coag:strike"));
+      passTo(setup.engine, () => !setup.state.frames.some((f) => f.kind === "combat"),
+        (options) => options.find((id) => id === "strike:hand"));
+      return minion(setup.state, "M").blood;
+    };
+    expect(struck(false)).toBe(7);
+    expect(struck(true)).toBe(10);
+  });
+
   it("LSJ 20001126: a vampire who cannot strike cannot use a strike weapon's maneuver", () => {
     const normal = intoCombat();
     equip(normal.state, "V1", "ak", "AK-47");

@@ -21,7 +21,7 @@ X and the target are both chosen at announcement (rulebook p. 25). The
 existing `variableBloodX` primitive pays X immediately; its option generator
 now forms a cross-product with an announced target when the same mode has a
 targeted effect. The existing `stealMinionOnSuccess` primitive carries the
-printed filters: younger than the actor, capacity no greater than X, entered
+printed filters: younger than the actor, capacity exactly X ("with capacity of X"), entered
 since the actor's previous minion phase, own vampires allowed, and torpid
 vampires not excluded by text that does not say "ready".
 

@@ -131,7 +131,8 @@ describe("Open War (101324)", () => {
     state.seats[0]!.hand.push({ id: "ow1", name: "Open War" });
     const engine = new VtesEngine(state, testRegistry);
     expect(engine.decision()!.options.some((o) => o.id.includes("Open War"))).toBe(false);
-    find(state, "V1").title = "baron";
+    // A Baron requirement also requires an Anarch [LSJ 20080603].
+    Object.assign(find(state, "V1"), { title: "baron", sect: "anarch" });
     const engine2 = new VtesEngine(state, testRegistry);
     expect(engine2.decision()!.options.some((o) => o.id.includes("Open War"))).toBe(true);
   });
@@ -140,8 +141,10 @@ describe("Open War (101324)", () => {
     // Stricter than "one in play": the event log remembers a copy that
     // has already been burned.
     const state = threeSeatGame();
-    find(state, "V1").title = "baron";
+    Object.assign(find(state, "V1"), { title: "baron", sect: "anarch" });
     state.seats[0]!.hand.push({ id: "ow1", name: "Open War" });
+    // Control: without the remembered copy it IS offered.
+    expect(new VtesEngine(state, testRegistry).decision()!.options.some((o) => o.id.includes("Open War"))).toBe(true);
     state.eventLog.push({
       type: "CardPlayed",
       cardId: "gone",

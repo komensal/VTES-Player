@@ -171,6 +171,19 @@ passing tests are not evidence.
   RULING's sentence, never from what the code currently does — a test
   copied from current behaviour hides the bug (Anesthetic Touch, Blissful
   Agony and Backstab were ticked that way and were wrong).
+- **Break it once before you tick it.** A negative test ("not offered",
+  "does nothing") can pass for the wrong reason: Instinctive Reaction's
+  "your predator must be acting" test looked at a player who was not
+  blocking, so the card was absent whatever its condition said. For each
+  card of the batch, temporarily break EACH condition, limit and amount it
+  prints (delete the `usable` entry, change the number), run its test file
+  and see a test FAIL, then restore the line with the file-edit tool and
+  see green. Still green while broken → the test is wrong: fix the test
+  before ticking (or the value has no reader: say so). Check that the
+  failure is an assertion, not a syntax error from the edit. Next to every
+  negative assertion keep a positive control: the same fixture with only
+  the tested condition changed, where the option IS offered. Before
+  committing, `git diff src` must show no leftover breakage.
 - **No tick with a known gap.** If you would have to write "not
   asserted", "untested", "approximated" or "left for later" about any
   clause or ruling of an item, that item is NOT done: do not tick it.

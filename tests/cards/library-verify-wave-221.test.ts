@@ -64,7 +64,8 @@ describe("Alvusia (100041) — group G00117 rulings", () => {
   function setup() {
     const state = threeSeatGame();
     Object.assign(state.seats[0]!.minions[0]!, { clan: "Tremere", blood: 3 });
-    state.seats[0]!.minions.push(makeAlly("Gargoyle Slave", "Alice", 3));
+    // "+1 bleed" is the Gargoyle's own, so the Gargoyle is the one acting.
+    Object.assign(state.seats[0]!.minions[0]!, { clan: "Gargoyle" });
     state.seats[0]!.permanents.push({
       card: { id: "alv", name: "Alvusia" },
       locked: false,
@@ -80,6 +81,15 @@ describe("Alvusia (100041) — group G00117 rulings", () => {
     const { engine } = setup();
     runTrace(engine, [["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
     expect(ids(engine).some((i) => i.startsWith("ability:Alvusia:alv:bleed:"))).toBe(true);
+  });
+
+  it("printed \"give a slave Gargoyle you control +1 bleed\": an idle Gargoyle does not raise another minion's bleed", () => {
+    const { state, engine } = setup();
+    state.seats[0]!.minions.push(makeMinion("T", "Alice", { clan: "Tremere" }));
+    runTrace(engine, [["Alice", "bleed:T"]]);
+    expect(ids(engine).some((i) => i.startsWith("ability:Alvusia:alv:bleed:"))).toBe(false);
+    // Alvusia itself is live here: the strength half names any Gargoyle.
+    expect(ids(engine)).toContain("ability:Alvusia:alv:strength:V1");
   });
 
   const step = (state: GameState) => {

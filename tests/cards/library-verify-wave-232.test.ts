@@ -213,11 +213,11 @@ describe("Crypt's Sons (100476)", () => {
     expect(af.declinedBlocks).toContain("Carol");
   });
 
-  it("LSJ 20070808-1: the ash-heap continuation rule does not apply before block resolution", () => {
-    // Rulebook p. 27 burns an action card only when the blocked action
-    // reaches block resolution. Crypt's Sons acts before that point, so its
-    // continuation leaves the card in limbo rather than retrieving it from
-    // the ash heap (the later-continuation case this group ruling governs).
+  it("LSJ 20070808-1: an ordinary action card is back in limbo after the continuation", () => {
+    // The ruling moves the card from the ash heap back to limbo, so after
+    // continuing it is in neither the ash heap nor out of the action. The
+    // case where the card is NOT in the ash heap (Reinforcements,
+    // Massassi's Honor) is queued in hard-cases.md: those cards are stubs.
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { sect: "anarch", disciplines: { cel: "basic" }, blood: 8 });
     find(state, "W").locked = true;

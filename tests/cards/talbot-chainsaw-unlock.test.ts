@@ -67,6 +67,25 @@ describe("Talbot's Chainsaw unlock damage", () => {
     expect(find(engine.state, "V1").blood).toBe(8);
   });
 
+  it.each([
+    ["G00026 LSJ 20010627: immunity to non-aggravated damage", { immuneNonAggravated: true }, 8],
+    ["LSJ 20100514: a per-effect damage cap of 2", { maxDamagePerEffect: 2 }, 6],
+    ["LSJ 20100514: a damage reduction of 1", { damageReduction: { amount: 1 } }, 6],
+    ["control: no limit", {}, 5],
+  ])("%s still applies to unpreventable damage", (_name, statics, blood) => {
+    const engine = atUnlock();
+    find(engine.state, "V2").attached.push({
+      card: { id: "lim", name: "Limit" }, locked: false, usedThisPhase: false, statics, tags: [],
+    });
+    runTrace(engine, [["Alice", PICK_V2]]);
+    expect(find(engine.state, "V2").blood).toBe(blood);
+  });
+
+  it("101931 prints \"Unique weapon\", not a melee weapon", () => {
+    expect(chainsaw().tags).toContain("weapon");
+    expect(chainsaw().tags).not.toContain("melee");
+  });
+
   it("NEGATIVE SPACE: a bearer in torpor is not ready, so nothing is asked", () => {
     const engine = atUnlock(true);
     const ids = engine.decision()?.options.map((o) => o.id) ?? [];

@@ -649,7 +649,17 @@ describe("Marchesa Liliana", () => {
     const { state, engine, seat } = withHeap(9);
     const opt = optionIds(engine).find((o) => o.includes(":discardFor:bleed:"))!;
     runTrace(engine, [["Alice", opt]]);
-    expect(seat.ashHeap).toHaveLength(2);
+    const bleeding = state.frames.find((f) => f.kind === "action");
+    if (bleeding?.kind !== "action") throw new Error("no action");
+    // The player picks all seven [LSJ 20090710]: keep the FIRST two.
+    for (let i = 2; i < 9; i++) {
+      expect(currentBleed(state, bleeding)).toBe(2); // not bought until fully paid
+      const pick = optionIds(engine).find((o) => o.endsWith(`:ashHeapSale:ash${i}`));
+      if (!pick) throw new Error(`no pick ${i}: ${optionIds(engine).join(", ")}`);
+      runTrace(engine, [["Alice", pick]]);
+    }
+    expect(seat.ashHeap!.map((c) => c.id)).toEqual(["ash0", "ash1"]);
+    expect(optionIds(engine).some((o) => o.includes(":ashHeapSale:"))).toBe(false);
     // Removed from the game, not discarded (p. 16): they land in no zone
     // at all, so nothing can retrieve them.
     expect(seat.hand.some((c) => c.id.startsWith("ash"))).toBe(false);
@@ -660,7 +670,7 @@ describe("Marchesa Liliana", () => {
     expect(currentBleed(state, af)).toBe(3);
   });
 
-  it("offers ONE option, not one per card — the player does not pick which seven", () => {
+  it("offers ONE option up front; which seven go is asked afterwards", () => {
     expect(
       optionIds(withHeap(9).engine).filter((o) => o.includes(":discardFor:bleed:")),
     ).toHaveLength(1);

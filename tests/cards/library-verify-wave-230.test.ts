@@ -210,6 +210,19 @@ describe("Open War (101324)", () => {
   });
 });
 
+describe("Open War (101324) — who may play it", () => {
+  it("LSJ 20080603 / LSJ 20050128: requiring a Baron also requires an Anarch", () => {
+    const offered = (sect: "anarch" | "camarilla"): boolean => {
+      const state = threeSeatGame();
+      Object.assign(find(state, "V1"), { title: "baron", sect });
+      seatOf(state, "Alice").hand.push({ id: "ow-hand", name: "Open War" });
+      return new VtesEngine(state, testRegistry).decision()!.options.some((o) => o.id.startsWith("play:Open War"));
+    };
+    expect(offered("anarch")).toBe(true);
+    expect(offered("camarilla")).toBe(false);
+  });
+});
+
 // LSJ 20080604: not applicable as a separate action-requirement payoff —
 // no card in the current pool reads a granted action's required sect
 // (ActionFrame.grantRequires is deliberately clan-only by owner decision).

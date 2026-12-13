@@ -1,5 +1,5 @@
 /**
- * Organized Resistance (102230) — a locked baron's reaction whose effect
+ * Organized Resistance (102230) — a baron's reaction (usable while locked) whose effect
  * targets a *different* Anarch you control: give the blocking Anarch +1
  * intercept, or unlock a locked Anarch to force-block with +1 intercept.
  */

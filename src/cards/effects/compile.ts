@@ -2143,7 +2143,7 @@ function enumerateActionTargets(
       for (const m of s.minions) {
         if (m.kind !== e.kindFilter || (e.includeTorpor !== true && !isReady(m))) continue;
         if (e.youngerThanActor === true && capacityOf(m) >= capacityOf(actor)) continue;
-        if (e.maxCapacityFromX === true && capacityOf(m) > (xBlood ?? 0)) continue;
+        if (e.capacityIsX === true && capacityOf(m) !== (xBlood ?? 0)) continue;
         if (e.enteredSinceLastMinionPhase === true) {
           const since = state.lastMinionPhaseEndedAt?.[seatId] ?? 0;
           // A merge does not refresh this timestamp [PIB 20150728].
@@ -3635,8 +3635,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (e.includeTorpor !== true && !isReady(stolen)) break;
             if (e.youngerThanActor === true &&
                 (!actor || capacityOf(stolen) >= capacityOf(actor))) break;
-            if (e.maxCapacityFromX === true &&
-                capacityOf(stolen) > Number(af.card?.params["xBlood"] ?? "0")) break;
+            if (e.capacityIsX === true &&
+                capacityOf(stolen) !== Number(af.card?.params["xBlood"] ?? "0")) break;
             if (e.enteredSinceLastMinionPhase === true) {
               const since = ops.state.lastMinionPhaseEndedAt?.[af.actingSeat] ?? 0;
               if (stolen.enteredPlayAt === undefined || stolen.enteredPlayAt < since) break;
@@ -16969,6 +16969,43 @@ export function compileSpec(printed: CardSpec): CardHandler {
       };
     }
   }
+  // "Can remove seven cards in your ash heap from the game to get an
+  // additional +1 bleed" (Marchesa Liliana): the player picks each card;
+  // paying the last one buys the bleed.
+  const ashSale = spec.permanent?.discardFor;
+  if (ashSale?.fromAshHeap !== undefined) {
+    if (ashSale.grant !== "bleed") throw new Error(`${spec.name}: an ash-heap sale only buys bleed`);
+    choiceByKey["ashHeapSale"] = {
+      options: (frame, state) =>
+        (getSeat(state, frame.seat).ashHeap ?? []).map((c) => ({
+          id: `choice:${spec.name}:${frame.cardId}:ashHeapSale:${c.id}`,
+          kind: "answerChoice" as const,
+          label: `Remove ${c.name} from the game (${frame.params["left"] ?? "1"} to go)`,
+          params: { pick: c.id },
+        })),
+      apply: (frame, choice, ops) => {
+        const card = (getSeat(ops.state, frame.seat).ashHeap ?? []).find((c) => c.id === choice.params["pick"]);
+        if (!card) return;
+        ops.emit({ type: "CardLeftZone", seat: frame.seat, cardId: card.id, name: card.name, zone: "ashHeap" });
+        const left = Number(frame.params["left"] ?? "1") - 1;
+        if (left > 0) {
+          ops.raiseChoice({
+            seat: frame.seat,
+            cardName: spec.name,
+            cardId: frame.cardId,
+            key: "ashHeapSale",
+            params: { left: String(left) },
+            optional: false,
+          });
+          return;
+        }
+        const af = ops.action();
+        if (af) {
+          ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: ashSale.amount, source: spec.name, limited: false });
+        }
+      },
+    };
+  }
   // "Remove N cards in your prey's ash heap" (Shroud of Decay superior).
   // The ACTOR picks each card [LSJ 20090710]; an ash heap has no order.
   if (spec.modes.some((m) => m.effects.some((e) =>
@@ -20911,7 +20948,9 @@ function addCryptAbilities(
         (target === "controlledRavnos" && acting.kind === "vampire" && acting.clan === "Ravnos" && acting.controller === bearer.controller) ||
         (target === "anarch" && acting.kind === "vampire" && acting.sect === "anarch")
       );
-      if (bearer && isReady(bearer) && eligible && bearer.controller === ctx.seat && bearer.blood >= bleedForBlood.blood &&
+      // No readiness gate: an ability that does not say "ready" works from
+      // torpor too [LSJ 20100705].
+      if (bearer && eligible && bearer.controller === ctx.seat && bearer.blood >= bleedForBlood.blood &&
           af && af.actionKind === "bleed" &&
           (ctx.window === "action.announce" || ctx.window === "action.effects") &&
           af.step !== "blocked" && af.step !== "afterResolution" &&
@@ -21730,10 +21769,11 @@ function addCryptAbilities(
         const m = choice.params["minion"];
         // "UNPREVENTABLE" needs no modelling: prevention lives in
         // combat's damage window and there is none here
-        // (docs/block-tax-design.md — Daring the Dawn's reading).
+        // (docs/block-tax-design.md — Daring the Dawn's reading). Printed
+        // immunity and reduction are NOT prevention and still apply
+        // [G00026: LSJ 20010627, LSJ 20090304-1; LSJ 20100514].
         if (m) ops.applyEnvironmentalDamage(m, upd.amount, upd.aggravated ?? false, undefined, {
           weapon: upd.weapon === true,
-          bypassLimits: true,
         });
       },
     };
@@ -22171,8 +22211,9 @@ function addCryptAbilities(
       const payers: Array<{ id: string; label: string }> = [];
       if (sale.fromAshHeap !== undefined) {
         // Paid from the ASH HEAP, not the hand — the same trade with a
-        // different currency. The player does not pick which cards go,
-        // any more than Phaibun picks which card is discarded.
+        // different currency. ONE option here; WHICH cards go is asked
+        // one at a time afterwards (`ashHeapSale`), because the heap has no
+        // order and the player chooses [LSJ 20090710, Shroud of Decay].
         const heap = getSeat(ctx.state, controller).ashHeap ?? [];
         if (heap.length >= sale.fromAshHeap) {
           payers.push({ id: "ashheap", label: `${sale.fromAshHeap} cards from your ash heap` });
@@ -22232,7 +22273,22 @@ function addCryptAbilities(
         // no zone at all, so `CardLeftZone` with nowhere to go IS the
         // removal, and nothing can retrieve it.
         const heap = [...(getSeat(ops.state, controller).ashHeap ?? [])];
-        for (const c of heap.slice(0, sale.fromAshHeap ?? 0)) {
+        const price = sale.fromAshHeap ?? 0;
+        if (heap.length > price) {
+          // The bonus is bought by the LAST removal, not by the first.
+          ops.raiseChoice({
+            seat: controller,
+            cardName: spec.name,
+            cardId: entry.card.id,
+            key: "ashHeapSale",
+            params: { left: String(price) },
+            optional: false,
+          });
+          if (sale.oncePerTurn) entry.usedThisTurn = true;
+          if (sale.oncePerAction) ops.markInPlayAbilityUsed(entry.card.id);
+          return;
+        }
+        for (const c of heap) {
           ops.emit({
             type: "CardLeftZone",
             seat: controller,
