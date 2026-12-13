@@ -363,7 +363,7 @@ async function playOnce(input: PlayInput): Promise<Once> {
   const observer = new BlunderObserver({ registry: TRAINING_REGISTRY });
   const result = await runGameAsync(deal.seed, state, agents, TRAINING_REGISTRY, 20000, observer, { seed: deal.seed, setup: null }, input.signal);
   const usage = direct?.usage.snapshot() ?? [];
-  const base = { deal: deal.index, seat, asked: direct?.requests ?? 0, usage, wallMs: now() - started };
+  const base = { deal: deal.index, seat, asked: direct?.requests ?? 0, usage, ...(replay ? { answers: [...replay.answers] } : {}), wallMs: now() - started };
   const stop = seatAgent.stop;
 
   if (result.error === undefined && !stop) {

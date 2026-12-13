@@ -37,6 +37,8 @@ interface GameBase {
   asked: number;
   /** Requests to the provider, summed over every run of this game. */
   usage: LlmUsageSnapshot;
+  /** Every option id the model chose, in order: with the deal it replays the game move by move. Absent for Balanced and in older files. */
+  answers?: string[];
   /** Time this run of the game took, for the estimate. Never part of a verdict. */
   wallMs: number;
 }

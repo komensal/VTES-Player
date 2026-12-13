@@ -45,6 +45,9 @@ describe("rotating trial tables", () => {
       const g = store.models[MODEL]!.games[d]!, r = store.reference[d]!;
       expect(g.seat).toBe(TRAINING_SEATS[d]);
       expect(g).toMatchObject({ status: "done", vp: (r as { vp: number }).vp });
+      // The moves are kept after the end, so a finished game can be replayed and studied.
+      expect(g.answers).toHaveLength(g.asked);
+      expect(r.answers).toBeUndefined();
     }
     expect(parseStore(storage.text, SEED, trialTablesVersion())).not.toBeNull();
     expect(parseStore(storage.text, SEED, trialDealsVersion())).toBeNull();
