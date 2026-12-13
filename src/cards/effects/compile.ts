@@ -6377,6 +6377,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                 kind: "stealBlood",
                 amount: e.amount,
                 roundOnly: true,
+                reusable: true,
               });
             }
             break;

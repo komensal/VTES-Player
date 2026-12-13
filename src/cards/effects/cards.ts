@@ -8371,13 +8371,15 @@ export const cardSpecs: CardSpec[] = [
   {
     // "[pro] Damage from this vampire's hand strikes is aggravated this
     // round. [PRO] Maneuver." (Separate modes — pick one.)
+    // RTR 19960112 (group G00112): the aggravation may be played any time
+    // before strike resolution, even after both strikes are chosen.
     krcgId: 100356,
     name: "Claws of the Dead",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "handStrikesAggravated" }] },
+      { level: "basic", discipline: "pro", usable: ["anyWindowBeforeResolution"], effects: [{ kind: "handStrikesAggravated" }] },
       { level: "superior", discipline: "pro", effects: [{ kind: "maneuver" }] },
     ],
   },
@@ -8390,7 +8392,8 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "handStrikesAggravated" }] },
+      // RTR 19960112 (group G00112), as Claws of the Dead.
+      { level: "basic", discipline: "pro", usable: ["anyWindowBeforeResolution"], effects: [{ kind: "handStrikesAggravated" }] },
       { level: "superior", discipline: "pro", effects: [{ kind: "press", continueOnly: false }] },
     ],
   },
@@ -19701,13 +19704,14 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "basic",
         discipline: "qui",
-        usable: ["onlyAfterFirstRound"],
+        // RTR 19960112 (group G00112): also after strikes are chosen.
+        usable: ["onlyAfterFirstRound", "anyWindowBeforeResolution"],
         effects: [{ kind: "aggravateNextHandOrMeleeStrike" }],
       },
       {
         level: "superior",
         discipline: "qui",
-        usable: ["onlyAfterFirstRound"],
+        usable: ["onlyAfterFirstRound", "anyWindowBeforeResolution"],
         effects: [{ kind: "handStrikesAggravatedCombat", melee: true }],
       },
     ],
@@ -19754,8 +19758,9 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vic", effects: [{ kind: "handStrikesAggravated" }] },
-      { level: "superior", discipline: "vic", effects: [{ kind: "handStrikesAggravated" }, { kind: "addStrength", amount: 1 }] },
+      // RTR 19960112 (group G00112): also after strikes are chosen.
+      { level: "basic", discipline: "vic", usable: ["anyWindowBeforeResolution"], effects: [{ kind: "handStrikesAggravated" }] },
+      { level: "superior", discipline: "vic", usable: ["anyWindowBeforeResolution"], effects: [{ kind: "handStrikesAggravated" }, { kind: "addStrength", amount: 1 }] },
     ],
   },
   {
@@ -22139,7 +22144,8 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "vic", effects: [{ kind: "maneuver" }] },
-      { level: "superior", discipline: "vic", effects: [{ kind: "handStrikesAggravated", bloodCost: 1 }] },
+      // RTR 19960112 (group G00112): also after strikes are chosen.
+      { level: "superior", discipline: "vic", usable: ["anyWindowBeforeResolution"], effects: [{ kind: "handStrikesAggravated", bloodCost: 1 }] },
     ],
   },
   {

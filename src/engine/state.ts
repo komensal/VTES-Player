@@ -84,6 +84,10 @@ export interface GrantedStrike {
   /** "THIS ROUND, this vampire can strike…" — cleared at the round
    *  boundary, unlike a once-per-combat grant. */
   roundOnly?: boolean;
+  /** Not spent when taken: "this round, this vampire can strike…" may be
+   *  chosen again with an additional strike (Hunger of Marduk,
+   *  [ANK 20220207]). Without it a granted strike is used up. */
+  reusable?: boolean;
   /** A granted steal-equipment strike made with first strike. */
   firstStrike?: boolean;
   /** "…strike: combat ends **and unlock this vampire**" (Bond with the

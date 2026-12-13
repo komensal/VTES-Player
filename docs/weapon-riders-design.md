@@ -32,6 +32,11 @@ and `StrikeKind` gains `"dodge"`. A granted strike is spent when taken —
 `splice`, not a boolean — which is what "once each combat" and "one
 additional strike" both mean.
 
+**Exception (v0.14.80): `GrantedStrike.reusable`.** "This round, this
+vampire can strike: steal blood" (Hunger of Marduk) is not used up by
+taking it — it may be chosen again with an additional strike
+[ANK 20220207]. It still ends at the round boundary (`roundOnly`).
+
 **`grantedCombatEnds` is deliberately NOT folded in.** It is read at four
 sites with two conditions attached (`cf.round === 1`,
 `noCombatEndsFirstRound`), so merging it would move real logic for no

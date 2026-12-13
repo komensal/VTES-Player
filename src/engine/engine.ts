@@ -19252,7 +19252,7 @@ export class VtesEngine implements EngineOps {
         // A granted strike is SPENT when taken, whichever kind it is.
         const granted = top.grantedStrikes?.[side];
         const takenGrant = option.params?.["cost"] ? undefined : granted?.find((g) => g.kind === option.strike);
-        if (granted && takenGrant) granted.splice(granted.indexOf(takenGrant), 1);
+        if (granted && takenGrant && !takenGrant.reusable) granted.splice(granted.indexOf(takenGrant), 1);
         if (option.strike === "burnEquipment") {
           const equipment = option.params?.["equipment"];
           if (!equipment) throw new Error("burnEquipment strike with no equipment");

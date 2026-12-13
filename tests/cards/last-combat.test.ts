@@ -262,7 +262,7 @@ describe("Hunger of Marduk (102227)", () => {
     const cf = combat(state)!;
     const side = cf.acting === "V1" ? "acting" : "opposing";
     expect(cf.grantedStrikes?.[side]).toEqual([
-      { kind: "stealBlood", amount: 1, roundOnly: true },
+      { kind: "stealBlood", amount: 1, roundOnly: true, reusable: true },
     ]);
     // Force a new round and watch the grant lapse.
     cf.willContinue = true;
