@@ -51,7 +51,7 @@ import {
   handSizeOf,
   cardsTowardHandSize,
   auraBlocksHunt,
-  actionKeyOf,
+  actionKeysOf,
   canRepeatAction,
   canCommitDiablerie,
   scarcePenalty,
@@ -2644,7 +2644,12 @@ export class VtesEngine implements EngineOps {
         continue;
       }
 
-      if (top.kind === "blockAttempt" && cycleQuiescent(top.cycle)) {
+      // An attempt whose action was ENDED gets no further impulse: "no other
+      // modifier or reaction can be played afterwards: the action has ended"
+      // [LSJ 20010803-1] [RTR 20180719].
+      const ended = top.kind === "blockAttempt" && top.cancelled &&
+        this.action()?.step === "blocked";
+      if (top.kind === "blockAttempt" && (ended || cycleQuiescent(top.cycle))) {
         this.resolveBlockAttempt(top);
         continue;
       }
@@ -11065,6 +11070,7 @@ export class VtesEngine implements EngineOps {
         press: args.riders?.press ?? 0,
       },
       combatOutcome: null,
+      grantKey: entry.card.id === "redList" ? `redList:${targetMinion}` : `inPlay:${entry.card.id}`,
       grantedCost: args.cost ? { ...args.cost } : null,
       grantedEffect: args.effect
         ? {
@@ -13191,16 +13197,36 @@ export class VtesEngine implements EngineOps {
     // the referendum outlives it — so "the same political action" is read
     // off the referendum instead (Delaying Tactics).
     const rf = af ? null : this.referendumFrame();
-    const key = af ? actionKeyOf(af) : rf?.cardName;
+    const keys = af ? actionKeysOf(af) : rf ? [rf.cardName] : [];
     const seatId = af ? af.actingSeat : rf?.caller;
     const actorId = af ? af.acting : rf?.callingMinion;
-    if (key === undefined || seatId === undefined) return;
+    if (keys.length === 0 || seatId === undefined) return;
     if (scope === "seat") {
-      (getSeat(this.state, seatId).cannotRepeat ??= []).push(key);
+      (getSeat(this.state, seatId).cannotRepeat ??= []).push(...keys);
       return;
     }
     const actor = actorId ? findMinion(this.state, actorId) : null;
-    if (actor) (actor.cannotRepeat ??= []).push(key);
+    if (actor) (actor.cannotRepeat ??= []).push(...keys);
+  }
+
+  /** Whether the bar above covers this option. Card actions from hand are
+   *  asked by their own enumerators (by name), bleed and hunt at theirs;
+   *  this covers the rest: cards in play, rescue, diablerie, equip from a
+   *  minion and leaving torpor (docs/end-action-design.md §4a). */
+  private barredRepeat(o: LegalOption): boolean {
+    let m: MinionState | null = null;
+    let keys: string[] = [];
+    if (o.kind === "useEntryAction") {
+      m = findMinion(this.state, o.minion);
+      keys = [o.source === "redList" ? `redList:${o.params["target"]}` : `inPlay:${o.source}`];
+    } else if (o.kind === "takeAction") {
+      m = findMinion(this.state, o.minion);
+      if (o.action === "leaveTorpor") keys = ["leaveTorpor"];
+      else if (o.action === "rescue" || o.action === "diablerize") keys = [`${o.action}:${o.targetMinion}`];
+      else if (o.equipCards) keys = o.equipCards.map((id) => `equip:${id}`);
+    }
+    const actor = m;
+    return actor !== null && keys.some((k) => !canRepeatAction(this.state, actor, k));
   }
 
   /** "Minions who attempt to block this action and fail become locked
@@ -17118,7 +17144,7 @@ export class VtesEngine implements EngineOps {
         }
       }
     }
-    return options;
+    return options.filter((o) => !this.barredRepeat(o));
   }
 
   /**
@@ -17495,6 +17521,15 @@ export class VtesEngine implements EngineOps {
     // ruling. The shared final filter removes every action by her, not the
     // actions of her other minions.
     for (const m of actors) if (owesCryptBleed(m) && m.bledThisTurn) stuck.add(m.id);
+    // "If the card prevents the acting minion from performing a mandatory
+    // action, he is stuck and cannot act" [LSJ 19980112] — the bleed half;
+    // the barred hunt is `canAct`'s.
+    for (const m of actors) {
+      if ((owesCryptBleed(m) || (m.mustBleedOnLoan === true && !mustHunt(m))) &&
+          !canRepeatAction(this.state, m, "bleed")) {
+        stuck.add(m.id);
+      }
+    }
     const mustBleed = actors.filter((m) => {
       if (stuck.has(m.id)) return false;
       const cryptBleed = owesCryptBleed(m);
@@ -17508,7 +17543,6 @@ export class VtesEngine implements EngineOps {
       // bleed you" (Minor Boon), or an announcement tax she cannot pay
       // (Tainted Vitae). docs/boons-design.md §4
       return !cannotAttemptBleed(this.state, m) &&
-        canRepeatAction(this.state, m, "bleed") &&
         m.blood >= bleedAnnounceTax(m, preySeat) &&
         // …and a toll she cannot pay on top of it (Enrage superior).
         this.tollAffordable(m, "other", bleedAnnounceTax(m, preySeat));
@@ -17690,7 +17724,8 @@ export class VtesEngine implements EngineOps {
     // every action the phase offers, whichever enumerator built it. A stuck
     // vampire "cannot perform any action" (p. 19), whichever enumerator
     // offered it one; an in-play ability is not an action and stays.
-    return options.filter((o) => this.affordsActionToll(o) && !this.stuckActs(o, stuck));
+    return options.filter((o) =>
+      this.affordsActionToll(o) && !this.stuckActs(o, stuck) && !this.barredRepeat(o));
   }
 
   /** Whether `o` is an ACTION by a stuck vampire (p. 19). */

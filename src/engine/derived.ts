@@ -1593,12 +1593,25 @@ function auraFlag(
 /**
  * What "the same action" means for "…cannot perform the same action again
  * this turn" (Change of Target, Obedience, Delaying Tactics): the CARD's
- * name for an action a card announced, and the `ActionKind` otherwise.
- * Playing a different card is a different action; bleeding again is the
- * same one. docs/end-action-design.md §4
+ * name for an action a card from hand announced, the COPY for one a card
+ * in play provides, and the `ActionKind` (with its target or equipment)
+ * for the rulebook's own. A list, because one equip action can take
+ * several equipment cards. docs/end-action-design.md §4a
  */
-export function actionKeyOf(af: ActionFrame): string {
-  return af.card ? af.card.instance.name : af.actionKind;
+export function actionKeysOf(af: ActionFrame): string[] {
+  if (af.card) return [af.card.instance.name];
+  // "Actions provided by different cards in play are not the same, even if
+  // the cards have the same name" [LSJ 20080725].
+  if (af.grantKey !== undefined) return [af.grantKey];
+  // "Actions without card can be repeated if they have different targets.
+  // … if one equipment is the same, the action is the same" [ANK 20200502].
+  if (af.equipMove !== undefined) return af.equipMove.map((id) => `equip:${id}`);
+  if ((af.actionKind === "rescue" || af.actionKind === "diablerize") && af.targetMinion) {
+    return [`${af.actionKind}:${af.targetMinion}`];
+  }
+  // A steal-blood hunt comes from a card, the basic hunt from the rulebook.
+  if (af.actionKind === "hunt" && af.targetMinion) return ["stealHunt"];
+  return [af.actionKind];
 }
 
 /** May this minion perform an action with `key` right now? Reads both the

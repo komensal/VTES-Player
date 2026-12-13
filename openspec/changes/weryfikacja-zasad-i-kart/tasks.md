@@ -358,7 +358,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.320 100320 Chameleon (Action)
 - [ ] 3.321 100321 Chameleon's Colors (Combat)
 - [ ] 3.322 100322 Champion ()
-- [ ] 3.323 100323 Change of Target (Action Modifier)
+- [x] 3.323 100323 Change of Target (Action Modifier)
 - [x] 3.324 100324 Changeling (Action Modifier)
 - [x] 3.325 100325 Changeling Skin Mask (Equipment)
 - [x] 3.326 100326 Chanjelin Ward (Master)
@@ -1422,7 +1422,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1384 101384 Pentex™ Subversion (Master)
 - [x] 3.1385 101385 Père Lachaise, France (Master)
 - [ ] 3.1386 101386 Perfect Clarity (Action Modifier)
-- [ ] 3.1387 101387 Perfect Paragon (Action Modifier)
+- [x] 3.1387 101387 Perfect Paragon (Action Modifier)
 - [x] 3.1388 101388 Perfectionist (Master)
 - [ ] 3.1389 101389 Permanency (Action Modifier)
 - [ ] 3.1390 101390 Permanent Vacation (Political Action)
@@ -1721,7 +1721,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1683 101683 Savannah Runner (Reaction)
 - [x] 3.1684 101684 Save Face (Combat)
 - [x] 3.1685 101685 Sawed-Off Shotgun (Equipment)
-- [ ] 3.1686 101686 Scalpel Tongue (Action Modifier/Reaction)
+- [x] 3.1686 101686 Scalpel Tongue (Action Modifier/Reaction)
 - [x] 3.1687 101687 Scapelli, The Family "Mechanic" (Ally)
 - [ ] 3.1688 101688 Scarlet Lore (Action)
 - [ ] 3.1689 101689 Scattershot (Combat)
@@ -4472,15 +4472,15 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7267.100322|Champion — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
 - [ ] 7268.100322|Champion — verify ruling against engine: "'[REACTION] The action still continues until the end of combat. The acting minion stays the same, effects applied during" ([REACTION])
 - [ ] 7269.100322|Champion — verify ruling against engine: "'[REACTION] The action fails: it might be continued (eg. {100771|Form of Mist}) but still fails anyway. [LSJ 20070214-2]'" ([REACTION], [LSJ 20070214-2])
-- [ ] 7270.100323|Change of Target — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709]" ([LSJ 20070709])
-- [ ] 7271.100323|Change of Target — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
-- [ ] 7272.100323|Change of Target — verify ruling against engine: "'Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion"
-- [ ] 7273.100323|Change of Target — verify ruling against engine: "Actions provided by different cards in play are not the same, even if the cards have the same name. [LSJ 20080725]" ([LSJ 20080725])
-- [ ] 7274.100323|Change of Target — verify ruling against engine: "Is played after a minion successfully blocks, before the blocker is locked and combat begins. It cannot be used if the"
-- [ ] 7275.100323|Change of Target — verify ruling against engine: "Effects triggered when the action is blocked are still applied (eg. {102076|Unleash Hell's Fury}, {102045|Truth of Blood},"
-- [ ] 7276.100323|Change of Target — verify ruling against engine: "'No other modifier or reaction can be played afterwards: the action has ended. [LSJ 20010803-1] [RTR 20180719]'" ([LSJ 20010803-1], [RTR 20180719])
-- [ ] 7277.100323|Change of Target — verify ruling against engine: "If the card prevents the acting minion from performing a mandatory action, he is stuck and cannot act. [LSJ 19980112]" ([LSJ 19980112])
-- [ ] 7278.100323|Change of Target — verify ruling against engine: "If used while leaving torpor, the blocker does not get an opportunity for diablerie. [LSJ 20050105-2]" ([LSJ 20050105-2])
+- [x] 7270.100323|Change of Target — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709]" ([LSJ 20070709])
+- [x] 7271.100323|Change of Target — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
+- [x] 7272.100323|Change of Target — verify ruling against engine: "'Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion"
+- [x] 7273.100323|Change of Target — verify ruling against engine: "Actions provided by different cards in play are not the same, even if the cards have the same name. [LSJ 20080725]" ([LSJ 20080725])
+- [x] 7274.100323|Change of Target — verify ruling against engine: "Is played after a minion successfully blocks, before the blocker is locked and combat begins. It cannot be used if the"
+- [x] 7275.100323|Change of Target — verify ruling against engine: "Effects triggered when the action is blocked are still applied (eg. {102076|Unleash Hell's Fury}, {102045|Truth of Blood},"
+- [x] 7276.100323|Change of Target — verify ruling against engine: "'No other modifier or reaction can be played afterwards: the action has ended. [LSJ 20010803-1] [RTR 20180719]'" ([LSJ 20010803-1], [RTR 20180719])
+- [x] 7277.100323|Change of Target — verify ruling against engine: "If the card prevents the acting minion from performing a mandatory action, he is stuck and cannot act. [LSJ 19980112]" ([LSJ 19980112])
+- [x] 7278.100323|Change of Target — verify ruling against engine: "If used while leaving torpor, the blocker does not get an opportunity for diablerie. [LSJ 20050105-2]" ([LSJ 20050105-2])
 - [ ] 7279.100325|Changeling Skin Mask — verify ruling against engine: "The superior Obfuscate is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
 - [ ] 7280.100326|Chanjelin Ward — verify ruling against engine: "Applies to an action if any one of its targets would be enough to enable his effect. [LSJ 20080809-2] [RTR 20081119]" ([LSJ 20080809-2], [RTR 20081119])
 - [x] 7281.100327|Channel 10 — verify ruling against engine: "Cannot be used if the first action was cancelled "as played" ({100545|Direct Intervention}) but can be used when the first"

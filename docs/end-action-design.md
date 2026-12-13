@@ -104,6 +104,30 @@ turn — so it is unlocked with no legal action at all, exactly as p. 47
 describes. Nothing implements "stuck"; it is what the two existing rules
 produce together, and there is a test asserting it.
 
+## 4a. What the key is, and what an ended action closes (wave 256)
+
+The key above was only asked for bleed, hunt and card actions, and every
+card in play shared the one key `cardEffect`. Change of Target's rulings
+make it exact — `actionKeysOf(af)`:
+
+| action | key | ruling |
+|---|---|---|
+| action card from hand | card name | LSJ 20060522 |
+| action of a card in play | `inPlay:<copy>` | LSJ 20080725 |
+| rescue / diablerie | kind + target | RTR 19950509, LSJ 20080710 |
+| equip from a minion | one per equipment | ANK 20200502 |
+| leave torpor, bleed, hunt | the kind | |
+
+`barredRepeat` in the engine filters the options no enumerator asks about.
+A mandatory bleed that is barred makes the minion stuck (LSJ 19980112).
+"If blocked" means a block that currently succeeds (LSJ 19980224), except
+for modes that add stealth first (Mirror Walk, its own item). Once an
+action is ended the block attempt resolves with no further impulse
+(LSJ 20010803-1).
+
+Not covered here: the rulebook's general "once per turn per copy in play"
+(it is each grant's own `grantedActionUses` check today).
+
 ## 5. Faceless Night: locking failed blockers
 
 `ActionFrame.lockFailedBlockers` is set when the card resolves, and from

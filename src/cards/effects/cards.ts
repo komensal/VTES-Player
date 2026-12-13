@@ -6053,13 +6053,15 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "basic",
         discipline: { all: ["cel", "pre"] },
-        effects: [{ kind: "forceAbstain", onlyIfVoted: true, lockTarget: true }],
+        // "Cannot be used during a referendum that is automatically
+        // passing" [PIB 20150105] [LSJ 19980107].
+        effects: [{ kind: "forceAbstain", onlyIfVoted: true, lockTarget: true, notWhenAutoPassing: true }],
       },
       {
         level: "superior",
         discipline: { all: ["cel", "pre"] },
         effects: [
-          { kind: "forceAbstain", onlyIfVoted: true, lockTarget: true, burnTargetBlood: 1 },
+          { kind: "forceAbstain", onlyIfVoted: true, lockTarget: true, burnTargetBlood: 1, notWhenAutoPassing: true },
         ],
       },
     ],
@@ -14924,7 +14926,7 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "basic",
         discipline: "pre",
-        effects: [{ kind: "modifyVotes", amount: 3 }],
+        effects: [{ kind: "modifyVotes", amount: 3, notWhenAutoPassing: true }],
       },
       {
         level: "superior",
@@ -49427,7 +49429,7 @@ const horatioBallard: CardHandler = {
     const m = findMinion(ctx.state, owner.minion);
     if (!m || m.controller !== ctx.seat || m.kind !== "vampire" || !canAct(m) ||
         m.sect !== "camarilla" || m.title !== null || m.calledPoliticalThisTurn ||
-        auraBlocksPolitical(ctx.state, m) || !canRepeatAction(ctx.state, m, "cardEffect") ||
+        auraBlocksPolitical(ctx.state, m) ||
         entry.grantedActionUses?.some(u => u.minion === m.id && u.key === "horatioPrince")) return [];
     return [{ id: `act:Horatio Ballard (G3):${entry.card.id}:prince`, kind: "useEntryAction",
       label: `${m.name}: call a referendum to become Prince of Chicago (+1 stealth)`,

@@ -7698,7 +7698,11 @@ function effectsLegal(
       case "modifyFilteredIntercept":
         // Both push the block barrier up, so they are only worth playing
         // while blocks can still be declared or attempted.
-        if (af.step !== "A" && af.step !== "B") return false;
+        // A penalty "can be played any time during the action before
+        // resolution; a block attempt is not required" [LSJ 20020612], so it
+        // is still legal once blocks are declined (state C).
+        if (af.step !== "A" && af.step !== "B" &&
+            !(e.kind === "modifyFilteredIntercept" && af.step === "C")) return false;
         if (e.kind === "modifyFilteredIntercept" && e.blockerMustBe) {
           const target = ctx.blockAttempt ? findMinion(ctx.state, ctx.blockAttempt.blocker) : null;
           if (!target || !blockerFits(e.blockerMustBe, target, findMinion(ctx.state, af.acting))) return false;
@@ -7851,7 +7855,15 @@ function effectsLegal(
                 af.noCombatOnSuccess || (af.grantedEffect && af.grantedEffect.key !== "enterCombat") ||
                 (af.rushRequiresLockedTarget && !minion.locked) || !isReady(actor) || !isReady(minion)) return false;
           }
-        } else if (!ctx.blockAttempt && !e.anyTime) return false;
+        } else if (!e.anyTime) {
+          const ba = ctx.blockAttempt;
+          if (!ba) return false;
+          // "Is played after a minion SUCCESSFULLY blocks" [LSJ 19980224]
+          // [RTR 19991206]. A mode that adds stealth first is played while
+          // the block still succeeds or not (Mirror Walk), so it is left out.
+          if (!effects.some((x) => x.kind === "modifyStealth") &&
+              !blockWouldSucceed(ctx.state, af.actionId, ba.blocker)) return false;
+        }
         break;
       }
       case "lockFailedBlockers":

@@ -61,6 +61,11 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
+### rules — granted actions: once per turn per copy in play
+Question: Rulebook: "A minion cannot perform each action via the same copy of a card in play (including from the minion's own card text) more than once each turn, even if they unlock." Today each grant enforces it itself through `grantedActionUses`; only part of the `actionOptions` handlers read it.
+Checked: wave 256 (Change of Target): the engine already records every use in `announceEntryAction`; the frame now carries `grantKey` (docs/end-action-design.md §4a). Needs an audit of every `actionOptions` handler (or one central filter keyed by copy + action) and tests.
+Decision: do it — no owner decision needed (touches every granted action)
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

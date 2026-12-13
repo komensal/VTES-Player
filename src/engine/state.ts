@@ -3914,6 +3914,10 @@ export interface ActionFrame {
    *  equipment cards announced with it (rulebook, Equip). They move to
    *  the acting minion on success; docs/equip-from-minion-design.md. */
   equipMove?: CardInstanceId[];
+  /** The copy of the card in play this action is performed through — the
+   *  identity "cannot perform the same action again" reads
+   *  (docs/end-action-design.md §4a). */
+  grantKey?: string;
   step: ActionStep;
   /** Sticky per-seat "declined to block" flags (p. 27 A.3), cleared only by
    *  a target change. Distinct from the freely-rewinding impulse cursor. */

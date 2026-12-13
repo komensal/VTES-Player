@@ -141,7 +141,7 @@ describe("Aching Beauty (100018)", () => {
     expect(seatOf(state, "Bob").pool).toBe(8);
   });
 
-  it("still charges when Change of Target ends an action whose block would succeed [RTR 19991206] [LSJ 20091125]", () => {
+  it("RTR 19991206: still charges when Change of Target ends an action whose block would succeed [LSJ 20091125]", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { clan: "Toreador", blood: 3 });
     find(state, "V1").attached.push(inPlay("ab", "Aching Beauty", "Alice"));
