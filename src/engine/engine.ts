@@ -5016,6 +5016,14 @@ export class VtesEngine implements EngineOps {
         return false;
       case "beforeResolution":
         if (cycleQuiescent(cf.cycle)) {
+          // A card played in this window can give ANOTHER seat something to
+          // play (Claws of the Dead makes the strike aggravated, and only
+          // then is Rötschreck usable): ask them before resolving.
+          const late = this.beforeResolutionOrder(cf);
+          if (late.some((s) => !cf.cycle.order.includes(s))) {
+            cf.cycle = newCycle(late);
+            return true;
+          }
           this.resolveStrikes(cf);
           return true;
         }
@@ -5484,6 +5492,14 @@ export class VtesEngine implements EngineOps {
               if (findMinion(this.state, pending.minion)) {
                 this.vampireToTorpor(pending.minion, pending.by);
               }
+            }
+            // "Combat ends. This vampire is locked and sent to torpor" —
+            // unless a new combat begins for them instead, when neither
+            // happens [LSJ 20071009].
+            for (const id of cf.frightened ?? []) {
+              if (!findMinion(this.state, id) || this.newCombatFor(id)) continue;
+              this.emit({ type: "MinionLocked", minion: id });
+              this.sendToTorpor(id);
             }
             // AFTER the pop, not before: a hook here may raise a choice
             // frame, and the combat's own pop() would eat it and leave the
@@ -8913,37 +8929,7 @@ export class VtesEngine implements EngineOps {
     // only; weapon strikes hit for fixed damage, at any range when
     // ranged (p. 30, p. 33). Resolution is simultaneous (p. 30);
     // prevention and mending run acting-minion-first (p. 29).
-    const strengthOf = (side: "acting" | "opposing"): number => {
-      const minion = getMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
-      // Torn Signpost sets BASE strength (it can reduce Rock Cat's 3 to 2
-      // [PIB 20130303]); every separate +X strength effect then adds to it
-      // [LSJ 20100813]. Keep those two layers separate: an override must not
-      // erase attached, aura, conditional or opposing-minion bonuses.
-      let base = minion.strength;
-      if (minion.attached.some((p) => p.statics.strengthPerLife)) base += minion.blood;
-      let additive = 0;
-      for (const p of minion.attached) additive += p.statics.strength ?? 0;
-      // Cards in play that radiate strength onto a clan (Gangrel Revel).
-      additive += auraBonus(this.state, minion, "strength");
-      // "While you have the Edge, Anxo gets +1 strength" — a crypt card's
-      // conditional static. Read with NO action: a combat can outlive the
-      // action that started it (a rush pushes it after the frame pops),
-      // so only board conditions are meaningful here.
-      additive += conditionalStaticNoAction(this.state, minion, "strength");
-      // "Brujah get +1 strength in combat with him" (Kevin Jackson) — a
-      // bonus granted by the OTHER combatant, read off the live frame.
-      additive += opposingGrantedStrength(this.state, minion);
-      return (
-        (cf.strengthOverride[side] ?? base) +
-        additive +
-        cf.strengthBonus[side] +
-        cf.strengthBonusRound[side] +
-        (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
-        (cf.strengthBonusPerRound ?? [])
-          .filter((rider) => rider.side === side)
-          .reduce((sum, rider) => sum + rider.amount * Math.max(0, cf.round - rider.startRound + 1), 0)
-      );
-    };
+    const strengthOf = (side: "acting" | "opposing"): number => this.strikeStrength(cf, side);
     // Resolve both simultaneous strikes before removing an ally, so that
     // an ally burned by a strike still delivers its simultaneous strike.
     const incapacitations: Array<{ victim: MinionId; source: MinionId }> = [];
@@ -9202,30 +9188,9 @@ export class VtesEngine implements EngineOps {
           (cf.weaponDamageNullified[from] || cf.weaponDamageNullifiedCombat?.[from] ||
             (foeStrikeNow?.nullifyFoeWeapons === true && !foeStrikeNow.dodge && resolves(foeSideNow)))) return;
       let amount: number;
-      // A hand strike is aggravated if the strike itself is, or if "this
-      // vampire's hand strikes are aggravated this round" (Claws of the
-      // Dead) — the latter only affects hand strikes, not weapon strikes.
-      let aggravated = strike.aggravated;
-      // "In combat with a <clan>, any damage he inflicts is aggravated"
-      // (Akhenaten). Read HERE, above the hand/weapon split, because the
-      // card says "any damage" — `handStrikesAggravated` below covers only
-      // half of it. docs/mummies-design.md §4
-      {
-        const striker = findMinion(this.state, from === "acting" ? cf.acting : cf.opposing);
-        const victim = findMinion(this.state, from === "acting" ? cf.opposing : cf.acting);
-        if (
-          striker &&
-          victim?.clan &&
-          striker.attached.some((p) => p.statics.allDamageAggravatedVsClan === victim.clan ||
-            p.statics.allDamageAggravatedVsClans?.includes(victim.clan!) === true ||
-            ((strike.source === "hand" || strike.handStrike === true) &&
-              p.statics.handDamageAggravatedVsClans?.includes(victim.clan!) === true))
-        ) {
-          aggravated = true;
-        }
-        if (victim?.clan && strike.aggravatedVsClans?.includes(victim.clan)) aggravated = true;
-        if (victim && isInfernal(victim) && striker?.attached.some((p) => p.statics.trueFaith)) aggravated = true;
-      }
+      // Every source of "this strike's damage is aggravated" — one helper,
+      // shared with the cards that read a strike before it resolves.
+      const aggravated = this.strikeIsAggravated(cf, from, strike);
       if (strike.damage !== null) {
         if (cf.range === "long" && !strike.ranged) return;
         amount = strike.damage;
@@ -9245,19 +9210,6 @@ export class VtesEngine implements EngineOps {
         // bonus rides the round, not the Strike, because the card forces
         // the strike rather than declaring one.
         if (strike.source === "hand") amount += cf.forcedHandStrike?.[from] ?? 0;
-        // "This vampire's HAND damage is aggravated" — the round-scoped flag
-        // (Claws of the Dead) or the combat-long one (Bone Spur superior).
-        // `!strike.ranged` because a RANGED strength strike (Earthshock) is
-        // not a hand strike, and this branch is now reached by both. Every
-        // card that existed before wave 76 is close-range here, so the
-        // narrowing changes nothing for them.
-        // docs/aggravated-damage-design.md §2, undodgeable-strikes §2
-        if (!strike.ranged && !strike.asRangedCopy) {
-          if (cf.handStrikesAggravated[from]) aggravated = true;
-          if (cf.handStrikesAggravatedCombat?.[from]) aggravated = true;
-          if (findMinion(this.state, from === "acting" ? cf.acting : cf.opposing)
-              ?.attached.some((p) => p.statics.handStrikesAlwaysAggravated)) aggravated = true;
-        }
       }
       // "+N damage with melee weapons / with guns" (a vampire's own text).
       if (amount > 0 && strike.source === "weapon" && strike.weaponCard !== undefined) {
@@ -9322,13 +9274,9 @@ export class VtesEngine implements EngineOps {
         (strike.source === "weapon" &&
           strike.weaponCard !== undefined &&
           this.findEntry(strike.weaponCard)?.tags.includes("melee") === true);
-      if (
-        amount > 0 && cf.meleeStrikesAggravatedCombat?.[from] &&
-        strike.source === "weapon" && strike.weaponCard !== undefined &&
-        this.findEntry(strike.weaponCard)?.tags.includes("melee") === true
-      ) aggravated = true;
+      // The one-strike grant is SPENT by the strike that used it (the helper
+      // above already counted it).
       if (amount > 0 && waitingForAggravatedStrike && qualifyingStrike) {
-        aggravated = true;
         cf.nextHandOrMeleeStrikeAggravated![from] = false;
       }
       // Target Retainer: the strike lands on the named retainer.
@@ -10399,15 +10347,126 @@ export class VtesEngine implements EngineOps {
    * docs/ammo-design.md §2, docs/outside-combat-design.md §2
    */
   private openBeforeResolution(cf: CombatFrame): boolean {
-    const order = sequencingOrder(this.state, cf.actingSeat, []).filter(
+    // The step is set FIRST: what may be played here depends on it.
+    const was = cf.step;
+    cf.step = "beforeResolution";
+    const order = this.beforeResolutionOrder(cf);
+    if (order.length === 0) {
+      cf.step = was;
+      return false;
+    }
+    cf.cycle = newCycle(order);
+    return true;
+  }
+
+  /** The seats with something to play before resolution, in sequencing order. */
+  private beforeResolutionOrder(cf: CombatFrame): SeatId[] {
+    return sequencingOrder(this.state, cf.actingSeat, []).filter(
       (s) =>
         this.handlerOptions(s, "combat.beforeResolution").length > 0 ||
         this.abilityOptionsFor(s, "combat.beforeResolution").length > 0,
     );
-    if (order.length === 0) return false;
-    cf.step = "beforeResolution";
-    cf.cycle = newCycle(order);
-    return true;
+  }
+
+  /** A combatant's strength as a hand strike reads it this round. */
+  private strikeStrength(cf: CombatFrame, side: "acting" | "opposing"): number {
+    const minion = getMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
+    // Torn Signpost sets BASE strength (it can reduce Rock Cat's 3 to 2
+    // [PIB 20130303]); every separate +X strength effect then adds to it
+    // [LSJ 20100813]. Keep those two layers separate: an override must not
+    // erase attached, aura, conditional or opposing-minion bonuses.
+    let base = minion.strength;
+    if (minion.attached.some((p) => p.statics.strengthPerLife)) base += minion.blood;
+    let additive = 0;
+    for (const p of minion.attached) additive += p.statics.strength ?? 0;
+    // Cards in play that radiate strength onto a clan (Gangrel Revel).
+    additive += auraBonus(this.state, minion, "strength");
+    // "While you have the Edge, Anxo gets +1 strength" — a crypt card's
+    // conditional static. Read with NO action: a combat can outlive the
+    // action that started it (a rush pushes it after the frame pops),
+    // so only board conditions are meaningful here.
+    additive += conditionalStaticNoAction(this.state, minion, "strength");
+    // "Brujah get +1 strength in combat with him" (Kevin Jackson) — a
+    // bonus granted by the OTHER combatant, read off the live frame.
+    additive += opposingGrantedStrength(this.state, minion);
+    return (
+      (cf.strengthOverride[side] ?? base) +
+      additive +
+      cf.strengthBonus[side] +
+      cf.strengthBonusRound[side] +
+      (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
+      (cf.strengthBonusPerRound ?? [])
+        .filter((rider) => rider.side === side)
+        .reduce((sum, rider) => sum + rider.amount * Math.max(0, cf.round - rider.startRound + 1), 0)
+    );
+  }
+
+  /**
+   * Is this declared strike's damage aggravated? ONE place, read both when
+   * the strike resolves and when a card asks what a strike ATTEMPTS
+   * (Rötschreck). The "next hand or melee strike" flag is only read here;
+   * resolution spends it. docs/declared-strike-window-design.md §2
+   */
+  private strikeIsAggravated(cf: CombatFrame, from: "acting" | "opposing", strike: Strike): boolean {
+    if (strike.aggravated) return true;
+    const striker = findMinion(this.state, from === "acting" ? cf.acting : cf.opposing);
+    const victim = findMinion(this.state, from === "acting" ? cf.opposing : cf.acting);
+    const hand = strike.source === "hand" || strike.handStrike === true;
+    // "In combat with a <clan>, any damage he inflicts is aggravated"
+    // (Akhenaten) — any damage, weapon strikes included.
+    // docs/mummies-design.md §4
+    if (striker && victim?.clan && striker.attached.some((p) =>
+      p.statics.allDamageAggravatedVsClan === victim.clan ||
+      p.statics.allDamageAggravatedVsClans?.includes(victim.clan!) === true ||
+      (hand && p.statics.handDamageAggravatedVsClans?.includes(victim.clan!) === true))) return true;
+    if (victim?.clan && strike.aggravatedVsClans?.includes(victim.clan)) return true;
+    if (victim && isInfernal(victim) && striker?.attached.some((p) => p.statics.trueFaith)) return true;
+    // "This vampire's HAND damage is aggravated" — this round (Claws of the
+    // Dead), this combat (Bone Spur) or always (Spirit Claws). Strength
+    // strikes only, and never a ranged one, which is not a hand strike.
+    // docs/aggravated-damage-design.md §2, undodgeable-strikes §2
+    if (strike.damage === null && !strike.ranged && !strike.asRangedCopy &&
+        (cf.handStrikesAggravated[from] || cf.handStrikesAggravatedCombat?.[from] ||
+          striker?.attached.some((p) => p.statics.handStrikesAlwaysAggravated))) return true;
+    const melee = strike.source === "weapon" && strike.weaponCard !== undefined &&
+      this.findEntry(strike.weaponCard)?.tags.includes("melee") === true;
+    if (melee && cf.meleeStrikesAggravatedCombat?.[from]) return true;
+    return (hand || melee) && cf.nextHandOrMeleeStrikeAggravated?.[from] === true;
+  }
+
+  /**
+   * The minions an opposing DECLARED strike is attempting to inflict
+   * aggravated damage on, "whether the damage would be successfully
+   * inflicted or not": the target's own dodge or combat ends, a nullified
+   * weapon and immunity are all ignored; range is not [ANK 20211102].
+   * docs/declared-strike-window-design.md §2
+   */
+  private aggravatedStrikeVictims(): MinionId[] {
+    const cf = this.combatFrame();
+    if (!cf || (cf.step !== "chooseStrike" && cf.step !== "beforeResolution")) return [];
+    const victims: MinionId[] = [];
+    for (const from of ["acting", "opposing"] as const) {
+      const strike = cf.strikes[from];
+      if (!strike || strike.combatEnds || strike.parry !== undefined) continue;
+      if (strike.dodge && !strike.alsoHand) continue;
+      const striker = findMinion(this.state, from === "acting" ? cf.acting : cf.opposing);
+      const victim = findMinion(this.state, from === "acting" ? cf.opposing : cf.acting);
+      if (!striker || !victim) continue;
+      // A strike aimed at a retainer lands on the retainer, not the minion.
+      if (cf.retainerAim?.[from]) continue;
+      const strength = strike.damage === null;
+      // The reach rule resolution applies: a non-ranged strike needs close
+      // range (a fixed-damage one only fails at long).
+      if (!strike.ranged && (strength ? cf.range !== "close" : cf.range === "long")) continue;
+      const amount = strength
+        ? this.strikeStrength(cf, from) + strike.handBonus
+        : strike.damage!;
+      const load = strike.weaponCard ? cf.ammo[strike.weaponCard] : undefined;
+      const aggravated = amount > 0 && !strike.neverAggravated &&
+        (cf.allDamageAggravated === true || this.strikeIsAggravated(cf, from, strike));
+      if (aggravated || (load?.aggravatedDamage ?? 0) > 0) victims.push(victim.id);
+    }
+    return victims;
   }
 
   private isGunStrike(strike: Strike): boolean {
@@ -10547,6 +10606,9 @@ export class VtesEngine implements EngineOps {
     // Continuing that combat replaces the end and loses its non-unlock
     // after-combat effects [RTR 20020501].
     if (cf.endedPrematurely) {
+      // "If the combat continues… he is not locked and does not go to
+      // torpor" (Rötschreck) — the card itself stays [RTR 20020501].
+      delete cf.frightened;
       cf.endedPrematurely = false;
       cf.afterCombatEnds = cf.afterCombatEnds.filter((r) => !r.lostIfFollowupCombat);
       // Blissful Agony's queued combat is lost when the combat continues
@@ -12877,6 +12939,20 @@ export class VtesEngine implements EngineOps {
     return this.state.frames.some((f) =>
       ((f.kind === "action" || f.kind === "turn") && !!f.pendingFollowupCombat) ||
       (f.kind === "action" && f.queuedCombats.length > 0));
+  }
+
+  /** Is another combat already waiting that this minion will fight in? */
+  private newCombatFor(id: MinionId): boolean {
+    return this.state.frames.some((f) =>
+      ((f.kind === "action" || f.kind === "turn") &&
+        (f.pendingFollowupCombat?.acting === id || f.pendingFollowupCombat?.opposing === id)) ||
+      (f.kind === "action" && f.queuedCombats.some((q) => q.a === id || q.b === id)));
+  }
+
+  /** Lock this vampire and send it to torpor once this combat is over. */
+  torporAfterCombat(minion: MinionId): void {
+    const cf = this.requireCombat();
+    (cf.frightened ??= []).push(minion);
   }
 
   /** Damage owed once the current combat has ended. */
@@ -18008,6 +18084,9 @@ export class VtesEngine implements EngineOps {
       referendum: this.referendumFrame(),
       registry: this.registry,
     };
+    if (window === "combat.chooseStrike" || window === "combat.beforeResolution") {
+      ctx.aggravatedStrikeVictims = this.aggravatedStrikeVictims();
+    }
     const options: LegalOption[] = [];
     // "No more BOONS can be put in play" (Blood Trade) — a bar on a printed
     // KEYWORD rather than on a card, so it belongs at the one place every
@@ -18232,6 +18311,19 @@ export class VtesEngine implements EngineOps {
   }
 
   private combatDecision(cf: CombatFrame): DecisionPoint {
+    const point = this.combatStepDecision(cf);
+    if (cf.step !== "chooseStrike") return point;
+    // A strike is being chosen AFTER another was declared: cards that read
+    // a declared strike are offered here too, whichever branch built the
+    // menu (forced strikes included). docs/declared-strike-window-design.md §1
+    const extra = this.handlerOptions(point.seat, "combat.chooseStrike").filter(
+      (o) => o.kind === "playCard" && this.registry[o.name]?.readsDeclaredStrike === true &&
+        !point.options.some((have) => have.id === o.id),
+    );
+    return extra.length === 0 ? point : { ...point, options: [...point.options, ...extra] };
+  }
+
+  private combatStepDecision(cf: CombatFrame): DecisionPoint {
     switch (cf.step) {
       case "beforeRange":
       case "beforeStrikes":
@@ -21404,7 +21496,11 @@ export class VtesEngine implements EngineOps {
     if (!card) throw new Error("unreachable");
     const handler = this.handler(card.name);
 
-    const asAction = handler.isActionCard === true;
+    // A card that is BOTH (Action/Combat) is a combat card when played in a
+    // combat: it pays its cost now and is filed as one. Without this every
+    // such combat mode was free.
+    const asAction = handler.isActionCard === true &&
+      !(handler.isCombatCard === true && this.combatFrame() !== null);
     const isMaster = handler.isMasterCard === true;
     const topAtPlay = this.top();
     if (!asAction && topAtPlay?.kind === "action" && topAtPlay.step === "A" &&

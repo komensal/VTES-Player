@@ -4933,6 +4933,9 @@ export interface CombatFrame {
   strikePhaseId: number;
   /** The just-resolved qualifying strike damage, awaiting any post-damage rider. */
   afterStrikeDamage?: PendingDamage;
+  /** Vampires to be locked and sent to torpor when this combat is really over
+   *  — dropped if it continues instead (Rötschreck [RTR 20020501]). */
+  frightened?: MinionId[];
   /** Vampires whose torpor arrival is deferred until this combat ends. */
   deferredTorpor?: Array<{ minion: MinionId; by: MinionId | null; threeCardlessRounds?: boolean }>;
   /** Direct strike-induced torpor effects awaiting the optional torpor-delay window. */

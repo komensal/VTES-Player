@@ -262,11 +262,12 @@ describe("Rötschreck", () => {
   it("ends combat and sends the vampire to torpor when aggravated damage is attempted", () => {
     const t = aggravatedHit(true);
     cast(t, (o) => o.startsWith("play:Rötschreck:-:W:"));
-    expect(find(t.state, "W").inTorpor).toBe(true);
-    expect(find(t.state, "W").locked).toBe(true);
     expect(inPlay(t, "Rötschreck")).toHaveLength(1);
     settle(t);
     expect(inCombat(t)).toBe(false);
+    // Lock and torpor follow the end of the combat [RTR 20020501].
+    expect(find(t.state, "W").inTorpor).toBe(true);
+    expect(find(t.state, "W").locked).toBe(true);
   });
 
   it("is not offered against ordinary damage", () => {

@@ -1882,7 +1882,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1844 101844 Speed of Thought (Action)
 - [ ] 3.1845 101845 Spell of Life (Action)
 - [x] 3.1846 101846 Spike-Thrower (Equipment)
-- [ ] 3.1847 101847 Spirit Claws (Action/Combat)
+- [x] 3.1847 101847 Spirit Claws (Action/Combat)
 - [ ] 3.1848 101848 Spirit Marionette (Action)
 - [x] 3.1849 101849 Spirit Summoning Chamber (Master)
 - [x] 3.1850 101850 Spirit's Touch (Reaction)
@@ -4373,7 +4373,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7168.100201|Blood Fury — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
 - [ ] 7169.100201|Blood Fury — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
 - [ ] 7170.100201|Blood Fury — verify ruling against engine: "A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]" ([LSJ 20040928])
-- [ ] 7171.100201|Blood Fury — verify ruling against engine: "Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring"
+- [x] 7171.100201|Blood Fury — verify ruling against engine: "Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring"
 - [x] 7172.100203|Blood of Acid — verify ruling against engine: "Damage from Blood of Acid is environmental. [RTR 19970630] [LSJ 20020708]" ([RTR 19970630], [LSJ 20020708])
 - [x] 7173.100203|Blood of Acid — verify ruling against engine: "Environmental damage is not counted by Blood of Acid. [RTR 19970630]" ([RTR 19970630])
 - [x] 7174.100203|Blood of Acid — verify ruling against engine: "Damage is applied even if the wielder goes to torpor as a result of the opponent's strike. [PIB 20150426]" ([PIB 20150426])
@@ -5422,16 +5422,16 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8217.101642|Ritual of the Bitter Rose — verify ruling against engine: "Can be played after a diablerie, before the blood hunt. [ANK 20201228]" ([ANK 20201228])
 - [ ] 8218.101646|Rockheart — verify ruling against engine: "'[VIS] Superior still prevents only half of the current strike. [PIB 20120116]'" ([VIS], [PIB 20120116])
 - [ ] 8219.101652|Root of Vitality — verify ruling against engine: "'[vic] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([vic], [ANK 20181017])
-- [ ] 8220.101654|Rötschreck — verify ruling against engine: "Is played on the vampire that would receive the aggravated damage. [RTR 19980623]" ([RTR 19980623])
-- [ ] 8221.101654|Rötschreck — verify ruling against engine: "Can only be played after declaration of a strike, before resolution. It can be played before or after the opponent's strike"
-- [ ] 8222.101654|Rötschreck — verify ruling against engine: "Cannot be played if a non-strike effect would inflict aggravated damage (eg. {101338|Outside the Hourglass} with {100571|Domain"
-- [ ] 8223.101654|Rötschreck — verify ruling against engine: "Cannot be played if the damage is not effective at the current range [RTR 19980928] [ANK 20211102]" ([RTR 19980928], [ANK 20211102])
-- [ ] 8224.101654|Rötschreck — verify ruling against engine: "'Can be played and is effective even if the opponent has announced a Strike: Dodge or Strike: Combat Ends. [LSJ 20011005]" ([LSJ 20011005])
-- [ ] 8225.101654|Rötschreck — verify ruling against engine: "Can be played and is effective even if the opponent treats aggravated damage as normal. [ANK 20200130-1]" ([ANK 20200130-1])
-- [ ] 8226.101654|Rötschreck — verify ruling against engine: "'Combat ends immediately, strikes are not resolved (including strike: combat ends), damage prevention cannot be played,"
-- [ ] 8227.101654|Rötschreck — verify ruling against engine: "Ends combat with both minions still ready, so cards and effects usable "when the opposing vampire is going to torpor /"
-- [ ] 8228.101654|Rötschreck — verify ruling against engine: "If the combat continues or a new combat begins, the card is put on the vampire, he is not locked and does not go to torpor."
-- [ ] 8229.101654|Rötschreck — verify ruling against engine: "The "does not unlock as normal" effect stops if Rötschreck is burned or removed. [ANK 20191025]" ([ANK 20191025])
+- [x] 8220.101654|Rötschreck — verify ruling against engine: "Is played on the vampire that would receive the aggravated damage. [RTR 19980623]" ([RTR 19980623])
+- [x] 8221.101654|Rötschreck — verify ruling against engine: "Can only be played after declaration of a strike, before resolution. It can be played before or after the opponent's strike"
+- [x] 8222.101654|Rötschreck — verify ruling against engine: "Cannot be played if a non-strike effect would inflict aggravated damage (eg. {101338|Outside the Hourglass} with {100571|Domain"
+- [x] 8223.101654|Rötschreck — verify ruling against engine: "Cannot be played if the damage is not effective at the current range [RTR 19980928] [ANK 20211102]" ([RTR 19980928], [ANK 20211102])
+- [x] 8224.101654|Rötschreck — verify ruling against engine: "'Can be played and is effective even if the opponent has announced a Strike: Dodge or Strike: Combat Ends. [LSJ 20011005]" ([LSJ 20011005])
+- [x] 8225.101654|Rötschreck — verify ruling against engine: "Can be played and is effective even if the opponent treats aggravated damage as normal. [ANK 20200130-1]" ([ANK 20200130-1])
+- [x] 8226.101654|Rötschreck — verify ruling against engine: "'Combat ends immediately, strikes are not resolved (including strike: combat ends), damage prevention cannot be played,"
+- [x] 8227.101654|Rötschreck — verify ruling against engine: "Ends combat with both minions still ready, so cards and effects usable "when the opposing vampire is going to torpor /"
+- [x] 8228.101654|Rötschreck — verify ruling against engine: "If the combat continues or a new combat begins, the card is put on the vampire, he is not locked and does not go to torpor."
+- [x] 8229.101654|Rötschreck — verify ruling against engine: "The "does not unlock as normal" effect stops if Rötschreck is burned or removed. [ANK 20191025]" ([ANK 20191025])
 - [ ] 8230.101655|Rowan Ring — verify ruling against engine: "Adding damage to the Ring strike will not deal damage. [RTR 19960221]" ([RTR 19960221])
 - [ ] 8231.101655|Rowan Ring — verify ruling against engine: "Only usable at close range. Damage prevention cannot be used against it. [LSJ 19980219]" ([LSJ 19980219])
 - [ ] 8232.101655|Rowan Ring — verify ruling against engine: "If the opponent dodges or ends combat, they avoid the effect and the ring stays. [LSJ 19980219] [ANK 20220923]'" ([LSJ 19980219], [ANK 20220923])
@@ -5556,7 +5556,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8351.101829|Soul Burn — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
 - [x] 8352.101829|Soul Burn — verify ruling against engine: "A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]" ([LSJ 20040928])
 - [x] 8353.101829|Soul Burn — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
-- [ ] 8354.101829|Soul Burn — verify ruling against engine: "Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring"
+- [x] 8354.101829|Soul Burn — verify ruling against engine: "Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring"
 - [ ] 8355.101832|Soul Gem of Etrius — verify ruling against engine: "If the new vampire is the same as the one who burned, he is still considered a new vampire for all purposes. (eg. he can"
 - [ ] 8356.101832|Soul Gem of Etrius — verify ruling against engine: "'Does not trigger if the bearer is removed from the game (eg. {100842|Golconda: Inner Peace}) [LSJ 20000113]'" ([LSJ 20000113])
 - [ ] 8357.101832|Soul Gem of Etrius — verify ruling against engine: "Functions even if the bearer (now burned) was prohibited from using equipments (eg. because of {100585|Drawing Out the"
@@ -5573,7 +5573,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8368.101845|Spell of Life — verify ruling against engine: "The mummies do not contest non-unique vampires (eg. {200001|Aabbt Kindred}), but two mummies made of the same non-unique"
 - [ ] 8369.101845|Spell of Life — verify ruling against engine: "If one of the mummy is burned, the card goes to the ash heap where it counts as a vampire (eg. {101423|Possession} can"
 - [ ] 8370.101845|Spell of Life — verify ruling against engine: "The mummies are not affected by {102194|Wormwood}. [LSJ 20100716]" ([LSJ 20100716])
-- [ ] 8371.101847|Spirit Claws — verify ruling against engine: "'[SPI][PRO] The [pro] and [spi][pro] versions do not contest with it. [ANK 20180629]'" ([SPI], [PRO], [pro], [spi], [pro], [ANK 20180629])
+- [x] 8371.101847|Spirit Claws — verify ruling against engine: "'[SPI][PRO] The [pro] and [spi][pro] versions do not contest with it. [ANK 20180629]'" ([SPI], [PRO], [pro], [spi], [pro], [ANK 20180629])
 - [ ] 8372.101848|Spirit Marionette — verify ruling against engine: "'[OBE] Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]'" ([OBE], [TOM 19960226-1])
 - [ ] 8373.101848|Spirit Marionette — verify ruling against engine: "'[OBE] The mandatory bleed action must be performed before any non-mandatory actions. [LSJ 20011216-2]'" ([OBE], [LSJ 20011216-2])
 - [ ] 8374.101848|Spirit Marionette — verify ruling against engine: "'[OBE] The mandatory bleed can be performed by playing a card (eg. {100390|Computer Hacking}). [LSJ 20021121-2]'" ([OBE], [LSJ 20021121-2])

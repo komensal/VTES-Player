@@ -211,7 +211,8 @@ describe("regression: preventAll modes are enumerated at all", () => {
     expect(prevented).toHaveLength(1);
     // One hand strike, so exactly one point was pending and one stopped.
     expect(prevented[0]).toMatchObject({ minion: "V1", amount: 1 });
-    // And the mechanics still hold: no damage landed, no blood mended.
-    expect(find(state, "V1").blood).toBe(before);
+    // And the mechanics still hold: no damage landed, no blood mended — the
+    // one blood gone is the card's printed cost (it used to be played free).
+    expect(find(state, "V1").blood).toBe(before - 1);
   });
 });

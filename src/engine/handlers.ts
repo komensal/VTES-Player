@@ -54,6 +54,10 @@ export interface PlayContext {
   state: GameState;
   seat: SeatId;
   window: WindowId;
+  /** Minions an opposing DECLARED strike is attempting to inflict aggravated
+   *  damage on, between declaration and resolution (Rötschreck). Filled for
+   *  plays from hand only. docs/declared-strike-window-design.md §2 */
+  aggravatedStrikeVictims?: readonly MinionId[];
   /** Whose game turn it is. `turn.unlock` is offered to other seats too
    *  ("during ANY Methuselah's unlock phase", Homunculus), so a card that
    *  says "during YOUR unlock phase" must compare this to its controller,
@@ -993,6 +997,9 @@ export interface EngineOps {
   /** "End a combat involving another minion you control", from outside it
    *  (Saulot's Guiding Wisdom). End of Round still runs (p. 32). */
   endCombatFromOutside(): void;
+  /** Lock this vampire and send it to torpor once the combat is really over
+   *  (Rötschreck). docs/declared-strike-window-design.md §3 */
+  torporAfterCombat(minion: MinionId): void;
   /** The current block, once it succeeds, fights no combat and leaves the
    *  blocker unlocked. */
   cancelCombatOnBlock(keepBlockerLocked?: boolean): void;
@@ -2194,6 +2201,10 @@ export interface CardHandler {
    *  usable by a torpid actor (Blood Brother Ambush, ruling 7162): offered
    *  in the post-block window of a blocked leave-torpor action. */
   ambushesBlockedTorpor?: boolean;
+  /** Played against a DECLARED strike, so offered in every strike-choice
+   *  decision, forced strikes included (Rötschreck).
+   *  docs/declared-strike-window-design.md §1 */
+  readsDeclaredStrike?: boolean;
   allyEntry?(mode: DisciplineLevel | null): {
     life: number;
     strength: number;

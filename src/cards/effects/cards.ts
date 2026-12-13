@@ -20561,15 +20561,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Spirit Claws [101847] — fala 48 wierna (300) weryfikacja bez wydmuszek — poprawiono cardType/discipliny do zgodności z registry (fala 7)
+    // "[pro] [COMBAT] Damage from this vampire's hand strikes is aggravated
+    //  this round. [pro][spi] [COMBAT] Maneuver and as [pro] above.
+    //  [PRO][SPI] [ACTION] +1 stealth action. Unique. Put this card on this
+    //  vampire. Damage from this vampire's hand strikes is aggravated."
+    //  "Unique" is the card IN PLAY; the combat versions never enter play
+    //  and so do not contest with it [ANK 20180629]. The aggravation may be
+    //  declared after strikes are chosen [RTR 19960112].
+    //  docs/declared-strike-window-design.md §4
     krcgId: 101847,
     name: "Spirit Claws",
     cardType: "actionOrCombat",
     bloodCost: 1,
+    unique: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "spi", effects: [{ kind: "maneuver" }] }
+      { level: "basic", variant: "pro", discipline: "pro", usable: ["anyWindowBeforeResolution"], effects: [{ kind: "handStrikesAggravated" }] },
+      { level: "basic", variant: "prospi", discipline: { all: ["pro", "spi"] }, effects: [{ kind: "maneuver" }, { kind: "handStrikesAggravated" }] },
+      { level: "superior", discipline: { all: ["pro", "spi"] }, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", statics: { handStrikesAlwaysAggravated: true } }] },
     ],
   },
   {
@@ -54639,18 +54648,21 @@ const rotschreck = (base: CardHandler): CardHandler => ({
   ...base,
   isFrenzy: true,
   isOutOfTurnMaster: true,
+  readsDeclaredStrike: true,
   playEffects: () => [{ tag: "combat" }],
   options(card, ctx) {
+    // "Can only be played after declaration of a strike, before resolution"
+    // [LSJ 19990217] — never against damage already being dealt, nor against
+    // a non-strike effect [ANK 20220114].
     const cf = ctx.combat;
-    const pd = cf?.pendingDamage[0];
-    if (ctx.window !== "combat.damageResolution" || !cf || !pd || !outOfTurnOpen(ctx)) return [];
-    if (!(pd.aggravated || cf.allDamageAggravated) || pd.source === null) return [];
-    const victim = findMinion(ctx.state, pd.minion);
-    if (!victim || victim.kind !== "vampire" || !isReady(victim) || pd.source === victim.id) return [];
-    if (pd.source !== cf.acting && pd.source !== cf.opposing) return [];
-    const side = victim.id === cf.acting ? "acting" : "opposing";
-    if (frenzyShielded(ctx, side)) return [];
-    return [masterPlay(card, "Rötschreck", { target: victim.id }, victim.name)];
+    if ((ctx.window !== "combat.chooseStrike" && ctx.window !== "combat.beforeResolution") ||
+        !cf || !outOfTurnOpen(ctx)) return [];
+    return (ctx.aggravatedStrikeVictims ?? []).flatMap((id) => {
+      const victim = findMinion(ctx.state, id);
+      if (!victim || victim.kind !== "vampire" || !isReady(victim)) return [];
+      if (frenzyShielded(ctx, victim.id === cf.acting ? "acting" : "opposing")) return [];
+      return [masterPlay(card, "Rötschreck", { target: victim.id }, victim.name)];
+    });
   },
   resolve(play, ops) {
     const m = findMinion(ops.state, play.params["target"] ?? "");
@@ -54663,11 +54675,10 @@ const rotschreck = (base: CardHandler): CardHandler => ({
       tags: ["Rötschreck"],
       controller: play.seat,
     });
-    const cf = [...ops.state.frames].reverse().find((f) => f.kind === "combat");
-    if (cf?.kind === "combat") cf.pendingDamage.length = 0;
+    // Combat ends at once, strikes unresolved [LSJ 20060803]; the lock and
+    // torpor follow when it is really over [RTR 20020501].
+    ops.torporAfterCombat(m.id);
     ops.endCombatFromOutside();
-    ops.emit({ type: "MinionLocked", minion: m.id });
-    ops.sendToTorpor(m.id);
   },
   onControllerUnlock(entry, _owner, ops) {
     ops.burnPermanent(entry.card.id);

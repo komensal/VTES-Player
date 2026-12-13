@@ -448,3 +448,15 @@ Done: one central filter in the engine keyed by minion + copy + action (docs/onc
 Question: Steely Tenacity was a stub (three maneuvers), and nothing let the player choose between its "take this card from your ash heap" and the Capuchin's counter (ANK 20200905).
 Decision: do it — no owner decision needed (a new replacement-alternative mechanic plus a full card build)
 Done (v0.14.77): built all three modes and the replacement choice (docs/replacement-alternative-design.md), tests/cards/library-verify-wave-259.test.ts.
+
+### 8354.101829 + 7171.100201 + 8220-8229.101654 | Rötschreck is offered in the wrong window
+Question: Rötschreck "Can only be played after declaration of a strike, before resolution" [LSJ 19990217] and is effective against a Strike: Dodge / Combat Ends [LSJ 20011005], range rules [ANK 20211102], etc. The engine offers it only in `combat.damageResolution` with a pending aggravated packet (cards.ts `rotschreck`), so it is not offered when the weapon damage will be nullified (Soul Burn / Blood Fury vs Ivory Bow, ANK 20170519) or the strike is dodged. 3.1654 is ticked but its rulings 8220-8229 are open — verify all of them.
+Checked: batch v0.14.80; handler read, tasks.md lines. 8354 and 7171 not ticked.
+Decision: do it — no owner decision needed (new timing window for a master card plus ten ruling items)
+Resolved: v0.14.81 (docs/declared-strike-window-design.md, wave-263)
+
+### 3.1847 + 8371.101847 101847 | Spirit Claws — partial card, ruling group G00112
+Question: Printed: "[pro] [COMBAT] Damage from this vampire's hand strikes is aggravated this round. [pro][spi] [COMBAT] Maneuver and as [pro] above. [PRO][SPI] [ACTION] +1 stealth action. Unique. Put this card on this vampire. Damage from this vampire's hand strikes is aggravated." The spec has only two maneuver modes: no aggravation, no action, and [pro] alone wrongly maneuvers. Build all three; the combat modes are playable until strike resolution [RTR 19960112] (`anyWindowBeforeResolution`); [ANK 20180629] no contest between versions.
+Checked: batch v0.14.80; raw text vs cards.ts.
+Decision: do it — no owner decision needed (two-discipline modes and a permanent from a combat/action card)
+Resolved: v0.14.81 (docs/declared-strike-window-design.md, wave-263)
