@@ -18652,6 +18652,15 @@ export class VtesEngine implements EngineOps {
               });
             }
           }
+          // Two grants of the same strike (Hunger of Marduk played twice)
+          // are ONE choice: an option id names one option. The other grant
+          // stays, and is offered again at the next strike.
+          const strikeIds = new Set<string>();
+          for (let i = 0; i < options.length; i++) {
+            const o = options[i]!;
+            if (o.kind === "chooseStrike" && strikeIds.has(o.id)) options.splice(i--, 1);
+            else strikeIds.add(o.id);
+          }
         if (cf.range === "close" && !cf.handStrikesOnly) {
           const me = findMinion(this.state, cf[side]);
           const foe = findMinion(this.state, cf[side === "acting" ? "opposing" : "acting"]);

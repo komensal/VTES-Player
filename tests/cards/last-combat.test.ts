@@ -248,6 +248,27 @@ describe("Hunger of Marduk (102227)", () => {
     expect(find(state, "V1").blood).toBeGreaterThan(myBlood - 2);
   });
 
+  it("played twice, offers its strike once: an option id names one option", () => {
+    const { state, engine } = intoCombat([["Alice", "Hunger of Marduk"], ["Alice", "Hunger of Marduk"]], {
+      v1: { tha: "basic" },
+    }, (s) => {
+      Object.assign(find(s, "V1"), { clan: "Banu Haqim" });
+    });
+    for (let i = 0; i < 2; i++) {
+      expect(walkTo(engine, "play:Hunger of Marduk:basic")).toBe(true);
+      runTrace(engine, [
+        ["Alice", optionIds(engine).find((o) => o.startsWith("play:Hunger of Marduk:basic"))!],
+      ]);
+    }
+    expect(walkTo(engine, "strike:stealBlood:1")).toBe(true);
+    const cf = combat(state)!;
+    const side = cf.acting === "V1" ? "acting" : "opposing";
+    expect(cf.grantedStrikes?.[side]).toHaveLength(2);
+    const ids = optionIds(engine);
+    expect(ids.filter((id) => id === "strike:stealBlood:1")).toHaveLength(1);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it("the grant is ROUND-scoped, not combat-scoped", () => {
     const { state, engine } = intoCombat([["Alice", "Hunger of Marduk"]], {
       v1: { tha: "basic" },
