@@ -104,7 +104,8 @@ feature, not a strength feature (`docs/ai-playstyles-design.md`).
 - Re-derive a family's exclusions from the TEXT, not the ledger.
 - WHOLE can still be INERT: filter on what the pool contains FIRST (V5
   crypt disciplines are `ani aus cel dom for obf obl pot pre pro tha`).
-- A clan icon on a minion card is a REQUIREMENT (p. 10); masters excepted.
+- A clan icon is a REQUIREMENT: on a minion card for the minion playing it,
+  on a master for a ready minion its player controls.
 - Registry names ≠ card text names (Assamite→Banu Haqim, Follower of
   Set→Ministry, "Hunt Club, The"→"The Hunt Club").
 - A set derived from the registry must name its card KIND.

@@ -1186,6 +1186,11 @@ export interface PermanentStatics {
   cardStaysLocked?: boolean;
   /** "When this minion enters combat" — the bearer's `onCombatBegan` fires. */
   onCombatEntry?: boolean;
+  /** A continuous combat layer: the minion opposing the BEARER is considered
+   * acting, and the attachment controller gets the listed hand-size bonus.
+   * Re-derived while the attachment remains in play (Nar-Sheptha).
+   * docs/combat-role-overrides-design.md §1 */
+  combatRoleOverride?: { controllerHandSize: number };
   /** "+N stealth when attempting to rescue a vampire from torpor" (Humanitas). */
   rescueStealth?: number;
   /** "Non-changelings cannot block this minion's undirected hunt actions"
@@ -3386,6 +3391,17 @@ export function resolvePerSeat(
   return out;
 }
 
+/** Who was blocked and who blocked, in a combat born of a block. "Is
+ *  considered the acting minion" (Nar-Sheptha) changes the combat ROLES, not
+ *  who took the action or who blocked it, so every "the blocker" question
+ *  asks here and never `cf.opposing`.
+ *  docs/combat-role-overrides-design.md §2 */
+export function blockPair(cf: CombatFrame): NonNullable<CombatFrame["roleBase"]> {
+  return cf.roleBase ?? {
+    acting: cf.acting, actingSeat: cf.actingSeat, opposing: cf.opposing, opposingSeat: cf.opposingSeat,
+  };
+}
+
 export function newCycle(order: SeatId[]): ImpulseCycle {
   return { order: [...order], cursor: 0, passes: 0 };
 }
@@ -4811,6 +4827,14 @@ export interface CombatFrame {
   actingSeat: SeatId;
   opposing: MinionId;
   opposingSeat: SeatId;
+  /** Roles after announcement-time effects such as Deep Song, but before a
+   * continuous attachment override. Kept so removing that override restores
+   * exactly the underlying rule, not necessarily the physical action actor.
+   * Optional for old saves. docs/combat-role-overrides-design.md §1 */
+  roleBase?: { acting: MinionId; actingSeat: SeatId; opposing: MinionId; opposingSeat: SeatId };
+  /** The active continuous override and the controller receiving its hand
+   * bonus. Presence is reconciled against the attachment on every settle. */
+  roleOverride?: { cardId: CardInstanceId; bearer: MinionId; seat: SeatId };
   /** The combatants' kinds when this combat began. A burned combatant is no
    *  longer on the board at end of round, but Taste of Vitae must still
    *  distinguish a burned vampire (legal [LSJ 20031201-2]) from a burned

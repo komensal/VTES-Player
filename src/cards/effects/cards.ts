@@ -87,6 +87,8 @@ const printedSubtypeTags = new Map<number, string[]>(libraryCards.flatMap<readon
 }));
 const masterClanRequirements = new Map(
   libraryCards
+    // Rulebook, "Requirements for Playing Cards": a Methuselah needs a ready
+    // minion who meets the requirements of a master card to play it.
     .filter((card) => card.types.includes("Master") && card.clans.length > 0)
     .map((card) => [card.name, card.clans] as const),
 );
@@ -24708,13 +24710,21 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Nar-Sheptha [101264] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // "Unique wraith with 1 life. While this vampire is in combat, you get
+    // +2 hand size, and the opposing minion is considered the acting minion."
+    // The continuous layer and its burn/Psyche! lifecycle are kernel-derived.
+    // docs/combat-role-overrides-design.md
     krcgId: 101264,
     name: "Nar-Sheptha",
     cardType: "retainer",
     bloodCost: 0,
     poolCost: 1,
     unique: true,
+    permanent: {
+      where: "bearer",
+      statics: { combatRoleOverride: { controllerHandSize: 2 } },
+      tags: [],
+    },
     usable: [],
     modes: [
       { level: "basic", discipline: null, retainerLife: 1, effects: [] }
@@ -53311,7 +53321,10 @@ function huntingGroundHandler(cardName: string): CardHandler {
         seat: play.seat,
         attachTo: null,
         statics: {},
-        tags: ["location"],
+        // The printed subtype is mechanical too: Poison the Well of Life and
+        // other hunting-ground references must see a card actually played
+        // through this bespoke family handler, not only fixture entries.
+        tags: ["location", "huntingGround"],
         counters: 0,
       });
     },

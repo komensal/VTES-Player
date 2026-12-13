@@ -160,6 +160,7 @@ import {
   isReady,
   mustHunt,
   newCycle,
+  blockPair,
   standingSeats,
   turnSeatOf,
 } from "./state.ts";
@@ -336,6 +337,90 @@ function usableRoundCredits(
   const pool = cf.preventCreditsRound?.[side] ?? [];
   if (!pd) return pool;
   return pool.filter((ds) => !preventionBarred(pd, ds));
+}
+
+type RoleBase = NonNullable<CombatFrame["roleBase"]>;
+type ActiveRoleOverride = NonNullable<CombatFrame["roleOverride"]>;
+type RoleOverrideSource = {
+  active: ActiveRoleOverride;
+  cardName: string;
+  handSize: number;
+};
+
+/** The live attachment supplying the continuous role layer, if any. The
+ * base pair is deliberately used for the lookup: after Deep Song and after
+ * Nar-Sheptha the two physical combatants are still the same two minions. */
+function combatRoleOverrideSource(state: GameState, base: RoleBase): RoleOverrideSource | null {
+  for (const bearerId of [base.acting, base.opposing]) {
+    const bearer = findMinion(state, bearerId);
+    if (!bearer) continue;
+    for (const entry of bearer.attached) {
+      const rule = entry.statics.combatRoleOverride;
+      if (!rule) continue;
+      return {
+        active: { cardId: entry.card.id, bearer: bearerId, seat: bearer.controller },
+        cardName: entry.card.name,
+        handSize: rule.controllerHandSize,
+      };
+    }
+  }
+  return null;
+}
+
+function otherCombatSide(side: "acting" | "opposing"): "acting" | "opposing" {
+  return side === "acting" ? "opposing" : "acting";
+}
+
+/** Exchange role-keyed state while keeping every credit, restriction and
+ * pending rider with the same PHYSICAL minion. Frame data is serializable,
+ * so this is a small structural walk rather than a second list of dozens of
+ * side tables that a future combat mechanic could forget to join. */
+function exchangeCombatRoleFields(value: unknown): void {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    for (const item of value) exchangeCombatRoleFields(item);
+    return;
+  }
+  const record = value as Record<string, unknown>;
+  // "or": some side tables are filled one side at a time (`shotgun`).
+  if ("acting" in record || "opposing" in record) {
+    const { acting, opposing } = record;
+    delete record["acting"];
+    delete record["opposing"];
+    if (opposing !== undefined) record["acting"] = opposing;
+    if (acting !== undefined) record["opposing"] = acting;
+  }
+  for (const [key, child] of Object.entries(record)) {
+    // The baseline is never rewritten: it is what the next reconciliation
+    // compares against and what removing the override restores. A queued
+    // follow-up combat names the roles of the NEXT combat, not of this one.
+    if (key === "roleBase" || key === "queuedFollowupCombat") continue;
+    if ((key === "side" || key === "from") && (child === "acting" || child === "opposing")) {
+      record[key] = otherCombatSide(child);
+    } else {
+      exchangeCombatRoleFields(child);
+    }
+  }
+}
+
+function swapCombatRoles(cf: CombatFrame): void {
+  exchangeCombatRoleFields(cf);
+  const actingSeat = cf.actingSeat;
+  cf.actingSeat = cf.opposingSeat;
+  cf.opposingSeat = actingSeat;
+  if (cf.pendingSecondStrike) cf.pendingSecondStrike = otherCombatSide(cf.pendingSecondStrike);
+  if (cf.frenzyMasterSide) cf.frenzyMasterSide = otherCombatSide(cf.frenzyMasterSide);
+  // A step nobody has answered in yet asks the (newly) acting side first; one
+  // already under way still waits for the same PHYSICAL minion's answer.
+  if (cf.awaiting === "opposing" || cf.declines > 0) cf.awaiting = otherCombatSide(cf.awaiting);
+}
+
+/** Does this source change the base roles? "The opposing minion is considered
+ * the acting minion" names the BEARER's opponent: when that minion is acting
+ * anyway (the bearer blocked, was rushed, or rushed with Deep Song), nothing
+ * is exchanged. */
+function overrideExchanges(base: RoleBase, active: ActiveRoleOverride): boolean {
+  return active.bearer === base.acting;
 }
 
 /** The sect each title belongs to (p. 28). */
@@ -2331,8 +2416,69 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** Exchange the two roles and put the impulse order behind the new acting
+   * Methuselah. A cycle every seat has already passed stays finished, and one
+   * opened for some seats only stays with those seats. */
+  private exchangeCombatRoles(cf: CombatFrame): void {
+    swapCombatRoles(cf);
+    const done = cycleQuiescent(cf.cycle);
+    const seats = cf.cycle.order;
+    cf.cycle = newCycle(
+      sequencingOrder(this.state, cf.actingSeat, [cf.opposingSeat]).filter((s) => seats.includes(s)),
+    );
+    if (done) cf.cycle.passes = cf.cycle.order.length;
+  }
+
+  /** Undo only the continuous layer. Deep Song's inversion, when present, is
+   * in roleBase and therefore survives Nar-Sheptha's burn. */
+  private liftCombatRoleOverride(cf: CombatFrame): void {
+    const current = cf.roleOverride;
+    if (!current || !cf.roleBase) return;
+    if (overrideExchanges(cf.roleBase, current)) this.exchangeCombatRoles(cf);
+    delete cf.roleOverride;
+    const removed = (cf.handSizeBonus ?? []).filter((g) => g.cardId === current.cardId);
+    if (removed.length === 0) return;
+    cf.handSizeBonus = (cf.handSizeBonus ?? []).filter((g) => g.cardId !== current.cardId);
+    this.expireHandSizeBonus(removed);
+  }
+
+  /** Reconcile continuous acting-minion overrides and their hand-size grants.
+   * `pushCombat` and its callers build every combat in its BASE roles (a
+   * rush's riders are the rusher's, a block's are the blocker's); the layer is
+   * laid over the finished frame here, before anyone gets a decision. The
+   * source comparison is idempotent, so save/load and repeated decision()
+   * calls do not swap the combat back and forth. */
+  private syncCombatRoleOverrides(): void {
+    for (const cf of this.state.frames) {
+      if (cf.kind !== "combat" || !cf.roleBase) continue;
+      const wanted = combatRoleOverrideSource(this.state, cf.roleBase);
+      const current = cf.roleOverride;
+      if (current && wanted &&
+          current.cardId === wanted.active.cardId &&
+          current.bearer === wanted.active.bearer &&
+          current.seat === wanted.active.seat) continue;
+      if (!current && !wanted) continue;
+
+      if (current) this.liftCombatRoleOverride(cf);
+      if (wanted) {
+        if (overrideExchanges(cf.roleBase, wanted.active)) this.exchangeCombatRoles(cf);
+        cf.roleOverride = { ...wanted.active };
+        if (wanted.handSize !== 0) {
+          this.addHandSizeBonus({
+            seat: wanted.active.seat,
+            amount: wanted.handSize,
+            scope: "combat",
+            cardName: wanted.cardName,
+            cardId: wanted.active.cardId,
+          });
+        }
+      }
+    }
+  }
+
   private settle(): void {
     for (;;) {
+      this.syncCombatRoleOverrides();
       this.syncEquipmentBars();
       const top = this.top();
       if (!top) return;
@@ -8040,6 +8186,9 @@ export class VtesEngine implements EngineOps {
       actingSeat,
       opposing,
       opposingSeat,
+      // A continuous override (Nar-Sheptha) is laid over these by
+      // `syncCombatRoleOverrides`, once the combat exists [ANK 20211022].
+      roleBase: { acting, actingSeat, opposing, opposingSeat },
       combatantKinds: {
         acting: getMinion(this.state, acting).kind,
         opposing: getMinion(this.state, opposing).kind,
@@ -8269,6 +8418,10 @@ export class VtesEngine implements EngineOps {
     const g = getMinion(this.state, guard);
     this.emit({ type: "MinionLocked", minion: guard });
     const at = this.state.frames.indexOf(old);
+    // Work in the base roles: the guard replaces the DEFENDER, whoever an
+    // override currently calls the acting minion. The next settle derives the
+    // override again for the new pair.
+    this.liftCombatRoleOverride(old);
     this.offeringGuard = true;
     this.pushCombat(old.acting, old.actingSeat, guard, g.controller, null, false, null);
     this.offeringGuard = false;
@@ -8289,6 +8442,9 @@ export class VtesEngine implements EngineOps {
     }
     old.opposing = guard;
     old.opposingSeat = g.controller;
+    old.roleBase = {
+      acting: old.acting, actingSeat: old.actingSeat, opposing: guard, opposingSeat: g.controller,
+    };
   }
 
   /** NSA Trio: only the first block combat between vampires each turn. */
@@ -8606,12 +8762,14 @@ export class VtesEngine implements EngineOps {
       }
       // Internal Recursion [pre]: only the blocker's OWN combat-ends strike
       // qualifies. Another card ending combat does not unlock them [RTR 20020501].
-      if (unlockAllowed && so?.combatEnds && cf.unlockCombatEndsIfOpposingAllyOrYounger?.opposing) {
-        const actingMinion = findMinion(this.state, cf.acting);
-        const blocker = findMinion(this.state, cf.opposing);
-        if (actingMinion && blocker &&
-            (actingMinion.kind === "ally" || capacityOf(actingMinion) < capacityOf(blocker))) {
-          this.emit({ type: "MinionUnlocked", minion: cf.opposing });
+      // The rider follows the blocker, who is the ACTING side of the combat
+      // under a role override (Nar-Sheptha).
+      for (const side of ["acting", "opposing"] as const) {
+        if (!unlockAllowed || !cf.strikes[side]?.combatEnds || !cf.unlockCombatEndsIfOpposingAllyOrYounger?.[side]) continue;
+        const foe = findMinion(this.state, cf[otherCombatSide(side)]);
+        const blocker = findMinion(this.state, cf[side]);
+        if (foe && blocker && (foe.kind === "ally" || capacityOf(foe) < capacityOf(blocker))) {
+          this.emit({ type: "MinionUnlocked", minion: blocker.id });
         }
       }
       // Only the combat-ends strikes resolved; anything opposite them did
@@ -12531,7 +12689,23 @@ export class VtesEngine implements EngineOps {
   /** Psyche!: start a new combat after the current combat's aftermath. */
   queueCombatAfterCurrent(): void {
     const cf = this.requireCombat();
-    cf.queuedFollowupCombat = { acting: cf.acting, opposing: cf.opposing, via: "psyche" };
+    // Psyche! starts a NEW combat [LSJ 20030530]. Do not inherit a continuous
+    // role override from the old one: start from the physical action actor
+    // (or the ordinary queued-combat baseline), then let the new combat's own
+    // continuous effects apply afresh.
+    const candidate = cf.rushBy ?? this.action()?.acting;
+    const pair = [cf.roleBase?.acting, cf.roleBase?.opposing, cf.acting, cf.opposing];
+    const acting = candidate && pair.includes(candidate)
+      ? candidate
+      : cf.roleBase?.acting ?? cf.acting;
+    const opposing = cf.roleBase
+      ? cf.roleBase.acting === acting
+        ? cf.roleBase.opposing
+        : cf.roleBase.opposing === acting
+          ? cf.roleBase.acting
+          : cf.opposing
+      : cf.acting === acting ? cf.opposing : cf.acting;
+    cf.queuedFollowupCombat = { acting, opposing, via: "psyche" };
   }
 
   /** Obedience (LSJ 19991025): before a queued combat begins, offer the
@@ -14858,6 +15032,9 @@ export class VtesEngine implements EngineOps {
     if (!cf || cf.kind !== "combat") return;
     this.burnOneFightAllies(cf);
     this.state.frames.splice(idx, 1);
+    // A cancelled combat is still the end of every "while in combat" hand
+    // grant. Reconcile after the frame has gone, exactly as at CombatEnded.
+    this.expireHandSizeBonus(cf.handSizeBonus);
     this.emit({ type: "CombatCancelled", acting: cf.acting, opposing: cf.opposing });
     const af = this.action();
     if (!af) return;
@@ -14866,7 +15043,7 @@ export class VtesEngine implements EngineOps {
       // cancelled, so the blocker is not locked for it either
       // [ANK 20180321] — it locked when the block succeeded, and that is
       // being undone. Back to state A: another minion may still try.
-      const blocker = findMinion(this.state, cf.opposing);
+      const blocker = findMinion(this.state, blockPair(cf).opposing);
       if (blocker?.locked) this.emit({ type: "MinionUnlocked", minion: blocker.id });
       af.blockedBy = null;
       af.step = "A";

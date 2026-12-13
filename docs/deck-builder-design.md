@@ -685,6 +685,11 @@ clan must satisfy that too.
 
 ### A CLAN ICON ON A MASTER IS NOT A REQUIREMENT
 
+> **Superseded for PLAY (rulebook, "Requirements for Playing Cards"):** a
+> Methuselah needs a ready minion who meets a master's requirements to play
+> it, and the engine enforces that (`master-clan-requirements.test.ts`).
+> What follows describes the deck builder's search filter only.
+
 The trap, and it is a big one: **179 masters carry a clan field**.
 CLAUDE.md already records that a clan icon is a requirement on a MINION
 card (p. 10) and that masters are the exception — Achilles' Heel is

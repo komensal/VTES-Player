@@ -110,7 +110,7 @@ import type {
   PlayFromHandFilter,
   UsabilityRule,
 } from "./spec.ts";
-import { isBlackHand, isInfernal, isSeraph, preventionBarred } from "../../engine/state.ts";
+import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred } from "../../engine/state.ts";
 import { blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, vampireMayVote } from "../../engine/derived.ts";
 import { summariseMode } from "./summary.ts";
 import { slaveOfClan } from "./slaves.ts";
@@ -5153,7 +5153,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         }
         // "Only usable by a BLOCKING vampire" (Backstab).
         if ((spec.usable.includes("onlyByBlocker") || mode.usable?.includes("onlyByBlocker")) &&
-            !(cf.fromBlock && side === "opposing")) {
+            !(cf.fromBlock && blockPair(cf).opposing === m.id)) {
           continue;
         }
         // "Only usable in combat with a non-wraith ally or a younger
@@ -5256,7 +5256,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           if (!foe || minionHasTag(foe, "mummy", "wraith", "zombie")) continue;
         }
         if (spec.usable.includes("onlyBlockerOfDirected") &&
-            !(cf.fromBlock && side === "opposing" && ctx.action?.directed)) continue;
+            !(cf.fromBlock && blockPair(cf).opposing === m.id && ctx.action?.directed)) continue;
         // "The opposing minion cannot play any strike cards" (Thoughts
         // Betrayed) - range-step strike cards included [ANK 20210928-2].
         if (cf.noStrikeCards?.[side] && isStrikeMode(mode)) continue;
@@ -8033,9 +8033,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         const cbcModes = spec.modes.filter((mo) =>
           mo.effects.some((e) => e.kind === "cancelBlockCombat"),
         );
-        if (cbcModes.length > 0 && cf?.fromBlock && cf.round === 1 && ctx.seat === cf.actingSeat) {
-          const actor = findMinion(ctx.state, cf.acting);
-          const blocker = findMinion(ctx.state, cf.opposing);
+        const block = cf?.fromBlock ? blockPair(cf) : null;
+        if (cbcModes.length > 0 && cf && block && cf.round === 1 && ctx.seat === block.actingSeat) {
+          const actor = findMinion(ctx.state, block.acting);
+          const blocker = findMinion(ctx.state, block.opposing);
           if (!actor || !blocker) return [];
           const offered: LegalOption[] = [];
           for (const cbcMode of cbcModes) {
@@ -8060,9 +8061,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         // cards wait until block resolution, including all resulting combats.
         const abrModes = spec.modes.filter((mo) => mo.usable?.includes("afterBlockResolution") &&
           mo.effects.some(e => AFTER_BLOCK_EFFECTS.has(e.kind)));
-        if (!cf || !cf.fromBlock || cf.round !== 1 || abrModes.length === 0 || ctx.seat !== cf.opposingSeat) return [];
-        const m = getMinion(ctx.state, cf.opposing);
-        const foe = findMinion(ctx.state, cf.acting);
+        if (!cf || !block || cf.round !== 1 || abrModes.length === 0 || ctx.seat !== block.opposingSeat) return [];
+        const m = getMinion(ctx.state, block.opposing);
+        const foe = findMinion(ctx.state, block.acting);
         if (!foe || !meetsRequirements(m, spec)) return [];
         return abrModes.filter((mo) => {
           if (!canPlayMode(m, mo, spec) || m.blood < costOf(spec, ctx, m, mo).blood) return false;
@@ -9091,7 +9092,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             const tbw = ops.state.frames.find((f) => f.kind === "torporBlockWindow");
             const blocker =
               cf2?.kind === "combat"
-                ? findMinion(ops.state, cf2.opposing)
+                ? findMinion(ops.state, blockPair(cf2).opposing)
                 : tbw?.kind === "torporBlockWindow"
                   ? findMinion(ops.state, tbw.blocker)
                   : null;
@@ -13865,9 +13866,8 @@ function addWeaponAbilities(spec: CardSpec, handler: CardHandler): void {
         (cf.equippedAtBlock?.includes(entry.card.id) ?? false) &&
         cf.round === 1 &&
         cf.range !== "long" &&
-        // The BEARER must be the one who blocked — the blocker is the
-        // opposing side of an action's combat.
-        side === "opposing"
+        // The BEARER must be the one who blocked.
+        blockPair(cf).opposing === cf[side]
       ) {
         return [
           {
@@ -23218,7 +23218,7 @@ function addRetainerAbilities(spec: CardSpec, handler: CardHandler): void {
     // combat at all, so this option cannot arise there.
     if (ra.burnToAvoidCombat && ctx.window === "combat.beforeRange") {
       const cf = ctx.combat;
-      if (cf?.fromBlock && cf.round === 1 && cf.acting === bearer.id) {
+      if (cf?.fromBlock && cf.round === 1 && blockPair(cf).acting === bearer.id) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:escort`,
           kind: "useAbility",
@@ -28250,8 +28250,8 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
     const sub = entry.statics.lockInsteadOfBlocker;
     if (sub && ctx.window === "combat.beforeRange" && !entry.locked) {
       const cf = ctx.combat;
-      const acting = cf ? findMinion(ctx.state, cf.acting) : null;
-      const blocker = cf ? findMinion(ctx.state, cf.opposing) : null;
+      const acting = cf ? findMinion(ctx.state, blockPair(cf).acting) : null;
+      const blocker = cf ? findMinion(ctx.state, blockPair(cf).opposing) : null;
       if (
         acting?.sect === sub.sect &&
         blocker !== null &&
