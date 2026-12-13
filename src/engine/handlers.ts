@@ -204,7 +204,8 @@ export interface EngineOps {
   registerNotBlockPoolPenalty(minion: MinionId, amount: number, seat: SeatId): void;
   /** "After action resolution, if that action was successful, unlock the
    *  acting minion" (Warsaw Station). */
-  registerUnlockOnSuccess(minion: MinionId): void;
+  /** With `clan`, the unlock waits for the referendum (if any) too. */
+  registerUnlockOnSuccess(minion: MinionId, clan?: string): void;
   /** Announce an action granted by a card in play (rush design §2.5,
    *  generalized in docs/granted-actions-design.md §4.1): the engine locks
    *  the minion, records the per-minion per-copy use (p. 20), applies the
@@ -2758,7 +2759,7 @@ export interface CardHandler {
   onRetainerStrikeResolution?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, victim: MinionId, ops: EngineOps): boolean;
   /** What this version adds to the printed blood cost (Redcap Wilder). */
   /** A price change that depends on who plays it. */
-  minionBloodDelta?(minion: MinionState | null): number;
+  minionBloodDelta?(minion: MinionState | null, state?: GameState): number;
   modeBloodDelta?(mode: DisciplineLevel | null, variant?: string): number;
   /** The vampire opposing the bearer is about to go to torpor (Garrote).
    *  Return true after raising a choice that settles their fate. */

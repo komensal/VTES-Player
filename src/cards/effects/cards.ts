@@ -7349,13 +7349,14 @@ export const cardSpecs: CardSpec[] = [
   {
     // "+1 stealth action. X is the number of copies of this card you
     // control. Put this card in play. During your unlock phase, your prey
-    // burns 1 pool. Minions can burn this card as a Ⓓ action." (The X
-    // clause is vestigial — no other sentence on the card uses X.)
+    // burns 1 pool. Minions can burn this card as a Ⓓ action." X is the
+    // cost in blood: "The first Creeping Sabotage costs 0 blood" (p. 48).
     krcgId: 102213,
     name: "Creeping Sabotage",
     requiresClan: ["Nosferatu"],
     cardType: "action",
     bloodCost: 0,
+    bloodCostPerOwnCopy: true,
     permanent: {
       where: "seat",
       statics: {},
@@ -8068,7 +8069,7 @@ export const cardSpecs: CardSpec[] = [
         grant: "unlockOnSuccess",
         amount: 0,
         clan: "Nosferatu",
-        ownOnly: true,
+        // "as a Nosferatu announces" — anyone's, not only yours.
         undirectedOnly: true,
         atAnnouncement: true,
       },
@@ -47609,15 +47610,27 @@ const guardianAngel: CardHandler = {
  * The parenthetical is the whole point of the overlay: every other
  * burn-self ability in the pool is gated on the card being unlocked, and
  * this clause exists precisely to let you cash in a location you already
- * spent this turn. It is offered in the master phase, the window a
- * Methuselah-level ability normally takes.
+ * spent this turn. It prints no timing, so it is offered wherever its
+ * controller may use an ability, and for any Methuselah's Nosferatu.
  */
+const RESCUE_SKIPS = new Set([
+  "combat.chooseStrike",
+  "combat.beforeResolution",
+  "combat.damageResolution",
+  "combat.afterStrikeDamage",
+  "combat.grantAdditionalStrikes",
+]);
+
 const warsawStation: CardHandler = {
   ...compileSpec(specByName("Warsaw Station")),
   abilityOptions(entry, owner, ctx) {
     const base = compileSpec(specByName("Warsaw Station")).abilityOptions?.(entry, owner, ctx) ?? [];
-    if (ctx.window !== "turn.master" || ctx.seat !== owner.seat) return base;
-    const rescuable = getSeat(ctx.state, ctx.seat).minions.filter(
+    // No timing is printed, so any ability opportunity will do — including
+    // mid-action [ANK 20220218]. The windows that open only when somebody
+    // has something to do with incoming damage are left alone.
+    if (ctx.seat !== owner.seat || (ctx.window.startsWith("combat.") && RESCUE_SKIPS.has(ctx.window))) return base;
+    // "a Nosferatu in torpor" — any Methuselah's.
+    const rescuable = ctx.state.seats.flatMap((s) => (s.ousted ? [] : s.minions)).filter(
       (m) => m.kind === "vampire" && m.inTorpor && m.clan === "Nosferatu",
     );
     return [

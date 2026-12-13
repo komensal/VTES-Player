@@ -1234,6 +1234,8 @@ export class VtesEngine implements EngineOps {
       case "WentToTorpor": {
         const m = getMinion(this.state, ev.minion);
         m.inTorpor = true;
+        const current = this.action();
+        if (current && current.acting === ev.minion) current.actorFell = true;
         // Arrived: no longer merely going (Minor Boon's window).
         delete m.torporPending;
         break;
@@ -1529,6 +1531,10 @@ export class VtesEngine implements EngineOps {
         break;
       }
       case "LeftTorpor":
+        {
+          const current = this.action();
+          if (current && current.acting === ev.minion && current.actorFell) current.endedByFall = true;
+        }
         getMinion(this.state, ev.minion).inTorpor = false;
         delete getMinion(this.state, ev.minion).noUnlockWhileTorpor;
         break;
@@ -2815,6 +2821,7 @@ export class VtesEngine implements EngineOps {
         if (top.cancelled) {
           this.pop();
           this.registry[top.handlerName ?? top.cardName]?.applyReferendumCanceled?.(top, this);
+          this.applyConcludedUnlocks(top.unlockAfter ?? []);
           // "…is CANCELED or fails" (Cedrick) — fired after the pop, so a
           // ChoiceFrame a hook raises is not eaten by it.
           this.notifyReferendumLost(top, "cancelled");
@@ -5618,6 +5625,7 @@ export class VtesEngine implements EngineOps {
       votesAgainst,
       votesByMinion,
     });
+    this.applyConcludedUnlocks(rf.unlockAfter ?? []);
     // "…once results are tallied" (Scorn of Adonis): after the result is
     // emitted and WHATEVER the outcome — the card does not say "if it
     // passes". Charged per Methuselah, once, however many against-votes
@@ -10864,10 +10872,21 @@ export class VtesEngine implements EngineOps {
 
   /** "After action resolution, if that action was successful, unlock the
    *  acting minion" (Warsaw Station). */
-  registerUnlockOnSuccess(minion: MinionId): void {
+  registerUnlockOnSuccess(minion: MinionId, clan?: string): void {
     const af = this.action();
     if (!af) throw new Error("registerUnlockOnSuccess outside an action");
-    af.unlockOnSuccess.push(minion);
+    if (clan === undefined) af.unlockOnSuccess.push(minion);
+    else (af.unlockAfterConclusion ??= []).push({ minion, clan });
+  }
+
+  /** Warsaw Station's unlock: applied once the action AND its referendum
+   *  are over, and only while the vampire still is of that clan
+   *  [LSJ 20090216] [ANK 20180922]. */
+  private applyConcludedUnlocks(list: ReadonlyArray<{ minion: MinionId; clan: string }>): void {
+    for (const u of list) {
+      const m = findMinion(this.state, u.minion);
+      if (m?.locked && m.clan === u.clan) this.emit({ type: "MinionUnlocked", minion: u.minion });
+    }
   }
 
   registerNotBlockPenalty(play: CardPlayFrame, amount: number): void {
@@ -12338,7 +12357,7 @@ export class VtesEngine implements EngineOps {
     payerSeat?: SeatId | null,
     outsideAction = false,
   ): { blood: number; pool: number } {
-    let bloodCost = Math.max(0, handler.bloodCost + (handler.modeBloodDelta?.(mode, variant) ?? 0) + (handler.minionBloodDelta?.(minion) ?? 0));
+    let bloodCost = Math.max(0, handler.bloodCost + (handler.modeBloodDelta?.(mode, variant) ?? 0) + (handler.minionBloodDelta?.(minion, this.state) ?? 0));
     const cf = this.combatFrame();
     const side = minion && cf ? (cf.acting === minion.id ? "acting" : cf.opposing === minion.id ? "opposing" : null) : null;
     if (cf && side && handler.isStrikeCard?.(mode, variant)) {
@@ -12856,12 +12875,21 @@ export class VtesEngine implements EngineOps {
         amount: option.toll,
       });
     }
+    // Votes a card provided "against" are marked, so they can be left out
+    // if the vampire is later turned (G00159).
+    let provided = 0;
+    if (option.minion !== undefined && !option.inFavor) {
+      const granted = rf.minionVoteGrants?.[option.minion]?.against ?? 0;
+      const used = rf.votes.reduce((n, v) => n + (v.minion === option.minion ? (v.provided ?? 0) : 0), 0);
+      provided = Math.max(0, Math.min(option.count, granted - used));
+    }
     rf.votes.push({
       seat,
       source: option.source,
       count: option.count,
       inFavor: option.inFavor,
       ...(option.minion !== undefined ? { minion: option.minion } : {}),
+      ...(provided > 0 ? { provided } : {}),
     });
     if (option.source === "edge") {
       rf.usedSources.push("edge");
@@ -12940,6 +12968,9 @@ export class VtesEngine implements EngineOps {
     for (const v of rf.votes) {
       if (v.minion !== minion || v.inFavor === inFavor) continue;
       v.inFavor = inFavor;
+      // Votes provided against are not counted while turned in favor, and
+      // come back when turned against again [LSJ 20031115].
+      if (v.provided) v.count += inFavor ? -v.provided : v.provided;
       changed += v.count;
     }
     rf.votesChangedTo = { ...(rf.votesChangedTo ?? {}), [minion]: inFavor };
@@ -15664,6 +15695,8 @@ export class VtesEngine implements EngineOps {
   }
 
   private resolveAction(af: ActionFrame, success: boolean, resumeEntered?: boolean): void {
+    // Fallen and brought back: the action does not go on to succeed.
+    if (af.endedByFall && resumeEntered === undefined) success = false;
     this.deferChoices = true;
     try {
       this.withOrunView(af.actingSeat, af.card?.instance.name ?? null, () => this.resolveActionInner(af, success, resumeEntered));
@@ -16454,6 +16487,14 @@ export class VtesEngine implements EngineOps {
       // A card may seed per-seat bonus votes for this referendum ("each
       // Malkavian gets +1 vote", p. 28) before polling begins.
       this.handler(refFrame.handlerName ?? cardName).referendumSetup?.(refFrame, this.state);
+    }
+    // "After action resolution, if that action was successful": the
+    // referendum is part of the action, so the unlock waits for it
+    // [LSJ 20090216]; it needs the card no longer [ANK 20250120].
+    if (success && !af.noUnlock && af.unlockAfterConclusion) {
+      const called = this.referendumFrame();
+      if (called && called.actionId === af.actionId) called.unlockAfter = af.unlockAfterConclusion;
+      else this.applyConcludedUnlocks(af.unlockAfterConclusion);
     }
     // A successful diablerise commits the diablerie (blood + burn) and
     // conducts the blood-hunt referendum — after the frame pops so the

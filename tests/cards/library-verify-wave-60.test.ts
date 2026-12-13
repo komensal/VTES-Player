@@ -160,8 +160,8 @@ describe("Loyalist and Wrong and Crosswise", () => {
     runTrace(t.engine, [["Alice", plays(t).find((i) => i.endsWith(":p"))!]]);
     until(t, (x) => x.engine.decision()?.seat === "Bob" && plays(x).some((i) => i.endsWith(":r")));
     runTrace(t.engine, [["Bob", plays(t).find((i) => i.endsWith(":r"))!]]);
-    until(t, (x) => x.engine.decision()?.seat === "Bob" && ids(x).includes("vote:W:against"));
-    runTrace(t.engine, [["Bob", "vote:W:against"]]);
+    // Gaining votes against casts them at once [LSJ 20031119].
+    until(t, (x) => x.state.eventLog.some((e) => e.type === "VoteCast" && e.minion === "W" && !e.inFavor));
     over(t);
     return t;
   };

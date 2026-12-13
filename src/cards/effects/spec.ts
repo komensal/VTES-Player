@@ -4229,6 +4229,9 @@ export interface CardSpec {
   /** "This card costs X pool, where X is the number of <this card> in your
    *  ash heap" (Glutton). */
   poolCostPerAshCopy?: boolean;
+  /** "X blood, where X is the number of copies of this card you control"
+   *  (Creeping Sabotage) — the copies already in play, not the one played. */
+  bloodCostPerOwnCopy?: boolean;
   /** "This card costs <clan> N fewer blood." */
   clanDiscount?: { clan: string; blood: number };
   /**

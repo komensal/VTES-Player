@@ -3938,6 +3938,13 @@ export interface ActionFrame {
    *  acting minion" (Warsaw Station) — conditional on SUCCESS, unlike
    *  `notBlockPenalties`, which runs either way. */
   unlockOnSuccess: MinionId[];
+  /** The same, but waiting for the referendum too and re-checking the clan
+   *  (Warsaw Station). */
+  unlockAfterConclusion?: Array<{ minion: MinionId; clan: string }>;
+  /** The acting minion went to torpor during this action. */
+  actorFell?: boolean;
+  /** …and was brought back out of it: the action cannot be continued. */
+  endedByFall?: boolean;
   /** Big Game: "unlocks at the end of the action if he or she is still
    *  ready" — on ANY end of the action (successful or blocked), but only if
    *  the acting minion is still ready. Unlike `unlockOnSuccess`. */
@@ -5772,6 +5779,8 @@ export interface ReferendumFrame {
   /** Instance id of the calling card, kept so a title-granting referendum
    *  can attach it on a pass (or burn it on a fail). Null for blood hunts. */
   cardInstanceId?: CardInstanceId | null;
+  /** Unlocks owed once this referendum is over (Warsaw Station). */
+  unlockAfter?: Array<{ minion: MinionId; clan: string }>;
   /** Optional handler wrapper (Charming Lobby) distinct from the political
    *  action card whose terms and card identity the referendum uses. */
   handlerName?: string;
@@ -6010,6 +6019,8 @@ export interface ReferendumFrame {
     count: number;
     inFavor: boolean;
     minion?: MinionId;
+    /** How many of `count` a card provided "against" (G00159). */
+    provided?: number;
   }>;
   /** Spent vote sources: minion ids, "edge", "caller", "cardvote:<seat>". */
   usedSources: string[];

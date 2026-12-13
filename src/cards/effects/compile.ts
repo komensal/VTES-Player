@@ -664,6 +664,14 @@ const COST_TYPES_BY_CARD_TYPE: Record<CardSpec["cardType"], PlayCostCardType[]> 
  * it can no longer pay for and a discount is reachable in exactly the
  * case it exists for.
  */
+/** Copies of `name` in play that `seat` controls (Creeping Sabotage). */
+function ownCopiesInPlay(state: GameState, name: string, seat: SeatId): number {
+  return state.seats.reduce(
+    (n, s) => n + s.permanents.filter((p) => p.card.name === name && (p.controller ?? s.id) === seat).length,
+    0,
+  );
+}
+
 function costOf(
   spec: CardSpec,
   ctx: PlayContext,
@@ -689,6 +697,7 @@ function costOf(
     {
       name: spec.name,
       bloodCost: Math.max(0, spec.bloodCost + (mode?.bloodCostDelta ?? 0) + clanDelta(spec, minion) +
+        (spec.bloodCostPerOwnCopy && minion ? ownCopiesInPlay(ctx.state, spec.name, minion.controller) : 0) +
         (spec.bloodCostPerPlayedThisCombat ? (ctx.combat?.playedHistory ?? []).filter((h) => h.name === spec.name).length : 0)),
       poolCost: spec.poolCostPerAshCopy ? ashCopies(ctx.state, ctx.seat, spec.name) : spec.poolCost ?? 0,
       types,
@@ -8186,6 +8195,12 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (!isCaller && m.locked && !canReact(m) &&
                 !(spec.usable.includes("alsoByLockedMinion") || mode.usable?.includes("alsoByLockedMinion"))) continue;
             if (m.blood < costOf(spec, ctx, m, mode).blood) continue;
+            // "Gains votes against": not for a vampire voting in favor
+            // [LSJ 20031115].
+            if (mode.effects.some((e) => e.kind === "modifyVotes" && e.direction === "against") &&
+                (ref.votes.some((v) => v.minion === m.id && v.inFavor) || ref.votesChangedTo?.[m.id] === true)) {
+              continue;
+            }
             if (mode.effects.some((e) => e.kind === "banCorruptedVoters") &&
                 !referendumOpenToPlay(ref, { beforeVotes: true })) continue;
             if (mode.effects.some((e) => e.kind === "corruptVoter")) {
@@ -9009,6 +9024,11 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         const caller = announced?.type === "ActionAnnounced" ? announced.acting : null;
         if (rider && caller && findMinion(ops.state, caller)?.sect === rider.actorSect) {
           ops.addPostTally({ kind: "stealOnFail", from: caller, to: play.minion, amount: rider.amount });
+        }
+        // Gaining votes against forces the vampire to vote against, at
+        // once [LSJ 20031119].
+        if (mode.effects.some((e) => e.kind === "modifyVotes" && e.direction === "against")) {
+          ops.changeVotes(play.minion, false, true);
         }
         return;
       }
@@ -11018,7 +11038,7 @@ function addLockGrant(spec: CardSpec, handler: CardHandler): void {
           limited: false,
         });
       } else if (grant === "unlockOnSuccess") {
-        ops.registerUnlockOnSuccess(af.acting);
+        ops.registerUnlockOnSuccess(af.acting, lg.clan);
       } else {
         const blocker = choice.params["blocker"];
         if (!blocker) throw new Error(`${spec.name}: no blocker`);
@@ -15876,6 +15896,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
     handler.modeBloodDelta = (mode, variant) => modeOf(spec, mode, variant).bloodCostDelta ?? 0;
   }
   if (spec.clanDiscount) handler.minionBloodDelta = (minion) => clanDelta(spec, minion);
+  if (spec.bloodCostPerOwnCopy) {
+    handler.minionBloodDelta = (minion, state) =>
+      minion && state ? ownCopiesInPlay(state, spec.name, minion.controller) : 0;
+  }
   handler.requiresSuperiorDiscipline = (mode, variant) => {
     if (spec.modes.length === 0) return false;
     const m = modeOf(spec, mode, variant);

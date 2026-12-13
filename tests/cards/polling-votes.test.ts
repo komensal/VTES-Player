@@ -205,54 +205,66 @@ describe("Protected District (102214) — a grant the CARD aims", () => {
     return { state, engine: new VtesEngine(state, testRegistry) };
   }
 
-  it("W casts 1 + 3 AGAINST, or only its title vote FOR — the +3 never goes for", () => {
+  const play: Array<[string, string]> = [
+    ["Alice", "pass"], // → Bob polls
+    ["Bob", "play:Protected District:basic:W:votes"],
+    ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // as-played
+  ];
+
+  const wCast = (state: GameState): Array<[boolean, number]> => {
+    const rf = state.frames.find((f) => f.kind === "referendum");
+    if (rf?.kind !== "referendum") throw new Error("no referendum");
+    return rf.votes.filter((v) => v.minion === "W").map((v) => [v.inFavor, v.count]);
+  };
+
+  it("LSJ 20031119: gaining the votes forces the vampire to vote against at once", () => {
     const { state, engine } = districtGame();
-    runTrace(engine, [
-      ...toPolling(),
-      ["Alice", "pass"], // → Bob polls
-      ["Bob", "play:Protected District:basic:W:votes"],
-      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // as-played
-      ["Alice", "pass"], // impulse rewound to the caller; Alice declines
-    ]);
-
-    // THE POINT OF THE CARD. The granted votes exist in one direction only,
-    // and there is no Methuselah bucket to launder them through. Asserted
-    // BEFORE casting, because an option list is the only place a
-    // too-permissive grant shows.
-    const votes = engine.decision()!.options.filter((o) => o.kind === "castVote");
-    expect(votes.map((o) => o.id).filter((id) => id.startsWith("vote:grant"))).toEqual([]);
-    const count = (id: string): number | undefined => {
-      const o = votes.find((x) => x.id === id);
-      return o && o.kind === "castVote" ? o.count : undefined;
-    };
-    expect(count("vote:W:against")).toBe(4);
-    expect(count("vote:W:for")).toBe(1);
-
-    runTrace(engine, [
-      ["Bob", "vote:W:against"],
-      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // quiesce
-    ]);
-
+    runTrace(engine, [...toPolling(), ...play]);
+    // 1 (primogen) + 3, cast without a further choice.
+    expect(wCast(state)).toEqual([[false, 4]]);
+    runTrace(engine, [["Alice", "pass"]]);
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("vote:W:"))).toBe(false);
+    runTrace(engine, [["Bob", "pass"], ["Carol", "pass"]]);
     const resolved = state.eventLog.find((e) => e.type === "ReferendumResolved")!;
     expect(resolved).toMatchObject({ passed: false, votesFor: 0, votesAgainst: 4 });
   });
 
-  it("NEGATIVE SPACE (p. 28): once W's title vote goes FOR, the +3 AGAINST is gone", () => {
+  it("LSJ 20031119: a vampire that already voted against just adds the 3", () => {
     const { state, engine } = districtGame();
+    runTrace(engine, [...toPolling(), ["Alice", "pass"], ["Bob", "vote:W:against"]]);
+    for (let i = 0; i < 6 && engine.decision()!.seat !== "Bob"; i++) {
+      runTrace(engine, [[engine.decision()!.seat, "pass"]]);
+    }
     runTrace(engine, [
-      ...toPolling(),
-      ["Alice", "pass"],
       ["Bob", "play:Protected District:basic:W:votes"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
-      ["Alice", "pass"],
-      ["Bob", "vote:W:for"],
-      ["Alice", "pass"],
     ]);
-    const dp = engine.decision()!;
-    expect(dp.seat).toBe("Bob");
-    expect(dp.options.some((o) => o.id.startsWith("vote:W:"))).toBe(false);
+    expect(wCast(state)).toEqual([[false, 1], [false, 3]]);
+  });
 
-    runTrace(engine, [["Bob", "pass"], ["Carol", "pass"]]);
+  it("LSJ 20031115: cannot be used by a minion voting in favor", () => {
+    const { engine } = districtGame();
+    runTrace(engine, [...toPolling(), ["Alice", "pass"], ["Bob", "vote:W:for"]]);
+    for (let i = 0; i < 6 && engine.decision()!.seat !== "Bob"; i++) {
+      runTrace(engine, [[engine.decision()!.seat, "pass"]]);
+    }
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("play:Protected District"))).toBe(false);
+    // Positive control: the same seat before casting is offered it.
+    const control = districtGame().engine;
+    runTrace(control, [...toPolling(), ["Alice", "pass"]]);
+    expect(control.decision()!.options.some((o) => o.id === "play:Protected District:basic:W:votes:pd1" ||
+      o.id.startsWith("play:Protected District:basic:W:votes"))).toBe(true);
+  });
+
+  it("LSJ 20031115: forced to vote for, the provided votes are not counted until forced against again", () => {
+    const { state, engine } = districtGame();
+    runTrace(engine, [...toPolling(), ...play]);
+    engine.changeVotes("W", true);
+    expect(wCast(state)).toEqual([[true, 1]]);
+    engine.changeVotes("W", false);
+    expect(wCast(state)).toEqual([[false, 4]]);
+    engine.changeVotes("W", true);
+    runTrace(engine, [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
     const resolved = state.eventLog.find((e) => e.type === "ReferendumResolved")!;
     expect(resolved).toMatchObject({ passed: true, votesFor: 1, votesAgainst: 0 });
   });

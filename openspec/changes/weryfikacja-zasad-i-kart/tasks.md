@@ -1289,7 +1289,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1251 101251 Mummify (Combat)
 - [x] 3.1252 101252 Mummy's Tongue (Equipment)
 - [x] 3.1253 101253 Mundane (Master)
-- [ ] 3.1254 101254 Murder of Crows (Retainer)
+- [x] 3.1254 101254 Murder of Crows (Retainer)
 - [ ] 3.1255 101255 Muricia's Call (Action)
 - [ ] 3.1256 101256 Murmur of the False Will (Action Modifier/Reaction)
 - [ ] 3.1257 101257 Muse of Flame (Action)
@@ -1585,7 +1585,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1547 101547 Rat's Warning (Reaction)
 - [x] 3.1548 101548 Ravager (Master)
 - [ ] 3.1549 101549 Rave (Action)
-- [ ] 3.1550 101550 Raven Spy (Retainer)
+- [x] 3.1550 101550 Raven Spy (Retainer)
 - [x] 3.1551 101551 Ravnos Acceptance (Political Action)
 - [ ] 3.1552 101552 Ravnos Cache (Master)
 - [ ] 3.1553 101553 Ravnos Carnival (Master)
@@ -2097,7 +2097,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2059 102062 Under My Skin (Action Modifier)
 - [ ] 3.2060 102063 Under Siege (Action)
 - [ ] 3.2061 102064 Under the Skin (Action Modifier)
-- [ ] 3.2062 102065 Underbridge Stray (Ally)
+- [x] 3.2062 102065 Underbridge Stray (Ally)
 - [x] 3.2063 102066 Underworld Hunting Ground (Master)
 - [ ] 3.2064 102067 Undue Influence (Action)
 - [ ] 3.2065 102068 Undying Tenacity (Combat)
@@ -2181,7 +2181,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2143 102146 Warding the Beast (Action)
 - [ ] 3.2144 102147 Warning Sirens (Master)
 - [ ] 3.2145 102148 Warrant (Political Action)
-- [ ] 3.2146 102149 Warsaw Station (Master)
+- [x] 3.2146 102149 Warsaw Station (Master)
 - [x] 3.2147 102150 Warzone Hunting Ground (Master)
 - [ ] 3.2148 102151 Wash (Master)
 - [ ] 3.2149 102152 Wasserschloss Anif, Austria (Master)
@@ -2245,10 +2245,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2207 102210 Zombie (Retainer)
 - [ ] 3.2208 102211 Zoning Board (Master)
 - [x] 3.2209 102212 Zoo Hunting Ground (Master)
-- [ ] 3.2210 102213 Creeping Sabotage (Action)
-- [ ] 3.2211 102214 Protected District (Reaction)
+- [x] 3.2210 102213 Creeping Sabotage (Action)
+- [x] 3.2211 102214 Protected District (Reaction)
 - [x] 3.2212 102215 Roundhouse (Combat)
-- [ ] 3.2213 102216 The Warrens (Reaction)
+- [x] 3.2213 102216 The Warrens (Reaction)
 - [ ] 3.2214 102217 47th Street Royals (Ally)
 - [x] 3.2215 102218 Bait and Switch (Reaction)
 - [ ] 3.2216 102219 Deep Ecology (Reaction)
@@ -5179,7 +5179,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7974.101248|Mozambique Allure — verify ruling against engine: "Cannot be played if the vampire is Laibon and your crypt is empty. [LSJ 20070411-2] [RTR 20000501]" ([LSJ 20070411-2], [RTR 20000501])
 - [ ] 7975.101251|Mummify — verify ruling against engine: "The unlock effect takes place before the end of combat. The rest of the effect takes place after the end of combat. [RTR"
 - [ ] 7976.101251|Mummify — verify ruling against engine: "If combat continues or a new combat begins, the vampire unlocks but does not go to torpor. [RTR 20020501] [LSJ 20020505]" ([RTR 20020501], [LSJ 20020505])
-- [ ] 7977.101254|Murder of Crows — verify ruling against engine: "Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]" ([ANK 20200203-2], [LSJ 20060515])
+- [x] 7977.101254|Murder of Crows — verify ruling against engine: "Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]" ([ANK 20200203-2], [LSJ 20060515])
 - [ ] 7978.101258|Mustajib — verify ruling against engine: "The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]" ([LSJ 20070322])
 - [ ] 7979.101261|Mylan Horseed — verify ruling against engine: "His action to unlock is undirected if the target is a vampire controlled by it's controller, directed otherwise. [PIB"
 - [ ] 7980.101263|The Name Forgotten — verify ruling against engine: "Each Methuselah must find as many copies of the vampire as possible when searching. [LSJ 20050611]" ([LSJ 20050611])
@@ -5723,7 +5723,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8518.102060|Undead Persistence — verify ruling against engine: "'[for] Cannot be used twice by the same vampire during the same combat: because of the first, the vampire is not going" ([for])
 - [ ] 8519.102060|Undead Persistence — verify ruling against engine: "'[for] If an effect causes a new combat to occur at the end of combat, then the "go to torpor" effect will be delayed" ([for])
 - [ ] 8520.102063|Under Siege — verify ruling against engine: "Can be used for intercept even if the vampire is already unlocked. [PIB 20150216]" ([PIB 20150216])
-- [ ] 8521.102065|Underbridge Stray — verify ruling against engine: "He can burn 1 life to give a minion you control a press the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
+- [x] 8521.102065|Underbridge Stray — verify ruling against engine: "He can burn 1 life to give a minion you control a press the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
 - [ ] 8522.102067|Undue Influence — verify ruling against engine: "Cannot be played with no vampire in the uncontrolled region. [LSJ 20060623]" ([LSJ 20060623])
 - [ ] 8523.102069|Undying Thirst — verify ruling against engine: "If the vampire is empty, he must either hunt or diablerize, this is a mandatory action. [LSJ 20081213-2]" ([LSJ 20081213-2])
 - [ ] 8524.102069|Undying Thirst — verify ruling against engine: "Has no effect on a vampire that cannot commit diablerie (eg. because of {100943|Humanitas}). [LSJ 20050324-2]" ([LSJ 20050324-2])
@@ -5785,10 +5785,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8580.102143|Wanderer's Counsel — verify ruling against engine: "'[ACTION MODIFIER][REACTION] Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]'" ([ACTION MODIFIER], [REACTION], [PIB 20150105], [LSJ 19980107])
 - [ ] 8581.102144|War Ghoul — verify ruling against engine: "Can use its ability to "lock and burn to burn a location" during an action that would steal it (eg. [PRE] {100652|Entrancement})." ([PRE])
 - [ ] 8582.102146|Warding the Beast — verify ruling against engine: "'[val] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([val], [ANK 20181017])
-- [ ] 8583.102149|Warsaw Station — verify ruling against engine: "'Can be burned after the announcement of a diablerie action to bring the target Nosferatu out of torpor. The action will"
-- [ ] 8584.102149|Warsaw Station — verify ruling against engine: "Can be burned during an action to bring back a vampire that was put into torpor during that action, but the action ends"
-- [ ] 8585.102149|Warsaw Station — verify ruling against engine: "The unlock effect is applied after the action is resolved and the referendum (if any) concluded. If the acting vampire"
-- [ ] 8586.102149|Warsaw Station — verify ruling against engine: "The unlock applies on a successful action even if Warsaw Station is not in play when the action resolves [ANK 20250120]" ([ANK 20250120])
+- [x] 8583.102149|Warsaw Station — verify ruling against engine: "'Can be burned after the announcement of a diablerie action to bring the target Nosferatu out of torpor. The action will"
+- [x] 8584.102149|Warsaw Station — verify ruling against engine: "Can be burned during an action to bring back a vampire that was put into torpor during that action, but the action ends"
+- [x] 8585.102149|Warsaw Station — verify ruling against engine: "The unlock effect is applied after the action is resolved and the referendum (if any) concluded. If the acting vampire"
+- [x] 8586.102149|Warsaw Station — verify ruling against engine: "The unlock applies on a successful action even if Warsaw Station is not in play when the action resolves [ANK 20250120]" ([ANK 20250120])
 - [ ] 8587.102151|Wash — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [ANK 20170124]" ([ANK 20170124])
 - [ ] 8588.102151|Wash — verify ruling against engine: "The additional Master Phase Action it provides does not count as a Trifle bonus, the target can get yet an additional"
 - [ ] 8589.102151|Wash — verify ruling against engine: "If used to cancel an out-of-turn master, that Methuselah still cannot play another out-of-turn master against the same"

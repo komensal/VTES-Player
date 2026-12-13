@@ -2500,6 +2500,9 @@ export function actionCardContinuable(
   af: ActionFrame,
   when: "beforeBlockResolution" | "beforeActionResolution" | "afterResolution",
 ): boolean {
+  // Brought back after falling mid-action: the action has ended all the same
+  // (Warsaw Station) [ANK 20220218] [LSJ 20090325-2].
+  if (af.endedByFall) return false;
   if (!af.card) return true;
   const { id, name } = af.card.instance;
   if (when === "afterResolution") {

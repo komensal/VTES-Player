@@ -149,3 +149,10 @@ Question: "Choose a ready unlocked Osebo you control who could take that action,
 Verdict: Confidence: SURE on: it is a mandatory action; the action card moves and is played from the card at normal cost, with the same target; modifiers and earlier combat cards move, cards played after it do not; played while the block would succeed. Three edge points were UNSURE and are in hard-cases.md.
 Citations: rulebook pp. 16, 18-19, 27; LSJ 20070808, 20080329, 20080409, 20090715; G00028 LSJ 20021128; G00095.
 Test: tests/cards/library-verify-wave-254.test.ts.
+
+### v0.14.73 | 3.2210 Creeping Sabotage
+judge: Opus
+Question: "+1 stealth action. X is the number of copies of this card you control." Does X count the copy being played?
+Verdict: Confidence: SURE — no: only the copies already in play under your control; the first costs 0 blood.
+Citations: rulebook fifth edition p. 48 card notes ("The first Creeping Sabotage costs 0 blood"), p. 27.
+Test: tests/cards/library-verify-wave-255.test.ts — "the first costs nothing; each copy you already control adds 1".
