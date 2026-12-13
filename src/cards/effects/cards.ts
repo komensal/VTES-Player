@@ -30927,15 +30927,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Massassi's Honor [101186] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // "Only usable when this Osebo is blocked…" — the text is the bespoke
+    // handler `massassisHonor` (docs/forced-repeat-design.md).
     krcgId: 101186,
     name: "Massassi's Honor",
     cardType: "actionModifier",
     bloodCost: 0,
     usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
-    ],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
     // Unique location: lock to add 1 blood to an uncontrolled Laibon.
@@ -40797,6 +40796,47 @@ const flamingCandleBase = compileSpec(specByName("Flaming Candle"));
  * not go through `burnPermanent` (e.g. a bearer burned with its
  * equipment) do not reach this hook.
  */
+/**
+ * Massassi's Honor (101186) — played into a block that would succeed, it
+ * names another Osebo who must attempt the same action afterwards, playing
+ * this card's pile as if from hand. The obligation and the pile live in the
+ * engine (docs/forced-repeat-design.md).
+ */
+const massassisBase = compileSpec(specByName("Massassi's Honor"));
+const massassisHonor: CardHandler = {
+  ...massassisBase,
+  storePlay: { repeat: true },
+  repeatCandidate: (m) => m.clan === "Osebo",
+  options(card, ctx) {
+    const af = ctx.action;
+    const ba = ctx.blockAttempt;
+    if (!af || !ba || af.honor || ba.forceFail || ba.cancelled || ba.asIfUnblocked) return [];
+    if (findMinion(ctx.state, ba.blocker)?.pseudoCardId && !ba.pseudoPayoffDone) return [];
+    if (!ba.pseudoPayoffDone && !blockWouldSucceed(ctx.state, af.actionId, ba.blocker)) return [];
+    if (!actionCardContinuable(ctx.state, ctx.registry, af, "beforeBlockResolution")) return [];
+    // The Osebo requirement is the printed clan's, applied by the base.
+    const actor = findMinion(ctx.state, af.acting);
+    if (!actor || actor.controller !== ctx.seat) return [];
+    return massassisBase.options(card, ctx)
+      .filter((o) => o.kind === "playCard" && o.minion === actor.id)
+      .map((o) => ({ ...o, params: {} }));
+  },
+  resolve(play, ops) {
+    const af = ops.action();
+    const chosen = play.params["chosen"];
+    if (!af || !chosen || !play.minion) return;
+    ops.putPermanentInPlay({ card: play.card, seat: play.seat, attachTo: null, statics: {}, tags: [this.name] });
+    // Modifiers and combat cards this Osebo already played this action. The
+    // action card follows when the action finishes (p. 27).
+    for (const p of af.played) {
+      if (p.minion !== play.minion || p.cardId === undefined || p.cardId === play.card.id) continue;
+      if (!(getSeat(ops.state, play.seat).ashHeap ?? []).some((c) => c.id === p.cardId)) continue;
+      ops.storeCard({ holder: play.card.id, from: "ashHeap", cardId: p.cardId, faceUp: true });
+    }
+    af.honor = { cardId: play.card.id, minion: chosen };
+  },
+};
+
 const eyeOfHazimel: CardHandler = {
   ...compileSpec(specByName("Eye of Hazimel")),
   onLeavePlay(entry, _owner, ops) {
@@ -55946,6 +55986,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     ashurTablets,
     hackerspace,
     eyeOfHazimel,
+    massassisHonor,
     cryWolf,
     anarchConvert,
     newBlood,

@@ -3478,10 +3478,45 @@ export interface PendingUnlockEffect {
   label: string;
 }
 
+/** The menu option that announced an action, kept so "the same action" can
+ *  be found in another minion's menu. docs/forced-repeat-design.md */
+export interface ActionTemplate {
+  kind: string;
+  minion: MinionId;
+  action?: string;
+  name?: string;
+  source?: string;
+  /** The played card's instance id (a `playCard` option). */
+  card?: string;
+  targetMinion?: MinionId | undefined;
+  equipCards?: CardInstanceId[] | undefined;
+  params?: Record<string, string>;
+}
+
+/** "…the chosen Osebo MUST attempt the same action" (Massassi's Honor). */
+export interface ForcedRepeat {
+  /** The card in play that compels it and holds the played cards. */
+  cardId: CardInstanceId;
+  minion: MinionId;
+  seat: SeatId;
+  turn: number;
+  template: ActionTemplate;
+  /** The action card to be played from `cardId`, if the action had one. */
+  actionCardId?: CardInstanceId;
+  /** The first action's announced target Methuselah. */
+  target: SeatId | null;
+  /** Set once the repeat is announced. */
+  actionId?: ActionId;
+}
+
 export interface TurnFrame {
   /** Minions who have played a card requiring Auspex during the current
    *  action — kept here because a rush's combat outlives its action. */
   auspexUsers?: MinionId[];
+  /** The last menu option chosen at this frame that may announce an action. */
+  announcing?: ActionTemplate;
+  /** Actions a card in play compels. docs/forced-repeat-design.md */
+  forcedRepeats?: ForcedRepeat[];
   kind: "turn";
   /** A new combat queued by a finished combat, waiting for its aftermath. */
   pendingFollowupCombat?: { acting: MinionId; opposing: MinionId };
@@ -3789,6 +3824,11 @@ export interface ActionFrame {
   /** A continued action's card was taken back out of the ash heap; it is
    *  filed there again when the action finishes [LSJ 20070808-1]. */
   cardBackInLimbo?: boolean;
+  /** How this action was announced from the minion menu, and at whom. */
+  announced?: ActionTemplate;
+  announcedTarget?: SeatId | null;
+  /** Massassi's Honor played on this action, waiting for it to finish. */
+  honor?: { cardId: CardInstanceId; minion: MinionId };
   /** Cheat the Fates [tem]: the acting vampire cannot play other cards
    *  requiring any Discipline during this action. */
   barDisciplines?: boolean;

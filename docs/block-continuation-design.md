@@ -41,8 +41,8 @@ play, and an Ambulance continuation filed it twice.
 - A torpid acting vampire may play Go-getter and Shadow Boxing
   (rules-judge 2026-12-13, rulebook p. 34 and the Freak Drive note p. 50).
 
-## Not built here
+## Massassi's Honor
 
-Massassi's Honor (it moves the action card onto itself) is still a stub;
-once built, "already in play / not in the ash heap" covers it, provided it
-holds the card where the helper can see it.
+It takes the action card out of the ash heap onto itself, so "not in the
+ash heap" already refuses a later continuation
+(`docs/forced-repeat-design.md`).

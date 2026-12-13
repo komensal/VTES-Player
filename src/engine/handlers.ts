@@ -2124,7 +2124,13 @@ export interface CardHandler {
    *  honoured by the political-action compiler alone and a master carrying it
    *  could be played twice. docs/hand-churn-design.md §4 */
   oncePerGameName?: string;
+  /** A card that names a minion to attempt the same action: which of the
+   *  player's minions qualify, over and above "could take it". */
+  repeatCandidate?(m: MinionState): boolean;
   storePlay?: {
+    /** Massassi's Honor: only the minion a `ForcedRepeat` chose, and only
+     *  for that action. docs/forced-repeat-design.md */
+    repeat?: boolean;
     /** Only cards with this keyword ("aim"). */
     keyword?: string;
     /** "…it is then removed from the game." */

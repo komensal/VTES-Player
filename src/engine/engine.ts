@@ -96,6 +96,8 @@ import type { DecisionPoint, LegalOption, WindowId } from "./options.ts";
 import { freeTextAnswer, passOption } from "./options.ts";
 import type {
   ActionFrame,
+  ForcedRepeat,
+  ActionTemplate,
   ActionKind,
   BlockAttemptFrame,
   TorporBlockWindowFrame,
@@ -4377,6 +4379,7 @@ export class VtesEngine implements EngineOps {
     // game end are checked whenever the turn frame surfaces.
     if (this.processOusts()) return true;
     if (this.state.frames.length === 0) return false;
+    if (this.settleForcedRepeats(tf)) return true;
 
     if (getSeat(this.state, tf.seat).ousted) {
       this.endTurn(tf);
@@ -5909,6 +5912,15 @@ export class VtesEngine implements EngineOps {
   private notifyActionAnnounced(af: ActionFrame): void {
     const turnNow = this.state.frames[0];
     if (turnNow?.kind === "turn") delete turnNow.auspexUsers;
+    // Remember how this action was asked for, and tie a compelled repeat to
+    // it (docs/forced-repeat-design.md).
+    if (turnNow?.kind === "turn" && turnNow.announcing?.minion === af.acting) {
+      af.announced = turnNow.announcing;
+      af.announcedTarget = af.target;
+      const rep = turnNow.forcedRepeats?.find((r) => r.minion === af.acting && r.actionId === undefined);
+      if (rep && this.repeatsTemplate(turnNow.announcing, rep)) rep.actionId = af.actionId;
+      delete turnNow.announcing;
+    }
     const owed = findMinion(this.state, af.acting);
     if (owed?.nextActionStealth) {
       this.emit({ type: "StealthModified", actionId: af.actionId, delta: owed.nextActionStealth.amount, source: owed.nextActionStealth.source });
@@ -16337,6 +16349,7 @@ export class VtesEngine implements EngineOps {
       for (const m of seat.minions) m.awake = false;
     }
     this.pop();
+    this.startForcedRepeat(af);
     // "…or this card if you don't burn at least 1 pool" (Major Boon) — the
     // bleed was reduced to nothing, or did not succeed at all. Here because
     // every way out of an action passes through this function.
@@ -17199,7 +17212,128 @@ export class VtesEngine implements EngineOps {
     return this.state.seats.some((s) => s.permanents.some((p) => p.statics.madnessNetwork === true));
   }
 
+  // -- "attempt the same action" (docs/forced-repeat-design.md) -------------
+
+  /** The minion menu, narrowed while a card in play compels a repeat: the
+   *  repeat and any other mandatory action, nothing else (p. 19). */
   private minionPhaseOptions(tf: TurnFrame, only?: (m: MinionState) => boolean): LegalOption[] {
+    const info: { mandatory?: boolean } = {};
+    const base = this.ordinaryMinionPhaseOptions(tf, only, info);
+    const turn = this.state.frames[0];
+    const pending = turn?.kind === "turn"
+      ? (turn.forcedRepeats ?? []).filter((r) => r.seat === tf.seat && r.actionId === undefined)
+      : [];
+    if (pending.length === 0) return base;
+    const forced = pending.flatMap((r) => this.repeatOptions(tf, r));
+    if (forced.length === 0) return base;
+    if (!info.mandatory) return forced;
+    const ids = new Set(forced.map((o) => o.id));
+    return [...forced, ...base.filter((o) => !ids.has(o.id) && o.kind !== "endMinionPhase")];
+  }
+
+  /** Whether `o` is the action `rep` compels: the same menu entry, made by
+   *  the chosen minion. */
+  private repeatsTemplate(o: ActionTemplate | LegalOption, rep: ForcedRepeat): boolean {
+    const t = rep.template;
+    const a = o as ActionTemplate;
+    if (a.kind !== t.kind || a.minion !== rep.minion) return false;
+    const same = (x: Record<string, string> = {}, announced: Record<string, string> = {}): boolean => {
+      // "Put on <minion>" (retainers) is left out when it is the actor, so
+      // a card put on the chosen minion is his own "on himself".
+      const y = { ...announced };
+      if (y["on"] === rep.minion) delete y["on"];
+      const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+      keys.delete("free");
+      // A parameter naming the acting minion ("on himself") follows the
+      // actor to the chosen one; every other target stays as announced.
+      return [...keys].every((k) => x[k] === (y[k] === t.minion ? rep.minion : y[k]));
+    };
+    if (a.kind === "takeAction") {
+      return a.action === t.action && a.targetMinion === t.targetMinion &&
+        (a.equipCards ?? []).join() === (t.equipCards ?? []).join();
+    }
+    if (a.kind === "useEntryAction") return a.source === t.source && same(a.params, t.params);
+    if (a.kind === "playCard") return a.card === rep.actionCardId && same(a.params, t.params);
+    return false;
+  }
+
+  /** The options of `rep.minion`'s ordinary menu that are the same action. */
+  private repeatOptions(tf: TurnFrame, rep: ForcedRepeat): LegalOption[] {
+    if (rep.template.action === "bleed" && preyOf(this.state, rep.seat) !== rep.target) return [];
+    return this.ordinaryMinionPhaseOptions({ ...tf, seat: rep.seat }, (m) => m.id === rep.minion)
+      .filter((o) => this.repeatsTemplate(o, rep));
+  }
+
+  /** "Choose a ready unlocked Osebo you control WHO COULD TAKE THAT ACTION",
+   *  asked while the action is still under way: the ordinary menu is built
+   *  with the upper frames lifted off and the action card in hand. */
+  private repeatCandidates(match: (m: MinionState) => boolean): MinionId[] {
+    const af = this.action();
+    const tf = this.state.frames[0];
+    if (!af || tf?.kind !== "turn" || !af.announced) return [];
+    const seat = getSeat(this.state, af.actingSeat);
+    const pool = seat.minions.filter((m) => isReady(m) && !m.locked && match(m));
+    if (pool.length === 0) return [];
+    const lifted = this.state.frames.splice(1);
+    const card = af.card?.instance;
+    const lent = card !== undefined && !seat.hand.some((c) => c.id === card.id);
+    if (lent) seat.hand.push(card);
+    try {
+      return pool.filter((m) => this.repeatOptions(tf, {
+        cardId: "", minion: m.id, seat: seat.id, turn: tf.turnNumber,
+        template: af.announced!, target: af.announcedTarget ?? null,
+        ...(card ? { actionCardId: card.id } : {}),
+      }).length > 0).map((m) => m.id);
+    } finally {
+      if (lent) seat.hand.pop();
+      this.state.frames.push(...lifted);
+    }
+  }
+
+  /** The compelling action has finished: the action card joins the others on
+   *  the card, and the obligation is recorded on the turn. */
+  private startForcedRepeat(af: ActionFrame): void {
+    const honor = af.honor;
+    const tf = this.state.frames[0];
+    if (!honor || tf?.kind !== "turn" || !af.announced) return;
+    if (!this.allEntries().some((e) => e.entry.card.id === honor.cardId)) return;
+    const cardId = af.card?.instance.id;
+    if (cardId !== undefined && (getSeat(this.state, af.actingSeat).ashHeap ?? []).some((c) => c.id === cardId)) {
+      this.storeCard({ holder: honor.cardId, from: "ashHeap", cardId, faceUp: true, fromSeat: af.actingSeat });
+    }
+    (tf.forcedRepeats ??= []).push({
+      cardId: honor.cardId,
+      minion: honor.minion,
+      seat: af.actingSeat,
+      turn: tf.turnNumber,
+      template: af.announced,
+      target: af.announcedTarget ?? null,
+      ...(cardId !== undefined ? { actionCardId: cardId } : {}),
+    });
+  }
+
+  /** "Burn this card at the end of that action or if the action is not
+   *  possible." Asked when the turn frame surfaces, so a combat or
+   *  referendum of the repeat still has the card. */
+  private settleForcedRepeats(tf: TurnFrame): boolean {
+    const reps = tf.forcedRepeats;
+    if (!reps || reps.length === 0) return false;
+    const i = reps.findIndex((r) => {
+      if (r.turn !== tf.turnNumber || tf.phase !== "minion" || r.actionId !== undefined) return true;
+      // A card action whose card never reached this one cannot be attempted.
+      return this.repeatOptions(tf, r).length === 0;
+    });
+    if (i < 0) return false;
+    const [done] = reps.splice(i, 1);
+    if (this.allEntries().some((e) => e.entry.card.id === done!.cardId)) this.burnPermanent(done!.cardId);
+    return true;
+  }
+
+  private ordinaryMinionPhaseOptions(
+    tf: TurnFrame,
+    only?: (m: MinionState) => boolean,
+    info?: { mandatory?: boolean },
+  ): LegalOption[] {
     const seat = getSeat(this.state, tf.seat);
     const options: LegalOption[] = [];
     const actors = seat.minions.filter((m) => canAct(m) && (!only || only(m)));
@@ -17277,7 +17411,10 @@ export class VtesEngine implements EngineOps {
       for (const m of hungry) {
         if (!options.some((o) => "minion" in o && o.minion === m.id)) stuck.add(m.id);
       }
-      if (options.length > 0) return options;
+      if (options.length > 0) {
+        if (info) info.mandatory = true;
+        return options;
+      }
     }
     // "This werewolf MUST enter combat with any minion controlled by another
     // Methuselah as a Ⓓ action" (Cry Wolf). A compelled rush of an ally: it
@@ -17290,9 +17427,12 @@ export class VtesEngine implements EngineOps {
       if (o.kind !== "useEntryAction" || o.entersCombat !== true || o.minion === undefined) return false;
       const holder = findMinion(this.state, o.minion);
       // Read, not `handler()`: a minion whose card has no handler is not compelled.
-      return holder != null && this.registry[holder.name]?.mandatoryRush === true;
+      return holder != null && this.registry[holder.name]?.mandatoryRush === true && (!only || only(holder));
     });
-    if (compelledRush.length > 0) return compelledRush;
+    if (compelledRush.length > 0) {
+      if (info) info.mandatory = true;
+      return compelledRush;
+    }
 
     // "If you control a LOCKED MINION, <this vampire> MUST bleed as a Ⓓ
     // action unless she must hunt" (Elen Kamjian) — the second instance of
@@ -17346,6 +17486,7 @@ export class VtesEngine implements EngineOps {
           bleed: amount,
         });
       }
+      if (info) info.mandatory = true;
       return options;
     }
     for (const m of actors) {
@@ -17792,6 +17933,19 @@ export class VtesEngine implements EngineOps {
           opt.kind === "playCard" && ctx.action?.actorNoDisciplines && opt.minion === ctx.action.acting &&
           (handler.requiresDisciplines?.(opt.mode) ?? []).length > 0
         ) continue;
+        // "Choose a ready unlocked Osebo you control who could take that
+        // action": one option per choice (docs/forced-repeat-design.md).
+        if (opt.kind === "playCard" && handler.repeatCandidate) {
+          for (const id of this.repeatCandidates((m) => handler.repeatCandidate!(m))) {
+            options.push({
+              ...opt,
+              id: `play:${opt.name}:-:${opt.minion}:${id}:${opt.card}`,
+              label: `${opt.name} — ${findMinion(this.state, id)!.name} must attempt the action next`,
+              params: { chosen: id },
+            });
+          }
+          continue;
+        }
         options.push(opt);
       }
     }
@@ -17817,7 +17971,19 @@ export class VtesEngine implements EngineOps {
       // "THIS Gangrel can play these cards": a store on a bearer that has
       // somehow lost it offers nothing rather than offering it to the table.
       if (sp.bearerOnly && owner.minion === null) continue;
+      // Massassi's Honor: the chosen minion, during the repeat; before it is
+      // announced only the action card itself. docs/forced-repeat-design.md
+      let repeat: ForcedRepeat | undefined;
+      if (sp.repeat) {
+        const tf = this.state.frames[0];
+        repeat = tf?.kind === "turn" ? tf.forcedRepeats?.find((r) => r.cardId === entry.card.id) : undefined;
+        if (!repeat) continue;
+        if (repeat.actionId !== undefined &&
+            (ctx.action ? ctx.action.actionId !== repeat.actionId : !ctx.combat && !ctx.referendum)) continue;
+        if (repeat.actionId === undefined && window !== "turn.minion") continue;
+      }
       for (const c of entry.stored ?? []) {
+        if (repeat && repeat.actionId === undefined && c.id !== repeat.actionCardId) continue;
         const handler = this.registry[c.name];
         if (!handler) continue;
         if (barred.includes(c.name)) continue;
@@ -17832,6 +17998,7 @@ export class VtesEngine implements EngineOps {
           if (raw.kind !== "playCard") continue;
           const opt = lent !== undefined ? { ...raw, params: { ...raw.params, free: "1" } } : raw;
           if (sp.bearerOnly && opt.minion !== owner.minion) continue;
+          if (repeat && opt.minion !== repeat.minion) continue;
           if (sp.keyword !== undefined && !handler.cardKeywords?.().includes(sp.keyword)) continue;
           if (this.bannedInCombat(opt.minion, c.name)) continue;
           if (handler.isReactionCard && this.reactionBarred(opt.minion)) continue;
@@ -18486,6 +18653,11 @@ export class VtesEngine implements EngineOps {
   private applyOption(option: LegalOption): void {
     const top = this.top();
     if (!top) throw new Error("no frame");
+
+    // What the minion menu was asked for, in case it announces an action.
+    if (top.kind === "turn" && (option.kind === "takeAction" || option.kind === "useEntryAction" || option.kind === "playCard") && option.minion) {
+      top.announcing = { ...option, minion: option.minion };
+    }
 
     switch (option.kind) {
       case "pass":

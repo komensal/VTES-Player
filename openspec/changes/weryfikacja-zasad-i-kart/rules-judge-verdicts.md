@@ -142,3 +142,10 @@ Question: If the acting vampire ended the block combat in torpor, may it still p
 Verdict: Confidence: SURE — yes, with 1 blood to burn; they are action modifiers, and neither asks for a ready actor.
 Citations: rulebook p. 34 (torpid vampires may play action modifiers during their actions), p. 50 Freak Drive note; G00097 ANK 20210226.
 Test: no separate test; the engine already offers after-resolution modifiers to a torpid actor (Freak Drive).
+
+### v0.14.72 | 3.1186 Massassi's Honor
+judge: Opus
+Question: "Choose a ready unlocked Osebo you control who could take that action, put this card in play, and move any other cards this Osebo played this action from your ash heap to this card. After this action, the chosen Osebo must attempt the same action". Is it mandatory, which cards move, and when may it be played?
+Verdict: Confidence: SURE on: it is a mandatory action; the action card moves and is played from the card at normal cost, with the same target; modifiers and earlier combat cards move, cards played after it do not; played while the block would succeed. Three edge points were UNSURE and are in hard-cases.md.
+Citations: rulebook pp. 16, 18-19, 27; LSJ 20070808, 20080329, 20080409, 20090715; G00028 LSJ 20021128; G00095.
+Test: tests/cards/library-verify-wave-254.test.ts.

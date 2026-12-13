@@ -21,6 +21,11 @@ Decision: — | build | do it — no owner decision needed (<why>) | <owner's wo
 
 ## Waiting for a decision
 
+### 3.1186 101186 | Massassi's Honor — built (v0.14.72), three edge points open
+Question: "After this action, the chosen Osebo must attempt the same action…". (a) Does the repeat come before OTHER pending mandatory actions (a 0-blood minion's hunt), or does the player pick the order? (b) "Choose a ready unlocked Osebo you control who could take that action": may the blocked Osebo choose itself, if it is unlocked? (c) If the chosen Osebo is locked during the first action and unlocked again before it ends, is the repeat still possible?
+Checked: card built and tested (tests/cards/library-verify-wave-254.test.ts, docs/forced-repeat-design.md). rules-judge 2026-12-13 (UNSURE on these three only) suggests, and the code does: (a) player's choice, rulebook p. 19; (b) yes, the text does not exclude it; (c) yes, only the state when the repeat is due counts. To close: confirm, or say what differs, then move to "Decided — do next" and tick 3.1186.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be
@@ -55,11 +60,6 @@ Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, grou
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully playable — built under its own change, not by verify batches.
 
 ## Decided — do next
-
-### 3.1186 101186 | Massassi's Honor — the card is a stub (+1 stealth, not what it prints)
-Question: "Only usable when this Osebo is blocked (play before combat, if any). Choose a ready unlocked Osebo you control who could take that action, put this card in play, and move any other cards this Osebo played this action from your ash heap to this card. After this action, the chosen Osebo must attempt the same action…"
-Checked: 2026-12-13 batch v0.14.71 built the rest of the 3.476 entry (Crypt's Sons, Wamukota, the ash-heap condition: docs/block-continuation-design.md).
-Decision: do it — no owner decision needed (big: a forced repeat of the same action by another vampire, playing the stored cards as if from hand; `actionCardContinuable` must treat the stored action card as gone)
 
 ## Resolved
 
