@@ -6,6 +6,7 @@ import { buildTrainingState, TRAINING_SEATS } from "../../src/ui/ai-lab.ts";
 import { comparisonGame, type ComparisonConfig } from "../../src/ui/bot-comparison.ts";
 import { HeuristicAgent } from "../../src/ai/heuristic.ts";
 import { DIRECT_TASK, DirectLlmAgent } from "../../src/ai/direct-llm-agent.ts";
+import { OllamaContextTooLargeError, ollamaPrompt } from "../../src/ai/ollama-agent.ts";
 import { guardedOptions } from "../../src/ai/safety.ts";
 import { SafeAgent } from "../../src/ai/safe-agent.ts";
 import { llmFailure, type LlmChatRequest, type LlmChatResult, type LlmTransport } from "../../src/ai/llm-types.ts";
@@ -124,6 +125,19 @@ describe("direct LLM bot over a whole game", () => {
     expect(idsOf(request)).toEqual(options.map((o) => o.id));
     expect(request.schema.schema).toMatchObject({ required: ["id"], additionalProperties: false });
     void view;
+  });
+
+  it("sends a wide decision the local bot's budget would refuse, every option in it", async () => {
+    const engine = new VtesEngine(buildTrainingState(1), registry);
+    const dp = engine.decision()!;
+    const view = viewFor(engine.state, dp.seat);
+    const wide: LegalOption[] = Array.from({ length: 130 }, (_, i) => ({ ...dp.options[0]!, id: `wide-${i}`, label: "a long label ".repeat(30) }));
+    expect(() => ollamaPrompt(dp, wide, view)).toThrow(OllamaContextTooLargeError);
+    const s = stub(() => okResult("wide-129"));
+    const direct = new DirectLlmAgent({ transport: s.transport, cardTexts: async () => ({}), seed: 1, seat: dp.seat });
+    expect(await direct.decideAsync!(dp, wide, view, new AbortController().signal)).toBe("wide-129");
+    expect(direct.fallbacks).toBe(0);
+    expect((JSON.parse(s.requests[0]!.prompt) as { options: unknown[] }).options).toHaveLength(130);
   });
 
   it("plays Balanced for a decision the model fails, says so, and counts it", async () => {

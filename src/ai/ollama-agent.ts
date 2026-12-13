@@ -103,7 +103,7 @@ export function visibleCardNames(options: LegalOption[], view: PlayerView): stri
  * than silently dropping an option. Optional text, rules and ash heaps are
  * added only while space remains. Token use still depends on the model.
  */
-export function ollamaPrompt(dp: DecisionPoint, options: LegalOption[], view: PlayerView, texts: Record<string, string> = {}, guidance = true, memory: readonly OllamaMemoryEntry[] = [], task?: string): string {
+export function ollamaPrompt(dp: DecisionPoint, options: LegalOption[], view: PlayerView, texts: Record<string, string> = {}, guidance = true, memory: readonly OllamaMemoryEntry[] = [], task?: string, budget = OLLAMA_PROMPT_BYTE_BUDGET): string {
   const section = dp.window.split(".")[0] ?? "";
   const wanted = new Set(["object", "table", "winning", ...(RULES[section] ?? ["actions"])]);
   const rules = RULE_SECTIONS.filter((s) => wanted.has(s.id)).map(ruleText);
@@ -153,7 +153,7 @@ export function ollamaPrompt(dp: DecisionPoint, options: LegalOption[], view: Pl
     memory: memory.length ? { recent: memory.map(m => ({ seq: m.seq, window: m.window, chosenId: m.chosenId, chosenName: m.chosenName, optionCount: m.optionCount })) } : undefined,
     pendingCard: view.pendingCard, window: dp.window, options, relevantCardTexts: {} as Record<string, string>,
   };
-  const fits = () => bytes(JSON.stringify(prompt)) <= OLLAMA_PROMPT_BYTE_BUDGET;
+  const fits = () => bytes(JSON.stringify(prompt)) <= budget;
   if (!fits()) throw new OllamaContextTooLargeError();
   let textBytes = 0;
   for (const name of visibleCardNames(options, view)) {
