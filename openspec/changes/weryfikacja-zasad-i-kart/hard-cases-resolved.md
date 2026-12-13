@@ -424,3 +424,10 @@ Checked: G00026 "Immune means damage is not inflicted, even if non-preventable o
 Suggested answer (rules-judge Opus, SURE on the rulings): follow the rulings.
 Decision: owner 2026-12-13: follow the rulings — immunity and reduction apply to the unpreventable 5. Replaces the decision of 2026-12-07.
 Resolved: v0.14.69 (eye-hazimel-audit.test.ts); `bypassLimits` removed; an ally bearer now takes the damage too.
+
+### 3.1240 101240 | Monocle of Clarity — is a menu of questions enough?
+Question: Printed: "you can ask any Methuselah a yes-or-no question pertaining to the game." The engine offers a fixed menu of 6 questions (docs/monocle-question-design.md), not any question. Keep the menu, or let a human type a question to a human (an AI answering only the menu)?
+Checked: review of the kimi commits 2026-12-13; LSJ 20021122-4, LSJ 20030908, LSJ 20021212. The menu is correct for what it offers, but it is a subset of the card (no-partial-cards rule).
+Suggested answer: free text between human seats, menu when an AI asks or answers.
+Decision: owner 2026-12-13: yes — free text between human seats; the menu whenever an AI asks or answers.
+Resolved: v0.14.70 (monocle-typed-question.test.ts); docs/monocle-question-design.md.

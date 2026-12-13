@@ -3,7 +3,7 @@
  * `compileSpec(spec)` plus its own hooks.
  */
 
-import type { CardHandler, EngineOps, GameState, LegalOption, PermanentInPlay, SeatId } from "../../engine/index.ts";
+import type { CardHandler, ChoiceFrame, EngineOps, GameState, LegalOption, PermanentInPlay, SeatId } from "../../engine/index.ts";
 import { cannotBeEquipped, capacityOf, disciplinesOf, findMinion, getSeat, isReady, predatorOf, preyOf } from "../../engine/index.ts";
 import { compileSpec, meetsRequirements } from "./compile.ts";
 import type { CardSpec } from "./spec.ts";
@@ -653,8 +653,9 @@ type MonocleQuestion = {
   truth?: (state: GameState, seat: SeatId) => boolean;
 };
 
-/** Fixed, shared wording is what lets a human or an AI answer the same
- *  question without a natural-language guess (docs/monocle-question-design.md). */
+/** The menu is what a bot can ask and answer without interpreting prose.
+ *  Between two humans the asker may type any question instead
+ *  (`choiceFreeText`; docs/monocle-question-design.md). */
 const MONOCLE_QUESTIONS: MonocleQuestion[] = [
   { code: "pool", text: "Is your pool greater than 0?", knowledge: "present",
     truth: (state, seat) => getSeat(state, seat).pool > 0 },
@@ -668,14 +669,24 @@ const MONOCLE_QUESTIONS: MonocleQuestion[] = [
   { code: "futureBleed", text: "Do you currently intend to bleed during your next minion phase? (This answer is not binding.)", knowledge: "future" },
 ];
 
+const MONOCLE_OWN_QUESTION_MAX = 200;
+
 function monocleOfClarity(spec: CardSpec): CardHandler {
   const base = compileSpec(spec);
-  const question = (code: string): MonocleQuestion =>
-    MONOCLE_QUESTIONS.find((q) => q.code === code) ?? MONOCLE_QUESTIONS[0]!;
+  /** A typed question cannot be checked by the engine, so it is treated like
+   *  the unverifiable ones: both answers, honesty left to the player. */
+  const asked = (frame: ChoiceFrame): MonocleQuestion => {
+    const text = frame.params["text"];
+    if (text !== undefined) return { code: "own", text, knowledge: "deck" };
+    const code = frame.params["question"];
+    return MONOCLE_QUESTIONS.find((q) => q.code === code) ?? MONOCLE_QUESTIONS[0]!;
+  };
   const answer = (frame: Parameters<NonNullable<CardHandler["choiceOptions"]>>[0], q: MonocleQuestion, value: "yes" | "no"): LegalOption => ({
     id: `choice:${spec.name}:${frame.cardId}:answer:${value}`,
     kind: "answerChoice",
-    label: `${q.text} — ${value.toUpperCase()}`,
+    label: q.code === "own"
+      ? `${frame.params["asker"]} asks: “${q.text}” — ${value.toUpperCase()} (answer truthfully; the game cannot check)`
+      : `${q.text} — ${value.toUpperCase()}`,
     params: { answer: value },
   });
   return extend(base, {
@@ -709,22 +720,34 @@ function monocleOfClarity(spec: CardSpec): CardHandler {
         }));
       }
       if (frame.key === "answer") {
-        const q = question(frame.params["question"] ?? "");
+        const q = asked(frame);
         if (q.knowledge !== "present") return [answer(frame, q, "yes"), answer(frame, q, "no")];
         return [answer(frame, q, q.truth!(state, frame.seat) ? "yes" : "no")];
       }
       return base.choiceOptions?.(frame, state, registry) ?? [];
     },
+    choiceFreeText(frame) {
+      if (frame.key !== "question") return null;
+      return {
+        id: `choice:${spec.name}:${frame.cardId}:question:own`,
+        label: `Or type your own yes/no question about the game for ${frame.params["target"]!}:`,
+        maxLength: MONOCLE_OWN_QUESTION_MAX,
+        reader: frame.params["target"]!,
+        params: { question: "own" },
+      };
+    },
     applyChoice(frame, choice, ops) {
       if (frame.key === "question") {
+        const text = choice.params["text"];
         ops.raiseChoice({
           seat: frame.params["target"]!, cardName: spec.name, cardId: frame.cardId,
-          key: "answer", params: { asker: frame.seat, question: choice.params["question"]! }, optional: false,
+          key: "answer", params: { asker: frame.seat, question: choice.params["question"]!, ...(text === undefined ? {} : { text }) },
+          optional: false,
         });
         return;
       }
       if (frame.key === "answer") {
-        const q = question(frame.params["question"] ?? "");
+        const q = asked(frame);
         ops.emit({
           type: "MonocleAnswered", cardId: frame.cardId,
           asker: frame.params["asker"]! as SeatId, answerer: frame.seat,

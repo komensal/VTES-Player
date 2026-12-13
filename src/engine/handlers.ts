@@ -5,7 +5,7 @@
  * the card's as-played window closes uncanceled.
  */
 
-import type { WindowId, LegalOption, PlayEffect } from "./options.ts";
+import type { FreeTextPrompt, WindowId, LegalOption, PlayEffect } from "./options.ts";
 import type {
   ActionFrame,
   ActionId,
@@ -2536,6 +2536,11 @@ export interface CardHandler {
     state: GameState,
     registry: HandlerRegistry,
   ): LegalOption[];
+  /** An answer the player may TYPE instead of picking one of
+   *  `choiceOptions`; it reaches `applyChoice` with `params.text`. The
+   *  listed options must be enough on their own: a bot never sees this.
+   *  docs/monocle-question-design.md */
+  choiceFreeText?(frame: ChoiceFrame, state: GameState): FreeTextPrompt | null;
   applyChoice?(
     frame: ChoiceFrame,
     choice: Extract<LegalOption, { kind: "answerChoice" }>,

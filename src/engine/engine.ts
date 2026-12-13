@@ -92,7 +92,7 @@ import type {
 } from "./handlers.ts";
 import { isGehennaCard, isMinionCardPlay, minionCardRedirects } from "./handlers.ts";
 import type { DecisionPoint, LegalOption, WindowId } from "./options.ts";
-import { passOption } from "./options.ts";
+import { freeTextAnswer, passOption } from "./options.ts";
 import type {
   ActionFrame,
   ActionKind,
@@ -16616,10 +16616,14 @@ export class VtesEngine implements EngineOps {
       case "choice": {
         // One seat answers, immediately; no impulse cycle (design §3).
         const opts = this.choiceOptionsFor(top);
-        return this.dp(top.seat, "choice", [
-          ...opts,
-          ...(top.optional ? [passOption("Decline")] : []),
-        ]);
+        const freeText = this.registry[top.cardName]?.choiceFreeText?.(top, this.state);
+        return {
+          ...this.dp(top.seat, "choice", [
+            ...opts,
+            ...(top.optional ? [passOption("Decline")] : []),
+          ]),
+          ...(freeText ? { freeText } : {}),
+        };
       }
       case "oust": {
         const seat = cycleSeat(top.cycle);
@@ -18413,7 +18417,8 @@ export class VtesEngine implements EngineOps {
     const dp = this.decision();
     if (!dp) throw new Error("no decision pending");
     const injected = this.injectedOptions.splice(0);
-    const option = injected.find((o) => o.id === optionId) ?? dp.options.find((o) => o.id === optionId);
+    const option = injected.find((o) => o.id === optionId) ?? dp.options.find((o) => o.id === optionId) ??
+      freeTextAnswer(dp.freeText, optionId);
     if (!option) {
       throw new Error(
         `illegal option "${optionId}" for ${dp.seat} in ${dp.window}; ` +

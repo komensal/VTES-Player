@@ -482,6 +482,60 @@ export interface DecisionPoint {
   seat: SeatId;
   window: WindowId;
   options: LegalOption[];
+  /**
+   * An answer the player TYPES, offered beside `options`.
+   *
+   * Outside `options` on purpose: everything that walks them (bots, the
+   * batch harness, the fuzz) submits an id exactly as listed, and this one
+   * is incomplete until `freeTextOptionId` adds the words. The generator
+   * still decides whether typing is legal; the engine validates the text.
+   * docs/monocle-question-design.md
+   */
+  freeText?: FreeTextPrompt;
+}
+
+export interface FreeTextPrompt {
+  /** The id without its text; complete it with `freeTextOptionId`. */
+  id: string;
+  label: string;
+  maxLength: number;
+  /** The Methuselah who will have to understand the text. A client must not
+   *  offer it when a bot plays that seat. */
+  reader: SeatId;
+  /** The params of the answer; the engine adds `text`. */
+  params: Record<string, string>;
+}
+
+/** One line, no control or direction-changing characters, no half of a
+ *  surrogate pair. The same on every client, so a replay reads the same. */
+export function normalizeFreeText(text: string): string {
+  return text
+    .replace(/[\p{Cc}\p{Cs}\u2028\u2029\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The text travels INSIDE the option id, so the command log, a saved game
+ *  and the network protocol carry it without a field of their own. */
+export function freeTextOptionId(prompt: FreeTextPrompt, text: string): string {
+  return `${prompt.id}=${encodeURIComponent(normalizeFreeText(text))}`;
+}
+
+/** The answer a completed id stands for, or null when it is not one this
+ *  prompt allows: another id, empty, too long, or not in normal form. */
+export function freeTextAnswer(
+  prompt: FreeTextPrompt | undefined,
+  optionId: string,
+): Extract<LegalOption, { kind: "answerChoice" }> | null {
+  if (!prompt || !optionId.startsWith(`${prompt.id}=`)) return null;
+  let text: string;
+  try {
+    text = decodeURIComponent(optionId.slice(prompt.id.length + 1));
+  } catch {
+    return null;
+  }
+  if (text === "" || text.length > prompt.maxLength || text !== normalizeFreeText(text)) return null;
+  return { id: optionId, kind: "answerChoice", label: text, params: { ...prompt.params, text } };
 }
 
 export function passOption(label = "Pass"): LegalOption {

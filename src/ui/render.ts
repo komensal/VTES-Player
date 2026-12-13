@@ -1330,6 +1330,18 @@ function decisionBar(
           : ""
       }
       ${body}
+      ${
+        dp.freeText
+          ? `<div class="ogroup">
+               <div class="olabel">Own</div>
+               <div class="freetext">
+                 <label for="freetext">${esc(dp.freeText.label)}</label>
+                 <input id="freetext" type="text" autocomplete="off" maxlength="${dp.freeText.maxLength}" />
+                 <button id="freetext-ok" class="primary" disabled>Ask</button>
+               </div>
+             </div>`
+          : ""
+      }
     </div>`;
 }
 

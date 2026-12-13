@@ -14,6 +14,7 @@
  */
 
 import type { DecisionPoint, GameState, LegalOption } from "../engine/index.ts";
+import { freeTextOptionId, normalizeFreeText } from "../engine/index.ts";
 import type { DeckDef, GameSetup } from "./decks.ts";
 import { validateDecks } from "./decks.ts";
 import { cardText } from "./cardinfo.ts";
@@ -501,7 +502,38 @@ export class DebugApp {
     }
   }
 
+  /** The typed answer so far, kept across repaints (a chat line arriving
+   *  must not erase it) and dropped with its decision. */
+  private textDraft = { seq: -1, text: "" };
+
+  private wireFreeText(refocus: boolean): void {
+    const dp = this.transport.decision();
+    const prompt = dp?.freeText;
+    const box = this.root.querySelector<HTMLInputElement>("#freetext");
+    const ok = this.root.querySelector<HTMLButtonElement>("#freetext-ok");
+    if (!dp || !prompt || !box || !ok) return;
+    if (this.textDraft.seq !== dp.seq) this.textDraft = { seq: dp.seq, text: "" };
+    box.value = this.textDraft.text;
+    const ready = (): boolean => normalizeFreeText(box.value) !== "";
+    const send = (): void => {
+      if (!ready() || ok.disabled || this.isThinking()) return;
+      ok.disabled = true;
+      this.submitOption(freeTextOptionId(prompt, box.value));
+    };
+    ok.disabled = !ready();
+    box.addEventListener("input", () => {
+      this.textDraft.text = box.value;
+      ok.disabled = !ready();
+    });
+    box.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") send();
+    });
+    ok.addEventListener("click", send);
+    if (refocus) box.focus();
+  }
+
   private repaint(): void {
+    const typing = document.activeElement?.id === "freetext";
     // Read the scroll positions BEFORE the markup that holds them is
     // thrown away — see `saveScroll`.
     this.saveScroll();
@@ -573,6 +605,7 @@ export class DebugApp {
       moderation: this.modOpen ? (this.table.moderate?.() ?? null) : null,
     });
     this.wire();
+    this.wireFreeText(typing);
     this.numberOptions();
     this.restoreScroll();
     // Keep the event log pinned to the newest entry.
