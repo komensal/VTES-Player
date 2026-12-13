@@ -29,8 +29,11 @@ function find(state: GameState, id: string): MinionState {
 function passedReferendum(
   hand: Array<{ id: string; name: string }>,
   v1: Partial<MinionState> = {},
+  /** Alice's other minions, and which of hers vote for the referendum. */
+  extra: { minions?: MinionState[]; voters?: string[] } = {},
 ): { state: GameState; engine: VtesEngine } {
   const state = threeSeatGame();
+  state.seats[0]!.minions.push(...(extra.minions ?? []));
   // Capacity 8: BloodGained clamps at capacity, and 2 blood of margin
   // would otherwise vanish against the fixture default of 5.
   Object.assign(find(state, "V1"), { title: "prince", blood: 4, capacity: 8, ...v1 });
@@ -54,7 +57,7 @@ function passedReferendum(
     if (dp.window === "referendum.polling") break;
     runTrace(engine, [[dp.seat, dp.options[0]!.id]]);
   }
-  runTrace(engine, [["Alice", "vote:V1:for"]]);
+  for (const id of extra.voters ?? ["V1"]) runTrace(engine, [["Alice", `vote:${id}:for`]]);
   for (let i = 0; i < 8; i++) {
     const dp = engine.decision();
     if (!dp || dp.window !== "referendum.polling") break;
@@ -303,13 +306,58 @@ describe("Amici Noctis (102274)", () => {
     expect(find(state, "A2").blood).toBe(a2 + 1);
   });
 
+  const marginOf = (state: GameState): number | undefined => {
+    const rf = state.frames.find((f) => f.kind === "referendum");
+    return rf?.kind === "referendum" ? rf.margin : undefined;
+  };
+  /** "<recipients>:<pool>" of every offered distribution. */
+  const splits = (engine: VtesEngine): string[] =>
+    engine.decision()!.options
+      .flatMap((o) => o.kind === "playCard" && o.name === "Amici Noctis"
+        ? [`${o.params["to"]}:${o.params["x"]}`] : [])
+      .sort();
+  const an = [{ id: "an", name: "Amici Noctis" }];
+  const lasombra = (id: string, over: Partial<MinionState> = {}): MinionState =>
+    makeMinion(id, "Alice", { clan: "Lasombra", blood: 1, ...over });
+
+  it("hands out the WHOLE margin: the player chooses who, never less (owner 2026-12-13)", () => {
+    const { state, engine } = passedReferendum(an, { clan: "Lasombra" }, {
+      minions: [lasombra("A2"), lasombra("T", { inTorpor: true })], // T is not ready
+    });
+    expect(marginOf(state)).toBe(2);
+    expect(splits(engine)).toEqual(["-:2", "A2:1", "V1,A2:0", "V1:1"]);
+  });
+
+  it("an UNTITLED acting Lasombra leaves at most 1 for the pool", () => {
+    const { state, engine } = passedReferendum(an, { clan: "Lasombra", title: null }, {
+      minions: [lasombra("A2", { title: "prince" })], voters: ["A2"],
+    });
+    expect(marginOf(state)).toBe(2);
+    expect(splits(engine)).toEqual(["A2:1", "V1,A2:0", "V1:1"]);
+  });
+
+  it("a margin above the caps fills every cap, loses the rest and stays playable", () => {
+    const { state, engine } = passedReferendum(an, { clan: "Lasombra", title: "innerCircle" });
+    expect(marginOf(state)).toBe(4);
+    expect(splits(engine)).toEqual(["V1:2"]);
+    const pool = state.seats[0]!.pool;
+    const blood = find(state, "V1").blood;
+    runTrace(engine, [
+      ["Alice", engine.decision()!.options.find((o) => o.id.startsWith("play:Amici Noctis:"))!.id],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(find(state, "V1").blood).toBe(blood + 1);
+    expect(state.seats[0]!.pool).toBe(pool + 2);
+  });
+
   it("requires a Lasombra to play it at all", () => {
     const { engine } = passedReferendum([{ id: "an", name: "Amici Noctis" }], {
       clan: "Brujah",
     });
-    const dp = engine.decision()!;
     // The window never opens: nobody can play the only card that wants it.
-    expect(dp.window).not.toBe("referendum.afterResolution");
+    expect(engine.decision()!.window).not.toBe("referendum.afterEffects");
+    const { engine: control } = passedReferendum(an, { clan: "Lasombra" });
+    expect(control.decision()!.window).toBe("referendum.afterEffects");
   });
 });
 

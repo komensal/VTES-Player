@@ -2306,7 +2306,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2268 102271 Confiscation (Political Action)
 - [ ] 3.2269 102272 Lasombra Justicar (Political Action)
 - [ ] 3.2270 102273 Loup (Action Modifier)
-- [ ] 3.2271 102274 Amici Noctis (Action Modifier)
+- [x] 3.2271 102274 Amici Noctis (Action Modifier)
 - [x] 3.2272 102275 Arms of Ahriman (Combat)
 - [x] 3.2273 102276 Expulsion (Political Action)
 - [x] 3.2274 102277 Oblivion (Master)

@@ -1184,24 +1184,23 @@ function referendumPayoutOptions(
         continue;
       }
       const titled = caller.title !== null;
-      const poolCap = Math.min(titled ? e.poolCapIfTitled : e.poolCap, margin);
+      const poolCap = titled ? e.poolCapIfTitled : e.poolCap;
       const eligible = getSeat(ctx.state, ctx.seat)
         .minions.filter((m) => m.kind === "vampire" && isReady(m) && m.clan === e.clan)
         .map((m) => m.id);
       // Every recipient is capped at 1 blood, so a distribution is just a
-      // SUBSET of them plus a pool amount, together no larger than the
-      // margin. "Distribute" need not be exhausted (design §4).
-      for (let n = 0; n <= Math.min(eligible.length, margin); n++) {
+      // SUBSET of them plus a pool amount. All of the margin is handed out,
+      // as far as the caps allow: the player chooses WHO gains, never how
+      // much in all (owner 2026-12-13, design §4).
+      const total = Math.min(margin, eligible.length + poolCap);
+      for (let n = Math.max(0, total - poolCap); n <= Math.min(eligible.length, total); n++) {
         for (const set of combinations(eligible, n)) {
-          for (let p = 0; p <= Math.min(poolCap, margin - n); p++) {
-            if (n === 0 && p === 0) continue; // an option that does nothing
-            out.push(
-              makeOption(spec, card, caller, mode, {
-                to: set.join(",") || "-",
-                x: String(p),
-              }),
-            );
-          }
+          out.push(
+            makeOption(spec, card, caller, mode, {
+              to: set.join(",") || "-",
+              x: String(total - n),
+            }),
+          );
         }
       }
     } else if (e.kind === "uncontrolledSectBlood") {

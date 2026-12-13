@@ -76,7 +76,8 @@ Because every recipient is capped at 1 blood, an "allocation" here is just
 **a subset of your ready Lasombra plus an amount of pool**, with
 
 ```
-|chosen vampires| + pool ≤ margin,  pool ≤ (acting Lasombra titled ? 2 : 1)
+|chosen vampires| + pool = min(margin, ready Lasombra + pool cap)
+pool ≤ pool cap = (acting Lasombra titled ? 2 : 1)
 ```
 
 so it enumerates as one option per legal (subset, pool) pair rather than
@@ -84,13 +85,12 @@ through `enumerateAllocations`, whose shape assumes uncapped recipients.
 The subsets are bounded by how many ready Lasombra a Methuselah controls,
 and by the margin.
 
-**Reading on record:** "distribute" is not required to be exhausted. With
-three Lasombra, a pool cap of 1 and a margin of 9 there is no legal way to
-place all nine, so the card would be unplayable if the whole amount had to
-land. Every distribution up to the margin is offered and the player
-chooses — the legal-move-generator principle, and the same reading the
-rulebook takes for a search ("searching can result in not finding the
-card", p. 14).
+**Owner decision 2026-12-13** (no official ruling exists): the whole margin
+is distributed as far as the caps allow. The player chooses WHO gains, not
+how much in all; "distribute" has no "up to", unlike Voter Captivation's
+"move up to 2". With three Lasombra, a pool cap of 1 and a margin of 9, four
+are handed out, the rest is lost and the card stays playable. This replaces
+the earlier reading, which offered any smaller amount too.
 
 ## 5. Magnetic Authority needs no margin at all
 
@@ -132,4 +132,4 @@ again. An ousted caller has no legal play and therefore gets no window.
 A zero margin is not a reason to suppress the card. Voter Captivation
 offers one zero-gain play (one per discipline level), and Amici Noctis one
 empty distribution; their effects move no blood or pool. Positive margins
-keep the existing split/subset enumeration.
+enumerate as in §4.
