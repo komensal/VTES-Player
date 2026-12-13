@@ -8649,9 +8649,12 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           // (Predator's Transformation).
           if (mode.level === "superior" && mode.usable?.includes("oncePerActionByVampireAtSuperior") &&
               af.played.some((p) => p.card === spec.name && p.mode === "superior" && p.minion === m.id)) continue;
-          // Waits for the combat the block produces (offered there instead).
-          if (mode.usable?.includes("afterBlockResolution") &&
-              mode.effects.some((e) => e.kind === "cancelResultingCombat" || e.kind === "firstStrikeRound")) continue;
+          // "…who HAS BLOCKED": offered by the two post-block branches at the
+          // top of `options` and nowhere else. Keyed on the RULE, not on a list
+          // of effects: the list missed `unlockMinion` and `noLockForBlocking`,
+          // so Cats' Guidance was offered in state A to any reactor.
+          // docs/unlock-and-block-design.md
+          if (mode.usable?.includes("afterBlockResolution")) continue;
           // "Not usable by a vampire with more than 0 intercept"
           // (Legwork). Per-minion, so it lives here rather than in
           // `rulesHold`, which is asked once per card.

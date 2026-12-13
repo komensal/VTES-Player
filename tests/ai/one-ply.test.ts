@@ -19,10 +19,11 @@ import { BlunderObserver } from "../../src/ai/blunder-observer.ts";
 import { comparePlayWithPass } from "../../src/ai/one-ply.ts";
 import type { DecisionRecord } from "../../src/ai/observe.ts";
 import { HeuristicAgent } from "../../src/ai/heuristic.ts";
-import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
+import { pointlessCardRegistry } from "./pointless-card.ts";
 import { buildGame, type DeckDef } from "../../src/ui/decks.ts";
 
-const registry = buildHandlerRegistry();
+// Forced Vigilance without its printed condition: see pointless-card.ts.
+const registry = pointlessCardRegistry();
 const cfg = JSON.parse(
   readFileSync(join(process.cwd(), "config", "playtest-decks.json"), "utf-8"),
 ) as { decks: DeckDef[] };

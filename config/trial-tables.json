@@ -1,0 +1,17 @@
+{
+  "_comment": "Precons the model trial's rotating tables (--tables) are dealt from. `verified`: every card ticked in openspec/changes/weryfikacja-zasad-i-kart/tasks.md (Ventrue: 88 of 89). `next`: the ones closest to it, best first, used only when `verified` runs out. State of 2026-12-13.",
+  "verified": [
+    { "set": "Fifth Edition", "name": "Hecata" },
+    { "set": "Fifth Edition", "name": "Lasombra" },
+    { "set": "Fifth Edition", "name": "Malkavian" },
+    { "set": "Fifth Edition", "name": "Nosferatu" },
+    { "set": "Fifth Edition", "name": "Toreador" },
+    { "set": "Fifth Edition", "name": "Tremere" },
+    { "set": "Fifth Edition", "name": "Ventrue" }
+  ],
+  "next": [
+    { "set": "Fifth Edition (Anarch)", "name": "Brujah" },
+    { "set": "Fifth Edition (Anarch)", "name": "Banu Haqim" },
+    { "set": "Fifth Edition (Anarch)", "name": "Gangrel" }
+  ]
+}

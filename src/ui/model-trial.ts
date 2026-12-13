@@ -28,6 +28,7 @@
  *    a reload or a cancel, and an extension plays only the missing deals.
  */
 
+import trialTablesPool from "../../config/trial-tables.json" with { type: "json" };
 import { runGameAsync } from "../ai/batch.ts";
 import type { Agent, PlayerView } from "../engine/agent.ts";
 import type { DecisionPoint, LegalOption } from "../engine/options.ts";
@@ -102,6 +103,41 @@ export function trialDeal(seed: number, index: number): TrialDeal {
   return { index, seed: dealSeed, seat: TRAINING_SEATS[index % TRAINING_SEATS.length]!, precons };
 }
 
+// ---- rotating tables ---------------------------------------------------------
+
+/** Deals on one rotating table: the seat under test sits in every place once. */
+export const TABLE_DEALS = TRAINING_SEATS.length;
+/** How many tables the listed precons make, no precon used twice. */
+export const MAX_TRIAL_TABLES = Math.floor((trialTablesPool.verified.length + trialTablesPool.next.length) / TABLE_DEALS);
+
+/**
+ * Deal number `index` of a trial on ROTATING TABLES (`config/trial-tables.json`):
+ * five deals in a row are one and the same table (decks, seating, shuffles),
+ * and only the seat under test moves, so it plays every deck and every place
+ * of that table. Tables share no precon: they are drawn from the verified
+ * precons first, and when those run out, from the ones closest to verified.
+ */
+export function trialTableDeal(seed: number, index: number): TrialDeal {
+  const table = Math.floor(index / TABLE_DEALS);
+  if (table >= MAX_TRIAL_TABLES) throw new Error(`There are precons for ${MAX_TRIAL_TABLES} tables only.`);
+  const rng = { rngState: mixSeed(seed, -1) };
+  const verified = [...trialTablesPool.verified], next = [...trialTablesPool.next];
+  let precons: TrialDeal["precons"] = [];
+  for (let t = 0; t <= table; t++) {
+    precons = [];
+    while (precons.length < TABLE_DEALS && verified.length > 0) precons.push(verified.splice(rngInt(rng, verified.length), 1)[0]!);
+    while (precons.length < TABLE_DEALS) precons.push(next.shift()!);
+  }
+  return { index, seed: mixSeed(seed, table), seat: TRAINING_SEATS[index % TABLE_DEALS]!, precons };
+}
+
+/** The fingerprint of the rotating tables' pool: their results never mix with the random deals'. */
+export function trialTablesVersion(): string {
+  let h = 2166136261;
+  for (const p of [...trialTablesPool.verified, { set: "", name: "" }, ...trialTablesPool.next]) for (const ch of `${p.set}|${p.name};`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return `tables-${(h >>> 0).toString(16)}`;
+}
+
 /** The starting state of a deal: full decks, turn one, the seating and shuffles from its seed. */
 export function trialDealState(deal: TrialDeal): GameState {
   const decks = deal.precons.map((p, i) => {
@@ -119,6 +155,8 @@ export interface TrialConfig {
   models: string[];
   /** Deals to play, 100 by default. */
   deals: number;
+  /** Play rotating tables (`trialTableDeal`) instead of a new random table per deal. */
+  tables?: boolean;
   seed: number;
   /** Games of a model played at once. Results do not depend on it. */
   parallel?: number;
@@ -397,7 +435,8 @@ export async function runTrial(config: TrialConfig, deps: TrialDeps): Promise<Tr
   const parallel = Math.max(1, Math.floor(config.parallel ?? TRIAL_PARALLEL));
   const check = config.checkDeals ?? TRIAL_CHECK_DEALS;
   const settings = { deadlineMs: config.deadlineMs ?? TRIAL_DEADLINE_MS, maxChoices: config.maxChoices ?? TRIAL_MAX_CHOICES };
-  const version = trialDealsVersion();
+  const version = config.tables ? trialTablesVersion() : trialDealsVersion();
+  const dealOf = config.tables ? trialTableDeal : trialDeal;
   const store = parseStore(await deps.storage.load(), config.seed, version) ?? emptyStore(config.seed, version);
   for (const m of config.models) modelStore(store, m);
   const saver = new Saver(store, deps.storage);
@@ -409,7 +448,7 @@ export async function runTrial(config: TrialConfig, deps: TrialDeps): Promise<Tr
   if (refMissing.length > 0) {
     emit({ type: "phase", phase: "reference", model: "Balanced", missing: refMissing.length });
     await pool(refMissing, parallel, cancelled, async (d) => {
-      const out = await playOnce({ deal: trialDeal(config.seed, d), model: null, replay: [], config: settings, deps, signal: deps.signal });
+      const out = await playOnce({ deal: dealOf(config.seed, d), model: null, replay: [], config: settings, deps, signal: deps.signal });
       if (out.kind === "game") store.reference[d] = out.game;
       saver.save();
       emit({ type: "game", model: "Balanced", deal: d, outcome: out.kind === "game" ? out.game.status : "cancelled", finished: 0, total: refMissing.length, failed: 0, meanAnswerMs: null, etaMs: null });
@@ -441,7 +480,7 @@ export async function runTrial(config: TrialConfig, deps: TrialDeps): Promise<Tr
     let settled = 0, failedNow = 0, wallTotal = 0, answeredTotal = 0, latencyTotal = 0;
 
     await pool(missing, parallel, () => cancelled() || eliminated, async (d) => {
-      const deal = trialDeal(config.seed, d);
+      const deal = dealOf(config.seed, d);
       let stored = ms.partial[d];
       const base = (): TrialPartial | undefined => stored;
       const track = (answers: string[], usage: LlmUsageSnapshot): void => {

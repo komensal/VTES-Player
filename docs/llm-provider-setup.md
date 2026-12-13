@@ -70,6 +70,14 @@ npm run bots:trial -- --models nvidia/nemotron-3-ultra-550b-a55b,nvidia/nemotron
 
 You should see a progress line each time a game finishes, naming the model, how many games are done of the total, how many failed, the mean answer time and about how long is left. At the end it prints a table in plain words.
 
+To compare models on a few tables of decks whose cards are already verified, use `--tables` in place of `--deals`. One table is five games: the decks, the seating and the shuffles stay the same and the model moves to every seat once. The decks are listed in `config/trial-tables.json`, and two tables share no deck:
+
+```
+npm run bots:trial -- --models nvidia/nemotron-3.5-super-vl-120b-a12b --tables 2 --parallel 10 --seed 7
+```
+
+Five games on one table are not five independent games, so read their margin as too narrow. These results are kept in `trials/trial-tables-seed-7.json`, apart from the random deals.
+
 Settings you may change: `--parallel 4` (games of a model at once, default 4; the results do not depend on it), `--timeout 600` (seconds one request may take before the game is set aside, default 600) and `--seed` (a different seed deals different tables). Everything is saved in `trials/trial-seed-7.json` (a folder that git ignores), after every finished game and every few answers.
 
 The same trial runs from the **AI Training Lab**, in the **Model trial** panel, with the same seed and the same tables. The panel shows the estimate before you start, progress per model, and the report.

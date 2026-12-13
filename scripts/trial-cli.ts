@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import path from "node:path";
 import { LLM_MODEL_NAME, type LlmTransport } from "../src/ai/llm-types.ts";
 import {
-  estimateFromStore, runTrial, trialDealsVersion, type TrialEvent, type TrialGameContext,
+  estimateFromStore, MAX_TRIAL_TABLES, TABLE_DEALS, runTrial, trialDealsVersion, trialTableDeal, trialTablesVersion, type TrialEvent, type TrialGameContext,
 } from "../src/ui/model-trial.ts";
 import { estimateWords, formatDuration, formatTrialReport, trialReport } from "../src/ui/model-trial-report.ts";
 import { TRIAL_DEADLINE_MS, TRIAL_PARALLEL, parseStore, type TrialStorage } from "../src/ui/model-trial-store.ts";
@@ -40,6 +40,8 @@ export interface TrialCliIo {
 interface Options {
   models: string[];
   deals: number;
+  /** Rotating tables to play, or 0 for random deals. */
+  tables: number;
   seed: number;
   parallel: number;
   deadlineMs: number;
@@ -52,6 +54,7 @@ export const USAGE = [
   "Usage: npm run bots:trial -- --models a,b,c [--deals 100] [--seed 4242] [--parallel 4] [--timeout 600] [--pilot] [--fresh] [--dir trials]",
   "  --models    model names at the provider, comma-separated, played in this order",
   `  --deals     deals to play (default ${DEFAULT_TRIAL_DEALS}); a larger number than before extends a finished trial`,
+  `  --tables    play this many rotating tables (1-${MAX_TRIAL_TABLES}) of verified precons instead of random deals: five games each, the model in every seat once`,
   `  --seed      the seed of the deals (default ${DEFAULT_TRIAL_SEED}); the lab plays the same tables for the same seed`,
   `  --parallel  games of a model at once (default ${TRIAL_PARALLEL}); the results do not depend on it`,
   `  --timeout   seconds one request may take before it is given up (default ${TRIAL_DEADLINE_MS / 1000})`,
@@ -60,7 +63,7 @@ export const USAGE = [
   "  --dir       where results are kept (default trials)",
 ].join("\n");
 
-const VALUE_FLAGS = new Set(["models", "deals", "seed", "parallel", "timeout", "dir"]);
+const VALUE_FLAGS = new Set(["models", "deals", "tables", "seed", "parallel", "timeout", "dir"]);
 const SWITCHES = new Set(["pilot", "fresh", "help"]);
 
 /** The options in `argv`, or why they are not usable. */
@@ -90,11 +93,13 @@ export function parseTrialArgs(argv: string[]): { ok: true; options: Options } |
   if (new Set(models).size !== models.length) return { ok: false, error: "--models names a model twice." };
   const deals = whole("deals", DEFAULT_TRIAL_DEALS, 1, 1000), seed = whole("seed", DEFAULT_TRIAL_SEED, -2_147_483_648, 2_147_483_647);
   const parallel = whole("parallel", TRIAL_PARALLEL, 1, 16), timeout = whole("timeout", TRIAL_DEADLINE_MS / 1000, 30, 3600);
-  for (const v of [deals, seed, parallel, timeout]) if (typeof v === "string") return { ok: false, error: v };
+  if (values.has("tables") && values.has("deals")) return { ok: false, error: "Give --deals or --tables, not both." };
+  const tables = whole("tables", 0, 1, MAX_TRIAL_TABLES);
+  for (const v of [tables, deals, seed, parallel, timeout]) if (typeof v === "string") return { ok: false, error: v };
   return {
     ok: true,
     options: {
-      models, deals: deals as number, seed: seed as number, parallel: parallel as number, deadlineMs: (timeout as number) * 1000,
+      models, deals: tables ? (tables as number) * TABLE_DEALS : deals as number, tables: tables as number, seed: seed as number, parallel: parallel as number, deadlineMs: (timeout as number) * 1000,
       pilot: switches.has("pilot"), fresh: switches.has("fresh"), dir: values.get("dir") ?? "trials",
     },
   };
@@ -145,12 +150,16 @@ export async function trialMain(argv: string[], io: TrialCliIo): Promise<number>
   const factory = llm.factory ?? ((_ctx: TrialGameContext) => transport);
   const rpm = llm.rpm;
 
-  const file = path.resolve(io.cwd, o.dir, `trial-seed-${o.seed}.json`);
+  const file = path.resolve(io.cwd, o.dir, `trial-${o.tables ? "tables-" : ""}seed-${o.seed}.json`);
   if (o.fresh && existsSync(file)) rmSync(file);
   const storage = fileStorage(file);
-  const resumed = parseStore(storage.load() as string | null, o.seed, trialDealsVersion());
+  const resumed = parseStore(storage.load() as string | null, o.seed, o.tables ? trialTablesVersion() : trialDealsVersion());
   io.out(`${o.pilot ? "Pilot" : "Model trial"}: ${o.models.length} model${o.models.length === 1 ? "" : "s"}, ${o.pilot || o.deals === 1 ? "1 deal" : `${o.deals} deals`}, seed ${o.seed}, ${o.parallel} games at once, ${o.deadlineMs / 1000} s per request.`);
   io.out(resumed ? `Results so far are in ${path.relative(io.cwd, file) || file}; the missing games are played.` : `Results will be kept in ${path.relative(io.cwd, file) || file}; run the same command again to resume.`);
+
+  for (let t = 0; t < o.tables; t++) {
+    io.out(`Table ${t + 1}: ${trialTableDeal(o.seed, t * TABLE_DEALS).precons.map((p) => `${p.name} (${p.set})`).join(", ")}; the model plays each of them once.`);
+  }
 
   const controller = new AbortController();
   const stop = (): void => controller.abort();
@@ -161,7 +170,7 @@ export async function trialMain(argv: string[], io: TrialCliIo): Promise<number>
   let balancedDone = 0;
   try {
     const run = await runTrial(
-      { models: o.models, deals: o.pilot ? 1 : o.deals, seed: o.seed, parallel: o.parallel, deadlineMs: o.deadlineMs },
+      { models: o.models, deals: o.pilot ? 1 : o.deals, seed: o.seed, tables: o.tables > 0, parallel: o.parallel, deadlineMs: o.deadlineMs },
       {
         // One client behind every game: pacing per model and per key holds across them.
         transport: factory,

@@ -22,10 +22,11 @@ import { HeuristicAgent } from "../../src/ai/heuristic.ts";
 import { IntentTactician } from "../../src/ai/intent-tactician.ts";
 import { judgePlay } from "../../src/ai/one-ply.ts";
 import { SafeAgent } from "../../src/ai/safe-agent.ts";
-import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
+import { pointlessCardRegistry } from "./pointless-card.ts";
 import { buildGame, type DeckDef } from "../../src/ui/decks.ts";
 
-const registry = buildHandlerRegistry();
+// Forced Vigilance without its printed condition: see pointless-card.ts.
+const registry = pointlessCardRegistry();
 const cfg = JSON.parse(
   readFileSync(join(process.cwd(), "config", "playtest-decks.json"), "utf-8"),
 ) as { decks: DeckDef[] };

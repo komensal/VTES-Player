@@ -143,6 +143,15 @@ unlocks the opposing (blocker) combatant. Forced Vigilance's superior
 ("unlock during a directed action") reuses `unlockMinion` +
 `actionDirectedAtYou`.
 
+**Corrected (0.14.83).** The unlock is offered in `action.afterResolution`
+(after every resulting combat), not in the combat's first window; the cards
+that act before or on the resulting combat (Minor Irritation and its
+siblings) use `combat.beforeRange`. Those two branches are now the ONLY
+offerers of an `afterBlockResolution` mode: the unlock modes also fell
+through to the ordinary reaction enumeration, so any unlocked (or woken)
+vampire was offered one in state A without having blocked.
+`tests/cards/post-block-unlock-windows.test.ts` sweeps every window.
+
 **Eyes of the Wild shipped** — the did-not-block lock plus a repeatable
 "burn 1 blood for +1 intercept during this action", modeled as an
 action-scoped grant (`ActionFrame.interceptBurnGrants`) offered as a

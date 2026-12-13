@@ -19,9 +19,11 @@ function io(cwd: string, llm: TrialCliIo["llm"], extra: Partial<TrialCliIo> = {}
 describe("bots:trial arguments", () => {
   it("reads the options, with defaults, and says what is wrong with the rest", () => {
     expect(parseTrialArgs(["--models", "a/x, b/y", "--deals", "20", "--seed", "7", "--parallel", "2", "--timeout", "900", "--pilot", "--fresh", "--dir", "out"])).toEqual({
-      ok: true, options: { models: ["a/x", "b/y"], deals: 20, seed: 7, parallel: 2, deadlineMs: 900_000, pilot: true, fresh: true, dir: "out" },
+      ok: true, options: { models: ["a/x", "b/y"], deals: 20, tables: 0, seed: 7, parallel: 2, deadlineMs: 900_000, pilot: true, fresh: true, dir: "out" },
     });
     expect(parseTrialArgs(["--models", "a"])).toMatchObject({ ok: true, options: { deals: 100, seed: 4242, parallel: 4, deadlineMs: 600_000, pilot: false, dir: "trials" } });
+    expect(parseTrialArgs(["--models", "a", "--tables", "2"])).toMatchObject({ ok: true, options: { deals: 10, tables: 2 } });
+    for (const bad of [["--tables", "3"], ["--tables", "0"], ["--tables", "1", "--deals", "5"]]) expect(parseTrialArgs(["--models", "a", ...bad])).toMatchObject({ ok: false });
     expect(parseTrialArgs(["--help"])).toEqual({ ok: "help" });
     for (const bad of [[], ["--models", ""], ["--models", "a,a"], ["--models", "a b"], ["--models", "a", "--deals", "0"], ["--models", "a", "--deals", "x"], ["--models", "a", "--parallel", "99"],
       ["--models", "a", "--timeout", "5"], ["--models", "a", "--nope", "1"], ["--models", "a", "stray"], ["--models"]]) {
