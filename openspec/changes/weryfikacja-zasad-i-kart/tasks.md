@@ -2410,7 +2410,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.4 201526 Leumeah (G6) (Brujah)
 - [ ] 4.5 201529 Alexa Draper (G6) (Ventrue)
 - [x] 4.6 201530 Alexander Silverson (G6) (Malkavian)
-- [ ] 4.7 201531 Alice Chen (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.7 201531 Alice Chen (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.8 201532 Andi Liu (G6) (Malkavian)
 - [x] 4.9 201533 Ashley (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.10 201534 Aunt Linda (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
@@ -2418,9 +2418,9 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.12 201536 Baixinho (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.13 201537 Belinde (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.14 201538 Bret Stryker (G6) (Toreador)
-- [ ] 4.15 201539 Brock Sterling (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.15 201539 Brock Sterling (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.16 201540 Catalina Vega (G6) (Toreador)
-- [ ] 4.17 201541 Chelsea Blake (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.17 201541 Chelsea Blake (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.18 201542 Chrysanthemum (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.19 201543 Colette (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.20 201544 Donny Kowalczyk (G6) (Malkavian)
@@ -2429,29 +2429,29 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.23 201547 Flávio Gonçalves (G6) (Toreador)
 - [x] 4.24 201548 Gelasia Fotiou (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.25 201549 Horace Radcliffe (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.26 201550 Horst von Brühl (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.26 201550 Horst von Brühl (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.27 201551 Inês Tristão (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.28 201552 Kathy Glens (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.29 201553 Larissa Moreira (G6) (Nosferatu)
-- [ ] 4.30 201554 Lauren (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.30 201554 Lauren (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.31 201555 Lenny Burkhead (G6) (Nosferatu) — printed ability to verify
-- [ ] 4.32 201556 Lloyd Brooks (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.33 201557 Madison (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.32 201556 Lloyd Brooks (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.33 201557 Madison (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.34 201558 Massimo Falconi (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.35 201559 Meaghan (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.36 201560 Min-seo (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.37 201561 Mkhokheli (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.38 201562 Naomi Stewart (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.39 201563 Nassir (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.38 201562 Naomi Stewart (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.39 201563 Nassir (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.40 201564 Nik Sikko (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.41 201565 Oshri Dahan (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.42 201566 Patrik Söderberg (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.43 201567 Rosalina Cortez (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.41 201565 Oshri Dahan (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.42 201566 Patrik Söderberg (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.43 201567 Rosalina Cortez (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.44 201568 Ryan (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.45 201569 Sully (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.46 201570 Sybren van Oosten (G6) (Ventrue) — printed ability to verify
+- [x] 4.46 201570 Sybren van Oosten (G6) (Ventrue) — printed ability to verify
 - [x] 4.47 201571 Tamoszius (G6) (Toreador)
-- [ ] 4.48 201572 Trevon Parker (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.48 201572 Trevon Parker (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.49 201573 Wauneka (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.50 201574 Kuyén (G6) (Gangrel)
 - [x] 4.51 201576 Aline Gädeke (G6) (Brujah)
@@ -4203,7 +4203,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 
 This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings.yaml`** (sourced from usenet.krcg.org / VEKN rulebook / rulings database). For each ruling: verify it against the engine implementation in `src/engine/`, cite the source URL(s), and record status (correct / missing / discrepant / fixed). If a discrepancy is found, repair the handler immediately in the same step and add scenario tests (positive + negative) — do not defer fixes to a later wave.
 
-- [ ] 7001.100001|.44 Magnum — verify ruling against engine: "Provides only one maneuver each combat, even if the bearer changes. [LSJ 19980302-2]" ([LSJ 19980302-2])
+- [x] 7001.100001|.44 Magnum — verify ruling against engine: "Provides only one maneuver each combat, even if the bearer changes. [LSJ 19980302-2]" ([LSJ 19980302-2])
 - [ ] 7002.100002|419 Operation — verify ruling against engine: "You can burn the edge to burn the card if it has no counter. [ANK 20221011-3]" ([ANK 20221011-3])
 - [ ] 7003.100003|Aaron's Feeding Razor — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
 - [ ] 7004.100004|Abactor — verify ruling against engine: "'"Successful resolution" means the action must not be blocked and the vampire must have gained blood. If the vampire cannot"
@@ -4243,7 +4243,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7038.100052|The Anarch Free Press — verify ruling against engine: "Using it for the hunt bonus does not make the hunt an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
 - [x] 7039.100055|Anarch Revolt — verify ruling against engine: "The cost is cumulative if they are multiple copies in play. [LSJ 19980225]" ([LSJ 19980225])
 - [x] 7040.100055|Anarch Revolt — verify ruling against engine: "If a Methuselah controls no ready Anarch by the end of the unlock phase, they must burn 1 pool, even if they had a ready"
-- [ ] 7041.100058|Anarch Troublemaker — verify ruling against engine: "Can lock a vampire that is already locked. [PIB 20121031]" ([PIB 20121031])
+- [x] 7041.100058|Anarch Troublemaker — verify ruling against engine: "Can lock a vampire that is already locked. [PIB 20121031]" ([PIB 20121031])
 - [ ] 7042.100060|Anathema — verify ruling against engine: "Burns the target vampire when the target is reduced to zero blood in combat, regardless of the source of the loss. [RTR"
 - [ ] 7043.100060|Anathema — verify ruling against engine: "'Will not burn a vampire for entering a combat with zero blood: there must be an actual blood loss. [RTR 19980623]'" ([RTR 19980623])
 - [ ] 7044.100060|Anathema — verify ruling against engine: "Diablerie does not trigger Anathema. [LSJ 20021122-2] [ANK 20211112]" ([LSJ 20021122-2], [ANK 20211112])
@@ -5004,7 +5004,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7799.101035|Kaymakli Fragment — verify ruling against engine: "'Does not make the vampire Sabbat nor infernal: it merely gives the option to such vampires. [PIB 20150809]'" ([PIB 20150809])
 - [x] 7800.101036|Kaymakli Nightmares — verify ruling against engine: "'"Any crypt cards" means all of them. [LSJ 20080229]'" ([LSJ 20080229])
 - [ ] 7801.101039|Kerrie — verify ruling against engine: "The damage done from the ranged strike is damage from the weapon, so it can be modified by effects that modify melee weapon"
-- [ ] 7802.101040|Kevlar Vest — verify ruling against engine: "Can be used to prevent the damage from two separated gun strikes doing one damage each. [LSJ 20081210]" ([LSJ 20081210])
+- [x] 7802.101040|Kevlar Vest — verify ruling against engine: "Can be used to prevent the damage from two separated gun strikes doing one damage each. [LSJ 20081210]" ([LSJ 20081210])
 - [ ] 7803.101041|Keystone Kine — verify ruling against engine: "'[obf] The ally is chosen at action resolution (not declaration). [ANK 20240706] [LSJ 20080608]'" ([obf], [ANK 20240706], [LSJ 20080608])
 - [ ] 7804.101041|Keystone Kine — verify ruling against engine: "'[obf] This counts as a Ⓓ action burning the ally (eg. for trophies). [LSJ 20080608]'" ([obf], [LSJ 20080608])
 - [ ] 7805.101041|Keystone Kine — verify ruling against engine: "'[obf] The cost of an imbued is their starting life (cost to influence). Note this is not a cost to recruit (see {101053|Kindred" ([obf])

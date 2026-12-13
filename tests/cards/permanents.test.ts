@@ -311,7 +311,7 @@ describe(".44 Magnum (100001)", () => {
         cf.handStrikesOnly = true;
       },
     },
-  ])("does not offer the optional maneuver when $label [LSJ 20021028]", ({ restrict }) => {
+  ])("LSJ 20021028: does not offer the optional maneuver when $label", ({ restrict }) => {
     const state = threeSeatGame();
     const m = state.seats[1]!.minions.find((x) => x.id === "M")!;
     m.attached.push(entry("gun1", ".44 Magnum", { tags: ["weapon", "gun"] }));
@@ -339,7 +339,7 @@ describe(".44 Magnum (100001)", () => {
     expect(rangeOptions!.some((id) => id.startsWith("ability:.44 Magnum:gun1:maneuver"))).toBe(false);
   });
 
-  it("does not refresh its one maneuver when the bearer changes [LSJ 19980302-2]", () => {
+  it("LSJ 19980302-2: does not refresh its one maneuver when the bearer changes", () => {
     const state = threeSeatGame();
     const m = state.seats[1]!.minions.find((x) => x.id === "M")!;
     const w = state.seats[1]!.minions.find((x) => x.id === "W")!;

@@ -54,7 +54,7 @@ function pendingDamage(state: GameState, amount: number, fromGun: boolean) {
 }
 
 describe("Kevlar Vest — the gun pool", () => {
-  it("prevents two separated 1-damage gun strikes, then is spent [LSJ 20081210]", () => {
+  it("LSJ 20081210: prevents two separated 1-damage gun strikes, then is spent", () => {
     const { state, engine } = setup(true);
     const cf = combat(state)!;
     pendingDamage(state, 1, true);
@@ -75,7 +75,7 @@ describe("Kevlar Vest — the gun pool", () => {
     }
   });
 
-  it("prevents only min(points, damage): a 3-damage gun strike keeps 1 damage and spends the vest [RTR 20041202]", () => {
+  it("RTR 20041202: prevents only min(points, damage) — a 3-damage gun strike keeps 1 damage and spends the vest", () => {
     const { state, engine } = setup(true);
     pendingDamage(state, 3, true);
     expect(walkTo(engine, VEST)).toBe(true);
@@ -85,7 +85,7 @@ describe("Kevlar Vest — the gun pool", () => {
     expect(cf.usedThisCombat).toContain("kv");
   });
 
-  it("the points carry over because it says 'can': declining the first strike leaves the full pool", () => {
+  it("ANK 20200318, LSJ 20001114: the points carry over because it says 'can' — declining the first strike leaves the full pool", () => {
     const { state, engine } = setup(true);
     pendingDamage(state, 1, true);
     expect(walkTo(engine, VEST)).toBe(true);
