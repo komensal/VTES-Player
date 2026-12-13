@@ -46052,6 +46052,7 @@ const repoMan: CardHandler = {
       {
         id: `act:${this.name}:${entry.card.id}:repo:${m.id}`,
         kind: "useEntryAction",
+        actionKey: "repo",
         label: `${m.name}: retrieve the first vehicle in your library`,
         source: entry.card.id,
         minion: m.id,
@@ -49023,6 +49024,7 @@ const openWar: CardHandler = {
             label: `${actor.name}: burn ${p.card.name} (Ⓓ, 2 pool)`,
             source: entry.card.id,
             minion: actor.id,
+            actionKey: "raze",
             params: { permanent: p.card.id },
           });
         }
@@ -50594,6 +50596,7 @@ const pitOfContemplation: CardHandler = {
       opts.push({
         id: `act:Pit of Contemplation:${entry.card.id}:counter:${m.id}`,
         kind: "useEntryAction",
+        actionKey: "addCounter",
         label: `${m.name}: add a counter to Pit of Contemplation (+1 stealth action)`,
         source: entry.card.id,
         minion: m.id,
@@ -54978,6 +54981,7 @@ const riseOfTheNephtali = (base: CardHandler): CardHandler => ({
       out.push({
         id: `act:Rise of the Nephtali:${entry.card.id}:${m.id}`,
         kind: "useEntryAction" as const,
+        actionKey: "liaison",
         label: `${m.name}: receive the title of Liaison (Ⓓ)`,
         source: entry.card.id,
         minion: m.id,
@@ -55219,7 +55223,7 @@ const guideAndMentor = (base: CardHandler): CardHandler => {
       for (const m of getSeat(ctx.state, controller).minions) {
         if (m.kind !== "vampire" || !canAct(m)) continue;
         out.push({ id: `act:Guide and Mentor:${entry.card.id}:guide:${m.id}`, kind: "useEntryAction",
-          label: `${m.name}: search for an archetype`, source: entry.card.id, minion: m.id, params: { act: "guide" } });
+          label: `${m.name}: search for an archetype`, source: entry.card.id, minion: m.id, actionKey: "guide", params: { act: "guide" } });
       }
       return out;
     },
@@ -55420,7 +55424,7 @@ const filchwarePawnShop = (base: CardHandler): CardHandler => {
         if (candidates(ctx.state, m, ctx.registry as Record<string, CardHandler>).length === 0) continue;
         out.push({ id: `act:Filchware's Pawn Shop:${entry.card.id}:equip:${m.id}`, kind: "useEntryAction",
           label: `${m.name}: equip from an ash heap (Filchware's Pawn Shop)`, source: entry.card.id, minion: m.id,
-          params: { act: "equip" } });
+          actionKey: "equip", params: { act: "equip" } });
       }
       return out;
     },
@@ -55612,7 +55616,7 @@ const mobileHq = (base: CardHandler): CardHandler => {
             if (s.id !== controller && untargetableBy(v, controller, a)) continue;
             out.push({ id: `act:${NAME}:${entry.card.id}:${a.id}:${v.id}`, kind: "useEntryAction",
               label: `${a.name}: enter combat with ${v.name} (lock ${NAME})`, source: entry.card.id, minion: a.id,
-              params: { target: v.id }, entersCombat: true });
+              actionKey: "antigenRush", params: { target: v.id }, entersCombat: true });
           }
         }
       }

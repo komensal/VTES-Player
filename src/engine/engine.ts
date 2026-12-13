@@ -996,12 +996,21 @@ export class VtesEngine implements EngineOps {
         for (const seat of this.state.seats) {
           for (const p of seat.permanents) {
             p.grantedActionUses = [];
+            p.performedActions = [];
             p.usedThisTurn = false; // "once each turn" (the archetypes)
           }
           for (const m of seat.minions) {
             for (const p of m.attached) {
               p.grantedActionUses = [];
+              p.performedActions = [];
               p.usedThisTurn = false;
+            }
+          }
+          // Cards on uncontrolled minions grant actions too.
+          for (const u of seat.uncontrolled) {
+            for (const p of u.card.attached ?? []) {
+              p.grantedActionUses = [];
+              p.performedActions = [];
             }
           }
           // "…this turn" (Veil the Legions): unspent stealth charges do
@@ -17144,7 +17153,19 @@ export class VtesEngine implements EngineOps {
         }
       }
     }
-    return options.filter((o) => !this.barredRepeat(o));
+    return options.filter((o) => !this.barredRepeat(o) && !this.alreadyPerformed(o));
+  }
+
+  /** "A minion cannot perform each action via the same copy of a card in
+   *  play more than once each turn, even if they unlock" (p. 20) — asked
+   *  here for every card, so no enumerator can forget it.
+   *  docs/once-per-turn-actions-design.md */
+  private alreadyPerformed(o: LegalOption): boolean {
+    if (o.kind !== "useEntryAction" || o.source === "redList") return false;
+    const key = o.actionKey ?? "";
+    return this.findPermanent(o.source).performedActions?.some(
+      (u) => u.minion === o.minion && u.key === key,
+    ) ?? false;
   }
 
   /**
@@ -19367,6 +19388,8 @@ export class VtesEngine implements EngineOps {
           throw new Error(`${entry.card.name} grants no actions`);
         }
         handler.useActionOption(entry, owner, option, this);
+        // Recorded at announcement: a blocked action counts (p. 20).
+        (entry.performedActions ??= []).push({ minion: option.minion, key: option.actionKey ?? "" });
         return;
       }
       case "useManeuver": {

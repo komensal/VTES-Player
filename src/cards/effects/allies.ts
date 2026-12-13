@@ -430,12 +430,11 @@ function puppeteer(spec: CardSpec): CardHandler {
       const me = owner.minion ? findMinion(ctx.state, owner.minion) : null;
       const mine = controllerOf(entry, owner);
       if (ctx.window !== "turn.minion" || ctx.seat !== mine || !me || !isReady(me) || me.locked || me.cannotActThisTurn) return out;
-      if (entry.grantedActionUses?.some((u) => u.minion === me.id)) return out;
       for (const s of ctx.state.seats) {
         if (s.id === mine || s.ousted) continue;
         for (const t of s.minions) {
           if (!fits(t) || untargetableBy(t, mine, me)) continue;
-          out.push({ id: `act:${spec.name}:${entry.card.id}:${t.id}`, kind: "useEntryAction", label: `${me.name}: take control of ${t.name} until the end of your turn`, source: entry.card.id, minion: me.id, params: { target: t.id } });
+          out.push({ id: `act:${spec.name}:${entry.card.id}:${t.id}`, kind: "useEntryAction", label: `${me.name}: take control of ${t.name} until the end of your turn`, source: entry.card.id, minion: me.id, actionKey: "puppet", params: { target: t.id } });
         }
       }
       return out;

@@ -2485,6 +2485,10 @@ export interface PermanentInPlay {
    *  (docs/granted-actions-design.md §4.3). Recorded at announcement;
    *  reset for every entry each turn. */
   grantedActionUses?: Array<{ minion: MinionId; key: string }>;
+  /** The engine's own record of the same rule: who performed which of this
+   *  copy's actions this turn (`LegalOption.actionKey`, "" for the only one).
+   *  docs/once-per-turn-actions-design.md */
+  performedActions?: Array<{ minion: MinionId; key: string }>;
   /** Cards moved OUT OF PLAY onto this card — neither hand, nor library,
    *  nor in play (Black Market Cache, Shilmulo Tarot, Fleshforge
    *  Chamber). The rulebook's own precedent for such a zone is a

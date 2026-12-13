@@ -437,3 +437,9 @@ Question: LSJ 20070808-1 (G00099): the continuation moves the action card from t
 Checked: rules-judge Opus 2026-12-13, SURE (rulebook p. 27: the card is burned AND THEN the block is resolved); it overrules kimi's v0.14.44 verdict. Reinforcements, Massassi's Honor and Wamukota are stubs today, so the condition cannot be tested before they are built.
 Decision: do it — no owner decision needed (big: build Reinforcements, Massassi's Honor and Wamukota's ability, then refuse breakBlock when the action card would not be in the ash heap; 3.476 was un-ticked for this)
 Resolved: v0.14.71 (library-verify-wave-253.test.ts); Massassi's Honor itself is queued as 3.1186.
+
+### rules — granted actions: once per turn per copy in play (v0.14.75)
+Question: Rulebook: "A minion cannot perform each action via the same copy of a card in play (including from the minion's own card text) more than once each turn, even if they unlock." Today each grant enforces it itself through `grantedActionUses`; only part of the `actionOptions` handlers read it.
+Checked: wave 256 (Change of Target): the engine already records every use in `announceEntryAction`; the frame now carries `grantKey` (docs/end-action-design.md §4a).
+Decision: do it — no owner decision needed (touches every granted action)
+Done: one central filter in the engine keyed by minion + copy + action (docs/once-per-turn-actions-design.md), tests/cards/library-verify-wave-257.test.ts.

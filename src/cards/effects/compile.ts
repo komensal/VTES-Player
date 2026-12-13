@@ -13327,6 +13327,7 @@ function addPassAround(spec: CardSpec, handler: CardHandler): void {
       label: `${m.name}: ${t.label}`,
       source: entry.card.id,
       minion: m.id,
+      actionKey: t.act,
       params: { act: t.act, seat: t.seat },
     })))];
   };
@@ -13388,6 +13389,7 @@ function addTracker(spec: CardSpec, handler: CardHandler): void {
       label: `${tracker.name}: enter combat with ${marked.name} (${spec.name})`,
       source: entry.card.id,
       minion: tracker.id,
+      actionKey: "trackerRush",
       params: { act: "trackerRush", target: marked.id },
       entersCombat: true,
     }];
@@ -13520,6 +13522,7 @@ function addMessenger(spec: CardSpec, handler: CardHandler): void {
       label: `${bearer.name}: send ${spec.name} to ${t.name}`,
       source: entry.card.id,
       minion: bearer.id,
+      actionKey: "carry",
       params: { act: "carry", to: t.id },
     }))];
   };
@@ -19741,6 +19744,7 @@ function addCryptAbilities(
         label: `${actor.name}: search your library (${spec.name})`,
         source: entry.card.id,
         minion: actor.id,
+        actionKey: "search",
         params: { act: "search" },
       });
       return out;
@@ -20450,6 +20454,7 @@ function addCryptAbilities(
           label: `${actor.name}: ${a.label} (${spec.name})`,
           source: entry.card.id,
           minion: actor.id,
+          actionKey: `granted:${gaIndex}`,
           params: { act: "granted", grant: String(gaIndex), ...a.params },
         });
       }
@@ -21347,6 +21352,7 @@ function addCryptAbilities(
           label: `${m.name}: enter combat with ${target.name}`,
           source: entry.card.id,
           minion: m.id,
+          actionKey: "rushedBy",
           params: { target: target.id, act: "rushedBy" },
           entersCombat: true,
         });
@@ -22043,7 +22049,7 @@ function addCryptAbilities(
       if (!m || !canAct(m) || cannotBeEquipped(m, "equipment")) return out;
       if (entry.grantedActionUses?.some((u) => u.minion === m.id && u.key === "equipSearch")) return out;
       out.push({ id: `act:${spec.name}:${entry.card.id}:equipSearch:${m.id}`, kind: "useEntryAction",
-        label: `${m.name}: equip from your library`, source: entry.card.id, minion: m.id, params: { act: "equipSearch" } });
+        label: `${m.name}: equip from your library`, source: entry.card.id, minion: m.id, actionKey: "equipSearch", params: { act: "equipSearch" } });
       return out;
     };
     const priorEsUse = handler.useActionOption?.bind(handler);
@@ -23733,7 +23739,7 @@ function addCounterDrain(spec: CardSpec, handler: CardHandler): void {
       for (let x = 1; x <= (entry.counters ?? 0); x++) {
         out.push({ id: `act:${spec.name}:${entry.card.id}:drain:${m.id}:${x}`, kind: "useEntryAction",
           label: `${m.name}: burn ${x} counters for ${x} blood (${spec.name})`, source: entry.card.id,
-          minion: m.id, params: { act: "drain", x: String(x) } });
+          minion: m.id, actionKey: "counterDrain", params: { act: "drain", x: String(x) } });
       }
     }
     return out;
@@ -25748,7 +25754,7 @@ function addWave36(spec: CardSpec, handler: CardHandler): void {
     if (ctx.window !== "turn.minion" || ctx.seat !== controller) return out;
     const add = (key: string, actor: MinionState, label: string, params: Record<string, string>) =>
       out.push({ id: `act:${spec.name}:${entry.card.id}:${key}:${actor.id}`, kind: "useEntryAction",
-        label: `${actor.name}: ${label}`, source: entry.card.id, minion: actor.id, params });
+        label: `${actor.name}: ${label}`, source: entry.card.id, minion: actor.id, actionKey: params["act"]!, params });
     if (raid !== undefined) {
       const prey = preyOf(ctx.state, controller);
       for (const actor of getSeat(ctx.state, controller).minions) {
@@ -29499,7 +29505,9 @@ function mergeGrantedActions(
 ): Pick<CardHandler, "actionOptions" | "useActionOption" | "resolveGrantedAction"> {
   return {
     actionOptions(entry, owner, ctx) {
-      return providers.flatMap((p) => p.actionOptions?.(entry, owner, ctx) ?? []);
+      // Each provider is a different action of the copy.
+      return providers.flatMap((p, i) => (p.actionOptions?.(entry, owner, ctx) ?? []).map((o) =>
+        o.kind === "useEntryAction" ? { ...o, actionKey: `${i}:${o.actionKey ?? ""}` } : o));
     },
     useActionOption(entry, owner, choice, ops) {
       const p = providers.find((x) => x.owns(choice.id));

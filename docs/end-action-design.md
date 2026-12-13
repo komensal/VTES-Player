@@ -125,8 +125,8 @@ for modes that add stealth first (Mirror Walk, its own item). Once an
 action is ended the block attempt resolves with no further impulse
 (LSJ 20010803-1).
 
-Not covered here: the rulebook's general "once per turn per copy in play"
-(it is each grant's own `grantedActionUses` check today).
+The rulebook's general "once per turn per copy in play" is a separate,
+central filter (docs/once-per-turn-actions-design.md).
 
 ## 5. Faceless Night: locking failed blockers
 

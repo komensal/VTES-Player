@@ -303,6 +303,10 @@ export type LegalOption =
       source: CardInstanceId;
       minion: MinionId;
       params: Record<string, string>;
+      /** Which of the source copy's actions this is, when it has more than
+       *  one — the engine's once-per-turn limit is per (minion, copy, this)
+       *  (docs/once-per-turn-actions-design.md). */
+      actionKey?: string;
       /** An action TO ENTER COMBAT — what Enrage superior's toll exempts.
        *  Said by the enumerator, because the option is all the gate has to
        *  ask before the action exists (docs/bearer-rush-grants-design.md §3). */
