@@ -77,6 +77,13 @@ describe("provider client: one request", () => {
     expect(await second.clock.settle(second.client.chat(request()))).toMatchObject({ ok: false, error: "too_large" });
   });
 
+  it("reads a short answer that comes with a long block of reasoning, by default", async () => {
+    const body = { choices: [{ message: { content: '{"id":"a"}', reasoning_details: [{ type: "reasoning.encrypted", data: "x".repeat(600_000) }] }, finish_reason: "stop" }] };
+    const { fn } = stubFetch(() => new Response(JSON.stringify(body), { status: 200 }));
+    const { client, clock } = make({ fetch: fn });
+    expect(await clock.settle(client.chat(request()))).toMatchObject({ ok: true, value: { id: "a" } });
+  });
+
   it("remembers per (base URL, model) that a provider refuses the schema", async () => {
     const { fn, calls } = stubFetch((c) => (c.body["response_format"] && c.model === "m-main" ? status(400) : answer("a")));
     const { client, clock } = make({ fetch: fn });

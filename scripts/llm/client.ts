@@ -51,7 +51,9 @@ export interface LlmClientOptions {
   random?: () => number;
   /** Receives one short line per request; never a body, header or provider text. */
   log?: (line: string) => void;
-  /** Largest response body read, in bytes. */
+  /** Largest response body read, in bytes. The default (2 MB) leaves room for
+   *  reasoning sent back as an encrypted block beside a two-line answer: at
+   *  256 KB that stopped two trial games of Muse Ember 1.1 (2026-12-13). */
   maxResponseBytes?: number;
   /** Extra tries for an answer that is not valid JSON for the schema. */
   maxMalformed?: number;
@@ -113,7 +115,7 @@ export class LlmClient {
     this.clock = options.clock ?? realClock;
     this.random = options.random ?? Math.random;
     this.log = options.log;
-    this.maxResponseBytes = options.maxResponseBytes ?? 256 * 1024;
+    this.maxResponseBytes = options.maxResponseBytes ?? 2 * 1024 * 1024;
     this.maxMalformed = options.maxMalformed ?? 2;
     this.maxRetries = options.maxRetries ?? 3;
     this.cooldownMs = options.cooldownMs ?? 120_000;
