@@ -638,7 +638,7 @@ export interface HeuristicOptions {
 }
 
 export class HeuristicAgent implements Agent {
-  private readonly w: Weights;
+  protected readonly w: Weights;
   private readonly rng: Rng;
 
   constructor(opts: HeuristicOptions = {}) {

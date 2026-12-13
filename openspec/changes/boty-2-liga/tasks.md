@@ -113,23 +113,23 @@ by the trial in group 4.
 
 ## 5. Stage 2 — Turn intent, tactician and the "changes nothing" gate
 
-- [ ] 5.1 Add the intent definition in `src/ai/intent.ts`, generating both the LLM JSON schema and a hand-written validator. The validator drops invalid fields, counts an actor that is also in reserve as reserve only, and counts a card both held and avoided as avoided only. Verify with tests for a valid intent, a partly invalid one, an unknown value and both conflicts.
-- [ ] 5.2 Resolve intent references against the seat's view at use time. Verify with tests that a burned minion and an unseen card are dropped, and the rest still applies.
-- [ ] 5.3 Add the `IntentTactician` overlay following the design D9 table (terms, precedence and "ignored when" rules), always under `SafeAgent`. Verify with one scenario test per requirement in `bot-turn-intent`, including:
+- [x] 5.1 Add the intent definition in `src/ai/intent.ts`, generating both the LLM JSON schema and a hand-written validator. The validator drops invalid fields, counts an actor that is also in reserve as reserve only, and counts a card both held and avoided as avoided only. Verify with tests for a valid intent, a partly invalid one, an unknown value and both conflicts.
+- [x] 5.2 Resolve intent references against the seat's view at use time. Verify with tests that a burned minion and an unseen card are dropped, and the rest still applies.
+- [x] 5.3 Add the `IntentTactician` overlay following the design D9 table (terms, precedence and "ignored when" rules), always under `SafeAgent`. Verify with one scenario test per requirement in `bot-turn-intent`, including:
   - reserve stays unlocked and can block;
   - pool floor beats influence target;
   - hold versus avoid;
   - pressure target, block policy and politics stance.
-- [ ] 5.4 Add intent lifetime: in force until the seat's next turn start or a replacement. Verify with a test that an expired intent changes no decision.
-- [ ] 5.5 Add the empty-intent control with the gate switched off. Verify with a trace test that the tactician matches the heuristic's decisions, and with a bench run showing 0.000.
-- [ ] 5.6 Add the "changes nothing" gate as its own switch, built on `src/ai/one-ply.ts` (task 2.4). Permanents count as a change. Verify with tests that:
+- [x] 5.4 Add intent lifetime: in force until the seat's next turn start or a replacement. Verify with a test that an expired intent changes no decision.
+- [x] 5.5 Add the empty-intent control with the gate switched off. Verify with a trace test that the tactician matches the heuristic's decisions, and with a bench run showing 0.000.
+- [x] 5.6 Add the "changes nothing" gate as its own switch, built on `src/ai/one-ply.ts` (task 2.4). Permanents count as a change. Verify with tests that:
   - an irrelevant out-of-turn reaction passes with zero LLM requests;
   - a no-effect modifier is not played;
   - a card that only draws counts as a change.
 
   Bench the gate on against off (no intent) and record the numbers before switching it on by default.
-- [ ] 5.7 Smoke-test hand-written intents on fixture positions and a short bench, showing the overlay changes outcomes (for example, a reserve blocker survives a predator's bleed). Tune the D9 starting magnitudes without changing the precedence. Record this in `docs/ai-turn-intent-design.md`.
-- [ ] 5.8 Finish `docs/ai-turn-intent-design.md` (schema, overlay table, precedence, gate), then bump the version and run the four green checks.
+- [x] 5.7 Smoke-test hand-written intents on fixture positions and a short bench, showing the overlay changes outcomes (for example, a reserve blocker survives a predator's bleed). Tune the D9 starting magnitudes without changing the precedence. Record this in `docs/ai-turn-intent-design.md`.
+- [x] 5.8 Finish `docs/ai-turn-intent-design.md` (schema, overlay table, precedence, gate), then bump the version and run the four green checks.
 
 ## 6. Stage 3 — Deck playbooks
 

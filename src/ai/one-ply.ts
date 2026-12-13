@@ -44,10 +44,48 @@ export interface Simulated {
   events: GameEvent[];
 }
 
+/**
+ * Effects that only matter if another seat answers: they change what a block
+ * or a strike could do. The one-ply settle has every seat pass, so a card
+ * whose only visible effects are these cannot be judged by it — the stealth
+ * that stopped a block and the stealth that was never needed look the same
+ * when nobody blocks. Such a card is not reported, and the bot does not
+ * throw it away as "no effect".
+ */
+export const ANSWER_DEPENDENT: ReadonlySet<string> = new Set([
+  "StealthModified",
+  "TurnStealthGained",
+  "InterceptModified",
+  "ActionInterceptModified",
+  "BlockCostImposed",
+  "DamagePrevented",
+]);
+
+/**
+ * Effect families the one-ply comparison cannot weigh: a wake, intercept,
+ * stealth, prevention or "cannot block" matters only to a blocker, striker or
+ * opponent's card that may never come, and "board" and "search" are the
+ * engine's catch-all tags: what such a card does may live in a hidden zone
+ * (Family Gathering peeks at the crypt), which the masked state shows as a
+ * size. Not judged, rather than guessed.
+ */
+export const UNJUDGED_TAGS: ReadonlySet<string> = new Set([
+  "wake", "intercept", "stealth", "prevent", "deny", "board", "search",
+]);
+
+/** True when the play carries an effect family the comparison cannot weigh. */
+export function isUnjudgeable(play: Play): boolean {
+  return (play.effects ?? []).some((e) => UNJUDGED_TAGS.has(e.tag));
+}
+
 export interface OnePlyResult {
   /** `null` when the comparison could not be made (no pass to compare with,
    *  a simulation that failed): "unknown" is never "nothing". */
   same: boolean | null;
+  /** With `same` true: every effect the play had was answer-dependent, so
+   *  "the same as passing" only means nobody answered in a settle where every
+   *  seat passes. The bot must not call such a card useless. */
+  answerDependent?: boolean;
   /** What differed, as paths into the state (at most a handful). */
   diff: string[];
   /** Why the comparison could not be made, when `same` is null. */
@@ -276,21 +314,58 @@ export function comparePlayWithPass(
   dp: DecisionPoint,
   play: Play,
   registry: HandlerRegistry,
+  passes?: Map<Horizon, Simulated>,
 ): OnePlyResult {
   const pass = dp.options.find((o) => o.kind === "pass");
   if (!pass) return { same: null, diff: [], why: "no pass offered" };
   // Two horizons, and the card is "the same as passing" only when BOTH say
   // so: the far one sees what lasts past the action, the near one what lived
   // only inside it.
+  let answerDependent = false;
   for (const horizon of ["card", "end"] as const) {
     const played = simulateOption(masked, dp, play.id, registry, horizon);
     if (!played) return { same: null, diff: [], why: "the play could not be simulated" };
-    const passed = simulateOption(masked, dp, pass.id, registry, horizon);
+    const passed = passes?.get(horizon) ?? simulateOption(masked, dp, pass.id, registry, horizon);
     if (!passed) return { same: null, diff: [], why: "passing could not be simulated" };
+    passes?.set(horizon, passed);
     const diff = diffPaths(comparable(withoutFootprint(played, play, dp.seat)), comparable(passed.state));
     if (diff.length > 0) return { same: false, diff };
+    if (horizon === "end") answerDependent = onlyAnswerDependent(played, play, dp.seat);
   }
-  return { same: true, diff: [] };
+  return answerDependent ? { same: true, diff: [], answerDependent } : { same: true, diff: [] };
+}
+
+/** The play's own effect events were all ones that matter only if answered. */
+function onlyAnswerDependent(sim: Simulated, play: Play, seat: string): boolean {
+  const life: GameEvent[] = [];
+  let started = false;
+  for (const e of sim.events) {
+    if (e.type === "CardPlayed" && e.cardId === play.card) started = true;
+    if (started) life.push(e);
+  }
+  const effects = effectEventsOf(life, { cardId: play.card, name: play.name, seat });
+  return effects.length > 0 && effects.every((e) => ANSWER_DEPENDENT.has(e.type));
+}
+
+/**
+ * The bot's verdict on a play: does it change nothing a seat could see?
+ * `"unknown"` for a play the comparison cannot weigh (UNJUDGED_TAGS), a card
+ * whose effects only matter if answered, and a simulation that failed: only
+ * `"nothing"` allows passing it by, so a doubt always keeps the card.
+ * `passes` lets one decision share its pass simulations between its plays.
+ */
+export function judgePlay(
+  masked: GameState,
+  dp: DecisionPoint,
+  play: Play,
+  registry: HandlerRegistry,
+  passes?: Map<Horizon, Simulated>,
+): "nothing" | "changed" | "unknown" {
+  if (isUnjudgeable(play)) return "unknown";
+  const r = comparePlayWithPass(masked, dp, play, registry, passes);
+  if (r.same === null) return "unknown";
+  if (r.same === false) return "changed";
+  return r.answerDependent ? "unknown" : "nothing";
 }
 
 /** True when the simulated play started an action of the seat's own. */

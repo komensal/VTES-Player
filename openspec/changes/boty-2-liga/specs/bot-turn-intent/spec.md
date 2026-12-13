@@ -65,8 +65,8 @@ every lower one.
 
 #### Scenario: Influence target below the pool floor
 - **GIVEN** an intent with influence target V and a pool floor of 6
-- **WHEN** the bot has 7 pool and transferring 2 pool to V is offered
-- **THEN** the transfer is not chosen
+- **WHEN** the bot has 6 pool and a transfer to V is offered (one transfer costs one pool, which would leave 5)
+- **THEN** the transfer is not chosen, and with 7 pool, which would leave 6, it is not penalised
 
 ### Requirement: Reserve minions stay unlocked to block
 A minion listed as reserve SHALL NOT be chosen to take an action during its

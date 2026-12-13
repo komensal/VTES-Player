@@ -25,33 +25,12 @@ import type { LegalOption } from "../engine/options.ts";
 import type { GameEvent, GameState, SeatId } from "../engine/state.ts";
 import { DECISION_DETECTORS, SEVERITY, type DetectorKind, type Hit } from "./detectors.ts";
 import { CardLifeTracker, effectEventsOf, isInert, roleOf, type CardLife } from "./event-class.ts";
-import { comparePlayWithPass } from "./one-ply.ts";
+import { ANSWER_DEPENDENT, comparePlayWithPass, isUnjudgeable } from "./one-ply.ts";
 import { positionOf, type DecisionRecord, type GameContext, type GameObserver, type OutcomeRecord, type Position } from "./observe.ts";
 import { preyOf } from "./seats.ts";
 
 /** A permanent counts as unused when its use was offered in this many turns. */
 export const PERMANENT_OFFER_TURNS = 3;
-
-/**
- * Effects that only matter if another seat answers: they change what a block
- * or a strike could do. The one-ply settle has every seat pass, so a card
- * whose only visible effects are these cannot be judged by it — the stealth
- * that stopped a block and the stealth that was never needed look the same
- * when nobody blocks. Such a card is not reported.
- */
-const ANSWER_DEPENDENT: ReadonlySet<string> = new Set([
-  "StealthModified",
-  "TurnStealthGained",
-  "InterceptModified",
-  "ActionInterceptModified",
-  "BlockCostImposed",
-  "DamagePrevented",
-]);
-
-/** Effect families the one-ply comparison cannot weigh: see `decision`. */
-const UNJUDGED_TAGS: ReadonlySet<string> = new Set([
-  "wake", "intercept", "stealth", "prevent", "deny", "board", "search",
-]);
 
 /** A card that resolved with no effect event anywhere in its life. */
 export interface Defect {
@@ -174,7 +153,7 @@ export class BlunderObserver implements GameObserver {
       // the engine's catch-all tags: what such a card does may live in a hidden
       // zone (Family Gathering peeks at the crypt), which the masked state shows
       // as a size. Not judged, rather than guessed.
-      const unseeable = (chosen.effects ?? []).some((e) => UNJUDGED_TAGS.has(e.tag));
+      const unseeable = isUnjudgeable(chosen);
       if (this.opts.onePly !== false && !unseeable && !this.opts.cycling?.has(chosen.name)) {
         const r = comparePlayWithPass(rec.masked, rec.dp, chosen, this.opts.registry);
         if (r.same === null) this.onePlyUnknown++;

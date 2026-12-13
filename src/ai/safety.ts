@@ -130,6 +130,26 @@ export function referendumOustsSeat(view: PlayerView, seat: SeatId): boolean {
   return delta !== undefined && delta < 0 && poolOf(view, seat) + delta <= 0;
 }
 
+/**
+ * Whether the seat is about to lose something it cannot afford to lose, as
+ * the table shows it right now: its own ouster (a bleed at it that takes its
+ * pool to zero, a referendum that does) or the burning of one of its minions
+ * (a diablerie on it, a blood hunt on it). The turn intent's soft
+ * prohibitions (avoid, hold) give way to this (openspec boty-2-liga, D9).
+ * Pure; absent information is "not imminent", never a guess.
+ */
+export function imminentOwnLoss(view: PlayerView): "oust" | "burn" | null {
+  const me = view.you;
+  if (referendumOustsSeat(view, me)) return "oust";
+  if (referendumBurnsOwnMinion(view)) return "burn";
+  const a = view.action;
+  if (a && a.target === me && a.blockedBy === null && a.actingSeat !== me) {
+    if (a.kind === "bleed" && (a.bleed ?? 1) >= poolOf(view)) return "oust";
+    if (a.kind === "diablerize") return "burn";
+  }
+  return null;
+}
+
 /** Why this option is guarded, or null when it is not. */
 export function guardReason(o: LegalOption, view: PlayerView): GuardReason | null {
   if (isOwnDiablerie(o, view)) return "own-diablerie";
