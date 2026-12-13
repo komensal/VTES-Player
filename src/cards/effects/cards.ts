@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -19964,7 +19964,12 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: { all: ["obf", "pot"] }, effects: [{ kind: "maneuver", onlyToClose: true }] },
       { level: "basic", discipline: { all: ["obf", "pot"] }, variant: "press", effects: [{ kind: "press", continueOnly: true }] },
-      { level: "superior", discipline: { all: ["obf", "pot"] }, effects: [{ kind: "continueAsUnblocked", bloodCost: 1 }] },
+      {
+        level: "superior",
+        discipline: { all: ["obf", "pot"] },
+        usable: ["afterResolutionByActor", "ifActionBlocked", "afterBlockCombat", "blockerNotReady"],
+        effects: [{ kind: "continueAsUnblocked", bloodCost: 1 }],
+      },
     ],
   },
   {
@@ -40594,7 +40599,8 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201460, "Vulture (G2)", {}), // fala 32 wierna (421)
     flatCrypt(201461, "Wah Chun-Yuen (G3)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201462, "Walker Grimes (G5)", { playCostMod: { amount: 1, pays: "pool", cardTypes: ["master"], onTarget: true, controllerOnly: true } }), // fala 32 wierna (421): przejrzane
-    flatCrypt(201463, "Wamukota (G4)", { bleed: 1 }), // fala 32 wierna (421)
+    // +1 bleed, and the lock-to-continue for another Laibon.
+    cryptPerm(201463, "Wamukota (G4)", { statics: { bleed: 1 }, lockToContinueBlocked: { sect: "laibon" } }),
     flatCrypt(201464, "Watenda (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201465, "Weirich Waldburg (G3)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201467, "White Lily (G4)", {}), // fala 32 wierna (421): przejrzane
@@ -42606,8 +42612,7 @@ const ambulance: CardHandler = {
     const af = ctx.action;
     if (!af || af.acting !== owner.minion || af.blockedBy === null) return [];
     // An action card continues only from its ash heap to limbo [LSJ 20070808-1].
-    if (af.card && !(getSeat(ctx.state, af.actingSeat).ashHeap ?? [])
-      .some((card) => card.id === af.card!.instance.id)) return [];
+    if (!actionCardContinuable(ctx.state, ctx.registry, af, "afterResolution")) return [];
     return [{
       id: `ability:Ambulance:${entry.card.id}:continue`,
       kind: "useAbility",

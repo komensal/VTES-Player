@@ -25,6 +25,7 @@ import {
   blockTollFor,
   additionalBlockTollFor,
   rescueDiscountFor,
+  actionCardContinuable,
   blockWouldSucceed,
   blockerFits,
   capacityOf,
@@ -2688,7 +2689,7 @@ export class VtesEngine implements EngineOps {
           } else {
             const { entered, continued } = top.pendingSuccessCombats;
             delete top.pendingSuccessCombats;
-            if (continued) this.finishContinuedAction(top);
+            if (continued) this.finishContinuedAction(top, entered);
             else this.resolveAction(top, true, entered);
           }
           continue;
@@ -2702,7 +2703,7 @@ export class VtesEngine implements EngineOps {
             if (top.queuedCombats.length > 0) {
               top.pendingSuccessCombats = { entered: pending.entered ?? false, continued: true };
             } else {
-              this.finishContinuedAction(top);
+              this.finishContinuedAction(top, pending.entered ?? false);
             }
           } else {
             this.resolveAction(top, true, pending.entered);
@@ -2746,7 +2747,7 @@ export class VtesEngine implements EngineOps {
               top.pendingSuccessChoices.entered = entered;
               top.pendingSuccessChoices.continued = true;
             } else {
-              this.finishContinuedAction(top);
+              this.finishContinuedAction(top, entered);
             }
           } else {
             this.resolveAction(top, true);
@@ -7389,6 +7390,9 @@ export class VtesEngine implements EngineOps {
           if (!af || af.step !== "blocked" || af.acting !== r.minion || af.queuedCombats.length > 0) break;
           if (r.excludeBleed && af.actionKind === "bleed") break;
           if (r.excludePolitical && af.political) break;
+          // Nothing to continue when the action card would not have gone to
+          // the ash heap [LSJ 20070808-1].
+          if (!actionCardContinuable(this.state, this.registry, af, "beforeActionResolution")) break;
           const m = findMinion(this.state, r.minion);
           if (!m || m.blood < r.bloodCost) break;
           if (r.bloodCost > 0) {
@@ -16256,6 +16260,17 @@ export class VtesEngine implements EngineOps {
    */
   private continueActionUnblocked(af: ActionFrame): void {
     af.continueUnblocked = false;
+    // The action card comes back from the ash heap to limbo; if it has
+    // left the ash heap in the meantime there is nothing to continue
+    // [LSJ 20070808-1].
+    if (!actionCardContinuable(this.state, this.registry, af, "afterResolution")) {
+      this.finishAction(af, af.resolvedSuccess === true);
+      return;
+    }
+    if (af.card) {
+      this.emit({ type: "CardLeftZone", seat: af.actingSeat, cardId: af.card.instance.id, name: af.card.instance.name, zone: "ashHeap" });
+      af.cardBackInLimbo = true;
+    }
     af.blockedBy = null;
     this.emit({ type: "ActionContinued", actionId: af.actionId, acting: af.acting });
     if (af.reopenBlocks) {
@@ -16275,7 +16290,7 @@ export class VtesEngine implements EngineOps {
       af.pendingSuccessCombats = { entered, continued: true };
       return;
     }
-    this.finishContinuedAction(af);
+    this.finishContinuedAction(af, entered);
   }
 
   /** "Actions directed at this minion cost N additional pool", paid with
@@ -16289,7 +16304,20 @@ export class VtesEngine implements EngineOps {
     if (paid > 0) this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: paid });
   }
 
-  private finishContinuedAction(af: ActionFrame): void {
+  private finishContinuedAction(af: ActionFrame, entered: boolean): void {
+    // A card brought back from the ash heap goes there again once the
+    // continued action is done with it (p. 27), as `resolveActionInner`
+    // does for any other action card.
+    if (af.card && af.cardBackInLimbo) {
+      af.cardBackInLimbo = false;
+      const { id, name } = af.card.instance;
+      const held = this.handler(name).holdsCardForReferendum ||
+        (af.combatOutcome?.kind === "outcome" && af.combatOutcome.effect.kind === "attachToActor");
+      if (!entered && !held) {
+        if (af.returnActionCard) this.returnCardToHand(af.actingSeat, id, name);
+        else this.emit({ type: "CardBurned", cardId: id, name, seat: af.actingSeat });
+      }
+    }
     this.payDirectedTax(af);
     // Cards keyed on "after a SUCCESSFUL action" read this.
     af.resolvedSuccess = true;

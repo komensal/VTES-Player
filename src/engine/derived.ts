@@ -2486,6 +2486,39 @@ export function blockWouldSucceed(
   );
 }
 
+/**
+ * "Continue the action as if unblocked" needs the action card, if there is
+ * one, to be where a blocked action's card goes: the ash heap. "If the
+ * action card is not in the ash heap, then the action cannot be continued"
+ * [LSJ 20070808-1]. Before resolution the engine still holds the card
+ * aside, so the question is whether it WOULD get there.
+ * docs/block-continuation-design.md
+ */
+export function actionCardContinuable(
+  state: GameState,
+  registry: HandlerRegistry,
+  af: ActionFrame,
+  when: "beforeBlockResolution" | "beforeActionResolution" | "afterResolution",
+): boolean {
+  if (!af.card) return true;
+  const { id, name } = af.card.instance;
+  if (when === "afterResolution") {
+    return (getSeat(state, af.actingSeat).ashHeap ?? []).some((c) => c.id === id);
+  }
+  const def = registry[name];
+  // Removed from the game even if blocked (Reinforcements).
+  if (def?.removedWhenBurned) return false;
+  // Already in play (Swarm, put on the actor by the block).
+  if (state.seats.some((s) => s.permanents.some((p) => p.card.id === id) ||
+      s.minions.some((m) => m.attached.some((p) => p.card.id === id)))) return false;
+  // Before block resolution: resolving the block would put it in play.
+  if (when === "beforeBlockResolution" && def?.landsOnActorIfBlocked) {
+    const actor = findMinion(state, af.acting);
+    if (actor && !actor.attached.some((p) => p.card.name === name)) return false;
+  }
+  return true;
+}
+
 /** "Does not unlock as normal" (Toreador Grand Ball's locked Toreador) —
  *  a card in play naming this minion suppresses its unlock for as long as
  *  the card is there. The one-shot form is `MinionState.skipNextUnlock`. */

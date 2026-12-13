@@ -50,6 +50,7 @@ import {
   blockEligibleSeats,
   mayAttemptBlock,
   libraryBlockToll,
+  actionCardContinuable,
   blockWouldSucceed,
   auraBlocksPolitical,
   bleedAnnounceTax,
@@ -242,6 +243,20 @@ function rulesHold(
       case "ifActionDirected":
         if (!af.directed) return false;
         break;
+      case "afterBlockCombat": {
+        // A combat that the block produced, fought to its end: a cancelled
+        // combat (CombatCancelled) is not one, and a rush's combat follows
+        // no block [RTR 19970630].
+        const log = ctx.state.eventLog;
+        const block = log.findIndex((e) => e.type === "BlockSucceeded" && e.actionId === af.actionId);
+        if (block < 0 || af.blockedBy === null || !log.slice(block).some((e) => e.type === "CombatEnded")) return false;
+        break;
+      }
+      case "blockerNotReady": {
+        const blocker = af.blockedBy === null ? undefined : findMinion(ctx.state, af.blockedBy);
+        if (blocker && isReady(blocker)) return false;
+        break;
+      }
       case "targetHasTheEdge": {
         // "…directed at the METHUSELAH WITH THE EDGE" (Esteem). An action
         // reaches a seat two ways — a bleed names it, a rush names one of
@@ -8592,6 +8607,13 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             continue;
           }
           if (!rulesHold(mode.usable, ctx, af)) continue;
+          // "Burns 1 blood to continue the action": the burn is mandatory
+          // [ANK 20210226], and the action card must still be in the ash
+          // heap to come back [LSJ 20070808-1].
+          const resumes = mode.effects.find((e) => e.kind === "continueAsUnblocked");
+          if (resumes && resumes.kind === "continueAsUnblocked" &&
+              (m.blood < resumes.bloodCost ||
+               !actionCardContinuable(ctx.state, ctx.registry, af, "afterResolution"))) continue;
           if (!burnRulesHold(mode.usable, ctx.state, m, af.burns ?? [])) continue;
           // "A vampire may play only one <card> at superior each action"
           // (Predator's Transformation).
@@ -19489,6 +19511,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addCounterDrain(spec, handler);
   addAllyBurnRules(spec, handler);
   addRetainerAbilities(spec, handler);
+  addContinueOtherBlocked(spec, handler);
   addEquipmentAbilities(spec, handler);
   addDeclinedBleedBonus(spec, handler);
   addOptionCost(spec, handler);
@@ -22976,6 +22999,57 @@ function addDeclinedBleedBonus(spec: CardSpec, handler: CardHandler): void {
 }
 
 /**
+ * "If another <sect> you control is blocked while equipping, recruiting,
+ * or employing, you can lock this vampire before block resolution to lock
+ * the blocking minion and have that <sect> continue the action as if
+ * unblocked" (Wamukota). Usable from torpor [LSJ 20011022]: the only cost
+ * is the lock. docs/block-continuation-design.md
+ */
+function addContinueOtherBlocked(spec: CardSpec, handler: CardHandler): void {
+  const clause = spec.permanent?.lockToContinueBlocked;
+  if (!clause) return;
+  const prior = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const out: LegalOption[] = [...(prior?.(entry, owner, ctx) ?? [])];
+    const af = ctx.action;
+    const ba = ctx.blockAttempt;
+    if (owner.minion === null || !af || !ba || ba.forceFail || ba.cancelled) return out;
+    const self = findMinion(ctx.state, owner.minion);
+    const actor = findMinion(ctx.state, af.acting);
+    if (!self || self.locked || ctx.seat !== self.controller) return out;
+    if (!actor || actor.id === self.id || actor.controller !== self.controller || actor.sect !== clause.sect) return out;
+    const def = af.card ? ctx.registry[af.card.instance.name] : undefined;
+    const gear = !!(def?.isEquipment || def?.isEquipAction) || (af.equipMove?.length ?? 0) > 0;
+    if (!gear && !def?.isAlly && !def?.isRetainer) return out;
+    if (findMinion(ctx.state, ba.blocker)?.pseudoCardId && !ba.pseudoPayoffDone) return out;
+    if (!ba.pseudoPayoffDone && !blockWouldSucceed(ctx.state, af.actionId, ba.blocker)) return out;
+    if (!actionCardContinuable(ctx.state, ctx.registry, af, "beforeBlockResolution")) return out;
+    out.push({
+      id: `ability:${spec.name}:${entry.card.id}:continue`,
+      kind: "useAbility",
+      label: `${spec.name}: lock — lock the blocker, the action continues`,
+      source: entry.card.id,
+      params: { act: "lockToContinue" },
+    });
+    return out;
+  };
+
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    if (choice.params["act"] !== "lockToContinue") {
+      priorUse?.(entry, owner, choice, ops);
+      return;
+    }
+    if (owner.minion !== null) ops.emit({ type: "MinionLocked", minion: owner.minion });
+    const ba = ops.state.frames.find((f) => f.kind === "blockAttempt");
+    if (ba?.kind === "blockAttempt" && !findMinion(ops.state, ba.blocker)?.locked) {
+      ops.emit({ type: "MinionLocked", minion: ba.blocker });
+    }
+    ops.failBlockAttempt({ afterBlocked: true });
+  };
+}
+
+/**
  * What a RETAINER's card text gives its employer once it is in play
  * (docs/retainer-wave-design.md). Grafted, never assigned over, for the
  * reason `addLocationAbilities` records.
@@ -23131,7 +23205,9 @@ function addRetainerAbilities(spec: CardSpec, handler: CardHandler): void {
       const af = ctx.action;
       const ba = ctx.blockAttempt;
       const pseudoPending = ba && findMinion(ctx.state, ba.blocker)?.pseudoCardId && !ba.pseudoPayoffDone;
-      if (af && ba && af.acting === bearer.id && !pseudoPending) {
+      if (af && ba && af.acting === bearer.id && !pseudoPending &&
+          (ba.pseudoPayoffDone || blockWouldSucceed(ctx.state, af.actionId, ba.blocker)) &&
+          actionCardContinuable(ctx.state, ctx.registry, af, "beforeBlockResolution")) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:breakblock`,
           kind: "useAbility",

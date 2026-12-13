@@ -3786,6 +3786,9 @@ export interface ActionFrame {
   /** Ambulance: continuation reopens block declarations, preserving prior
    *  declines. A later successful block burns the equipment. */
   reopenBlocks?: boolean;
+  /** A continued action's card was taken back out of the ash heap; it is
+   *  filed there again when the action finishes [LSJ 20070808-1]. */
+  cardBackInLimbo?: boolean;
   /** Cheat the Fates [tem]: the acting vampire cannot play other cards
    *  requiring any Discipline during this action. */
   barDisciplines?: boolean;

@@ -4073,6 +4073,10 @@ export type UsabilityRule =
   | "ifActionSucceeded"
   /** "…if the action was blocked" (Freak Drive superior). */
   | "ifActionBlocked"
+  /** "Only usable after a combat resulting from a block" (Shadow Boxing). */
+  | "afterBlockCombat"
+  /** "Not usable if the blocking minion is ready" (Shadow Boxing). */
+  | "blockerNotReady"
   /** "…of a successful DIRECTED action" (Shadow Cast). */
   | "ifActionDirected"
   /** "Only usable at the end of a successful action DIRECTED AT THE
@@ -5789,6 +5793,11 @@ export interface CardSpec {
      *  burns a life; otherwise it steals 1 blood or life from this minion"
      *  (Swarm). */
     leechBearer?: boolean;
+    /** "If another <sect> you control is blocked while equipping,
+     *  recruiting, or employing, you can lock this vampire before block
+     *  resolution to lock the blocking minion and have that <sect> continue
+     *  the action as if unblocked" (Wamukota). */
+    lockToContinueBlocked?: { sect: Sect };
     /** "Choose a ready minion" as the card enters play (Canopic Jar). */
     chooseWatched?: boolean;
     /** "…to represent the unique Sabbat title of regent" — the bearer

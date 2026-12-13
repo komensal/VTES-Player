@@ -511,7 +511,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.473 100473 Crusade: Washington, D.C. (Political Action)
 - [x] 3.474 100474 The Crusader Sword (Equipment)
 - [ ] 3.475 100475 Cry Wolf (Ally)
-- [ ] 3.476 100476 Crypt's Sons (Retainer)
+- [x] 3.476 100476 Crypt's Sons (Retainer)
 - [x] 3.477 100477 Cryptic Mission (Action)
 - [ ] 3.478 100478 Cryptic Rider (Action Modifier)
 - [ ] 3.479 100479 Cull the Herd (Action)
@@ -1771,7 +1771,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1733 101733 Shackles of Enkidu (Equipment)
 - [x] 3.1734 101734 Shade (Retainer)
 - [x] 3.1735 101735 Shadow Body (Combat)
-- [ ] 3.1736 101736 Shadow Boxing (Action Modifier/Combat)
+- [x] 3.1736 101736 Shadow Boxing (Action Modifier/Combat)
 - [ ] 3.1737 101737 Shadow Court Satyr (Ally)
 - [x] 3.1738 101738 Shadow Feint (Combat)
 - [ ] 3.1739 101739 Shadow of Taint (Action)
@@ -2387,7 +2387,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2349 102352 Contraband (Combat)
 - [ ] 3.2350 102353 Dogged Pursuit (Reaction)
 - [ ] 3.2351 102354 Fleshforge Chamber (Master)
-- [ ] 3.2352 102355 Go-getter (Action Modifier)
+- [x] 3.2352 102355 Go-getter (Action Modifier)
 - [ ] 3.2353 102356 Hunting the Beast (Action)
 - [ ] 3.2354 102358 Phantasmagoria (Action)
 - [x] 3.2355 102359 Righteous Blade (Equipment)
@@ -4149,7 +4149,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7521.201460 Vulture (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7522.201461 Wah Chun-Yuen (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7523.201462 Walker Grimes (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7524.201463 Wamukota (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7524.201463 Wamukota (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7525.201464 Watenda (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7526.201465 Weirich Waldburg (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7527.201466 Wendy Wade (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5493,8 +5493,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8288.101733|Shackles of Enkidu — verify ruling against engine: "An ally does not suffer the "burn 2 blood" effect from being shackled. [RTR 19971201]" ([RTR 19971201])
 - [ ] 8289.101733|Shackles of Enkidu — verify ruling against engine: "Are controlled by the Methuselah who controls the vampire who used it; changing the controller of the vampire changes"
 - [ ] 8290.101733|Shackles of Enkidu — verify ruling against engine: "Are still considered as an equipment after they are "activated". [LSJ 20100527]" ([LSJ 20100527])
-- [ ] 8291.101736|Shadow Boxing — verify ruling against engine: "'[OBF][POT][ACTION MODIFIER] Cannot be used by a Slave that entered combat instead of the acting minion. [ANK 20200114]'" ([OBF], [POT], [ACTION MODIFIER], [ANK 20200114])
-- [ ] 8292.101736|Shadow Boxing — verify ruling against engine: "'[OBF][POT][ACTION MODIFIER] Is used after combat effectively ends and can be order against other cards and effects played" ([OBF], [POT], [ACTION MODIFIER])
+- [x] 8291.101736|Shadow Boxing — verify ruling against engine: "'[OBF][POT][ACTION MODIFIER] Cannot be used by a Slave that entered combat instead of the acting minion. [ANK 20200114]'" ([OBF], [POT], [ACTION MODIFIER], [ANK 20200114])
+- [x] 8292.101736|Shadow Boxing — verify ruling against engine: "'[OBF][POT][ACTION MODIFIER] Is used after combat effectively ends and can be order against other cards and effects played" ([OBF], [POT], [ACTION MODIFIER])
 - [ ] 8293.101737|Shadow Court Satyr — verify ruling against engine: "Can choose to use any single discipline effect of a split discipline card, each time he uses it. [LSJ 20021210-2]" ([LSJ 20021210-2])
 - [ ] 8294.101737|Shadow Court Satyr — verify ruling against engine: "Can only use the combat card when he is in combat. [LSJ 20060502]" ([LSJ 20060502])
 - [ ] 8295.101737|Shadow Court Satyr — verify ruling against engine: "If the card combat card is moved, the Satyr cannot use it as if played from your hand anymore, even if it was moved on"
@@ -5625,7 +5625,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8420.101907|Suppressing Fire — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
 - [ ] 8421.101907|Suppressing Fire — verify ruling against engine: "Multiple copies can be played by different minions on the same action. [ANK 20200515]" ([ANK 20200515])
 - [ ] 8422.101908|Surge — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
-- [ ] 8423.101914|Swarm — verify ruling against engine: "If the action to employ the Swarm is blocked, the Swarm goes on the acting minion immediately, before combat, if any."
+- [x] 8423.101914|Swarm — verify ruling against engine: "If the action to employ the Swarm is blocked, the Swarm goes on the acting minion immediately, before combat, if any."
 - [x] 8424.101919|Sword of Judgment — verify ruling against engine: "You get the additional strike even if you don't use the weapon's strike [LSJ 20030213-2]" ([LSJ 20030213-2])
 - [ ] 8425.101920|Sword of Nuln — verify ruling against engine: "If the target has only one blood left, he pays what he can, still fails to heal the damage and goes to torpor empty. [LSJ"
 - [ ] 8426.101920|Sword of Nuln — verify ruling against engine: "Aggravated damage are not healed by default, so they are not doubled. If the target can heal them (eg. {101604|Repair"
@@ -6231,10 +6231,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9026.201456|Vlad Tepes — verify ruling against engine: "'If Vlad gains a title via a title card (eg. {100716|Fee Stake: Perth}), as long as Vlad is not the correct sect, the"
 - [ ] 9027.201460|Vulture — verify ruling against engine: "His ability applies when equipping in a non-normal way (eg. {101400|Pier 13, Port of Baltimore}). [PIB 20150105-2]" ([PIB 20150105-2])
 - [ ] 9028.201462|Walker Grimes — verify ruling against engine: "His special ability only affects the cost of masters played by his controller. [LSJ 20081124-1]" ([LSJ 20081124-1])
-- [ ] 9029.201463|Wamukota — verify ruling against engine: "If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining"
-- [ ] 9030.201463|Wamukota — verify ruling against engine: "If the action continues "as if unblocked", Methuselah that had declined to block before do not get another opportunity"
-- [ ] 9031.201463|Wamukota — verify ruling against engine: "'"continue as if unblocked" moves the action card from the ash heap (where it went when the action was blocked) to limbo"
-- [ ] 9032.201463|Wamukota — verify ruling against engine: "His ability to end combat can be used when he is in torpor. [LSJ 20011022]" ([LSJ 20011022])
+- [x] 9029.201463|Wamukota — verify ruling against engine: "If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining"
+- [x] 9030.201463|Wamukota — verify ruling against engine: "If the action continues "as if unblocked", Methuselah that had declined to block before do not get another opportunity"
+- [x] 9031.201463|Wamukota — verify ruling against engine: "'"continue as if unblocked" moves the action card from the ash heap (where it went when the action was blocked) to limbo"
+- [x] 9032.201463|Wamukota — verify ruling against engine: "His ability to end combat can be used when he is in torpor. [LSJ 20011022]" ([LSJ 20011022])
 - [ ] 9033.201464|Watenda — verify ruling against engine: "The cost he pays takes into account any cost modification that applies for the opposing minion. [LSJ 20091124]" ([LSJ 20091124])
 - [ ] 9034.201464|Watenda — verify ruling against engine: "When canceling a card, he pays any pool cost in blood. [LSJ 20071015-2]" ([LSJ 20071015-2])
 - [ ] 9035.201464|Watenda — verify ruling against engine: "Can use his ability even if he's going to torpor. [LSJ 20021007]" ([LSJ 20021007])

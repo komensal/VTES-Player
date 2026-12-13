@@ -135,3 +135,10 @@ Question: May "can burn 1 blood to give the acting … +1 bleed" be used from to
 Verdict: Confidence: SURE — yes, a general rule and not one for the named cards only.
 Citations: LSJ 20100705 ("If it doesn't require it to be ready, then it can use it when in torpor" — "Correct"); ANK 20220705; rulebook p. 35.
 Test: tests/cards/paid-bleed-batch-audit.test.ts — "ANK 20220705 / LSJ 20100705: ... can be used while locked or in torpor".
+
+### v0.14.71 | 3.1736 Shadow Boxing, 3.2352 Go-getter
+judge: Opus
+Question: If the acting vampire ended the block combat in torpor, may it still play either card ("This vampire burns 1 blood to continue the action as if unblocked")?
+Verdict: Confidence: SURE — yes, with 1 blood to burn; they are action modifiers, and neither asks for a ready actor.
+Citations: rulebook p. 34 (torpid vampires may play action modifiers during their actions), p. 50 Freak Drive note; G00097 ANK 20210226.
+Test: no separate test; the engine already offers after-resolution modifiers to a torpid actor (Freak Drive).

@@ -431,3 +431,9 @@ Checked: review of the kimi commits 2026-12-13; LSJ 20021122-4, LSJ 20030908, LS
 Suggested answer: free text between human seats, menu when an AI asks or answers.
 Decision: owner 2026-12-13: yes — free text between human seats; the menu whenever an AI asks or answers.
 Resolved: v0.14.70 (monocle-typed-question.test.ts); docs/monocle-question-design.md.
+
+### 3.476 100476 + 100476 siblings | Crypt's Sons — "continue as if unblocked" needs the action card in the ash heap
+Question: LSJ 20070808-1 (G00099): the continuation moves the action card from the ash heap back to limbo; "if the action card is not in the ash heap, then the action cannot be continued". Crypt's Sons never checks this. It can only be seen with Reinforcements (101590, removed from the game even if blocked) and Massassi's Honor (101186, takes the cards out of the ash heap); Wamukota (201463) prints the same clause and also meets Swarm (101914, goes onto the acting minion when blocked).
+Checked: rules-judge Opus 2026-12-13, SURE (rulebook p. 27: the card is burned AND THEN the block is resolved); it overrules kimi's v0.14.44 verdict. Reinforcements, Massassi's Honor and Wamukota are stubs today, so the condition cannot be tested before they are built.
+Decision: do it — no owner decision needed (big: build Reinforcements, Massassi's Honor and Wamukota's ability, then refuse breakBlock when the action card would not be in the ash heap; 3.476 was un-ticked for this)
+Resolved: v0.14.71 (library-verify-wave-253.test.ts); Massassi's Honor itself is queued as 3.1186.

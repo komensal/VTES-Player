@@ -56,10 +56,10 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.476 100476 + 100476 siblings | Crypt's Sons — "continue as if unblocked" needs the action card in the ash heap
-Question: LSJ 20070808-1 (G00099): the continuation moves the action card from the ash heap back to limbo; "if the action card is not in the ash heap, then the action cannot be continued". Crypt's Sons never checks this. It can only be seen with Reinforcements (101590, removed from the game even if blocked) and Massassi's Honor (101186, takes the cards out of the ash heap); Wamukota (201463) prints the same clause and also meets Swarm (101914, goes onto the acting minion when blocked).
-Checked: rules-judge Opus 2026-12-13, SURE (rulebook p. 27: the card is burned AND THEN the block is resolved); it overrules kimi's v0.14.44 verdict. Reinforcements, Massassi's Honor and Wamukota are stubs today, so the condition cannot be tested before they are built.
-Decision: do it — no owner decision needed (big: build Reinforcements, Massassi's Honor and Wamukota's ability, then refuse breakBlock when the action card would not be in the ash heap; 3.476 was un-ticked for this)
+### 3.1186 101186 | Massassi's Honor — the card is a stub (+1 stealth, not what it prints)
+Question: "Only usable when this Osebo is blocked (play before combat, if any). Choose a ready unlocked Osebo you control who could take that action, put this card in play, and move any other cards this Osebo played this action from your ash heap to this card. After this action, the chosen Osebo must attempt the same action…"
+Checked: 2026-12-13 batch v0.14.71 built the rest of the 3.476 entry (Crypt's Sons, Wamukota, the ash-heap condition: docs/block-continuation-design.md).
+Decision: do it — no owner decision needed (big: a forced repeat of the same action by another vampire, playing the stored cards as if from hand; `actionCardContinuable` must treat the stored action card as gone)
 
 ## Resolved
 
