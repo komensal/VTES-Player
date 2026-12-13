@@ -4,12 +4,13 @@ The equipment's static block already supplies +1 bleed, +1 strength,
 superior Potence and Chimerstry, a 1-blood combat-card discount, the rush
 and the unlock upkeep. The burn hook inflicts 5 environmental damage.
 
-Owner decision (2026-12-07): "unpreventable" here bypasses damage reduction
-and immunity too; the bearer always takes all 5. The burn hook therefore
-passes `bypassLimits` to `applyEnvironmentalDamage`, skipping the static
-limit/reduction/cap layer and Bloodform's prevention shield. This is an
-Eye-specific call to the shared helper, not a global reinterpretation of
-"immune" (compare Mictlantecuhtli's weapon immunity).
+Owner decision (2026-12-13, replacing that of 2026-12-07): follow the
+rulings. "Unpreventable" rules out damage PREVENTION only. Immunity means the
+damage is not inflicted at all, even unpreventable and outside combat
+(G00026: LSJ 20010627, LSJ 20010629, LSJ 20090304-1), and reduction works on
+unpreventable damage too (LSJ 20100514). The burn hook is an ordinary
+`applyEnvironmentalDamage` call; the `bypassLimits` option existed only for
+the earlier decision and is gone.
 
 Verification also pins the ordinary paths rather than changing them:
 

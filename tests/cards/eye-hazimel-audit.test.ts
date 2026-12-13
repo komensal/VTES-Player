@@ -41,19 +41,41 @@ describe("Eye of Hazimel burn damage (batch 2)", () => {
     expect(v.blood).toBe(0);
   });
 
-  it("unpreventable means all 5 land through damage reduction", () => {
+  it("LSJ 20100514: damage reduction still applies to the unpreventable 5", () => {
     const { v, engine } = setup();
     v.attached.push({ card: { id: "dr", name: "damage reduction fixture" }, locked: false, usedThisPhase: false,
       statics: { damageReduction: { amount: 3 } }, tags: [] });
     (engine as unknown as { burnPermanent(id: string): void }).burnPermanent("eye");
-    expect(v.blood).toBe(3);
-    expect(engine.state.eventLog).toContainEqual(expect.objectContaining({ type: "DamageInflicted", minion: "V1", amount: 5 }));
+    expect(v.blood).toBe(6);
+    expect(engine.state.eventLog).toContainEqual(expect.objectContaining({ type: "DamageInflicted", minion: "V1", amount: 2 }));
   });
 
-  it("unpreventable means all 5 land through non-aggravated immunity", () => {
+  it("G00026 (LSJ 20010627, LSJ 20010629, LSJ 20090304-1): an immune bearer takes none of it", () => {
     const { v, engine } = setup();
     v.attached.push({ card: { id: "im", name: "immunity fixture" }, locked: false, usedThisPhase: false,
       statics: { immuneNonAggravated: true }, tags: [] });
+    (engine as unknown as { burnPermanent(id: string): void }).burnPermanent("eye");
+    expect(v.blood).toBe(8);
+    expect(v.attached.some((p) => p.card.id === "eye")).toBe(false); // burned all the same
+    expect(engine.state.eventLog.some((e) => e.type === "DamageInflicted")).toBe(false);
+  });
+
+  it("\"the bearer\" may be an ally: it loses 5 life and burns", () => {
+    const run = (life: number) => {
+      const { state, v, engine } = setup();
+      Object.assign(v, { kind: "ally", blood: life, capacity: life });
+      (engine as unknown as { burnPermanent(id: string): void }).burnPermanent("eye");
+      engine.decision();
+      return state.seats[0]!.minions.find((m) => m.id === "V1")?.blood;
+    };
+    expect(run(7)).toBe(2);
+    expect(run(3)).toBeUndefined();
+  });
+
+  it("the Eye is not a weapon: immunity to weapons does not help", () => {
+    const { v, engine } = setup();
+    v.attached.push({ card: { id: "iw", name: "weapon immunity fixture" }, locked: false, usedThisPhase: false,
+      statics: { immuneWeapons: true }, tags: [] });
     (engine as unknown as { burnPermanent(id: string): void }).burnPermanent("eye");
     expect(v.blood).toBe(3);
   });

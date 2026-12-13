@@ -13656,7 +13656,6 @@ export class VtesEngine implements EngineOps {
     fromMinion: boolean,
     melee: boolean,
     weapon = false,
-    bypassLimits = false,
   ): number {
     let out = amount;
     for (const p of findMinion(this.state, minion)?.attached ?? []) {
@@ -13664,7 +13663,6 @@ export class VtesEngine implements EngineOps {
       // Immunity to weapons is a statement about provenance, not prevention:
       // it still applies when that weapon's damage is non-preventable.
       if (s.immuneWeapons && weapon) return 0;
-      if (bypassLimits) continue;
       if (s.immuneNonAggravated && !aggravated) return 0;
       if (s.immuneMeleeWeapons && melee) return 0;
       if (s.damageReduction && (fromMinion || !s.damageReduction.fromMinion)) out -= s.damageReduction.amount;
@@ -13678,17 +13676,16 @@ export class VtesEngine implements EngineOps {
     amount: number,
     aggravated: boolean,
     inflictedBy?: MinionId,
-    provenance: { weapon?: boolean; bypassLimits?: boolean } = {},
+    provenance: { weapon?: boolean } = {},
   ): void {
     if (!findMinion(this.state, minion)) return;
-    if (!provenance.bypassLimits && inflictedBy !== undefined && this.immuneToDamage(minion, inflictedBy, false)) return;
+    if (inflictedBy !== undefined && this.immuneToDamage(minion, inflictedBy, false)) return;
     // Bloodform's round-long immunity is not strike prevention: it also
     // covers direct environmental packets, including unpreventable ones
-    // [LSJ 20010627, LSJ 20010629, LSJ 20090304-1]. Eye of Hazimel's explicit
-    // owner ruling is the exception: its five always land in full.
+    // [LSJ 20010627, LSJ 20010629, LSJ 20090304-1].
     const cf = this.combatFrame();
     const side = cf?.acting === minion ? "acting" : cf?.opposing === minion ? "opposing" : null;
-    if (!provenance.bypassLimits && !aggravated && side && cf?.nonAggravatedShieldRound?.[side]?.amount === null) return;
+    if (!aggravated && side && cf?.nonAggravatedShieldRound?.[side]?.amount === null) return;
     // Reductions of a minion's strikes leave environmental damage alone
     // [PIB 20111017].
     amount = this.limitDamage(
@@ -13698,7 +13695,6 @@ export class VtesEngine implements EngineOps {
       false,
       false,
       provenance.weapon === true,
-      provenance.bypassLimits === true,
     );
     if (amount <= 0) return;
     this.emit({ type: "DamageInflicted", minion, amount, source: null, aggravated });

@@ -40797,8 +40797,10 @@ const eyeOfHazimel: CardHandler = {
     const bearer = ops.state.seats
       .flatMap((s) => s.minions)
       .find((m) => m.attached.some((p) => p.card.id === entry.card.id));
-    if (!bearer || bearer.kind !== "vampire") return;
-    ops.applyEnvironmentalDamage(bearer.id, 5, false, undefined, { bypassLimits: true });
+    if (!bearer) return;
+    // "Unpreventable" stops prevention, not immunity or reduction
+    // (docs/eye-of-hazimel-design.md).
+    ops.applyEnvironmentalDamage(bearer.id, 5, false);
   },
 };
 

@@ -1034,7 +1034,7 @@ export interface EngineOps {
     amount: number,
     aggravated: boolean,
     inflictedBy?: MinionId,
-    provenance?: { weapon?: boolean; bypassLimits?: boolean },
+    provenance?: { weapon?: boolean },
   ): void;
   queueFollowupCombat(acting: MinionId, opposing: MinionId): void;
   followupCombatPending(): boolean;

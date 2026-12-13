@@ -9,13 +9,11 @@ pending packet with `weaponCard` inflicts nothing, including unpreventable
 packets [LSJ 20010627, LSJ 20010629]. Hand damage and other non-weapon
 damage are unaffected negative space.
 
-`applyEnvironmentalDamage` gains provenance `{ weapon, bypassLimits }`.
+`applyEnvironmentalDamage` gains provenance `{ weapon }`.
 Talbot's Chainsaw marks its unlock-phase packet as weapon damage
-[LSJ 20090304-1, LSJ 20100514], so Mictlantecuhtli takes zero. Weapon
-immunity is checked BEFORE `bypassLimits`: immunity means the damage is not
-inflicted at all, whereas Eye of Hazimel's owner-approved unpreventable
-packet bypasses ordinary reduction/immunity only when it is not weapon
-damage.
+[LSJ 20090304-1, LSJ 20100514], so Mictlantecuhtli takes zero: immunity
+means the damage is not inflicted at all. Eye of Hazimel is not a weapon, so
+its damage is untouched by this immunity.
 
 The diablerie clause uses the existing `onDiablerie` hook, which runs before
 the blood-hunt referendum. Every OTHER ready vampire of Mictlantecuhtli's

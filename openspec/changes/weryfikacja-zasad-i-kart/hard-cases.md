@@ -27,12 +27,6 @@ Checked: review of the kimi commits 2026-12-13; LSJ 20021122-4, LSJ 20030908, LS
 Suggested answer: free text between human seats, menu when an AI asks or answers.
 Decision: —
 
-### 3.678 100678 | Eye of Hazimel — the recorded decision contradicts rulings
-Question: Printed: "it inflicts 5 unpreventable environmental damage on the bearer." The owner decided on 2026-12-07 that this bypasses immunity and reduction, on a question that said "no ruling on record". There are rulings, and they say the opposite. Keep the decision, or follow the rulings?
-Checked: G00026 "Immune means damage is not inflicted, even if non-preventable or outside combat" [LSJ 20010627, LSJ 20010629, LSJ 20090304-1]; LSJ 20100514 (reducing or being immune works on unpreventable damage, said of Talbot's Chainsaw). Talbot's Chainsaw and Gnaeus Aemilius Augustinus follow the rulings since v0.14.64; only Eye of Hazimel still bypasses them.
-Suggested answer (rules-judge Opus, SURE on the rulings): follow the rulings.
-Decision: —
-
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be

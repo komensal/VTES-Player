@@ -417,3 +417,10 @@ Suggested answer (rules-judge Opus 2026-12-13, Confidence: UNSURE): yes — hand
 Earlier suggestion (kimi, UNSURE): the printed "for each vote" suggests distributing as close to the full margin as the caps permit, not freely choosing less; the excess-cap case is not settled by the checked sources. Citations: Amici Noctis printed text; G00087 RTR 19951110, LSJ 19980107 and PIB 20150105 address different questions.
 Decision: owner 2026-12-13: yes — hand out everything the caps allow; the player chooses only who gains; the excess is lost and the card stays playable.
 Resolved: v0.14.67 (referendum-margin.test.ts); docs/referendum-margin-design.md §4.
+
+### 3.678 100678 | Eye of Hazimel — the recorded decision contradicts rulings
+Question: Printed: "it inflicts 5 unpreventable environmental damage on the bearer." The owner decided on 2026-12-07 that this bypasses immunity and reduction, on a question that said "no ruling on record". There are rulings, and they say the opposite. Keep the decision, or follow the rulings?
+Checked: G00026 "Immune means damage is not inflicted, even if non-preventable or outside combat" [LSJ 20010627, LSJ 20010629, LSJ 20090304-1]; LSJ 20100514 (reducing or being immune works on unpreventable damage, said of Talbot's Chainsaw). Talbot's Chainsaw and Gnaeus Aemilius Augustinus follow the rulings since v0.14.64; only Eye of Hazimel still bypasses them.
+Suggested answer (rules-judge Opus, SURE on the rulings): follow the rulings.
+Decision: owner 2026-12-13: follow the rulings — immunity and reduction apply to the unpreventable 5. Replaces the decision of 2026-12-07.
+Resolved: v0.14.69 (eye-hazimel-audit.test.ts); `bypassLimits` removed; an ally bearer now takes the damage too.
