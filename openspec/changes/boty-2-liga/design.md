@@ -303,13 +303,30 @@ chat-completions protocol to the configured base URL.
   override the model name per role only, validated against the existing
   model-name regex. Both roles target large cloud models. The owner judges
   local Ollama models too small for the strategist, so the model trial (D7b)
-  runs on cloud candidates: Kimi K3.1 Pro, Inkling 2 Small and GLM-5.3 Flash.
-- **Why these candidates (checked 2026-12-13).** All three are labelled "Free
-  Endpoint" on build.nvidia.com. On the Artificial Analysis index they score
-  47, 31 and 28, against 14 for Nemotron 3.5 Super VL and 12 for Nemotron 3
-  Ultra, which are therefore dropped. Mistral Large 4 (26) is shut down at
-  NVIDIA on 2026-12-15. MiniMax M3.1 Flash (29) is licensed for research and
-  development only, so it is a reserve. The index does not measure VTES play.
+  runs on cloud candidates, in this order: Nemotron 3 Ultra, Nemotron 3.5
+  Super VL, Kimi K3.1 Pro, GLM-5.3 Flash and Inkling 2 Small.
+- **Why these candidates (checked 2026-12-13).** All five answered on the
+  owner's free NVIDIA key. Both Nemotrons were first dropped for their low
+  Artificial Analysis index, then restored by the owner after a live test: ten
+  independent multiple-choice VTES situations per model, with the needed rules
+  in the prompt and one provable answer each.
+
+  | Model | Index | Correct | Mean answer | Failed requests |
+  | --- | --- | --- | --- | --- |
+  | Nemotron 3 Ultra | 12 | 10/10 | 35 s | 0 of 10 |
+  | Nemotron 3.5 Super VL | 14 | 10/10 | 38 s | 0 of 10 |
+  | Kimi K3.1 Pro | 47 | 10/10 | 53 s | 13 of 23 (404, 503) |
+  | MiniMax M3.1 Flash | 29 | 10/10 | 72 s | 0 of 10 |
+  | GLM-5.3 Flash | 28 | 10/10 | 158 s | 0 of 10 |
+  | Inkling 2 Small | 31 | 10/10 | 227 s | 12 of 22 (290 s limit) |
+
+  The test hit its ceiling, so it ranks speed and reliability, not playing
+  strength: every situation stated its goal and hid nothing. The trial order
+  follows it. It is one sample from one morning; GLM averaged 39 s on
+  shorter prompts the night before. Both Nemotrons carry the open OpenMDW 1.1
+  licence. MiniMax M3.1 Flash is licensed for research and development only,
+  so it stays a reserve. Mistral Large 4 (26) is shut down
+  at NVIDIA on 2026-12-15.
 - **Backup models.** `VTES_LLM_FALLBACK_MODELS` is an optional ordered list
   at the same provider. When a role's model still fails after its retries
   (refused, overloaded, timed out, withdrawn, or no valid answer), the client
@@ -752,10 +769,11 @@ what the plan did not settle or what changed since.
 - Default token-bucket RPM per model and per key. It depends on the limits
   the owner's account actually shows.
 - Which cloud model wins each role. Candidates: Kimi K3.1 Pro for the
-  playbook role; Kimi K3.1 Pro, Inkling 2 Small and GLM-5.3 Flash for the
-  strategist role. NVIDIA lists all three as free endpoints, but none has
-  been called from this project yet. The model trial decides the strategist,
-  the drafts decide the playbook model, and the owner confirms both.
+  playbook role; Nemotron 3 Ultra, Nemotron 3.5 Super VL, Kimi K3.1 Pro,
+  GLM-5.3 Flash and Inkling 2 Small for the strategist role. All five have
+  answered test questions on the owner's key (D7), but none has played a
+  game. The model trial decides the strategist, the drafts decide the
+  playbook model, and the owner confirms both.
 - The trial's failure-rate limit. Set it after the first pilot games.
 - Whether to enable planning prefetch during the predator's turn (built
   later, if at all).

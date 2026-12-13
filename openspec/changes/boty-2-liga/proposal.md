@@ -74,8 +74,9 @@ need no LLM at all.
   (strategist, playbook) falling back to one default model, and ordered
   backup models for when a model refuses or hangs. The API key is
   read server-side from `.env.local` and never reaches the browser, a save,
-  a log, git or another host. **The strategist role targets a large cloud model**: Kimi K3.1 Pro first,
-  then Inkling 2 Small and GLM-5.3 Flash. The owner judges local Ollama models
+  a log, git or another host. **The strategist role targets a large cloud model**. The
+  candidates, in trial order, are Nemotron 3 Ultra, Nemotron 3.5 Super VL,
+  Kimi K3.1 Pro, GLM-5.3 Flash and Inkling 2 Small. The owner judges local Ollama models
   too small to be the strategist.
 - **Stage 1 — a model trial in the AI Training Lab** (owner's idea,
   2026-12-13). Before anything is built on a model, it plays: 100 random
