@@ -11257,7 +11257,9 @@ function compileMasterCard(spec: CardSpec): CardHandler {
             for (const s of ctx.state.seats) {
               if (s.ousted) continue;
               for (const m of s.minions) {
-                if (isReady(m) && !m.locked) {
+                // "Lock a minion": no "ready". Vampires in torpor are
+                // eligible targets by default (rulebook, Targeting of Cards).
+                if (!m.locked) {
                   options.push(makeMasterOption(spec, card, { target: m.id }, `Lock ${m.name}`));
                 }
               }
@@ -25493,7 +25495,8 @@ function addSeatPermissions(spec: CardSpec, handler: CardHandler): void {
     const rf = ctx.referendum;
     const polling = ctx.window === "referendum.polling" && !!rf;
     const mine = getSeat(ctx.state, controller).minions;
-    if (p.pollingClanVotes && polling) {
+    // "…during the polling step of a political action" — not a blood hunt.
+    if (p.pollingClanVotes && polling && rf!.variant === "political") {
       const n = mine.filter((m) => m.kind === "vampire" && m.clan === p.pollingClanVotes!.clan && isReady(m)).length;
       if (n > 0) add("clanVotes", `lock for +${n} vote${n === 1 ? "" : "s"}`, { act: "clanVotes", n: String(n) });
       else add("clanVotesBurn", "lock and burn for +1 vote", { act: "clanVotes", n: "1", burn: "yes" });

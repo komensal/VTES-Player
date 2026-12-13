@@ -156,3 +156,17 @@ Question: "+1 stealth action. X is the number of copies of this card you control
 Verdict: Confidence: SURE — no: only the copies already in play under your control; the first costs 0 blood.
 Citations: rulebook fifth edition p. 48 card notes ("The first Creeping Sabotage costs 0 blood"), p. 27.
 Test: tests/cards/library-verify-wave-255.test.ts — "the first costs nothing; each copy you already control adds 1".
+
+### v0.14.76 | 3.1986 Toreador Grand Ball
+judge: Opus
+Question: "Choose two ready Toreador you control, put this card in play, and lock one of the two." May an already locked Toreador be chosen, in either role?
+Verdict: Confidence: SURE — yes. "Ready" means in the ready region, not unlocked; locking is an effect, so on a locked vampire it does nothing. The engine already allows it.
+Citations: rulebook p. 43 (Ready minion), p. 48 (Anarch Troublemaker, Deflection notes).
+Test: tests/cards/library-verify-wave-258.test.ts — "may pick an already locked Toreador in either role (ready is not unlocked)".
+
+### v0.14.76 | 3.2149 Wasserschloss Anif, Austria
+judge: Opus
+Question: "During your master phase, a Tremere you control can move 1 blood from themselves to this card." May a Tremere in torpor do this?
+Verdict: Confidence: SURE — yes. The card asks for a Tremere you control, not a ready one, and this is no action. The ready-only check was removed.
+Citations: rulebook p. 34 (Torpor), p. 8, Targeting of Cards; RTR 19960221.
+Test: tests/cards/library-verify-wave-258.test.ts — "RTR 19960221: one Tremere a turn, and one in torpor may be it".

@@ -9156,7 +9156,8 @@ export const cardSpecs: CardSpec[] = [
       where: "seat",
       statics: {},
       tags: ["location"],
-      lockGrant: { grant: "votes", amount: 2, perPoolX: true },
+      // "…during the polling step of a political action" — not a blood hunt.
+      lockGrant: { grant: "votes", amount: 2, perPoolX: true, politicalActionOnly: true },
     },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
@@ -15936,6 +15937,8 @@ export const cardSpecs: CardSpec[] = [
         titled: true,
         ownOnly: true,
         perClanMinion: true,
+        // "…of a POLITICAL ACTION" — not a blood hunt referendum.
+        politicalActionOnly: true,
       },
     },
     usable: [],
@@ -50966,7 +50969,9 @@ const wasserschloss: CardHandler = {
     // given turn" (p. 51). The offer was unlatched until 2026-09-02.
     if (ctx.window === "turn.master" && !entry.usedThisPhase) {
       for (const m of getSeat(ctx.state, owner.seat).minions) {
-        if (m.kind === "vampire" && m.clan === "Tremere" && isReady(m) && m.blood >= 1) {
+        // "A Tremere you control" — not "ready": one in torpor is still
+        // controlled, and this is no action (rules-judge 2026-12-13).
+        if (m.kind === "vampire" && m.clan === "Tremere" && m.blood >= 1) {
           opts.push({
             id: `ability:Wasserschloss Anif, Austria:${entry.card.id}:feed:${m.id}`,
             kind: "useAbility",
