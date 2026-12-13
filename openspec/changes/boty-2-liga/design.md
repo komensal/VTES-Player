@@ -413,7 +413,33 @@ first validation is a trial of whole games (owner's idea, 2026-12-13).
   a rate limit, a reload or a cancel, and resumes at the next missing game.
   A game with a failed request is set aside and replayed on resume, never
   scored. Before a run the panel shows the estimated requests and time from
-  one pilot game.
+  one pilot game (measured requests, mean answer time, games at once, and
+  the requests-per-minute limit; the longer of the two bounds is shown).
+- **Resume by replay.** The trial's transport records the option id of
+  every answer, and the store keeps them for a game that did not finish
+  (failed, cancelled, or running, saved every few answers). A resume plays
+  the game again from its seed: the stored ids are returned without a request
+  (their usage stands from the first run), and the first missing choice is
+  the first request. If a stored id is not among the options offered, the
+  stored part is dropped and the game restarts. Answers are exact only
+  because the engine is deterministic from the seed.
+- **Patient requests and a trial's own limits.** A request of a trial carries
+  its own deadline (`timeoutMs`, default 600 s, a setting of the command and
+  of the panel; play keeps `VTES_LLM_TIMEOUT_MS`) and `patient: true`: an
+  overloaded provider, a server error, a 404 and a dropped connection are
+  retried with a backoff capped at 30 s until the deadline, and the retries
+  are counted. The answer budget is `DEFAULT_MAX_TOKENS = 24000`, since
+  reasoning models spend much of it before the answer. A game over 400
+  of the model's choices is stopped, counted as not finished by the model
+  and not scored. Results never depend on the number of games at once: after
+  an early stop, games from deal 11 on of the stopped model are discarded.
+- **One pacing for all parallel games.** Games of a model run 4 at a time
+  (settable), all through one provider client, so pacing per model and per
+  key holds across them; in the browser the bridge does the pacing. The
+  trial core takes its storage and its transport as parameters, so the lab
+  (browser storage, in a worker) and the command (an atomically written JSON
+  file in `trials/`, which is git-ignored) play the same tables from the
+  same code.
 
 *Alternative:* puzzles as the gate. Kept only as extra evidence: they are
 fast, but they depend on answers the owner can confirm.

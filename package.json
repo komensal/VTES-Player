@@ -1,7 +1,7 @@
 {
   "name": "vtes-platform",
   "private": true,
-  "version": "0.14.85",
+  "version": "0.14.86",
   "type": "module",
   "description": "VTES online platform with AI players (V5 card pool). Non-commercial Dark Pack fan project.",
   "scripts": {
@@ -19,6 +19,7 @@
     "simulate:politics": "tsx scripts/simulate.mts --decks config/playtest-decks-politics.json",
     "bench": "tsx scripts/aibench.mts",
     "bots:report": "tsx scripts/bots-report.mts",
+    "bots:trial": "tsx scripts/bots-trial.mts",
     "cards:catalog": "tsx scripts/build-catalog.mts",
     "cards:audit": "tsx scripts/card-audit.mts",
     "cards:triage": "tsx scripts/card-batch-triage.mts",

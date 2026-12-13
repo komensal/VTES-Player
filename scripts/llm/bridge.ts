@@ -64,6 +64,8 @@ function parseChat(body: unknown): { ok: true; request: LlmChatRequest } | { ok:
   if (b["noBackup"] !== undefined && typeof b["noBackup"] !== "boolean") return { ok: false, error: "Invalid backup flag." };
   if (b["maxTokens"] !== undefined && (typeof b["maxTokens"] !== "number" || !Number.isInteger(b["maxTokens"]) || b["maxTokens"] < 1 || b["maxTokens"] > 64_000)) return { ok: false, error: "Invalid token limit." };
   if (b["kind"] !== undefined && (typeof b["kind"] !== "string" || !/^[\w.-]{0,40}$/.test(b["kind"]))) return { ok: false, error: "Invalid kind." };
+  if (b["timeoutMs"] !== undefined && (typeof b["timeoutMs"] !== "number" || !Number.isInteger(b["timeoutMs"]) || b["timeoutMs"] < 1000 || b["timeoutMs"] > 3_600_000)) return { ok: false, error: "Invalid deadline." };
+  if (b["patient"] !== undefined && typeof b["patient"] !== "boolean") return { ok: false, error: "Invalid patience flag." };
   const request: LlmChatRequest = {
     role: b["role"] as LlmRole, prompt: b["prompt"], schema: { name: schema.name, schema: schema.schema as Record<string, unknown> },
     ...(typeof b["system"] === "string" ? { system: b["system"] } : {}),
@@ -71,6 +73,9 @@ function parseChat(body: unknown): { ok: true; request: LlmChatRequest } | { ok:
     ...(typeof b["noBackup"] === "boolean" ? { noBackup: b["noBackup"] } : {}),
     ...(typeof b["maxTokens"] === "number" ? { maxTokens: b["maxTokens"] } : {}),
     ...(typeof b["kind"] === "string" ? { kind: b["kind"] } : {}),
+    // A trial's own deadline and patience pass through whole: the bridge never cuts a request shorter than its sender asked.
+    ...(typeof b["timeoutMs"] === "number" ? { timeoutMs: b["timeoutMs"] } : {}),
+    ...(typeof b["patient"] === "boolean" ? { patient: b["patient"] } : {}),
   };
   return { ok: true, request };
 }

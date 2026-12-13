@@ -122,13 +122,13 @@ export function assignment(rotation: number, seats: number): number[] {
   return out;
 }
 
-function mean(xs: number[]): number {
+export function mean(xs: number[]): number {
   return xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length;
 }
 
 /** Standard error of the mean. Zero for fewer than two samples, because
  *  one game says nothing about spread. */
-function standardError(xs: number[]): number {
+export function standardError(xs: number[]): number {
   if (xs.length < 2) return 0;
   const m = mean(xs);
   const variance = xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1);

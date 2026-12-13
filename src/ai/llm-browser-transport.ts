@@ -60,7 +60,13 @@ export function readChatResult(raw: unknown): LlmChatResult | null {
   return null;
 }
 
-/** The transport browser-side agents use: one POST to `/__vtes_llm/chat`. */
+/**
+ * The transport browser-side agents use: one POST to `/__vtes_llm/chat`.
+ *
+ * It sets NO deadline of its own: only the caller's signal ends the fetch. A
+ * trial's request may carry a deadline of ten minutes (`timeoutMs`), and the
+ * deadline is the bridge's to keep, so nothing here may cut it shorter.
+ */
 export function browserLlmTransport(): LlmTransport {
   return async (request, signal) => {
     const model = request.model ?? "";
@@ -97,6 +103,7 @@ export async function llmBridgeStatus(overrides: LlmOverrides = {}, signal?: Abo
       roles: { strategist: typeof data.roles?.strategist === "string" ? data.roles.strategist : null, playbook: typeof data.roles?.playbook === "string" ? data.roles.playbook : null },
       fallbackModels: Array.isArray(data.fallbackModels) ? data.fallbackModels.filter((m): m is string => typeof m === "string") : [],
       problems: Array.isArray(data.problems) ? data.problems.filter((m): m is string => typeof m === "string") : [],
+      ...(typeof data.rpm === "number" && Number.isFinite(data.rpm) && data.rpm > 0 ? { rpm: data.rpm } : {}),
     };
   } catch {
     return null;

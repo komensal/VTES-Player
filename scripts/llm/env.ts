@@ -147,6 +147,7 @@ export function publicStatus(result: LlmConfigResult, overrides: Partial<Record<
     roles: { strategist: modelForRole(config, "strategist", overrides.strategist), playbook: modelForRole(config, "playbook", overrides.playbook) },
     fallbackModels: config.fallbackModels,
     problems,
+    rpm: config.rpm,
   };
 }
 

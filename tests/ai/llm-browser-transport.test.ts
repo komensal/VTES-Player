@@ -20,6 +20,19 @@ describe("browser transport to the LLM bridge", () => {
     expect(JSON.stringify(result)).not.toMatch(/acct-123|sk-LEAK|injected/);
   });
 
+  it("sends a trial's own deadline and patience on, and puts no deadline of its own on the fetch", async () => {
+    const fetchMock = vi.fn(async () => reply({ ok: true, value: { id: "a" }, model: "m1", latencyMs: 3, attempts: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await browserLlmTransport()({ ...request, timeoutMs: 600_000, patient: true });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toMatchObject({ timeoutMs: 600_000, patient: true });
+    // nothing here may cut a ten-minute request short: only the caller's own signal can end it
+    expect(init.signal).toBeUndefined();
+    const controller = new AbortController();
+    await browserLlmTransport()(request, controller.signal);
+    expect((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].signal).toBe(controller.signal);
+  });
+
   it("accepts a good answer and refuses a malformed or unsuccessful one", async () => {
     vi.stubGlobal("fetch", async () => reply({ ok: true, value: { id: "a" }, model: "m1", latencyMs: 3, attempts: [{ model: "m1", ok: true, retries: 0, latencyMs: 3, promptTokens: 9 }] }));
     expect(await browserLlmTransport()(request)).toMatchObject({ ok: true, value: { id: "a" }, model: "m1" });

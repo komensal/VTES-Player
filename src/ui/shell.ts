@@ -23,6 +23,7 @@ import { llmBridgeAvailable, llmBridgeStatus, llmBridgeTest, type LlmOverrides }
 import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
 import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
 import { llmUsageTable } from "./llm-usage-view.ts";
+import { ModelTrialPanel } from "./model-trial-panel.ts";
 import type { CatalogCard, CatalogFile } from "../cards/catalog.ts";
 import { disciplineName, loadCatalog } from "../cards/catalog.ts";
 import type { CardQuery, CardView, Facets, SearchScope, SortDir, SortKey } from "./cardsearch.ts";
@@ -270,6 +271,11 @@ export class Shell {
   private compareRunConfig: ComparisonConfig | null = null;
   private compareMessage = "";
   private compareConfig: { a: ComparedBot; b: ComparedBot; deals: number; seed: number } = { a: "ollama", b: "balanced", deals: 1, seed: 4242 };
+  /** The "Model trial" panel (openspec boty-2-liga, task 4.9): it keeps its own state and results. */
+  private trialPanel = new ModelTrialPanel({
+    repaint: () => { if (this.screen === "trainer") this.paint(); },
+    busy: () => this.compareRunning || this.mlRunning || this.trainerRunning,
+  });
 
   // --- the deck builder -----------------------------------------------------
   /**
@@ -433,6 +439,7 @@ export class Shell {
     if (this.screen === "trainer" && screen !== "trainer" && this.trainerRunning) {
       this.trainerCancelRequested = true;
     }
+    if (this.screen === "trainer" && screen !== "trainer") this.trialPanel.leave();
     if (this.screen === "trainer" && screen !== "trainer" && this.compareRunning) {
       this.compareRunId++;
       this.compareWorker?.terminate(); this.compareWorker = null;
@@ -1890,6 +1897,7 @@ Library:
       </div>
       ${this.mlLabMarkup()}
       ${this.comparisonMarkup()}
+      ${this.trialPanel.markup()}
       ${results}
     </div>`;
   }
@@ -2935,6 +2943,7 @@ Library:
       this.compareMessage = "Stopped. Only fully matched pairs are included.";
       this.paint();
     });
+    this.trialPanel.wire(this.root);
     this.wireHelp();
     this.on("#lb-back, #pback, #join-back, #db-back", () => this.go("menu"));
     // --- looking at a saved deck (owner request, 2026-09-22) ---

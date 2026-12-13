@@ -39,6 +39,19 @@ export interface LlmChatRequest {
   noBackup?: boolean;
   /** Includes reasoning, which counts towards it. Defaults to a generous cap. */
   maxTokens?: number;
+  /**
+   * This request's own overall deadline in ms, in place of the configured one.
+   * A trial sets it (default 600 s), because a slow model needs minutes and
+   * the deadline that suits play at the table would lose its decisions.
+   */
+  timeoutMs?: number;
+  /**
+   * Keep trying through the provider's own unreliability until the deadline:
+   * overload, 5xx, 404 and dropped connections are retried with backoff
+   * (30 s at most between tries) instead of after three tries. A trial sets
+   * it, because one failed request would cost a whole game of ~70 answers.
+   */
+  patient?: boolean;
 }
 
 /** Why a request failed. One short fixed sentence per code, never provider text. */
@@ -110,6 +123,8 @@ export interface LlmPublicStatus {
   roles: Record<LlmRole, string | null>;
   fallbackModels: string[];
   problems: string[];
+  /** Requests per minute per model the client paces itself to (the trial's estimate reads it). */
+  rpm?: number;
 }
 
 /** What `/__vtes_llm/test` says about one role. */

@@ -8,6 +8,8 @@ import { preconDeck } from "./deckimport.ts";
 
 const config = playtestConfig as unknown as { decks: DeckDef[]; maxTurns: number | null };
 export const TRAINING_SEATS: SeatId[] = ["Lab 1", "Lab 2", "Lab 3", "Lab 4", "Lab 5"];
+/** The turn cap the lab's games use (an engine safeguard, not a rule). */
+export const TRAINING_MAX_TURNS: number | null = config.maxTurns;
 export const TRAINING_REGISTRY = buildHandlerRegistry();
 
 let opponentDecks: DeckList[] | null = null;

@@ -52,6 +52,9 @@ export interface DirectLlmOptions {
   guidance?: boolean;
   /** Backups switched off by default: a trial score belongs to one model. */
   noBackup?: boolean;
+  /** A trial's own deadline per request (ms) and its patience with the provider's unreliability (see `LlmChatRequest`). */
+  timeoutMs?: number;
+  patient?: boolean;
   /** Where card texts come from; defaults to the catalogue. */
   cardTexts?: (names: string[]) => Promise<Record<string, string>>;
   /** Counters; one is made when none is given. */
@@ -118,6 +121,8 @@ export class DirectLlmAgent implements Agent {
         schema: { name: "choice", schema: { type: "object", properties: { id: { type: "string", enum: ids } }, required: ["id"], additionalProperties: false } },
         noBackup: this.options.noBackup,
         ...(this.options.model ? { model: this.options.model } : {}),
+        ...(this.options.timeoutMs !== undefined ? { timeoutMs: this.options.timeoutMs } : {}),
+        ...(this.options.patient ? { patient: true } : {}),
       };
       this.requests++;
       const result = await this.options.transport(request, signal);

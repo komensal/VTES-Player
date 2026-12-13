@@ -75,6 +75,33 @@ describe("LLM bridge: chat", () => {
     } finally { await own.server.close(); }
   });
 
+  it("carries a trial's own deadline and patience through, and never cuts the request shorter", async () => {
+    // the configured deadline is the 1 s minimum; the provider answers after 1.5 s
+    const quick = await startServer(envFor({ VTES_LLM_TIMEOUT_MS: "1000" }));
+    try {
+      provider.handler = (_s, res) => { setTimeout(() => json(res, 200, chatAnswer('{"id":"a"}')), 1500); };
+      const cut = await post("/__vtes_llm/chat", chatBody({ noBackup: true }), {}, quick.base);
+      expect(cut.json).toMatchObject({ ok: false, error: "timeout" });
+      const waited = await post("/__vtes_llm/chat", chatBody({ noBackup: true, timeoutMs: 8000, patient: true }), {}, quick.base);
+      expect(waited.json).toMatchObject({ ok: true, value: { id: "a" } });
+      // a patient request is patient with an overloaded provider, too: two 503s, then an answer
+      let n = 0;
+      provider.handler = (_s, res) => (n++ < 2 ? json(res, 503, {}) : json(res, 200, chatAnswer('{"id":"b"}')));
+      const patient = await post("/__vtes_llm/chat", chatBody({ noBackup: true, timeoutMs: 60_000, patient: true }), {}, quick.base);
+      expect(patient.json).toMatchObject({ ok: true, value: { id: "b" } });
+      expect(n).toBe(3);
+    } finally { await quick.server.close(); }
+  }, 30_000);
+
+  it("refuses a malformed deadline or patience flag", async () => {
+    provider.handler = completionsHandler('{"id":"a"}');
+    for (const bad of [{ timeoutMs: 10 }, { timeoutMs: 4_000_000 }, { timeoutMs: "600" }, { timeoutMs: 1.5 }, { patient: "yes" }]) {
+      expect((await post("/__vtes_llm/chat", chatBody(bad))).status).toBe(400);
+    }
+    expect(provider.seen).toHaveLength(0);
+    expect((await post("/__vtes_llm/chat", chatBody({ timeoutMs: 600_000, patient: true }))).status).toBe(200);
+  });
+
   it("does not echo the key when the provider does", async () => {
     // a rejected key, with the key in the body, a header and the status line's neighbour
     provider.handler = (_s, res) => json(res, 401, { error: `bad key ${FAKE_KEY} for account acct-9` }, { "x-echo": FAKE_KEY });

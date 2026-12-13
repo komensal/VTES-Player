@@ -21,7 +21,7 @@ describe("provider client: one request", () => {
     expect(call.url).toBe("https://provider.test/v1/chat/completions");
     expect(call.init.redirect).toBe("error");
     expect((call.init.headers as Record<string, string>)["Authorization"]).toBe(`Bearer ${FAKE_KEY}`);
-    expect(call.body).toMatchObject({ model: "m-main", max_tokens: 8000, stream: false });
+    expect(call.body).toMatchObject({ model: "m-main", max_tokens: 24000, stream: false });
     expect(call.body["response_format"]).toMatchObject({ type: "json_schema", json_schema: { name: "choice", strict: true } });
     if (result.ok) expect(result.attempts[0]).toMatchObject({ model: "m-main", ok: true, retries: 0, promptTokens: 100, completionTokens: 40 });
   });
@@ -296,5 +296,82 @@ describe("validateJson", () => {
     expect(validateJson({ id: "a", xs: [1, 2, 3] }, schema)).toMatch(/too many/);
     expect(validateJson({ id: "a", xs: ["x"] }, schema)).toMatch(/number/);
     expect(validateJson([], schema)).toMatch(/object/);
+  });
+});
+
+describe("provider client: a trial's patient request (openspec boty-2-liga, D7b)", () => {
+  const patient = (over: Record<string, unknown> = {}) => request({ patient: true, noBackup: true, ...over });
+
+  it("keeps trying through overload past the usual three tries, with at most 30 s between tries", async () => {
+    const clock = new FakeClock();
+    const { fn, calls } = stubFetch((_c, n) => (n < 9 ? status(503) : answer("a")), clock);
+    const { client } = make({ fetch: fn, clock });
+    const result = await clock.settle(client.chat(patient()));
+    expect(result).toMatchObject({ ok: true, value: { id: "a" } });
+    expect(calls).toHaveLength(10);
+    if (result.ok) expect(result.attempts[0]!.retries).toBe(9);
+    const gaps = calls.slice(1).map((c, i) => c.at - calls[i]!.at);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(30_000);
+    expect(gaps.slice(0, 5)).toEqual([2000, 4000, 8000, 16000, 30000]); // backoff, then the cap
+    // negative control: an ordinary request gives up after three
+    const plain = stubFetch(() => status(503));
+    const p = make({ fetch: plain.fn });
+    expect(await p.clock.settle(p.client.chat(request({ noBackup: true })))).toMatchObject({ ok: false, error: "overloaded" });
+    expect(plain.calls).toHaveLength(4);
+  });
+
+  it("retries 404 and a dropped connection, which an ordinary request does not", async () => {
+    const mixed = stubFetch((_c, n) => {
+      if (n < 3) return status(404);
+      if (n < 5) throw new TypeError("fetch failed");
+      if (n < 7) return status(500);
+      return answer("b");
+    });
+    const m = make({ fetch: mixed.fn });
+    expect(await m.clock.settle(m.client.chat(patient()))).toMatchObject({ ok: true, value: { id: "b" } });
+    expect(mixed.calls).toHaveLength(8);
+    const plain404 = stubFetch(() => status(404));
+    const p = make({ fetch: plain404.fn });
+    expect(await p.clock.settle(p.client.chat(request({ noBackup: true })))).toMatchObject({ ok: false, error: "model_unavailable" });
+    expect(plain404.calls).toHaveLength(1);
+  });
+
+  it("gives up at the request's own deadline, naming what kept failing", async () => {
+    for (const [code, error] of [[503, "overloaded"], [404, "model_unavailable"], [502, "provider_error"]] as const) {
+      const { fn } = stubFetch(() => status(code));
+      const { client, clock } = make({ fetch: fn });
+      const result = await clock.settle(client.chat(patient({ timeoutMs: 120_000 })));
+      expect(result).toMatchObject({ ok: false, error });
+      expect(result.latencyMs).toBeLessThanOrEqual(120_000);
+      expect(result.latencyMs).toBeGreaterThan(60_000);
+    }
+  });
+
+  it("uses the request's own deadline in place of the configured one, in either direction", async () => {
+    // a provider that answers after 400 s: the configured 300 s would cut it, a trial's 600 s does not
+    const slow = (clock: FakeClock) => stubFetch(async () => { await new Promise<void>((resolve) => clock.setTimer(400_000, resolve)); return answer("a"); });
+    const c1 = new FakeClock();
+    const cut = make({ fetch: slow(c1).fn, clock: c1 });
+    expect(await c1.settle(cut.client.chat(request({ noBackup: true })))).toMatchObject({ ok: false, error: "timeout" });
+    const c2 = new FakeClock();
+    const kept = make({ fetch: slow(c2).fn, clock: c2 });
+    expect(await c2.settle(kept.client.chat(request({ noBackup: true, timeoutMs: 600_000 })))).toMatchObject({ ok: true, value: { id: "a" } });
+    // and a shorter one cuts earlier than the configured deadline
+    const c3 = new FakeClock();
+    const short = make({ fetch: slow(c3).fn, clock: c3 });
+    const cutShort = await c3.settle(short.client.chat(request({ noBackup: true, timeoutMs: 100_000 })));
+    expect(cutShort).toMatchObject({ ok: false, error: "timeout" });
+    expect(cutShort.latencyMs).toBeLessThanOrEqual(100_000);
+  });
+
+  it("does not retry a refused key, a bad request or a cut-off answer, however patient", async () => {
+    const key = stubFetch(() => status(401));
+    const a = make({ fetch: key.fn });
+    expect(await a.clock.settle(a.client.chat(patient()))).toMatchObject({ ok: false, error: "key_rejected" });
+    expect(key.calls).toHaveLength(1);
+    const cut = stubFetch(() => completion('{"id":"a"', {}, "length"));
+    const b = make({ fetch: cut.fn });
+    expect(await b.clock.settle(b.client.chat(patient()))).toMatchObject({ ok: false, error: "truncated" });
+    expect(cut.calls).toHaveLength(1);
   });
 });

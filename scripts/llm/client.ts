@@ -64,7 +64,11 @@ export interface LlmClientOptions {
   primaryShare?: number;
 }
 
-export const DEFAULT_MAX_TOKENS = 8000;
+/**
+ * Reasoning counts towards it: with 8000, two of five candidate models were
+ * cut off and lost the decision (measured 2026-12-13; answers used 300-4,600).
+ */
+export const DEFAULT_MAX_TOKENS = 24000;
 
 /** Outcome of asking one model. */
 type ModelOutcome =
@@ -122,7 +126,7 @@ export class LlmClient {
   /** Ask for one JSON answer. Never throws: every failure is a result. */
   async chat(request: LlmChatRequest, signal?: AbortSignal): Promise<LlmChatResult> {
     const start = this.clock.now();
-    const deadline = start + this.config.timeoutMs;
+    const deadline = start + (request.timeoutMs ?? this.config.timeoutMs);
     const noBackup = request.noBackup === true;
     const chain = modelChain(this.config, request.role, request.model, noBackup);
     let candidates = noBackup ? chain : chain.filter((m) => (this.coolUntil.get(this.key(m)) ?? 0) <= start);
@@ -219,13 +223,14 @@ export class LlmClient {
         status = wire.status;
         if (wire.status >= 300 && wire.status < 400) return done("redirect", undefined, true);
         if (wire.status === 401 || wire.status === 403) return done("key_rejected", undefined, true);
-        if (wire.status === 404) return done("model_unavailable");
+        // A model has answered 404 for minutes and then worked again: a patient request waits it out.
+        if (wire.status === 404 && !request.patient) return done("model_unavailable");
         if (wire.status === 400) {
           if (useSchema) { this.downgraded.add(this.key(model)); retries++; continue; }
           return done("bad_request");
         }
-        if (wire.status === 408 || wire.status === 429 || wire.status >= 500) {
-          failure = wire.status === 429 || wire.status === 503 ? "overloaded" : "provider_error";
+        if (wire.status === 404 || wire.status === 408 || wire.status === 429 || wire.status >= 500) {
+          failure = wire.status === 404 ? "model_unavailable" : wire.status === 429 || wire.status === 503 ? "overloaded" : "provider_error";
           retryAfterMs = wire.retryAfterMs;
         } else if (wire.status < 200 || wire.status >= 300) return done("bad_request");
         else if (wire.bodyTooLarge || wire.body === null) return done("too_large");
@@ -241,7 +246,8 @@ export class LlmClient {
       }
 
       // A transient failure: back off, inside this model's share of the deadline.
-      if (transient >= this.maxRetries) return done(failure);
+      // A patient request has no count, only its deadline.
+      if (!request.patient && transient >= this.maxRetries) return done(failure);
       const backoff = Math.min(30_000, 2000 * 2 ** transient) * (0.75 + 0.5 * this.random());
       // The provider's own delay when it gives one; it often gives none.
       const delay = retryAfterMs ?? backoff;
