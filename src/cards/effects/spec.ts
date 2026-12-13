@@ -1648,6 +1648,10 @@ export type EffectPrimitive =
       /** "…lock the blocking minion" — the one thing p. 49 says Mirror
        *  Walk does and Change of Target does not. */
       lockBlocker?: boolean;
+      /** The action is CANCELLED, not merely ended (Tangle Atropos' Hand,
+       *  The Kiss of Ra): damage owed "after action resolution" is not
+       *  applied, because the action never resolves [ANK 20220401]. */
+      cancelsAction?: boolean;
       /** Which blockers the card answers. */
       blocker?: BlockerFilter;
       /** "Inflict N unpreventable damage on both the acting minion and the

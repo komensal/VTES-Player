@@ -527,7 +527,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.489 100489 Dam the Heart's River (Combat)
 - [ ] 3.490 100490 The Damned (Master)
 - [x] 3.491 100491 Danse Macabre (Master)
-- [ ] 3.492 100492 Daring the Dawn (Action Modifier)
+- [x] 3.492 100492 Daring the Dawn (Action Modifier)
 - [ ] 3.493 100493 Dark Influences (Master)
 - [ ] 3.494 100494 Dark Mirror of the Mind (Action)
 - [ ] 3.495 100495 Dark Steel (Combat)
@@ -953,7 +953,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.915 100915 Hexe (Combat)
 - [ ] 3.916 100916 Hidden Lurker (Action Modifier)
 - [ ] 3.917 100917 Hidden Pathways (Action)
-- [ ] 3.918 100918 Hidden Strength (Combat)
+- [x] 3.918 100918 Hidden Strength (Combat)
 - [ ] 3.919 100919 Hide ()
 - [x] 3.920 100920 Hide the Heart (Reaction)
 - [ ] 3.921 100921 Hide the Mind (Action Modifier/Combat)
@@ -1178,7 +1178,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1140 101140 Madness of the Bard (Master)
 - [x] 3.1141 101141 Madrigal (Action Modifier/Reaction)
 - [ ] 3.1142 101142 Magazine (Combat)
-- [ ] 3.1143 101143 Magic of the Smith (Action)
+- [x] 3.1143 101143 Magic of the Smith (Action)
 - [x] 3.1144 101144 Majesty (Combat)
 - [ ] 3.1145 101145 Major Boon (Master)
 - [x] 3.1146 101146 Make an Example (Action Modifier)
@@ -1258,7 +1258,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1220 101220 Minor Curse (Action)
 - [ ] 3.1221 101221 Minor Irritation (Reaction)
 - [x] 3.1222 101222 Mirror Image (Action Modifier/Combat)
-- [ ] 3.1223 101223 Mirror Walk (Action Modifier)
+- [x] 3.1223 101223 Mirror Walk (Action Modifier)
 - [x] 3.1224 101224 Mirror's Visage (Action Modifier)
 - [x] 3.1225 101225 Misdirection (Master)
 - [x] 3.1226 101226 The Missing Voice (Action Modifier)
@@ -1885,7 +1885,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1847 101847 Spirit Claws (Action/Combat)
 - [ ] 3.1848 101848 Spirit Marionette (Action)
 - [x] 3.1849 101849 Spirit Summoning Chamber (Master)
-- [ ] 3.1850 101850 Spirit's Touch (Reaction)
+- [x] 3.1850 101850 Spirit's Touch (Reaction)
 - [x] 3.1851 101851 Spiritual Guidance (Combat)
 - [x] 3.1852 101852 Spiritual Intervention (Combat)
 - [x] 3.1853 101853 Spiritual Protector (Retainer)
@@ -1904,7 +1904,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1866 101866 Stealing Years (Action)
 - [ ] 3.1867 101867 Stealth Ritus (Action Modifier)
 - [x] 3.1868 101868 Steam Tunnels (Master)
-- [ ] 3.1869 101869 Steely Tenacity (Action/Combat)
+- [x] 3.1869 101869 Steely Tenacity (Action/Combat)
 - [ ] 3.1870 101870 Stiff Contempt (Action Modifier)
 - [x] 3.1871 101871 Still the Mortal Flesh (Combat)
 - [x] 3.1872 101872 Stolen Police Cruiser (Equipment)
@@ -1998,7 +1998,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1960 101963 Thadius Zho (Ally)
 - [ ] 3.1961 101964 Thanks for the Donation (Action)
 - [ ] 3.1962 101965 Thaumaturgy (Master)
-- [ ] 3.1963 101966 Theft of Vitae (Combat)
+- [x] 3.1963 101966 Theft of Vitae (Combat)
 - [ ] 3.1964 101967 Their Master's Voice (Reaction)
 - [ ] 3.1965 101968 Therbold Realty (Master)
 - [x] 3.1966 101969 Thicker than Blood (Master)
@@ -2158,7 +2158,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2120 102123 Virolax Facility (Master)
 - [x] 3.2121 102124 Virtuosa (Action Modifier)
 - [ ] 3.2122 102125 Visionquest (Action)
-- [ ] 3.2123 102126 Visit from the Capuchin (Master)
+- [x] 3.2123 102126 Visit from the Capuchin (Master)
 - [ ] 3.2124 102127 Vitae Block (Combat)
 - [x] 3.2125 102128 Vivienne Géroux (Ally)
 - [x] 3.2126 102129 Voice of Madness (Reaction)
@@ -4581,9 +4581,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7376.100489|Dam the Heart's River — verify ruling against engine: "Applies to environmental damage inflicted to the opposing minion. [ANK 20181128]" ([ANK 20181128])
 - [ ] 7377.100489|Dam the Heart's River — verify ruling against engine: "Applies to damage played in combat that are resolved after combat (eg. {100307|Catatonic Fear}). [ANK 20170111] [LSJ 20071011]" ([ANK 20170111], [LSJ 20071011])
 - [ ] 7378.100490|The Damned — verify ruling against engine: "The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]" ([ANK 20180206])
-- [ ] 7379.100492|Daring the Dawn — verify ruling against engine: "If the action is blocked, damage is applied after combat [RTR 19980623]" ([RTR 19980623])
-- [ ] 7380.100492|Daring the Dawn — verify ruling against engine: "The damage is applied if the action reaches resolution, even if it ends before combat (eg. {101223|Mirror Walk}, {100323|Change"
-- [ ] 7381.100492|Daring the Dawn — verify ruling against engine: "The damage is not applied if the action is canceled before resolution (eg. {101935|Tangle Atropos' Hand}, {101062|The"
+- [x] 7379.100492|Daring the Dawn — verify ruling against engine: "If the action is blocked, damage is applied after combat [RTR 19980623]" ([RTR 19980623])
+- [x] 7380.100492|Daring the Dawn — verify ruling against engine: "The damage is applied if the action reaches resolution, even if it ends before combat (eg. {101223|Mirror Walk}, {100323|Change"
+- [x] 7381.100492|Daring the Dawn — verify ruling against engine: "The damage is not applied if the action is canceled before resolution (eg. {101935|Tangle Atropos' Hand}, {101062|The"
 - [ ] 7382.100496|Darkling Trickery — verify ruling against engine: "'[MYT] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([MYT])
 - [ ] 7383.100497|Darkness Within — verify ruling against engine: "'The blood is removed during strike resolution, before mending damage. It is not removed if a "strike: combat ends" resolves."
 - [ ] 7384.100497|Darkness Within — verify ruling against engine: "The effect is ordered against steal blood effects (eg. {101966|Theft of Vitae}) by the acting minion's controller. [LSJ"
@@ -4906,9 +4906,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7701.100916|Hidden Lurker — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7702.100916|Hidden Lurker — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
 - [ ] 7703.100916|Hidden Lurker — verify ruling against engine: "Cannot be used to enter combat with a vampire on his way to torpor. [LSJ 20100604-1]" ([LSJ 20100604-1])
-- [ ] 7704.100918|Hidden Strength — verify ruling against engine: "The 'X' in card text refers to the cost of the card. [LSJ 19970224]" ([LSJ 19970224])
-- [ ] 7705.100918|Hidden Strength — verify ruling against engine: "Prevents up to X+1 damage, it can prevent less (X can be higher than strictly needed). [RTR 20041202] [PIB 20121202]" ([RTR 20041202], [PIB 20121202])
-- [ ] 7706.100918|Hidden Strength — verify ruling against engine: "Cannot be used if there is no damage to prevent (X cannot be negative). [LSJ 20001114] [LSJ 20030121]" ([LSJ 20001114], [LSJ 20030121])
+- [x] 7704.100918|Hidden Strength — verify ruling against engine: "The 'X' in card text refers to the cost of the card. [LSJ 19970224]" ([LSJ 19970224])
+- [x] 7705.100918|Hidden Strength — verify ruling against engine: "Prevents up to X+1 damage, it can prevent less (X can be higher than strictly needed). [RTR 20041202] [PIB 20121202]" ([RTR 20041202], [PIB 20121202])
+- [x] 7706.100918|Hidden Strength — verify ruling against engine: "Cannot be used if there is no damage to prevent (X cannot be negative). [LSJ 20001114] [LSJ 20030121]" ([LSJ 20001114], [LSJ 20030121])
 - [ ] 7707.100919|Hide — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
 - [ ] 7708.100919|Hide — verify ruling against engine: "'[REACTION] Modifiers and reactions that can be used at the end/after an action can still be used afterwards. [LSJ 20041022]" ([REACTION], [LSJ 20041022])
 - [ ] 7709.100919|Hide — verify ruling against engine: "'[REACTION] The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [RTR 20180719] [ANK" ([REACTION], [RTR 20180719])
@@ -5095,8 +5095,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7890.101139|Madness Network — verify ruling against engine: "Any locked Malkavian on the table can use a wake effect to attempt to block the action to burn the Madness Network. [LSJ"
 - [ ] 7891.101141|Madrigal — verify ruling against engine: ""[MEL] Will have no effect if the vampire who played it abstains, even if he is forced to abstain. The effect operates\" ([MEL])
 - [ ] 7892.101141|Madrigal — verify ruling against engine: "'[MEL] When used as an action modifier, the acting vampire gains one blood if he does not abstain, as he can only vote" ([MEL])
-- [ ] 7893.101143|Magic of the Smith — verify ruling against engine: "The equipment need not be declared, it is chosen upon resolution. [RBK search]" ([RBK search])
-- [ ] 7894.101143|Magic of the Smith — verify ruling against engine: "Can fetch an equipment that is a location when in play. [LSJ 19971001-2]" ([LSJ 19971001-2])
+- [x] 7893.101143|Magic of the Smith — verify ruling against engine: "The equipment need not be declared, it is chosen upon resolution. [RBK search]" ([RBK search])
+- [x] 7894.101143|Magic of the Smith — verify ruling against engine: "Can fetch an equipment that is a location when in play. [LSJ 19971001-2]" ([LSJ 19971001-2])
 - [x] 7895.101144|Majesty — verify ruling against engine: "'[PRE] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]'" ([PRE], [RTR 20020501])
 - [ ] 7896.101145|Major Boon — verify ruling against engine: "Only modifiers and reactions that can be played "when the action/bleed would be successful" can be played after Major"
 - [ ] 7897.101145|Major Boon — verify ruling against engine: "Cannot be played in succession. The loss from the play of a Major Boon is due to a card effect, not a bleed. So a second"
@@ -5155,8 +5155,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7950.101219|Minor Boon — verify ruling against engine: "A bleed from this vampire cannot be redirected to you either. [PIB 20130711]" ([PIB 20130711])
 - [ ] 7951.101219|Minor Boon — verify ruling against engine: "Is played after the combat ends, keeping the vampire out of torpor. [RTR 19950509-2]" ([RTR 19950509-2])
 - [ ] 7952.101220|Minor Curse — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
-- [ ] 7953.101223|Mirror Walk — verify ruling against engine: ""[THA] The would be blocker is locked even if he benefits from an effect that prevents him to lock when he blocks. He\" ([THA])
-- [ ] 7954.101223|Mirror Walk — verify ruling against engine: "'[THA] If the action is blocked and it was leaving torpor, the blocker does not get an opportunity to diablerize. [PIB" ([THA])
+- [x] 7953.101223|Mirror Walk — verify ruling against engine: ""[THA] The would be blocker is locked even if he benefits from an effect that prevents him to lock when he blocks. He\" ([THA])
+- [x] 7954.101223|Mirror Walk — verify ruling against engine: "'[THA] If the action is blocked and it was leaving torpor, the blocker does not get an opportunity to diablerize. [PIB" ([THA])
 - [ ] 7955.101230|Mob Rule — verify ruling against engine: "Each Methuselah must decide how much blood to burn for it during the resolution. It does not give an ability for the rest"
 - [ ] 7956.101232|Mokolé Blood — verify ruling against engine: "If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]" ([ANK 20221028], [LSJ 20090428-1])
 - [ ] 7957.101232|Mokolé Blood — verify ruling against engine: "If it is not equipped but merely put into play (eg. {100038|Alastor}), it does not get cards. It does is if it is equipped"
@@ -5579,8 +5579,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8374.101848|Spirit Marionette — verify ruling against engine: "'[OBE] The mandatory bleed can be performed by playing a card (eg. {100390|Computer Hacking}). [LSJ 20021121-2]'" ([OBE], [LSJ 20021121-2])
 - [ ] 8375.101848|Spirit Marionette — verify ruling against engine: "'[OBE] If the bleed is canceled, the vampire still returns to its original controller. [RTR 20020501]'" ([OBE], [RTR 20020501])
 - [ ] 8376.101848|Spirit Marionette — verify ruling against engine: "'[OBE] "After resolution" effects are applied before the target vampire is returned to his or her previous controller." ([OBE])
-- [ ] 8377.101850|Spirit's Touch — verify ruling against engine: "'[AUS] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([AUS])
-- [ ] 8378.101850|Spirit's Touch — verify ruling against engine: "'[AUS] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([AUS], [PRO])
+- [x] 8377.101850|Spirit's Touch — verify ruling against engine: "'[AUS] The maneuver can only be used if the block is successful, and only in the resulting (block-induced) combat. It" ([AUS])
+- [x] 8378.101850|Spirit's Touch — verify ruling against engine: "'[AUS] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([AUS], [PRO])
 - [ ] 8379.101853|Spiritual Protector — verify ruling against engine: "Does not restrict the opposing minion if no block occurred. [TOM 19951208-2]" ([TOM 19951208-2])
 - [ ] 8380.101853|Spiritual Protector — verify ruling against engine: "Does not restrict the ability of retainers to use equipment. [RTR 19960112]" ([RTR 19960112])
 - [x] 8381.101857|Spying Mission — verify ruling against engine: "'[OBF] Cards and effects (e.g. {100085|Archon Investigation}) cannot be played or used after one or more Spying Missions" ([OBF])
@@ -5677,8 +5677,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8472.101958|Tension in the Ranks — verify ruling against engine: "When several minions burn or enter Torpor simultaneously, the acting Methuselah sets the order in wich the pool is burned."
 - [ ] 8473.101960|Terror Frenzy — verify ruling against engine: "'[ANI] Also affects the cost of combat cards played at then of a round or combat (eg. {100549|Disarm}, {101950|Telepathic" ([ANI])
 - [ ] 8474.101964|Thanks for the Donation — verify ruling against engine: "If your prey cannot afford to contest, she pays what she has, she is ousted, and you still yield. [RTR 20010711]" ([RTR 20010711])
-- [ ] 8475.101966|Theft of Vitae — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])
-- [ ] 8476.101966|Theft of Vitae — verify ruling against engine: "'If both opponents play Theft of Vitae, they resolve simultaneously: blood amounts are adjusted by the total of gain and"
+- [x] 8475.101966|Theft of Vitae — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])
+- [x] 8476.101966|Theft of Vitae — verify ruling against engine: "'If both opponents play Theft of Vitae, they resolve simultaneously: blood amounts are adjusted by the total of gain and"
 - [ ] 8477.101968|Therbold Realty — verify ruling against engine: "The reduction applies to equipments that are locations (eg. {101345|Palatial Estate}). [LSJ 20080107]" ([LSJ 20080107])
 - [ ] 8478.101969|Thicker than Blood — verify ruling against engine: "The vampire coming out of uncontrolled keeps the cards and blood he has, if any. [LSJ 20100206-2]" ([LSJ 20100206-2])
 - [ ] 8479.101971|Thin-Blooded Seer — verify ruling against engine: "When computing the cost of a card, multiplications and divisions are applied first, followed by additions and subtractions."
@@ -5775,7 +5775,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8570.102124|Virtuosa — verify ruling against engine: "'[MEL] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([MEL])
 - [ ] 8571.102124|Virtuosa — verify ruling against engine: "'[MEL] Replace the action card (if any) before playing it. [ANK 20181208]'" ([MEL], [ANK 20181208])
 - [x] 8572.102126|Visit from the Capuchin — verify ruling against engine: "Cannot be played if you have another one, even if it has only one counter left. [PIB 20121031]" ([PIB 20121031])
-- [ ] 8573.102126|Visit from the Capuchin — verify ruling against engine: "If another effect offers an alternative for card replacement (eg. {101869|Steely Tenacity}), you choose which to apply."
+- [x] 8573.102126|Visit from the Capuchin — verify ruling against engine: "If another effect offers an alternative for card replacement (eg. {101869|Steely Tenacity}), you choose which to apply."
 - [ ] 8574.102128|Vivienne Géroux — verify ruling against engine: "Is not Anarch (eg. does not benefit from {100053|An Anarch Manifesto}). [RBK allies] [ANK 20230417]" ([RBK allies], [ANK 20230417])
 - [x] 8575.102133|Vox Senis — verify ruling against engine: "May still be "canceled as it is played" when used as an out-of-turn master. [LSJ 20031201]" ([LSJ 20031201])
 - [ ] 8576.102135|Vulture's Buffet — verify ruling against engine: "Is a hunt action. [ANK 20200421]" ([ANK 20200421])

@@ -20568,18 +20568,33 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Steely Tenacity [101869] — fala 48 wierna (300) weryfikacja bez wydmuszek — poprawiono cardType/discipliny do zgodności z registry (fala 7)
+    // "Do not replace until after this action. If you would replace this
+    //  card, instead you can take this card from your ash heap." Three
+    //  basic modes, told apart by `variant`.
+    //  docs/replacement-alternative-design.md
     krcgId: 101869,
     name: "Steely Tenacity",
     requiresSect: ["anarch"],
     requiresVampire: true,
     cardType: "actionOrCombat",
     bloodCost: 1,
+    delayedReplace: "afterAction",
+    redrawFromAsh: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "dom", effects: [{ kind: "maneuver" }] },
-      { level: "basic", discipline: "qui", effects: [{ kind: "maneuver" }] }
+      {
+        level: "basic",
+        discipline: "ani",
+        variant: "strike",
+        effects: [{ kind: "strikeHandBonus", bonus: 1, orMeleeWeapon: true, riders: { press: 1 } }],
+      },
+      { level: "basic", discipline: "dom", variant: "bleed", effects: [{ kind: "actionBleed", bonus: 1 }] },
+      {
+        level: "basic",
+        discipline: "qui",
+        variant: "rush",
+        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionEnterCombat", targets: "minion" }],
+      },
     ],
   },
   {
@@ -24149,8 +24164,8 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 3,
     usable: [],
     modes: [
-      { level: "basic", discipline: "for", effects: [{ kind: "endAction", blockerLacks: "for", blockerBurns: 2 }] },
-      { level: "superior", discipline: "for", effects: [{ kind: "endAction", blockerLacks: "for", blockerBurns: 2, blockerToTorpor: true }] },
+      { level: "basic", discipline: "for", effects: [{ kind: "endAction", blockerLacks: "for", blockerBurns: 2, cancelsAction: true }] },
+      { level: "superior", discipline: "for", effects: [{ kind: "endAction", blockerLacks: "for", blockerBurns: 2, blockerToTorpor: true, cancelsAction: true }] },
     ],
   },
   {
@@ -26465,9 +26480,9 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pot", effects: [{ kind: "endAction", unlockActor: true }] },
-      { level: "basic", discipline: "tem", effects: [{ kind: "endAction", unlockActor: true, returnCard: true }] },
-      { level: "superior", discipline: "tem", effects: [{ kind: "endAction", unlockActor: true, returnCard: true, nextActionStealth: 1 }] },
+      { level: "basic", discipline: "pot", effects: [{ kind: "endAction", unlockActor: true, cancelsAction: true }] },
+      { level: "basic", discipline: "tem", effects: [{ kind: "endAction", unlockActor: true, returnCard: true, cancelsAction: true }] },
+      { level: "superior", discipline: "tem", effects: [{ kind: "endAction", unlockActor: true, returnCard: true, nextActionStealth: 1, cancelsAction: true }] },
     ],
   },
   {

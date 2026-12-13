@@ -2687,6 +2687,9 @@ export interface SeatState {
   threatCounters?: number;
   /** Replacements held until the running minion phase ends (Semsith). */
   heldMinionDraws?: number;
+  /** Which of those held replacements may instead take the played card back
+   *  from the ash heap (Steely Tenacity) [LSJ 20100527]. */
+  heldSelfRedraws?: { cardId: CardInstanceId; name: string }[];
   /** Name of the card whose replacement draw is being made right now
    *  (Development: "when drawing to replace this card"). */
   replacingCard?: string;
@@ -4020,6 +4023,9 @@ export interface ActionFrame {
   successRushHandled?: boolean;
   /** Seats whose card replacement waits "until after this action". */
   drawAfter: SeatId[];
+  /** Of those, the replacements that may instead take the played card back
+   *  from the ash heap (Steely Tenacity). */
+  selfRedraws?: { seat: SeatId; cardId: CardInstanceId; name: string }[];
   /** "Reaction cards cost +1 blood or life" (Consign to Oblivion), "the
    *  next reaction card costs +1" (Unleashing the Bestial Soul superior)
    *  — play-cost modifiers scoped to this action.

@@ -4119,10 +4119,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
     };
   }
   // "+3 stealth EQUIP action … equip this vampire with … from your hand"
-  // (Anonymous Freight): an equip action [TOM 19960130].
+  // (Anonymous Freight): an equip action [TOM 19960130]. So is a search that
+  // equips (Magic of the Smith).
   if (
     spec.cardType === "action" &&
-    spec.modes.some((m) => m.effects.some((e) => e.kind === "playFromHand" && e.types.length === 1 && e.types[0] === "equipment"))
+    spec.modes.some((m) => m.effects.some((e) =>
+      (e.kind === "playFromHand" && e.types.length === 1 && e.types[0] === "equipment") ||
+      (e.kind === "searchEquip" && e.cardTypes.length === 1 && e.cardTypes[0] === "equipment")))
   ) {
     handler.isEquipAction = true;
   }
@@ -6115,10 +6118,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             if (prevent.nonAggravated && pd.aggravated) continue;
             if (prevent.opposingStrikeOnly && !opposingStrikeDamage(cf, pd)) continue;
             if (prevent.perBloodX) {
-              const maxX = Math.min(
-                m.blood - costOf(spec, ctx, m, mode).blood,
-                Math.max(0, pd.amount - prevent.base),
-              );
+              // "X can be higher than strictly needed" [RTR 20041202]
+              // [PIB 20121202]: only the blood caps it.
+              const maxX = m.blood - costOf(spec, ctx, m, mode).blood;
               for (let x = 0; x <= maxX; x++) {
                 options.push(makeOption(spec, card, m, mode, { x: String(x) }));
               }
@@ -9760,6 +9762,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               ...(e.unlockActor ? { unlockActor: true } : {}),
               ...(e.lockBlocker ? { lockBlocker: true } : {}),
               ...(e.blockerLacks ? { blockDoesNotHappen: true } : {}),
+              ...(e.cancelsAction ? { cancel: true } : {}),
             });
             break;
           }
@@ -13459,7 +13462,7 @@ function addSelfRedraw(spec: CardSpec, handler: CardHandler): void {
   const priorResolve = handler.resolve.bind(handler);
   handler.resolve = (play, ops) => {
     priorResolve(play, ops);
-    if (ops.state.frames.some((f) => f.kind === "combat")) ops.queueSelfRedraw(play, spec.name);
+    ops.queueSelfRedraw(play, spec.name);
   };
   const priorChoices = handler.choiceOptions?.bind(handler);
   handler.choiceOptions = (frame, state, registry) => {
@@ -13467,7 +13470,9 @@ function addSelfRedraw(spec: CardSpec, handler: CardHandler): void {
     return ["take", "draw"].map((d) => ({
       id: `choice:${spec.name}:${frame.cardId}:selfRedraw:${d}`,
       kind: "answerChoice" as const,
-      label: d === "take" ? `${spec.name}: take it back from the ash heap` : `${spec.name}: draw a card instead`,
+      // "Replace normally": a counter sink may answer the replacement
+      // instead of the library (Visit from the Capuchin).
+      label: d === "take" ? `${spec.name}: take it back from the ash heap` : `${spec.name}: replace it normally`,
       params: { do: d },
     }));
   };
@@ -27617,7 +27622,9 @@ function addPhaseActs(
       const played = ops.action()?.card?.instance.id;
       if (!played) return;
       const attached = bearer.attached.find((p) => p.card.id === played);
-      const did = (after.includes("equip") && !!attached?.tags.includes("equipment")) ||
+      // A search or hand-equip action attaches another card, or does so
+      // after this hook: it is still an equip action [TOM 19960130].
+      const did = (after.includes("equip") && (!!attached?.tags.includes("equipment") || ops.registry[ops.action()!.card!.instance.name]?.isEquipAction === true)) ||
         (after.includes("employ") && !!attached?.tags.includes("retainer")) ||
         (after.includes("recruit") && findMinion(ops.state, played)?.kind === "ally");
       if (did) ops.oweUnlockAtNextDiscardPhase(bearer.id);

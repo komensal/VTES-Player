@@ -170,3 +170,17 @@ Question: "During your master phase, a Tremere you control can move 1 blood from
 Verdict: Confidence: SURE — yes. The card asks for a Tremere you control, not a ready one, and this is no action. The ready-only check was removed.
 Citations: rulebook p. 34 (Torpor), p. 8, Targeting of Cards; RTR 19960221.
 Test: tests/cards/library-verify-wave-258.test.ts — "RTR 19960221: one Tremere a turn, and one in torpor may be it".
+
+### v0.14.77 | 8573.102126 Visit from the Capuchin / 3.1869 Steely Tenacity
+judge: Opus
+Question: ANK 20200905 says you choose between the Capuchin ("instead burn 1 counter from this card") and Steely Tenacity ("instead you can take this card from your ash heap"); group ruling LSJ 20080723 says a prevented replacement leaves no chance to use the card's text. Which governs?
+Verdict: Confidence: SURE — the player chooses; the later ruling names this exact pair.
+Citations: ANK 20200905; card texts 101869, 102126; LSJ 20080723 superseded.
+Test: tests/cards/library-verify-wave-259.test.ts — "ANK 20200905 (102126): with Visit from the Capuchin, the player chooses".
+
+### v0.14.77 | 3.1963 Theft of Vitae
+judge: Opus
+Question: Both combatants "Strike, ranged: steal 2 blood or life"; A has 5 of capacity 5, B has 1. What does each end with?
+Verdict: Confidence: SURE — A 4, B 2: each steal takes at most what the target had before the strikes, and only the net result can drain off.
+Citations: LSJ 20041027 (Nob/Marthe example), ANK 20200123, RTR 20010711.
+Test: tests/cards/library-verify-wave-259.test.ts — "ANK 20200123, LSJ 20041027: both steal at once…".

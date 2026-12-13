@@ -5525,7 +5525,7 @@ export class VtesEngine implements EngineOps {
               if (i < 0 || !m || !isReady(m) ||
                   !(getSeat(this.state, r.seat).ashHeap ?? []).some((c) => c.id === r.cardId)) continue;
               held.splice(i, 1);
-              this.raiseChoice({ seat: r.seat, cardName: r.name, cardId: r.cardId, key: "selfRedraw" });
+              this.offerSelfRedraw(r.seat, r.cardId, r.name);
             }
             for (const s of held) this.drawToReplace(s);
             cf.drawAfterCombat = [];
@@ -8947,6 +8947,10 @@ export class VtesEngine implements EngineOps {
     // Resolve both simultaneous strikes before removing an ally, so that
     // an ally burned by a strike still delivers its simultaneous strike.
     const incapacitations: Array<{ victim: MinionId; source: MinionId }> = [];
+    // Simultaneous steals are netted: every amount is read before any
+    // blood moves, all losses happen, then all gains, so nothing drains off
+    // as excess in between [ANK 20200123] [LSJ 20041027].
+    const steals: Array<{ victim: MinionId; source: MinionId; amount: number }> = [];
     const inflict = (from: "acting" | "opposing", strike: Strike | null): void => {
       if (!strike) return;
       // A dodge deals no damage; a minion whose own strike is a dodge is
@@ -9050,16 +9054,7 @@ export class VtesEngine implements EngineOps {
         if (cf.range === "long" && !strike.ranged) return;
         const v = getMinion(this.state, victim);
         const taken = Math.min(v.blood, strike.stealBlood);
-        if (taken > 0) {
-          this.emit({ type: "BloodBurned", minion: victim, amount: taken });
-          this.emit({ type: "BloodGained", minion: source, amount: taken });
-          // Environmental damage done with the strikes, so one prevention
-          // window covers it [RTR 19970630].
-          if (findMinion(this.state, victim)?.attached.some((p) => p.statics.stealBloodBites) &&
-              findMinion(this.state, source)?.kind === "vampire") {
-            this.pushPendingDamage(cf, { minion: source, amount: taken, source: null, aggravated: false });
-          }
-        }
+        if (taken > 0) steals.push({ victim, source, amount: taken });
         return;
       }
       // "Strike: put this card on the opposing minion with N counters"
@@ -9498,6 +9493,16 @@ export class VtesEngine implements EngineOps {
     }
     if (resolves("opposing")) inflict("opposing", so);
     if (resolves("acting")) inflict("acting", sa);
+    for (const s of steals) this.emit({ type: "BloodBurned", minion: s.victim, amount: s.amount });
+    for (const s of steals) {
+      this.emit({ type: "BloodGained", minion: s.source, amount: s.amount });
+      // Environmental damage done with the strikes, so one prevention
+      // window covers it [RTR 19970630].
+      if (findMinion(this.state, s.victim)?.attached.some((p) => p.statics.stealBloodBites) &&
+          findMinion(this.state, s.source)?.kind === "vampire") {
+        this.pushPendingDamage(cf, { minion: s.source, amount: s.amount, source: null, aggravated: false });
+      }
+    }
     for (const from of ["acting", "opposing"] as const) {
       const s = from === "acting" ? sa : so;
       if (s?.sunSweep && resolves(from)) this.sweepDemons(cf, from, s);
@@ -10035,9 +10040,58 @@ export class VtesEngine implements EngineOps {
   }
 
   queueSelfRedraw(play: CardPlayFrame, name: string): void {
-    const cf = this.requireCombat();
-    if (!play.minion) return;
+    // "Do not replace until after this action … instead you can take this
+    // card from your ash heap" (Steely Tenacity). With no action to wait
+    // for, the card was replaced before it reached the ash heap.
+    if (this.handler(play.card.name).delayedReplace === "afterAction") {
+      const af = this.action();
+      if (af) (af.selfRedraws ??= []).push({ seat: play.seat, cardId: play.card.id, name });
+      return;
+    }
+    const cf = this.combatFrame();
+    if (!cf || !play.minion) return;
     (cf.selfRedraws ??= []).push({ seat: play.seat, minion: play.minion, cardId: play.card.id, name });
+  }
+
+  /** The replacement or the card itself back: the player's choice, which
+   *  also settles the clash with a counter sink [ANK 20200905]. A minion
+   *  phase delay holds the whole choice until it lifts [LSJ 20100527]. */
+  private offerSelfRedraw(seatId: SeatId, cardId: CardInstanceId, name: string): void {
+    const seat = getSeat(this.state, seatId);
+    if (this.minionPhaseHoldsReplacement(seatId)) {
+      seat.heldMinionDraws = (seat.heldMinionDraws ?? 0) + 1;
+      (seat.heldSelfRedraws ??= []).push({ cardId, name });
+      return;
+    }
+    // "The card must be present in the ash heap to be redrawn."
+    if (!(seat.ashHeap ?? []).some((c) => c.id === cardId)) {
+      this.drawToReplace(seatId);
+      return;
+    }
+    this.raiseChoice({ seat: seatId, cardName: name, cardId, key: "selfRedraw" });
+  }
+
+  /** "Do not replace until after this action" comes due: called as the
+   *  action leaves the stack, AFTER the after-resolution window
+   *  [LSJ 20101021]. */
+  private drawAfterAction(af: ActionFrame): void {
+    const held = [...af.drawAfter, ...(af.drawAfterWeakened ?? [])];
+    const redraws = af.selfRedraws ?? [];
+    af.drawAfter = [];
+    af.drawAfterWeakened = [];
+    delete af.selfRedraws;
+    for (const r of redraws) {
+      const i = held.indexOf(r.seat);
+      if (i < 0) continue;
+      held.splice(i, 1);
+      this.offerSelfRedraw(r.seat, r.cardId, r.name);
+    }
+    for (const seatId of held) this.drawToReplace(seatId);
+  }
+
+  private minionPhaseHoldsReplacement(seatId: SeatId): boolean {
+    return this.state.frames.some((f) => f.kind === "turn" && f.phase === "minion") &&
+      [...this.allEntries()].some(({ entry }) => entry.statics.noReplaceMinionPhaseFor?.includes(seatId));
   }
 
   drawReplacement(seat: SeatId): void {
@@ -13153,10 +13207,13 @@ export class VtesEngine implements EngineOps {
    * flag that neither locks them nor spends their right to try again,
    * where `failBlockAttempt` would do both.
    */
-  endAction(args: { unlockActor?: boolean; lockBlocker?: boolean; blockDoesNotHappen?: boolean } = {}): void {
+  endAction(args: { unlockActor?: boolean; lockBlocker?: boolean; blockDoesNotHappen?: boolean; cancel?: boolean } = {}): void {
     // (blocker penalties and the acting minion's burn are applied by the card)
     const af = this.action();
     if (!af) return;
+    // A cancelled action never resolves, so nothing "after action
+    // resolution" is owed (Daring the Dawn) [ANK 20220401].
+    if (args.cancel) af.afterResolutionDamage = [];
     const ba = this.blockAttempt();
     if (ba) {
       // Aching Beauty's trigger is not undone by ending the action here;
@@ -13167,12 +13224,11 @@ export class VtesEngine implements EngineOps {
       }
       // "Contrary to Change of Target, Mirror Walk explicitly locks the
       // blocking minion" (p. 49) — the one difference between the two. It is
-      // still a lock FOR BLOCKING, so it goes through the same helper as the
-      // successful-block path: an exemption that applied to one and not the
-      // other would be a card that works or not depending on which card
-      // ended the action (docs/lock-as-price-design.md §3).
-      if (args.lockBlocker && findMinion(this.state, ba.blocker)) {
-        this.lockBlockerForBlocking(ba.blocker, af.acting);
+      // the CARD that locks, not the block, so "does not lock for blocking"
+      // gives no exemption [ANK 20191204].
+      const locked = args.lockBlocker ? findMinion(this.state, ba.blocker) : null;
+      if (locked && !locked.pseudoCardId && !locked.locked) {
+        this.emit({ type: "MinionLocked", minion: locked.id });
       }
       ba.cancelled = true;
       if (args.blockDoesNotHappen) ba.blockDoesNotHappen = true;
@@ -16280,10 +16336,6 @@ export class VtesEngine implements EngineOps {
       }
       this.applyEnvironmentalDamage(d.minion, d.amount, d.aggravated);
     }
-    // "Do not replace until after this action" comes due now.
-    for (const seatId of af.drawAfter) this.drawToReplace(seatId);
-    for (const seatId of af.drawAfterWeakened ?? []) this.drawToReplace(seatId);
-    af.drawAfterWeakened = [];
     // "Only usable AFTER ACTION RESOLUTION" (Freak Drive and its family):
     // an impulse before the frame leaves the stack, so a card can still
     // read what the action was and how it went. Opened only when some seat
@@ -16417,6 +16469,7 @@ export class VtesEngine implements EngineOps {
       for (const m of seat.minions) m.awake = false;
     }
     this.pop();
+    this.drawAfterAction(af);
     this.startForcedRepeat(af);
     // "…or this card if you don't burn at least 1 pool" (Major Boon) — the
     // bleed was reduced to nothing, or did not succeed at all. Here because
@@ -18808,7 +18861,16 @@ export class VtesEngine implements EngineOps {
           const held = s.heldMinionDraws ?? 0;
           if (held === 0) continue;
           delete s.heldMinionDraws;
-          if (!s.ousted) for (let i = 0; i < held; i++) this.drawToReplace(s.id);
+          const redraws = s.heldSelfRedraws ?? [];
+          delete s.heldSelfRedraws;
+          if (s.ousted) continue;
+          // `tf.phase` has just moved on, so the delay has lifted.
+          for (const r of redraws) {
+            if ((s.ashHeap ?? []).some((c) => c.id === r.cardId)) {
+              this.raiseChoice({ seat: s.id, cardName: r.name, cardId: r.cardId, key: "selfRedraw" });
+            } else this.drawToReplace(s.id);
+          }
+          for (let i = redraws.length; i < held; i++) this.drawToReplace(s.id);
         }
         // Transfers are granted at the start of the influence phase:
         // 1/2/3 on the game's first three turns, then 4 (p. 35) — plus
@@ -21202,8 +21264,7 @@ export class VtesEngine implements EngineOps {
     // precedence over the redirect below: a draw that does not happen
     // cannot be redirected (docs/library-search-design.md §6).
     if (kind === "replace" && this.spendCounterSink(seatId)) return false;
-    if (kind === "replace" && this.state.frames.some((f) => f.kind === "turn" && f.phase === "minion") &&
-        [...this.allEntries()].some(({ entry }) => entry.statics.noReplaceMinionPhaseFor?.includes(seatId))) {
+    if (kind === "replace" && this.minionPhaseHoldsReplacement(seatId)) {
       const seat = getSeat(this.state, seatId);
       seat.heldMinionDraws = (seat.heldMinionDraws ?? 0) + 1;
       return true;

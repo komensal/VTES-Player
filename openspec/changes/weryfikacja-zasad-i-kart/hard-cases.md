@@ -61,10 +61,7 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.1869 101869 + 3.2123 + 8573.102126 | Steely Tenacity and Visit from the Capuchin
-Question: Steely Tenacity prints "Requires an Anarch. Do not replace until after this action. If you would replace this card, instead you can take this card from your ash heap." plus [ani] combat strike (hand or melee, +1 damage, 1 optional press), [dom] bleed +1 bleed, [qui] +1 stealth rush. Its spec is a stub (three maneuvers). Visit from the Capuchin's ruling ANK 20200905: "If another effect offers an alternative for card replacement (eg. Steely Tenacity), you choose which to apply."
-Checked: card-checker 2026-12-13; the Capuchin itself is verified and tested (tests/cards/library-verify-wave-258.test.ts), 8572.102126 ticked. Missing: all of Steely Tenacity's text, and the choice between the Capuchin's counter and an alternative replacement (`spendCounterSink` in engine.ts applies first, with no choice).
-Decision: do it — no owner decision needed (a new replacement-alternative mechanic plus a full card build)
+None.
 
 ## Resolved
 

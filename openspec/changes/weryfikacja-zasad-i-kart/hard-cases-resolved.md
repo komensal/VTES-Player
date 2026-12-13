@@ -443,3 +443,8 @@ Question: Rulebook: "A minion cannot perform each action via the same copy of a 
 Checked: wave 256 (Change of Target): the engine already records every use in `announceEntryAction`; the frame now carries `grantKey` (docs/end-action-design.md §4a).
 Decision: do it — no owner decision needed (touches every granted action)
 Done: one central filter in the engine keyed by minion + copy + action (docs/once-per-turn-actions-design.md), tests/cards/library-verify-wave-257.test.ts.
+
+### 3.1869 101869 + 3.2123 + 8573.102126 | Steely Tenacity and Visit from the Capuchin
+Question: Steely Tenacity was a stub (three maneuvers), and nothing let the player choose between its "take this card from your ash heap" and the Capuchin's counter (ANK 20200905).
+Decision: do it — no owner decision needed (a new replacement-alternative mechanic plus a full card build)
+Done (v0.14.77): built all three modes and the replacement choice (docs/replacement-alternative-design.md), tests/cards/library-verify-wave-259.test.ts.

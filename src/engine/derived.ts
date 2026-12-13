@@ -627,7 +627,8 @@ export function cardsTowardHandSize(state: GameState, seatId: SeatId): number {
           (frame.heldReplacement?.kind === "afterResolve" ||
            frame.heldReplacement?.kind === "asPlayedReveal" ||
            frame.heldReplacement?.kind === "ownAction")) count++;
-    } else if (frame.kind === "choice" && frame.seat === seatId && frame.key === "drawFrom") {
+    } else if (frame.kind === "choice" && frame.seat === seatId &&
+        (frame.key === "drawFrom" || frame.key === "selfRedraw")) {
       // A redirected replacement is still pending until its source is chosen.
       count++;
     }
