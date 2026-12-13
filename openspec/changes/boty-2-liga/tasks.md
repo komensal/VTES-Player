@@ -37,26 +37,26 @@ tools only.
 
 ## 2. Stage 0b — Blunder detectors and reports
 
-- [ ] 2.1 Add the `DecisionRecord` / `OutcomeRecord` types (with the command index) and an optional `observer` to `runGame`, whose context carries the game setup (`runBatch` passes it), plus an async twin `runGameAsync` for `decideAsync` agents. Verify with tests that the observer sees every decision with the seat's masked state, that a record's setup and command prefix replay to the same decision, and that `runBatch` output is byte-identical with no observer.
-- [ ] 2.2 Add the event classification over a card's whole life: from the play to `CardResolved` and, for a card that starts an action, on to that action's `ActionResolved`. Cost, the move to the ash heap and the replacement draw are bookkeeping; a draw inside the card's resolution is an effect; an unknown type is an effect. Verify with a test over every `GameEvent` type, plus an action card and a draw card that are not flagged as inert.
-- [ ] 2.3 Implement these detectors with the severities and firing conditions of design D3: `vote-burns-own-minion`, `diablerie-own-vampire` and `self-oust` (blunder); `diablerie-likely-burns-diablerist`, `pool-to-brink`, `hunt-at-full-blood`, `bleed-not-prey` and `hopeless-block` (suspicious). Verify with `tests/ai/detectors.test.ts`: a positive and a negative control per detector, and the owner's sequence (own diablerie then a FOR vote) triggers both.
-- [ ] 2.4 Add the shared one-ply comparison in `src/ai/one-ply.ts`:
+- [x] 2.1 Add the `DecisionRecord` / `OutcomeRecord` types (with the command index) and an optional `observer` to `runGame`, whose context carries the game setup (`runBatch` passes it), plus an async twin `runGameAsync` for `decideAsync` agents. Verify with tests that the observer sees every decision with the seat's masked state, that a record's setup and command prefix replay to the same decision, and that `runBatch` output is byte-identical with no observer.
+- [x] 2.2 Add the event classification over a card's whole life: from the play to `CardResolved` and, for a card that starts an action, on to that action's `ActionResolved`. Cost, the move to the ash heap and the replacement draw are bookkeeping; a draw inside the card's resolution is an effect; an unknown type is an effect. Verify with a test over every `GameEvent` type, plus an action card and a draw card that are not flagged as inert.
+- [x] 2.3 Implement these detectors with the severities and firing conditions of design D3: `vote-burns-own-minion`, `diablerie-own-vampire` and `self-oust` (blunder); `diablerie-likely-burns-diablerist`, `pool-to-brink`, `hunt-at-full-blood`, `bleed-not-prey` and `hopeless-block` (suspicious). Verify with `tests/ai/detectors.test.ts`: a positive and a negative control per detector, and the owner's sequence (own diablerie then a FOR vote) triggers both.
+- [x] 2.4 Add the shared one-ply comparison in `src/ai/one-ply.ts`:
   - clone the masked state, apply the option, and run to the end of the current action or combat with every seat passing;
   - take the material fingerprint of design D10, including zone sizes and lasting effects;
   - normalise the card's own move, its cost and its replacement draw.
 
   Use it to implement `card-without-effect` at decision time (blunder), excluding plays another seat responded to. Also implement `permanent-never-used` (suspicious), and list inert cards as possible card defects. Verify with controls: a modifier that changed nothing is flagged, a countered card is not, a draw card is not, and a card with zero effect events lands on the defect list.
-- [ ] 2.5 Add `npm run bots:report` for mass games: games, seed, decks and kinds options, seat rotation, and hits per 100 seat-games and per 1,000 decisions per kind and detector, with fallback decisions in their own column. Verify with a test on a small run that two runs with the same seed print identical reports, and that two seats of one kind count as two seat-games.
-- [ ] 2.6 Add "download profile JSON" for trained weights and the neural model in the AI Training Lab, and `--trained` / `--neural` file options in the report CLI. Verify by loading a downloaded profile in a CLI run.
-- [ ] 2.7 Make the game log hold exactly one game, with bot kinds in its header:
+- [x] 2.5 Add `npm run bots:report` for mass games: games, seed, decks and kinds options, seat rotation, and hits per 100 seat-games and per 1,000 decisions per kind and detector, with fallback decisions in their own column. Verify with a test on a small run that two runs with the same seed print identical reports, and that two seats of one kind count as two seat-games.
+- [x] 2.6 Add "download profile JSON" for trained weights and the neural model in the AI Training Lab, and `--trained` / `--neural` file options in the report CLI. Verify by loading a downloaded profile in a CLI run.
+- [x] 2.7 Make the game log hold exactly one game, with bot kinds in its header:
   - `GameLog` writes its header at the first `observe`, with a `bots` line naming each seat as human or bot kind (with the model for LLM kinds) handed over by the transport once bots are seated;
   - `history.load` with a different setup starts a new `GameLog`;
   - the parser reads an absent `bots` line as `unknown` and cuts the command list at each `~~ rewound to decision N ~~` marker.
 
   Verify with tests on a new header, the existing `logs/` format, game B loaded after game A, an undo after `GAME OVER`, and a new branch after a rewind.
-- [ ] 2.8 Add the post-game report `npm run bots:report -- --log <file>`. It replays the log (honouring rewind markers), lists bot-seat hits in turn order with narration and bot kind, and excludes human seats unless `--include-human` is given. Verify with a fixture-log test, then run it on one of the owner's logs in `logs/`.
-- [ ] 2.9 Run the baseline over the existing kinds: Balanced, Bruiser, Turtle, Politician, plus trained, neural and a small Ollama sample when available. Record it per 100 seat-games in `docs/ai-blunder-baseline-2026-12.md`, and list possible card defects for `weryfikacja-zasad-i-kart`.
-- [ ] 2.10 Write `docs/ai-blunder-detection-design.md`: each detector's firing condition and severity, the "judged on what the seat knew" rule, and exact commands for the owner. Then bump the version and run the four green checks.
+- [x] 2.8 Add the post-game report `npm run bots:report -- --log <file>`. It replays the log (honouring rewind markers), lists bot-seat hits in turn order with narration and bot kind, and excludes human seats unless `--include-human` is given. Verify with a fixture-log test, then run it on one of the owner's logs in `logs/`.
+- [x] 2.9 Run the baseline over the existing kinds: Balanced, Bruiser, Turtle, Politician, plus trained, neural and a small Ollama sample when available. Record it per 100 seat-games in `docs/ai-blunder-baseline-2026-12.md`, and list possible card defects for `weryfikacja-zasad-i-kart`.
+- [x] 2.10 Write `docs/ai-blunder-detection-design.md`: each detector's firing condition and severity, the "judged on what the seat knew" rule, and exact commands for the owner. Then bump the version and run the four green checks.
 
 ## 3. Stage 0b — Position puzzles
 

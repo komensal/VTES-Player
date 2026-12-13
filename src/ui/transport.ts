@@ -259,7 +259,11 @@ export class LocalTransport implements GameTransport {
    */
   private humanSeat: SeatId | null = null;
   /** This playthrough's log file, or null when nothing is being written. */
-  private readonly log: GameLog | null;
+  private log: GameLog | null;
+  /** Makes the log of a DIFFERENT game loaded at this table (`history.load`). */
+  private readonly newLog: ((setup: GameSetup) => GameLog) | null;
+  /** False while the first write waits for the bots to be seated. */
+  private logOpen = true;
 
   constructor(opts: {
     setup: GameSetup;
@@ -307,6 +311,19 @@ export class LocalTransport implements GameTransport {
      * holes in it.
      */
     log?: GameLog;
+    /**
+     * Hold the log's first write until the caller has seated its bots.
+     *
+     * The log header names every seat's bot kind, and a bot is attached
+     * with `setAgent` AFTER the transport exists. With this set, nothing is
+     * written until the calls that follow the constructor have run (one
+     * microtask), so the header is written once, with every bot seated.
+     * Off by default: a table with no bots, and every test, writes at once.
+     */
+    deferLog?: boolean;
+    /** Makes a fresh log for a different game loaded with `history.load`: one
+     *  game, one log. Without it the old log goes on (a test's memory sink). */
+    newLog?: (setup: GameSetup) => GameLog;
     /** Called once, with the result, when the game ends. Injected rather
      *  than reaching into storage from here: the fuzz and the batch
      *  harness finish thousands of games and must record none of them. */
@@ -324,6 +341,8 @@ export class LocalTransport implements GameTransport {
     this.passTimeoutMs = Math.max(0, opts.passTimeoutMs ?? 0);
     this.openingDelayMs = Math.max(0, opts.openingDelayMs ?? 0);
     this.log = opts.log ?? null;
+    this.newLog = opts.newLog ?? null;
+    this.logOpen = !(opts.deferLog && this.log);
     this.results = opts.onResult ?? null;
     this.engine = opts.commands?.length
       ? replay(this.setup, opts.commands)
@@ -331,15 +350,47 @@ export class LocalTransport implements GameTransport {
     this.openingOwed = this.openingDelayMs > 0;
     this.stepAutomatic();
     this.record();
+    if (!this.logOpen) {
+      queueMicrotask(() => {
+        this.logOpen = true;
+        this.record();
+        for (const text of this.heldNotes.splice(0)) this.log?.note(text);
+      });
+    }
   }
 
   /** Write down whatever has happened, and close the file once the game
    *  is over. One call site, so nothing can be recorded twice or missed. */
   private record(): void {
     this.recordEnding();
-    if (!this.log) return;
+    if (!this.log || !this.logOpen) return;
+    // The seats' bot kinds go into the header, which is written by the first
+    // observation: hand them over until then.
+    // (Optional call: a test double for the log may not carry the header.)
+    if (!this.log.started) this.log.setBots?.(this.botKinds());
     if (this.engine.decision()) this.log.observe(this.engine.state);
     else this.log.finish(this.engine.state);
+  }
+
+  /** Notes written while the log's first write is still held back. */
+  private heldNotes: string[] = [];
+
+  /** A note for the log. It never opens the log early: the header it would
+   *  write must name the bots, and they are not all seated yet. */
+  private logNote(text: string): void {
+    if (!this.log) return;
+    if (this.logOpen) this.log.note(text);
+    else this.heldNotes.push(text);
+  }
+
+  /** Who plays each seat now: `human`, or the bot's kind. */
+  private botKinds(): Record<SeatId, string> {
+    const out: Record<SeatId, string> = {};
+    for (const d of this.setup.decks) {
+      const agent = this.agents[d.seat];
+      out[d.seat] = agent ? (playstyleOf(agent) ?? "bot") : "human";
+    }
+    return out;
   }
 
   /**
@@ -567,7 +618,7 @@ export class LocalTransport implements GameTransport {
    * when there is no log (the fuzz, the batch harness, most tests).
    */
   note(text: string): void {
-    this.log?.note(text);
+    this.logNote(text);
     // …AND ON SCREEN. The log FILE is read afterwards; the players are
     // reading the panel, and a seat quietly changing hands mid-game is
     // exactly the thing they must not have to be told twice about.
@@ -699,6 +750,15 @@ export class LocalTransport implements GameTransport {
           ),
         ),
     load: async (save: SavedGame) => {
+      // ONE GAME, ONE LOG. A save of a different game must not write its
+      // decisions under this game's header: the old log is closed with a
+      // note and the loaded game gets a file of its own, headed by its own
+      // setup (docs/ai-blunder-detection-design.md §6).
+      if (this.newLog && this.log && JSON.stringify(save.setup) !== JSON.stringify(this.setup)) {
+        if (this.logOpen) this.log.note("a different game was loaded at this table; its log continues in a new file");
+        this.log = this.newLog(save.setup);
+        this.logOpen = true;
+      }
       this.setup = save.setup;
       this.engine = replay(save.setup, save.commands);
       this.recorded = false;
@@ -822,7 +882,7 @@ export class LocalTransport implements GameTransport {
               if (fallbackInfo.fallbacks && !this.warnedAgentSeats.has(dp.seat)) {
                 this.warnedAgentSeats.add(dp.seat);
                 const text = `${dp.seat}: Ollama could not make this decision; using Balanced fallback (${fallbackInfo.lastError ?? "unknown error"}).`;
-                this.log?.note(text);
+                this.logNote(text);
                 this.uiNotices.push({ text, afterEvent: this.engine.state.eventLog.length });
               }
               const id = typeof answer === "string" && dp.options.some((option) => option.id === answer) ? answer : agent.decide(dp, dp.options, view, masked);
@@ -877,7 +937,7 @@ export class LocalTransport implements GameTransport {
 
   /** Write down any time the safety layer overrode this bot's answer. */
   private drainSafetyNotices(agent: Agent): void {
-    for (const text of drainSafetyNotices(agent)) this.log?.note(text);
+    for (const text of drainSafetyNotices(agent)) this.logNote(text);
   }
 
   /**

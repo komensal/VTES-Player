@@ -1844,6 +1844,8 @@ export function startFromConfig(
     setup: saved?.setup ?? setup,
     ...(saved ? { commands: saved.commands } : {}),
     log: new GameLog(new DevServerSink(), saved?.setup ?? setup),
+    deferLog: true,
+    newLog: (s) => new GameLog(new DevServerSink(), s),
   });
   new DebugApp(root, transport);
 }

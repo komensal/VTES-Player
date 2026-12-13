@@ -279,7 +279,7 @@ const TRAINED_WEIGHT_KEYS = [
   "voteBurnMyMinion", "voteBurnTheirMinion",
 ] as const satisfies readonly (keyof Omit<Weights, "effectValue">)[];
 
-function cleanTrainedWeights(value: unknown): Partial<Weights> | null {
+export function cleanTrainedWeights(value: unknown): Partial<Weights> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const input = value as Record<string, unknown>;
   const out: Partial<Weights> = {};
@@ -292,7 +292,7 @@ function cleanTrainedWeights(value: unknown): Partial<Weights> | null {
   return Object.keys(out).length ? enforceSafetySigns(out) : null;
 }
 
-function cleanTrainedMlModel(value: unknown): MlModel | null {
+export function cleanTrainedMlModel(value: unknown): MlModel | null {
   if (!isMlModel(value)) return null;
   const input = value as MlModel;
   const cleanArray = (values: number[]): number[] => values.map((n) =>

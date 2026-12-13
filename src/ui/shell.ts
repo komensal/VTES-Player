@@ -103,6 +103,7 @@ import {
   saveDeck,
 } from "./decklibrary.ts";
 import { DevServerSink, GameLog } from "./gamelog.ts";
+import { downloadProfile } from "./profile-file.ts";
 import type { GameResult } from "./results.ts";
 import {
   clearResults,
@@ -1868,6 +1869,7 @@ Library:
           <button id="trainer-run" class="primary"${this.trainerRunning || this.mlRunning || this.compareRunning ? " disabled" : ""}>${this.trainerRunning ? "Training…" : "Run training"}</button>
           <button id="trainer-new-seed"${disabled}>Roll new seed</button>
           <button id="trainer-cancel"${this.trainerRunning ? "" : " disabled"}>Cancel</button>
+          <button id="trainer-download"${saved ? "" : " disabled"}>Download profile JSON</button>
           <button id="trainer-clear" class="danger"${saved && !this.trainerRunning && !this.mlRunning ? "" : " disabled"}>Clear saved profile</button>
           <span class="note">${this.trainerReport ? `${this.trainerReport.completedGames}/${this.trainerReport.totalGames} games completed` : ""}</span>
         </div>
@@ -1911,6 +1913,7 @@ Library:
         <button id="ml-trainer-run" class="primary"${disabled}>${this.mlRunning ? "Training neural agent…" : model ? "Continue neural training" : "Train neural agent"}</button>
         <button id="ml-trainer-new-seed"${disabled}>Roll new seed</button>
         <button id="ml-trainer-cancel"${this.mlRunning ? "" : " disabled"}>Cancel</button>
+        <button id="ml-trainer-download"${model ? "" : " disabled"}>Download profile JSON</button>
         <button id="ml-trainer-clear" class="danger"${model && !this.mlRunning ? "" : " disabled"}>Forget ML model</button>
       </div>
       ${progress}${rows}
@@ -2879,6 +2882,18 @@ Library:
     });
     this.on(".trainer-save", (el) => this.saveTrainedCandidate(el.dataset["candidate"] ?? ""));
     this.on("#trainer-clear", () => this.clearTrainedCandidate());
+    this.on("#trainer-download", () => {
+      this.trainerMessage = downloadProfile("trained")
+        ? "Profile downloaded: use it with npm run bots:report -- --kinds balanced,trained --trained <file>"
+        : "No trained profile is saved yet.";
+      this.paint();
+    });
+    this.on("#ml-trainer-download", () => {
+      this.mlMessage = downloadProfile("neural")
+        ? "Profile downloaded: use it with npm run bots:report -- --kinds balanced,neural --neural <file>"
+        : "No neural model is saved yet.";
+      this.paint();
+    });
     this.on("#ml-trainer-run", () => void this.startMlTraining());
     this.on("#ml-trainer-cancel", () => {
       this.mlCancelRequested = true;
@@ -4045,6 +4060,9 @@ Library:
       setup: game.setup,
       commands: game.commands,
       log: new GameLog(new DevServerSink(), game.setup),
+      // The header names every bot, and the bots are seated just below.
+      deferLog: true,
+      newLog: (s) => new GameLog(new DevServerSink(), s),
       onResult: (r) => {
         this.pendingResult = r;
       },
@@ -4283,6 +4301,9 @@ Library:
     const transport = new LocalTransport({
       setup: build.setup,
       log: new GameLog(new DevServerSink(), build.setup),
+      // The header names every bot, and the bots are seated just below.
+      deferLog: true,
+      newLog: (s) => new GameLog(new DevServerSink(), s),
       // HELD, NOT RECORDED. The row is computed here because this is the
       // only side that sees a game bots finish; whether it counts is the
       // player's answer to the end-of-game prompt (owner request).

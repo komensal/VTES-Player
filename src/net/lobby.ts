@@ -415,6 +415,9 @@ export class LobbyHost {
     const transport = new LocalTransport({
       setup: build.setup,
       log: new GameLog(new DevServerSink(), build.setup),
+      // The header names every bot, and the bots are seated just below.
+      deferLog: true,
+      newLog: (s) => new GameLog(new DevServerSink(), s),
       // The HOST computes the result: it is the only side that sees the
       // game end, since a peer is simply told the final state. What is
       // done with it is the caller's — see `onResult`.
