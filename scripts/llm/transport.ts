@@ -10,7 +10,7 @@ import { loadLlmConfig, type LlmConfigResult } from "./env.ts";
 
 /** A transport over one client. */
 export function clientTransport(client: LlmClient): LlmTransport {
-  return (request, signal) => client.chat(request, signal);
+  return (request, signal, onProgress) => client.chat(request, signal, onProgress);
 }
 
 export interface NodeLlm {

@@ -31,6 +31,7 @@ import { LlmUsage } from "./llm-usage.ts";
 import type { Playstyle } from "./playstyles.ts";
 import { HEURISTIC_TACTICIAN, NO_STRATEGIST, isEngineName, type SeatEngines } from "./seat-engines.ts";
 import { StrategistAgent } from "./strategist-agent.ts";
+import type { SeatTable } from "./table-link.ts";
 
 export interface SeatBotOptions {
   seat: string;
@@ -55,6 +56,8 @@ export class SeatBot implements Agent {
   private readonly heuristic: IntentTactician;
   private direct: DirectLlmAgent | null = null;
   private strategist: StrategistAgent | null = null;
+  /** The table this bot plays at, when a player is there to be asked; null in a trial. */
+  private table: SeatTable | null = null;
 
   constructor(private readonly options: SeatBotOptions) {
     this.playstyle = options.style;
@@ -68,6 +71,17 @@ export class SeatBot implements Agent {
   /** What each layer uses now. */
   get engines(): SeatEngines {
     return { ...this.current };
+  }
+
+  /**
+   * Seat this bot at a table with a player (or take it away from one with null). A
+   * layer then reports what its request is doing, gives up after three failed tries,
+   * and a failure stops the game for the player's choice. Layers built later get it too.
+   */
+  attachTable(table: SeatTable | null): void {
+    this.table = table;
+    this.strategist?.setLink(table ? table.layer("strategist") : null);
+    this.direct?.setLink(table ? table.layer("tactician") : null);
   }
 
   /** The agent that plays the decisions now, or would play them under a strategist. */
@@ -92,6 +106,7 @@ export class SeatBot implements Agent {
         // A seat in a game keeps its backups: a score does not have to belong to one model here.
         noBackup: false,
       });
+      this.direct.setLink(this.table ? this.table.layer("tactician") : null);
       this.current = { ...this.current, tactician: name };
     } else {
       this.direct = null;
@@ -110,6 +125,7 @@ export class SeatBot implements Agent {
         ...(this.options.poolThreshold !== undefined ? { poolThreshold: this.options.poolThreshold } : {}),
         ...(this.options.maxPlansPerRound !== undefined ? { maxPlansPerRound: this.options.maxPlansPerRound } : {}),
       });
+      this.strategist?.setLink(this.table ? this.table.layer("strategist") : null);
       this.current = { ...this.current, strategist: name };
     } else {
       // Cancel a plan in flight and drop the plan: the tactician goes on alone.

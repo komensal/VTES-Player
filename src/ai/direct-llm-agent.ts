@@ -32,7 +32,8 @@ import type { Intent } from "./intent.ts";
 import { turnOfState } from "./intent-tactician.ts";
 import type { BotLogEntry } from "./bot-log.ts";
 import { DECISION_SYSTEM_PROMPT } from "./llm-prompt.ts";
-import type { LlmChatRequest, LlmTransport } from "./llm-types.ts";
+import { TABLE_TRIES, type LlmChatRequest, type LlmTransport } from "./llm-types.ts";
+import { offsetProgress, type LayerLink } from "./table-link.ts";
 import { LlmUsage } from "./llm-usage.ts";
 import { OllamaContextTooLargeError, ollamaPrompt, visibleCardNames, type OllamaMemoryEntry } from "./ollama-agent.ts";
 
@@ -106,6 +107,8 @@ export class DirectLlmAgent implements Agent {
   intent: Intent | null = null;
   private adoptedTurn: number | null = null;
   private outbox: BotLogEntry[] = [];
+  /** The table this bot plays at, when a player is there to be asked; null for a trial, which keeps its own fallback. */
+  private link: LayerLink | null = null;
   private readonly options: Required<Pick<DirectLlmOptions, "guidance" | "noBackup">> & DirectLlmOptions;
 
   constructor(options: DirectLlmOptions) {
@@ -122,6 +125,15 @@ export class DirectLlmAgent implements Agent {
   /** Ask another engine from the next request on (the strategist and the memory are untouched). */
   setEngine(engine: string): void {
     this.options.engine = engine;
+  }
+
+  /**
+   * Seat this bot at a table with a player: its requests report their state, give up
+   * after three failed tries, and a failure stops the game for the player's choice
+   * (`LayerLink.failed`) instead of being played by Balanced.
+   */
+  setLink(link: LayerLink | null): void {
+    this.link = link;
   }
 
   /** Take a round plan: it goes into every request until the seat's next turn begins or `clearIntent` is called. */
@@ -178,27 +190,41 @@ export class DirectLlmAgent implements Agent {
       if (signal.aborted) throw new DOMException("Aborted", "AbortError");
       const prompt = ollamaPrompt(dp, options, view, texts, this.options.guidance, this.memory, DIRECT_TASK, DIRECT_PROMPT_BYTE_BUDGET, this.intent ?? undefined);
       const ids = options.map((o) => o.id);
-      const request: LlmChatRequest = {
-        role, kind: DIRECT_KIND, system: DECISION_SYSTEM_PROMPT, prompt,
-        schema: { name: "choice", schema: { type: "object", properties: { id: { type: "string", enum: ids } }, required: ["id"], additionalProperties: false } },
-        noBackup: this.options.noBackup,
-        ...(this.options.engine !== undefined ? { engine: this.options.engine } : {}),
-        ...(this.options.model ? { model: this.options.model } : {}),
-        ...(this.options.timeoutMs !== undefined ? { timeoutMs: this.options.timeoutMs } : {}),
-        ...(this.options.patient ? { patient: true } : {}),
-      };
-      this.requests++;
-      const result = await this.options.transport(request, signal);
-      if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-      model = result.model || model;
-      this.usage.record(DIRECT_KIND, role, result);
-      const id = result.ok ? (result.value as { id?: unknown } | null)?.id : undefined;
-      if (typeof id === "string" && ids.includes(id)) {
-        this.memory.push({ seq: dp.seq, window: dp.window, chosenId: id, chosenName: options.find((o) => o.id === id)?.label ?? null, optionCount: options.length });
-        if (this.memory.length > MEMORY_LIMIT) this.memory.shift();
-        return id;
+      const link = this.link;
+      // Answers that were well formed and still no move (a table only: the client counts its own).
+      let unusable = 0;
+      for (;;) {
+        const request: LlmChatRequest = {
+          role, kind: DIRECT_KIND, system: DECISION_SYSTEM_PROMPT, prompt,
+          schema: { name: "choice", schema: { type: "object", properties: { id: { type: "string", enum: ids } }, required: ["id"], additionalProperties: false } },
+          noBackup: this.options.noBackup,
+          ...(this.options.engine !== undefined ? { engine: this.options.engine } : {}),
+          ...(this.options.model ? { model: this.options.model } : {}),
+          ...(this.options.timeoutMs !== undefined ? { timeoutMs: this.options.timeoutMs } : {}),
+          ...(this.options.patient ? { patient: true } : {}),
+          ...(link ? { maxTries: TABLE_TRIES - unusable } : {}),
+        };
+        if (link && this.options.engine !== undefined) link.begin(this.options.engine);
+        this.requests++;
+        const failedBefore = unusable;
+        const result = await this.options.transport(request, signal, link ? (p) => { if (!signal.aborted) link.progress(offsetProgress(p, failedBefore)); } : undefined);
+        if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+        model = result.model || model;
+        this.usage.record(DIRECT_KIND, role, result);
+        const id = result.ok ? (result.value as { id?: unknown } | null)?.id : undefined;
+        if (typeof id === "string" && ids.includes(id)) {
+          this.memory.push({ seq: dp.seq, window: dp.window, chosenId: id, chosenName: options.find((o) => o.id === id)?.label ?? null, optionCount: options.length });
+          if (this.memory.length > MEMORY_LIMIT) this.memory.shift();
+          return id;
+        }
+        this.lastError = result.ok ? "The model named an option that is not offered." : result.message;
+        if (!link || (!result.ok && result.error === "aborted")) break;
+        // At a table a failure stops the game for the player's choice, and this call ends when it is re-asked.
+        if (!result.ok) await link.failed(result.error, signal);
+        unusable++;
+        if (unusable >= TABLE_TRIES) await link.failed("invalid_answer", signal);
+        link.progress({ state: "failed", attempt: unusable, code: "invalid_answer" });
       }
-      this.lastError = result.ok ? "The model named an option that is not offered." : result.message;
     } catch (error) {
       if (signal.aborted) throw error;
       this.lastError = error instanceof OllamaContextTooLargeError ? "The decision is too large for the prompt budget." : "The decision could not be sent.";

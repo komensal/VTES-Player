@@ -68,7 +68,42 @@ export interface LlmChatRequest {
    * it, because one failed request would cost a whole game of ~70 answers.
    */
   patient?: boolean;
+  /**
+   * THE TABLE'S COUNT (boty-2-liga D19): give up after this many failed tries
+   * in this one request, instead of the client's own repeat limits. Set only
+   * for a bot at a table with a player, who is then offered another engine.
+   * Cut answers, timeouts, invalid answers, server errors and network
+   * failures each count as one try; a minute of refusals from a busy provider
+   * counts as one. A failure a repeat cannot mend (a rejected key, an unknown
+   * engine, a missing model) ends the request at once. Without it the client
+   * behaves exactly as before: a trial keeps its own patience.
+   */
+  maxTries?: number;
 }
+
+/** How many failed tries in a row one decision gets at a table before the player is asked. */
+export const TABLE_TRIES = 3;
+
+/** How long a provider may keep refusing before the refusals count as one failed try (ms). */
+export const BUSY_TRY_MS = 60_000;
+
+/**
+ * What the client tells the table while one request runs: plain states, never
+ * a card, an option, provider text or reasoning. `attempt` is the number of
+ * the try (1 for the first).
+ *
+ *  - `slot`    waiting for a free request slot (the client paces itself);
+ *  - `sent`    a request is out and the model is thinking;
+ *  - `busy`    the provider refused for now and the client waits to repeat;
+ *  - `failed`  try `attempt` failed with `code`, and another follows.
+ */
+export type LlmProgress =
+  | { state: "slot" }
+  | { state: "sent"; attempt: number }
+  | { state: "busy"; attempt: number }
+  | { state: "failed"; attempt: number; code: LlmErrorCode };
+
+export type LlmProgressHandler = (progress: LlmProgress) => void;
 
 /** Why a request failed. One short fixed sentence per code, never provider text. */
 export type LlmErrorCode =
@@ -133,7 +168,7 @@ export type LlmChatResult =
   | { ok: false; error: LlmErrorCode; message: string; model: string; latencyMs: number; attempts: LlmAttempt[]; engine?: string };
 
 /** How an agent asks a model: the browser posts to the bridge, Node calls the client. */
-export type LlmTransport = (request: LlmChatRequest, signal?: AbortSignal) => Promise<LlmChatResult>;
+export type LlmTransport = (request: LlmChatRequest, signal?: AbortSignal, onProgress?: LlmProgressHandler) => Promise<LlmChatResult>;
 
 /** What the browser may know about one engine: never its key, never its address. */
 export interface LlmEngineInfo {

@@ -125,6 +125,14 @@ describe("references are checked against the seat's own view, at the time of use
     expect([...r.support]).toEqual(["Bob"]);
   });
 
+  it("reads an id with the name written after it, and never a name alone or a longer id", () => {
+    const r = resolveIntent({ actors: [{ minion: "V1 Ryan (G6)", action: "bleed" }], reserve: ["V2 Wauneka", "V22", "Wauneka"], influenceTarget: "U1 The Dowager", reason: "x" }, aliceView());
+    expect([...r.actors.keys()]).toEqual(["V1"]);
+    expect([...r.reserve]).toEqual(["V2"]);
+    expect(r.influenceTarget).toBe("U1");
+    expect(r.dropped).toHaveLength(2);
+  });
+
   it("drops a minion that has been burned, and the rest still applies", () => {
     const view = aliceView();
     const intent: Intent = { actors: [{ minion: "V1", action: "bleed" }], reserve: ["V2"], pressureTarget: "Carol" };

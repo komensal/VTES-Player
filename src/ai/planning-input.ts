@@ -41,7 +41,7 @@ export const STRATEGIST_SYSTEM_PROMPT = [
 ].join(" ");
 
 /** The task of one planning request. */
-export const PLAN_TASK = "Plan the round for your seat, which lasts until your next turn. Choose a posture (build your board, pressure a seat, defend, or race for the oust). Name the minions that should act and what they should do, the minions to keep in reserve as blockers, whose actions to block, how much pool to keep before influencing, and any cards to hold back or not to play. Leave out any field you have no view on. End with one short sentence, `reason`, that a player watching the table would understand.";
+export const PLAN_TASK = "Plan the round for your seat, which lasts until your next turn. Choose a posture (build your board, pressure a seat, defend, or race for the oust). Name the minions that should act and what they should do, the minions to keep in reserve as blockers, whose actions to block, how much pool to keep before influencing, any cards to keep out of your own turn (`hold`: you may still play them against other seats' actions), and any cards not to play at all (`avoid`). Refer to a minion by its id alone. Leave out any field you have no view on. End with one short sentence, `reason`, that a player watching the table would understand.";
 
 export interface PlanningExtras {
   /** The public events narrated since the last plan (`summariseEvents`). */

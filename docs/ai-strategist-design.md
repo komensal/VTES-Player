@@ -132,3 +132,54 @@ seat uses now. Failures surface as `BotLogEntry` notices plus the counters
 `stepAutomatic` is private on `LocalTransport` and step D needs a public
 method. A none + heuristic seat is the bare plain bot, so promoting it to a
 layered seat builds a fresh `IntentTactician` (its RNG restarts).
+
+## 9. Step D: status, the offer, changing engines at any time
+
+Tasks 7.12a-c; design D19; spec `bot-engine-panel`. Code: `src/ui/engine-desk.ts`
+(`EngineDesk`, owned by `LocalTransport`, host only), `src/ai/bot-status.ts` (our
+words), `src/ai/table-link.ts` (how a layer talks to the table),
+`src/ui/engine-panel*.ts` (views and markup), `scripts/llm/client.ts` (tries).
+
+- **One place counts tries.** `LlmChatRequest.maxTries` (3 at a table, set only by
+  a layer that has a table link) makes the client give up after three failed
+  tries across the whole request. Cut answers, timeouts, invalid answers, 5xx and
+  dropped connections each count; refusals from a busy provider (429/503) count
+  one try per minute (`BUSY_TRY_MS`). A rejected key, unknown engine, missing model
+  (after the owner's backups), redirect or oversize answer ends the request at once.
+  Without `maxTries` (trials, benches, comparisons) the client keeps its own limits
+  exactly: a test pins 4 requests for a cut answer there, 3 at a table.
+  An answer that is well formed but no move/plan is counted by the layer, which
+  lowers `maxTries` on each repeat, so a decision never sees more than three tries.
+- **Progress.** The client reports `slot` (waits of 1 s or more), `sent`, `busy`,
+  `failed(code)` through `onProgress`. The bridge sends them as lines only when the
+  request body says `"progress": true`: `{"progress":{...}}` per line, the result as
+  the last line; otherwise the body is the old single JSON document. The browser
+  transport reads the lines.
+- **Status.** `EngineDesk.status()` is a state, an attempt, an error code, a seat, a
+  layer and an engine name. The panel words are fixed (`stateWords`), the same for
+  every decision. It never reads the decision, so it cannot name an option or a card.
+  Whether it is planning or a single move is not shown. (A model request being made
+  at all tells a table that the bot has more than one option; a plain bot's pause
+  tells the same, and nothing here changes that.) The clock is one node ticked by
+  `loop.ts` without a repaint.
+- **The offer.** A layer's failed request calls `LayerLink.failed`, which opens the
+  offer and never returns; the pending decision stays pending, so the game stops.
+  An answer sets the layers (scope: this seat, or every bot seat whose same layer
+  uses the same engine) and asks the same decision again (`LocalTransport.reask`:
+  abort, then pump), so a late answer of the old request is dropped. While an offer
+  is open `stepAutomatic` does nothing, so no other action restarts the request.
+  Undo, restart and load close it (`closeOffer`/`newGame`); restart and load also
+  forget which engines failed. A strategist plan cancelled this way is planned again
+  (`redo`), not skipped as "already tried this round".
+- **Change at any time.** The "Engines" button on a bot's mat opens the same choice
+  for either layer. It applies from the next decision, or at once (cancel and re-ask)
+  when that layer's request is in flight. A plain bot given a model is rebuilt as a
+  layered bot with its playstyle. Each change is a note in the game log (a `-- ` line
+  that `parseGameLog` ignores), so a game with changes replays with no request.
+- **Missing engine.** `seatBot` no longer drops an engine this machine lacks: the seat
+  keeps it and `holdForMissingEngine` raises the offer before that bot's first
+  asked decision, with no request. `resolveEngines` stays as a pure helper, unused.
+- **Host only.** Guests have a `PeerTransport`: no status, offer or control.
+- Known limits: tries are shared across a request's backup models, so a backup is
+  asked only when the primary's model is unavailable or its share of the deadline ran
+  out; the "Balanced" button names the seat's playstyle when it is not Balanced.

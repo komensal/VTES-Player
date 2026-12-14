@@ -13,7 +13,8 @@
 import { botAgentFor, type BotAgentOptions } from "./botagent.ts";
 import { llmBridgeAvailable, llmBridgeStatus } from "../ai/llm-browser-transport.ts";
 import type { LlmEngineInfo } from "../ai/llm-types.ts";
-import { cleanSeatEngines, isEngineName, NO_ENGINES, resolveEngines, type SeatEngines } from "../ai/seat-engines.ts";
+import { cleanSeatEngines, isEngineName, NO_ENGINES, type SeatEngines } from "../ai/seat-engines.ts";
+import type { EngineDirectory } from "./engine-desk.ts";
 import { botSeats, type TableConfig } from "./newgame.ts";
 import { botEnginesFor, type UiSettings } from "./settings.ts";
 import type { LocalTransport } from "./transport.ts";
@@ -66,8 +67,13 @@ export function shortModel(model: string): string {
 
 /** How an engine is called on screen: its label, or for `default` with only "default" for a label, its model's short name. */
 export function engineLabel(e: LlmEngineInfo): string {
-  const base = e.name === "default" && (e.label === "default" || e.label === "") ? shortModel(e.model) : e.label || e.name;
+  const base = engineBaseLabel(e);
   return e.paid ? `${base} (paid)` : base;
+}
+
+/** The same without the paid mark, for the status line and the offer, which show the mark on its own. */
+export function engineBaseLabel(e: LlmEngineInfo): string {
+  return e.name === "default" && (e.label === "default" || e.label === "") ? shortModel(e.model) : e.label || e.name;
 }
 
 /** name -> on-screen label, for what is known now. */
@@ -82,9 +88,15 @@ export function availableEngineNames(): string[] | null {
   return list.state === "ready" ? list.engines.map((e) => e.name) : null;
 }
 
-/** What a seat wants, as the table can serve it now, with the notices for the log. */
-export function resolveForTable(wanted: SeatEngines): { engines: SeatEngines; notices: string[] } {
-  return resolveEngines(wanted, availableEngineNames());
+/**
+ * What the table knows of this machine's engines, for the offer: is one configured here
+ * (null while the list is still being read), and what do the screens call it.
+ */
+export function engineDirectory(): EngineDirectory {
+  return {
+    available: (name) => (list.state === "ready" ? list.engines.some((e) => e.name === name) : list.state === "none" ? false : null),
+    label: (name) => engineLabels()[name] ?? name,
+  };
 }
 
 /**
@@ -100,12 +112,12 @@ export function seatEnginesOf(table: TableConfig, seat: string, settings: UiSett
 }
 
 /**
- * Seat a bot with the engines it wants, as far as this table can serve them.
- * An engine that is not available turns its layer off, and the table says so
- * in its log: a game never starts with a bot that cannot be asked.
+ * Seat a bot with the engines it wants. An engine this machine does not have
+ * is NOT dropped: the bot keeps it, and the table offers another engine before
+ * that bot's first decision (`EngineDesk.holdForMissingEngine`), so the player
+ * chooses and the game never quietly plays something else.
  */
 export function seatBot(transport: LocalTransport, seat: string, opts: BotAgentOptions, wanted: SeatEngines): void {
-  const { engines, notices } = resolveForTable(wanted);
-  transport.setAgent(seat, botAgentFor(seat, { ...opts, engines }));
-  for (const text of notices) transport.note(`${seat}: ${text}.`);
+  transport.setEngineDirectory(engineDirectory());
+  transport.setAgent(seat, botAgentFor(seat, { ...opts, engines: wanted }));
 }

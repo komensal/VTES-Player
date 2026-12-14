@@ -105,6 +105,16 @@ function voteEffectOn(o: Extract<LegalOption, { kind: "castVote" }>, view: Playe
 }
 
 /**
+ * Another seat is acting, or calling a referendum. A held card is free then: the
+ * plan saved it for exactly this. Held against it too, the first strategist games
+ * (2026-12-14) had every reaction card disfavoured on the predator's own bleed.
+ */
+function othersMove(view: PlayerView): boolean {
+  const mover = view.combat?.actingSeat ?? view.action?.actingSeat ?? view.referendum?.caller;
+  return mover !== undefined && mover !== view.you;
+}
+
+/**
  * The overlay: what the intent in force adds to (or takes from) one option's
  * heuristic score. Pure. Every term carries its D9 "ignored when" rule. A
  * guarded option gets nothing: the safety layer owns it.
@@ -141,7 +151,7 @@ export function intentTerm(o: LegalOption, dp: DecisionPoint, view: PlayerView, 
       if (o.kind === "playCard") {
         const name = norm(o.name);
         if (r.avoid.has(name) && loss === null) t += T.avoid;
-        if (r.hold.has(name) && loss === null && !ousts(o, view)) t += T.hold;
+        if (r.hold.has(name) && loss === null && !ousts(o, view) && !othersMove(view)) t += T.hold;
       }
       if (r.pressureTarget !== null && targetSeatOf(o, view) === r.pressureTarget) t += T.pressure;
       return t;

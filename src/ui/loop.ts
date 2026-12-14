@@ -23,7 +23,7 @@ import { DevServerSink, GameLog } from "./gamelog.ts";
 import { downloadSave, readSaveFile } from "./history.ts";
 import { autoSave, loadSaves, saveAs } from "./savedgames.ts";
 import { DEFAULT_CHAT_COLOR } from "./profile.ts";
-import type { FinishedView, ModerationView, SeatFace } from "./render.ts";
+import type { FinishedView, ModerationView, RenderInput, SeatFace } from "./render.ts";
 import { DEFAULT_EMOJI_CATEGORY } from "./render.ts";
 import {
   allocationChoices,
@@ -36,7 +36,10 @@ import {
 import type { UiSettings } from "./settings.ts";
 import { botAgentFor, playstyleOf } from "./botagent.ts";
 import { refreshEngines, seatBot } from "./engines.ts";
-import { cleanSeatEngines } from "../ai/seat-engines.ts";
+import { cleanSeatEngines, HEURISTIC_TACTICIAN, NO_STRATEGIST } from "../ai/seat-engines.ts";
+import { clockText, type EngineLayer } from "../ai/bot-status.ts";
+import type { OfferScope } from "./engine-desk.ts";
+import { chooserViewOf, offerViewOf, statusViewOf } from "./engine-panel.ts";
 import { loadSettings, saveSettings, seatSeed } from "./settings.ts";
 import {
   actionForKey,
@@ -545,6 +548,7 @@ export class DebugApp {
     const state = this.transport.view();
     this.pruneSelection(dp, state);
     this.pruneAlloc(dp);
+    const engineViews = this.engineViewsNow();
     this.root.innerHTML = render({
       state,
       dp,
@@ -608,6 +612,7 @@ export class DebugApp {
       emojiOpen: this.emojiOpen,
       emojiCategory: this.emojiCategory,
       moderation: this.modOpen ? (this.table.moderate?.() ?? null) : null,
+      ...engineViews,
     });
     this.wire();
     this.wireFreeText(typing);
@@ -617,6 +622,101 @@ export class DebugApp {
     const log = this.root.querySelector("#events");
     if (log) log.scrollTop = log.scrollHeight;
     this.startPassClock();
+    this.startBotClock();
+  }
+
+  // ---- the engine panel (docs/ai-strategist-design.md §9). HOST ONLY: a guest's transport is not a
+  // LocalTransport, so a guest gets no status, no offer and no control, and is never asked. -------------
+
+  private engineScope: OfferScope | null = null;
+  private engineOfferId: number | null = null;
+  private chooser: { seat: string; layer: EngineLayer } | null = null;
+
+  /** The status bar, the offer and the chooser as this paint shows them. */
+  private engineViewsNow(): Pick<RenderInput, "botStatus" | "botOffer" | "engineChooser"> {
+    const t = this.transport;
+    if (!(t instanceof LocalTransport)) return {};
+    const faces = this.table.faces?.() ?? {};
+    const seatLabel = (seat: string): string => faces[seat]?.label ?? seat;
+    // A new offer starts with the scope its own view proposes.
+    const offerId = t.engineOffer()?.id ?? null;
+    if (offerId !== this.engineOfferId) {
+      this.engineOfferId = offerId;
+      this.engineScope = null;
+    }
+    const chooser = this.chooser ? chooserViewOf(t, this.chooser.seat, this.chooser.layer, seatLabel, this.engineScope) : null;
+    if (this.chooser && !chooser) this.chooser = null;
+    return { botStatus: statusViewOf(t, seatLabel), botOffer: offerViewOf(t, seatLabel, this.engineScope), engineChooser: chooser };
+  }
+
+  /** The clock of the status bar: one text node, ticked on its own so the table is not repainted every second. */
+  private botTicker: ReturnType<typeof setInterval> | null = null;
+
+  private startBotClock(): void {
+    if (this.botTicker !== null) {
+      clearInterval(this.botTicker);
+      this.botTicker = null;
+    }
+    if (!this.root.querySelector("#botclock")) return;
+    this.botTicker = setInterval(() => this.tickBotClock(), 500);
+  }
+
+  private tickBotClock(): void {
+    const node = this.root.querySelector<HTMLElement>("#botclock");
+    const since = Number(node?.dataset["since"]);
+    if (!node || !Number.isFinite(since)) {
+      // Gone from the screen (the decision was made, or the shell replaced this table): nothing left to tick.
+      if (this.botTicker !== null) clearInterval(this.botTicker);
+      this.botTicker = null;
+      return;
+    }
+    node.textContent = clockText(Date.now() - since);
+  }
+
+  private wireEngines(): void {
+    const t = this.transport;
+    if (!(t instanceof LocalTransport)) return;
+    const scopeNow = (): OfferScope => {
+      const checked = this.root.querySelector<HTMLInputElement>('input[name="engscope"]:checked');
+      return checked?.value === "engine" ? "engine" : checked?.value === "seat" ? "seat" : (this.engineScope ?? "seat");
+    };
+    for (const radio of Array.from(this.root.querySelectorAll<HTMLInputElement>('input[name="engscope"]'))) {
+      radio.addEventListener("change", () => { this.engineScope = scopeNow(); });
+    }
+    const each = (sel: string, fn: (el: HTMLElement) => void): void => {
+      for (const el of Array.from(this.root.querySelectorAll<HTMLElement>(sel))) el.addEventListener("click", () => fn(el));
+    };
+    // The offer.
+    each("[data-eng-again]", () => t.answerEngineOffer({ kind: "again" }));
+    each("[data-eng-pick]", (el) => {
+      const engine = el.dataset["engPick"];
+      if (engine) t.answerEngineOffer({ kind: "engine", engine, scope: scopeNow() });
+    });
+    each("[data-eng-off]", () => t.answerEngineOffer({ kind: "balanced", scope: scopeNow() }));
+    // The chooser, opened from a bot's mat.
+    each("[data-engines-seat]", (el) => {
+      const seat = el.dataset["enginesSeat"];
+      if (!seat) return;
+      this.chooser = this.chooser?.seat === seat ? null : { seat, layer: "tactician" };
+      this.engineScope = null;
+      this.paint();
+    });
+    each("[data-chooser-layer]", (el) => {
+      const layer = el.dataset["chooserLayer"];
+      if (this.chooser && (layer === "strategist" || layer === "tactician")) {
+        this.chooser = { seat: this.chooser.seat, layer };
+        this.engineScope = null;
+        this.paint();
+      }
+    });
+    each("#engchooser-close", () => { this.chooser = null; this.paint(); });
+    each("[data-chooser-pick]", (el) => {
+      const engine = el.dataset["chooserPick"];
+      if (engine && this.chooser) t.changeEngine(this.chooser.seat, this.chooser.layer, engine, scopeNow());
+    });
+    each("[data-chooser-off]", () => {
+      if (this.chooser) t.changeEngine(this.chooser.seat, this.chooser.layer, this.chooser.layer === "strategist" ? NO_STRATEGIST : HEURISTIC_TACTICIAN, scopeNow());
+    });
   }
 
   /**
@@ -1249,6 +1349,7 @@ export class DebugApp {
       });
     }
     this.wireAlloc();
+    this.wireEngines();
 
     const history = this.transport.history;
     const on = (sel: string, fn: () => void): void => {

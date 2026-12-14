@@ -507,7 +507,7 @@ but the precedence order is fixed.
 | 2 | `reserve` | −50 on `takeAction` by that minion | it is the only unguarded option left |
 | 2 | `avoid` | −50 on `playCard` of that name | the safety layer flags the own oust or an own burn as imminent |
 | 3 | `poolFloor` | −30 on an influence transfer leaving pool below the floor | no other influence option and the transfer is the only way forward |
-| 4 | `hold` | −8 on `playCard` of that name | the play ousts the prey or saves an own minion |
+| 4 | `hold` | −8 on `playCard` of that name | the play ousts the prey or saves an own minion, or another seat is acting |
 | 4 | actors | +6 when the minion takes its preferred action kind, +2 for any action by it | the minion is in reserve (resolved at validation) |
 | 4 | `pressureTarget` | +4 on options whose target seat is the pressure target | no option names a target seat |
 | 4 | `influenceTarget` | +5 on `transferToVampire` for that crypt card | the floor (3) blocks it |

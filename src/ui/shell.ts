@@ -4919,11 +4919,12 @@ Library:
     // What each bot plays with. Only the host's own transport runs bots, so only it can say.
     const plays = (this.tableTransport as { seatEngines?: () => Record<string, { engines: SeatEngines; style: string | null }> } | null)?.seatEngines?.() ?? {};
     const labels = engineLabels();
-    const engine = (seat: string): { engine?: string } => {
+    const engine = (seat: string): { engine?: string; engineControl?: boolean } => {
       const p = plays[seat];
       if (!p) return {};
       const style = isPlaystyle(p.style) ? PLAYSTYLE_LABELS[p.style] : "Balanced";
-      return { engine: describeSeat(p.engines, style, labels) };
+      // The control to change a bot's engines is the host's: only its transport runs the bots.
+      return { engine: describeSeat(p.engines, style, labels), engineControl: true };
     };
 
     // A GUEST'S ROSTER is what the lobby last told them — their own

@@ -107,8 +107,14 @@ blocking a bleed below the policy's minimum bleed.
 ### Requirement: Cards to avoid are not played; cards to hold are kept for later
 A card listed under avoid SHALL NOT be played while the intent is in force,
 unless playing it is needed to prevent the bot's own oust or the burning of
-its own minion. A card listed under hold SHALL be disfavoured, but MAY be
-played when it is clearly the best option.
+its own minion. A card listed under hold SHALL be disfavoured on the bot's own
+actions, but MAY be played when it is clearly the best option. Against another
+seat's action, combat or referendum it SHALL NOT be disfavoured.
+
+#### Scenario: A reaction card saved for the predator
+- **GIVEN** the intent holds a reaction card
+- **WHEN** the predator bleeds the bot and the card is playable
+- **THEN** the tactician scores the card as it would without the intent
 
 #### Scenario: A combat card saved for later
 - **WHEN** the intent avoids card X and X is playable but not needed for survival

@@ -196,6 +196,14 @@ describe("hold versus avoid", () => {
     expect(new SafeAgent(t).decide(dpOf([strong, pass], "action.effects"), [strong, pass], view, position().masked)).toBe("play:Cond");
   });
 
+  it("leaves a held card free against another seat's action, and disfavours it on the bot's own", () => {
+    const r = resolved({ hold: ["Conditioning"] }, position().view);
+    const during = (actingSeat: string): PlayerView =>
+      ({ ...position().view, action: { actionId: "a", kind: "bleed", acting: "N", actingSeat, target: "Alice", directed: true, stealth: 0, bleed: 1, cardName: null, political: false, intercept: {}, blockedBy: null } }) as unknown as PlayerView;
+    expect(intentTerm(bleedBy(1), dpOf([], "action.effects"), during("Carol"), r)).toBe(0);
+    expect(intentTerm(bleedBy(1), dpOf([], "action.effects"), during("Alice"), r)).toBe(INTENT_TERMS.hold);
+  });
+
   it("plays a held card that ousts the prey (the hold term is ignored)", () => {
     const pos = position((s) => {
       s.seats[1]!.pool = 3; // Bob, Alice's prey

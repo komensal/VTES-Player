@@ -37,7 +37,8 @@ import type { BotLogEntry } from "./bot-log.ts";
 import { catalogTexts } from "./direct-llm-agent.ts";
 import { INTENT_SCHEMA, validateIntent, type Intent } from "./intent.ts";
 import { turnOfState } from "./intent-tactician.ts";
-import type { LlmChatRequest, LlmChatResult, LlmTransport } from "./llm-types.ts";
+import { TABLE_TRIES, type LlmChatRequest, type LlmChatResult, type LlmTransport } from "./llm-types.ts";
+import { offsetProgress, type LayerLink } from "./table-link.ts";
 import { LlmUsage } from "./llm-usage.ts";
 import { PlanWatch, TRIGGER_TEXT, type PlanTrigger } from "./plan-events.ts";
 import { buildPlanningInput, planningCardNames, planningEvents, planningPrompt, STRATEGIST_SYSTEM_PROMPT } from "./planning-input.ts";
@@ -104,6 +105,10 @@ export class StrategistAgent implements Agent {
   private lastPlanEvent = 0;
   private lastPlanPool: number | null = null;
   private outbox: BotLogEntry[] = [];
+  /** The table this strategist plans at, when a player is there to be asked; null for any other run. */
+  private link: LayerLink | null = null;
+  /** A plan that was cancelled before it came back (the table changed the engine, or asked again): the next decision plans it afresh. */
+  private redo: { round: number; triggers: PlanTrigger[] } | null = null;
 
   constructor(options: StrategistOptions) {
     this.options = options;
@@ -120,6 +125,15 @@ export class StrategistAgent implements Agent {
   /** Plan with another engine from the next plan on; the tactician and the intent are untouched. */
   setEngine(engine: string): void {
     this.engineName = engine;
+  }
+
+  /**
+   * Seat this strategist at a table with a player: its plans report their state, give up
+   * after three failed tries, and a failure stops the game for the player's choice
+   * (`LayerLink.failed`) instead of the tactician playing on without a plan.
+   */
+  setLink(link: LayerLink | null): void {
+    this.link = link;
   }
 
   /** Hand the decisions to another tactician. The plan in force goes to it, so a swap in mid-round loses nothing. */
@@ -157,6 +171,7 @@ export class StrategistAgent implements Agent {
     this.fallbacks = 0;
     this.lastError = "";
     this.lastPlan = null;
+    this.redo = null;
     this.tactician.reset?.();
   }
 
@@ -167,7 +182,12 @@ export class StrategistAgent implements Agent {
 
   async decideAsync(dp: DecisionPoint, options: LegalOption[], view: PlayerView, signal: AbortSignal, masked?: GameState): Promise<string> {
     if (masked) {
-      const why = this.whyPlan(view, masked);
+      let why = this.whyPlan(view, masked);
+      // A plan the table cancelled is asked again, with the reasons it had and any new ones.
+      if (this.redo) {
+        why = { round: this.redo.round, triggers: [...new Set([...this.redo.triggers, ...(why?.triggers ?? [])])] };
+        this.redo = null;
+      }
       if (why) await this.plan(view, masked, signal, why);
     }
     // The plan is in force (or none is); the decision is the tactician's.
@@ -196,6 +216,7 @@ export class StrategistAgent implements Agent {
     const epoch = this.epoch;
     const me = view.you;
     const own = view.seats.find((s) => s.id === me);
+    const before = { attemptedRound: this.attemptedRound, plansThisRound: this.plansThisRound, lastPlanPool: this.lastPlanPool };
     if (why.round !== this.attemptedRound) this.plansThisRound = 0;
     this.attemptedRound = why.round;
     this.plansThisRound++;
@@ -216,19 +237,43 @@ export class StrategistAgent implements Agent {
       if (gone()) throw abortError();
       const prompt = planningPrompt(input, texts);
       this.lastPlan = { round: why.round, triggers: why.triggers, prompt };
-      const request: LlmChatRequest = {
-        role: "strategist", kind: STRATEGIST_KIND, engine: this.engineName,
-        system: STRATEGIST_SYSTEM_PROMPT, prompt, schema: INTENT_SCHEMA,
-      };
-      this.requests++;
-      result = await this.options.transport(request, stop);
-      // A late answer is never adopted: the game moved on, or was rewound.
-      if (gone()) throw abortError();
-      this.usage.record(STRATEGIST_KIND, "strategist", result);
-      if (!result.ok) problem = result.message;
+      const link = this.link;
+      // Answers that were well formed and still no plan (a table only: the client counts its own failed tries).
+      let unusable = 0;
+      for (;;) {
+        const request: LlmChatRequest = {
+          role: "strategist", kind: STRATEGIST_KIND, engine: this.engineName,
+          system: STRATEGIST_SYSTEM_PROMPT, prompt, schema: INTENT_SCHEMA,
+          ...(link ? { maxTries: TABLE_TRIES - unusable } : {}),
+        };
+        link?.begin(this.engineName);
+        this.requests++;
+        const failedBefore = unusable;
+        result = await this.options.transport(request, stop, link ? (p) => { if (!stop.aborted && epoch === this.epoch) link.progress(offsetProgress(p, failedBefore)); } : undefined);
+        // A late answer is never adopted: the game moved on, or was rewound.
+        if (gone()) throw abortError();
+        this.usage.record(STRATEGIST_KIND, "strategist", result);
+        if (!result.ok) {
+          problem = result.message;
+          // At a table a failure stops the game for the player's choice, and this call ends when it is re-asked.
+          if (link && result.error !== "aborted") await link.failed(result.error, stop);
+          break;
+        }
+        if (!link || validateIntent(result.value).intent) break;
+        unusable++;
+        if (unusable >= TABLE_TRIES) await link.failed("invalid_answer", stop);
+        link.progress({ state: "failed", attempt: unusable, code: "invalid_answer" });
+      }
     } catch (error) {
       if (gone()) {
         if (this.inflight === controller) this.inflight = null;
+        // Cancelled by the table (the engine changed, or the decision is asked again), not by a rewind: plan it afresh.
+        if (epoch === this.epoch) {
+          this.attemptedRound = before.attemptedRound;
+          this.plansThisRound = before.plansThisRound;
+          this.lastPlanPool = before.lastPlanPool;
+          this.redo = why;
+        }
         throw error;
       }
       problem = "The plan could not be sent.";

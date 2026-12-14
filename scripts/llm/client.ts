@@ -33,8 +33,8 @@
  */
 
 import {
-  LLM_ERROR_TEXT, llmFailure, validateJson,
-  type LlmAttempt, type LlmChatRequest, type LlmChatResult, type LlmErrorCode,
+  BUSY_TRY_MS, LLM_ERROR_TEXT, llmFailure, validateJson,
+  type LlmAttempt, type LlmChatRequest, type LlmChatResult, type LlmErrorCode, type LlmProgressHandler,
 } from "../../src/ai/llm-types.ts";
 import { cutFileRecorder, isStream, joinStream, type CutAnswer, type CutRecorder } from "./cut-answers.ts";
 import { allKeys, engineOf, modelChain, type LlmConfig, type LlmEngine } from "./env.ts";
@@ -96,6 +96,22 @@ type Wire =
   | { kind: "redirect" }
   | { kind: "network" };
 
+/**
+ * The count of failed tries of ONE request, shared by every model it asks.
+ * `limit` is the table's `maxTries`, or null when the client keeps its own
+ * limits (a trial). The count and the progress reports run in both cases.
+ */
+interface Tries {
+  failed: number;
+  limit: number | null;
+  /** Since when the provider has been refusing without a break, or null. */
+  busySince: number | null;
+  progress: LlmProgressHandler | undefined;
+}
+
+/** A wait for a free request slot is reported to the table only when it is this long (ms). */
+const SLOT_WORTH_SHOWING_MS = 1000;
+
 /** Models whose failure should not be held against them for long, and those where it is ours. */
 const COOLS_DOWN: ReadonlySet<LlmErrorCode> = new Set(["overloaded", "timeout", "network", "provider_error"]);
 
@@ -142,8 +158,9 @@ export class LlmClient {
   }
 
   /** Ask for one JSON answer. Never throws: every failure is a result. */
-  async chat(request: LlmChatRequest, signal?: AbortSignal): Promise<LlmChatResult> {
+  async chat(request: LlmChatRequest, signal?: AbortSignal, onProgress?: LlmProgressHandler): Promise<LlmChatResult> {
     const start = this.clock.now();
+    const tries: Tries = { failed: 0, limit: request.maxTries ?? null, busySince: null, progress: onProgress };
     const tag = request.engine !== undefined ? { engine: request.engine } : {};
     // An engine that is not set up is an error here: never another engine's address or key.
     const engine = engineOf(this.config, request.engine);
@@ -165,7 +182,7 @@ export class LlmClient {
       if (remaining <= 0) break;
       lastModel = model;
       const budget = i === candidates.length - 1 ? remaining : remaining * this.primaryShare;
-      const outcome = await this.runModel(engine, model, request, now + budget, signal);
+      const outcome = await this.runModel(engine, model, request, now + budget, signal, tries);
       attempts.push(outcome.attempt);
       this.note(request, outcome);
       if (outcome.ok) {
@@ -206,8 +223,21 @@ export class LlmClient {
 
   // ---- one model --------------------------------------------------------
 
-  private async runModel(engine: LlmEngine, model: string, request: LlmChatRequest, modelDeadline: number, signal: AbortSignal | undefined): Promise<ModelOutcome> {
+  private async runModel(engine: LlmEngine, model: string, request: LlmChatRequest, modelDeadline: number, signal: AbortSignal | undefined, tries: Tries): Promise<ModelOutcome> {
     const started = this.clock.now();
+    const table = tries.limit !== null;
+    /**
+     * A try failed with `code`. At a table (`maxTries`), true means the tries are
+     * used up and the caller gives up for good; false means another follows and
+     * the table is told which one failed. Counted either way.
+     */
+    const spent = (code: LlmErrorCode): boolean => {
+      if (code !== "overloaded") tries.busySince = null;
+      tries.failed++;
+      if (tries.limit !== null && tries.failed >= tries.limit) return true;
+      tries.progress?.({ state: "failed", attempt: tries.failed, code });
+      return false;
+    };
     let retries = 0, malformed = 0, transient = 0, cuts = 0;
     let lastCut: LlmErrorCode | null = null;
     let status: number | undefined;
@@ -228,6 +258,8 @@ export class LlmClient {
       const wait = this.reserve(engine, model, remaining);
       if (wait === null) return done(lastCut ?? "timeout");
       if (wait > 0) {
+        // Only a wait worth reading: the client's own pacing between two tries is a moment, not a state.
+        if (wait >= SLOT_WORTH_SHOWING_MS) tries.progress?.({ state: "slot" });
         const slept = await this.race(wait, signal, () => new Promise<never>(() => undefined));
         if (slept.kind === "aborted") return done("aborted", undefined, true);
       }
@@ -235,6 +267,7 @@ export class LlmClient {
       const useSchema = !this.downgraded.has(this.key(engine, model));
       const body = JSON.stringify(this.body(engine, model, request, useSchema, corrective, cuts));
       const sentAt = this.clock.now();
+      tries.progress?.({ state: "sent", attempt: tries.failed + 1 });
       const left = Math.max(1, modelDeadline - sentAt);
       const arrived: Uint8Array[] = [];
       const cutOff = (reason: CutAnswer["reason"]): void => {
@@ -246,7 +279,8 @@ export class LlmClient {
       if (raced.kind === "aborted") return done("aborted", undefined, true);
       if (raced.kind === "timeout") {
         cutOff("timeout");
-        if (cuts > this.maxCuts || this.clock.now() >= modelDeadline) return done("timeout");
+        if (table ? spent("timeout") : cuts > this.maxCuts) return done("timeout", undefined, table);
+        if (this.clock.now() >= modelDeadline) return done("timeout");
         retries++;
         continue;
       }
@@ -264,32 +298,45 @@ export class LlmClient {
         if (wire.status === 404 && !request.patient) return done("model_unavailable");
         if (wire.status === 400) {
           if (useSchema) { this.downgraded.add(this.key(engine, model)); retries++; continue; }
+          if (table) { if (spent("bad_request")) return done("bad_request", undefined, true); retries++; continue; }
           return done("bad_request");
         }
         if (wire.status === 404 || wire.status === 408 || wire.status === 429 || wire.status >= 500) {
           failure = wire.status === 404 ? "model_unavailable" : wire.status === 429 || wire.status === 503 ? "overloaded" : "provider_error";
           retryAfterMs = wire.retryAfterMs;
-        } else if (wire.status < 200 || wire.status >= 300) return done("bad_request");
-        else if (wire.bodyTooLarge || wire.body === null) return done("too_large");
+        } else if (wire.status < 200 || wire.status >= 300) {
+          if (table) { if (spent("bad_request")) return done("bad_request", undefined, true); retries++; continue; }
+          return done("bad_request");
+        } else if (wire.bodyTooLarge || wire.body === null) return done("too_large");
         else {
           const answer = this.readAnswer(wire.body, request);
           if (answer.tokens) tokens = answer.tokens;
           if (answer.kind === "ok") return done(null, answer.value);
           if (answer.kind === "truncated") {
             cutOff("truncated");
-            if (cuts > this.maxCuts) return done("truncated");
+            if (table ? spent("truncated") : cuts > this.maxCuts) return done("truncated", undefined, table);
             retries++;
             continue;
           }
-          if (malformed >= this.maxMalformed) return done("invalid_answer");
+          if (table ? spent("invalid_answer") : malformed >= this.maxMalformed) return done("invalid_answer", undefined, table);
           malformed++; retries++; corrective = true;
           continue;
         }
       }
 
       // A transient failure: back off, inside this model's share of the deadline.
-      // A patient request has no count, only its deadline.
-      if (!request.patient && transient >= this.maxRetries) return done(failure);
+      // A patient request has no count, only its deadline. At a table every
+      // failed try counts, except a busy provider: a minute of refusals is one.
+      if (table) {
+        if (failure === "overloaded") {
+          const now = this.clock.now();
+          tries.busySince ??= now;
+          if (now - tries.busySince >= BUSY_TRY_MS) {
+            tries.busySince = null;
+            if (spent("overloaded")) return done("overloaded", undefined, true);
+          } else tries.progress?.({ state: "busy", attempt: tries.failed + 1 });
+        } else if (failure !== null && spent(failure)) return done(failure, undefined, true);
+      } else if (!request.patient && transient >= this.maxRetries) return done(failure);
       const backoff = Math.min(30_000, 2000 * 2 ** transient) * (0.75 + 0.5 * this.random());
       // The provider's own delay when it gives one; it often gives none.
       const delay = retryAfterMs ?? backoff;

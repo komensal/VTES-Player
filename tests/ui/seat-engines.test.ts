@@ -221,11 +221,11 @@ describe("engines the table cannot serve (task 7.12)", () => {
     expect(resolveEngines({ strategist: "muse", tactician: "muse" }, null).engines).toEqual(NO_ENGINES);
   });
 
-  it("seats the bot plain and puts the reason in the table's log", () => {
+  it("keeps the engine and leaves the choice to the player (step D: the offer replaces the notice; see engine-desk.test.ts)", () => {
     const t = new LocalTransport({ setup });
     seatBot(t, "Bob", {}, engines("ghost", "muse"));
-    expect(t.seatEngines()["Bob"]?.engines).toEqual({ strategist: "none", tactician: "muse" });
-    expect(t.notices().some((n) => n.text.includes('"ghost" is not available'))).toBe(true);
+    expect(t.seatEngines()["Bob"]?.engines).toEqual({ strategist: "ghost", tactician: "muse" });
+    expect(t.notices().some((n) => n.text.includes("is not available"))).toBe(false);
   });
 
   it("labels the default engine with the model's short name, and a paid one as paid", () => {

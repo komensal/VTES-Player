@@ -21,7 +21,7 @@
  */
 
 import type { Plugin } from "vite";
-import { LLM_ENGINE_NAME, LLM_MODEL_NAME, LLM_ROLES, LLM_ERROR_TEXT, llmFailure, type LlmChatRequest, type LlmChatResult, type LlmEngineTest, type LlmErrorCode, type LlmRole, type LlmRoleTest, type LlmTestResult } from "../../src/ai/llm-types.ts";
+import { LLM_ENGINE_NAME, LLM_MODEL_NAME, LLM_ROLES, LLM_ERROR_TEXT, llmFailure, type LlmChatRequest, type LlmChatResult, type LlmProgress, type LlmEngineTest, type LlmErrorCode, type LlmRole, type LlmRoleTest, type LlmTestResult } from "../../src/ai/llm-types.ts";
 import { guardedJson, type Reply } from "../local-guard.ts";
 import { LlmClient, realClock, type Clock } from "./client.ts";
 import { allEngines, allKeys, defaultEngineOf, modelForRole, publicStatus, resolveLlmConfig, scrubSecret } from "./env.ts";
@@ -73,6 +73,7 @@ function parseChat(body: unknown): { ok: true; request: LlmChatRequest } | { ok:
   if (b["kind"] !== undefined && (typeof b["kind"] !== "string" || !/^[\w.-]{0,40}$/.test(b["kind"]))) return { ok: false, error: "Invalid kind." };
   if (b["timeoutMs"] !== undefined && (typeof b["timeoutMs"] !== "number" || !Number.isInteger(b["timeoutMs"]) || b["timeoutMs"] < 1000 || b["timeoutMs"] > 3_600_000)) return { ok: false, error: "Invalid deadline." };
   if (b["patient"] !== undefined && typeof b["patient"] !== "boolean") return { ok: false, error: "Invalid patience flag." };
+  if (b["maxTries"] !== undefined && (typeof b["maxTries"] !== "number" || !Number.isInteger(b["maxTries"]) || b["maxTries"] < 1 || b["maxTries"] > 10)) return { ok: false, error: "Invalid try count." };
   const request: LlmChatRequest = {
     role: b["role"] as LlmRole, prompt: b["prompt"], schema: { name: schema.name, schema: schema.schema as Record<string, unknown> },
     ...(typeof b["system"] === "string" ? { system: b["system"] } : {}),
@@ -84,6 +85,7 @@ function parseChat(body: unknown): { ok: true; request: LlmChatRequest } | { ok:
     // A trial's own deadline and patience pass through whole: the bridge never cuts a request shorter than its sender asked.
     ...(typeof b["timeoutMs"] === "number" ? { timeoutMs: b["timeoutMs"] } : {}),
     ...(typeof b["patient"] === "boolean" ? { patient: b["patient"] } : {}),
+    ...(typeof b["maxTries"] === "number" ? { maxTries: b["maxTries"] } : {}),
   };
   return { ok: true, request };
 }
@@ -166,23 +168,39 @@ export function llmBridge(options: LlmBridgeOptions): Plugin {
           // byte for that long. After HEARTBEAT_MS the headers go out (200, JSON: this path's
           // status is always 200) and a space follows every HEARTBEAT_MS until the answer; JSON
           // parsers ignore leading whitespace. The guard's refusals came before this point.
+          //
+          // A request that asks for progress (`"progress": true`, sent by the game's own
+          // browser code) gets lines instead: one JSON object per line, `{"progress": ...}`
+          // for each state change of the client, and the result as the last line, the same
+          // JSON as without progress. Its heartbeat is an empty line. A reader that does not
+          // ask gets the old body, a single JSON document, and never sees a progress line.
+          const wantProgress = (body as { progress?: unknown } | null)?.progress === true;
           let started = false;
           let stop: () => void = () => undefined;
+          const begin = (): void => {
+            if (started) return;
+            started = true;
+            res.statusCode = 200;
+            res.setHeader("Content-Type", wantProgress ? "application/x-ndjson; charset=utf-8" : "application/json; charset=utf-8");
+            res.setHeader("Cache-Control", "no-store");
+            res.flushHeaders?.();
+          };
           const beat = (): void => {
             if (res.writableEnded || res.destroyed) return;
-            if (!started) {
-              started = true;
-              res.statusCode = 200;
-              res.setHeader("Content-Type", "application/json; charset=utf-8");
-              res.setHeader("Cache-Control", "no-store");
-              res.flushHeaders?.();
-            }
-            res.write(" ");
+            begin();
+            res.write(wantProgress ? "\n" : " ");
             stop = heartbeatClock.setTimer(HEARTBEAT_MS, beat);
           };
           stop = heartbeatClock.setTimer(HEARTBEAT_MS, beat);
+          const onProgress = wantProgress
+            ? (progress: LlmProgress): void => {
+                if (res.writableEnded || res.destroyed) return;
+                begin();
+                res.write(`${scrubSecret(JSON.stringify({ progress }), secrets)}\n`);
+              }
+            : undefined;
           let result: LlmChatResult;
-          try { result = client ? await client.chat(parsed.request, controller.signal) : llmFailure("not_configured", ""); } catch { result = llmFailure("network", ""); } finally { stop(); }
+          try { result = client ? await client.chat(parsed.request, controller.signal, onProgress) : llmFailure("not_configured", ""); } catch { result = llmFailure("network", ""); } finally { stop(); }
           if (!started) { send(reply, 200, result); return; }
           if (!res.writableEnded && !res.destroyed) res.end(scrubSecret(JSON.stringify(result), secrets));
         });

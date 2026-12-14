@@ -66,7 +66,7 @@ offered. The terms and their precedence are D9's; the magnitudes are in
 | 2 | `reserve` | -50 on an action by that minion (`takeAction`, `useEntryAction`, and in the minion phase a `playCard` by it, which is an action card) | it is the only option left (the argmax cannot pick another) |
 | 2 | `avoid` | -50 on `playCard` of that name | `imminentOwnLoss`: a bleed at the seat that takes its pool to zero, a diablerie at it, a referendum or blood hunt that ousts or burns it (`src/ai/safety.ts`) |
 | 3 | `poolFloor` | -30 on `transferToVampire` / `cryptDraw` / `mergeVampire` that leaves pool below the floor | it is the only option (argmax) |
-| 4 | `hold` | -8 on `playCard` of that name | the play takes the prey's pool to zero, or an own loss is imminent |
+| 4 | `hold` | -8 on `playCard` of that name | the play takes the prey's pool to zero, an own loss is imminent, or another seat is acting (the card was saved for that) |
 | 4 | `actors` | +6 when the minion takes its preferred kind, +2 for any other action by it (not additive) | the minion is in reserve |
 | 4 | `pressureTarget` | +4 on an option aimed at that seat: a bleed (the prey), a diablerie (the victim's controller), a card whose params name the seat, a vote that costs it pool | no option names a target seat; a referendum with no declared `perSeat` is unknown, not "no effect" |
 | 4 | `influenceTarget` | +5 on `transferToVampire` for that vampire | the pool floor blocks the transfer |

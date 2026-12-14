@@ -40,7 +40,9 @@ import type { SavedGame } from "./history.ts";
 import { drainSafetyNotices } from "../ai/safe-agent.ts";
 import { drainBotLog, hasBotLog } from "../ai/bot-log.ts";
 import { isPlainBot, type SeatEngines } from "../ai/seat-engines.ts";
-import { enginesOf, playstyleOf } from "./botagent.ts";
+import { botAgentFor, enginesOf, playstyleOf, type BotAgentOptions } from "./botagent.ts";
+import { EngineDesk, type EngineDirectory, type EngineOffer, type OfferChoice, type OfferScope } from "./engine-desk.ts";
+import type { BotStatus, EngineLayer } from "../ai/bot-status.ts";
 import { replay, toSave, undo, undoToActionStart } from "./history.ts";
 import type { GameResult } from "./results.ts";
 import { resultFrom } from "./results.ts";
@@ -254,6 +256,14 @@ export class LocalTransport implements GameTransport {
   private stopped = false;
   private readonly warnedAgentSeats = new Set<string>();
   /**
+   * What the panel shows while a model decides for a bot, and the offer of another
+   * engine when it keeps failing (docs/ai-strategist-design.md §9). It belongs here
+   * because this is where the pending decision is held; only the host has one.
+   */
+  private readonly desk: EngineDesk;
+  /** How a bot is built when a plain seat is given a model from the table (tests hand in a stub transport). */
+  private readonly botOptions: Pick<BotAgentOptions, "llmTransport" | "cardTexts">;
+  /**
    * The last seat a human was actually asked about — whose eyes the table
    * is drawn through while an AI's move sits on the timer. Masking to the
    * *pending* seat instead would put an AI's hand on a shared screen for
@@ -333,10 +343,24 @@ export class LocalTransport implements GameTransport {
     /** Seat id → the deck label they brought, for the leaderboard row.
      *  A label, never a list — see `SeatResult.deck`. */
     deckLabels?: Record<string, string>;
+    /** How a model is asked for a bot built at the table (a plain seat given an engine). Default: the local bridge. */
+    botOptions?: Pick<BotAgentOptions, "llmTransport" | "cardTexts">;
   }) {
     this.deckLabels = opts.deckLabels ?? {};
     this.setup = opts.setup;
     this.agents = opts.agents ?? {};
+    this.botOptions = opts.botOptions ?? {};
+    this.desk = new EngineDesk({
+      agent: (seat) => this.agents[seat],
+      install: (seat, agent) => { this.agents[seat] = agent; },
+      botSeats: () => Object.keys(this.agents),
+      build: (seat, engines) => botAgentFor(seat, { ...this.botOptions, engines, ...(playstyleOf(this.agents[seat]) ? { playstyle: playstyleOf(this.agents[seat])! } : {}) }),
+      reask: () => this.reask(),
+      pendingSeat: () => (this.pendingAgent ? (this.engine.decision()?.seat ?? null) : null),
+      note: (text) => this.note(text),
+      emit: () => this.emit(),
+    });
+    for (const [seat, agent] of Object.entries(this.agents)) this.desk.attach(seat, agent);
     this.omniscient = opts.omniscient ?? false;
     this.autoPass = { ...(opts.autoPass ?? {}) };
     this.aiDelayMs = Math.max(0, opts.aiDelayMs ?? 0);
@@ -641,7 +665,58 @@ export class LocalTransport implements GameTransport {
   setAgent(seat: SeatId, agent: Agent | null): void {
     if (agent) this.agents[seat] = agent;
     else delete this.agents[seat];
+    // A bot with a model reports to the engine desk. An offer about the seat that was just replaced is stale.
+    this.desk.attach(seat, agent);
+    if (this.desk.offer()?.seat === seat) this.desk.closeOffer();
     this.stepAutomatic();
+    this.emit();
+  }
+
+  // ---- the engine desk (docs/ai-strategist-design.md §9) -----------------
+
+  /** Tell the table which engines this machine has, and what the screens call them. */
+  setEngineDirectory(directory: EngineDirectory | null): void {
+    this.desk.setDirectory(directory);
+  }
+
+  /** What the panel shows while a model decides for a bot; null when no model is deciding. Host only. */
+  engineStatus(): BotStatus | null {
+    return this.desk.status();
+  }
+
+  /** The open offer of another engine: the game is stopped at that decision. Host only. */
+  engineOffer(): EngineOffer | null {
+    return this.desk.offer();
+  }
+
+  /** Engines that failed earlier in this game. */
+  failedEngines(): string[] {
+    return this.desk.failedEngines();
+  }
+
+  /** The bot seats whose `layer` uses `engine`. */
+  seatsUsingEngine(layer: EngineLayer, engine: string): string[] {
+    return this.desk.seatsUsing(layer, engine);
+  }
+
+  /** Answer the open offer: try again, another engine, or Balanced, for this seat or every seat on the engine. */
+  answerEngineOffer(choice: OfferChoice): void {
+    this.desk.answer(choice);
+  }
+
+  /**
+   * Give a bot another engine for one layer, at any time. From its next decision, or at
+   * once when it is waiting for a model. `to` is an engine name, `none` (strategist) or
+   * `heuristic` (tactician).
+   */
+  changeEngine(seat: SeatId, layer: EngineLayer, to: string, scope: OfferScope = "seat"): void {
+    this.desk.change(seat, layer, to, scope);
+  }
+
+  /** Ask the pending decision again: whatever is in flight is cancelled, and a late answer of it changes nothing. */
+  private reask(): void {
+    this.cancelPump();
+    if (!this.stopped) this.pumpLoop();
     this.emit();
   }
 
@@ -731,6 +806,9 @@ export class LocalTransport implements GameTransport {
     undo: async (count = 1) => {
       this.engine = undo(this.setup, this.commands(), count);
       this.recorded = false;
+      // An open offer is about a decision that no longer exists: closed, its request cancelled
+      // (`cancelPump`), its count gone with the agents' reset. The chosen engines stay.
+      this.desk.closeOffer();
       this.cancelPump();
       this.resetAgents();
       // EVERY PATH THAT REPLACES THE ENGINE drops the pass clock, because
@@ -748,6 +826,7 @@ export class LocalTransport implements GameTransport {
     undoToActionStart: async () => {
       this.engine = undoToActionStart(this.setup, this.commands());
       this.recorded = false;
+      this.desk.closeOffer();
       this.cancelPump();
       this.resetAgents();
       this.cancelPassClock();
@@ -758,6 +837,7 @@ export class LocalTransport implements GameTransport {
     restart: async () => {
       this.engine = new VtesEngine(buildGame(this.setup), buildHandlerRegistry());
       this.recorded = false;
+      this.desk.newGame();
       this.cancelPump();
       this.resetAgents();
       this.cancelPassClock();
@@ -805,6 +885,7 @@ export class LocalTransport implements GameTransport {
       this.setup = save.setup;
       this.engine = replay(save.setup, save.commands);
       this.recorded = false;
+      this.desk.newGame();
       this.cancelPump();
       this.resetAgents();
       this.cancelPassClock();
@@ -833,6 +914,9 @@ export class LocalTransport implements GameTransport {
    * engine, and a stale timer would then step a game that no longer exists.
    */
   private stepAutomatic(): void {
+    // An open offer holds the game at its decision: nothing else may restart the request. Only an answer,
+    // an undo, a restart or a load closes it, and each of those asks again itself.
+    if (this.desk?.offerOpen()) return; // (optional: a few tests build a transport without its constructor)
     this.cancelPump();
     if (!this.stopped) this.pumpLoop();
   }
@@ -840,6 +924,7 @@ export class LocalTransport implements GameTransport {
   /** Close a table and cancel any in-flight remote bot request or timer. */
   stop(): void {
     this.stopped = true;
+    this.desk.closeOffer();
     this.cancelPump();
     this.cancelPassClock();
   }
@@ -911,6 +996,10 @@ export class LocalTransport implements GameTransport {
           // The same masked state the synchronous path hands its agent.
           const masked = redactFor(engine.state, dp.seat);
           this.pendingAgent = controller;
+          // What the panel shows while the model decides. A bot whose engine this machine no longer
+          // has (a loaded game) brings the offer before it asks anything: the game waits here.
+          this.desk.startDecision(dp.seat);
+          if (this.desk.holdForMissingEngine(dp.seat)) return;
           void Promise.resolve().then(() => agent.decideAsync!(dp, dp.options, view, controller.signal, masked))
             .catch((error: unknown) => {
               if (controller.signal.aborted) return undefined;
@@ -921,6 +1010,7 @@ export class LocalTransport implements GameTransport {
               if (controller.signal.aborted || this.pendingAgent !== controller || this.engine !== engine ||
                   this.agents[dp.seat] !== agent || this.engine.decision()?.seq !== dp.seq) return;
               this.pendingAgent = null;
+              this.desk.endDecision();
               const fallbackInfo = agent as Agent & { fallbacks?: number; lastError?: string };
               // A bot with a log of its own says what failed itself (`drainBotLog`); this line is the Ollama bot's.
               if (fallbackInfo.fallbacks && !hasBotLog(agent) && !this.warnedAgentSeats.has(dp.seat)) {
@@ -1019,6 +1109,8 @@ export class LocalTransport implements GameTransport {
   private cancelPump(): void {
     this.pendingAgent?.abort();
     this.pendingAgent = null;
+    // Nothing is being waited for now. (An open offer is kept: only `closeOffer` and an answer end it.)
+    this.desk?.endDecision();
     if (this.pump !== null) clearTimeout(this.pump);
     this.pump = null;
   }

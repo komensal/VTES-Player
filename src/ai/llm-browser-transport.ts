@@ -13,7 +13,7 @@
 
 import {
   LLM_ENGINE_NAME, LLM_ERROR_TEXT, LLM_ROLES, llmFailure,
-  type LlmAttempt, type LlmChatResult, type LlmEngineInfo, type LlmEngineTest, type LlmErrorCode, type LlmPublicStatus, type LlmRole, type LlmRoleTest, type LlmTestResult, type LlmTransport,
+  type LlmAttempt, type LlmChatResult, type LlmEngineInfo, type LlmEngineTest, type LlmErrorCode, type LlmProgress, type LlmProgressHandler, type LlmPublicStatus, type LlmRole, type LlmRoleTest, type LlmTestResult, type LlmTransport,
 } from "./llm-types.ts";
 
 /** True only where the dev server serves the game (a static build has no bridge). */
@@ -69,18 +69,72 @@ export function readChatResult(raw: unknown): LlmChatResult | null {
  * deadline is the bridge's to keep, so nothing here may cut it shorter.
  */
 export function browserLlmTransport(): LlmTransport {
-  return async (request, signal) => {
+  return async (request, signal, onProgress) => {
     const model = request.model ?? "";
     let response: Response | null;
     try {
-      response = await bridgePost("chat", request, signal);
+      // Asking for progress makes the bridge answer in lines (see bridge.ts); without it the answer is one JSON document.
+      response = await bridgePost("chat", onProgress ? { ...request, progress: true } : request, signal);
     } catch {
       return llmFailure(signal?.aborted ? "aborted" : "network", model);
     }
     if (response === null) return llmFailure("unavailable_here", model);
-    const data: unknown = await response.json().catch(() => null);
+    let data: unknown;
+    try {
+      data = onProgress ? await readLines(response, onProgress) : await response.json().catch(() => null);
+    } catch {
+      return llmFailure(signal?.aborted ? "aborted" : "network", model);
+    }
     return (response.ok ? readChatResult(data) : null) ?? llmFailure(response.status === 403 ? "unavailable_here" : "bad_request", model);
   };
+}
+
+const PROGRESS_STATES = new Set(["slot", "sent", "busy", "failed"]);
+
+/** A progress line from the bridge, rebuilt from its known fields; null when it is not one. */
+export function readProgress(raw: unknown): LlmProgress | null {
+  const p = raw as Record<string, unknown> | null;
+  if (!p || typeof p["state"] !== "string" || !PROGRESS_STATES.has(p["state"])) return null;
+  if (p["state"] === "slot") return { state: "slot" };
+  const attempt = typeof p["attempt"] === "number" && Number.isSafeInteger(p["attempt"]) && p["attempt"] >= 1 && p["attempt"] <= 100 ? p["attempt"] : null;
+  if (attempt === null) return null;
+  if (p["state"] === "sent" || p["state"] === "busy") return { state: p["state"], attempt };
+  return isCode(p["code"]) ? { state: "failed", attempt, code: p["code"] } : null;
+}
+
+/**
+ * Read an answer made of lines: a `{"progress": ...}` object per state change
+ * (handed to `onProgress` as it arrives) and the result as the last JSON. A body
+ * from a bridge that does not send progress, a single document, reads the same way.
+ */
+async function readLines(response: Response, onProgress: LlmProgressHandler): Promise<unknown> {
+  if (!response.body) return response.json().catch(() => null);
+  let last: unknown = null;
+  const line = (text: string): void => {
+    const trimmed = text.trim();
+    if (trimmed === "") return;
+    let parsed: unknown;
+    try { parsed = JSON.parse(trimmed); } catch { return; }
+    const wrapped = (parsed as { progress?: unknown } | null)?.progress;
+    if (wrapped !== undefined && typeof parsed === "object" && parsed !== null && !("ok" in parsed)) {
+      const progress = readProgress(wrapped);
+      if (progress) onProgress(progress);
+    } else last = parsed;
+  };
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    for (let at = buffer.indexOf("\n"); at >= 0; at = buffer.indexOf("\n")) {
+      line(buffer.slice(0, at));
+      buffer = buffer.slice(at + 1);
+    }
+  }
+  line(buffer + decoder.decode());
+  return last;
 }
 
 /** Per-role model overrides from the settings; an empty one means "use the configured model". */

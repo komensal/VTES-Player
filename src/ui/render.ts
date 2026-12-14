@@ -36,6 +36,7 @@ import { minionName, narrate, owned } from "./narrate.ts";
 import type { RuleSection } from "./rules.ts";
 import { CREDITS, RULE_SECTIONS, searchRules } from "./rules.ts";
 import type { LogNotice } from "./transport.ts";
+import { chooserHtml, offerHtml, statusHtml, type ChooserView, type OfferView, type StatusView } from "./engine-panel-view.ts";
 import { AI_SPEEDS, CARD_TEXT_SIZES, PASS_TIMEOUTS } from "./settings.ts";
 import { controlsPanel, DEFAULT_KEYBINDS, type KeyAction } from "./keybinds.ts";
 
@@ -64,6 +65,8 @@ export interface SeatFace {
    * only, and only where this client runs the bots (the host's screen).
    */
   engine?: string;
+  /** The host may change this bot's engines from its mat (the same choice as the offer's). Host only. */
+  engineControl?: boolean;
 }
 
 function seatThumb(seat: string, face: SeatFace | undefined): string {
@@ -518,6 +521,7 @@ function seatMat(
         ${seatThumb(seat.id, face)}
         <span class="seatname">${esc(face?.label ?? seat.id)}</span>
         ${face?.engine ? `<span class="botengine dim" title="what this bot plays with: strategist, then tactician">${esc(face.engine)}</span>` : ""}
+        ${face?.engine && face.engineControl ? `<button class="engbtn" data-engines-seat="${esc(seat.id)}" title="Change the strategist or the tactician of this bot">Engines</button>` : ""}
         ${
           // Who they bleed and who bleeds them, small and unbolded beside
           // the name. Read through `preyOf`/`predatorOf` rather than the
@@ -1179,6 +1183,7 @@ function decisionBar(
   onTable: Set<LegalOption>,
   waitingFor: string | null,
   passClockMs: number | null | undefined,
+  botStatus: StatusView | null = null,
 ): string {
   // SOMEBODY ELSE IS BEING ASKED, and this client may not answer for them.
   //
@@ -1211,6 +1216,7 @@ function decisionBar(
   // An AI's move is being held back so it can be watched. The decision on
   // the table is THEIRS, so its options must not appear as buttons — a
   // human at the same screen would be answering for the computer.
+  if (thinking && botStatus) return statusHtml(botStatus);
   if (thinking) {
     return `
       <div class="decision thinking" id="decision">
@@ -2442,6 +2448,16 @@ export interface RenderInput {
   /** Which half-of-the-choice context is selected, when the card asks
    *  one. Null means the first. */
   allocContext?: string | null;
+  /**
+   * While a model decides for a bot: the seat, the engine, the state and the time
+   * (docs/ai-strategist-design.md §9). Host only; absent for a bot with no model and
+   * for a guest, who sees the plain "is deciding…".
+   */
+  botStatus?: StatusView | null;
+  /** A model failed for good: the game is stopped and the player is offered another engine. Host only. */
+  botOffer?: OfferView | null;
+  /** The engine choice opened from a bot's mat. Host only. */
+  engineChooser?: ChooserView | null;
 }
 
 export function render(input: RenderInput): string {
@@ -2587,7 +2603,8 @@ export function render(input: RenderInput): string {
             input.localSeat,
             input.playNarrow ?? {},
           )}
-          ${decisionBar(dp, input.thinking, onTable, input.waitingFor, input.passClockMs)}
+          ${input.engineChooser ? chooserHtml(input.engineChooser) : ""}
+          ${input.botOffer ? offerHtml(input.botOffer) : decisionBar(dp, input.thinking, onTable, input.waitingFor, input.passClockMs, input.botStatus ?? null)}
         </div>
       </div>
       <aside class="side">

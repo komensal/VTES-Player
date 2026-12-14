@@ -81,7 +81,7 @@ const FIELDS: Record<string, { node: Node; required?: boolean; doc: string }> = 
   },
   influenceTarget: { node: ID, doc: "Id of the uncontrolled vampire to move pool to first." },
   poolFloor: { node: { t: "int", min: 0, max: 30 }, doc: "Do not influence below this much pool." },
-  hold: { node: { t: "array", max: 12, of: CARD }, doc: "Card names to keep for later (played only when clearly best)." },
+  hold: { node: { t: "array", max: 12, of: CARD }, doc: "Card names not to spend on your own turn. They stay free to play against other seats' actions, so this is the place for reaction cards saved for your predator." },
   avoid: { node: { t: "array", max: 12, of: CARD }, doc: "Card names not to play this round." },
   politics: {
     node: { t: "array", max: 6, of: { t: "object", fields: { seat: { node: ID, required: true }, stance: { node: { t: "enum", values: STANCES }, required: true } } } },
@@ -275,6 +275,17 @@ function seenCardNames(view: PlayerView): Set<string> {
 }
 
 /**
+ * The id a reference names. A model sometimes writes the name after the id
+ * ("Lab 1-c10 Ryan (G6)", Nemotron 3.5 Super VL, 2026-12-14); the id is still
+ * exact, so it counts. Anything else is null: no guessing from a name alone.
+ */
+function leadingId(raw: string, ids: ReadonlySet<MinionId>): MinionId | null {
+  if (ids.has(raw)) return raw;
+  for (const id of ids) if (raw.startsWith(`${id} `)) return id;
+  return null;
+}
+
+/**
  * Check every reference in `intent` against `view`: a minion must be one the
  * seat controls, a card one it can see or knows from its own deck list, a
  * seat one still at the table, an influence target a vampire in its own
@@ -287,10 +298,10 @@ export function resolveIntent(intent: Intent, view: PlayerView): ResolvedIntent 
   const live = new Set(view.seats.filter((s) => !s.ousted && s.id !== view.you).map((s) => s.id));
   const cards = seenCardNames(view);
 
-  const minion = (id: string, what: string): boolean => {
-    if (mine.has(id)) return true;
-    dropped.push(`${what} ${id} is not one of this seat's minions any more`);
-    return false;
+  const minion = (raw: string, what: string): MinionId | null => {
+    const id = leadingId(raw, mine);
+    if (id === null) dropped.push(`${what} ${raw} is not one of this seat's minions any more`);
+    return id;
   };
   const seat = (id: string, what: string): boolean => {
     if (live.has(id)) return true;
@@ -304,16 +315,22 @@ export function resolveIntent(intent: Intent, view: PlayerView): ResolvedIntent 
   };
 
   const actors = new Map<MinionId, ActionKind>();
-  for (const a of intent.actors ?? []) if (minion(a.minion, "actor")) actors.set(a.minion, a.action);
+  for (const a of intent.actors ?? []) {
+    const id = minion(a.minion, "actor");
+    if (id !== null) actors.set(id, a.action);
+  }
   const reserve = new Set<MinionId>();
-  for (const id of intent.reserve ?? []) if (minion(id, "reserve minion")) reserve.add(id);
+  for (const raw of intent.reserve ?? []) {
+    const id = minion(raw, "reserve minion");
+    if (id !== null) reserve.add(id);
+  }
   for (const id of reserve) actors.delete(id);
 
   let influenceTarget: MinionId | null = null;
   if (intent.influenceTarget) {
-    const ok = (me?.uncontrolled ?? []).some((u) => u.card !== null && u.card.id === intent.influenceTarget);
-    if (ok) influenceTarget = intent.influenceTarget;
-    else dropped.push(`influence target ${intent.influenceTarget} is not in this seat's uncontrolled region`);
+    const waiting = new Set((me?.uncontrolled ?? []).flatMap((u) => (u.card !== null ? [u.card.id] : [])));
+    influenceTarget = leadingId(intent.influenceTarget, waiting);
+    if (influenceTarget === null) dropped.push(`influence target ${intent.influenceTarget} is not in this seat's uncontrolled region`);
   }
 
   const support = new Set<SeatId>();
