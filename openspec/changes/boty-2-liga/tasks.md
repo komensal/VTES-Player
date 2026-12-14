@@ -5,6 +5,28 @@ Every group ends green: `npm run typecheck`, `npm test`, `npx vite build` and
 +0.0.1 (CLAUDE.md "Version numbering"). Source is edited with file-editing
 tools only.
 
+## First playable version (owner, 2026-12-14)
+
+The owner wants to play against these bots before the 100-deal trial (4.11)
+and before groups 6 and 8-9. Muse Ember's 10 wins in 10 trial games are
+enough to start; 4.11 stays open as the later measurement. Four steps, each
+committed green on its own:
+
+- **A.** 4.10b and 4.10c: no fixed temperature, named engines. The running
+  five-Muse games hold the old client in memory, so they do not block 4.10b.
+- **B.** 7.1 and 7.2: open decklists.
+- **C.** 7.4, 7.5, 7.7, 7.10, 7.11, 7.12 and the seat part of 7.12c: the
+  strategist, and for every bot seat at the table a strategist (None or an
+  engine) and a tactician (a heuristic playstyle or an engine), in any
+  combination. None with a playstyle is today's bot and stays the default.
+  None with an engine is the direct bot.
+- **D.** 7.12a, 7.12b and the rest of 7.12c: the status, the offer after three
+  failed tries, and changing engines during a game.
+
+Left out of the planning input until their tasks are done: the outlook
+(7.3), the table read (7.6, 7.8) and the playbook (group 6). Also later:
+consultations (7.9) and Claude through the owner's login (4.10d).
+
 ## 1. Stage 0a — One safety layer for every bot
 
 - [x] 1.1 Add the shared guard predicate in `src/ai/safety.ts`. It covers:
@@ -110,7 +132,7 @@ by the trial in group 4.
 - [x] 4.9 Add the "Model trial" panel to the AI Training Lab beside "Bot comparison": model list, deals (default 100), seed, the estimate from one pilot game, progress per model, cancel, resume, extend, and the report table. Add `npm run bots:trial -- --models a,b,c --deals 100 --seed 7` on the same core. Verify that the lab and the command play the same tables for one seed, and check the panel in the running app, including with no provider configured.
 - [x] 4.10 Write `docs/llm-provider-setup.md`, step by step for the owner: get a key, create `.env.local` with the default, per-role and backup models, run the connection test, run the model trial, read its report. In `docs/ollama-bots.md`, replace the "no cloud request" sentence with the opt-in rule and what a provider receives (the bot's own view with the table's nicknames, and the deck lists when open decklists are on). Then bump the version and run the four green checks.
 - [x] 4.10a Ask a cut-off answer again (token limit, or `VTES_LLM_TRY_TIMEOUT_MS` for one try), at most three times inside the deadline and from the next company of `VTES_LLM_PROVIDER_ORDER` on the second repeat. Count the cut answers in the usage and the trial report, and keep them in `VTES_LLM_CUT_DIR` when set. Verify with stubbed-fetch tests for each, including that the key is in no kept file and that a whole answer is neither counted nor kept.
-- [ ] 4.10b Send no temperature in any request, the first try included, and never lower the reasoning effort after a failure. Do it after the two games with Muse Ember on every seat have ended. Verify with stubbed-fetch tests for a first request, a repeat after a cut and a corrective repeat.
+- [ ] 4.10b Send no temperature in any request, the first try included, and never lower the reasoning effort after a failure. Verify with stubbed-fetch tests for a first request, a repeat after a cut and a corrective repeat.
 - [ ] 4.10c Add named engines (design D7): `VTES_LLM_ENGINES` and, per engine, base URL, model, key and paid mark, with today's variables as the engine `default`. Add the `tactician` role. A request names its engine; the server side looks up the address and key. List the engines in the status and the connection test. Verify with tests that each key goes only to its own host, that no key or address reaches the browser, that one faulty engine is left out with a message naming it, and that today's `.env.local` works unchanged. Describe it in `docs/llm-provider-setup.md`.
 - [ ] 4.10d Add Claude engines through the owner's Claude Code login (design D7): `VTES_LLM_CLAUDE`, off by default, `claude -p` with no tools and an empty working folder, the question on its input, and the child process ended on a cancel or a timeout. Verify with a fake `claude` program for an answer, a malformed answer, nobody signed in, a used-up limit, a cancel and a timeout; with a test that the engine is absent by default and in a game with players on other machines; and with one real question on the owner's machine. Describe it in `docs/llm-provider-setup.md`, with what one game costs of the plan's limit.
 - [ ] 4.11 Gate: check that each candidate still exists at the provider, then play one pilot game per model, then run the model trial with 100 deals on Nemotron 3 Ultra, Nemotron 3.5 Super VL, Kimi K3.1 Pro, GLM-5.3 Flash and Inkling 2 Small, in that order. Extend it with more deals for the finalists if the owner wants. Record the reports, the chosen strategist model and the backup order in `docs/llm-provider-setup.md`. The owner decides go or no-go for groups 6–9. Verify that the decision and the chosen model are recorded.
