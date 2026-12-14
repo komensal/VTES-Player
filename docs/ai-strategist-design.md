@@ -50,6 +50,8 @@ diablerist, and the pool falling below `poolThreshold` (8). At most
 `maxPlansPerRound` (3) plans per own turn. The first plan of a turn is not a
 re-plan. A failed plan is not retried in the same round.
 
+A reason that names a card in the bot's hand or a face-down vampire is replaced
+at the table by "has made a plan for the round." (`namesHiddenCard`).
 The reason line goes to the log as `<seat> (strategist): <reason>`; the intent
 JSON goes as a comment line (`        ; plan <seat> round N ...`) that
 `parseGameLog` skips, so a log replays with zero requests. The header gets an

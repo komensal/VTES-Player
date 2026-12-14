@@ -17,7 +17,7 @@ import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
 import { HeuristicAgent } from "../../src/ai/heuristic.ts";
 import { IntentTactician } from "../../src/ai/intent-tactician.ts";
 import { SafeAgent } from "../../src/ai/safe-agent.ts";
-import { StrategistAgent } from "../../src/ai/strategist-agent.ts";
+import { namesHiddenCard, StrategistAgent } from "../../src/ai/strategist-agent.ts";
 import { llmFailure, type LlmChatRequest, type LlmChatResult, type LlmTransport } from "../../src/ai/llm-types.ts";
 import { preconDeck, supportedPrecons } from "../../src/ui/deckimport.ts";
 import { buildGame } from "../../src/ui/decks.ts";
@@ -334,6 +334,37 @@ describe("failure falls back to the tactician alone, with a notice (task 7.11)",
     expect(log.map((e) => e.kind)).toEqual(["say", "comment"]);
     expect(log[0]!.text).toBe("Alice (strategist): keep two blockers home");
     expect(JSON.parse(log[1]!.text.slice(log[1]!.text.indexOf("{")))).toMatchObject({ posture: "build", reserve: ["V1"] });
+  });
+});
+
+describe("the table never reads a hidden card in a reason", () => {
+  const view = (): PlayerView => ({
+    you: "Alice",
+    seats: [{ id: "Alice", hand: [{ id: "h", name: "Guard Dogs" }], uncontrolled: [{ card: { id: "u", name: "Horace Radcliffe (G6)" }, counters: 0 }], minions: [{ id: "m", name: "Ryan (G6)" }] },
+      { id: "Bob", hand: { count: 3, known: [] }, uncontrolled: [{ card: null, counters: 1 }], minions: [] }],
+  }) as unknown as PlayerView;
+
+  it("catches a card in hand and a face-down vampire, by full name or one word of it", () => {
+    expect(namesHiddenCard("Hold guard dogs for Bob", view())).toBe(true);
+    expect(namesHiddenCard("Build Horace Radcliffe first", view())).toBe(true);
+    expect(namesHiddenCard("Horace comes next.", view())).toBe(true);
+  });
+
+  it("lets through a ready vampire and a word that only contains the name", () => {
+    expect(namesHiddenCard("Bleed Bob with Ryan and keep two blockers home", view())).toBe(false);
+    expect(namesHiddenCard("Horaces are common", view())).toBe(false);
+  });
+
+  it("shows a neutral line instead, and the whole plan only in the comment", async () => {
+    const pos = position([turnBegan("Alice")]);
+    const hand = pos.view.seats.find((x) => x.id === "Alice")!.hand as Array<{ name: string }>;
+    const name = hand[0]!.name;
+    const { agent } = strategist(stub(() => intentResult(`save ${name}`)).transport);
+    await ask(agent, pos);
+    const log = agent.drainBotLog();
+    expect(log[0]!.text).toBe("Alice (strategist): has made a plan for the round.");
+    expect(log[1]!.kind).toBe("comment");
+    expect(log[1]!.text).toContain(name);
   });
 });
 

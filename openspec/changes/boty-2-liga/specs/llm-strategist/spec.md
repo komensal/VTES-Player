@@ -177,7 +177,13 @@ requests.
 
 ### Requirement: The strategist's reasons are shown in the game log
 The reason line of each adopted intent and of each consultation answer SHALL
-appear in the game log as the bot's own line, attributed to its seat.
+appear in the game log as the bot's own line, attributed to its seat. A
+reason that names a card in the bot's hand or a face-down vampire SHALL be
+replaced at the table by a line that says only that a plan was made.
+
+#### Scenario: A reason that names a face-down vampire
+- **WHEN** the reason names a vampire in the bot's uncontrolled region
+- **THEN** the table reads only that the strategist made a plan, and the log file keeps the whole plan
 
 #### Scenario: A plan is adopted
 - **WHEN** the strategist adopts an intent with the reason "predator has three untapped vampires, hold Ruth back"

@@ -79,6 +79,31 @@ function abortError(): DOMException {
   return new DOMException("Aborted", "AbortError");
 }
 
+/**
+ * Does a reason name a card only this seat can see: one in its hand, or a face-down
+ * vampire in its uncontrolled region? The table reads the reason, so it must not
+ * (seen in the running app, 2026-12-14: "build Yewon Ong"). The log FILE keeps the
+ * whole plan. A vampire is also known by one word of its name ("Horace").
+ */
+export function namesHiddenCard(reason: string, view: PlayerView): boolean {
+  const me = view.seats.find((s) => s.id === view.you);
+  if (!me) return false;
+  const text = reason.toLowerCase();
+  const names = Array.isArray(me.hand) ? me.hand.map((c) => c.name.toLowerCase()) : [];
+  for (const u of me.uncontrolled) {
+    if (!u.card) continue;
+    const name = u.card.name.toLowerCase().replace(/\s*\([^)]*\)/g, "");
+    names.push(name, ...name.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4));
+  }
+  return names.some((n) => {
+    for (let at = text.indexOf(n); n !== "" && at >= 0; at = text.indexOf(n, at + 1)) {
+      const edge = (c: string | undefined): boolean => c === undefined || !/[\p{L}\p{N}]/u.test(c);
+      if (edge(text[at - 1]) && edge(text[at + n.length])) return true;
+    }
+    return false;
+  });
+}
+
 export class StrategistAgent implements Agent {
   readonly asyncAlways = true;
   /** The tactician that plays the decisions; swapped, never rebuilt, by `setTactician`. */
@@ -300,7 +325,7 @@ export class StrategistAgent implements Agent {
     this.intent = intent;
     if (isIntentAware(this.tactician)) this.tactician.adopt(intent, masked);
     const me = view.you;
-    if (intent.reason) this.outbox.push({ kind: "say", text: `${me} (strategist): ${intent.reason}` });
+    if (intent.reason) this.outbox.push({ kind: "say", text: `${me} (strategist): ${namesHiddenCard(intent.reason, view) ? "has made a plan for the round." : intent.reason}` });
     this.outbox.push({ kind: "comment", text: `plan ${me} round ${round}${triggers.length ? ` replan=${triggers.join(",")}` : ""} ${JSON.stringify(intent)}` });
   }
 
