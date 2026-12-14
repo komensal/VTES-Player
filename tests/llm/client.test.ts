@@ -397,10 +397,9 @@ describe("provider client: an answer that is cut off is asked again", () => {
     const result = await clock.settle(client.chat(request({ noBackup: true })));
     expect(result).toMatchObject({ ok: true, value: { id: "a" } });
     expect(result.attempts[0]).toMatchObject({ retries: 1, cut: 1 });
-    expect(calls[0]!.body).toMatchObject({ max_tokens: 64_000, stream: false, temperature: 0 });
-    // the same question with no "not valid JSON" remark, but without the temperature that can repeat the loop
-    const { temperature: _t, ...rest } = calls[0]!.body;
-    expect(calls[1]!.body).toEqual(rest);
+    expect(calls[0]!.body).toMatchObject({ max_tokens: 64_000, stream: false });
+    // the same question again, with no "not valid JSON" remark (and, since 4.10b, no temperature in either)
+    expect(calls[1]!.body).toEqual(calls[0]!.body);
     // negative control: a first answer that is whole counts no cut
     const whole = make({ fetch: stubFetch(() => answer("a")).fn });
     expect((await whole.clock.settle(whole.client.chat(request()))).attempts[0]).not.toHaveProperty("cut");

@@ -54,16 +54,17 @@ describe("browser transport to the LLM bridge", () => {
 
   it("reads provider status and the connection test, showing only our own sentences", async () => {
     vi.stubGlobal("fetch", async (url: string) => url.endsWith("/status")
-      ? reply({ configured: true, host: "api.example", hasKey: true, roles: { strategist: "s", playbook: "p" }, fallbackModels: ["b"], problems: [], apiKey: "sk-LEAK" })
-      : reply({ configured: true, reachable: false, message: "acct-123 says no", roles: { strategist: { model: "s", state: "unknown" }, playbook: null } }));
+      ? reply({ configured: true, host: "api.example", hasKey: true, roles: { strategist: "s", tactician: "t", playbook: "p" }, engines: [{ name: "default", label: "default", model: "s", paid: false, hasKey: true, rpm: 30, baseUrl: "https://leak.example", apiKey: "sk-LEAK" }], fallbackModels: ["b"], problems: [], apiKey: "sk-LEAK" })
+      : reply({ configured: true, reachable: false, message: "acct-123 says no", roles: { strategist: { model: "s", state: "unknown" }, playbook: null }, engines: [{ name: "default", label: "default", model: "s", reachable: false, message: "acct-123 says no", state: "unknown" }] }));
     const status = await llmBridgeStatus({ playbook: "mine" });
-    expect(status).toEqual({ configured: true, host: "api.example", hasKey: true, roles: { strategist: "s", playbook: "p" }, fallbackModels: ["b"], problems: [] });
+    expect(status).toEqual({ configured: true, host: "api.example", hasKey: true, roles: { strategist: "s", tactician: "t", playbook: "p" }, engines: [{ name: "default", label: "default", model: "s", paid: false, hasKey: true, rpm: 30 }], fallbackModels: ["b"], problems: [] });
+    expect(JSON.stringify(status)).not.toMatch(/leak|sk-LEAK/);
     const test = await llmBridgeTest();
-    expect(test).toEqual({ configured: true, reachable: false, message: null, roles: { strategist: { model: "s", state: "unknown" }, playbook: null } });
+    expect(test).toEqual({ configured: true, reachable: false, message: null, roles: { strategist: { model: "s", state: "unknown" }, tactician: null, playbook: null }, engines: [{ name: "default", label: "default", model: "s", reachable: false, message: null, state: "unknown" }] });
   });
 
   it("sends the per-role overrides, and only the ones that are set", async () => {
-    const fetchMock = vi.fn(async () => reply({ configured: false, host: null, hasKey: false, roles: { strategist: null, playbook: null }, fallbackModels: [], problems: [] }));
+    const fetchMock = vi.fn(async () => reply({ configured: false, host: null, hasKey: false, roles: { strategist: null, tactician: null, playbook: null }, engines: [], fallbackModels: [], problems: [] }));
     vi.stubGlobal("fetch", fetchMock);
     await llmBridgeStatus({ strategist: "s1", playbook: "" });
     expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ overrides: { strategist: "s1" } });

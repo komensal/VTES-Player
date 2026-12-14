@@ -136,9 +136,11 @@ export async function trialMain(argv: string[], io: TrialCliIo): Promise<number>
   let llm = io.llm;
   if (llm === undefined) {
     const node = nodeLlm(io.cwd);
-    if (node.client) llm = { transport: node.transport, rpm: node.loaded.config?.rpm ?? null };
+    // A trial asks the default engine (one model, no backups): named engines alone cannot run it.
+    if (node.client && node.loaded.config?.baseUrl) llm = { transport: node.transport, rpm: node.loaded.config.rpm };
     else {
       llm = null;
+      if (node.client) io.err("A trial needs the default engine (VTES_LLM_BASE_URL and VTES_LLM_MODEL).");
       for (const problem of node.loaded.problems) io.err(problem);
     }
   }

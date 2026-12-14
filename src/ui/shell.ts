@@ -3994,10 +3994,11 @@ Library:
     const result = await llmBridgeTest(overrides);
     if (!result) { show(["The local game server did not answer the test."]); return; }
     if (!result.configured) { show(["No provider is configured. Set it up in .env.local."]); return; }
+    const named = result.engines.filter((e) => e.name !== "default");
     show([
       result.reachable ? "The provider answered." : (result.message ?? "The provider did not answer."),
-      this.llmRoleLine("Strategist", result.roles.strategist),
-      this.llmRoleLine("Playbook", result.roles.playbook),
+      ...(result.roles.strategist || result.roles.playbook ? [this.llmRoleLine("Strategist", result.roles.strategist), this.llmRoleLine("Playbook", result.roles.playbook)] : []),
+      ...named.map((e) => `${e.label}: ${e.model} — ${e.reachable ? (e.state === "available" ? "available" : e.state === "unavailable" ? "unavailable (the provider does not offer it)" : "could not be checked") : (e.message ?? "the provider did not answer")}.`),
     ]);
   }
 
@@ -4009,7 +4010,7 @@ Library:
     void llmBridgeStatus({ ...(settings.llmModelStrategist ? { strategist: settings.llmModelStrategist } : {}), ...(settings.llmModelPlaybook ? { playbook: settings.llmModelPlaybook } : {}) }).then((status) => {
       this.llmProviderLine = !status ? "The local game server did not answer."
         : !status.configured ? `No provider is configured. Set it up in .env.local.${status.problems.length ? ` ${status.problems.join(" ")}` : ""}`
-        : `Provider configured: ${status.host ?? "unknown host"}${status.hasKey ? "" : " (no API key)"}. Strategist model: ${status.roles.strategist ?? "none"}. Playbook model: ${status.roles.playbook ?? "none"}.${status.fallbackModels.length ? ` Backup models: ${status.fallbackModels.length}.` : ""}`;
+        : `${status.host ? `Provider configured: ${status.host}${status.hasKey ? "" : " (no API key)"}. Strategist model: ${status.roles.strategist ?? "none"}. Playbook model: ${status.roles.playbook ?? "none"}.${status.fallbackModels.length ? ` Backup models: ${status.fallbackModels.length}.` : ""}` : "No default provider is set."}${status.engines.some((e) => e.name !== "default") ? ` Engines: ${status.engines.filter((e) => e.name !== "default").map((e) => `${e.label} (${e.model}${e.paid ? ", paid" : ""})`).join("; ")}.` : ""}${status.problems.length ? ` Problems: ${status.problems.join(" ")}` : ""}`;
       const el = this.root.querySelector<HTMLElement>("#llm-provider-line");
       if (el) el.textContent = this.llmProviderLine;
     });

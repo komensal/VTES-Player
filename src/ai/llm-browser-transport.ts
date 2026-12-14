@@ -12,8 +12,8 @@
  */
 
 import {
-  LLM_ERROR_TEXT, LLM_ROLES, llmFailure,
-  type LlmAttempt, type LlmChatResult, type LlmErrorCode, type LlmPublicStatus, type LlmRole, type LlmTestResult, type LlmTransport,
+  LLM_ENGINE_NAME, LLM_ERROR_TEXT, LLM_ROLES, llmFailure,
+  type LlmAttempt, type LlmChatResult, type LlmEngineInfo, type LlmEngineTest, type LlmErrorCode, type LlmPublicStatus, type LlmRole, type LlmRoleTest, type LlmTestResult, type LlmTransport,
 } from "./llm-types.ts";
 
 /** True only where the dev server serves the game (a static build has no bridge). */
@@ -55,8 +55,9 @@ export function readChatResult(raw: unknown): LlmChatResult | null {
   if (!r || typeof r["model"] !== "string" || !Array.isArray(r["attempts"])) return null;
   const attempts = r["attempts"].map(cleanAttempt).filter((a): a is LlmAttempt => a !== null);
   const latencyMs = num(r["latencyMs"]) ?? 0;
-  if (r["ok"] === true) return { ok: true, value: r["value"], model: r["model"], latencyMs, attempts };
-  if (r["ok"] === false && isCode(r["error"])) return llmFailure(r["error"], r["model"], attempts, latencyMs);
+  const engine = typeof r["engine"] === "string" && (LLM_ENGINE_NAME.test(r["engine"]) || r["engine"] === "default") ? r["engine"] : undefined;
+  if (r["ok"] === true) return { ok: true, value: r["value"], model: r["model"], latencyMs, attempts, ...(engine !== undefined ? { engine } : {}) };
+  if (r["ok"] === false && isCode(r["error"])) return llmFailure(r["error"], r["model"], attempts, latencyMs, engine);
   return null;
 }
 
@@ -91,16 +92,27 @@ function overridesBody(overrides: LlmOverrides): { overrides: LlmOverrides } {
   return { overrides: clean };
 }
 
-/** Is a provider configured, and which model does each role use? Null where there is no bridge. */
+/** Which engines are configured, and which model does each role use? Null where there is no bridge. */
+function cleanEngine(raw: unknown): LlmEngineInfo | null {
+  const e = raw as Record<string, unknown> | null;
+  if (!e || typeof e["name"] !== "string" || !(LLM_ENGINE_NAME.test(e["name"]) || e["name"] === "default") || typeof e["model"] !== "string") return null;
+  return {
+    name: e["name"], label: typeof e["label"] === "string" ? e["label"].slice(0, 40) : e["name"], model: e["model"],
+    paid: e["paid"] === true, hasKey: e["hasKey"] === true, rpm: num(e["rpm"]) ?? 0,
+  };
+}
+
 export async function llmBridgeStatus(overrides: LlmOverrides = {}, signal?: AbortSignal): Promise<LlmPublicStatus | null> {
   try {
     const response = await bridgePost("status", overridesBody(overrides), signal, 10_000);
     if (response === null || !response.ok) return null;
     const data = await response.json() as Partial<LlmPublicStatus> | null;
     if (!data || typeof data.configured !== "boolean") return null;
+    const roleModel = (role: LlmRole): string | null => (typeof data.roles?.[role] === "string" ? data.roles[role] : null);
     return {
       configured: data.configured, host: typeof data.host === "string" ? data.host : null, hasKey: data.hasKey === true,
-      roles: { strategist: typeof data.roles?.strategist === "string" ? data.roles.strategist : null, playbook: typeof data.roles?.playbook === "string" ? data.roles.playbook : null },
+      engines: Array.isArray(data.engines) ? data.engines.map(cleanEngine).filter((e): e is LlmEngineInfo => e !== null) : [],
+      roles: { strategist: roleModel("strategist"), tactician: roleModel("tactician"), playbook: roleModel("playbook") },
       fallbackModels: Array.isArray(data.fallbackModels) ? data.fallbackModels.filter((m): m is string => typeof m === "string") : [],
       problems: Array.isArray(data.problems) ? data.problems.filter((m): m is string => typeof m === "string") : [],
       ...(typeof data.rpm === "number" && Number.isFinite(data.rpm) && data.rpm > 0 ? { rpm: data.rpm } : {}),
@@ -111,21 +123,30 @@ export async function llmBridgeStatus(overrides: LlmOverrides = {}, signal?: Abo
 }
 
 /** Ask the provider which models it offers, and report each role's. Null where there is no bridge. */
-export async function llmBridgeTest(overrides: LlmOverrides = {}, signal?: AbortSignal): Promise<LlmTestResult | null> {
+export async function llmBridgeTest(overrides: LlmOverrides = {}, signal?: AbortSignal, engine?: string): Promise<LlmTestResult | null> {
   try {
-    const response = await bridgePost("test", overridesBody(overrides), signal, 45_000);
+    const response = await bridgePost("test", { ...overridesBody(overrides), ...(engine !== undefined ? { engine } : {}) }, signal, 45_000);
     if (response === null || !response.ok) return null;
     const data = await response.json() as Partial<LlmTestResult> | null;
     if (!data || typeof data.configured !== "boolean") return null;
-    const role = (value: unknown): LlmTestResult["roles"]["strategist"] => {
+    const sentence = (value: unknown): string | null => (typeof value === "string" && Object.values(LLM_ERROR_TEXT).includes(value) ? value : null);
+    const role = (value: unknown): LlmRoleTest | null => {
       const r = value as { model?: unknown; state?: unknown } | null;
       return r && typeof r.model === "string" && (r.state === "available" || r.state === "unavailable" || r.state === "unknown") ? { model: r.model, state: r.state } : null;
+    };
+    const engineTest = (value: unknown): LlmEngineTest | null => {
+      const e = value as Record<string, unknown> | null;
+      const state = e?.["state"];
+      if (!e || typeof e["name"] !== "string" || !(LLM_ENGINE_NAME.test(e["name"]) || e["name"] === "default") || typeof e["model"] !== "string") return null;
+      if (state !== "available" && state !== "unavailable" && state !== "unknown") return null;
+      return { name: e["name"], label: typeof e["label"] === "string" ? e["label"].slice(0, 40) : e["name"], model: e["model"], reachable: e["reachable"] === true, message: sentence(e["message"]), state };
     };
     return {
       configured: data.configured, reachable: data.reachable === true,
       // Only one of our own sentences is shown, whatever the server sent.
-      message: typeof data.message === "string" && Object.values(LLM_ERROR_TEXT).includes(data.message) ? data.message : null,
-      roles: { strategist: role(data.roles?.strategist), playbook: role(data.roles?.playbook) },
+      message: sentence(data.message),
+      roles: { strategist: role(data.roles?.strategist), tactician: role(data.roles?.tactician), playbook: role(data.roles?.playbook) },
+      engines: Array.isArray(data.engines) ? data.engines.map(engineTest).filter((e): e is LlmEngineTest => e !== null) : [],
     };
   } catch {
     return null;

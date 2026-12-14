@@ -15,9 +15,14 @@
  *    The one exception is the owner's own: `VTES_LLM_CUT_DIR` keeps cut-off
  *    answers in local files, with the key scrubbed (`cut-answers.ts`).
  *  - A request ends: one overall deadline, a share of it kept for backups.
- *  - An answer that reasons to the token limit, or past the time of one try,
- *    is asked again a few times, without the temperature of 0 that can make
- *    the model repeat the very same endless reasoning.
+ *  - No request carries a temperature, and none lowers the reasoning effort
+ *    after a failure: at a temperature of 0 a reasoning model can repeat the
+ *    very same endless reasoning, so both are left to the provider. An answer
+ *    that reasons to the token limit, or past the time of one try, is asked
+ *    again a few times as it was.
+ *  - A request may name an engine. Its address and key are looked up here, a key
+ *    goes to its own engine's base URL only, and an unknown engine is an error,
+ *    never another engine.
  *  - A failed model is skipped for a cooldown, a rejected key stops the chain
  *    (every model shares it), and `noBackup` makes a measurement one model's.
  *
@@ -32,7 +37,7 @@ import {
   type LlmAttempt, type LlmChatRequest, type LlmChatResult, type LlmErrorCode,
 } from "../../src/ai/llm-types.ts";
 import { cutFileRecorder, isStream, joinStream, type CutAnswer, type CutRecorder } from "./cut-answers.ts";
-import { modelChain, type LlmConfig } from "./env.ts";
+import { allKeys, engineOf, modelChain, type LlmConfig, type LlmEngine } from "./env.ts";
 import { nodeFetch } from "./node-fetch.ts";
 
 /** Time, injectable so tests never wait. */
@@ -122,7 +127,7 @@ export class LlmClient {
     this.clock = options.clock ?? realClock;
     this.random = options.random ?? Math.random;
     this.log = options.log;
-    this.recordCut = options.recordCut ?? (this.config.cutDir ? cutFileRecorder(this.config.cutDir, this.config.apiKey) : undefined);
+    this.recordCut = options.recordCut ?? (this.config.cutDir ? cutFileRecorder(this.config.cutDir, allKeys(this.config)) : undefined);
     this.maxResponseBytes = options.maxResponseBytes ?? (this.recordCut ? 16 : 2) * 1024 * 1024;
     this.maxMalformed = options.maxMalformed ?? 2;
     this.maxCuts = options.maxCuts ?? 3;
@@ -132,17 +137,21 @@ export class LlmClient {
     this.primaryShare = options.primaryShare ?? 0.6;
   }
 
-  private key(model: string): string {
-    return `${this.config.baseUrl}|${model}`;
+  private key(engine: LlmEngine, model: string): string {
+    return `${engine.baseUrl}|${model}`;
   }
 
   /** Ask for one JSON answer. Never throws: every failure is a result. */
   async chat(request: LlmChatRequest, signal?: AbortSignal): Promise<LlmChatResult> {
     const start = this.clock.now();
+    const tag = request.engine !== undefined ? { engine: request.engine } : {};
+    // An engine that is not set up is an error here: never another engine's address or key.
+    const engine = engineOf(this.config, request.engine);
+    if (!engine) return { ...llmFailure(request.engine !== undefined ? "unknown_engine" : "not_configured", request.model ?? ""), ...tag };
     const deadline = start + (request.timeoutMs ?? this.config.timeoutMs);
     const noBackup = request.noBackup === true;
-    const chain = modelChain(this.config, request.role, request.model, noBackup);
-    let candidates = noBackup ? chain : chain.filter((m) => (this.coolUntil.get(this.key(m)) ?? 0) <= start);
+    const chain = modelChain(this.config, request.role, request.model, noBackup, request.engine);
+    let candidates = noBackup ? chain : chain.filter((m) => (this.coolUntil.get(this.key(engine, m)) ?? 0) <= start);
     if (candidates.length === 0) candidates = [chain[0]!];
     const attempts: LlmAttempt[] = chain
       .filter((m) => !candidates.includes(m))
@@ -156,25 +165,27 @@ export class LlmClient {
       if (remaining <= 0) break;
       lastModel = model;
       const budget = i === candidates.length - 1 ? remaining : remaining * this.primaryShare;
-      const outcome = await this.runModel(model, request, now + budget, signal);
+      const outcome = await this.runModel(engine, model, request, now + budget, signal);
       attempts.push(outcome.attempt);
       this.note(request, outcome);
       if (outcome.ok) {
-        return { ok: true, value: outcome.value, model, latencyMs: this.clock.now() - start, attempts };
+        return { ok: true, value: outcome.value, model, latencyMs: this.clock.now() - start, attempts, ...tag };
       }
       lastError = outcome.error;
       if (outcome.error === "aborted") break;
-      if (COOLS_DOWN.has(outcome.error)) this.coolUntil.set(this.key(model), this.clock.now() + this.cooldownMs);
-      if (outcome.error === "model_unavailable") this.coolUntil.set(this.key(model), this.clock.now() + this.unavailableCooldownMs);
+      if (COOLS_DOWN.has(outcome.error)) this.coolUntil.set(this.key(engine, model), this.clock.now() + this.cooldownMs);
+      if (outcome.error === "model_unavailable") this.coolUntil.set(this.key(engine, model), this.clock.now() + this.unavailableCooldownMs);
       if (outcome.fatal) break;
     }
-    return { ok: false, error: lastError, message: LLM_ERROR_TEXT[lastError], model: lastModel, latencyMs: this.clock.now() - start, attempts };
+    return { ok: false, error: lastError, message: LLM_ERROR_TEXT[lastError], model: lastModel, latencyMs: this.clock.now() - start, attempts, ...tag };
   }
 
-  /** Models the provider lists, for the connection test. Never throws. */
-  async listModels(signal?: AbortSignal): Promise<{ ok: true; models: string[] } | { ok: false; error: LlmErrorCode }> {
+  /** Models an engine's provider lists (the default engine's when none is named), for the connection test. Never throws. */
+  async listModels(signal?: AbortSignal, engineName?: string): Promise<{ ok: true; models: string[] } | { ok: false; error: LlmErrorCode }> {
+    const engine = engineOf(this.config, engineName);
+    if (!engine) return { ok: false, error: engineName !== undefined ? "unknown_engine" : "not_configured" };
     const raced = await this.race(Math.min(this.config.timeoutMs, 30_000), signal, async (inner) => {
-      const response = await this.doFetch(`${this.config.baseUrl}/models`, { method: "GET", headers: this.headers(), redirect: "error", signal: inner });
+      const response = await this.doFetch(`${engine.baseUrl}/models`, { method: "GET", headers: this.headers(engine), redirect: "error", signal: inner });
       if (response.status >= 300 && response.status < 400) { void response.body?.cancel(); return { error: "redirect" as LlmErrorCode }; }
       if (!response.ok) { void response.body?.cancel(); return { error: this.statusError(response.status) }; }
       const text = await this.readCapped(response);
@@ -195,7 +206,7 @@ export class LlmClient {
 
   // ---- one model --------------------------------------------------------
 
-  private async runModel(model: string, request: LlmChatRequest, modelDeadline: number, signal: AbortSignal | undefined): Promise<ModelOutcome> {
+  private async runModel(engine: LlmEngine, model: string, request: LlmChatRequest, modelDeadline: number, signal: AbortSignal | undefined): Promise<ModelOutcome> {
     const started = this.clock.now();
     let retries = 0, malformed = 0, transient = 0, cuts = 0;
     let lastCut: LlmErrorCode | null = null;
@@ -214,15 +225,15 @@ export class LlmClient {
       if (signal?.aborted) return done("aborted", undefined, true);
       const remaining = modelDeadline - this.clock.now();
       if (remaining <= 0) return done(lastCut ?? "timeout");
-      const wait = this.reserve(model, remaining);
+      const wait = this.reserve(engine, model, remaining);
       if (wait === null) return done(lastCut ?? "timeout");
       if (wait > 0) {
         const slept = await this.race(wait, signal, () => new Promise<never>(() => undefined));
         if (slept.kind === "aborted") return done("aborted", undefined, true);
       }
 
-      const useSchema = !this.downgraded.has(this.key(model));
-      const body = JSON.stringify(this.body(model, request, useSchema, corrective, cuts));
+      const useSchema = !this.downgraded.has(this.key(engine, model));
+      const body = JSON.stringify(this.body(engine, model, request, useSchema, corrective, cuts));
       const sentAt = this.clock.now();
       const left = Math.max(1, modelDeadline - sentAt);
       const arrived: Uint8Array[] = [];
@@ -231,7 +242,7 @@ export class LlmClient {
         lastCut = reason;
         this.recordCut?.({ model, reason, cut: cuts, latencyMs: this.clock.now() - sentAt, request: body, text: decode(arrived) });
       };
-      const raced = await this.race(Math.min(left, this.config.tryTimeoutMs ?? left), signal, (inner) => this.send(body, inner, arrived));
+      const raced = await this.race(Math.min(left, engine.tryTimeoutMs ?? left), signal, (inner) => this.send(engine, body, inner, arrived));
       if (raced.kind === "aborted") return done("aborted", undefined, true);
       if (raced.kind === "timeout") {
         cutOff("timeout");
@@ -252,7 +263,7 @@ export class LlmClient {
         // A model has answered 404 for minutes and then worked again: a patient request waits it out.
         if (wire.status === 404 && !request.patient) return done("model_unavailable");
         if (wire.status === 400) {
-          if (useSchema) { this.downgraded.add(this.key(model)); retries++; continue; }
+          if (useSchema) { this.downgraded.add(this.key(engine, model)); retries++; continue; }
           return done("bad_request");
         }
         if (wire.status === 404 || wire.status === 408 || wire.status === 429 || wire.status >= 500) {
@@ -284,21 +295,22 @@ export class LlmClient {
       const delay = retryAfterMs ?? backoff;
       if (this.clock.now() + delay >= modelDeadline) return done(failure);
       transient++; retries++;
-      this.nextSlot.set(this.key(model), Math.max(this.nextSlot.get(this.key(model)) ?? 0, this.clock.now() + delay));
+      this.nextSlot.set(this.key(engine, model), Math.max(this.nextSlot.get(this.key(engine, model)) ?? 0, this.clock.now() + delay));
       const slept = await this.race(delay, signal, () => new Promise<never>(() => undefined));
       if (slept.kind === "aborted") return done("aborted", undefined, true);
     }
   }
 
-  private headers(): Record<string, string> {
+  /** The engine's own key, and only that one. */
+  private headers(engine: LlmEngine): Record<string, string> {
     return {
       "Content-Type": "application/json",
       Accept: "application/json",
-      ...(this.config.apiKey ? { Authorization: `Bearer ${this.config.apiKey}` } : {}),
+      ...(engine.apiKey ? { Authorization: `Bearer ${engine.apiKey}` } : {}),
     };
   }
 
-  private body(model: string, request: LlmChatRequest, useSchema: boolean, corrective: boolean, cuts: number): Record<string, unknown> {
+  private body(engine: LlmEngine, model: string, request: LlmChatRequest, useSchema: boolean, corrective: boolean, cuts: number): Record<string, unknown> {
     const jsonOnly = `Reply with only one JSON object and no other text. It must match this JSON schema: ${JSON.stringify(request.schema.schema)}`;
     const system = [request.system, useSchema ? null : jsonOnly].filter((s): s is string => !!s).join("\n\n");
     const messages: Array<{ role: string; content: string }> = [
@@ -307,26 +319,26 @@ export class LlmClient {
       ...(corrective ? [{ role: "user", content: "Your last answer was not valid JSON for the schema. Reply again with only the JSON object." }] : []),
     ];
     // The first repeat after a cut asks the same company; from the second on, the next one goes first.
-    const order = this.config.providerOrder;
+    const order = engine.providerOrder;
     const first = order.length > 0 ? Math.max(0, cuts - 1) % order.length : 0;
     return {
       model, messages,
-      // At 0 the same question runs into the same endless reasoning again (5 of 5 tries on one
-      // move, 2026-12-14; 5 of 5 ended normally without it), so a repeat leaves it to the provider.
-      ...(cuts > 0 ? {} : { temperature: corrective ? 0.2 : 0 }),
+      // No temperature, on any try: at 0 the same question runs into the same endless reasoning
+      // again (5 of 5 tries on one move, 2026-12-14; 5 of 5 ended normally without it). The
+      // reasoning effort is not sent either, so a failure never lowers it.
       // Streamed only to keep cut answers: an unstreamed one has sent nothing when it is cut.
       ...(this.recordCut ? { stream: true, stream_options: { include_usage: true } } : { stream: false }),
       ...(order.length > 0 ? { provider: { order: [...order.slice(first), ...order.slice(0, first)] } } : {}),
-      max_tokens: request.maxTokens ?? this.config.maxTokens,
+      max_tokens: request.maxTokens ?? engine.maxTokens,
       ...(useSchema ? { response_format: { type: "json_schema", json_schema: { name: request.schema.name, strict: true, schema: request.schema.schema } } } : {}),
     };
   }
 
   /** Post one request. `arrived` collects the answer as it comes, so a cut one is not lost. */
-  private async send(body: string, signal: AbortSignal, arrived: Uint8Array[]): Promise<Wire> {
+  private async send(engine: LlmEngine, body: string, signal: AbortSignal, arrived: Uint8Array[]): Promise<Wire> {
     let response: Response;
     try {
-      response = await this.doFetch(`${this.config.baseUrl}/chat/completions`, { method: "POST", headers: this.headers(), body, redirect: "error", signal });
+      response = await this.doFetch(`${engine.baseUrl}/chat/completions`, { method: "POST", headers: this.headers(engine), body, redirect: "error", signal });
     } catch (error) {
       if (signal.aborted) throw error;
       return this.isRedirectError(error) ? { kind: "redirect" } : { kind: "network" };
@@ -401,14 +413,14 @@ export class LlmClient {
    * wait would outlast `remaining`. A bucket with a burst of one: strictly
    * within the limit in every window, which a larger burst would not be.
    */
-  private reserve(model: string, remaining: number): number | null {
+  private reserve(engine: LlmEngine, model: string, remaining: number): number | null {
     const now = this.clock.now();
-    const modelKey = this.key(model);
-    const total = this.config.rpmTotal;
-    const slot = Math.max(now, this.nextSlot.get(modelKey) ?? 0, total ? this.nextSlot.get(this.config.baseUrl) ?? 0 : 0);
+    const modelKey = this.key(engine, model);
+    const total = engine.rpmTotal;
+    const slot = Math.max(now, this.nextSlot.get(modelKey) ?? 0, total ? this.nextSlot.get(engine.baseUrl) ?? 0 : 0);
     if (slot - now > remaining) return null;
-    this.nextSlot.set(modelKey, slot + 60_000 / this.config.rpm);
-    if (total) this.nextSlot.set(this.config.baseUrl, slot + 60_000 / total);
+    this.nextSlot.set(modelKey, slot + 60_000 / engine.rpm);
+    if (total) this.nextSlot.set(engine.baseUrl, slot + 60_000 / total);
     return slot - now;
   }
 
@@ -455,7 +467,7 @@ export class LlmClient {
   /** One fixed line per finished model; nothing from the provider. */
   private note(request: LlmChatRequest, outcome: ModelOutcome): void {
     const a = outcome.attempt;
-    this.log?.(`llm ${request.role} ${a.model}: ${outcome.ok ? "ok" : outcome.error}${a.status !== undefined ? ` (HTTP ${a.status})` : ""} after ${(a.latencyMs / 1000).toFixed(1)} s, ${a.retries} retries`);
+    this.log?.(`llm ${request.role}${request.engine !== undefined ? ` [${request.engine}]` : ""} ${a.model}: ${outcome.ok ? "ok" : outcome.error}${a.status !== undefined ? ` (HTTP ${a.status})` : ""} after ${(a.latencyMs / 1000).toFixed(1)} s, ${a.retries} retries`);
   }
 }
 

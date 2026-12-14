@@ -6,24 +6,25 @@
  * only way to the provider client, and it is built so the key stays here:
  *
  *  - every route runs the shared local-only guard first (scripts/local-guard.ts);
- *  - the key is read from `.env.local` by `vite.config.ts` and handed to this
- *    plugin as `options.env`; no route returns it, and every answer is scrubbed
- *    of it as a last defence, so even a provider that echoes it back reaches no one;
+ *  - the keys (one per engine) are read from `.env.local` by `vite.config.ts` and
+ *    handed to this plugin as `options.env`; no route returns one, and every answer
+ *    is scrubbed of all of them as a last defence, so even a provider that echoes
+ *    one back reaches no one. A request names an engine; it never carries an address;
  *  - an answer to the browser is the client's `LlmChatResult`, which holds a code
  *    and our own sentence, never a provider body, header or error message;
  *  - with no provider configured no route makes a request to anyone.
  *
  * Routes (all POST, JSON):
- *   /__vtes_llm/status  who is configured, which model each role uses (no network)
- *   /__vtes_llm/test    asks the provider which models it offers, per role
+ *   /__vtes_llm/status  the engines (names, labels, models, paid marks) and which model each role uses (no network)
+ *   /__vtes_llm/test    asks each engine's provider (or the one named) which models it offers
  *   /__vtes_llm/chat    one request through the client
  */
 
 import type { Plugin } from "vite";
-import { LLM_MODEL_NAME, LLM_ROLES, LLM_ERROR_TEXT, llmFailure, type LlmChatRequest, type LlmChatResult, type LlmErrorCode, type LlmRole, type LlmRoleTest, type LlmTestResult } from "../../src/ai/llm-types.ts";
+import { LLM_ENGINE_NAME, LLM_MODEL_NAME, LLM_ROLES, LLM_ERROR_TEXT, llmFailure, type LlmChatRequest, type LlmChatResult, type LlmEngineTest, type LlmErrorCode, type LlmRole, type LlmRoleTest, type LlmTestResult } from "../../src/ai/llm-types.ts";
 import { guardedJson, type Reply } from "../local-guard.ts";
 import { LlmClient, realClock, type Clock } from "./client.ts";
-import { modelForRole, publicStatus, resolveLlmConfig, scrubSecret } from "./env.ts";
+import { allEngines, allKeys, defaultEngineOf, modelForRole, publicStatus, resolveLlmConfig, scrubSecret } from "./env.ts";
 
 export interface LlmBridgeOptions {
   /** The `VTES_LLM_*` variables, read by `vite.config.ts`. */
@@ -65,6 +66,7 @@ function parseChat(body: unknown): { ok: true; request: LlmChatRequest } | { ok:
   if (!schema || typeof schema.name !== "string" || !NAME.test(schema.name) || typeof schema.schema !== "object" || schema.schema === null || Array.isArray(schema.schema) || JSON.stringify(schema.schema).length > 300_000) {
     return { ok: false, error: "Invalid schema." };
   }
+  if (b["engine"] !== undefined && (typeof b["engine"] !== "string" || !(LLM_ENGINE_NAME.test(b["engine"]) || b["engine"] === "default"))) return { ok: false, error: "Invalid engine name." };
   if (b["model"] !== undefined && (typeof b["model"] !== "string" || !LLM_MODEL_NAME.test(b["model"]))) return { ok: false, error: "Invalid model name." };
   if (b["noBackup"] !== undefined && typeof b["noBackup"] !== "boolean") return { ok: false, error: "Invalid backup flag." };
   if (b["maxTokens"] !== undefined && (typeof b["maxTokens"] !== "number" || !Number.isInteger(b["maxTokens"]) || b["maxTokens"] < 1 || b["maxTokens"] > 64_000)) return { ok: false, error: "Invalid token limit." };
@@ -74,6 +76,7 @@ function parseChat(body: unknown): { ok: true; request: LlmChatRequest } | { ok:
   const request: LlmChatRequest = {
     role: b["role"] as LlmRole, prompt: b["prompt"], schema: { name: schema.name, schema: schema.schema as Record<string, unknown> },
     ...(typeof b["system"] === "string" ? { system: b["system"] } : {}),
+    ...(typeof b["engine"] === "string" ? { engine: b["engine"] } : {}),
     ...(typeof b["model"] === "string" ? { model: b["model"] } : {}),
     ...(typeof b["noBackup"] === "boolean" ? { noBackup: b["noBackup"] } : {}),
     ...(typeof b["maxTokens"] === "number" ? { maxTokens: b["maxTokens"] } : {}),
@@ -88,17 +91,17 @@ function parseChat(body: unknown): { ok: true; request: LlmChatRequest } | { ok:
 export function llmBridge(options: LlmBridgeOptions): Plugin {
   const resolved = resolveLlmConfig(options.env);
   const config = resolved.config;
-  const secret = config?.apiKey ?? null;
+  const secrets = allKeys(config);
   const heartbeatClock = options.heartbeatClock ?? options.clock ?? realClock;
   return {
     name: "vtes-llm-bridge",
     apply: "serve",
     configureServer(server) {
       const log = options.log ?? ((line: string) => server.config.logger.info(`[vtes-llm] ${line}`));
-      const client = config ? new LlmClient({ config, ...(options.fetch ? { fetch: options.fetch } : {}), ...(options.clock ? { clock: options.clock } : {}), log: (line) => log(scrubSecret(line, secret)) }) : null;
+      const client = config ? new LlmClient({ config, ...(options.fetch ? { fetch: options.fetch } : {}), ...(options.clock ? { clock: options.clock } : {}), log: (line) => log(scrubSecret(line, secrets)) }) : null;
       /** Every answer leaves through here, scrubbed of the key. */
       const send = (reply: Reply, status: number, data: unknown): void => {
-        reply(status, JSON.parse(scrubSecret(JSON.stringify(data), secret)));
+        reply(status, JSON.parse(scrubSecret(JSON.stringify(data), secrets)));
       };
 
       server.middlewares.use((req, res, next) => {
@@ -112,18 +115,47 @@ export function llmBridge(options: LlmBridgeOptions): Plugin {
 
           if (path === "/__vtes_llm/test") {
             const overrides = overridesOf(body);
+            const asked = (body as { engine?: unknown } | null)?.engine;
+            const none = { strategist: null, tactician: null, playbook: null };
             if (!config || !client) {
-              send(reply, 200, { configured: false, reachable: false, message: LLM_ERROR_TEXT.not_configured, roles: { strategist: null, playbook: null } } satisfies LlmTestResult);
+              send(reply, 200, { configured: false, reachable: false, message: LLM_ERROR_TEXT.not_configured, roles: none, engines: [] } satisfies LlmTestResult);
               return;
             }
-            const listing = await client.listModels(controller.signal);
-            const roles = {} as Record<LlmRole, LlmRoleTest | null>;
-            for (const role of LLM_ROLES) {
-              const model = modelForRole(config, role, overrides[role]);
-              roles[role] = { model, state: listing.ok ? (listing.models.includes(model) ? "available" : "unavailable") : "unknown" };
+            // One engine when the request names it (an unknown name is an error, never another engine); else every engine.
+            let engines = allEngines(config);
+            if (asked !== undefined) {
+              engines = typeof asked === "string" ? engines.filter((e) => e.name === asked) : [];
+              if (engines.length === 0) {
+                send(reply, 200, { configured: true, reachable: false, message: LLM_ERROR_TEXT.unknown_engine, roles: none, engines: [] } satisfies LlmTestResult);
+                return;
+              }
             }
-            const message = listing.ok ? null : LLM_ERROR_TEXT[listing.error as LlmErrorCode];
-            send(reply, 200, { configured: true, reachable: listing.ok, message, roles } satisfies LlmTestResult);
+            const tested = await Promise.all(engines.map(async (engine): Promise<{ info: LlmEngineTest; models: string[] | null }> => {
+              const listing = await client.listModels(controller.signal, engine.name);
+              const model = engine.name === "default" ? modelForRole(config, "strategist", overrides.strategist) : engine.model;
+              return {
+                info: {
+                  name: engine.name, label: engine.label, model, reachable: listing.ok,
+                  message: listing.ok ? null : LLM_ERROR_TEXT[listing.error as LlmErrorCode],
+                  state: listing.ok ? (listing.models.includes(model) ? "available" : "unavailable") : "unknown",
+                },
+                models: listing.ok ? listing.models : null,
+              };
+            }));
+            const roles = { ...none } as Record<LlmRole, LlmRoleTest | null>;
+            const mine = tested.find((t) => t.info.name === "default");
+            if (mine && defaultEngineOf(config)) {
+              for (const role of LLM_ROLES) {
+                const model = modelForRole(config, role, overrides[role]);
+                roles[role] = { model, state: mine.models ? (mine.models.includes(model) ? "available" : "unavailable") : "unknown" };
+              }
+            }
+            const lead = mine ?? tested.find((t) => t.info.reachable) ?? tested[0]!;
+            send(reply, 200, {
+              configured: true, reachable: mine ? mine.info.reachable : tested.some((t) => t.info.reachable),
+              message: mine ? mine.info.message : (tested.some((t) => t.info.reachable) ? null : lead.info.message),
+              roles, engines: tested.map((t) => t.info),
+            } satisfies LlmTestResult);
             return;
           }
 
@@ -152,7 +184,7 @@ export function llmBridge(options: LlmBridgeOptions): Plugin {
           let result: LlmChatResult;
           try { result = client ? await client.chat(parsed.request, controller.signal) : llmFailure("not_configured", ""); } catch { result = llmFailure("network", ""); } finally { stop(); }
           if (!started) { send(reply, 200, result); return; }
-          if (!res.writableEnded && !res.destroyed) res.end(scrubSecret(JSON.stringify(result), secret));
+          if (!res.writableEnded && !res.destroyed) res.end(scrubSecret(JSON.stringify(result), secrets));
         });
       });
     },

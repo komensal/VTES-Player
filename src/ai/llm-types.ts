@@ -11,10 +11,20 @@
  * text, because that text can echo an account id or the key.
  */
 
-/** What the model is being asked to do. Each role may have its own model. */
-export type LlmRole = "strategist" | "playbook";
+/**
+ * What the model is being asked to do. Each role may have its own model at the
+ * default engine: `strategist` plans a round, `tactician` makes the single
+ * decisions of a seat, `playbook` drafts and reviews decks.
+ */
+export type LlmRole = "strategist" | "tactician" | "playbook";
 
-export const LLM_ROLES: readonly LlmRole[] = ["strategist", "playbook"];
+export const LLM_ROLES: readonly LlmRole[] = ["strategist", "tactician", "playbook"];
+
+/** The engine today's `VTES_LLM_*` variables describe. A request without an engine uses it. */
+export const LLM_DEFAULT_ENGINE = "default";
+
+/** An engine's name: lowercase letters, digits and hyphens. */
+export const LLM_ENGINE_NAME = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
 /** A model name as the provider spells it, e.g. `nvidia/nemotron-3-ultra`. */
 export const LLM_MODEL_NAME = /^[a-zA-Z0-9_.:/-]{1,120}$/;
@@ -33,6 +43,12 @@ export interface LlmChatRequest {
   system?: string;
   prompt: string;
   schema: LlmSchema;
+  /**
+   * The engine to ask, by name (never an address or a key: the server side
+   * looks those up). Absent means the default engine, with the role's model.
+   * An unknown name fails with `unknown_engine`; it never falls through.
+   */
+  engine?: string;
   /** Overrides the role's model (a trial names the model under test). */
   model?: string;
   /** Measurements switch the backup models off: a score belongs to one model. */
@@ -69,7 +85,8 @@ export type LlmErrorCode =
   | "bad_request"
   | "provider_error"
   | "aborted"
-  | "unavailable_here";
+  | "unavailable_here"
+  | "unknown_engine";
 
 export const LLM_ERROR_TEXT: Record<LlmErrorCode, string> = {
   not_configured: "No language-model provider is configured.",
@@ -86,6 +103,7 @@ export const LLM_ERROR_TEXT: Record<LlmErrorCode, string> = {
   provider_error: "The provider reported an error.",
   aborted: "The request was cancelled.",
   unavailable_here: "Language-model bots are not available in this build.",
+  unknown_engine: "This engine is not configured.",
 };
 
 /** One model's part in one request. */
@@ -109,23 +127,41 @@ export interface LlmAttempt {
   skipped?: boolean;
 }
 
+/** `engine` is set when the request named one. */
 export type LlmChatResult =
-  | { ok: true; value: unknown; model: string; latencyMs: number; attempts: LlmAttempt[] }
-  | { ok: false; error: LlmErrorCode; message: string; model: string; latencyMs: number; attempts: LlmAttempt[] };
+  | { ok: true; value: unknown; model: string; latencyMs: number; attempts: LlmAttempt[]; engine?: string }
+  | { ok: false; error: LlmErrorCode; message: string; model: string; latencyMs: number; attempts: LlmAttempt[]; engine?: string };
 
 /** How an agent asks a model: the browser posts to the bridge, Node calls the client. */
 export type LlmTransport = (request: LlmChatRequest, signal?: AbortSignal) => Promise<LlmChatResult>;
 
-/** What the browser may know about the provider: set up or not, and which model each role uses. Never the key. */
+/** What the browser may know about one engine: never its key, never its address. */
+export interface LlmEngineInfo {
+  name: string;
+  label: string;
+  model: string;
+  paid: boolean;
+  hasKey: boolean;
+  /** Requests per minute per model the client paces itself to. */
+  rpm: number;
+}
+
+/**
+ * What the browser may know about the providers: which engines are set up and
+ * which model each role uses at the default engine. Never a key or an address.
+ */
 export interface LlmPublicStatus {
+  /** True when at least one engine works. */
   configured: boolean;
-  /** Host name of the provider, for the settings screen. */
+  /** Every working engine, the default first; empty when none is. */
+  engines: LlmEngineInfo[];
+  /** Host name of the default engine's provider, for the settings screen. */
   host: string | null;
   hasKey: boolean;
   roles: Record<LlmRole, string | null>;
   fallbackModels: string[];
   problems: string[];
-  /** Requests per minute per model the client paces itself to (the trial's estimate reads it). */
+  /** Requests per minute per model the default engine paces itself to (the trial's estimate reads it). */
   rpm?: number;
 }
 
@@ -135,18 +171,33 @@ export interface LlmRoleTest {
   state: "available" | "unavailable" | "unknown";
 }
 
+/** What `/__vtes_llm/test` says about one engine. */
+export interface LlmEngineTest {
+  name: string;
+  label: string;
+  /** The engine's own model, as the default engine's strategist model is for it. */
+  model: string;
+  reachable: boolean;
+  /** Our sentence when it was not reachable, never the provider's. */
+  message: string | null;
+  state: "available" | "unavailable" | "unknown";
+}
+
 export interface LlmTestResult {
   configured: boolean;
-  /** Whether the provider answered the model listing. */
+  /** Whether the default engine's provider answered the model listing (else: whether any engine's did). */
   reachable: boolean;
   /** Our sentence when it did not, never the provider's. */
   message: string | null;
+  /** The default engine's roles; null for each when there is no default engine. */
   roles: Record<LlmRole, LlmRoleTest | null>;
+  /** One entry per tested engine: all of them, or the one the request named. */
+  engines: LlmEngineTest[];
 }
 
 /** A failure result built here, with our own sentence. */
-export function llmFailure(error: LlmErrorCode, model: string, attempts: LlmAttempt[] = [], latencyMs = 0): LlmChatResult {
-  return { ok: false, error, message: LLM_ERROR_TEXT[error], model, latencyMs, attempts };
+export function llmFailure(error: LlmErrorCode, model: string, attempts: LlmAttempt[] = [], latencyMs = 0, engine?: string): LlmChatResult {
+  return { ok: false, error, message: LLM_ERROR_TEXT[error], model, latencyMs, attempts, ...(engine !== undefined ? { engine } : {}) };
 }
 
 /**

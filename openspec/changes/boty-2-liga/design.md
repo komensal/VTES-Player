@@ -369,8 +369,7 @@ code then covers OpenRouter, Groq, LM Studio and Ollama, and model names
 churn.
 
 - **The temperature is left to the provider** (owner, 2026-12-14). The
-  measurement above is why. The first try of a request still sends 0 until
-  task 4.10b, so that the trial games already played stay comparable.
+  measurement above is why. No request sends a temperature since task 4.10b (v0.15.01).
 - **Engines.** An engine is a name, a base URL, a model, an optional key and
   an optional "paid" mark: `VTES_LLM_ENGINES=muse,nemotron`, then
   `VTES_LLM_ENGINE_MUSE_BASE_URL`, `…_MODEL`, `…_API_KEY` and `…_PAID` for

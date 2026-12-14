@@ -33,12 +33,13 @@ Optional lines:
 
 ```
 VTES_LLM_MODEL_STRATEGIST=moonshotai/kimi-k3.1-pro
+VTES_LLM_MODEL_TACTICIAN=z-ai/glm-5.3-flash
 VTES_LLM_MODEL_PLAYBOOK=z-ai/glm-5.3-flash
 VTES_LLM_FALLBACK_MODELS=z-ai/glm-5.3-flash,thinkingmachines/inkling-2-small
 VTES_LLM_TIMEOUT_MS=300000
 ```
 
-The first two set a different model for the strategist and for the playbook role. The fallbacks are tried in order when the main model is refused or overloaded; the report always names the model that really answered. The timeout is how long one request may take while you play (a trial has its own deadline, see step 5).
+The first three set a different model for the strategist (plans a round), the tactician (the single decisions of a seat) and the playbook (deck drafting) role. The fallbacks are tried in order when the main model is refused or overloaded; the report always names the model that really answered. The timeout is how long one request may take while you play (a trial has its own deadline, see step 5).
 
 Some models now and then think without end and never name a move. The program stops such an answer at the token limit and asks the same question again, up to three times. Four more optional lines control this:
 
@@ -56,11 +57,39 @@ VTES_LLM_CUT_DIR=logs/llm-cut
 
 Save the file. If the game is running, close it (close the black window) and start it again with `Play VTES.bat`, because the settings are read at start.
 
+### Several engines (optional)
+
+An **engine** is one provider address with its own model and key. The lines above already make one, called `default`, so a file made before engines existed works unchanged. To add more, so that one seat can use one model and another seat a different one (even at a different provider), add one more line that lists the names, and a few lines for each name:
+
+```
+VTES_LLM_ENGINES=muse,supervl
+
+VTES_LLM_ENGINE_MUSE_BASE_URL=https://api.example-one.test/v1
+VTES_LLM_ENGINE_MUSE_MODEL=example/muse-model
+VTES_LLM_ENGINE_MUSE_API_KEY=paste-the-key-for-this-one-here
+VTES_LLM_ENGINE_MUSE_LABEL=Muse Ember
+VTES_LLM_ENGINE_MUSE_PAID=1
+
+VTES_LLM_ENGINE_SUPERVL_BASE_URL=https://api.example-two.test/v1
+VTES_LLM_ENGINE_SUPERVL_MODEL=example/super-vl-model
+VTES_LLM_ENGINE_SUPERVL_API_KEY=paste-the-other-key-here
+```
+
+- A name uses only lowercase letters, digits and hyphens, for example `muse` or `super-vl`. In the other lines the name is written in capitals, with a hyphen turned into an underscore: the engine `super-vl` is `VTES_LLM_ENGINE_SUPER_VL_BASE_URL`. The name `default` is taken.
+- `_BASE_URL` and `_MODEL` are required. `_API_KEY` can be left out for a local server. **An engine never borrows the default's key or address**: each key goes only to its own engine's address.
+- `_LABEL` is the name the screens show (up to 40 characters), and `_PAID=1` (or `true`) marks an engine that costs money. Both are optional.
+- Each engine may also set `_RPM`, `_RPM_TOTAL`, `_PROVIDER_ORDER`, `_MAX_TOKENS` and `_TRY_TIMEOUT_MS`. Without them it uses the global line of the same name from above (`VTES_LLM_RPM` and so on).
+- A named engine asks only its own model. The per-role models and the backup models belong to the `default` engine only.
+- If one engine is set up wrongly (a missing model, a name written twice, a bad address), that engine alone is left out and **Settings** says which one and why; the others keep working. Nothing is sent to an engine that is left out, and a request that names an engine which does not exist fails with a clear message instead of using another engine.
+- Nothing about the engines' addresses or keys reaches the browser: it gets only the names, labels, models and the paid marks.
+- Whenever you change `.env.local`, restart the game.
+- The model trial, the connection tests of the trial and the puzzles use one model of the `default` engine and no backups, as before.
+
 ## 3. Test the connection
 
 1. Start the game with `Play VTES.bat` and open it in the browser.
 2. Open **Settings**, find **Cloud language model (optional)** and press **Test provider connection**.
-3. You should see the provider's host and, for each role, the model name followed by "available". If you see "No provider is configured", the file has the wrong name, is in the wrong folder, or the game was not restarted. If a model says "unavailable", the provider does not offer that name.
+3. You should see the provider's host and, for each role, the model name followed by "available". If you added engines, the line above the button lists them (label, model, and "paid" where marked), and the test adds one line per engine saying whether its model is available at its own provider. If you see "No provider is configured", the file has the wrong name, is in the wrong folder, or the game was not restarted. If a model says "unavailable", the provider does not offer that name.
 
 The text never shows your key.
 
@@ -119,5 +148,7 @@ The final choice of the model is yours.
 
 - "No provider is configured": check `.env.local` (step 2) and restart the game.
 - Every request fails at once: check the key and the base URL, and run the connection test.
+- "Engine ... :" in the problems line of Settings: that engine's lines in `.env.local` are wrong (the message names the line to fix); the other engines work.
+- Requests no longer carry a temperature (the setting that made some models repeat the same endless thinking), and a failure never lowers the thinking effort; both are left to the provider.
 - Very slow answers or many retries: lower `--parallel`, or lower `VTES_LLM_RPM`, or try later; a free tier may also have a daily limit.
 - Stop everything by closing the terminal window; the results file keeps what was finished.

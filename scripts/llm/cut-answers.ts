@@ -9,7 +9,7 @@
  * The files hold a bot's own view and a model's text, so the folder must be one
  * git ignores (`logs/` is). The key is never in them: only the request body and
  * the answer's body are written, never a header, and the key is scrubbed from
- * both in case a provider echoed it.
+ * both in case a provider echoed it. With several engines every engine's key is scrubbed.
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -32,7 +32,7 @@ export interface CutAnswer {
 export type CutRecorder = (answer: CutAnswer) => void;
 
 /** Write each cut answer to its own file in `dir`. A disk error never fails a request. */
-export function cutFileRecorder(dir: string, secret: string | null): CutRecorder {
+export function cutFileRecorder(dir: string, secret: string | null | readonly string[]): CutRecorder {
   let n = 0;
   return (a) => {
     try {
