@@ -4607,6 +4607,9 @@ export interface Strike {
   ifDodged?: { selfDamage: number; foePress: number };
   /** This weapon gets +1 damage for each counter on it. */
   perCounterDamage?: boolean;
+  /** A strike granted by a card that requires Potence, so it is one of
+   *  "the strikes that require Potence" (Heroic Might, LSJ 20081120-2). */
+  potenceStrike?: boolean;
   /** "Burn N life from that <creature>" instead of inflicting damage. */
   burnVictimLife?: number;
   source: "hand" | "card" | "weapon" | "ability";
@@ -5800,6 +5803,11 @@ export interface ReferendumFrame {
   /** Instance id of the calling card, kept so a title-granting referendum
    *  can attach it on a pass (or burn it on a fail). Null for blood hunts. */
   cardInstanceId?: CardInstanceId | null;
+  /** Whose card the calling card is, when that is not the caller: a
+   *  political action card played from The Erciyes Fragments belongs to
+   *  the Methuselah whose ash heap it came out of, and a retrieval
+   *  (Delaying Tactics) puts it back in THAT hand [LSJ 20050324]. */
+  cardOwner?: SeatId;
   /** Unlocks owed once this referendum is over (Warsaw Station). */
   unlockAfter?: Array<{ minion: MinionId; clan: string }>;
   /** Optional handler wrapper (Charming Lobby) distinct from the political

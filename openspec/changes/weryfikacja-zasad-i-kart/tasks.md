@@ -554,7 +554,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.516 100516 Deer Rifle (Equipment)
 - [ ] 3.517 100517 Defender of the Haven (Action)
 - [x] 3.518 100518 Deflection (Reaction)
-- [ ] 3.519 100519 Delaying Tactics (Reaction)
+- [x] 3.519 100519 Delaying Tactics (Reaction)
 - [x] 3.520 100520 Delivery Truck (Equipment)
 - [ ] 3.521 100521 Dementation (Master)
 - [x] 3.522 100522 Demonstration (Master)
@@ -829,7 +829,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.791 100791 Frenzy (Master)
 - [x] 3.792 100792 Friend of Mine (Reaction)
 - [ ] 3.793 100793 From a Sinking Ship (Master)
-- [ ] 3.794 100794 Frontal Assault (Master)
+- [x] 3.794 100794 Frontal Assault (Master)
 - [ ] 3.795 100795 Frozen Object (Action)
 - [ ] 3.796 100796 Fueled by Heart's Blood (Event)
 - [x] 3.797 100797 Funeral Wake (Reaction)
@@ -948,7 +948,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.910 100910 Hell-for-Leather (Combat)
 - [x] 3.911 100911 Hellhound (Ally)
 - [x] 3.912 100912 Herald of Topheth (Ally)
-- [ ] 3.913 100913 Heroic Might (Action)
+- [x] 3.913 100913 Heroic Might (Action)
 - [x] 3.914 100914 Hexaped (Ally)
 - [x] 3.915 100915 Hexe (Combat)
 - [ ] 3.916 100916 Hidden Lurker (Action Modifier)
@@ -1522,7 +1522,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1484 101484 Priestess of Sekhmet (Retainer)
 - [x] 3.1485 101485 Primal Instincts (Combat)
 - [ ] 3.1486 101486 Principia Discordia (Action)
-- [ ] 3.1487 101487 Priority Contract (Master)
+- [x] 3.1487 101487 Priority Contract (Master)
 - [ ] 3.1488 101488 Priority Shift (Action)
 - [ ] 3.1489 101489 Prison of the Mind (Action)
 - [ ] 3.1490 101490 Private Audience (Action Modifier)
@@ -1571,7 +1571,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1533 101533 Quicksilver Contemplation (Action Modifier/Reaction)
 - [ ] 3.1534 101534 Quietus (Master)
 - [ ] 3.1535 101535 Rabble Razing (Political Action)
-- [ ] 3.1536 101536 The Rack (Master)
+- [x] 3.1536 101536 The Rack (Master)
 - [ ] 3.1537 101537 Rafastio Ghoul (Ally)
 - [x] 3.1538 101538 Raking Talons (Combat)
 - [ ] 3.1539 101539 Rampage (Action)
@@ -1699,7 +1699,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1661 101661 Rumble (Action)
 - [ ] 3.1662 101662 The Rumor Mill, Tabloid Newspaper (Master)
 - [x] 3.1663 101663 Rumors of Gehenna (Political Action)
-- [ ] 3.1664 101664 Rutor's Hand (Action)
+- [x] 3.1664 101664 Rutor's Hand (Action)
 - [ ] 3.1665 101665 Saatet-ta (Ally)
 - [x] 3.1666 101666 Sabbat Inquisitor (Political Action)
 - [ ] 3.1667 101667 Sabbat Priest (Political Action)
@@ -1746,7 +1746,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1708 101708 The Secret Library of Alexandria (Master)
 - [x] 3.1709 101709 The Secret Must Be Kept (Political Action)
 - [x] 3.1710 101710 Secret Passage (Master)
-- [ ] 3.1711 101711 Secure Haven (Master)
+- [x] 3.1711 101711 Secure Haven (Master)
 - [ ] 3.1712 101712 Seduction (Action Modifier)
 - [ ] 3.1713 101713 Seeds of Corruption (Action)
 - [x] 3.1714 101714 Selective Silence (Combat)
@@ -2255,12 +2255,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2217 102220 Double Deuce (Ally)
 - [ ] 3.2218 102221 Enchanting Gaze (Action Modifier)
 - [ ] 3.2219 102222 Eyes of the Wild (Reaction)
-- [ ] 3.2220 102223 Form of the Bat (Action Modifier/Reaction)
+- [x] 3.2220 102223 Form of the Bat (Action Modifier/Reaction)
 - [ ] 3.2221 102224 Form of the Cobra (Action Modifier/Combat)
 - [ ] 3.2222 102225 Form of the Wolf (Combat)
 - [ ] 3.2223 102226 Haqim's Law: Retribution (Master)
 - [x] 3.2224 102227 Hunger of Marduk (Combat)
-- [ ] 3.2225 102228 Hunter's Mark (Action)
+- [x] 3.2225 102228 Hunter's Mark (Action)
 - [x] 3.2226 102229 Line Brawl (Action)
 - [x] 3.2227 102230 Organized Resistance (Reaction)
 - [ ] 3.2228 102231 Party Out Of Bounds (Reaction)
@@ -4332,8 +4332,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7127.100160|Bima — verify ruling against engine: "When putting {100025|Agent of Power} on Bima, its card text is applied as normal (Choose a discipline and burn it in your"
 - [ ] 7128.100161|Bind the Night-Walker — verify ruling against engine: "The action ends immediately, no other action modifier or reaction can be played afterwards. [RTR 20180719]" ([RTR 20180719])
 - [ ] 7129.100161|Bind the Night-Walker — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [ANK 20211015]" ([ANK 20211015])
-- [ ] 7130.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not prevent the acting vampire from playing the equipment/retainer/ally directly this turn if he unlocks (not the"
-- [ ] 7131.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the card requires an Anarch)."
+- [x] 7130.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not prevent the acting vampire from playing the equipment/retainer/ally directly this turn if he unlocks (not the"
+- [x] 7131.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the card requires an Anarch)."
 - [ ] 7132.100162|Biothaumaturgic Experiment — verify ruling against engine: "When choosing a card whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
 - [ ] 7133.100163|The Bitter and Sweet Story — verify ruling against engine: "When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]" ([ANK 20230527-2])
 - [x] 7134.100165|Black Forest Base — verify ruling against engine: "Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]" ([LSJ 20091224])
@@ -4601,13 +4601,13 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7396.100515|Deep Song — verify ruling against engine: "'[ANI] If another effect changes the acting minion in combat later on, it takes precedence (eg. {101264|Nar-Sheptha})." ([ANI])
 - [ ] 7397.100516|Deer Rifle — verify ruling against engine: "The optional maneuvers cannot be used if the strike cannot be used (eg. {100916|Hidden Lurker}). [LSJ 20021028]" ([LSJ 20021028])
 - [ ] 7398.100517|Defender of the Haven — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
-- [ ] 7399.100519|Delaying Tactics — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
-- [ ] 7400.100519|Delaying Tactics — verify ruling against engine: "The acting minion is still considered to have taken a political action, so cannot perform another in the same turn. [RTR"
-- [ ] 7401.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum called by a {100334|Charming Lobby}, the political action card (if any) is retrieved and other"
+- [x] 7399.100519|Delaying Tactics — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
+- [x] 7400.100519|Delaying Tactics — verify ruling against engine: "The acting minion is still considered to have taken a political action, so cannot perform another in the same turn. [RTR"
+- [x] 7401.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum called by a {100334|Charming Lobby}, the political action card (if any) is retrieved and other"
 - [ ] 7402.100519|Delaying Tactics — verify ruling against engine: "Will only retrieve a political action card played from the hand (eg. it does not retrieve an in-play {101663|Rumors of"
-- [ ] 7403.100519|Delaying Tactics — verify ruling against engine: "It retrieves the political action card before it is burned (eg. if it was played from {100656|The Erciyes Fragments},"
-- [ ] 7404.100519|Delaying Tactics — verify ruling against engine: "The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]" ([LSJ 20010209])
-- [ ] 7405.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum provided by a card in play (eg. {100055|Anarch Revolt}), does not prevent referendums provided"
+- [x] 7403.100519|Delaying Tactics — verify ruling against engine: "It retrieves the political action card before it is burned (eg. if it was played from {100656|The Erciyes Fragments},"
+- [x] 7404.100519|Delaying Tactics — verify ruling against engine: "The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]" ([LSJ 20010209])
+- [x] 7405.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum provided by a card in play (eg. {100055|Anarch Revolt}), does not prevent referendums provided"
 - [ ] 7406.100527|Derange — verify ruling against engine: "The clan and sect assigned to Derange is set when the card is played and does not change when it is moved. [LSJ 20070707]" ([LSJ 20070707])
 - [ ] 7407.100527|Derange — verify ruling against engine: "If the target changes clan or sect to a clan or sect inappropriate for their title, they lose its benefit until their"
 - [ ] 7408.100527|Derange — verify ruling against engine: "When removed, the vampire goes back to its underlying clan and sect. [RTR 20201130] [ANK 20200415]" ([RTR 20201130], [ANK 20200415])
@@ -4809,7 +4809,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7604.100791|Frenzy — verify ruling against engine: "Only prevents the use of equipment after it is played - it will not cancel the effects of equipment used before it is"
 - [ ] 7605.100791|Frenzy — verify ruling against engine: "Can be played on a minion that cannot play or use presses (eg. Mukhtar Bey) and does provide the presses, the minion is"
 - [ ] 7606.100793|From a Sinking Ship — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
-- [ ] 7607.100794|Frontal Assault — verify ruling against engine: "If you play more than one, you gain and loose pool for all of them (they stack). [LSJ 20061018]" ([LSJ 20061018])
+- [x] 7607.100794|Frontal Assault — verify ruling against engine: "If you play more than one, you gain and loose pool for all of them (they stack). [LSJ 20061018]" ([LSJ 20061018])
 - [ ] 7608.100798|Galaric's Legacy — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
 - [ ] 7609.100799|Gambit Accepted — verify ruling against engine: "If the controller of a Gambit in play withdraws, his or her predator gets a VP from the Gambit (the Methuselah who withdraws"
 - [ ] 7610.100801|Games of Instinct — verify ruling against engine: "The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses"
@@ -4901,7 +4901,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7696.100909|Helicopter — verify ruling against engine: "It comes locked if it is equipped, even in an non-standard fashion (eg. {101143|Magic of the Smith}). [LSJ 20100119]" ([LSJ 20100119])
 - [ ] 7697.100910|Hell-for-Leather — verify ruling against engine: "'[cel] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]'" ([cel], [LSJ 20001206], [ANK 20211124])
 - [ ] 7698.100912|Herald of Topheth — verify ruling against engine: "Can use {100334|Charming Lobby} to call a referendum "as a vampire". [RTR 20020501]" ([RTR 20020501])
-- [ ] 7699.100913|Heroic Might — verify ruling against engine: "The strikes it provides are Potence [pot] strikes (eg. they benefit from {100971|Increased Strength}). [LSJ 20081120-2]" ([pot], [LSJ 20081120-2])
+- [x] 7699.100913|Heroic Might — verify ruling against engine: "The strikes it provides are Potence [pot] strikes (eg. they benefit from {100971|Increased Strength}). [LSJ 20081120-2]" ([pot], [LSJ 20081120-2])
 - [ ] 7700.100916|Hidden Lurker — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
 - [ ] 7701.100916|Hidden Lurker — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7702.100916|Hidden Lurker — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
@@ -5312,7 +5312,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8107.101486|Principia Discordia — verify ruling against engine: "'[qui] can target a vampire with no blood. [RTR 20010711]'" ([qui], [RTR 20010711])
 - [ ] 8108.101486|Principia Discordia — verify ruling against engine: "'[ser] can target a vampire with no blood.[RTR 20010711]'" ([ser], [RTR 20010711])
 - [ ] 8109.101486|Principia Discordia — verify ruling against engine: ""[aus] is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"" ([aus], [LSJ 20090324])
-- [ ] 8110.101487|Priority Contract — verify ruling against engine: "Can be burned to get 3 pool when a minion leaves the ready region because his controller is ousted. [ANK 20180129-2]" ([ANK 20180129-2])
+- [x] 8110.101487|Priority Contract — verify ruling against engine: "Can be burned to get 3 pool when a minion leaves the ready region because his controller is ousted. [ANK 20180129-2]" ([ANK 20180129-2])
 - [ ] 8111.101493|Projectile — verify ruling against engine: "A minion who maneuvers with a gun may still use Projectile to shoot with that gun as his initial strike that round. [LSJ"
 - [ ] 8112.101493|Projectile — verify ruling against engine: "Cannot be used to strike with a weapon whose strike isn't ranged. [LSJ 20050224-3]" ([LSJ 20050224-3])
 - [x] 8113.101500|Protected Resources — verify ruling against engine: "All cards which modify the bleed amount are applied before Protected Resources's effect. [TOM 19960413]" ([TOM 19960413])
@@ -5346,11 +5346,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8141.101532|Quickness — verify ruling against engine: "'[CEL] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]'" ([CEL], [LSJ 20001206], [ANK 20211124])
 - [ ] 8142.101533|Quicksilver Contemplation — verify ruling against engine: "'[aus][tem] [ACTION MODIFIER][REACTION] Cannot be burned during a referendum that is automatically passing. [PIB 20150105]" ([aus], [tem], [ACTION MODIFIER], [REACTION], [PIB 20150105])
 - [ ] 8143.101533|Quicksilver Contemplation — verify ruling against engine: "'[AUS][TEM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([AUS], [TEM], [LSJ 20100218], [RTR 20180511-2])
-- [ ] 8144.101536|The Rack — verify ruling against engine: "May not select a new target just for falling out of contention. [RTR 19960112]" ([RTR 19960112])
-- [ ] 8145.101536|The Rack — verify ruling against engine: "Will not target a new copy of the same vampire if the original is burned or yielded. [TOM 19960122]" ([TOM 19960122])
-- [ ] 8146.101536|The Rack — verify ruling against engine: "Can provide blood if the target is in torpor, not if it is not controlled (eg. after a {100131|Banishment}). [PIB 20150522]" ([PIB 20150522])
-- [ ] 8147.101536|The Rack — verify ruling against engine: "'Tracks the target if it leaves the game by contesting or {100131|Banishment}: if the target gets back into play, The"
-- [ ] 8148.101536|The Rack — verify ruling against engine: "If the target is stolen, the new controller chooses if the vampires gains blood during The Rack controllers unlock phase."
+- [x] 8144.101536|The Rack — verify ruling against engine: "May not select a new target just for falling out of contention. [RTR 19960112]" ([RTR 19960112])
+- [x] 8145.101536|The Rack — verify ruling against engine: "Will not target a new copy of the same vampire if the original is burned or yielded. [TOM 19960122]" ([TOM 19960122])
+- [x] 8146.101536|The Rack — verify ruling against engine: "Can provide blood if the target is in torpor, not if it is not controlled (eg. after a {100131|Banishment}). [PIB 20150522]" ([PIB 20150522])
+- [x] 8147.101536|The Rack — verify ruling against engine: "'Tracks the target if it leaves the game by contesting or {100131|Banishment}: if the target gets back into play, The"
+- [x] 8148.101536|The Rack — verify ruling against engine: "If the target is stolen, the new controller chooses if the vampires gains blood during The Rack controllers unlock phase."
 - [ ] 8149.101543|Rapid Healing — verify ruling against engine: "Is not the default action, no blood is paid to leave torpor. [ANK 20181017]" ([ANK 20181017])
 - [ ] 8150.101543|Rapid Healing — verify ruling against engine: "Is a "leave torpor" action. [LSJ 19980126]" ([LSJ 19980126])
 - [ ] 8151.101545|Raptor — verify ruling against engine: "If combat ends and a new combat start (eg. [CEL] {101507|Psyche!}), the opponent redraws and discard again. [LSJ 20030530]" ([CEL], [LSJ 20030530])
@@ -5439,7 +5439,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8234.101655|Rowan Ring — verify ruling against engine: "If placed on a minion that cannot have equipment, the Ring is burned. The "does not unlock as normal" effect still applies."
 - [ ] 8235.101655|Rowan Ring — verify ruling against engine: "The "does not unlock as normal" effect continues to apply if the Ring is burned or moved. [LSJ 19980831]" ([LSJ 19980831])
 - [ ] 8236.101659|Ruins of Charizel — verify ruling against engine: "Only works when unlocking minions using their Infernal ability (eg. not with {101361|Path of Evil Revelations} nor {101207|Metro"
-- [ ] 8237.101664|Rutor's Hand — verify ruling against engine: "If the vampire is stolen before "your next turn", the Hand will not allow the vampire an extra unlock until a Methuselah"
+- [x] 8237.101664|Rutor's Hand — verify ruling against engine: "If the vampire is stolen before "your next turn", the Hand will not allow the vampire an extra unlock until a Methuselah"
 - [ ] 8238.101667|Sabbat Priest — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
 - [ ] 8239.101667|Sabbat Priest — verify ruling against engine: "A vampire with no blood can still block, he burns what he can. [LSJ 19970707]" ([LSJ 19970707])
 - [ ] 8240.101667|Sabbat Priest — verify ruling against engine: "The same vampire can be chosen multiple times if multiple copies are played. [LSJ 19970707]" ([LSJ 19970707])
@@ -5470,12 +5470,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8265.101703|Seal of Veddartha — verify ruling against engine: "'Can be equipped by a vampire with capacity less than 6: he cannot use it to bleed but the disciplines bonus applies."
 - [x] 8266.101707|Secret Horde — verify ruling against engine: "If put into play with no counters (X=0), it burns immediately. [LSJ 20070308]" ([LSJ 20070308])
 - [ ] 8267.101710|Secret Passage — verify ruling against engine: "When burned to make an action fail, the action has reached resolution, so is subject to NRA (Non Repeatable Action) rules."
-- [ ] 8268.101711|Secure Haven — verify ruling against engine: "All Methuselahs, including the target vampire's controller, must pay one extra pool when playing Master cards on the target"
+- [x] 8268.101711|Secure Haven — verify ruling against engine: "All Methuselahs, including the target vampire's controller, must pay one extra pool when playing Master cards on the target"
 - [ ] 8269.101711|Secure Haven — verify ruling against engine: "'Choosing is targeting: cards that "choose" the vampire like {101536|The Rack}, {101989|Toreador Grand Ball}, {101401|Piper}"
-- [ ] 8270.101711|Secure Haven — verify ruling against engine: "Actions that target retainers, equipment, or other cards on the minion are allowed, as are actions that target cards not"
-- [ ] 8271.101711|Secure Haven — verify ruling against engine: "There is no additional cost for using the effects of cards already in play (eg. {101067|KRCG News Radio}). [ANK 20221120]" ([ANK 20221120])
-- [ ] 8272.101711|Secure Haven — verify ruling against engine: "Can be played on a vampire in torpor. [LSJ 20010610]" ([LSJ 20010610])
-- [ ] 8273.101711|Secure Haven — verify ruling against engine: "If contested, it will not be burned when the target (vampire) goes to torpor, nor will it be burned if it enters play"
+- [x] 8270.101711|Secure Haven — verify ruling against engine: "Actions that target retainers, equipment, or other cards on the minion are allowed, as are actions that target cards not"
+- [x] 8271.101711|Secure Haven — verify ruling against engine: "There is no additional cost for using the effects of cards already in play (eg. {101067|KRCG News Radio}). [ANK 20221120]" ([ANK 20221120])
+- [x] 8272.101711|Secure Haven — verify ruling against engine: "Can be played on a vampire in torpor. [LSJ 20010610]" ([LSJ 20010610])
+- [x] 8273.101711|Secure Haven — verify ruling against engine: "If contested, it will not be burned when the target (vampire) goes to torpor, nor will it be burned if it enters play"
 - [ ] 8274.101720|Sense Vitality — verify ruling against engine: "'[val], [VAL] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([val], [VAL], [ANK 20181017])
 - [ ] 8275.101721|Sensory Deprivation — verify ruling against engine: "Can target an unlocked minion, does not prevent a minion to wake or unlock in a non-normal way (eg. {100788|Freak Drive},"
 - [ ] 8276.101724|Seraph's Second — verify ruling against engine: "Can be used to unlock a vampire who has just successfully resolved an action to become Black Hand. [LSJ 20070702]" ([LSJ 20070702])
@@ -5838,11 +5838,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8633.102205|Zephyr — verify ruling against engine: "Cannot be played if the action "fizzles" (is unblocked at resolution, but has no effect because some requirement cannot"
 - [ ] 8634.102208|Zip Gun — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 8635.102208|Zip Gun — verify ruling against engine: "No damage is done to the bearer if he does not strike with the gun (eg. if it is destroyed with first strike). [LSJ 20100310]" ([LSJ 20100310])
-- [ ] 8636.102223|Form of the Bat — verify ruling against engine: "The maneuver, and equipment restriction, apply only in the combat resulting from a successful block. They do not carry"
-- [ ] 8637.102223|Form of the Bat — verify ruling against engine: "The maneuver, and equipment restriction, apply again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([PRO])
-- [ ] 8638.102223|Form of the Bat — verify ruling against engine: ""Can only be used once per action (multiple Haqim's Law: Retribution can each be used once). [ANK 20221102-2]"" ([ANK 20221102-2])
-- [ ] 8639.102223|Form of the Bat — verify ruling against engine: "If used by a Banu Haqim and another takes the action over with {101179|Mask of a Thousand Faces}, they cannot use it again."
-- [ ] 8640.102223|Form of the Bat — verify ruling against engine: "Can only be used by an acting bleeding minion. [ANK 20220502]" ([ANK 20220502])
+- [x] 8636.102223|Form of the Bat — verify ruling against engine: "The maneuver, and equipment restriction, apply only in the combat resulting from a successful block. They do not carry"
+- [x] 8637.102223|Form of the Bat — verify ruling against engine: "The maneuver, and equipment restriction, apply again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([PRO])
+- [x] 8638.102223|Form of the Bat — verify ruling against engine: ""Can only be used once per action (multiple Haqim's Law: Retribution can each be used once). [ANK 20221102-2]"" ([ANK 20221102-2])
+- [x] 8639.102223|Form of the Bat — verify ruling against engine: "If used by a Banu Haqim and another takes the action over with {101179|Mask of a Thousand Faces}, they cannot use it again."
+- [x] 8640.102223|Form of the Bat — verify ruling against engine: "Can only be used by an acting bleeding minion. [ANK 20220502]" ([ANK 20220502])
 - [x] 8641.102227|Hunger of Marduk — verify ruling against engine: "The provided strike can be chosen and used more than once during the round. [ANK 20220207]" ([ANK 20220207])
 - [ ] 8642.102232|The Platinum Protocol — verify ruling against engine: "'[pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ" ([pro], [ANK 20240706])
 - [ ] 8643.102232|The Platinum Protocol — verify ruling against engine: "'[pro] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([pro], [ANK 20200925], [ANK 20211105])

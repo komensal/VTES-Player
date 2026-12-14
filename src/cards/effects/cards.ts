@@ -7111,7 +7111,9 @@ export const cardSpecs: CardSpec[] = [
       tags: ["Priority Contract", "contract"],
       attach: { scope: "prey" },
       rushGrant: {
-        who: { scope: "chosen" },
+        // The granted action counts as one REQUIRING the printed clan
+        // (group G00138) [LSJ 20080604].
+        who: { scope: "chosen", clan: "Banu Haqim" },
         target: { scope: "bearer" },
         stealth: 1,
       },
@@ -7136,7 +7138,9 @@ export const cardSpecs: CardSpec[] = [
       tags: ["Contract", "contract"],
       attach: { scope: "any" },
       rushGrant: {
-        who: { scope: "chosen" },
+        // The granted action counts as one REQUIRING the printed clan
+        // (group G00138) [LSJ 20080604].
+        who: { scope: "chosen", clan: "Banu Haqim" },
         target: { scope: "bearer" },
         stealth: 1,
       },
@@ -7837,7 +7841,8 @@ export const cardSpecs: CardSpec[] = [
         },
       },
       tags: ["Secure Haven", "location"],
-      attach: { scope: "own" },
+      // "Can be played on a vampire in torpor." [LSJ 20010610]
+      attach: { scope: "own", inTorporToo: true },
       exclusiveKey: "haven",
     },
     usable: [],
@@ -15756,6 +15761,9 @@ export const cardSpecs: CardSpec[] = [
             burnWhenBearerLeavesReady: true,
             grantsBurnEquipmentStrike: true,
             grantsRangedDamageStrike: 2,
+            // Marks the entry as the [POT] version: only it has the second
+            // strike (the first attach effect found would be the basic one).
+            tags: ["Heroic Might superior"],
           },
         ],
       },
@@ -29043,7 +29051,7 @@ export const cardSpecs: CardSpec[] = [
     name: "Dirty Contract",
     cardType: "master",
     bloodCost: 0,
-    permanent: { where: "bearer", statics: {}, tags: ["Dirty Contract", "contract"], attach: { scope: "any", notClans: ["Nosferatu", "Giovanni"], inTorporToo: true }, chooseHunter: { clan: "Samedi" }, rushGrant: { who: { scope: "chosen" }, target: { scope: "bearer" }, stealth: 1 } },
+    permanent: { where: "bearer", statics: {}, tags: ["Dirty Contract", "contract"], attach: { scope: "any", notClans: ["Nosferatu", "Giovanni"], inTorporToo: true }, chooseHunter: { clan: "Samedi" }, rushGrant: { who: { scope: "chosen", clan: "Samedi" }, target: { scope: "bearer" }, stealth: 1 } },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
@@ -48772,14 +48780,22 @@ const toreadorGrandBall: CardHandler = {
   options(card, ctx) {
     if (ctx.window !== "turn.master") return [];
     const seat = getSeat(ctx.state, ctx.seat);
-    if (seat.pool <= 1) return [];
     const toreador = seat.minions.filter(
       (m) => m.kind === "vampire" && m.clan === "Toreador" && isReady(m),
     );
+    // Choosing is targeting [LSJ 20031010] (8269): a Secure Haven on either
+    // chosen Toreador raises the pool cost by 1, so the havened one rides
+    // as `target` — the key pricing reads — and the pair must still leave
+    // the seat above water (p. 9, as the old pool<=1 gate enforced at 1).
+    const havened = (m: MinionState): boolean =>
+      m.attached.some((p) => p.statics.playCostMod?.onTarget === true &&
+        (p.statics.playCostMod.cardTypes?.includes("master") ?? false));
     const opts: LegalOption[] = [];
     for (const locked of toreador) {
       for (const other of toreador) {
         if (locked.id === other.id) continue;
+        const surcharge = havened(locked) || havened(other) ? 1 : 0;
+        if (seat.pool <= 1 + surcharge) continue;
         opts.push({
           id: playOptionId("Toreador Grand Ball", null, locked.id, other.id, card.id),
           kind: "playCard",
@@ -48788,7 +48804,8 @@ const toreadorGrandBall: CardHandler = {
           name: "Toreador Grand Ball",
           minion: null,
           mode: null,
-          params: { locked: locked.id, other: other.id },
+          cost: { blood: 0, pool: 1 + surcharge },
+          params: { locked: locked.id, other: other.id, target: havened(locked) ? locked.id : other.id },
         });
       }
     }
@@ -50232,6 +50249,11 @@ const theRack: CardHandler = {
       cardName: "The Rack",
       cardId: play.card.id,
       key: "chooseVampire",
+      // `played` marks the choice that is part of playing the card: a
+      // Secure Haven on the chosen vampire raises the cost by 1 pool
+      // [LSJ 20031010] (8269), charged in applyChoice below. The re-choice
+      // on a control change is not a play and never charges.
+      params: { played: "true" },
     });
   },
   onControlChanged(entry, to, ops) {
@@ -50243,8 +50265,16 @@ const theRack: CardHandler = {
     });
   },
   choiceOptions(frame, state) {
-    return getSeat(state, frame.seat)
-      .minions.filter((m) => m.kind === "vampire" && isReady(m))
+    const seat = getSeat(state, frame.seat);
+    // On the play choice, a havened vampire costs 1 extra pool (8269) and
+    // a seat that cannot pay it while staying above water (p. 9) is not
+    // offered that choice.
+    const havened = (m: MinionState): boolean =>
+      m.attached.some((p) => p.statics.playCostMod?.onTarget === true &&
+        (p.statics.playCostMod.cardTypes?.includes("master") ?? false));
+    return seat.minions
+      .filter((m) => m.kind === "vampire" && isReady(m))
+      .filter((m) => frame.params["played"] !== "true" || !havened(m) || seat.pool > 1)
       .map((m) => ({
         id: `choice:The Rack:${frame.cardId}:chooseVampire:${m.id}`,
         kind: "answerChoice" as const,
@@ -50255,18 +50285,33 @@ const theRack: CardHandler = {
   applyChoice(frame, choice, ops) {
     const picked = choice.params["minion"];
     if (!picked) return;
+    const chosen = findMinion(ops.state, picked);
+    if (frame.params["played"] === "true" && chosen &&
+      chosen.attached.some((p) => p.statics.playCostMod?.onTarget === true &&
+        (p.statics.playCostMod.cardTypes?.includes("master") ?? false))) {
+      ops.emit({ type: "PoolBurned", seat: frame.seat, amount: 1 });
+    }
     const entry = ops.state.seats
       .flatMap((s) => s.permanents)
       .find((p) => p.card.id === frame.cardId);
     if (entry) entry.chosen = picked;
   },
+  // The vampire's CONTROLLER decides, and that is not always the Rack's:
+  // "if the target is stolen, the new controller chooses if the vampire
+  // gains blood during The Rack controller's unlock phase" [ANK 20200130-2].
+  abilityAnySeat: true,
   abilityOptions(entry, owner, ctx) {
-    if (ctx.window !== "turn.unlock" || ctx.seat !== owner.seat) return [];
+    if (ctx.window !== "turn.unlock") return [];
+    // "During this location's controller's unlock phase".
     if (ctx.turnSeat !== owner.seat || entry.usedThisPhase) return [];
+    // Tracked by instance: the vampire is still the target after leaving
+    // the game by contest or Banishment and getting back into play, and a
+    // new copy of the same name is not the target [LSJ 20010809-2]
+    // [TOM 19960122]. A vampire in torpor is still controlled, so it can
+    // gain the blood; one that is not controlled (Banished, contested,
+    // burned) is not in `minions` at all [PIB 20150522].
     const chosen = entry.chosen ? findMinion(ctx.state, entry.chosen) : null;
-    // Only the chosen vampire, and only while it is still this seat's and
-    // in the ready region.
-    if (!chosen || chosen.controller !== owner.seat || !isReady(chosen)) return [];
+    if (!chosen || chosen.kind !== "vampire" || chosen.controller !== ctx.seat) return [];
     return [
       {
         id: `ability:The Rack:${entry.card.id}:${chosen.id}`,
@@ -51210,6 +51255,9 @@ const frontalAssault: CardHandler = {
   onLeaveReady(entry, owner, info, ops) {
     const controller = entry.controller ?? owner.seat;
     if (info.controller !== preyOf(ops.state, controller)) return;
+    // "…is BURNED or sent to torpor": a minion removed from the game is
+    // neither (p. 16 keeps "burn" and "remove from the game" apart).
+    if (info.how === "removed") return;
     ops.emit({ type: "PoolGained", seat: controller, amount: 1 });
   },
   onInfluencePhase(entry, owner, turnSeat, ops) {
@@ -51290,8 +51338,9 @@ const priorityContract: CardHandler = {
     const prey = getSeat(ctx.state, preyOf(ctx.state, ctx.seat));
     const options: LegalOption[] = [];
     for (const a of assamites) {
+      // "…a minion controlled by your prey" — the Assamite must be READY,
+      // the minion it goes on need not be (a torpid one is a minion).
       for (const t of prey.minions) {
-        if (!isReady(t)) continue;
         options.push({
           id: `play:Priority Contract:-:-:${a.id}:${t.id}:${card.id}`,
           kind: "playCard",
@@ -51331,6 +51380,23 @@ const priorityContract: CardHandler = {
     if (info.minion !== owner.minion) return; // only its own bearer
     ops.raiseChoice({
       seat: entry.controller ?? owner.seat,
+      cardName: "Priority Contract",
+      cardId: entry.card.id,
+      key: "cashOut",
+      optional: true,
+    });
+  },
+  // "Can be burned to get 3 pool when a minion leaves the ready region
+  // because his controller is ousted" [ANK 20180129-2]. The oust removes
+  // every minion without the departure hook, so the card reads the bearer
+  // here, just before it happens (the same reading The Black Throne makes).
+  onSeatOusted(entry, owner, oustedSeat, ops) {
+    const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+    if (!bearer || bearer.controller !== oustedSeat || !isReady(bearer)) return;
+    const controller = entry.controller ?? owner.seat;
+    if (controller === oustedSeat || getSeat(ops.state, controller).ousted) return;
+    ops.raiseChoice({
+      seat: controller,
       cardName: "Priority Contract",
       cardId: entry.card.id,
       key: "cashOut",

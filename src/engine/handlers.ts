@@ -1418,6 +1418,10 @@ export interface EngineOps {
       handStrike?: boolean;
       perCounterDamage?: boolean;
       burnVictimLife?: number;
+      /** A strike granted by a card that needs Potence: it counts as a
+       *  Potence strike for "all damaging strikes that require Potence"
+       *  (Heroic Might, LSJ 20081120-2). */
+      potenceStrike?: boolean;
       /** "…the bearer takes N damage" when used at close range (Grenade). */
       selfDamageAtCloseRange?: { amount: number; aggravated?: boolean };
       /** "…the bearer takes N damage during strike resolution when

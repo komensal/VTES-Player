@@ -184,3 +184,10 @@ Question: Both combatants "Strike, ranged: steal 2 blood or life"; A has 5 of ca
 Verdict: Confidence: SURE — A 4, B 2: each steal takes at most what the target had before the strikes, and only the net result can drain off.
 Citations: LSJ 20041027 (Nob/Marthe example), ANK 20200123, RTR 20010711.
 Test: tests/cards/library-verify-wave-259.test.ts — "ANK 20200123, LSJ 20041027: both steal at once…".
+
+### v0.14.84 | 3.162 / 7132.100162 Biothaumaturgic Experiment
+judge: Opus
+Question: "Employ an animal retainer from your hand ignoring requirements (pay cost as normal)." May a vampire with no Animalism employ Raven Spy, and at which version?
+Verdict: Confidence: SURE — yes, at the basic version; clan requirements are lifted too. UNSURE for [ANI] when the vampire has superior Animalism. Left unticked: hard-cases.md asks the owner.
+Citations: LSJ 20100302-1; LSJ 20080803; group G00110; rulebook pp. 7-8 (requirements), p. 16 (Golden Rule).
+Test: tests/cards/library-verify-wave-301.test.ts — "7132.100162 LSJ 20080803: …".

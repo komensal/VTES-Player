@@ -956,7 +956,12 @@ export function playFromHandChoices(
           const params: Record<string, string> = { from: card.id, fmode: mode ?? "-" };
           // Only a card that CHOOSES its bearer records one; for the rest
           // it is the playing minion, already in the option id.
-          if (filter.actor) params["fbearer"] = bearer.id;
+          // Piper locks the chosen Anarch — choosing is targeting, so the
+          // bearer rides as `target`: pricing (addOptionCost and payment)
+          // reads that key, and a Secure Haven on the Anarch raises the
+          // master play's pool cost [LSJ 20031010] (8269). Same insertion
+          // position the old `fbearer` key held, so option ids are unchanged.
+          if (filter.actor) params["target"] = bearer.id;
           if (b > 0) params["fblood"] = String(b);
           out.push({
             params,
@@ -981,7 +986,7 @@ function applyPlayFromHand(
 ): void {
   const cardId = params["from"];
   if (!cardId) throw new Error("playFromHand: no card chosen");
-  const bearer = filter.actor ? params["fbearer"] : defaultBearer;
+  const bearer = filter.actor ? (params["target"] ?? params["fbearer"]) : defaultBearer;
   if (!bearer) throw new Error("playFromHand: no bearer");
   // "Lock a ready unlocked Anarch you control" (Piper) — the price of
   // doing it without an action.
@@ -2384,8 +2389,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const bleeds = mode.effects.some((e) => e.kind === "actionBleed");
           // [LSJ 20050622] Spirit Marionette requires a selectable ready
           // minion of the prey, even though the bleed itself targets a seat.
+          // "Choosing is targeting" [LSJ 20031010] [ANK 20180907]: a vampire
+          // that other Methuselahs' actions cannot target (Secure Haven) is
+          // not a minion this one can choose to lock.
           if (mode.effects.some(e => e.kind === "lockPreyMinion") &&
-              !getSeat(ctx.state, preyOf(ctx.state, ctx.seat)).minions.some(isReady)) continue;
+              !getSeat(ctx.state, preyOf(ctx.state, ctx.seat)).minions.some(
+                (t) => isReady(t) && !untargetableBy(t, ctx.seat, m),
+              )) continue;
           // An enhanced bleed is still a bleed action: once per turn (p. 20).
           if (bleeds && (bleedSpent(m) || cannotAttemptBleed(ctx.state, m))) continue;
           // "Cannot be played when the target crypt is empty"
@@ -3905,7 +3915,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
           case "lockPreyMinion": {
             if (!af.card) break;
             const prey = preyOf(ops.state, af.actingSeat);
-            if (!getSeat(ops.state, prey).minions.some(isReady)) break;
+            const chooser = findMinion(ops.state, af.acting) ?? undefined;
+            // Choosing is targeting [LSJ 20031010] [ANK 20180907] (Secure Haven).
+            if (!getSeat(ops.state, prey).minions.some(
+              (t) => isReady(t) && !untargetableBy(t, af.actingSeat, chooser),
+            )) break;
             ops.raiseChoice({ seat: af.actingSeat, cardName: spec.name,
               cardId: af.card.instance.id, key: "lockPreyMinion", params: { prey } });
             break;
@@ -3970,15 +3984,24 @@ function compileActionCard(spec: CardSpec): CardHandler {
       if (frame.key === "lockPreyMinion") {
         const prey = frame.params["prey"];
         if (!prey) return [];
-        return getSeat(state, prey).minions.filter(isReady).map(m => ({
+        const by = actionActor(state);
+        return getSeat(state, prey).minions.filter(
+          (m) => isReady(m) && !untargetableBy(m, frame.seat, by),
+        ).map(m => ({
           id: `choice:${spec.name}:${frame.cardId}:lockPreyMinion:${m.id}`,
           kind: "answerChoice" as const, label: `${spec.name}: lock ${m.name}`,
           params: { minion: m.id },
         }));
       }
       if (frame.key === "lockOwnMinion") {
+        // The chooser is the bleed TARGET, but the choice is made by the
+        // acting Methuselah's card: choosing is targeting, so a vampire
+        // that card's player cannot target (Secure Haven) cannot be chosen
+        // [LSJ 20031010] [ANK 20180907].
+        const actingSeat = actionActingSeat(state);
+        const by = actionActor(state);
         return getSeat(state, frame.seat)
-          .minions.filter((m) => isReady(m) && !m.locked)
+          .minions.filter((m) => isReady(m) && !m.locked && !(actingSeat !== null && untargetableBy(m, actingSeat, by)))
           .map((m) => ({
             id: `choice:${spec.name}:${frame.cardId}:lockOwnMinion:${m.id}`,
             kind: "answerChoice" as const,
@@ -3993,7 +4016,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
       if (!minion) return;
       if (frame.key === "lockPreyMinion") {
         const target = findMinion(ops.state, minion);
-        if (target && target.controller === frame.params["prey"] && isReady(target) && !target.locked)
+        if (target && target.controller === frame.params["prey"] && isReady(target) && !target.locked &&
+            !untargetableBy(target, frame.seat, actionActor(ops.state)))
           ops.emit({ type: "MinionLocked", minion });
         return;
       }
@@ -11380,7 +11404,10 @@ function compileMasterCard(spec: CardSpec): CardHandler {
               if (m.kind !== "vampire" || m.clan !== e.clan || !isInfernal(m) || !isReady(m) || m.locked) continue;
               for (const u of seat.uncontrolled) {
                 if (!(u.card.infernal === true) || capacityOf(u.card) >= capacityOf(m) || !uncontrolledCanTakeCounters(u)) continue;
-                options.push(makeMasterOption(spec, card, { elder: m.id, to: u.card.id }, `${m.name} feeds ${u.card.name}`));
+                // `target` is the chosen elder: choosing is targeting, so a
+                // Secure Haven on the elder raises this master's pool cost
+                // [LSJ 20031010] (8269).
+                options.push(makeMasterOption(spec, card, { elder: m.id, to: u.card.id, target: m.id }, `${m.name} feeds ${u.card.name}`));
               }
             }
             return options;
@@ -15981,9 +16008,20 @@ export function compileSpec(printed: CardSpec): CardHandler {
   handler.modesPlayableBy = (m, ignoreRequirements) => {
     if (!ignoreRequirements && !meetsRequirements(m, spec)) return [];
     if (spec.modes.length === 0) return ["basic"];
-    return spec.modes
-      .filter((mode) => ignoreRequirements ? disciplineUseAllowed(m, mode) : canPlayMode(m, mode, spec))
-      .map((mode) => mode.level);
+    if (ignoreRequirements) {
+      // "…ignoring requirements" lifts clan, title, sect and Discipline
+      // alike, so the card can always be played at its BASIC version: "if
+      // you're not having to meet the requirements, then you use the basic
+      // level" [LSJ 20100302-1]. The superior stays the player's own: it
+      // needs the Discipline at superior [LSJ 20080803].
+      return spec.modes
+        .filter((mode) => disciplineUseAllowed(m, mode) &&
+          (mode.level !== "superior" ||
+            (!m.attached.some((p) => p.statics.noSuperiorCards) &&
+              (disciplineOk(m, mode) || superiorAsThough(m, mode, spec)))))
+        .map((mode) => mode.level);
+    }
+    return spec.modes.filter((mode) => canPlayMode(m, mode, spec)).map((mode) => mode.level);
   };
   // The types a play-cost modifier can key on. Central for the same
   // reason as `requiresDisciplines` (docs/play-cost-design.md §2).
@@ -27040,6 +27078,17 @@ function addUnlockClanTax(spec: CardSpec, handler: CardHandler): void {
   };
 }
 
+/** The minion performing the action now open, if any (for "who is choosing"). */
+function actionActor(state: GameState): MinionState | undefined {
+  const af = state.frames.find((f) => f.kind === "action");
+  return af?.kind === "action" ? findMinion(state, af.acting) ?? undefined : undefined;
+}
+/** The seat whose action is open, if any. */
+function actionActingSeat(state: GameState): SeatId | null {
+  const af = state.frames.find((f) => f.kind === "action");
+  return af?.kind === "action" ? af.actingSeat : null;
+}
+
 function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
   const eff = spec.modes
     .flatMap((m) => m.effects)
@@ -27102,9 +27151,21 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
 
   const baseOptions = handler.abilityOptions?.bind(handler);
   const baseUse = handler.useAbility?.bind(handler);
+  // The ranged strike belongs to ONE printed version (Heroic Might's [POT]),
+  // so it sits on that version's effect, not on the first attach effect found
+  // above. The entry says which version it is by that effect's own tag.
+  const rangedEff = spec.modes
+    .flatMap((m) => m.effects)
+    .find((e) => e.kind === "attachSelf" && e.grantsRangedDamageStrike !== undefined) as
+    | Extract<EffectPrimitive, { kind: "attachSelf" }>
+    | undefined;
+  const rangedDamage = rangedEff?.grantsRangedDamageStrike;
+  const hasRangedStrike = (entry: PermanentInPlay): boolean =>
+    rangedDamage !== undefined &&
+    (rangedEff?.tags === undefined || rangedEff.tags.every((t) => entry.tags.includes(t)));
   if (
     !eff?.grantsBurnEquipmentStrike &&
-    eff?.grantsRangedDamageStrike === undefined &&
+    rangedDamage === undefined &&
     !unlockAbility
   ) {
     return;
@@ -27116,8 +27177,20 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
     if (!bearer) return out;
     if (unlockAbility && ctx.window === "turn.minion") {
       // "During your minion phase, this vampire can lock this card to
-      // unlock" (Rutor's Hand).
-      if (ctx.seat === (entry.controller ?? owner.seat) && !entry.locked && bearer.locked) {
+      // unlock" (Rutor's Hand). The deciding seat is the BEARER's current
+      // controller. After a steal the Hand's unlock stays shut until that
+      // Methuselah begins a turn with the vampire and the Hand under her
+      // control [LSJ 20031106] (8237): a TurnBegan for the seat after the
+      // latest ControlChanged of the bearer re-arms it. Derived from the
+      // event log, no stored latch (the Puppet Master pattern above).
+      const log = ctx.state.eventLog;
+      let lastControl = -1;
+      log.forEach((e, i) => {
+        if (e.type === "ControlChanged" && e.target === "minion" && e.id === bearer.id) lastControl = i;
+      });
+      const armed = lastControl < 0 ||
+        log.some((e, i) => i > lastControl && e.type === "TurnBegan" && e.seat === ctx.seat);
+      if (armed && ctx.seat === bearer.controller && !entry.locked && bearer.locked) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:unlock`,
           kind: "useAbility",
@@ -27128,7 +27201,7 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
       }
     }
     if (
-      (eff?.grantsBurnEquipmentStrike || eff?.grantsRangedDamageStrike !== undefined) &&
+      (eff?.grantsBurnEquipmentStrike || rangedDamage !== undefined) &&
       ctx.window === "combat.chooseStrike"
     ) {
       const cf = ctx.combat;
@@ -27143,8 +27216,8 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
       // "…strike: 2R damage" (Heroic Might superior) — the second granted
       // strike on the same card. Both live in this one block and are told
       // apart by the verb in the option id.
-      if (eff.grantsRangedDamageStrike !== undefined) {
-        const dmg = eff.grantsRangedDamageStrike;
+      if (rangedDamage !== undefined && hasRangedStrike(entry)) {
+        const dmg = rangedDamage;
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:rangedstrike`,
           kind: "useAbility",
@@ -27185,15 +27258,18 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
       return;
     }
     if (act === "rangedDamageStrike") {
-      if (!owner.minion || eff?.grantsRangedDamageStrike === undefined) {
+      if (!owner.minion || rangedDamage === undefined || !hasRangedStrike(entry)) {
         throw new Error(`${spec.name}: bad strike`);
       }
       // A fixed-damage ranged strike from a card in play — the same op the
       // weapons use, which carries no equipment assumption of its own.
       ops.chooseWeaponStrike(owner.minion, entry.card.id, {
         name: spec.name,
-        damage: eff.grantsRangedDamageStrike,
+        damage: rangedDamage,
         ranged: true,
+        // The card needs Potence at every level it is played at, so what it
+        // grants is a Potence strike (Increased Strength) [LSJ 20081120-2].
+        ...(spec.modes.every((m) => m.discipline === "pot") ? { potenceStrike: true } : {}),
       });
       return;
     }

@@ -142,6 +142,8 @@ action"), and the other four are combat cards and action *effects*.
 `ignoreRequirements` (Biothaumaturgic Experiment) drops exactly the
 `disciplineOk` + `meetsRequirements` pair and keeps everything else,
 because the card says "ignoring requirements (**pay cost as normal**)".
+Since v0.14.84 that means the BASIC version for everyone; the superior still
+needs the Discipline at superior (docs/secure-haven-targeting-design.md).
 
 ## 7. Pricing a card the compiler does not own
 

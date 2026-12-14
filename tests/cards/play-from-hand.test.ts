@@ -406,19 +406,22 @@ describe("Biothaumaturgic Experiment (100162)", () => {
     const dp = engine.decision()!;
     // Raven Spy on its own is NOT playable — no Animalism.
     expect(dp.options.some((o) => o.id.startsWith("play:Raven Spy:"))).toBe(false);
-    // Through the Experiment it is, at both printed versions.
+    // Through the Experiment it is — but only at the basic version: with
+    // no Animalism of his own, the bearer decides in respect to HIS
+    // disciplines the normal way [LSJ 20080803] (7132), so the superior
+    // Raven Spy is not on offer. (This suite previously asserted both
+    // versions here, copied from the code; wave 301 corrected it.)
     const plays = dp.options
       .filter((o) => o.id.startsWith("play:Biothaumaturgic Experiment:basic:"))
       .map((o) => o.id);
     expect(plays).toEqual([
       "play:Biothaumaturgic Experiment:basic:V1:rs:basic:bx",
-      "play:Biothaumaturgic Experiment:basic:V1:rs:superior:bx",
     ]);
 
     const pool = state.seats[0]!.pool;
     const blood = find(state, "V1").blood;
     runTrace(engine, [
-      ["Alice", "play:Biothaumaturgic Experiment:basic:V1:rs:superior:bx"],
+      ["Alice", "play:Biothaumaturgic Experiment:basic:V1:rs:basic:bx"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // as played
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // announce
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // state A
@@ -426,9 +429,10 @@ describe("Biothaumaturgic Experiment (100162)", () => {
     ]);
     const spy = find(state, "V1").attached.find((p) => p.card.name === "Raven Spy");
     expect(spy).toBeDefined();
-    // The superior printed version: 2 life. The card's own pool cost is 1,
-    // and "pay cost as normal" charges the retainer's 1 blood.
-    expect(spy!.life).toBe(2);
+    // The basic printed version: 1 life (no Animalism to decide with).
+    // The card's own pool cost is 1, and "pay cost as normal" charges the
+    // retainer's 1 blood.
+    expect(spy!.life).toBe(1);
     expect(state.seats[0]!.pool).toBe(pool - 1);
     expect(find(state, "V1").blood).toBe(blood - 1);
   });

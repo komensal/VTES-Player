@@ -1041,9 +1041,21 @@ export class VtesEngine implements EngineOps {
         if (m) m.expelledThisTurn = true;
         break;
       }
-      case "CardReturnedToHand":
-        getSeat(this.state, ev.seat).hand.push({ id: ev.cardId, name: ev.name, owner: ev.seat });
+      case "CardReturnedToHand": {
+        // A card handed back may already have been filed — a political
+        // action card is burned when its ACTION resolves, and the
+        // referendum comes after — so it leaves any ash heap it sits in
+        // (it was retrieved before it was burned) and a second return of
+        // the same instance is not a second copy.
+        for (const s of this.state.seats) {
+          if (s.ashHeap) s.ashHeap = s.ashHeap.filter((c) => c.id !== ev.cardId);
+        }
+        const hand = getSeat(this.state, ev.seat).hand;
+        if (!hand.some((c) => c.id === ev.cardId)) {
+          hand.push({ id: ev.cardId, name: ev.name, owner: ev.seat });
+        }
         break;
+      }
       case "MinionLocked":
         getMinion(this.state, ev.minion).locked = true;
         break;
@@ -9231,9 +9243,12 @@ export class VtesEngine implements EngineOps {
       if (
         amount > 0 &&
         potenceBonus > 0 &&
-        strike.source === "card" &&
-        strike.name &&
-        cardRequiresDiscipline(this.registry, strike.name, ["pot"])
+        ((strike.source === "card" &&
+          strike.name &&
+          cardRequiresDiscipline(this.registry, strike.name, ["pot"])) ||
+          // A strike a card in play grants because it needs Potence
+          // (Heroic Might) is a Potence strike too [LSJ 20081120-2].
+          strike.potenceStrike === true)
       ) {
         amount += potenceBonus;
       }
@@ -12275,6 +12290,8 @@ export class VtesEngine implements EngineOps {
       handStrike?: boolean;
       perCounterDamage?: boolean;
       burnVictimLife?: number;
+      /** Granted by a card that needs Potence (Heroic Might). */
+      potenceStrike?: boolean;
       /** "…the minion with this weapon takes N damage" at close range. */
       selfDamageAtCloseRange?: { amount: number; aggravated?: boolean };
       /** "…during strike resolution when striking with this gun, but only
@@ -12302,6 +12319,7 @@ export class VtesEngine implements EngineOps {
       ...(strike.handStrike ? { handStrike: true } : {}),
       ...(strike.perCounterDamage ? { perCounterDamage: true } : {}),
       ...(strike.burnVictimLife !== undefined ? { burnVictimLife: strike.burnVictimLife } : {}),
+      ...(strike.potenceStrike ? { potenceStrike: true } : {}),
       ...(strike.depletes ? { depletesCard: cardId } : {}),
       ...(strike.burnAfterUse ? { burnWeaponAfterStrike: true } : {}),
       ...(strike.aggravatedVsClans ? { aggravatedVsClans: [...strike.aggravatedVsClans] } : {}),
@@ -13170,14 +13188,26 @@ export class VtesEngine implements EngineOps {
     // way `forcedFail` is honoured at the tally.
     rf.cancelled = true;
     this.emit({ type: "ReferendumCancelled", actionId: rf.actionId, cardName: rf.cardName });
-    if (rf.cardInstanceId) {
-      this.returnCardToHand(rf.caller, rf.cardInstanceId, rf.cardName);
+    // Only a political action CARD played from hand comes back: "will only
+    // retrieve a political action card played from the hand (eg. it does
+    // not retrieve an in-play Rumors of Gehenna in the referendum to burn
+    // it)" [LSJ 20041130] [LSJ 20100527]. A referendum called by a card
+    // that is still in play names that card's instance, which must stay
+    // where it is. An empty Charming Lobby call names the Lobby itself — an
+    // action card already spent — and retrieves nothing ("if any").
+    const emptyLobby = rf.handlerName === "Charming Lobby" && rf.cardName === "Charming Lobby";
+    if (rf.cardInstanceId && !rf.fromCardInPlay && !emptyLobby) {
+      // "…into its owner's hand" [LSJ 20050324]: the owner is not always
+      // the Methuselah who called the referendum (a card played from The
+      // Erciyes Fragments belongs to the prey it was taken from).
+      const home = rf.cardOwner ?? rf.caller;
+      this.returnCardToHand(home, rf.cardInstanceId, rf.cardName);
       // "(discard down afterward)" — p. 7's standing rule spelled out on
       // the card: a hand over its size sheds one, chosen by its OWNER,
       // who need not be the Methuselah who played the cancel.
-      if (cardsTowardHandSize(this.state, rf.caller) > this.handSizeOf(rf.caller)) {
+      if (cardsTowardHandSize(this.state, home) > this.handSizeOf(home)) {
         this.raiseChoice({
-          seat: rf.caller,
+          seat: home,
           cardName: "Telepathic Vote Counting",
           cardId: rf.cardInstanceId,
           key: "discardDown",
@@ -13338,7 +13368,17 @@ export class VtesEngine implements EngineOps {
     // the referendum outlives it — so "the same political action" is read
     // off the referendum instead (Delaying Tactics).
     const rf = af ? null : this.referendumFrame();
-    const keys = af ? actionKeysOf(af) : rf ? [rf.cardName] : [];
+    // The action performed is the one the referendum came from: the card
+    // PLAYED (Charming Lobby, whose nested card is only the thing it
+    // calls — "other minions are forbidden to perform a Charming Lobby"
+    // [ANK 20201029-2]), or the one copy in play that granted it, whose
+    // action is not the action of "another copy of the same card in play"
+    // [LSJ 20020201] — the key `useEntryAction` is checked against.
+    const keys = af
+      ? actionKeysOf(af)
+      : rf
+        ? [rf.fromCardInPlay && rf.cardInstanceId ? `inPlay:${rf.cardInstanceId}` : (rf.handlerName ?? rf.cardName)]
+        : [];
     const seatId = af ? af.actingSeat : rf?.caller;
     const actorId = af ? af.acting : rf?.callingMinion;
     if (keys.length === 0 || seatId === undefined) return;
@@ -16600,6 +16640,10 @@ export class VtesEngine implements EngineOps {
         caller: af.actingSeat,
         cardName,
         cardInstanceId: refSource.cardInstanceId,
+        ...(!af.referendumSource && af.card?.instance.owner !== undefined &&
+          af.card.instance.owner !== af.actingSeat
+          ? { cardOwner: af.card.instance.owner }
+          : {}),
         ...(refSource.handlerName ? { handlerName: refSource.handlerName } : {}),
         ...(refSource.handlerMode !== undefined ? { handlerMode: refSource.handlerMode } : {}),
         variant: "political",
