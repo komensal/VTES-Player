@@ -43,13 +43,13 @@ The first two set a different model for the strategist and for the playbook role
 Some models now and then think without end and never name a move. The program stops such an answer at the token limit and asks the same question again, up to three times. Four more optional lines control this:
 
 ```
-VTES_LLM_TRY_TIMEOUT_MS=180000
+VTES_LLM_TRY_TIMEOUT_MS=600000
 VTES_LLM_MAX_TOKENS=64000
 VTES_LLM_PROVIDER_ORDER=meta,google-vertex
 VTES_LLM_CUT_DIR=logs/llm-cut
 ```
 
-- `VTES_LLM_TRY_TIMEOUT_MS` is the longest one try may take, in milliseconds (here 3 minutes), before it is stopped and asked again. Leave it out for a model that is simply slow: some needed almost 5 minutes for a good answer.
+- `VTES_LLM_TRY_TIMEOUT_MS` is the longest one try may take, in milliseconds (here 10 minutes), before it is stopped and asked again. Do not set it low: Muse Ember needed 191 seconds for a good answer to a hard choice, so a limit of 3 minutes cut it off every time, and other models have needed almost 5 minutes. The deadline of the whole request (`VTES_LLM_TIMEOUT_MS`, or `--timeout` in a trial) must be longer, or there is no time to ask again.
 - `VTES_LLM_MAX_TOKENS` is the token limit of one answer, thinking included (24000 without this line).
 - `VTES_LLM_PROVIDER_ORDER` is for OpenRouter only: the companies that run the model, in the order to ask them. The second repeat starts with the next one. Leave it out with any other provider.
 - `VTES_LLM_CUT_DIR` is a folder where the stopped answers are kept, so you can see what the model was doing. Use a folder inside `logs`, which git ignores. The files never hold your key.
