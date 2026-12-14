@@ -53496,6 +53496,9 @@ function bujoOptions(card: Parameters<CardHandler["options"]>[0], ctx: PlayConte
     for (const owner of ctx.state.seats) {
       if (owner.id === ctx.seat || owner.ousted) continue;
       for (const chosen of owner.ashHeap ?? []) {
+        // Bujo lists no referendum of its own — choosing a Bujo would
+        // call nothing (the empty-call shape). Never offered.
+        if (chosen.name === card.name) continue;
         const handler = ctx.registry[chosen.name];
         if (!handler?.isPoliticalAction) continue;
         const chosenSpec = cardSpecs.find((s) => s.name === chosen.name);

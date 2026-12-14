@@ -9359,7 +9359,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
                 (e.perActingStealth
                   ? -currentStealth(ops.state, af.actionId)
                   : e.xRange
-                    ? Number(play.params["x"] ?? "0")
+                    ? Number(play.params["x"] ?? "0") + e.amount
                     : e.amount) + (lingeringTargetPool !== null ? 0 : conditionalExtra(e.bonus, play, af, ops)),
               source: spec.name,
               limited: e.limited,
@@ -11077,7 +11077,10 @@ function addLockGrant(spec: CardSpec, handler: CardHandler): void {
       // Methuselah" — the same lock, told apart by whose blocker it is.
       // "Give a minion +N intercept" with no "you control" (WMRH Talk
       // Radio): the same single option whoever the blocker belongs to.
-      const own = blocker.controller === owner.seat || !!lg.anyController;
+      // An explicit `ownOnly: false` is that same declaration in the
+      // other dialect (the stealth branch reads it the same way); unset
+      // keeps the historical default below.
+      const own = blocker.controller === owner.seat || !!lg.anyController || lg.ownOnly === false;
       if (own) {
         return [
           {

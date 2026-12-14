@@ -551,6 +551,9 @@ describe("Rewilding (101632)", () => {
     state.seats[2]!.permanents.push(loc("cloc", "Alamut"));
     const seen = drive(engine, state, [["Alice", "play:Rewilding:basic:V1:cloc:rw1"]]);
     expect(state.seats[2]!.permanents.some((p) => p.card.id === "cloc")).toBe(false);
+    // Burned, not stolen: it is in nobody's permanents and in Carol's ash heap.
+    expect(state.seats[0]!.permanents.some((p) => p.card.id === "cloc")).toBe(false);
+    expect(inAsh(state, "Carol", "cloc")).toBe(true);
     expect(seatOf(state, "Carol").pool).toBe(8);
     expect(seatOf(state, "Alice").pool).toBe(10);
     expect(seatOf(state, "Bob").pool).toBe(10);
@@ -710,7 +713,8 @@ describe("Double Deuce (102220)", () => {
     const dd = find(state, "dd1");
     expect(dd.kind).toBe("ally");
     expect({ blood: dd.blood, strength: dd.strength, bleed: dd.bleedAmount }).toEqual({ blood: 3, strength: 1, bleed: 1 });
-    expect(seatOf(state, "Alice").pool).toBe(8);
+    expect(seatOf(state, "Alice").pool).toBe(8); // printed pool cost 2
+    expect(find(state, "V1").blood).toBe(2); // printed blood cost: none
     const self = dd.attached.find((p) => p.card.name === "Double Deuce")!;
     expect(self.tags).toContain("werewolf");
     expect(self.statics.stealth).toBe(1);
@@ -866,5 +870,277 @@ describe("Club Illusion (100366)", () => {
     ]);
     const announced = state.eventLog.find((e) => e.type === "ActionAnnounced" && e.cardName === "Line Brawl")!;
     expect(announced.type === "ActionAnnounced" ? announced.cardSects : undefined).toEqual(["anarch"]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Reviewer break-checks (wave 303 follow-up): each test below fails under
+// the named spec break; breaks themselves are recorded in
+// .claude/muse-report.md. Clan requirements are derived from the printed
+// icon (withPrintedClan, cards.ts) — deleting spec.requiresClan is a
+// no-op BY DESIGN (p. 10), so those breaks are run against the printed
+// derivation instead and recorded as such.
+// ---------------------------------------------------------------------------
+
+describe("Monkey Wrench (101239) — limited slot and base amount", () => {
+  function wrenchLimitedGame(): { state: GameState; engine: VtesEngine } {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { sect: "anarch", disciplines: { dom: "basic" }, blood: 3 });
+    state.seats[0]!.hand = [
+      { id: "mw", name: "Monkey Wrench" },
+      { id: "th", name: "Threats" },
+    ];
+    return { state, engine: new VtesEngine(state, testRegistry) };
+  }
+  it("printed: (limited) — a second, DIFFERENT limited bleed bonus is not offered after Monkey Wrench", () => {
+    const { state, engine } = wrenchLimitedGame();
+    // Positive control: both limited bonuses are offered before either plays.
+    runTrace(engine, [["Alice", "bleed:V1"]]);
+    drive(engine, state, [], () => {
+      const dp = engine.decision();
+      return dp?.seat === "Alice" && dp.options.some((o) => o.id.startsWith("play:Monkey Wrench"));
+    });
+    const before = engine.decision()!;
+    expect(before.options.some((o) => o.id.startsWith("play:Monkey Wrench"))).toBe(true);
+    expect(before.options.some((o) => o.id.startsWith("play:Threats"))).toBe(true);
+    // Play Monkey Wrench X=1; the event is stamped limited…
+    drive(engine, state, [["Alice", "play:Monkey Wrench:basic:V1:1:mw"]],
+      () => state.eventLog.some((e) => e.type === "BleedAmountModified" && e.source === "Monkey Wrench"));
+    const ev = state.eventLog.find((e) => e.type === "BleedAmountModified" && e.source === "Monkey Wrench")!;
+    expect(ev.type === "BleedAmountModified" ? ev.limited : undefined).toBe(true);
+    // …and now Threats (a different limited bonus) is NOT offered to Alice.
+    const seen = drive(engine, state, [], () => {
+      const dp = engine.decision();
+      return !dp || dp.window === "turn.minion";
+    });
+    expect(seen.some((s) => s.seat === "Alice" && s.ids.some((i) => i.startsWith("play:Threats")))).toBe(false);
+    expect(find(state, "V1").blood).toBe(3); // printed cost: 0 blood, 0 pool
+    expect(seatOf(state, "Alice").pool).toBe(10);
+  });
+
+  it("printed: (limited) slot works the other way too — Threats first bars Monkey Wrench", () => {
+    const { state, engine } = wrenchLimitedGame();
+    const seen = drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "play:Threats:basic"],
+    ]);
+    expect(state.eventLog.some((e) => e.type === "BleedAmountModified" && e.source === "Threats" && e.limited === true)).toBe(true);
+    expect(seen.some((s) => s.seat === "Alice" && s.ids.some((i) => i.startsWith("play:Monkey Wrench")) && s.window === "action.effects")).toBe(true); // control: offered before Threats
+    const after = seen.slice(seen.findIndex((s) => s.ids.some((i) => i.startsWith("play:Threats"))) + 1);
+    expect(after.some((s) => s.seat === "Alice" && s.ids.some((i) => i.startsWith("play:Monkey Wrench")))).toBe(false);
+  });
+});
+
+describe("Club Illusion (100366) — printed pool cost and vampire-only", () => {
+  it("printed: playing it from hand costs exactly 1 pool", () => {
+    const state = threeSeatGame();
+    const alice = state.seats[0]!;
+    alice.hand.push({ id: "ci1", name: "Club Illusion" });
+    const tf = turnFrame(state);
+    tf.phase = "master";
+    tf.masterActionsLeft = 1;
+    const engine = new VtesEngine(state, testRegistry);
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("play:Club Illusion"))).toBe(true);
+    drive(engine, state, [["Alice", "play:Club Illusion"]]);
+    expect(alice.pool).toBe(9);
+  });
+
+  it("printed: vampireOnly — an ally's bleed gets no Club bonus (a vampire's does)", () => {
+    const state = threeSeatGame();
+    const alice = state.seats[0]!;
+    alice.permanents.push(loc("ci", "Club Illusion"));
+    const bob = state.seats[1]!;
+    // Sect anarch, so ONLY vampireOnly can gate this ally out.
+    bob.minions.push(makeAlly("AL", "Bob", 2, { name: "AL", strength: 1, bleedAmount: 1, sect: "anarch" }));
+    find(state, "AL").blood = 3;
+    turnFrame(state).seat = "Bob";
+    const engine = new VtesEngine(state, testRegistry);
+    // Bob's ally bleeds Carol; the acting controller (Bob) is asked in
+    // state A — Club Illusion is Alice's, and the actor is an ally.
+    const seen = drive(engine, state, [["Bob", "bleed:AL"]]);
+    expect(seen.some((s) => s.seat === "Bob" && s.ids.some((i) => i.startsWith("ability:Club Illusion")))).toBe(false);
+    expect(state.eventLog.some((e) => e.type === "BleedAmountModified" && e.source === "Club Illusion")).toBe(false);
+    // Positive control (existing tests): a vampire actor DOES get it.
+  });
+});
+
+describe("Market Square (101171) — printed pool cost and ownOnly", () => {
+  it("printed: playing it from hand costs exactly 1 pool", () => {
+    const state = threeSeatGame();
+    const alice = state.seats[0]!;
+    find(state, "V1").clan = "Banu Haqim"; // the printed master icon
+    alice.hand.push({ id: "ms1", name: "Market Square" });
+    const tf = turnFrame(state);
+    tf.phase = "master";
+    tf.masterActionsLeft = 1;
+    const engine = new VtesEngine(state, testRegistry);
+    drive(engine, state, [["Alice", "play:Market Square"]]);
+    expect(alice.pool).toBe(9);
+    expect(alice.permanents.some((p) => p.card.id === "ms1")).toBe(true);
+  });
+
+  it("printed: ownOnly — your Market Square does not help ANOTHER Methuselah's Banu Haqim blocker", () => {
+    const state = threeSeatGame();
+    const alice = state.seats[0]!;
+    alice.permanents.push(loc("ms0", "Market Square"));
+    find(state, "M").clan = "Banu Haqim"; // Bob's blocker
+    turnFrame(state).seat = "Carol"; // Carol hunts Alice (her prey)
+    const engine = new VtesEngine(state, testRegistry);
+    const seen = drive(engine, state, [
+      ["Carol", "hunt:N"],
+      ["Bob", "block:M"],
+    ]);
+    expect(seen.some((s) => s.ids.some((i) => i.startsWith("ability:Market Square")))).toBe(false);
+    expect(alice.permanents[0]!.locked).toBe(false);
+    // Positive control is clan-sect's: Bob's OWN Market Square + Banu
+    // blocker IS offered and locks.
+  });
+});
+
+describe("47th Street Royals (102217) — recruited stats, cost and clan", () => {
+  it("printed: recruited by a Brujah for no pool/blood as a 2-life 1-strength 0-bleed mortal", () => {
+    const state = threeSeatGame();
+    find(state, "V1").clan = "Brujah";
+    state.seats[0]!.hand.push({ id: "sr9", name: "47th Street Royals" });
+    const engine = new VtesEngine(state, testRegistry);
+    drive(engine, state, [["Alice", "play:47th Street Royals"]]);
+    const sr = find(state, "sr9");
+    expect(sr.kind).toBe("ally");
+    expect({ life: sr.blood, strength: sr.strength, bleed: sr.bleedAmount }).toEqual({ life: 2, strength: 1, bleed: 0 });
+    expect(seatOf(state, "Alice").pool).toBe(10); // printed cost: nothing
+    expect(find(state, "V1").blood).toBe(2); // unchanged (fixture default)
+  });
+
+  it("printed: a non-Brujah cannot recruit them", () => {
+    const state = threeSeatGame();
+    find(state, "V1").clan = "Ventrue";
+    state.seats[0]!.hand.push({ id: "sr9", name: "47th Street Royals" });
+    const engine = new VtesEngine(state, testRegistry);
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("play:47th Street Royals"))).toBe(false);
+  });
+});
+
+describe("Double Deuce (102220) — clan gate", () => {
+  it("printed: a non-Gangrel cannot recruit Double Deuce", () => {
+    const state = threeSeatGame();
+    find(state, "V1").clan = "Ventrue";
+    state.seats[0]!.hand.push({ id: "dd9", name: "Double Deuce" });
+    const engine = new VtesEngine(state, testRegistry);
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("play:Double Deuce"))).toBe(false);
+  });
+});
+
+describe("Fleetness (100747) — exactly one maneuver credit", () => {
+  it("printed [CEL]: exactly 1 optional maneuver — no second credit is offered after spending it", () => {
+    const state = threeSeatGame();
+    const alice = state.seats[0]!;
+    alice.minions[0]!.disciplines = { cel: "superior" };
+    alice.minions[0]!.blood = 4;
+    alice.hand.push({ id: "fl1", name: "Fleetness" });
+    find(state, "W").locked = true;
+    const engine = new VtesEngine(state, testRegistry);
+    const seen = drive(engine, state, [
+      ["Alice", "play:Fleetness:superior:V1:W:fl1"],
+      ["Alice", "maneuver:credit"],
+    ]);
+    expect(state.eventLog.some((e) => e.type === "RangeSet" && e.range === "long")).toBe(true);
+    const creditOffers = seen.filter((s) => s.seat === "Alice" && s.ids.includes("maneuver:credit"));
+    expect(creditOffers).toHaveLength(1);
+  });
+});
+
+describe("Deep Ecology (102219) — the [for] mode is not (limited)", () => {
+  it("printed: the bleed reduction event is stamped limited:false (Monkey Wrench's is true)", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "M"), { disciplines: { for: "basic" }, sect: "anarch", blood: 4 });
+    state.seats[1]!.hand.push({ id: "de", name: "Deep Ecology" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"],
+    ]);
+    const opt = engine.decision()!.options.find((o) => o.id.includes("Deep Ecology") && o.id.includes("reduce"))!;
+    expect(opt).toBeDefined();
+    runTrace(engine, [
+      ["Bob", opt.id],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // as played → resolves
+    ]);
+    const ev = state.eventLog.find((e) => e.type === "BleedAmountModified" && e.source === "Deep Ecology")!;
+    expect(ev.type === "BleedAmountModified" ? ev.limited : undefined).toBe(false);
+    expect(ev.type === "BleedAmountModified" ? ev.delta : undefined).toBe(-2);
+  });
+});
+
+describe("Form of the Wolf (102225) — this combat only", () => {
+  it("printed: the +1 strength does not leak into the next combat", () => {
+    const state = threeSeatGame();
+    const v1 = find(state, "V1");
+    v1.strength = 1;
+    v1.disciplines = { pro: "basic" };
+    v1.blood = 4;
+    Object.assign(find(state, "W"), { blood: 5, capacity: 5 });
+    state.seats[0]!.hand.push({ id: "fw1", name: "Form of the Wolf" });
+    const engine = new VtesEngine(state, testRegistry);
+    drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Bob", "block:W"],
+      ["Alice", "play:Form of the Wolf:basic"],
+    ]);
+    expect(find(state, "W").blood).toBe(3); // 5 − (1 strength + 1 Form)
+    expect(v1.blood).toBe(3); // Form costs no blood; the 1 lost is W's hand strike
+
+    // A later combat (fresh fixture state for the same two minions):
+    // ready again, no Form played — damage is the base 1.
+    v1.locked = false;
+    find(state, "W").locked = false;
+    Object.assign(find(state, "W"), { blood: 5 });
+    drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Bob", "block:W"],
+    ], () => find(state, "W").blood < 5);
+    expect(find(state, "W").blood).toBe(4); // −1 only: no leaked bonus
+  });
+});
+
+describe("Bujo (100265) — cannot choose Bujo itself", () => {
+  it("printed: a Bujo in another ash heap is not choosable (it lists no referendum)", () => {
+    const state = bujoGame();
+    state.seats[1]!.ashHeap!.push({ id: "bujo9", name: "Bujo" });
+    const engine = new VtesEngine(state, testRegistry);
+    const ids = engine.decision()!.options.map((o) => o.id);
+    expect(ids.some((i) => i.includes(":bujo9:"))).toBe(false);
+    // Control: the ordinary political action beside it still is.
+    expect(ids.some((i) => i.includes(":au9:"))).toBe(true);
+  });
+});
+
+describe("Zero printed costs stay zero (reviewer sweep)", () => {
+  it("printed: Rewilding and Thing cost no blood; Bujo costs no blood or pool", () => {
+    // Rewilding: acting Gangrel's blood unchanged (pool charge hits Carol).
+    const rw = threeSeatGame();
+    Object.assign(find(rw, "V1"), { clan: "Gangrel", blood: 4 });
+    rw.seats[0]!.hand.push({ id: "rw1", name: "Rewilding" });
+    rw.seats[2]!.permanents.push(loc("cloc", "Alamut"));
+    drive(new VtesEngine(rw, testRegistry), rw, [["Alice", "play:Rewilding:basic:V1:cloc:rw1"]]);
+    expect(find(rw, "V1").blood).toBe(4);
+    expect(seatOf(rw, "Alice").pool).toBe(10);
+
+    // Thing: no blood or pool spent by Alice.
+    const th = threeSeatGame();
+    find(th, "V1").clan = "Gangrel";
+    th.seats[0]!.uncontrolled.push({ card: makeMinion("U", "Alice", { clan: "Gangrel", capacity: 5, blood: 0 }), counters: 0 });
+    th.seats[0]!.hand.push({ id: "th1", name: "Thing" });
+    drive(new VtesEngine(th, testRegistry), th, [["Alice", "play:Thing:basic:V1:U"]]);
+    expect(find(th, "V1").blood).toBe(2);
+    expect(seatOf(th, "Alice").pool).toBe(10);
+
+    // Bujo: no blood or pool spent by Alice (the untallied referendum
+    // fails on no votes, so AU's own burn never lands either).
+    const bj = bujoGame();
+    find(bj, "V1").blood = 4;
+    drive(new VtesEngine(bj, testRegistry), bj, [BUJO]);
+    expect(find(bj, "V1").blood).toBe(4);
+    expect(seatOf(bj, "Alice").pool).toBe(10);
   });
 });
