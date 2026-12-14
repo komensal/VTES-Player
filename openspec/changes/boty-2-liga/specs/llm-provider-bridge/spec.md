@@ -169,7 +169,7 @@ answer MUST NOT hold the API key, and with no folder named nothing is kept.
 
 #### Scenario: A model reasons until its token limit
 - **WHEN** an answer ends at the token limit without a choice
-- **THEN** the same question is sent again with the same settings, and one cut-off answer is counted
+- **THEN** the same question is sent again without the fixed temperature of 0, and one cut-off answer is counted
 
 #### Scenario: A try that hangs
 - **GIVEN** one try may last 180 seconds and the request 600 seconds

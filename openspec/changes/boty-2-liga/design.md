@@ -344,12 +344,15 @@ chat-completions protocol to the configured base URL.
   instruction plus local validation and retry. Reasoning output
   (`reasoning_content`, `<think>…</think>`) is stripped before parsing.
 - **Cut-off answers are asked again.** Muse Ember 1.1 now and then reasons
-  without end (400,000 tokens and no move), and the same question answers
-  normally later: 42 of 42 repeats of four such moves (in five variants of
-  the request) on 2026-12-14. The cause is not known. So an answer cut at the
-  token limit, or at `VTES_LLM_TRY_TIMEOUT_MS`, is asked again at most three
-  times inside the deadline, at the same reasoning effort. On OpenRouter the
-  second repeat starts from the next company in `VTES_LLM_PROVIDER_ORDER`.
+  without end and names no move. One such move was recorded on 2026-12-14:
+  its summaries reach "pass" after a few steps and then turn to text that has
+  nothing to do with the game. At temperature 0 it ran to the token limit in
+  5 of 5 tries. At another temperature (5 tries), a lower reasoning effort (5)
+  or without the JSON format (1) every try answered "pass" in 9-61 s. So an
+  answer cut at the token limit, or at `VTES_LLM_TRY_TIMEOUT_MS`, is asked
+  again at most three times inside the deadline, at the same reasoning effort
+  but with no temperature in the request. On OpenRouter the second repeat
+  starts from the next company in `VTES_LLM_PROVIDER_ORDER`.
   With `VTES_LLM_CUT_DIR` set the client asks for a stream, because an
   unstreamed answer has sent nothing when it is cut, and keeps the cut ones.
 - **Pacing.** A client-side token bucket per `(baseURL, model)` runs at

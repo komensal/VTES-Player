@@ -16,9 +16,8 @@
  *    answers in local files, with the key scrubbed (`cut-answers.ts`).
  *  - A request ends: one overall deadline, a share of it kept for backups.
  *  - An answer that reasons to the token limit, or past the time of one try,
- *    is asked again a few times: the same question usually answers the next
- *    time (Muse Ember 1.1, 2026-12-14: moves that had burnt 400,000 tokens
- *    answered in 2,000-11,000).
+ *    is asked again a few times, without the temperature of 0 that can make
+ *    the model repeat the very same endless reasoning.
  *  - A failed model is skipped for a cooldown, a rejected key stops the chain
  *    (every model shares it), and `noBackup` makes a measurement one model's.
  *
@@ -311,7 +310,10 @@ export class LlmClient {
     const order = this.config.providerOrder;
     const first = order.length > 0 ? Math.max(0, cuts - 1) % order.length : 0;
     return {
-      model, messages, temperature: corrective ? 0.2 : 0,
+      model, messages,
+      // At 0 the same question runs into the same endless reasoning again (5 of 5 tries on one
+      // move, 2026-12-14; 5 of 5 ended normally without it), so a repeat leaves it to the provider.
+      ...(cuts > 0 ? {} : { temperature: corrective ? 0.2 : 0 }),
       // Streamed only to keep cut answers: an unstreamed one has sent nothing when it is cut.
       ...(this.recordCut ? { stream: true, stream_options: { include_usage: true } } : { stream: false }),
       ...(order.length > 0 ? { provider: { order: [...order.slice(first), ...order.slice(0, first)] } } : {}),
