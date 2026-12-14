@@ -141,7 +141,8 @@ need no LLM at all.
     failed tries the player chooses: try again, another engine from a
     configured list (a model at its own endpoint), or Balanced. This works
     for the strategist and for the tactician, whose engine may also be a
-    model.
+    model. Sonnet and Haiku join the list through the owner's own Claude Code
+    login, opt-in and on the owner's machine only.
   - **No request fixes the temperature at 0** (owner, 2026-12-14). At 0 Muse
     Ember repeated one endless answer in 5 of 5 tries. A little randomness is
     accepted, and the reasoning effort is not lowered.

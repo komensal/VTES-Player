@@ -66,6 +66,27 @@ key or an address holding one.
 - **WHEN** one engine in the list lacks its model name
 - **THEN** that engine is left out with a problem message that names it, and the others work
 
+### Requirement: Claude can be an engine through the owner's own login
+The owner SHALL be able to switch on Claude engines (Sonnet, Haiku) that ask
+the Claude Code program installed and signed in on the owner's machine. They
+SHALL be off by default and SHALL be unavailable in a game with players on
+other machines. The program SHALL NOT read, store or ask for the login. Claude
+Code SHALL run without tools, outside the project folder, and receive only
+what any other engine would be sent.
+
+#### Scenario: Switched on
+- **GIVEN** Claude Code is installed and signed in, and the owner has switched Claude engines on
+- **WHEN** a bot with such an engine has to decide
+- **THEN** Claude Code is asked, and the answer is checked like any other engine's
+
+#### Scenario: Not signed in, or the plan's limit is used up
+- **WHEN** Claude Code refuses because nobody is signed in or the limit is used up
+- **THEN** the engine offer appears at once and says which of the two it is
+
+#### Scenario: Players on other machines
+- **WHEN** the owner hosts a game for players on other machines
+- **THEN** Claude engines that use the owner's login are not in the list
+
 ### Requirement: Requests leave the temperature to the provider
 Requests SHALL NOT fix the temperature at 0, on the first try or on a repeat:
 at 0 a reasoning model can repeat the same endless reasoning every time. The

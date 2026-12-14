@@ -380,10 +380,20 @@ churn.
   schema downgrade are already keyed by base URL and model. This replaces the
   earlier decision to have one provider and key for everything: a replacement
   engine is of little use at the provider that has just failed.
-- **Claude models** (Sonnet, Haiku) need an endpoint that speaks this
-  protocol and a paid key. The trial of 2026-12-13 ran them through the
-  owner's Claude subscription with a test script, which is not part of the
-  program. See the open questions.
+- **Claude through the owner's login** (owner, 2026-12-14). The server side
+  starts the installed `claude -p` with the question on its input, no tools
+  and an empty working folder, as the trial of 2026-12-13 did with a test
+  script. It is a second kind of engine beside the HTTP one, switched on with
+  `VTES_LLM_CLAUDE=sonnet,haiku`, absent by default.
+  - *Terms.* Anthropic's page on Claude Code (read 2026-12-14) lets a person
+    sign in to the unmodified program with their own subscription, forbids
+    routing other people's requests through it, and tells developers of
+    products to use API keys. It does not settle a private program on one's
+    own machine. So the engine stays local, opt-in, and out of games with
+    players on other machines.
+  - *Limit.* Sonnet deciding everything for one seat used 20-40% of the
+    5-hour window of a Pro plan per game, so it suits the strategist role, not
+    four tacticians. The engine list says so.
 
 ### D7b. Models are validated by played games, not by puzzles
 
@@ -864,8 +874,6 @@ the choice, and a paid engine must never start by itself.
   answered test questions on the owner's key (D7), but none has played a
   game. The model trial decides the strategist, the drafts decide the
   playbook model, and the owner confirms both.
-- How Sonnet and Haiku become engines: through a paid key at an endpoint of
-  this protocol, or not at all. The owner decides before task 4.10c ends.
 - The trial's failure-rate limit. Set it after the first pilot games.
 - Whether to enable planning prefetch during the predator's turn (built
   later, if at all).
