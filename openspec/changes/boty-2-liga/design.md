@@ -368,10 +368,22 @@ chat-completions protocol to the configured base URL.
 code then covers OpenRouter, Groq, LM Studio and Ollama, and model names
 churn.
 
-*Alternative:* a separate provider and key per role (for example the
-playbook model through a paid API). Deferred: one key is simpler for the
-owner to set up, and per-role providers can be added later without changing
-the roles.
+- **The temperature is left to the provider** (owner, 2026-12-14). The
+  measurement above is why. The first try of a request still sends 0 until
+  task 4.10b, so that the trial games already played stay comparable.
+- **Engines.** An engine is a name, a base URL, a model, an optional key and
+  an optional "paid" mark: `VTES_LLM_ENGINES=muse,nemotron`, then
+  `VTES_LLM_ENGINE_MUSE_BASE_URL`, `…_MODEL`, `…_API_KEY` and `…_PAID` for
+  each. The variables above stay as the engine `default`, so today's
+  `.env.local` keeps working. A request carries the engine's name and never
+  its address; the server side looks the rest up. Pacing, cooldowns and the
+  schema downgrade are already keyed by base URL and model. This replaces the
+  earlier decision to have one provider and key for everything: a replacement
+  engine is of little use at the provider that has just failed.
+- **Claude models** (Sonnet, Haiku) need an endpoint that speaks this
+  protocol and a paid key. The trial of 2026-12-13 ran them through the
+  owner's Claude subscription with a test script, which is not part of the
+  program. See the open questions.
 
 ### D7b. Models are validated by played games, not by puzzles
 
@@ -726,7 +738,45 @@ Fixture tests pin each figure. The outlook is part of the boundary test.
 turn-start plan already decides actors and reserve, so a consultation is for
 what the plan did not settle or what changed since.
 
+### D19. The game panel shows the engine's state and offers another one
+
+Today the panel says only "<seat> is deciding…" (`src/ui/render.ts`), and a
+failed request plays Balanced for that decision with a notice. Measured on
+2026-12-14 with a model on every seat: half the answers came within 16 s, one
+in ten took over 68 s, the longest good one 227 s. A player must be able to
+tell waiting from failure.
+
+- **Status.** The client reports state changes (slot wait, sent, busy
+  provider, failed try with its code and number) through a callback. The
+  bridge already writes a space every few seconds while a model thinks, which
+  JSON ignores, so it can send those changes as lines before the answer. The
+  text of each state is ours; no provider text, option, card or reasoning
+  goes into it, because the kind of choice alone can betray a hand.
+- **Who counts the tries.** The client still repeats a request on its own,
+  and tells the table when the third try has failed. The offer then replaces
+  the fallback. A busy provider is waited for; a minute of refusals counts as
+  one try, so three quick refusals do not raise the offer.
+- **The offer** belongs to `LocalTransport`, which holds the pending
+  decision. The same decision is asked again of the engine chosen. The choice
+  applies to one seat or to every bot seat on the same engine, so that four
+  bots on a dead endpoint mean one question, not four.
+- **Two layers.** A seat keeps `{ strategist, tactician }`, each an engine
+  name or `balanced`. A model as tactician is the direct bot of task 4.6 with
+  the intent added to its request. It costs far more: about 155 requests a
+  seat per game, measured over ten games, against a few per round for a
+  strategist.
+- **Saves and logs.** The engine names go into the save and each change into
+  the log as a comment line. Keys and addresses go into neither.
+- **Unattended games** have no table to ask, so they keep the fallback or set
+  the game aside (D7b).
+
+*Alternative:* change the engine without asking. Rejected: the owner wants
+the choice, and a paid engine must never start by itself.
+
 ## Risks / Trade-offs
+
+- **[A model on every seat is slow]** → the panel shows progress, Balanced is
+  the default tactician, and the strategist asks a few times per round.
 
 - **[LLM quality unknown]** → Stage 1 is a gate: if the model trial
   eliminates every candidate, stop before stage 3 and report to the owner. Stages 0a, 0b and 2 still stand on
@@ -814,6 +864,8 @@ what the plan did not settle or what changed since.
   answered test questions on the owner's key (D7), but none has played a
   game. The model trial decides the strategist, the drafts decide the
   playbook model, and the owner confirms both.
+- How Sonnet and Haiku become engines: through a paid key at an endpoint of
+  this protocol, or not at all. The owner decides before task 4.10c ends.
 - The trial's failure-rate limit. Set it after the first pilot games.
 - Whether to enable planning prefetch during the predator's turn (built
   later, if at all).

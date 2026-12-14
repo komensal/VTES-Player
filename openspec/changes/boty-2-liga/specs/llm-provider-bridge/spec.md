@@ -50,11 +50,39 @@ need no key SHALL also be accepted. The base URL SHALL use http or https.
 - **WHEN** the base URL points at a local server and no key is configured
 - **THEN** requests are sent without an authorization header
 
+### Requirement: Several engines can be configured
+The configuration SHALL allow a list of named engines beside the default
+model. Each SHALL have its own base URL, model, optional key and optional
+mark "paid". An engine's key SHALL be sent only to that engine's base URL.
+The browser SHALL receive the names, the models and the paid marks, never a
+key or an address holding one.
+
+#### Scenario: Two providers
+- **GIVEN** one engine at provider A and another at provider B, each with its own key
+- **WHEN** a seat changes from the first engine to the second
+- **THEN** the next request goes to B with B's key, and A's key is not in it
+
+#### Scenario: One engine is set up wrongly
+- **WHEN** one engine in the list lacks its model name
+- **THEN** that engine is left out with a problem message that names it, and the others work
+
+### Requirement: Requests leave the temperature to the provider
+Requests SHALL NOT fix the temperature at 0, on the first try or on a repeat:
+at 0 a reasoning model can repeat the same endless reasoning every time. The
+client SHALL leave the temperature to the provider's default and SHALL NOT
+lower the reasoning effort because of a failure.
+
+#### Scenario: A first request
+- **WHEN** a bot asks a model for a choice
+- **THEN** the request holds no temperature of 0 and no lowered reasoning effort
+
 ### Requirement: Each LLM role has its own model
 The configuration SHALL name one default model and SHALL allow a separate
-model for each LLM role: `strategist` (round planning and consultations) and
+model for each LLM role: `strategist` (round planning and consultations),
+`tactician` (the single decisions of a seat whose tactician is a model) and
 `playbook` (deck drafting and reviews). Every request SHALL name its role and
-use that role's model, or the default model when the role has none.
+use the engine chosen for its seat in the game, else that role's model, else
+the default model.
 
 #### Scenario: Different models per role
 - **GIVEN** the playbook role is set to model P and the strategist role to model S
@@ -169,7 +197,7 @@ answer MUST NOT hold the API key, and with no folder named nothing is kept.
 
 #### Scenario: A model reasons until its token limit
 - **WHEN** an answer ends at the token limit without a choice
-- **THEN** the same question is sent again without the fixed temperature of 0, and one cut-off answer is counted
+- **THEN** the same question is sent again at the same reasoning effort, and one cut-off answer is counted
 
 #### Scenario: A try that hangs
 - **GIVEN** one try may last 180 seconds and the request 600 seconds

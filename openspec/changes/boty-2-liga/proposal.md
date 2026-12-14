@@ -135,6 +135,16 @@ need no LLM at all.
     from its own seat's perspective and proposes playbook amendments, which
     the owner accepts or rejects one by one.
   - The reason line of every plan and consultation goes into the game log.
+  - **The game panel shows what a bot is doing, and a failing engine can be
+    replaced** (owner, 2026-12-14). The panel says that a bot is thinking,
+    waiting for the provider, or asking again after a failed try. After three
+    failed tries the player chooses: try again, another engine from a
+    configured list (a model at its own endpoint), or Balanced. This works
+    for the strategist and for the tactician, whose engine may also be a
+    model.
+  - **No request fixes the temperature at 0** (owner, 2026-12-14). At 0 Muse
+    Ember repeated one endless answer in 5 of 5 tries. A little randomness is
+    accepted, and the reasoning effort is not lowered.
 
 Not in this change: a planner with a learned value network as an offline
 strategist (stage 4), PPO repairs, LLM-as-judge, imitation or distillation,
@@ -165,6 +175,8 @@ designed so that stage 4 plugs in later as another strategist.
 - `llm-strategist`: when the strategist plans, when the tactician consults
   it, what it may see (including the computed table outlook), what it
   returns, logging of its reasons, and fallback.
+- `bot-engine-panel`: what the game panel shows while a model decides, and
+  how a player replaces a failing engine for a seat's strategist or tactician.
 - `bot-table-read`: the strategist's per-game memory built from information
   public at the table.
 - `open-decklists`: the opt-in table rule that makes every deck's list
