@@ -38,7 +38,9 @@ import { buildGame } from "./decks.ts";
 import type { GameLog } from "./gamelog.ts";
 import type { SavedGame } from "./history.ts";
 import { drainSafetyNotices } from "../ai/safe-agent.ts";
-import { playstyleOf } from "./botagent.ts";
+import { drainBotLog, hasBotLog } from "../ai/bot-log.ts";
+import { isPlainBot, type SeatEngines } from "../ai/seat-engines.ts";
+import { enginesOf, playstyleOf } from "./botagent.ts";
 import { replay, toSave, undo, undoToActionStart } from "./history.ts";
 import type { GameResult } from "./results.ts";
 import { resultFrom } from "./results.ts";
@@ -354,7 +356,10 @@ export class LocalTransport implements GameTransport {
       queueMicrotask(() => {
         this.logOpen = true;
         this.record();
-        for (const text of this.heldNotes.splice(0)) this.log?.note(text);
+        for (const held of this.heldNotes.splice(0)) {
+          if (held.comment) this.log?.comment?.(held.text);
+          else this.log?.note(held.text);
+        }
       });
     }
   }
@@ -367,20 +372,51 @@ export class LocalTransport implements GameTransport {
     // The seats' bot kinds go into the header, which is written by the first
     // observation: hand them over until then.
     // (Optional call: a test double for the log may not carry the header.)
-    if (!this.log.started) this.log.setBots?.(this.botKinds());
+    if (!this.log.started) {
+      this.log.setBots?.(this.botKinds());
+      this.log.setEngines?.(this.botEngineKinds());
+    }
     if (this.engine.decision()) this.log.observe(this.engine.state);
     else this.log.finish(this.engine.state);
   }
 
   /** Notes written while the log's first write is still held back. */
-  private heldNotes: string[] = [];
+  private heldNotes: Array<{ text: string; comment: boolean }> = [];
 
   /** A note for the log. It never opens the log early: the header it would
    *  write must name the bots, and they are not all seated yet. */
   private logNote(text: string): void {
     if (!this.log) return;
     if (this.logOpen) this.log.note(text);
-    else this.heldNotes.push(text);
+    else this.heldNotes.push({ text, comment: false });
+  }
+
+  /** A comment line for the log file alone (a strategist's plan as JSON): the replay parser skips it. */
+  private logComment(text: string): void {
+    if (!this.log) return;
+    if (this.logOpen) this.log.comment?.(text);
+    else this.heldNotes.push({ text, comment: true });
+  }
+
+  /** What each seat that asks a model plays with, `strategist/tactician`; plain bots and humans are left out. */
+  private botEngineKinds(): Record<SeatId, string> {
+    const out: Record<SeatId, string> = {};
+    for (const [seat, agent] of Object.entries(this.agents)) {
+      const e = enginesOf(agent);
+      if (!isPlainBot(e)) out[seat] = `${e.strategist}/${e.tactician}`;
+    }
+    return out;
+  }
+
+  /**
+   * What each bot seat plays with now: its engines (a plain bot reports
+   * `none`/`heuristic`) and its playstyle. For the label on the mat; the
+   * game never reads it.
+   */
+  seatEngines(): Record<SeatId, { engines: SeatEngines; style: string | null }> {
+    const out: Record<SeatId, { engines: SeatEngines; style: string | null }> = {};
+    for (const [seat, agent] of Object.entries(this.agents)) out[seat] = { engines: enginesOf(agent), style: playstyleOf(agent) };
+    return out;
   }
 
   /** Who plays each seat now: `human`, or the bot's kind. */
@@ -748,6 +784,13 @@ export class LocalTransport implements GameTransport {
               .map(([seat, agent]) => [seat, playstyleOf(agent)])
               .filter((e): e is [string, string] => e[1] !== null),
           ),
+          // And with WHAT: the engines of every seat that uses a model. A
+          // plain bot is left out, so a save of plain bots reads as it did.
+          Object.fromEntries(
+            Object.entries(this.agents)
+              .map(([seat, agent]) => [seat, enginesOf(agent)] as const)
+              .filter(([, e]) => !isPlainBot(e)),
+          ),
         ),
     load: async (save: SavedGame) => {
       // ONE GAME, ONE LOG. A save of a different game must not write its
@@ -879,7 +922,8 @@ export class LocalTransport implements GameTransport {
                   this.agents[dp.seat] !== agent || this.engine.decision()?.seq !== dp.seq) return;
               this.pendingAgent = null;
               const fallbackInfo = agent as Agent & { fallbacks?: number; lastError?: string };
-              if (fallbackInfo.fallbacks && !this.warnedAgentSeats.has(dp.seat)) {
+              // A bot with a log of its own says what failed itself (`drainBotLog`); this line is the Ollama bot's.
+              if (fallbackInfo.fallbacks && !hasBotLog(agent) && !this.warnedAgentSeats.has(dp.seat)) {
                 this.warnedAgentSeats.add(dp.seat);
                 const text = `${dp.seat}: Ollama could not make this decision; using Balanced fallback (${fallbackInfo.lastError ?? "unknown error"}).`;
                 this.logNote(text);
@@ -887,6 +931,7 @@ export class LocalTransport implements GameTransport {
               }
               const id = typeof answer === "string" && dp.options.some((option) => option.id === answer) ? answer : agent.decide(dp, dp.options, view, masked);
               this.drainSafetyNotices(agent);
+              this.drainBotLog(agent, dp.seat);
               const visible = dp.options.find((option) => option.id === id)?.kind !== "pass";
               this.engine.choose(id);
               if (visible && this.aiDelayMs > 0 && this.nextIsAutomatic()) {
@@ -907,6 +952,7 @@ export class LocalTransport implements GameTransport {
           redactFor(this.engine.state, dp.seat),
         );
         this.drainSafetyNotices(agent);
+        this.drainBotLog(agent, dp.seat);
         const visible = dp.options.find((o) => o.id === id)?.kind !== "pass";
         this.engine.choose(id);
         if (visible && this.aiDelayMs > 0 && this.nextIsAutomatic()) {
@@ -940,6 +986,25 @@ export class LocalTransport implements GameTransport {
     for (const text of drainSafetyNotices(agent)) this.logNote(text);
   }
 
+  /** The lines of the bot's own: its plan's reason, a failure, the plan as a comment. */
+  private readonly toldNotices = new Set<string>();
+  private drainBotLog(agent: Agent, seat: SeatId): void {
+    for (const entry of drainBotLog(agent)) {
+      if (entry.kind === "comment") {
+        this.logComment(entry.text);
+        continue;
+      }
+      // The same failure is said once per seat, so a provider that is down does not fill the log.
+      if (entry.kind === "notice") {
+        const key = `${seat}\u0000${entry.text}`;
+        if (this.toldNotices.has(key)) continue;
+        this.toldNotices.add(key);
+      }
+      this.logNote(entry.text);
+      this.uiNotices.push({ text: entry.text, afterEvent: this.engine.state.eventLog.length });
+    }
+  }
+
   /**
    * Every path that replaces the engine under the bots calls this: a bot
    * must not act on a plan, a memory or a count from the game as it was
@@ -948,6 +1013,7 @@ export class LocalTransport implements GameTransport {
    */
   private resetAgents(): void {
     for (const agent of Object.values(this.agents)) agent.reset?.();
+    this.toldNotices.clear();
   }
 
   private cancelPump(): void {

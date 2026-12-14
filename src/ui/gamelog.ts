@@ -63,6 +63,7 @@ export class GameLog {
   private closed = false;
   private headerWritten = false;
   private bots: Record<string, string> | null = null;
+  private engines: Record<string, string> | null = null;
 
   /**
    * The header is written at the FIRST `observe` (or note, error or finish),
@@ -86,6 +87,16 @@ export class GameLog {
     if (!this.headerWritten) this.bots = { ...bots };
   }
 
+  /**
+   * What the bots that use a model play with, `seat -> strategist/tactician`
+   * (task 7.12c). Only effective before the header is written, and only
+   * written when there is something to say, so a log of plain bots reads as
+   * it always did. The replay parser skips the line.
+   */
+  setEngines(engines: Record<string, string>): void {
+    if (!this.headerWritten && Object.keys(engines).length > 0) this.engines = { ...engines };
+  }
+
   /** Has the header gone out yet? */
   get started(): boolean {
     return this.headerWritten;
@@ -104,6 +115,9 @@ export class GameLog {
         `seats     ${setup.decks.map((d) => d.seat).join(", ")}`,
         ...(this.bots
           ? [`bots      ${setup.decks.map((d) => `${d.seat}=${this.bots![d.seat] ?? "human"}`).join(", ")}`]
+          : []),
+        ...(this.engines
+          ? [`engines   ${setup.decks.filter((d) => this.engines![d.seat] !== undefined).map((d) => `${d.seat}=${this.engines![d.seat]}`).join(", ")}`]
           : []),
         "",
         "The setup below plus the option ids in the DECISION lines are a",
@@ -177,6 +191,16 @@ export class GameLog {
   note(text: string): void {
     this.ensureHeader();
     this.write(`\n-- ${text}\n`);
+  }
+
+  /**
+   * A comment line for whoever reads the log afterwards, such as the JSON of
+   * a plan: it starts with `;` and the replay parser ignores it. It can never
+   * look like a decision (`#`) or an option (`>`).
+   */
+  comment(text: string): void {
+    this.ensureHeader();
+    this.write(`        ; ${text.replace(/[\r\n]+/g, " ")}\n`);
   }
 
   /** Final tally. Further observations are ignored, so a stray repaint

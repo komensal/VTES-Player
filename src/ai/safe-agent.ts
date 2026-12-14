@@ -26,7 +26,9 @@ import type { GameState } from "../engine/state.ts";
 import type { DecisionPoint, LegalOption } from "../engine/options.ts";
 import { HeuristicAgent } from "./heuristic.ts";
 import type { LlmUsage } from "./llm-usage.ts";
+import type { BotLogEntry } from "./bot-log.ts";
 import { guardedOptions, type GuardReason } from "./safety.ts";
+import type { SeatEngines } from "./seat-engines.ts";
 
 const REASON_TEXT: Record<GuardReason, string> = {
   "own-diablerie": "diablerising its own vampire",
@@ -45,24 +47,26 @@ interface Prepared {
 export class SafeAgent implements Agent {
   private notices: string[] = [];
   private readonly scorer = new HeuristicAgent({ seed: 1 });
-  decideAsync?: (
-    dp: DecisionPoint,
-    options: LegalOption[],
-    view: PlayerView,
-    signal: AbortSignal,
-    masked?: GameState,
-  ) => Promise<string>;
 
-  constructor(readonly inner: Agent) {
-    if (inner.decideAsync) {
-      this.decideAsync = async (dp, options, view, signal, masked) => {
-        const prep = this.prepare(dp, options, view);
-        const id = await inner.decideAsync!(dp, prep.offered, view, signal, masked);
-        // An answer that arrives after the game moved on is not ours to fix.
-        if (signal.aborted) return id;
-        return this.check(id, dp, options, view, prep);
-      };
-    }
+  constructor(readonly inner: Agent) {}
+
+  /**
+   * Read off the inner agent EVERY TIME it is asked, not once at construction:
+   * a seat's bot may gain or lose its model layers while it plays (task 7.12c),
+   * and a plain bot must stay on the transport's synchronous path.
+   */
+  get decideAsync():
+    | ((dp: DecisionPoint, options: LegalOption[], view: PlayerView, signal: AbortSignal, masked?: GameState) => Promise<string>)
+    | undefined {
+    const inner = this.inner;
+    if (!inner.decideAsync) return undefined;
+    return async (dp, options, view, signal, masked) => {
+      const prep = this.prepare(dp, options, view);
+      const id = await inner.decideAsync!(dp, prep.offered, view, signal, masked);
+      // An answer that arrives after the game moved on is not ours to fix.
+      if (signal.aborted) return id;
+      return this.check(id, dp, options, view, prep);
+    };
   }
 
   decide(dp: DecisionPoint, options: LegalOption[], view: PlayerView, masked?: GameState): string {
@@ -137,6 +141,15 @@ export class SafeAgent implements Agent {
   }
   get asyncAlways(): boolean {
     return this.inner.asyncAlways === true;
+  }
+  /** What the inner bot queued for the game log, or undefined for a bot that queues nothing. */
+  get drainBotLog(): (() => BotLogEntry[]) | undefined {
+    const inner = this.inner as { drainBotLog?: () => BotLogEntry[] };
+    return typeof inner.drainBotLog === "function" ? () => inner.drainBotLog!() : undefined;
+  }
+  /** The engines a seat's bot plays with now (src/ai/seat-bot.ts), or undefined for a bot that has none. */
+  get engines(): SeatEngines | undefined {
+    return (this.inner as { engines?: SeatEngines }).engines;
   }
 }
 

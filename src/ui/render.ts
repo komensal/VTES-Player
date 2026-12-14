@@ -58,6 +58,12 @@ export interface SeatFace {
    * of it — so a seat a bot took over is relabelled here and nowhere else.
    */
   label?: string;
+  /**
+   * What this bot plays with, for example "Muse Ember + Balanced": the
+   * strategist's engine, then the tactician's engine or style. Display
+   * only, and only where this client runs the bots (the host's screen).
+   */
+  engine?: string;
 }
 
 function seatThumb(seat: string, face: SeatFace | undefined): string {
@@ -511,6 +517,7 @@ function seatMat(
       <header>
         ${seatThumb(seat.id, face)}
         <span class="seatname">${esc(face?.label ?? seat.id)}</span>
+        ${face?.engine ? `<span class="botengine dim" title="what this bot plays with: strategist, then tactician">${esc(face.engine)}</span>` : ""}
         ${
           // Who they bleed and who bleeds them, small and unbolded beside
           // the name. Read through `preyOf`/`predatorOf` rather than the

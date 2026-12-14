@@ -35,6 +35,8 @@ import {
 } from "./render.ts";
 import type { UiSettings } from "./settings.ts";
 import { botAgentFor, playstyleOf } from "./botagent.ts";
+import { refreshEngines, seatBot } from "./engines.ts";
+import { cleanSeatEngines } from "../ai/seat-engines.ts";
 import { loadSettings, saveSettings, seatSeed } from "./settings.ts";
 import {
   actionForKey,
@@ -1287,20 +1289,23 @@ export class DebugApp {
               // leaves every seat waiting on a human who is not there.
               if (save.botSeats && this.transport instanceof LocalTransport) {
                 const wanted = new Set(save.botSeats);
-                for (const seat of save.setup.decks.map((d) => d.seat)) {
-                  this.transport.setAgent(
-                    seat,
-                    wanted.has(seat)
-                      ? botAgentFor(seat, {
-                          // The save says how each bot was PLAYING, so a load
-                          // resumes the same game rather than the same board.
-                          ...(playstyleOf({ playstyle: save.botPlaystyles?.[seat] })
-                            ? { playstyle: playstyleOf({ playstyle: save.botPlaystyles?.[seat] })! }
-                            : {}),
-                        })
-                      : null,
-                  );
-                }
+                const local = this.transport;
+                // The engines the save names are checked against what this machine has, before the bots are seated.
+                const seatThem = async (): Promise<void> => {
+                  if (save.botSeats?.some((seat) => save.botEngines?.[seat] !== undefined)) await refreshEngines();
+                  for (const seat of save.setup.decks.map((d) => d.seat)) {
+                    if (!wanted.has(seat)) {
+                      local.setAgent(seat, null);
+                      continue;
+                    }
+                    // The save says how each bot was PLAYING, so a load
+                    // resumes the same game rather than the same board, and
+                    // with what: an engine this machine lacks turns its layer off.
+                    const style = playstyleOf({ playstyle: save.botPlaystyles?.[seat] });
+                    seatBot(local, seat, style ? { playstyle: style } : {}, cleanSeatEngines(save.botEngines?.[seat]));
+                  }
+                };
+                void seatThem();
               }
             })
             .catch((err: unknown) => alert((err as Error).message));

@@ -9,6 +9,7 @@
  */
 
 import { isPlaystyle } from "../ai/playstyles.ts";
+import type { SeatEngines } from "../ai/seat-engines.ts";
 import { buildHandlerRegistry } from "../cards/effects/cards.ts";
 import type { CommandLogEntry } from "../engine/index.ts";
 import { VtesEngine } from "../engine/index.ts";
@@ -55,6 +56,15 @@ export interface SavedGame {
    * backwards-compatible path and the correct path are the same path.
    */
   botPlaystyles?: Record<string, string>;
+  /**
+   * What each bot seat that uses a model played with, `seat -> { strategist,
+   * tactician }` (engine names, never an address or a key). Only seats with a
+   * model on a layer are recorded: a save from before this field, or of plain
+   * bots, simply lacks it and loads as no strategist and the saved playstyle.
+   * Same reasoning as `botPlaystyles`: replay is untouched (the answers are in
+   * `commands`), the field fixes what the bot does from here (task 7.12c).
+   */
+  botEngines?: Record<string, SeatEngines>;
 }
 
 /** Replay `commands` (or a prefix of them) into a brand new engine. */
@@ -100,6 +110,7 @@ export function toSave(
   commands: CommandLogEntry[],
   botSeats?: string[],
   botPlaystyles?: Record<string, string>,
+  botEngines?: Record<string, SeatEngines>,
 ): SavedGame {
   return {
     version: 1,
@@ -109,6 +120,7 @@ export function toSave(
     // Omitted entirely when empty, so a table of humans writes the same
     // save it always did.
     ...(botPlaystyles && Object.keys(botPlaystyles).length > 0 ? { botPlaystyles } : {}),
+    ...(botEngines && Object.keys(botEngines).length > 0 ? { botEngines } : {}),
   };
 }
 
@@ -145,6 +157,9 @@ export function isSavedGame(value: unknown): value is SavedGame {
     if (Array.isArray(s.botPlaystyles)) return false;
     if (!Object.values(s.botPlaystyles).every((v) => isPlaystyle(v))) return false;
   }
+  // Engines are names and are cleaned when read (`cleanSeatEngines`), so a
+  // damaged entry costs a seat its engine, never the whole save.
+  if (s.botEngines !== undefined && (typeof s.botEngines !== "object" || s.botEngines === null || Array.isArray(s.botEngines))) return false;
   return true;
 }
 

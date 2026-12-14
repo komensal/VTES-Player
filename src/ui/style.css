@@ -1163,6 +1163,8 @@ button.pile.opens:hover { border-color: var(--gold); color: var(--gold); }
 /* Who sits either side (p. 15). Small and unbolded: orientation, not
    identity. */
 .rel { font-size: 10px; color: var(--dim); font-weight: 400; }
+.botengine { font-size: 10px; font-weight: 400; margin-left: 4px; }
+.allbots { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
 .sbkind { font-size: 11px; color: var(--dim); }
 .seatbox .deckbtn { text-align: left; }
 

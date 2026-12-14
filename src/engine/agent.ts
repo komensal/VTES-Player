@@ -660,13 +660,15 @@ export interface Agent {
    * `masked` is the same object `decide` gets, on every path that asks
    * (docs/ai-safety-guards-design.md §3); optional so old agents compile.
    */
-  decideAsync?(
-    dp: DecisionPoint,
-    options: LegalOption[],
-    view: PlayerView,
-    signal: AbortSignal,
-    masked?: GameState,
-  ): Promise<string>;
+  decideAsync?:
+    | ((
+        dp: DecisionPoint,
+        options: LegalOption[],
+        view: PlayerView,
+        signal: AbortSignal,
+        masked?: GameState,
+      ) => Promise<string>)
+    | undefined;
   /**
    * The agent wants `decideAsync` even for a single option (an LLM bot
    * that answers every decision). An explicit flag, so the table never

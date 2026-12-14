@@ -15,6 +15,7 @@ import { isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import type { Weights } from "../ai/heuristic.ts";
 import { enforceSafetySigns } from "../ai/safety.ts";
 import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
+import { cleanSeatEngines, NO_ENGINES, type SeatEngines } from "../ai/seat-engines.ts";
 import { isMlModel, type MlModel } from "../ai/ml-agent.ts";
 import { cleanKeybinds, DEFAULT_KEYBINDS, type KeyAction } from "./keybinds.ts";
 import { nameProblem } from "./profile.ts";
@@ -101,6 +102,14 @@ export interface UiSettings {
    * so the host's settings decide, and nothing here crosses the wire.
    */
   botPlaystyles: string[];
+  /**
+   * What bot seat N plays with besides its playstyle: a strategist (none or
+   * an engine) and a tactician (the playstyle or an engine). Positional like
+   * `botPlaystyles`; a missing entry is the plain bot, so a new install and a
+   * stored blob from before this setting both give today's bots. Only engine
+   * NAMES are stored; the provider, its address and its key are the bridge's.
+   */
+  botEngines: SeatEngines[];
   /** Locally installed Ollama model tag; not an external URL. */
   ollamaModel?: string;
   /**
@@ -231,6 +240,7 @@ export const DEFAULT_SETTINGS: UiSettings = {
   // Empty rather than five "default" strings, for the reason above it: an
   // unset entry and a chosen "Default" must behave identically.
   botPlaystyles: [],
+  botEngines: [],
   ollamaModel: "qwen3:8b",
   llmModelStrategist: "",
   llmModelPlaybook: "",
@@ -291,6 +301,17 @@ function cleanBotPlaystyles(value: unknown): string[] {
   return value
     .slice(0, MAX_BOT_NAMES)
     .map((s) => (isPlaystyle(s) ? s : PLAYSTYLE_DEFAULT));
+}
+
+/** A stored engines list, made safe: a pair per bot seat, anything odd becoming "off". */
+function cleanBotEngines(value: unknown): SeatEngines[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_BOT_NAMES).map((e) => cleanSeatEngines(e));
+}
+
+/** The engines for bot seat `index` (1-based): the saved pair, or the plain bot. */
+export function botEnginesFor(settings: UiSettings, index: number): SeatEngines {
+  return settings.botEngines[index - 1] ? { ...settings.botEngines[index - 1]! } : { ...NO_ENGINES };
 }
 
 const TRAINED_WEIGHT_KEYS = [
@@ -364,7 +385,7 @@ export function loadSettings(): UiSettings {
     const raw = localStorage.getItem(KEY);
     // The spread would share DEFAULT_SETTINGS' own objects and arrays with
     // every caller, so each mutable field is replaced with a fresh one.
-    if (!raw) return { ...DEFAULT_SETTINGS, autoPass: {}, aiSeats: {}, botNames: [], botPlaystyles: [], keybinds: { ...DEFAULT_KEYBINDS } };
+    if (!raw) return { ...DEFAULT_SETTINGS, autoPass: {}, aiSeats: {}, botNames: [], botPlaystyles: [], botEngines: [], keybinds: { ...DEFAULT_KEYBINDS } };
     const parsed = JSON.parse(raw) as Partial<UiSettings>;
     return {
       autoPass:
@@ -395,6 +416,7 @@ export function loadSettings(): UiSettings {
       openDecklists: parsed.openDecklists === true,
       botNames: cleanBotNames(parsed.botNames),
       botPlaystyles: cleanBotPlaystyles(parsed.botPlaystyles),
+      botEngines: cleanBotEngines(parsed.botEngines),
       ollamaModel: typeof parsed.ollamaModel === "string" && /^[a-zA-Z0-9_.:/-]{1,120}$/.test(parsed.ollamaModel) ? parsed.ollamaModel : "qwen3:8b",
       llmModelStrategist: cleanLlmModel(parsed.llmModelStrategist),
       llmModelPlaybook: cleanLlmModel(parsed.llmModelPlaybook),
@@ -403,7 +425,7 @@ export function loadSettings(): UiSettings {
       keybinds: cleanKeybinds(parsed.keybinds),
     };
   } catch {
-    return { ...DEFAULT_SETTINGS, autoPass: {}, aiSeats: {}, botNames: [], botPlaystyles: [], keybinds: { ...DEFAULT_KEYBINDS } };
+    return { ...DEFAULT_SETTINGS, autoPass: {}, aiSeats: {}, botNames: [], botPlaystyles: [], botEngines: [], keybinds: { ...DEFAULT_KEYBINDS } };
   }
 }
 

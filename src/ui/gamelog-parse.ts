@@ -55,6 +55,9 @@ export function parseGameLog(text: string): ParsedLog {
     }
     if (setup === null) continue;
 
+    // A comment (a strategist's plan as JSON, task 7.10): not part of the game.
+    if (/^\s*;/.test(line)) continue;
+
     const rewound = /^\s*~~ rewound to decision (\d+) ~~\s*$/.exec(line);
     if (rewound) {
       const to = Number(rewound[1]);

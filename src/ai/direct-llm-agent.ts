@@ -28,6 +28,9 @@ import type { DecisionPoint, LegalOption } from "../engine/options.ts";
 import type { GameState } from "../engine/state.ts";
 import { loadCatalog } from "../cards/catalog.ts";
 import { HeuristicAgent } from "./heuristic.ts";
+import type { Intent } from "./intent.ts";
+import { turnOfState } from "./intent-tactician.ts";
+import type { BotLogEntry } from "./bot-log.ts";
 import { DECISION_SYSTEM_PROMPT } from "./llm-prompt.ts";
 import type { LlmChatRequest, LlmTransport } from "./llm-types.ts";
 import { LlmUsage } from "./llm-usage.ts";
@@ -52,6 +55,13 @@ export interface DirectLlmOptions {
   transport: LlmTransport;
   /** The model under test. Omitted: the strategist role's model. */
   model?: string;
+  /**
+   * A named engine to ask (never an address or a key). With it the bot is a
+   * seat's TACTICIAN: its requests carry the role `tactician` and the engine,
+   * and it adds the intent in force, if any, to its prompt. Without it nothing
+   * changes: the trial's requests are what they were.
+   */
+  engine?: string;
   seed?: number;
   /** The seat this agent plays; keys its short memory. */
   seat?: string;
@@ -70,7 +80,7 @@ export interface DirectLlmOptions {
 
 let textByName: Promise<Map<string, string>> | null = null;
 /** Card texts from the catalogue, loaded once. */
-async function catalogTexts(names: string[]): Promise<Record<string, string>> {
+export async function catalogTexts(names: string[]): Promise<Record<string, string>> {
   textByName ??= loadCatalog().then((catalog) => new Map(catalog.cards.map((card) => [card.name, card.text])));
   const cards = await textByName;
   const texts: Record<string, string> = {};
@@ -92,6 +102,10 @@ export class DirectLlmAgent implements Agent {
   /** The model reports no prompt size to us; the Ollama field is kept null for the shared readers. */
   maxPromptTokens: number | null = null;
   private readonly memory: OllamaMemoryEntry[] = [];
+  /** The round plan a strategist handed this tactician, or null. */
+  intent: Intent | null = null;
+  private adoptedTurn: number | null = null;
+  private outbox: BotLogEntry[] = [];
   private readonly options: Required<Pick<DirectLlmOptions, "guidance" | "noBackup">> & DirectLlmOptions;
 
   constructor(options: DirectLlmOptions) {
@@ -100,8 +114,46 @@ export class DirectLlmAgent implements Agent {
     this.usage = options.usage ?? new LlmUsage();
   }
 
+  /** The engine this bot asks, or null for the trial's default one. */
+  get engine(): string | null {
+    return this.options.engine ?? null;
+  }
+
+  /** Ask another engine from the next request on (the strategist and the memory are untouched). */
+  setEngine(engine: string): void {
+    this.options.engine = engine;
+  }
+
+  /** Take a round plan: it goes into every request until the seat's next turn begins or `clearIntent` is called. */
+  adopt(intent: Intent, masked?: GameState): void {
+    this.intent = intent;
+    this.adoptedTurn = masked ? (turnOfState(masked)?.turn ?? null) : null;
+  }
+
+  clearIntent(): void {
+    this.intent = null;
+    this.adoptedTurn = null;
+  }
+
+  /** An expired intent is not sent: it ends where the seat's next turn begins. */
+  private expire(view: PlayerView, masked: GameState | undefined): void {
+    const turn = masked ? turnOfState(masked) : null;
+    if (!this.intent || !turn) return;
+    if (this.adoptedTurn === null) this.adoptedTurn = turn.turn;
+    else if (turn.seat === view.you && turn.turn > this.adoptedTurn) this.clearIntent();
+  }
+
+  /** Lines for the game log since the last call (notices of failed requests). */
+  drainBotLog(): BotLogEntry[] {
+    const out = this.outbox;
+    this.outbox = [];
+    return out;
+  }
+
   /** The game was rewound, restarted or loaded: forget what it remembered. */
   reset(): void {
+    this.clearIntent();
+    this.outbox = [];
     this.memory.length = 0;
     this.requests = 0;
     this.fallbacks = 0;
@@ -113,20 +165,24 @@ export class DirectLlmAgent implements Agent {
     return this.fallback.decide(dp, options, view);
   }
 
-  async decideAsync(dp: DecisionPoint, options: LegalOption[], view: PlayerView, signal: AbortSignal, _masked?: GameState): Promise<string> {
+  async decideAsync(dp: DecisionPoint, options: LegalOption[], view: PlayerView, signal: AbortSignal, masked?: GameState): Promise<string> {
     // A forced choice is taken, and no request is sent.
     if (options.length === 1) return options[0]!.id;
+    this.expire(view, masked);
+    // As a seat's tactician the bot names its role and engine; as the trial's bot it is the strategist role's model, as before.
+    const role = this.options.engine !== undefined ? "tactician" : "strategist";
     let model = this.options.model ?? "";
     try {
       const names = visibleCardNames(options, view);
       const texts = await (this.options.cardTexts ?? catalogTexts)(names);
       if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-      const prompt = ollamaPrompt(dp, options, view, texts, this.options.guidance, this.memory, DIRECT_TASK, DIRECT_PROMPT_BYTE_BUDGET);
+      const prompt = ollamaPrompt(dp, options, view, texts, this.options.guidance, this.memory, DIRECT_TASK, DIRECT_PROMPT_BYTE_BUDGET, this.intent ?? undefined);
       const ids = options.map((o) => o.id);
       const request: LlmChatRequest = {
-        role: "strategist", kind: DIRECT_KIND, system: DECISION_SYSTEM_PROMPT, prompt,
+        role, kind: DIRECT_KIND, system: DECISION_SYSTEM_PROMPT, prompt,
         schema: { name: "choice", schema: { type: "object", properties: { id: { type: "string", enum: ids } }, required: ["id"], additionalProperties: false } },
         noBackup: this.options.noBackup,
+        ...(this.options.engine !== undefined ? { engine: this.options.engine } : {}),
         ...(this.options.model ? { model: this.options.model } : {}),
         ...(this.options.timeoutMs !== undefined ? { timeoutMs: this.options.timeoutMs } : {}),
         ...(this.options.patient ? { patient: true } : {}),
@@ -135,7 +191,7 @@ export class DirectLlmAgent implements Agent {
       const result = await this.options.transport(request, signal);
       if (signal.aborted) throw new DOMException("Aborted", "AbortError");
       model = result.model || model;
-      this.usage.record(DIRECT_KIND, "strategist", result);
+      this.usage.record(DIRECT_KIND, role, result);
       const id = result.ok ? (result.value as { id?: unknown } | null)?.id : undefined;
       if (typeof id === "string" && ids.includes(id)) {
         this.memory.push({ seq: dp.seq, window: dp.window, chosenId: id, chosenName: options.find((o) => o.id === id)?.label ?? null, optionCount: options.length });
@@ -148,7 +204,10 @@ export class DirectLlmAgent implements Agent {
       this.lastError = error instanceof OllamaContextTooLargeError ? "The decision is too large for the prompt budget." : "The decision could not be sent.";
     }
     this.fallbacks++;
-    this.usage.recordFallback(DIRECT_KIND, "strategist", model);
+    this.usage.recordFallback(DIRECT_KIND, role, model);
+    if (this.outbox.length < 50) {
+      this.outbox.push({ kind: "notice", text: `${this.options.seat ?? view.you}: the language model could not make this decision (${this.lastError}); Balanced played it.` });
+    }
     return this.decide(dp, options, view);
   }
 }

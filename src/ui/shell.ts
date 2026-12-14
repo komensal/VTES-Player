@@ -19,6 +19,8 @@ import { createInitialMlModel, isMlModel, type MlModel } from "../ai/ml-agent.ts
 import { MlWorkerPool } from "./ml-worker-pool.ts";
 import type { ComparedBot, ComparisonConfig, ComparisonPair } from "./bot-comparison.ts";
 import { botAgentFor, playstyleOf } from "./botagent.ts";
+import { HEURISTIC_TACTICIAN, NO_ENGINES, NO_STRATEGIST, cleanSeatEngines, describeSeat, isEngineName, type SeatEngines } from "../ai/seat-engines.ts";
+import { engineLabel, engineLabels, engineList, refreshEngines, seatBot, seatEnginesOf } from "./engines.ts";
 import { llmBridgeAvailable, llmBridgeStatus, llmBridgeTest, type LlmOverrides } from "../ai/llm-browser-transport.ts";
 import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
 import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
@@ -2306,6 +2308,7 @@ Library:
         -->
         <div class="lobbycols">
           <div class="lobbymain">
+            ${guest ? "" : this.allBotsControls()}
             <div class="seatgrid">
               ${boxes.join("")}
               ${
@@ -2327,6 +2330,7 @@ Library:
                 : `<p class="ok">Ready — ${(guest ? guest.seats.length : this.table.seats.length)} seats.</p>`
             }
             ${this.spectators > 0 ? `<p class="note">${this.spectators} watching.</p>` : ""}
+            ${guest ? "" : this.botEngineNote()}
             ${this.seatingNote()}
             ${guest ? "" : this.decklistSwitch()}
           </div>
@@ -2421,6 +2425,62 @@ Library:
     </label>`;
   }
 
+  /**
+   * The strategist and tactician selects of one bot seat (tasks 7.12, 7.12c).
+   * The strategist is None or an engine; the tactician is a heuristic
+   * playstyle or an engine. The model entries are the engines the local game
+   * server says it has: none in a static build or without a provider, and
+   * `botEngineNote` says why.
+   */
+  private botEngineControls(seat: SeatConfig, i: number): string {
+    const engines = seatEnginesOf(this.table, seat.name.trim(), loadSettings());
+    const list = engineList();
+    const found = list.state === "ready" ? list.engines.filter((e) => isEngineName(e.name)) : [];
+    const planned = engines.strategist !== NO_STRATEGIST;
+    const strategist = [
+      `<option value="${NO_STRATEGIST}"${engines.strategist === NO_STRATEGIST ? " selected" : ""}>None</option>`,
+      ...found.map((e) => `<option value="${esc(e.name)}"${engines.strategist === e.name ? " selected" : ""}>${esc(engineLabel(e))}</option>`),
+    ].join("");
+    // A strategist plans for a weight-set tactician: the neural and Ollama bots play only on their own.
+    const styles = PLAYSTYLES_LIST.filter((style) => !planned || (style !== "neural" && style !== "ollama"));
+    const tactician = [
+      `<option value="default"${!isEngineName(engines.tactician) && !isPlaystyle(seat.botStyle) ? " selected" : ""}>Use Settings / deck default</option>`,
+      ...styles.map((style) => `<option value="${style}"${!isEngineName(engines.tactician) && seat.botStyle === style ? " selected" : ""}>${esc(PLAYSTYLE_LABELS[style])}</option>`),
+      ...found.map((e) => `<option value="engine:${esc(e.name)}"${engines.tactician === e.name ? " selected" : ""}>${esc(engineLabel(e))} - every move</option>`),
+    ].join("");
+    return `<label class="field"><span>Strategist</span><select class="seatstrategist" data-i="${i}">${strategist}</select></label>
+        <label class="field"><span>Tactician</span><select class="seatstyle" data-i="${i}">${tactician}</select></label>`;
+  }
+
+  /** One sentence under the seats about the model engines, or "" when they are on offer. */
+  private botEngineNote(): string {
+    const list = engineList();
+    if (list.state === "ready") return "";
+    return `<p class="note dim" id="ng-engine-note">${esc(list.state === "loading" ? "Checking which language-model engines are available…" : list.why)}</p>`;
+  }
+
+  /** "Set all bots" selects: one strategist and one tactician for every bot seat. */
+  private allBotsControls(): string {
+    const list = engineList();
+    if (this.table.seats.every((s) => s.kind !== "ai")) return "";
+    const found = list.state === "ready" ? list.engines.filter((e) => isEngineName(e.name)) : [];
+    const strategist = [
+      `<option value="">Strategist for every bot…</option>`,
+      `<option value="${NO_STRATEGIST}">None</option>`,
+      ...found.map((e) => `<option value="${esc(e.name)}">${esc(engineLabel(e))}</option>`),
+    ].join("");
+    const tactician = [
+      `<option value="">Tactician for every bot…</option>`,
+      `<option value="default">Use Settings / deck default</option>`,
+      ...PLAYSTYLES_LIST.map((style) => `<option value="${style}">${esc(PLAYSTYLE_LABELS[style])}</option>`),
+      ...found.map((e) => `<option value="engine:${esc(e.name)}">${esc(engineLabel(e))} - every move</option>`),
+    ].join("");
+    return `<div class="row allbots"><span class="note">All bots</span>
+        <select id="allbots-strategist" aria-label="Strategist for every bot">${strategist}</select>
+        <select id="allbots-tactician" aria-label="Tactician for every bot">${tactician}</select>
+      </div>`;
+  }
+
   /** One box on the host's (or a private table's) grid. */
   private seatBox(seat: SeatConfig, i: number, precons: PreconSummary[]): string {
     // THE FIRST BOX IS ALWAYS THE HOST. They cannot hand their own seat to
@@ -2460,10 +2520,7 @@ Library:
                    <option value="open" ${seat.kind === "open" ? "selected" : ""}>Open (online)</option>
                  </select>`
         }
-        ${seat.kind === "ai" ? `<label class="field"><span>Bot style</span><select class="seatstyle" data-i="${i}">
-          <option value="default" ${!isPlaystyle(seat.botStyle) ? "selected" : ""}>Use Settings / deck default</option>
-          ${PLAYSTYLES_LIST.map((style) => `<option value="${style}" ${seat.botStyle === style ? "selected" : ""}>${esc(PLAYSTYLE_LABELS[style])}</option>`).join("")}
-        </select></label>` : ""}
+        ${seat.kind === "ai" ? this.botEngineControls(seat, i) : ""}
         ${
           // The host owns their own deck and the bots'. A seat a person
           // joined on is not the host's to change.
@@ -3897,7 +3954,7 @@ Library:
         this.paint();
         return;
       }
-      this.loadSavedGame(slot.game);
+      void this.loadSavedGame(slot.game);
     });
 
     this.on(".savekeep", () => {
@@ -4124,6 +4181,7 @@ Library:
       // Reset means the whole row, styles included — back to Default,
       // which is "play to suit the deck".
       settings.botPlaystyles = [];
+      settings.botEngines = [];
       saveSettings(settings);
       this.botNameError = "";
       if (!this.lobbyHost && !this.lobbyPeer) {
@@ -4146,7 +4204,7 @@ Library:
    * and left describing the lobby's table a loaded game would show the
    * wrong names on every mat and hand the local player the wrong seat.
    */
-  private loadSavedGame(game: SavedGame): void {
+  private async loadSavedGame(game: SavedGame): Promise<void> {
     const bots = botSeatsFor(game, this.profile?.name ?? null);
     // THE GUESS IS SAID OUT LOUD. A save from before `botSeats` existed —
     // an older file, or the slot adopted from the single-slot key — does
@@ -4166,6 +4224,9 @@ Library:
       );
       if (!ok) return;
     }
+    // Which engines the table can serve is asked of the local game server
+    // before the bots are seated, but only when a save needs it.
+    if (bots.seats.some((seat) => game.botEngines?.[seat] !== undefined)) await refreshEngines();
     const botSet = new Set(bots.seats);
     const seatNames = game.setup.decks.map((d) => d.seat);
     this.table = {
@@ -4205,9 +4266,13 @@ Library:
       // The save records how each bot was PLAYING; without it the seat
       // falls back to balanced, which is what an older save means.
       const saved = game.botPlaystyles?.[seat];
-      transport.setAgent(
+      // And with WHAT: a save from before engines, or of a plain bot, has none and loads as the plain bot.
+      // An engine this machine no longer has turns its layer off, with a line in the log.
+      seatBot(
+        transport,
         seat,
-        botAgentFor(seat, playstyleOf({ playstyle: saved }) ? { playstyle: playstyleOf({ playstyle: saved })! } : {}),
+        playstyleOf({ playstyle: saved }) ? { playstyle: playstyleOf({ playstyle: saved })! } : {},
+        cleanSeatEngines(game.botEngines?.[seat]),
       );
     }
     this.saveError = "";
@@ -4241,14 +4306,60 @@ Library:
       });
     }
 
+    // The model engines come from the local game server. Asked once, without
+    // holding the screen back: it repaints when the answer is in.
+    if (this.screen === "newgame" && engineList().state === "loading") {
+      void refreshEngines().then(() => { if (this.screen === "newgame") this.paint(); });
+    }
+    // Strategist and tactician, per bot seat. A choice is REMEMBERED in settings
+    // for that bot (by its place among the bots, like the names).
+    const setEngines = (seat: SeatConfig, change: (e: SeatEngines) => void): void => {
+      const settings = loadSettings();
+      const engines = seatEnginesOf(this.table, seat.name.trim(), settings);
+      change(engines);
+      // A strategist plans for a weight-set playstyle; the neural and Ollama bots cannot carry a plan.
+      if (engines.strategist !== NO_STRATEGIST && (seat.botStyle === "neural" || seat.botStyle === "ollama")) delete seat.botStyle;
+      seat.engines = engines;
+      const ordinal = botSeats(this.table).indexOf(seat.name.trim()) + 1;
+      if (ordinal > 0) {
+        while (settings.botEngines.length < ordinal) settings.botEngines.push({ ...NO_ENGINES });
+        settings.botEngines[ordinal - 1] = { ...engines };
+        saveSettings(settings);
+      }
+    };
+    const chooseTactician = (seat: SeatConfig, value: string): void => setEngines(seat, (e) => {
+      if (value.startsWith("engine:")) e.tactician = cleanSeatEngines({ tactician: value.slice("engine:".length) }).tactician;
+      else {
+        e.tactician = HEURISTIC_TACTICIAN;
+        if (isPlaystyle(value)) seat.botStyle = value; else delete seat.botStyle;
+      }
+    });
     for (const el of Array.from(this.root.querySelectorAll<HTMLSelectElement>(".seatstyle"))) {
       el.addEventListener("change", () => {
         const seat = this.table.seats[seatAt(el)];
-        if (seat) { if (isPlaystyle(el.value)) seat.botStyle = el.value; else delete seat.botStyle; }
+        if (seat) chooseTactician(seat, el.value);
         this.lobbyHost?.update(this.table);
         this.paint();
       });
     }
+    for (const el of Array.from(this.root.querySelectorAll<HTMLSelectElement>(".seatstrategist"))) {
+      el.addEventListener("change", () => {
+        const seat = this.table.seats[seatAt(el)];
+        if (seat) setEngines(seat, (e) => { e.strategist = cleanSeatEngines({ strategist: el.value }).strategist; });
+        this.paint();
+      });
+    }
+    // One choice for every bot seat at once.
+    this.root.querySelector<HTMLSelectElement>("#allbots-strategist")?.addEventListener("change", (ev) => {
+      const value = (ev.target as HTMLSelectElement).value;
+      if (value !== "") for (const seat of this.table.seats) if (seat.kind === "ai") setEngines(seat, (e) => { e.strategist = cleanSeatEngines({ strategist: value }).strategist; });
+      this.paint();
+    });
+    this.root.querySelector<HTMLSelectElement>("#allbots-tactician")?.addEventListener("change", (ev) => {
+      const value = (ev.target as HTMLSelectElement).value;
+      if (value !== "") for (const seat of this.table.seats) if (seat.kind === "ai") chooseTactician(seat, value);
+      this.paint();
+    });
 
     this.on(".deckbtn", (el) => {
       const i = seatAt(el);
@@ -4399,7 +4510,8 @@ Library:
       this.paint();
     });
 
-    this.on("#start", () => this.start());
+    // A seat may want an engine, and the answer about engines may still be on its way: wait for it, never guess.
+    this.on("#start", () => { void refreshEngines().then(() => this.start()); });
   }
 
   /**
@@ -4468,17 +4580,14 @@ Library:
     });
     const settings = loadSettings();
     botSeats(this.table).forEach((seat, i) => {
-      transport.setAgent(
-        seat,
-        botAgentFor(seat, {
-          settings,
-          ...(isPlaystyle(this.table.seats.find((s) => s.name === seat)?.botStyle)
-            ? { playstyle: this.table.seats.find((s) => s.name === seat)!.botStyle as (typeof PLAYSTYLES_LIST)[number] } : {}),
-          // 1-based and positional, matching the "Bot 1…5" boxes.
-          botIndex: i + 1,
-          deck: this.table.seats.find((s) => s.name === seat)?.deck ?? null,
-        }),
-      );
+      seatBot(transport, seat, {
+        settings,
+        ...(isPlaystyle(this.table.seats.find((s) => s.name === seat)?.botStyle)
+          ? { playstyle: this.table.seats.find((s) => s.name === seat)!.botStyle as (typeof PLAYSTYLES_LIST)[number] } : {}),
+        // 1-based and positional, matching the "Bot 1…5" boxes.
+        botIndex: i + 1,
+        deck: this.table.seats.find((s) => s.name === seat)?.deck ?? null,
+      }, seatEnginesOf(this.table, seat, settings));
     });
     this.toTable(transport);
   }
@@ -4807,6 +4916,15 @@ Library:
     const botNames = this.tableTransport?.botNames?.() ?? {};
     const label = (seat: string): { label?: string } =>
       botNames[seat] ? { label: botNames[seat] } : {};
+    // What each bot plays with. Only the host's own transport runs bots, so only it can say.
+    const plays = (this.tableTransport as { seatEngines?: () => Record<string, { engines: SeatEngines; style: string | null }> } | null)?.seatEngines?.() ?? {};
+    const labels = engineLabels();
+    const engine = (seat: string): { engine?: string } => {
+      const p = plays[seat];
+      if (!p) return {};
+      const style = isPlaystyle(p.style) ? PLAYSTYLE_LABELS[p.style] : "Balanced";
+      return { engine: describeSeat(p.engines, style, labels) };
+    };
 
     // A GUEST'S ROSTER is what the lobby last told them — their own
     // `table` describes a table they are not at, and looking there gave
@@ -4818,6 +4936,7 @@ Library:
           avatar: s.avatar ?? null,
           bot: s.kind === "ai" || botNames[s.name] !== undefined,
           ...label(s.name),
+          ...engine(s.name),
         };
       }
       return faces;
@@ -4828,6 +4947,7 @@ Library:
         avatar: s.kind === "you" ? (this.profile?.avatar ?? null) : (s.avatar ?? null),
         bot: s.kind === "ai" || botNames[s.name] !== undefined,
         ...label(s.name),
+        ...engine(s.name),
       };
     }
     return faces;
