@@ -5773,7 +5773,11 @@ export class VtesEngine implements EngineOps {
         !rf.fromCardInPlay &&
         this.handler(rf.cardName).holdsCardForReferendum
       ) {
-        this.emit({ type: "CardBurned", cardId: rf.cardInstanceId, name: rf.cardName, seat: rf.caller });
+        if (rf.removeCardFromGame) {
+          this.emit({ type: "CardRemovedFromGame", seat: rf.cardOwner ?? rf.caller, cardId: rf.cardInstanceId, name: rf.cardName });
+        } else {
+          this.emit({ type: "CardBurned", cardId: rf.cardInstanceId, name: rf.cardName, seat: rf.caller });
+        }
       }
       // The calling card's own failure clause ("If this referendum fails,
       // the acting vampire burns 1 blood" — The Final Nights). Before the
@@ -6307,10 +6311,14 @@ export class VtesEngine implements EngineOps {
       }
     }
     const cardVoteSpent = rf.usedSources.includes(`cardvote:${seat}`);
-    // A blood hunt has no calling card, so no caller vote (p. 35).
+    // A blood hunt has no calling card, so no caller vote (p. 35). A Bujo
+    // referendum has none either: the chosen card was not played to call
+    // it, so it provides no +1 vote [LSJ 20080219] (7225.100265) — Bujo's
+    // own printed +3 is the grant (see the Bujo handler).
     if (
       rf.variant === "political" &&
       !rf.fromCardInPlay &&
+      rf.handlerName !== "Bujo" &&
       seat === rf.caller &&
       !rf.usedSources.includes("caller") &&
       !cardVoteSpent
@@ -6718,6 +6726,7 @@ export class VtesEngine implements EngineOps {
       // only one of the three action-frame sites that has a card at all,
       // the other two being built-in actions and granted entry actions.
       ...(this.handler(play.card.name)?.isPoliticalAction ? { political: true } : {}),
+      ...(play.removeAfterPlay ? { removeCardFromGame: true } : {}),
       acting: m.id,
       actingSeat: seat,
       target,
@@ -13196,7 +13205,11 @@ export class VtesEngine implements EngineOps {
     // where it is. An empty Charming Lobby call names the Lobby itself — an
     // action card already spent — and retrieves nothing ("if any").
     const emptyLobby = rf.handlerName === "Charming Lobby" && rf.cardName === "Charming Lobby";
-    if (rf.cardInstanceId && !rf.fromCardInPlay && !emptyLobby) {
+    // A Bujo referendum retrieves nothing either: no political action card
+    // was played — the chosen card was removed from the game when Bujo
+    // called its referendum [LSJ 20100527; LSJ 20041130].
+    const bujoReferendum = rf.handlerName === "Bujo";
+    if (rf.cardInstanceId && !rf.fromCardInPlay && !emptyLobby && !bujoReferendum) {
       // "…into its owner's hand" [LSJ 20050324]: the owner is not always
       // the Methuselah who called the referendum (a card played from The
       // Erciyes Fragments belongs to the prey it was taken from).
@@ -16056,12 +16069,7 @@ export class VtesEngine implements EngineOps {
       af.combatOutcome.effect.kind === "attachToActor"
     ) {
       // No combat means no outcome rider will burn the held-aside card.
-      this.emit({
-        type: "CardBurned",
-        cardId: af.card.instance.id,
-        name: af.card.instance.name,
-        seat: af.actingSeat,
-      });
+      this.burnActionCard(af);
     }
   }
 
@@ -16373,12 +16381,7 @@ export class VtesEngine implements EngineOps {
     } else if (af.card && !entered) {
       // The action card is burned at resolution — successful or blocked
       // (p. 27). It was already out of hand (set aside at announcement).
-      this.emit({
-        type: "CardBurned",
-        cardId: af.card.instance.id,
-        name: af.card.instance.name,
-        seat: af.actingSeat,
-      });
+      this.burnActionCard(af);
     }
     this.emit({ type: "ActionResolved", actionId: af.actionId, success });
     // Cards that answer an action having resolved (the archetypes). Fired
@@ -16552,6 +16555,23 @@ export class VtesEngine implements EngineOps {
     if (paid > 0) this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: paid });
   }
 
+  /** Burn the action card at resolution (p. 27) — or remove it from the
+   *  game instead when it was played off a store that says so (The Erciyes
+   *  Fragments, on ANY card type it plays, political actions included:
+   *  the card belongs to the prey it was taken from, and filing it in the
+   *  acting seat's ash heap would put another Methuselah's card in the
+   *  wrong heap to boot). One helper for every site that burns the card,
+   *  so the routing cannot drift between them. */
+  private burnActionCard(af: ActionFrame): void {
+    if (!af.card) return;
+    const { id, name, owner } = af.card.instance;
+    if (af.removeCardFromGame) {
+      this.emit({ type: "CardRemovedFromGame", seat: owner ?? af.actingSeat, cardId: id, name });
+    } else {
+      this.emit({ type: "CardBurned", cardId: id, name, seat: af.actingSeat });
+    }
+  }
+
   private finishContinuedAction(af: ActionFrame, entered: boolean): void {
     // A card brought back from the ash heap goes there again once the
     // continued action is done with it (p. 27), as `resolveActionInner`
@@ -16563,7 +16583,7 @@ export class VtesEngine implements EngineOps {
         (af.combatOutcome?.kind === "outcome" && af.combatOutcome.effect.kind === "attachToActor");
       if (!entered && !held) {
         if (af.returnActionCard) this.returnCardToHand(af.actingSeat, id, name);
-        else this.emit({ type: "CardBurned", cardId: id, name, seat: af.actingSeat });
+        else this.burnActionCard(af);
       }
     }
     this.payDirectedTax(af);
@@ -16644,6 +16664,7 @@ export class VtesEngine implements EngineOps {
           af.card.instance.owner !== af.actingSeat
           ? { cardOwner: af.card.instance.owner }
           : {}),
+        ...(af.removeCardFromGame ? { removeCardFromGame: true } : {}),
         ...(refSource.handlerName ? { handlerName: refSource.handlerName } : {}),
         ...(refSource.handlerMode !== undefined ? { handlerMode: refSource.handlerMode } : {}),
         variant: "political",
@@ -16768,12 +16789,7 @@ export class VtesEngine implements EngineOps {
         // The combat never happened (a combatant left play between
         // resolution and here), so the rider that would have burned the
         // held-aside card never runs. Burn it now, or it vanishes.
-        this.emit({
-          type: "CardBurned",
-          cardId: af.card.instance.id,
-          name: af.card.instance.name,
-          seat: af.actingSeat,
-        });
+        this.burnActionCard(af);
       }
     }
     // "Until the end of the next action" loans end with this action.

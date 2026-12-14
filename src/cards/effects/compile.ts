@@ -1650,6 +1650,8 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionUnlockMinion" ||
       e.kind === "actionLockMinion" ||
       e.kind === "actionDamageMinion" ||
+      e.kind === "actionDamageAllyOrRetainer" ||
+      e.kind === "actionDamageUpToTwoMinions" ||
       e.kind === "actionBurnBloodOrDamage" ||
       e.kind === "actionBurnHavenOrLock" ||
       e.kind === "actionStealBloodOrLife" ||
@@ -2086,6 +2088,37 @@ function enumerateActionTargets(
         if (combo.length < sp.targets) continue;
         targets.push(combo.join("|"));
       }
+    }
+    return targets;
+  }
+  if (e.kind === "actionDamageAllyOrRetainer") {
+    // "…on an ally or retainer" (Shattering Crescendo [pro]) — the Cryptic
+    // Mission set without vampires: ally minions, and attached retainers
+    // with a life total on any bearer.
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (m.kind === "ally" && !untargetableBy(m, seatId, actor)) targets.push(m.id);
+        for (const p of m.attached) {
+          if (p.card.id === m.id || p.life === undefined) continue;
+          targets.push(p.card.id);
+        }
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "actionDamageUpToTwoMinions") {
+    // "…each of up to two minions controlled by a single Methuselah"
+    // (Shattering Crescendo [mel]/[MEL]): one- and two-minion sets from ONE
+    // seat ride in the target param joined by `|`. A minion others cannot
+    // target (Secure Haven) cannot be chosen [LSJ 20031010] (8269.101711).
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      const pool = s.minions
+        .filter((m) => !untargetableBy(m, seatId, actor))
+        .map((m) => m.id);
+      for (const id of pool) targets.push(id);
+      for (const combo of combinations(pool, 2)) targets.push(combo.join("|"));
     }
     return targets;
   }
@@ -2598,6 +2631,23 @@ function compileActionCard(spec: CardSpec): CardHandler {
             for (const pick of ashHeapPicks(ctx, m, removeFromAsh)) {
               push(mode, pick);
             }
+          } else if (rider && rider.kind === "actionDamageUpToTwoMinions" && rider.discardSameName) {
+            // "Discard a Shattering Crescendo to inflict…" — the mode cannot
+            // be announced without a SECOND copy in hand [LSJ 20100208-2]
+            // (8307.101761). One option per (discard copy × target set):
+            // which physical copy is discarded is the player's choice.
+            const copies = seat.hand.filter((c) => c.name === spec.name && c.id !== card.id);
+            for (const copy of copies) {
+              for (const t of enumerateActionTargets(
+                ctx.state,
+                ctx.seat,
+                m,
+                rider,
+                modeDisciplines(mode),
+              )) {
+                push(mode, { target: t, discard: copy.id });
+              }
+            }
           } else if (rider) {
             // Target fixed at announcement (p. 25).
             for (const t of enumerateActionTargets(
@@ -2841,6 +2891,34 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const target = play.params["target"];
           if (!target) throw new Error(`${spec.name}: no target`);
           params.targetMinion = target;
+          params.noCombat = true;
+        }
+        if (e.kind === "actionDamageAllyOrRetainer") {
+          // Named like Cryptic Mission: directed at the bearer's (or
+          // ally's) controller, never to fight.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no target`);
+          const bearer = ops.state.seats
+            .flatMap((s) => s.minions)
+            .find((x) => x.id === target || x.attached.some((p) => p.card.id === target && p.card.id !== x.id));
+          params.targetMinion = bearer?.id ?? target;
+          params.noCombat = true;
+        }
+        if (e.kind === "actionDamageUpToTwoMinions") {
+          // "Discard a Shattering Crescendo to inflict…" — paid as the
+          // action is announced, the second copy having been required to
+          // announce it at all [LSJ 20100208-2] (8307.101761).
+          if (e.discardSameName) {
+            const copy = play.params["discard"];
+            if (!copy) throw new Error(`${spec.name}: no copy to discard`);
+            ops.discardFromHand(play.seat, copy);
+          }
+          // Directed at the single Methuselah whose minions are chosen;
+          // the first chosen minion names them (all share one seat).
+          const targets = (play.params["target"] ?? "").split("|").filter(Boolean);
+          if (targets.length === 0) throw new Error(`${spec.name}: no target`);
+          params.targetMinion = targets[0]!;
+          params.targetSeat = findMinion(ops.state, targets[0]!)?.controller ?? play.seat;
           params.noCombat = true;
         }
         if (e.kind === "putInPlayOnTarget" && e.directed) {
@@ -3563,6 +3641,33 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // Environmental: nobody's damage, so no prevention window opens and
             // no reaction reads it (§4).
             ops.applyEnvironmentalDamage(who, e.amount, false);
+            break;
+          }
+          case "actionDamageAllyOrRetainer": {
+            const target = af.card?.params["target"] ?? af.targetMinion;
+            if (!target) break;
+            if (findMinion(ops.state, target)) {
+              ops.applyEnvironmentalDamage(target, e.amount, false);
+            } else {
+              // A retainer: it may have left play since announcement.
+              const held = ops.state.seats
+                .flatMap((s) => s.minions.flatMap((x) => x.attached))
+                .find((p) => p.card.id === target && p.life !== undefined);
+              if (held) ops.burnRetainerLife(target, Math.min(held.life ?? 0, e.amount));
+            }
+            break;
+          }
+          case "actionDamageUpToTwoMinions": {
+            // Each chosen minion, re-read at resolution (a Secure Haven
+            // gained mid-action bars its bearer, as everywhere).
+            const ids = (af.card?.params["target"] ?? "").split("|").filter(Boolean);
+            const actor = findMinion(ops.state, af.acting);
+            for (const id of ids) {
+              const hit = findMinion(ops.state, id);
+              if (hit && !(actor && untargetableBy(hit, actor.controller, actor))) {
+                ops.applyEnvironmentalDamage(id, e.amount, false);
+              }
+            }
             break;
           }
           case "actionDrawThenDiscard":

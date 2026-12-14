@@ -3835,6 +3835,12 @@ export interface ActionFrame {
   /** A continued action's card was taken back out of the ash heap; it is
    *  filed there again when the action finishes [LSJ 20070808-1]. */
   cardBackInLimbo?: boolean;
+  /** The action card was played off a store that removes it from the game
+   *  when burned (The Erciyes Fragments: "When that card is burned, remove
+   *  it from the game instead") — stamped from the play frame's
+   *  `removeAfterPlay`, because an action card is burned at ACTION
+   *  resolution, where `afterPlayedCardFiled` never sees it. */
+  removeCardFromGame?: boolean;
   /** How this action was announced from the minion menu, and at whom. */
   announced?: ActionTemplate;
   announcedTarget?: SeatId | null;
@@ -5808,6 +5814,10 @@ export interface ReferendumFrame {
    *  the Methuselah whose ash heap it came out of, and a retrieval
    *  (Delaying Tactics) puts it back in THAT hand [LSJ 20050324]. */
   cardOwner?: SeatId;
+  /** The calling card was played off a store that removes it from the game
+   *  when burned (The Erciyes Fragments) — its fail burn at the end of a
+   *  held referendum removes it instead of filing it by the caller. */
+  removeCardFromGame?: boolean;
   /** Unlocks owed once this referendum is over (Warsaw Station). */
   unlockAfter?: Array<{ minion: MinionId; clan: string }>;
   /** Optional handler wrapper (Charming Lobby) distinct from the political

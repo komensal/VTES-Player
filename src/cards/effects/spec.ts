@@ -3592,6 +3592,17 @@ export type EffectPrimitive =
   /** "Ⓓ Choose any Methuselah. Inflict N unpreventable damage on each ready
    *  minion controlled by the chosen Methuselah" (Edged Illusion). */
   | { kind: "actionDamageEachReady"; amount: number }
+  /** "Ⓓ Inflict N unpreventable damage on an ally or retainer" (Shattering
+   *  Crescendo [pro]) — the Cryptic Mission target set minus vampires:
+   *  ally minions and attached retainers with life, at any seat. */
+  | { kind: "actionDamageAllyOrRetainer"; amount: number }
+  /** "[mel] Ⓓ Discard a Shattering Crescendo to inflict N unpreventable
+   *  damage on each of up to two minions controlled by a single
+   *  Methuselah" — `discardSameName` is the second copy in hand the mode
+   *  cannot be announced without [LSJ 20100208-2] (ruling 8307.101761);
+   *  the targets ride in the `target` param joined by `|`, 1 or 2 of one
+   *  seat's minions, Secure-Havened ones excluded (8269.101711). */
+  | { kind: "actionDamageUpToTwoMinions"; amount: number; discardSameName: boolean }
   /** "Unlock this vampire" as an action's own payoff, now, at the end of
    *  the turn, or during the next discard phase (Engling Fury). */
   | { kind: "actionUnlockSelf"; when: "now" | "nextDiscard" }

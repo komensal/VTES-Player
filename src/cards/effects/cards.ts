@@ -32913,15 +32913,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shattering Crescendo [101761] — fala 51 wierna (300) pełna zgodność bez wydmuszek
+    // Shattering Crescendo [101761] — rebuilt from the printed text
+    // (wave 303; the old "prevent 2" spec was wrong on every mode):
+    // "[pro] Ⓓ Inflict 1 unpreventable damage on an ally or retainer.
+    //  [mel] Ⓓ Discard a Shattering Crescendo to inflict 2 unpreventable
+    //  damage on each of up to two minions controlled by a single
+    //  Methuselah. [MEL] As [mel] above, but for 3 unpreventable damage
+    //  each." The [mel]/[MEL] modes need the second copy in hand
+    //  [LSJ 20100208-2] (8307.101761); choosing minions is targeting, so
+    //  a Secure Haven bars its bearer [LSJ 20031010] (8269.101711).
     krcgId: 101761,
     name: "Shattering Crescendo",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "prevent", base: 2, perBloodX: false }] },
-      { level: "basic", discipline: "pro", effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", variant: "pro", discipline: "pro", effects: [{ kind: "actionDamageAllyOrRetainer", amount: 1 }] },
+      { level: "basic", variant: "mel", discipline: "mel", effects: [{ kind: "actionDamageUpToTwoMinions", amount: 2, discardSameName: true }] },
+      { level: "superior", variant: "mel", discipline: "mel", effects: [{ kind: "actionDamageUpToTwoMinions", amount: 3, discardSameName: true }] },
     ],
   },
   {
@@ -34688,14 +34697,21 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Bujo [100265] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Bujo [100265] — "+1 stealth political action. Choose a political
+    // action card in another Methuselah's ash heap, and call the
+    // referendum listed on the chosen card (this Ravnos must meet the
+    // requirements of that political action, if any) and remove the
+    // chosen card from the game. This vampire gets +3 votes in this
+    // referendum." The nested referendum is bespoke (wave 303, beside
+    // Charming Lobby below); the Ravnos icon is a requirement (p. 10).
     krcgId: 100265,
     name: "Bujo",
-    cardType: "action",
+    cardType: "politicalAction",
     bloodCost: 0,
+    requiresClan: ["Ravnos"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] }
     ],
   },
   {
@@ -53454,6 +53470,132 @@ const charmingLobby: CardHandler = {
   },
 };
 
+/** Bujo (100265, wave 303): "+1 stealth political action. Choose a
+ *  political action card in another Methuselah's ash heap, and call the
+ *  referendum listed on the chosen card (this Ravnos must meet the
+ *  requirements of that political action, if any) and remove the chosen
+ *  card from the game. This vampire gets +3 votes in this referendum."
+ *  The chosen card is NOT played (no cost, no calling-card +1 vote
+ *  [LSJ 20080219], 7225.100265) and cannot be one that can no longer be
+ *  played at all — a once-per-game card already called, or a Veles' Hunt
+ *  after the bar [LSJ 20050308], 7226.100265. Removed from the game as
+ *  the referendum is called, so Delaying Tactics retrieves nothing
+ *  [LSJ 20100527], 7227.100265 / 7402.100519. */
+const bujoBase = compileSpec(specByName("Bujo"));
+
+function bujoOptions(card: Parameters<CardHandler["options"]>[0], ctx: PlayContext): LegalOption[] {
+  if (ctx.window !== "turn.minion") return [];
+  const seat = getSeat(ctx.state, ctx.seat);
+  const bujoSpec = specByName("Bujo");
+  const out: LegalOption[] = [];
+  for (const m of seat.minions) {
+    if (m.kind !== "vampire" || !canAct(m) || m.calledPoliticalThisTurn) continue;
+    if (auraBlocksPolitical(ctx.state, m) || m.playedSinceUnlock.includes(card.name)) continue;
+    if (!canRepeatAction(ctx.state, m, card.name)) continue;
+    if (!meetsRequirements(m, bujoSpec)) continue;
+    for (const owner of ctx.state.seats) {
+      if (owner.id === ctx.seat || owner.ousted) continue;
+      for (const chosen of owner.ashHeap ?? []) {
+        const handler = ctx.registry[chosen.name];
+        if (!handler?.isPoliticalAction) continue;
+        const chosenSpec = cardSpecs.find((s) => s.name === chosen.name);
+        if (!chosenSpec || !meetsRequirements(m, chosenSpec)) continue;
+        if (!controllerMeetsRequirements(ctx.state, ctx.seat, chosenSpec)) continue;
+        if ((handler.modesPlayableBy?.(m) ?? []).length === 0) continue;
+        if (handler.referendumTermsPossible && !handler.referendumTermsPossible(ctx.state, m)) continue;
+        // "Cannot choose a Political action that cannot be played
+        // anymore" [LSJ 20050308]: a once-per-game card already called
+        // this game (Reins of Power in the ruling's own thread) and a
+        // Veles' Hunt once the bar is up.
+        if (
+          chosenSpec.oncePerGameByName &&
+          ctx.state.eventLog.some((ev) => ev.type === "CardPlayed" && ev.name === chosen.name)
+        ) continue;
+        if (chosen.name === "Veles' Hunt" && ctx.state.velesHuntsBarred) continue;
+        out.push({
+          id: playOptionId(card.name, "basic", m.id, chosen.id, card.id),
+          kind: "playCard",
+          label: `${card.name} — ${m.name}: call ${chosen.name}'s referendum`,
+          card: card.id,
+          name: card.name,
+          minion: m.id,
+          mode: "basic",
+          params: { politicalCard: chosen.id, politicalOwner: owner.id },
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/** At successful action resolution the chosen card leaves its owner's ash
+ *  heap for good — removed from the game as Bujo calls its referendum, so
+ *  there is nothing for a Delaying Tactics to hand back. */
+function resolveBujo(af: ActionFrame, ops: EngineOps): void {
+  const chosenId = af.card?.params["politicalCard"];
+  const ownerId = af.card?.params["politicalOwner"];
+  const owner = ownerId ? getSeat(ops.state, ownerId) : null;
+  const index = owner && chosenId ? (owner.ashHeap ?? []).findIndex((c) => c.id === chosenId) : -1;
+  const chosen = index >= 0 ? owner!.ashHeap![index] : undefined;
+  if (!chosen || !owner) {
+    // The chosen card left the ash heap between announcement and
+    // resolution. Do not invent its referendum; the wrapper recognizes
+    // this as an empty Bujo call (the Charming Lobby shape).
+    af.referendumSource = {
+      cardName: "Bujo",
+      cardInstanceId: af.card?.instance.id ?? "",
+      handlerName: "Bujo",
+      handlerMode: af.card?.mode ?? null,
+    };
+    return;
+  }
+  owner.ashHeap!.splice(index, 1);
+  ops.emit({ type: "CardRemovedFromGame", seat: owner.id, cardId: chosen.id, name: chosen.name });
+  af.referendumSource = {
+    cardName: chosen.name,
+    cardInstanceId: chosen.id,
+    handlerName: "Bujo",
+    handlerMode: af.card?.mode ?? null,
+    params: { politicalOwner: owner.id },
+  };
+}
+
+const bujo: CardHandler = {
+  ...bujoBase,
+  options: bujoOptions,
+  resolveCardAction: resolveBujo,
+  referendumTerms(frame, state) {
+    if (frame.cardName === "Bujo") return [];
+    return compileSpec(specByName(frame.cardName)).referendumTerms?.(frame, state) ?? [];
+  },
+  referendumSetup(frame, state) {
+    if (frame.cardName === "Bujo") return;
+    compileSpec(specByName(frame.cardName)).referendumSetup?.(frame, state);
+    // "This vampire gets +3 votes in this referendum."
+    if (frame.callingMinion) {
+      const grants = (frame.minionVoteGrants ??= {});
+      const own = (grants[frame.callingMinion] ??= { any: 0, for: 0, against: 0 });
+      own.any += 3;
+    }
+  },
+  applyReferendum(frame, ops) {
+    if (frame.cardName === "Bujo") return;
+    // No burnCharmingLobbyCard-style filing: Bujo already removed the
+    // chosen card from the game when the referendum was called.
+    ops.registry[frame.cardName]?.applyReferendum?.(frame, ops);
+  },
+  applyReferendumFailed(frame, ops) {
+    if (frame.cardName === "Bujo") return;
+    ops.registry[frame.cardName]?.applyReferendumFailed?.(frame, ops);
+  },
+  applyReferendumCanceled(frame, ops) {
+    // Nothing to hand back: the chosen card was never played from a hand
+    // and is already out of the game [LSJ 20100527].
+    void frame;
+    void ops;
+  },
+};
+
 /** Hunting Ground handlers (21 cards) — shared unlock-phase blood gain.
  *  Each: "During your unlock phase, a ready vampire you control can gain 1 blood.
  *  A vampire can gain blood from only one hunting ground each turn."
@@ -55942,6 +56084,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
   // Bespoke handlers and spec-plus-bespoke overlays override compiled specs.
   for (const bespoke of [
     charmingLobby,
+    bujo,
     hourglass,
     andreLeRoux,
     nergalAdvanced,

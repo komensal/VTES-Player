@@ -36,6 +36,11 @@ Question: "During the polling step of any referendum, Alexa can discard a card r
 Checked: everything else on the card is tested and break-checked (tests/cards/library-verify-wave-261.test.ts). Rulebook p. 28 "A minion's votes and ballots can be used only when the minion is ready"; torpor: "cannot cast any votes or ballots (they must abstain)". KRCG group G00027 [LSJ 20011022] "usable in torpor" lists Yewon and Modius but not Alexa (tests/cards/library-verify-wave-248.test.ts pins it for Yewon). rules-judge 2026-12-13 (UNSURE) suggests: NO offer for any vote-buying vampire — the vote cannot be cast, so it only throws a card away; G00027 is a general "card text applies" answer, not about votes. To close: confirm or reject, then move to "Decided — do next" and tick 4.5.
 Decision: —
 
+### 3.265 100265 | Bujo — a title/put-in-play chosen card: removed, or in play on a pass?
+Question: Bujo: "Choose a political action card in another Methuselah's ash heap, and call the referendum listed on the chosen card … and remove the chosen card from the game." If the chosen card is one that enters play on a successful referendum (Rumors of Gehenna, a Praxis title), does Bujo's unconditional "remove the chosen card from the game" still apply on a pass, or does the card enter play as its own text says?
+Checked: card text and rulings 7225-7227 (none addresses this); LSJ 20100527 only settles that Delaying Tactics returns nothing. Built v0.14.85 (tests/cards/library-verify-wave-303.test.ts): the chosen card is removed when the referendum is called, and on a pass the delegated effect puts a title/put-in-play card into play anyway. Suggested answer: confirm that split (removed on fail/cancel, in play on a pass), or exclude such cards from Bujo's choice.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be
@@ -70,20 +75,6 @@ Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, grou
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully playable — built under its own change, not by verify batches.
 
 ## Decided — do next
-
-### [sonnet] 7402.100519 Delaying Tactics + Bujo — Bujo clause needs Bujo
-
-Ruling: "Will only retrieve a political action card played from hand; a referendum from a card in play (Rumors of Gehenna, Bujo) is only cancelled, nothing is retrieved."
-
-Decision: do it — no owner decision needed (build the missing mechanic). The Rumors of Gehenna clause is done and tested (`7402.100519` in `tests/cards/library-verify-wave-300.test.ts`). The Bujo clause cannot be exercised: Bujo (3.265, supported.json true) has a spec of only +1 stealth and calls no referendum. Implement Bujo's referendum (with 3.265 / 7227.100265), then add the Bujo case to that test and tick 7402.100519.
-
-### [sonnet] The Erciyes Fragments on an ACTION card — burned goes to the wrong place
-
-Decision: do it — engine defect. A political action card played from The Erciyes Fragments (the prey's card) should be removed from the game when it is burned, instead of going to the acting seat's ash heap. Wave-186 covers masters only. Needs a scenario test with a political card and a fix where the action card is burned at resolution.
-
-### 8269.101711 Secure Haven — only the Shattering Crescendo clause is left
-Ruling: "Choosing is targeting … Actions that choose the vampire cannot be played against him (eg. Propaganda, Spirit Marionette, Shattering Crescendo)". Done and tested (waves 301, 302): the +1 pool for The Rack, Toreador Grand Ball, Piper and Tend the Flock, and the Spirit Marionette and Propaganda choices.
-Decision: do it — no owner decision needed (build the card). Shattering Crescendo's spec is wrong (two "prevent" modes, not "inflict 2 unpreventable damage on each of up to two minions"). Build it with its own library item, exclude havened minions from its choice, then tick 8269.
 
 ### 3.2223 102226 Haqim's Law: Retribution — rulings 8638-8640 (listed under 3.2220 by a task-list parse artifact)
 "Once per action (multiple...)", Mask of a Thousand Faces interaction, and "only by an acting bleeding minion": ticked as not applicable under Form of the Bat; verify them when 3.2223 is done.

@@ -460,3 +460,20 @@ Question: Printed: "[pro] [COMBAT] Damage from this vampire's hand strikes is ag
 Checked: batch v0.14.80; raw text vs cards.ts.
 Decision: do it — no owner decision needed (two-discipline modes and a permanent from a combat/action card)
 Resolved: v0.14.81 (docs/declared-strike-window-design.md, wave-263)
+
+### [sonnet] 7402.100519 Delaying Tactics + Bujo — Bujo clause needs Bujo
+
+Ruling: "Will only retrieve a political action card played from hand; a referendum from a card in play (Rumors of Gehenna, Bujo) is only cancelled, nothing is retrieved."
+
+Decision: do it — no owner decision needed (build the missing mechanic). The Rumors of Gehenna clause is done and tested (`7402.100519` in `tests/cards/library-verify-wave-300.test.ts`). The Bujo clause cannot be exercised: Bujo (3.265, supported.json true) has a spec of only +1 stealth and calls no referendum. Implement Bujo's referendum (with 3.265 / 7227.100265), then add the Bujo case to that test and tick 7402.100519.
+Done (v0.14.85): Bujo built beside Charming Lobby (chosen card removed from the game at resolution, +3 votes, no calling vote per 7225); Delaying Tactics on a Bujo referendum retrieves nothing (7227/7402). Tests: library-verify-wave-303.
+
+### [sonnet] The Erciyes Fragments on an ACTION card — burned goes to the wrong place
+
+Decision: do it — engine defect. A political action card played from The Erciyes Fragments (the prey's card) should be removed from the game when it is burned, instead of going to the acting seat's ash heap. Wave-186 covers masters only. Needs a scenario test with a political card and a fix where the action card is burned at resolution.
+Done (v0.14.85): `removeCardFromGame` stamped on the action frame from the play frame's `removeAfterPlay`; every action-card burn site routes through `burnActionCard` (incl. the held title-card fail burn via the referendum frame). Tests: library-verify-wave-303 (successful and blocked political actions, hand-played control).
+
+### 8269.101711 Secure Haven — only the Shattering Crescendo clause is left
+Ruling: "Choosing is targeting … Actions that choose the vampire cannot be played against him (eg. Propaganda, Spirit Marionette, Shattering Crescendo)". Done and tested (waves 301, 302): the +1 pool for The Rack, Toreador Grand Ball, Piper and Tend the Flock, and the Spirit Marionette and Propaganda choices.
+Decision: do it — no owner decision needed (build the card). Shattering Crescendo's spec is wrong (two "prevent" modes, not "inflict 2 unpreventable damage on each of up to two minions"). Build it with its own library item, exclude havened minions from its choice, then tick 8269.
+Done (v0.14.85): Shattering Crescendo rebuilt from the printed text (3 modes, discard-a-copy gate 8307, havened minions excluded from the [mel]/[MEL] choice); 8269 ticked. Tests: library-verify-wave-303.

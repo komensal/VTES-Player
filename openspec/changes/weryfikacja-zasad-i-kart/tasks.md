@@ -300,7 +300,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.262 100262 Brujah Justicar (Political Action)
 - [ ] 3.263 100263 Brutal Influence (Action)
 - [ ] 3.264 100264 Brute Force (Combat)
-- [ ] 3.265 100265 Bujo (Action)
+- [x] 3.265 100265 Bujo (Action)
 - [ ] 3.266 100266 Bum's Rush (Action)
 - [x] 3.267 100267 Bundi (Equipment)
 - [x] 3.268 100268 Burden the Mind (Master)
@@ -401,7 +401,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.363 100363 Clockwerx (Combat)
 - [ ] 3.364 100364 Closed Session (Action Modifier)
 - [ ] 3.365 100365 Clotho's Gift (Action)
-- [ ] 3.366 100366 Club Illusion (Master)
+- [x] 3.366 100366 Club Illusion (Master)
 - [ ] 3.367 100367 Club Zombie (Master)
 - [x] 3.368 100368 Coagulate Blood (Combat)
 - [ ] 3.369 100369 Coagulated Entity (Action)
@@ -635,7 +635,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.597 100597 Dust Up (Combat)
 - [ ] 3.598 100598 Eagle's Sight (Reaction)
 - [x] 3.599 100599 Ears of the Hare (Reaction)
-- [ ] 3.600 100600 Earth Control (Action Modifier)
+- [x] 3.600 100600 Earth Control (Action Modifier)
 - [ ] 3.601 100601 Earth Meld (Combat)
 - [ ] 3.602 100602 Earth Swords (Combat)
 - [ ] 3.603 100603 Earth-Feeder (Action)
@@ -644,7 +644,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.606 100606 Ebony Fox Hunt (Master)
 - [x] 3.607 100607 Eccentric Billionaire (Ally)
 - [ ] 3.608 100608 Echo of Harmonies (Action Modifier)
-- [ ] 3.609 100609 Ecoterrorists (Master)
+- [x] 3.609 100609 Ecoterrorists (Master)
 - [x] 3.610 100610 Ecstasy (Reaction)
 - [ ] 3.611 100611 Ecstatic Agony (Action)
 - [ ] 3.612 100612 Edge Explosion (Event)
@@ -782,7 +782,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.744 100744 Flash (Combat)
 - [x] 3.745 100745 Flash Grenade (Equipment)
 - [ ] 3.746 100746 Fleecing the Gaje (Action)
-- [ ] 3.747 100747 Fleetness (Action)
+- [x] 3.747 100747 Fleetness (Action)
 - [ ] 3.748 100748 Flesh Bond (Combat)
 - [ ] 3.749 100749 Flesh of Marble (Combat)
 - [x] 3.750 100750 Fleshcraft (Combat)
@@ -1206,7 +1206,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1168 101168 Mark V (Equipment)
 - [x] 3.1169 101169 Marked Path (Action Modifier)
 - [ ] 3.1170 101170 Marked Territory (Action)
-- [ ] 3.1171 101171 Market Square (Master)
+- [x] 3.1171 101171 Market Square (Master)
 - [x] 3.1172 101172 The Marrakesh Codex (Master)
 - [ ] 3.1173 101173 Martial Ritus (Action)
 - [x] 3.1174 101174 Martinelli's Ring (Equipment)
@@ -1274,7 +1274,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1236 101236 Momentary Delay (Action Modifier)
 - [ ] 3.1237 101237 Momentum's Edge (Master)
 - [ ] 3.1238 101238 Monastery of Shadows (Master)
-- [ ] 3.1239 101239 Monkey Wrench (Action Modifier)
+- [x] 3.1239 101239 Monkey Wrench (Action Modifier)
 - [x] 3.1240 101240 Monocle of Clarity (Equipment)
 - [ ] 3.1241 101241 Monomancy (Action)
 - [ ] 3.1242 101242 Monster (Master)
@@ -1284,7 +1284,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1246 101246 Movement of the Mind (Combat)
 - [ ] 3.1247 101247 Movement of the Slow Body (Action)
 - [ ] 3.1248 101248 Mozambique Allure (Action)
-- [ ] 3.1249 101249 Mr. Winthrop (Retainer)
+- [x] 3.1249 101249 Mr. Winthrop (Retainer)
 - [ ] 3.1250 101250 Muddled Vampire Hunter (Ally)
 - [x] 3.1251 101251 Mummify (Combat)
 - [x] 3.1252 101252 Mummy's Tongue (Equipment)
@@ -1667,7 +1667,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1629 101629 Reversal of Fortunes (Political Action)
 - [x] 3.1630 101630 Revocation of Tyre (Political Action)
 - [ ] 3.1631 101631 Revolutionary Council (Political Action)
-- [ ] 3.1632 101632 Rewilding (Action)
+- [x] 3.1632 101632 Rewilding (Action)
 - [ ] 3.1633 101633 Rewind Time (Reaction)
 - [ ] 3.1634 101634 Riddle Phantastique (Action)
 - [x] 3.1635 101635 Righteous Aura (Combat)
@@ -1796,7 +1796,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1758 101758 Shattered Mirror (Reaction)
 - [ ] 3.1759 101759 Shattering (Action)
 - [ ] 3.1760 101760 Shattering Blow (Combat)
-- [ ] 3.1761 101761 Shattering Crescendo (Action)
+- [x] 3.1761 101761 Shattering Crescendo (Action)
 - [ ] 3.1762 101762 Sheepdog (Action)
 - [ ] 3.1763 101763 Shell Break (Action)
 - [ ] 3.1764 101764 Shell Game (Action Modifier)
@@ -2004,7 +2004,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1966 101969 Thicker than Blood (Master)
 - [x] 3.1967 101970 Thin Blood (Combat)
 - [ ] 3.1968 101971 Thin-Blooded Seer (Action)
-- [ ] 3.1969 101972 Thing (Action)
+- [x] 3.1969 101972 Thing (Action)
 - [ ] 3.1970 101973 Third Tradition: Progeny (Action)
 - [ ] 3.1971 101974 Thirst (Event)
 - [ ] 3.1972 101975 Those Who Endure Judge (Action Modifier)
@@ -2249,15 +2249,15 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2211 102214 Protected District (Reaction)
 - [x] 3.2212 102215 Roundhouse (Combat)
 - [x] 3.2213 102216 The Warrens (Reaction)
-- [ ] 3.2214 102217 47th Street Royals (Ally)
+- [x] 3.2214 102217 47th Street Royals (Ally)
 - [x] 3.2215 102218 Bait and Switch (Reaction)
-- [ ] 3.2216 102219 Deep Ecology (Reaction)
-- [ ] 3.2217 102220 Double Deuce (Ally)
+- [x] 3.2216 102219 Deep Ecology (Reaction)
+- [x] 3.2217 102220 Double Deuce (Ally)
 - [ ] 3.2218 102221 Enchanting Gaze (Action Modifier)
-- [ ] 3.2219 102222 Eyes of the Wild (Reaction)
+- [x] 3.2219 102222 Eyes of the Wild (Reaction)
 - [x] 3.2220 102223 Form of the Bat (Action Modifier/Reaction)
 - [ ] 3.2221 102224 Form of the Cobra (Action Modifier/Combat)
-- [ ] 3.2222 102225 Form of the Wolf (Combat)
+- [x] 3.2222 102225 Form of the Wolf (Combat)
 - [ ] 3.2223 102226 Haqim's Law: Retribution (Master)
 - [x] 3.2224 102227 Hunger of Marduk (Combat)
 - [x] 3.2225 102228 Hunter's Mark (Action)
@@ -4427,9 +4427,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7222.100261|Brujah Frenzy — verify ruling against engine: "Can only be played on a ready acting Brujah. [RTR 19980623]" ([RTR 19980623])
 - [ ] 7223.100263|Brutal Influence — verify ruling against engine: ""You may lock Orun cards the vampire has even if they're not Laibon: in this case none burns because of the bleed. [ANK\"
 - [ ] 7224.100264|Brute Force — verify ruling against engine: "The "make a melee strike" option can be used with {100267|Bundi} while {100959|Immortal Grapple} is in effect. [LSJ 20090114]" ([LSJ 20090114])
-- [ ] 7225.100265|Bujo — verify ruling against engine: "The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political"
-- [ ] 7226.100265|Bujo — verify ruling against engine: "Cannot choose a Political action that cannot be played anymore. (e.g. {102099|Veles' Hunt}) [LSJ 20050308]" ([LSJ 20050308])
-- [ ] 7227.100265|Bujo — verify ruling against engine: "When {100519|Delaying Tactics} is played during the referendum called by Bujo, the card is not returned to anyone's hand."
+- [x] 7225.100265|Bujo — verify ruling against engine: "The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political"
+- [x] 7226.100265|Bujo — verify ruling against engine: "Cannot choose a Political action that cannot be played anymore. (e.g. {102099|Veles' Hunt}) [LSJ 20050308]" ([LSJ 20050308])
+- [x] 7227.100265|Bujo — verify ruling against engine: "When {100519|Delaying Tactics} is played during the referendum called by Bujo, the card is not returned to anyone's hand."
 - [x] 7228.100267|Bundi — verify ruling against engine: "Preventing damage with it does not force the minion to strike with it. [LSJ 19971215]" ([LSJ 19971215])
 - [x] 7229.100267|Bundi — verify ruling against engine: "Inherits all of the properties of the base hand strike. [TOM 19960225] [LSJ 20071020]" ([TOM 19960225], [LSJ 20071020])
 - [ ] 7230.100267|Bundi — verify ruling against engine: "Effects that affect or improve hand strikes can be used on its strike. [LSJ 20071020]" ([LSJ 20071020])
@@ -4518,7 +4518,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7313.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([OBF], [LSJ 19990425])
 - [x] 7314.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Can be played by a locked vampire. [RTR 19941109] [LSJ 19980210]'" ([OBF], [RTR 19941109], [LSJ 19980210])
 - [x] 7315.100362|Cloak the Gathering — verify ruling against engine: "'[OBF] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBF], [ANK 20200515])
-- [ ] 7316.100366|Club Illusion — verify ruling against engine: "Does not make the action an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
+- [x] 7316.100366|Club Illusion — verify ruling against engine: "Does not make the action an action "requiring an Anarch". [ANK 20220317]" ([ANK 20220317])
 - [x] 7317.100378|Coma — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
 - [ ] 7318.100378|Coma — verify ruling against engine: "The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]" ([LSJ 20090622-2])
 - [x] 7319.100381|Command of the Beast — verify ruling against engine: "'[DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([DOM], [LSJ 20100218], [RTR 20180511-2])
@@ -4604,7 +4604,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7399.100519|Delaying Tactics — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
 - [x] 7400.100519|Delaying Tactics — verify ruling against engine: "The acting minion is still considered to have taken a political action, so cannot perform another in the same turn. [RTR"
 - [x] 7401.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum called by a {100334|Charming Lobby}, the political action card (if any) is retrieved and other"
-- [ ] 7402.100519|Delaying Tactics — verify ruling against engine: "Will only retrieve a political action card played from the hand (eg. it does not retrieve an in-play {101663|Rumors of"
+- [x] 7402.100519|Delaying Tactics — verify ruling against engine: "Will only retrieve a political action card played from the hand (eg. it does not retrieve an in-play {101663|Rumors of"
 - [x] 7403.100519|Delaying Tactics — verify ruling against engine: "It retrieves the political action card before it is burned (eg. if it was played from {100656|The Erciyes Fragments},"
 - [x] 7404.100519|Delaying Tactics — verify ruling against engine: "The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]" ([LSJ 20010209])
 - [x] 7405.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum provided by a card in play (eg. {100055|Anarch Revolt}), does not prevent referendums provided"
@@ -5471,7 +5471,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8266.101707|Secret Horde — verify ruling against engine: "If put into play with no counters (X=0), it burns immediately. [LSJ 20070308]" ([LSJ 20070308])
 - [ ] 8267.101710|Secret Passage — verify ruling against engine: "When burned to make an action fail, the action has reached resolution, so is subject to NRA (Non Repeatable Action) rules."
 - [x] 8268.101711|Secure Haven — verify ruling against engine: "All Methuselahs, including the target vampire's controller, must pay one extra pool when playing Master cards on the target"
-- [ ] 8269.101711|Secure Haven — verify ruling against engine: "'Choosing is targeting: cards that "choose" the vampire like {101536|The Rack}, {101989|Toreador Grand Ball}, {101401|Piper}"
+- [x] 8269.101711|Secure Haven — verify ruling against engine: "'Choosing is targeting: cards that "choose" the vampire like {101536|The Rack}, {101989|Toreador Grand Ball}, {101401|Piper}"
 - [x] 8270.101711|Secure Haven — verify ruling against engine: "Actions that target retainers, equipment, or other cards on the minion are allowed, as are actions that target cards not"
 - [x] 8271.101711|Secure Haven — verify ruling against engine: "There is no additional cost for using the effects of cards already in play (eg. {101067|KRCG News Radio}). [ANK 20221120]" ([ANK 20221120])
 - [x] 8272.101711|Secure Haven — verify ruling against engine: "Can be played on a vampire in torpor. [LSJ 20010610]" ([LSJ 20010610])
@@ -5509,7 +5509,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8304.101752|Shame — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
 - [ ] 8305.101757|Shatter the Gate — verify ruling against engine: "The counters stay active after the acting Methuselah is ousted. [LSJ 20100206-2]" ([LSJ 20100206-2])
 - [ ] 8306.101760|Shattering Blow — verify ruling against engine: "Cannot be used if there is no equipment to destroy. [RTR 19980928]" ([RTR 19980928])
-- [ ] 8307.101761|Shattering Crescendo — verify ruling against engine: "'[mel], [MEL] Requires to have the second in hand to play it. [LSJ 20100208-2] [LSJ 20100823]'" ([mel], [MEL], [LSJ 20100208-2], [LSJ 20100823])
+- [x] 8307.101761|Shattering Crescendo — verify ruling against engine: "'[mel], [MEL] Requires to have the second in hand to play it. [LSJ 20100208-2] [LSJ 20100823]'" ([mel], [MEL], [LSJ 20100208-2], [LSJ 20100823])
 - [ ] 8308.101765|Shepherd's Innocence — verify ruling against engine: "'[ANI] Is directed at all Methuselahs controlling a card requiring Animalism [ani]. [RBK who-may-attempt-to-block]'" ([ANI], [ani], [RBK who-may-attempt-to-block])
 - [ ] 8309.101765|Shepherd's Innocence — verify ruling against engine: "'[ANI] Retainers and equipments you control are also affected. You *must* put them on vampires you control (it can be" ([ANI])
 - [ ] 8310.101767|Shilmulo Tarot — verify ruling against engine: "There is no limit to the number of cards it can store. [PIB 20110712-2]" ([PIB 20110712-2])
