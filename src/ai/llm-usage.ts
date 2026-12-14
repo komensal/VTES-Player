@@ -8,6 +8,8 @@
  *  - `requests`   requests sent to this model;
  *  - `failures`   of those, the ones this model did not answer;
  *  - `retries`    extra HTTP requests it needed (backoff, malformed answers);
+ *  - `cut`        answers cut off at the token limit or at one try's time, and
+ *                 so asked again; left out when there were none;
  *  - `fallbacks`  requests answered by something other than the model asked:
  *                 counted on the model that failed when a backup answered, and
  *                 on the model a bot gave up on when it fell back to Balanced;
@@ -26,6 +28,8 @@ export interface LlmUsageRow {
   requests: number;
   failures: number;
   retries: number;
+  /** Absent in rows with none, and in results stored before it was counted. */
+  cut?: number;
   fallbacks: number;
   /** Requests this model answered; the divisor of the mean latency. */
   answered: number;
@@ -61,6 +65,7 @@ export class LlmUsage {
       const row = this.row(kind, role, attempt.model);
       row.requests++;
       row.retries += attempt.retries;
+      if (attempt.cut) row.cut = (row.cut ?? 0) + attempt.cut;
       if (attempt.ok) {
         row.answered++;
         row.latencyMs += attempt.latencyMs;
@@ -101,6 +106,7 @@ export function mergeUsage(into: LlmUsageSnapshot, more: LlmUsageSnapshot | null
     row.requests += add.requests;
     row.failures += add.failures;
     row.retries += add.retries;
+    if (add.cut) row.cut = (row.cut ?? 0) + add.cut;
     row.fallbacks += add.fallbacks;
     row.answered += add.answered;
     row.latencyMs += add.latencyMs;
@@ -116,6 +122,6 @@ export function usageLines(snapshot: LlmUsageSnapshot): string[] {
   return snapshot.map((r) => {
     const mean = r.answered ? `${(r.latencyMs / r.answered / 1000).toFixed(1)} s` : "—";
     const tokens = r.tokenReports ? `${r.promptTokens}+${r.completionTokens}` : "not reported";
-    return `${r.kind || "-"} / ${r.role} / ${r.model}: ${r.requests} requests, ${r.failures} failed, ${r.retries} retries, ${r.fallbacks} fallbacks, mean ${mean}, tokens ${tokens}`;
+    return `${r.kind || "-"} / ${r.role} / ${r.model}: ${r.requests} requests, ${r.failures} failed, ${r.retries} retries${r.cut ? ` (${r.cut} cut-off answers)` : ""}, ${r.fallbacks} fallbacks, mean ${mean}, tokens ${tokens}`;
   });
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readChatResult } from "../../src/ai/llm-browser-transport.ts";
 import { LlmUsage, mergeUsage, usageLines } from "../../src/ai/llm-usage.ts";
 import { llmFailure, type LlmChatResult } from "../../src/ai/llm-types.ts";
 import { llmUsageTable } from "../../src/ui/llm-usage-view.ts";
@@ -52,6 +53,16 @@ describe("LLM usage counters", () => {
     expect(merged).toHaveLength(2);
     expect(sa[0]!.requests).toBe(1);
     expect(mergeUsage([], null)).toEqual([]);
+  });
+
+  it("counts answers that were cut off and asked again, through the bridge and a merge", () => {
+    const read = readChatResult({ ok: true, value: {}, model: "m1", latencyMs: 5, attempts: [{ model: "m1", ok: true, retries: 3, cut: 2, latencyMs: 5 }] })!;
+    const a = new LlmUsage(); a.record("direct", "strategist", read); a.record("direct", "strategist", answered("m1", 1000));
+    const merged = mergeUsage(a.snapshot(), a.snapshot());
+    expect(merged[0]).toMatchObject({ retries: 6, cut: 4 });
+    expect(usageLines(merged)[0]).toContain("6 retries (4 cut-off answers), 0 fallbacks");
+    const none = new LlmUsage(); none.record("direct", "strategist", answered("m1", 1000));
+    expect(none.snapshot()[0]).not.toHaveProperty("cut");
   });
 
   it("prints a line and a table with the same figures", () => {

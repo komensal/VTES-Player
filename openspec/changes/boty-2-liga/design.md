@@ -288,7 +288,9 @@ chat-completions protocol to the configured base URL.
   server listens on every interface.
 - **Configuration** comes from `.env.local`: `VTES_LLM_BASE_URL`,
   `VTES_LLM_MODEL` (the default model), `VTES_LLM_API_KEY`, `VTES_LLM_RPM`,
-  `VTES_LLM_RPM_TOTAL` (optional, per base URL), `VTES_LLM_TIMEOUT_MS`.
+  `VTES_LLM_RPM_TOTAL` (optional, per base URL), `VTES_LLM_TIMEOUT_MS`, and
+  for cut-off answers `VTES_LLM_TRY_TIMEOUT_MS`, `VTES_LLM_MAX_TOKENS`,
+  `VTES_LLM_PROVIDER_ORDER` and `VTES_LLM_CUT_DIR`.
   **There is no `VITE_` prefix, so Vite never exposes these to the client
   bundle.** Vite does not put `.env.local` into `process.env` while the
   config runs, so `vite.config.ts` calls `loadEnv(mode, cwd, "")` and hands
@@ -341,6 +343,15 @@ chat-completions protocol to the configured base URL.
   remembers this per `(baseURL, model)` and falls back to a "JSON only"
   instruction plus local validation and retry. Reasoning output
   (`reasoning_content`, `<think>…</think>`) is stripped before parsing.
+- **Cut-off answers are asked again.** Muse Ember 1.1 now and then reasons
+  without end (400,000 tokens and no move), and the same question answers
+  normally later: 42 of 42 repeats of four such moves (in five variants of
+  the request) on 2026-12-14. The cause is not known. So an answer cut at the
+  token limit, or at `VTES_LLM_TRY_TIMEOUT_MS`, is asked again at most three
+  times inside the deadline, at the same reasoning effort. On OpenRouter the
+  second repeat starts from the next company in `VTES_LLM_PROVIDER_ORDER`.
+  With `VTES_LLM_CUT_DIR` set the client asks for a stream, because an
+  unstreamed answer has sent nothing when it is cut, and keeps the cut ones.
 - **Pacing.** A client-side token bucket per `(baseURL, model)` runs at
   `VTES_LLM_RPM` (default 30, under the free NVIDIA tier's ~40 per model), and
   an optional bucket per base URL runs at `VTES_LLM_RPM_TOTAL` for providers

@@ -23,7 +23,7 @@ function row(x: TrialRow): string {
   return `<tr${cls}><td>${esc(x.name)}</td><td>${x.played}/${x.planned}${aside ? ` <span class="dim">(${aside})</span>` : ""}</td>`
     + `<td>${x.meanVp === null ? "—" : x.meanVp.toFixed(2)}</td><td>${esc(vpDifference(x) === "-" ? "—" : vpDifference(x))}</td><td>${x.wins}</td>`
     + `<td>${n1(x.blunderPer100)}</td><td>${n1(x.suspiciousPer100)}</td><td>${x.replaced}</td>`
-    + `<td>${x.reference ? "—" : grouped(x.requests)}</td><td>${x.reference ? "—" : x.failedRequests}</td><td>${x.reference ? "—" : grouped(x.retries)}</td>`
+    + `<td>${x.reference ? "—" : grouped(x.requests)}</td><td>${x.reference ? "—" : x.failedRequests}</td><td>${x.reference ? "—" : grouped(x.retries) + (x.cut ? ` <span class="dim">(${grouped(x.cut)} cut off)</span>` : "")}</td>`
     + `<td>${x.reference ? "—" : secs(x.meanAnswerMs)}</td><td>${tokens}</td><td>${esc(verdictWords(x))}</td></tr>`;
 }
 

@@ -96,6 +96,8 @@ export interface LlmAttempt {
   error?: LlmErrorCode;
   /** Extra HTTP requests this model needed (backoff, malformed answers, schema downgrade). */
   retries: number;
+  /** Answers cut off at the token limit or at one try's time; set when there were any. */
+  cut?: number;
   /** Time spent on this model, waiting included. */
   latencyMs: number;
   /** The last HTTP status the provider gave, when it gave one. */

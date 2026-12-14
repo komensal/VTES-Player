@@ -33,6 +33,14 @@ describe("provider configuration", () => {
     expect(cfg({ VTES_LLM_RPM: "12", VTES_LLM_RPM_TOTAL: "40", VTES_LLM_TIMEOUT_MS: "45000" })).toMatchObject({ rpm: 12, rpmTotal: 40, timeoutMs: 45_000 });
   });
 
+  it("reads the settings for cut-off answers, all off by default", () => {
+    expect(cfg()).toMatchObject({ tryTimeoutMs: null, maxTokens: 24_000, providerOrder: [], cutDir: null });
+    expect(cfg({ VTES_LLM_TRY_TIMEOUT_MS: "180000", VTES_LLM_MAX_TOKENS: "64000", VTES_LLM_PROVIDER_ORDER: " meta, google-vertex,", VTES_LLM_CUT_DIR: "logs/llm-cut" }))
+      .toMatchObject({ tryTimeoutMs: 180_000, maxTokens: 64_000, providerOrder: ["meta", "google-vertex"], cutDir: "logs/llm-cut" });
+    expect(resolveLlmConfig({ ...BASE, VTES_LLM_PROVIDER_ORDER: "meta;google" }).config).toBeNull();
+    expect(resolveLlmConfig({ ...BASE, VTES_LLM_MAX_TOKENS: "lots" }).config).toBeNull();
+  });
+
   it("accepts a local server with no key", () => {
     const { config } = resolveLlmConfig({ VTES_LLM_BASE_URL: "http://127.0.0.1:11434/v1", VTES_LLM_MODEL: "qwen3:8b" });
     expect(config).toMatchObject({ apiKey: null, baseUrl: "http://127.0.0.1:11434/v1" });

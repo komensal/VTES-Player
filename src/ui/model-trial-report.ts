@@ -51,6 +51,8 @@ export interface TrialRow {
   requests: number;
   failedRequests: number;
   retries: number;
+  /** Answers cut off at the token limit or at one try's time, and asked again. */
+  cut: number;
   meanAnswerMs: number | null;
   promptTokens: number;
   completionTokens: number;
@@ -142,9 +144,9 @@ function rowFor(name: string, reference: boolean, games: Record<string, TrialGam
   const overCap = within.filter((g) => g.status === "over-cap").length;
   const errors = within.filter((g) => g.status === "error").length;
   const usage = usageOf(within, partials);
-  let requests = 0, failedRequests = 0, retries = 0, answered = 0, latencyMs = 0, prompt = 0, completion = 0, tokenReports = 0;
+  let requests = 0, failedRequests = 0, retries = 0, cut = 0, answered = 0, latencyMs = 0, prompt = 0, completion = 0, tokenReports = 0;
   for (const u of usage) {
-    requests += u.requests; failedRequests += u.failures; retries += u.retries; answered += u.answered; latencyMs += u.latencyMs;
+    requests += u.requests; failedRequests += u.failures; retries += u.retries; cut += u.cut ?? 0; answered += u.answered; latencyMs += u.latencyMs;
     prompt += u.promptTokens; completion += u.completionTokens; tokenReports += u.tokenReports;
   }
   const blunders = done.reduce((s, g) => s + g.blunders, 0);
@@ -156,7 +158,7 @@ function rowFor(name: string, reference: boolean, games: Record<string, TrialGam
     choices: done.reduce((s, g) => s + g.choices, 0),
     blunderPer100: per100(blunders, done.length), suspiciousPer100: per100(suspicious, done.length),
     replaced: done.reduce((s, g) => s + g.replaced, 0),
-    requests, failedRequests, retries, meanAnswerMs: answered ? latencyMs / answered : null,
+    requests, failedRequests, retries, cut, meanAnswerMs: answered ? latencyMs / answered : null,
     promptTokens: prompt, completionTokens: completion, tokensReported: tokenReports > 0,
     vp: null, blunders: null, verdict: reference ? "reference" : "pending", reasons: [], better: false, note: "", usage,
   };
@@ -256,7 +258,7 @@ export function formatTrialReport(r: TrialReport): string {
     out.push(`  blunder hits: ${n1(x.blunderPer100)} per 100 seat-games${x.reference ? "" : ` (Balanced ${n1(ref.blunderPer100)})`}; suspicious hits: ${n1(x.suspiciousPer100)} per 100${x.reference ? "" : ` (Balanced ${n1(ref.suspiciousPer100)})`}.`);
     out.push(`  choices replaced by the safety layer: ${x.replaced} of ${grouped(x.choices)}${x.choices ? ` (${((x.replaced / x.choices) * 100).toFixed(2)}%)` : ""}.`);
     if (!x.reference) {
-      out.push(`  requests: ${grouped(x.requests)}; failed: ${x.failedRequests}; retries (the provider's unreliability, not the model's play): ${grouped(x.retries)}; mean answer time ${secs(x.meanAnswerMs)}.`);
+      out.push(`  requests: ${grouped(x.requests)}; failed: ${x.failedRequests}; retries (the provider's unreliability, not the model's play): ${grouped(x.retries)}${x.cut ? `, of them ${grouped(x.cut)} answers cut off and asked again` : ""}; mean answer time ${secs(x.meanAnswerMs)}.`);
       out.push(`  tokens: ${x.tokensReported ? `${grouped(x.promptTokens)} prompt + ${grouped(x.completionTokens)} answer` : "not reported by the provider"}.`);
       if (x.blunders) out.push(`  blunder hits beyond Balanced: ${sig(x.blunders.mean)} per game ±${x.blunders.margin.toFixed(2)} (${x.blunders.n} paired games).`);
       if (x.vp) out.push(`  victory points beyond Balanced: ${sig(x.vp.mean)} ±${x.vp.margin.toFixed(2)} (${x.vp.n} paired games).`);

@@ -39,7 +39,8 @@ export class FakeClock implements Clock {
 export function config(over: Partial<LlmConfig> = {}): LlmConfig {
   return {
     baseUrl: "https://provider.test/v1", apiKey: FAKE_KEY, defaultModel: "m-main",
-    roleModels: {}, fallbackModels: [], rpm: 6000, rpmTotal: null, timeoutMs: 300_000, ...over,
+    roleModels: {}, fallbackModels: [], rpm: 6000, rpmTotal: null, timeoutMs: 300_000,
+    tryTimeoutMs: null, maxTokens: 24_000, providerOrder: [], cutDir: null, ...over,
   };
 }
 

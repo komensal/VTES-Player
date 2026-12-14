@@ -12,7 +12,13 @@
  *    sentence of ours (`LLM_ERROR_TEXT`); a response body, a header or a
  *    fetch error message is never copied into a result, a log line or an
  *    exception, because provider errors echo account ids and sometimes keys.
+ *    The one exception is the owner's own: `VTES_LLM_CUT_DIR` keeps cut-off
+ *    answers in local files, with the key scrubbed (`cut-answers.ts`).
  *  - A request ends: one overall deadline, a share of it kept for backups.
+ *  - An answer that reasons to the token limit, or past the time of one try,
+ *    is asked again a few times: the same question usually answers the next
+ *    time (Muse Ember 1.1, 2026-12-14: moves that had burnt 400,000 tokens
+ *    answered in 2,000-11,000).
  *  - A failed model is skipped for a cooldown, a rejected key stops the chain
  *    (every model shares it), and `noBackup` makes a measurement one model's.
  *
@@ -26,6 +32,7 @@ import {
   LLM_ERROR_TEXT, llmFailure, validateJson,
   type LlmAttempt, type LlmChatRequest, type LlmChatResult, type LlmErrorCode,
 } from "../../src/ai/llm-types.ts";
+import { cutFileRecorder, isStream, joinStream, type CutAnswer, type CutRecorder } from "./cut-answers.ts";
 import { modelChain, type LlmConfig } from "./env.ts";
 import { nodeFetch } from "./node-fetch.ts";
 
@@ -53,8 +60,13 @@ export interface LlmClientOptions {
   log?: (line: string) => void;
   /** Largest response body read, in bytes. The default (2 MB) leaves room for
    *  reasoning sent back as an encrypted block beside a two-line answer: at
-   *  256 KB that stopped two trial games of Muse Ember 1.1 (2026-12-13). */
+   *  256 KB that stopped two trial games of Muse Ember 1.1 (2026-12-13).
+   *  16 MB when cut answers are kept: a streamed answer wraps every few letters. */
   maxResponseBytes?: number;
+  /** Extra tries for an answer cut off at the token limit or at the try's time. */
+  maxCuts?: number;
+  /** Receives every cut-off answer; the default writes to `config.cutDir`, when set. */
+  recordCut?: CutRecorder;
   /** Extra tries for an answer that is not valid JSON for the schema. */
   maxMalformed?: number;
   /** Extra tries for an overloaded provider or a dropped connection, per model. */
@@ -66,12 +78,6 @@ export interface LlmClientOptions {
   /** Share of the remaining deadline a model may use while a backup still waits. */
   primaryShare?: number;
 }
-
-/**
- * Reasoning counts towards it: with 8000, two of five candidate models were
- * cut off and lost the decision (measured 2026-12-13; answers used 300-4,600).
- */
-export const DEFAULT_MAX_TOKENS = 24000;
 
 /** Outcome of asking one model. */
 type ModelOutcome =
@@ -97,6 +103,8 @@ export class LlmClient {
   private readonly log: ((line: string) => void) | undefined;
   private readonly maxResponseBytes: number;
   private readonly maxMalformed: number;
+  private readonly maxCuts: number;
+  private readonly recordCut: CutRecorder | undefined;
   private readonly maxRetries: number;
   private readonly cooldownMs: number;
   private readonly unavailableCooldownMs: number;
@@ -115,8 +123,10 @@ export class LlmClient {
     this.clock = options.clock ?? realClock;
     this.random = options.random ?? Math.random;
     this.log = options.log;
-    this.maxResponseBytes = options.maxResponseBytes ?? 2 * 1024 * 1024;
+    this.recordCut = options.recordCut ?? (this.config.cutDir ? cutFileRecorder(this.config.cutDir, this.config.apiKey) : undefined);
+    this.maxResponseBytes = options.maxResponseBytes ?? (this.recordCut ? 16 : 2) * 1024 * 1024;
     this.maxMalformed = options.maxMalformed ?? 2;
+    this.maxCuts = options.maxCuts ?? 3;
     this.maxRetries = options.maxRetries ?? 3;
     this.cooldownMs = options.cooldownMs ?? 120_000;
     this.unavailableCooldownMs = options.unavailableCooldownMs ?? 300_000;
@@ -188,13 +198,14 @@ export class LlmClient {
 
   private async runModel(model: string, request: LlmChatRequest, modelDeadline: number, signal: AbortSignal | undefined): Promise<ModelOutcome> {
     const started = this.clock.now();
-    let retries = 0, malformed = 0, transient = 0;
+    let retries = 0, malformed = 0, transient = 0, cuts = 0;
+    let lastCut: LlmErrorCode | null = null;
     let status: number | undefined;
     let tokens: { promptTokens?: number; completionTokens?: number } = {};
     const done = (error: LlmErrorCode | null, value?: unknown, fatal = false): ModelOutcome => {
       const attempt: LlmAttempt = {
         model, ok: error === null, retries, latencyMs: this.clock.now() - started,
-        ...(error !== null ? { error } : {}), ...(status !== undefined ? { status } : {}), ...tokens,
+        ...(error !== null ? { error } : {}), ...(status !== undefined ? { status } : {}), ...tokens, ...(cuts > 0 ? { cut: cuts } : {}),
       };
       return error === null ? { ok: true, value, attempt } : { ok: false, error, attempt, fatal };
     };
@@ -203,20 +214,32 @@ export class LlmClient {
     for (;;) {
       if (signal?.aborted) return done("aborted", undefined, true);
       const remaining = modelDeadline - this.clock.now();
-      if (remaining <= 0) return done("timeout");
+      if (remaining <= 0) return done(lastCut ?? "timeout");
       const wait = this.reserve(model, remaining);
-      if (wait === null) return done("timeout");
+      if (wait === null) return done(lastCut ?? "timeout");
       if (wait > 0) {
         const slept = await this.race(wait, signal, () => new Promise<never>(() => undefined));
         if (slept.kind === "aborted") return done("aborted", undefined, true);
       }
 
       const useSchema = !this.downgraded.has(this.key(model));
-      const body = JSON.stringify(this.body(model, request, useSchema, corrective));
+      const body = JSON.stringify(this.body(model, request, useSchema, corrective, cuts));
       const sentAt = this.clock.now();
-      const raced = await this.race(Math.max(1, modelDeadline - sentAt), signal, (inner) => this.send(body, inner));
+      const left = Math.max(1, modelDeadline - sentAt);
+      const arrived: Uint8Array[] = [];
+      const cutOff = (reason: CutAnswer["reason"]): void => {
+        cuts++;
+        lastCut = reason;
+        this.recordCut?.({ model, reason, cut: cuts, latencyMs: this.clock.now() - sentAt, request: body, text: decode(arrived) });
+      };
+      const raced = await this.race(Math.min(left, this.config.tryTimeoutMs ?? left), signal, (inner) => this.send(body, inner, arrived));
       if (raced.kind === "aborted") return done("aborted", undefined, true);
-      if (raced.kind === "timeout") return done("timeout");
+      if (raced.kind === "timeout") {
+        cutOff("timeout");
+        if (cuts > this.maxCuts || this.clock.now() >= modelDeadline) return done("timeout");
+        retries++;
+        continue;
+      }
       const wire: Wire = raced.kind === "ok" ? raced.value : this.isRedirectError(raced.error) ? { kind: "redirect" } : { kind: "network" };
 
       if (wire.kind === "redirect") return done("redirect", undefined, true);
@@ -242,7 +265,12 @@ export class LlmClient {
           const answer = this.readAnswer(wire.body, request);
           if (answer.tokens) tokens = answer.tokens;
           if (answer.kind === "ok") return done(null, answer.value);
-          if (answer.kind === "truncated") return done("truncated");
+          if (answer.kind === "truncated") {
+            cutOff("truncated");
+            if (cuts > this.maxCuts) return done("truncated");
+            retries++;
+            continue;
+          }
           if (malformed >= this.maxMalformed) return done("invalid_answer");
           malformed++; retries++; corrective = true;
           continue;
@@ -271,7 +299,7 @@ export class LlmClient {
     };
   }
 
-  private body(model: string, request: LlmChatRequest, useSchema: boolean, corrective: boolean): Record<string, unknown> {
+  private body(model: string, request: LlmChatRequest, useSchema: boolean, corrective: boolean, cuts: number): Record<string, unknown> {
     const jsonOnly = `Reply with only one JSON object and no other text. It must match this JSON schema: ${JSON.stringify(request.schema.schema)}`;
     const system = [request.system, useSchema ? null : jsonOnly].filter((s): s is string => !!s).join("\n\n");
     const messages: Array<{ role: string; content: string }> = [
@@ -279,14 +307,21 @@ export class LlmClient {
       { role: "user", content: request.prompt },
       ...(corrective ? [{ role: "user", content: "Your last answer was not valid JSON for the schema. Reply again with only the JSON object." }] : []),
     ];
+    // The first repeat after a cut asks the same company; from the second on, the next one goes first.
+    const order = this.config.providerOrder;
+    const first = order.length > 0 ? Math.max(0, cuts - 1) % order.length : 0;
     return {
-      model, messages, stream: false, temperature: corrective ? 0.2 : 0,
-      max_tokens: request.maxTokens ?? DEFAULT_MAX_TOKENS,
+      model, messages, temperature: corrective ? 0.2 : 0,
+      // Streamed only to keep cut answers: an unstreamed one has sent nothing when it is cut.
+      ...(this.recordCut ? { stream: true, stream_options: { include_usage: true } } : { stream: false }),
+      ...(order.length > 0 ? { provider: { order: [...order.slice(first), ...order.slice(0, first)] } } : {}),
+      max_tokens: request.maxTokens ?? this.config.maxTokens,
       ...(useSchema ? { response_format: { type: "json_schema", json_schema: { name: request.schema.name, strict: true, schema: request.schema.schema } } } : {}),
     };
   }
 
-  private async send(body: string, signal: AbortSignal): Promise<Wire> {
+  /** Post one request. `arrived` collects the answer as it comes, so a cut one is not lost. */
+  private async send(body: string, signal: AbortSignal, arrived: Uint8Array[]): Promise<Wire> {
     let response: Response;
     try {
       response = await this.doFetch(`${this.config.baseUrl}/chat/completions`, { method: "POST", headers: this.headers(), body, redirect: "error", signal });
@@ -305,7 +340,7 @@ export class LlmClient {
       return { kind: "response", status: response.status, retryAfterMs, body: null, bodyTooLarge: false };
     }
     try {
-      const text = await this.readCapped(response);
+      const text = await this.readCapped(response, arrived);
       return { kind: "response", status: response.status, retryAfterMs, body: text, bodyTooLarge: text === null };
     } catch (error) {
       if (signal.aborted) throw error;
@@ -314,7 +349,7 @@ export class LlmClient {
   }
 
   /** The text of a response, or null when it is larger than the cap. */
-  private async readCapped(response: Response): Promise<string | null> {
+  private async readCapped(response: Response, chunks: Uint8Array[] = []): Promise<string | null> {
     const max = this.maxResponseBytes;
     const declared = Number(response.headers.get("content-length"));
     if (Number.isFinite(declared) && declared > max) { void response.body?.cancel().catch(() => undefined); return null; }
@@ -323,7 +358,6 @@ export class LlmClient {
       return text.length > max ? null : text;
     }
     const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
     let size = 0;
     for (;;) {
       const { done, value } = await reader.read();
@@ -332,10 +366,7 @@ export class LlmClient {
       if (size > max) { void reader.cancel().catch(() => undefined); return null; }
       chunks.push(value);
     }
-    const all = new Uint8Array(size);
-    let at = 0;
-    for (const chunk of chunks) { all.set(chunk, at); at += chunk.length; }
-    return new TextDecoder().decode(all);
+    return decode(chunks);
   }
 
   /** Read the model's answer out of a chat-completions envelope. */
@@ -343,7 +374,7 @@ export class LlmClient {
     text: string, request: LlmChatRequest,
   ): { kind: "ok"; value: unknown; tokens?: { promptTokens?: number; completionTokens?: number } } | { kind: "truncated" | "malformed"; tokens?: { promptTokens?: number; completionTokens?: number } } {
     let envelope: { choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>; usage?: { prompt_tokens?: unknown; completion_tokens?: unknown } };
-    try { envelope = JSON.parse(text); } catch { return { kind: "malformed" }; }
+    try { envelope = isStream(text) ? joinStream(text) : JSON.parse(text); } catch { return { kind: "malformed" }; }
     const prompt = envelope.usage?.prompt_tokens, completion = envelope.usage?.completion_tokens;
     const tokens = {
       ...(typeof prompt === "number" && Number.isSafeInteger(prompt) && prompt >= 0 ? { promptTokens: prompt } : {}),
@@ -424,6 +455,14 @@ export class LlmClient {
     const a = outcome.attempt;
     this.log?.(`llm ${request.role} ${a.model}: ${outcome.ok ? "ok" : outcome.error}${a.status !== undefined ? ` (HTTP ${a.status})` : ""} after ${(a.latencyMs / 1000).toFixed(1)} s, ${a.retries} retries`);
   }
+}
+
+/** Received pieces as text. */
+function decode(chunks: Uint8Array[]): string {
+  const all = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  let at = 0;
+  for (const chunk of chunks) { all.set(chunk, at); at += chunk.length; }
+  return new TextDecoder().decode(all);
 }
 
 /** The JSON a model wrote, with reasoning and code fences taken off; undefined when there is none. */

@@ -156,6 +156,35 @@ block the game indefinitely.
 - **WHEN** no answer arrives before the timeout
 - **THEN** the request fails, and the calling bot falls back
 
+### Requirement: A cut-off answer is asked again
+When an answer is cut off at the token limit, or one try lasts longer than a
+configured time, the client SHALL ask the same question again a bounded
+number of times, inside the request's overall deadline. When the owner has
+listed the companies behind a routing provider, the repeats after the first
+SHALL start from the next company on the list. The number of cut-off answers
+SHALL appear in the usage counts and in the trial report.
+
+The owner MAY name a local folder where cut-off answers are kept. A kept
+answer MUST NOT hold the API key, and with no folder named nothing is kept.
+
+#### Scenario: A model reasons until its token limit
+- **WHEN** an answer ends at the token limit without a choice
+- **THEN** the same question is sent again with the same settings, and one cut-off answer is counted
+
+#### Scenario: A try that hangs
+- **GIVEN** one try may last 180 seconds and the request 600 seconds
+- **WHEN** the first try brings no answer in 180 seconds
+- **THEN** it is stopped and the question is asked again
+
+#### Scenario: Every try is cut off
+- **WHEN** the last allowed repeat is cut off as well
+- **THEN** the request fails, and the calling bot falls back or the trial game is set aside
+
+#### Scenario: Keeping cut-off answers
+- **GIVEN** a folder for cut-off answers is configured
+- **WHEN** an answer is cut off
+- **THEN** what had arrived is written there with the question, and the key is not in the file
+
 ### Requirement: Request pacing respects provider limits
 The bridge SHALL pace requests per model and MAY also cap them per provider
 account, so that a provider limiting a whole key is respected as well as one

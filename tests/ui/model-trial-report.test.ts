@@ -104,6 +104,10 @@ describe("model trial report: verdicts", () => {
     const row = trialReport(store, { deals: 12 }).models[0]!;
     expect(row).toMatchObject({ requests: 80, failedRequests: 2, retries: 40, meanAnswerMs: 30_000, promptTokens: 240_000, completionTokens: 24_000, tokensReported: true });
     expect(row.verdict).toBe("kept");
+    expect(formatTrialReport(trialReport(store, { deals: 12 }))).not.toContain("cut off");
+    g.usage[0]!.cut = 5;
+    expect(trialReport(store, { deals: 12 }).models[0]).toMatchObject({ cut: 5, verdict: "kept" });
+    expect(formatTrialReport(trialReport(store, { deals: 12 }))).toContain("40, of them 5 answers cut off and asked again");
   });
 
   it("compares kept models with one another only when the margin separates them", () => {

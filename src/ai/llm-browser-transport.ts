@@ -40,11 +40,11 @@ const num = (value: unknown): number | undefined => (typeof value === "number" &
 function cleanAttempt(raw: unknown): LlmAttempt | null {
   const a = raw as Record<string, unknown> | null;
   if (!a || typeof a["model"] !== "string" || typeof a["ok"] !== "boolean") return null;
-  const status = num(a["status"]), prompt = num(a["promptTokens"]), completion = num(a["completionTokens"]);
+  const cut = num(a["cut"]), status = num(a["status"]), prompt = num(a["promptTokens"]), completion = num(a["completionTokens"]);
   return {
     model: a["model"], ok: a["ok"], retries: num(a["retries"]) ?? 0, latencyMs: num(a["latencyMs"]) ?? 0,
     ...(a["ok"] === false && isCode(a["error"]) ? { error: a["error"] } : {}),
-    ...(status !== undefined ? { status } : {}), ...(prompt !== undefined ? { promptTokens: prompt } : {}),
+    ...(cut ? { cut } : {}), ...(status !== undefined ? { status } : {}), ...(prompt !== undefined ? { promptTokens: prompt } : {}),
     ...(completion !== undefined ? { completionTokens: completion } : {}), ...(a["skipped"] === true ? { skipped: true } : {}),
   };
 }

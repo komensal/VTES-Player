@@ -1,3 +1,6 @@
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LlmClient, extractJson } from "../../scripts/llm/client.ts";
 import { validateJson } from "../../src/ai/llm-types.ts";
@@ -60,11 +63,11 @@ describe("provider client: one request", () => {
     expect(bad.calls).toHaveLength(3);
   });
 
-  it("treats finish_reason length as a failure, not an answer, and does not retry it", async () => {
+  it("treats finish_reason length as a failure, not an answer, and asks again three times at most", async () => {
     const { fn, calls } = stubFetch(() => completion('{"id":"a"}', {}, "length"));
     const { client, clock } = make({ fetch: fn });
-    expect(await clock.settle(client.chat(request()))).toMatchObject({ ok: false, error: "truncated" });
-    expect(calls).toHaveLength(1);
+    expect(await clock.settle(client.chat(request()))).toMatchObject({ ok: false, error: "truncated", attempts: [{ cut: 4, retries: 3 }] });
+    expect(calls).toHaveLength(4);
   });
 
   it("rejects an answer above the size cap", async () => {
@@ -371,7 +374,7 @@ describe("provider client: a trial's patient request (openspec boty-2-liga, D7b)
     expect(cutShort.latencyMs).toBeLessThanOrEqual(100_000);
   });
 
-  it("does not retry a refused key, a bad request or a cut-off answer, however patient", async () => {
+  it("does not retry a refused key, and asks a cut-off answer again three times at most, however patient", async () => {
     const key = stubFetch(() => status(401));
     const a = make({ fetch: key.fn });
     expect(await a.clock.settle(a.client.chat(patient()))).toMatchObject({ ok: false, error: "key_rejected" });
@@ -379,6 +382,96 @@ describe("provider client: a trial's patient request (openspec boty-2-liga, D7b)
     const cut = stubFetch(() => completion('{"id":"a"', {}, "length"));
     const b = make({ fetch: cut.fn });
     expect(await b.clock.settle(b.client.chat(patient()))).toMatchObject({ ok: false, error: "truncated" });
-    expect(cut.calls).toHaveLength(1);
+    expect(cut.calls).toHaveLength(4);
+  });
+});
+
+describe("provider client: an answer that is cut off is asked again", () => {
+  const order = (c: { body: Record<string, unknown> }): unknown => (c.body["provider"] as { order?: string[] } | undefined)?.order;
+  const hang = (signal: AbortSignal | null | undefined): Promise<Response> =>
+    new Promise((_r, reject) => signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError"))));
+
+  it("repeats the same question after the token limit, and counts the cut answer", async () => {
+    const { fn, calls } = stubFetch((_c, n) => (n === 0 ? completion("", {}, "length") : answer("a")));
+    const { client, clock } = make({ fetch: fn, cfg: { maxTokens: 64_000 } });
+    const result = await clock.settle(client.chat(request({ noBackup: true })));
+    expect(result).toMatchObject({ ok: true, value: { id: "a" } });
+    expect(result.attempts[0]).toMatchObject({ retries: 1, cut: 1 });
+    expect(calls[0]!.body).toMatchObject({ max_tokens: 64_000, stream: false });
+    expect(calls[1]!.body).toEqual(calls[0]!.body); // the same settings, no "not valid JSON" remark
+    // negative control: a first answer that is whole counts no cut
+    const whole = make({ fetch: stubFetch(() => answer("a")).fn });
+    expect((await whole.clock.settle(whole.client.chat(request()))).attempts[0]).not.toHaveProperty("cut");
+  });
+
+  it("cuts one try at its own time, inside the overall deadline", async () => {
+    const clock = new FakeClock();
+    const { fn, calls } = stubFetch((c, n) => (n < 2 ? hang(c.init.signal) : answer("b")), clock);
+    const { client } = make({ fetch: fn, clock, cfg: { tryTimeoutMs: 180_000, timeoutMs: 600_000 } });
+    const result = await clock.settle(client.chat(request({ noBackup: true })));
+    expect(result).toMatchObject({ ok: true, value: { id: "b" }, attempts: [{ cut: 2, retries: 2 }] });
+    expect(calls.map((c) => c.at - calls[0]!.at)).toEqual([0, 180_000, 360_000]);
+    // the overall deadline still ends it: 100 s leave room for one whole try and a part of the next
+    const c2 = new FakeClock();
+    const never = stubFetch((c) => hang(c.init.signal), c2);
+    const m2 = make({ fetch: never.fn, clock: c2, cfg: { tryTimeoutMs: 60_000, timeoutMs: 100_000 } });
+    const late = await c2.settle(m2.client.chat(request({ noBackup: true })));
+    expect(late).toMatchObject({ ok: false, error: "timeout", latencyMs: 100_000 });
+    expect(never.calls).toHaveLength(2);
+    // negative control: without the setting the first try has the whole deadline
+    const c3 = new FakeClock();
+    const plain = stubFetch((c) => hang(c.init.signal), c3);
+    const m3 = make({ fetch: plain.fn, clock: c3, cfg: { timeoutMs: 600_000 } });
+    expect(await c3.settle(m3.client.chat(request({ noBackup: true })))).toMatchObject({ ok: false, error: "timeout" });
+    expect(plain.calls).toHaveLength(1);
+  });
+
+  it("asks the same company once more, then the next one; names none when none is set", async () => {
+    const { fn, calls } = stubFetch((_c, n) => (n < 3 ? completion("", {}, "length") : answer("a")));
+    const { client, clock } = make({ fetch: fn, cfg: { providerOrder: ["meta", "google-vertex"] } });
+    expect(await clock.settle(client.chat(request()))).toMatchObject({ ok: true });
+    expect(calls.map(order)).toEqual([["meta", "google-vertex"], ["meta", "google-vertex"], ["google-vertex", "meta"], ["meta", "google-vertex"]]);
+    const none = stubFetch(() => answer("a"));
+    const m = make({ fetch: none.fn });
+    await m.clock.settle(m.client.chat(request()));
+    expect(none.calls[0]!.body).not.toHaveProperty("provider");
+  });
+
+  const events = (pieces: unknown[]): string => `: PROCESSING\n\n${pieces.map((p) => `data: ${JSON.stringify(p)}\n\n`).join("")}`;
+  const piece = (content: string, finish: string | null = null) => ({ choices: [{ delta: { content }, finish_reason: finish }] });
+
+  it("streams when cut answers are kept, and reads the same answer out of the stream", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "vtes-cut-"));
+    try {
+      const whole = events([piece('{"id"'), piece(':"b"}', "stop"), { choices: [], usage: { prompt_tokens: 5, completion_tokens: 9 } }]) + "data: [DONE]\n\n";
+      const { fn, calls } = stubFetch(() => new Response(whole, { status: 200 }));
+      const { client, clock } = make({ fetch: fn, cfg: { cutDir: dir } });
+      const result = await clock.settle(client.chat(request()));
+      expect(result).toMatchObject({ ok: true, value: { id: "b" }, attempts: [{ promptTokens: 5, completionTokens: 9 }] });
+      expect(calls[0]!.body).toMatchObject({ stream: true });
+      expect(readdirSync(dir)).toEqual([]); // a whole answer is not kept
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("keeps what had arrived before a cut, with the question and without the key", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "vtes-cut-"));
+    try {
+      const clock = new FakeClock();
+      const part = new TextEncoder().encode(events([{ choices: [{ delta: { reasoning: `round and round ${FAKE_KEY}` } }] }]));
+      const { fn } = stubFetch((_c, n) => n === 0
+        ? new Response(new ReadableStream({ start(c) { c.enqueue(part); } }), { status: 200 }) // starts, then never ends
+        : n === 1 ? new Response(events([piece("{", "length")]), { status: 200 }) : new Response(events([piece('{"id":"a"}', "stop")]), { status: 200 }), clock);
+      const { client } = make({ fetch: fn, clock, cfg: { cutDir: dir, tryTimeoutMs: 60_000 } });
+      const result = await clock.settle(client.chat(request({ prompt: "which strike" })));
+      expect(result).toMatchObject({ ok: true, value: { id: "a" }, attempts: [{ cut: 2 }] });
+      const files = readdirSync(dir).sort((a, b) => Number(b.includes("timeout")) - Number(a.includes("timeout")));
+      expect(files).toHaveLength(2);
+      const [late, long] = files.map((f) => readFileSync(join(dir, f), "utf8"));
+      expect(late).toContain("round and round [key]");
+      expect(late).toContain("which strike");
+      expect(long).toContain('"reason":"truncated"');
+      expect(late! + long!).not.toContain(FAKE_KEY);
+      expect(JSON.stringify(result)).not.toContain("round and round");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 });

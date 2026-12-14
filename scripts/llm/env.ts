@@ -15,6 +15,10 @@
  *   VTES_LLM_RPM                 requests per minute per model (default 30)
  *   VTES_LLM_RPM_TOTAL           optional, requests per minute for the whole base URL
  *   VTES_LLM_TIMEOUT_MS          overall deadline of one request (default 300000)
+ *   VTES_LLM_TRY_TIMEOUT_MS      optional, the longest one try may take before it is cut and asked again
+ *   VTES_LLM_MAX_TOKENS          token limit of one answer, reasoning included (default 24000)
+ *   VTES_LLM_PROVIDER_ORDER      optional, OpenRouter only: comma-separated companies to ask, in order
+ *   VTES_LLM_CUT_DIR             optional, a folder for the answers that were cut off (git must ignore it)
  *
  * There is no `VITE_` prefix on purpose: Vite exposes only `VITE_*` to the
  * browser bundle, so none of this can reach it. The key leaves this module only
@@ -35,6 +39,13 @@ export interface LlmConfig {
   rpm: number;
   rpmTotal: number | null;
   timeoutMs: number;
+  /** Longest one HTTP try may take; null leaves only the overall deadline. */
+  tryTimeoutMs: number | null;
+  maxTokens: number;
+  /** OpenRouter's `provider.order`; empty sends nothing and lets it choose. */
+  providerOrder: string[];
+  /** Where cut-off answers are kept; null keeps none. */
+  cutDir: string | null;
 }
 
 export interface LlmConfigResult {
@@ -46,6 +57,11 @@ export interface LlmConfigResult {
 
 export const DEFAULT_RPM = 30;
 export const DEFAULT_TIMEOUT_MS = 300_000;
+/**
+ * Reasoning counts towards it: with 8000, two of five candidate models were
+ * cut off and lost the decision (measured 2026-12-13; answers used 300-4,600).
+ */
+export const DEFAULT_MAX_TOKENS = 24_000;
 
 /** Only the `VTES_LLM_*` variables of an environment. */
 export function llmEnvFrom(env: Record<string, string | undefined>): Record<string, string> {
@@ -116,11 +132,16 @@ export function resolveLlmConfig(env: Record<string, string | undefined>): LlmCo
   const rpm = positiveInt(env["VTES_LLM_RPM"], DEFAULT_RPM, 1, 6000, "VTES_LLM_RPM", problems)!;
   const rpmTotal = positiveInt(env["VTES_LLM_RPM_TOTAL"], null, 1, 6000, "VTES_LLM_RPM_TOTAL", problems);
   const timeoutMs = positiveInt(env["VTES_LLM_TIMEOUT_MS"], DEFAULT_TIMEOUT_MS, 1000, 3_600_000, "VTES_LLM_TIMEOUT_MS", problems)!;
+  const tryTimeoutMs = positiveInt(env["VTES_LLM_TRY_TIMEOUT_MS"], null, 1000, 3_600_000, "VTES_LLM_TRY_TIMEOUT_MS", problems);
+  const maxTokens = positiveInt(env["VTES_LLM_MAX_TOKENS"], DEFAULT_MAX_TOKENS, 256, 1_000_000, "VTES_LLM_MAX_TOKENS", problems)!;
+  const providerOrder = text("VTES_LLM_PROVIDER_ORDER").split(",").map((s) => s.trim()).filter((s) => s !== "");
+  if (providerOrder.some((s) => !/^[\w./-]{1,60}$/.test(s))) problems.push("VTES_LLM_PROVIDER_ORDER names an invalid provider.");
+  const cutDir = text("VTES_LLM_CUT_DIR") || null;
   const key = (env["VTES_LLM_API_KEY"] ?? "").trim();
 
   if (problems.length > 0) return { config: null, problems };
   return {
-    config: { baseUrl, apiKey: key === "" ? null : key, defaultModel, roleModels, fallbackModels, rpm, rpmTotal, timeoutMs },
+    config: { baseUrl, apiKey: key === "" ? null : key, defaultModel, roleModels, fallbackModels, rpm, rpmTotal, timeoutMs, tryTimeoutMs, maxTokens, providerOrder, cutDir },
     problems,
   };
 }
