@@ -6515,6 +6515,16 @@ export interface GameState {
   /** Engine safeguard (not a game rule): a turn limit after which the game
    *  ends with no winner. Used by the fuzz harness; null = unlimited. */
   maxTurns: number | null;
+  /**
+   * TABLE RULE: every seat's deck list is public, as at a tournament that
+   * publishes decklists. Copied from `GameSetup.openDecklists` by
+   * `buildGame`, and ABSENT when off, so every snapshot, save and log made
+   * before it existed is byte-identical. Read in one place only:
+   * `redactFor` keeps each seat's `deckList` for every viewer when it is
+   * true. Composition only — never a hand, a library order or which
+   * vampire is face down. openspec boty-2-liga, open-decklists.
+   */
+  openDecklists?: boolean;
 }
 
 // ---------------------------------------------------------------------------

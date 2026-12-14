@@ -65,6 +65,12 @@ export interface UiSettings {
   /** Debug: reveal every seat's hidden cards. */
   omniscient: boolean;
   /**
+   * The lobby's "open decklists" switch, remembered between games. OFF by
+   * default: the table rule is opt-in. A preference about the tables made
+   * on this machine; the rule itself is recorded in each game's setup.
+   */
+  openDecklists: boolean;
+  /**
    * What a new table calls its bot seats, in order.
    *
    * A PREFERENCE, not a profile field: it is about the tables made on this
@@ -217,6 +223,7 @@ export const DEFAULT_SETTINGS: UiSettings = {
   // card text at that size, and this is text you read rather than glance at.
   cardTextPx: 15,
   omniscient: false,
+  openDecklists: false,
   // Empty rather than ["Bot 1", …]: an unset name and a name that happens
   // to read "Bot 1" should behave the same, and `botNameFor` is the one
   // place that knows what unset looks like.
@@ -385,6 +392,7 @@ export function loadSettings(): UiSettings {
           ? Math.min(32, Math.max(9, Math.round(parsed.cardTextPx)))
           : DEFAULT_SETTINGS.cardTextPx,
       omniscient: parsed.omniscient === true,
+      openDecklists: parsed.openDecklists === true,
       botNames: cleanBotNames(parsed.botNames),
       botPlaystyles: cleanBotPlaystyles(parsed.botPlaystyles),
       ollamaModel: typeof parsed.ollamaModel === "string" && /^[a-zA-Z0-9_.:/-]{1,120}$/.test(parsed.ollamaModel) ? parsed.ollamaModel : "qwen3:8b",

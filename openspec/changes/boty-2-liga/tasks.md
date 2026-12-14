@@ -177,10 +177,10 @@ by the trial in group 4.
 
 ## 7. Stage 3 — Open decklists and the LLM strategist
 
-- [ ] 7.1 Add the open-decklists table rule: `GameSetup.openDecklists` (opt-in), copied into the state by `buildGame`, and `redactFor` keeping every seat's `deckList` when it is on. Verify with:
+- [x] 7.1 Add the open-decklists table rule: `GameSetup.openDecklists` (opt-in), copied into the state by `buildGame`, and `redactFor` keeping every seat's `deckList` when it is on. Verify with:
   - the information-boundary test both ways, with positive controls (a hand card leaked with the rule on, a deck list leaked with it off);
   - a test that existing saves replay unchanged.
-- [ ] 7.2 Add the lobby switch (remembered in settings) and a decklist panel per seat at the table when the rule is on. Verify in the running app, with a settings test, and with a test that a network peer sees other lists only when the rule is on.
+- [x] 7.2 Add the lobby switch (remembered in settings) and a decklist panel per seat at the table when the rule is on. Verify in the running app, with a settings test, and with a test that a network peer sees other lists only when the rule is on.
 - [ ] 7.3 Add the table outlook in `src/ai/outlook.ts` (design D17):
   - card roles from the effect summary, with unclassified cards listed by name;
   - hand chances, "unknown" when lists are hidden;

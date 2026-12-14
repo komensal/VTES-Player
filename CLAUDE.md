@@ -229,6 +229,8 @@ seeded 4-seat games; invariants: non-empty unique options, blood in
 - Open War's 4-counter payout goes to the card's CONTROLLER.
 - The AI sees only `redactFor(state, seat)`; it knows its deck's
   composition, never its order.
+  Table rule `openDecklists` (opt-in): every seat's list is public, still
+  through `redactFor` only (owner 2026-12-07).
 - The blocked list is empty.
 - Rules questions: `rules-judge` (Opus) decides when it is SURE (logged in
   the change's `rules-judge-verdicts.md`, owner may overrule); when UNSURE

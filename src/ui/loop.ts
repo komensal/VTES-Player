@@ -179,6 +179,8 @@ export class DebugApp {
   private pointer = { x: 0, y: 0 };
   /** Whose deck list is open, as "<seat>:crypt" / "<seat>:library". */
   private deckOpen: string | null = null;
+  /** Whose published deck list is open (open-decklists table rule). */
+  private decklistOpen: string | null = null;
   /** The card in play whose SET-ASIDE cards are open. View state: looking
    *  at cards a card says you may look at is not a move. */
   private storeOpen: string | null = null;
@@ -590,6 +592,7 @@ export class DebugApp {
       localSeat: this.table.localSeat ?? null,
       ashOpen: this.ashOpen,
       deckOpen: this.deckOpen,
+      decklistOpen: this.decklistOpen,
       storeOpen: this.storeOpen,
       contestedOpen: this.contestedOpen,
       allocOpen: this.allocOpen,
@@ -853,6 +856,12 @@ export class DebugApp {
    * so it can never do what a click could not (keybinds.ts).
    */
   onKey(ev: KeyboardEvent): void {
+    // Escape closes the deck list panel; it is not a bindable action.
+    if (ev.key === "Escape" && this.decklistOpen !== null && this.root.isConnected) {
+      this.decklistOpen = null;
+      this.paint();
+      return;
+    }
     if (!this.root.isConnected || !this.root.querySelector("#decision")) return;
     if (ev.repeat || typingIn(ev.target)) return;
     const name = keyName(ev);
@@ -1467,6 +1476,24 @@ export class DebugApp {
     }
     on("#deck-close", () => {
       this.deckOpen = null;
+      this.paint();
+    });
+    // Published deck lists (open-decklists table rule): drawn on a mat only
+    // when the view carries the list, so there is nothing to gate here.
+    for (const btn of Array.from(
+      this.root.querySelectorAll<HTMLButtonElement>("button[data-decklist]"),
+    )) {
+      btn.addEventListener("click", () => {
+        this.decklistOpen = btn.dataset["decklist"] ?? null;
+        this.paint();
+      });
+    }
+    on("#decklist-close", () => {
+      this.decklistOpen = null;
+      this.paint();
+    });
+    on("#decklist-scrim", () => {
+      this.decklistOpen = null;
       this.paint();
     });
     on("#deck-scrim", () => {

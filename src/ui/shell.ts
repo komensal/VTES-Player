@@ -432,7 +432,11 @@ export class Shell {
    */
   private newTable(name: string): TableConfig {
     const settings = loadSettings();
-    return defaultTable(name, (i) => botNameFor(settings, i));
+    // The open-decklists switch starts where the last game left it.
+    return {
+      ...defaultTable(name, (i) => botNameFor(settings, i)),
+      ...(settings.openDecklists ? { openDecklists: true } : {}),
+    };
   }
 
   private go(screen: Screen): void {
@@ -2324,6 +2328,7 @@ Library:
             }
             ${this.spectators > 0 ? `<p class="note">${this.spectators} watching.</p>` : ""}
             ${this.seatingNote()}
+            ${guest ? "" : this.decklistSwitch()}
           </div>
           <aside class="lobbychat">${this.chatPanel()}</aside>
         </div>
@@ -2401,6 +2406,19 @@ Library:
       boxes is not the order of the table, and nobody's prey or predator
       is decided until then.
     </p>`;
+  }
+
+  /**
+   * The open-decklists table rule (openspec boty-2-liga, open-decklists).
+   * Opt-in, host-only, remembered between games in settings.
+   */
+  private decklistSwitch(): string {
+    return `<label class="note" id="ng-open-decklists-row" style="display:flex;gap:8px;align-items:flex-start">
+      <input id="ng-open-decklists" type="checkbox"${this.table.openDecklists ? " checked" : ""} />
+      <span><b>Open decklists</b> — every seat's crypt and library list is public
+      at the table, to people and bots alike, as at a tournament that publishes
+      decklists. Hands, library order and face-down vampires stay hidden.</span>
+    </label>`;
   }
 
   /** One box on the host's (or a private table's) grid. */
@@ -4163,6 +4181,7 @@ Library:
       seed: game.setup.seed,
       maxTurns: game.setup.maxTurns,
       privateGame: true,
+      ...(game.setup.openDecklists ? { openDecklists: true } : {}),
     };
     const transport = new LocalTransport({
       setup: game.setup,
@@ -4329,6 +4348,17 @@ Library:
       this.deckError =
         saveDeck(nameBox.value, { kind: "paste", text: box.value }) ?? "";
       this.paint();
+    });
+
+    // The open-decklists switch: a table rule, remembered for the next game.
+    const openLists = this.root.querySelector<HTMLInputElement>("#ng-open-decklists");
+    openLists?.addEventListener("change", () => {
+      if (openLists.checked) this.table.openDecklists = true;
+      else delete this.table.openDecklists;
+      const settings = loadSettings();
+      settings.openDecklists = openLists.checked;
+      saveSettings(settings);
+      this.lobbyHost?.update(this.table);
     });
 
     // The + box.

@@ -18,6 +18,8 @@ const reg = registry as unknown as CardRegistry;
 
 const byName = new Map<string, { image: string; cardText: string; supported: boolean }>();
 const cryptById = new Map<number, CryptCardDef>();
+const libraryTypes = new Map<string, readonly string[]>();
+const cryptByName = new Map<string, { clan: string; capacity: number; group: number | "ANY" }>();
 
 for (const entry of Object.values(reg.entries)) {
   byName.set(entry.card.name, {
@@ -25,7 +27,16 @@ for (const entry of Object.values(reg.entries)) {
     cardText: entry.card.cardText,
     supported: entry.supported,
   });
-  if (entry.card.kind === "crypt") cryptById.set(entry.card.id, entry.card);
+  if (entry.card.kind === "crypt") {
+    cryptById.set(entry.card.id, entry.card);
+    cryptByName.set(entry.card.name, {
+      clan: entry.card.clan,
+      capacity: entry.card.capacity,
+      group: entry.card.group,
+    });
+  } else {
+    libraryTypes.set(entry.card.name, entry.card.types);
+  }
 }
 
 /** KRCG scan URL for a card, by exact registry name. */
@@ -33,6 +44,17 @@ export function imageFor(name: string): string | null {
   const url = byName.get(name)?.image;
   // Through the card-database switch, so a local folder serves the table.
   return url ? scanUrl(url) : null;
+}
+
+/** Printed types of a library card, by exact registry name; null if unknown
+ *  or a crypt card. */
+export function libraryTypesOf(name: string): readonly string[] | null {
+  return libraryTypes.get(name) ?? null;
+}
+
+/** Clan and capacity of a crypt card, by exact registry name. */
+export function cryptSummaryOf(name: string): { clan: string; capacity: number; group: number | "ANY" } | null {
+  return cryptByName.get(name) ?? null;
 }
 
 export function cardText(name: string): string | null {

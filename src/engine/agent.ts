@@ -52,7 +52,9 @@ export interface PlayerView {
     ashHeap: CardInstance[];
     /**
      * The deck this Methuselah brought, one entry per copy — present ONLY
-     * for the viewer's own seat, because deck lists are private in VTES.
+     * for the viewer's own seat, because deck lists are private in VTES —
+     * unless the table plays with the open-decklists rule
+     * (`GameState.openDecklists`), when every seat carries its list.
      *
      * Owner ruling, 2026-09-06: the AI should know what is in its own
      * deck. That is what a player knows, having built it, and it is the
@@ -413,7 +415,29 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
         // Note this does not weaken the line above. The library stays
         // face down for everyone including its owner (p. 14), so what the
         // owner gains is the COMPOSITION and never the order.
-        ...(mine && deckList ? { deckList } : {}),
+        //
+        // TABLE RULE `openDecklists`: with it on, EVERY seat's list is
+        // kept for every viewer, as at a tournament that publishes them.
+        // Still composition only — `library` and `crypt` above stay face
+        // down, hands stay masked, and a list names no card instance, so
+        // it says nothing about order or which vampire is face down.
+        //
+        // THE CRYPT HALF IS SORTED when the rule is on. The real list is
+        // written in dealt order — the first four names are this seat's
+        // face-down uncontrolled region and the rest is its draw order —
+        // so publishing it as it stands would name the hidden vampires.
+        // Sorting here, like `ownPiles`, is the redaction itself.
+        ...((mine || state.openDecklists === true) && deckList
+          ? {
+              deckList:
+                state.openDecklists === true
+                  ? {
+                      ...deckList,
+                      crypt: [...deckList.crypt].sort((a, b) => a.localeCompare(b)),
+                    }
+                  : deckList,
+            }
+          : {}),
         // …and what is STILL in them, sorted. Same ruling, one step on:
         // the composition of your own piles is yours to know, the order
         // is not, and sorting HERE is what makes that true on the wire

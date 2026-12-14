@@ -999,6 +999,10 @@ button.pile.opens {
   color: var(--dim);
 }
 button.pile.opens:hover { border-color: var(--gold); color: var(--gold); }
+/* The published deck list (open-decklists rule): set apart and readable, so
+   the control is plainly there on every seat. */
+.pile.decklist { background: #2f3a57; color: #dbe4ff; font-weight: 600; }
+.decksec-head { margin: 10px 0 4px; color: var(--gold); font-size: 12px; letter-spacing: .04em; }
 
 /* Leaving the game. Set apart from the other header buttons, and confirmed
    before it does anything. */
