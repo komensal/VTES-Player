@@ -160,3 +160,14 @@ of the Sphinx ledger row.** That row is "+2 hand size **until end of
 turn**" — a *timed* bonus, which still has nowhere to live. Raptor's is
 derived from a live combat, which is why it needs no timer at all. The
 two look like the same gap and are not.
+
+## 7. Malajit: burnIfBlocked is read (wave 307)
+
+Malajit's printed "if that action is blocked, burn Malajit" was carried
+twice: a hand-duplicated `statics.burnIfEmployerBlocked` flag (the one
+the engine's successful-block site reads) and
+`retainerAbilities.lockForStealth.burnIfBlocked` (read by nobody —
+flipping it changed nothing). The subfield is now the single source:
+the retainer compiler denormalizes it into both `permanentStatics` and
+`permanentEntry` statics as `burnIfEmployerBlocked`, and Malajit's spec
+carries only the subfield. Flipping the subfield now flips the burn.

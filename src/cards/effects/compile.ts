@@ -14527,13 +14527,24 @@ function compileRetainerBase(spec: CardSpec): CardHandler {
     poolCost: spec.poolCost ?? 0,
     isActionCard: true,
     isRetainer: true,
-    permanentStatics: spec.permanent?.statics ?? {},
+    permanentStatics: {
+      ...(spec.permanent?.statics ?? {}),
+      ...(spec.permanent?.retainerAbilities?.lockForStealth?.burnIfBlocked ? { burnIfEmployerBlocked: true } : {}),
+    },
     permanentTags: spec.permanent?.tags ?? [],
 
     permanentEntry(mode) {
       const m = spec.modes.find((x) => x.level === mode) ?? spec.modes[0];
       const entry: { statics: PermanentStatics; tags: string[]; life?: number } = {
-        statics: { ...(spec.permanent?.statics ?? {}), ...(m?.statics ?? {}) },
+        // `lockForStealth.burnIfBlocked` is the spec's own sentence for
+        // "if that action is blocked, burn Malajit"; the engine reads
+        // the denormalized static, so the compiler must not leave the
+        // subfield unread. (It was: only a hand-duplicated statics flag
+        // drove the behavior, and flipping the subfield changed nothing.)
+        statics: {
+          ...(spec.permanent?.statics ?? {}), ...(m?.statics ?? {}),
+          ...(spec.permanent?.retainerAbilities?.lockForStealth?.burnIfBlocked ? { burnIfEmployerBlocked: true } : {}),
+        },
         tags: spec.permanent?.tags ?? [],
       };
       if (m?.retainerLife !== undefined) entry.life = m.retainerLife;

@@ -4367,7 +4367,7 @@ export const cardSpecs: CardSpec[] = [
     requiresSectNegative: true,
     permanent: {
       where: "bearer",
-      statics: { burnIfEmployerBlocked: true },
+      statics: {},
       tags: ["mortal"],
       retainerAbilities: { lockForStealth: { amount: 1, burnIfBlocked: true } },
     },
