@@ -1236,4 +1236,32 @@ describe("review breaks (cae8f45)", () => {
     // Positive control: blood 6 covers toll + cost, so the option appears.
     expect(ids(tollGame(6)).some((i) => i.startsWith("play:The Platinum Protocol"))).toBe(true);
   });
+
+  it("printed: Party Out Of Bounds [obf] only usable when the bleed is against YOU — a bystander cannot reduce someone else's bleed", () => {
+    // Carol bleeds Alice (Carol's prey); Bob is a bystander with [obf] Party.
+    const state = threeSeatGame();
+    Object.assign(find(state, "W"), { sect: "anarch", disciplines: { obf: "basic" }, blood: 3 });
+    seatOf(state, "Bob").hand.push({ id: "po1", name: "Party Out Of Bounds" });
+    turnFrame(state).seat = "Carol";
+    const engine = new VtesEngine(state, testRegistry);
+    const seen = drive(engine, state, [["Carol", "bleed:N"]]);
+    // Positive control: the bleed really happened and landed on Alice.
+    expect(seatOf(state, "Alice").pool).toBe(9);
+    expect(seen.some((s) => s.seat === "Bob" && s.ids.some((i) => i.startsWith("play:Party Out Of Bounds")))).toBe(false);
+    expect(seatOf(state, "Bob").pool).toBe(10);
+    expect(find(state, "W").blood).toBe(3); // zero cost, and never played
+
+    // Positive control: same W, bleed against Bob himself — reduce IS offered and works.
+    const targeted = threeSeatGame();
+    Object.assign(find(targeted, "V1"), { bleedAmount: 3 });
+    Object.assign(find(targeted, "W"), { sect: "anarch", disciplines: { obf: "basic" }, blood: 3 });
+    seatOf(targeted, "Bob").hand.push({ id: "po1", name: "Party Out Of Bounds" });
+    const engine2 = new VtesEngine(targeted, testRegistry);
+    const seen2 = drive(engine2, targeted, [
+      ["Alice", "bleed:V1"],
+      ["Bob", "play:Party Out Of Bounds"],
+    ]);
+    expect(seen2.some((s) => s.seat === "Bob" && s.ids.some((i) => i.startsWith("play:Party Out Of Bounds")))).toBe(true);
+    expect(seatOf(targeted, "Bob").pool).toBe(9); // 3 - 2, as in the main obf test
+  });
 });
