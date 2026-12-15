@@ -2265,7 +2265,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2227 102230 Organized Resistance (Reaction)
 - [x] 3.2228 102231 Party Out Of Bounds (Reaction)
 - [x] 3.2229 102232 The Platinum Protocol (Action)
-- [ ] 3.2230 102233 Revelation of the Serpent (Action Modifier)
+- [x] 3.2230 102233 Revelation of the Serpent (Action Modifier)
 - [ ] 3.2231 102234 City Star Taxi (Ally)
 - [x] 3.2232 102235 Dark Web Procurer (Ally)
 - [x] 3.2233 102236 The British Museum, London (Master)
@@ -2405,7 +2405,7 @@ This section covers **every crypt card in `data/vtes-raw.json`** (all generation
 For each crypt card: if it prints an ability, verify the ability against its handler (and rulings from VEKN.net rulebooks and usenet.krcg.org) and add a scenario test; if it prints only sect/title/clan text (no ability), confirm no handler is needed. Tick when done.
 
 - [x] 4.1 200132 Ariane (G5) (Brujah)
-- [ ] 4.2 200303 Crow (G5) (Gangrel)
+- [x] 4.2 200303 Crow (G5) (Gangrel)
 - [ ] 4.3 201521 Casey Snyder (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.4 201526 Leumeah (G6) (Brujah)
 - [ ] 4.5 201529 Alexa Draper (G6) (Ventrue)
@@ -2455,42 +2455,42 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.49 201573 Wauneka (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.50 201574 Kuyén (G6) (Gangrel)
 - [x] 4.51 201576 Aline Gädeke (G6) (Brujah)
-- [ ] 4.52 201577 Aluc Romas de Leon (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.52 201577 Aluc Romas de Leon (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.53 201578 Asmin Kobane (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.54 201579 Atiena (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.55 201580 Bijou (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.56 201581 Brandon Grime (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.57 201582 Crystal Lynn (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.58 201583 Dario Ziggler (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.59 201584 Doctor Morocco (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.57 201582 Crystal Lynn (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.58 201583 Dario Ziggler (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.59 201584 Doctor Morocco (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.60 201585 Elen Kamjian (G6) (Brujah)
-- [ ] 4.61 201586 Elisha Tucker (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.61 201586 Elisha Tucker (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.62 201587 Farah Sarroub (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.63 201588 Faruq Abd al-Qadir (G6) (Ministry)
+- [x] 4.63 201588 Faruq Abd al-Qadir (G6) (Ministry)
 - [x] 4.64 201589 Greg Mazouni (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.65 201590 Hanna Nokelainen (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.66 201591 Hesha Ruhadze (G6) (Ministry)
-- [ ] 4.67 201592 Indira (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.68 201593 Jenny Silver (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.65 201590 Hanna Nokelainen (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.66 201591 Hesha Ruhadze (G6) (Ministry)
+- [x] 4.67 201592 Indira (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.68 201593 Jenny Silver (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.69 201594 Warmaksan (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.70 201595 Joaquín de Cádiz (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.70 201595 Joaquín de Cádiz (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.71 201596 Kalinda (G6) (Banu Haqim)
-- [ ] 4.72 201597 Kamile Paukstys (G6) (Gangrel) — printed ability to verify
+- [x] 4.72 201597 Kamile Paukstys (G6) (Gangrel) — printed ability to verify
 - [x] 4.73 201598 Kasim Bayar (G6) (Banu Haqim)
 - [x] 4.74 201599 Khadija Al-Kindi (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.75 201600 Marcel (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.76 201601 Martina Srnankova (G6) (Gangrel)
-- [ ] 4.77 201602 Massimiliano (G6) (Gangrel)
-- [ ] 4.78 201603 Melech (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.75 201600 Marcel (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.76 201601 Martina Srnankova (G6) (Gangrel)
+- [x] 4.77 201602 Massimiliano (G6) (Gangrel)
+- [x] 4.78 201603 Melech (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.79 201604 Kassandra Tassaki (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.80 201605 Milton Fox (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.81 201606 Nathan Turner (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.81 201606 Nathan Turner (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.82 201607 Nayarana (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.83 201608 Nonu Dis (G6) (Ministry)
 - [x] 4.84 201609 Octane (G6) (Brujah)
-- [ ] 4.85 201610 Rayne (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.86 201611 Ruslan Fedorenko (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.87 201612 Siarhei Levchenko (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.85 201610 Rayne (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.86 201611 Ruslan Fedorenko (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.87 201612 Siarhei Levchenko (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.88 201613 Theo Bell (G6) (Brujah)
 - [x] 4.89 201614 Valeriya Zinovieva (G6) (Brujah) — printed ability to verify
 - [ ] 4.90 201615 Vivian VI (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
@@ -5846,7 +5846,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8641.102227|Hunger of Marduk — verify ruling against engine: "The provided strike can be chosen and used more than once during the round. [ANK 20220207]" ([ANK 20220207])
 - [x] 8642.102232|The Platinum Protocol — verify ruling against engine: "'[pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ" ([pro], [ANK 20240706])
 - [x] 8643.102232|The Platinum Protocol — verify ruling against engine: "'[pro] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([pro], [ANK 20200925], [ANK 20211105])
-- [ ] 8644.102233|Revelation of the Serpent — verify ruling against engine: "'[PRE][PRO] Cannot be used to unlock if the target is ousted by the bleed. [ANK 20220210]'" ([PRE], [PRO], [ANK 20220210])
+- [x] 8644.102233|Revelation of the Serpent — verify ruling against engine: "'[PRE][PRO] Cannot be used to unlock if the target is ousted by the bleed. [ANK 20220210]'" ([PRE], [PRO], [ANK 20220210])
 - [x] 8645.102236|The British Museum, London — verify ruling against engine: "Checks the card type in hand, reduction and unlock apply to equipments that are locations when in play. [ANK 20220824]" ([ANK 20220824])
 - [x] 8646.102236|The British Museum, London — verify ruling against engine: "The reduction applies to all valid equipments, even without using the unlock or not equipping from hand. [ANK 20221026]" ([ANK 20221026])
 - [ ] 8647.102238|Enhanced Coagulant — verify ruling against engine: "The card stays there if the strike is dodged [ANK 20220923]" ([ANK 20220923])

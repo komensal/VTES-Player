@@ -73,6 +73,8 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ### 3.2223 102226 Haqim's Law: Retribution — rulings 8638-8640 (listed under 3.2220 by a task-list parse artifact)
 "Once per action (multiple...)", Mask of a Thousand Faces interaction, and "only by an acting bleeding minion": ticked as not applicable under Form of the Bat; verify them when 3.2223 is done.
+Progress v0.14.91 (wave-305): printed clauses + 8638 (once per action per copy) + 8640 (acting bleeding Banu Haqim you control only) verified and break-checked; tests named 8638.102226 / 8640.102226. Still missing: 8639 — "If used by a Banu Haqim and another takes the action over with {Mask of a Thousand Faces}, they cannot use it again" — needs Mask's takeover mechanic (item 3.1179, unticked; its spec currently grants only the superior's +1 stealth, no actor swap). Build Mask takeover, then add the 8639.102226 test (used once, Mask takeover by a second Banu Haqim of the same controller, ability not offered again this action; a second copy's status per 8638 to be settled by that test's reading of ANK 20221102-2), tick 3.2223 and move this entry to hard-cases-resolved.md.
+Decision: do it — no owner decision needed (blocked only on the Mask of a Thousand Faces mechanic, item 3.1179)
 
 ## Resolved
 
