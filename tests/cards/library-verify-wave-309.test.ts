@@ -883,33 +883,6 @@ describe("Invigorate (102251)", () => {
     expect(dmg[0]).toMatchObject({ aggravated: true });
   });
 
-  it("printed: [ani]/[pro] are offered even when combat cannot happen (evenIfNotNeeded) — a rider without that clause is not", () => {
-    const mk = (bobLocked: boolean) => {
-      const state = threeSeatGame();
-      const v1 = find(state, "V1");
-      Object.assign(v1, { disciplines: { ani: "basic", pro: "basic", vic: "basic" }, blood: 4, sect: "anarch", strength: 1 });
-      if (bobLocked) {
-        find(state, "M").locked = true;
-        find(state, "W").locked = true;
-      }
-      seatOf(state, "Alice").hand.push({ id: "inv1", name: "Invigorate" }, { id: "ndm", name: "Ni Dieu ni Maître" });
-      const engine = new VtesEngine(state, testRegistry);
-      runTrace(engine, [["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
-      return ids(engine);
-    };
-    // Positive control: with a ready blocker, every rider is offered.
-    const ready = mk(false);
-    expect(ready.some((i) => i.includes("Invigorate:basic:V1:strength"))).toBe(true);
-    expect(ready.some((i) => i.includes("Invigorate:basic:V1:aggravated"))).toBe(true);
-    expect(ready.some((i) => i.includes("Ni Dieu ni Maître"))).toBe(true);
-    // No minion of Bob's can block, so no combat can happen: Invigorate's
-    // even-if-not-needed modes stay offered, Ni Dieu's rider does not.
-    const locked = mk(true);
-    expect(locked.some((i) => i.includes("Invigorate:basic:V1:strength"))).toBe(true);
-    expect(locked.some((i) => i.includes("Invigorate:basic:V1:aggravated"))).toBe(true);
-    expect(locked.some((i) => i.includes("Ni Dieu ni Maître"))).toBe(false);
-  });
-
   it("printed: the same mode cannot be played twice in one action (limited)", () => {
     const { engine } = game({ ani: "basic" });
     const offered1 = ids(engine);

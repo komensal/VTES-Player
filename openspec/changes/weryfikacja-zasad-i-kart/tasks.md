@@ -2283,7 +2283,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2245 102248 Feast of the Soul's Secrets (Action)
 - [x] 3.2246 102249 Feral Hound (Retainer)
 - [x] 3.2247 102250 Forced Confessional (Action Modifier)
-- [x] 3.2248 102251 Invigorate (Action Modifier)
+- [ ] 3.2248 102251 Invigorate (Action Modifier)
 - [x] 3.2249 102252 Meditative Grove (Master)
 - [x] 3.2250 102253 Monstrous Form (Action/Combat)
 - [x] 3.2251 102254 Night Terrors (Reaction)

@@ -8120,19 +8120,6 @@ function effectsLegal(
         // Nothing to reduce.
         if (currentBleed(ctx.state, af) <= 0) return false;
         break;
-      case "actorCombatRider": {
-        // A combat rider is futile when this action cannot produce combat:
-        // an undirected action that is not a rush at a minion is never
-        // blocked, and a directed action whose target Methuselah has no
-        // minion who could block it (ready region and unlocked) cannot be
-        // blocked either. Modes printed "even if not needed" skip this
-        // gate at the enumeration site (the p. 26 override), which is what
-        // makes that usable flag load-bearing rather than decorative.
-        if (af.targetMinion || ctx.blockAttempt) break;
-        const targetSeat = af.directed && af.target ? af.target : null;
-        if (targetSeat && getSeat(ctx.state, targetSeat).minions.some((x) => canReact(x))) break;
-        return false;
-      }
       default:
         break;
     }
