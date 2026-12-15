@@ -465,7 +465,7 @@ describe("Revelation of the Serpent (102233)", () => {
     expect(v.blood).toBe(3);
   });
 
-  it("printed: the bleed bonus is (limited) — no second limited bleed increase this action (p. 20)", () => {
+  it("printed: the bleed bonus is (limited) — basic bleed mode blocks a second limited increase (p. 20)", () => {
     // Positive control: Aire of Elation's [pre] +1 bleed (limited) IS
     // offered on its own. (A second copy of Revelation itself is barred
     // by p. 10's same-card rule, so the limited test needs a second CARD.)
@@ -473,7 +473,7 @@ describe("Revelation of the Serpent (102233)", () => {
       s.seats[0]!.hand.push({ id: "aire0", name: "Aire of Elation" });
     });
     expect(ids(control.engine).some((i) => i.includes("Aire of Elation"))).toBe(true);
-    // Revelation first: Aire's limited increase is then not offered.
+    // Revelation basic bleed first: Aire's limited increase is then not offered.
     const { engine } = revGame({ pre: "basic", pro: "basic" }, (s) => {
       s.seats[0]!.hand.push({ id: "aire1", name: "Aire of Elation" });
     });
@@ -481,6 +481,61 @@ describe("Revelation of the Serpent (102233)", () => {
     runTrace(engine, [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
     expect(engine.decision()?.window).toBe("action.effects");
     expect(ids(engine).some((i) => i.includes("Aire of Elation"))).toBe(false);
+  });
+
+  it("printed: the bleed bonus is (limited) — superior bleed mode blocks a second limited increase (p. 20)", () => {
+    const { state, engine } = revGame({ pre: "superior", pro: "superior" }, (s) => {
+      s.seats[0]!.hand.push({ id: "aire2", name: "Aire of Elation" });
+    });
+    // Positive controls at the same decision: the superior bleed variant
+    // AND Aire are both offered before Revelation is played.
+    expect(revOptions(engine).some((i) => i.includes(":superior:") && i.includes(":bleed"))).toBe(true);
+    expect(ids(engine).some((i) => i.includes("Aire of Elation"))).toBe(true);
+    runTrace(engine, [["Alice", revOptions(engine).find((i) => i.includes(":superior:") && i.includes(":bleed"))!]]);
+    runTrace(engine, [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
+    expect(engine.decision()?.window).toBe("action.effects");
+    expect(ids(engine).some((i) => i.includes("Aire of Elation"))).toBe(false);
+    expect(state.eventLog.some((e) => e.type === "BleedAmountModified" && e.source === "Revelation of the Serpent" && e.limited === true && e.delta === 1)).toBe(true);
+  });
+
+  // The sb variants are only offered inside a block attempt (p. 26), so
+  // the cross-card check reads the recorded decisions: Aire must be
+  // offered to Alice up to the decision where the sb variant is played
+  // (positive control) and never again on any later Alice decision.
+  function sbLimited(level: "basic" | "superior"): void {
+    const state = threeSeatGame();
+    const v = find(state, "V1");
+    Object.assign(v, {
+      blood: 3,
+      disciplines: level === "basic" ? { pre: "basic", pro: "basic" } : { pre: "superior", pro: "superior" },
+    });
+    giveIntercept1(find(state, "W"));
+    state.seats[0]!.hand.push({ id: "rs1", name: "Revelation of the Serpent" }, { id: "aire3", name: "Aire of Elation" });
+    const engine = new VtesEngine(state, testRegistry);
+    const seen = drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Bob", "block:W"],
+      ["Alice", `play:Revelation of the Serpent:${level}:V1:sb`],
+    ]);
+    const sbIdx = seen.findIndex((s) => s.seat === "Alice" && s.ids.some((i) => i.includes(`:${level}:`) && i.includes(":sb")));
+    expect(sbIdx, "sb variant offered in a block attempt").toBeGreaterThanOrEqual(0);
+    expect(
+      seen.slice(0, sbIdx + 1).some((s) => s.seat === "Alice" && s.ids.some((i) => i.includes("Aire of Elation"))),
+      "Aire offered before Revelation (positive control)",
+    ).toBe(true);
+    expect(
+      seen.slice(sbIdx + 1).some((s) => s.seat === "Alice" && s.ids.some((i) => i.includes("Aire of Elation"))),
+      "Aire not offered after the sb variant",
+    ).toBe(false);
+    expect(state.eventLog.some((e) => e.type === "BleedAmountModified" && e.source === "Revelation of the Serpent" && e.limited === true && e.delta === 1)).toBe(true);
+  }
+
+  it("printed: the bleed bonus is (limited) — basic sb mode blocks a second limited increase (p. 20)", () => {
+    sbLimited("basic");
+  });
+
+  it("printed: the bleed bonus is (limited) — superior sb mode blocks a second limited increase (p. 20)", () => {
+    sbLimited("superior");
   });
 
   it("printed: needs BOTH disciplines — pre alone, pro alone, and mixed levels gate the modes", () => {
