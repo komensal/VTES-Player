@@ -393,6 +393,10 @@ describe("Obedient Flesh (102255)", () => {
     const seen = drive(engine, state, [], () => engine.decision()?.window === "combat.range");
     expect(seen.flatMap((s) => s.ids).some((i) => i.startsWith("play:Obedient Flesh"))).toBe(false);
     expect(ids(engine)).toContain("maneuver:credit"); // the printed 1 maneuver (declined: using it would flip range to long)
+    // Exactly ONE maneuver credit and ONE prevention credit were granted (not two):
+    const cfNow = combatOf(state)!;
+    expect(cfNow.maneuverCredits.acting).toBe(1);
+    expect(cfNow.preventCreditsRound?.acting).toHaveLength(1);
     drive(engine, state, [["Alice", "strike:hand"], ["Bob", "strike:hand"], ["Alice", "prevent:credit"]], () =>
       engine.decision()?.window.includes("press") === true || !combatOf(state));
     drive(engine, state, [], () => !combatOf(state));
@@ -811,6 +815,7 @@ describe("Conceal (100391)", () => {
     playDirected(state, engine, opt, "Carol");
     resolveAction(engine, state);
     expect(find(state, "W").attached.some((p) => p.card.id === "eq1")).toBe(false); // burned
+    expect(seatOf(state, "Alice").ashHeap?.some((c) => c.id === "eq1")).toBe(true); // in its OWNER's ash heap: burned, not stolen/transferred
     expect(state.seats[1]!.permanents.some((p) => p.card.id === "loc1")).toBe(true); // location untouched
     expect(find(state, "V1").locked).toBe(true); // the directed action locked her
     expect(find(state, "V1").blood).toBe(5);
@@ -1047,6 +1052,7 @@ describe("No Trace (101292)", () => {
     expect(state.eventLog.some((e) => e.type === "CombatEnded")).toBe(true);
     expect(state.eventLog.some((e) => e.type === "DamageInflicted")).toBe(false);
     expect(find(state, "M").blood).toBe(5);
+    expect(find(state, "V1").locked).toBe(true); // unlockSelf:false — ending combat does not unlock her
   });
   it("printed: superior ends combat at CLOSE range too (basic is not offered there)", () => {
     const { state, engine } = game({ obf: "superior" });
@@ -1058,6 +1064,21 @@ describe("No Trace (101292)", () => {
     drive(engine, state, [], () => !combatOf(state));
     expect(state.eventLog.some((e) => e.type === "DamageInflicted")).toBe(false);
     expect(find(state, "V1").blood).toBe(4);
+    expect(find(state, "V1").locked).toBe(true); // unlockSelf:false at superior too
+  });
+
+  it("printed: control — Majesty superior (unlockSelf:true) DOES unlock its player when combat ends, unlike No Trace", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { blood: 5, strength: 1 });
+    Object.assign(find(state, "M"), { disciplines: { pre: "superior" }, blood: 5, strength: 1 });
+    seatOf(state, "Bob").hand.push({ id: "mj", name: "Majesty" });
+    const engine = new VtesEngine(state, testRegistry);
+    drive(engine, state, [["Alice", "bleed:V1"], ["Bob", "block:M"]], () => ids(engine).some((i) => i.startsWith("play:Majesty:superior")));
+    expect(find(state, "M").locked).toBe(true); // locked by blocking
+    runTrace(engine, [["Bob", optOf(engine, (i) => i.startsWith("play:Majesty:superior"), "majesty")]]);
+    drive(engine, state, [], () => !combatOf(state));
+    expect(find(state, "M").locked).toBe(false); // unlockSelf:true unlocks the player
+    expect(find(state, "V1").locked).toBe(true); // but not the opponent
   });
 });
 
@@ -1348,5 +1369,109 @@ describe("Threats (101978)", () => {
     expect(ids(hunt.engine).some((i) => i.startsWith("play:Threats"))).toBe(false);
     const noDom = modifierGame({ disc: {}, cards: ["Threats"] });
     expect(ids(noDom.engine).some((i) => i.startsWith("play:Threats"))).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Blood Doll (100199) — review follow-up breaks on fcf909e. Master
+// (Retainer), 0 cost: put on a vampire you control; during your master
+// phase its bearer moves exactly 1 blood to pool or 1 pool to bearer.
+// ---------------------------------------------------------------------------
+
+describe("Blood Doll (100199) — review follow-up", () => {
+  function equipReal2(m: MinionState, id: string, name: string): PermanentInPlay {
+    const e: PermanentInPlay = {
+      card: { id, name },
+      controller: m.controller,
+      owner: m.controller,
+      locked: false,
+      usedThisPhase: false,
+      statics: {},
+      tags: [],
+    };
+    m.attached.push(e);
+    return e;
+  }
+  function masterGame(bearerBlood: number, capacity = 5) {
+    const state = threeSeatGame();
+    const v1 = find(state, "V1");
+    Object.assign(v1, { blood: bearerBlood, capacity });
+    equipReal2(v1, "bd1", "Blood Doll");
+    const tf = state.frames[0]!;
+    if (tf.kind === "turn") { tf.phase = "master"; tf.masterActionsLeft = 1; }
+    return { state, engine: new VtesEngine(state, testRegistry), v1 };
+  }
+
+  it("printed: the play option's summary is exactly board + poolGain 1 + bloodGain 1, costing 0/0", () => {
+    const state = threeSeatGame();
+    seatOf(state, "Alice").hand.push({ id: "bd1", name: "Blood Doll" });
+    const tf = state.frames[0]!;
+    if (tf.kind === "turn") { tf.phase = "master"; tf.masterActionsLeft = 1; }
+    const engine = new VtesEngine(state, testRegistry);
+    const opt = engine.decision()!.options.find((o) => o.id.startsWith("play:Blood Doll:-:V1"))!;
+    expect(opt).toBeDefined();
+    expect(costOf(opt)).toMatchObject({ blood: 0, pool: 0 });
+    expect((opt as { effects?: unknown }).effects).toEqual([
+      { tag: "board" },
+      { tag: "poolGain", amount: 1 },
+      { tag: "bloodGain", amount: 1 },
+    ]);
+  });
+
+  it("printed: toPool moves exactly 1 blood bearer->pool; toVampire moves exactly 1 pool->bearer", () => {
+    const toPool = masterGame(3);
+    const o1 = optOf(toPool.engine, (i) => i === "ability:Blood Doll:bd1:toPool", "toPool");
+    runTrace(toPool.engine, [["Alice", o1]]);
+    expect(toPool.v1.blood).toBe(2); // exactly -1
+    expect(seatOf(toPool.state, "Alice").pool).toBe(11); // exactly +1
+
+    const toVamp = masterGame(2);
+    const o2 = optOf(toVamp.engine, (i) => i === "ability:Blood Doll:bd1:toVampire", "toVampire");
+    runTrace(toVamp.engine, [["Alice", o2]]);
+    expect(toVamp.v1.blood).toBe(3); // exactly +1
+    expect(seatOf(toVamp.state, "Alice").pool).toBe(9); // exactly -1
+  });
+
+  it("printed: a full bearer is not offered toVampire and a bloodless bearer is not offered toPool (controls beside)", () => {
+    const full = masterGame(5, 5);
+    const offeredFull = ids(full.engine);
+    expect(offeredFull).toContain("ability:Blood Doll:bd1:toPool"); // control
+    expect(offeredFull).not.toContain("ability:Blood Doll:bd1:toVampire");
+    const empty = masterGame(0, 5);
+    const offeredEmpty = ids(empty.engine);
+    expect(offeredEmpty).toContain("ability:Blood Doll:bd1:toVampire"); // control
+    expect(offeredEmpty).not.toContain("ability:Blood Doll:bd1:toPool");
+  });
+
+  it("printed: abilityAnySeat — another Methuselah is never offered Alice's Blood Doll move on Bob's turn (own-turn control beside)", () => {
+    // Alice's Doll on Alice's V1; it is BOB's master phase. Bob gets no
+    // Blood Doll ability option (the bearer's controller decides).
+    const { state, engine } = masterGame(3);
+    const tf = state.frames[0]!;
+    if (tf.kind === "turn") tf.seat = "Bob";
+    const bobEngine = new VtesEngine(state, testRegistry);
+    expect(ids(bobEngine).some((i) => i.startsWith("ability:Blood Doll"))).toBe(false);
+    // Positive control: on Alice's own master phase it IS offered.
+    const own = masterGame(3);
+    expect(ids(own.engine).some((i) => i === "ability:Blood Doll:bd1:toPool")).toBe(true);
+    void engine;
+  });
+
+  it("printed: Blood Doll IS a retainer — Ambrosius can retrieve it from the ash heap (Homunculus control beside)", () => {
+    expect(handlers["Blood Doll"]?.isRetainer).toBe(true);
+    const state = threeSeatGame();
+    const amb = makeMinion("AMB", "Alice", { name: "Ambrosius, The Ferryman", blood: 3, capacity: 5 });
+    amb.attached.push(entry("amb", "Ambrosius, The Ferryman"));
+    seatOf(state, "Alice").minions.push(amb);
+    seatOf(state, "Alice").ashHeap = [
+      { id: "bd1", name: "Blood Doll" },
+      { id: "hm1", name: "Homunculus" },
+      { id: "cn1", name: "Conditioning" },
+    ];
+    const engine = new VtesEngine(state, testRegistry);
+    const offered = ids(engine);
+    expect(offered.some((i) => i.startsWith("act:Ambrosius, The Ferryman:amb:retrieve:bd1:")), JSON.stringify(offered)).toBe(true);
+    expect(offered.some((i) => i.startsWith("act:Ambrosius, The Ferryman:amb:retrieve:hm1:"))).toBe(true); // control: a spec retainer
+    expect(offered.some((i) => i.includes(":retrieve:cn1:"))).toBe(false); // an action modifier is no retainer
   });
 });
