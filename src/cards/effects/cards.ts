@@ -46940,6 +46940,11 @@ const bloodDoll: CardHandler = {
   bloodCost: 0,
   poolCost: 0,
   isMasterCard: true,
+  // It IS a retainer (Master (Retainer)): without the flag its costTypes
+  // fell back to ["master"] alone, so discard-a-retainer enumerators
+  // (The Vozhd of Sofia's unlock discard) could not spend it.
+  isRetainer: true,
+  costTypes: () => ["master", "retainer"],
   // A hand-rolled handler has no spec to derive a summary from, so it
   // states one — the same reason these cards state their `costTypes`
   // (docs/richer-options-design.md §5). "Move 1 blood from this vampire to

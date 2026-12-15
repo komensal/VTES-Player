@@ -96,8 +96,11 @@ describe("every registered handler answers the central queries", () => {
   });
 
   it("gives the hand-rolled masters their master type", () => {
-    for (const name of ["Blood Doll", "Vessel", "The Barrens", "Sudden Reversal"]) {
+    for (const name of ["Vessel", "The Barrens", "Sudden Reversal"]) {
       expect(registry[name]?.costTypes?.(null, undefined), name).toEqual(["master"]);
     }
+    // Blood Doll is a Master (Retainer) — both types, so master-keyed cost
+    // modifiers AND retainer-keyed discard enumerators (Vozhd) both see it.
+    expect(registry["Blood Doll"]?.costTypes?.(null, undefined)).toEqual(["master", "retainer"]);
   });
 });

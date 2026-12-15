@@ -8050,7 +8050,7 @@ export class VtesEngine implements EngineOps {
           cf.pressesCombat.opposing += rider.press;
           if (rider.strength) cf.strengthBonus.opposing += rider.strength;
           // "If they block, neither combatant strikes the first round."
-          if (rider.noStrikeFirstRound) cf.suppressStrikesRound = cf.round;
+          if (rider.noStrikeFirstRound || Object.values(af.blockerCombatRiders).some((r) => r.noStrikeFirstRound)) cf.suppressStrikesRound = cf.round;
           // "Strike cards cost the acting minion +1 blood or life during
           // the resulting combat" (Ensnare a Beast superior).
           if (rider.playCostMod) cf.playCostMods.push(rider.playCostMod);
@@ -8075,6 +8075,13 @@ export class VtesEngine implements EngineOps {
           if (rider.setRange) this.setCombatRange(rider.setRange);
           if (rider.foeBarredDisciplines) cf.barredDisciplines = { minion: cf.acting, disciplines: rider.foeBarredDisciplines };
         }
+      } else if (Object.values(af.blockerCombatRiders).some((r) => r.noStrikeFirstRound)) {
+        // 8660.102256: "The strike restriction applies again if a second
+        // block happens on the same action (e.g. after Form of Mist)" —
+        // the restriction belongs to the ACTION, so a different blocker
+        // in a later combat on this action is bound by it too.
+        const cf = this.combatFrame();
+        if (cf) cf.suppressStrikesRound = cf.round;
       }
       // The mirror, for the acting minion: "if this vampire is blocked,
       // they can prevent 1 damage during the resulting combat" (Beast

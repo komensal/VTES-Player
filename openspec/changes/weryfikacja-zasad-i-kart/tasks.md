@@ -426,7 +426,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.388 100388 Compel the Spirit (Action)
 - [ ] 3.389 100389 Compress (Combat)
 - [ ] 3.390 100390 Computer Hacking (Action)
-- [ ] 3.391 100391 Conceal (Action)
+- [x] 3.391 100391 Conceal (Action)
 - [ ] 3.392 100392 Concealed Weapon (Combat)
 - [x] 3.393 100393 Concert Tour (Action)
 - [x] 3.394 100394 Concoction of Vitality (Equipment)
@@ -652,7 +652,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.614 100614 Edge Vitiation (Action)
 - [x] 3.615 100615 Edged Illusion (Action)
 - [ ] 3.616 100616 Effective Management (Master)
-- [ ] 3.617 100617 Elder Impersonation (Action Modifier)
+- [x] 3.617 100617 Elder Impersonation (Action Modifier)
 - [ ] 3.618 100618 Elder Intervention (Reaction)
 - [ ] 3.619 100619 Elder Kindred Network (Reaction)
 - [x] 3.620 100620 Elder Library (Master)
@@ -804,7 +804,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.766 100766 Forest of Shadows (Master)
 - [ ] 3.767 100767 Forger's Hammer (Action Modifier)
 - [ ] 3.768 100768 Forgery (Action)
-- [ ] 3.769 100769 Forgotten Labyrinth (Action Modifier)
+- [x] 3.769 100769 Forgotten Labyrinth (Action Modifier)
 - [ ] 3.770 100770 Form of Corruption (Action)
 - [x] 3.771 100771 Form of Mist (Combat)
 - [ ] 3.772 100772 Form of the Ghost (Combat)
@@ -1189,7 +1189,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1151 101151 Malkavian Derangement: Alternate Personality (Master)
 - [x] 3.1152 101152 Malkavian Derangement: Paranoia (Master)
 - [x] 3.1153 101153 Malkavian Game (Master)
-- [ ] 3.1154 101154 Malkavian Justicar (Political Action)
+- [x] 3.1154 101154 Malkavian Justicar (Political Action)
 - [x] 3.1155 101155 Malkavian Prank (Master)
 - [ ] 3.1156 101156 Malkavian Rider Clause (Reaction)
 - [x] 3.1157 101157 The Malkavian Seven Miseries (Master)
@@ -1327,7 +1327,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1289 101289 Nkishi (Equipment)
 - [ ] 3.1290 101290 No Confidence (Action Modifier)
 - [ ] 3.1291 101291 No Secrets From the Magaji (Action)
-- [ ] 3.1292 101292 No Trace (Combat)
+- [x] 3.1292 101292 No Trace (Combat)
 - [x] 3.1293 101293 Nocturn (Ally)
 - [x] 3.1294 101294 Nocturn Theater (Master)
 - [x] 3.1295 101295 Nod (Master)
@@ -1353,7 +1353,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1315 101315 Of Noble Blood (Action)
 - [ ] 3.1316 101316 Off Kilter (Action)
 - [x] 3.1317 101317 Ohoyo Hopoksia (Bastet) (Ally)
-- [ ] 3.1318 101318 Old Friends (Action Modifier)
+- [x] 3.1318 101318 Old Friends (Action Modifier)
 - [x] 3.1319 101319 Olid Loa (Combat)
 - [ ] 3.1320 101320 Omael Kuman (Retainer)
 - [x] 3.1321 101321 On the Qui Vive (Reaction)
@@ -1733,7 +1733,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1695 101695 Scourge (Political Action)
 - [ ] 3.1696 101696 Scourge of Alecto (Combat)
 - [x] 3.1697 101697 Scourge of the Enochians (Event)
-- [ ] 3.1698 101698 Scouting Mission (Action)
+- [x] 3.1698 101698 Scouting Mission (Action)
 - [ ] 3.1699 101699 Screw the Masquerade! (Political Action)
 - [ ] 3.1700 101700 Scrounging (Action)
 - [x] 3.1701 101701 Scry the Hearthstone (Reaction)
@@ -1983,7 +1983,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1945 101948 Telepathic Counter (Reaction)
 - [x] 3.1946 101949 Telepathic Misdirection (Reaction)
 - [ ] 3.1947 101950 Telepathic Tracking (Combat)
-- [ ] 3.1948 101951 Telepathic Vote Counting (Action Modifier)
+- [x] 3.1948 101951 Telepathic Vote Counting (Action Modifier)
 - [ ] 3.1949 101952 Templar (Political Action)
 - [x] 3.1950 101953 Temple Hunting Ground (Master)
 - [ ] 3.1951 101954 Temptation (Action)
@@ -2010,7 +2010,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1972 101975 Those Who Endure Judge (Action Modifier)
 - [x] 3.1973 101976 Thoughts Betrayed (Combat)
 - [ ] 3.1974 101977 Threading the Path of Orpheus (Action)
-- [ ] 3.1975 101978 Threats (Action Modifier)
+- [x] 3.1975 101978 Threats (Action Modifier)
 - [ ] 3.1976 101979 Three's a Crowd (Combat)
 - [ ] 3.1977 101980 Threestar Cab Company (Master)
 - [ ] 3.1978 101981 Thrones Crumble (Action)
@@ -2287,19 +2287,19 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2249 102252 Meditative Grove (Master)
 - [x] 3.2250 102253 Monstrous Form (Action/Combat)
 - [x] 3.2251 102254 Night Terrors (Reaction)
-- [ ] 3.2252 102255 Obedient Flesh (Action Modifier/Combat)
-- [ ] 3.2253 102256 One With the Land (Reaction)
+- [x] 3.2252 102255 Obedient Flesh (Action Modifier/Combat)
+- [x] 3.2253 102256 One With the Land (Reaction)
 - [x] 3.2254 102257 Saulot's Avenging Fist (Master)
 - [x] 3.2255 102258 Saulot's Guiding Wisdom (Master)
 - [x] 3.2256 102259 Saulot's Healing Touch (Master)
-- [ ] 3.2257 102260 Sculpt the Flesh (Combat)
+- [x] 3.2257 102260 Sculpt the Flesh (Combat)
 - [x] 3.2258 102261 Sword of the Archangel (Equipment)
 - [x] 3.2259 102262 Touch of Valeren (Action/Combat)
 - [x] 3.2260 102263 Unleashing the Bestial Soul (Action Modifier)
 - [x] 3.2261 102264 Visions of Gehenna (Action Modifier)
 - [x] 3.2262 102265 Visions of Zapathasura (Reaction)
 - [x] 3.2263 102266 Voracious Vermin (Combat)
-- [ ] 3.2264 102267 The Vozhd of Sofia (Ally)
+- [x] 3.2264 102267 The Vozhd of Sofia (Ally)
 - [ ] 3.2265 102268 Banu Haqim Justicar (Political Action)
 - [x] 3.2266 102269 Camarilla Conclave (Master)
 - [x] 3.2267 102270 Camarilla's Iron Fist (Political Action)
@@ -2513,12 +2513,12 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.107 201661 "Coach" Tyrone Soros (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.108 201662 Sergio Bueno (G6) (Ministry)
 - [x] 4.109 201663 Abaddon (G7) (Salubri) — printed ability to verify
-- [ ] 4.110 201664 Adrino Manauara (G6) (Tzimisce)
-- [ ] 4.111 201665 Ángel Guerrero (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.110 201664 Adrino Manauara (G6) (Tzimisce)
+- [x] 4.111 201665 Ángel Guerrero (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.112 201666 Aniel (G7) (Salubri)
-- [ ] 4.113 201667 Branimira (G6) (Tzimisce) — printed ability to verify
+- [x] 4.113 201667 Branimira (G6) (Tzimisce) — printed ability to verify
 - [x] 4.114 201668 Castellan (G7) (Salubri)
-- [ ] 4.115 201669 Clara Hjortshøj (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.115 201669 Clara Hjortshøj (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.116 201670 Doc Martina (G7) (Ravnos)
 - [x] 4.117 201671 Dominica (G7) (Salubri) — printed ability to verify
 - [x] 4.118 201672 Gathii (G7) (Ravnos)
@@ -2526,20 +2526,20 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.120 201674 Jean-François (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.121 201675 Luciano Carvalho (G7) (Ravnos)
 - [x] 4.122 201676 Malachi (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.123 201677 Marialena (G6) (Tzimisce)
-- [ ] 4.124 201678 Neserian (G6) (Tzimisce)
+- [x] 4.123 201677 Marialena (G6) (Tzimisce)
+- [x] 4.124 201678 Neserian (G6) (Tzimisce)
 - [x] 4.125 201679 Oleg Kaprizov (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.126 201680 Opikun (G7) (Salubri)
 - [x] 4.127 201681 Phaibun (G7) (Ravnos)
-- [ ] 4.128 201682 Prentis Derby (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.128 201682 Prentis Derby (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.129 201683 Roberto Rivamonte (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.130 201684 Roy (G7) (Ravnos)
 - [x] 4.131 201685 Sakhar (G7) (Salubri)
 - [x] 4.132 201686 Seraphina (G7) (Salubri)
 - [x] 4.133 201687 Sreelekha (G7) (Ravnos)
-- [ ] 4.134 201688 Susie Kano (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.134 201688 Susie Kano (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.135 201689 Trung Chau Pham (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.136 201690 Whisper (G6) (Tzimisce)
+- [x] 4.136 201690 Whisper (G6) (Tzimisce)
 - [x] 4.137 201691 Yael (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.138 201692 Zafira (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.139 201708 Aintzane Arriaga (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
@@ -4527,7 +4527,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7322.100388|Compel the Spirit — verify ruling against engine: "Cannot be used if the ally in the ash heap was representing something else while in play (eg. {101046|Khazar's Diary (Endless"
 - [ ] 7323.100389|Compress — verify ruling against engine: "'[pot] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([pot], [TOM 19960225])
 - [ ] 7324.100389|Compress — verify ruling against engine: "'[thn], [THN] Not a hand strike. [LSJ 20020211]'" ([thn], [THN], [LSJ 20020211])
-- [ ] 7325.100391|Conceal — verify ruling against engine: "Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]" ([LSJ 20090324])
+- [x] 7325.100391|Conceal — verify ruling against engine: "Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]" ([LSJ 20090324])
 - [ ] 7326.100392|Concealed Weapon — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike against a generic opponent."
 - [ ] 7327.100392|Concealed Weapon — verify ruling against engine: "Strength or other bonus from the minion or other cards in play are not counted for the damage limit. [LSJ 20020821] [LSJ" ([LSJ 20020821])
 - [ ] 7328.100392|Concealed Weapon — verify ruling against engine: "Cost modifications that are not limited to cards "played" are considered before checking for card cost (eg. {200201|Black"
@@ -5665,8 +5665,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8460.101946|Tattoo Signal — verify ruling against engine: "You cannot use the burn option if you have a ready Seraph, even if they already have a Tattoo Signal. [LSJ 20070410]" ([LSJ 20070410])
 - [ ] 8461.101947|Taunt the Caged Beast — verify ruling against engine: "'[ANI] The prey goes first in the combat (for declaring maneuvers, strikes, presses). [LSJ 20070319]'" ([ANI], [LSJ 20070319])
 - [ ] 8462.101948|Telepathic Counter — verify ruling against engine: "Must be played before the bleed can be considered successful (eg. before [OBF] {101857|Spying Mission}), but can be played" ([OBF])
-- [ ] 8463.101951|Telepathic Vote Counting — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
-- [ ] 8464.101951|Telepathic Vote Counting — verify ruling against engine: "'[aus] The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]'" ([aus], [LSJ 20010209])
+- [x] 8463.101951|Telepathic Vote Counting — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
+- [x] 8464.101951|Telepathic Vote Counting — verify ruling against engine: "'[aus] The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]'" ([aus], [LSJ 20010209])
 - [ ] 8465.101952|Templar — verify ruling against engine: "'Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform"
 - [ ] 8466.101954|Temptation — verify ruling against engine: "If played on one of your own vampires, the action is undirected. Its effect can be used to unlock the vampire. [LSJ 20010828]" ([LSJ 20010828])
 - [ ] 8467.101954|Temptation — verify ruling against engine: "Multiple Temptations on the same minion are handled separately. Counters from one Temptation do not affect counters on"
@@ -5861,8 +5861,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8656.102248|Feast of the Soul's Secrets — verify ruling against engine: "'[DOM] Is affected by {100198|Blood Cult Awareness Network}, when choosing a younger vampire in your uncontrolled region." ([DOM])
 - [x] 8657.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends can only be used in the combat resulting from a successful block. It does not carry" ([OBF], [PRE])
 - [x] 8658.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([OBF], [PRE], [PRO])
-- [ ] 8659.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction only applies in the combat resulting from a successful block. It does not carry over to" ([PRO])
-- [ ] 8660.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form" ([PRO], [PRO])
+- [x] 8659.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction only applies in the combat resulting from a successful block. It does not carry over to" ([PRO])
+- [x] 8660.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form" ([PRO], [PRO])
 - [x] 8661.102263|Unleashing the Bestial Soul — verify ruling against engine: "An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]" ([ANK 20231028])
 - [x] 8662.102270|Camarilla's Iron Fist — verify ruling against engine: "Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there"
 - [ ] 8663.102273|Loup — verify ruling against engine: "Can be used even if the stealth is not currently needed. [LSJ 20011214-2]" ([LSJ 20011214-2])
