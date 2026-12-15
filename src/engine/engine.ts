@@ -9446,10 +9446,24 @@ export class VtesEngine implements EngineOps {
       // "For each damage inflicted by this strike (even if prevented),
       // burn 1 counter from this card" (Weighted Walking Stick) — spent
       // here, at infliction, so prevention never gets the counters back.
+      // But only damage actually INFlicted burns counters: damage REDUCED
+      // by the victim's printed limits (Nephandus's statics
+      // damageReduction, applied to the packet in pushPendingDamage via
+      // limitDamage) is not inflicted, so the corresponding counter is
+      // NOT burned [LSJ 20100519, ruling 8602.102169].
       if (strike.depletesCard) {
         const entry = this.findEntry(strike.depletesCard);
         if (entry) {
-          this.addCounters(strike.depletesCard, -Math.min(amount, entry.counters ?? 0));
+          const effective = this.limitDamage(
+            victim,
+            amount,
+            aggravated,
+            source !== null,
+            strike.source === "weapon" && strike.weaponCard !== undefined &&
+              this.findEntry(strike.weaponCard)?.tags.includes("melee") === true,
+            strike.weaponCard !== undefined,
+          );
+          this.addCounters(strike.depletesCard, -Math.min(effective, entry.counters ?? 0));
           if ((entry.counters ?? 0) <= 0) this.burnPermanent(strike.depletesCard);
         }
       }
