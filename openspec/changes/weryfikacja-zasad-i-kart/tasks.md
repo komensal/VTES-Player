@@ -636,7 +636,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.598 100598 Eagle's Sight (Reaction)
 - [x] 3.599 100599 Ears of the Hare (Reaction)
 - [x] 3.600 100600 Earth Control (Action Modifier)
-- [ ] 3.601 100601 Earth Meld (Combat)
+- [x] 3.601 100601 Earth Meld (Combat)
 - [ ] 3.602 100602 Earth Swords (Combat)
 - [ ] 3.603 100603 Earth-Feeder (Action)
 - [ ] 3.604 100604 Earthshock (Combat)
@@ -687,7 +687,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.649 100649 Ensemble (Action Modifier)
 - [ ] 3.650 100650 Enticement (Action)
 - [x] 3.651 100651 Entombment (Combat)
-- [ ] 3.652 100652 Entrancement (Action)
+- [x] 3.652 100652 Entrancement (Action)
 - [ ] 3.653 100653 Entrenching (Action)
 - [x] 3.654 100654 Ephor (Master)
 - [ ] 3.655 100655 Epiphany (Action)
@@ -806,7 +806,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.768 100768 Forgery (Action)
 - [ ] 3.769 100769 Forgotten Labyrinth (Action Modifier)
 - [ ] 3.770 100770 Form of Corruption (Action)
-- [ ] 3.771 100771 Form of Mist (Combat)
+- [x] 3.771 100771 Form of Mist (Combat)
 - [ ] 3.772 100772 Form of the Ghost (Combat)
 - [x] 3.773 100773 Form of the Serpent (Action Modifier/Combat)
 - [ ] 3.774 100774 Fortitude (Master)
@@ -1361,7 +1361,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1323 101323 Open Grate (Combat)
 - [x] 3.1324 101324 Open War (Action)
 - [x] 3.1325 101325 Ophidian Gaze (Reaction)
-- [ ] 3.1326 101326 Opium Den (Master)
+- [x] 3.1326 101326 Opium Den (Master)
 - [ ] 3.1327 101327 Oppugnant Night (Action)
 - [x] 3.1328 101328 Orb of Ulain (Equipment)
 - [x] 3.1329 101329 Order of Hermes Cabal (Ally)
@@ -2073,7 +2073,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2035 102038 Trophy: Safe Passage (Master)
 - [x] 3.2036 102039 Trophy: Wealth (Master)
 - [x] 3.2037 102040 True Faith (Master)
-- [ ] 3.2038 102041 True Love's Face (Action Modifier)
+- [x] 3.2038 102041 True Love's Face (Action Modifier)
 - [x] 3.2039 102042 Trumped-Up Charges (Political Action)
 - [x] 3.2040 102043 Truth in Ink (Reaction)
 - [x] 3.2041 102044 Truth of a Thousand Lies (Action Modifier)
@@ -2253,18 +2253,18 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2215 102218 Bait and Switch (Reaction)
 - [x] 3.2216 102219 Deep Ecology (Reaction)
 - [x] 3.2217 102220 Double Deuce (Ally)
-- [ ] 3.2218 102221 Enchanting Gaze (Action Modifier)
+- [x] 3.2218 102221 Enchanting Gaze (Action Modifier)
 - [x] 3.2219 102222 Eyes of the Wild (Reaction)
 - [x] 3.2220 102223 Form of the Bat (Action Modifier/Reaction)
-- [ ] 3.2221 102224 Form of the Cobra (Action Modifier/Combat)
+- [x] 3.2221 102224 Form of the Cobra (Action Modifier/Combat)
 - [x] 3.2222 102225 Form of the Wolf (Combat)
 - [ ] 3.2223 102226 Haqim's Law: Retribution (Master)
 - [x] 3.2224 102227 Hunger of Marduk (Combat)
 - [x] 3.2225 102228 Hunter's Mark (Action)
 - [x] 3.2226 102229 Line Brawl (Action)
 - [x] 3.2227 102230 Organized Resistance (Reaction)
-- [ ] 3.2228 102231 Party Out Of Bounds (Reaction)
-- [ ] 3.2229 102232 The Platinum Protocol (Action)
+- [x] 3.2228 102231 Party Out Of Bounds (Reaction)
+- [x] 3.2229 102232 The Platinum Protocol (Action)
 - [ ] 3.2230 102233 Revelation of the Serpent (Action Modifier)
 - [ ] 3.2231 102234 City Star Taxi (Ally)
 - [x] 3.2232 102235 Dark Web Procurer (Ally)
@@ -2456,36 +2456,36 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.50 201574 Kuyén (G6) (Gangrel)
 - [x] 4.51 201576 Aline Gädeke (G6) (Brujah)
 - [ ] 4.52 201577 Aluc Romas de Leon (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.53 201578 Asmin Kobane (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.54 201579 Atiena (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.55 201580 Bijou (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.56 201581 Brandon Grime (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.53 201578 Asmin Kobane (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.54 201579 Atiena (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.55 201580 Bijou (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.56 201581 Brandon Grime (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.57 201582 Crystal Lynn (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.58 201583 Dario Ziggler (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.59 201584 Doctor Morocco (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.60 201585 Elen Kamjian (G6) (Brujah)
 - [ ] 4.61 201586 Elisha Tucker (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.62 201587 Farah Sarroub (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.62 201587 Farah Sarroub (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.63 201588 Faruq Abd al-Qadir (G6) (Ministry)
-- [ ] 4.64 201589 Greg Mazouni (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.64 201589 Greg Mazouni (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.65 201590 Hanna Nokelainen (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.66 201591 Hesha Ruhadze (G6) (Ministry)
 - [ ] 4.67 201592 Indira (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.68 201593 Jenny Silver (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.69 201594 Warmaksan (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.69 201594 Warmaksan (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.70 201595 Joaquín de Cádiz (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.71 201596 Kalinda (G6) (Banu Haqim)
+- [x] 4.71 201596 Kalinda (G6) (Banu Haqim)
 - [ ] 4.72 201597 Kamile Paukstys (G6) (Gangrel) — printed ability to verify
-- [ ] 4.73 201598 Kasim Bayar (G6) (Banu Haqim)
-- [ ] 4.74 201599 Khadija Al-Kindi (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.73 201598 Kasim Bayar (G6) (Banu Haqim)
+- [x] 4.74 201599 Khadija Al-Kindi (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.75 201600 Marcel (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.76 201601 Martina Srnankova (G6) (Gangrel)
 - [ ] 4.77 201602 Massimiliano (G6) (Gangrel)
 - [ ] 4.78 201603 Melech (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.79 201604 Kassandra Tassaki (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.79 201604 Kassandra Tassaki (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.80 201605 Milton Fox (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.81 201606 Nathan Turner (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.82 201607 Nayarana (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.82 201607 Nayarana (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.83 201608 Nonu Dis (G6) (Ministry)
 - [x] 4.84 201609 Octane (G6) (Brujah)
 - [ ] 4.85 201610 Rayne (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
@@ -4679,7 +4679,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7474.100597|Dust Up — verify ruling against engine: "'[cel] The additional strike is not optional: you cannot play it for the dodge only if you already played it for a (limited)" ([cel])
 - [ ] 7475.100598|Eagle's Sight — verify ruling against engine: "'[AUS] Only affects the rule restricting who gets to block an action. The vampire must still meet all other requirements" ([AUS])
 - [ ] 7476.100598|Eagle's Sight — verify ruling against engine: "'[AUS] Only applies to one block attempt. If the action later continues as if unblocked (eg.{100771|Form of Mist}), another" ([AUS])
-- [ ] 7477.100601|Earth Meld — verify ruling against engine: "'[PRO] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]'" ([PRO], [RTR 20020501])
+- [x] 7477.100601|Earth Meld — verify ruling against engine: "'[PRO] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]'" ([PRO], [RTR 20020501])
 - [ ] 7478.100604|Earthshock — verify ruling against engine: "Can be used at long range to target a retainer, even if their employer has flight [FLIGHT]. [LSJ 20060509]" ([FLIGHT], [LSJ 20060509])
 - [ ] 7479.100607|Eccentric Billionaire — verify ruling against engine: "The "lock to reduce the cost" effect can be used when the action is announced or when the cost is paid. [LSJ 20090705]" ([LSJ 20090705])
 - [ ] 7480.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([mel], [MEL], [LSJ 19990425])
@@ -5844,8 +5844,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8639.102223|Form of the Bat — verify ruling against engine: "If used by a Banu Haqim and another takes the action over with {101179|Mask of a Thousand Faces}, they cannot use it again."
 - [x] 8640.102223|Form of the Bat — verify ruling against engine: "Can only be used by an acting bleeding minion. [ANK 20220502]" ([ANK 20220502])
 - [x] 8641.102227|Hunger of Marduk — verify ruling against engine: "The provided strike can be chosen and used more than once during the round. [ANK 20220207]" ([ANK 20220207])
-- [ ] 8642.102232|The Platinum Protocol — verify ruling against engine: "'[pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ" ([pro], [ANK 20240706])
-- [ ] 8643.102232|The Platinum Protocol — verify ruling against engine: "'[pro] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([pro], [ANK 20200925], [ANK 20211105])
+- [x] 8642.102232|The Platinum Protocol — verify ruling against engine: "'[pro] The minion getting the corruption counter is chosen at action resolution (not declaration). [ANK 20240706] [LSJ" ([pro], [ANK 20240706])
+- [x] 8643.102232|The Platinum Protocol — verify ruling against engine: "'[pro] Putting a corruption counter on a minion does not give you an opportunity to steal it. [ANK 20200925] [ANK 20211105]'" ([pro], [ANK 20200925], [ANK 20211105])
 - [ ] 8644.102233|Revelation of the Serpent — verify ruling against engine: "'[PRE][PRO] Cannot be used to unlock if the target is ousted by the bleed. [ANK 20220210]'" ([PRE], [PRO], [ANK 20220210])
 - [x] 8645.102236|The British Museum, London — verify ruling against engine: "Checks the card type in hand, reduction and unlock apply to equipments that are locations when in play. [ANK 20220824]" ([ANK 20220824])
 - [x] 8646.102236|The British Museum, London — verify ruling against engine: "The reduction applies to all valid equipments, even without using the unlock or not equipping from hand. [ANK 20221026]" ([ANK 20221026])

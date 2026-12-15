@@ -7845,6 +7845,10 @@ function effectsLegal(
         // seat's corruption.
         const ba = ctx.blockAttempt;
         if (!ba) return false;
+        // "Once this action" (Enchanting Gaze) needs no latch here: the
+        // p. 10 same-modifier-once-per-action-per-minion gate in the
+        // modifier enumerator already bars a second copy by the acting
+        // minion (the only legal player of an action modifier).
         // `findMinion`: the blocker may already have left play (an ally
         // that paid its last life), and a usability test must be total.
         const blocker = findMinion(ctx.state, ba.blocker);

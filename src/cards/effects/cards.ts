@@ -6630,7 +6630,7 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "superior",
         discipline: "pro",
-        usable: ["evenIfNotNeeded"],
+        usable: ["onlyAsAnnounced", "evenIfNotNeeded"],
         effects: [{ kind: "modifyStealth", amount: 1 }],
       },
     ],
@@ -51107,7 +51107,12 @@ const wasserschloss: CardHandler = {
 /** The Platinum Protocol (102232) — bespoke Anarch bleed action; "more than
  *  one Discipline can be used", so the acting vampire applies each rider it
  *  has: [obf] +1 stealth, [pre] +1 bleed, [pro] on a successful bleed put a
- *  corruption counter on a chosen minion of the target. */
+ *  corruption counter on a chosen minion of the target. The minion is
+ *  chosen at RESOLUTION, not declaration [ANK 20240706] [LSJ 20080608]
+ *  (8642.102232), so declaration carries no target and the choice is asked
+ *  in `resolveCardAction`, re-derived from who the target Methuselah
+ *  controls at that moment. Putting the counter grants no steal
+ *  opportunity — no choice is raised for one [ANK 20200925] (8643.102232). */
 const platinumProtocol: CardHandler = {
   name: "The Platinum Protocol",
   bloodCost: 0,
@@ -51121,21 +51126,16 @@ const platinumProtocol: CardHandler = {
       if (m.kind !== "vampire" || !canAct(m) || bleedSpent(m) || cannotAttemptBleed(ctx.state, m) || m.sect !== "anarch") continue;
       // Tainted Vitae's announcement tax (docs/hunt-success-design.md §3).
       if (m.blood < bleedAnnounceTax(m, prey.id)) continue;
-      const mk = (params: Record<string, string>): LegalOption => ({
-        id: playOptionId("The Platinum Protocol", "basic", m.id, ...Object.values(params), card.id),
+      opts.push({
+        id: playOptionId("The Platinum Protocol", "basic", m.id, card.id),
         kind: "playCard",
-        label: `The Platinum Protocol — ${m.name}${params["target"] ? ` (corrupt ${params["target"]})` : ""}`,
+        label: `The Platinum Protocol — ${m.name}`,
         card: card.id,
         name: "The Platinum Protocol",
         minion: m.id,
         mode: "basic",
-        params,
+        params: {},
       });
-      if (m.disciplines["pro"] && prey.minions.length > 0) {
-        for (const pm of prey.minions) opts.push(mk({ target: pm.id }));
-      } else {
-        opts.push(mk({}));
-      }
     }
     return opts;
   },
@@ -51149,10 +51149,31 @@ const platinumProtocol: CardHandler = {
   },
   resolveCardAction(af, ops) {
     const m = findMinion(ops.state, af.acting);
-    const target = af.card?.params["target"];
-    if (m && m.disciplines["pro"] && target && currentBleed(ops.state, af) >= 1) {
-      ops.addCorruption(target, m.controller, 1);
-    }
+    const cardId = af.card?.instance.id;
+    if (!m || !cardId || !m.disciplines["pro"] || currentBleed(ops.state, af) < 1) return;
+    if (af.target === null || getSeat(ops.state, af.target).minions.length === 0) return;
+    ops.raiseChoice({
+      seat: af.actingSeat,
+      cardName: "The Platinum Protocol",
+      cardId,
+      key: "corrupt",
+      params: { targetSeat: af.target },
+    });
+  },
+  choiceOptions(frame, state) {
+    const targetSeat = frame.params["targetSeat"];
+    if (!targetSeat) return [];
+    return getSeat(state, targetSeat).minions.map((m) => ({
+      id: `choice:The Platinum Protocol:${frame.cardId}:corrupt:${m.id}`,
+      kind: "answerChoice" as const,
+      label: `The Platinum Protocol: put a corruption counter on ${m.name}`,
+      params: { minion: m.id },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    const minion = choice.params["minion"];
+    if (!minion || !findMinion(ops.state, minion)) return;
+    ops.addCorruption(minion, frame.seat, 1);
   },
 };
 
