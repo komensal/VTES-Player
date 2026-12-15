@@ -643,7 +643,7 @@ describe("Touch of Valeren (102262)", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { disciplines: { for: "superior" }, blood: 6, capacity: 8, strength: 1, clan });
     Object.assign(find(state, "M"), { blood: 6, capacity: 8, strength: mStrength });
-    const holder = makeMinion("V2", "Alice", { disciplines: { for: "superior" }, blood: 4, clan: "Salubri", locked: v2Locked || v2Torpid, inTorpor: v2Torpid });
+    const holder = makeMinion("V2", "Alice", { disciplines: { for: "superior" }, blood: 4, clan: clan ?? "Salubri", locked: v2Locked || v2Torpid, inTorpor: v2Torpid });
     seatOf(state, "Alice").minions.push(holder);
     seatOf(state, "Alice").hand.push({ id: "tv1", name: "Touch of Valeren" }, { id: "tv2", name: "Touch of Valeren" });
     seatOf(state, "Bob").hand.push({ id: "xx", name: "Touch of Valeren" });
@@ -659,7 +659,8 @@ describe("Touch of Valeren (102262)", () => {
     const { state, engine } = intoDamage("Salubri");
     const dp = engine.decision()!;
     expect(dp.window).toBe("combat.damageResolution");
-    const opt = dp.options.find((o) => o.id.startsWith("play:Touch of Valeren:basic:V1"))!;
+    // The printed variant rides in the option id (combat, not action).
+    const opt = dp.options.find((o) => o.id === "play:Touch of Valeren:basic:V1:combat:tv1")!;
     expect(opt).toBeDefined();
     expect(costOf(opt)).toMatchObject({ blood: 1 });
     runTrace(engine, [["Alice", opt.id]]);
@@ -691,17 +692,25 @@ describe("Touch of Valeren (102262)", () => {
     const { state, engine } = intoDamage("Salubri");
     const dp = engine.decision()!;
     // V2 (ready, not in this combat) holding tv2 may play superior for V1.
-    const sup = dp.options.find((o) => o.id.includes("Touch of Valeren:superior:V2"))!;
+    const sup = dp.options.find((o) => o.id.includes("Touch of Valeren:superior:V2:combat:V1"))!;
     expect(sup).toBeDefined();
     // The involved vampire V1 gets no superior option of her own...
     expect(dp.options.some((o) => o.id.includes("Touch of Valeren:superior:V1"))).toBe(false);
-    // ...and the superior targets V1 (Alice's minion), never Bob's M/W.
-    expect(sup.id).toContain(":V1");
     runTrace(engine, [["Alice", sup.id]]);
     drive(engine, state, []);
     const prevented = state.eventLog.filter((e) => e.type === "DamagePrevented");
-    expect(prevented.some((e) => e.minion === "V1")).toBe(true);
-    void state;
+    // ALL of M's strength-2 strike: exactly 2 prevented, nothing lands.
+    expect(prevented).toHaveLength(1);
+    expect(prevented[0]).toMatchObject({ minion: "V1", amount: 2 });
+    expect(find(state, "V1").blood).toBe(6);
+    expect(find(state, "V2").blood).toBe(3); // exactly the 1 printed blood
+  });
+
+  it("printed: a non-Salubri combatant gets neither combat mode (wrong-clan control)", () => {
+    const { engine } = intoDamage("Brujah");
+    const dp = engine.decision()!;
+    expect(dp.window).toBe("combat.damageResolution");
+    expect(dp.options.some((o) => /Touch of Valeren:(basic|superior):V[12]:/.test(o.id))).toBe(false);
   });
 
   it("printed: a TORPID outside vampire cannot use the [FOR] mode ('ready' = ready region); a locked one can, and an involved one cannot", () => {
@@ -783,6 +792,16 @@ describe("Unleashing the Bestial Soul (102263)", () => {
     expect(dp.options.some((o) => o.id.startsWith("play:Telepathic Counter") && o.id.includes(":M:"))).toBe(false);
   });
 
+  it("printed: superior installs exactly a +1 blood-or-life surcharge on the next REACTION card only", () => {
+    const { state, engine } = game("superior", "V1");
+    drive(engine, state, [], () => engine.decision()?.seat === "Bob" && engine.decision()?.window === "action.effects");
+    const af = afOf(state);
+    if (!af) throw new Error("no action");
+    const mods = (af.playCostMods ?? []).filter((m) => m.amount === 1);
+    expect(mods).toHaveLength(1);
+    expect(mods[0]).toMatchObject({ amount: 1, pays: "bloodOrLife", cardTypes: ["reaction"] });
+  });
+
   it("printed: only usable as the action is announced — offered then, not after the announcement passes", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { disciplines: { dom: "superior" }, blood: 4, clan: "Salubri" });
@@ -862,6 +881,33 @@ describe("Invigorate (102251)", () => {
     const dmg = state.eventLog.filter((e) => e.type === "DamageInflicted" && e.minion === "M");
     expect(dmg).toHaveLength(1);
     expect(dmg[0]).toMatchObject({ aggravated: true });
+  });
+
+  it("printed: [ani]/[pro] are offered even when combat cannot happen (evenIfNotNeeded) — a rider without that clause is not", () => {
+    const mk = (bobLocked: boolean) => {
+      const state = threeSeatGame();
+      const v1 = find(state, "V1");
+      Object.assign(v1, { disciplines: { ani: "basic", pro: "basic", vic: "basic" }, blood: 4, sect: "anarch", strength: 1 });
+      if (bobLocked) {
+        find(state, "M").locked = true;
+        find(state, "W").locked = true;
+      }
+      seatOf(state, "Alice").hand.push({ id: "inv1", name: "Invigorate" }, { id: "ndm", name: "Ni Dieu ni Maître" });
+      const engine = new VtesEngine(state, testRegistry);
+      runTrace(engine, [["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
+      return ids(engine);
+    };
+    // Positive control: with a ready blocker, every rider is offered.
+    const ready = mk(false);
+    expect(ready.some((i) => i.includes("Invigorate:basic:V1:strength"))).toBe(true);
+    expect(ready.some((i) => i.includes("Invigorate:basic:V1:aggravated"))).toBe(true);
+    expect(ready.some((i) => i.includes("Ni Dieu ni Maître"))).toBe(true);
+    // No minion of Bob's can block, so no combat can happen: Invigorate's
+    // even-if-not-needed modes stay offered, Ni Dieu's rider does not.
+    const locked = mk(true);
+    expect(locked.some((i) => i.includes("Invigorate:basic:V1:strength"))).toBe(true);
+    expect(locked.some((i) => i.includes("Invigorate:basic:V1:aggravated"))).toBe(true);
+    expect(locked.some((i) => i.includes("Ni Dieu ni Maître"))).toBe(false);
   });
 
   it("printed: the same mode cannot be played twice in one action (limited)", () => {
@@ -1271,6 +1317,15 @@ describe("Piper (101401)", () => {
     runTrace(bas.engine, [["Alice", optB.id]]);
     drive(bas.engine, bas.state, []);
     expect(bas.actor.attached.find((p) => p.card.id === "rec")?.life).toBe(1);
+  });
+
+  it("printed: the CHOSEN vampire must be the Anarch — a ready non-Anarch beside one is never offered as the actor", () => {
+    const { state, engine } = piperGame({ dom: "basic" }, "Mr. Winthrop", "camarilla");
+    seatOf(state, "Alice").minions.push(makeMinion("V9", "Alice", { sect: "anarch", blood: 5 }));
+    const offered = engine.decision()!.options.map((o) => o.id).filter((i) => i.startsWith("play:Piper"));
+    expect(offered.some((i) => i.includes(":V9:"))).toBe(true); // the Anarch may be chosen
+    expect(offered.some((i) => i.includes(":V1:"))).toBe(false); // the ready Camarilla may not
+    void state;
   });
 
   it("printed: a non-Anarch, a locked Anarch and a torpid Anarch may not be chosen; a ready Anarch may", () => {
