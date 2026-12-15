@@ -197,7 +197,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.159 100159 Big Game (Action)
 - [x] 3.160 100160 Bima (Ally)
 - [x] 3.161 100161 Bind the Night-Walker (Reaction)
-- [ ] 3.162 100162 Biothaumaturgic Experiment (Action)
+- [x] 3.162 100162 Biothaumaturgic Experiment (Action)
 - [x] 3.163 100163 The Bitter and Sweet Story (Event)
 - [x] 3.164 100164 The Black Beast (Combat)
 - [x] 3.165 100165 Black Forest Base (Master)
@@ -4334,7 +4334,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7129.100161|Bind the Night-Walker — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [ANK 20211015]" ([ANK 20211015])
 - [x] 7130.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not prevent the acting vampire from playing the equipment/retainer/ally directly this turn if he unlocks (not the"
 - [x] 7131.100162|Biothaumaturgic Experiment — verify ruling against engine: "Does not count as requirements for the action (eg. you cannot use {100446|CrimethInc.} if the card requires an Anarch)."
-- [ ] 7132.100162|Biothaumaturgic Experiment — verify ruling against engine: "When choosing a card whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
+- [x] 7132.100162|Biothaumaturgic Experiment — verify ruling against engine: "When choosing a card whose effect depend on Discipline level, the chosen vampire decides in respect to his disciplines"
 - [ ] 7133.100163|The Bitter and Sweet Story — verify ruling against engine: "When the controller is ousted, their predator does not draw cards. [ANK 20230527-2]" ([ANK 20230527-2])
 - [x] 7134.100165|Black Forest Base — verify ruling against engine: "Cannot be attempted twice even if the first attempted was blocked and failed. [LSJ 20091224]" ([LSJ 20091224])
 - [x] 7135.100166|Black Gloves — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])

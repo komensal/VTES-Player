@@ -381,6 +381,10 @@ describe("Fleetness (100747)", () => {
     expect(state.eventLog.some((e) => e.type === "RangeSet" && e.range === "long")).toBe(true);
     expect(find(state, "V1").blood).toBe(3); // cost paid on success
     expect(state.eventLog.some((e) => e.type === "CardBurned" && e.cardId === "fl1")).toBe(true);
+    // "+1 stealth action": the superior mode's inherent stealth is exactly 1.
+    const stealthEv = state.eventLog.filter((e) => e.type === "StealthModified" && e.source === "Fleetness");
+    expect(stealthEv).toHaveLength(1);
+    expect(stealthEv[0]).toMatchObject({ delta: 1 });
   });
 });
 
@@ -833,6 +837,39 @@ describe("Form of the Wolf (102225)", () => {
     runTrace(engine, [["Alice", "press:continue"]]);
     drive(engine, state, []); // round 2 plays out on passes/strikes
     expect(find(state, "W").blood).toBe(1); // a second boosted strike landed
+  });
+
+  it("printed [PRO]: the optional press is for THIS COMBAT — a per-round press spent first leaves it for round 2", () => {
+    const { state, engine } = wolfGame();
+    // Alice also gains a PER-ROUND press this round (Resist Earth's
+    // Grasp [cel] maneuver mode). Press spending drains per-round
+    // credits before combat ones, so round 1's continue spends the
+    // per-round press and Form's combat press survives into round 2 —
+    // where a merely per-round Form credit would have been reset away.
+    Object.assign(find(state, "V1"), { disciplines: { pro: "superior", cel: "basic" }, blood: 5 });
+    state.seats[0]!.hand.push({ id: "reg1", name: "Resist Earth's Grasp" });
+    drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Bob", "block:W"],
+      ["Alice", "play:Form of the Wolf:superior"],
+      ["Alice", "play:Resist Earth's Grasp:basic:V1:maneuver"],
+      ["Alice", "press:continue"], // round-1 press spends the per-round credit
+    ], () => {
+      const cf = state.frames.find((f) => f.kind === "combat");
+      if (!cf || cf.kind !== "combat" || cf.round < 2) return false;
+      const dp = engine.decision();
+      return dp?.seat === "Alice" && dp.window === "combat.press";
+    });
+    // Round 2 press step: the combat-scoped credit is still offerable…
+    const dp = engine.decision()!;
+    expect(dp.window).toBe("combat.press");
+    expect(dp.options.some((o) => o.id === "press:continue")).toBe(true);
+    // …and spending it buys round 3: the press passes to Bob in the
+    // same press window with the continuation accepted.
+    runTrace(engine, [["Alice", "press:continue"]]);
+    const after = engine.decision();
+    expect(after?.window).toBe("combat.press");
+    expect(after?.seat).toBe("Bob");
   });
 });
 
