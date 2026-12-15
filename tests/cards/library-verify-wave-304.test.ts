@@ -1085,3 +1085,155 @@ describe("The Platinum Protocol (102232)", () => {
     expect(find(state, "W").corruption?.["Alice"] ?? 0).toBe(0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Review of cae8f45 — breaks that went unnoticed, now pinned. Each test
+// carries its positive control in the same fixture pair. (TLF payToCancel
+// `who` deletion and Opium Den master bloodCost are documented no-ops in
+// .claude/muse-report.md — no test can fail under them, by design.)
+// ---------------------------------------------------------------------------
+
+describe("review breaks (cae8f45)", () => {
+  /** Bleed, Bob blocks with M, walk the combat windows to a strike decision. */
+  function intoStrikes(state: GameState, engine: VtesEngine): void {
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+  }
+
+  it("printed: Form of Mist [PRO] does NOT unlock (unlockSelf=false) — the acting vampire stays locked through the continuation", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { disciplines: { pro: "superior" }, blood: 4, strength: 1 });
+    Object.assign(find(state, "M"), { blood: 4, strength: 1 });
+    seatOf(state, "Alice").hand.push({ id: "fm0", name: "Form of Mist" });
+    const engine = new VtesEngine(state, testRegistry);
+    intoStrikes(state, engine);
+    runTrace(engine, [["Alice", ids(engine).find((i) => i.startsWith("play:Form of Mist:superior"))!]]);
+    advance(engine, () => {
+      const af = afOf(state);
+      return !!af && af.step === "A";
+    });
+    // Continuation happened (blood burned, action reopened)…
+    expect(find(state, "V1").blood).toBe(3);
+    // …but superior Form of Mist prints no unlock: still locked as the acting minion.
+    expect(find(state, "V1").locked).toBe(true);
+  });
+
+  it("printed: control — Earth Meld [PRO] DOES unlock in the same strike window (unlockSelf=true)", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { disciplines: { pro: "superior" }, blood: 4, strength: 1 });
+    Object.assign(find(state, "M"), { blood: 4, strength: 1 });
+    seatOf(state, "Alice").hand.push({ id: "em0", name: "Earth Meld" });
+    const engine = new VtesEngine(state, testRegistry);
+    intoStrikes(state, engine);
+    runTrace(engine, [["Alice", ids(engine).find((i) => i.startsWith("play:Earth Meld:superior"))!]]);
+    drive(engine, state, []);
+    expect(find(state, "V1").locked).toBe(false);
+    expect(find(state, "V1").blood).toBe(4);
+  });
+
+  it("printed: Party Out Of Bounds [obf] bleed reduction is NOT (limited) — event stamped limited:false, delta exactly -2", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { bleedAmount: 3 });
+    Object.assign(find(state, "W"), { sect: "anarch", disciplines: { obf: "basic" }, blood: 3 });
+    seatOf(state, "Bob").hand.push({ id: "po1", name: "Party Out Of Bounds" });
+    const engine = new VtesEngine(state, testRegistry);
+    drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Bob", "play:Party Out Of Bounds"],
+    ]);
+    const ev = state.eventLog.find((e) => e.type === "BleedAmountModified" && e.source === "Party Out Of Bounds")!;
+    expect(ev.type === "BleedAmountModified" ? [ev.delta, ev.limited] : undefined).toEqual([-2, false]);
+    expect(seatOf(state, "Bob").pool).toBe(9); // effect itself landed (positive control)
+  });
+
+  it("printed: control — True Love's Face [obf][pre] bleed bonus IS (limited) — event stamped limited:true", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { disciplines: { obf: "basic", pre: "basic" }, blood: 4 });
+    seatOf(state, "Alice").hand.push({ id: "tlf", name: "True Love's Face" });
+    const engine = new VtesEngine(state, testRegistry);
+    drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "play:True Love's Face:basic"],
+    ], () => state.eventLog.some((e) => e.type === "BleedAmountModified" && e.source === "True Love's Face"));
+    const ev = state.eventLog.find((e) => e.type === "BleedAmountModified" && e.source === "True Love's Face")!;
+    expect(ev.type === "BleedAmountModified" ? [ev.delta, ev.limited] : undefined).toEqual([1, true]);
+  });
+
+  it("printed: Opium Den lock costs the acting vampire no blood (acting side's blood unchanged; the pool was paid when played)", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { clan: "Ministry", blood: 3 });
+    giveIntercept1(find(state, "M"));
+    find(state, "M").strength = 0;
+    seatOf(state, "Alice").permanents.push(loc("od0", "Opium Den"));
+    const engine = new VtesEngine(state, testRegistry);
+    drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Bob", "block:M"],
+      ["Alice", "ability:Opium Den"],
+    ], () => state.eventLog.some((e) => e.type === "StealthModified" && e.source === "Opium Den"));
+    // Positive control: the grant happened.
+    const ev = state.eventLog.find((e) => e.type === "StealthModified" && e.source === "Opium Den")!;
+    expect(ev.type === "StealthModified" ? ev.delta : undefined).toBe(1);
+    expect(find(state, "V1").blood).toBe(3); // acting recipient pays nothing
+    expect(seatOf(state, "Alice").pool).toBe(10); // locking a location in play costs no pool either
+    expect(seatOf(state, "Alice").permanents[0]!.locked).toBe(true);
+  });
+
+  it("printed: Platinum [pro] rider fires iff the bleed succeeds for 1 or more — exactly 1 raises the choice, 0 does not", () => {
+    // Positive control: plain successful bleed for exactly 1.
+    const ok = threeSeatGame();
+    Object.assign(find(ok, "V1"), { disciplines: { pro: "basic" }, blood: 3, sect: "anarch" });
+    seatOf(ok, "Alice").hand.push({ id: "pp1", name: "The Platinum Protocol" });
+    const okEngine = new VtesEngine(ok, testRegistry);
+    const okSeen = drive(okEngine, ok, [
+      ["Alice", "play:The Platinum Protocol"],
+      ["Alice", "choice:The Platinum Protocol:pp1:corrupt:M"],
+    ]);
+    expect(okSeen.some((s) => s.ids.some((i) => i.startsWith("choice:The Platinum Protocol")))).toBe(true);
+    expect(find(ok, "M").corruption?.["Alice"]).toBe(1);
+    expect(seatOf(ok, "Bob").pool).toBe(9); // exactly 1 bled
+
+    // Negative: same bleed reduced to 0 — no choice, no counter.
+    const zero = threeSeatGame();
+    Object.assign(find(zero, "V1"), { disciplines: { pro: "basic" }, blood: 3, sect: "anarch" });
+    Object.assign(find(zero, "W"), { sect: "anarch", disciplines: { obf: "basic" } });
+    seatOf(zero, "Alice").hand.push({ id: "pp1", name: "The Platinum Protocol" });
+    seatOf(zero, "Bob").hand.push({ id: "po1", name: "Party Out Of Bounds" });
+    const zeroEngine = new VtesEngine(zero, testRegistry);
+    const zeroSeen = drive(zeroEngine, zero, [
+      ["Alice", "play:The Platinum Protocol"],
+      ["Bob", "play:Party Out Of Bounds"],
+    ]);
+    expect(seatOf(zero, "Bob").pool).toBe(10); // reduced to 0
+    expect(zeroSeen.some((s) => s.ids.some((i) => i.startsWith("choice:The Platinum Protocol")))).toBe(false);
+    expect(find(zero, "M").corruption?.["Alice"] ?? 0).toBe(0);
+    expect(find(zero, "W").corruption?.["Alice"] ?? 0).toBe(0);
+  });
+
+  it("printed: Platinum is an ACTION card — a vampire who cannot pay the action toll is not offered it", () => {
+    const tollGame = (blood: number) => {
+      const state = threeSeatGame();
+      Object.assign(find(state, "V1"), { disciplines: { pro: "basic" }, blood, sect: "anarch" });
+      find(state, "V1").attached.push({
+        card: { id: "toll1", name: "Fixture Toll" },
+        locked: false,
+        usedThisPhase: false,
+        statics: { actionToll: { blood: 5, exempt: [] } },
+        tags: [],
+      } as never);
+      seatOf(state, "Alice").hand.push({ id: "pp1", name: "The Platinum Protocol" });
+      return new VtesEngine(state, testRegistry);
+    };
+    // Toll is 5 blood, Platinum itself costs 0: blood 2 cannot pay the toll.
+    expect(ids(tollGame(2)).some((i) => i.startsWith("play:The Platinum Protocol"))).toBe(false);
+    // Positive control: blood 6 covers toll + cost, so the option appears.
+    expect(ids(tollGame(6)).some((i) => i.startsWith("play:The Platinum Protocol"))).toBe(true);
+  });
+});
