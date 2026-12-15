@@ -967,7 +967,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.929 100929 High Top (Ally)
 - [x] 3.930 100930 Highway Haven: RV (Equipment)
 - [ ] 3.931 100931 Hive Mind (Action)
-- [ ] 3.932 100932 Homunculus (Retainer)
+- [x] 3.932 100932 Homunculus (Retainer)
 - [x] 3.933 100933 Honor the Elders (Political Action)
 - [x] 3.934 100934 Horrid Form (Combat)
 - [x] 3.935 100935 Horrid Reality (Combat)
@@ -1137,7 +1137,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1099 101099 Lextalionis (Political Action)
 - [ ] 3.1100 101100 Libertas (Master)
 - [ ] 3.1101 101101 Liberty Club Intrigue (Action)
-- [ ] 3.1102 101102 Library Hunting Ground (Master)
+- [x] 3.1102 101102 Library Hunting Ground (Master)
 - [ ] 3.1103 101103 Life Boon (Master)
 - [x] 3.1104 101104 Life in the City (Master)
 - [ ] 3.1105 101105 Lifeless Tongues (Action)
@@ -1385,7 +1385,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1347 101347 Pallid (Master)
 - [ ] 3.1348 101348 Panacea (Action)
 - [ ] 3.1349 101349 Pandora's Whisper (Action)
-- [ ] 3.1350 101350 Papillon (Master)
+- [x] 3.1350 101350 Papillon (Master)
 - [x] 3.1351 101351 Paragon (Master)
 - [x] 3.1352 101352 Paris Opera House (Master)
 - [x] 3.1353 101353 Parity Shift (Political Action)
@@ -1436,7 +1436,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1398 101398 Phased Motion Detector (Equipment)
 - [ ] 3.1399 101399 Phobia (Action)
 - [x] 3.1400 101400 Pier 13, Port of Baltimore (Equipment)
-- [ ] 3.1401 101401 Piper (Master)
+- [x] 3.1401 101401 Piper (Master)
 - [x] 3.1402 101402 Plasmic Form (Action Modifier/Combat)
 - [ ] 3.1403 101403 Playing for Keeps (Master)
 - [ ] 3.1404 101404 Poacher's Hunting Ground (Master)
@@ -1663,7 +1663,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1625 101625 Revelation of the Sire (Action)
 - [x] 3.1626 101626 Revelation of Wrath (Combat)
 - [x] 3.1627 101627 Revelations (Action)
-- [ ] 3.1628 101628 Revenant (Retainer)
+- [x] 3.1628 101628 Revenant (Retainer)
 - [x] 3.1629 101629 Reversal of Fortunes (Political Action)
 - [x] 3.1630 101630 Revocation of Tyre (Political Action)
 - [ ] 3.1631 101631 Revolutionary Council (Political Action)
@@ -2176,7 +2176,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2138 102141 Walks-With-Might (Ally)
 - [ ] 3.2139 102142 Wall Street Night, Financial Newspaper (Master)
 - [x] 3.2140 102143 Wanderer's Counsel (Action Modifier/Reaction)
-- [ ] 3.2141 102144 War Ghoul (Ally)
+- [x] 3.2141 102144 War Ghoul (Ally)
 - [ ] 3.2142 102145 War Party (Action)
 - [ ] 3.2143 102146 Warding the Beast (Action)
 - [ ] 3.2144 102147 Warning Sirens (Master)
@@ -2278,14 +2278,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2240 102243 Ritual Goblet (Equipment)
 - [x] 3.2241 102244 The Shard, London (Master)
 - [x] 3.2242 102245 Valerie Diaz, Antigen Commander (Ally)
-- [ ] 3.2243 102246 Childe of the Revolution (Action)
+- [x] 3.2243 102246 Childe of the Revolution (Action)
 - [x] 3.2244 102247 Break the Bonds (Action)
 - [x] 3.2245 102248 Feast of the Soul's Secrets (Action)
 - [x] 3.2246 102249 Feral Hound (Retainer)
 - [x] 3.2247 102250 Forced Confessional (Action Modifier)
-- [ ] 3.2248 102251 Invigorate (Action Modifier)
+- [x] 3.2248 102251 Invigorate (Action Modifier)
 - [x] 3.2249 102252 Meditative Grove (Master)
-- [ ] 3.2250 102253 Monstrous Form (Action/Combat)
+- [x] 3.2250 102253 Monstrous Form (Action/Combat)
 - [x] 3.2251 102254 Night Terrors (Reaction)
 - [ ] 3.2252 102255 Obedient Flesh (Action Modifier/Combat)
 - [ ] 3.2253 102256 One With the Land (Reaction)
@@ -2294,8 +2294,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2256 102259 Saulot's Healing Touch (Master)
 - [ ] 3.2257 102260 Sculpt the Flesh (Combat)
 - [x] 3.2258 102261 Sword of the Archangel (Equipment)
-- [ ] 3.2259 102262 Touch of Valeren (Action/Combat)
-- [ ] 3.2260 102263 Unleashing the Bestial Soul (Action Modifier)
+- [x] 3.2259 102262 Touch of Valeren (Action/Combat)
+- [x] 3.2260 102263 Unleashing the Bestial Soul (Action Modifier)
 - [x] 3.2261 102264 Visions of Gehenna (Action Modifier)
 - [x] 3.2262 102265 Visions of Zapathasura (Reaction)
 - [x] 3.2263 102266 Voracious Vermin (Combat)
@@ -2512,35 +2512,35 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.106 201660 Ragnar Nordstrom (G6) (Gangrel)
 - [ ] 4.107 201661 "Coach" Tyrone Soros (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.108 201662 Sergio Bueno (G6) (Ministry)
-- [ ] 4.109 201663 Abaddon (G7) (Salubri) — printed ability to verify
+- [x] 4.109 201663 Abaddon (G7) (Salubri) — printed ability to verify
 - [ ] 4.110 201664 Adrino Manauara (G6) (Tzimisce)
 - [ ] 4.111 201665 Ángel Guerrero (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.112 201666 Aniel (G7) (Salubri)
+- [x] 4.112 201666 Aniel (G7) (Salubri)
 - [ ] 4.113 201667 Branimira (G6) (Tzimisce) — printed ability to verify
-- [ ] 4.114 201668 Castellan (G7) (Salubri)
+- [x] 4.114 201668 Castellan (G7) (Salubri)
 - [ ] 4.115 201669 Clara Hjortshøj (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.116 201670 Doc Martina (G7) (Ravnos)
-- [ ] 4.117 201671 Dominica (G7) (Salubri) — printed ability to verify
+- [x] 4.117 201671 Dominica (G7) (Salubri) — printed ability to verify
 - [x] 4.118 201672 Gathii (G7) (Ravnos)
-- [ ] 4.119 201673 Ilonka (G7) (Salubri)
+- [x] 4.119 201673 Ilonka (G7) (Salubri)
 - [x] 4.120 201674 Jean-François (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.121 201675 Luciano Carvalho (G7) (Ravnos)
-- [ ] 4.122 201676 Malachi (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.122 201676 Malachi (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.123 201677 Marialena (G6) (Tzimisce)
 - [ ] 4.124 201678 Neserian (G6) (Tzimisce)
 - [x] 4.125 201679 Oleg Kaprizov (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.126 201680 Opikun (G7) (Salubri)
+- [x] 4.126 201680 Opikun (G7) (Salubri)
 - [x] 4.127 201681 Phaibun (G7) (Ravnos)
 - [ ] 4.128 201682 Prentis Derby (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.129 201683 Roberto Rivamonte (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.130 201684 Roy (G7) (Ravnos)
-- [ ] 4.131 201685 Sakhar (G7) (Salubri)
-- [ ] 4.132 201686 Seraphina (G7) (Salubri)
+- [x] 4.131 201685 Sakhar (G7) (Salubri)
+- [x] 4.132 201686 Seraphina (G7) (Salubri)
 - [x] 4.133 201687 Sreelekha (G7) (Ravnos)
 - [ ] 4.134 201688 Susie Kano (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.135 201689 Trung Chau Pham (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.136 201690 Whisper (G6) (Tzimisce)
-- [ ] 4.137 201691 Yael (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.137 201691 Yael (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.138 201692 Zafira (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.139 201708 Aintzane Arriaga (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.140 201709 Araceli "Celia" Rivera (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
@@ -5063,8 +5063,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7858.101110|The Line — verify ruling against engine: "Can reduce the cost in blood (not in pool) of any action (ally, retainer, equipment, political). [ANK 20181007]" ([ANK 20181007])
 - [ ] 7859.101110|The Line — verify ruling against engine: "Cannot be used by an ally acting "as a vampire". [ANK 20200605]" ([ANK 20200605])
 - [ ] 7860.101112|Liquidation — verify ruling against engine: "Is not playable if you have less than 7 cards in your library. [LSJ 20070901]" ([LSJ 20070901])
-- [ ] 7861.101114|Living Manse — verify ruling against engine: "An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ"
-- [ ] 7862.101114|Living Manse — verify ruling against engine: "May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]" ([RTR 19960112])
+- [x] 7861.101114|Living Manse — verify ruling against engine: "An action targeting it (eg. {100391|Conceal}) is directed at the Methuselah controlling it, not the minion it is on. [LSJ"
+- [x] 7862.101114|Living Manse — verify ruling against engine: "May be put on any minion if the controller changes. If the new controller has no minions, it is burned. [RTR 19960112]" ([RTR 19960112])
 - [ ] 7863.101118|Lock — verify ruling against engine: "Once in play, applies to an action if any one of its targets would be enough to enable his effect. [LSJ 20080809-2] [RTR" ([LSJ 20080809-2])
 - [ ] 7864.101119|Loki's Gift — verify ruling against engine: "'[PRO] The blood burned is not affected by effects modifying the hunt amount (eg. {200131|Ariadne}). [ANK 20220809]'" ([PRO], [ANK 20220809])
 - [ ] 7865.101121|Loner — verify ruling against engine: "Only considers the minions controlled during the influence phase. It does not care if minions you no longer control acted"
@@ -5268,8 +5268,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8063.101395|Personal Scourge — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
 - [x] 8064.101398|Phased Motion Detector — verify ruling against engine: "Can provide intercept only once during each action. [RBK wording-templates] [ANK 20230116]" ([RBK wording-templates], [ANK 20230116])
 - [x] 8065.101398|Phased Motion Detector — verify ruling against engine: "Grants intercept even if the bearer is not blocking yet. [LSJ 20100329]" ([LSJ 20100329])
-- [ ] 8066.101401|Piper — verify ruling against engine: "When used to recruit an ally, the ally cannot act this turn. [RBK recruit-ally]" ([RBK recruit-ally])
-- [ ] 8067.101401|Piper — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to"
+- [x] 8066.101401|Piper — verify ruling against engine: "When used to recruit an ally, the ally cannot act this turn. [RBK recruit-ally]" ([RBK recruit-ally])
+- [x] 8067.101401|Piper — verify ruling against engine: "When recruiting an ally or retainer whose effect depend on Discipline level, the chosen vampire decides in respect to"
 - [ ] 8068.101405|Pocket Out of Time — verify ruling against engine: "'[TEM] Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]'" ([TEM], [RTR 20020501])
 - [ ] 8069.101405|Pocket Out of Time — verify ruling against engine: "'[TEM] Cannot be used to start a new combat if the opponent is not ready. [ANK 20220429]'" ([TEM], [ANK 20220429])
 - [ ] 8070.101406|Poison Pill — verify ruling against engine: "Any decrease in pool (burning, paying, ...) is considered "losing pool". [ANK 20180719-2]" ([ANK 20180719-2])
@@ -5783,7 +5783,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8578.102141|Walks-With-Might — verify ruling against engine: "Only affects the cost of masters played by his controller. [LSJ 20081124-1]" ([LSJ 20081124-1])
 - [ ] 8579.102143|Wanderer's Counsel — verify ruling against engine: "'[ACTION MODIFIER] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]'" ([ACTION MODIFIER], [LSJ 20050720-2])
 - [ ] 8580.102143|Wanderer's Counsel — verify ruling against engine: "'[ACTION MODIFIER][REACTION] Cannot be used during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]'" ([ACTION MODIFIER], [REACTION], [PIB 20150105], [LSJ 19980107])
-- [ ] 8581.102144|War Ghoul — verify ruling against engine: "Can use its ability to "lock and burn to burn a location" during an action that would steal it (eg. [PRE] {100652|Entrancement})." ([PRE])
+- [x] 8581.102144|War Ghoul — verify ruling against engine: "Can use its ability to "lock and burn to burn a location" during an action that would steal it (eg. [PRE] {100652|Entrancement})." ([PRE])
 - [ ] 8582.102146|Warding the Beast — verify ruling against engine: "'[val] Is not the default action, no blood is paid for the rescue. [ANK 20181017]'" ([val], [ANK 20181017])
 - [x] 8583.102149|Warsaw Station — verify ruling against engine: "'Can be burned after the announcement of a diablerie action to bring the target Nosferatu out of torpor. The action will"
 - [x] 8584.102149|Warsaw Station — verify ruling against engine: "Can be burned during an action to bring back a vampire that was put into torpor during that action, but the action ends"
@@ -5863,7 +5863,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8658.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([OBF], [PRE], [PRO])
 - [ ] 8659.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction only applies in the combat resulting from a successful block. It does not carry over to" ([PRO])
 - [ ] 8660.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form" ([PRO], [PRO])
-- [ ] 8661.102263|Unleashing the Bestial Soul — verify ruling against engine: "An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]" ([ANK 20231028])
+- [x] 8661.102263|Unleashing the Bestial Soul — verify ruling against engine: "An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]" ([ANK 20231028])
 - [x] 8662.102270|Camarilla's Iron Fist — verify ruling against engine: "Cannot allocate 5 points to a single Methuselah, nor any point to the methuselah gaining pool. Cannot be played if there"
 - [ ] 8663.102273|Loup — verify ruling against engine: "Can be used even if the stealth is not currently needed. [LSJ 20011214-2]" ([LSJ 20011214-2])
 - [x] 8664.102280|Shadow Cast — verify ruling against engine: "'[OBL] If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire" ([OBL])

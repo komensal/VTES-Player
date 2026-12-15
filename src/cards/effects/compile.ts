@@ -2319,11 +2319,20 @@ function enumeratePermanentTargets(
   for (const s of state.seats) {
     if (s.ousted || (!e.own && s.id === seatId)) continue;
     if (e.what === "location" || e.what === "huntingGround") {
+      const matches = (p: PermanentInPlay) => e.what === "location"
+        ? p.tags.includes("location")
+        : p.tags.includes("huntingGround") || p.tags.includes("hunting ground");
       for (const p of s.permanents) {
-        const matches = e.what === "location"
-          ? p.tags.includes("location")
-          : p.tags.includes("huntingGround") || p.tags.includes("hunting ground");
-        if (matches && cheapEnough(p.card.name)) out.push(p.card.id);
+        if (matches(p) && cheapEnough(p.card.name)) out.push(p.card.id);
+      }
+      // A locquipment (Living Manse) REPRESENTS a location while attached,
+      // so "burn/steal a location" can target it where it sits — directed
+      // at its controller (7861.101114, LSJ 20090324, Conceal example).
+      for (const m of s.minions) {
+        for (const p of m.attached) {
+          if (p.statics.untouchableWhileBearerReady === true && !m.locked) continue;
+          if (matches(p) && cheapEnough(p.card.name)) out.push(p.card.id);
+        }
       }
     } else {
       for (const m of s.minions) {
