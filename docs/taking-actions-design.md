@@ -202,3 +202,19 @@ The other group rulings need no Puppet-specific exception: the infernal paid
 unlock remains available despite `preventsUnlock` [LSJ 20050114], torpor and
 all attachments travel on return [LSJ 20010119], and an ousted party causes
 removal rather than an illegal return [ANK 20181110 / LSJ 20081105].
+
+## Break the Bonds: [pre] needs a target, [ani]/[obf] do not (wave 306)
+
+[ANK 20240706] splits the card's two timings: [obf]'s lock target is
+chosen at resolution (the prey need not even control a minion at
+declaration), while [pre]'s uncontrolled vampire must exist and be
+chosen at declaration. The combined-mode enumeration treated the
+rider as all-or-nothing: with no uncontrolled vampire the whole card
+vanished, even for an actor who could play it on [ani] alone. The
+enumeration now offers the combined mode targetless exactly when the
+actor can also play a riderless Discipline mode, and resolution skips
+the blood rider when no target was fixed. A [pre]-only actor is still
+offered nothing — the ruling's negative half is unchanged. The same
+pass found the combined `actionBleed` clauses overwriting rather than
+adding (`params.bleedBonus` was last-one-wins, so [pre]'s +0 erased
+[ani]'s +1); multi-Discipline cards now sum their bleed bonuses.

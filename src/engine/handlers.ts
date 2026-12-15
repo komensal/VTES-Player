@@ -938,6 +938,13 @@ export interface EngineOps {
   /** "Give the next X actions minions you control perform this turn +1
    *  stealth" (Veil the Legions superior). */
   grantStealthCharges(seat: SeatId, count: number): void;
+  /** Transient, set only for the synchronous `onEnterPlay` call: true
+   *  when the entering card arrived through the equip pipeline
+   *  (`enterPermanent`), false when it was merely put into play
+   *  (`putPermanentInPlay` and kin) — the line Shilmulo Tarot's
+   *  [LSJ 20090506] draws. Never part of the serializable state.
+   *  docs/library-search-design.md §12 */
+  enterPlayEquipped?: boolean;
   /** "The first referendum a \<sect\> vampire you control calls on this
    *  turn passes automatically" (Día de los Muertos).
    *  docs/politics-locations-design.md §4 */
@@ -1985,6 +1992,20 @@ export interface CardHandler {
    *  requiresClans; a hand-rolled handler answering undefined would fail
    *  a filter silently, so backfillCentralQueries supplies a default. */
   requiresSects?(): string[];
+  /** Sects the PRINTED requirement explicitly names ("Requires an
+   *  Anarch", a required baron's sect) — unlike `requiresSects`, a
+   *  negative requirement spelled as a positive list ("non-Camarilla")
+   *  contributes nothing [ANK 20250320]. Read by Garibaldi-Meucci
+   *  Museum's ash exchange and Powerbase: Los Angeles' discard rider. */
+  requiresSectsExplicit?(): string[];
+  /** Whether playing this card can MAKE a vampire Anarch (Anarch
+   *  Secession's actorBecomesSect, Seattle Committee's lockToConvert,
+   *  Chameleon's steal-becomes-Anarch) — the second half of
+   *  Powerbase: Los Angeles' discard rider, which `requiresSects`
+   *  cannot answer: Anarch Secession requires a NON-Anarch. Answered
+   *  centrally by compileSpec; backfilled false for hand-rolled
+   *  handlers. docs/granted-action-requirements-design.md §10 */
+  makesAnarch?(): boolean;
   /** Title-granting political action (Malkavian/Toreador Justicar, Cardinal
    *  Benediction): its card is held aside until the referendum resolves —
    *  attached to the chosen vampire on a pass, burned on a fail. */

@@ -244,3 +244,33 @@ whole p. 39 table.
 - **Tests:** `tests/cards/granted-action-requirements.test.ts`, 17 tests.
   Against the unfixed source, the 11 positives fail and the 6 negatives
   pass.
+
+## 10. "Making a vampire Anarch" is a central query (wave 306)
+
+Powerbase: Los Angeles unlocks a ready Anarch when its controller
+discards, with the extra discard action, "a card requiring an Anarch
+**or making a vampire Anarch**". §5's `requiresSects` answers only the
+first half: Anarch Secession (`actorBecomesSect` to anarch) requires a
+non-Anarch, so discarding it never fired the rider. The second half is
+now the sibling query `makesAnarch()`, answered centrally by
+`compileSpec` from the spec alone — an `actorBecomesSect` /
+`changeSect` to anarch effect, a `stealMinionOnSuccess` with
+`becomesAnarch`, a permanent `lockToConvert` or `convertBearer` to
+anarch — and backfilled `false` for hand-rolled handlers, exactly as
+`requiresClans`/`requiresSects` are. Readers ask the query, never a
+card name; Powerbase: Los Angeles is the first.
+
+## 11. Explicit sects vs spelled-out negatives (wave 306)
+
+[ANK 20250320] (Garibaldi-Meucci Museum): a card can be retrieved only
+when its requirements EXPLICITLY include Anarch (or Baron, §5) — a
+negative requirement that merely fails to exclude Anarch does not
+count, Jericho Founding's "non-Camarilla" being the named example.
+The spec spells that negative as the positive list it admits
+(anarch/sabbat/independent), which is correct for eligibility but
+invisible to a filter. The sibling query `requiresSectsExplicit()`
+answers the explicit half (printed sects plus title-derived sects);
+cards whose list spells a negative carry `requiresSectNegative` and
+contribute no sects. `requiresSects()` itself is unchanged for
+functional readers (BCAN's announced sects). Ash-exchange filtering
+and Powerbase: Los Angeles' discard rider read the explicit query.

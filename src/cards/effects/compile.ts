@@ -2650,13 +2650,30 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
           } else if (rider) {
             // Target fixed at announcement (p. 25).
-            for (const t of enumerateActionTargets(
+            const riderTargets = enumerateActionTargets(
               ctx.state,
               ctx.seat,
               m,
               rider,
               modeDisciplines(mode),
-            )) {
+            );
+            if (riderTargets.length === 0 && rider.kind === "bloodOnBleedSuccess" && spec.multiDiscipline) {
+              // Break the Bonds [ANK 20240706]: the [pre] clause needs an
+              // uncontrolled vampire chosen at declaration — but only
+              // WHEN PRE IS USED. An actor who can also play a riderless
+              // Discipline mode ([ani] +1 bleed, [obf] lock) may declare
+              // the card without it, so the combined mode is offered
+              // targetless and the [pre] clause simply does not apply.
+              // A [pre]-only actor has no riderless mode and is offered
+              // nothing, which is the ruling's other half.
+              const riderless = spec.modes.some(
+                (mm) =>
+                  canPlayMode(m, mm, spec) &&
+                  !mm.effects.some((e) => e.kind === "bloodOnBleedSuccess"),
+              );
+              if (riderless) push(mode, {});
+            }
+            for (const t of riderTargets) {
               // "…and this acting vampire CAN burn N blood to move the
               // stolen vampire to your ready region" (Graverobbing
               // superior): optional and priced, so it is a second choice
@@ -2743,7 +2760,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
         }
         if (e.kind === "actionBleed") {
           params.actionKind = "bleed";
-          params.bleedBonus = e.bonus;
+          // A multi-Discipline card's clauses are ADDITIVE (Break the
+          // Bonds: [ani] +1, [obf]/[pre] +0): the bonuses sum, never
+          // overwrite — last-one-wins silently dropped [ani]'s +1
+          // whenever [pre] was also held. Single-mode cards keep the
+          // overwrite, their one effect being the whole story.
+          params.bleedBonus = spec.multiDiscipline
+            ? (params.bleedBonus ?? 0) + e.bonus
+            : e.bonus;
           if (e.anyMethuselah) {
             const targetSeat = play.params["seat"];
             if (!targetSeat) throw new Error(`${spec.name}: no bleed target`);
@@ -4043,7 +4067,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
           case "bloodOnBleedSuccess": {
             if (!bleedOk) break;
             const target = af.card?.params["target"];
-            if (!target) throw new Error(`${spec.name}: no blood target`);
+            // A multi-Discipline card declared targetless (Break the
+            // Bonds with no uncontrolled vampire to choose, [ANK
+            // 20240706]) has no [pre] clause to apply — the rider is
+            // skipped, not an error. Every other path fixes a target
+            // at announcement, so this is unreachable for them.
+            if (!target) break;
             const controlled = getSeat(ops.state, af.actingSeat).minions.some(
               (m) => m.id === target,
             );
@@ -16327,6 +16356,33 @@ export function compileSpec(printed: CardSpec): CardHandler {
       ...(spec.requiresTitle ?? []).map((t) => TITLE_SECT[t]).filter((s): s is Sect => s !== undefined),
     ]),
   ];
+  // The explicit half: a negative requirement spelled as a positive list
+  // ("non-Camarilla") names no sect at all [ANK 20250320] — Garibaldi may
+  // not retrieve Jericho Founding, and Powerbase: Los Angeles does not
+  // fire when it is discarded. Title-derived sects stay explicit.
+  handler.requiresSectsExplicit = () => {
+    const fromTitles = (spec.requiresTitle ?? [])
+      .map((t) => TITLE_SECT[t])
+      .filter((s): s is Sect => s !== undefined);
+    return [
+      ...new Set(spec.requiresSectNegative ? fromTitles : [...(spec.requiresSect ?? []), ...fromTitles]),
+    ];
+  };
+  // "…or MAKING a vampire Anarch" (Powerbase: Los Angeles) — the other
+  // half of the same printed rider, and the half `requiresSects` cannot
+  // see: Anarch Secession requires a titled NON-Anarch, so its
+  // requirement list is empty precisely where its effect converts.
+  // docs/granted-action-requirements-design.md §10
+  handler.makesAnarch = () =>
+    spec.permanent?.lockToConvert?.to === "anarch" ||
+    spec.permanent?.convertBearer?.to === "anarch" ||
+    spec.modes.some((mode) =>
+      mode.effects.some(
+        (e) =>
+          ((e.kind === "actorBecomesSect" || e.kind === "changeSect") && e.to === "anarch") ||
+          (e.kind === "stealMinionOnSuccess" && e.becomesAnarch === true),
+      ),
+    );
   // Recurring pool drains and their removal clauses
   // (docs/pool-drain-design.md). Added centrally, because the six cards
   // that carry them are a Master, two Actions and a Political Action —
@@ -17589,8 +17645,11 @@ export function compileSpec(printed: CardSpec): CardHandler {
       handler.onEnterPlay = (entry, owner, ops) => {
         if (fill.from === "libraryTop") {
           // "Not equipped but merely put into play … does not get 2 cards"
-          // (LSJ 20090506). `owner.minion` is null off a minion.
-          if (fill.onlyWhenEquipped && owner.minion === null) return;
+          // (LSJ 20090506). Being attached is not being equipped —
+          // Alastor puts the card ON the vampire — so the test is the
+          // entry path the engine flags, never `owner.minion`.
+          // docs/library-search-design.md §12
+          if (fill.onlyWhenEquipped && ops.enterPlayEquipped !== true) return;
           for (let i = 0; i < (fill.count === "all" ? 0 : fill.count); i++) {
             ops.storeCard({ holder: entry.card.id, from: "library", faceUp: st.faceUp });
           }
@@ -17600,7 +17659,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         // One card at a time, so the option list is linear in the hand
         // rather than a power set of it (§4).
         if (fill.from === "hand" || fill.from === "searchOrAsh") {
-          if (fill.onlyWhenEquipped && owner.minion === null) return;
+          if (fill.onlyWhenEquipped && ops.enterPlayEquipped !== true) return;
           ops.raiseChoice({
             seat: entry.controller ?? owner.seat,
             cardName: spec.name,
@@ -27415,7 +27474,10 @@ function ashExchangeTargets(
     // by the accident that crypt cards have no handler — that is what the
     // granted-action sibling (Lenelle) does, and the two should agree.
     if (c.crypt) return false;
-    const sects = registry[c.name]?.requiresSects?.() ?? [];
+    // EXPLICIT sects only [ANK 20250320]: Jericho Founding ("non-
+    // Camarilla", spelled as the other three sects) is not retrievable
+    // even though a Sabbat or an Anarch could play it.
+    const sects = registry[c.name]?.requiresSectsExplicit?.() ?? registry[c.name]?.requiresSects?.() ?? [];
     return want.length === 0 || sects.some((s) => want.includes(s));
   });
 }

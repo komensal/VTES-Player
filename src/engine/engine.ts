@@ -474,6 +474,10 @@ export class VtesEngine implements EngineOps {
   /** The card whose `resolve` is running, if any — transient, never state.
    *  docs/out-of-turn-cancels-design.md §4 */
   private resolvingPlay: CardPlayFrame | null = null;
+  /** See `EngineOps.enterPlayEquipped` — set around every
+   *  `onEnterPlay` call, restored after, so a wrapper forwarding
+   *  `ops` reads the same flag without a signature change. */
+  enterPlayEquipped = false;
   private deferChoices = false;
   private deferredChoices: Array<Parameters<VtesEngine["raiseChoice"]>[0]> = [];
 
@@ -11441,7 +11445,7 @@ export class VtesEngine implements EngineOps {
    *  onto it" — card text that runs the moment a permanent arrives. Fired
    *  from both entry paths: this op, and the equip/employ/recruit
    *  pipeline's `enterPermanent`. */
-  notifyEnterPlay(cardId: CardInstanceId): void {
+  notifyEnterPlay(cardId: CardInstanceId, equipped = false): void {
     const found = this.allEntries().find((e) => e.entry.card.id === cardId);
     if (!found) return;
     // "This card comes into play WITH N COUNTERS" (Fueled by Heart's
@@ -11449,9 +11453,20 @@ export class VtesEngine implements EngineOps {
     // its counters on arrival sees them.
     const start = found.entry.statics.startsWithCounters ?? 0;
     if (start > 0 && (found.entry.counters ?? 0) === 0) this.addCounters(cardId, start);
-    this.registry[found.entry.card.name]?.onEnterPlay?.(found.entry, found.owner, this);
-    for (const { entry, owner } of this.allEntries()) {
-      this.registry[entry.card.name]?.onAnyEnterPlay?.(entry, owner, { cardId }, this);
+    // The equip/put-into-play line [LSJ 20090506], read by a clause
+    // such as Shilmulo Tarot's store fill. Set for the synchronous
+    // hooks only, then restored — a hook may itself put a card into
+    // play, and the inner call must not clobber the outer flag.
+    // docs/library-search-design.md §12
+    const priorEquipped = this.enterPlayEquipped;
+    this.enterPlayEquipped = equipped;
+    try {
+      this.registry[found.entry.card.name]?.onEnterPlay?.(found.entry, found.owner, this);
+      for (const { entry, owner } of this.allEntries()) {
+        this.registry[entry.card.name]?.onAnyEnterPlay?.(entry, owner, { cardId }, this);
+      }
+    } finally {
+      this.enterPlayEquipped = priorEquipped;
     }
   }
 
@@ -15744,7 +15759,11 @@ export class VtesEngine implements EngineOps {
         ev.life = entry.life + startingLifeBonus(this.state, seat, entry.tags);
       }
       this.emit(ev);
-      this.notifyEnterPlay(card.id);
+      // This function IS the equip pipeline: the arriving card was
+      // equipped, however it got here (hand, library search, another
+      // minion's bearer) — the distinction `putPermanentInPlay` cannot
+      // make. docs/library-search-design.md §12
+      this.notifyEnterPlay(card.id, true);
       // "When a minion EQUIPS with the Helicopter, lock it." HERE, not in
       // `notifyEnterPlay`: this function IS the equip pipeline, which is
       // the line the rulings draw — equipped in any fashion, locked;

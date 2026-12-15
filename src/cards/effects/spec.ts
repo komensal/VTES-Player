@@ -7027,6 +7027,12 @@ export interface CardSpec {
   /** "Requires an Anarch" / "…a Sabbat vampire" — the playing vampire's
    *  sect must be one of these. */
   requiresSect?: Sect[];
+  /** The `requiresSect` list above spells a printed NEGATIVE requirement
+   *  ("Requires a non-Camarilla vampire" → [anarch, sabbat, independent],
+   *  because `Sect` is a closed union). Eligibility is unchanged, but a
+   *  query asking which sect the printed requirement EXPLICITLY names
+   *  must not see it [ANK 20250320]. */
+  requiresSectNegative?: boolean;
   /** "Requires a Laibon or non-titled vampire" (Mozambique Allure):
    *  either a listed sect or an untitled vampire, or both. This does not
    *  make the sect unconditionally required for requiresSects queries. */

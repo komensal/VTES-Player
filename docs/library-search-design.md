@@ -216,3 +216,24 @@ dispatcher reads `frame.key`.
   top-card move).
 - p. 20 — the equip action and its +1 stealth.
 - p. 48 — the Magic of the Smith ruling quoted in §2.
+
+## 12. "Equipped" is an entry path, not an attachment (wave 306)
+
+Shilmulo Tarot's ruling [LSJ 20090506] draws a line the first
+implementation of §5 did not: a copy merely PUT INTO PLAY on a vampire
+(Alastor, which attaches the equipment with `putPermanentInPlay`) does
+NOT take its top 2 cards, while a copy EQUIPPED (Magic of the Smith,
+the equip action) does. Both arrive attached to a minion, so
+`owner.minion !== null` cannot tell them apart — the distinction is
+which pipeline carried the card in.
+
+`enterPermanent` is that pipeline (the same line
+`statics.locksOnEquip` already draws, §5's Helicopter precedent).
+`notifyEnterPlay` now takes an `equipped` flag — true only from
+`enterPermanent`'s equipment/retainer/power branch — carried for the
+duration of the `onEnterPlay` call on the engine (`enterPlayEquipped`
+on `EngineOps`, restored afterwards so wrappers that forward `ops`
+need no change). A `fillOnEntry` with `onlyWhenEquipped` fills only
+when the flag is set. Putting a card into play (`putPermanentInPlay`,
+`putsInPlayOnSuccess`, `attachOnSuccess`, masters put in play, ally
+entries) is never an equip, whatever it attaches to.

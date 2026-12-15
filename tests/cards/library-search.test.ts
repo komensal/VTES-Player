@@ -455,26 +455,56 @@ describe("Shilmulo Tarot (101767)", () => {
     expect(alice(state).library.map((c) => c.id)).toEqual(["l1", "l2"]);
   });
 
-  it("takes the top 2 cards face down when it enters play", () => {
-    const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { clan: "Ravnos" });
-    alice(state).library.push(
+  it("takes the top 2 cards face down when EQUIPPED, but not when merely put into play on the vampire [LSJ 20090506]", () => {
+    // The Alastor route: put ON the vampire, attached — and empty.
+    // (This test previously asserted the fill here, copying the code;
+    // the ruling's line is equip-vs-put, not attached-vs-not.
+    // docs/library-search-design.md §12.)
+    const put = threeSeatGame();
+    Object.assign(find(put, "V1"), { clan: "Ravnos" });
+    alice(put).library.push(
       { id: "l1", name: ".44 Magnum" },
       { id: "l2", name: "Conditioning" },
-      { id: "l3", name: "Assault Rifle" },
     );
-    const engine = new VtesEngine(state, testRegistry);
-    engine.putPermanentInPlay({
+    const putEngine = new VtesEngine(put, testRegistry);
+    putEngine.putPermanentInPlay({
       card: { id: "tarot", name: "Shilmulo Tarot" },
       seat: "Alice",
       attachTo: "V1",
       statics: {},
       tags: ["Shilmulo Tarot"],
     });
+    const putEntry = find(put, "V1").attached.find((p) => p.card.id === "tarot");
+    expect(putEntry).toBeDefined();
+    expect(putEntry?.stored ?? []).toEqual([]);
+    expect(alice(put).library.map((c) => c.id)).toEqual(["l1", "l2"]);
+
+    // The equip route: played from hand as an equip action. The
+    // replacement draw takes l1 into the hand; l2 and l3 are stored.
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { clan: "Ravnos", blood: 4 });
+    alice(state).hand.push({ id: "tarot", name: "Shilmulo Tarot" });
+    alice(state).library.push(
+      { id: "l1", name: ".44 Magnum" },
+      { id: "l2", name: "Conditioning" },
+      { id: "l3", name: "Assault Rifle" },
+    );
+    const engine = new VtesEngine(state, testRegistry);
+    const play = engine.decision()!.options.find((o) => o.id.startsWith("play:Shilmulo Tarot:") && o.id.includes(":V1:"));
+    expect(play).toBeDefined();
+    runTrace(engine, [["Alice", play!.id]]);
+    // An equip ACTION resolves after announcement (p. 25–27): settle
+    // the as-played/announce/effects windows before reading the store.
+    for (let i = 0; i < 30 && engine.decision(); i++) {
+      const dp = engine.decision()!;
+      if (dp.window === "turn.minion") break;
+      runTrace(engine, [[dp.seat, dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id]]);
+    }
     const entry = find(state, "V1").attached.find((p) => p.card.id === "tarot");
-    expect(entry?.stored?.map((c) => c.id)).toEqual(["l1", "l2"]);
+    expect(entry?.stored?.map((c) => c.id)).toEqual(["l2", "l3"]);
     expect(entry?.storedFaceUp).toBe(false);
-    expect(alice(state).library.map((c) => c.id)).toEqual(["l3"]);
+    expect(alice(state).hand.some((c) => c.id === "l1")).toBe(true);
+    expect(alice(state).library.map((c) => c.id)).toEqual([]);
   });
 
   it("keeps a face-down store secret from other Methuselahs", () => {

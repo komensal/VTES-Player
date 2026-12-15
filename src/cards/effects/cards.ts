@@ -2910,6 +2910,7 @@ export const cardSpecs: CardSpec[] = [
     cardType: "politicalAction",
     bloodCost: 0,
     requiresSect: ["anarch", "sabbat", "independent"],
+    requiresSectNegative: true,
     usable: [],
     modes: [
       {
@@ -4363,6 +4364,7 @@ export const cardSpecs: CardSpec[] = [
     poolCost: 1,
     unique: true,
     requiresSect: ["sabbat", "anarch", "independent"],
+    requiresSectNegative: true,
     permanent: {
       where: "bearer",
       statics: { burnIfEmployerBlocked: true },
@@ -50152,8 +50154,8 @@ const powerbaseMunich: CardHandler = {
  * hook. Two readings noted: "that discard phase action" is taken to mean
  * any discard made this phase after the location was locked (the card does
  * not say which of your two actions is "that" one), and "making a vampire
- * Anarch" needs a sect-change vocabulary the pool does not have yet, so
- * only "requiring an Anarch" is detected.
+ * Anarch" is detected through the central `makesAnarch` query
+ * (docs/granted-action-requirements-design.md §10).
  */
 const powerbaseLosAngeles: CardHandler = {
   ...compileSpec(specByName("Powerbase: Los Angeles")),
@@ -50181,10 +50183,16 @@ const powerbaseLosAngeles: CardHandler = {
     // Only while this location is locked for its grant, and only for its
     // controller's own discards.
     if (!entry.locked || info.seat !== owner.seat) return;
-    // The central query, never the spec field: Open War "requires a baron"
+    // The central queries, never the spec field: Open War "requires a baron"
     // and so requires an Anarch [LSJ 20080603], which `requiresSect` alone
-    // never said. docs/granted-action-requirements-design.md §5
-    if (!(ops.registry[info.cardName]?.requiresSects?.() ?? []).includes("anarch")) return;
+    // never said (§5); and a card MAKING a vampire Anarch (Anarch
+    // Secession) requires a non-Anarch, so only `makesAnarch` (§10) sees
+    // the second printed half of the rider.
+    const discarded = ops.registry[info.cardName];
+    if (
+      !(discarded?.requiresSectsExplicit?.() ?? discarded?.requiresSects?.() ?? []).includes("anarch") &&
+      discarded?.makesAnarch?.() !== true
+    ) return;
     const hasAnarch = getSeat(ops.state, owner.seat).minions.some(
       (m) => m.kind === "vampire" && m.sect === "anarch" && isReady(m) && m.locked,
     );
@@ -53315,6 +53323,8 @@ function backfillCentralQueries(h: CardHandler): void {
   }
   if (!h.requiresDisciplines) h.requiresDisciplines = () => [];
   if (!h.requiresClans) h.requiresClans = () => [];
+  if (!h.requiresSectsExplicit) h.requiresSectsExplicit = () => h.requiresSects?.() ?? [];
+  if (!h.makesAnarch) h.makesAnarch = () => false;
   // EVERY `playCard` option must report what it costs
   // (docs/richer-options-design.md §2). `compileSpec` fills in the LIVE
   // cost for a spec-compiled card; a hand-rolled handler builds its own

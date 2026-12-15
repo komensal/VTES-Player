@@ -812,7 +812,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.774 100774 Fortitude (Master)
 - [ ] 3.775 100775 Fortschritt Library (Master)
 - [ ] 3.776 100776 Fortune Teller (Retainer)
-- [ ] 3.777 100777 Fortune Teller Shop (Master)
+- [x] 3.777 100777 Fortune Teller Shop (Master)
 - [ ] 3.778 100778 Foul Blood (Reaction)
 - [x] 3.779 100779 Foundation Exhibit (Master)
 - [ ] 3.780 100780 Founders of the Ebony Kingdom (Action)
@@ -844,7 +844,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.806 100806 Gangrel Justicar (Political Action)
 - [ ] 3.807 100807 Gangrel Revel (Master)
 - [x] 3.808 100808 Gargoyle Slave (Ally)
-- [ ] 3.809 100809 Garibaldi-Meucci Museum (Master)
+- [x] 3.809 100809 Garibaldi-Meucci Museum (Master)
 - [x] 3.810 100810 Garrote (Equipment)
 - [x] 3.811 100811 Gas-Powered Chainsaw (Equipment)
 - [ ] 3.812 100812 Gather (Action)
@@ -1377,7 +1377,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1339 101339 Overseer (Political Action)
 - [ ] 3.1340 101340 Owl Companion (Retainer)
 - [ ] 3.1341 101341 Oxford University, England (Master)
-- [ ] 3.1342 101342 Pack Alpha (Combat)
+- [x] 3.1342 101342 Pack Alpha (Combat)
 - [ ] 3.1343 101343 Pack Tactics (Reaction)
 - [x] 3.1344 101344 Palace Hunting Ground (Master)
 - [x] 3.1345 101345 Palatial Estate (Equipment)
@@ -1389,7 +1389,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1351 101351 Paragon (Master)
 - [x] 3.1352 101352 Paris Opera House (Master)
 - [x] 3.1353 101353 Parity Shift (Political Action)
-- [ ] 3.1354 101354 Park Hunting Ground (Master)
+- [x] 3.1354 101354 Park Hunting Ground (Master)
 - [x] 3.1355 101355 The Parthenon (Master)
 - [ ] 3.1356 101356 Passion (Action)
 - [ ] 3.1357 101357 Patagia: Flaps Allowing Limited Flight (Action)
@@ -1470,7 +1470,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1432 101432 Powerbase: Berlin (Master)
 - [x] 3.1433 101433 Powerbase: Cape Verde (Master)
 - [ ] 3.1434 101434 Powerbase: Chicago (Master)
-- [ ] 3.1435 101435 Powerbase: Los Angeles (Master)
+- [x] 3.1435 101435 Powerbase: Los Angeles (Master)
 - [x] 3.1436 101436 Powerbase: Luanda (Master)
 - [ ] 3.1437 101437 Powerbase: Madrid (Master)
 - [ ] 3.1438 101438 Powerbase: Mexico City (Master)
@@ -2129,7 +2129,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2091 102094 Vaulderie (Action)
 - [x] 3.2092 102095 Veil of Darkness (Event)
 - [x] 3.2093 102096 Veil of Silence (Reaction)
-- [ ] 3.2094 102097 Veil the Legions (Action Modifier)
+- [x] 3.2094 102097 Veil the Legions (Action Modifier)
 - [x] 3.2095 102098 Veiled Sight (Reaction)
 - [x] 3.2096 102099 Veles' Hunt (Political Action)
 - [x] 3.2097 102100 Velvet Tongue (Action Modifier/Reaction)
@@ -2198,7 +2198,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2160 102163 Weakness (Combat)
 - [ ] 3.2161 102164 Weather Control (Combat)
 - [ ] 3.2162 102165 Web of Knives Recruit (Action)
-- [ ] 3.2163 102166 Week of Nightmares (Master)
+- [x] 3.2163 102166 Week of Nightmares (Master)
 - [x] 3.2164 102167 Weeping Stone (Master)
 - [ ] 3.2165 102168 Weigh the Heart (Action Modifier)
 - [ ] 3.2166 102169 Weighted Walking Stick (Combat)
@@ -2266,7 +2266,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2228 102231 Party Out Of Bounds (Reaction)
 - [x] 3.2229 102232 The Platinum Protocol (Action)
 - [x] 3.2230 102233 Revelation of the Serpent (Action Modifier)
-- [ ] 3.2231 102234 City Star Taxi (Ally)
+- [x] 3.2231 102234 City Star Taxi (Ally)
 - [x] 3.2232 102235 Dark Web Procurer (Ally)
 - [x] 3.2233 102236 The British Museum, London (Master)
 - [ ] 3.2234 102237 ECTU Operative (Ally)
@@ -2279,14 +2279,14 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2241 102244 The Shard, London (Master)
 - [x] 3.2242 102245 Valerie Diaz, Antigen Commander (Ally)
 - [ ] 3.2243 102246 Childe of the Revolution (Action)
-- [ ] 3.2244 102247 Break the Bonds (Action)
+- [x] 3.2244 102247 Break the Bonds (Action)
 - [ ] 3.2245 102248 Feast of the Soul's Secrets (Action)
-- [ ] 3.2246 102249 Feral Hound (Retainer)
+- [x] 3.2246 102249 Feral Hound (Retainer)
 - [ ] 3.2247 102250 Forced Confessional (Action Modifier)
 - [ ] 3.2248 102251 Invigorate (Action Modifier)
 - [ ] 3.2249 102252 Meditative Grove (Master)
 - [ ] 3.2250 102253 Monstrous Form (Action/Combat)
-- [ ] 3.2251 102254 Night Terrors (Reaction)
+- [x] 3.2251 102254 Night Terrors (Reaction)
 - [ ] 3.2252 102255 Obedient Flesh (Action Modifier/Combat)
 - [ ] 3.2253 102256 One With the Land (Reaction)
 - [ ] 3.2254 102257 Saulot's Avenging Fist (Master)
@@ -2296,9 +2296,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2258 102261 Sword of the Archangel (Equipment)
 - [ ] 3.2259 102262 Touch of Valeren (Action/Combat)
 - [ ] 3.2260 102263 Unleashing the Bestial Soul (Action Modifier)
-- [ ] 3.2261 102264 Visions of Gehenna (Action Modifier)
-- [ ] 3.2262 102265 Visions of Zapathasura (Reaction)
-- [ ] 3.2263 102266 Voracious Vermin (Combat)
+- [x] 3.2261 102264 Visions of Gehenna (Action Modifier)
+- [x] 3.2262 102265 Visions of Zapathasura (Reaction)
+- [x] 3.2263 102266 Voracious Vermin (Combat)
 - [ ] 3.2264 102267 The Vozhd of Sofia (Ally)
 - [ ] 3.2265 102268 Banu Haqim Justicar (Political Action)
 - [x] 3.2266 102269 Camarilla Conclave (Master)
@@ -2483,17 +2483,17 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.77 201602 Massimiliano (G6) (Gangrel)
 - [x] 4.78 201603 Melech (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.79 201604 Kassandra Tassaki (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.80 201605 Milton Fox (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.80 201605 Milton Fox (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.81 201606 Nathan Turner (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.82 201607 Nayarana (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.83 201608 Nonu Dis (G6) (Ministry)
+- [x] 4.83 201608 Nonu Dis (G6) (Ministry)
 - [x] 4.84 201609 Octane (G6) (Brujah)
 - [x] 4.85 201610 Rayne (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.86 201611 Ruslan Fedorenko (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.87 201612 Siarhei Levchenko (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.88 201613 Theo Bell (G6) (Brujah)
 - [x] 4.89 201614 Valeriya Zinovieva (G6) (Brujah) — printed ability to verify
-- [ ] 4.90 201615 Vivian VI (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.90 201615 Vivian VI (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.91 201623 Abraham DuSable (G6) (Tremere)
 - [ ] 4.92 201624 Amelia Locke (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.93 201625 Carmelita Neillson (G7) (Toreador)
@@ -2519,11 +2519,11 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.113 201667 Branimira (G6) (Tzimisce) — printed ability to verify
 - [ ] 4.114 201668 Castellan (G7) (Salubri)
 - [ ] 4.115 201669 Clara Hjortshøj (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.116 201670 Doc Martina (G7) (Ravnos)
+- [x] 4.116 201670 Doc Martina (G7) (Ravnos)
 - [ ] 4.117 201671 Dominica (G7) (Salubri) — printed ability to verify
-- [ ] 4.118 201672 Gathii (G7) (Ravnos)
+- [x] 4.118 201672 Gathii (G7) (Ravnos)
 - [ ] 4.119 201673 Ilonka (G7) (Salubri)
-- [ ] 4.120 201674 Jean-François (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.120 201674 Jean-François (G7) (Ravnos) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.121 201675 Luciano Carvalho (G7) (Ravnos)
 - [ ] 4.122 201676 Malachi (G7) (Salubri) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.123 201677 Marialena (G6) (Tzimisce)
@@ -4266,8 +4266,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7061.100084|Archon — verify ruling against engine: "'Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform"
 - [x] 7062.100084|Archon — verify ruling against engine: "Burn blood effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
 - [x] 7063.100084|Archon — verify ruling against engine: "A vampire with no blood can still block, they burn what they can. [LSJ 19970707]" ([LSJ 19970707])
-- [ ] 7064.100085|Archon Investigation — verify ruling against engine: "Must be played before action resolution, before any modifier or reaction played "as the action would be successful" are"
-- [ ] 7065.100085|Archon Investigation — verify ruling against engine: "Targets the bleeding vampire (eg. costs one more against {101711|Secure Haven}, cannot be played on {200991|Mimir}). [LSJ"
+- [x] 7064.100085|Archon Investigation — verify ruling against engine: "Must be played before action resolution, before any modifier or reaction played "as the action would be successful" are"
+- [x] 7065.100085|Archon Investigation — verify ruling against engine: "Targets the bleeding vampire (eg. costs one more against {101711|Secure Haven}, cannot be played on {200991|Mimir}). [LSJ"
 - [ ] 7066.100088|Armor of Terra — verify ruling against engine: "'[vis], [VIS] Can be used by a non-slave Gargoyle. [LSJ 20011204-2]'" ([vis], [VIS], [LSJ 20011204-2])
 - [ ] 7067.100096|The Art of Love — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
 - [ ] 7068.100096|The Art of Love — verify ruling against engine: "Effects applied during the discard phase are applied before you return the ally. If you lose control of the ally before"
@@ -4817,8 +4817,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7612.100802|Gang Tactics — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority (eg. {100103|Asanbonsam Ghoul} and {101276|Neutral"
 - [x] 7613.100805|Gangrel Conspiracy — verify ruling against engine: "Can only be played if a Blood Hunt referendum succeeds, after votes and ballots have been cast. [LSJ 20081203-2]" ([LSJ 20081203-2])
 - [x] 7614.100808|Gargoyle Slave — verify ruling against engine: "Does not count as a "slave" nor as a "Gargoyle" for game purposes. He is just an ally. [LSJ 20011210-4]" ([LSJ 20011210-4])
-- [ ] 7615.100809|Garibaldi-Meucci Museum — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
-- [ ] 7616.100809|Garibaldi-Meucci Museum — verify ruling against engine: "Can only retrieve cards whose requirements explicitly include Anarch (e.g. {101567|Reckless Agitation}) or Baron (e.g."
+- [x] 7615.100809|Garibaldi-Meucci Museum — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
+- [x] 7616.100809|Garibaldi-Meucci Museum — verify ruling against engine: "Can only retrieve cards whose requirements explicitly include Anarch (e.g. {101567|Reckless Agitation}) or Baron (e.g."
 - [ ] 7617.100810|Garrote — verify ruling against engine: "The ability to burn an opponent going to torpor is not part of the strike. It can be used if the opponent dodges the strike"
 - [ ] 7618.100812|Gather — verify ruling against engine: "Only usable to move the target vampire from your uncontrolled region to your ready region. It cannot rescue a vampire"
 - [ ] 7619.100812|Gather — verify ruling against engine: "Can be used (if unlocked) during any Methuselah's influence phase. [ANK 20240118]" ([ANK 20240118])
@@ -5245,7 +5245,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8040.101336|Out of the Frying Pan — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
 - [x] 8041.101338|Outside the Hourglass — verify ruling against engine: "The damage is inflicted by the minion (not environmental). [PIB 20120426]" ([PIB 20120426])
 - [ ] 8042.101338|Outside the Hourglass — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. {100954|Illusions of the Kindred}) [ANK 20180104] [LSJ" ([ANK 20180104])
-- [ ] 8043.101342|Pack Alpha — verify ruling against engine: "Cost reductions apply. [RTR 20070707] [ANK 20230824]" ([RTR 20070707], [ANK 20230824])
+- [x] 8043.101342|Pack Alpha — verify ruling against engine: "Cost reductions apply. [RTR 20070707] [ANK 20230824]" ([RTR 20070707], [ANK 20230824])
 - [ ] 8044.101348|Panacea — verify ruling against engine: "'[aus] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {200587|Helena (ADV)}). The" ([aus])
 - [ ] 8045.101349|Pandora's Whisper — verify ruling against engine: "The card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
 - [x] 8046.101353|Parity Shift — verify ruling against engine: "The pool awarded can be used to play {101103|Life Boon} to save the target from an oust. [LSJ 20100527]" ([LSJ 20100527])
@@ -5512,9 +5512,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8307.101761|Shattering Crescendo — verify ruling against engine: "'[mel], [MEL] Requires to have the second in hand to play it. [LSJ 20100208-2] [LSJ 20100823]'" ([mel], [MEL], [LSJ 20100208-2], [LSJ 20100823])
 - [ ] 8308.101765|Shepherd's Innocence — verify ruling against engine: "'[ANI] Is directed at all Methuselahs controlling a card requiring Animalism [ani]. [RBK who-may-attempt-to-block]'" ([ANI], [ani], [RBK who-may-attempt-to-block])
 - [ ] 8309.101765|Shepherd's Innocence — verify ruling against engine: "'[ANI] Retainers and equipments you control are also affected. You *must* put them on vampires you control (it can be" ([ANI])
-- [ ] 8310.101767|Shilmulo Tarot — verify ruling against engine: "There is no limit to the number of cards it can store. [PIB 20110712-2]" ([PIB 20110712-2])
-- [ ] 8311.101767|Shilmulo Tarot — verify ruling against engine: "If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]" ([ANK 20221028], [LSJ 20090428-1])
-- [ ] 8312.101767|Shilmulo Tarot — verify ruling against engine: "If it is not equipped but merely put into play (eg. {100038|Alastor}), it does not get 2 cards. It does is if it is equipped"
+- [x] 8310.101767|Shilmulo Tarot — verify ruling against engine: "There is no limit to the number of cards it can store. [PIB 20110712-2]" ([PIB 20110712-2])
+- [x] 8311.101767|Shilmulo Tarot — verify ruling against engine: "If there is another copy in play, the cards are put on it before it enters contest. [ANK 20221028] [LSJ 20090428-1]" ([ANK 20221028], [LSJ 20090428-1])
+- [x] 8312.101767|Shilmulo Tarot — verify ruling against engine: "If it is not equipped but merely put into play (eg. {100038|Alastor}), it does not get 2 cards. It does is if it is equipped"
 - [ ] 8313.101771|Shoulder Drop — verify ruling against engine: "Is played and inflicts damage after the strikes have been resolved and inflicted damage, before any other pair of strikes"
 - [ ] 8314.101773|Shroud Mastery — verify ruling against engine: "'[NEC] Cards and effects that are played "as the action is announced" must be played before playing "regular" action modifier" ([NEC])
 - [ ] 8315.101773|Shroud Mastery — verify ruling against engine: "'[NEC] Replace the action card (if any) before playing it. [ANK 20181208]'" ([NEC], [ANK 20181208])
@@ -5755,8 +5755,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8550.102095|Veil of Darkness — verify ruling against engine: "The card that has no effect still counts as played, if it was an action, the vampire is not locked and can perform another"
 - [ ] 8551.102095|Veil of Darkness — verify ruling against engine: "Does not affect allies who play cards requiring a Discipline "as a vampire". [LSJ 20050606]" ([LSJ 20050606])
 - [ ] 8552.102095|Veil of Darkness — verify ruling against engine: "The effect needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct"
-- [ ] 8553.102097|Veil the Legions — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
-- [ ] 8554.102097|Veil the Legions — verify ruling against engine: ""[OBF] If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention})\" ([OBF])
+- [x] 8553.102097|Veil the Legions — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [x] 8554.102097|Veil the Legions — verify ruling against engine: ""[OBF] If an action is cancelled after it has been played (e.g. {101935|Tangle Atropos' Hand} but not {100545|Direct Intervention})\" ([OBF])
 - [ ] 8555.102098|Veiled Sight — verify ruling against engine: "'[CHI] The strike can be used on a minion with no blood. [RTR 20010711]'" ([CHI], [RTR 20010711])
 - [ ] 8556.102098|Veiled Sight — verify ruling against engine: "'[CHI] The strike is not ranged. [TOM 19951215-2]'" ([CHI], [TOM 19951215-2])
 - [ ] 8557.102099|Veles' Hunt — verify ruling against engine: "Modifiers and reactions can be played during and after the referendum (eg. {102131|Voter Captivation}, {100519|Delaying"
@@ -5855,12 +5855,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8650.102242|Mobile HQ, Operation Antigen — verify ruling against engine: "The card is locked if used to enter combat, even if that action fails. [ANK 20221102]" ([ANK 20221102])
 - [ ] 8651.102244|The Shard, London — verify ruling against engine: "The cost reduction applies to minion cards, they are also played by the Methuselah. [ANK 20221102]" ([ANK 20221102])
 - [ ] 8652.102244|The Shard, London — verify ruling against engine: "Can allow allies to play cards that otherwise cost blood (eg. {101491|Procurer}), if they do not otherwise require a vampire"
-- [ ] 8653.102247|Break the Bonds — verify ruling against engine: "'[pre] There must be an uncontrolled vampire, and it is chosen upon declaration. [ANK 20240706]'" ([pre], [ANK 20240706])
-- [ ] 8654.102247|Break the Bonds — verify ruling against engine: "'[obf] The prey needs not control a minion, the target is chosen upon resolution. [ANK 20240706]'" ([obf], [ANK 20240706])
+- [x] 8653.102247|Break the Bonds — verify ruling against engine: "'[pre] There must be an uncontrolled vampire, and it is chosen upon declaration. [ANK 20240706]'" ([pre], [ANK 20240706])
+- [x] 8654.102247|Break the Bonds — verify ruling against engine: "'[obf] The prey needs not control a minion, the target is chosen upon resolution. [ANK 20240706]'" ([obf], [ANK 20240706])
 - [ ] 8655.102248|Feast of the Soul's Secrets — verify ruling against engine: "'[DOM] The target vampire is chosen when the card is played. [ANK 20240628-2]'" ([DOM], [ANK 20240628-2])
 - [ ] 8656.102248|Feast of the Soul's Secrets — verify ruling against engine: "'[DOM] Is affected by {100198|Blood Cult Awareness Network}, when choosing a younger vampire in your uncontrolled region." ([DOM])
-- [ ] 8657.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends can only be used in the combat resulting from a successful block. It does not carry" ([OBF], [PRE])
-- [ ] 8658.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([OBF], [PRE], [PRO])
+- [x] 8657.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends can only be used in the combat resulting from a successful block. It does not carry" ([OBF], [PRE])
+- [x] 8658.102254|Night Terrors — verify ruling against engine: "'[OBF][PRE] The strike: combat ends is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([OBF], [PRE], [PRO])
 - [ ] 8659.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction only applies in the combat resulting from a successful block. It does not carry over to" ([PRO])
 - [ ] 8660.102256|One With the Land — verify ruling against engine: "'[PRO] The strike restriction applies again if a second block happens on the same action (e.g. after [PRO] {100771|Form" ([PRO], [PRO])
 - [ ] 8661.102263|Unleashing the Bestial Soul — verify ruling against engine: "An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]" ([ANK 20231028])
@@ -6253,7 +6253,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 9048.201585|Elen Kamjian — verify ruling against engine: "If she unlocks after having performed her mandatory bleed, she is free to take any action. [LSJ 20090226] [ANK 20211009-2]" ([LSJ 20090226], [ANK 20211009-2])
 - [x] 9049.201585|Elen Kamjian — verify ruling against engine: "Another bleed action (eg. {100752|Flurry of Action}) does not count as the bleed action her ability forces her to take."
 - [x] 9050.201585|Elen Kamjian — verify ruling against engine: "If her ability makes a bleed mandatory but she has performed a bleed already this turn, she is stuck and cannot act. [ANK"
-- [ ] 9051.201608|Nonu Dis — verify ruling against engine: "His ability can be used only once per master phase. [ANK 20220617]" ([ANK 20220617])
+- [x] 9051.201608|Nonu Dis — verify ruling against engine: "His ability can be used only once per master phase. [ANK 20220617]" ([ANK 20220617])
 - [x] 9052.201613|Theo Bell — verify ruling against engine: "Can be merged with {201363|Theo Bell (G2 ADV)} if you get to control one (eg. {100852|Graverobbing}). [ANK 20220805-2]" ([ANK 20220805-2])
 - [ ] 9053.201621|Karl Schrekt — verify ruling against engine: "If Karl changes sect, he is still considered Camarilla when playing a card requiring a Justicar.  (e.g. he can vote when"
 - [ ] 9054.201621|Karl Schrekt — verify ruling against engine: "When he changes Sects, he can't play votes that "requires a titled camarilla Vampire" (e.g. {102270|Camarilla's Iron Fist})"
