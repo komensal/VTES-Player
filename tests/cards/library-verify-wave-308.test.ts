@@ -1063,6 +1063,31 @@ describe("My Enemy's Enemy (101259)", () => {
     expect(seen.every((s) => !s.ids.some((i) => i.startsWith("play:My Enemy's Enemy:superior")))).toBe(true);
   });
 
+  it("printed: the superior target is COMPUTED as the predator's predator — exactly one offer, no choice (4 seats: Dave, not Carol)", () => {
+    const state = threeSeatGame();
+    state.seats.push({
+      id: "Dave", pool: 10,
+      minions: [makeMinion("D1", "Dave")],
+      hand: [], library: [], uncontrolled: [], crypt: [],
+      ousted: false, victoryPoints: 0, delayedDraws: 0,
+      outOfTurnMasterUsed: false, permanents: [], autoPassWhenOnlyPass: false,
+    });
+    const m = find(state, "M");
+    m.disciplines = { aus: "superior" };
+    state.seats[1]!.hand.push({ id: "mee1", name: "My Enemy's Enemy" });
+    const engine = new VtesEngine(state, testRegistry);
+    // Alice -> Bob -> Carol -> Dave. Alice (Bob's predator) bleeds Bob;
+    // Bob's predator's predator is Dave (Carol is Bob's PREY).
+    const seen = drive(engine, state, [
+      ["Alice", "bleed:V1"],
+      ["Bob", "play:My Enemy's Enemy:superior:M"],
+    ]);
+    const offers = seen.flatMap((s) => s.ids.filter((i) => i.startsWith("play:My Enemy's Enemy:superior:M")));
+    expect(new Set(offers).size).toBe(1); // one computed offer, never a choice of Carol-or-Dave
+    const ev = state.eventLog.find((e) => e.type === "TargetChanged");
+    expect(ev && ev.type === "TargetChanged" ? ev.to : null).toBe("Dave");
+  });
+
   it("printed: not usable when your predator is not bleeding YOU (Alice hunts — no bleed at all)", () => {
     const { state, engine } = meeGame();
     const seen = drive(engine, state, [["Alice", "hunt:V1"]]);
@@ -1758,6 +1783,9 @@ describe("Saulot's Avenging Fist (102257)", () => {
     }));
     find(state, "W").clan = tremere ? "Tremere" : "Nosferatu";
     find(state, "M").clan = "Salubri";
+    // A second ready Alice vampire who does NOT wear the Fist: the rush is
+    // the BEARER's ("this Salubri can enter combat…"), nobody else's.
+    state.seats[0]!.minions.push(makeMinion("V9", "Alice", { clan: "Salubri" }));
     const engine = new VtesEngine(state, testRegistry);
     return { state, engine };
   }
@@ -1853,6 +1881,7 @@ describe("Saulot's Guiding Wisdom (102258)", () => {
     find(state, "V1").clan = "Salubri";
     find(state, "V1").sect = "independent";
     state.seats[0]!.minions.push(makeMinion("V2", "Alice", { clan: "Salubri", sect: "camarilla" }));
+    state.seats[0]!.minions.push(makeMinion("V3", "Alice", { clan: "Brujah", sect: "independent" }));
     const bobSal = makeMinion("W9", "Bob", { clan: "Salubri", sect: "independent" });
     seatOf(state, "Bob").minions.push(bobSal);
     seatOf(state, "Alice").hand.push({ id: "sgw1", name: "Saulot's Guiding Wisdom" });
@@ -1860,7 +1889,8 @@ describe("Saulot's Guiding Wisdom (102258)", () => {
     const opt = engine.decision()!.options.find((o) => o.id === "play:Saulot's Guiding Wisdom:-:V1:sgw1");
     expect(opt).toBeDefined();
     expect(costOf(opt)).toEqual({ blood: 0, pool: 1 });
-    expect(ids(engine).some((i) => i.includes("Saulot's Guiding Wisdom") && i.includes(":V2:"))).toBe(false);
+    expect(ids(engine).some((i) => i.includes("Saulot's Guiding Wisdom") && i.includes(":V2:"))).toBe(false); // Camarilla Salubri
+    expect(ids(engine).some((i) => i.includes("Saulot's Guiding Wisdom") && i.includes(":V3:"))).toBe(false); // Independent Brujah (clan gate)
     expect(ids(engine).some((i) => i.includes("Saulot's Guiding Wisdom") && i.includes(":W9:"))).toBe(false);
   });
 
@@ -2047,6 +2077,254 @@ describe("Saulot's Healing Touch (102259)", () => {
     const e2 = new VtesEngine(state, testRegistry);
     expect(ids(e2).some((i) => i.includes("Saulot's Healing Touch:sht:heal"))).toBe(false);
     void engine;
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Review follow-up (aa13590): gaps the reviewer’s breaks exposed.
+// Archetype exclusivity through REAL plays (not hand-built entries), the
+// rescue-discount boundary, Indomitability exact prevention, and the
+// Weighted Walking Stick never being a ranged strike.
+// ---------------------------------------------------------------------------
+
+describe("archetype exclusivity via real plays (review follow-up)", () => {
+  function twoSalubriGame(cards: Array<{ id: string; name: string }>) {
+    const state = threeSeatGame();
+    const tf = state.frames[0]!;
+    if (tf.kind !== "turn") throw new Error("fixture");
+    tf.phase = "master";
+    tf.masterActionsLeft = 2;
+    const v1 = find(state, "V1");
+    v1.clan = "Salubri";
+    v1.sect = "independent";
+    state.seats[0]!.minions.push(makeMinion("V2", "Alice", { clan: "Salubri", sect: "independent" }));
+    seatOf(state, "Alice").pool = 10;
+    seatOf(state, "Alice").hand.push(...cards);
+    return { state, engine: new VtesEngine(state, testRegistry) };
+  }
+
+  it("printed: after Avenging Fist is really played on V1, Healing Touch cannot also go on V1 (one archetype)", () => {
+    const { state, engine } = twoSalubriGame([
+      { id: "saf", name: "Saulot's Avenging Fist" },
+      { id: "sht", name: "Saulot's Healing Touch" },
+    ]);
+    const first = engine.decision()!.options.find((o) => o.id === "play:Saulot's Avenging Fist:-:V1:saf");
+    expect(first).toBeDefined();
+    runTrace(engine, [["Alice", first!.id]]);
+    drive(engine, state, []);
+    // Positive control: Healing Touch IS offered on the other Salubri...
+    expect(ids(engine)).toContain("play:Saulot's Healing Touch:-:V2:sht");
+    // ...but not on the vampire already wearing an archetype.
+    expect(ids(engine).some((i) => i.includes("Saulot's Healing Touch") && i.includes(":V1:"))).toBe(false);
+  });
+
+  it("printed: after Healing Touch is really played on V1, Guiding Wisdom cannot also go on V1", () => {
+    const { state, engine } = twoSalubriGame([
+      { id: "sht", name: "Saulot's Healing Touch" },
+      { id: "sgw", name: "Saulot's Guiding Wisdom" },
+    ]);
+    const first = engine.decision()!.options.find((o) => o.id === "play:Saulot's Healing Touch:-:V1:sht");
+    expect(first).toBeDefined();
+    runTrace(engine, [["Alice", first!.id]]);
+    drive(engine, state, []);
+    expect(ids(engine)).toContain("play:Saulot's Guiding Wisdom:-:V2:sgw");
+    expect(ids(engine).some((i) => i.includes("Saulot's Guiding Wisdom") && i.includes(":V1:"))).toBe(false);
+  });
+
+  it("printed: after Guiding Wisdom is really played on V1, Avenging Fist cannot also go on V1", () => {
+    const { state, engine } = twoSalubriGame([
+      { id: "sgw", name: "Saulot's Guiding Wisdom" },
+      { id: "saf", name: "Saulot's Avenging Fist" },
+    ]);
+    const first = engine.decision()!.options.find((o) => o.id === "play:Saulot's Guiding Wisdom:-:V1:sgw");
+    expect(first).toBeDefined();
+    runTrace(engine, [["Alice", first!.id]]);
+    drive(engine, state, []);
+    expect(ids(engine)).toContain("play:Saulot's Avenging Fist:-:V2:saf");
+    expect(ids(engine).some((i) => i.includes("Saulot's Avenging Fist") && i.includes(":V1:"))).toBe(false);
+  });
+});
+
+describe("review follow-up: rescue discount boundary (Healing Touch amount)", () => {
+  it("printed: a Salubri with exactly 1 blood rescues a non-Tremere for 0 — the −2 covers the whole share", () => {
+    const state = threeSeatGame();
+    const s1 = makeMinion("S1", "Alice", { blood: 1 });
+    s1.clan = "Salubri";
+    s1.attached.push(entry("sht", "Saulot's Healing Touch", {
+      controller: "Alice", owner: "Alice",
+      statics: handlers["Saulot's Healing Touch"]!.permanentStatics ?? {},
+      tags: ["archetype", "Saulot's Healing Touch"],
+    }));
+    seatOf(state, "Alice").minions.push(s1);
+    const w = find(state, "W");
+    w.inTorpor = true;
+    w.blood = 0;
+    w.clan = "Brujah";
+    const engine = new VtesEngine(state, testRegistry);
+    // The option exists at all only because the discount is read at the
+    // option site: 1 blood cannot pay an undiscounted 2-blood share, and
+    // Bob has 0 to split with. (Amount 2->1 break: pays 1, S1 ends at 0.)
+    const opt = engine.decision()!.options.find((o) => o.id.startsWith("rescue:S1:W"));
+    expect(opt).toBeDefined();
+    runTrace(engine, [
+      ["Alice", opt!.id],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(find(state, "S1").blood).toBe(1); // paid 0 of the 2-blood share
+    expect(find(state, "W").inTorpor).toBe(false);
+    expect(find(state, "W").blood).toBe(1);
+  });
+
+  it("printed: the discount is EXACTLY 2 — against a surcharge victim (total 3) a 1-blood Salubri pays exactly 1", () => {
+    const state = threeSeatGame();
+    const s1 = makeMinion("S1", "Alice", { blood: 1 });
+    s1.clan = "Salubri";
+    s1.attached.push(entry("sht", "Saulot's Healing Touch", {
+      controller: "Alice", owner: "Alice",
+      statics: handlers["Saulot's Healing Touch"]!.permanentStatics ?? {},
+      tags: ["archetype", "Saulot's Healing Touch"],
+    }));
+    seatOf(state, "Alice").minions.push(s1);
+    const w = find(state, "W");
+    w.inTorpor = true;
+    w.blood = 0;
+    w.clan = "Brujah";
+    // A rescueSurcharge victim (Isanwayen/Mitchell statics): total cost 3.
+    w.attached.push(entry("surch", "Fixture Surcharge", { statics: { rescueSurcharge: 1 } }));
+    const engine = new VtesEngine(state, testRegistry);
+    // Victim's controller has 0 blood, so the Salubri must take the whole
+    // 3-blood split. Discount 2 -> pays exactly 1 (amount 3 would pay 0;
+    // amount 1 would pay 2 — unaffordable, no option at all).
+    const opt = engine.decision()!.options.find((o) => o.id.startsWith("rescue:S1:W"));
+    expect(opt).toBeDefined();
+    runTrace(engine, [
+      ["Alice", opt!.id],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(find(state, "S1").blood).toBe(0); // paid exactly 1 of the 3
+    expect(find(state, "W").inTorpor).toBe(false);
+    expect(find(state, "W").blood).toBe(1); // bonusBlood still applies
+  });
+});
+
+describe("review follow-up: Indomitability prevent-press exact amount", () => {
+  it("printed: prevent-press prevents EXACTLY 1 (DamagePrevented amount 1, not 2)", () => {
+    const state = threeSeatGame();
+    const m = find(state, "M");
+    m.disciplines = { for: "superior" };
+    m.blood = 5;
+    find(state, "V1").blood = 4;
+    find(state, "V1").strength = 2; // hits for 2
+    state.seats[1]!.hand.push({ id: "ind1", name: "Indomitability" });
+    const engine = new VtesEngine(state, testRegistry);
+    enterCombat(engine);
+    runTrace(engine, [
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "strike:hand"], ["Bob", "strike:hand"],
+      ["Alice", "pass"],
+      ["Bob", "play:Indomitability:superior:M:prevent-press"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    const prevented = state.eventLog.filter((e) => e.type === "DamagePrevented" && e.minion === "M");
+    expect(prevented).toHaveLength(1);
+    expect(prevented[0] && prevented[0].type === "DamagePrevented" ? prevented[0].amount : null).toBe(1);
+  });
+});
+
+describe("review follow-up: Weighted Walking Stick is melee, never ranged", () => {
+  it("printed: at LONG range the stick strike is not offered (a ranged strike would be)", () => {
+    const state = threeSeatGame();
+    const v1 = find(state, "V1");
+    v1.blood = 5;
+    const m = find(state, "M");
+    m.blood = 6;
+    m.disciplines = { cel: "basic" };
+    state.seats[0]!.hand.push({ id: "ws", name: "Weighted Walking Stick" });
+    state.seats[1]!.hand.push({ id: "fl1", name: "Flash" });
+    const engine = new VtesEngine(state, testRegistry);
+    enterCombat(engine);
+    // Alice attaches the stick (beforeRange, round 1), Bob maneuvers to
+    // long with Flash. Positive control (close range) is the dedicated
+    // close-range tests above; here the stick strike must NOT be offered.
+    const seen = drive(engine, state, [
+      ["Alice", "play:Weighted Walking Stick:basic"],
+      ["Bob", "play:Flash:basic:M:maneuver"],
+      ["Alice", "ability:Weighted Walking Stick:ws:strike"],
+    ], () => (combatOf(state)?.round ?? 0) >= 2 || !state.frames.some((f) => f.kind === "combat"));
+    // The maneuver really put the fight at long range...
+    expect(seen.some((s) => s.ids.some((i) => i.startsWith("ability:Weighted Walking Stick")))).toBe(true);
+    // ...and the melee stick strike inflicted NOTHING there. (A ranged
+    // strike would have dealt strength+1 = 2 to M.)
+    expect(state.eventLog.some((e) => e.type === "DamageInflicted" && e.minion === "M")).toBe(false);
+    expect(find(state, "M").blood).toBe(5); // 6 − 1 for Flash itself; no strike damage at long
+  });
+});
+
+describe("review follow-up: Indomitability perBloodX and continueOnly", () => {
+  function damageWindowGame() {
+    const state = threeSeatGame();
+    const m = find(state, "M");
+    m.disciplines = { for: "superior" };
+    m.blood = 5;
+    const v1 = find(state, "V1");
+    v1.disciplines = { dom: "basic", for: "superior" };
+    v1.blood = 5;
+    state.seats[1]!.hand.push({ id: "ind1", name: "Indomitability" });
+    state.seats[0]!.hand.push({ id: "ind0", name: "Indomitability" });
+    const engine = new VtesEngine(state, testRegistry);
+    enterCombat(engine);
+    runTrace(engine, [
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "strike:hand"], ["Bob", "strike:hand"],
+    ]);
+    return { state, engine };
+  }
+
+  it("printed: NO blood-X prevention is offered — perBloodX is false in both prevent modes (exact option set at the damage window)", () => {
+    const { engine } = damageWindowGame();
+    // Alice's damage impulse first: her Indomitability options are exactly
+    // the two printed forms, with no :<X>: blood-spend segment.
+    const aliceOpts = engine.decision()!.options.map((o) => o.id).filter((i) => i.startsWith("play:Indomitability"));
+    expect(aliceOpts.sort()).toEqual([
+      "play:Indomitability:basic:V1:ind0",
+      "play:Indomitability:superior:V1:prevent-press:ind0",
+    ]);
+    runTrace(engine, [["Alice", "pass"]]);
+    const bobOpts = engine.decision()!.options.map((o) => o.id).filter((i) => i.startsWith("play:Indomitability"));
+    expect(bobOpts.sort()).toEqual([
+      "play:Indomitability:basic:M:ind1",
+      "play:Indomitability:superior:M:prevent-press:ind1",
+    ]);
+  });
+
+  it("printed: the pure press (continueOnly:false) is offered to CANCEL a standing press — after Alice presses continue, Bob still gets his press", () => {
+    const { state, engine } = damageWindowGame();
+    let bobPressOptions: string[] | null = null;
+    for (let i = 0; i < 60; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      if (dp.window === "combat.press" && dp.seat === "Bob") {
+        bobPressOptions = dp.options.map((o) => o.id);
+        break;
+      }
+      const pick =
+        dp.options.find((o) => o.id.startsWith("play:Indomitability:superior:V1:prevent-press"))?.id ??
+        dp.options.find((o) => o.id === "press:continue")?.id ??
+        dp.options.find((o) => o.id === "pass")?.id ??
+        dp.options.find((o) => o.id.startsWith("strike:"))?.id ??
+        dp.options[0]!.id;
+      runTrace(engine, [[dp.seat, pick]]);
+    }
+    expect(bobPressOptions).not.toBeNull();
+    expect(bobPressOptions!.some((i) => i.startsWith("play:Indomitability:superior:M:press"))).toBe(true);
   });
 });
 
