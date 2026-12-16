@@ -14428,6 +14428,9 @@ function rushGrant(
       if (!target) throw new Error(`${spec.name}: no rush target`);
       ops.announceEntryAction(entry, choice.minion, {
         targetMinion: target,
+        // G00078: the target must still be locked at resolution, not only
+        // when the granted rush is announced.
+        ...(spec.rush?.lockedOnly ? { requiresLockedTarget: true } : {}),
         // "…as a Ⓓ action that costs 1 life" (Rotting Behemoth) — paid at
         // resolution, only on success (p. 27).
         ...(spec.rush?.cost ? { cost: spec.rush.cost } : {}),
@@ -21852,10 +21855,11 @@ function addCryptAbilities(
     const priorAnn = handler.onActionAnnounced?.bind(handler);
     handler.onActionAnnounced = (entry, owner, info, ops) => {
       priorAnn?.(entry, owner, info, ops);
-      // "…directed at HIM" is a MINION target, which is narrower than
-      // "directed at you": a bleed targets a SEAT and so never qualifies
-      // (the Szlachta Bodyguard reading).
-      if (owner.minion === null || info.targetMinion !== owner.minion) return;
+      // "…directed at HIM" is a DIRECTED MINION target, which is narrower
+      // than "directed at you": a bleed targets a SEAT and so never
+      // qualifies. LSJ 20030214-2: a same-controller action targeting him
+      // is undirected, so targetMinion alone must not trigger the flip.
+      if (!info.directed || owner.minion === null || info.targetMinion !== owner.minion) return;
       // Rolled here, at the moment the card acts — never during
       // enumeration, which is a pure read.
       const tails = ops.randomIndex(2) === 0;

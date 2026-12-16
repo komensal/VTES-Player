@@ -229,6 +229,8 @@ export interface EngineOps {
        *  (p. 23). docs/granted-bleed-design.md */
       actionKind?: ActionKind;
       targetMinion?: MinionId | null;
+      /** A locked-only rush re-reads this at resolution (G00078). */
+      requiresLockedTarget?: boolean;
       /** A Methuselah the action is aimed at ("steal the Edge"). */
       targetSeat?: SeatId;
       /** Every Methuselah targeted by a multi-target granted action. */
@@ -2632,6 +2634,9 @@ export interface CardHandler {
       seat: SeatId;
       target: SeatId | null;
       targetMinion: MinionId | null;
+      /** Directedness is independent of having a minion target: an action
+       *  targeting a minion with the same controller is undirected. */
+      directed: boolean;
     },
     ops: EngineOps,
   ): void;

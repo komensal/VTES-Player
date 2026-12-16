@@ -49,6 +49,15 @@ rule (the Szlachta Bodyguard reading). And the coin is **recorded either
 way**: a log showing only the tails is one in which a heads is
 indistinguishable from the card never having fired.
 
+**2026-12-16 verification — directedness is a separate gate.** LSJ
+20030214-2 settles that an action from a minion with the same controller
+as Evan is undirected even when it targets him. Therefore `targetMinion`
+alone is not sufficient: the announcement hook also passes the frame's
+`directed` flag, and Evan requires both that flag and his own minion id.
+This handles every undirected targeted action, rather than special-casing
+only the same-controller example in the ruling. The directed opposing
+rush remains the positive control.
+
 ---
 
 ## 2. The second mandatory action in the game

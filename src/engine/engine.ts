@@ -5998,6 +5998,7 @@ export class VtesEngine implements EngineOps {
       seat: af.actingSeat,
       target: af.target,
       targetMinion: af.targetMinion ?? null,
+      directed: af.directed,
     };
     for (const { entry, owner } of this.allEntries()) {
       this.registry[entry.card.name]?.onActionAnnounced?.(entry, owner, info, this);
@@ -11087,6 +11088,7 @@ export class VtesEngine implements EngineOps {
     args: {
       effect?: { key: string; params?: Record<string, string> };
       targetMinion?: MinionId | null;
+      requiresLockedTarget?: boolean;
       targetSeat?: SeatId;
       targetSeats?: SeatId[];
       targetPermanent?: CardInstanceId | null;
@@ -11242,6 +11244,7 @@ export class VtesEngine implements EngineOps {
       directed,
       ...(targetSeats !== undefined ? { targetSeats } : {}),
       targetMinion,
+      ...(args.requiresLockedTarget ? { rushRequiresLockedTarget: true } : {}),
       targetPermanent,
       ...(targetPermanents !== undefined ? { targetPermanents } : {}),
       ...(args.referendumSource ? { referendumSource: args.referendumSource } : {}),

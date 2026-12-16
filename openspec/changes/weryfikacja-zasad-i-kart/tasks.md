@@ -2494,16 +2494,16 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.88 201613 Theo Bell (G6) (Brujah)
 - [x] 4.89 201614 Valeriya Zinovieva (G6) (Brujah) — printed ability to verify
 - [x] 4.90 201615 Vivian VI (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.91 201623 Abraham DuSable (G6) (Tremere)
-- [ ] 4.92 201624 Amelia Locke (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.93 201625 Carmelita Neillson (G7) (Toreador)
-- [ ] 4.94 201626 Cedrick Calhoun (G6) (Nosferatu)
-- [ ] 4.95 201627 Evan Klein (G6) (Malkavian)
-- [ ] 4.96 201628 Jason "Son" Newberry (G6) (Malkavian)
-- [ ] 4.97 201629 Kevin Jackson (G7) (Ventrue)
-- [ ] 4.98 201630 Mason Ha (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.99 201631 Mateo García (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.100 201632 Nathaniel Bordruff (G6) (Nosferatu)
+- [x] 4.91 201623 Abraham DuSable (G6) (Tremere)
+- [x] 4.92 201624 Amelia Locke (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.93 201625 Carmelita Neillson (G7) (Toreador)
+- [x] 4.94 201626 Cedrick Calhoun (G6) (Nosferatu)
+- [x] 4.95 201627 Evan Klein (G6) (Malkavian)
+- [x] 4.96 201628 Jason "Son" Newberry (G6) (Malkavian)
+- [x] 4.97 201629 Kevin Jackson (G7) (Ventrue)
+- [x] 4.98 201630 Mason Ha (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.99 201631 Mateo García (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.100 201632 Nathaniel Bordruff (G6) (Nosferatu)
 - [ ] 4.101 201655 Arjun Shah (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.102 201656 Oluwafunmilayo (G6) (Banu Haqim)
 - [ ] 4.103 201657 Anita Wainwright (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
@@ -6257,7 +6257,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 9052.201613|Theo Bell — verify ruling against engine: "Can be merged with {201363|Theo Bell (G2 ADV)} if you get to control one (eg. {100852|Graverobbing}). [ANK 20220805-2]" ([ANK 20220805-2])
 - [ ] 9053.201621|Karl Schrekt — verify ruling against engine: "If Karl changes sect, he is still considered Camarilla when playing a card requiring a Justicar.  (e.g. he can vote when"
 - [ ] 9054.201621|Karl Schrekt — verify ruling against engine: "When he changes Sects, he can't play votes that "requires a titled camarilla Vampire" (e.g. {102270|Camarilla's Iron Fist})"
-- [ ] 9055.201627|Evan Klein — verify ruling against engine: "Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ"
+- [x] 9055.201627|Evan Klein — verify ruling against engine: "Actions from minions of the same controller targeting him are undirected, so they are not affected by his ability. [LSJ"
 - [ ] 9056.201633|Maila — verify ruling against engine: "Her ability can only be used once during each of your turns. [RBK wording-templates] [ANK 20230122]" ([RBK wording-templates], [ANK 20230122])
 - [ ] 9057.201641|The Guardian — verify ruling against engine: "When using his ability, the opponent is the acting minion and play their combat effects first. [ANK 20221102]" ([ANK 20221102])
 - [ ] 9058.201648|Regina Blake — verify ruling against engine: "She can use her ability to pay for equipments that are locations while in play (eg. {101345|Palatial Estate}). [LSJ 20080107]" ([LSJ 20080107])

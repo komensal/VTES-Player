@@ -191,3 +191,17 @@ Question: "Employ an animal retainer from your hand ignoring requirements (pay c
 Verdict: Confidence: SURE — yes, at the basic version; clan requirements are lifted too. UNSURE for [ANI] when the vampire has superior Animalism. Left unticked: hard-cases.md asks the owner.
 Citations: LSJ 20100302-1; LSJ 20080803; group G00110; rulebook pp. 7-8 (requirements), p. 16 (Golden Rule).
 Test: tests/cards/library-verify-wave-301.test.ts — "7132.100162 LSJ 20080803: …".
+
+### v0.15.03 | 4.95 + 9055.201627 Evan Klein
+judge: kimi
+Question: "As a minion announces an action directed at Evan, flip a coin; if it is tails, the action fails." May an action by Evan's controller that targets him trigger the flip?
+Verdict: Confidence: SURE — no. The cited ruling says directly that a same-controller action targeting him is undirected, so the hook must require both a minion target and actual directedness.
+Citations: LSJ 20030214-2; Evan Klein printed text, card 201627.
+Test: tests/cards/library-verify-wave-312.test.ts — "LSJ 20030214-2: a same-controller action targeting Evan is undirected and does not flip".
+
+### v0.15.03 | 4.100 Nathaniel Bordruff
+judge: kimi
+Question: "Nathaniel can enter combat with a locked vampire as a Ⓓ action." If the target unlocks before this entry-granted action resolves unblocked, does combat still begin?
+Verdict: Confidence: SURE — no. The action still succeeds, but its effect fizzles; the locked-target requirement is checked again at resolution just as it is for a rush played from hand.
+Citations: G00078 ANK 20210124, LSJ 20070411, LSJ 20090514; Nathaniel Bordruff printed text, card 201632.
+Test: tests/cards/library-verify-wave-312.test.ts — "ANK 20210124: an unlocked target at resolution fizzles the successful action without combat".

@@ -178,3 +178,17 @@ diablerist when it moves.
   ready region, including one its controller never touched, which is
   what the card says ("after a ready minion controlled by your prey is
   burned or sent to torpor").
+
+## 10. Locked-only targets are checked twice (2026-12-16)
+
+G00078 (ANK 20210124; LSJ 20070411; LSJ 20090514) requires a locked-only
+rush to fizzle successfully, without combat, if its target is unlocked at
+resolution. Card-play rushes already copy `requiresLockedTarget` onto the
+action frame for that second check. The entry-granted `rush` path had the
+announcement filter but did not pass the flag through
+`announceEntryAction`, so Nathaniel Bordruff could enter combat with a
+target that had unlocked in flight. `rushGrant` now forwards
+`rush.lockedOnly`, and `announceEntryAction` stores it as the same
+`rushRequiresLockedTarget` frame field used by card-play rushes. One shared
+resolution check therefore covers both announcement paths; no new combat
+or queue mechanism is needed.
