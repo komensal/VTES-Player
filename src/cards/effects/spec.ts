@@ -101,6 +101,12 @@ export type EffectPrimitive =
       xRange?: { min: number; max: number };
     }
   | { kind: "modifyStealth"; amount: number }
+  /** "Unlock the acting minion and lock this vampire instead. The action
+   *  continues with this vampire as the acting minion" (Mask of a Thousand
+   *  Faces). Candidate capability and earlier-effect compatibility are
+   *  checked by the engine's central takeover query.
+   *  docs/action-takeover-design.md */
+  | { kind: "takeOverAction" }
   /** "Choose another ready \<sect\> vampire you control. THE CHOSEN
    *  VAMPIRE BURNS N BLOOD, or this card has no effect" (Stealth Ritus) —
    *  a price paid by a minion that is neither the actor nor the card's

@@ -152,6 +152,8 @@ describe("Form of Mist (100771)", () => {
       minion: "V1",
       card: "Form of Mist",
       mode: "superior",
+      actor: "V1",
+      params: {},
     });
   });
 });

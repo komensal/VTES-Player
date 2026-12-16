@@ -30940,14 +30940,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Mask of a Thousand Faces [101179] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // "Only usable by a ready, unlocked vampire other than the acting
+    // minion who is capable of performing the action… The action continues
+    // with this vampire as the acting minion." The central takeover query
+    // checks action capability and earlier effects (docs/action-takeover-design.md).
     krcgId: 101179,
     name: "Mask of a Thousand Faces",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["byOtherUnlockedVampire"],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "obf", effects: [{ kind: "takeOverAction" }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "takeOverAction" }, { kind: "modifyStealth", amount: 1 }] },
     ],
   },
   {
@@ -48053,11 +48057,10 @@ const banishment: CardHandler = {
     );
   },
   referendumTerms(frame, state) {
-    const announced = state.eventLog.find(
-      (ev) => ev.type === "ActionAnnounced" && ev.actionId === frame.actionId,
-    );
-    if (!announced || announced.type !== "ActionAnnounced") return [];
-    const actor = findMinion(state, announced.acting);
+    // The frame captured the LIVE caller at resolution (including Mask),
+    // whereas ActionAnnounced still names the original actor.
+    if (!frame.callingMinion) return [];
+    const actor = findMinion(state, frame.callingMinion);
     if (!actor) return [];
     const options: LegalOption[] = [];
     for (const s of state.seats) {

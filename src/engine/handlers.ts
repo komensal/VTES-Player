@@ -2160,6 +2160,11 @@ export interface CardHandler {
   /** A card that names a minion to attempt the same action: which of the
    *  player's minions qualify, over and above "could take it". */
   repeatCandidate?(m: MinionState): boolean;
+  /** This modifier replaces the current actor with its playing vampire.
+   *  The central enumerator filters its candidates through the real action
+   *  generator and the earlier-effect compatibility query.
+   *  docs/action-takeover-design.md */
+  takeoverAction?: boolean;
   storePlay?: {
     /** Massassi's Honor: only the minion a `ForcedRepeat` chose, and only
      *  for that action. docs/forced-repeat-design.md */

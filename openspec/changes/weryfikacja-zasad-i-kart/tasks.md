@@ -1214,7 +1214,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1176 101176 Masai Blood Milk (Action)
 - [ ] 3.1177 101177 Masca (Action Modifier)
 - [ ] 3.1178 101178 Mask Empathy (Combat)
-- [ ] 3.1179 101179 Mask of a Thousand Faces (Action Modifier)
+- [x] 3.1179 101179 Mask of a Thousand Faces (Action Modifier)
 - [ ] 3.1180 101180 Masochism (Action)
 - [x] 3.1181 101181 Masque of Judas (Combat)
 - [x] 3.1182 101182 Masquer (Retainer)
@@ -2258,7 +2258,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2220 102223 Form of the Bat (Action Modifier/Reaction)
 - [x] 3.2221 102224 Form of the Cobra (Action Modifier/Combat)
 - [x] 3.2222 102225 Form of the Wolf (Combat)
-- [ ] 3.2223 102226 Haqim's Law: Retribution (Master)
+- [x] 3.2223 102226 Haqim's Law: Retribution (Master)
 - [x] 3.2224 102227 Hunger of Marduk (Combat)
 - [x] 3.2225 102228 Hunter's Mark (Action)
 - [x] 3.2226 102229 Line Brawl (Action)
@@ -5117,18 +5117,18 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7912.101175|Martyr's Resilience — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
 - [ ] 7913.101175|Martyr's Resilience — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
 - [ ] 7914.101175|Martyr's Resilience — verify ruling against engine: "'[AUS][FOR] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {201407|Una}). The card" ([AUS], [FOR])
-- [ ] 7915.101179|Mask of a Thousand Faces — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
-- [ ] 7916.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to take over an action granted by an equipment the masked minion has, even if the masking vampire also"
-- [ ] 7917.101179|Mask of a Thousand Faces — verify ruling against engine: "The action remains the same. All action modifiers remain in effect, but inherent modifiers (a minion's inherent +1 bleed"
-- [ ] 7918.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to mask an action if the masking vampire is not capable of taking that action, nor if any effect (modifier,"
-- [ ] 7919.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used after the action is blocked and before the block resolution (eg. {102104|Venenation} can be played both before"
-- [ ] 7920.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used after blocks are declined if the masked minion was benefiting from an effect that made him unblockable, even"
-- [ ] 7921.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to take over an action requiring a locked minion like {100759|Force of Will}, since Mask requires an unlocked"
-- [ ] 7922.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used during the resolution of an action, like during a referendum or during combat. [LSJ 19980825]" ([LSJ 19980825])
-- [ ] 7923.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used to take over a mandatory action that was not mandatory for the masker, but that he could perform (eg. a hunt)."
-- [ ] 7924.101179|Mask of a Thousand Faces — verify ruling against engine: "A minion attempting to block before is still attempting to block after. [LSJ 19990106]" ([LSJ 19990106])
-- [ ] 7925.101179|Mask of a Thousand Faces — verify ruling against engine: "The masking vampire can play a modifier already played by the masked minion. He cannot use a limited effect (ie. bleed"
-- [ ] 7926.101179|Mask of a Thousand Faces — verify ruling against engine: "Multiple copies can be played by different vampires on the same action. [ANK 20200515]" ([ANK 20200515])
+- [x] 7915.101179|Mask of a Thousand Faces — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
+- [x] 7916.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to take over an action granted by an equipment the masked minion has, even if the masking vampire also"
+- [x] 7917.101179|Mask of a Thousand Faces — verify ruling against engine: "The action remains the same. All action modifiers remain in effect, but inherent modifiers (a minion's inherent +1 bleed"
+- [x] 7918.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to mask an action if the masking vampire is not capable of taking that action, nor if any effect (modifier,"
+- [x] 7919.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used after the action is blocked and before the block resolution (eg. {102104|Venenation} can be played both before"
+- [x] 7920.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used after blocks are declined if the masked minion was benefiting from an effect that made him unblockable, even"
+- [x] 7921.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to take over an action requiring a locked minion like {100759|Force of Will}, since Mask requires an unlocked"
+- [x] 7922.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used during the resolution of an action, like during a referendum or during combat. [LSJ 19980825]" ([LSJ 19980825])
+- [x] 7923.101179|Mask of a Thousand Faces — verify ruling against engine: "Can be used to take over a mandatory action that was not mandatory for the masker, but that he could perform (eg. a hunt)."
+- [x] 7924.101179|Mask of a Thousand Faces — verify ruling against engine: "A minion attempting to block before is still attempting to block after. [LSJ 19990106]" ([LSJ 19990106])
+- [x] 7925.101179|Mask of a Thousand Faces — verify ruling against engine: "The masking vampire can play a modifier already played by the masked minion. He cannot use a limited effect (ie. bleed"
+- [x] 7926.101179|Mask of a Thousand Faces — verify ruling against engine: "Multiple copies can be played by different vampires on the same action. [ANK 20200515]" ([ANK 20200515])
 - [ ] 7927.101180|Masochism — verify ruling against engine: "'[FOR] The additional counter is added after the presses are handled. It is added if the round ends prematurely and conditions" ([FOR])
 - [ ] 7928.101183|Masquerade Endangered — verify ruling against engine: "Multiple copies may be played by different Methuselahs after a single action, but all would be burned during the vampire's"
 - [ ] 7929.101183|Masquerade Endangered — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])

@@ -2833,6 +2833,9 @@ export type GameEvent =
    *  said which — the commonest line in the game, saying the least
    *  (owner report). */
   | { type: "ActionAnnounced"; actionId: ActionId; actionKind: ActionKind; acting: MinionId; seat: SeatId; target: SeatId | null; directed: boolean; targetSeats?: SeatId[]; targetMinion?: MinionId | null; targetPermanent?: CardInstanceId | null; targetPermanents?: CardInstanceId[]; cardName?: string; cardTypes?: PlayCostCardType[]; cardTags?: string[]; cardDisciplines?: string[]; cardSects?: Sect[] }
+  /** Mask of a Thousand Faces: the SAME action continues with a new actor.
+   *  The announcement remains historical; the frame carries the live actor. */
+  | { type: "ActingMinionChanged"; actionId: ActionId; from: MinionId; to: MinionId }
   | {
       type: "CardPlayed";
       cardId: CardInstanceId;
@@ -3942,8 +3945,17 @@ export interface ActionFrame {
   /** Same modifier/reaction card once per action per minion (p. 10). */
   /** `mode` lets a per-action limit be scoped to ONE mode ("only one
    *  Form of Mist at superior each action") the way
-   *  `oncePerCombatAtSuperior` does for a combat. */
-  played: Array<{ minion: MinionId; card: string; mode?: DisciplineLevel | null; cardId?: CardInstanceId }>;
+   *  `oncePerCombatAtSuperior` does for a combat. `actor` and `params`
+   *  let an action-takeover query replay earlier requirements; both are
+   *  optional so old saves and hand-built fixtures remain valid. */
+  played: Array<{
+    minion: MinionId;
+    card: string;
+    mode?: DisciplineLevel | null;
+    cardId?: CardInstanceId;
+    actor?: MinionId;
+    params?: Record<string, string>;
+  }>;
   /** A regular modifier or reaction was played; announcement-only effects
    * cannot be played later, even if that card was cancelled. */
   announcementWindowClosed?: boolean;

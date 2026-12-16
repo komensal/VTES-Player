@@ -7,8 +7,8 @@
  * Marcel, Melech (4.2, 4.52, 4.57-4.59, 4.61, 4.63, 4.65-4.68, 4.70,
  * 4.72, 4.75-4.78, 4.81, 4.85-4.87); library Revelation of the Serpent
  * (3.2230 + ruling 8644.102233) and Haqim's Law: Retribution
- * (3.2223 + rulings 8638.102226, 8640.102226; 8639 needs Mask of a
- * Thousand Faces takeover, item 3.1179 — not implemented, filed).
+ * (3.2223 + rulings 8638.102226, 8639.102226, 8640.102226; Mask of a
+ * Thousand Faces takeover is implemented in wave 311).
  * Test names begin with the ruling id they close where one exists;
  * "printed:" tests close the card item itself. Every number/clause was
  * break-checked (+1/-1 and clause deletions), recorded in
@@ -639,10 +639,8 @@ describe("Revelation of the Serpent (102233)", () => {
 // Haqim's Law: Retribution (102226)
 // "Put this card in play. During a bleed action, an Assamite you control
 //  can discard a combat card to get +1 bleed."
-// Rulings 8638 (once per action per copy) and 8640 (acting bleeding
-// minion only) are exercised here; 8639 (Mask takeover) needs item
-// 3.1179's mechanic and is filed in hard-cases.md — Mask of a Thousand
-// Faces currently has no takeover handler in the spec compiler.
+// Rulings 8638 (once per action per copy), 8639 (a copy used before Mask
+// stays used) and 8640 (acting bleeding minion only) are exercised here.
 // ---------------------------------------------------------------------------
 
 describe("Haqim's Law: Retribution (102226)", () => {
@@ -756,6 +754,55 @@ describe("Haqim's Law: Retribution (102226)", () => {
       const seen = drive(engine, state, [["Bob", "bleed:W"]]);
       expect(seen.some((s) => s.ids.some(sale))).toBe(false);
     }
+  });
+
+  it("ANK 20231124 / LSJ 19970718 (G00117): the bleed increase is legal only during a bleed and before action resolution", () => {
+    const { state, engine } = lawGame();
+    runTrace(engine, [
+      ["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:W"],
+    ]);
+    expect(ids(engine).filter(sale).length, "positive control before block resolution").toBeGreaterThan(0);
+    for (let i = 0; i < 30 && !state.frames.some((f) => f.kind === "combat"); i++) {
+      const dp = engine.decision()!;
+      engine.choose(dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id);
+    }
+    expect(state.frames.some((f) => f.kind === "combat")).toBe(true);
+    expect(ids(engine).filter(sale)).toHaveLength(0);
+    drive(engine, state, []);
+    expect(ids(engine).filter(sale)).toHaveLength(0);
+  });
+
+  it("8639.102226: a Law used before Mask cannot be used again by the new actor; a second copy still can", () => {
+    const { state, engine } = lawGame();
+    const first = seatOf(state, "Alice").permanents[0]!;
+    seatOf(state, "Alice").permanents.push({ ...first, card: { id: "hl2", name: first.card.name } });
+    seatOf(state, "Alice").minions.push(makeMinion("V2", "Alice", {
+      clan: "Banu Haqim", disciplines: { obf: "basic" },
+    }));
+    seatOf(state, "Alice").hand.push(
+      { id: "mask", name: "Mask of a Thousand Faces" },
+      { id: "soak2", name: "Soak" },
+    );
+    seatOf(state, "Alice").library.push({ id: "L2", name: "Conditioning" }, { id: "L3", name: "Conditioning" });
+    const bobPool = seatOf(state, "Bob").pool;
+    runTrace(engine, [["Alice", "bleed:V1"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);
+    runTrace(engine, [["Alice", "ability:Haqim's Law: Retribution:hl:bleedsale:soak"]]);
+    const mask = ids(engine).find((id) => id.startsWith("play:Mask of a Thousand Faces:basic:V2"));
+    expect(mask, "V2 can take over the same bleed").toBeDefined();
+    engine.choose(mask!);
+    for (let i = 0; i < 20 && !state.eventLog.some((e) => e.type === "ActingMinionChanged"); i++) {
+      const dp = engine.decision()!;
+      engine.choose(dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id);
+    }
+    expect(afOf(state)?.acting).toBe("V2");
+    const afterMask = ids(engine).filter(sale);
+    expect(afterMask.some((id) => id.includes(":hl:bleedsale:"))).toBe(false);
+    expect(afterMask.some((id) => id.includes(":hl2:bleedsale:soak2"))).toBe(true);
+    runTrace(engine, [["Alice", "ability:Haqim's Law: Retribution:hl2:bleedsale:soak2"]]);
+    drive(engine, state, []);
+    expect(seatOf(state, "Bob").pool).toBe(bobPool - 3);
+    expect(state.eventLog.filter((e) => e.type === "BleedAmountModified" && e.source === "Haqim's Law: Retribution")).toHaveLength(2);
   });
 
 });

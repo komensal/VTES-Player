@@ -224,7 +224,10 @@ describe("Bear-Baiting — window (LSJ 20040312)", () => {
 describe("Bear-Baiting — LSJ 20090322 / ANK 20181003 / LSJ 20010803: continuing a cancelled combat", () => {
   it("LSJ 20090322: Mask of a Thousand Faces cannot be used to continue it (older branch)", () => {
     const t = blocked({ mineTop: 6, theirTop: 3, extraHand: ["Mask of a Thousand Faces"] });
-    Object.assign(find(t.state, "V1")!, { disciplines: { obf: "basic" } });
+    // Mask is played by ANOTHER unlocked vampire, not by the acting V1.
+    t.state.seats[0]!.minions.push(makeMinion("V2", "Alice", {
+      disciplines: { obf: "basic" }, sect: "anarch", capacity: 4,
+    }));
     expect(offered(t, "play:Mask of a Thousand Faces").length, "positive control").toBeGreaterThan(0);
     t.engine.choose(offered(t, BB)[0]!);
     for (let i = 0; i < 6 && t.engine.decision() && t.state.frames.some((f) => f.kind === "cardPlay"); i++) t.engine.choose("pass");

@@ -7767,6 +7767,13 @@ function effectsLegal(
       case "actorTorporAfterAction":
         if (findMinion(ctx.state, af.acting)?.kind !== "vampire") return false;
         break;
+      case "takeOverAction":
+        // Mask continues a pre-resolution action, including a live block
+        // attempt, but never a referendum, combat, after-resolution window,
+        // equipment-granted action, or a block whose combat was cancelled.
+        if (af.step !== "A" && af.step !== "B" && af.step !== "C") return false;
+        if (ctx.blockAttempt?.cancelCombatKeepLocked) return false;
+        break;
       case "modifyStealth": {
         // Stealth only "when needed": an ongoing block attempt whose
         // blocker currently has enough intercept (p. 26).
@@ -9209,8 +9216,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         }
         const rider = mode.effects.find((e) => e.kind === "stealFromActorOnFail") as Extract<EffectPrimitive, { kind: "stealFromActorOnFail" }> | undefined;
         const rfs = ops.state.frames.find((f) => f.kind === "referendum");
-        const announced = ops.state.eventLog.find((ev) => ev.type === "ActionAnnounced" && rfs?.kind === "referendum" && ev.actionId === rfs.actionId);
-        const caller = announced?.type === "ActionAnnounced" ? announced.acting : null;
+        // The referendum frame captured the LIVE actor at action resolution,
+        // including a Mask takeover; ActionAnnounced is only the history.
+        const caller = rfs?.kind === "referendum" ? rfs.callingMinion : null;
         if (rider && caller && findMinion(ops.state, caller)?.sect === rider.actorSect) {
           ops.addPostTally({ kind: "stealOnFail", from: caller, to: play.minion, amount: rider.amount });
         }
@@ -9519,6 +9527,14 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             // played to swell.
             ops.suppressEdgeGainThisAction();
             break;
+          case "takeOverAction": {
+            if (!play.minion) throw new Error(`${spec.name}: no masking vampire`);
+            const from = af.acting;
+            ops.emit({ type: "MinionUnlocked", minion: from });
+            ops.emit({ type: "MinionLocked", minion: play.minion });
+            ops.emit({ type: "ActingMinionChanged", actionId: af.actionId, from, to: play.minion });
+            break;
+          }
           case "modifyStealth":
             ops.emit({
               type: "StealthModified",
@@ -16131,6 +16147,9 @@ export function compileSpec(printed: CardSpec): CardHandler {
   if (spec.removeFromGameWhenPlayed) handler.removeFromGameWhenPlayed = true;
   if (spec.rush?.mandatory) handler.mandatoryRush = true;
   if (spec.bloodHuntAfterSuccess) handler.bloodHuntAfterSuccess = true;
+  if (spec.modes.some((mode) => mode.effects.some((effect) => effect.kind === "takeOverAction"))) {
+    handler.takeoverAction = true;
+  }
   // The printed type line, for cancel-as-played effects that name a type.
   // A dual-typed Action Modifier/Reaction really is a reaction card, so it
   // counts as one however this particular play is being made.

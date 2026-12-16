@@ -2402,6 +2402,12 @@ export class VtesEngine implements EngineOps {
         );
       }
     }
+    if (ev.type === "ActingMinionChanged") {
+      // Mask of a Thousand Faces changes the LIVE actor, not the historical
+      // ActionAnnounced event. The target and any block attempt stay put.
+      const af = this.action();
+      if (af && af.actionId === ev.actionId) af.acting = ev.to;
+    }
   }
 
   /** Burn every Trophy: Diablerie only when control is back at the turn
@@ -17607,6 +17613,92 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** Mask of a Thousand Faces: candidates who could announce this same action,
+   *  and for whom every earlier modifier/reaction could still have been used. */
+  private takeoverCandidates(match: (m: MinionState) => boolean): MinionId[] {
+    const af = this.action();
+    if (!af || af.equipmentSource) return [];
+    return this.repeatCandidates(match).filter((id) => this.takeoverEffectsLegal(id));
+  }
+
+  /** Pure hypothetical replay through each earlier card's OWN option
+   *  enumerator. The temporary actor/history edits are always restored. */
+  private takeoverEffectsLegal(candidateId: MinionId): boolean {
+    const af = this.action();
+    const candidate = findMinion(this.state, candidateId);
+    const current = af ? findMinion(this.state, af.acting) : null;
+    if (!af || !candidate || !current) return false;
+
+    // Inherent stealth is an actor-owned effect, unlike action-scoped
+    // modifiers. A prospective actor who could not have supplied the stealth
+    // already benefiting this action cannot take it over [RTR 19980623].
+    const stealthBefore = currentStealth(this.state, af.actionId);
+    const originalActor = af.acting;
+    af.acting = candidateId;
+    const stealthAfter = currentStealth(this.state, af.actionId);
+    af.acting = originalActor;
+    if (stealthAfter < stealthBefore) return false;
+
+    const played = af.played;
+    const eventLog = this.state.eventLog;
+    const candidateLocked = candidate.locked;
+    const currentLocked = current.locked;
+    try {
+      candidate.locked = true; // the prospective actor is locked at announcement
+      current.locked = false; // the replaced actor is unlocked by Mask
+      for (let i = 0; i < played.length; i++) {
+        const prior = played[i]!;
+        const handler = this.registry[prior.card];
+        if (!handler || handler.takeoverAction) continue;
+        const thenActor = prior.actor ?? originalActor;
+        const playerId = prior.minion === thenActor ? candidateId : prior.minion;
+        const player = findMinion(this.state, playerId);
+        if (!player) return false;
+        af.acting = candidateId;
+        af.played = played.slice(0, i);
+        // Replay the state BEFORE this card's own modifier events and play
+        // record. Earlier limited effects stay; the card being checked does
+        // not spend its own slot a second time in the hypothetical.
+        this.state.eventLog = eventLog.filter((ev) => {
+          if (ev.type === "CardPlayed" && ev.cardId === prior.cardId) return false;
+          if ("actionId" in ev && ev.actionId === af.actionId && "source" in ev && ev.source === prior.card) return false;
+          return true;
+        });
+        const blockAttempt = this.blockAttempt();
+        const ctx: PlayContext = {
+          state: this.state,
+          seat: player.controller,
+          turnSeat: this.turnSeat(),
+          window: "action.effects",
+          action: af,
+          blockAttempt,
+          inBlockAttempt: blockAttempt !== null,
+          combat: null,
+          pendingCard: null,
+          referendum: null,
+          registry: this.registry,
+        };
+        const card = { id: prior.cardId ?? `played-${i}`, name: prior.card };
+        const expectedMode = prior.mode ?? null;
+        const expectedParams = prior.params ?? {};
+        const legal = handler.options(card, ctx).some((option) => {
+          if (option.kind !== "playCard" || option.minion !== playerId || option.mode !== expectedMode) return false;
+          return Object.entries(expectedParams).every(([key, value]) =>
+            key === "free" || option.params[key] === value,
+          );
+        });
+        if (!legal) return false;
+      }
+      return true;
+    } finally {
+      af.acting = originalActor;
+      af.played = played;
+      this.state.eventLog = eventLog;
+      candidate.locked = candidateLocked;
+      current.locked = currentLocked;
+    }
+  }
+
   /** The compelling action has finished: the action card joins the others on
    *  the card, and the obligation is recorded on the turn. */
   private startForcedRepeat(af: ActionFrame): void {
@@ -18274,6 +18366,12 @@ export class VtesEngine implements EngineOps {
             });
           }
           continue;
+        }
+        if (opt.kind === "playCard" && handler.takeoverAction) {
+          if (opt.minion === null ||
+              !this.takeoverCandidates((m) => m.id === opt.minion).includes(opt.minion)) {
+            continue;
+          }
         }
         options.push(opt);
       }
@@ -21794,7 +21892,14 @@ export class VtesEngine implements EngineOps {
     }
     const af = this.action();
     if (af && option.minion) {
-      af.played.push({ minion: option.minion, card: card.name, mode: option.mode, cardId: card.id });
+      af.played.push({
+        minion: option.minion,
+        card: card.name,
+        mode: option.mode,
+        cardId: card.id,
+        actor: af.acting,
+        params: { ...option.params },
+      });
     }
     // During polling the action frame has popped — or, for a blood hunt
     // pushed mid-action, sits BELOW the referendum — so the referendum keeps

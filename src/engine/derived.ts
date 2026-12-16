@@ -1265,7 +1265,7 @@ function conditionHolds(
     }
     // A condition on the ACTING minion — "against titled vampires".
     if (c.actingMinion) {
-      const a = findMinion(state, announced.acting);
+      const a = actingMinionOf(state, announced.actionId) ?? findMinion(state, announced.acting);
       const f = c.actingMinion;
       if (!a) return false;
       if (f.titled === true && a.title === null) return false;
@@ -1453,7 +1453,9 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
     (ev) => ev.type === "ActionAnnounced" && ev.actionId === actionId,
   );
   if (announced && announced.type === "ActionAnnounced") {
-    const acting = findMinion(state, announced.acting);
+    // Mask of a Thousand Faces keeps the action and its modifier events, but
+    // the NEW actor's inherent statics replace the original actor's.
+    const acting = actingMinionOf(state, actionId) ?? findMinion(state, announced.acting);
     if (acting) {
       stealth += acting.turnStealth ?? 0;
       if (state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.directed)) {
@@ -1786,10 +1788,16 @@ export function otherCopies(state: GameState, self: MinionState): MinionState[] 
   return seat.minions.filter((m) => m.name === self.name && m.id !== self.id);
 }
 
-/** The minion performing this action, from the announcement event. */
+/** The LIVE minion performing this action. Mask of a Thousand Faces changes
+ *  the frame, while the announcement event remains the historical record. */
 export function actingMinionOf(state: GameState, actionId: ActionId): MinionState | null {
+  const live = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+  if (live?.kind === "action") return findMinion(state, live.acting);
   for (let i = state.eventLog.length - 1; i >= 0; i--) {
     const ev = state.eventLog[i]!;
+    if (ev.type === "ActingMinionChanged" && ev.actionId === actionId) {
+      return findMinion(state, ev.to);
+    }
     if (ev.type === "ActionAnnounced" && ev.actionId === actionId) {
       return findMinion(state, ev.acting);
     }

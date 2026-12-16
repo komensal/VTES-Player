@@ -50,6 +50,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   actionStealth: "stealth",
   bankStealth: "stealth",
   modifyStealth: "stealth",
+  takeOverAction: "stealth",
   coinFlipUnblockable: "stealth",
   unlockActorAtEndOfTurn: "unlock",
   removeTopOfTargetCrypt: "deny",
