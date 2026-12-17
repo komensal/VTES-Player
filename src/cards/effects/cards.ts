@@ -18511,7 +18511,7 @@ export const cardSpecs: CardSpec[] = [
       tags: [],
       // Built last wave for Disarm; this is its second user, which is
       // what a primitive wants (§6).
-      bearerCanBurn: { blood: 4 },
+      bearerCanBurn: { blood: 4, duringMinionPhase: true },
     },
     usable: [],
     modes: [

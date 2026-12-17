@@ -115,7 +115,10 @@ announcement rather than deciding for the player.
 Three clauses, two of which are already built:
 
 - the buy-off is **`permanent.bearerCanBurn`**, built last wave for
-  Disarm — the second user, which is what a primitive wants;
+  Disarm — the second user, which is what a primitive wants. Verification
+  later added `duringMinionPhase`: unlike Disarm, this card explicitly says
+  "during their minion phase", so the option is gated to the bearer's own
+  minion phase (wave 316, with a master-phase negative);
 - "burn this card after **this acting vampire** leaves the ready region"
   is `onLeaveReady`, but keyed on a minion that is **not the bearer** —
   the card is on the predator's vampire and dies with the *player's*

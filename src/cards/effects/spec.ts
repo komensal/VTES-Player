@@ -6536,11 +6536,11 @@ export interface CardSpec {
     };
     /** "They can burn N blood to burn this card" (Disarm) — the BEARER
      *  buying the card off. Not `vulnerableTo`, which costs a Ⓓ action
-     *  and can be blocked: this costs only blood, and the card prints no
-     *  timing restriction, so it is offered in the bearer's controller's
-     *  own turn windows whenever they can pay.
+     *  and can be blocked: this costs only blood. Disarm has no timing
+     *  restriction; `duringMinionPhase` adds Slaughtering the Herd's
+     *  explicit "during their minion phase" limit.
      *  docs/combat-attachments-design.md §5 */
-    bearerCanBurn?: { blood: number };
+    bearerCanBurn?: { blood: number; duringMinionPhase?: boolean };
     /** "Minions can burn this card as a Ⓓ action" and its variants — the
      *  counter-play clause on ~25 cards (docs/granted-actions-design.md
      *  §4.5). Any Methuselah's minions may take it; it is directed at this

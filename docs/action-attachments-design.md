@@ -152,6 +152,11 @@ meant "the rush target", "the attach bearer", "the stun victim" and now
 "the steal victim"; anything reading it must know which clause put it
 there.
 
+Verification (wave 316): Tier of Souls prints no ready restriction on the
+minion it steals from. Rulebook p. 34 says a vampire in torpor is still
+controlled, so `actionStealBlood` must not require `isReady`; a bloodless
+minion still cannot supply the printed one blood or life.
+
 ## 9. And a pre-existing one the FUZZ found — an invisible infinite loop
 
 Adding these five names to the fuzz decks reshuffled every seeded game and

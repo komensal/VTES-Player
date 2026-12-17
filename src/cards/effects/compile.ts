@@ -2240,7 +2240,9 @@ function enumerateActionTargets(
     for (const s of state.seats) {
       if (s.ousted || !from.includes(s.id)) continue;
       for (const m of s.minions) {
-        if (!isReady(m) || m.blood <= 0) continue;
+        // No ready restriction is printed. A vampire in torpor is still a
+        // controlled minion (rulebook p. 34), so it remains a legal target.
+        if (m.blood <= 0) continue;
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
       }
@@ -25150,7 +25152,13 @@ function addCombatAttachBehaviour(spec: CardSpec, handler: CardHandler): void {
     // card's own controller — which for Disarm is the player who PLAYED
     // it, and offering them the buy-off would be exactly backwards.
     if (buyOff && ctx.seat === bearer.controller) {
-      if (bearer.kind === "vampire" && bearer.blood >= buyOff.blood) {
+      const turn = ctx.state.frames.find((f) => f.kind === "turn");
+      const inBearersMinionPhase = turn?.kind === "turn" &&
+        turn.seat === bearer.controller && turn.phase === "minion";
+      // Disarm prints no timing restriction; Slaughtering the Herd does:
+      // "during their minion phase". Never widen that to the whole game.
+      if ((!buyOff.duringMinionPhase || inBearersMinionPhase) &&
+          bearer.kind === "vampire" && bearer.blood >= buyOff.blood) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:buyoff`,
           kind: "useAbility",
