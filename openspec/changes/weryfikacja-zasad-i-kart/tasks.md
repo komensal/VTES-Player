@@ -795,7 +795,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.757 100757 Follow the Blood (Reaction)
 - [ ] 3.758 100758 Force of Personality (Action Modifier/Combat)
 - [x] 3.759 100759 Force of Will (Action)
-- [ ] 3.760 100760 Forced Awakening (Reaction)
+- [x] 3.760 100760 Forced Awakening (Reaction)
 - [x] 3.761 100761 Forced March (Action Modifier)
 - [ ] 3.762 100762 Forced Vigilance (Reaction)
 - [ ] 3.763 100763 Forearm Block (Combat)
@@ -1230,7 +1230,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1192 101192 The Meddling of Semsith (Political Action)
 - [ ] 3.1193 101193 Media Influence (Action)
 - [x] 3.1194 101194 Mehemet of the Ahl-i-Batin (Ally)
-- [ ] 3.1195 101195 Melange (Reaction)
+- [x] 3.1195 101195 Melange (Reaction)
 - [x] 3.1196 101196 Meld with the Land (Combat)
 - [x] 3.1197 101197 Member of the Entourage (Ally)
 - [ ] 3.1198 101198 Memories of Mortality (Master)
@@ -1582,7 +1582,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1544 101544 Rapid Thought (Combat)
 - [ ] 3.1545 101545 Raptor (Retainer)
 - [ ] 3.1546 101546 Rastacourere (Action)
-- [ ] 3.1547 101547 Rat's Warning (Reaction)
+- [x] 3.1547 101547 Rat's Warning (Reaction)
 - [x] 3.1548 101548 Ravager (Master)
 - [ ] 3.1549 101549 Rave (Action)
 - [x] 3.1550 101550 Raven Spy (Retainer)
@@ -4790,9 +4790,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7585.100759|Force of Will — verify ruling against engine: "The damage is not applied if the action is canceled before resolution (eg. {101935|Tangle Atropos' Hand}, {101062|The"
 - [ ] 7586.100759|Force of Will — verify ruling against engine: "'{101179|Mask of a Thousand Faces} cannot be used to take over, since it requires an unlocked vampire and the action requires"
 - [ ] 7587.100759|Force of Will — verify ruling against engine: "Cards usable after action resolution (eg. {100788|Freak Drive}) can be played before or after the damage is taken. [LSJ"
-- [ ] 7588.100760|Forced Awakening — verify ruling against engine: "If he fails to block, the vampire only burns a blood when the action begins to resolve (successfully or not). He can pay"
-- [ ] 7589.100760|Forced Awakening — verify ruling against engine: "The vampire needs not pay a blood if he successfully blocks, even if the action continues as if unblocked after the block"
-- [ ] 7590.100760|Forced Awakening — verify ruling against engine: "Does not consider blocks made before the card was played (if the action has been continued with eg. {100771|Form of Mist})."
+- [x] 7588.100760|Forced Awakening — verify ruling against engine: "If he fails to block, the vampire only burns a blood when the action begins to resolve (successfully or not). He can pay"
+- [x] 7589.100760|Forced Awakening — verify ruling against engine: "The vampire needs not pay a blood if he successfully blocks, even if the action continues as if unblocked after the block"
+- [x] 7590.100760|Forced Awakening — verify ruling against engine: "Does not consider blocks made before the card was played (if the action has been continued with eg. {100771|Form of Mist})."
 - [ ] 7591.100761|Forced March — verify ruling against engine: "'[cel][for] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after" ([cel], [for])
 - [ ] 7592.100761|Forced March — verify ruling against engine: "Can be used to unlock if the action is successful, even if it has no effect due to lack of a suitable target. [LSJ 20070411]" ([LSJ 20070411])
 - [x] 7593.100765|Foreshadowing Destruction — verify ruling against engine: "'[DOM] Can be played against a target with 10 or more pool and does not count against the limit in this case: it will" ([DOM])
@@ -5138,8 +5138,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7933.101192|The Meddling of Semsith — verify ruling against engine: "Is removed from play and its effect cancelled if the Methuselah who played it is ousted. [LSJ 20021008]" ([LSJ 20021008])
 - [ ] 7934.101192|The Meddling of Semsith — verify ruling against engine: "The "do not replace" effect stacks with whatever "do not replace" clause the card itself has, so that the longest one"
 - [ ] 7935.101192|The Meddling of Semsith — verify ruling against engine: "Cards that are not replaced count against the hand size (eg. successive combats against {101545|Raptor} stack the non-replaced"
-- [ ] 7936.101195|Melange — verify ruling against engine: "Once in play, must be burned when attempting a bleed, before its resolution (eg. {100085|Archon Investigation} can be"
-- [ ] 7937.101195|Melange — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]" ([ANK 20220805])
+- [x] 7936.101195|Melange — verify ruling against engine: "Once in play, must be burned when attempting a bleed, before its resolution (eg. {100085|Archon Investigation} can be"
+- [x] 7937.101195|Melange — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]" ([ANK 20220805])
 - [x] 7938.101196|Meld with the Land — verify ruling against engine: "'[vic] The unlock effect occurs when the strike resolves, before the combat ends. [RTR 19970630] [RTR 20020501]'" ([vic], [RTR 19970630], [RTR 20020501])
 - [x] 7939.101196|Meld with the Land — verify ruling against engine: "'[vic] The opponent still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501] [LSJ 20030717]'" ([vic], [RTR 20020501], [LSJ 20030717])
 - [ ] 7940.101200|Memory's Fading Glimpse — verify ruling against engine: "Any cards on the target minion are burned. [SFC 19960919]" ([SFC 19960919])

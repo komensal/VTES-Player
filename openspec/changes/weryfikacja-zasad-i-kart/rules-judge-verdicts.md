@@ -205,3 +205,17 @@ Question: "Nathaniel can enter combat with a locked vampire as a Ⓓ action." If
 Verdict: Confidence: SURE — no. The action still succeeds, but its effect fizzles; the locked-target requirement is checked again at resolution just as it is for a rush played from hand.
 Citations: G00078 ANK 20210124, LSJ 20070411, LSJ 20090514; Nathaniel Bordruff printed text, card 201632.
 Test: tests/cards/library-verify-wave-312.test.ts — "ANK 20210124: an unlocked target at resolution fizzles the successful action without combat".
+
+### v0.15.04 | 3.760 + 7589.100760 + 7590.100760 Forced Awakening
+judge: kimi
+Question: "If they do not block this action, they burn 1 blood before action resolution." If the vampire blocks and Form of Mist then continues the action as unblocked, does that block satisfy Forced Awakening when the card was played before the block, and what if it was played after the block?
+Verdict: Confidence: SURE — a successful block made after Forced Awakening is played satisfies it even after the continuation; a block made before the card was played does not. Each registered penalty therefore needs its own post-registration block latch, independent of the action's current `blockedBy` value.
+Citations: LSJ 20070417; ANK 20230319; Forced Awakening printed text, card 100760.
+Test: tests/cards/library-verify-wave-313.test.ts — "LSJ 20070417: a block AFTER Forced Awakening satisfies it even when Form of Mist continues as unblocked" and "ANK 20230319: a block made BEFORE Forced Awakening was played does not satisfy it after Form of Mist".
+
+### v0.15.04 | 3.1195 Melange
+judge: kimi
+Question: "During a bleed action against the controller of the attached minion, this reacting vampire can burn this card to get +1 bleed." May any later bleeder controlled by Melange's owner use the ability, or only the vampire who originally played Melange?
+Verdict: Confidence: SURE — only the original reacting vampire may burn it, during that vampire's own bleed action against the attached minion's controller. "This reacting vampire" identifies the ability's user; another minion's bleed does not qualify.
+Citations: Melange printed text, card 101195; ANK 20180531 and G00117 (ANK 20231124 / LSJ 19970718) settle the burn's pre-resolution bleed window.
+Test: tests/cards/library-verify-wave-313.test.ts — "printed: only THIS REACTING VAMPIRE's bleed against the attached controller can burn it" and the two named G00117 timing tests.

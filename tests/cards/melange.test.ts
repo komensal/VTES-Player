@@ -40,32 +40,35 @@ describe("Melange (101195)", () => {
     expect(mel!.tags.includes("melangeOn:V1")).toBe(true);
   });
 
-  it("burns for +1 bleed during a bleed against the attached minion's controller", () => {
+  it("burns for +1 bleed during the original reacting vampire's bleed against the attached controller", () => {
     const state = threeSeatGame();
-    // Carol's turn: Carol (Alice's predator) bleeds Alice; V1 is Alice's, so
-    // Melange (on V1, controlled by Bob) qualifies.
+    // Two seats make Alice Bob's prey as well as V1's controller, so M (the
+    // vampire that played Melange) can legally make this later bleed.
+    state.seats = state.seats.slice(0, 2);
     const tf = state.frames[0]!;
-    if (tf.kind === "turn") tf.seat = "Carol";
-    state.seats[2]!.minions[0]!.disciplines = {}; // N bleeds
+    if (tf.kind === "turn") tf.seat = "Bob";
     const mel: PermanentInPlay = {
       card: { id: "mel1", name: "Melange" },
       locked: false,
       usedThisPhase: false,
       statics: {},
-      tags: ["Melange", "melangeOn:V1"],
+      tags: ["Melange", "melangeOn:V1", "melangeReactor:M"],
     };
     state.seats[1]!.permanents.push(mel);
     const aliceStart = state.seats[0]!.pool;
     const engine = new VtesEngine(state, testRegistry);
-
-    runTrace(engine, [
-      ["Carol", "bleed:N"], // Carol bleeds Alice (prey)
-      ["Carol", "pass"], ["Alice", "pass"], ["Bob", "pass"], // announce
-      ["Carol", "pass"], ["Alice", "pass"],
-      ["Bob", "ability:Melange:mel1:bleed"], // burn Melange → +1 bleed
-      ["Carol", "pass"], ["Alice", "pass"], ["Bob", "pass"], // effects → resolve
-      ["Carol", "pass"], ["Alice", "pass"], ["Bob", "pass"],
-    ]);
+    engine.choose("bleed:M");
+    const ability = "ability:Melange:mel1:bleed";
+    for (let i = 0; i < 30 && !engine.decision()!.options.some((option) => option.id === ability); i++) {
+      const dp = engine.decision()!;
+      engine.choose((dp.options.find((option) => option.id === "pass") ?? dp.options[0]!).id);
+    }
+    expect(engine.decision()!.options.some((option) => option.id === ability)).toBe(true);
+    engine.choose(ability);
+    for (let i = 0; i < 40 && state.frames.some((frame) => frame.kind === "action"); i++) {
+      const dp = engine.decision()!;
+      engine.choose((dp.options.find((option) => option.id === "pass") ?? dp.options[0]!).id);
+    }
 
     expect(state.seats[0]!.pool).toBe(aliceStart - 2); // base 1 + Melange 1
     expect(state.seats[1]!.permanents.some((p) => p.card.id === "mel1")).toBe(false); // burned

@@ -7921,6 +7921,7 @@ export class VtesEngine implements EngineOps {
       const pseudoSource = this.findEntry(ba.blocker);
       const pseudoSpec = pseudo?.pseudoCardId ? pseudoSource?.statics.pseudoBlocker : undefined;
       if (pseudo?.pseudoCardId && pseudoSpec) {
+        this.markNotBlockPenaltiesAfterBlock(af, ba.blocker);
         af.blockedBy = ba.blocker;
         af.step = "blocked";
         this.applyEnvironmentalDamage(
@@ -7937,6 +7938,7 @@ export class VtesEngine implements EngineOps {
         return;
       }
       this.lockBlockerForBlocking(ba.blocker, af.acting);
+      this.markNotBlockPenaltiesAfterBlock(af, ba.blocker);
       af.blockedBy = ba.blocker;
       af.step = "blocked";
       if (af.card) {
@@ -7989,10 +7991,9 @@ export class VtesEngine implements EngineOps {
         if (a.blocker !== ba.blocker) continue;
         // "If it has been removed when the vampire blocks, it has no
         // effect" [ANK 20220805] — the card has to be in the ash heap still.
+        if (!(getSeat(this.state, a.seat).ashHeap ?? []).some((c) => c.id === a.cardId)) continue;
         if (a.onActor) {
-          if ((getSeat(this.state, a.seat).ashHeap ?? []).some((c) => c.id === a.cardId)) {
-            this.attachToActorNow(a.cardId, a.cardName, a.seat, a.onActor);
-          }
+          this.attachToActorNow(a.cardId, a.cardName, a.seat, a.onActor);
           continue;
         }
         this.emit({
@@ -8002,7 +8003,7 @@ export class VtesEngine implements EngineOps {
           name: a.cardName,
           attachedTo: null,
           statics: {},
-          tags: [a.cardName, `melangeOn:${af.acting}`],
+          tags: [a.cardName, `melangeOn:${af.acting}`, `melangeReactor:${a.blocker}`],
         });
       }
       if (af.actionKind === "leaveTorpor") {
@@ -11053,7 +11054,7 @@ export class VtesEngine implements EngineOps {
   registerNotBlockPoolPenalty(minion: MinionId, amount: number, seat: SeatId): void {
     const af = this.action();
     if (!af) throw new Error("registerNotBlockPoolPenalty outside an action");
-    af.notBlockPenalties.push({ minion, amount, seat });
+    af.notBlockPenalties.push({ minion, amount, seat, blockedAfterRegistration: false });
   }
 
   /** "After action resolution, if that action was successful, unlock the
@@ -11079,7 +11080,15 @@ export class VtesEngine implements EngineOps {
     const af = this.action();
     if (!af) throw new Error("not-block penalty outside an action");
     if (!play.minion) throw new Error("not-block penalty without a minion");
-    af.notBlockPenalties.push({ minion: play.minion, amount });
+    af.notBlockPenalties.push({ minion: play.minion, amount, blockedAfterRegistration: false });
+  }
+
+  /** Only effects already registered are satisfied by this block. Form of
+   *  Mist may later clear `blockedBy`; it must not clear this history. */
+  private markNotBlockPenaltiesAfterBlock(af: ActionFrame, blocker: MinionId): void {
+    for (const penalty of af.notBlockPenalties) {
+      if (penalty.minion === blocker) penalty.blockedAfterRegistration = true;
+    }
   }
 
   announceEntryAction(
@@ -16376,7 +16385,10 @@ export class VtesEngine implements EngineOps {
       if (m && !m.pseudoCardId && !m.locked) this.emit({ type: "MinionLocked", minion: id });
     }
     for (const p of af.notBlockPenalties) {
-      if (af.blockedBy !== p.minion) {
+      // A block counts only if it happened AFTER this effect was used. The
+      // fallback is solely for saves written before the latch existed.
+      const blockedAfterUse = p.blockedAfterRegistration ?? (af.blockedBy === p.minion);
+      if (!blockedAfterUse) {
         // A seat-charged penalty bills a Methuselah's pool instead of the
         // minion's blood (WMRH Talk Radio); the minion still names whose
         // failure to block triggers it.

@@ -8967,7 +8967,7 @@ export const cardSpecs: CardSpec[] = [
     name: "Rat's Warning",
     cardType: "reaction",
     bloodCost: 0,
-    usable: ["byLockedMinion", "onlyDuringBleed", "bleedTargetsYou"],
+    usable: ["byLockedMinion", "byVampire", "onlyDuringBleed", "bleedTargetsYou"],
     modes: [
       { level: "basic", discipline: "ani", effects: [{ kind: "unlockMinion" }] },
       {
@@ -48554,9 +48554,10 @@ const organizedResistance: CardHandler = {
 
 /** Melange (101195) — compiled reaction plus the attached-card ability:
  *  once attached (on a successful block) as a seat-level permanent of the
- *  Melange controller tagged with the acting minion, "during a bleed
- *  against the controller of the attached minion, burn this card for +1
- *  bleed".
+ *  Melange controller tagged with BOTH the acting minion (`melangeOn`) and
+ *  the original blocker (`melangeReactor`): during THAT REACTING VAMPIRE'S
+ *  bleed against the attached minion's controller, burn this card for +1
+ *  bleed before action resolution.
  *
  *  Modelled seat-level rather than on the opponent's minion so that "you
  *  still control this card" holds (p. 16). The cost of that trick was
@@ -48582,6 +48583,8 @@ const melange: CardHandler = {
     if (ctx.window !== "action.effects" || ctx.seat !== owner.seat) return [];
     const af = ctx.action;
     if (!af || af.actionKind !== "bleed") return [];
+    const reactor = entry.tags.find((t) => t.startsWith("melangeReactor:"));
+    if (!reactor || af.acting !== reactor.slice("melangeReactor:".length)) return [];
     const tag = entry.tags.find((t) => t.startsWith("melangeOn:"));
     if (!tag) return [];
     const on = findMinion(ctx.state, tag.slice("melangeOn:".length));

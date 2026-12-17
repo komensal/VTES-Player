@@ -166,9 +166,10 @@ block it attaches (a new `ActionFrame.attachOnBlock` processed in
 `resolveBlockAttempt`); to keep "you still control this card" working
 against the engine's bearer-owns-attachment assumption, it is modeled as a
 **seat-level permanent of the blocker, tagged `melangeOn:<actor>`**. Its
-bespoke overlay then offers "burn for +1 bleed" during a bleed against the
-tagged minion's controller. Deviation: not auto-burned if that minion
-leaves play (owner-flagged).
+bespoke overlay offers "burn for +1 bleed" during the original reacting
+vampire's bleed against the tagged minion's controller; `melangeReactor`
+records that second identity. `onLeaveReady` burns the card with its bearer
+(docs/ledger-closeout.md §7).
 
 **Wave 2 is 8/8 — the whole unlock-and-block cluster is done.**
 
@@ -187,6 +188,26 @@ the card's play cost and is not reduced by a play-cost modifier; a minion who
 cannot pay it cannot play the card [ANK 20210226]. `effectsLegal` therefore
 checks `unlockAndAttemptBlock.bloodCost` against the reacting minion's blood,
 while resolution continues to emit the full printed burn.
+
+## Verification 2026-12-16 — block history and Melange's reactor
+
+`blockedBy` is the CURRENT successful blocker, so it cannot answer a card's
+historical "if this vampire does not block this action" question after Form
+of Mist clears it. Each `notBlockPenalties` entry therefore gets a
+successful-block latch. A successful block sets the latch only on entries already
+registered for that blocker. Continuing as unblocked clears `blockedBy` but
+not the latch: Forced Awakening played BEFORE the block is satisfied
+[LSJ 20070417], while one played AFTER that block is not [ANK 20230319]. The
+same record drives WMRH Talk Radio, whose ruling names the same distinction.
+
+Melange's deferred attachment likewise needs two identities, not one:
+`melangeOn:<acting>` names the minion it is put on, and
+`melangeReactor:<blocker>` names "this reacting vampire" who may later burn
+it for +1 bleed during their own bleed against the acting minion's
+controller. Another minion's bleed does not qualify. At block success the
+played card must still be in its owner's ash heap; if it left that zone,
+neither Melange nor the sibling `onActor` attachment enters play
+[ANK 20220805].
 
 ## Open questions for you
 

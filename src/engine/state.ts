@@ -3964,9 +3964,18 @@ export interface ActionFrame {
   /** Deferred "burn N if this minion did not block" (Forced Awakening).
    *  `seat` set: the penalty is N POOL from that Methuselah instead of N
    *  blood from the minion (WMRH Talk Radio), the minion still naming
-   *  whose failure to block triggers it.
-   *  docs/action-time-locations-design.md §3 */
-  notBlockPenalties: Array<{ minion: MinionId; amount: number; seat?: SeatId }>;
+   *  whose failure to block triggers it. `blockedAfterRegistration` remembers
+   *  a block made AFTER this effect was used; unlike `blockedBy`, it survives
+   *  Form of Mist continuing the action as unblocked [LSJ 20070417], and a
+   *  block made before registration never sets it [ANK 20230319]. Optional
+   *  only so pre-latch saved games remain readable.
+   *  docs/unlock-and-block-design.md §Verification 2026-12-16 */
+  notBlockPenalties: Array<{
+    minion: MinionId;
+    amount: number;
+    seat?: SeatId;
+    blockedAfterRegistration?: boolean;
+  }>;
   /** "After action resolution, if that action was successful, unlock the
    *  acting minion" (Warsaw Station) — conditional on SUCCESS, unlike
    *  `notBlockPenalties`, which runs either way. */
