@@ -171,3 +171,24 @@ flipping it changed nothing). The subfield is now the single source:
 the retainer compiler denormalizes it into both `permanentStatics` and
 `permanentEntry` statics as `burnIfEmployerBlocked`, and Malajit's spec
 carries only the subfield. Flipping the subfield now flips the burn.
+
+## 8. Verification: a derived hand-size change still needs its p. 7 transfer
+
+Raptor's −1 hand size is derived exactly as §1 says, but derivation alone
+only changes the number returned by `handSizeOf`. Rulebook p. 7 also requires
+the physical hand to follow **when the size changes**: discard when Raptor's
+combat starts, draw when it ends, then discard again in a Psyche! follow-up
+[LSJ 20030530]. A combat frame therefore carries only a small **reconciled
+amount** per seat. `settle()` compares that bookkeeping with the live,
+derived penalty; a rise reconciles down and a fall draws up. The live statics
+remain the sole source of the hand-size value, so save/load and a retainer
+entering or leaving mid-combat take the same path. Popping a combat expires
+its bookkeeping and draws before a follow-up combat applies its own penalty.
+
+Dog Pack exposes the complementary timing rule. Its static already removes
+an illegal `strike: combat ends` from the option list, but ANK 20190412 says
+that a Dog Pack arriving **after declaration** makes that strike have no
+effect. Strike resolution therefore re-reads `combatEndsBarred` instead of
+treating declaration as irrevocable. Szlachta Bodyguard likewise re-checks
+the fail-action window: G00156 bars the ability while a block attempt is
+open or has succeeded, not merely on the announcement window.

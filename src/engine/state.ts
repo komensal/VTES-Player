@@ -5026,6 +5026,15 @@ export interface CombatFrame {
    *  `notifyCombatEnded` does — after the pop, at the engine's single
    *  `CombatEnded` site. docs/temporary-hand-size-design.md §3 */
   handSizeBonus?: HandSizeGrant[];
+  /** Last Raptor-style derived hand-size penalty reconciled with the physical
+   *  hand (p. 7). Bookkeeping only: `handSizeOf` still derives the live value
+   *  from combatants' statics. The delta tells settle() whether to discard or
+   *  draw when a retainer/combat starts or ends [LSJ 20030530]. */
+  handSizePenaltySync?: Partial<Record<SeatId, {
+    amount: number;
+    cardName: string;
+    cardId: CardInstanceId;
+  }>>;
   /** Additive "gets +N strength this combat" (Form of the Wolf) — stacks
    *  on top of the printed strength or the override, whole-combat scope. */
   strengthBonus: { acting: number; opposing: number };

@@ -23710,7 +23710,8 @@ function addRetainerAbilities(spec: CardSpec, handler: CardHandler): void {
     if (ra.burnToFailAction) {
       const af = ctx.action;
       const aimed = af?.targetMinion ? findMinion(ctx.state, af.targetMinion) : null;
-      if (af && aimed && aimed.controller === ctx.seat) {
+      // G00156: not while a block is being attempted, nor after it succeeded.
+      if (af && aimed && aimed.controller === ctx.seat && !ctx.blockAttempt && !af.blockedBy) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:failaction`,
           kind: "useAbility",

@@ -2516,9 +2516,69 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** Live Raptor-style penalty radiated at one seat by this combat. */
+  private combatHandSizePenalty(cf: CombatFrame, seatId: SeatId): {
+    amount: number;
+    cardName: string;
+    cardId: CardInstanceId;
+  } {
+    let amount = 0;
+    let source: PermanentInPlay | null = null;
+    for (const [victimId, bearerId] of [
+      [cf.acting, cf.opposing],
+      [cf.opposing, cf.acting],
+    ] as const) {
+      const victim = findMinion(this.state, victimId);
+      const bearer = findMinion(this.state, bearerId);
+      if (!victim || !bearer || victim.controller !== seatId || bearer.controller === seatId) continue;
+      for (const p of bearer.attached) {
+        const value = p.statics.opposingHandSizePenalty ?? 0;
+        if (value <= 0) continue;
+        amount += value;
+        source ??= p;
+      }
+    }
+    return {
+      amount,
+      cardName: source?.card.name ?? "Raptor",
+      cardId: source?.card.id ?? "raptor",
+    };
+  }
+
+  /** p. 7 follows a CHANGE in hand size, not every decision: remember the
+   *  last derived amount whose physical hand transfer was requested. */
+  private syncCombatHandSizePenalties(): void {
+    for (const cf of this.state.frames) {
+      if (cf.kind !== "combat") continue;
+      for (const seatId of new Set([cf.actingSeat, cf.opposingSeat])) {
+        const previous = cf.handSizePenaltySync?.[seatId]?.amount ?? 0;
+        const wanted = this.combatHandSizePenalty(cf, seatId);
+        if (wanted.amount === previous) continue;
+        const next = { ...(cf.handSizePenaltySync ?? {}) };
+        if (wanted.amount > 0) next[seatId] = wanted;
+        else delete next[seatId];
+        cf.handSizePenaltySync = next;
+        if (wanted.amount > previous) {
+          this.reconcileHandSizeDown(seatId, wanted.cardName, wanted.cardId);
+        } else {
+          this.reconcileHandSize(seatId);
+        }
+      }
+    }
+  }
+
+  /** Ending combat lifts Raptor before a Psyche! follow-up begins: draw up,
+   *  then let the new frame request its own discard [LSJ 20030530]. */
+  private expireCombatHandSizePenalties(cf: CombatFrame): void {
+    for (const [seatId, synced] of Object.entries(cf.handSizePenaltySync ?? {})) {
+      if (synced && synced.amount > 0) this.reconcileHandSize(seatId as SeatId);
+    }
+  }
+
   private settle(): void {
     for (;;) {
       this.syncCombatRoleOverrides();
+      this.syncCombatHandSizePenalties();
       this.syncEquipmentBars();
       const top = this.top();
       if (!top) return;
@@ -5571,6 +5631,7 @@ export class VtesEngine implements EngineOps {
             // and this is the engine's single CombatEnded site, which is
             // what makes the derived model safe (§3).
             this.expireHandSizeBonus(cf.handSizeBonus);
+            this.expireCombatHandSizePenalties(cf);
           }
           return true;
         }
@@ -8788,6 +8849,18 @@ export class VtesEngine implements EngineOps {
    *   knows whether the second striker survived.
    */
   private resolveStrikes(cf: CombatFrame, phase: "both" | "first" | "second" = "both"): void {
+    // Dog Pack arriving AFTER a combat-ends strike was declared makes that
+    // strike have no effect [ANK 20190412]. Declaration is not a waiver of
+    // the live restriction: resolve it as the ordinary declined no-strike.
+    for (const side of ["acting", "opposing"] as const) {
+      const strike = cf.strikes[side];
+      if (!strike?.combatEnds) continue;
+      const me = findMinion(this.state, cf[side]);
+      const foe = findMinion(this.state, cf[otherCombatSide(side)]);
+      if (me && foe && combatEndsBarred(me, foe)) {
+        cf.strikes[side] = { ...HAND_STRIKE, damage: 0, declined: true };
+      }
+    }
     // In an additional sub-round only the minions with additional strikes
     // strike (p. 32) — a non-striker's `strikes[side]` stays null.
     const sa = cf.strikes.acting;
@@ -10570,7 +10643,9 @@ export class VtesEngine implements EngineOps {
 
   setCombatRange(range: "close" | "long"): void {
     const cf = this.requireCombat();
-    if (!cf.rangeLocked) cf.range = range;
+    // Once an effect sets this round's range, later pre-range effects remain
+    // playable but cannot reset it [RTR 19970630, ANK 20180720].
+    if (!cf.rangeLocked && !cf.skipRangeNextRound) cf.range = range;
     cf.skipRangeNextRound = true; // range is set for this round; keep pre-range open
   }
 
