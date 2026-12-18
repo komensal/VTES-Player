@@ -136,3 +136,12 @@ Fuzz: all three added.
 ## 7. Counts
 
 Library 834 / crypt 217 / total 1051; supported 933 / 1051.
+
+## 8. Verification correction (v0.15.08)
+
+`vulnerableGrant` now enforces rulebook p. 44 ("You cannot steal a card
+from yourself") for every `outcome: "steal"` card, not only those whose
+spec spells `who.othersOnly: true`: a card's controller's own minions are
+never offered the steal action (previously, for example, Fragment of the
+Book of Nod and Powerbase: Montreal leaked the option). Fragment of the
+Book of Nod also pins that only vampires, never allies, may steal it.

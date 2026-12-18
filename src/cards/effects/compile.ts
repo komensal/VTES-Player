@@ -11084,30 +11084,38 @@ function addLockGrant(spec: CardSpec, handler: CardHandler): void {
       }
       // "Lock this card during an action to choose A VAMPIRE; the chosen
       // vampire can burn N blood to get +M intercept" (The Rumor Mill) —
-      // any Methuselah's, one option each, and the RECIPIENT pays (§2).
-      // It is offered during the action rather than only against a live
-      // block attempt, so it comes before the blocker branch below.
+      // any Methuselah's, and the RECIPIENT pays (§2). Like every
+      // intercept grant, p. 26 limits it to the current blocking minion
+      // when the acting minion's stealth exceeds their intercept; the
+      // chosen vampire's controller decides whether to burn (the optional
+      // ChoiceFrame below).
       if (lg.anyVampire) {
         if (ctx.seat !== owner.seat) return [];
-        const out: LegalOption[] = [];
-        for (const s of ctx.state.seats) {
-          if (s.ousted) continue;
-          for (const m of s.minions) {
-            if (m.kind !== "vampire" || !isReady(m)) continue;
-            if (!matches(m)) continue;
-            if (lg.recipientCost && m.blood < lg.recipientCost.blood) continue;
-            out.push({
-              id: `ability:${spec.name}:${entry.card.id}:intercept:${m.id}`,
-              kind: "useAbility",
-              label:
-                `${spec.name}: lock — ${m.name} burns ` +
-                `${lg.recipientCost?.blood ?? 0} blood for +${lg.amount} intercept`,
-              source: entry.card.id,
-              params: { grant: "intercept", blocker: m.id },
-            });
-          }
+        const ba = ctx.blockAttempt;
+        if (!ba) return [];
+        const blocker = findMinion(ctx.state, ba.blocker);
+        if (!blocker || blocker.kind !== "vampire" || !isReady(blocker)) return [];
+        if (!matches(blocker)) return [];
+        if (
+          currentStealth(ctx.state, af.actionId) <=
+          currentIntercept(ctx.state, af.actionId, ba.blocker)
+        ) {
+          return [];
         }
-        return out;
+        if (lg.recipientCost && blocker.blood < lg.recipientCost.blood) return [];
+        return [
+          {
+            id: `ability:${spec.name}:${entry.card.id}:intercept:${blocker.id}`,
+            kind: "useAbility",
+            label:
+              `${spec.name}: lock to choose ${blocker.name}` +
+              (lg.recipientCost
+                ? ` (may burn ${lg.recipientCost.blood} blood for +${lg.amount} intercept)`
+                : ` (+${lg.amount} intercept)`),
+            source: entry.card.id,
+            params: { grant: "intercept", blocker: blocker.id },
+          },
+        ];
       }
       // grant "intercept": boosts a blocking minion when it matches, only
       // when intercept is needed (p. 26).
@@ -11253,6 +11261,21 @@ function addLockGrant(spec: CardSpec, handler: CardHandler): void {
       } else {
         const blocker = choice.params["blocker"];
         if (!blocker) throw new Error(`${spec.name}: no blocker`);
+        if (lg.anyVampire && lg.recipientCost) {
+          // "The chosen vampire can burn 1 blood": the CHOSEN vampire's
+          // controller decides (docs/action-time-locations-design.md §2).
+          const chosen = findMinion(ops.state, blocker);
+          if (!chosen || chosen.kind !== "vampire") return;
+          ops.raiseChoice({
+            seat: chosen.controller,
+            cardName: spec.name,
+            cardId: entry.card.id,
+            key: "interceptForBlood",
+            params: { minion: blocker },
+            optional: true,
+          });
+          return;
+        }
         // The pool for helping another Methuselah's blocker (KRCG News
         // Radio) is burned with the lock, not on a successful block.
         const pay = Number(choice.params["pay"] ?? "0");
@@ -11276,6 +11299,38 @@ function addLockGrant(spec: CardSpec, handler: CardHandler): void {
         }
       }
     };
+    if (lg.anyVampire && lg.recipientCost) {
+      const blood = lg.recipientCost.blood;
+      const priorChoice = handler.choiceOptions?.bind(handler);
+      handler.choiceOptions = (frame, state, registry) => {
+        if (frame.key !== "interceptForBlood") return priorChoice?.(frame, state, registry) ?? [];
+        const v = findMinion(state, frame.params["minion"] ?? "");
+        if (!v || v.kind !== "vampire" || !isReady(v) || v.blood < blood) return [];
+        return [
+          {
+            id: `choice:${spec.name}:${frame.cardId}:interceptForBlood:yes`,
+            kind: "answerChoice",
+            label: `${v.name} burns ${blood} blood for +${lg.amount} intercept`,
+            params: { pick: "yes" },
+          },
+        ];
+      };
+      const priorApply = handler.applyChoice?.bind(handler);
+      handler.applyChoice = (frame, choice, ops) => {
+        if (frame.key !== "interceptForBlood") return priorApply?.(frame, choice, ops);
+        const af = ops.action();
+        const v = findMinion(ops.state, frame.params["minion"] ?? "");
+        if (!af || !v || v.kind !== "vampire" || !isReady(v) || v.blood < blood) return;
+        if (blood > 0) ops.emit({ type: "BloodBurned", minion: v.id, amount: blood });
+        ops.emit({
+          type: "InterceptModified",
+          actionId: af.actionId,
+          minion: v.id,
+          delta: lg.amount,
+          source: spec.name,
+        });
+      };
+    }
 }
 
 function compileMasterCard(spec: CardSpec): CardHandler {
@@ -12989,6 +13044,8 @@ export function vulnerableGrant(
   ): boolean => {
     const who = v?.who;
     if (!canAct(m)) return false;
+    // "You cannot steal a card from yourself" (rulebook p. 44, Steal).
+    if (v?.outcome === "steal" && m.controller === ownerSeat) return false;
     // "Vampires can call a referendum…" — only vampires call political
     // actions (p. 10), one per vampire per turn (p. 24).
     if (political && (m.kind !== "vampire" || m.calledPoliticalThisTurn)) return false;

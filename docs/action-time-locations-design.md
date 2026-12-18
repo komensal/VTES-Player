@@ -85,3 +85,14 @@ statics masters, not action-time locations — they belong with the
 `on-vampire-statics` family. **Warsaw Station's** torpor clause is the
 only piece here that touches a region rather than an action; it reuses the
 existing `LeftTorpor` event, so it needs no new state.
+
+## 6. Verification correction (v0.15.08)
+
+The Rumor Mill is an ordinary intercept grant, so rulebook p. 26 applies:
+it is offered only during a live block attempt, to the current blocking
+vampire, when the acting minion's stealth exceeds that minion's intercept.
+It no longer offers every ready vampire in state A. "The chosen vampire can
+burn 1 blood" belongs to the chosen vampire's controller: locking the
+location and choosing the blocker raises an optional ChoiceFrame to that
+controller (the Pentex™ Loves You! shape); declining spends the lock,
+burns no blood and adds no intercept.

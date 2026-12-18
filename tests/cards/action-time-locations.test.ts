@@ -154,53 +154,66 @@ describe("Club Illusion (100366)", () => {
 });
 
 describe("The Rumor Mill, Tabloid Newspaper (101662)", () => {
-  function game(): { state: GameState; engine: VtesEngine } {
+  function game(wBlood = 3): { state: GameState; engine: VtesEngine } {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { blood: 3 });
     Object.assign(find(state, "M"), { blood: 3 });
+    Object.assign(find(state, "W"), { blood: wBlood });
     state.seats[1]!.permanents.push(loc("rm", "The Rumor Mill, Tabloid Newspaper"));
     return { state, engine: new VtesEngine(state, testRegistry) };
   }
 
-  it("offers one option per eligible vampire, at ANY Methuselah's", () => {
-    // "Choose a vampire" — not "a vampire you control".
-    const { engine } = game();
-    runTrace(engine, [["Alice", "bleed:V1"]]);
-    runTrace(engine, [
+  /** Alice hunts (+1 stealth) and Bob's W is the current blocking minion. */
+  function blockAttempt(wBlood = 3): { state: GameState; engine: VtesEngine } {
+    const g = game(wBlood);
+    runTrace(g.engine, [
+      ["Alice", "hunt:V1"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"], // announce
-      ["Alice", "pass"],
+      ["Alice", "pass"], ["Bob", "block:W"],
+      ["Alice", "pass"], // block attempt opens
     ]);
-    const dp = engine.decision()!;
-    expect(dp.seat).toBe("Bob");
-    const ids = dp.options.map((o) => o.id).filter((i) => i.includes("Rumor Mill"));
-    expect(ids.some((i) => i.endsWith(":W"))).toBe(true); // Bob's own
-    expect(ids.some((i) => i.endsWith(":V1"))).toBe(true); // Alice's actor
-  });
+    return g;
+  }
 
-  it("charges the CHOSEN vampire, not the location's controller", () => {
-    const { state, engine } = game();
-    const poolBefore = state.seats[1]!.pool;
-    runTrace(engine, [["Alice", "bleed:V1"]]);
+  it("p.26: only the current blocking vampire, when intercept is needed", () => {
+    const { engine } = game();
     runTrace(engine, [
+      ["Alice", "hunt:V1"],
       ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
       ["Alice", "pass"],
     ]);
+    // Before a block attempt there is nobody to add intercept to.
+    expect(engine.decision()!.options.some((o) => o.id.includes("Rumor Mill"))).toBe(false);
+    const g = blockAttempt();
+    const dp = g.engine.decision()!;
+    expect(dp.seat).toBe("Bob");
+    expect(
+      dp.options.map((o) => o.id).filter((i) => i.includes("Rumor Mill")),
+    ).toEqual(["ability:The Rumor Mill, Tabloid Newspaper:rm:intercept:W"]);
+  });
+
+  it("the chosen vampire's controller decides whether to burn 1 blood; the location locks", () => {
+    const { state, engine } = blockAttempt();
+    const poolBefore = state.seats[1]!.pool;
     const before = find(state, "W").blood;
     runTrace(engine, [["Bob", "ability:The Rumor Mill, Tabloid Newspaper:rm:intercept:W"]]);
+    expect(state.seats[1]!.permanents.find((p) => p.card.id === "rm")!.locked).toBe(true);
+    expect(engine.decision()!.seat).toBe("Bob");
+    expect(engine.decision()!.options.map((o) => o.id)).toContain(
+      "choice:The Rumor Mill, Tabloid Newspaper:rm:interceptForBlood:yes",
+    );
+    runTrace(engine, [["Bob", "choice:The Rumor Mill, Tabloid Newspaper:rm:interceptForBlood:yes"]]);
     expect(find(state, "W").blood).toBe(before - 1);
     expect(state.seats[1]!.pool).toBe(poolBefore); // the owner pays nothing
+    expect(
+      state.eventLog.some((e) => e.type === "InterceptModified" && e.minion === "W" && e.delta === 1),
+    ).toBe(true);
   });
 
-  it("skips a vampire who cannot pay the blood", () => {
-    const { state, engine } = game();
-    find(state, "W").blood = 0;
-    runTrace(engine, [["Alice", "bleed:V1"]]);
-    runTrace(engine, [
-      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
-      ["Alice", "pass"],
-    ]);
-    const ids = engine.decision()!.options.map((o) => o.id);
-    expect(ids.some((i) => i.includes("Rumor Mill") && i.endsWith(":W"))).toBe(false);
+  it("skips a blocking vampire who cannot pay the blood", () => {
+    const { engine } = blockAttempt(0);
+    expect(engine.decision()!.seat).toBe("Bob");
+    expect(engine.decision()!.options.some((o) => o.id.includes("Rumor Mill"))).toBe(false);
   });
 });
 
