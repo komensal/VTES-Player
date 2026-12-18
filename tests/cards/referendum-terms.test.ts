@@ -241,15 +241,17 @@ describe("Disputed Territory (100557)", () => {
     expect(seatOf(state, "Alice").permanents[0]!.owner).toBe("Bob");
   });
 
-  it("NEGATIVE SPACE: with no location in play there are no terms at all", () => {
+  it("LSJ 20100129 / ANK 20191228 (G00158): with no location in play the card cannot be played", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { title: "prince" });
     seatOf(state, "Alice").hand.push({ id: "dt1", name: "Disputed Territory" });
     const engine = new VtesEngine(state, testRegistry);
-    runTrace(engine, announceTrace("play:Disputed Territory"));
-    // A referendum whose terms have no legal choice passes with no
-    // effect — the kernel's recorded behaviour, not a new one.
-    expect(optionIds(engine).some((o) => o.startsWith("terms:"))).toBe(false);
+    // No location to choose means the terms cannot be met; the political
+    // action itself is not playable. Positive control: add one location.
+    expect(optionIds(engine).some((o) => o.startsWith("play:Disputed Territory"))).toBe(false);
+    seatOf(state, "Bob").permanents.push(location("gm", "Garibaldi-Meucci Museum", "Bob"));
+    const open = new VtesEngine(state, testRegistry);
+    expect(optionIds(open).some((o) => o.startsWith("play:Disputed Territory"))).toBe(true);
   });
 });
 

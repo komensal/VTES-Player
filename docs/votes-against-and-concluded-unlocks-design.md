@@ -15,6 +15,11 @@
   referendum is called it moves to the referendum frame and applies when that
   frame leaves (resolved or cancelled), re-checking the clan [LSJ 20090216]
   [ANK 20180922] [ANK 20250120].
+- **Ordering (v0.15.09):** on a passed referendum the concluded unlock is
+  applied after `applyReferendum`, not before it: "after the action is
+  resolved and the referendum (if any) concluded" [LSJ 20090216]. This is
+  observable with Domain Challenge (RTR 19941109): the still-locked acting
+  Nosferatu counts before Warsaw Station unlocks them.
 - The rescue prints no timing: offered in every ability window except the
   damage windows that open only when something answers damage.
 - An acting vampire that fell to torpor during the action and is brought back

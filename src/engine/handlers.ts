@@ -810,7 +810,7 @@ export interface EngineOps {
     until?: "endOfTurn" | "borrowerUnlock" | "endOfNextAction",
     opts?: { mustBleedOnLoan?: boolean },
   ): void;
-  changePermanentControl(cardId: CardInstanceId, to: SeatId): void;
+  changePermanentControl(cardId: CardInstanceId, to: SeatId, opts?: { skipRelocate?: boolean }): void;
   /** The Methuselah controlling a card in play, or null if it has left. */
   controllerOfEntry(cardId: CardInstanceId): SeatId | null;
   /** Add/remove a seat's corruption counters on a minion. */

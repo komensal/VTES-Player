@@ -96,6 +96,7 @@ import {
   isReady,
   playCostFor,
   untargetableBy,
+  locquipmentTargets,
   predatorOf,
   preyOf,
   playOptionId,
@@ -13449,6 +13450,31 @@ function compileEquipment(spec: CardSpec): CardHandler {
     },
   };
   addWeaponAbilities(spec, handler);
+  // Equipment representing a location: when its controller changes, the new
+  // controller picks a minion to carry it [RTR 19960112; G00047]. The
+  // engine raises the same `relocate` ChoiceFrame for every such card.
+  if ((spec.permanent?.tags ?? []).includes("location")) {
+    const priorChoices = handler.choiceOptions?.bind(handler);
+    handler.choiceOptions = (frame, state, registry) => {
+      if (frame.key !== "relocate") return priorChoices?.(frame, state, registry) ?? [];
+      const holder = state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === frame.cardId));
+      const entry = holder?.attached.find((p) => p.card.id === frame.cardId);
+      if (!holder || !entry) return [];
+      return locquipmentTargets(state, frame.seat, entry, holder.id, registry).map((m) => ({
+        id: `choice:${spec.name}:${frame.cardId}:relocate:${m.id}`,
+        kind: "answerChoice" as const,
+        label: `${spec.name}: put it on ${m.name}`,
+        params: { minion: m.id },
+      }));
+    };
+    const priorApply = handler.applyChoice?.bind(handler);
+    handler.applyChoice = (frame, choice, ops) => {
+      if (frame.key !== "relocate") return priorApply?.(frame, choice, ops);
+      const to = choice.params["minion"];
+      const holder = ops.state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === frame.cardId));
+      if (to && holder && holder.id !== to) ops.moveAttachment(frame.cardId!, to, frame.seat);
+    };
+  }
   if (spec.permanent?.chooseWatched) addWatchChosen(spec, handler);
   if (spec.permanent?.coachFuel) addCoachFuel(spec, handler);
   if (spec.permanent?.aimStore) addAimStore(spec, handler);
@@ -14814,12 +14840,19 @@ function entryStillInPlay(state: GameState, cardId: CardInstanceId): boolean {
 }
 
 /** Every location in play, whoever controls it — the target list three
- *  referendums range over (docs/referendum-terms-design.md §2). */
+ *  referendums range over (docs/referendum-terms-design.md §2). Includes an
+ *  equipment representing a location attached to a minion (RTR 19960112). */
 function allLocations(state: GameState): PermanentInPlay[] {
   const out: PermanentInPlay[] = [];
   for (const s of state.seats) {
     if (s.ousted) continue;
     for (const p of s.permanents) if (p.tags.includes("location")) out.push(p);
+    for (const m of s.minions) {
+      for (const p of m.attached) {
+        if (p.card.id === m.id) continue;
+        if (p.tags.includes("location") && p.tags.includes("notEquipment")) out.push(p);
+      }
+    }
   }
   return out;
 }
@@ -15281,6 +15314,10 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
     },
 
     referendumTermsPossible(state) {
+      // "Choose a location and a Methuselah": with no location in play the
+      // terms cannot be met, so the political action cannot be played
+      // [LSJ 20100129; ANK 20191228, G00158].
+      if (primitive?.kind === "refMoveLocation") return allLocations(state).length > 0;
       if (primitive?.kind !== "refAllocateBurn") return true;
       const standing = state.seats.filter((s) => !s.ousted).length;
       const points = primitive.points === "numSeats" ? standing : primitive.points;

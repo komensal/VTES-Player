@@ -45754,7 +45754,9 @@ const timeAuctionRules: AuctionRules = {
       return;
     }
     const bearer = bearerOf(ops.state, target);
-    ops.changePermanentControl(target, leader);
+    // This auction raises its own bearer choice for every possession,
+    // including locations that do not count as equipment in play.
+    ops.changePermanentControl(target, leader, { skipRelocate: true });
     if (!bearer) return;
     const entry = bearer.attached.find((a) => a.card.id === target);
     if (!entry) return; // the incoming copy of a unique, burned (p. 17)

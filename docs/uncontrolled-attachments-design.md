@@ -46,3 +46,13 @@ and its opposite version in the same seat's uncontrolled region. It costs
 This also exercises [LSJ 20030422]: a brainwashed advanced vampire may
 merge with its controlled base. General-rulings [LSJ 20030418,
 LSJ 20030421] confirm that the uncontrolled card's counters/cards burn.
+
+## Banishment capacity correction (v0.15.09)
+
+`capacityOf` skips attached capacity bonuses while `attachmentsOutOfPlay`
+is set: "Cards on the banished vampire that change their capacity do not
+apply while uncontrolled" [PIB 20140122] [TOM 19951209]. On influence out,
+`moveUncontrolledToReady` computes the arrival blood cap with the
+attachments resumed, so "additional blood for increased capacity does not
+drain off when they get controlled" holds. `tests/cards/library-verify-wave-318.test.ts`
+pins both halves and the normal re-influence path.

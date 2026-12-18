@@ -765,7 +765,9 @@ export class VtesEngine implements EngineOps {
     }
   }
 
-  changePermanentControl(cardId: CardInstanceId, to: SeatId): void {
+  private skipRelocate = false;
+
+  changePermanentControl(cardId: CardInstanceId, to: SeatId, opts?: { skipRelocate?: boolean }): void {
     const from = this.controllerOfEntry(cardId);
     if (from === null || from === to) return;
     // "While the bearer is ready, this equipment cannot be moved or stolen"
@@ -787,7 +789,13 @@ export class VtesEngine implements EngineOps {
         return;
       }
     }
-    this.emit({ type: "ControlChanged", target: "permanent", id: cardId, from, to });
+    const previousSkipRelocate = this.skipRelocate;
+    if (opts?.skipRelocate) this.skipRelocate = true;
+    try {
+      this.emit({ type: "ControlChanged", target: "permanent", id: cardId, from, to });
+    } finally {
+      this.skipRelocate = previousSkipRelocate;
+    }
     // "…or its controller changes" (The Rack): the new controller's copy
     // of the card text runs now.
     const entry = this.findEntry(cardId);
@@ -803,13 +811,19 @@ export class VtesEngine implements EngineOps {
    * chooses (docs/locquipments-design.md).
    */
   private relocateLocquipments(target: "minion" | "permanent", id: string): void {
+    // Every equipment representing a location (RTR 19960112 / G00047), plus
+    // any card explicitly marked with the legacy static flag.
+    const isLocquipment = (p: PermanentInPlay): boolean =>
+      p.statics.relocatesOnControlChange === true ||
+      (p.tags.includes("location") &&
+        (p.tags.includes("notEquipment") || this.registry[p.card.name]?.isEquipment === true));
     const ids: CardInstanceId[] = [];
     if (target === "minion") {
       const m = findMinion(this.state, id);
-      for (const p of m?.attached ?? []) if (p.card.id !== m!.id && p.statics.relocatesOnControlChange) ids.push(p.card.id);
+      for (const p of m?.attached ?? []) if (p.card.id !== m!.id && isLocquipment(p)) ids.push(p.card.id);
     } else {
       const e = this.allEntries().find((x) => x.entry.card.id === id);
-      if (e?.entry.statics.relocatesOnControlChange && this.state.seats.some((s) => s.minions.some((m) => m.attached.some((p) => p.card.id === id)))) ids.push(id);
+      if (e && isLocquipment(e.entry) && this.state.seats.some((s) => s.minions.some((m) => m.attached.some((p) => p.card.id === id)))) ids.push(id);
     }
     for (const cardId of ids) {
       const to = this.controllerOfEntry(cardId);
@@ -962,7 +976,7 @@ export class VtesEngine implements EngineOps {
     this.checkWithdrawal(ev);
     doomedByAnathema();
     if (titledFall) this.offerTitledFall(titledFall);
-    if (ev.type === "ControlChanged") this.relocateLocquipments(ev.target, ev.id);
+    if (ev.type === "ControlChanged" && !this.skipRelocate) this.relocateLocquipments(ev.target, ev.id);
     if (!this.quietControl && ((ev.type === "ControlChanged" && ev.target === "minion") || ev.type === "CombatBegan")) {
       this.offerHandChoices((h, card, seat) => h.onHandTrigger?.(card, seat, ev, this.state));
     }
@@ -5738,7 +5752,6 @@ export class VtesEngine implements EngineOps {
       votesAgainst,
       votesByMinion,
     });
-    this.applyConcludedUnlocks(rf.unlockAfter ?? []);
     // "…once results are tallied" (Scorn of Adonis): after the result is
     // emitted and WHATEVER the outcome — the card does not say "if it
     // passes". Charged per Methuselah, once, however many against-votes
@@ -5862,12 +5875,16 @@ export class VtesEngine implements EngineOps {
       this.registry[rf.handlerName ?? rf.cardName]?.applyReferendumFailed?.(rf, this);
       // "…is canceled or FAILS" (Cedrick). The frame is already popped.
       this.notifyReferendumLost(rf, "failed");
+      this.applyConcludedUnlocks(rf.unlockAfter ?? []);
       return;
     }
     if (rf.variant === "bloodHunt") {
       // "Cancel that blood hunt" (Absolution of the Diabolist), played in the
       // after-resolution impulse above. docs/blood-hunt-answers-design.md §2
-      if (rf.bloodHuntCanceled) return;
+      if (rf.bloodHuntCanceled) {
+        this.applyConcludedUnlocks(rf.unlockAfter ?? []);
+        return;
+      }
       // A passed blood hunt burns the diablerist (p. 35) — if still in
       // play (a mid-referendum effect could have removed them). Lay Low is
       // the first card to USE that guard: the anarch is in the uncontrolled
@@ -5878,6 +5895,7 @@ export class VtesEngine implements EngineOps {
       }
       // A blood hunt referendum is "a referendum" (V5 glossary, p. 35).
       this.burnBloodAfterReferendumPass();
+      this.applyConcludedUnlocks(rf.unlockAfter ?? []);
       return;
     }
     // "After the referendum effects are applied" is NOT the line after
@@ -5900,6 +5918,10 @@ export class VtesEngine implements EngineOps {
       predatorAtCall: Object.fromEntries(this.state.seats.map((s) => [s.id, predatorOf(this.state, s.id)])),
     };
     this.handler(rf.handlerName ?? rf.cardName).applyReferendum?.(rf, this);
+    // Warsaw Station: "after the action is resolved and the referendum (if
+    // any) concluded" [LSJ 20090216] — after the referendum's own effect, so
+    // e.g. Domain Challenge counts the still-locked acting Nosferatu first.
+    this.applyConcludedUnlocks(rf.unlockAfter ?? []);
   }
 
   /**
@@ -12243,7 +12265,11 @@ export class VtesEngine implements EngineOps {
       (tf.phase === "influence" || duringInfluenceEnd);
     // Scarce is assessed as the vampire enters play, when its stacked
     // Clan Impersonation is active again, not while it is face down.
-    const arriving = { ...entry.card, clan: clanWhenControlled(entry.card) };
+    const arriving = {
+      ...entry.card,
+      clan: clanWhenControlled(entry.card),
+      attachmentsOutOfPlay: false,
+    };
     const penalty = duringInfluence ? scarcePenalty(this.state, seatId, arriving) : 0;
     // "When any Methuselah moves a vampire from uncontrolled to
     // controlled, he or she burns 1 ADDITIONAL POOL" (Masquerade
@@ -12254,8 +12280,10 @@ export class VtesEngine implements EngineOps {
       type: "VampireEnteredPlay",
       seat: seatId,
       minion,
-      // Counters become blood; the excess drains immediately (p. 36).
-      blood: Math.min(entry.counters, capacityOf(entry.card)),
+      // Counters become blood; the excess drains immediately (p. 36). A
+      // banished vampire's attached cards resume before this cap is read, so
+      // blood above its printed capacity does not drain [PIB 20140122].
+      blood: Math.min(entry.counters, capacityOf(arriving)),
     });
     // Scarce is a consequence of the move, not a prerequisite or a cost.
     // Only counters still available can be burned if the penalty is lethal.

@@ -118,3 +118,20 @@ than a cut:
   field.
 
 All three are recorded in `partial-support.md` with those blockers.
+
+## 5. Verification corrections (v0.15.09)
+
+- **Disputed Territory** now includes an equipment representing a location
+  attached to a minion in its legal locations (RTR 19960112) and the
+  relocated location equipment raises the new controller's `relocate`
+  choice for every such card, not only Living Manse / Sacré-Cœur. Choosing
+  the current controller stays a no-op (`changePermanentControl` early
+  return), so it cannot move the card to another minion of the same
+  Methuselah (LSJ 19971002).
+- With no location in play, `refMoveLocation` makes
+  `referendumTermsPossible` false: the action cannot be played
+  [LSJ 20100129 / ANK 20191228, G00158]. The earlier "no terms, passes with
+  no effect" test was wrong.
+- Domain Challenge counts at its own effect, before "after action
+  resolution and referendum concluded" unlocks (Warsaw Station) are
+  applied, matching RTR 19941109. See `votes-against-and-concluded-unlocks-design.md`.

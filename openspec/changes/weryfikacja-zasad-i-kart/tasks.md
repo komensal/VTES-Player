@@ -449,7 +449,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.411 100411 Consanguineous Condemnation (Political Action)
 - [x] 3.412 100412 Conscripted Statue (Action Modifier)
 - [ ] 3.413 100413 Consecration Rites (Action)
-- [ ] 3.414 100414 Conservative Agitation (Political Action)
+- [x] 3.414 100414 Conservative Agitation (Political Action)
 - [x] 3.415 100415 Consignment to Duat (Action)
 - [x] 3.416 100416 Constant Revolution (Action)
 - [ ] 3.417 100417 Consume the Dead (Action/Reaction)
@@ -592,7 +592,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.554 100554 Disengage (Combat)
 - [x] 3.555 100555 Disguised Weapon (Combat)
 - [ ] 3.556 100556 Dismemberment of Osiris (Action)
-- [ ] 3.557 100557 Disputed Territory (Political Action)
+- [x] 3.557 100557 Disputed Territory (Political Action)
 - [ ] 3.558 100558 Dissolution (Combat)
 - [ ] 3.559 100559 Distant Friend (Action)
 - [ ] 3.560 100560 Distraction (Action)
@@ -605,7 +605,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.567 100567 Dodge (Combat)
 - [x] 3.568 100568 Dog Pack (Retainer)
 - [x] 3.569 100569 Dogs of War (Political Action)
-- [ ] 3.570 100570 Domain Challenge (Political Action)
+- [x] 3.570 100570 Domain Challenge (Political Action)
 - [x] 3.571 100571 Domain of Evernight (Action Modifier)
 - [x] 3.572 100572 Dominate (Master)
 - [x] 3.573 100573 Dominate Kine (Action)
@@ -1306,7 +1306,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1268 101268 Necrosis (Combat)
 - [x] 3.1269 101269 Neebi (Combat)
 - [x] 3.1270 101270 Neighborhood Watch Commander (Ally)
-- [ ] 3.1271 101271 Neonate Breach (Political Action)
+- [x] 3.1271 101271 Neonate Breach (Political Action)
 - [x] 3.1272 101272 Nephandus (Ally)
 - [ ] 3.1273 101273 Nephren-Ka (Ally)
 - [ ] 3.1274 101274 Nest of Eagles (Reaction)
@@ -4295,11 +4295,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7090.100128|Baltimore Purge — verify ruling against engine: "The effect during the unlock phase is not an action, you can choose a vampire with a {101711|Secure Haven} on them. [PIB"
 - [ ] 7091.100128|Baltimore Purge — verify ruling against engine: "If you control a ready Lasombra, the chosen vampires may not be older than the acting vampire. [ANK 20210529]" ([ANK 20210529])
 - [x] 7092.100129|Bamba — verify ruling against engine: "You only fetch one discipline card in total, not one in each of hand, library and ash heap. [LSJ 20090528-1]" ([LSJ 20090528-1])
-- [ ] 7093.100131|Banishment — verify ruling against engine: "Is not directed (eg. {101711|Secure Haven} offers no protection). [ANK 20221019-3]" ([ANK 20221019-3])
-- [ ] 7094.100131|Banishment — verify ruling against engine: "A banished vampire can be re-influenced normally. Cards on the banished vampire that change their capacity do not apply"
-- [ ] 7095.100131|Banishment — verify ruling against engine: "A banished vampire will remember all effects applied to them if they are influenced back. This includes gained or lost"
-- [ ] 7096.100131|Banishment — verify ruling against engine: "The vampire and all cards on them come back unlocked. This is not unlocking (ie. for {100068|Anima Gathering}, {102088|Vampiric"
-- [ ] 7097.100131|Banishment — verify ruling against engine: ""The vampire is placed in their last permanent controller's uncontrolled region: it might not be the card owner. It is\"
+- [x] 7093.100131|Banishment — verify ruling against engine: "Is not directed (eg. {101711|Secure Haven} offers no protection). [ANK 20221019-3]" ([ANK 20221019-3])
+- [x] 7094.100131|Banishment — verify ruling against engine: "A banished vampire can be re-influenced normally. Cards on the banished vampire that change their capacity do not apply"
+- [x] 7095.100131|Banishment — verify ruling against engine: "A banished vampire will remember all effects applied to them if they are influenced back. This includes gained or lost"
+- [x] 7096.100131|Banishment — verify ruling against engine: "The vampire and all cards on them come back unlocked. This is not unlocking (ie. for {100068|Anima Gathering}, {102088|Vampiric"
+- [x] 7097.100131|Banishment — verify ruling against engine: ""The vampire is placed in their last permanent controller's uncontrolled region: it might not be the card owner. It is\"
 - [x] 7098.100133|Banshee Ironwail — verify ruling against engine: "Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]" ([LSJ 19971215])
 - [ ] 7099.100133|Banshee Ironwail — verify ruling against engine: "If a block is successful, the blood is burned before any other effect can be used (eg. {101494|Promise of 1528}). REVERSAL"
 - [ ] 7100.100134|Barrenness — verify ruling against engine: "'[mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum" ([mal], [MAL])
@@ -4541,7 +4541,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7336.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is environmental. [RTR 19970630]'" ([vis], [RTR 19970630])
 - [x] 7337.100412|Conscripted Statue — verify ruling against engine: "'[vis] Damage is inflicted even against a dodge. A "strike: combat ends" ends combat before damage is applied, as will" ([vis])
 - [x] 7338.100412|Conscripted Statue — verify ruling against engine: "'[VIS] The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}, but" ([VIS])
-- [ ] 7339.100414|Conservative Agitation — verify ruling against engine: "Cannot allocate all X points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
+- [x] 7339.100414|Conservative Agitation — verify ruling against engine: "Cannot allocate all X points to a single Methuselah, but you can allocate points to yourself. [LSJ 20000622]" ([LSJ 20000622])
 - [x] 7340.100415|Consignment to Duat — verify ruling against engine: "'[ser] Can target a vampire with no blood. [RTR 20010711]'" ([ser], [RTR 20010711])
 - [x] 7341.100415|Consignment to Duat — verify ruling against engine: ""[ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([ser])
 - [x] 7342.100416|Constant Revolution — verify ruling against engine: "The cards are all discarded at once (no replace). One cannot discard more cards than they have in hand, the rest must"
@@ -4638,15 +4638,15 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7433.100550|Disarming Presence — verify ruling against engine: "Vampires are locked when they cast their votes. [RTR 19970425]" ([RTR 19970425])
 - [ ] 7434.100551|Discern — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
 - [ ] 7435.100555|Disguised Weapon — verify ruling against engine: "If used to equip and contest a unique weapon already in play, neither weapon is available for use during the combat. If"
-- [ ] 7436.100557|Disputed Territory — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
-- [ ] 7437.100557|Disputed Territory — verify ruling against engine: "If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller."
-- [ ] 7438.100557|Disputed Territory — verify ruling against engine: "If used to "change" the control of a location or equipment representing a location to the same Methuselah, the location"
+- [x] 7436.100557|Disputed Territory — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [x] 7437.100557|Disputed Territory — verify ruling against engine: "If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller."
+- [x] 7438.100557|Disputed Territory — verify ruling against engine: "If used to "change" the control of a location or equipment representing a location to the same Methuselah, the location"
 - [ ] 7439.100559|Distant Friend — verify ruling against engine: "Cannot be burned during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
 - [ ] 7440.100562|Dive into Madness — verify ruling against engine: "'[dem] can be played by a vampire with superior Dementation [DEM]. [PIB 20130311]'" ([dem], [DEM], [PIB 20130311])
 - [x] 7441.100563|Diversion — verify ruling against engine: "'[tha] can target a vampire with no blood. [RTR 20010711]'" ([tha], [RTR 20010711])
 - [ ] 7442.100565|Divine Image — verify ruling against engine: "'[SER] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([SER], [LSJ 20100218], [RTR 20180511-2])
 - [x] 7443.100568|Dog Pack — verify ruling against engine: ""If put on a minion after an opponent as declared a \"strike: combat ends\" (eg. using {101342|Pack Alpha} or {101899|Summon\"
-- [ ] 7444.100570|Domain Challenge — verify ruling against engine: "Locked minions are counted after the referendum is completed. [RTR 19941109]" ([RTR 19941109])
+- [x] 7444.100570|Domain Challenge — verify ruling against engine: "Locked minions are counted after the referendum is completed. [RTR 19941109]" ([RTR 19941109])
 - [x] 7445.100571|Domain of Evernight — verify ruling against engine: "'[tem] Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314]" ([tem], [LSJ 20020314])
 - [ ] 7446.100571|Domain of Evernight — verify ruling against engine: "'[TEM] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after" ([TEM])
 - [x] 7447.100573|Dominate Kine — verify ruling against engine: "'[DOM] If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller." ([DOM])

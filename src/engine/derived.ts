@@ -98,15 +98,19 @@ export function influenceMovePoolBurn(state: GameState, seat: SeatId, m: MinionS
  */
 export function capacityOf(m: MinionState): number {
   let capacity = Math.max(1, m.capacity + (m.permanentCapacityDelta ?? 0) - (m.capacityDrain ?? 0));
-  for (const p of m.attached) {
-    capacity += p.statics.capacityBonus ?? 0;
-    // "If the prince is Tremere, his or her capacity increases by 1" (the
-    // Praxis Seizure riders) — conditional on the BEARER, so it is read here
-    // where the bearer is in hand, never folded at entry. A contested title
-    // card leaves `attached` entirely (p. 17), so a contest switches this off
-    // with no code of its own. docs/title-riders-design.md §2
-    const ifClan = p.statics.capacityBonusIfClan;
-    if (ifClan !== undefined && m.clan === ifClan.clan) capacity += ifClan.amount;
+  // Banishment/Lay Low: "Cards on the banished vampire that change their
+  // capacity do not apply while uncontrolled" (PIB 20140122 / TOM 19951209).
+  if (!m.attachmentsOutOfPlay) {
+    for (const p of m.attached) {
+      capacity += p.statics.capacityBonus ?? 0;
+      // "If the prince is Tremere, his or her capacity increases by 1" (the
+      // Praxis Seizure riders) — conditional on the BEARER, so it is read here
+      // where the bearer is in hand, never folded at entry. A contested title
+      // card leaves `attached` entirely (p. 17), so a contest switches this off
+      // with no code of its own. docs/title-riders-design.md §2
+      const ifClan = p.statics.capacityBonusIfClan;
+      if (ifClan !== undefined && m.clan === ifClan.clan) capacity += ifClan.amount;
+    }
   }
   // Orun: considered larger only while ANOTHER Methuselah's card is in play.
   capacity += m.orunBoost ?? 0;
