@@ -206,6 +206,21 @@ unlock remains available despite `preventsUnlock` [LSJ 20050114], torpor and
 all attachments travel on return [LSJ 20010119], and an ousted party causes
 removal rather than an illegal return [ANK 20181110 / LSJ 20081105].
 
+## 11. Far Mastery's announced frame (wave 331)
+
+`actionSteal` moved the retainer or ally correctly at resolution, but the
+action-card compiler never populated `params.targetMinion` or
+`params.noCombat` for it. Far Mastery therefore announced as **undirected**
+(anyone could block instead of only the target's controller, p. 25), and
+merely adding the target minion would have made the successful steal enter
+combat as a rush. For a retainer the target card is attached, so the frame
+now names its **host minion** (whose controller is the target Methuselah);
+for an ally the minion itself is named. Both modes carry
+`noCombat: true`. Wave-331 tests pin the directed target/block restriction,
++1 stealth, 1-blood cost, no combat, and [TOM 19960226-1] (requirements do
+not apply to a card already in play — War Ghoul/Revenant can be stolen by
+a non-Tzimisce).
+
 ## Break the Bonds: [pre] needs a target, [ani]/[obf] do not (wave 306)
 
 [ANK 20240706] splits the card's two timings: [obf]'s lock target is

@@ -2877,6 +2877,20 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = target;
           params.noCombat = true;
         }
+        if (e.kind === "actionSteal") {
+          // The retainer is an attached card, so the action is directed at
+          // its BEARER's controller (p. 25); an ally or torpid vampire is
+          // itself a minion. Not a rush: no combat on success.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no steal target`);
+          const host = e.what === "retainer"
+            ? ops.state.seats
+                .flatMap((s) => s.minions)
+                .find((m) => m.attached.some((p) => p.card.id === target))
+            : null;
+          params.targetMinion = host?.id ?? target;
+          params.noCombat = true;
+        }
         if (e.kind === "putInPlayOnSuccess" && e.chooseVampire === true) {
           // Named for directedness (p. 25), never to fight — the stun shape.
           const target = play.params["target"];

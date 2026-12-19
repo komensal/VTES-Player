@@ -738,7 +738,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.700 100700 Fanfare for Elysium (Political Action)
 - [ ] 3.701 100701 Fantasy World (Action)
 - [x] 3.702 100702 Far Fatuus (Combat)
-- [ ] 3.703 100703 Far Mastery (Action)
+- [x] 3.703 100703 Far Mastery (Action)
 - [ ] 3.704 100704 Fast Hands (Combat)
 - [ ] 3.705 100705 Fast Reaction (Reaction)
 - [x] 3.706 100706 Fata Amria (Combat/Reaction)
@@ -2386,9 +2386,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2348 102351 Black Market Cache (Master)
 - [x] 3.2349 102352 Contraband (Combat)
 - [x] 3.2350 102353 Dogged Pursuit (Reaction)
-- [ ] 3.2351 102354 Fleshforge Chamber (Master)
+- [x] 3.2351 102354 Fleshforge Chamber (Master)
 - [x] 3.2352 102355 Go-getter (Action Modifier)
-- [ ] 3.2353 102356 Hunting the Beast (Action)
+- [x] 3.2353 102356 Hunting the Beast (Action)
 - [x] 3.2354 102358 Phantasmagoria (Action)
 - [x] 3.2355 102359 Righteous Blade (Equipment)
 - [x] 3.2356 102360 Szlachta Assistant (Retainer)
@@ -2615,12 +2615,12 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.209 201778 Ximena (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.210 201779 Yurena, The Boor (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.211 201780 Zbigniew, Hunter of Mekhet (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.212 201781 Barachiel (G7) (Salubri)
-- [ ] 4.213 201782 Djeneba (G7) (Salubri)
+- [x] 4.212 201781 Barachiel (G7) (Salubri)
+- [x] 4.213 201782 Djeneba (G7) (Salubri)
 - [x] 4.214 201783 Hafthor Thorsteinsson (G7) (Ravnos)
-- [ ] 4.215 201784 Máddji, Mistress of Szlachtas (G6) (Tzimisce)
+- [x] 4.215 201784 Máddji, Mistress of Szlachtas (G6) (Tzimisce)
 - [x] 4.216 201785 Noluthando (G7) (Ravnos)
-- [ ] 4.217 201786 Saankaláxt (G6) (Tzimisce)
+- [x] 4.217 201786 Saankaláxt (G6) (Tzimisce)
 
 
 ## 6. Remaining cards from data/vtes-raw.json (all cards, including outside pool)
@@ -4212,7 +4212,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7007.100004|Abactor — verify ruling against engine: "The Blood Hunt referendum is part of the action resolution. Cards that are played "after a successful action" or "after"
 - [ ] 7008.100005|Abandoning the Flesh — verify ruling against engine: "Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]" ([LSJ 20070417])
 - [ ] 7009.100005|Abandoning the Flesh — verify ruling against engine: "Will not trigger the {101832|Soul Gem of Etrius} since the vampire is removed from the game instead of being burned. [LSJ"
-- [ ] 7010.100006|Abbot — verify ruling against engine: "The +1 intercept applies to actions directed at cards controlled by the controller. It does not apply to actions directed"
+- [x] 7010.100006|Abbot — verify ruling against engine: "The +1 intercept applies to actions directed at cards controlled by the controller. It does not apply to actions directed"
 - [ ] 7011.100007|Abjure — verify ruling against engine: "Can be used by an incapacitated Imbued. [LSJ 20081016]" ([LSJ 20081016])
 - [ ] 7012.100008|Ablative Skin — verify ruling against engine: "Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]" ([LSJ 19990216])
 - [ ] 7013.100009|Abombwe — verify ruling against engine: "The requirements are ignored if the card is not played in the normal fashion (eg. diablerie or {100160|Bima}). [LSJ 20051116-2]" ([LSJ 20051116-2])
@@ -4313,10 +4313,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7108.100144|Bear-Baiting — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
 - [x] 7109.100144|Bear-Baiting — verify ruling against engine: "'{100323|Change of Target} can be played after Bear-Baiting (younger, older, or the same age). [LSJ 20040312]'" ([LSJ 20040312])
 - [x] 7110.100144|Bear-Baiting — verify ruling against engine: "If the combat is canceled, the action is still blocked, {101179|Mask of a Thousand Faces} cannot be used to continue it,"
-- [ ] 7111.100146|Beast Meld — verify ruling against engine: "'[ani][pro] The damage prevention can only be used if the block is successful, and only in the resulting (block-induced)" ([ani], [pro])
-- [ ] 7112.100146|Beast Meld — verify ruling against engine: "'[ani][pro] The damage prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([ani], [pro], [PRO])
-- [ ] 7113.100146|Beast Meld — verify ruling against engine: "'[ANI][PRO] Cards and effects that are played "as the action is announced" must be played before playing "regular" action" ([ANI], [PRO])
-- [ ] 7114.100146|Beast Meld — verify ruling against engine: "'[ANI][PRO] Replace the action card (if any) before playing it. [ANK 20181208]'" ([ANI], [PRO], [ANK 20181208])
+- [x] 7111.100146|Beast Meld — verify ruling against engine: "'[ani][pro] The damage prevention can only be used if the block is successful, and only in the resulting (block-induced)" ([ani], [pro])
+- [x] 7112.100146|Beast Meld — verify ruling against engine: "'[ani][pro] The damage prevention is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form" ([ani], [pro], [PRO])
+- [x] 7113.100146|Beast Meld — verify ruling against engine: "'[ANI][PRO] Cards and effects that are played "as the action is announced" must be played before playing "regular" action" ([ANI], [PRO])
+- [x] 7114.100146|Beast Meld — verify ruling against engine: "'[ANI][PRO] Replace the action card (if any) before playing it. [ANK 20181208]'" ([ANI], [PRO], [ANK 20181208])
 - [ ] 7115.100147|The Becoming — verify ruling against engine: "Is a 1-capacity vampire if moved to the uncontrolled region (eg. {100131|Banishment}). [LSJ 20090625]" ([LSJ 20090625])
 - [ ] 7116.100153|Bestial Vengeance — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
 - [ ] 7117.100153|Bestial Vengeance — verify ruling against engine: "Bestial Vengeance's damage is inflicted whether or not the opposing minion's strike burns the retainer. [LSJ 20090616]" ([LSJ 20090616])
@@ -4751,7 +4751,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7546.100698|Fame — verify ruling against engine: "Paying a pool during the unlock phase can be ordered with other unlock effects by the acting Methuselah, but must be handled"
 - [ ] 7547.100699|Familial Bond — verify ruling against engine: "Cannot be played if intercept is not required (as per the rules, section 6.2.2). [ANK 20200329]" ([ANK 20200329])
 - [ ] 7548.100699|Familial Bond — verify ruling against engine: "A locked vampire cannot use the "lock to fight" effect, even if he uses a wake effect. [PIB 20121107]" ([PIB 20121107])
-- [ ] 7549.100703|Far Mastery — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [x] 7549.100703|Far Mastery — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
 - [ ] 7550.100704|Fast Hands — verify ruling against engine: "Cannot be used if there is no weapon to steal. [RTR 19980928]" ([RTR 19980928])
 - [ ] 7551.100705|Fast Reaction — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
 - [ ] 7552.100705|Fast Reaction — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
@@ -5738,7 +5738,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8533.102076|Unleash Hell's Fury — verify ruling against engine: "Is not a minion when it burns (e.g. does not trigger {101958|Tension in the Ranks}). [ANK 20230317]" ([ANK 20230317])
 - [x] 8534.102076|Unleash Hell's Fury — verify ruling against engine: "The burn option can be used if all your infernal vampires are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [x] 8535.102076|Unleash Hell's Fury — verify ruling against engine: "Is considered the same minion for every block attempt. Cards that prevent future block attempts by the same minion (e.g."
-- [ ] 8536.102078|Unlicensed Taxicab — verify ruling against engine: "Offers the additional stealth on actions to equip it from another friendly minion as well, even with other equipment in"
+- [x] 8536.102078|Unlicensed Taxicab — verify ruling against engine: "Offers the additional stealth on actions to equip it from another friendly minion as well, even with other equipment in"
 - [ ] 8537.102082|Unwholesome Bond — verify ruling against engine: "Can be used by {200094|Angelo} or {201052|New Blood} on a uncontrolled vampire with no circle designation, even another"
 - [x] 8538.102087|Vagabond Mystic — verify ruling against engine: "His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]" ([LSJ 20001111])
 - [ ] 8539.102088|Vampiric Disease — verify ruling against engine: "At the beginning of the unlock phase, an afflicted vampires unlocks and burns a blood before effects that are applied"
