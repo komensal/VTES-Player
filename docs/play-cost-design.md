@@ -184,3 +184,17 @@ resolves; the +1 applies only to the acting minion, only to strike cards,
 and only in that combat. `tests/cards/library-verify-wave-321.test.ts`
 pins the acting-minion surcharge, the non-strike exemption, the ally
 last-life payment, and the blocker's unchanged printed cost.
+
+## 10. Verification correction (v0.15.14) — Libertas
+
+Libertas's "attempting to block" window is a declared `blockAttempt`
+frame, distinct from the action's `blockedBy` (set only on a successful
+block). `activePlayCostMods`'s `engaged` check now includes the live
+blockAttempt blocker, so other minions' Dominate/Presence cards pay +1
+while the Anarch is attempting to block, and stop paying once the attempt
+fails or is withdrawn (LSJ 20080818). The master's attach target is also
+"any Anarch" in play, including another Methuselah's and a torpid one
+(rulebook pp. 8, 10), while the requirement still needs a ready Anarch
+you control. `tests/cards/library-verify-wave-323.test.ts` pins the
+actual hand-played statics, all three engaged windows, the failed-block
+ruling and the attach targets.

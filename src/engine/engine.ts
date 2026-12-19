@@ -7562,6 +7562,9 @@ export class VtesEngine implements EngineOps {
           // "…if the range is close" is the range as combat ENDED, read
           // off the captured frame, exactly as the damage rider does.
           if (r.closeRangeOnly && cf.range !== "close") break;
+          // "If the strike is dodged, the opposing minion is not stunned"
+          // [LSJ 20070124] — the same dodge gate as the damage/burn riders.
+          if (cf.strikes[r.source === cf.acting ? "opposing" : "acting"]?.dodge) break;
           this.stun(r.source === cf.acting ? cf.opposing : cf.acting);
           break;
         }

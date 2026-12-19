@@ -1063,7 +1063,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1025 101025 Joumlon's Axe (Equipment)
 - [x] 3.1026 101026 Journal of Hrorsh (Equipment)
 - [ ] 3.1027 101027 Jua Vema (Combat)
-- [ ] 3.1028 101028 Judgment: Camarilla Segregation (Action)
+- [x] 3.1028 101028 Judgment: Camarilla Segregation (Action)
 - [ ] 3.1029 101029 Judgment: Death to the Brujah! (Action)
 - [x] 3.1030 101030 Jungle Hunting Ground (Master)
 - [x] 3.1031 101031 Justicar Retribution (Political Action)
@@ -1077,8 +1077,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1039 101039 Kerrie (Equipment)
 - [x] 3.1040 101040 Kevlar Vest (Equipment)
 - [ ] 3.1041 101041 Keystone Kine (Action)
-- [ ] 3.1042 101042 The Khabar: Community (Master)
-- [ ] 3.1043 101043 Khabar: Glory (Action)
+- [x] 3.1042 101042 The Khabar: Community (Master)
+- [x] 3.1043 101043 Khabar: Glory (Action)
 - [ ] 3.1044 101044 The Khabar: Honor (Combat)
 - [ ] 3.1045 101045 Khabar: Loyalty (Action)
 - [ ] 3.1046 101046 Khazar's Diary (Endless Night) (Action)
@@ -1135,7 +1135,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1097 101097 Letter from Vienna (Master)
 - [ ] 3.1098 101098 Leverage (Action Modifier)
 - [ ] 3.1099 101099 Lextalionis (Political Action)
-- [ ] 3.1100 101100 Libertas (Master)
+- [x] 3.1100 101100 Libertas (Master)
 - [ ] 3.1101 101101 Liberty Club Intrigue (Action)
 - [x] 3.1102 101102 Library Hunting Ground (Master)
 - [ ] 3.1103 101103 Life Boon (Master)
@@ -1246,7 +1246,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1208 101208 Might of the Camarilla (Political Action)
 - [x] 3.1209 101209 Mighty Grapple (Combat)
 - [x] 3.1210 101210 Millicent Smith, Puritan Vampire Hunter (Master)
-- [ ] 3.1211 101211 Mind Numb (Action)
+- [x] 3.1211 101211 Mind Numb (Action)
 - [ ] 3.1212 101212 Mind of a Child (Action)
 - [ ] 3.1213 101213 Mind of a Killer (Action)
 - [x] 3.1214 101214 Mind of the Wilds (Action Modifier)
@@ -1446,7 +1446,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1408 101408 Poker (Equipment)
 - [x] 3.1409 101409 Polaris Coach (Equipment)
 - [x] 3.1410 101410 Police Department (Master)
-- [ ] 3.1411 101411 Political Ally (Ally)
+- [x] 3.1411 101411 Political Ally (Ally)
 - [x] 3.1412 101412 Political Antagonist (Ally)
 - [ ] 3.1413 101413 Political Backlash (Reaction)
 - [x] 3.1414 101414 Political Flux (Political Action)
@@ -2362,7 +2362,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2324 102327 Heartrender (Ally)
 - [ ] 3.2325 102328 Hedonism (Action Modifier)
 - [ ] 3.2326 102329 Hunting the Quarry (Combat)
-- [ ] 3.2327 102330 Kiss of Cathari (Combat)
+- [x] 3.2327 102330 Kiss of Cathari (Combat)
 - [ ] 3.2328 102331 Magnetic Authority (Action Modifier)
 - [ ] 3.2329 102332 Morbidity (Combat)
 - [ ] 3.2330 102333 Pillars Fall (Action)
@@ -2504,9 +2504,9 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.98 201630 Mason Ha (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.99 201631 Mateo García (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.100 201632 Nathaniel Bordruff (G6) (Nosferatu)
-- [ ] 4.101 201655 Arjun Shah (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.102 201656 Oluwafunmilayo (G6) (Banu Haqim)
-- [ ] 4.103 201657 Anita Wainwright (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.101 201655 Arjun Shah (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.102 201656 Oluwafunmilayo (G6) (Banu Haqim)
+- [x] 4.103 201657 Anita Wainwright (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.104 201658 Saku Pihlajamäki (G6) (Brujah) — printed ability to verify
 - [ ] 4.105 201659 Keegan (G6) (Gangrel)
 - [ ] 4.106 201660 Ragnar Nordstrom (G6) (Gangrel)
@@ -4418,8 +4418,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7213.100250|Breath of the Dragon — verify ruling against engine: "Damage done to the striking minion is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [x] 7214.100253|Brick Laying — verify ruling against engine: ""[POT] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([POT])
 - [ ] 7215.100257|Brother's Blood — verify ruling against engine: "Can be played even if there is no damage yet, can be used to heal and prevent destruction at the same time. [LSJ 20100527]" ([LSJ 20100527])
-- [ ] 7216.100260|Brujah Debate — verify ruling against engine: "If more than one Brujah shares the highest capacity amount, the controller chooses which of them to lock during her master"
-- [ ] 7217.100260|Brujah Debate — verify ruling against engine: "Can lock a locked Brujah. [LSJ 20010508]" ([LSJ 20010508])
+- [x] 7216.100260|Brujah Debate — verify ruling against engine: "If more than one Brujah shares the highest capacity amount, the controller chooses which of them to lock during her master"
+- [x] 7217.100260|Brujah Debate — verify ruling against engine: "Can lock a locked Brujah. [LSJ 20010508]" ([LSJ 20010508])
 - [ ] 7218.100261|Brujah Frenzy — verify ruling against engine: "Cannot be played if there is no suitable minion for the Brujah to enter combat with. [RTR 19980928]" ([RTR 19980928])
 - [ ] 7219.100261|Brujah Frenzy — verify ruling against engine: "There is no time to play further action modifiers or reactions before combat begins. [TOM 19950829]" ([TOM 19950829])
 - [ ] 7220.100261|Brujah Frenzy — verify ruling against engine: "'Only causes the affected Brujah to enter combat with a second minion: that minion is not considered to be blocking the"
@@ -5054,7 +5054,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7849.101091|Legendary Vampire — verify ruling against engine: "'Cannot be used on a vampire who merged last turn: merging is not entering play. [LSJ 20030519-2]'" ([LSJ 20030519-2])
 - [ ] 7850.101095|Lesser Boon — verify ruling against engine: "Effects that depend on the successful block do not see the block as successful. [RTR 20080808]" ([RTR 20080808])
 - [ ] 7851.101098|Leverage — verify ruling against engine: "A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]" ([LSJ 20100218], [RTR 20180511-2])
-- [ ] 7852.101100|Libertas — verify ruling against engine: "The additional cost does not apply once the minion has failed to block, so it does not apply to the cost of the action"
+- [x] 7852.101100|Libertas — verify ruling against engine: "The additional cost does not apply once the minion has failed to block, so it does not apply to the cost of the action"
 - [ ] 7853.101103|Life Boon — verify ruling against engine: "If a player is saved more than once by Life Boon, the various Boons reserve a series of victory points, rather than competing"
 - [ ] 7854.101103|Life Boon — verify ruling against engine: "If a player has gone to negative pool, or has to pay more than he has, the Life Boon player must give her enough pool"
 - [ ] 7855.101103|Life Boon — verify ruling against engine: "If the target receives half of a victory point, then the Methuselah who played the Boon receives that half. The Boon is"
@@ -5876,7 +5876,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8671.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Combat does not occur if the action ends prematurely. [LSJ 20090826]'" ([for], [pre], [LSJ 20090826])
 - [ ] 8672.102328|Hedonism — verify ruling against engine: "'[for]/[pre] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between" ([for], [pre])
 - [ ] 8673.102329|Hunting the Quarry — verify ruling against engine: "'[cel]/[tha] effects that are played when a combat "would end" (eg. {101950|Telepathic Tracking}) cannot be play afterwards." ([cel], [tha])
-- [ ] 8674.102330|Kiss of Cathari — verify ruling against engine: "'[PRE] If the strike is dodged, the opposing minion is not stunned. [LSJ 20070124]'" ([PRE], [LSJ 20070124])
+- [x] 8674.102330|Kiss of Cathari — verify ruling against engine: "'[PRE] If the strike is dodged, the opposing minion is not stunned. [LSJ 20070124]'" ([PRE], [LSJ 20070124])
 - [ ] 8675.200011|Adana de Sforza — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])
 - [ ] 8676.200017|Aeron — verify ruling against engine: "The damage inflicted by his ability is environmental. [RTR 19970630] [LSJ 20070328]" ([RTR 19970630], [LSJ 20070328])
 - [ ] 8677.200017|Aeron — verify ruling against engine: "His ability to get a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])

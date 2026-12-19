@@ -2292,12 +2292,14 @@ export function activePlayCostMods(
       (mod.round === undefined || mod.round === cf?.round),
   );
   /** "…while this Anarch is acting, attempting to block or in combat"
-   *  (Libertas). */
+   *  (Libertas). A *declared block attempt* is its own frame until block
+   *  resolution, so it must count as "attempting to block" too. */
   const engaged = (id: MinionId): boolean =>
     af?.acting === id ||
     af?.blockedBy === id ||
     cf?.acting === id ||
-    cf?.opposing === id;
+    cf?.opposing === id ||
+    state.frames.some((f) => f.kind === "blockAttempt" && f.blocker === id);
   // Cards in play radiate theirs. A modifier can name the bearer or
   // everyone BUT the bearer (Libertas charges "other minions"), so every
   // seat's cards are scanned, not just the playing minion's.

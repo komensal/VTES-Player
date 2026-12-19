@@ -8141,7 +8141,10 @@ export const cardSpecs: CardSpec[] = [
         },
       },
       tags: ["Libertas"],
-      attach: { scope: "own", kind: "vampire", sect: "anarch" },
+      // "Put this card on an Anarch" — unqualified, so any Anarch in play
+      // (including another Methuselah's and a torpid one; rulebook p. 8/10),
+      // while the requirement above still needs a ready Anarch you control.
+      attach: { scope: "any", kind: "vampire", sect: "anarch", inTorporToo: true },
     },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],

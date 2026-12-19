@@ -136,3 +136,20 @@ the target's controller), skipping a minion protected by
   fixed at announcement.
 - p. 27 — a directed action may only be blocked by the Methuselah it is
   directed at.
+
+## 8. Verification corrections (v0.15.14)
+
+- **Mind Numb's target list** is every unlocked vampire, not only ready
+  ones: a torpid vampire still unlocks (rulebook p. 34) and is an
+  eligible target by default (p. 8). At resolution, group G00081 applies:
+  an unblocked action whose target is locked (or no longer a vampire)
+  fizzles — it is still successful and its blood cost is paid, but no
+  stun counter is added.
+- **Kiss of Cathari's after-combat stun** skips when the opposing strike
+  was a dodge ([LSJ 20070124]), like the damage/burn riders; the existing
+  `lostIfFollowupCombat` flag already cancels it when Psyche! queues a new
+  combat or Telepathic Tracking continues the round (RTR 20020501,
+  LSJ 19980109). If the opponent unlocked before combat ended (Majesty),
+  the after-combat stun locks them again (LSJ 20040601).
+- `tests/cards/library-verify-wave-323.test.ts` pins every ruling id and
+  the printed conditions/amounts.

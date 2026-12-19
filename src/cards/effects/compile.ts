@@ -2186,10 +2186,12 @@ function enumerateActionTargets(
     // at the target's controller). The actor is excluded: it locks at
     // announcement (p. 25), so it can never satisfy the card's own
     // condition when the effect resolves (docs/stun-design.md §6).
+    // "Unlocked" is the only readiness gate: a torpid vampire still
+    // unlocks (rulebook p. 34) and is a legal target by default (p. 8).
     for (const s of state.seats) {
       if (s.ousted) continue;
       for (const m of s.minions) {
-        if (m.kind !== "vampire" || !isReady(m) || m.locked) continue;
+        if (m.kind !== "vampire" || m.locked) continue;
         if (m.id === actor.id) continue;
         // "Cannot be the target of other Methuselahs' actions" (Secure
         // Haven) — asked wherever an action picks a minion target.
@@ -3362,9 +3364,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
           }
           case "actionStun": {
             // The target was fixed at announcement; it can have left play
-            // or been sent to torpor in between.
-            const t = af.targetMinion;
-            if (t && findMinion(ops.state, t)) ops.stun(t);
+            // or become locked in between. Group ruling G00081: an
+            // unblocked action whose target is locked at resolution fizzles
+            // (considered successful, cost paid, no effect) — so do not add
+            // a stun counter to a locked target.
+            const t = af.targetMinion ? findMinion(ops.state, af.targetMinion) : null;
+            if (t && t.kind === "vampire" && !t.locked) ops.stun(t.id);
             break;
           }
           case "bankBloodSweep": {
