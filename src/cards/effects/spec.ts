@@ -635,6 +635,8 @@ export type EffectPrimitive =
       perBlood?: { max?: number; plus: number };
       ownOnly?: boolean;
       opposingStrikeOnly?: boolean;
+      /** "…or retainer in combat" — this mode may target a retainer packet. */
+      allowRetainer?: boolean;
     }
   /** "The blocking minion gets -N intercept" — the acting minion pushing
    *  the blocker down, as opposed to `modifyIntercept`, which the blocker
@@ -4128,7 +4130,8 @@ export type UsabilityRule =
    *  Methuselah's card). docs/frenzy-cancels-design.md */
   | "alsoOutsideCombat"
   /** As above, but "an UNLOCKED vampire not involved in the combat"
-   *  (Martyr's Resilience). */
+   *  (Martyr's Resilience; includes an unlocked vampire in torpor —
+   *  [LSJ 20020416]). */
   | "byOutsideUnlockedVampire"
   /** "A vampire can play only one <card> at superior each combat"
    *  (Terror Frenzy) — a per-MODE limit, unlike `spec.combatLimit`, which

@@ -3016,7 +3016,7 @@ export type GameEvent =
   | { type: "RangeSet"; range: Range }
   | { type: "StrikeChosen"; minion: MinionId; strike: string }
   | { type: "StrengthSet"; minion: MinionId; value: number }
-  | { type: "DamagePrevented"; minion: MinionId; amount: number }
+  | { type: "DamagePrevented"; minion: MinionId; amount: number; retainer?: CardInstanceId }
   | { type: "PressUsed"; seat: SeatId; toContinue: boolean }
   | { type: "PressGranted"; minion: MinionId }
   | { type: "DamageInflicted"; minion: MinionId; amount: number; source: MinionId | null; aggravated?: boolean }
@@ -4505,6 +4505,9 @@ export interface PendingDamage {
   /** The weapon in play whose strike this is. */
   weaponCard?: CardInstanceId;
   minion: MinionId;
+  /** A Target Retainer strike: this packet damages `retainer` (attached to
+   *  `minion`), not the minion itself. */
+  retainer?: CardInstanceId;
   amount: number;
   source: MinionId | null;
   /** Inflicted by a retainer (environmental, but not anybody's strike). */

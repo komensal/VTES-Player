@@ -4970,18 +4970,25 @@ function outsidePreventOptions(
     | undefined;
   if (!eff) return [];
   // Only damage that is actually pending can be prevented — the p. 26
-  // "only when needed" instinct, applied to prevention.
-  const victims = [...new Set(cf.pendingDamage.map((p) => p.minion))].filter((id) => {
-    // Same Discipline filter as the ordinary prevention window, read off
-    // the item `preventDamageFor` would actually reduce — the FIRST
-    // pending item for that minion (§3).
-    const item = cf.pendingDamage.find((p) => p.minion === id);
-    if (!item || item.unpreventable || blockedByNoPrevent(mode, item)) return false;
-    if (eff.opposingStrikeOnly && !opposingStrikeDamage(cf, item)) return false;
-    if (!eff.ownOnly) return true;
-    const target = findMinion(ctx.state, id);
-    return target?.controller === ctx.seat;
-  });
+  // "only when needed" instinct, applied to prevention. A retainer packet is
+  // targeted with `retainer=<cardId>` only by a mode that prints "or
+  // retainer"; for a minion, same Discipline filter as the ordinary
+  // prevention window, read off the item `preventDamageFor` would actually
+  // reduce — the FIRST pending item for that minion (§3).
+  const firstByToken = new Map<string, PendingDamage>();
+  for (const p of cf.pendingDamage) {
+    const token = p.retainer ? `retainer=${p.retainer}` : p.minion;
+    if (!firstByToken.has(token)) firstByToken.set(token, p);
+  }
+  const victims: string[] = [];
+  for (const [token, item] of firstByToken) {
+    if (item.retainer && !eff.allowRetainer) continue;
+    if (item.unpreventable || blockedByNoPrevent(mode, item)) continue;
+    if (eff.opposingStrikeOnly && !opposingStrikeDamage(cf, item)) continue;
+    if (!eff.ownOnly) { victims.push(token); continue; }
+    const target = findMinion(ctx.state, item.minion);
+    if (target?.controller === ctx.seat) victims.push(token);
+  }
   const out: LegalOption[] = [];
   for (const victim of victims) {
     if (eff.perBlood) {
@@ -5154,7 +5161,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         if (combatWindowFor(mode) !== ctx.window) continue;
         for (const v of getSeat(ctx.state, ctx.seat).minions) {
           if (v.kind !== "vampire") continue;
-          if (!isReady(v) && !(torporToo && v.inTorpor)) continue;
+          if (!isReady(v) && !((torporToo || needsUnlocked) && v.inTorpor)) continue;
           if (v.id === cf.acting || v.id === cf.opposing) continue; // in it
           if (needsUnlocked && v.locked) continue;
           if (v.blood < costOf(spec, ctx, v, mode).blood) continue;
@@ -5248,7 +5255,15 @@ function compileCombatCard(spec: CardSpec): CardHandler {
       }
 
       const options: LegalOption[] = [...outside];
+      const retainerPacket =
+        ctx.window === "combat.damageResolution" && ctx.pendingDamage?.retainer !== undefined;
       for (const mode of spec.modes) {
+        // Damage aimed at a retainer can be prevented only by a mode that
+        // prints "or retainer" (Martyr's Resilience); self-prevention cards
+        // (Soak, Skin of Night, prevention credits, in-play abilities) are
+        // about damage to the bearer, not to the retainer.
+        if (retainerPacket && !mode.effects.some((e) =>
+          e.kind === "preventForOther" && e.allowRetainer === true)) continue;
         // A mandatory unlock printed on a strike is not a legal play while
         // The Sleeping Mind prohibits minions from unlocking this action.
         // Its other mode, without that effect, remains playable.

@@ -77,6 +77,9 @@ export interface PlayContext {
   /** The card currently in its as-played window, if that is where we are —
    *  cancel-as-played effects target this. */
   pendingCard: CardPlayFrame | null;
+  /** The damage packet being resolved in `combat.damageResolution`, if any
+   *  (retainer-targeting packets filter prevention modes). */
+  pendingDamage?: PendingDamage | null;
   /** The referendum underway, if the current window is a referendum step
    *  (polling-step vote cards read the caller/calling minion here). */
   referendum: ReferendumFrame | null;

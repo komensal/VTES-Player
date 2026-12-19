@@ -5977,7 +5977,7 @@ export const cardSpecs: CardSpec[] = [
         level: "basic",
         discipline: { all: ["aus", "for"] },
         usable: ["byOutsideUnlockedVampire"],
-        effects: [{ kind: "preventForOther", amount: 1 }],
+        effects: [{ kind: "preventForOther", amount: 1, allowRetainer: true }],
       },
       {
         level: "superior",
@@ -5985,7 +5985,7 @@ export const cardSpecs: CardSpec[] = [
         usable: ["byOutsideUnlockedVampire"],
         // X chosen at play time; X=0 still prevents 1.
         effects: [
-          { kind: "preventForOther", amount: 1, perBlood: { plus: 1 } },
+          { kind: "preventForOther", amount: 1, perBlood: { plus: 1 }, allowRetainer: true },
         ],
       },
     ],
@@ -6727,7 +6727,7 @@ export const cardSpecs: CardSpec[] = [
         // opposing-cost modifier; the play-cost gate supplies it.
         level: "superior",
         discipline: "ani",
-        usable: ["oncePerCombatAtSuperior", "onlyAgainstVampire"],
+        usable: ["oncePerCombatByVampireAtSuperior", "onlyAgainstVampire"],
         effects: [
           {
             kind: "combatCostModOnOpponent",

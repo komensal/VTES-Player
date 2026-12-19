@@ -784,7 +784,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.746 100746 Fleecing the Gaje (Action)
 - [x] 3.747 100747 Fleetness (Action)
 - [ ] 3.748 100748 Flesh Bond (Combat)
-- [ ] 3.749 100749 Flesh of Marble (Combat)
+- [x] 3.749 100749 Flesh of Marble (Combat)
 - [x] 3.750 100750 Fleshcraft (Combat)
 - [x] 3.751 100751 Flow Within the Mountain (Combat)
 - [ ] 3.752 100752 Flurry of Action (Action)
@@ -956,7 +956,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.918 100918 Hidden Strength (Combat)
 - [ ] 3.919 100919 Hide ()
 - [x] 3.920 100920 Hide the Heart (Reaction)
-- [ ] 3.921 100921 Hide the Mind (Action Modifier/Combat)
+- [x] 3.921 100921 Hide the Mind (Action Modifier/Combat)
 - [x] 3.922 100922 Hiding in the Open (Political Action)
 - [x] 3.923 100923 Hierophant (Political Action)
 - [ ] 3.924 100924 High Aye (Action Modifier)
@@ -1210,7 +1210,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1172 101172 The Marrakesh Codex (Master)
 - [ ] 3.1173 101173 Martial Ritus (Action)
 - [x] 3.1174 101174 Martinelli's Ring (Equipment)
-- [ ] 3.1175 101175 Martyr's Resilience (Combat)
+- [x] 3.1175 101175 Martyr's Resilience (Combat)
 - [ ] 3.1176 101176 Masai Blood Milk (Action)
 - [ ] 3.1177 101177 Masca (Action Modifier)
 - [ ] 3.1178 101178 Mask Empathy (Combat)
@@ -1577,7 +1577,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1539 101539 Rampage (Action)
 - [x] 3.1540 101540 Random Patterns (Action Modifier/Reaction)
 - [ ] 3.1541 101541 Rant! (Action Modifier)
-- [ ] 3.1542 101542 Rapid Change (Action Modifier/Combat)
+- [x] 3.1542 101542 Rapid Change (Action Modifier/Combat)
 - [ ] 3.1543 101543 Rapid Healing (Action)
 - [ ] 3.1544 101544 Rapid Thought (Combat)
 - [x] 3.1545 101545 Raptor (Retainer)
@@ -1992,7 +1992,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1954 101957 Tenebrous Form (Action Modifier)
 - [x] 3.1955 101958 Tension in the Ranks (Master)
 - [ ] 3.1956 101959 Terra Incognita (Reaction)
-- [ ] 3.1957 101960 Terror Frenzy (Combat)
+- [x] 3.1957 101960 Terror Frenzy (Combat)
 - [x] 3.1958 101961 Terrorists (Ally)
 - [x] 3.1959 101962 The Textbook Damnation (Equipment)
 - [ ] 3.1960 101963 Thadius Zho (Ally)
@@ -2337,7 +2337,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2299 102302 Psychophagia (Action)
 - [ ] 3.2300 102303 Raising the Portcullis (Political Action)
 - [ ] 3.2301 102304 Rotting Behemoth (Ally)
-- [ ] 3.2302 102305 Shadow Shift (Combat)
+- [x] 3.2302 102305 Shadow Shift (Combat)
 - [ ] 3.2303 102306 Umbrous Clutch (Action)
 - [ ] 3.2304 102307 Praxis Seizure: York (Political Action)
 - [x] 3.2305 102308 Absolute Tyranny (Action Modifier/Reaction)
@@ -2381,10 +2381,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2343 102346 Unthinkable Humiliation (Action Modifier)
 - [ ] 3.2344 102347 Wall of Filth (Combat)
 - [ ] 3.2345 102348 War of Ages (Political Action)
-- [ ] 3.2346 102349 Angel's Gift (Combat)
+- [x] 3.2346 102349 Angel's Gift (Combat)
 - [ ] 3.2347 102350 Anticipation (Combat)
 - [ ] 3.2348 102351 Black Market Cache (Master)
-- [ ] 3.2349 102352 Contraband (Combat)
+- [x] 3.2349 102352 Contraband (Combat)
 - [x] 3.2350 102353 Dogged Pursuit (Reaction)
 - [ ] 3.2351 102354 Fleshforge Chamber (Master)
 - [x] 3.2352 102355 Go-getter (Action Modifier)
@@ -4778,8 +4778,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7573.100743|Flaming Candle — verify ruling against engine: "Once in play, it can be moved (eg. {100908|Heidelberg Castle, Germany}), or equipped by another minion from the minion"
 - [x] 7574.100745|Flash Grenade — verify ruling against engine: "If the opponent dodges, the "is locked and does not unlock as normal" effect do not apply, but it still burns. [RTR 20041202]" ([RTR 20041202])
 - [ ] 7575.100745|Flash Grenade — verify ruling against engine: "'Still burns when used if the opponent uses a "strike: combat ends" too. It does not if combat ends before strike resolution"
-- [ ] 7576.100749|Flesh of Marble — verify ruling against engine: "'[pro] Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin" ([pro])
-- [ ] 7577.100749|Flesh of Marble — verify ruling against engine: "'[PRO] The vampire preventing the damage can choose which one of the damage he does not prevent, normal or aggravated." ([PRO])
+- [x] 7576.100749|Flesh of Marble — verify ruling against engine: "'[pro] Cannot be used to prevent aggravated damage, even if the minion treats them as normal damage (eg. {101790|Skin" ([pro])
+- [x] 7577.100749|Flesh of Marble — verify ruling against engine: "'[PRO] The vampire preventing the damage can choose which one of the damage he does not prevent, normal or aggravated." ([PRO])
 - [ ] 7578.100750|Fleshcraft — verify ruling against engine: "The action to burn Fleshcraft suffers the -1 stealth penalty as well, so is usually at zero stealth to start (or -1 stealth"
 - [ ] 7579.100750|Fleshcraft — verify ruling against engine: "The rest of the effect applies if the damage is prevented, it does not if it is dodged. [LSJ 19990106-2]" ([LSJ 19990106-2])
 - [ ] 7580.100756|Follow the Alpha — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
@@ -4915,7 +4915,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7710.100919|Hide — verify ruling against engine: "'[ACTION MODIFIER] [1 CONVICTION] Effects that are used "as the action is announced" must be used before playing "regular"" ([ACTION MODIFIER], [1 CONVICTION])
 - [ ] 7711.100920|Hide the Heart — verify ruling against engine: "'[val] An ally has life, not blood, he cannot pay. [LSJ 20050216] [ANK 20190701]'" ([val], [LSJ 20050216], [ANK 20190701])
 - [ ] 7712.100920|Hide the Heart — verify ruling against engine: "'[VAL] To reduce a bleed against another Methuselah, you need to be unlocked. [RBK wording-templates] [ANK 20230817]'" ([VAL], [RBK wording-templates], [ANK 20230817])
-- [ ] 7713.100921|Hide the Mind — verify ruling against engine: "Cannot be used to cancel a card that could be played with [aus] but has not been (eg. {100066|Anesthetic Touch} played" ([aus])
+- [x] 7713.100921|Hide the Mind — verify ruling against engine: "Cannot be used to cancel a card that could be played with [aus] but has not been (eg. {100066|Anesthetic Touch} played" ([aus])
 - [ ] 7714.100924|High Aye — verify ruling against engine: "The discard effect happens after action resolution (and all combats, if any). [LSJ 20060426]" ([LSJ 20060426])
 - [ ] 7715.100925|High Ground — verify ruling against engine: "When setting the range for the round, no other effect can be used to reset the range. Skip the determine range step this"
 - [ ] 7716.100927|High Orun — verify ruling against engine: "Applies to the current action card, if any. [LSJ 20091002]" ([LSJ 20091002])
@@ -5114,9 +5114,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7909.101160|Manstopper Rounds — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [x] 7910.101169|Marked Path — verify ruling against engine: "If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire is not"
 - [ ] 7911.101174|Martinelli's Ring — verify ruling against engine: "The bearer cannot use [ser] or [dem] cards on themselves (eg. {101251|Mummify}). [LSJ 20080212]" ([ser], [dem], [LSJ 20080212])
-- [ ] 7912.101175|Martyr's Resilience — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
-- [ ] 7913.101175|Martyr's Resilience — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
-- [ ] 7914.101175|Martyr's Resilience — verify ruling against engine: "'[AUS][FOR] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {201407|Una}). The card" ([AUS], [FOR])
+- [x] 7912.101175|Martyr's Resilience — verify ruling against engine: "Can be used by a vampire in torpor. [LSJ 20020416]" ([LSJ 20020416])
+- [x] 7913.101175|Martyr's Resilience — verify ruling against engine: "Can be played by a minion of a Methuselah not involved in the current combat. [ANK 20181101]" ([ANK 20181101])
+- [x] 7914.101175|Martyr's Resilience — verify ruling against engine: "'[AUS][FOR] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {201407|Una}). The card" ([AUS], [FOR])
 - [x] 7915.101179|Mask of a Thousand Faces — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
 - [x] 7916.101179|Mask of a Thousand Faces — verify ruling against engine: "Cannot be used to take over an action granted by an equipment the masked minion has, even if the masking vampire also"
 - [x] 7917.101179|Mask of a Thousand Faces — verify ruling against engine: "The action remains the same. All action modifiers remain in effect, but inherent modifiers (a minion's inherent +1 bleed"
@@ -5675,7 +5675,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8470.101956|Tend the Flock — verify ruling against engine: "The blood comes from the blood bank. [ANK 20190311]" ([ANK 20190311])
 - [x] 8471.101958|Tension in the Ranks — verify ruling against engine: "Pool is not paid when an imbued is incapacitated. [LSJ 20060409-2]" ([LSJ 20060409-2])
 - [x] 8472.101958|Tension in the Ranks — verify ruling against engine: "When several minions burn or enter Torpor simultaneously, the acting Methuselah sets the order in wich the pool is burned."
-- [ ] 8473.101960|Terror Frenzy — verify ruling against engine: "'[ANI] Also affects the cost of combat cards played at then of a round or combat (eg. {100549|Disarm}, {101950|Telepathic" ([ANI])
+- [x] 8473.101960|Terror Frenzy — verify ruling against engine: "'[ANI] Also affects the cost of combat cards played at then of a round or combat (eg. {100549|Disarm}, {101950|Telepathic" ([ANI])
 - [ ] 8474.101964|Thanks for the Donation — verify ruling against engine: "If your prey cannot afford to contest, she pays what she has, she is ousted, and you still yield. [RTR 20010711]" ([RTR 20010711])
 - [x] 8475.101966|Theft of Vitae — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])
 - [x] 8476.101966|Theft of Vitae — verify ruling against engine: "'If both opponents play Theft of Vitae, they resolve simultaneously: blood amounts are adjusted by the total of gain and"

@@ -214,6 +214,10 @@ const PRE_PLAY_PICK = "prePlayPick";
  *  burns [LSJ 20090208-2]. Engine-owned because the ordered records are a
  *  game-level queue, not a choice handled by whichever copy left play. */
 const LEAVE_READY_DRAIN_ORDER = "leaveReadyDrainOrder";
+/** Flesh of Marble superior: which simultaneous damage point (normal or
+ *  aggravated) the vampire's controller lets through [LSJ 20021001].
+ *  docs/flesh-of-marble-design.md */
+const FLESH_OF_MARBLE_ORDER = "fleshOfMarbleOrder";
 
 /**
  * "An action to enter combat": the test that starts a successful rush's
@@ -862,7 +866,7 @@ export class VtesEngine implements EngineOps {
     // proves pool conservation by replaying the log, and a logged gain
     // that never landed would make the replay disagree with the table.
     if (ev.type === "PoolGained" && this.poolGainBarred(ev.seat)) return;
-    if (ev.type === "DamagePrevented") this.notePrevention(ev.minion);
+    if (ev.type === "DamagePrevented" && !ev.retainer) this.notePrevention(ev.minion);
     // Haven Affinity: remembered from the block to the end of that combat.
     if (ev.type === "CombatBegan" || ev.type === "CombatEnded") {
       for (const x of this.state.seats) for (const m of x.minions) delete m.havenSuperior;
@@ -9474,11 +9478,26 @@ export class VtesEngine implements EngineOps {
       if (amount > 0 && waitingForAggravatedStrike && qualifyingStrike) {
         cf.nextHandOrMeleeStrikeAggravated![from] = false;
       }
-      // Target Retainer: the strike lands on the named retainer.
+      // Target Retainer: the strike lands on the named retainer. It is a
+      // pending damage packet so the damage-resolution prevention window
+      // can answer it (Martyr's Resilience: "minion or retainer in combat").
+      // docs/retainer-damage-prevention-design.md
       const aimed = cf.retainerAim?.[from];
       if (aimed && amount > 0 && findMinion(this.state, victim)?.attached.some((p) => p.card.id === aimed)) {
         delete cf.retainerAim![from];
-        this.burnRetainerLife(aimed, amount);
+        cf.pendingDamage.push({
+          minion: victim,
+          retainer: aimed,
+          amount,
+          source,
+          aggravated: aggravated && !strike.neverAggravated,
+          fromStrike: true,
+          ranged: strike.ranged,
+          strikePhase: cf.strikePhaseId,
+          ...(strike.unpreventable ? { unpreventable: true } : {}),
+          ...(strike.noPreventBy?.length ? { noPreventBy: strike.noPreventBy } : {}),
+          ...(strike.preventOnlyBy?.length ? { preventOnlyBy: strike.preventOnlyBy } : {}),
+        });
         amount = 0;
       }
       if (amount > 0) {
@@ -15434,13 +15453,23 @@ export class VtesEngine implements EngineOps {
     }
   }
 
-  preventDamageFor(minion: MinionId, amount: number): void {
+  preventDamageFor(victim: MinionId | string, amount: number): void {
     const cf = this.requireCombat();
-    const idx = cf.pendingDamage.findIndex((p) => p.minion === minion);
+    const retainerId = typeof victim === "string" && victim.startsWith("retainer=")
+      ? victim.slice("retainer=".length)
+      : null;
+    const idx = cf.pendingDamage.findIndex((p) => retainerId !== null
+      ? p.retainer === retainerId
+      : p.minion === victim && !p.retainer);
     if (idx < 0) return;
     const pd = cf.pendingDamage[idx]!;
     const prevented = Math.min(amount, pd.amount);
-    this.emit({ type: "DamagePrevented", minion: pd.minion, amount: prevented });
+    this.emit({
+      type: "DamagePrevented",
+      minion: pd.minion,
+      amount: prevented,
+      ...(pd.retainer ? { retainer: pd.retainer } : {}),
+    });
     pd.amount -= prevented;
     if (pd.amount <= 0) cf.pendingDamage.splice(idx, 1);
   }
@@ -18451,6 +18480,9 @@ export class VtesEngine implements EngineOps {
         const top = this.top();
         return top && top.kind === "cardPlay" ? top : null;
       })(),
+      pendingDamage: window === "combat.damageResolution"
+        ? (this.combatFrame()?.pendingDamage[0] ?? null)
+        : null,
       referendum: this.referendumFrame(),
       registry: this.registry,
     };
@@ -19177,7 +19209,9 @@ export class VtesEngine implements EngineOps {
           // player is choosing to prevent a point, not to do bookkeeping.
           // A credit the damage's `noPreventBy` filters out is not offered,
           // the same gate a prevention CARD gets (§4).
-          ...(preventPoints(cf, side, pd) > 0 && seat === victimSeat
+          // Retainer packets are prevented only by a mode printing "or
+          // retainer"; credits and in-play abilities belong to the bearer.
+          ...(!pd.retainer && preventPoints(cf, side, pd) > 0 && seat === victimSeat
             ? [
                 {
                   id: "prevent:credit",
@@ -19188,9 +19222,9 @@ export class VtesEngine implements EngineOps {
             : []),
           ...this.handlerOptions(seat, "combat.damageResolution"),
           // In-play prevention abilities (War Ghoul's each-round 1).
-          ...this.abilityOptionsFor(seat, "combat.damageResolution").filter(
+          ...(pd.retainer ? [] : this.abilityOptionsFor(seat, "combat.damageResolution").filter(
             (o) => !(pd.noEquipmentPrevent && o.kind === "useAbility" && this.findEntry(o.source)?.tags.includes("equipment")),
-          ),
+          )),
         ]);
       }
       case "wouldGoTorpor": {
@@ -20236,6 +20270,7 @@ export class VtesEngine implements EngineOps {
   }
 
   private pendingDamageWouldSendToTorpor(cf: CombatFrame, pd: PendingDamage): boolean {
+    if (pd.retainer) return false;
     const victim = findMinion(this.state, pd.minion);
     if (
       !victim ||
@@ -20279,6 +20314,7 @@ export class VtesEngine implements EngineOps {
     }
     this.resolveCombatDamage(cf, pd);
     if (
+      !pd.retainer &&
       !pd.fromTwistingTheKnife &&
       pd.amount > 0 &&
       (pd.fromHandStrike || pd.fromMeleeWeaponStrike) &&
@@ -20782,6 +20818,19 @@ export class VtesEngine implements EngineOps {
       const pd = cf.pendingDamage[0];
       if (!pd) return moved;
       const side = pd.minion === cf.acting ? "acting" : pd.minion === cf.opposing ? "opposing" : null;
+      // Damage aimed at a retainer is not damage to the combatant: skip the
+      // bearer's automatic shields and let the prevention window answer it.
+      if (pd.retainer) {
+        if (pd.unpreventable) {
+          cf.pendingDamage.shift();
+          this.resolveCombatDamage(cf, pd);
+          delete cf.damageCycle;
+          delete cf.damageCycleLen;
+          moved = true;
+          continue;
+        }
+        return moved;
+      }
       // A purchased round-long shield prevents only preventable damage from
       // a source that is currently a minion with the named subtype.
       const source = pd.source ? findMinion(this.state, pd.source) : null;
@@ -20847,16 +20896,67 @@ export class VtesEngine implements EngineOps {
         }
       }
       const rule = side ? cf.autoPreventAfterFirst[side] : null;
-      const auto =
-        !pd.unpreventable &&
-        !!side &&
-        rule !== null &&
-        cf.damageTakenThisRound[side] > 0 &&
-        (rule === "all" || !pd.aggravated);
-      if (auto) {
-        this.emit({ type: "DamagePrevented", minion: pd.minion, amount: pd.amount });
-        cf.pendingDamage.shift();
-      } else if (pd.unpreventable) {
+      if (side && rule && !pd.unpreventable && (rule === "all" || !pd.aggravated)) {
+        if (cf.damageTakenThisRound[side] > 0) {
+          this.emit({ type: "DamagePrevented", minion: pd.minion, amount: pd.amount });
+          cf.pendingDamage.shift();
+          delete cf.damageCycle;
+          delete cf.damageCycleLen;
+          moved = true;
+          continue;
+        }
+        // Flesh of Marble: consider every simultaneous packet for this
+        // victim together. docs/flesh-of-marble-design.md
+        const sameVictim = cf.pendingDamage.filter((p) => p.minion === pd.minion);
+        const blocked = sameVictim.some(
+          (p) => p.unpreventable || (rule !== "all" && p.aggravated),
+        );
+        if (blocked) {
+          // A simultaneous packet Flesh of Marble cannot prevent is being
+          // dealt; every packet it can prevent is additional damage.
+          let changed = false;
+          for (let i = cf.pendingDamage.length - 1; i >= 0; i--) {
+            const p = cf.pendingDamage[i]!;
+            if (p.minion !== pd.minion || p.unpreventable ||
+                !(rule === "all" || !p.aggravated)) continue;
+            this.emit({ type: "DamagePrevented", minion: p.minion, amount: p.amount });
+            cf.pendingDamage.splice(i, 1);
+            changed = true;
+          }
+          if (changed) {
+            delete cf.damageCycle;
+            delete cf.damageCycleLen;
+            moved = true;
+            continue;
+          }
+        } else {
+          const types = new Set(
+            sameVictim
+              .filter((p) => !p.unpreventable && (rule === "all" || !p.aggravated))
+              .map((p) => p.aggravated),
+          );
+          if (rule === "all" && types.size > 1) {
+            // [PRO] lets the controller choose which simultaneous point
+            // (normal or aggravated) is not prevented [LSJ 20021001].
+            const victim = getMinion(this.state, pd.minion);
+            this.raiseChoice({
+              seat: victim.controller,
+              cardName: "Flesh of Marble",
+              cardId: "flesh-of-marble",
+              key: FLESH_OF_MARBLE_ORDER,
+              params: { minion: pd.minion, rule },
+            });
+            return true;
+          }
+          if (this.applyFleshOfMarbleLetThrough(cf, pd.minion, rule, pd.aggravated)) {
+            delete cf.damageCycle;
+            delete cf.damageCycleLen;
+            moved = true;
+            continue;
+          }
+        }
+      }
+      if (pd.unpreventable) {
         cf.pendingDamage.shift();
         this.resolveCombatDamage(cf, pd);
       } else {
@@ -20868,11 +20968,56 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** Flesh of Marble lets exactly one point of a simultaneous damage batch
+   *  through. Reduce the selected packet to 1 point and prevent every other
+   *  packet of that victim this rule can prevent. docs/flesh-of-marble-design.md */
+  private applyFleshOfMarbleLetThrough(
+    cf: CombatFrame,
+    minionId: MinionId,
+    rule: "nonAgg" | "all",
+    aggravated: boolean,
+  ): boolean {
+    const idxs: number[] = [];
+    for (let i = 0; i < cf.pendingDamage.length; i++) {
+      const p = cf.pendingDamage[i]!;
+      if (p.minion !== minionId) continue;
+      if (p.unpreventable || (rule !== "all" && p.aggravated)) continue;
+      idxs.push(i);
+    }
+    if (idxs.length === 0) return false;
+    const chosen = idxs.find((i) => cf.pendingDamage[i]!.aggravated === aggravated) ?? idxs[0]!;
+    let changed = false;
+    for (let k = idxs.length - 1; k >= 0; k--) {
+      const i = idxs[k]!;
+      const p = cf.pendingDamage[i]!;
+      if (i === chosen) {
+        if (p.amount > 1) {
+          this.emit({ type: "DamagePrevented", minion: p.minion, amount: p.amount - 1 });
+          p.amount = 1;
+          changed = true;
+        }
+      } else {
+        this.emit({ type: "DamagePrevented", minion: p.minion, amount: p.amount });
+        cf.pendingDamage.splice(i, 1);
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   /** Damage applied inside a combat: the ordinary resolution plus the
    *  per-round tally `autoPreventAfterFirst` reads. One wrapper rather
    *  than two call sites remembering to bump it — the `pushPendingDamage`
    *  lesson on the other end of the pipe. */
   private resolveCombatDamage(cf: CombatFrame, pd: PendingDamage): void {
+    if (pd.retainer) {
+      // Damage aimed at a retainer burns its life; it is not damage taken by
+      // the bearer (so Flesh of Marble and the bearer's mending do not see it).
+      if (this.findEntry(pd.retainer) && pd.amount > 0) {
+        this.burnRetainerLife(pd.retainer, pd.amount);
+      }
+      return;
+    }
     const side = pd.minion === cf.acting ? "acting" : pd.minion === cf.opposing ? "opposing" : null;
     // Only a point that actually lands counts as "successfully inflicted";
     // a fully prevented item never reaches here. Keep the environmental
@@ -22633,6 +22778,26 @@ export class VtesEngine implements EngineOps {
       });
       return out.map((o) => this.withPickedCardName(o));
     }
+    if (frame.key === FLESH_OF_MARBLE_ORDER) {
+      const cf = this.combatFrame();
+      const minion = frame.params["minion"] ?? "";
+      const rule = frame.params["rule"] === "all" ? "all" : "nonAgg";
+      if (!cf || !minion) return [];
+      const types = new Set<boolean>();
+      for (const p of cf.pendingDamage) {
+        if (p.minion !== minion || p.unpreventable) continue;
+        if (rule !== "all" && p.aggravated) continue;
+        types.add(p.aggravated);
+      }
+      return [...types].sort((a, b) => Number(a) - Number(b)).map((agg) => ({
+        id: `choice:Flesh of Marble:${frame.cardId}:${FLESH_OF_MARBLE_ORDER}:${agg ? "aggravated" : "normal"}`,
+        kind: "answerChoice" as const,
+        label: agg
+          ? "Flesh of Marble: let 1 aggravated damage through (prevent the rest)"
+          : "Flesh of Marble: let 1 normal damage through (prevent the rest)",
+        params: { aggravated: agg ? "true" : "false" },
+      }));
+    }
     const options =
       this.handler(frame.cardName).choiceOptions?.(frame, this.state, this.registry) ?? [];
     return options.map((o) => this.withPickedCardName(o));
@@ -22772,6 +22937,22 @@ export class VtesEngine implements EngineOps {
       // Looking through the library always shuffles it, even when the
       // diablerist declines every Trophy or there are none to find.
       this.shuffleLibrary(frame.seat);
+      return;
+    }
+    if (frame.key === FLESH_OF_MARBLE_ORDER) {
+      const cf = this.combatFrame();
+      const minion = frame.params["minion"] ?? "";
+      const rule = frame.params["rule"] === "all" ? "all" : "nonAgg";
+      if (cf && minion) {
+        this.applyFleshOfMarbleLetThrough(
+          cf,
+          minion,
+          rule,
+          option.params["aggravated"] === "true",
+        );
+        delete cf.damageCycle;
+        delete cf.damageCycleLen;
+      }
       return;
     }
     // A redirect raised during a refill represents one draw, not the whole
