@@ -1530,7 +1530,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1492 101492 Project ()
 - [ ] 3.1493 101493 Projectile (Combat)
 - [ ] 3.1494 101494 Promise of 1528 (Action Modifier/Reaction)
-- [ ] 3.1495 101495 Propaganda (Action)
+- [x] 3.1495 101495 Propaganda (Action)
 - [x] 3.1496 101496 Propaganda of the Deed (Action Modifier)
 - [x] 3.1497 101497 Prophecies of Gehenna (Master)
 - [x] 3.1498 101498 Protean (Master)
@@ -1602,7 +1602,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1564 101564 Rebel (Master)
 - [ ] 3.1565 101565 Rebirth (Action Modifier)
 - [ ] 3.1566 101566 Recalled to the Founder (Event)
-- [ ] 3.1567 101567 Reckless Agitation (Political Action)
+- [x] 3.1567 101567 Reckless Agitation (Political Action)
 - [x] 3.1568 101568 Recruiting Party (Action)
 - [x] 3.1569 101569 Recruitment (Master)
 - [ ] 3.1570 101570 Recruitment Exercise (Action)
@@ -1666,7 +1666,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1628 101628 Revenant (Retainer)
 - [x] 3.1629 101629 Reversal of Fortunes (Political Action)
 - [x] 3.1630 101630 Revocation of Tyre (Political Action)
-- [ ] 3.1631 101631 Revolutionary Council (Political Action)
+- [x] 3.1631 101631 Revolutionary Council (Political Action)
 - [x] 3.1632 101632 Rewilding (Action)
 - [ ] 3.1633 101633 Rewind Time (Reaction)
 - [ ] 3.1634 101634 Riddle Phantastique (Action)
@@ -2191,7 +2191,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2153 102156 Watchtower: Four Ride Forth (Master)
 - [x] 3.2154 102157 Watchtower: Greatest Fall (Political Action)
 - [x] 3.2155 102158 Watchtower: The Wolves Feed (Master)
-- [ ] 3.2156 102159 Waters of Duat (Action)
+- [x] 3.2156 102159 Waters of Duat (Action)
 - [ ] 3.2157 102160 Wave of Insanity (Action)
 - [x] 3.2158 102161 Wave of Lethargy (Combat)
 - [x] 3.2159 102162 Waxen Poetica (Equipment)
@@ -2325,16 +2325,16 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2287 102290 The Gate of Acheron (Action)
 - [x] 3.2288 102291 Pit of Contemplation (Action)
 - [x] 3.2289 102292 Screamer (Ally)
-- [ ] 3.2290 102293 Bone Shambler (Ally)
+- [x] 3.2290 102293 Bone Shambler (Ally)
 - [x] 3.2291 102294 Shadow Sentinel (Reaction)
 - [x] 3.2292 102295 Shroud of Decay (Action)
 - [x] 3.2293 102296 Spectral Servitor (Ally)
-- [ ] 3.2294 102297 Split the Veil (Action)
+- [x] 3.2294 102297 Split the Veil (Action)
 - [x] 3.2295 102298 Cappadocian Crypt (Master)
 - [x] 3.2296 102299 Dead Pool (Master)
-- [ ] 3.2297 102300 Paths in Two Worlds (Action Modifier)
+- [x] 3.2297 102300 Paths in Two Worlds (Action Modifier)
 - [x] 3.2298 102301 Powerbase: Munich (Master)
-- [ ] 3.2299 102302 Psychophagia (Action)
+- [x] 3.2299 102302 Psychophagia (Action)
 - [ ] 3.2300 102303 Raising the Portcullis (Political Action)
 - [ ] 3.2301 102304 Rotting Behemoth (Ally)
 - [x] 3.2302 102305 Shadow Shift (Combat)
@@ -5370,7 +5370,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8165.101561|Reality Mirror — verify ruling against engine: "Cannot be used to bypass restrictions (like Clan restriction or any other play restriction). [LSJ 20020426]" ([LSJ 20020426])
 - [ ] 8166.101563|Reanimated Corpse — verify ruling against engine: "Looses all its pathos counters if it is burned. If it is brought back with X being zero (eg. {100388|Compel the Spirit}),"
 - [ ] 8167.101565|Rebirth — verify ruling against engine: "Cannot be used following an {100043|Amaranth} or an {100004|Abactor} as they are not diablerie actions. [ANK 20190701]" ([ANK 20190701])
-- [ ] 8168.101567|Reckless Agitation — verify ruling against engine: "Cannot allocate 6 points to a single Methuselah, nor any point to yourself. Cannot be played if there is only one opponent"
+- [x] 8168.101567|Reckless Agitation - verify ruling against engine: "Cannot allocate 6 points to a single Methuselah, nor any point to yourself. Cannot be played if there is only one opponent"
 - [ ] 8169.101571|Recure of the Homeland — verify ruling against engine: "Is not the default action, no blood is paid to leave torpor. [ANK 20181017]" ([ANK 20181017])
 - [ ] 8170.101573|Red Herring — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709] [ANK 20221011-2]" ([LSJ 20070709], [ANK 20221011-2])
 - [ ] 8171.101573|Red Herring — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
@@ -5404,7 +5404,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8199.101626|Revelation of Wrath — verify ruling against engine: "Can be played by a vampire going to torpor. Can be played by a vampire who is about to burn. [ANK 20201122] [ANK 20200926]" ([ANK 20201122], [ANK 20200926])
 - [ ] 8200.101626|Revelation of Wrath — verify ruling against engine: "Does not allow to take control of the opponent. [ANK 20200925] [ANK 20211105]" ([ANK 20200925], [ANK 20211105])
 - [x] 8201.101627|Revelations — verify ruling against engine: "'[aus] You do not get to see the card drawn as replacement. [LSJ 20100119] [PIB 20121031]'" ([aus], [LSJ 20100119], [PIB 20121031])
-- [ ] 8202.101631|Revolutionary Council — verify ruling against engine: "Unlocked Anarchs are chosen when choosing terms. They still count if they get locked during the vote. [LSJ 20081203]" ([LSJ 20081203])
+- [x] 8202.101631|Revolutionary Council - verify ruling against engine: "Unlocked Anarchs are chosen when choosing terms. They still count if they get locked during the vote. [LSJ 20081203]" ([LSJ 20081203])
 - [ ] 8203.101634|Riddle Phantastique — verify ruling against engine: "If put into play with no counters, it burns immediately. [LSJ 20070307]" ([LSJ 20070307])
 - [ ] 8204.101634|Riddle Phantastique — verify ruling against engine: "The burn option can only be used if you do not control a ready Kiasyd (no matter the presence or absence of a valid target)."
 - [ ] 8205.101635|Righteous Aura — verify ruling against engine: "The card is burned before the vampire leaves the ready region (eg. it is burned if {100131|Banishment} is used on the"
@@ -5868,7 +5868,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8663.102273|Loup — verify ruling against engine: "Can be used even if the stealth is not currently needed. [LSJ 20011214-2]" ([LSJ 20011214-2])
 - [x] 8664.102280|Shadow Cast — verify ruling against engine: "'[OBL] If the set of Methuselahs includes the controller of the vampire this card is on, the controller of the vampire" ([OBL])
 - [x] 8665.102283|Touch of Oblivion — verify ruling against engine: "'[OBL] an opposing vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBL], [LSJ 20090622-2])
-- [ ] 8666.102293|Bone Shambler — verify ruling against engine: "A copy that was recruited this turn can be locked to grant the bleed bonus. [ANK 20180517]" ([ANK 20180517])
+- [x] 8666.102293|Bone Shambler - verify ruling against engine: "A copy that was recruited this turn can be locked to grant the bleed bonus. [ANK 20180517]" ([ANK 20180517])
 - [x] 8667.102295|Shroud of Decay — verify ruling against engine: "'[OBL] The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]'" ([OBL], [LSJ 20090710])
 - [ ] 8668.102304|Rotting Behemoth — verify ruling against engine: "When paying their last life for the action, the action is still considerd succesful, but combat immediately ends. [LSJ"
 - [ ] 8669.102304|Rotting Behemoth — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Rotting Behemoth."

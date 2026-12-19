@@ -2791,6 +2791,12 @@ export interface SeatState {
   /** Card names this seat has played at superior this turn, for "only one
    *  <card> can be played at superior each turn" (Veil the Legions). */
   superiorPlaysThisTurn?: string[];
+  /** Per-card-name uses during this seat's current unlock phase, for a
+   *  limit across COPIES that can burn themselves as they reach it ("You
+   *  can burn counters from no more than two Split the Veil cards each
+   *  unlock phase"). Keyed by the turn number, so the count resets on the
+   *  seat's next turn even when the copy that used it has left play. */
+  unlockPhaseCardUses?: Record<string, { turn: number; count: number }>;
 }
 
 // ---------------------------------------------------------------------------

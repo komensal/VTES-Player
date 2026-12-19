@@ -15634,7 +15634,9 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
           }
           for (const m of s.minions) {
             for (const p of m.attached) {
-              if (p.tags.includes("equipment")) cards.push(`card:${p.card.id}`);
+              if (p.tags.includes("location") || p.tags.includes("equipment")) {
+                cards.push(`card:${p.card.id}`);
+              }
             }
           }
         }
@@ -19397,11 +19399,13 @@ export function compileSpec(printed: CardSpec): CardHandler {
       if (ctx.turnSeat !== owner.seat) return out; // "during YOUR unlock phase"
       if ((entry.counters ?? 0) <= 0 || entry.usedThisPhase) return out;
       // "You can burn counters from no more than N <card>s each unlock
-      // phase" — a limit across COPIES, counted over the seat's own cards
-      // in play rather than stored anywhere.
-      const ticked = getSeat(ctx.state, owner.seat).permanents.filter(
-        (p) => p.card.name === spec.name && p.usedThisPhase,
-      ).length;
+      // phase" — a limit across COPIES. Counted on the seat, keyed by turn:
+      // a copy that loses its last counter burns immediately and leaves
+      // `permanents`, so counting used entries in play would forget it.
+      const tf = ctx.state.frames.find((f) => f.kind === "turn");
+      const turn = tf?.kind === "turn" ? tf.turnNumber : -1;
+      const used = getSeat(ctx.state, owner.seat).unlockPhaseCardUses?.[spec.name];
+      const ticked = used && used.turn === turn ? used.count : 0;
       if (ticked >= uc.maxCardsPerPhase) return out;
       out.push({
         id: `ability:${spec.name}:${entry.card.id}:tick`,
@@ -19419,6 +19423,12 @@ export function compileSpec(printed: CardSpec): CardHandler {
         return;
       }
       entry.usedThisPhase = true;
+      const tf = ops.state.frames.find((f) => f.kind === "turn");
+      const turn = tf?.kind === "turn" ? tf.turnNumber : -1;
+      const seat = getSeat(ops.state, owner.seat);
+      const uses = (seat.unlockPhaseCardUses ??= {});
+      const prior = uses[spec.name];
+      uses[spec.name] = { turn, count: prior && prior.turn === turn ? prior.count + 1 : 1 };
       ops.addCounters(entry.card.id, -1);
       if ((entry.counters ?? 0) > 0) return;
       // "If this card has no counters, burn it and move a wraith or zombie
@@ -19470,7 +19480,11 @@ export function compileSpec(printed: CardSpec): CardHandler {
       // "During a bleed action, burn 1 counter to give a <tagged> ally you
       // control +1 bleed." The bleed amount only ever belongs to the
       // acting minion, so that is who it must be.
-      if (bfc && ctx.action?.actionKind === "bleed") {
+      if (
+        bfc &&
+        ctx.action?.actionKind === "bleed" &&
+        (ctx.window === "action.announce" || ctx.window === "action.effects")
+      ) {
         const actor = findMinion(ctx.state, ctx.action.acting);
         if (actor && actor.controller === owner.seat && minionHasTag(actor, bfc.tag)) {
           out.push({
@@ -24239,11 +24253,18 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
     // --- "another copy of this ally you control" (§3). The record already
     //     exists: a minion knows its own name, so this is a lookup.
     const st = entry.statics;
-    if (st.bleedFromCopy && ctx.action?.actionKind === "bleed" && ctx.seat === owner.seat) {
+    // "The ability to increase bleed can only be used during a bleed
+    // action before Action Resolution" [ANK 20231124] [LSJ 19970718].
+    const bleedAction =
+      (ctx.window === "action.announce" || ctx.window === "action.effects") &&
+      ctx.action?.actionKind === "bleed"
+        ? ctx.action
+        : null;
+    if (st.bleedFromCopy && bleedAction && ctx.seat === owner.seat) {
       const bfc = st.bleedFromCopy;
       // The bleed amount belongs to the acting minion, so this ally must
       // be the one bleeding.
-      if (ctx.action.acting === me.id) {
+      if (bleedAction.acting === me.id) {
         for (const copy of otherCopies(ctx.state, me)) {
           const payable =
             bfc.cost === "lockCopy" ? !copy.locked && isReady(copy) : copy.blood >= 1;
@@ -24261,9 +24282,9 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
         }
       }
     }
-    if (st.bleedFromClanBlood && ctx.action?.actionKind === "bleed" && ctx.seat === owner.seat) {
+    if (st.bleedFromClanBlood && bleedAction && ctx.seat === owner.seat) {
       const b = st.bleedFromClanBlood;
-      if (ctx.action.acting === me.id) {
+      if (bleedAction.acting === me.id) {
         for (const v of getSeat(ctx.state, owner.seat).minions) {
           if (v.kind !== "vampire" || v.clan !== b.clan || v.blood < b.blood) continue;
           out.push({

@@ -19161,6 +19161,7 @@ export const cardSpecs: CardSpec[] = [
             kind: "becomesVampire",
             capacity: 1,
             clan: "Ministry",
+            sectFromActor: true,
             mustHuntThisTurn: true,
             searchDisciplineMaster: true,
           },
@@ -19621,7 +19622,7 @@ export const cardSpecs: CardSpec[] = [
     name: "Paths in Two Worlds",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: ["asUndeadRecruit"],
+    usable: ["asUndeadRecruit", "onlyAsAnnounced"],
     modes: [
       {
         level: "basic",
