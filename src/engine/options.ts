@@ -24,6 +24,9 @@ export type WindowId =
   | "turn.discard"
   | "action.announce"
   | "action.effects"
+  /** About to begin a combat queued after a preceding combat (Obedience
+   *  queued-combat rulings) — docs/end-action-design.md §4b. */
+  | "action.preCombat"
   /** After the action has resolved, before its frame leaves the stack
    *  (Freak Drive) — docs/after-resolution-design.md. */
   | "action.afterResolution"

@@ -226,3 +226,14 @@ neither Melange nor the sibling `onActor` attachment enters play
   by the normal state-A flow; no special-casing.
 - The "did not block" penalty and post-block-unlock timing are explicitly
   Wave 2, so a few cards stay unsupported until then.
+
+## Verification correction (v0.15.12)
+
+Dogged Pursuit prints "A vampire can have only one Dogged Pursuit." The
+superior "did not block" attach penalty now checks whether the vampire
+already has an attached copy (tag matching the card name) and skips the
+second attachment; the first copy stays in place. The remaining clauses
+(locked-only, Ravnos clan, Animalism level, basic lock / superior attach
+after action resolution, successful block gives no penalty, burn for +1
+intercept only when needed while blocking, and the second copy staying
+in the ash heap) are pinned in `tests/cards/library-verify-wave-321.test.ts`.

@@ -2596,6 +2596,22 @@ export class VtesEngine implements EngineOps {
       this.syncEquipmentBars();
       const top = this.top();
       if (!top) return;
+      // The pre-combat reaction window owns only the impulse before a queued
+      // follow-up combat starts. Once that combat is cancelled or the action
+      // has ended, the window goes away; otherwise it stays open for the
+      // seat to pass or play its reaction (docs/end-action-design.md §4b).
+      if (top.kind === "preCombat") {
+        const owner = [...this.state.frames.slice(0, -1)].reverse().find(
+          (f) => f.kind === "action" || f.kind === "turn",
+        ) as ActionFrame | TurnFrame | undefined;
+        const pending = owner?.pendingFollowupCombat;
+        const a = pending ? findMinion(this.state, pending.acting) : null;
+        const b = pending ? findMinion(this.state, pending.opposing) : null;
+        if (!pending || !a || !b || !isReady(a) || !isReady(b)) {
+          this.pop();
+          continue;
+        }
+      }
       if (this.settleAnathema()) continue;
 
       // An ally or retainer that has lost its last life is burned (p. 22,
@@ -2767,12 +2783,10 @@ export class VtesEngine implements EngineOps {
         // combat queued after a preceding combat, if the opponent is still the
         // acting vampire. Offer the pre-combat reaction window first.
         if (a && b && isReady(a) && isReady(b)) {
-          const actorSeat = a.controller;
-          const blockerSeat = b.controller;
-          const reactionOffered = this.offerQueuedCombatReactions(next.acting, next.opposing, actorSeat, blockerSeat);
+          const reactionOffered = this.offerQueuedCombatReactions(next.acting, next.opposing, b.controller);
           if (reactionOffered) {
-            // Wait for the reaction to resolve; the frame will re-enter this
-            // branch once the reaction is settled.
+            // The preCombat frame now holds the decision; it either starts
+            // the combat on pass or is popped once the reaction settled.
             continue;
           }
           delete top.pendingFollowupCombat;
@@ -8160,8 +8174,9 @@ export class VtesEngine implements EngineOps {
           // "If they block, neither combatant strikes the first round."
           if (rider.noStrikeFirstRound || Object.values(af.blockerCombatRiders).some((r) => r.noStrikeFirstRound)) cf.suppressStrikesRound = cf.round;
           // "Strike cards cost the acting minion +1 blood or life during
-          // the resulting combat" (Ensnare a Beast superior).
-          if (rider.playCostMod) cf.playCostMods.push(rider.playCostMod);
+          // the resulting combat" (Ensnare a Beast superior) — the ACTING
+          // minion only, never the blocking vampire.
+          if (rider.playCostMod) cf.playCostMods.push({ ...rider.playCostMod, minionId: cf.acting });
           // The blocker-side riders this cluster added
           // (docs/blocker-riders-design.md §2).
           if (rider.prevent) cf.preventCreditsFirstRound.opposing += rider.prevent;
@@ -13076,51 +13091,39 @@ export class VtesEngine implements EngineOps {
   }
 
   /** Obedience (LSJ 19991025): before a queued combat begins, offer the
-   *  blocker's controller the chance to play Obedience (or similar
-   *  beforeCombatWithYoungerActor reactions) to avoid it. Returns true if a
-   *  choice was raised (engine must wait for it), false otherwise. */
+   *  blocker's controller the chance to play an "about to enter combat"
+   *  reaction through the ordinary card-play path. Returns true if the
+   *  pre-combat impulse frame was pushed. */
   offerQueuedCombatReactions(
     actingId: MinionId,
     opposingId: MinionId,
-    actorSeat: SeatId,
     blockerSeat: SeatId,
   ): boolean {
+    const af = this.action();
     const actor = findMinion(this.state, actingId);
     const blocker = findMinion(this.state, opposingId);
+    // ANK 20171212: the opponent must still be the acting vampire — not a
+    // slave or another minion who took the actor's place.
+    if (!af || af.acting !== actingId) return false;
     if (!actor || !blocker || !isReady(actor) || !isReady(blocker)) return false;
-    // Obedience requires the reactor to be older (higher capacity) than the actor.
-    if (capacityOf(blocker) <= capacityOf(actor)) return false;
-    // The reactor must be the blocker's controller (the opposing side).
+    if (actor.kind !== "vampire" || blocker.kind !== "vampire") return false;
     if (blocker.controller !== blockerSeat) return false;
-    // The actor must still be the acting vampire (not replaced by a slave).
-    // ANK 20171212: cannot be played if the opponent is not the acting vampire.
-    // We check this by seeing if the blocker's controller has any Obedience
-    // in hand that meets the derived-capacity condition.
-    const hand = this.state.seats.find((s) => s.id === blockerSeat)?.hand ?? [];
-    for (const card of hand) {
-      const handler = this.registry[card.name];
-      if (!handler) continue;
-      if (!handler.hasEndActionBeforeCombatWithYoungerActor?.()) continue;
-      // Discipline check: reactor must have the required discipline.
-      // Obedience requires Dominium. We read the mode's discipline from the
-      // spec via compileSpec's discipline filter — but here we only have the
-      // handler, so we check the card's printed disciplines against any
-      // discipline the card requires. Obedience prints [dom], so we check dom.
-      // A more general check would need the spec; this is sufficient for Obedience.
-      const hasDiscipline = Object.values(blocker.disciplines ?? {}).some((d) => d === "basic" || d === "superior");
-      if (!hasDiscipline) continue;
-      // Offer the reaction.
-      this.raiseChoice({
-        seat: blockerSeat,
-        cardName: card.name,
-        cardId: card.id,
-        key: "obediencePreCombat",
-        params: { acting: actingId, blocker: opposingId },
-        optional: true,
-      });
-      return true;
-    }
-    return false;
+    // LSJ 19991025: an UNLOCKED older vampire; Obedience requires the
+    // reacting vampire to be older than the acting vampire.
+    if (blocker.locked) return false;
+    if (capacityOf(blocker) <= capacityOf(actor)) return false;
+    const options = this.handlerOptions(blockerSeat, "action.preCombat").filter(
+      (o) => o.kind === "playCard",
+    );
+    if (options.length === 0) return false;
+    this.state.frames.push({
+      kind: "preCombat",
+      seat: blockerSeat,
+      acting: actingId,
+      opposing: opposingId,
+      cycle: newCycle([blockerSeat]),
+    });
+    return true;
   }
 
   /** "…begin another combat" chosen after a combat has popped. Refused
@@ -13530,6 +13533,9 @@ export class VtesEngine implements EngineOps {
       const actor = findMinion(this.state, af.acting);
       if (actor?.locked) this.emit({ type: "MinionUnlocked", minion: af.acting });
     }
+    // An ended action cannot go on to a follow-up combat (Obedience's
+    // queued-combat path ends the whole action, LSJ 19991025).
+    this.cancelQueuedCombat();
     af.step = "blocked";
   }
 
@@ -16526,6 +16532,9 @@ export class VtesEngine implements EngineOps {
       if (p.kind === "lock") {
         this.emit({ type: "MinionLocked", minion: p.minion });
       } else {
+        // "A vampire can have only one Dogged Pursuit" — a second copy is
+        // not attached when one is already on the vampire.
+        if (m.attached.some((a) => a.tags.includes(p.cardName))) continue;
         this.emit({
           type: "PermanentEnteredPlay",
           seat: m.controller,
@@ -17019,6 +17028,14 @@ export class VtesEngine implements EngineOps {
           ...this.abilityOptionsFor(seat, window),
           // The action is over: nobody is blocking it any more.
           ...(top.step === "afterResolution" ? [] : this.blockOptions(top, seat)),
+        ]);
+      }
+      case "preCombat": {
+        const seat = cycleSeat(top.cycle);
+        return this.dp(seat, "action.preCombat", [
+          passOption(),
+          ...this.handlerOptions(seat, "action.preCombat"),
+          ...this.abilityOptionsFor(seat, "action.preCombat"),
         ]);
       }
       case "blockAttempt": {
@@ -20025,6 +20042,23 @@ export class VtesEngine implements EngineOps {
       case "minionBurn":
         cyclePass(top.cycle);
         return;
+      case "preCombat": {
+        // No "about to enter combat" reaction: start the queued combat now.
+        const frame = top;
+        this.pop();
+        const owner = [...this.state.frames].reverse().find(
+          (f) => f.kind === "action" || f.kind === "turn",
+        ) as ActionFrame | TurnFrame | undefined;
+        if (owner?.pendingFollowupCombat) {
+          delete owner.pendingFollowupCombat;
+          const a = findMinion(this.state, frame.acting);
+          const b = findMinion(this.state, frame.opposing);
+          if (a && b && isReady(a) && isReady(b)) {
+            this.pushCombat(a.id, a.controller, b.id, b.controller, null, false, null);
+          }
+        }
+        return;
+      }
       case "choice":
         // "You can …" declined: the question simply goes away.
         this.pop();

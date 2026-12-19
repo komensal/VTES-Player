@@ -150,6 +150,33 @@ the hand is back to normal size when it is measured. That reproduces the
 p. 49 ruling's description ("a hand size of 6 until your discard phase")
 without modelling hand size at all.
 
+## 4b. Obedience before a queued follow-up combat (v0.15.12)
+
+"Can be played by an unlocked older vampire to avoid a new combat queued
+after a preceding combat, if the opponent is still the acting vampire"
+[LSJ 19991025], and "cannot be played if the opponent is not the acting
+vampire, for example if a slave took his place" [ANK 20171212].
+
+Queued follow-up combats used a special `obediencePreCombat` answer choice
+that bypassed the ordinary card-play pipeline: it checked any Discipline
+rather than Dominate, offered both modes regardless of level, ignored
+that the vampire was locked, raised even when the queued combat's acting
+side was not the action's acting vampire, never consumed the card, never
+recorded the NRA bar, and re-raised the same choice after a decline.
+
+The engine now pushes a `PreCombatFrame` (window `action.preCombat`,
+`docs/options` WindowId) when a `pendingFollowupCombat` is about to start
+and a real reaction option exists. `compileModifierOrReaction` enumerates
+the `beforeCombatWithYoungerActor` modes there through `makeOption`, with
+the full gates: acting minion of the action, ready unlocked older vampire,
+Dominate level, card not already played, and blood cost. Passing pops the
+frame and starts the queued combat; playing Obedience goes through
+`playCard` (cost, CardPlayed, as-played window, replacement) and
+`endAction` cancels the queued combat. After the reaction settles the
+frame is popped when the pending combat is gone (it is also popped when a
+combatant has left play). `endAction` itself clears queued follow-up
+combats, and the old choice hook is removed.
+
 ## 7. Rulebook citations
 
 - p. 21 — a vampire with no blood must hunt (the "stuck" ruling's other half).

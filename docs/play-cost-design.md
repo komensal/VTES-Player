@@ -172,3 +172,15 @@ cannot use the equality exception merely to oust its controller.
 The announced amount is not a guarantee about the later resolution: if
 the target has less blood then, Villein moves only what remains
 [LSJ 20100216, ANK 20180512-2].
+
+## 9. Verification correction (v0.15.12)
+
+Ensnare a Beast superior says "strike cards cost the acting minion +1
+blood or life during the resulting combat if this vampire blocks" - the
+`blockerCombatCostMod` rider was pushed into the combat's `playCostMods`
+without a `minionId`, so it also surcharged the blocking vampire's own
+strike cards. The rider now stamps `minionId: cf.acting` when the block
+resolves; the +1 applies only to the acting minion, only to strike cards,
+and only in that combat. `tests/cards/library-verify-wave-321.test.ts`
+pins the acting-minion surcharge, the non-strike exemption, the ally
+last-life payment, and the blocker's unchanged printed cost.

@@ -6269,6 +6269,20 @@ export interface ChoiceFrame {
   optional: boolean;
 }
 
+/**
+ * About to enter a follow-up combat queued after a preceding combat
+ * (Obedience, docs/end-action-design.md §4b). The pending combat stays on
+ * the enclosing action/turn frame; this frame only owns the reaction impulse
+ * before that combat starts.
+ */
+export interface PreCombatFrame {
+  kind: "preCombat";
+  seat: SeatId;
+  acting: MinionId;
+  opposing: MinionId;
+  cycle: ImpulseCycle;
+}
+
 export interface CardPlayFrame {
   kind: "cardPlay";
   card: CardInstance;
@@ -6401,6 +6415,7 @@ export interface CardPlayFrame {
 export type Frame =
   | TurnFrame
   | ActionFrame
+  | PreCombatFrame
   | BlockAttemptFrame
   | CombatFrame
   | CardPlayFrame

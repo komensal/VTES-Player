@@ -8568,6 +8568,31 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       }
       const af = ctx.action;
       if (!af) return [];
+      // "Only usable if this vampire is about to enter combat with an acting
+      // younger vampire" in a follow-up combat queued after a preceding one
+      // (Obedience, LSJ 19991025 / ANK 20171212): offered through the normal
+      // play-card path in the pre-combat impulse window.
+      if (ctx.window === "action.preCombat") {
+        const pending = af.pendingFollowupCombat;
+        if (!pending || af.acting !== pending.acting) return [];
+        if (ctx.seat === af.actingSeat) return [];
+        if (spec.cardType !== "reaction" && spec.cardType !== "modifierOrReaction") return [];
+        const actor = findMinion(ctx.state, pending.acting);
+        const defender = findMinion(ctx.state, pending.opposing);
+        if (!actor || !defender || actor.kind !== "vampire" || defender.kind !== "vampire") return [];
+        if (defender.controller !== ctx.seat) return [];
+        if (!isReady(defender) || defender.locked) return [];
+        if (capacityOf(actor) >= capacityOf(defender)) return [];
+        const preOptions: LegalOption[] = [];
+        for (const mode of spec.modes) {
+          if (!mode.effects.some((e) => e.kind === "endAction" && e.beforeCombatWithYoungerActor)) continue;
+          if (!meetsRequirements(defender, spec) || !canPlayMode(defender, mode, spec)) continue;
+          if (af.played.some((p) => p.minion === defender.id && p.card === spec.name)) continue;
+          if (defender.blood < costOf(spec, ctx, defender, mode).blood) continue;
+          preOptions.push(makeOption(spec, card, defender, mode, {}));
+        }
+        return preOptions;
+      }
       // Wakes may answer a card as it is played during an action, but not
       // during combat [ANK 20210817]. Cancel-specific paths returned above.
       if (ctx.window === "card.asPlayed" && ctx.combat) return [];
@@ -17320,28 +17345,6 @@ export function compileSpec(printed: CardSpec): CardHandler {
     };
   }
 
-  // Obedience (LSJ 19991025): before a queued combat begins, the blocker's
-  // controller may play Obedience to avoid it. Basic unlocks the actor and
-  // ends the action; superior ends the action without unlocking.
-  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "endAction" && e.beforeCombatWithYoungerActor))) {
-    choiceByKey["obediencePreCombat"] = {
-      options: (_frame, state) => {
-        const levels = handler.endActionBeforeCombatWithYoungerActorLevels?.() ?? [];
-        return levels.map((level) => ({
-          id: `choice:${spec.name}:${_frame.cardId}:obediencePreCombat:${level}`,
-          kind: "answerChoice" as const,
-          label: `${spec.name} (${level}): end the queued combat`,
-          params: { level },
-        }));
-      },
-      apply: (frame, _choice, ops) => {
-        const level = frame.params["level"];
-        const unlockActor = level === "basic";
-        ops.cancelQueuedCombat();
-        ops.endAction({ unlockActor });
-      },
-    };
-  }
   if (outcomeMode) {
     const rush = outcomeMode.effects.find(
       (e) => e.kind === "actionEnterCombat" && e.outcome,

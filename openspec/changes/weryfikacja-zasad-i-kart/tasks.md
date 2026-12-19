@@ -653,7 +653,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.615 100615 Edged Illusion (Action)
 - [ ] 3.616 100616 Effective Management (Master)
 - [x] 3.617 100617 Elder Impersonation (Action Modifier)
-- [ ] 3.618 100618 Elder Intervention (Reaction)
+- [x] 3.618 100618 Elder Intervention (Reaction)
 - [ ] 3.619 100619 Elder Kindred Network (Reaction)
 - [x] 3.620 100620 Elder Library (Master)
 - [ ] 3.621 100621 Elder Michaelis's Hold (Reaction)
@@ -797,7 +797,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.759 100759 Force of Will (Action)
 - [x] 3.760 100760 Forced Awakening (Reaction)
 - [x] 3.761 100761 Forced March (Action Modifier)
-- [ ] 3.762 100762 Forced Vigilance (Reaction)
+- [x] 3.762 100762 Forced Vigilance (Reaction)
 - [ ] 3.763 100763 Forearm Block (Combat)
 - [ ] 3.764 100764 Foresee ()
 - [x] 3.765 100765 Foreshadowing Destruction (Action Modifier)
@@ -1344,7 +1344,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1306 101306 NSA Trio (Event)
 - [ ] 3.1307 101307 The Oath (Combat/Reaction)
 - [x] 3.1308 101308 Oath of Loyalty (Master)
-- [ ] 3.1309 101309 Obedience (Reaction)
+- [x] 3.1309 101309 Obedience (Reaction)
 - [x] 3.1310 101310 Obfuscate (Master)
 - [x] 3.1311 101311 Obsession (Master)
 - [x] 3.1312 101312 Obtenebration (Master)
@@ -1613,7 +1613,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1575 101575 The Red Question (Action Modifier)
 - [x] 3.1576 101576 Redcap Wilder (Retainer)
 - [ ] 3.1577 101577 Redeem the Lost Soul (Master)
-- [ ] 3.1578 101578 Redirection (Reaction)
+- [x] 3.1578 101578 Redirection (Reaction)
 - [ ] 3.1579 101579 Redistribution (Action)
 - [x] 3.1580 101580 Redline (Master)
 - [x] 3.1581 101581 Reform Body (Combat/Reaction)
@@ -1752,7 +1752,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1714 101714 Selective Silence (Combat)
 - [x] 3.1715 101715 Sengir Dagger (Equipment)
 - [ ] 3.1716 101716 Sense Death (Action)
-- [ ] 3.1717 101717 Sense the Savage Way (Reaction)
+- [x] 3.1717 101717 Sense the Savage Way (Reaction)
 - [x] 3.1718 101718 Sense the Sin (Action Modifier/Reaction)
 - [x] 3.1719 101719 Sense Vibrations (Master)
 - [ ] 3.1720 101720 Sense Vitality (Action)
@@ -1980,7 +1980,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1942 101945 Taste of Vitae (Combat)
 - [ ] 3.1943 101946 Tattoo Signal (Action)
 - [ ] 3.1944 101947 Taunt the Caged Beast (Action)
-- [ ] 3.1945 101948 Telepathic Counter (Reaction)
+- [x] 3.1945 101948 Telepathic Counter (Reaction)
 - [x] 3.1946 101949 Telepathic Misdirection (Reaction)
 - [ ] 3.1947 101950 Telepathic Tracking (Combat)
 - [x] 3.1948 101951 Telepathic Vote Counting (Action Modifier)
@@ -2351,7 +2351,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2313 102316 Dominant Personality (Action Modifier)
 - [x] 3.2314 102317 Dread Mastiff (Retainer)
 - [ ] 3.2315 102318 Empires Fall (Political Action)
-- [ ] 3.2316 102319 Ensnare a Beast (Reaction)
+- [x] 3.2316 102319 Ensnare a Beast (Reaction)
 - [ ] 3.2317 102320 Enthrall (Action)
 - [ ] 3.2318 102321 Fever Pitch (Action Modifier)
 - [ ] 3.2319 102322 Fiorella, Empty One (Ally)
@@ -2371,7 +2371,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2333 102336 Rage of Apedemak (Combat)
 - [ ] 3.2334 102337 Relentlessness (Action Modifier)
 - [ ] 3.2335 102338 Seeds of Terror (Action Modifier)
-- [ ] 3.2336 102339 Sentry Signal (Reaction)
+- [x] 3.2336 102339 Sentry Signal (Reaction)
 - [ ] 3.2337 102340 Soulgrinder (Combat)
 - [ ] 3.2338 102341 Subversion (Action Modifier)
 - [ ] 3.2339 102342 Swift Cover (Action Modifier/Combat)
@@ -2385,7 +2385,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2347 102350 Anticipation (Combat)
 - [ ] 3.2348 102351 Black Market Cache (Master)
 - [ ] 3.2349 102352 Contraband (Combat)
-- [ ] 3.2350 102353 Dogged Pursuit (Reaction)
+- [x] 3.2350 102353 Dogged Pursuit (Reaction)
 - [ ] 3.2351 102354 Fleshforge Chamber (Master)
 - [x] 3.2352 102355 Go-getter (Action Modifier)
 - [ ] 3.2353 102356 Hunting the Beast (Action)
@@ -4692,7 +4692,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7487.100610|Ecstasy — verify ruling against engine: "'[SER] The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]'" ([SER], [ANK 20180206])
 - [x] 7488.100615|Edged Illusion — verify ruling against engine: "'[CHI] If some minions cannot be targeted because of another effect, the action will simply have no effect on the things" ([CHI])
 - [x] 7489.100615|Edged Illusion — verify ruling against engine: "'[CHI] Targets each ready minion(s) of the chosen methuselah [LSJ 20071024]'" ([CHI], [LSJ 20071024])
-- [ ] 7490.100618|Elder Intervention — verify ruling against engine: "Can be used during any bleed attempt made against you, not just ones declared against you. [RTR 19960530]" ([RTR 19960530])
+- [x] 7490.100618|Elder Intervention — verify ruling against engine: "Can be used during any bleed attempt made against you, not just ones declared against you. [RTR 19960530]" ([RTR 19960530])
 - [x] 7491.100620|Elder Library — verify ruling against engine: "If there is another copy in play, it enters contest without modifying the hand size. [ANK 20221028]" ([ANK 20221028])
 - [ ] 7492.100623|The Eldest Command Undeath — verify ruling against engine: "If you play {102131|Voter Captivation} on the referendum, you can move up to 2 counters to your pool, and 0 to your vampire."
 - [ ] 7493.100627|Elixir of Distillation — verify ruling against engine: "Does not burn if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]" ([LSJ 20001127-2], [LSJ 20010806-1], [LSJ 19981006])
@@ -5216,12 +5216,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8011.101305|NRA PAC — verify ruling against engine: "Does not affect equip actions performed prior to its arrival in play. [LSJ 20061218]" ([LSJ 20061218])
 - [ ] 8012.101305|NRA PAC — verify ruling against engine: "The minions who performed an equip action when it was in play unlock at the end of turn regardless of whether NRA PAC"
 - [ ] 8013.101306|NSA Trio — verify ruling against engine: "Only applies once each turn for the first eligible combat. [LSJ 20050215]" ([LSJ 20050215])
-- [ ] 8014.101309|Obedience — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709]" ([LSJ 20070709])
-- [ ] 8015.101309|Obedience — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
-- [ ] 8016.101309|Obedience — verify ruling against engine: "'Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion"
-- [ ] 8017.101309|Obedience — verify ruling against engine: "Actions provided by cards in play are not the same if the card is not the same, even if the cards have the same name."
-- [ ] 8018.101309|Obedience — verify ruling against engine: "Can be played by an unlocked older vampire to avoid a new combat queued after a preceding combat, if the opponent is still"
-- [ ] 8019.101309|Obedience — verify ruling against engine: "Cannot be played if the opponent is not the acting vampire, for example if a slave took his place. [ANK 20171212]" ([ANK 20171212])
+- [x] 8014.101309|Obedience — verify ruling against engine: "The action has reached resolution, so is subject to NRA (Non Repeatable Action) rules. [LSJ 20070709]" ([LSJ 20070709])
+- [x] 8015.101309|Obedience — verify ruling against engine: "Actions without card (provided by the rulebook) are not "the same" as actions provided by cards (played or in play). [LSJ"
+- [x] 8016.101309|Obedience — verify ruling against engine: "'Actions without card (provided by the rulebook) can be repeated if they have different targets. Equipping from a minion"
+- [x] 8017.101309|Obedience — verify ruling against engine: "Actions provided by cards in play are not the same if the card is not the same, even if the cards have the same name."
+- [x] 8018.101309|Obedience — verify ruling against engine: "Can be played by an unlocked older vampire to avoid a new combat queued after a preceding combat, if the opponent is still"
+- [x] 8019.101309|Obedience — verify ruling against engine: "Cannot be played if the opponent is not the acting vampire, for example if a slave took his place. [ANK 20171212]" ([ANK 20171212])
 - [ ] 8020.101315|Of Noble Blood — verify ruling against engine: "Is a directed action if a vampire controlled by another Methuselah is chosen. [ANK 20190606]" ([ANK 20190606])
 - [ ] 8021.101317|Ohoyo Hopoksia (Bastet) — verify ruling against engine: "If her ability is used when a minion blocks an action, the blocking minion still locks for the block. [ANK 20200714]" ([ANK 20200714])
 - [ ] 8022.101322|Open Dossier — verify ruling against engine: "Does not give the ability to play reaction cards as if unlocked. [LSJ 20080605]" ([LSJ 20080605])
@@ -5664,7 +5664,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8459.101946|Tattoo Signal — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [ ] 8460.101946|Tattoo Signal — verify ruling against engine: "You cannot use the burn option if you have a ready Seraph, even if they already have a Tattoo Signal. [LSJ 20070410]" ([LSJ 20070410])
 - [ ] 8461.101947|Taunt the Caged Beast — verify ruling against engine: "'[ANI] The prey goes first in the combat (for declaring maneuvers, strikes, presses). [LSJ 20070319]'" ([ANI], [LSJ 20070319])
-- [ ] 8462.101948|Telepathic Counter — verify ruling against engine: "Must be played before the bleed can be considered successful (eg. before [OBF] {101857|Spying Mission}), but can be played" ([OBF])
+- [x] 8462.101948|Telepathic Counter — verify ruling against engine: "Must be played before the bleed can be considered successful (eg. before [OBF] {101857|Spying Mission}), but can be played" ([OBF])
 - [x] 8463.101951|Telepathic Vote Counting — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
 - [x] 8464.101951|Telepathic Vote Counting — verify ruling against engine: "'[aus] The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]'" ([aus], [LSJ 20010209])
 - [ ] 8465.101952|Templar — verify ruling against engine: "'Each copy of this card provides its own action: if the vampire manage to unlock during the minion phase, he can perform"
