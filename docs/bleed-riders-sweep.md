@@ -44,6 +44,13 @@ says the vampire **can** gain the strength, so a costless beneficial bonus is
 still a real choice, not an automatic effect. (Corrected in the v0.14.41
 verification batch; the earlier auto-take reading is superseded.)
 
+**Enthrall and the empty crypt (verification wave 333, v0.15.24).**
+Group ruling G00160 (`[LSJ 20060620]`): a player may draw from an empty
+crypt and draws as much as possible (nothing). The superior draw choice is
+therefore still offered when the crypt is empty; accepting burns the 1 blood
+and draws nothing. A blocked bleed, a bleed reduced to 0, and a vampire who
+cannot pay the 1 blood still offer no choice.
+
 ## 3. The four new primitives
 
 All four are small, and each maps to an op that already exists:

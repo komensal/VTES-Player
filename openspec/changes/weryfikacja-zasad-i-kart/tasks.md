@@ -980,7 +980,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.942 100942 House of Sorrow (Master)
 - [x] 3.943 100943 Humanitas (Master)
 - [ ] 3.944 100944 Hunger Moon (Event)
-- [ ] 3.945 100945 The Hungry Coyote (Master)
+- [x] 3.945 100945 The Hungry Coyote (Master)
 - [ ] 3.946 100946 The Hunt Club (Master)
 - [x] 3.947 100947 I am Legion (Action Modifier)
 - [x] 3.948 100948 Ignis Fatuus (Reaction)
@@ -2352,8 +2352,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2314 102317 Dread Mastiff (Retainer)
 - [ ] 3.2315 102318 Empires Fall (Political Action)
 - [x] 3.2316 102319 Ensnare a Beast (Reaction)
-- [ ] 3.2317 102320 Enthrall (Action)
-- [ ] 3.2318 102321 Fever Pitch (Action Modifier)
+- [x] 3.2317 102320 Enthrall (Action)
+- [x] 3.2318 102321 Fever Pitch (Action Modifier)
 - [ ] 3.2319 102322 Fiorella, Empty One (Ally)
 - [ ] 3.2320 102323 Forward Momentum (Master)
 - [ ] 3.2321 102324 Freakish Conglomeration (Ally)
@@ -2579,7 +2579,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.173 201742 Berenguela, The Vicious (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.174 201743 Coco Thorn (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.175 201744 Concordia (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.176 201745 Crossbreaker (G6) (Nosferatu) — printed ability to verify
+- [x] 4.176 201745 Crossbreaker (G6) (Nosferatu) — printed ability to verify
 - [ ] 4.177 201746 Cyan Sin (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.178 201747 Damian (G6) (Lasombra)
 - [ ] 4.179 201748 Devorah (G6) (Brujah) — printed ability to verify
@@ -2589,25 +2589,25 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.183 201752 Frau Schädel (G6) (Tremere) — printed ability to verify
 - [ ] 4.184 201753 Glissando (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.185 201754 Gostoso (G6) (Ministry)
-- [ ] 4.186 201755 Grażyna "Butcher" Olesińska (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.187 201756 Hekla "Bonecrusher" Jónasdóttir (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.186 201755 Grażyna "Butcher" Olesińska (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.187 201756 Hekla "Bonecrusher" Jónasdóttir (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.188 201757 Huldu, The Desecrator (G6) (Hecata)
 - [ ] 4.189 201758 Jürgen, The Libertine (G6) (Toreador)
-- [ ] 4.190 201759 Kalyani, Agent of Doom (G6) (Banu Haqim) — printed ability to verify
+- [x] 4.190 201759 Kalyani, Agent of Doom (G6) (Banu Haqim) — printed ability to verify
 - [ ] 4.191 201760 Khin Aye (G6) (Ventrue)
-- [ ] 4.192 201761 Lawbringer (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.192 201761 Lawbringer (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.193 201762 Lika, The Purger (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.194 201763 Loyiso, The Ruthless (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.194 201763 Loyiso, The Ruthless (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.195 201764 Lyyli Yösydän (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.196 201765 Nadezhda (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.197 201766 Onkabetse, Arriviste (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.198 201767 Osvaldo Kühnemann (G6) (Brujah) — printed ability to verify
-- [ ] 4.199 201768 Przemysław, War Beast (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.199 201768 Przemysław, War Beast (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.200 201769 Rasha Tarabzouni (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.201 201770 Rexton "Savage" Abernathy (G6) (Brujah)
 - [ ] 4.202 201771 Sakura, The Merciless (G6) (Lasombra)
-- [ ] 4.203 201772 Serhat Gunde, Combat Junkie (G6) (Nosferatu) — printed ability to verify
-- [ ] 4.204 201773 Surapong (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.203 201772 Serhat Gunde, Combat Junkie (G6) (Nosferatu) — printed ability to verify
+- [x] 4.204 201773 Surapong (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.205 201774 Suwira (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.206 201775 Üresség (G6) (Brujah)
 - [ ] 4.207 201776 Věnceslava, The Implacable (G6) (Brujah)

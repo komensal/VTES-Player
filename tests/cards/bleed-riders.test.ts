@@ -169,12 +169,17 @@ describe("Enthrall (102320)", () => {
     expect(state.seats[0]!.crypt.some((c) => c.id === "CR1")).toBe(false);
   });
 
-  it("does not ask when the crypt is empty", () => {
+  it("still offers the draw from an empty crypt [LSJ 20060620]: pay 1 blood, draw as much as possible (0)", () => {
     const state = game("Enthrall", { pre: "superior" });
     state.seats[0]!.crypt = [];
     const engine = new VtesEngine(state, testRegistry);
     resolveUnblocked(engine, "play:Enthrall:superior:V1:c");
     const dp = engine.decision();
-    expect(dp?.window).not.toBe("choice");
+    expect(dp?.window).toBe("choice");
+    expect(dp!.options.some((o) => o.id === "choice:Enthrall:c:cryptDraw:yes")).toBe(true);
+    runTrace(engine, [["Alice", "choice:Enthrall:c:cryptDraw:yes"]]);
+    expect(find(state, "V1").blood).toBe(3); // 4 - 1 cost, even though nothing was drawn
+    expect(state.seats[0]!.uncontrolled).toHaveLength(0);
+    expect(state.seats[0]!.crypt).toHaveLength(0);
   });
 });

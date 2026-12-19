@@ -4076,8 +4076,9 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (!bleedOk) break;
             const actor = findMinion(ops.state, af.acting);
             if (!actor || actor.blood < e.bloodCost) break;
-            if (getSeat(ops.state, af.actingSeat).crypt.length === 0) break;
-            // "…CAN burn N blood to draw": optional, so it is asked.
+            // "…CAN burn N blood to draw": optional, so it is asked. An empty
+            // crypt is still a crypt: drawing from it is allowed and draws as
+            // much as possible (nothing) [LSJ 20060620] (G00160).
             if (af.card) {
               ops.raiseChoice({
                 seat: af.actingSeat,
@@ -4210,11 +4211,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
       }
       if (frame.key === "cryptDraw") {
         const cost = Number(choice.params["cost"] ?? "0");
-        const top = getSeat(ops.state, frame.seat).crypt[0];
-        if (!top) return;
         if (cost > 0) ops.emit({ type: "BloodBurned", minion, amount: cost });
+        const top = getSeat(ops.state, frame.seat).crypt[0];
         // A crypt card drawn goes to its owner's uncontrolled region (p. 3).
-        ops.emit({ type: "CryptCardDrawn", seat: frame.seat, minion: top.id });
+        // An empty crypt still allows the cost to be paid and draws nothing
+        // [LSJ 20060620] (G00160).
+        if (top) ops.emit({ type: "CryptCardDrawn", seat: frame.seat, minion: top.id });
       }
     },
   };
