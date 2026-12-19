@@ -2119,7 +2119,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2081 102084 Uptown Hunting Ground (Master)
 - [ ] 3.2082 102085 Urban Jungle (Event)
 - [x] 3.2083 102086 Using the Advantage (Master)
-- [ ] 3.2084 102087 Vagabond Mystic (Ally)
+- [x] 3.2084 102087 Vagabond Mystic (Ally)
 - [ ] 3.2085 102088 Vampiric Disease (Master)
 - [ ] 3.2086 102089 Vampiric Speed (Combat)
 - [ ] 3.2087 102090 Vanish from the Mind's Eye (Combat)
@@ -2336,7 +2336,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2298 102301 Powerbase: Munich (Master)
 - [x] 3.2299 102302 Psychophagia (Action)
 - [ ] 3.2300 102303 Raising the Portcullis (Political Action)
-- [ ] 3.2301 102304 Rotting Behemoth (Ally)
+- [x] 3.2301 102304 Rotting Behemoth (Ally)
 - [x] 3.2302 102305 Shadow Shift (Combat)
 - [ ] 3.2303 102306 Umbrous Clutch (Action)
 - [ ] 3.2304 102307 Praxis Seizure: York (Political Action)
@@ -2394,9 +2394,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2356 102360 Szlachta Assistant (Retainer)
 - [x] 3.2357 102361 Szlachta Bodyguard (Retainer)
 - [ ] 3.2358 102362 Tranquility Shield (Combat)
-- [ ] 3.2359 102363 The Vozhd of Gravesend (Ally)
-- [ ] 3.2360 102364 The Vozhd of Juiz de Fora (Ally)
-- [ ] 3.2361 102365 The Vozhd of Szczecin (Ally)
+- [x] 3.2359 102363 The Vozhd of Gravesend (Ally)
+- [x] 3.2360 102364 The Vozhd of Juiz de Fora (Ally)
+- [x] 3.2361 102365 The Vozhd of Szczecin (Ally)
 
 ## 4. Crypt card verification — ALL crypt cards from `data/vtes-raw.json` (each its own checkbox)
 
@@ -5740,7 +5740,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8535.102076|Unleash Hell's Fury — verify ruling against engine: "Is considered the same minion for every block attempt. Cards that prevent future block attempts by the same minion (e.g."
 - [ ] 8536.102078|Unlicensed Taxicab — verify ruling against engine: "Offers the additional stealth on actions to equip it from another friendly minion as well, even with other equipment in"
 - [ ] 8537.102082|Unwholesome Bond — verify ruling against engine: "Can be used by {200094|Angelo} or {201052|New Blood} on a uncontrolled vampire with no circle designation, even another"
-- [ ] 8538.102087|Vagabond Mystic — verify ruling against engine: "His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]" ([LSJ 20001111])
+- [x] 8538.102087|Vagabond Mystic — verify ruling against engine: "His ability cannot be used in the middle of a single damage resolution step. [LSJ 20001111]" ([LSJ 20001111])
 - [ ] 8539.102088|Vampiric Disease — verify ruling against engine: "At the beginning of the unlock phase, an afflicted vampires unlocks and burns a blood before effects that are applied"
 - [ ] 8540.102088|Vampiric Disease — verify ruling against engine: "Unlocking an already unlocked vampire does not trigger the effect. [ANK 20170227] [LSJ 20020408]" ([ANK 20170227], [LSJ 20020408])
 - [ ] 8541.102088|Vampiric Disease — verify ruling against engine: "Any unlock, even one costing blood already, triggers the burning blood effect (eg. {100788|Freak Drive}, {100527|Derange})."
@@ -5870,8 +5870,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8665.102283|Touch of Oblivion — verify ruling against engine: "'[OBL] an opposing vampire is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]'" ([OBL], [LSJ 20090622-2])
 - [x] 8666.102293|Bone Shambler - verify ruling against engine: "A copy that was recruited this turn can be locked to grant the bleed bonus. [ANK 20180517]" ([ANK 20180517])
 - [x] 8667.102295|Shroud of Decay — verify ruling against engine: "'[OBL] The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]'" ([OBL], [LSJ 20090710])
-- [ ] 8668.102304|Rotting Behemoth — verify ruling against engine: "When paying their last life for the action, the action is still considerd succesful, but combat immediately ends. [LSJ"
-- [ ] 8669.102304|Rotting Behemoth — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Rotting Behemoth."
+- [x] 8668.102304|Rotting Behemoth — verify ruling against engine: "When paying their last life for the action, the action is still considerd succesful, but combat immediately ends. [LSJ"
+- [x] 8669.102304|Rotting Behemoth — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Rotting Behemoth."
 - [ ] 8670.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Other effects that queue a combat cannot be used until the new combat begins. [LSJ 20021121]'" ([for], [pre], [LSJ 20021121])
 - [ ] 8671.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Combat does not occur if the action ends prematurely. [LSJ 20090826]'" ([for], [pre], [LSJ 20090826])
 - [ ] 8672.102328|Hedonism — verify ruling against engine: "'[for]/[pre] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between" ([for], [pre])

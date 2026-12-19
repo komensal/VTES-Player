@@ -24317,6 +24317,39 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       }
     }
 
+    // "Burn 1 life to give a minion you control 1 press." One
+    // implementation, two places it can be DECLARED: `allyAbilities` is
+    // card-level (Underbridge Stray), per-mode statics belong to one mode
+    // (Rotting Behemoth's superior). Writing it twice is how
+    // `modifyVotes`/`restrictVotes` drifted. Read BEFORE the `if (!ab)`
+    // return: a card whose ONLY ability is a statics-carried one (Rotting
+    // Behemoth has no `allyAbilities` block) still reaches it.
+    const press = entry.statics.pressForLife ?? ab?.burnLifeForPress;
+    if (
+      press &&
+      ctx.seat === owner.seat &&
+      cf &&
+      me.blood >= press.life &&
+      // "During the FIRST ROUND of each combat" (Rotting Behemoth
+      // superior) — Underbridge Stray's has no such limit.
+      (!press.firstRoundOnly || cf.round === 1)
+    ) {
+      for (const t of [cf.acting, cf.opposing]) {
+        const target = findMinion(ctx.state, t);
+        if (!target || target.controller !== owner.seat) continue;
+        // "…THIS ALLY can burn 1 life to get 1 press": the press is for
+        // itself, not for any minion you control (Underbridge Stray's is).
+        if (press.selfOnly && target.id !== me.id) continue;
+        out.push({
+          id: `ability:${spec.name}:${entry.card.id}:press:${target.id}`,
+          kind: "useAbility",
+          label: `${spec.name}: burn ${press.life} life to give ${target.name} a press`,
+          source: entry.card.id,
+          params: { do: "press", target: target.id },
+        });
+      }
+    }
+
     if (!ab) return out;
 
     if (ctx.seat === owner.seat && cf && side && ctx.window === "combat.damageResolution") {
@@ -24393,10 +24426,14 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
     // can burn 1 blood to unlock this ally."
     //
     // `turn.minion` is the TURN SEAT's own window — nobody else is asked
-    // in it — so the moments another Methuselah actually gets an impulse
-    // inside that phase are the action windows. That is also when the
-    // ability is worth anything: it exists to unlock the ally in time to
-    // block. docs/vozhd-allies-design.md §4
+    // in it — so the owner gets the ability at every window inside that
+    // phase where the owner has an impulse: the action windows, the
+    // combat steps and the after-resolution window. An ability that prints
+    // a phase timing is usable whenever its controller has the impulse in
+    // that phase (the same rule as LSJ 20001111 for Vagabond Mystic);
+    // limiting it to the action windows would leave out combat. p. 7's
+    // as-played filter still applies in the engine (card.asPlayed asks
+    // only cards with abilityInAsPlayed). docs/vozhd-allies-design.md §4
     const foreign = ab?.foreignPhaseUnlock;
     const turn = ctx.state.frames.find((f) => f.kind === "turn");
     const inForeignMinionPhase =
@@ -24404,7 +24441,6 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
     if (
       foreign &&
       inForeignMinionPhase &&
-      (ctx.window === "action.announce" || ctx.window === "action.effects") &&
       ctx.seat === owner.seat &&
       me.locked
     ) {
@@ -24423,8 +24459,19 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
 
     // "Lock to add 1 life to an ally you control who has fewer life than
     // its STARTING LIFE" — which is `capacityOf` for an ally (p. 11).
+    // [LSJ 20001111] It may be used during combat ("Vagabond Mystic can be
+    // tapped while another ally is in combat"), but not in the middle of a
+    // single damage resolution step — nor in the strike-only windows where
+    // only additional strikes / strike riders are played. The general
+    // combat windows (before range, range, before strikes, choose strike,
+    // before resolution, press, end of round) remain open.
     const heal = ab?.lockToHealAlly;
-    if (heal && ctx.seat === owner.seat && !me.locked && !ctx.combat) {
+    const inDamageResolutionStep =
+      ctx.window === "combat.damageResolution" ||
+      ctx.window === "combat.wouldGoTorpor" ||
+      ctx.window === "combat.afterStrikeDamage" ||
+      ctx.window === "combat.grantAdditionalStrikes";
+    if (heal && ctx.seat === owner.seat && !me.locked && !inDamageResolutionStep) {
       for (const t of getSeat(ctx.state, owner.seat).minions) {
         if (t.kind !== "ally" || !isReady(t) || !canGainBlood(t)) continue;
         out.push({
@@ -24433,37 +24480,6 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
           label: `${spec.name}: lock to add ${heal.life} life to ${t.name}`,
           source: entry.card.id,
           params: { do: "heal", target: t.id },
-        });
-      }
-    }
-
-    // "Burn 1 life to give a minion you control 1 press." One
-    // implementation, two places it can be DECLARED: `allyAbilities` is
-    // card-level (Underbridge Stray), per-mode statics belong to one mode
-    // (Rotting Behemoth's superior). Writing it twice is how
-    // `modifyVotes`/`restrictVotes` drifted.
-    const press = entry.statics.pressForLife ?? ab?.burnLifeForPress;
-    if (
-      press &&
-      ctx.seat === owner.seat &&
-      cf &&
-      me.blood >= press.life &&
-      // "During the FIRST ROUND of each combat" (Rotting Behemoth
-      // superior) — Underbridge Stray's has no such limit.
-      (!press.firstRoundOnly || cf.round === 1)
-    ) {
-      for (const t of [cf.acting, cf.opposing]) {
-        const target = findMinion(ctx.state, t);
-        if (!target || target.controller !== owner.seat) continue;
-        // "…THIS ALLY can burn 1 life to get 1 press": the press is for
-        // itself, not for any minion you control (Underbridge Stray's is).
-        if (press.selfOnly && target.id !== me.id) continue;
-        out.push({
-          id: `ability:${spec.name}:${entry.card.id}:press:${target.id}`,
-          kind: "useAbility",
-          label: `${spec.name}: burn ${press.life} life to give ${target.name} a press`,
-          source: entry.card.id,
-          params: { do: "press", target: target.id },
         });
       }
     }
@@ -24743,6 +24759,7 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       const foe = side === "acting" ? cf.opposing : cf.acting;
       if (
         pending &&
+        pending.canceled !== true &&
         pending.isStrike === true &&
         pending.minion === foe &&
         me.blood >= cancel.life
@@ -24901,10 +24918,12 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
           amount: ab!.lockToHealAlly!.life,
         });
         return;
-      case "press":
-        ops.emit({ type: "BloodBurned", minion: me, amount: ab!.burnLifeForPress!.life });
+      case "press": {
+        const press = entry.statics.pressForLife ?? ab?.burnLifeForPress;
+        ops.emit({ type: "BloodBurned", minion: me, amount: press!.life });
         ops.grantCombatPressToMinion(choice.params["target"]!);
         return;
+      }
       case "burnunlock":
         ops.emit({ type: "MinionUnlocked", minion: choice.params["target"]! });
         ops.burnMinion(me);
