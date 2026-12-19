@@ -3744,6 +3744,11 @@ export interface ActionFrame {
    * action is. docs/ai-block-action-value-design.md §3
    */
   political?: boolean;
+  /** A granted action that is an "equip action" (Vast Wealth's provided
+   *  action — [TOM 19960130] [RTR 19960124]) — the granted-action
+   *  counterpart of `handler.isEquipment`/`isEquipAction`, since a granted
+   *  action has no `card`. */
+  equipAction?: boolean;
   acting: MinionId;
   actingSeat: SeatId;
   /** Primary target Methuselah for directed actions (bleed); null for

@@ -254,6 +254,9 @@ export interface EngineOps {
        *  passes no `targetPermanent` even though it aims at a card in
        *  play. docs/pool-drain-design.md §6 */
       political?: boolean;
+      /** A granted action that is an equip action (Vast Wealth),
+       *  [TOM 19960130] [RTR 19960124]. */
+      equipAction?: boolean;
       /** The card whose referendum a successful political action calls. */
       referendumSource?: {
         cardName: string;

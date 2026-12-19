@@ -536,7 +536,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.498 100498 Darksight (Reaction)
 - [x] 3.499 100499 Dartmoor, England (Equipment)
 - [x] 3.500 100500 Dauntain Black Magician (Ally)
-- [ ] 3.501 100501 Dawn Operation (Action Modifier)
+- [x] 3.501 100501 Dawn Operation (Action Modifier)
 - [x] 3.502 100502 Day Operation (Action Modifier)
 - [x] 3.503 100503 Dead Hand (Combat)
 - [ ] 3.504 100504 Dead-End Alley (Combat)
@@ -877,7 +877,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.839 100839 Glutton (Master)
 - [ ] 3.840 100840 Go Anarch (Action)
 - [x] 3.841 100841 Goblinism (Action)
-- [ ] 3.842 100842 Golconda: Inner Peace (Master)
+- [x] 3.842 100842 Golconda: Inner Peace (Master)
 - [x] 3.843 100843 Goodnight, Sweet Prince (Master)
 - [ ] 3.844 100844 Goth Band (Ally)
 - [x] 3.845 100845 Govern the Unaligned (Action)
@@ -887,7 +887,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.849 100849 The Grandest Trick (Action Modifier)
 - [x] 3.850 100850 Grasp of the Python (Combat)
 - [ ] 3.851 100851 Grasp the Ghostly (Action)
-- [ ] 3.852 100852 Graverobbing (Action)
+- [x] 3.852 100852 Graverobbing (Action)
 - [x] 3.853 100853 Great Symposium (Master)
 - [ ] 3.854 100854 Greater Curse (Action)
 - [ ] 3.855 100855 Gregory Winter (Ally)
@@ -1815,7 +1815,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1777 101777 Sibyl's Tongue (Action)
 - [x] 3.1778 101778 Side Strike (Combat)
 - [ ] 3.1779 101779 Sideslip (Combat)
-- [ ] 3.1780 101780 Sight Beyond Sight (Master)
+- [x] 3.1780 101780 Sight Beyond Sight (Master)
 - [x] 3.1781 101781 The Signet of King Saul (Equipment)
 - [x] 3.1782 101782 Silence of Death (Combat)
 - [ ] 3.1783 101783 Sins of the Cauchemar (Reaction)
@@ -2124,7 +2124,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2086 102089 Vampiric Speed (Combat)
 - [ ] 3.2087 102090 Vanish from the Mind's Eye (Combat)
 - [x] 3.2088 102091 Vascular Explosion (Combat)
-- [ ] 3.2089 102092 Vast Wealth (Master)
+- [x] 3.2089 102092 Vast Wealth (Master)
 - [x] 3.2090 102093 Vaticination (Action)
 - [ ] 3.2091 102094 Vaulderie (Action)
 - [x] 3.2092 102095 Veil of Darkness (Event)
@@ -2335,10 +2335,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2297 102300 Paths in Two Worlds (Action Modifier)
 - [x] 3.2298 102301 Powerbase: Munich (Master)
 - [x] 3.2299 102302 Psychophagia (Action)
-- [ ] 3.2300 102303 Raising the Portcullis (Political Action)
+- [x] 3.2300 102303 Raising the Portcullis (Political Action)
 - [x] 3.2301 102304 Rotting Behemoth (Ally)
 - [x] 3.2302 102305 Shadow Shift (Combat)
-- [ ] 3.2303 102306 Umbrous Clutch (Action)
+- [x] 3.2303 102306 Umbrous Clutch (Action)
 - [ ] 3.2304 102307 Praxis Seizure: York (Political Action)
 - [x] 3.2305 102308 Absolute Tyranny (Action Modifier/Reaction)
 - [ ] 3.2306 102309 Abuse of Power (Action)
@@ -2389,7 +2389,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2351 102354 Fleshforge Chamber (Master)
 - [x] 3.2352 102355 Go-getter (Action Modifier)
 - [ ] 3.2353 102356 Hunting the Beast (Action)
-- [ ] 3.2354 102358 Phantasmagoria (Action)
+- [x] 3.2354 102358 Phantasmagoria (Action)
 - [x] 3.2355 102359 Righteous Blade (Equipment)
 - [x] 3.2356 102360 Szlachta Assistant (Retainer)
 - [x] 3.2357 102361 Szlachta Bodyguard (Retainer)
@@ -2617,9 +2617,9 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.211 201780 Zbigniew, Hunter of Mekhet (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.212 201781 Barachiel (G7) (Salubri)
 - [ ] 4.213 201782 Djeneba (G7) (Salubri)
-- [ ] 4.214 201783 Hafthor Thorsteinsson (G7) (Ravnos)
+- [x] 4.214 201783 Hafthor Thorsteinsson (G7) (Ravnos)
 - [ ] 4.215 201784 Máddji, Mistress of Szlachtas (G6) (Tzimisce)
-- [ ] 4.216 201785 Noluthando (G7) (Ravnos)
+- [x] 4.216 201785 Noluthando (G7) (Ravnos)
 - [ ] 4.217 201786 Saankaláxt (G6) (Tzimisce)
 
 
@@ -4588,8 +4588,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7383.100497|Darkness Within — verify ruling against engine: "'The blood is removed during strike resolution, before mending damage. It is not removed if a "strike: combat ends" resolves."
 - [ ] 7384.100497|Darkness Within — verify ruling against engine: "The effect is ordered against steal blood effects (eg. {101966|Theft of Vitae}) by the acting minion's controller. [LSJ"
 - [x] 7385.100498|Darksight — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the vampire blocks, it has no effect. [ANK 20220805]" ([ANK 20220805])
-- [ ] 7386.100501|Dawn Operation — verify ruling against engine: "Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314] [PIB" ([LSJ 20020314])
-- [ ] 7387.100501|Dawn Operation — verify ruling against engine: "Applies to environmental and retainer damage too. [PIB 20150603-1]" ([PIB 20150603-1])
+- [x] 7386.100501|Dawn Operation — verify ruling against engine: "Only applies to damage done in combat, not damage done after combat like {100307|Catatonic Fear}. [LSJ 20020314] [PIB" ([LSJ 20020314])
+- [x] 7387.100501|Dawn Operation — verify ruling against engine: "Applies to environmental and retainer damage too. [PIB 20150603-1]" ([PIB 20150603-1])
 - [ ] 7388.100502|Day Operation — verify ruling against engine: "When played together with post-resolution, aggravated damage effects (e.g. {100759|Force of Will}), the acting Methuselah"
 - [ ] 7389.100503|Dead Hand — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 7390.100510|Death Seeker — verify ruling against engine: "If used to cancel a strike, another strike is chosen. [RBK cancel-a-card] [LSJ 20100206]" ([RBK cancel-a-card], [LSJ 20100206])
@@ -5745,12 +5745,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8540.102088|Vampiric Disease — verify ruling against engine: "Unlocking an already unlocked vampire does not trigger the effect. [ANK 20170227] [LSJ 20020408]" ([ANK 20170227], [LSJ 20020408])
 - [ ] 8541.102088|Vampiric Disease — verify ruling against engine: "Any unlock, even one costing blood already, triggers the burning blood effect (eg. {100788|Freak Drive}, {100527|Derange})."
 - [ ] 8542.102088|Vampiric Disease — verify ruling against engine: "The counter is placed before strikes are chosen (i.e. after range is determined, in the same step as {100959|Immortal"
-- [ ] 8543.102092|Vast Wealth — verify ruling against engine: "The provided action is an "equip action" [TOM 19960130] [RTR 19960124]" ([TOM 19960130], [RTR 19960124])
-- [ ] 8544.102092|Vast Wealth — verify ruling against engine: "You only search your library if the action is successful. [TOM 19951107]" ([TOM 19951107])
-- [ ] 8545.102092|Vast Wealth — verify ruling against engine: "Paying for the equipment found is not optional. If paying the cost will oust the controlling Methuselah, then she is ousted."
-- [ ] 8546.102092|Vast Wealth — verify ruling against engine: "If the equipment cannot be legally placed on the vampire (e.g. a second vehicle or a second {101073|Laptop Computer}),"
-- [ ] 8547.102092|Vast Wealth — verify ruling against engine: "Vast Wealth's ability is not usable if the vampire does not share the same controller as Vast Wealth. [RTR 19951017]" ([RTR 19951017])
-- [ ] 8548.102092|Vast Wealth — verify ruling against engine: "You do not show cards when you search. [PIB 20121028]" ([PIB 20121028])
+- [x] 8543.102092|Vast Wealth — verify ruling against engine: "The provided action is an "equip action" [TOM 19960130] [RTR 19960124]" ([TOM 19960130], [RTR 19960124])
+- [x] 8544.102092|Vast Wealth — verify ruling against engine: "You only search your library if the action is successful. [TOM 19951107]" ([TOM 19951107])
+- [x] 8545.102092|Vast Wealth — verify ruling against engine: "Paying for the equipment found is not optional. If paying the cost will oust the controlling Methuselah, then she is ousted."
+- [x] 8546.102092|Vast Wealth — verify ruling against engine: "If the equipment cannot be legally placed on the vampire (e.g. a second vehicle or a second {101073|Laptop Computer}),"
+- [x] 8547.102092|Vast Wealth — verify ruling against engine: "Vast Wealth's ability is not usable if the vampire does not share the same controller as Vast Wealth. [RTR 19951017]" ([RTR 19951017])
+- [x] 8548.102092|Vast Wealth — verify ruling against engine: "You do not show cards when you search. [PIB 20121028]" ([PIB 20121028])
 - [x] 8549.102093|Vaticination — verify ruling against engine: "You do not get to see the card drawn as replacement. [PIB 20121031]" ([PIB 20121031])
 - [ ] 8550.102095|Veil of Darkness — verify ruling against engine: "The card that has no effect still counts as played, if it was an action, the vampire is not locked and can perform another"
 - [ ] 8551.102095|Veil of Darkness — verify ruling against engine: "Does not affect allies who play cards requiring a Discipline "as a vampire". [LSJ 20050606]" ([LSJ 20050606])

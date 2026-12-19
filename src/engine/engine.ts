@@ -11286,6 +11286,9 @@ export class VtesEngine implements EngineOps {
        *  such a grant passes no `targetPermanent` even though it is aimed
        *  at a card in play. docs/pool-drain-design.md §6 */
       political?: boolean;
+      /** A granted action that is an equip action (Vast Wealth),
+       *  [TOM 19960130] [RTR 19960124]. */
+      equipAction?: boolean;
       /** The card whose referendum a successful political action calls. */
       referendumSource?: {
         cardName: string;
@@ -11411,6 +11414,7 @@ export class VtesEngine implements EngineOps {
       actionKind,
       card: null,
       ...(args.political ? { political: true } : {}),
+      ...(args.equipAction ? { equipAction: true } : {}),
       ...(args.burnOnSuccess ? { burnOnSuccess: args.burnOnSuccess } : {}),
       ...(args.burnIfBlockedNoCombat ? { burnIfBlockedNoCombat: args.burnIfBlockedNoCombat } : {}),
       ...(args.requires && args.requires.clans.length > 0
@@ -16524,6 +16528,15 @@ export class VtesEngine implements EngineOps {
       // resolveCardAction sees them in play ("after this ally enters
       // play…" riders, War Ghoul).
       if (af.card) entered = this.enterPermanentFromAction(af);
+      // A granted equip action (Vast Wealth) has no `af.card` for
+      // `enterPermanentFromAction` to see; "any minion who successfully
+      // performs an equip action unlocks at the end of the turn" (NRA PAC)
+      // still applies — the provided action IS an equip action [TOM 19960130].
+      if (!af.card && af.equipAction === true &&
+          this.state.seats.some((s) => s.permanents.some((p) => p.statics.unlockAfterEquip))) {
+        const actor = findMinion(this.state, af.acting);
+        if (actor) actor.unlocksAtEndOfTurn = true;
+      }
       // The card's own resolution effect (e.g. Govern superior).
       if (af.card) {
         this.handler(af.card.instance.name).resolveCardAction?.(af, this);

@@ -249,7 +249,12 @@ describe("Vast Wealth (102092)", () => {
       return state;
     }
     expect(find(resolve("Ventrue", 10), "V1").attached.some((p) => p.card.id === "shield")).toBe(false);
-    expect(find(resolve("Osebo", 3), "V1").attached.some((p) => p.card.id === "shield")).toBe(false);
+    // Paying is mandatory even when it ousts [RTR 19941109] [RTR 20010711]:
+    // the exact 3 pool is paid and the seat is ousted.
+    const ousted = resolve("Osebo", 3);
+    expect(ousted.eventLog.some((e) => e.type === "PermanentEnteredPlay" && e.name === "Blood Shield")).toBe(true);
+    expect(ousted.eventLog.some((e) => e.type === "PoolBurned" && e.seat === "Alice" && e.amount === 3)).toBe(true);
+    expect(alice(ousted).ousted).toBe(true);
     const state = resolve("Osebo", 4);
     expect(find(state, "V1").attached.some((p) => p.card.id === "shield")).toBe(true);
     expect(alice(state).pool).toBe(1);

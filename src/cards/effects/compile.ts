@@ -140,9 +140,10 @@ function rulesHold(
         break;
       }
       case "onlyDuringEquip":
-        // An equip action is the equipment card played, or the basic
-        // equip-from-another-minion action (announced with its cards).
-        if (!((af.card && (ctx.registry[af.card.instance.name]?.isEquipment || ctx.registry[af.card.instance.name]?.isEquipAction)) || (af.equipMove && af.equipMove.length > 0))) return false;
+        // An equip action is the equipment card played, the basic
+        // equip-from-another-minion action (announced with its cards), or a
+        // granted equip action (Vast Wealth).
+        if (!(af.equipAction === true || (af.card && (ctx.registry[af.card.instance.name]?.isEquipment || ctx.registry[af.card.instance.name]?.isEquipAction)) || (af.equipMove && af.equipMove.length > 0))) return false;
         break;
       case "notDuringBleed":
         if (af.actionKind === "bleed") return false;
@@ -1049,7 +1050,16 @@ function searchEquipDeterministic(
   if (found && bearer) {
     const h = ops.registry[found.name]!;
     const modes = h.modesPlayableBy?.(bearer) ?? [];
-    if (cannotBeEquipped(bearer, "equipment") || modes.length === 0 || (h.isUnique && seatControlsCopy(ops.state, seatId, found.name))) {
+    // "If the equipment cannot be legally placed on the vampire (e.g. a
+    // second vehicle or a second Laptop Computer), it is burned without
+    // cost." [TOM 19950407] — the same one-per-minion classes the hand
+    // equip options enforce.
+    const ex = h.equipExclusive;
+    const clashes = ex !== undefined && bearer.attached.some((p) =>
+      (ex.key !== undefined && p.tags.includes(ex.key)) ||
+      (ex.also !== undefined && p.tags.includes(ex.also)) ||
+      (ex.vehicle === true && p.tags.includes("vehicle")));
+    if (cannotBeEquipped(bearer, "equipment") || modes.length === 0 || clashes || (h.isUnique && seatControlsCopy(ops.state, seatId, found.name))) {
       ops.emit({ type: "CardLeftZone", seat: seatId, cardId: found.id, name: found.name, zone: "library" });
       ops.emit({ type: "CardBurned", seat: seatId, cardId: found.id, name: found.name });
       ops.shuffleLibrary(seatId);
@@ -1076,9 +1086,11 @@ function searchEquipDeterministic(
       bearer.id,
       seatId,
     );
-    // "You are free not to find any" (p. 48) — and an unaffordable card
-    // is not found, rather than played for free.
-    if (bearer.blood >= cost.blood && seat.pool > cost.pool) {
+    // "Paying for the equipment found is not optional. If paying the cost
+    // will oust the controlling Methuselah, then she is ousted."
+    // [RTR 19941109] [RTR 20010711] — requirements and cost apply as normal,
+    // so a cost equal to the seat's pool is paid and ousts it.
+    if (bearer.blood >= cost.blood && seat.pool >= cost.pool) {
       ops.playCardFromHand({
         cardId: found.id,
         seat: seatId,
@@ -3844,7 +3856,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             // An ally IS a minion, and so is a torpid vampire: control of
             // the whole MinionState moves, carrying everything on it.
-            if (!findMinion(ops.state, target)) break;
+            const stolen = findMinion(ops.state, target);
+            if (!stolen) break;
+            // "If the action is unblocked when it resolves and the target is
+            // no longer in torpor, the action 'fizzles' (cost, if any, is
+            // paid, and it is considered successful, but has no effect)"
+            // [ANK 20210124] [LSJ 20070411] [LSJ 20090514] — the torpor-only
+            // target is re-derived at resolution (Graverobbing).
+            if (e.what === "torporVampire" && !stolen.inTorpor) break;
             if (e.untilEndOfTurn) ops.borrowMinion(target, af.actingSeat);
             else ops.changeMinionControl(target, af.actingSeat);
             // "…and this acting vampire can burn N blood to move the
@@ -3852,8 +3871,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // so the choice rides in the option id (§5).
             if (e.thenReady && af.card?.params["ready"] === "1") {
               const actor = findMinion(ops.state, af.acting);
-              const stolen = findMinion(ops.state, target);
-              if (actor && stolen && actor.blood >= e.thenReady.bloodCost && stolen.inTorpor) {
+              if (actor && actor.blood >= e.thenReady.bloodCost && stolen.inTorpor) {
                 if (e.thenReady.bloodCost > 0) {
                   ops.emit({
                     type: "BloodBurned",
@@ -12615,8 +12633,12 @@ export function searchEquipGrant(
     actionOptions(entry, owner, ctx) {
       if (!g || ctx.window !== "turn.minion") return [];
       // "If you control this minion" — the bearer, and only for the
-      // Methuselah who controls them right now (p. 16).
+      // Methuselah who controls them right now (p. 16). Ruling RTR
+      // 19951017: the ability is not usable if the vampire does not share
+      // the same controller as Vast Wealth — `entry.controller` is Vast
+      // Wealth's controller, which can differ from the bearer's seat.
       if (owner.minion === null || ctx.seat !== owner.seat) return [];
+      if (ctx.seat !== (entry.controller ?? owner.seat)) return [];
       const m = findMinion(ctx.state, owner.minion);
       if (!m || !canAct(m) || cannotBeEquipped(m, "equipment")) return [];
       if (
@@ -12641,6 +12663,7 @@ export function searchEquipGrant(
       if (!g) return;
       ops.announceEntryAction(entry, choice.minion, {
         effect: { key: "searchEquip" },
+        equipAction: true,
         ...(g.stealth ? { stealth: g.stealth } : {}),
       });
     },
@@ -15996,6 +16019,8 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
             attachTo: onActor,
             statics: spec.permanent?.statics ?? {},
             tags: [...(spec.permanent?.tags ?? []), ...(primitive.grantsTitle ? ["title"] : [])],
+            ...(spec.permanent?.aura ? { aura: spec.permanent.aura } : {}),
+            ...(spec.permanent?.auras ? { auras: spec.permanent.auras } : {}),
           });
           if (primitive.grantsTitle && onActor) {
             ops.emit({
@@ -23491,7 +23516,7 @@ function addContinueOtherBlocked(spec: CardSpec, handler: CardHandler): void {
     if (!self || self.locked || ctx.seat !== self.controller) return out;
     if (!actor || actor.id === self.id || actor.controller !== self.controller || actor.sect !== clause.sect) return out;
     const def = af.card ? ctx.registry[af.card.instance.name] : undefined;
-    const gear = !!(def?.isEquipment || def?.isEquipAction) || (af.equipMove?.length ?? 0) > 0;
+    const gear = af.equipAction === true || !!(def?.isEquipment || def?.isEquipAction) || (af.equipMove?.length ?? 0) > 0;
     if (!gear && !def?.isAlly && !def?.isRetainer) return out;
     if (findMinion(ctx.state, ba.blocker)?.pseudoCardId && !ba.pseudoPayoffDone) return out;
     if (!ba.pseudoPayoffDone && !blockWouldSucceed(ctx.state, af.actionId, ba.blocker)) return out;
@@ -28116,14 +28141,18 @@ function addPhaseActs(
       prior?.(entry, owner, info, ops);
       const bearer = bearerOf(ops.state, owner);
       if (!bearer || !info.success || info.acting !== bearer.id) return;
-      const played = ops.action()?.card?.instance.id;
-      if (!played) return;
-      const attached = bearer.attached.find((p) => p.card.id === played);
+      const af = ops.action();
+      const played = af?.card?.instance.id;
+      const grantedEquip = af?.equipAction === true;
+      if (!played && !grantedEquip) return;
+      const attached = played ? bearer.attached.find((p) => p.card.id === played) : undefined;
+      const playedHandler = af?.card ? ops.registry[af.card.instance.name] : undefined;
       // A search or hand-equip action attaches another card, or does so
-      // after this hook: it is still an equip action [TOM 19960130].
-      const did = (after.includes("equip") && (!!attached?.tags.includes("equipment") || ops.registry[ops.action()!.card!.instance.name]?.isEquipAction === true)) ||
+      // after this hook: it is still an equip action [TOM 19960130]. A
+      // granted equip action (Vast Wealth) has no `af.card` at all.
+      const did = (after.includes("equip") && (grantedEquip || !!attached?.tags.includes("equipment") || playedHandler?.isEquipAction === true)) ||
         (after.includes("employ") && !!attached?.tags.includes("retainer")) ||
-        (after.includes("recruit") && findMinion(ops.state, played)?.kind === "ally");
+        (after.includes("recruit") && played !== undefined && findMinion(ops.state, played)?.kind === "ally");
       if (did) ops.oweUnlockAtNextDiscardPhase(bearer.id);
     };
     if (after.includes("referendum")) {
