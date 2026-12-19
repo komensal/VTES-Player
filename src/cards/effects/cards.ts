@@ -7493,6 +7493,7 @@ export const cardSpecs: CardSpec[] = [
     // charged nothing, because compileActionCard dropped `poolCost`.
     poolCost: 1,
     unique: true,
+    requiresSect: ["sabbat"],
     requiresTitle: ["bishop", "archbishop", "priscus", "cardinal", "regent"],
     usable: [],
     modes: [
@@ -50809,12 +50810,34 @@ const underSiege: CardHandler = {
   abilityOptions(entry, owner, ctx) {
     if (ctx.window !== "action.effects" || ctx.seat !== owner.seat) return [];
     const af = ctx.action;
-    if (!af || af.step !== "A" || ctx.blockAttempt) return [];
+    if (!af || af.step === "afterResolution") return [];
     if ((entry.counters ?? 0) <= 0 || af.usedInPlayAbilities.includes(entry.card.id)) return [];
+    // Already attempting to block: the same vampire can still use the
+    // ability for its +1 intercept [ANK 20181122-2].
+    if (ctx.blockAttempt) {
+      const m = findMinion(ctx.state, ctx.blockAttempt.blocker);
+      if (
+        !m || m.controller !== owner.seat || m.kind !== "vampire" ||
+        m.sect !== "sabbat" || !isReady(m) || (af.noUnlock && m.locked)
+      ) {
+        return [];
+      }
+      return [{
+        id: `ability:Under Siege:${entry.card.id}:${m.id}`,
+        kind: "useAbility",
+        label: `Under Siege: ${m.name} burns a counter for +1 intercept`,
+        source: entry.card.id,
+        params: { target: m.id },
+      }];
+    }
+    if (af.step !== "A" || af.pendingAutoBlock) return [];
     if (!blockEligibleSeats(ctx.state, af).includes(ctx.seat)) return [];
     const opts: LegalOption[] = [];
     for (const m of getSeat(ctx.state, owner.seat).minions) {
-      if (m.kind === "vampire" && m.sect === "sabbat" && isReady(m) && !(af.noUnlock && m.locked)) {
+      if (
+        m.kind === "vampire" && m.sect === "sabbat" && isReady(m) &&
+        !(af.noUnlock && m.locked) && canForceBlock(ctx, af, ctx.seat, m)
+      ) {
         opts.push({
           id: `ability:Under Siege:${entry.card.id}:${m.id}`,
           kind: "useAbility",
@@ -50829,11 +50852,27 @@ const underSiege: CardHandler = {
   useAbility(entry, _owner, choice, ops) {
     const target = choice.params["target"];
     if (!target) return;
+    const af = ops.action();
     const minion = findMinion(ops.state, target);
-    if (!minion || (ops.action()?.noUnlock && minion.locked)) return;
-    ops.removeCounters(entry.card.id, 1);
-    ops.markInPlayAbilityUsed(entry.card.id);
-    ops.unlockAndAttemptBlock(target, { interceptBonus: 1 });
+    if (!af || !minion) return;
+    const top = ops.state.frames[ops.state.frames.length - 1];
+    const attempting = top?.kind === "blockAttempt" && top.blocker === minion.id;
+    if (attempting) {
+      ops.removeCounters(entry.card.id, 1);
+      ops.markInPlayAbilityUsed(entry.card.id);
+      ops.emit({
+        type: "InterceptModified",
+        actionId: af.actionId,
+        minion: target,
+        delta: 1,
+        source: "Under Siege",
+      });
+    } else {
+      if (af.step !== "A" || (af.noUnlock && minion.locked)) return;
+      ops.removeCounters(entry.card.id, 1);
+      ops.markInPlayAbilityUsed(entry.card.id);
+      ops.unlockAndAttemptBlock(target, { interceptBonus: 1 });
+    }
     if ((entry.counters ?? 0) <= 0) ops.burnPermanent(entry.card.id);
   },
 };

@@ -227,6 +227,26 @@ neither Melange nor the sibling `onActor` attachment enters play
 - The "did not block" penalty and post-block-unlock timing are explicitly
   Wave 2, so a few cards stay unsupported until then.
 
+## Verification 2026-12-19 — Under Siege (wave 332)
+
+Under Siege reuses the unlock-and-block machinery but has its own overlay.
+It now follows the same eligibility gate as the attempt (`canForceBlock` /
+`mayAttemptBlock`), so a Sabbat vampire barred from blocking (Pentex,
+Daring the Dawn, Ambush target restrictions, or `The Sleeping Mind` basic)
+is not offered the counter burn, and a declined block remains declined
+[LSJ 20010714-2, ANK 20180623]. The printed requirement is explicitly
+`sect: sabbat` plus a Sabbat title.
+
+When a block attempt is already open, the blocker may still burn a counter
+for +1 intercept on that same attempt [ANK 20181122-2]; because it is
+already attempting, resolution only emits the +1 intercept (plus the
+once-per-action permission and empty-card burn), without queueing a second
+attempt. The state-A branch still unlocks the vampire and starts the
+attempt, including an already-unlocked vampire [PIB 20150216] and the
+Ambush target whose unlock makes the action lose its target [LSJ 20090514].
+Both branches share the once-per-action latch and burn the card at zero
+counters. `tests/cards/library-verify-wave-332.test.ts` pins each ruling.
+
 ## Verification correction (v0.15.12)
 
 Dogged Pursuit prints "A vampire can have only one Dogged Pursuit." The

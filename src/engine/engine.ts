@@ -5679,20 +5679,22 @@ export class VtesEngine implements EngineOps {
                 this.vampireToTorpor(pending.minion, pending.by);
               }
             }
-            // "Combat ends. This vampire is locked and sent to torpor" —
-            // unless a new combat begins for them instead, when neither
-            // happens [LSJ 20071009].
-            for (const id of cf.frightened ?? []) {
-              if (!findMinion(this.state, id) || this.newCombatFor(id)) continue;
-              this.emit({ type: "MinionLocked", minion: id });
-              this.sendToTorpor(id);
-            }
             // AFTER the pop, not before: a hook here may raise a choice
             // frame, and the combat's own pop() would eat it and leave the
             // combat frame in place — an infinite end-combat loop. The
             // combatants are read off the captured frame object, which
             // outlives its place on the stack (Monster).
             this.applyAfterCombatRiders(cf);
+            // "Combat ends. This vampire is locked and sent to torpor" —
+            // unless a new combat begins for them instead, when neither
+            // happens [LSJ 20071009]. After the end-of-combat riders:
+            // Yawp Court checks "still ready at the end of combat" before
+            // Rötschreck's deferred torpor [LSJ 20080821].
+            for (const id of cf.frightened ?? []) {
+              if (!findMinion(this.state, id) || this.newCombatFor(id)) continue;
+              this.emit({ type: "MinionLocked", minion: id });
+              this.sendToTorpor(id);
+            }
             this.applyAfterCombatAbilities(cf);
             this.notifyCombatEnded(cf);
             // "…inflict N unpreventable environmental damage on the acting

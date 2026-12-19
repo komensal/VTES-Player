@@ -561,7 +561,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.523 100523 Denial of Aphrodite's Favor (Combat/Reaction)
 - [x] 3.524 100524 Deny (Action Modifier/Combat)
 - [x] 3.525 100525 Deploy the Hand (Political Action)
-- [ ] 3.526 100526 Depravity (Master)
+- [x] 3.526 100526 Depravity (Master)
 - [ ] 3.527 100527 Derange (Action)
 - [ ] 3.528 100528 Descent into Darkness (Action)
 - [x] 3.529 100529 Desert Eagle (Equipment)
@@ -761,7 +761,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.723 100723 Festivo dello Estinto (Master)
 - [x] 3.724 100724 Fetish Club Hunting Ground (Master)
 - [ ] 3.725 100725 Field Training (Action)
-- [ ] 3.726 100726 Fiendish Tongue (Action)
+- [x] 3.726 100726 Fiendish Tongue (Action)
 - [x] 3.727 100727 Fifth Tradition: Hospitality (Action)
 - [x] 3.728 100728 Filchware's Pawn Shop (Master)
 - [ ] 3.729 100729 Fillip (Reaction)
@@ -2095,7 +2095,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2057 102060 Undead Persistence (Combat)
 - [ ] 3.2058 102061 Undead Strength (Combat)
 - [x] 3.2059 102062 Under My Skin (Action Modifier)
-- [ ] 3.2060 102063 Under Siege (Action)
+- [x] 3.2060 102063 Under Siege (Action)
 - [ ] 3.2061 102064 Under the Skin (Action Modifier)
 - [x] 3.2062 102065 Underbridge Stray (Ally)
 - [x] 3.2063 102066 Underworld Hunting Ground (Master)
@@ -2231,7 +2231,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2193 102196 Writ of Acceptance (Equipment)
 - [x] 3.2194 102197 Wrong and Crosswise (Reaction)
 - [ ] 3.2195 102198 XTC-Laced Blood (Master)
-- [ ] 3.2196 102199 Yawp Court (Master)
+- [x] 3.2196 102199 Yawp Court (Master)
 - [x] 3.2197 102200 Year of Fortune (Political Action)
 - [x] 3.2198 102201 Yoruba Shrine (Master)
 - [ ] 3.2199 102202 Young Bloods (Ally)
@@ -2341,8 +2341,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2303 102306 Umbrous Clutch (Action)
 - [ ] 3.2304 102307 Praxis Seizure: York (Political Action)
 - [x] 3.2305 102308 Absolute Tyranny (Action Modifier/Reaction)
-- [ ] 3.2306 102309 Abuse of Power (Action)
-- [ ] 3.2307 102310 Augury of Doom (Action)
+- [x] 3.2306 102309 Abuse of Power (Action)
+- [x] 3.2307 102310 Augury of Doom (Action)
 - [ ] 3.2308 102311 Burial Site Hunting Ground (Master)
 - [ ] 3.2309 102312 Cold War (Political Action)
 - [ ] 3.2310 102313 Cursed Abattoir (Master)
@@ -2365,7 +2365,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2327 102330 Kiss of Cathari (Combat)
 - [ ] 3.2328 102331 Magnetic Authority (Action Modifier)
 - [x] 3.2329 102332 Morbidity (Combat)
-- [ ] 3.2330 102333 Pillars Fall (Action)
+- [x] 3.2330 102333 Pillars Fall (Action)
 - [ ] 3.2331 102334 Privileged Position (Master)
 - [ ] 3.2332 102335 Putrescent Sustenance (Action)
 - [x] 3.2333 102336 Rage of Apedemak (Combat)
@@ -2572,11 +2572,11 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.166 201735 Aelswith, The Irresistible (G6) (Malkavian)
 - [ ] 4.167 201736 Agnieszka, Tempter of Legions (G6) (Ministry)
 - [ ] 4.168 201737 Aitana, The Unholy (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.169 201738 Algirdas, The Solar Prophet (G6) (Banu Haqim)
-- [ ] 4.170 201739 Anousha, The Maniac (G6) (Tzimisce) — printed ability to verify
+- [x] 4.169 201738 Algirdas, The Solar Prophet (G6) (Banu Haqim)
+- [x] 4.170 201739 Anousha, The Maniac (G6) (Tzimisce) — printed ability to verify
 - [ ] 4.171 201740 Anxo Vilela (G6) (Tremere)
 - [ ] 4.172 201741 Ashur-uballit, Son of the Abyss (G6) (Hecata)
-- [ ] 4.173 201742 Berenguela, The Vicious (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.173 201742 Berenguela, The Vicious (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.174 201743 Coco Thorn (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.175 201744 Concordia (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.176 201745 Crossbreaker (G6) (Nosferatu) — printed ability to verify
@@ -5722,7 +5722,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8517.102058|Uncontrollable Rage — verify ruling against engine: "All the damage is aggravated. [LSJ 20011204]" ([LSJ 20011204])
 - [ ] 8518.102060|Undead Persistence — verify ruling against engine: "'[for] Cannot be used twice by the same vampire during the same combat: because of the first, the vampire is not going" ([for])
 - [ ] 8519.102060|Undead Persistence — verify ruling against engine: "'[for] If an effect causes a new combat to occur at the end of combat, then the "go to torpor" effect will be delayed" ([for])
-- [ ] 8520.102063|Under Siege — verify ruling against engine: "Can be used for intercept even if the vampire is already unlocked. [PIB 20150216]" ([PIB 20150216])
+- [x] 8520.102063|Under Siege — verify ruling against engine: "Can be used for intercept even if the vampire is already unlocked. [PIB 20150216]" ([PIB 20150216])
 - [x] 8521.102065|Underbridge Stray — verify ruling against engine: "He can burn 1 life to give a minion you control a press the turn he is recruited. [ANK 20180517]" ([ANK 20180517])
 - [ ] 8522.102067|Undue Influence — verify ruling against engine: "Cannot be played with no vampire in the uncontrolled region. [LSJ 20060623]" ([LSJ 20060623])
 - [ ] 8523.102069|Undying Thirst — verify ruling against engine: "If the vampire is empty, he must either hunt or diablerize, this is a mandatory action. [LSJ 20081213-2]" ([LSJ 20081213-2])
@@ -5823,12 +5823,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8618.102196|Writ of Acceptance — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if"
 - [ ] 8619.102196|Writ of Acceptance — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
 - [ ] 8620.102198|XTC-Laced Blood — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
-- [ ] 8621.102199|Yawp Court — verify ruling against engine: "Damage inflicted at the end of combat is environmental. [RTR 19970630]" ([RTR 19970630])
-- [ ] 8622.102199|Yawp Court — verify ruling against engine: "If the acting minion is not ready after the combat, then the action ends and no referendum is conducted. [LSJ 20060902]" ([LSJ 20060902])
-- [ ] 8623.102199|Yawp Court — verify ruling against engine: "The action cost, if any, is paid before Yawp Court gets locked. [LSJ 20080201]" ([LSJ 20080201])
-- [ ] 8624.102199|Yawp Court — verify ruling against engine: "If the acting vampire gets out of torpor immediately (eg. {102149|Warsaw Station}), the action ends and no referendum"
-- [ ] 8625.102199|Yawp Court — verify ruling against engine: "If {101654|Rötschreck} is played against the acting vampire, the Sabbat vampire takes 2 damage (combat ends before torpor),"
-- [ ] 8626.102199|Yawp Court — verify ruling against engine: "The effect is applied after cards that are played "at the end of the round (eg. {100549|Disarm}) or "when combat would"
+- [x] 8621.102199|Yawp Court — verify ruling against engine: "Damage inflicted at the end of combat is environmental. [RTR 19970630]" ([RTR 19970630])
+- [x] 8622.102199|Yawp Court — verify ruling against engine: "If the acting minion is not ready after the combat, then the action ends and no referendum is conducted. [LSJ 20060902]" ([LSJ 20060902])
+- [x] 8623.102199|Yawp Court — verify ruling against engine: "The action cost, if any, is paid before Yawp Court gets locked. [LSJ 20080201]" ([LSJ 20080201])
+- [x] 8624.102199|Yawp Court — verify ruling against engine: "If the acting vampire gets out of torpor immediately (eg. {102149|Warsaw Station}), the action ends and no referendum"
+- [x] 8625.102199|Yawp Court — verify ruling against engine: "If {101654|Rötschreck} is played against the acting vampire, the Sabbat vampire takes 2 damage (combat ends before torpor),"
+- [x] 8626.102199|Yawp Court — verify ruling against engine: "The effect is applied after cards that are played "at the end of the round (eg. {100549|Disarm}) or "when combat would"
 - [ ] 8627.102200|Year of Fortune — verify ruling against engine: "The bonus disappears if the card is burned (either burned by a referendum or if the controller is ousted). [PIB 20121028]" ([PIB 20121028])
 - [ ] 8628.102202|Young Bloods — verify ruling against engine: "They may use their built-in action against a vampire with only 1 blood. If successful, that vampire burns his 1 blood."
 - [ ] 8629.102202|Young Bloods — verify ruling against engine: "If they are burned by a strike, the blood gained from burning them is awarded after strike resolution (it cannot normally"

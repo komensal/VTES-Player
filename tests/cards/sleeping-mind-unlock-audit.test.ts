@@ -223,7 +223,7 @@ describe("Sleeping Mind and other block-unlock abilities", () => {
     expect(engine.decision()!.options.some(o => o.id === "play:Organized Resistance:basic:W:intercept:M:or")).toBe(true);
   });
 
-  it.each([true, false])("%s superior: Under Siege does not unlock a locked vampire", (superior) => {
+  it.each([true, false])("%s superior: Under Siege does not unlock a locked vampire or bypass a block bar", (superior) => {
     const { state, engine } = setup(superior);
     const w = state.seats[1]!.minions.find(m => m.id === "W")!;
     const m = state.seats[1]!.minions.find(m => m.id === "M")!;
@@ -233,7 +233,9 @@ describe("Sleeping Mind and other block-unlock abilities", () => {
       usedThisPhase: false, statics: {}, tags: [], counters: 2 });
     engine.choose("pass");
     const opts = engine.decision()!.options.map(o => o.id);
-    expect(opts.includes("ability:Under Siege:us:W")).toBe(!superior);
+    // Basic The Sleeping Mind targets W ("cannot block this action"), and
+    // superior bars unlocking: under neither may W attempt to block.
+    expect(opts.includes("ability:Under Siege:us:W")).toBe(false);
     expect(opts).toContain("ability:Under Siege:us:M");
     expect(state.seats[1]!.permanents.find(p => p.card.id === "us")!.counters).toBe(2);
   });

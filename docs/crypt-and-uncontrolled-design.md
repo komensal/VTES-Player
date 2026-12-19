@@ -153,9 +153,21 @@ built two waves apart:
 - **`preReferendumCombat`** records if the acting vampire leaves the ready
   region, so the action ends without a referendum even if that vampire
   returns before the window closes [LSJ 20060902, LSJ 20090325-1]. The
-  state is serializable across save/load. Tests cover a real torpor from
-  hand strike and a simulated immediate return; Warsaw Station's actual
-  mid-action rescue window is not implemented and remains to be tested.
+  state is serializable across save/load. Wave 332 tests a real combat
+  torpor, an actual Warsaw Station rescue out of torpor (the rescue still
+  does not restore the referendum), and the Disarm end-of-round ordering
+  [ANK 20180910-1].
+- **End-of-combat rider ordering and Rötschreck.** The after-combat riders
+  (including Yawp Court's `opposingStillReady` check and 2 environmental
+  damage) resolve before deferred `cf.frightened` torpor. This keeps "still
+  ready at the end of combat" true when combat ends before Rötschreck's
+  torpor [LSJ 20080821]: the Sabbat vampire takes 2 damage, then the acting
+  vampire goes to torpor, then no referendum is conducted. With Psyche!
+  the 2 damage lands between the two combats, and the referendum follows
+  the second combat [LSJ 20060903].
+- **Action cost before lock.** Action-card costs are paid on success before
+  `action.afterResolution` opens; Reckless Agitation's 2-blood cost is
+  already paid before Yawp Court locks [LSJ 20080201].
 
 **Reading on record: the 2 damage is a PRICE, not a penalty for
 failure.** It is taken when the acting vampire is *still ready* — i.e.
