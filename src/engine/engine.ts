@@ -13553,7 +13553,10 @@ export class VtesEngine implements EngineOps {
     if (!af) return;
     // A cancelled action never resolves, so nothing "after action
     // resolution" is owed (Daring the Dawn) [ANK 20220401].
-    if (args.cancel) af.afterResolutionDamage = [];
+    if (args.cancel) {
+      af.afterResolutionDamage = [];
+      af.canceled = true;
+    }
     const ba = this.blockAttempt();
     if (ba) {
       // Aching Beauty's trigger is not undone by ending the action here;

@@ -263,7 +263,7 @@ describe("Monster (101242)", () => {
     for (let i = 0; i < 40; i++) {
       const dp = engine.decision();
       if (!dp) break;
-      const monster = dp.options.find((o) => o.id.startsWith("choice:Monster"));
+      const monster = dp.options.find((o) => /^(?:choice|ability):Monster/.test(o.id));
       if (monster) {
         engine.choose(monster.id);
         break;
@@ -299,7 +299,7 @@ describe("Monster (101242)", () => {
     for (let i = 0; i < 40; i++) {
       const dp = engine.decision();
       if (!dp) break;
-      if (dp.options.some((o) => o.id.startsWith("choice:Monster"))) {
+      if (dp.options.some((o) => /^(?:choice|ability):Monster/.test(o.id))) {
         offered = true;
         break;
       }
@@ -797,7 +797,7 @@ describe("Monster (101242) — an opponent GOING to torpor is not ready", () => 
     const engine = blockedIntoTorpor(state, "Carol");
     let offered = false;
     walk(engine, () => {
-      offered ||= engine.decision()?.options.some((o) => o.id.startsWith("choice:Monster:")) ?? false;
+      offered ||= engine.decision()?.options.some((o) => /^(?:choice|ability):Monster:/.test(o.id)) ?? false;
       return offered || !state.frames.some((f) => f.kind === "action");
     });
     expect(state.eventLog.some((e) => e.type === "TorporPending" && e.minion === "V1")).toBe(true);

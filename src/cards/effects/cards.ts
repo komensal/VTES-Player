@@ -9389,7 +9389,9 @@ export const cardSpecs: CardSpec[] = [
       where: "bearer",
       statics: {},
       tags: ["archetype"],
-      attach: { scope: "own", kind: "vampire" },
+      // "Put this card on a vampire you control" — torpid vampires are
+      // eligible targets by default (rulebook, Targets, p. 10).
+      attach: { scope: "own", kind: "vampire", inTorporToo: true },
       exclusiveKey: "archetype",
     },
     usable: [],
@@ -9768,10 +9770,12 @@ export const cardSpecs: CardSpec[] = [
     unique: true,
     // "…a Ravnos with capacity 5 or more you control": minCapacity reads
     // the DERIVED capacity, so a granted +1 counts.
+    // "Unique. Put this card in play." — NOT a location (no location tag:
+    // "burn a location" effects such as Conceal or Rewilding cannot target it).
     permanent: {
       where: "seat",
       statics: {},
-      tags: ["location"],
+      tags: [],
       lockGrant: {
         grant: "intercept",
         amount: 1,
@@ -51503,33 +51507,60 @@ const priorityContract: CardHandler = {
  * the engine never records which one was used, because nothing until
  * Dabbler needed to know. `already` is the set counted so far, so an
  * "any one of" contributes an uncounted Discipline where it can.
+ *
+ * Only the mode actually played counts: a card with alternative
+ * Discipline modes (Dust Up, Invigorate, …) was played with ONE of them.
+ * `mode` and `variant` are the record `ActionFrame.played`/`ActionCardRef`
+ * carries; the mode is located the same way `compile.ts` resolves it.
  */
 function disciplinesUsedBy(
   cardName: string,
   actor: MinionState,
   already: Set<string>,
+  mode: DisciplineLevel | null | undefined,
+  variant: string | undefined,
 ): string[] {
   const spec = cardSpecs.find((s) => s.name === cardName);
-  if (!spec) return [];
+  if (!spec || spec.modes.length === 0) return [];
   const has = (d: string): boolean => disciplinesOf(actor)[d] !== undefined;
-  const out: string[] = [];
-  for (const mode of spec.modes) {
-    const req = mode.discipline;
-    if (req === null) continue;
-    if (typeof req === "string") {
-      out.push(req);
-    } else if (Array.isArray(req)) {
+  const contribute = (req: (typeof spec.modes)[number]["discipline"]): string[] => {
+    if (req === null) return [];
+    if (typeof req === "string") return [req];
+    if (Array.isArray(req)) {
       // "Any one of these": exactly one was used. Prefer one not counted
       // yet, and never one the vampire does not actually have.
       const owned = req.filter(has);
       const fresh = owned.find((d) => !already.has(d));
       const chosen = fresh ?? owned[0];
-      if (chosen !== undefined) out.push(chosen);
-    } else {
-      out.push(...req.all); // "requires all" — all of them were used
+      return chosen !== undefined ? [chosen] : [];
     }
+    return [...req.all]; // "requires all" — all of them were used
+  };
+  if (spec.multiDiscipline) {
+    // "More than one Discipline can be used to play this card": every rider
+    // mode this vampire meets is part of the play.
+    const out: string[] = [];
+    for (const m of spec.modes) {
+      if (m.discipline === null) continue;
+      const req = m.discipline;
+      const met =
+        typeof req === "string"
+          ? has(req)
+          : Array.isArray(req)
+            ? req.some(has)
+            : req.all.every(has);
+      if (met) out.push(...contribute(req));
+    }
+    return out;
   }
-  return out;
+  if (mode === undefined) {
+    return spec.modes.flatMap((m) => contribute(m.discipline));
+  }
+  const chosen =
+    spec.modes.find(
+      (m) => m.level === mode && (variant === undefined || m.variant === variant),
+    ) ?? spec.modes[0];
+  return chosen ? contribute(chosen.discipline) : [];
 }
 
 /**
@@ -51550,10 +51581,23 @@ const dabbler: CardHandler = {
     if (!bearer) return;
     const af = ops.action();
     if (!af || af.actionId !== info.actionId) return;
+    // "Cannot be used if the action is canceled" [ANK 20220411].
+    if (af.canceled) return;
     const used = new Set<string>();
+    // The action card itself was played by the acting vampire during this
+    // action; ActionFrame.played records only the modifiers/reactions.
+    if (af.card && af.acting === bearer.id) {
+      for (const d of disciplinesUsedBy(
+        af.card.instance.name,
+        bearer,
+        used,
+        af.card.mode,
+        af.card.params["variant"],
+      )) used.add(d);
+    }
     for (const p of af.played) {
       if (p.minion !== bearer.id) continue;
-      for (const d of disciplinesUsedBy(p.card, bearer, used)) used.add(d);
+      for (const d of disciplinesUsedBy(p.card, bearer, used, p.mode, p.params?.["variant"])) used.add(d);
     }
     if (used.size < 3) return;
     ops.raiseChoice({
@@ -51616,23 +51660,76 @@ const monster: CardHandler = {
   onCombatEnded(entry, owner, info, ops) {
     if (entry.usedThisTurn || owner.minion === null || ops.action()?.noUnlock) return;
     const bearer = findMinion(ops.state, owner.minion);
-    if (!bearer || !bearer.locked || bearer.blood < 1) return;
+    if (!bearer) return;
     const otherId =
       info.acting === bearer.id ? info.opposing : info.opposing === bearer.id ? info.acting : null;
     if (otherId === null) return; // this combat did not involve the bearer
-    const other = findMinion(ops.state, otherId);
-    // Burned, in torpor or GOING to torpor — none of them is ready. This
-    // read `!other.inTorpor`, which missed an opponent held in Minor Boon's
-    // window (docs/archetypes-design.md §7).
-    if (other && isReady(other)) return;
-    ops.raiseChoice({
-      seat: entry.controller ?? owner.seat,
-      cardName: "Monster",
+    const af = ops.action();
+    if (!af) {
+      // A combat outside any action (no after-resolution window to share):
+      // offer the trigger directly, as before.
+      const other = findMinion(ops.state, otherId);
+      if (!bearer.locked || bearer.blood < 1) return;
+      if (other && isReady(other)) return;
+      ops.raiseChoice({
+        seat: entry.controller ?? owner.seat,
+        cardName: "Monster",
+        cardId: entry.card.id,
+        key: "prowl",
+        params: { minion: bearer.id },
+        optional: true,
+      });
+      return;
+    }
+    // "Is used after combat effectively ends and can be ordered against
+    // other cards and effects played after combat (eg. Provision of the
+    // Silsila)" [ANK 20230314]: record the trigger on the action and offer
+    // it in the action.afterResolution window, where the controller can
+    // order it freely with cards played after combat (Shadow Boxing,
+    // Zephyr, Freak Drive, …).
+    (af.afterCombatMonster ??= []).push({
       cardId: entry.card.id,
-      key: "prowl",
-      params: { minion: bearer.id },
-      optional: true,
+      minion: bearer.id,
+      opposing: otherId,
     });
+  },
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "action.afterResolution") return [];
+    const af = ctx.action;
+    if (!af?.afterCombatMonster?.length) return [];
+    if (ctx.seat !== (entry.controller ?? owner.seat)) return [];
+    if (entry.usedThisTurn || af.noUnlock) return [];
+    const pending = af.afterCombatMonster.find((p) => p.cardId === entry.card.id);
+    if (!pending) return [];
+    const bearer = findMinion(ctx.state, pending.minion);
+    if (!bearer || !bearer.locked || bearer.blood < 1) return [];
+    // The opposing minion could have changed readiness in this window.
+    // Burned, in torpor or GOING to torpor — none of them is ready.
+    const other = findMinion(ctx.state, pending.opposing);
+    if (other && isReady(other)) return [];
+    return [
+      {
+        id: `ability:Monster:${entry.card.id}:prowl`,
+        kind: "useAbility",
+        label: `Monster: ${bearer.name} burns 1 blood to unlock`,
+        source: entry.card.id,
+        params: { minion: bearer.id },
+      },
+    ];
+  },
+  useAbility(entry, owner, choice, ops) {
+    const minion = choice.params["minion"];
+    if (!minion) throw new Error("Monster: no bearer");
+    const af = ops.action();
+    if (af?.afterCombatMonster) {
+      af.afterCombatMonster = af.afterCombatMonster.filter((p) => p.cardId !== entry.card.id);
+    }
+    if (entry.usedThisTurn) return;
+    const bearer = findMinion(ops.state, minion);
+    if (!bearer || !bearer.locked || bearer.blood < 1) return;
+    entry.usedThisTurn = true;
+    ops.emit({ type: "BloodBurned", minion, amount: 1 });
+    ops.emit({ type: "MinionUnlocked", minion });
   },
   choiceOptions(frame, state) {
     const bearer = findMinion(state, frame.params["minion"] ?? "");

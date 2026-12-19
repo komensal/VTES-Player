@@ -3939,6 +3939,18 @@ export interface ActionFrame {
    *  (docs/end-action-design.md §4a). */
   grantKey?: string;
   step: ActionStep;
+  /** The action was CANCELLED (Tangle Atropos' Hand, The Kiss of Ra) rather
+   *  than merely ending unsuccessfully — "after an action resolved" triggers
+   *  such as Dabbler do not fire [ANK 20220411]. */
+  canceled?: boolean;
+  /** Monster triggers recorded when a combat involving the bearer ended,
+   *  offered alongside after-resolution plays so the controller can order
+   *  them in the same after-combat window [ANK 20230314]. */
+  afterCombatMonster?: Array<{
+    cardId: CardInstanceId;
+    minion: MinionId;
+    opposing: MinionId;
+  }>;
   /** Sticky per-seat "declined to block" flags (p. 27 A.3), cleared only by
    *  a target change. Distinct from the freely-rewinding impulse cursor. */
   declinedBlocks: SeatId[];

@@ -246,3 +246,36 @@ negative space.
    fires a new `onTorporPrevented` hook. Bravo pays there, after the
    `TorporPrevented` event. Two tests pin it: a boon after the bearer's rush
    pays 1 blood, and a boon after a block's combat pays nothing.
+
+## 8. Rulings wave 325 (2026-12-19): Dabbler and Monster
+
+- **Dabbler — canceled actions and cards [ANK 20220411].**
+  `ActionFrame.canceled` is set by `endAction({ cancel: true })` (Tangle
+  Atropos' Hand, The Kiss of Ra). Dabbler's `onActionResolved` skips a
+  canceled action. An action card canceled as it is played never opens an
+  action, so there is nothing to trigger on. Cards canceled as they are
+  played during the action remain in `ActionFrame.played` and still count
+  (the card was played).
+- **Dabbler — which cards/Disciplines count.** The action card itself is
+  counted for the acting bearer (`ActionCardRef` carries its mode and
+  params; `ActionFrame.played` records only modifiers/reactions). Only the
+  mode actually played contributes Disciplines: `mode` and `variant`
+  select it the way `compile.ts` resolves a card mode, so one
+  Invigorate/Dust Up mode is one Discipline, not every alternate mode on
+  the card. `multiDiscipline` cards contribute every rider mode the actor
+  meets. Same-named repeated Disciplines still count once (a Set).
+- **Dabbler — torpid target.** "Put this card on a vampire you control" has
+  no "ready", and torpid vampires are eligible targets by default
+  (rulebook, Targets, p. 10), so its attach takes `inTorporToo: true`.
+  Monster explicitly says "ready vampire" and keeps the default readiness
+  requirement.
+- **Monster — same after-combat window as other plays [ANK 20230314].**
+  Instead of raising an immediate ChoiceFrame at `CombatEnded`,
+  `onCombatEnded` records `{ cardId, minion, opposing }` on
+  `ActionFrame.afterCombatMonster`. `abilityOptions` offers
+  `ability:Monster:<cardId>:prowl` in `action.afterResolution` alongside
+  cards played after combat (Zephyr, Freak Drive, Shadow Boxing, ...), so
+  the controller can order them either way. Conditions (bearer locked,
+  at least 1 blood, opposing minion not ready, once each turn, `noUnlock`)
+  are re-checked at use. A combat outside any action falls back to the old
+  immediate ChoiceFrame.
