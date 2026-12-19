@@ -4535,6 +4535,11 @@ export interface PendingDamage {
    *  rather than opening a window whose only option is Pass.
    *  docs/round-recurring-combat-design.md §4 */
   unpreventable?: boolean;
+  /** "…and each retainer on them take N damage" (Weather Control) — the
+   *  retainer life is burned when this packet is actually applied, not
+   *  when it is queued, so the before-range window can still remove a
+   *  retainer before the damage is mended. docs/prerange-damage-window-design.md */
+  retainerBurns?: Array<{ cardId: CardInstanceId; amount: number }>;
   /** This damage came from a GUN strike (Kevlar Vest prevents 2 of it,
    *  and 1 of anything else). Set at the push chokepoint rather than
    *  recomputed in the prevention window, because the strike may have
@@ -4593,9 +4598,8 @@ export interface CombatRoundDamageRider {
   /** "during normal strike resolution" (Carrion Crows) vs "before range
    *  is determined each round" (Weather Control). */
   when: "beforeRange" | "strikeResolution";
-  /** "…and each retainer on them" — retainer life is burned directly,
-   *  since `PendingDamage.minion` is a MinionId and a retainer is not a
-   *  minion. Honest only because such damage is unpreventable. */
+  /** "…and each retainer on them" — retainer life is carried on the
+   *  victim's PendingDamage and burned when that packet resolves. */
   retainers?: boolean;
   unpreventable?: boolean;
   once?: boolean;
@@ -5178,6 +5182,14 @@ export interface CombatFrame {
   /** "1 optional maneuver during that combat" credits (rush riders):
    *  persist across rounds until spent, usable in the range step. */
   maneuverCredits: { acting: number; opposing: number };
+  /** "If another round of combat occurs, this vampire gets 1 optional
+   *  maneuver that round" (Telepathic Tracking basic) — owed now, paid at
+   *  the round boundary into `maneuverCreditsRound`.
+   *  docs/next-round-maneuver-design.md */
+  maneuverNextRound?: { acting: number; opposing: number };
+  /** Round-scoped maneuver credits promoted from `maneuverNextRound`;
+   *  reset every round boundary ("that round"). */
+  maneuverCreditsRound?: { acting: number; opposing: number };
   /** "This round, this vampire gets 1 optional maneuver, ONLY usable to
    *  get to close range" (Angel's Gift). Its own counter because
    *  `maneuverCredits` is combat-long and unrestricted: this one is reset

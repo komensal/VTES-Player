@@ -5094,6 +5094,16 @@ export class VtesEngine implements EngineOps {
           // Resolve pre-range damage before determining range or choosing
           // strikes, once both players have had their pre-range impulses.
           if (cf.pendingDamage.length > 0) {
+            // "All damages are prevented and mended together"
+            // [ANK 20170930] — the queue is handled in one damage
+            // resolution step, ordered like strike damage (acting first,
+            // then aggravated).
+            cf.pendingDamage.sort((a, b) => {
+              if (a.minion !== b.minion) {
+                return a.minion === cf.acting ? -1 : b.minion === cf.acting ? 1 : 0;
+              }
+              return Number(a.aggravated) - Number(b.aggravated);
+            });
             cf.preRangeDamageResolving = true;
             cf.step = "damageResolution";
             return true;
@@ -5412,6 +5422,14 @@ export class VtesEngine implements EngineOps {
             cf.strikes = { acting: null, opposing: null };
             cf.strikeRound = "normal";
             cf.additionalStrikes = { acting: 0, opposing: 0 };
+            // "If another round of combat occurs, this vampire gets 1
+            // optional maneuver that round" (Telepathic Tracking basic) —
+            // promote the debt, and clear last round's credit.
+            cf.maneuverCreditsRound = {
+              acting: cf.maneuverNextRound?.acting ?? 0,
+              opposing: cf.maneuverNextRound?.opposing ?? 0,
+            };
+            cf.maneuverNextRound = { acting: 0, opposing: 0 };
             cf.usedLimitedAddl = { acting: false, opposing: false };
             cf.additionalStrikesGranted = false; // new round, new grant window
             this.grantMandatoryAdditionalStrikes(cf);
@@ -5554,6 +5572,8 @@ export class VtesEngine implements EngineOps {
             // "…before range is determined EACH ROUND this combat"
             // (Weather Control) — the new round has just reached that
             // point. The round it was played in was handled at play time.
+            // The damage stays queued until this round's before-range
+            // window is quiescent [ANK 20170930].
             for (const r of cf.roundDamage) {
               if (r.when === "beforeRange") this.inflictRoundDamage(cf, r);
             }
@@ -8466,6 +8486,8 @@ export class VtesEngine implements EngineOps {
           auraBonus(this.state, getMinion(this.state, opposing), "maneuverPerCombat") +
           combatManeuvers(opposing),
       },
+      maneuverNextRound: { acting: 0, opposing: 0 },
+      maneuverCreditsRound: { acting: 0, opposing: 0 },
       equipmentManeuvers: { acting: combatManeuvers(acting, true), opposing: combatManeuvers(opposing, true) },
       closeManeuvers: { acting: 0, opposing: 0 },
       preventCreditsFirstRound: { acting: 0, opposing: 0 },
@@ -15220,8 +15242,9 @@ export class VtesEngine implements EngineOps {
   maneuverNextRound(play: CardPlayFrame, count = 1): void {
     const cf = this.requireCombat();
     if (!play.minion) return;
-    (cf as any).maneuverNextRound ??= [];
-    (cf as any).maneuverNextRound.push({ minion: play.minion, count });
+    const side = this.sideOf(cf, play.minion);
+    cf.maneuverNextRound ??= { acting: 0, opposing: 0 };
+    cf.maneuverNextRound[side] += count;
   }
 
   /**
@@ -18721,6 +18744,7 @@ export class VtesEngine implements EngineOps {
           if (!this.maneuverBarred(cf, cf.awaiting) &&
               (cf.maneuverCredits[cf.awaiting] -
                 (equipmentBarred(cf, cf.awaiting) ? cf.equipmentManeuvers?.[cf.awaiting] ?? 0 : 0) +
+                (cf.maneuverCreditsRound?.[cf.awaiting] ?? 0) +
                 (first?.maneuver ?? 0) + (first?.either ?? 0) +
                 (cf.eitherCredits?.[cf.awaiting] ?? 0) > 0 || closeOnly || longOnly)) {
             options.push({
@@ -19916,6 +19940,8 @@ export class VtesEngine implements EngineOps {
           top.firstRoundCredits![side].maneuver -= 1;
         } else if ((top.firstRoundCredits?.[side].either ?? 0) > 0) {
           top.firstRoundCredits![side].either -= 1;
+        } else if ((top.maneuverCreditsRound?.[side] ?? 0) > 0) {
+          top.maneuverCreditsRound![side] -= 1;
         } else if (top.maneuverCredits[side] <= 0 && (top.eitherCredits?.[side] ?? 0) > 0) {
           top.eitherCredits![side] -= 1;
         } else {
@@ -20712,25 +20738,25 @@ export class VtesEngine implements EngineOps {
       const pd: PendingDamage = { minion: id, amount,
         source: r.inflictedByMinion ? (r.from === "acting" ? cf.acting : cf.opposing) : null, aggravated: false };
       if (r.unpreventable) pd.unpreventable = true;
-      this.pushPendingDamage(cf, pd);
-      if (!r.retainers) continue;
-      // "…and each retainer on them". A retainer is a card in play, not a
-      // MinionId, so it cannot be a PendingDamage victim; its life is
-      // burned directly. Honest only because such damage is unpreventable
-      // — there is no window being skipped.
-      for (const p of [...victim.attached]) {
-        if (p.life === undefined) continue;
-        if (p.statics.retainerImmuneNonAggravated) continue;
-        this.burnRetainerLife(p.card.id, Math.min(p.life, amount));
+      if (r.retainers) {
+        // "…and each retainer on them": the retainer is not a MinionId,
+        // so its life is carried on the victim's packet and burned when
+        // the damage is actually applied.
+        const burns: Array<{ cardId: CardInstanceId; amount: number }> = [];
+        for (const p of [...victim.attached]) {
+          if (p.life === undefined) continue;
+          if (p.statics.retainerImmuneNonAggravated) continue;
+          burns.push({ cardId: p.card.id, amount: Math.min(p.life, amount) });
+        }
+        if (burns.length > 0) pd.retainerBurns = burns;
       }
+      this.pushPendingDamage(cf, pd);
     }
-    // Damage inflicted outside the damage-resolution step (Weather
-    // Control fires before range) has no window to wait for when nobody
-    // can answer it; the drain resolves exactly those items.
-    // A one-shot pre-range effect waits for the pre-range impulse cycle;
-    // otherwise unpreventable damage could end combat before both players
-    // have had a chance to use effects in that window.
-    if (!r.once || r.when !== "beforeRange") this.drainAutoPrevented(cf);
+    // Pre-range damage waits for the before-range impulse cycle to finish
+    // [ANK 20170930]: both minions get to play pre-range effects before
+    // the damage is mended, and settleCombat then routes the queue to
+    // damageResolution. Other out-of-window damage keeps its auto-drain.
+    if (r.when !== "beforeRange") this.drainAutoPrevented(cf);
   }
 
   /**
@@ -20865,6 +20891,13 @@ export class VtesEngine implements EngineOps {
     const bloodBefore = before?.kind === "vampire" ? before.blood : null;
     const lifeBefore = before?.blood ?? 0;
     this.applyResolvedDamage(pd);
+    // "…and each retainer on them take N damage" (Weather Control): the
+    // retainer life burns together with the combatant's packet.
+    for (const burn of pd.retainerBurns ?? []) {
+      const retainer = this.findEntry(burn.cardId);
+      if (!retainer || retainer.life === undefined) continue;
+      this.burnRetainerLife(burn.cardId, Math.min(retainer.life, burn.amount));
+    }
     // "If more than N damage is inflicted on an opposing vampire by this
     // weapon in a given combat, that vampire is sent to torpor" (Wooden Stake).
     const stake = pd.weaponCard ? this.findEntry(pd.weaponCard) : null;

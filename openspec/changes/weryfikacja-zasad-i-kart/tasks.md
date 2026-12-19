@@ -1142,7 +1142,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1104 101104 Life in the City (Master)
 - [ ] 3.1105 101105 Lifeless Tongues (Action)
 - [x] 3.1106 101106 Light Intensifying Goggles (Equipment)
-- [ ] 3.1107 101107 Lightning Reflexes (Combat)
+- [x] 3.1107 101107 Lightning Reflexes (Combat)
 - [ ] 3.1108 101108 Lilith's Blessing (Master)
 - [x] 3.1109 101109 Lily Prelude (Political Action)
 - [ ] 3.1110 101110 The Line (Master)
@@ -1813,7 +1813,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1775 101775 Shroud of Night (Action Modifier)
 - [ ] 3.1776 101776 Shroudsight (Action Modifier)
 - [ ] 3.1777 101777 Sibyl's Tongue (Action)
-- [ ] 3.1778 101778 Side Strike (Combat)
+- [x] 3.1778 101778 Side Strike (Combat)
 - [ ] 3.1779 101779 Sideslip (Combat)
 - [ ] 3.1780 101780 Sight Beyond Sight (Master)
 - [x] 3.1781 101781 The Signet of King Saul (Equipment)
@@ -1852,7 +1852,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1814 101814 Smoke Grenade (Equipment)
 - [x] 3.1815 101815 Snipe Hunt (Political Action)
 - [x] 3.1816 101816 Sniper Rifle (Equipment)
-- [ ] 3.1817 101817 Soak (Combat)
+- [x] 3.1817 101817 Soak (Combat)
 - [x] 3.1818 101818 Soar (Action Modifier)
 - [x] 3.1819 101819 Social Charm (Action)
 - [ ] 3.1820 101820 Social Ladder (Master)
@@ -1982,7 +1982,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1944 101947 Taunt the Caged Beast (Action)
 - [x] 3.1945 101948 Telepathic Counter (Reaction)
 - [x] 3.1946 101949 Telepathic Misdirection (Reaction)
-- [ ] 3.1947 101950 Telepathic Tracking (Combat)
+- [x] 3.1947 101950 Telepathic Tracking (Combat)
 - [x] 3.1948 101951 Telepathic Vote Counting (Action Modifier)
 - [ ] 3.1949 101952 Templar (Political Action)
 - [x] 3.1950 101953 Temple Hunting Ground (Master)
@@ -2196,7 +2196,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2158 102161 Wave of Lethargy (Combat)
 - [x] 3.2159 102162 Waxen Poetica (Equipment)
 - [x] 3.2160 102163 Weakness (Combat)
-- [ ] 3.2161 102164 Weather Control (Combat)
+- [x] 3.2161 102164 Weather Control (Combat)
 - [ ] 3.2162 102165 Web of Knives Recruit (Action)
 - [x] 3.2163 102166 Week of Nightmares (Master)
 - [x] 3.2164 102167 Weeping Stone (Master)
@@ -2217,7 +2217,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2179 102182 Will of the Council (Action)
 - [ ] 3.2180 102183 Will-o'-the-Wisp (Action Modifier)
 - [x] 3.2181 102184 Winchester Mansion (Equipment)
-- [ ] 3.2182 102185 Wind Dance (Combat)
+- [x] 3.2182 102185 Wind Dance (Combat)
 - [ ] 3.2183 102186 Winged Second (Reaction)
 - [ ] 3.2184 102187 Wise Spider (Action)
 - [ ] 3.2185 102188 Withering (Combat)
@@ -4369,10 +4369,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7164.100195|Blood Brother Ambush — verify ruling against engine: "'The vampire playing it is not considered having burned a minion (eg. for {101928|Taking the Skin: Minion}), but the opponent"
 - [ ] 7165.100198|Blood Cult Awareness Network — verify ruling against engine: "Affects actions that add counters to vampires in the uncontroled region conditionally (eg {102067|Undue Influence}, {102248|Feast"
 - [x] 7166.100199|Blood Doll — verify ruling against engine: "Can be used when the vampire is in torpor. [PIB 20150522]" ([PIB 20150522])
-- [ ] 7167.100201|Blood Fury — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
-- [ ] 7168.100201|Blood Fury — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
-- [ ] 7169.100201|Blood Fury — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
-- [ ] 7170.100201|Blood Fury — verify ruling against engine: "A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]" ([LSJ 20040928])
+- [x] 7167.100201|Blood Fury — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [x] 7168.100201|Blood Fury — verify ruling against engine: "Does not protect the target from self-inflicted damage from a weapon. [LSJ 19980216]" ([LSJ 19980216])
+- [x] 7169.100201|Blood Fury — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
+- [x] 7170.100201|Blood Fury — verify ruling against engine: "A weapon strike done with first strike is unaffected (unless Soul Burn is used with first strike too). [LSJ 20040928]" ([LSJ 20040928])
 - [x] 7171.100201|Blood Fury — verify ruling against engine: "Only nullify the weapon damage when it resolves, an opponent can successfully use {101654|Rötschreck} after declaring"
 - [x] 7172.100203|Blood of Acid — verify ruling against engine: "Damage from Blood of Acid is environmental. [RTR 19970630] [LSJ 20020708]" ([RTR 19970630], [LSJ 20020708])
 - [x] 7173.100203|Blood of Acid — verify ruling against engine: "Environmental damage is not counted by Blood of Acid. [RTR 19970630]" ([RTR 19970630])
@@ -5546,11 +5546,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8341.101813|Smoke and Mirrors — verify ruling against engine: "'[chi] The maneuver is provided again if a second block happens on the same action (eg. after [PRO] {100771|Form of Mist})." ([chi], [PRO])
 - [ ] 8342.101814|Smoke Grenade — verify ruling against engine: "'Still burns when used if the opponent uses a "strike: combat ends" too. It does not burn if combat ends before strike"
 - [ ] 8343.101814|Smoke Grenade — verify ruling against engine: "Still burns if the combat continues or a new combat begins. [RTR 20020501] [LSJ 20040602]" ([RTR 20020501], [LSJ 20040602])
-- [ ] 8344.101816|Sniper Rifle — verify ruling against engine: "The bearer is not commited to use it if he or she uses another effect to set the range. [RTR 20020501]" ([RTR 20020501])
-- [ ] 8345.101816|Sniper Rifle — verify ruling against engine: "If a new combat occurs due to an effect like {101507|Psyche!}, the Rifle cannot be used to set the range. [LSJ 20010814]" ([LSJ 20010814])
-- [ ] 8346.101816|Sniper Rifle — verify ruling against engine: "If a Slave locks to enter combat instead of a blocked minion, the opponent cannot use the Rifle to set the range [ANK"
-- [ ] 8347.101816|Sniper Rifle — verify ruling against engine: "The ability to set the range can only be used if the weapon was equipped when blocking (eg. not when using {100555|Disguised"
-- [ ] 8348.101816|Sniper Rifle — verify ruling against engine: "When used to set range, you may choose not to strike if another card gives the option not to strike (e.g. {200871|Lucian,"
+- [x] 8344.101816|Sniper Rifle — verify ruling against engine: "The bearer is not commited to use it if he or she uses another effect to set the range. [RTR 20020501]" ([RTR 20020501])
+- [x] 8345.101816|Sniper Rifle — verify ruling against engine: "If a new combat occurs due to an effect like {101507|Psyche!}, the Rifle cannot be used to set the range. [LSJ 20010814]" ([LSJ 20010814])
+- [x] 8346.101816|Sniper Rifle — verify ruling against engine: "If a Slave locks to enter combat instead of a blocked minion, the opponent cannot use the Rifle to set the range [ANK"
+- [x] 8347.101816|Sniper Rifle — verify ruling against engine: "The ability to set the range can only be used if the weapon was equipped when blocking (eg. not when using {100555|Disguised"
+- [x] 8348.101816|Sniper Rifle — verify ruling against engine: "When used to set range, you may choose not to strike if another card gives the option not to strike (e.g. {200871|Lucian,"
 - [ ] 8349.101820|Social Ladder — verify ruling against engine: "Can be played with no older vampire in the uncontrolled region, though the ready vampire would be removed and his blood"
 - [ ] 8350.101828|Songs of the Distant Vitae — verify ruling against engine: "'[QUI] A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]'" ([QUI], [LSJ 20050720-2])
 - [x] 8351.101829|Soul Burn — verify ruling against engine: "If the opponent dodges this strike, his weapons are unaffected and do damage this round. [LSJ 20040928]" ([LSJ 20040928])
@@ -5797,9 +5797,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8592.102160|Wave of Insanity — verify ruling against engine: "'[DEM] Is directed at all Methuselah controlling an ally. [LSJ 20080809-1] [RTR 20081119]'" ([DEM], [LSJ 20080809-1], [RTR 20081119])
 - [ ] 8593.102161|Wave of Lethargy — verify ruling against engine: "Card text was changed in 2007, previous rulings do not apply. [ANK 20200408-1]" ([ANK 20200408-1])
 - [ ] 8594.102162|Waxen Poetica — verify ruling against engine: "'Does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat ends"). [LSJ 20001127-2]" ([LSJ 20001127-2])
-- [ ] 8595.102164|Weather Control — verify ruling against engine: "The damage is environmental. [RTR 19970630]" ([RTR 19970630])
-- [ ] 8596.102164|Weather Control — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. by {200929|Mariel, Lady Thunder}, {100040|Alpha Glint})."
-- [ ] 8597.102164|Weather Control — verify ruling against engine: "Both minions have the opportunity to play prevention and non-prevention pre-range effects before mending the damage. If"
+- [x] 8595.102164|Weather Control — verify ruling against engine: "The damage is environmental. [RTR 19970630]" ([RTR 19970630])
+- [x] 8596.102164|Weather Control — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. by {200929|Mariel, Lady Thunder}, {100040|Alpha Glint})."
+- [x] 8597.102164|Weather Control — verify ruling against engine: "Both minions have the opportunity to play prevention and non-prevention pre-range effects before mending the damage. If"
 - [ ] 8598.102165|Web of Knives Recruit — verify ruling against engine: "It is not an action to put a vampire in play (eg. {100198|Blood Cult Awareness Network} does not give it -1 stealth)."
 - [ ] 8599.102168|Weigh the Heart — verify ruling against engine: "'[AUS][SER] Cards and effects that are played "as the action is announced" must be played before playing "regular" action" ([AUS], [SER])
 - [ ] 8600.102168|Weigh the Heart — verify ruling against engine: "'[AUS][SER] If the action targets multiple Methuselah, you choose one minion, which must be controlled by one of the target" ([AUS], [SER])

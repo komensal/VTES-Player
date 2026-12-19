@@ -397,7 +397,17 @@ describe("Flesh of Marble (100749)", () => {
 });
 
 describe("Weather Control (102164)", () => {
-  it("hits BOTH combatants immediately, in the round it is played", () => {
+  /** Pass the remaining before-range impulses so the queued damage resolves
+   *  [ANK 20170930]. */
+  function finishBeforeRange(engine: VtesEngine, state: GameState): void {
+    for (let i = 0; i < 12 && combat(state).step === "beforeRange"; i++) {
+      const dp = engine.decision();
+      if (!dp) return;
+      runTrace(engine, [[dp.seat, "pass"]]);
+    }
+  }
+
+  it("hits BOTH combatants in the before-range window of the round it is played", () => {
     const { state, engine } = intoBeforeRange(["Weather Control"], { tha: "basic" });
     const v = find(state, "V1").blood;
     const m = find(state, "M").blood;
@@ -405,20 +415,33 @@ describe("Weather Control (102164)", () => {
       ["Alice", "play:Weather Control:basic:V1:a0"],
       ...passCycle("pass"),
     ]);
+    // Queued until the before-range window closes — both minions can act.
+    expect(find(state, "V1").blood).toBe(v);
+    expect(find(state, "M").blood).toBe(m);
+    expect(combat(state).pendingDamage).toHaveLength(2);
+    expect(combat(state).step).toBe("beforeRange");
+    finishBeforeRange(engine, state);
     expect(find(state, "V1").blood).toBe(v - 1);
     expect(find(state, "M").blood).toBe(m - 1);
   });
 
-  it("its damage opens NO prevention window — it is unpreventable", () => {
+  it("its unpreventable damage opens NO prevention window", () => {
     const { state, engine } = intoBeforeRange(["Weather Control"], { tha: "basic" });
     runTrace(engine, [
       ["Alice", "play:Weather Control:basic:V1:a0"],
       ...passCycle("pass"),
     ]);
-    // Resolved on the spot: nothing is left queued and the frame is still
-    // in its before-range step.
+    const windows: string[] = [];
+    for (let i = 0; i < 12 && combat(state).step === "beforeRange"; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      windows.push(dp.window);
+      runTrace(engine, [[dp.seat, "pass"]]);
+    }
+    // Unpreventable items are drained in settle without stopping on a
+    // prevention decision, and nothing is left queued.
+    expect(windows).not.toContain("combat.damageResolution");
     expect(combat(state).pendingDamage).toHaveLength(0);
-    expect(combat(state).step).toBe("beforeRange");
   });
 
   it("burns a retainer's life as well", () => {
@@ -429,6 +452,8 @@ describe("Weather Control (102164)", () => {
       ["Alice", "play:Weather Control:basic:V1:a0"],
       ...passCycle("pass"),
     ]);
+    expect(find(state, "M").attached[0]!.life).toBe(2);
+    finishBeforeRange(engine, state);
     expect(find(state, "M").attached[0]!.life).toBe(1);
   });
 
@@ -440,25 +465,39 @@ describe("Weather Control (102164)", () => {
       .map((e) => (e.type === "DamageInflicted" ? e.amount : 0));
 
   it("fires again next round, at the same amount at inferior", () => {
-    const { state, engine } = intoBeforeRange(["Weather Control"], { tha: "basic" });
+    const { state, engine } = intoBeforeRange(["Weather Control"], { tha: "basic" }, (s) => {
+      find(s, "V1").strength = 0;
+      find(s, "M").strength = 0;
+    });
     runTrace(engine, [
       ["Alice", "play:Weather Control:basic:V1:a0"],
       ...passCycle("pass"),
     ]);
+    finishBeforeRange(engine, state);
     expect(weather(state, "M")).toEqual([1]);
+    const before = find(state, "M").blood;
     pressToNextRound(engine, state);
     expect(weather(state, "M")).toEqual([1, 1]);
+    finishBeforeRange(engine, state);
+    expect(find(state, "M").blood).toBe(before - 1);
   });
 
   it("superior escalates: 1 in the round it was played, 2 in the next", () => {
-    const { state, engine } = intoBeforeRange(["Weather Control"], { tha: "superior" });
+    const { state, engine } = intoBeforeRange(["Weather Control"], { tha: "superior" }, (s) => {
+      find(s, "V1").strength = 0;
+      find(s, "M").strength = 0;
+    });
     runTrace(engine, [
       ["Alice", "play:Weather Control:superior:V1:a0"],
       ...passCycle("pass"),
     ]);
+    finishBeforeRange(engine, state);
     expect(weather(state, "M")).toEqual([1]);
+    const before = find(state, "M").blood;
     pressToNextRound(engine, state);
     expect(weather(state, "M")).toEqual([1, 2]);
+    finishBeforeRange(engine, state);
+    expect(find(state, "M").blood).toBe(before - 2);
     // …and it hits its own player just as hard.
     expect(weather(state, "V1")).toEqual([1, 2]);
   });
