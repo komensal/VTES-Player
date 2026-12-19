@@ -5525,6 +5525,15 @@ export interface CombatFrame {
   /** How much of that rate has been spent this round — reset at the round
    *  boundary beside `handStrikesAggravated`. */
   preventPerRoundUsed: { acting: number; opposing: number };
+  /** Discipline provenance for each point of `preventPerRound`, so a damage
+   *  packet's `noPreventBy` filter reaches a rate as it already reaches a
+   *  credit (Soulgrinder superior vs Tranquility Shield's [for] rate)
+   *  [LSJ 20050628]. Absent on legacy/manually seeded frames, whose bare
+   *  count stays usable as before. */
+  preventPerRoundTags?: {
+    acting: Array<{ disciplines: string[]; used: boolean }>;
+    opposing: Array<{ disciplines: string[]; used: boolean }>;
+  };
   /** "This combat, <X> takes N damage each round" (Carrion Crows, Weather
    *  Control). docs/round-recurring-combat-design.md §3 */
   roundDamage: CombatRoundDamageRider[];

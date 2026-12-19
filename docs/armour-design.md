@@ -137,3 +137,26 @@ Two of those assertions were negatives (`not.toContain("prevent:credit")`),
 which is the purest form of the project's oldest lesson: a negative against
 an empty list is not a test. They now assert `pass` is on the table first, so
 the window is provably open before anything is said to be missing from it.
+
+## §6 — The per-round rate had forgotten too (Soulgrinder)
+
+`[POT]`/`[THA]` Soulgrinder prints "damage from this strike cannot be
+prevented by cards requiring Fortitude [for]". The ruling for the family
+[LSJ 20050628] says the opponent cannot play prevention cards of that
+Discipline at all, and the card text is about prevention BY such cards — so
+the filter also has to reach a prevention that was already granted by an
+earlier [for] card.
+
+The round pool already carried discipline tags (§4), but the per-round
+**rate** (`preventPerRound` / `preventPerRoundUsed`) was still a bare count:
+Tranquility Shield `[for]` played before Soulgrinder superior still offered
+`prevent:credit`. `preventPerRoundTags` now records one
+`{ disciplines, used }` entry per rate point, in the same spirit as
+`preventCreditsRound`. `usablePerRoundPoints` and `spendPerRoundPoint` read
+those tags through `preventionBarred`; a frame seeded by an old save or a
+test with only the numeric fields keeps the legacy count. The round boundary
+resets each entry's `used` flag beside `preventPerRoundUsed`.
+
+The non-Fortitude control in the same test is essential: Soulgrinder BASIC
+leaves the same rate spendable, proving the gate is the strike's
+`noPreventBy`, not the credit machinery swallowing every rate point.

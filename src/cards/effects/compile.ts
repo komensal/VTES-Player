@@ -6191,6 +6191,16 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // Psyche! queues a NEW combat, including after strike: combat
             // ends; it is not an effect that continues the current combat.
             if (queuesNewCombat && (cf.queuedFollowupCombat || (ctx.action?.queuedCombats.length ?? 0) > 0)) continue;
+            // Once Psyche! has queued a new combat, combat is neither "about
+            // to end" nor "would end" for cards asking either question
+            // (Hunting the Quarry, Telepathic Tracking) [ANK 20191219].
+            if (
+              cf.queuedFollowupCombat?.via === "psyche" &&
+              !queuesNewCombat &&
+              mode.usable?.includes("onlyIfCombatWouldEnd")
+            ) {
+              continue;
+            }
             if (
               mode.usable?.includes("onlyIfCombatWouldEnd") &&
               (cf.willContinue || (cf.endedPrematurely && !queuesNewCombat && !continuesCombat))
@@ -7528,7 +7538,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           }
           case "preventEachRound":
           case "roundPrevent":
-            ops.grantPreventEachRound(play, e.amount);
+            ops.grantPreventEachRound(play, e.amount, modeDisciplines(mode));
             break;
           case "strikesUndodgeableRound":
             ops.setStrikesUndodgeableRound(play);

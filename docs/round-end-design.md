@@ -56,6 +56,18 @@ Three usable rules, all reading the frame:
 - **`startNewRound`**, optionally with a blood cost, which is just
   `cf.willContinue = true` before the settle loop reads it.
 
+**Psyche! queued first (ANK 20191219).** Psyche! superior at End of Round
+queues a *new combat* (`queuedFollowupCombat.via === "psyche"`) without
+continuing this one. Once that is on the frame the combat is neither "about
+to end" nor "would end", so every `onlyIfCombatWouldEnd` mode other than
+Psyche! itself — Hunting the Quarry basic and superior, Telepathic Tracking
+superior — is withheld; the existing `startNewRound` check also withholds
+Relentless Reaper's new-round mode. The earlier `restart`-only check covered
+just `startNewRound`; Hunting the Quarry's basic attach mode slipped through
+after a Psyche!. When Hunting the Quarry is played *before* Psyche!, the
+continuation stands and Psyche! can be played only at the end of the
+continued combat, as the ruling says.
+
 **Reading on record: "instead" is not a cancel.** The card replaces the
 ending, and everything that would have happened at End of Round — riders,
 `onCombatEnded` hooks — simply does not happen, because the frame never

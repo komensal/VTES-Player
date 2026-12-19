@@ -313,6 +313,41 @@ function parsePayFrom(
   });
 }
 
+/** How many points of the per-round RATE remain usable against this damage.
+ *  Each point remembers its granting mode's Disciplines so `noPreventBy`
+ *  reaches a rate too (Soulgrinder superior vs Tranquility Shield's [for]
+ *  rate [LSJ 20050628]); a legacy frame without tags keeps the old bare
+ *  count. docs/armour-design.md §6 */
+function usablePerRoundPoints(
+  cf: CombatFrame,
+  side: "acting" | "opposing",
+  pd?: PendingDamage,
+): number {
+  const tags = cf.preventPerRoundTags?.[side];
+  if (!tags) return Math.max(0, cf.preventPerRound[side] - cf.preventPerRoundUsed[side]);
+  return tags.filter((e) => !e.used && (!pd || !preventionBarred(pd, e.disciplines))).length;
+}
+
+function spendPerRoundPoint(
+  cf: CombatFrame,
+  side: "acting" | "opposing",
+  pd?: PendingDamage,
+): boolean {
+  const tags = cf.preventPerRoundTags?.[side];
+  if (tags) {
+    const entry = tags.find((e) => !e.used && (!pd || !preventionBarred(pd, e.disciplines)));
+    if (!entry) return false;
+    entry.used = true;
+    cf.preventPerRoundUsed[side] += 1;
+    return true;
+  }
+  if (cf.preventPerRound[side] - cf.preventPerRoundUsed[side] > 0) {
+    cf.preventPerRoundUsed[side] += 1;
+    return true;
+  }
+  return false;
+}
+
 /** Prevention points a combatant can still spend on the current damage:
  *  the round-1 pool (Precognition), whatever is left of a per-round RATE
  *  (Bear's Skin superior, Tranquility Shield) and the combat-long pool
@@ -325,7 +360,7 @@ function preventPoints(
   return (
     cf.preventCredits[side] +
     (cf.round === 1 ? cf.preventCreditsFirstRound[side] : 0) +
-    Math.max(0, cf.preventPerRound[side] - cf.preventPerRoundUsed[side]) +
+    usablePerRoundPoints(cf, side, pd) +
     usableRoundCredits(cf, side, pd).length
   );
 }
@@ -5526,6 +5561,11 @@ export class VtesEngine implements EngineOps {
             // "…can prevent N damage EACH ROUND" is a rate, so what
             // refreshes is the spend, not the grant.
             cf.preventPerRoundUsed = { acting: 0, opposing: 0 };
+            if (cf.preventPerRoundTags) {
+              for (const side of ["acting", "opposing"] as const) {
+                for (const entry of cf.preventPerRoundTags[side]) entry.used = false;
+              }
+            }
             // Flesh of Marble asks "in a given round", so the tally of
             // what has landed starts over.
             cf.damageTakenThisRound = { acting: 0, opposing: 0 };
@@ -15081,9 +15121,15 @@ export class VtesEngine implements EngineOps {
    *  Skin superior, Tranquility Shield) — a rate, not a pool: it is never
    *  reset, and the per-round SPEND is what the round boundary clears.
    *  docs/round-recurring-combat-design.md §2 */
-  grantPreventEachRound(play: CardPlayFrame, amount: number): void {
+  grantPreventEachRound(play: CardPlayFrame, amount: number, disciplines: string[] = []): void {
     const cf = this.requireCombat();
-    cf.preventPerRound[this.sideOf(cf, play.minion)] += amount;
+    const side = this.sideOf(cf, play.minion);
+    cf.preventPerRound[side] += amount;
+    if (amount <= 0) return;
+    const tags = (cf.preventPerRoundTags ??= { acting: [], opposing: [] });
+    for (let i = 0; i < amount; i++) {
+      tags[side].push({ disciplines: [...disciplines], used: false });
+    }
   }
 
   /** "This combat, <X> takes N damage each round" (Carrion Crows, Weather
@@ -20028,8 +20074,8 @@ export class VtesEngine implements EngineOps {
         const usable = usableRoundCredits(top, side, pd);
         if (top.round === 1 && top.preventCreditsFirstRound[side] > 0) {
           top.preventCreditsFirstRound[side] -= 1;
-        } else if (top.preventPerRound[side] - top.preventPerRoundUsed[side] > 0) {
-          top.preventPerRoundUsed[side] += 1;
+        } else if (spendPerRoundPoint(top, side, pd)) {
+          // spent from the per-round rate
         } else if (usable.length > 0) {
           // The round pool before the combat pool: it is gone at the end of
           // this round either way, and a filtered entry is NOT spendable —

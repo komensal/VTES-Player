@@ -659,7 +659,7 @@ export interface EngineOps {
   /** "This combat, this vampire can prevent N damage EACH ROUND" (Bear's
    *  Skin superior, Tranquility Shield) — a rate that refreshes, unlike
    *  the credit above. docs/round-recurring-combat-design.md §2 */
-  grantPreventEachRound(play: CardPlayFrame, amount: number): void;
+  grantPreventEachRound(play: CardPlayFrame, amount: number, disciplines?: string[]): void;
   /** "This combat, <X> takes N damage each round" (Carrion Crows, Weather
    *  Control) — installed and fired once immediately. §3 */
   addRoundDamage(

@@ -6687,7 +6687,7 @@ export const cardSpecs: CardSpec[] = [
         level: "basic",
         discipline: ["ani", "pot"],
         effects: [
-          { kind: "strikeDamageBonus", amount: 1 },
+          { kind: "handStrikeDamageBonus", amount: 1 },
           { kind: "handSizeBonus", amount: 1 },
         ],
       },
@@ -6695,7 +6695,7 @@ export const cardSpecs: CardSpec[] = [
         level: "superior",
         discipline: ["ani", "pot"],
         effects: [
-          { kind: "strikeDamageBonus", amount: 2 },
+          { kind: "handStrikeDamageBonus", amount: 2 },
           { kind: "handSizeBonus", amount: 1 },
         ],
       },
@@ -9961,7 +9961,7 @@ export const cardSpecs: CardSpec[] = [
     delayedReplace: "unlock",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false }] },
+      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false, opposingStrikeOnly: true }] },
     ],
   },
   {

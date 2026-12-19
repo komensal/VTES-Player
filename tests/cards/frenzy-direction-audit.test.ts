@@ -290,18 +290,18 @@ describe("directional frenzy restrictions", () => {
     expect(engine.decision()!.options.some(o => o.id === "press:end")).toBe(false);
   });
 
-  it("Rage of Apedemak adds strikeDamageBonus to the combat frame (superior: +2)", () => {
+  it("Rage of Apedemak adds handStrikeDamageBonus to the combat frame (superior: +2)", () => {
     const { state, engine } = setup("Rage of Apedemak", "superior");
     const combat = state.frames.find((f) => f.kind === "combat");
     if (!combat || combat.kind !== "combat") throw new Error("no combat frame");
-    expect(combat.strikeDamageBonus?.acting).toBe(2);
+    expect(combat.handStrikeDamageBonus?.acting).toBe(2);
   });
 
-  it("Rage of Apedemak basic adds strikeDamageBonus +1 to the combat frame", () => {
+  it("Rage of Apedemak basic adds handStrikeDamageBonus +1 to the combat frame", () => {
     const { state, engine } = setup("Rage of Apedemak", "basic");
     const combat = state.frames.find((f) => f.kind === "combat");
     if (!combat || combat.kind !== "combat") throw new Error("no combat frame");
-    expect(combat.strikeDamageBonus?.acting).toBe(1);
+    expect(combat.handStrikeDamageBonus?.acting).toBe(1);
   });
 
 });
