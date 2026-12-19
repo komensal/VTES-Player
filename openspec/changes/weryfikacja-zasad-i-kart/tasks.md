@@ -859,7 +859,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.821 100821 Ghouled Street Thug (Ally)
 - [x] 3.822 100822 The Ghouls of Plaza Morería (Ally)
 - [x] 3.823 100823 Gianna di Canneto (Ally)
-- [ ] 3.824 100824 Giant's Blood (Master)
+- [x] 3.824 100824 Giant's Blood (Master)
 - [ ] 3.825 100825 Gift of Bellona (Action Modifier)
 - [ ] 3.826 100826 Gift of Experience (Master)
 - [ ] 3.827 100827 Gift of Proteus (Action)
@@ -895,7 +895,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.857 100857 Grenade (Equipment)
 - [x] 3.858 100858 Grey Thorne (Ally)
 - [x] 3.859 100859 Groaning Corpse (Combat)
-- [ ] 3.860 100860 Grooming the Protégé (Master)
+- [x] 3.860 100860 Grooming the Protégé (Master)
 - [ ] 3.861 100861 Groundfighting (Combat)
 - [ ] 3.862 100862 Growing Fury (Combat)
 - [x] 3.863 100863 Guard Dogs (Reaction)
@@ -1252,7 +1252,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1214 101214 Mind of the Wilds (Action Modifier)
 - [x] 3.1215 101215 Puppet Master (Action)
 - [x] 3.1216 101216 Mind Tricks (Action Modifier)
-- [ ] 3.1217 101217 Minion Tap (Master)
+- [x] 3.1217 101217 Minion Tap (Master)
 - [x] 3.1218 101218 Ministry (Reaction)
 - [ ] 3.1219 101219 Minor Boon (Master)
 - [ ] 3.1220 101220 Minor Curse (Action)
@@ -2055,7 +2055,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2017 102020 Tremere Convocation (Master)
 - [ ] 3.2018 102021 Tremere Justicar (Political Action)
 - [ ] 3.2019 102022 Tribunal Judgment (Political Action)
-- [ ] 3.2020 102023 Tribute to the Master (Master)
+- [x] 3.2020 102023 Tribute to the Master (Master)
 - [ ] 3.2021 102024 The Trick of the Danya (Action)
 - [ ] 3.2022 102025 Triole's Revenge (Action)
 - [ ] 3.2023 102026 Trochomancy (Action Modifier)
@@ -2330,10 +2330,10 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2292 102295 Shroud of Decay (Action)
 - [x] 3.2293 102296 Spectral Servitor (Ally)
 - [ ] 3.2294 102297 Split the Veil (Action)
-- [ ] 3.2295 102298 Cappadocian Crypt (Master)
+- [x] 3.2295 102298 Cappadocian Crypt (Master)
 - [ ] 3.2296 102299 Dead Pool (Master)
 - [ ] 3.2297 102300 Paths in Two Worlds (Action Modifier)
-- [ ] 3.2298 102301 Powerbase: Munich (Master)
+- [x] 3.2298 102301 Powerbase: Munich (Master)
 - [ ] 3.2299 102302 Psychophagia (Action)
 - [ ] 3.2300 102303 Raising the Portcullis (Political Action)
 - [ ] 3.2301 102304 Rotting Behemoth (Ally)
@@ -2377,7 +2377,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2339 102342 Swift Cover (Action Modifier/Combat)
 - [ ] 3.2340 102343 Terrifying Visage (Master)
 - [x] 3.2341 102344 Twisted Bloodhound (Retainer)
-- [ ] 3.2342 102345 Unholy Sacrament (Master)
+- [x] 3.2342 102345 Unholy Sacrament (Master)
 - [ ] 3.2343 102346 Unthinkable Humiliation (Action Modifier)
 - [ ] 3.2344 102347 Wall of Filth (Combat)
 - [ ] 3.2345 102348 War of Ages (Political Action)
@@ -4833,7 +4833,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7628.100820|Ghouled — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the action succeeds, it has no effect. [ANK 20220805]" ([ANK 20220805])
 - [ ] 7629.100823|Gianna di Canneto — verify ruling against engine: "She can use her ability to burn an equipment an opponent has commited to use as a strike (eg. by using the maneuver of"
 - [ ] 7630.100823|Gianna di Canneto — verify ruling against engine: "'She cannot use her ability to inflict damage if a "Strike: combat ends" was used, or if combat ends due to first strike"
-- [ ] 7631.100824|Giant's Blood — verify ruling against engine: "Cannot target an uncontrolled vampire. [LSJ 20061109]" ([LSJ 20061109])
+- [x] 7631.100824|Giant's Blood — verify ruling against engine: "Cannot target an uncontrolled vampire. [LSJ 20061109]" ([LSJ 20061109])
 - [ ] 7632.100825|Gift of Bellona — verify ruling against engine: "'[val] Can be used when fetching a weapon from another minion, even if other equipments are also retrieved. [ANK 20170326]'" ([val], [ANK 20170326])
 - [ ] 7633.100827|Gift of Proteus — verify ruling against engine: "The number of cards to put on it is announced when the action is declared, they must be in hand before drawing the replacement"
 - [ ] 7634.100827|Gift of Proteus — verify ruling against engine: "At action resolution, the number of cards declared must be put on the card. If there are less cards available (eg. {100771|Form"
@@ -5149,8 +5149,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7944.101205|Mesmerize — verify ruling against engine: "Cannot be used if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
 - [x] 7945.101214|Mind of the Wilds — verify ruling against engine: "'The blocking minion is prohibited to strike: combat ends for the duration of the action (during any round of any combat)."
 - [x] 7946.101215|Puppet Master — verify ruling against engine: "'[DOM] Can be played on a locked vampire. [PIB 20150412]'" ([DOM], [PIB 20150412])
-- [ ] 7947.101217|Minion Tap — verify ruling against engine: "Pay the cost (if any, eg. {101711|Secure Haven} or {102121|Villein} on the target) at the same time you gain pool from"
-- [ ] 7948.101217|Minion Tap — verify ruling against engine: "If the target has less blood at resolution than the amount announced, you take what you can. [LSJ 20100216]" ([LSJ 20100216])
+- [x] 7947.101217|Minion Tap — verify ruling against engine: "Pay the cost (if any, eg. {101711|Secure Haven} or {102121|Villein} on the target) at the same time you gain pool from"
+- [x] 7948.101217|Minion Tap — verify ruling against engine: "If the target has less blood at resolution than the amount announced, you take what you can. [LSJ 20100216]" ([LSJ 20100216])
 - [ ] 7949.101218|Ministry — verify ruling against engine: "The additional intercept is gained or lost if the acting vampire changes sect during the action (eg. with {101575|The"
 - [ ] 7950.101219|Minor Boon — verify ruling against engine: "A bleed from this vampire cannot be redirected to you either. [PIB 20130711]" ([PIB 20130711])
 - [ ] 7951.101219|Minor Boon — verify ruling against engine: "Is played after the combat ends, keeping the vampire out of torpor. [RTR 19950509-2]" ([RTR 19950509-2])
@@ -5706,7 +5706,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8501.102017|The Treatment — verify ruling against engine: "Does nothing to the target Prince if the Prince is in Torpor with zero blood. [TOM 19960423]" ([TOM 19960423])
 - [ ] 8502.102017|The Treatment — verify ruling against engine: "Will cease functioning if the vampire it is on loses his Prince title. It will resume working if the vampire becomes a"
 - [ ] 8503.102018|Treaty of Laibach — verify ruling against engine: "A Minister who has a higher level of [tha] Blood Sorcery than [ser] Serpentis (eg {201615|Vivian VI}) has their level" ([tha], [ser])
-- [ ] 8504.102023|Tribute to the Master — verify ruling against engine: "Can be played with no ready vampire. [ANK 20210717]" ([ANK 20210717])
+- [x] 8504.102023|Tribute to the Master — verify ruling against engine: "Can be played with no ready vampire. [ANK 20210717]" ([ANK 20210717])
 - [ ] 8505.102025|Triole's Revenge — verify ruling against engine: "The Ventrue is burned only if the hunt isn't blocked, he still burns if the benefit of the hunt is reduced to zero. [TOM"
 - [ ] 8506.102026|Trochomancy — verify ruling against engine: "The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]" ([LSJ 20090710])
 - [ ] 8507.102026|Trochomancy — verify ruling against engine: "The cards are removed immediately. [PIB 20120525]" ([PIB 20120525])

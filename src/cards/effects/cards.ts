@@ -50117,7 +50117,7 @@ const powerbaseMunich: CardHandler = {
     if (ctx.turnSeat !== owner.seat || entry.locked) return [];
     const seat = getSeat(ctx.state, owner.seat);
     const oblivion = seat.minions.filter(
-      (m) => m.kind === "vampire" && m.disciplines["obl"] !== undefined,
+      (m) => m.kind === "vampire" && disciplinesOf(m)["obl"] !== undefined,
     );
     const opts: LegalOption[] = [];
     for (const m of oblivion) {
@@ -50130,8 +50130,10 @@ const powerbaseMunich: CardHandler = {
           params: { dir: "toPool", target: m.id },
         });
       }
-      // "…to a READY vampire with Oblivion you control".
-      if (seat.pool >= 1 && isReady(m)) {
+      // "…to a READY vampire with Oblivion you control". A full vampire
+      // gains nothing, so the option would burn a pool for nothing
+      // (docs/futile-options-design.md).
+      if (seat.pool >= 1 && isReady(m) && canGainBlood(m)) {
         opts.push({
           id: `ability:Powerbase: Munich:${entry.card.id}:toVampire:${m.id}`,
           kind: "useAbility",

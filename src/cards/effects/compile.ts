@@ -11351,7 +11351,18 @@ function compileMasterCard(spec: CardSpec): CardHandler {
       // "+1 pool to play on this vampire"), so read the live cost.
       const masterMode =
         spec.modes[0] ?? { level: "basic" as const, discipline: null, effects: [] };
-      if (seat.pool <= costOf(spec, ctx, null, masterMode).pool) return []; // never oust yourself
+      const basePoolCost = costOf(spec, ctx, null, masterMode).pool;
+      // Minion Tap may spend the controller's last pool: its surcharge is
+      // paid at the same time as the pool it gains [LSJ 20020620]
+      // (7947.101217), so the per-target check in its own branch allows
+      // pool == cost when there is blood to move (the Villein precedent,
+      // [ANK 20210714]). Every other master still must not oust itself.
+      const paysFromOwnPayout = masterMode.effects.some(
+        (e) => e.kind === "moveOwnVampireBloodToPool",
+      );
+      if (paysFromOwnPayout) {
+        if (seat.pool <= 0 || seat.pool < basePoolCost) return [];
+      } else if (seat.pool <= basePoolCost) return []; // never oust yourself
       if (spec.unique && seatControlsCopy(ctx.state, ctx.seat, spec.name)) {
         return [];
       }
@@ -11775,6 +11786,18 @@ function compileMasterCard(spec: CardSpec): CardHandler {
           case "moveOwnVampireBloodToPool":
             for (const m of seat.minions) {
               if (m.kind !== "vampire") continue;
+              if (m.blood < 1) continue;
+              // Price per TARGET: Secure Haven adds +1 pool for a master
+              // aimed at its bearer, and Villein taxes every Minion Tap its
+              // controller plays. The surcharge is paid at the same time
+              // as the payout [LSJ 20020620] (7947.101217), so the last
+              // pool may pay it when there is blood to move; a cost above
+              // the pool stays unplayable [ANK 20210714].
+              const targetCost = costOf(spec, ctx, null, masterMode, m.id).pool;
+              const survivesPayment =
+                seat.pool > targetCost ||
+                (seat.pool === targetCost && targetCost > 0 && m.blood > 0);
+              if (!survivesPayment) continue;
               for (let x = 1; x <= m.blood; x++) {
                 options.push(
                   makeMasterOption(
@@ -12260,10 +12283,16 @@ function compileMasterCard(spec: CardSpec): CardHandler {
           }
           case "moveOwnVampireBloodToPool": {
             const t = play.params["target"];
-            const x = Number(play.params["x"] ?? "0");
-            if (!t || x <= 0) throw new Error(`${spec.name}: bad move params`);
-            ops.emit({ type: "BloodBurned", minion: t, amount: x });
-            ops.emit({ type: "PoolGained", seat: play.seat, amount: x });
+            const requested = Number(play.params["x"] ?? "0");
+            if (!t || requested <= 0) throw new Error(`${spec.name}: bad move params`);
+            // LSJ 20100216 (7948.101217): if the target has less blood at
+            // resolution than announced, take what you can — the same
+            // clamp Villein's bloodToPool applies.
+            const x = Math.min(requested, findMinion(ops.state, t)?.blood ?? 0);
+            if (x > 0) {
+              ops.emit({ type: "BloodBurned", minion: t, amount: x });
+              ops.emit({ type: "PoolGained", seat: play.seat, amount: x });
+            }
             break;
           }
           case "autoPassReferendum":
@@ -28704,7 +28733,9 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
         })();
       if (ok) {
         for (const m of getSeat(ctx.state, controller).minions) {
-          if (m.kind !== "vampire" || !isReady(m)) continue;
+          // "a Hecata you control" — no "ready" in the text; a vampire in
+          // torpor is still controlled (rulebook p. 34).
+          if (m.kind !== "vampire") continue;
           // A full vampire gains nothing, and this ability locks the card
           // to use (docs/futile-options-design.md).
           if (!canGainBlood(m)) continue;
