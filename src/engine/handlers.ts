@@ -612,7 +612,7 @@ export interface EngineOps {
   /** "Move a library card from your ash heap to the BOTTOM of your
    *  library" (Mora). */
   ashHeapToLibraryBottom(seatId: SeatId, cardId: CardInstanceId): void;
-  grantManeuverCreditTo(minion: MinionId): void;
+  grantManeuverCreditTo(minion: MinionId, amount?: number): void;
   grantCombatPressToMinion(minion: MinionId): void;
   /** "…with 1 optional maneuver" — a combat maneuver credit. */
   grantManeuverCredit(play: CardPlayFrame, onlyToClose?: boolean, requires?: string[]): void;

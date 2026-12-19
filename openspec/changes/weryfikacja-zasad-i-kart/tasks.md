@@ -2406,7 +2406,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 
 - [x] 4.1 200132 Ariane (G5) (Brujah)
 - [x] 4.2 200303 Crow (G5) (Gangrel)
-- [ ] 4.3 201521 Casey Snyder (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.3 201521 Casey Snyder (G6) (Gangrel) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.4 201526 Leumeah (G6) (Brujah)
 - [ ] 4.5 201529 Alexa Draper (G6) (Ventrue)
 - [x] 4.6 201530 Alexander Silverson (G6) (Malkavian)
@@ -2453,7 +2453,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.47 201571 Tamoszius (G6) (Toreador)
 - [x] 4.48 201572 Trevon Parker (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.49 201573 Wauneka (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.50 201574 Kuyén (G6) (Gangrel)
+- [x] 4.50 201574 Kuyén (G6) (Gangrel)
 - [x] 4.51 201576 Aline Gädeke (G6) (Brujah)
 - [x] 4.52 201577 Aluc Romas de Leon (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.53 201578 Asmin Kobane (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
@@ -2508,10 +2508,10 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.102 201656 Oluwafunmilayo (G6) (Banu Haqim)
 - [x] 4.103 201657 Anita Wainwright (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.104 201658 Saku Pihlajamäki (G6) (Brujah) — printed ability to verify
-- [ ] 4.105 201659 Keegan (G6) (Gangrel)
-- [ ] 4.106 201660 Ragnar Nordstrom (G6) (Gangrel)
-- [ ] 4.107 201661 "Coach" Tyrone Soros (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.108 201662 Sergio Bueno (G6) (Ministry)
+- [x] 4.105 201659 Keegan (G6) (Gangrel)
+- [x] 4.106 201660 Ragnar Nordstrom (G6) (Gangrel)
+- [x] 4.107 201661 "Coach" Tyrone Soros (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.108 201662 Sergio Bueno (G6) (Ministry)
 - [x] 4.109 201663 Abaddon (G7) (Salubri) — printed ability to verify
 - [x] 4.110 201664 Adrino Manauara (G6) (Tzimisce)
 - [x] 4.111 201665 Ángel Guerrero (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
@@ -2563,10 +2563,10 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.157 201726 Parijat, the Dark Oracle (G6) (Hecata)
 - [x] 4.158 201727 Peter St. John (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.159 201728 Tommaso Sforza (G6) (Hecata)
-- [ ] 4.160 201729 Dafina Hanganu (G6) (Lasombra) — printed ability to verify
-- [ ] 4.161 201730 Egidia Arrú (G6) (Lasombra)
-- [ ] 4.162 201731 Hel-Blá (G6) (Hecata)
-- [ ] 4.163 201732 Roger de Camden (G6) (Hecata)
+- [x] 4.160 201729 Dafina Hanganu (G6) (Lasombra) — printed ability to verify
+- [x] 4.161 201730 Egidia Arrú (G6) (Lasombra)
+- [x] 4.162 201731 Hel-Blá (G6) (Hecata)
+- [x] 4.163 201732 Roger de Camden (G6) (Hecata)
 - [ ] 4.164 201733 Aaradhya, The Callous Tyrant (G6) (Ventrue)
 - [ ] 4.165 201734 Abderrahim, Death's Hand (G6) (Lasombra)
 - [ ] 4.166 201735 Aelswith, The Irresistible (G6) (Malkavian)
@@ -6248,7 +6248,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9043.201506|Zhenga — verify ruling against engine: "She can choose the order in which the allies brought by her ability come into play (e.g. bring a first ally, then {102144|War"
 - [ ] 9044.201506|Zhenga — verify ruling against engine: "The allies brought into play by her ability are not "played in the normal way" (eg. {100545|Direct Intervention} cannot"
 - [ ] 9045.201506|Zhenga — verify ruling against engine: "Her ability does not work with {101401|Piper} (not an action). [LSJ 20090115-1] [ANK 20170309]" ([LSJ 20090115-1], [ANK 20170309])
-- [ ] 9046.201574|Kuyén — verify ruling against engine: "Their ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])
+- [x] 9046.201574|Kuyén — verify ruling against engine: "Their ability works on allies recruited in a non-standard way (eg. {101401|Piper}). [ANK 20210913] [LSJ 20090116]" ([ANK 20210913], [LSJ 20090116])
 - [x] 9047.201576|Aline Gädeke — verify ruling against engine: "Can unlock after a vampire performs an action to become Anarch. [ANK 20220814]" ([ANK 20220814])
 - [x] 9048.201585|Elen Kamjian — verify ruling against engine: "If she unlocks after having performed her mandatory bleed, she is free to take any action. [LSJ 20090226] [ANK 20211009-2]" ([LSJ 20090226], [ANK 20211009-2])
 - [x] 9049.201585|Elen Kamjian — verify ruling against engine: "Another bleed action (eg. {100752|Flurry of Action}) does not count as the bleed action her ability forces her to take."

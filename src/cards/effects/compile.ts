@@ -21358,9 +21358,14 @@ function addCryptAbilities(
       // card sits on is the one still standing.
       if (info.other !== owner.minion) return;
       const leaver = findMinion(ops.state, info.leaver);
-      // The minion is on its way out, so its controller still reads.
-      if (!leaver) return;
-      ops.emit({ type: "PoolBurned", seat: leaver.controller, amount: leaveDrain });
+      // A minion BURNED by the strike is already off the board when the
+      // hook fires (the call site burns first so the strike credit stays
+      // honest), but the combat frame still remembers which seat it was.
+      const cf = ops.state.frames.find((f) => f.kind === "combat");
+      const seat = leaver?.controller ??
+        (cf?.kind === "combat" ? (cf.acting === info.leaver ? cf.actingSeat : cf.opposingSeat) : undefined);
+      if (seat === undefined) return;
+      ops.emit({ type: "PoolBurned", seat, amount: leaveDrain });
     };
   }
 
@@ -22838,7 +22843,7 @@ function addCryptAbilities(
           if (owner.minion) ops.grantStrikeToMinion(owner.minion, { kind: "dodge" });
           break;
         case "maneuverToCombatant":
-          if (targetId) ops.grantManeuverCreditTo(targetId);
+          if (targetId) ops.grantManeuverCreditTo(targetId, sale.amount);
           break;
       }
       if (sale.oncePerTurn) entry.usedThisTurn = true;

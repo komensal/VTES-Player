@@ -15054,9 +15054,9 @@ export class VtesEngine implements EngineOps {
     );
   }
 
-  grantManeuverCreditTo(minion: MinionId): void {
+  grantManeuverCreditTo(minion: MinionId, amount = 1): void {
     const cf = this.requireCombat();
-    cf.maneuverCredits[this.sideOf(cf, minion)] += 1;
+    cf.maneuverCredits[this.sideOf(cf, minion)] += amount;
   }
 
   grantCombatPressToMinion(minion: MinionId): void {

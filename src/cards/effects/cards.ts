@@ -38812,7 +38812,15 @@ export const cryptSpecs: CardSpec[] = [
   // "Animals (allies and retainers) cost Kuyén −1 blood or pool."
   // "Animal" is a printed sub-type, already in the tag vocabulary.
   flatCrypt(201574, "Kuyén (G6)", { // fala 40 wierna (31) — ostatnie vanilla crypt, pełna implementacja
-    playCostMod: { amount: -1, pays: "bloodOrPool", tags: ["animal"], minions: "bearer" },
+    playCostMod: {
+      amount: -1,
+      pays: "bloodOrPool",
+      // "Animals (allies and retainers)" — the parenthetical is the type
+      // restriction: an animal-tagged card of another type is not an Animal.
+      cardTypes: ["ally", "retainer"],
+      tags: ["animal"],
+      minions: "bearer",
+    },
   }),
 
   // "Allies and retainers requiring a Tzimisce cost Máddji −1 blood or
