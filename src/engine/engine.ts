@@ -2937,6 +2937,18 @@ export class VtesEngine implements EngineOps {
           this.notifyReferendumLost(top, "cancelled");
           continue;
         }
+        // A Methuselah whose pool empties during polling (Ferraille at 1
+        // pool) is ousted immediately and their votes are not tallied
+        // (LSJ 20081105). Ousting had only been checked at frame surfaces.
+        if (top.step === "polling" && this.oustVictims().length > 0) {
+          if (this.processOusts()) continue;
+        }
+        // An already-ousted Methuselah cannot be polled: step past them in
+        // the impulse cycle while still counting their pass for quiescence.
+        if (top.step === "polling" && getSeat(this.state, cycleSeat(top.cycle)).ousted) {
+          cyclePass(top.cycle);
+          continue;
+        }
         if (top.step === "terms") {
           const terms =
             this.handler(top.handlerName ?? top.cardName).referendumTerms?.(top, this.state) ?? [];
@@ -5687,6 +5699,9 @@ export class VtesEngine implements EngineOps {
       let f = rf.fixedVotesFor ?? 0;
       let a = 0;
       for (const v of rf.votes) {
+        // A Methuselah ousted during polling has no votes tallied
+        // (LSJ 20081105, Ferraille).
+        if (getSeat(this.state, v.seat).ousted) continue;
         if (v.inFavor) f += this.votesInFavor(rf, v);
         else a += v.count;
       }
@@ -5741,6 +5756,7 @@ export class VtesEngine implements EngineOps {
     const passed = rf.passed === true;
     const votesByMinion: Record<MinionId, number> = {};
     for (const v of rf.votes) {
+      if (getSeat(this.state, v.seat).ousted) continue;
       if (v.minion !== undefined) votesByMinion[v.minion] = (votesByMinion[v.minion] ?? 0) + v.count;
     }
     this.pop();
@@ -6201,6 +6217,7 @@ export class VtesEngine implements EngineOps {
     let votesFor = rf.fixedVotesFor ?? 0;
     let votesAgainst = 0;
     for (const v of rf.votes) {
+      if (getSeat(this.state, v.seat).ousted) continue;
       if (v.inFavor) votesFor += this.votesInFavor(rf, v);
       else votesAgainst += v.count;
     }

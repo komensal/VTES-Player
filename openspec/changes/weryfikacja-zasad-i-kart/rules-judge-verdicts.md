@@ -219,3 +219,10 @@ Question: "During a bleed action against the controller of the attached minion, 
 Verdict: Confidence: SURE — only the original reacting vampire may burn it, during that vampire's own bleed action against the attached minion's controller. "This reacting vampire" identifies the ability's user; another minion's bleed does not qualify.
 Citations: Melange printed text, card 101195; ANK 20180531 and G00117 (ANK 20231124 / LSJ 19970718) settle the burn's pre-resolution bleed window.
 Test: tests/cards/library-verify-wave-313.test.ts — "printed: only THIS REACTING VAMPIRE's bleed against the attached controller can burn it" and the two named G00117 timing tests.
+
+### v0.15.11 | 3.294 Cardinal Benediction (same helper: Investiture 101003)
+judge: deepseek (Opus rules-judge instructions)
+Question: "Choose a Sabbat vampire with capacity 7 or more. Successful referendum means this card is put on the chosen vampire to represent the Sabbat title of cardinal." May a torpid Sabbat vampire of capacity 7+ be chosen, and if the chosen vampire enters torpor during the referendum does the title still land? (Investiture prints "Choose a Sabbat vampire.")
+Verdict: Confidence: SURE — yes on both. The card prints no "ready" (unlike the Justicar cards); a torpid vampire is controlled and in play and eligible by default, and torpor does not invalidate the chosen vampire at resolution: the card/title still lands, it just cannot cast votes or contest titles while torpid. Only losing the target from play prevents the landing.
+Citations: rulebook fifth edition p. 8 "Targeting of Cards", p. 44 "Target", p. 34 "Torpor", p. 18 "Contested Titles", p. 27 "The Referendum"; Cardinal Benediction 100294 and Investiture 101003 printed text; group G00158 LSJ 20100129 / ANK 20191228.
+Test: tests/cards/library-verify-wave-320.test.ts — "printed: terms choose a Sabbat vampire of capacity 7 or more — torpid vampires are legal targets" and "printed: the title still lands on the chosen vampire that entered torpor during the referendum".

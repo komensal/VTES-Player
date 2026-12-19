@@ -329,7 +329,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.291 100291 Canopic Jar (Equipment)
 - [x] 3.292 100292 Capitalist (Master)
 - [ ] 3.293 100293 Car Bomb (Reaction)
-- [ ] 3.294 100294 Cardinal Benediction (Political Action)
+- [x] 3.294 100294 Cardinal Benediction (Political Action)
 - [ ] 3.295 100295 Cardinal Sin: Failure of Mission (Reaction)
 - [ ] 3.296 100296 Cardinal Sin: Insubordination (Reaction)
 - [x] 3.297 100297 Carfax Abbey (Master)
@@ -399,7 +399,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.361 100361 Cloak of the Abalone (Equipment)
 - [x] 3.362 100362 Cloak the Gathering (Action Modifier)
 - [ ] 3.363 100363 Clockwerx (Combat)
-- [ ] 3.364 100364 Closed Session (Action Modifier)
+- [x] 3.364 100364 Closed Session (Action Modifier)
 - [ ] 3.365 100365 Clotho's Gift (Action)
 - [x] 3.366 100366 Club Illusion (Master)
 - [ ] 3.367 100367 Club Zombie (Master)
@@ -576,7 +576,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.538 100538 Devil-Channel: Feet (Combat)
 - [ ] 3.539 100539 Devil-Channel: Hands (Combat)
 - [ ] 3.540 100540 Devil-Channel: Throat (Action Modifier)
-- [ ] 3.541 100541 Día de los Muertos (Master)
+- [x] 3.541 100541 Día de los Muertos (Master)
 - [ ] 3.542 100542 Diabolic Lure (Reaction)
 - [x] 3.543 100543 The Diamond Thunderbolt (Master)
 - [ ] 3.544 100544 Din of the Damned (Action Modifier)
@@ -757,7 +757,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.719 100719 Felix "Fix" Hessian (Ally)
 - [x] 3.720 100720 Femur of Toomler (Equipment)
 - [x] 3.721 100721 Feral Spirit (Master)
-- [ ] 3.722 100722 Ferraille (Master)
+- [x] 3.722 100722 Ferraille (Master)
 - [ ] 3.723 100723 Festivo dello Estinto (Master)
 - [x] 3.724 100724 Fetish Club Hunting Ground (Master)
 - [ ] 3.725 100725 Field Training (Action)
@@ -1472,7 +1472,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1434 101434 Powerbase: Chicago (Master)
 - [x] 3.1435 101435 Powerbase: Los Angeles (Master)
 - [x] 3.1436 101436 Powerbase: Luanda (Master)
-- [ ] 3.1437 101437 Powerbase: Madrid (Master)
+- [x] 3.1437 101437 Powerbase: Madrid (Master)
 - [ ] 3.1438 101438 Powerbase: Mexico City (Master)
 - [x] 3.1439 101439 Powerbase: Montreal (Master)
 - [ ] 3.1440 101440 Powerbase: New York (Master)
@@ -1525,13 +1525,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1487 101487 Priority Contract (Master)
 - [ ] 3.1488 101488 Priority Shift (Action)
 - [ ] 3.1489 101489 Prison of the Mind (Action)
-- [ ] 3.1490 101490 Private Audience (Action Modifier)
+- [x] 3.1490 101490 Private Audience (Action Modifier)
 - [ ] 3.1491 101491 Procurer (Ally)
 - [ ] 3.1492 101492 Project ()
 - [ ] 3.1493 101493 Projectile (Combat)
 - [ ] 3.1494 101494 Promise of 1528 (Action Modifier/Reaction)
 - [ ] 3.1495 101495 Propaganda (Action)
-- [ ] 3.1496 101496 Propaganda of the Deed (Action Modifier)
+- [x] 3.1496 101496 Propaganda of the Deed (Action Modifier)
 - [x] 3.1497 101497 Prophecies of Gehenna (Master)
 - [x] 3.1498 101498 Protean (Master)
 - [x] 3.1499 101499 Protect Thine Own (Political Action)
@@ -1727,7 +1727,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1689 101689 Scattershot (Combat)
 - [ ] 3.1690 101690 SchreckNET (Action)
 - [x] 3.1691 101691 Scobax (Reaction)
-- [ ] 3.1692 101692 Scorn of Adonis (Action Modifier)
+- [x] 3.1692 101692 Scorn of Adonis (Action Modifier)
 - [ ] 3.1693 101693 Scorpion Sting (Combat)
 - [x] 3.1694 101694 Scorpion's Touch (Combat)
 - [ ] 3.1695 101695 Scourge (Political Action)
@@ -2331,7 +2331,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2293 102296 Spectral Servitor (Ally)
 - [ ] 3.2294 102297 Split the Veil (Action)
 - [x] 3.2295 102298 Cappadocian Crypt (Master)
-- [ ] 3.2296 102299 Dead Pool (Master)
+- [x] 3.2296 102299 Dead Pool (Master)
 - [ ] 3.2297 102300 Paths in Two Worlds (Action Modifier)
 - [x] 3.2298 102301 Powerbase: Munich (Master)
 - [ ] 3.2299 102302 Psychophagia (Action)
@@ -2340,7 +2340,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2302 102305 Shadow Shift (Combat)
 - [ ] 3.2303 102306 Umbrous Clutch (Action)
 - [ ] 3.2304 102307 Praxis Seizure: York (Political Action)
-- [ ] 3.2305 102308 Absolute Tyranny (Action Modifier/Reaction)
+- [x] 3.2305 102308 Absolute Tyranny (Action Modifier/Reaction)
 - [ ] 3.2306 102309 Abuse of Power (Action)
 - [ ] 3.2307 102310 Augury of Doom (Action)
 - [ ] 3.2308 102311 Burial Site Hunting Ground (Master)
@@ -4623,7 +4623,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7418.100528|Descent into Darkness — verify ruling against engine: "If any card on the vampire was contested, it goes out of the contest until the vampire comes back. [LSJ 20080816]" ([LSJ 20080816])
 - [ ] 7419.100532|Detect Authority — verify ruling against engine: "'[ani] Not usable against actions targeting an equipment or retainer, they do not target the minion. [LSJ 20090324]'" ([ani], [LSJ 20090324])
 - [ ] 7420.100536|Deviki Prasanta — verify ruling against engine: "Cannot put a Discipline card on a vampire if it could normally not be put on him (eg. because he already has the superior"
-- [ ] 7421.100541|Día de los Muertos — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
+- [x] 7421.100541|Día de los Muertos — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
 - [ ] 7422.100542|Diabolic Lure — verify ruling against engine: "'[DAI] The opponent burns pool whether or not the pact counters reach capacity. [LSJ 20100205-2] [ANK 20221007]'" ([DAI], [LSJ 20100205-2], [ANK 20221007])
 - [ ] 7423.100543|The Diamond Thunderbolt — verify ruling against engine: "If used to cancel a card that has a "Do Not Replace Until" clause on it, that clause is canceled as well and the card"
 - [ ] 7424.100543|The Diamond Thunderbolt — verify ruling against engine: "'If used to cancel the change of control of a {100430|Corruption} action, only the control change is prevented: the corruption"
@@ -4762,7 +4762,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7557.100710|Fear of Mekhet — verify ruling against engine: "Can be moved (not played) on a vampire in torpor. [ANK 20210109]" ([ANK 20210109])
 - [ ] 7558.100711|Fear of the Void Below — verify ruling against engine: "'[dai], [DAI] Affects the range immediately (eg. {101338|Outside the Hourglass} and {100040|Alpha Glint} could be played," ([dai], [DAI])
 - [ ] 7559.100718|Feline Saboteur — verify ruling against engine: "'[ANI][OBF] The chosen Methuselah discards, then burn 4 cards, then replace the discarded card. [ANK 20180725]'" ([ANI], [OBF], [ANK 20180725])
-- [ ] 7560.100722|Ferraille — verify ruling against engine: "Do not vote if the cost ousts you. [LSJ 20081105]" ([LSJ 20081105])
+- [x] 7560.100722|Ferraille — verify ruling against engine: "Do not vote if the cost ousts you. [LSJ 20081105]" ([LSJ 20081105])
 - [ ] 7561.100723|Festivo dello Estinto — verify ruling against engine: "The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR"
 - [ ] 7562.100723|Festivo dello Estinto — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
 - [ ] 7563.100725|Field Training — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
@@ -5457,8 +5457,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8252.101684|Save Face — verify ruling against engine: "The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses"
 - [ ] 8253.101688|Scarlet Lore — verify ruling against engine: "'[nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]'" ([nec], [LSJ 20010627])
 - [ ] 8254.101689|Scattershot — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
-- [ ] 8255.101692|Scorn of Adonis — verify ruling against engine: "May be played at any time during the voting process and, when votes are tallied, will cause the loss of pool to Methuselahs"
-- [ ] 8256.101692|Scorn of Adonis — verify ruling against engine: "Each Scorn played may only cause the loss of one pool to a given Methuselah, regardless of how may 'no' votes that Methuselah"
+- [x] 8255.101692|Scorn of Adonis — verify ruling against engine: "May be played at any time during the voting process and, when votes are tallied, will cause the loss of pool to Methuselahs"
+- [x] 8256.101692|Scorn of Adonis — verify ruling against engine: "Each Scorn played may only cause the loss of one pool to a given Methuselah, regardless of how may 'no' votes that Methuselah"
 - [ ] 8257.101693|Scorpion Sting — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 8258.101694|Scorpion's Touch — verify ruling against engine: "If it is declared with first strike and if the opposing minion declared a strike based on strength, that minion’s strength"
 - [ ] 8259.101694|Scorpion's Touch — verify ruling against engine: "You cannot play another strike card to serve as the hand strike for Scorpion's Touch. [LSJ 20010627]" ([LSJ 20010627])

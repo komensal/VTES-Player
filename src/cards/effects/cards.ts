@@ -48150,8 +48150,11 @@ function titleGrant(opts: {
       const target = frame.terms["target"];
       const cardId = frame.cardInstanceId;
       const m = target ? findMinion(ops.state, target) : null;
-      if (!m || !isReady(m) || !cardId) {
+      if (!m || !cardId) {
         // No valid target (none chosen, or it left play): burn the held card.
+        // Torpor does not invalidate a chosen vampire: the cards say only
+        // "choose a ... vampire" where they do not print "ready", and a
+        // vampire in torpor stays controlled and in play (rulebook p. 8).
         if (cardId) ops.emit({ type: "CardBurned", cardId, name: opts.name });
         return;
       }
@@ -48185,7 +48188,8 @@ function titleGrant(opts: {
 const investiture: CardHandler = titleGrant({
   name: "Investiture",
   title: "priscus",
-  // "Choose a Sabbat vampire" — ready is re-checked when the title lands.
+  // "Choose a Sabbat vampire" — no "ready" printed, so a torpid Sabbat
+  // vampire is a legal choice and still receives the title at resolution.
   eligible: (m) => m.sect === "sabbat",
   voteBonusTitle: "cardinal",
   banSect: "camarilla",
@@ -48209,7 +48213,10 @@ const JUSTICAR_HANDLERS: CardHandler[] = JUSTICAR_CLANS.map(([, clan]) =>
 const cardinalBenediction = titleGrant({
   name: "Cardinal Benediction",
   title: "cardinal",
-  eligible: (m) => isReady(m) && m.sect === "sabbat" && capacityOf(m) >= 7,
+  // Text prints no "ready": a torpid Sabbat vampire is a legal choice
+  // (rulebook p. 8; rules-judge verdict 2026-12-19 in
+  // openspec/changes/weryfikacja-zasad-i-kart/rules-judge-verdicts.md).
+  eligible: (m) => m.sect === "sabbat" && capacityOf(m) >= 7,
   restrictSect: "sabbat", // "non-Sabbat vampires cannot cast votes or ballots"
 });
 
