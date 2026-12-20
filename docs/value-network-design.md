@@ -165,10 +165,6 @@ Inference (Node 22, one thread): the forward pass takes 0.54 ms a position, and
 `redactFor` + encode + forward 0.89 ms (74 entities on average). The browser runs the same V8
 engine. Measured in the browser pane (Chromium 156, a full-size model of embed 24, pool 24, hidden 256/128, 1,000 positions of 61 entities on average): 0.37 ms a position, forward pass only. Both are far under the 5 ms limit.
 
-## Deviations
-
-(Recorded as they come up; the last section.)
-
 ## 8. The bench (tasks 4.1 to 4.5, 5.1)
 
 `npm run bench` keeps its classic flags. These hand over to `scripts/value/bench-cli.ts`:
@@ -190,3 +186,64 @@ blunders per seat-game (tested); the detectors are passive, so the games are the
 
 Value search: `SearchAgent` takes an optional model; `evaluate()` returns 100 x expected VP of the
 position re-masked for the seat. With `lookahead=0` it benches as a dead heat against Balanced (tested).
+
+## 9. The planner (tasks 6.1 to 6.8)
+
+**What it does.** At the start of its turn a planner seat has up to 12 candidate round intents. For each it
+plays its coming turn out on a copy of what it can see and rates the position at the start of its next turn
+with the value network. The best-rated intent is adopted and handed to the tactician; the empty intent
+(the tactician on its own) is always candidate 0, and ties keep the earlier candidate, so a plan is adopted
+only when it rates above playing without one.
+
+**Candidates (7.1, `candidates.ts`; pinned in `tests/ai/value/planner.test.ts`).** In prior order, so a budget
+cut keeps the likeliest: 0 empty; 1-4 the postures build, pressure, defend, race; 5-6 pressure and race
+at the prey; 7-8 build toward each of the two best influence targets; 9-12 each posture (defend, build,
+pressure, race) with the best ready blocker held in `reserve`. The cap is 12. Everything is read from the
+seat's `PlayerView`; every candidate passes `validateIntent`.
+
+**Simulation.** Starts from `redactFor(state, seat)`; the seat's own library is filled from its own deck list
+in a seeded order, K = 2 orders, rated by the mean. Other seats' hands and libraries stay unknown.
+The planning seat plays by its tactician holding the candidate, behind the safety layer.
+
+**Opponent model.** Every other seat votes, tries to block with ready minions and picks a strike, each decided
+by the heuristic's own scores from the seat's masked view; it passes everywhere else and never plays a card.
+Where it has nothing to pass with, it takes the best option that is not a card from hand. This is a
+deliberate simplification: a plan is rated against opponents that defend but do not scheme.
+
+**Budget.** A count of simulated engine decisions (default 1,500, about one second), so a plan reproduces on any
+machine, plus a 2 s wall-clock safety cap. A plan cut by the clock says so in its log line, because it
+may not reproduce. If every candidate fails to simulate the seat plays as its tactician alone and says so.
+
+**Re-planning.** Triggers (`PlanWatch`): one of the seat's vampires enters play or leaves, is burned or goes to torpor; at most 3 plans a round.
+
+**Hosts.** `planner-host.ts`: synchronous in Node (benches, tests, `planner:<model>` bench policy). Browser:
+`planner-worker.ts` holds the card registry and the parsed model; `planner-worker-host.ts` talks to it; the
+table asks through `decideAsync` and stays responsive. A rewind, restart or load resets the bot: the
+plan in flight is cancelled and an answer that arrives later is never adopted (tested with a stand-in
+worker). A plan already running inside the worker cannot be interrupted; its answer is dropped.
+Checked in the running app (Chromium, own Vite server): the page fetched the model, built the worker, and a
+planner seat planned five times in a 10-turn game; the longest main-thread stall measured was 96 ms.
+
+**In the app.** The planner is a strategist engine, listed in the engine panel and the new-game strategist
+lists next to the language-model engines. The model is looked for at `models/value/champion.json` (the Vite
+dev server, which `npm run play` runs, serves files under the repository root; see Deviations).
+Without a valid file the entry is shown disabled with the words "no trained value model"; a save that
+names a planner seat with no model plays that seat as its tactician and the log says so once.
+
+**Measured plan time.** Real-size model (embed 24, pool 24, [256,128]) trained on 500 self-play games
+(15,715 samples, 4 epochs, RTX 3070, 4 s), 30 turn starts of one game, Node, loaded machine: median 0.53 s,
+90th percentile 0.93 s, worst 1.11 s, median work 1,128 simulated decisions; no plan failed. The work
+budget (1,500) is the cap; the 2 s clock cap never fired. In the browser worker the same code runs on the
+same engine, so the same order of time; the page stays responsive while it plans.
+
+## Deviations
+
+- The planner's model is fetched from `models/value/champion.json` relative to the site root: served by the dev
+  server (`npm run play`), but not part of a production build (`vite build` copies only `public/`), so a deployed
+  site shows "no trained value model" until a champion is placed under `public/models/value/`.
+- `--baseline <model>` seats the champion planner as the comparison side B (`--vs planner:<model>`), not side A.
+- `bytesPerGameEstimate` is 6,500 (measured 5.6 KB a game); the training cache is about 6 times the shard size.
+- Scalars are normalised by (mean, std) learned from the training data, not by a fixed scale.
+- The planner work budget is 1,500 simulated decisions (measured, see the table).
+- The browser cannot interrupt a plan that is already running in the worker; the late answer is dropped.
+- The promotion precon set is Malkavian, Anarch Brujah and Toreador.

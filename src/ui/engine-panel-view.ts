@@ -42,6 +42,8 @@ export interface EngineRow {
   failed: boolean;
   /** It is what this layer uses now. */
   current: boolean;
+  /** Why it cannot be chosen now ("no trained value model"); the row is shown disabled. */
+  unavailable?: string;
 }
 
 /** What the engine choice shows, for an offer and for the chooser. */
@@ -87,7 +89,8 @@ export function statusHtml(v: StatusView): string {
 }
 
 function rowHtml(r: EngineRow, attr: string): string {
-  return `<button class="opt engrow" ${attr}="${esc(r.name)}"${r.current ? " disabled" : ""}>${esc(r.label)}${
+  return `<button class="opt engrow" ${attr}="${esc(r.name)}"${r.current || r.unavailable ? " disabled" : ""}>${esc(r.label)}${
+    r.unavailable ? ` <span class="dim">${esc(r.unavailable)}</span>` : ""}${
     r.paid ? ` <span class="engpaid">paid</span>` : ""}${
     r.failed ? ` <span class="engfailed">failed earlier</span>` : ""}${
     r.current ? ` <span class="dim">in use</span>` : ""}</button>`;

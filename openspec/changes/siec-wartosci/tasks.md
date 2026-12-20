@@ -46,14 +46,14 @@ owner says so.
 
 ## 6. The planner
 
-- [ ] 6.1 Implement the candidate generator: empty intent first, four postures, prey target, the two best visible influence targets, reserve variants, at most 12. Verify with fixture positions that the list is pinned and every candidate passes `validateIntent`.
-- [ ] 6.2 Implement the turn simulation with the opponent model: votes, block attempts and strike choice from the seat's own view of the searcher-redacted state; no cards played from hand; pass otherwise; run until the next turn begins. Verify with tests that a simulated opponent never plays a card, and that a ready prey minion can attempt a block.
-- [ ] 6.3 Implement rating (V averaged over K library orders, ties to the earlier candidate), the deterministic work budget and the 2 s wall-clock cap with its log mark. Verify with tests that the same state, seed and model give the same intent and candidate log, and that an exhausted budget adopts the best so far.
-- [ ] 6.4 Implement the planner strategist on `PlanWatch` triggers and the per-round cap. It logs the plan comment with every rated candidate, writes a short "say" line, and falls back to the tactician with a notice on any failure. Verify with tests for a trigger replan, the cap, the all-simulations-fail fallback and the boundary perturbation (same intent).
-- [ ] 6.5 Add the Node host and the bench `--planner <model>` policy. Measure the plan time on the owner's machine. Verify that the median is about 1 s or less, and record it in the design doc.
-- [ ] 6.6 Add the browser Web Worker host behind `decideAsync`. Verify in the running app that the table stays responsive while a planner seat plans, and that a rewind cancels a plan in flight.
-- [ ] 6.7 Add the `planner` strategist engine to the engine panel: disabled with "no trained value model" when the model is missing or invalid, and a save with a planner seat and no model falls back to the tactician with a log notice. Verify with UI tests for all three cases.
-- [ ] 6.8 Document the planner in `docs/value-network-design.md` (candidates, opponent model, budget, hosts). Verify that the doc matches the tests' pinned candidate list.
+- [x] 6.1 Implement the candidate generator: empty intent first, four postures, prey target, the two best visible influence targets, reserve variants, at most 12. Verify with fixture positions that the list is pinned and every candidate passes `validateIntent`.
+- [x] 6.2 Implement the turn simulation with the opponent model: votes, block attempts and strike choice from the seat's own view of the searcher-redacted state; no cards played from hand; pass otherwise; run until the next turn begins. Verify with tests that a simulated opponent never plays a card, and that a ready prey minion can attempt a block.
+- [x] 6.3 Implement rating (V averaged over K library orders, ties to the earlier candidate), the deterministic work budget and the 2 s wall-clock cap with its log mark. Verify with tests that the same state, seed and model give the same intent and candidate log, and that an exhausted budget adopts the best so far.
+- [x] 6.4 Implement the planner strategist on `PlanWatch` triggers and the per-round cap. It logs the plan comment with every rated candidate, writes a short "say" line, and falls back to the tactician with a notice on any failure. Verify with tests for a trigger replan, the cap, the all-simulations-fail fallback and the boundary perturbation (same intent).
+- [x] 6.5 Add the Node host and the bench `--planner <model>` policy. Measure the plan time on the owner's machine. Verify that the median is about 1 s or less, and record it in the design doc.
+- [x] 6.6 Add the browser Web Worker host behind `decideAsync`. Verify in the running app that the table stays responsive while a planner seat plans, and that a rewind cancels a plan in flight.
+- [x] 6.7 Add the `planner` strategist engine to the engine panel: disabled with "no trained value model" when the model is missing or invalid, and a save with a planner seat and no model falls back to the tactician with a log notice. Verify with UI tests for all three cases.
+- [x] 6.8 Document the planner in `docs/value-network-design.md` (candidates, opponent model, budget, hosts). Verify that the doc matches the tests' pinned candidate list.
 
 ## 7. Generation runner
 

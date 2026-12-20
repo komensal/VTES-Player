@@ -17,6 +17,7 @@ import { cleanSeatEngines, isEngineName, NO_ENGINES, type SeatEngines } from "..
 import type { EngineDirectory } from "./engine-desk.ts";
 import { botSeats, type TableConfig } from "./newgame.ts";
 import { botEnginesFor, type UiSettings } from "./settings.ts";
+import { PLANNER_ENGINE, PLANNER_LABEL, refreshPlanner } from "./planner-engine.ts";
 import type { LocalTransport } from "./transport.ts";
 
 export type EngineList =
@@ -39,6 +40,15 @@ export function engineList(): EngineList {
 
 /** Ask the bridge once (again with `force`). Never throws; never blocks the caller beyond its own await. */
 export function refreshEngines(force = false): Promise<EngineList> {
+  // The local planner's model is looked for with the same question, and awaited with it.
+  const planner = refreshPlanner(force);
+  return askBridge(force).then(async (l) => {
+    await planner;
+    return l;
+  });
+}
+
+function askBridge(force: boolean): Promise<EngineList> {
   if (asked && !force) return asked;
   if (!llmBridgeAvailable()) {
     list = { state: "none", why: NO_BRIDGE_TEXT };
@@ -80,6 +90,7 @@ export function engineBaseLabel(e: LlmEngineInfo): string {
 export function engineLabels(): Record<string, string> {
   const out: Record<string, string> = {};
   if (list.state === "ready") for (const e of list.engines) out[e.name] = engineLabel(e);
+  out[PLANNER_ENGINE] = PLANNER_LABEL;
   return out;
 }
 
@@ -94,8 +105,9 @@ export function availableEngineNames(): string[] | null {
  */
 export function engineDirectory(): EngineDirectory {
   return {
-    available: (name) => (list.state === "ready" ? list.engines.some((e) => e.name === name) : list.state === "none" ? false : null),
-    label: (name) => engineLabels()[name] ?? name,
+    // The planner is local: it is never "missing"; a seat that wants it without a model plays as its tactician and says so.
+    available: (name) => name === PLANNER_ENGINE ? true : (list.state === "ready" ? list.engines.some((e) => e.name === name) : list.state === "none" ? false : null),
+    label: (name) => name === PLANNER_ENGINE ? PLANNER_LABEL : (engineLabels()[name] ?? name),
   };
 }
 

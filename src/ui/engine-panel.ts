@@ -13,6 +13,7 @@ import { clockText, stateWords, type EngineLayer } from "../ai/bot-status.ts";
 import { HEURISTIC_TACTICIAN, NO_STRATEGIST, describeSeat, isEngineName } from "../ai/seat-engines.ts";
 import type { ChooserView, EngineRow, OfferView, PickerView, StatusView } from "./engine-panel-view.ts";
 import { engineBaseLabel, engineList } from "./engines.ts";
+import { PLANNER_ENGINE, PLANNER_LABEL, plannerUnavailable } from "./planner-engine.ts";
 import type { OfferScope } from "./engine-desk.ts";
 import type { LocalTransport } from "./transport.ts";
 
@@ -21,6 +22,7 @@ function baseLabels(): Record<string, string> {
   const list = engineList();
   const out: Record<string, string> = {};
   if (list.state === "ready") for (const e of list.engines) out[e.name] = engineBaseLabel(e);
+  out[PLANNER_ENGINE] = PLANNER_LABEL;
   return out;
 }
 
@@ -50,6 +52,11 @@ function picker(t: LocalTransport, seat: string, layer: EngineLayer, seatLabel: 
   const rows: EngineRow[] = list.state === "ready"
     ? list.engines.map((e) => ({ name: e.name, label: engineBaseLabel(e), paid: e.paid, failed: failed.has(e.name), current: e.name === engine }))
     : [];
+  // The learned planner is a strategist engine of its own, listed whether or not a language-model provider is there.
+  if (layer === "strategist") {
+    const why = plannerUnavailable();
+    rows.push({ name: PLANNER_ENGINE, label: PLANNER_LABEL, paid: false, failed: false, current: engine === PLANNER_ENGINE, ...(why ? { unavailable: why } : {}) });
+  }
   const sameEngine = isEngineName(engine) ? t.seatsUsingEngine(layer, engine) : [seat];
   const off = layer === "strategist" ? NO_STRATEGIST : HEURISTIC_TACTICIAN;
   return {

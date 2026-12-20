@@ -21,6 +21,7 @@ import type { ComparedBot, ComparisonConfig, ComparisonPair } from "./bot-compar
 import { botAgentFor, playstyleOf } from "./botagent.ts";
 import { HEURISTIC_TACTICIAN, NO_ENGINES, NO_STRATEGIST, cleanSeatEngines, describeSeat, isEngineName, type SeatEngines } from "../ai/seat-engines.ts";
 import { engineLabel, engineLabels, engineList, refreshEngines, seatBot, seatEnginesOf } from "./engines.ts";
+import { PLANNER_ENGINE, PLANNER_LABEL, plannerUnavailable } from "./planner-engine.ts";
 import { llmBridgeAvailable, llmBridgeStatus, llmBridgeTest, type LlmOverrides } from "../ai/llm-browser-transport.ts";
 import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
 import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
@@ -2440,6 +2441,7 @@ Library:
     const strategist = [
       `<option value="${NO_STRATEGIST}"${engines.strategist === NO_STRATEGIST ? " selected" : ""}>None</option>`,
       ...found.map((e) => `<option value="${esc(e.name)}"${engines.strategist === e.name ? " selected" : ""}>${esc(engineLabel(e))}</option>`),
+      this.plannerOption(engines.strategist === PLANNER_ENGINE),
     ].join("");
     // A strategist plans for a weight-set tactician: the neural and Ollama bots play only on their own.
     const styles = PLAYSTYLES_LIST.filter((style) => !planned || (style !== "neural" && style !== "ollama"));
@@ -2450,6 +2452,12 @@ Library:
     ].join("");
     return `<label class="field"><span>Strategist</span><select class="seatstrategist" data-i="${i}">${strategist}</select></label>
         <label class="field"><span>Tactician</span><select class="seatstyle" data-i="${i}">${tactician}</select></label>`;
+  }
+
+  /** The planner's entry in a strategist list: always there, disabled with its reason when there is no trained model. */
+  private plannerOption(selected: boolean): string {
+    const why = plannerUnavailable();
+    return `<option value="${PLANNER_ENGINE}"${selected ? " selected" : ""}${why && !selected ? " disabled" : ""}>${esc(why ? `${PLANNER_LABEL} - ${why}` : PLANNER_LABEL)}</option>`;
   }
 
   /** One sentence under the seats about the model engines, or "" when they are on offer. */
@@ -2468,6 +2476,7 @@ Library:
       `<option value="">Strategist for every bot…</option>`,
       `<option value="${NO_STRATEGIST}">None</option>`,
       ...found.map((e) => `<option value="${esc(e.name)}">${esc(engineLabel(e))}</option>`),
+      this.plannerOption(false),
     ].join("");
     const tactician = [
       `<option value="">Tactician for every bot…</option>`,

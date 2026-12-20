@@ -9,6 +9,7 @@
  *   style:<name>       a playstyle behind the safety layer
  *   intent:<preset>    the tactician with a hand-written standing intent
  *   value-search:<model>  the lookahead agent valuing positions with a learned model
+ *   planner:<model>    the planner strategist over the tactician (D7)
  *
  * A name is all a worker process is sent: it builds the policy itself.
  */
@@ -24,6 +25,7 @@ import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
 import { SearchAgent } from "../../src/ai/search.ts";
 import { RandomPolicyAgent } from "../../src/ai/value/random-agent.ts";
 import type { ValueModel } from "../../src/ai/value/model.ts";
+import { makePlannerBot } from "../../src/ai/value/planner-host.ts";
 import { loadModelFile } from "./model-file.ts";
 
 /** Hand-written standing intents (none can name a minion or card: they differ in every deal). */
@@ -94,6 +96,12 @@ export function policyFromName(name: string): PolicySpec {
       }
       const model = modelOf(file!);
       return { name: "search(value)", make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model })) };
+    }
+    case "planner": {
+      // The planner (K=2 library orders, the standard budget) over an intent tactician, behind the safety layer; synchronous, for bench and self-play.
+      if (arg === "") throw new Error("planner needs a model file: planner:<file>");
+      const model = modelOf(arg);
+      return { name: "planner", make: (s) => makePlannerBot({ registry, model, seed: s }) };
     }
     default:
       throw new Error(`unknown policy "${name}"`);

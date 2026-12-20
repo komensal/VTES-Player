@@ -29,6 +29,7 @@ import { NO_ENGINES, isPlainBot, type SeatEngines } from "../ai/seat-engines.ts"
 import { PLAYSTYLES, isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import deckPlaystyles from "../../config/deck-playstyles.json" with { type: "json" };
 import type { DeckSource } from "./newgame.ts";
+import { plannerHost } from "./planner-engine.ts";
 import { botPlaystyleFor, loadSettings, seatSeed, type UiSettings } from "./settings.ts";
 
 const STYLES = (deckPlaystyles as { styles: Record<string, string> }).styles;
@@ -139,6 +140,8 @@ export function botAgentFor(seat: string, opts: BotAgentOptions = {}): StyledAge
     transport: opts.llmTransport ?? browserLlmTransport(),
     ...(styleAgent ? { styleAgent } : { weights }),
     ...(opts.cardTexts ? { cardTexts: opts.cardTexts } : {}),
+    // The learned planner, when a valid value model is present (src/ui/planner-engine.ts).
+    plannerHost,
   });
   return new SafeAgent(bot) as unknown as StyledAgent;
 }

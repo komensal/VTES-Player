@@ -206,3 +206,18 @@ export class ValueModel {
     return { vp: vp * this.vpScale, ousted: 1 / (1 + Math.exp(-logit)) };
   }
 }
+
+/**
+ * The cheap check of a model file's header, for a page that only needs to know whether a model is
+ * usable before it hands the file to a worker: the format, the encoding version and the pieces
+ * that must be present. `null` when the file looks usable; a sentence otherwise. A full `parse`
+ * still happens where the model is used.
+ */
+export function modelHeaderProblem(json: unknown): string | null {
+  if (typeof json !== "object" || json === null) return "the model file is not a JSON object";
+  const f = json as Partial<ModelFile>;
+  if (f.format !== MODEL_FORMAT) return `the model file's format is ${JSON.stringify(f.format ?? null)}, and this build reads ${JSON.stringify(MODEL_FORMAT)}`;
+  if (f.encoding !== ENCODING_VERSION) return `the model was trained for encoding version ${String(f.encoding)} and this build encodes with version ${ENCODING_VERSION}`;
+  if (!Array.isArray(f.vocabulary) || !f.sizes || !f.weights || !f.normalisation) return "the model file is missing its vocabulary, sizes, weights or normalisation";
+  return null;
+}

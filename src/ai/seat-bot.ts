@@ -31,6 +31,7 @@ import { LlmUsage } from "./llm-usage.ts";
 import type { Playstyle } from "./playstyles.ts";
 import { HEURISTIC_TACTICIAN, NO_STRATEGIST, isEngineName, type SeatEngines } from "./seat-engines.ts";
 import { StrategistAgent } from "./strategist-agent.ts";
+import { PlannerStrategist, type PlannerHost } from "./value/planner-strategist.ts";
 import type { SeatTable } from "./table-link.ts";
 
 export interface SeatBotOptions {
@@ -47,7 +48,16 @@ export interface SeatBotOptions {
   usage?: LlmUsage;
   poolThreshold?: number;
   maxPlansPerRound?: number;
+  /**
+   * The learned planner (openspec siec-wartosci): the host that plans for a seat whose strategist is
+   * `planner`, or null while no valid value model is present. Asked at each build, so a model that
+   * arrives later is used by the next seat built.
+   */
+  plannerHost?: () => PlannerHost | null;
 }
+
+/** The strategist engine that is the learned planner, not a language model. */
+export const PLANNER_ENGINE = "planner";
 
 export class SeatBot implements Agent {
   playstyle: Playstyle;
@@ -55,7 +65,9 @@ export class SeatBot implements Agent {
   private current: SeatEngines;
   private readonly heuristic: IntentTactician;
   private direct: DirectLlmAgent | null = null;
-  private strategist: StrategistAgent | null = null;
+  private strategist: StrategistAgent | PlannerStrategist | null = null;
+  /** Notices the seat itself has to say (a planner that could not be built), drained with the layers' logs. */
+  private notices: BotLogEntry[] = [];
   /** The table this bot plays at, when a player is there to be asked; null in a trial. */
   private table: SeatTable | null = null;
 
@@ -98,6 +110,8 @@ export class SeatBot implements Agent {
 
   /** Change the tactician's engine. The strategist, its plan and its counters are untouched. */
   setTactician(name: SeatEngines["tactician"]): void {
+    // The planner is a strategist only: as a tactician it would ask a language model that does not exist.
+    if (name === PLANNER_ENGINE) name = HEURISTIC_TACTICIAN;
     if (isEngineName(name)) {
       if (this.direct) this.direct.setEngine(name);
       else this.direct = new DirectLlmAgent({
@@ -117,8 +131,17 @@ export class SeatBot implements Agent {
 
   /** Change the strategist's engine, or turn it off. The tactician and its memory are untouched. */
   setStrategist(name: SeatEngines["strategist"]): void {
+    if (name === PLANNER_ENGINE) {
+      this.setPlanner();
+      return;
+    }
     if (isEngineName(name)) {
-      if (this.strategist) this.strategist.setEngine(name);
+      // From a planner to a language model: the planner goes, the model's strategist is built afresh.
+      if (this.strategist instanceof PlannerStrategist) {
+        this.strategist.cancel();
+        this.strategist = null;
+      }
+      if (this.strategist) (this.strategist as StrategistAgent).setEngine(name);
       else this.strategist = new StrategistAgent({
         transport: this.options.transport, engine: name, tactician: this.tacticianFor(true), usage: this.usage,
         ...(this.options.cardTexts ? { cardTexts: this.options.cardTexts } : {}),
@@ -137,6 +160,28 @@ export class SeatBot implements Agent {
     }
   }
 
+  /**
+   * Seat the learned planner as the strategist. With no valid model the seat keeps the CHOICE (a save
+   * remembers it) but plays as its tactician alone, and the log says so: a planner never stops a game.
+   */
+  private setPlanner(): void {
+    this.strategist?.cancel();
+    this.strategist = null;
+    const host = this.options.plannerHost?.() ?? null;
+    if (host) {
+      this.strategist = new PlannerStrategist({
+        host, tactician: this.tacticianFor(true), seed: this.options.seed,
+        ...(this.options.poolThreshold !== undefined ? { poolThreshold: this.options.poolThreshold } : {}),
+        ...(this.options.maxPlansPerRound !== undefined ? { maxPlansPerRound: this.options.maxPlansPerRound } : {}),
+      });
+    } else {
+      this.heuristic.clearIntent();
+      this.direct?.clearIntent();
+      this.notices.push({ kind: "notice", text: `${this.options.seat}: the planner is not available (no trained value model), so this seat plays as its tactician alone.` });
+    }
+    this.current = { ...this.current, strategist: PLANNER_ENGINE };
+  }
+
   decide(dp: DecisionPoint, options: LegalOption[], view: PlayerView, masked?: GameState): string {
     return (this.strategist ?? this.tactician).decide(dp, options, view, masked);
   }
@@ -153,8 +198,12 @@ export class SeatBot implements Agent {
 
   /** Lines for the game log from the model layers; absent while none is on. */
   get drainBotLog(): (() => BotLogEntry[]) | undefined {
-    if (!this.strategist && !this.direct) return undefined;
-    return () => [...(this.strategist?.drainBotLog() ?? []), ...(this.direct?.drainBotLog() ?? [])];
+    if (!this.strategist && !this.direct && this.notices.length === 0) return undefined;
+    return () => {
+      const own = this.notices;
+      this.notices = [];
+      return [...own, ...(this.strategist?.drainBotLog() ?? []), ...(this.direct?.drainBotLog() ?? [])];
+    };
   }
 
   /** Forget the game as it was: every layer, and every request in flight. */
