@@ -3,7 +3,7 @@
 ## 1. The planner never touches the live game (V0)
 - [x] 1.1 `determinize` always clones; `simulateTurn` builds its world through one cloning function
 - [x] 1.2 Test: a planner seat with a snapshot deck plans; the live state is byte-identical before and after
-- [ ] 1.3 `scripts/value/taint.ts`: list generation 2 games exposed to the defect; write `data/value/excluded-games.json`
+- [x] 1.3 `scripts/value/taint.ts`: list generation 2 games exposed to the defect; write `data/value/excluded-games.json`
 
 ## 2. The hot path (V1)
 - [x] 2.1 Measure games/s before (generation-0 tables and planner tables), same seeds, one worker
@@ -14,10 +14,10 @@
 - [x] 2.6 Measure after; record in `docs/value-network-design.md`
 
 ## 3. The replay buffer (V2)
-- [ ] 3.1 `replayWindow` / `--replay-window N` / `--no-replay`; earlier `gen-k/selfplay` folders with matching encoding and vocabulary
-- [ ] 3.2 Freeze the list in `state.json` (`trainData`); the report names it
-- [ ] 3.3 `train_value.py --exclude FILE`; the runner passes `data/value/excluded-games.json` when present
-- [ ] 3.4 Tests: default list, window, switched off, resume keeps the list, excluded games dropped
+- [x] 3.1 `replayWindow` / `--replay-window N` / `--no-replay`; earlier `gen-k/selfplay` folders with matching encoding and vocabulary
+- [x] 3.2 Freeze the list in `state.json` (`trainData`); the report names it
+- [x] 3.3 `train_value.py --exclude FILE`; the runner passes `data/value/excluded-games.json` when present
+- [x] 3.4 Tests: default list, window, switched off, resume keeps the list, excluded games dropped
 
 ## 4. Engine fixes (V5)
 - [ ] 4.1 Replay each error class from its seed; classify (engine defect, or caused by V0)
@@ -26,9 +26,9 @@
 - [ ] 4.4 Each fix: card text and rulings checked, regression test with negative space
 
 ## 5. Card traits (V4)
-- [ ] 5.1 `src/ai/value/card-traits.ts` + `scripts/value/card-traits.mts`; tests (specials zero, deterministic, known cards)
-- [ ] 5.2 `train_value.py --traits`: `emb + T(traits)`, zero-initialised `emb` with its own L2, folded at export
-- [ ] 5.3 The runner writes the traits file and passes it; test: an unseen card gets a non-zero, trait-dependent embedding
+- [x] 5.1 `src/ai/value/card-traits.ts` + `scripts/value/card-traits.mts`; tests (specials zero, deterministic, known cards)
+- [x] 5.2 `train_value.py --traits`: `emb + T(traits)`, zero-initialised `emb` with its own L2, folded at export
+- [x] 5.3 The runner writes the traits file and passes it; test: an unseen card gets a non-zero, trait-dependent embedding
 
 ## 6. Reacting opponents (V3)
 - [ ] 6.1 `src/ai/value/belief.ts`: deck-list worlds and the public-information belief; tests (only `masked` read; copies respected; seeded)

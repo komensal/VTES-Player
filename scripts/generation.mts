@@ -18,6 +18,9 @@
  *   --shard N          games per self-play shard (default 250)
  *   --search / --no-search   also bench value search against Balanced (default: generation 1 only)
  *   --also-train-on D  another self-play run folder to train on too (repeatable)
+ *   --replay-window N  train on the previous N generations' self-play too (default: all of them)
+ *   --no-replay        train on this generation's own self-play only
+ *   --no-traits        train without the fixed card traits
  *   --floor-gb N       free space that is never used (default 3)    --budget-gb N   data budget (default 4)
  *   --restart          forget this generation's saved progress and start it again
  */
@@ -78,6 +81,9 @@ async function main(): Promise<number> {
     ...(flag("max-turns") !== null ? { maxTurns: num("max-turns", 120) } : {}),
     ...(argv.includes("--search") ? { searchBench: true } : argv.includes("--no-search") ? { searchBench: false } : {}),
     alsoTrainOn: all("also-train-on"),
+    ...(flag("replay-window") !== null ? { replayWindow: num("replay-window", 0) } : {}),
+    ...(argv.includes("--no-replay") ? { noReplay: true } : {}),
+    ...(argv.includes("--no-traits") ? { traits: false } : {}),
     disk: { floorBytes: num("floor-gb", DEFAULT_DISK.floorBytes / GB) * GB, budgetBytes: num("budget-gb", DEFAULT_DISK.budgetBytes / GB) * GB },
     restart: argv.includes("--restart"),
     signal,

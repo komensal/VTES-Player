@@ -125,7 +125,8 @@ def build_cache(run_dirs, cache_dir, floor_gb, log_every=20):
     vocab = None
     out = []
     todo = []
-    for run in run_dirs:
+    runs_of = []
+    for ri, run in enumerate(run_dirs):
         with open(os.path.join(run, "run.json"), "r", encoding="utf-8") as f:
             settings = json.load(f)["settings"]
         if settings.get("encoding") != ENCODING:
@@ -137,6 +138,7 @@ def build_cache(run_dirs, cache_dir, floor_gb, log_every=20):
         tag = hashlib.sha1(os.path.abspath(run).encode()).hexdigest()[:6]
         for s in shard_files(run):
             todo.append((s, os.path.join(cache_dir, f"{tag}-{os.path.basename(s).replace('.jsonl.gz', '.npz')}")))
+            runs_of.append(ri)
     if not todo:
         raise SystemExit("no complete shards found in " + ", ".join(run_dirs))
     # Estimate the cache before writing it: about 800 bytes a sample, 9000 samples a 250-game shard.
@@ -157,11 +159,12 @@ def build_cache(run_dirs, cache_dir, floor_gb, log_every=20):
         out.append(dst)
         if (i + 1) % log_every == 0 or i + 1 == len(todo):
             log(f"  cache: {i + 1}/{len(todo)} shards ({time.time() - t0:.0f} s)")
-    return out, vocab
+    return out, vocab, runs_of
 
 
-def load_cache(files):
+def load_cache(files, runs_of=None):
     parts = [dict(np.load(f)) for f in files]
+    runs_of = runs_of if runs_of is not None else [0] * len(parts)
 
     def cat(key):
         return np.concatenate([p[key] for p in parts])
@@ -175,6 +178,7 @@ def load_cache(files):
 
     return dict(
         scalars=cat("scalars"), y=cat("y"), unfinished=cat("unfinished"), game=cat("game"), turn=cat("turn"),
+        run=np.concatenate([np.full(len(p["y"]), r, dtype=np.int16) for p, r in zip(parts, runs_of)]) if parts else np.zeros(0, dtype=np.int16),
         g_off=cat_off("g_off", "g_card"), g_group=cat("g_group"), g_card=cat("g_card"), g_feat=cat("g_feat"),
         m_off=cat_off("m_off", "m_card"), m_group=cat("m_group"), m_card=cat("m_card"), m_att=cat("m_att"), m_feat=cat("m_feat"),
     )
@@ -184,12 +188,21 @@ def load_cache(files):
 # The network
 # ---------------------------------------------------------------------------
 
-def make_net(torch, nn, vocab_size, embed, pool, hidden):
+def make_net(torch, nn, vocab_size, embed, pool, hidden, traits=None):
+    """`traits` (vocab_size x F, optional): fixed card traits (openspec siec-wartosci-v2, V4). With them a
+    card is `emb[c] + T(traits[c])`, `T` bias-free so PAD stays zero, and `emb` starts at zero, so a card
+    the data never shows keeps emb = 0 and is represented by its traits alone."""
     class ValueNet(nn.Module):
         def __init__(self):
             super().__init__()
             self.embed, self.pool, self.hidden = embed, pool, list(hidden)
             self.emb = nn.Embedding(vocab_size, embed, padding_idx=0)
+            self.trait_map = None
+            if traits is not None:
+                self.register_buffer("traits", torch.as_tensor(np.asarray(traits, dtype=np.float32)))
+                self.trait_map = nn.Linear(self.traits.shape[1], embed, bias=False)
+                with torch.no_grad():
+                    self.emb.weight.zero_()
             self.zone_w = nn.Parameter(torch.empty(ZONES, pool, embed + FEATS))
             self.zone_b = nn.Parameter(torch.zeros(ZONES, pool))
             for z in range(ZONES):
@@ -201,10 +214,22 @@ def make_net(torch, nn, vocab_size, embed, pool, hidden):
             self.register_buffer("sc_mean", torch.zeros(SCALARS))
             self.register_buffer("sc_std", torch.ones(SCALARS))
 
+        def card_vec(self, idx):
+            e = self.emb(idx)
+            if self.trait_map is not None:
+                e = e + self.trait_map(self.traits[idx])
+            return e
+
+        def folded_embedding(self):
+            """The embedding matrix the model file stores: emb + T(traits) for every card."""
+            if self.trait_map is None:
+                return self.emb.weight
+            return self.emb.weight + self.trait_map(self.traits)
+
         def entities(self, seg, group, card, feat, att, pooled):
-            e = self.emb(card)
+            e = self.card_vec(card)
             if att is not None:
-                e = e + self.emb(att).sum(1)
+                e = e + self.card_vec(att).sum(1)
             zone = group % ZONES
             x = torch.cat([e, feat / self.feat_scale[zone]], 1)
             full = torch.einsum("nd,zpd->nzp", x, self.zone_w)
@@ -230,7 +255,7 @@ def export_model(net, vocab, normalisation, training):
     def b64(t):
         return base64.b64encode(t.detach().cpu().numpy().astype("<f4").tobytes()).decode("ascii")
 
-    weights = {"emb": b64(net.emb.weight), "zone_w": b64(net.zone_w), "zone_b": b64(net.zone_b)}
+    weights = {"emb": b64(net.folded_embedding()), "zone_w": b64(net.zone_w), "zone_b": b64(net.zone_b)}
     for i, layer in enumerate(net.layers):
         weights[f"w{i + 1}"] = b64(layer.weight)
         weights[f"b{i + 1}"] = b64(layer.bias)
@@ -336,14 +361,30 @@ def train(args):
 
     run_dirs = [os.path.abspath(d) for d in args.data]
     log("reading shards ...")
-    files, vocab = build_cache(run_dirs, args.cache, args.floor_gb)
-    data = load_cache(files)
+    files, vocab, runs_of = build_cache(run_dirs, args.cache, args.floor_gb)
+    data = load_cache(files, runs_of)
     n_all = len(data["y"])
     keep = np.ones(n_all, dtype=bool) if args.include_unfinished else data["unfinished"] == 0
     unfinished_share = float((data["unfinished"] != 0).mean()) if n_all else 0.0
-    games = np.unique(data["game"])
+    # Games left out on purpose (openspec siec-wartosci-v2, V0): {"<run folder suffix>": {"games": [...]}}.
+    excluded_samples, excluded_games = 0, 0
+    if args.exclude and os.path.exists(args.exclude):
+        with open(args.exclude, "r", encoding="utf-8") as f:
+            ex = json.load(f)
+        for ri, run in enumerate(run_dirs):
+            norm = run.replace("\\", "/").rstrip("/")
+            for key, entry in ex.items():
+                if norm.endswith("/" + key.strip("/")):
+                    bad = np.isin(data["game"], np.asarray(entry.get("games", []), dtype=np.int64)) & (data["run"] == ri)
+                    excluded_samples += int(bad.sum())
+                    excluded_games += len(np.unique(data["game"][bad]))
+                    keep &= ~bad
+        log(f"excluded: {excluded_games} games, {excluded_samples} samples ({args.exclude})")
+    # Split BY GAME; a game is (run, index), since every run numbers its games from 0.
+    gkey = data["run"].astype(np.int64) * 100_000_000 + data["game"].astype(np.int64)
+    games = np.unique(gkey)
     val_games = set(np_rng.permutation(games)[: max(1, int(len(games) * args.val_frac))].tolist())
-    is_val = np.fromiter((g in val_games for g in data["game"].tolist()), dtype=bool, count=n_all)
+    is_val = np.fromiter((g in val_games for g in gkey.tolist()), dtype=bool, count=n_all)
     train_idx = np.nonzero(keep & ~is_val)[0]
     val_idx = np.nonzero(keep & is_val)[0]
     if len(train_idx) == 0 or len(val_idx) == 0:
@@ -375,7 +416,7 @@ def train(args):
     nbytes = sum(v.nbytes for v in data.values())
     on_dev = device == "cuda" and nbytes < 5.0 * 1024 ** 3
     dd = device if on_dev else "cpu"
-    T = {k: torch.from_numpy(v).to(dd) for k, v in data.items() if k not in ("unfinished", "game", "turn")}
+    T = {k: torch.from_numpy(v).to(dd) for k, v in data.items() if k not in ("unfinished", "game", "turn", "run")}
     for k in ("g_group", "g_card", "m_group", "m_card", "m_att"):
         T[k] = T[k].long()
     for k in ("scalars",):
@@ -383,11 +424,27 @@ def train(args):
     T["g_feat"] = T["g_feat"].float()
     T["m_feat"] = T["m_feat"].float()
 
-    net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden).to(device)
+    traits, traits_info = None, None
+    if args.traits:
+        with open(args.traits, "r", encoding="utf-8") as f:
+            tf = json.load(f)
+        traits = np.asarray(tf["rows"], dtype=np.float32)
+        if traits.shape[0] != SPECIALS + len(vocab):
+            raise SystemExit(f"{args.traits} has {traits.shape[0]} rows, the vocabulary of the data needs {SPECIALS + len(vocab)}")
+        traits_info = {"version": tf.get("version"), "features": len(tf.get("features", [])), "sha1": hashlib.sha1(traits.tobytes()).hexdigest()[:12]}
+        log(f"card traits: {traits.shape[1]} features per card (version {tf.get('version')})")
+    net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden, traits).to(device)
     net.feat_scale.copy_(torch.from_numpy(feat_scale))
     net.sc_mean.copy_(torch.from_numpy(sc_mean))
     net.sc_std.copy_(torch.from_numpy(sc_std))
-    opt = torch.optim.Adam(net.parameters(), lr=args.lr, weight_decay=args.wd)
+    if traits is not None:
+        # The embedding has its own L2 penalty, so what a card's traits explain is learned by T, and a
+        # card's own row only holds what its traits cannot say.
+        emb_params = [net.emb.weight]
+        rest = [p for n, p in net.named_parameters() if n != "emb.weight"]
+        opt = torch.optim.Adam([{"params": rest, "weight_decay": args.wd}, {"params": emb_params, "weight_decay": args.emb_wd}], lr=args.lr)
+    else:
+        opt = torch.optim.Adam(net.parameters(), lr=args.lr, weight_decay=args.wd)
     steps_per_epoch = max(1, math.ceil(len(train_idx) / args.batch))
     total_steps = steps_per_epoch * args.epochs
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=total_steps, pct_start=0.1)
@@ -420,7 +477,8 @@ def train(args):
         return dict(rmse=math.sqrt(se / n), mae=ae / n, oust_acc=correct / n, oust_logloss=ll / n)
 
     ckpt_path = os.path.join(args.checkpoint, "last.pt") if args.checkpoint else None
-    sig = hashlib.sha1(json.dumps([args.embed, args.pool, args.hidden, args.lr, args.batch, args.epochs, args.seed, len(train_idx), len(val_idx)]).encode()).hexdigest()
+    sig = hashlib.sha1(json.dumps([args.embed, args.pool, args.hidden, args.lr, args.batch, args.epochs, args.seed, len(train_idx), len(val_idx)]
+                                  + ([traits_info["sha1"], args.emb_wd] if traits_info else [])).encode()).hexdigest()
     history, best, best_state, start_epoch = [], None, None, 0
     if ckpt_path and os.path.exists(ckpt_path) and not args.fresh:
         ck = torch.load(ckpt_path, map_location=device, weights_only=False)
@@ -446,7 +504,7 @@ def train(args):
             loss.backward()
             opt.step()
             sched.step()
-            run_loss += float(loss) * len(b); run_n += len(b)
+            run_loss += float(loss.detach()) * len(b); run_n += len(b)
             if s % 50 == 0:
                 write_json_atomic(args.status, dict(status, phase="training", epoch=epoch + 1, step=s, steps=steps_per_epoch, loss=run_loss / max(1, run_n),
                                                     baselineRmse=base_rmse, history=history, samples=len(train_idx)))
@@ -493,6 +551,10 @@ def train(args):
         "history": history,
         "settings": {"embed": args.embed, "pool": args.pool, "hidden": args.hidden, "lr": args.lr, "batch": args.batch, "seed": args.seed},
         "data": [os.path.basename(d) for d in run_dirs],
+        "dataFolders": run_dirs,
+        "excludedGames": excluded_games,
+        "excludedSamples": excluded_samples,
+        "traits": traits_info,
     }
     norm = {"feat": feat_scale.tolist(), "scalarMean": sc_mean.tolist(), "scalarStd": sc_std.tolist(), "poolDiv": POOL_DIV, "vpScale": VP_SCALE}
     model = export_model(net, vocab, norm, summary)
@@ -575,6 +637,60 @@ def cmd_fixture(args):
     log(f"fixture model {args.out}: {len(vocab)} cards, {len(outs)} positions")
 
 
+def cmd_selftest_traits(args):
+    """The card-traits check (openspec siec-wartosci-v2, V4): a tiny network is trained a few steps on real
+    encoded positions; a card those positions never show must then be represented by its traits alone, the
+    export folds that into the embedding, and the file must answer like the network it came from."""
+    import torch
+    from torch import nn
+    torch.manual_seed(args.seed)
+    spec = json.load(open(args.positions, encoding="utf-8"))
+    vocab, positions = spec["vocabulary"], spec["positions"]
+    traits = None if args.no_traits else np.asarray(json.load(open(args.traits, encoding="utf-8"))["rows"], dtype=np.float32)
+    net = make_net(torch, nn, SPECIALS + len(vocab), 8, 8, [16, 8], traits)
+    sc, gen, mi = positions_to_batch(torch, positions, "cpu")
+    rng = np.random.default_rng(args.seed)
+    target = torch.tensor(rng.uniform(0, 1, (len(positions), 2)), dtype=torch.float32)
+    opt = torch.optim.Adam(net.parameters(), lr=1e-2)
+    for _ in range(args.steps):
+        loss = nn.functional.mse_loss(net(sc, gen, mi), target)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+    seen = set(int(c) for c in gen[2].tolist()) | set(int(c) for c in mi[2].tolist()) | set(int(c) for c in mi[4].flatten().tolist())
+    unseen = [i for i in range(SPECIALS, SPECIALS + len(vocab)) if i not in seen]
+    with torch.no_grad():
+        folded = net.folded_embedding().detach().numpy()
+        own = net.emb.weight.detach().numpy()
+    ref = traits if traits is not None else np.zeros((SPECIALS + len(vocab), 1), dtype=np.float32)
+    groups = {}
+    for i in unseen:
+        if ref[i].any():
+            groups.setdefault(ref[i].tobytes(), []).append(i)
+    pair_same = next((g[:2] for g in groups.values() if len(g) >= 2), None)
+    keys = [g[0] for g in groups.values()]
+    pair_diff = keys[:2] if len(keys) >= 2 else None
+    norm = {"feat": net.feat_scale.tolist(), "scalarMean": net.sc_mean.tolist(), "scalarStd": net.sc_std.tolist(), "poolDiv": POOL_DIV, "vpScale": VP_SCALE}
+    model = export_model(net, vocab, norm, {"fixture": True, "note": "card-traits self-test"})
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(model, f)
+    check = load_model(torch, nn, model)
+    a = predict_positions(torch, net, positions, "cpu")
+    b = predict_positions(torch, check, positions, "cpu")
+    write_json_atomic(args.expected, b)
+    result = {
+        "traits": traits is not None,
+        "unseen": len(unseen),
+        "unseenOwnRowsZero": bool(all(not own[i].any() for i in unseen)),
+        "unseenFoldedNonZero": bool(all(np.abs(folded[i]).sum() > 1e-6 for g in groups.values() for i in g)),
+        "sameTraitsSameRow": bool(pair_same is not None and np.allclose(folded[pair_same[0]], folded[pair_same[1]], atol=1e-7)),
+        "differentTraitsDifferentRow": bool(pair_diff is not None and not np.allclose(folded[pair_diff[0]], folded[pair_diff[1]], atol=1e-6)),
+        "padRowZero": bool(not folded[0].any()),
+        "roundTripDrift": max(max(abs(x["vp"] - y["vp"]), abs(x["oust"] - y["oust"])) for x, y in zip(a, b)),
+    }
+    print(json.dumps(result), flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd")
@@ -600,6 +716,9 @@ def main():
     t.add_argument("--include-unfinished", action="store_true")
     t.add_argument("--floor-gb", type=float, default=3.0)
     t.add_argument("--drop-cache", action="store_true", help="remove the packed arrays after the model is exported")
+    t.add_argument("--traits", default=None, help="card traits file for the data's vocabulary (scripts/value/card-traits.mts)")
+    t.add_argument("--emb-wd", type=float, default=1e-4, help="L2 penalty on the per-card embedding when --traits is given")
+    t.add_argument("--exclude", default=None, help="JSON of games to leave out: {\"<run folder suffix>\": {\"games\": [...]}}")
 
     pr = sub.add_parser("predict")
     pr.add_argument("--model", required=True)
@@ -615,8 +734,17 @@ def main():
     f.add_argument("--hidden", type=int, nargs="+", default=[16, 8])
     f.add_argument("--seed", type=int, default=7)
 
+    st = sub.add_parser("selftest-traits")
+    st.add_argument("--positions", required=True, help="JSON: {vocabulary: [ids], positions: [{scalars, entities}]}")
+    st.add_argument("--traits", default=None, help="card traits file for that vocabulary")
+    st.add_argument("--no-traits", action="store_true", help="the negative control: plain embeddings")
+    st.add_argument("--out", required=True)
+    st.add_argument("--expected", required=True)
+    st.add_argument("--steps", type=int, default=30)
+    st.add_argument("--seed", type=int, default=5)
+
     argv = sys.argv[1:]
-    if not argv or argv[0] not in ("train", "predict", "make-fixture", "-h", "--help"):
+    if not argv or argv[0] not in ("train", "predict", "make-fixture", "selftest-traits", "-h", "--help"):
         argv = ["train"] + argv
     args = p.parse_args(argv)
     if args.cmd == "train":
@@ -628,6 +756,8 @@ def main():
         cmd_predict(args)
     elif args.cmd == "make-fixture":
         cmd_fixture(args)
+    elif args.cmd == "selftest-traits":
+        cmd_selftest_traits(args)
 
 
 if __name__ == "__main__":

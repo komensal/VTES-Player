@@ -12,7 +12,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { MatchSummary } from "../../../src/ai/bench.ts";
-import { runGeneration, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
+import { registryCardList } from "../../../src/ai/value/registry-vocab.ts";
+import { excludedGamesFile, replayFolders, runGeneration, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
 import { benchWords, markFailed, readLive, renderLive, type LiveStatus } from "../../../scripts/value/live.ts";
 import type { BenchResult, BenchSettings } from "../../../scripts/value/bench-run.ts";
 import type { RunSummary } from "../../../scripts/value/selfplay-run.ts";
@@ -50,6 +51,7 @@ class Harness {
   failBenchOn: string | null = null;
   scenario: Scenario = { gap: {} };
   seenSelfplay: unknown[] = [];
+  seenTrain: TrainArgs[] = [];
   midRunLive: string[] = [];
   livePath = "";
   steps(): Steps {
@@ -64,6 +66,7 @@ class Harness {
       },
       train: async (a: TrainArgs) => {
         this.calls.train++;
+        this.seenTrain.push(a);
         if (this.failTrainOnce) {
           this.failTrainOnce = false;
           throw new Error("training was killed");
@@ -428,5 +431,115 @@ describe("the live progress page (7.6)", () => {
     const html = renderLive({ generation: 1, step: "stopped", message: "m", startedAt: "a", updatedAt: "b", benches: [], stoppedReason: "<b>x</b> & y" });
     expect(html).toContain("&lt;b&gt;x&lt;/b&gt; &amp; y");
     expect(html).not.toContain("<b>x</b>");
+  });
+});
+
+describe("the replay buffer (openspec siec-wartosci-v2, V2)", () => {
+  const vocabulary = registryCardList().map((c) => c.id);
+  /** A finished self-play folder of generation `g`: its settings and one complete shard. */
+  function fakeRun(root: string, g: number, over: { encoding?: number; vocabulary?: number[]; shard?: boolean } = {}): string {
+    const dir = path.join(root, "data", "value", `gen-${g}`, "selfplay");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, "run.json"), JSON.stringify({ settings: { encoding: over.encoding ?? 1, vocabulary: over.vocabulary ?? vocabulary } }));
+    if (over.shard !== false) writeFileSync(path.join(dir, "shard-0000.meta.json"), "{}");
+    return dir;
+  }
+  /** Generation 1 finished and promoted, so generation 2 has a champion to play. */
+  async function afterGen1(): Promise<ReturnType<typeof setup>> {
+    const t = setup();
+    t.h.scenario.gap = { "vs-balanced": { difference: 0.6 } };
+    await t.run();
+    return t;
+  }
+  const gen2 = (t: ReturnType<typeof setup>): Harness => {
+    const h2 = new Harness();
+    h2.livePath = t.paths(2).live;
+    h2.scenario.gap = { "vs-champion": { difference: 0 }, "vs-balanced": { difference: 0.9 }, "vs-random": { difference: 2 } };
+    return h2;
+  };
+
+  it("lists the earlier generations newest first, within the window, and names every folder it leaves out", () => {
+    const root = path.join(scratch, `replay${n++}`);
+    fakeRun(root, 0);
+    fakeRun(root, 1);
+    fakeRun(root, 2, { encoding: 2 });
+    fakeRun(root, 3, { vocabulary: vocabulary.slice(1) });
+    fakeRun(root, 4, { shard: false });
+    const all = replayFolders(root, 5, null, vocabulary);
+    expect(all.folders).toEqual(["data/value/gen-1/selfplay", "data/value/gen-0/selfplay"]);
+    expect(all.skipped).toEqual([
+      "data/value/gen-4/selfplay: no complete shard",
+      "data/value/gen-3/selfplay: a different card vocabulary",
+      "data/value/gen-2/selfplay: encoding 2, this code reads 1",
+    ]);
+    expect(replayFolders(root, 5, 1, vocabulary).folders).toEqual(["data/value/gen-1/selfplay"]);
+    // Positive control: nothing earlier, nothing listed.
+    expect(replayFolders(root, 0, null, vocabulary)).toEqual({ folders: [], skipped: [] });
+  });
+
+  it("generation 2 trains on generation 1's self-play too, freezes the list in its state, and names it in the report", async () => {
+    const t = await afterGen1();
+    fakeRun(t.root, 1);
+    const h2 = gen2(t);
+    const r = await t.run({ generation: 2, steps: h2.steps() });
+    const state = JSON.parse(read(t.paths(2).state)) as GenerationState;
+    expect(state.trainData).toEqual(["data/value/gen-1/selfplay"]);
+    expect(h2.seenTrain[0]!.data.map((d) => path.relative(t.root, d).replace(/\\/g, "/"))).toEqual(["data/value/gen-2/selfplay", "data/value/gen-1/selfplay"]);
+    expect(read(r.reportPath!)).toContain("data/value/gen-2/selfplay, data/value/gen-1/selfplay");
+  });
+
+  it("generation 1 has no earlier generation to replay", async () => {
+    const t = setup();
+    fakeRun(t.root, 0);
+    await t.run();
+    expect((JSON.parse(read(t.paths(1).state)) as GenerationState).trainData).toEqual([]);
+    expect(t.h.seenTrain[0]!.data).toEqual([t.paths(1).selfplay]);
+  });
+
+  it("--no-replay trains on the generation's own self-play only", async () => {
+    const t = await afterGen1();
+    fakeRun(t.root, 1);
+    const h2 = gen2(t);
+    await t.run({ generation: 2, steps: h2.steps(), noReplay: true });
+    expect((JSON.parse(read(t.paths(2).state)) as GenerationState).trainData).toEqual([]);
+    expect(h2.seenTrain[0]!.data).toEqual([t.paths(2).selfplay]);
+  });
+
+  it("a resumed generation trains on the list frozen at its start, not on folders that appeared since", async () => {
+    const t = await afterGen1();
+    const h2 = gen2(t);
+    h2.failTrainOnce = true;
+    // Generation 1's folder is not finished yet when generation 2 starts: it is left out.
+    await expect(t.run({ generation: 2, steps: h2.steps() })).rejects.toThrow("training was killed");
+    expect((JSON.parse(read(t.paths(2).state)) as GenerationState).trainData).toEqual([]);
+    fakeRun(t.root, 1);
+    await t.run({ generation: 2, steps: h2.steps() });
+    expect(h2.seenTrain.at(-1)!.data).toEqual([t.paths(2).selfplay]);
+  });
+
+  it("hands the trainer the excluded-games file when there is one, and the card traits for the run's vocabulary", async () => {
+    const t = setup();
+    const ex = excludedGamesFile(t.root);
+    mkdirSync(path.dirname(ex), { recursive: true });
+    writeFileSync(ex, JSON.stringify({ "gen-1/selfplay": { games: [3] } }));
+    // The run's own settings: written by the self-play step, read back for the traits.
+    const steps = t.h.steps();
+    const play = steps.selfplay;
+    steps.selfplay = async (o) => {
+      const out = await play(o);
+      fakeRun(t.root, 1);
+      return out;
+    };
+    await t.run({ steps });
+    const a = t.h.seenTrain[0]!;
+    expect(a.exclude).toBe(ex);
+    const traits = JSON.parse(read(a.traits!)) as { rows: number[][]; features: string[] };
+    expect(traits.rows.length).toBe(3 + vocabulary.length);
+    expect(traits.rows[0]!.every((v) => v === 0)).toBe(true);
+    // --no-traits: no traits file is handed over.
+    const t2 = setup();
+    await t2.run({ traits: false });
+    expect(t2.h.seenTrain[0]!.traits).toBeUndefined();
+    expect(t2.h.seenTrain[0]!.exclude).toBeUndefined();
   });
 });

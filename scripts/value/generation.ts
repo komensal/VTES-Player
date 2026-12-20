@@ -19,8 +19,10 @@
  */
 
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { traitsForVocabulary } from "../../src/ai/value/card-traits.ts";
+import { ENCODING_VERSION } from "../../src/ai/value/encode.ts";
 import { registryCardList } from "../../src/ai/value/registry-vocab.ts";
 import { DEFAULT_DISK, GB, freeBytes, gb, type DiskPolicy } from "./disk.ts";
 import { benchSettings, promotionSet, runBench, type BenchResult, type BenchRunOptions, type BenchSettings } from "./bench-run.ts";
@@ -44,6 +46,10 @@ export interface TrainArgs {
   report: string;
   epochs: number;
   floorGb: number;
+  /** Card traits file for the data's vocabulary (siec-wartosci-v2, V4); absent: plain embeddings. */
+  traits?: string;
+  /** Games to leave out (siec-wartosci-v2, V0), when the file exists. */
+  exclude?: string;
   signal: { stop: boolean };
   /** Called with the training status file's contents whenever they change. */
   onStatus: (status: Record<string, unknown>) => void;
@@ -80,6 +86,14 @@ export interface GenerationOptions {
   benchMaxTurns?: number;
   /** Other self-play run folders to train on as well. */
   alsoTrainOn?: string[];
+  /**
+   * The replay buffer (siec-wartosci-v2, V2): from generation 2, the self-play folders of the previous
+   * `replayWindow` generations are trained on too (default: all of them). `noReplay` switches it off.
+   */
+  replayWindow?: number;
+  noReplay?: boolean;
+  /** Train with the fixed card traits (siec-wartosci-v2, V4). Default true. */
+  traits?: boolean;
   disk?: DiskPolicy;
   freeBytesFn?: (dir: string) => number;
   signal?: { stop: boolean };
@@ -127,6 +141,12 @@ export interface GenerationState {
   training?: TrainingReport;
   parity?: ParityResult;
   benches: BenchOutcome[];
+  /**
+   * The self-play folders trained on besides this generation's own, relative to the root, frozen when the
+   * generation's state is created so a resumed run trains on the same set (siec-wartosci-v2, V2). Absent
+   * in states written before the replay buffer existed: those train on their own folder only.
+   */
+  trainData?: string[];
   /** The champion the benches are played against, fixed when the bench step first starts (null: none yet). */
   benchChampion?: { file: string; generation: number | null } | null;
   /** The promotion, once done: a rerun never promotes (or compares against the new champion) twice. */
@@ -222,6 +242,8 @@ export function runTraining(a: TrainArgs): Promise<TrainOutcome> {
       ...a.python.args, path.join(REPO_ROOT, "scripts", "train_value.py"), "train",
       "--data", ...a.data, "--out", a.out, "--checkpoint", a.checkpoint, "--cache", a.cache, "--status", a.status,
       "--report", a.report, "--epochs", String(a.epochs), "--floor-gb", String(a.floorGb), "--drop-cache",
+      ...(a.traits ? ["--traits", a.traits] : []),
+      ...(a.exclude ? ["--exclude", a.exclude] : []),
     ];
     const child = spawn(a.python.command, args, { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONUNBUFFERED: "1", PYTHONIOENCODING: "utf-8" } });
     let tail: string[] = [];
@@ -269,6 +291,50 @@ export function runTraining(a: TrainArgs): Promise<TrainOutcome> {
       }
     });
   });
+}
+
+// ---------------------------------------------------------------------------
+// the replay buffer (openspec siec-wartosci-v2, V2)
+// ---------------------------------------------------------------------------
+
+/** A self-play folder's settings, or null when it has none or no complete shard. */
+function runSettingsOf(dir: string): { encoding: number; vocabulary: number[] } | null {
+  const file = path.join(dir, "run.json");
+  if (!existsSync(file)) return null;
+  try {
+    const settings = (JSON.parse(readFileSync(file, "utf-8")) as { settings: { encoding: number; vocabulary: number[] } }).settings;
+    const hasShard = readdirSync(dir).some((f) => /^shard-\d+\.meta\.json$/.test(f));
+    return hasShard ? settings : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The earlier generations' self-play folders a generation trains on, newest first, relative to `root`:
+ * `data/value/gen-k/selfplay` for k = generation-1 down to 0, at most `window` of them, keeping only folders
+ * with complete shards whose encoding and card vocabulary are the ones this code writes. Each folder that is
+ * left out is named in `skipped` with the reason.
+ */
+export function replayFolders(root: string, generation: number, window: number | null, vocabulary: readonly number[]): { folders: string[]; skipped: string[] } {
+  const folders: string[] = [];
+  const skipped: string[] = [];
+  for (let k = generation - 1; k >= 0 && (window === null || folders.length < window); k--) {
+    const dir = path.join(root, "data", "value", `gen-${k}`, "selfplay");
+    if (!existsSync(dir)) continue;
+    const rel = path.relative(root, dir).replace(/\\/g, "/");
+    const settings = runSettingsOf(dir);
+    if (!settings) skipped.push(`${rel}: no complete shard`);
+    else if (settings.encoding !== ENCODING_VERSION) skipped.push(`${rel}: encoding ${settings.encoding}, this code reads ${ENCODING_VERSION}`);
+    else if (settings.vocabulary.length !== vocabulary.length || settings.vocabulary.some((id, i) => id !== vocabulary[i])) skipped.push(`${rel}: a different card vocabulary`);
+    else folders.push(rel);
+  }
+  return { folders, skipped };
+}
+
+/** The default file of games left out of training (siec-wartosci-v2, V0). */
+export function excludedGamesFile(root: string): string {
+  return path.join(root, "data", "value", "excluded-games.json");
 }
 
 // ---------------------------------------------------------------------------
@@ -321,6 +387,14 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     log(`resuming generation ${o.generation} at the "${state.step}" step`);
   } else {
     state = { version: 1, generation: o.generation, startedAt: stamp(), options: freeze(o, p), step: "selfplay", benches: [] };
+    if (o.generation >= 2 && o.noReplay !== true) {
+      const replay = replayFolders(root, o.generation, o.replayWindow ?? null, registryCardList().map((c) => c.id));
+      state.trainData = replay.folders;
+      for (const why of replay.skipped) log(`replay buffer: left out ${why}`);
+      log(`replay buffer: ${replay.folders.length ? replay.folders.join(", ") : "no earlier self-play folder"}`);
+    } else {
+      state.trainData = [];
+    }
     mkdirSync(p.genDir, { recursive: true });
     writeJson(p.state, state);
   }
@@ -404,9 +478,20 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     live.message = `The network is learning from the recorded games on ${py.device}.`;
     live.training = { phase: "starting", epoch: 0, epochs: opts.epochs, loss: null, valRmse: null, baselineRmse: null, device: py.device };
     emit();
+    const trainData = [...new Set([p.selfplay, ...(state.trainData ?? []).map((d) => path.resolve(root, d)), ...(o.alsoTrainOn ?? []).map((d) => path.resolve(d))])];
+    let traitsFile: string | undefined;
+    const runJson = path.join(p.selfplay, "run.json");
+    if (o.traits !== false && existsSync(runJson)) {
+      const vocab = (JSON.parse(readFileSync(runJson, "utf-8")) as { settings: { vocabulary: number[] } }).settings.vocabulary;
+      traitsFile = path.join(p.genDir, "card-traits.json");
+      writeJson(traitsFile, { format: "vtes-card-traits-v1", ...traitsForVocabulary(vocab) });
+    }
+    const exclude = excludedGamesFile(root);
     const outcome = await steps.train({
       python: py,
-      data: [p.selfplay, ...(o.alsoTrainOn ?? [])],
+      data: trainData,
+      ...(traitsFile ? { traits: traitsFile } : {}),
+      ...(existsSync(exclude) ? { exclude } : {}),
       out: p.model,
       checkpoint: p.ckpt,
       cache: p.cache,
@@ -530,6 +615,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     ["games of self-play", `${opts.games.toLocaleString("en-US")} (shards of ${opts.shardSize}, run seed ${opts.seed}${opts.maxTurns !== null ? `, turn cap ${opts.maxTurns}` : ""})`],
     ["table mix", opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% champion planners (reduced budget), ${Math.round((1 - opts.plannerShare) * 100)}% generation 0 heuristic tables` : "generation 0: five different decks and bot styles per table, with 5% exploration"],
     ["training rounds", String(opts.epochs)],
+    ["trained on", [path.relative(root, p.selfplay).replace(/\\/g, "/"), ...(state.trainData ?? []), ...(o.alsoTrainOn ?? [])].join(", ")],
     ["bench", `${opts.deals} deals on the promotion set (${set.precons.join("; ")}), turn cap ${opts.benchMaxTurns}`],
     ["promotion needs", `at least ${set.minDeals} deals on 3 precons, a gap outside its margin, and blunders per seat-game not up beyond the margin`],
   ];

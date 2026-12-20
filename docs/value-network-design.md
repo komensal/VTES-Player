@@ -284,6 +284,62 @@ throughout. Run again from the batch file with other settings in a fresh console
 Python on the PATH it stops at once and names what to install. Ten deals are informational only, so nothing
 was promoted (which the report says).
 
+## 11. Value network v2 (openspec `siec-wartosci-v2`)
+
+**V0: the planner corrupted generation 2.** `determinize` returned the masked state itself for a seat with no
+deck list (a snapshot deck such as `playtest-decks.json|Carol`), and `redactFor` is a shallow projection whose
+frames are the live game's, so a plan from such a seat played its simulation on the live game. Games where
+the damaged state stayed legal went on and wrote samples. Fixed in v0.15.12 (`determinize` always clones;
+`simulateTurn` refuses the masked state as its world). Every seat at a planner table plans, so a planner table
+with any snapshot deck (`playtest-decks.json` Alice, Bob, Carol) is exposed: 2,701 of generation 2's 20,000
+games. The rule is confirmed by the error files: 2,614 of 2,661 are exposed games; the other 47 (31 at planner
+tables) are the engine's own duplicate option ids (Marchesa Liliana, Anarch Revolt, ...; V5).
+`npx tsx scripts/value/taint.mts --run <folder>` writes the list to `data/value/excluded-games.json` (derived
+from `run.json` alone; the run folder is only read) and `train_value.py --exclude` leaves those games out
+(checked on two real shards: 5 games, 175 samples dropped).
+
+**V1: the hot path.** Each decision used to project the state twice (`redactFor`, then `viewFor` called it
+again), re-mask the whole event and command log, sort with `localeCompare`, and copy frames with
+`[...frames].reverse()`. Now: one projection per decision (`viewFromMasked(state, masked, seat)`); the masked
+logs are cached per log array and only the new tail is masked (a copy is returned, a shortened or replaced
+log is re-derived); one shared `Intl.Collator`; backward loops for the innermost frame; and a decision with a
+single option is taken without any projection when the agent says the answer cannot depend on the view
+(`singleOptionPure`: true for `HeuristicAgent`, passed through by `SafeAgent` and `ExploringAgent`, false for
+the intent tactician). `tests/engine/view-parity.test.ts` compares every seat's projection with the old
+functions (kept verbatim in the test) at decisions of real games, open deck lists off and on, and checks that
+command logs and samples are identical with and without the skip; `information-boundary.test.ts` is unchanged.
+
+Measured in one process (`scripts/value/perf.mts`, run seed 77, the same games before and after, while
+generation 2's 14 workers loaded the CPU, so absolute numbers are low; the ratio is what counts):
+
+| Tables | Games | Before | After | Speed-up | Checksum of command logs and samples |
+|---|---|---|---|---|---|
+| generation 0 (heuristic bots) | 30 | 72.3 s (0.415 games/s) | 23.0 s (1.307 games/s) | 3.15× | `20ff3a66e9f90809` both |
+| champion planners (self-play budget) | 4 | 69.7 s (0.057 games/s, 127 decisions/s) | 42.1 s (0.095 games/s, 211 decisions/s) | 1.66× | `0960825039477808` both |
+
+Planner tables gain less because most of their time is the planner's own simulations, which project only
+for the planning seat.
+
+**V2: the replay buffer.** From generation 2 on, a generation trains on its own self-play and on the
+previous generations' `data/value/gen-k/selfplay` folders, newest first (`--replay-window N` keeps the last
+N, `--no-replay` none). A folder joins only with a complete shard and the encoding and card vocabulary this
+code writes; every folder left out is logged with the reason. The list is frozen in `state.json`
+(`trainData`) when the generation starts, so a resumed run trains on the same set, and the report names it.
+The split is by (folder, game), since every run numbers its games from 0.
+
+**V4: card traits.** `src/ai/value/card-traits.ts` derives a fixed vector per card from the registry
+(TRAITS_VERSION 1, 193 features today): 13 kinds, pool and blood cost, capacity, group, advanced, a
+vampire's disciplines (inferior 0.5, superior 1) and clan, a library card's discipline and clan
+requirements (separate columns: "has Dominate" is not "needs Dominate"), sect, votes, titled, printed
++bleed/+strength/+stealth/+intercept. With `--traits`, a card is `emb[c] + T(traits[c])`: `T` is bias-free (PAD
+stays zero), `emb` starts at zero and has its own L2 (`--emb-wd`, default 1e-4), so a card the data never
+shows is represented by its traits alone. The export folds both into the one `emb` matrix, so the model file
+format and the TypeScript model are unchanged. `train_value.py selftest-traits` checks it on real positions:
+unseen cards keep a zero own row and a non-zero folded row, equal traits give equal rows, different traits
+different rows, and TypeScript answers as Python within 1e-4 (negative control: without traits, unseen rows
+are their random start). The runner writes `data/value/gen-N/card-traits.json` and passes it (`--no-traits`
+switches it off).
+
 ## Deviations
 
 - The planner's model is fetched from `models/value/champion.json` relative to the site root: served by the dev
