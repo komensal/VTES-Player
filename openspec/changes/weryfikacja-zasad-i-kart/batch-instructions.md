@@ -10,12 +10,12 @@ one batch, then stop. Do not ask the owner anything — record and move on.
 Working folder: `C:\Users\piotr\VTES-Player`. All paths below are
 relative to it. `CH` = `openspec/changes/weryfikacja-zasad-i-kart`.
 
-This file is read by Claude Code AND by Antigravity. The subagents it names
-exist for both: `.claude/agents/<name>.md` (Claude: `card-checker` = Haiku,
-`rules-judge` = Opus) and `.agents/agents/<name>/agent.md` (Antigravity:
-`card-checker` = flash, `rules-judge` = pro). **In Antigravity, read
+This file is read by Claude Code AND by Antigravity. Claude's subagents
+are `.claude/agents/card-checker.md` (Haiku) and `rules-judge.md` (Opus).
+Antigravity has only `card-checker` (`.agents/agents/card-checker/agent.md`,
+tier `flash` = Gemini Hydrogen) and NO rules-judge. **In Antigravity, read
 "Running in Antigravity" at the end of this file first** — it changes how a
-rules verdict is used.
+rules question is handled.
 
 ## 0. Lock — never two batches at once
 
@@ -255,16 +255,19 @@ Everything above applies, with these differences:
   `bash -c "df -h /c | tail -1"`, `bash -c "date +'%Y-%m-%d %H:%M'"`,
   `bash -c "grep -n '^- \[ \] 3\.' CH/tasks.md | head -40"`. `git`, `npm`,
   `npx` and `node` work directly.
-- **Subagents.** `card-checker` and `rules-judge` are in
-  `.agents/agents/`. Invoke them with `invoke_subagent` by those names.
-- **A rules verdict is NOT applied in Antigravity** (owner decision pending
-  on who judges outside Claude). Where step 4 says to ask `rules-judge`:
-  ask the Antigravity `rules-judge` once, then — SURE or UNSURE — put the
-  item in `CH/hard-cases.md` under "## For the rules judge" in the usual
-  entry format plus a line `Suggested: <verdict, citations, Confidence,
-  model>`, do not tick it, and carry on. A Claude batch confirms it with
-  Opus (step 2). Never write to `CH/rules-judge-verdicts.md` from
-  Antigravity.
+- **Subagent.** Only `card-checker` (`.agents/agents/card-checker/`);
+  invoke it with `invoke_subagent` by that name. A subagent can never run
+  Neon or Carbon (its tier `pro` is Gemini Helium Extra High), so there is
+  no rules-judge subagent: rules reasoning is done by the conversation's
+  own model (the Orchestrator planner).
+- **A rules verdict is NOT applied in Antigravity.** Where step 4 says to
+  ask `rules-judge`, work the question out yourself from the official
+  sources (same evidence rules and `Confidence: SURE | UNSURE` standard as
+  `.claude/agents/rules-judge.md`), then — SURE or UNSURE — put the item in
+  `CH/hard-cases.md` under "## For the rules judge" in the usual entry
+  format plus a line `Suggested: <verdict, citations, Confidence, model>`,
+  do not tick it, and carry on. A Claude batch confirms it with Opus
+  (step 2). Never write to `CH/rules-judge-verdicts.md` from Antigravity.
 - **No web.** Do not search the web or open pages; all evidence is local.
 - **Commit tag.** End the commit subject with `[Antigravity <model>]`, the
   model shown in the model selector (e.g. `[Antigravity Gemini Helium High]`,
