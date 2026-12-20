@@ -53375,16 +53375,12 @@ const charmingLobby: CardHandler = {
     ops.registry[frame.cardName]?.applyReferendumFailed?.(frame, ops);
     burnCharmingLobbyCard(frame, ops);
   },
-  applyReferendumCanceled(frame, ops) {
-    if (frame.cardName === "Charming Lobby" || !frame.cardInstanceId) return;
-    // The action was cancelled: the nested card was announced but never
-    // played, so it returns instead of going to the ash heap [ANK 20201029-2].
-    ops.emit({
-      type: "CardReturnedToHand",
-      cardId: frame.cardInstanceId,
-      name: frame.cardName,
-      seat: frame.caller,
-    });
+  applyReferendumCanceled() {
+    // "If Delaying Tactics is used, the chosen political action card (if
+    // any) goes back into its owner's hand" [ANK 20201029-2]. The engine's
+    // cancelReferendum already hands it back (the referendum's card IS the
+    // chosen card); a second return here put it in the hand twice
+    // (openspec siec-wartosci-v2, V5).
   },
 };
 

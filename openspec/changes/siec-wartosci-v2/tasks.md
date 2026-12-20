@@ -20,10 +20,10 @@
 - [x] 3.4 Tests: default list, window, switched off, resume keeps the list, excluded games dropped
 
 ## 4. Engine fixes (V5)
-- [ ] 4.1 Replay each error class from its seed; classify (engine defect, or caused by V0)
-- [ ] 4.2 Duplicate option ids: Anarch Revolt, Marchesa Liliana (G6), Garibaldi-Meucci Museum, Eat the Rich, Revolutionary Council, Telepathic Vote Counting, Shroud of Decay, Vessel / Blood Doll
-- [ ] 4.3 Stale automatic unlock effect (`unlockDrain`), "no burnt vampire", "unknown minion", "is not a combatant"
-- [ ] 4.4 Each fix: card text and rulings checked, regression test with negative space
+- [x] 4.1 Replay each error class from its seed; classify (engine defect, or caused by V0)
+- [x] 4.2 Duplicate option ids: Anarch Revolt, Marchesa Liliana (G6), Garibaldi-Meucci Museum, Eat the Rich, Revolutionary Council, Telepathic Vote Counting, Shroud of Decay, Vessel / Blood Doll
+- [x] 4.3 Stale automatic unlock effect (`unlockDrain`), "no burnt vampire", "unknown minion", "is not a combatant"
+- [x] 4.4 Each fix: card text and rulings checked, regression test with negative space
 
 ## 5. Card traits (V4)
 - [x] 5.1 `src/ai/value/card-traits.ts` + `scripts/value/card-traits.mts`; tests (specials zero, deterministic, known cards)

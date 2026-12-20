@@ -340,6 +340,20 @@ different rows, and TypeScript answers as Python within 1e-4 (negative control: 
 are their random start). The runner writes `data/value/gen-N/card-traits.json` and passes it (`--no-traits`
 switches it off).
 
+**V5: engine defects found by self-play.** Each class was replayed from its error file
+(`errors/game-*.json`: seed, recipe, commands) and fixed with a regression test that fails without the fix:
+
+| Error | Cause | Fix | Test |
+|---|---|---|---|
+| duplicate `ashHeapSale` (Marchesa Liliana), `removeAshHeap` (Shroud of Decay), "no burnt vampire" | a vampire's own ability entry (`cryptSelfEntry`) was filed in the ash heap by `PermanentBurned`, and `MinionBurned` filed the vampire again: two ash-heap cards with one id | the self-entry of a vampire is left to `MinionBurned` (Abomination keeps its action card) | `tests/engine/ash-heap-vampire-once.test.ts` |
+| duplicate `ashExchangeTake` (Garibaldi-Meucci Museum), plays of Eat the Rich and Revolutionary Council | `CardReturnedToHand` put a card in hand without taking it out of the ash heap | the reducer removes the card from every ash heap first | the same file and `cancelled-referendum-card.test.ts` |
+| duplicate votes (Anarch Revolt), duplicate `discardDown` (Telepathic Vote Counting) | cancelling a referendum returned the card that called it to its owner's hand, even when that card stayed in play (Anarch Revolt) or was never a political action | only a political action card played from hand returns [LSJ 20041130] [LSJ 20100527]; Charming Lobby's own return became a no-op [ANK 20201029-2] | `tests/cards/cancelled-referendum-card.test.ts` |
+| "stale automatic unlock effect" (`unlockDrain`) | a pending unlock-phase effect whose card was burned before it resolved (Fame under Week of Nightmares) still held the phase open | `livePendingUnlockEffects` keeps only cards still in play, for both the offer and the pass gate | `tests/cards/pool-drain.test.ts` |
+| "unknown minion" | an ally burned by its own blocking toll (Screamer, 47th Street Royals with 1 life) left the block attempt open; Hedonism then locked the missing blocker | an attempt whose blocker has left play resolves at once (it fails, the action goes on); `interposeOnBlocker` re-reads the blocker | `tests/engine/blocker-leaves-play.test.ts` |
+| "is not a combatant" (Weighted Walking Stick, 8 games) | not reproducible: every game is in the V0 set and its replay leaves the record within the first turns; the Stick's strike is offered only to a combatant | none (V0) | — |
+
+The same defects are in the card-verification branch (`fix/buggy-cards`) and need to be merged there.
+
 ## Deviations
 
 - The planner's model is fetched from `models/value/champion.json` relative to the site root: served by the dev

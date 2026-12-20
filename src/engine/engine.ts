@@ -1035,9 +1035,19 @@ export class VtesEngine implements EngineOps {
         if (m) m.expelledThisTurn = true;
         break;
       }
-      case "CardReturnedToHand":
+      case "CardReturnedToHand": {
+        // The card LEAVES the zone it was in. A political action card is
+        // filed in the ash heap when its action succeeds, before the
+        // referendum is called, so a cancelled referendum (Delaying
+        // Tactics, Telepathic Vote Counting, Charming Lobby) takes it back
+        // from there; pushing it to the hand alone left one card in two
+        // zones (openspec siec-wartosci-v2, V5).
+        for (const s of this.state.seats) {
+          if (s.ashHeap?.some((c) => c.id === ev.cardId)) s.ashHeap = s.ashHeap.filter((c) => c.id !== ev.cardId);
+        }
         getSeat(this.state, ev.seat).hand.push({ id: ev.cardId, name: ev.name, owner: ev.seat });
         break;
+      }
       case "MinionLocked":
         getMinion(this.state, ev.minion).locked = true;
         break;
@@ -1802,8 +1812,14 @@ export class VtesEngine implements EngineOps {
           const tokenMinion = this.state.seats
             .flatMap((s) => s.minions)
             .find((m) => m.id === ev.cardId);
-          if (tokenMinion?.kind === "vampire" && tokenMinion.crypt === true) {
-            // Skip ash heap — MinionBurned handler files to crypt instead.
+          if (tokenMinion?.kind === "vampire" && tokenMinion.actionCard !== true) {
+            // A VAMPIRE's own card text rides on it as a self-attached entry
+            // (cryptSelfEntry); the card itself is filed by MinionBurned (a
+            // token to the crypt, any other vampire to the ash heap with its
+            // snapshot). Filing it here as well put one vampire in the ash
+            // heap twice (openspec siec-wartosci-v2, V5). An action-created
+            // vampire (Abomination) is the exception: its entry IS the card
+            // that goes to the ash heap, and MinionBurned files nothing.
           } else {
             this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card);
           }
@@ -2652,7 +2668,13 @@ export class VtesEngine implements EngineOps {
       // [LSJ 20010803-1] [RTR 20180719].
       const ended = top.kind === "blockAttempt" && top.cancelled &&
         this.action()?.step === "blocked";
-      if (top.kind === "blockAttempt" && (ended || cycleQuiescent(top.cycle))) {
+      // An attempt whose blocker has LEFT PLAY (an ally burned by the cost of
+      // its own block) has nobody blocking: resolveBlockAttempt fails it, and
+      // it ends now rather than keep a window open for cards that act on "the
+      // blocking minion" (Hedonism), which is not there to lock or fight
+      // (openspec siec-wartosci-v2, V5).
+      const blockerGone = top.kind === "blockAttempt" && !findMinion(this.state, top.blocker);
+      if (top.kind === "blockAttempt" && (ended || blockerGone || cycleQuiescent(top.cycle))) {
         this.resolveBlockAttempt(top);
         continue;
       }
@@ -13164,7 +13186,14 @@ export class VtesEngine implements EngineOps {
     // way `forcedFail` is honoured at the tally.
     rf.cancelled = true;
     this.emit({ type: "ReferendumCancelled", actionId: rf.actionId, cardName: rf.cardName });
-    if (rf.cardInstanceId) {
+    // "If a political action card was played to call this referendum": only
+    // a POLITICAL ACTION card PLAYED FROM THE HAND comes back — not a card in
+    // play that granted the referendum (Black Forest Base, Anarch Revolt,
+    // an in-play Rumors of Gehenna) [LSJ 20041130] [LSJ 20100527], and not
+    // an empty Charming Lobby call, whose source is the Lobby itself. Handing
+    // back a card in play put it in hand while it stayed in play
+    // (openspec siec-wartosci-v2, V5).
+    if (rf.cardInstanceId && !rf.fromCardInPlay && this.registry[rf.cardName]?.isPoliticalAction === true) {
       this.returnCardToHand(rf.caller, rf.cardInstanceId, rf.cardName);
       // "(discard down afterward)" — p. 7's standing rule spelled out on
       // the card: a hand over its size sheds one, chosen by its OWNER,
@@ -13425,7 +13454,10 @@ export class VtesEngine implements EngineOps {
     if (!ba) return;
     const blocker = ba.blocker;
     this.failBlockAttempt();
-    this.emit({ type: "MinionLocked", minion: interposer });
+    if (findMinion(this.state, interposer)) this.emit({ type: "MinionLocked", minion: interposer });
+    // Chosen in one window, resolved in another: the blocker is re-read, and
+    // one that has left play is neither locked nor fought.
+    if (!findMinion(this.state, blocker)) return;
     if (!leaveBlockerUnlocked) this.emit({ type: "MinionLocked", minion: blocker });
     if (combat) this.queueCombat(interposer, blocker);
   }
@@ -17016,7 +17048,7 @@ export class VtesEngine implements EngineOps {
           options.push(...ownAbilities);
           // Mandatory effects may be ordered with optional ones, but the
           // acting Methuselah cannot pass while one remains [LSJ 20110121].
-          if ((tf.pendingUnlockEffects?.length ?? 0) === 0) {
+          if (this.livePendingUnlockEffects(tf).length === 0) {
             options.push(passOption("End unlock phase"));
           }
           return this.dp(tf.seat, "turn.unlock", options);
@@ -17117,11 +17149,28 @@ export class VtesEngine implements EngineOps {
    * that asks, so the turn seat and the other seats cannot drift.
    * docs/burn-option-design.md
    */
+  /**
+   * The automatic unlock effects still owed: the descriptors recorded when
+   * the phase began, less those whose card has left play since (Fame burned
+   * with its bearer by Week of Nightmares). A card out of play does nothing,
+   * so its effect is neither offered nor a reason the phase cannot end;
+   * leaving it in offered an option that could only throw (openspec
+   * siec-wartosci-v2, V5). Derived on every read, like the rest of the
+   * frame's live state.
+   */
+  private livePendingUnlockEffects(tf: TurnFrame): NonNullable<TurnFrame["pendingUnlockEffects"]> {
+    const pending = tf.pendingUnlockEffects ?? [];
+    if (pending.length === 0) return pending;
+    const inPlay = new Set<string>();
+    for (const { entry } of this.allEntries()) inPlay.add(entry.card.id);
+    return pending.filter((effect) => inPlay.has(effect.cardId));
+  }
+
   private unlockWindowOptions(seat: SeatId): LegalOption[] {
     const tf = this.state.frames[0];
     const pending = tf?.kind === "turn" && tf.phase === "unlock" &&
       tf.seat === seat && !tf.unlockAbilitiesDone
-      ? tf.pendingUnlockEffects ?? []
+      ? this.livePendingUnlockEffects(tf)
       : [];
     const out: LegalOption[] = pending.map((effect) => ({
       id: `unlockEffect:${effect.cardId}:${effect.key}`,
