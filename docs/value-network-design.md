@@ -1,0 +1,170 @@
+# The value network — design and measurements
+
+OpenSpec change: `openspec/changes/siec-wartosci` (proposal, design D1–D12,
+four specs, tasks). This document is the engineering record: what the code does,
+the numbers measured on the owner's machine, and every deviation from the design.
+It is written before the code (task 1.1) and kept in step with it.
+
+Status: groups 1–7 implemented; group 8 (the 100,000-game generation 0 and the
+real training) is NOT run by the implementation pass.
+
+## 1. What it is, in one paragraph
+
+A value network V(masked position, seat) -> (expected final VP, probability of
+being ousted), trained by regression on bot-versus-bot self-play, and two ways
+to use it: the planner strategist (D7) and value search (D8). The heuristic
+tactician keeps playing the individual decisions (D1). Everything is built from
+`redactFor(state, seat)` plus the seat's own deck list: never an opponent's deck
+list, never a hidden hand, never a library order.
+
+## 2. The encoding (`src/ai/value/encode.ts`, ENCODING_VERSION = 1)
+
+### 2.1 Seat slots
+
+Five slots, seat-relative, over the ring of seats that are still standing
+(`src/ai/seats.ts` ring walk, ousted seats removed first):
+
+| slot | who |
+|---|---|
+| 0 | self |
+| 1 | prey (next standing seat clockwise) |
+| 2 | grand-prey |
+| 3 | grand-predator |
+| 4 | predator |
+
+Slots are filled in the priority prey, predator, grand-prey, grand-predator and a
+seat is placed once, so at 4 standing seats the grand-prey slot holds the seat
+across the table and the grand-predator slot is empty; at 3 seats only prey and
+predator are filled. An empty slot carries `present = 0` and no entities. Renaming
+the seats while keeping table order changes nothing: the encoding never reads a
+seat id or a minion id.
+
+### 2.2 Zones
+
+Eight zones per slot (40 groups, `group = slot * 8 + zone`):
+
+| zone | content | who |
+|---|---|---|
+| 0 ready | ready minions (vampires and allies) | all |
+| 1 torpor | minions in torpor | all |
+| 2 permanents | cards the seat controls in play (not attached) | all |
+| 3 ashHeap | the ash heap, aggregated by card with a count | all (public, p. 16) |
+| 4 uncontrolled | the uncontrolled region: `HIDDEN` card plus counters for another seat; the vampire itself for self | all |
+| 5 hand | self: the hand; others: only cards the viewer has been shown | all |
+| 6 library | self only: remaining library COMPOSITION (deck list minus what the owner can see has left it, exactly as `SearchAgent.determinize` counts) | self |
+| 7 crypt | self only: remaining crypt composition, the same way | self |
+
+An entity is `[group, card, att x6, feat x6]` (14 integers). `card` is a vocabulary
+index; `att` are the vocabulary indices of attached cards (sorted, `PAD` padded),
+which the network sums into the entity; `feat` are small integers whose meaning
+depends on the zone: for a minion blood, capacity, locked, printed bleed, strength
+and number of attached cards; for an uncontrolled vampire counters, capacity and
+"face up"; for a permanent locked, counters and stored cards; for the aggregated
+zones the copy count. Entities are sorted canonically, so the encoding does not
+depend on any order the state happened to keep.
+
+### 2.3 Scalars
+
+Per slot (12): present, ousted, pool, VP, hand size, library size, crypt size,
+minion count, ready capacity, uncontrolled counters, holds the Edge, whose turn
+it is. Global (3): turn number, turns left to the cap, standing seats. 63 numbers.
+Counts of hidden zones (another seat's hand, any library) are public numbers and
+are scalars; their CONTENTS never enter.
+
+### 2.4 The vocabulary (`src/ai/value/vocabulary.ts`)
+
+Index 0 `PAD`, 1 `HIDDEN` (any card `redactFor` blanked: its name is the empty
+string), 2 `UNKNOWN` (a card the model's vocabulary does not hold). Every registry
+card follows, sorted by krcg id, so each card has exactly one index (registry names
+are unique). A card is never special-cased by name: what masking left is what the
+encoder sees. A card outside the model's vocabulary (a token vampire, a card added
+after training) goes through `UNKNOWN`, and the vocabulary counts each such use.
+
+## 3. Samples (D2) and labels (D4)
+
+About 25 turn-boundary samples per game, uniform over the game: every turn
+boundary offers one candidate for every standing seat, each encoded from that
+seat's own `redactFor` view; reservoir sampling with a seeded stream keeps exactly
+`min(candidates, 25)`. A turn boundary is the first decision of a new turn, which
+is the moment the planner rates (D7: "until the next seat's turn begins"). About
+10 quiet moments per game (no action, combat, card play or referendum frame open),
+each for a random standing seat. Train/validation split is by game.
+
+Label: the seat's final VP and whether it ended ousted. A game that reaches the
+turn cap is written with the VP at the cap and `unfinished = 1`; the trainer
+excludes those by default and reports their share. Self-play uses cap 120.
+
+## 4. The model file (D11)
+
+`vtes-value-v1`: one JSON file. Fields: `format`, `encoding` (the encoder
+version), `createdAt`, `vocabulary` (krcg ids, specials implied), `sizes`,
+`normalisation`, `weights` (base64 float32, little endian, row-major), `training`
+(summary). A file whose `format` or `encoding` is not the running one is refused
+with both versions named; nothing is partly used. The forward pass is DeepSets:
+
+    entity vector  e = emb[card] + sum emb[att]
+    zone transform h = relu(Wz . [e ; feat/scale] + bz)         (Wz per zone)
+    pooled[group]    = sum of h over the group's entities / 8
+    input            = [pooled (40 x P) ; (scalars - mean) / std]
+    trunk            = relu(W1 . input + b1) -> relu(W2 . . + b2)
+    heads            = VP (linear, x5) and oust (logit)
+
+Python (`scripts/train_value.py`) and TypeScript (`src/ai/value/model.ts`) share
+this and nothing else. A parity test compares them to 1e-4 on committed fixtures.
+
+## 5. Boundary tests (D12) — negative space first
+
+`tests/ai/value/encoder.test.ts`. For positions from seeded real games, every card
+hidden from the seat is swapped (other hands, every library order and content,
+other crypts, other uncontrolled vampires, other seats' deck lists, the open-
+decklists switch) and the encoding must be byte-identical. The positive control
+changes one visible equipment or permanent and the encoding must change; that
+control is shown to fail when the encoder is stubbed to a constant.
+
+## 6. Self-play data: measurements (task 2.5)
+
+Measured on this machine (i7-10700KF, 16 logical processors, other agents loading the
+CPU at the same time, so these are conservative), generation-0 mix, turn cap 120:
+
+| workers | games | games/s |
+|---|---|---|
+| 1 | 20 | 0.66 |
+| 8 | 160 | 2.73 |
+| 14 | 1000 | 3.50 |
+
+* Games that reached the cap without a winner: 0 of 1,020 (0.0%), far under the 5% warning line.
+* Disk: 1,000 games = 34,930 samples = about 5.6 MB, so about 5.6 KB a game and about 160 B
+  a sample. A 100,000-game generation 0 is therefore about 0.56 GB (config estimate 6.5 KB a
+  game, 0.65 GB). 100,000 games at 3.5 games/s is about 8 hours.
+* Exploration moves: 5.0% of decisions that had a choice (target 5%).
+* Engine errors: 2 of 1,000 games ended with "duplicate option ids offered to <seat>" (the
+  self-play loop asserts unique option ids, as the fuzz invariants do). Seeds and command logs
+  are in the run's errors folder; this is an engine defect and is NOT fixed here (see the report).
+* Profile of one worker: of 5.9 s for 4 games, `viewFor` 2.2 s, `redactFor` 1.3 s, `choose` 1.4 s,
+  `decision()` 0.7 s, the agents 0.2 s. The heuristic bots themselves are cheap.
+
+## 7. Training and inference (tasks 3.1 to 3.5)
+
+`scripts/train_value.py train` reads the shards, packs them into per-shard arrays (the training
+cache, about 6 times the shard size, removed with `--drop-cache` once the model is exported),
+splits train/validation by GAME (10% of games held out), trains the DeepSets net with Adam and a
+one-cycle schedule, writes a checkpoint every epoch (resume with the same command), and exports
+`vtes-value-v1`; the exported file is loaded back and must answer like the trained net.
+It prints device, data size, duration, validation VP error against the always-predict-the-mean
+baseline and oust accuracy against always predicting the commoner outcome.
+
+Verification run (1,000 games, 31,465 training samples, 3 epochs, batch 1,024): validation VP
+error 1.376 against 1.618 for the mean predictor; oust accuracy 0.807 against 0.777. CPU: 14 s;
+RTX 3070: 4 s. The CPU and GPU runs agree to the third decimal.
+
+Parity: `tests/ai/value/model.test.ts` compares TypeScript with Python's answers stored in
+`tests/fixtures/value/` (a random 139-card model and 36 real positions) to 1e-4, runs Python live
+when `VTES_PYTHON` is set, and shows the check can fail by nudging one weight of every array.
+
+Inference (Node 22, one thread): the forward pass takes 0.54 ms a position, and
+`redactFor` + encode + forward 0.89 ms (74 entities on average). The browser runs the same V8
+engine; the figure measured inside the browser host is added with the planner (task 6.6).
+
+## Deviations
+
+(Recorded as they come up; the last section.)
