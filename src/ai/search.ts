@@ -32,13 +32,14 @@
  */
 
 import type { Agent, PlayerView } from "../engine/agent.ts";
-import { viewFor } from "../engine/agent.ts";
+import { redactFor, viewFor } from "../engine/agent.ts";
 import { VtesEngine } from "../engine/engine.ts";
 import type { HandlerRegistry } from "../engine/handlers.ts";
 import type { DecisionPoint, LegalOption } from "../engine/options.ts";
 import type { GameState, SeatId } from "../engine/state.ts";
 import { HeuristicAgent, type Weights } from "./heuristic.ts";
 import { predatorOf, preyOf } from "./seats.ts";
+import type { ValueModel } from "./value/model.ts";
 
 /** How a position is judged. Every term is something a player can see. */
 export interface SearchWeights {
@@ -108,13 +109,25 @@ export interface SearchOptions {
    *  linear in it and one decision in this game can offer 2168 legal
    *  terms (Revolutionary Council). */
   maxOptions?: number;
+  /**
+   * A learned value model (openspec siec-wartosci, D8). When set, `evaluate()`
+   * returns `VALUE_SCALE` times its expected final victory points for the seat,
+   * read from the position AS THE SEAT SEES IT, instead of the `SearchWeights`
+   * sum. The policy blend, the candidate order and the `lookahead: 0` control
+   * are unchanged.
+   */
+  valueModel?: ValueModel;
 }
+
+/** Search values are on the heuristic's scale: one expected VP is worth this much. */
+export const VALUE_SCALE = 100;
 
 export class SearchAgent implements Agent {
   private readonly policy: HeuristicAgent;
   private readonly w: SearchWeights;
   private readonly registry: HandlerRegistry;
   private readonly maxOptions: number;
+  private readonly valueModel: ValueModel | undefined;
   /** Counted, not logged: a simulation that throws is a fact about the
    *  engine worth reporting, and silently falling back would hide it. */
   public simulationFailures = 0;
@@ -135,6 +148,7 @@ export class SearchAgent implements Agent {
     this.registry = opts.registry;
     this.w = { ...DEFAULT_SEARCH_WEIGHTS, ...opts.weights };
     this.maxOptions = opts.maxOptions ?? 24;
+    this.valueModel = opts.valueModel;
     this.rng = (opts.seed ?? 1) >>> 0;
     this.policy = new HeuristicAgent({
       seed: opts.seed ?? 1,
@@ -377,6 +391,9 @@ export class SearchAgent implements Agent {
 
   /** What this position is worth to `me`. */
   private evaluate(state: GameState, me: SeatId): number {
+    // The learned value: of the position as `me` sees it (re-masked, so nothing a
+    // simulation filled in for another seat can reach the model), on the policy's scale.
+    if (this.valueModel) return VALUE_SCALE * this.valueModel.evaluate(redactFor(state, me), me).vp;
     const w = this.w;
     const mine = state.seats.find((s) => s.id === me);
     if (!mine) return w.ousted;

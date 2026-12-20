@@ -163,8 +163,30 @@ when `VTES_PYTHON` is set, and shows the check can fail by nudging one weight of
 
 Inference (Node 22, one thread): the forward pass takes 0.54 ms a position, and
 `redactFor` + encode + forward 0.89 ms (74 entities on average). The browser runs the same V8
-engine; the figure measured inside the browser host is added with the planner (task 6.6).
+engine. Measured in the browser pane (Chromium 156, a full-size model of embed 24, pool 24, hidden 256/128, 1,000 positions of 61 entities on average): 0.37 ms a position, forward pass only. Both are far under the 5 ms limit.
 
 ## Deviations
 
 (Recorded as they come up; the last section.)
+
+## 8. The bench (tasks 4.1 to 4.5, 5.1)
+
+`npm run bench` keeps its classic flags. These hand over to `scripts/value/bench-cli.ts`:
+`--precons a,b,c` (or `--promotion`), `--workers N`, `--challenger P`, `--vs P`, `--planner <model>`,
+`--search value=<model>`, `--baseline <model>` (the champion planner as the comparison side),
+`--detect` (blunders per game), `--json <file>`. A policy is named: `default`, `balanced` (the named
+Balanced baseline), `random` (uniform among the options the safety layer allows), `tactician`,
+`style:<name>`, `intent:<preset>`, `value-search:<model>[,lookahead=0]`, `planner:<model>`.
+
+Deal d is played on precon `d mod n` as a mirror, once per rotation. A deal is the unit of work, a fixed
+shard of 2 consecutive deals is handed to a worker, and records are scored in deal order, so games, VP
+and verdict are identical for any worker count (tested: 1 process against 4). The promotion set is in
+`config/promotion-precons.json` (Malkavian, Brujah, Toreador: stalker, bruiser, politician).
+
+Measured: random against Balanced, 100 deals on the promotion set, 8 workers, 500 games in 81 s:
+Random 0.047 VP, Balanced 1.364 VP, Balanced ahead by 1.317 VP (margin 0.066), on all three precons.
+Blunders: a policy that takes every option the safety layer forbids shows many times Balanced's
+blunders per seat-game (tested); the detectors are passive, so the games are the same with them on.
+
+Value search: `SearchAgent` takes an optional model; `evaluate()` returns 100 x expected VP of the
+position re-masked for the seat. With `lookahead=0` it benches as a dead heat against Balanced (tested).

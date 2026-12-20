@@ -1,0 +1,101 @@
+/**
+ * The policies the bench can seat, by a name that fits on a command line and
+ * crosses a process boundary (openspec siec-wartosci, tasks 4.x, 5.x, 6.x).
+ *
+ *   default            the tuned heuristic, bare (the old bench control)
+ *   balanced           the NAMED baseline: the Balanced playstyle behind the safety layer
+ *   random             uniform among the options the safety layer allows
+ *   tactician          the intent tactician, no intent, behind the safety layer
+ *   style:<name>       a playstyle behind the safety layer
+ *   intent:<preset>    the tactician with a hand-written standing intent
+ *   value-search:<model>  the lookahead agent valuing positions with a learned model
+ *
+ * A name is all a worker process is sent: it builds the policy itself.
+ */
+
+import type { Agent } from "../../src/engine/agent.ts";
+import type { PolicySpec } from "../../src/ai/bench.ts";
+import { HeuristicAgent } from "../../src/ai/heuristic.ts";
+import { IntentTactician } from "../../src/ai/intent-tactician.ts";
+import { validateIntent, type Intent } from "../../src/ai/intent.ts";
+import { PLAYSTYLES, isPlaystyle, type Playstyle } from "../../src/ai/playstyles.ts";
+import { SafeAgent } from "../../src/ai/safe-agent.ts";
+import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
+import { SearchAgent } from "../../src/ai/search.ts";
+import { RandomPolicyAgent } from "../../src/ai/value/random-agent.ts";
+import type { ValueModel } from "../../src/ai/value/model.ts";
+import { loadModelFile } from "./model-file.ts";
+
+/** Hand-written standing intents (none can name a minion or card: they differ in every deal). */
+export const INTENT_PRESETS: Record<string, Intent> = {
+  build: { posture: "build", poolFloor: 6, reason: "bench preset" },
+  defend: { posture: "defend", poolFloor: 4, blockPolicy: { from: "predator" }, reason: "bench preset" },
+  pressure: { posture: "pressure", reason: "bench preset" },
+  race: { posture: "race", reason: "bench preset" },
+};
+
+/** Builders for the kinds other modules add (value search, planner): name prefix to factory. */
+export type PolicyFactory = (arg: string) => PolicySpec;
+const EXTRA = new Map<string, PolicyFactory>();
+
+/** Register a `<prefix>:<arg>` policy kind. */
+export function registerPolicyKind(prefix: string, factory: PolicyFactory): void {
+  EXTRA.set(prefix, factory);
+}
+
+const registry = buildHandlerRegistry();
+
+const models = new Map<string, ValueModel>();
+/** A model file, read once per process. */
+export function modelOf(file: string): ValueModel {
+  let m = models.get(file);
+  if (!m) {
+    m = loadModelFile(file);
+    models.set(file, m);
+  }
+  return m;
+}
+
+export function policyFromName(name: string): PolicySpec {
+  const colon = name.indexOf(":");
+  const head = colon < 0 ? name : name.slice(0, colon);
+  const arg = colon < 0 ? "" : name.slice(colon + 1);
+  const extra = EXTRA.get(head);
+  if (extra) return extra(arg);
+  switch (head) {
+    case "default":
+      return { name: "default", make: (s) => new HeuristicAgent({ seed: s }) };
+    case "balanced":
+      return { name: "Balanced", make: (s) => new SafeAgent(new HeuristicAgent({ seed: s, weights: PLAYSTYLES.balanced })) };
+    case "random":
+      return { name: "Random", make: (s) => new RandomPolicyAgent(s) };
+    case "tactician":
+      return { name: "tactician", make: (s): Agent => new SafeAgent(new IntentTactician({ seed: s, registry, gate: false })) };
+    case "style": {
+      if (!isPlaystyle(arg)) throw new Error(`unknown playstyle "${arg}"`);
+      return { name: arg, make: (s) => new SafeAgent(new HeuristicAgent({ seed: s, weights: PLAYSTYLES[arg as Playstyle] })) };
+    }
+    case "intent": {
+      const raw = INTENT_PRESETS[arg];
+      if (!raw) throw new Error(`unknown intent preset "${arg}"; known: ${Object.keys(INTENT_PRESETS).join(", ")}`);
+      const { intent } = validateIntent(raw);
+      return { name: `intent(${arg})`, make: (s) => new SafeAgent(new IntentTactician({ seed: s, registry, gate: false, standingIntent: intent! })) };
+    }
+    case "value-search": {
+      // The lookahead agent with the learned value in place of the weight sum (D8). Slow: it plays every candidate move.
+      if (arg === "") throw new Error("value-search needs a model file: value-search:<file>");
+      // `value-search:<file>` or `value-search:<file>,lookahead=0` (the control: no lookahead, so the policy alone decides).
+      const [file, ...opts] = arg.split(",");
+      const weights: { lookahead?: number } = {};
+      for (const o of opts) {
+        const [k, v] = o.split("=");
+        if (k !== "lookahead" || v === undefined || !Number.isFinite(Number(v))) throw new Error(`bad value-search option "${o}"`);
+        weights.lookahead = Number(v);
+      }
+      const model = modelOf(file!);
+      return { name: "search(value)", make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model })) };
+    }
+    default:
+      throw new Error(`unknown policy "${name}"`);
+  }
+}

@@ -29,20 +29,20 @@ owner says so.
 - [x] 3.2 Export the `vtes-value-v1` JSON model (vocabulary, sizes, base64 float32 weights, normalisation, training summary). Verify that the file round-trips through the Python loader.
 - [x] 3.3 Implement the TypeScript model loader and forward pass. A mismatched format or encoding version is refused with both versions named. Unknown cards go through `UNKNOWN` and are counted. Verify with tests for refusal, the unknown path and determinism (two evaluations give identical answers).
 - [x] 3.4 Add the parity test: a small committed fixture model and fixture positions, Python and TypeScript outputs within 1e-4. Verify that it passes, and fails when one weight in the fixture is changed.
-- [ ] 3.5 Measure inference speed on 1,000 positions in Node and in the browser. Verify that the mean is at most 5 ms per position, and record both numbers in the design doc.
+- [x] 3.5 Measure inference speed on 1,000 positions in Node and in the browser. Verify that the mean is at most 5 ms per position, and record both numbers in the design doc.
 - [x] 3.6 Update `docs/ml-training.md`: the new pipeline, the venv check, and PPO marked superseded. Verify that the documented commands run as written.
 
 ## 4. Bench extensions
 
-- [ ] 4.1 Add `--precons a,b,c` with per-precon and overall results. Verify that the A-vs-A control comes out a dead heat on three precons.
-- [ ] 4.2 Add `--workers N` on the fixed-shard process scheme. Verify that the same bench with 1 and 8 workers reports identical games, VP and verdict.
-- [ ] 4.3 Add `--baseline <model>` and the fixed promotion precon set in a config file (one bleed or stealth, one combat, one politics or wall, from `config/deck-playstyles.json`). Verify with a test that the config names three existing precons of three archetypes.
-- [ ] 4.5 Add a random policy (uniform among `SafeAgent`-allowed options) and a named Balanced baseline to the bench. Verify that random against Balanced comes out clearly negative on 100 deals.
-- [ ] 4.4 Run the `boty-2-liga` blunder detectors over bench games, and report blunders per game for each side. Verify that a run reports the counts, and that a policy with a planted blunder shows the rise.
+- [x] 4.1 Add `--precons a,b,c` with per-precon and overall results. Verify that the A-vs-A control comes out a dead heat on three precons.
+- [x] 4.2 Add `--workers N` on the fixed-shard process scheme. Verify that the same bench with 1 and 8 workers reports identical games, VP and verdict.
+- [x] 4.3 Add `--baseline <model>` and the fixed promotion precon set in a config file (one bleed or stealth, one combat, one politics or wall, from `config/deck-playstyles.json`). Verify with a test that the config names three existing precons of three archetypes.
+- [x] 4.5 Add a random policy (uniform among `SafeAgent`-allowed options) and a named Balanced baseline to the bench. Verify that random against Balanced comes out clearly negative on 100 deals.
+- [x] 4.4 Run the `boty-2-liga` blunder detectors over bench games, and report blunders per game for each side. Verify that a run reports the counts, and that a policy with a planted blunder shows the rise.
 
 ## 5. Value search
 
-- [ ] 5.1 Give `SearchAgent` an optional value model: `evaluate()` returns 100 × V(redactFor(sim, me)). Add `--search value=<model>` to the bench. Verify that `lookahead: 0` still benches as a dead heat against the policy, that the boundary perturbation test gives the same choice, and that the run is labelled as value search.
+- [x] 5.1 Give `SearchAgent` an optional value model: `evaluate()` returns 100 × V(redactFor(sim, me)). Add `--search value=<model>` to the bench. Verify that `lookahead: 0` still benches as a dead heat against the policy, that the boundary perturbation test gives the same choice, and that the run is labelled as value search.
 
 ## 6. The planner
 

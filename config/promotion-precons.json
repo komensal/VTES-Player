@@ -1,0 +1,10 @@
+{
+  "_comment": "The fixed precon set a new model is judged on before it replaces the champion (openspec siec-wartosci, D9, task 4.3). One per archetype of config/deck-playstyles.json: bleed/stealth, combat, politics/wall. Keys are '<set>|<name>', the same identity the deck-playstyles file uses. Change it only deliberately: it is what makes two generations comparable.",
+  "precons": [
+    "Fifth Edition|Malkavian",
+    "Fifth Edition (Anarch)|Brujah",
+    "Fifth Edition|Toreador"
+  ],
+  "archetypes": ["stalker (bleed and stealth)", "bruiser (combat)", "politician (politics)"],
+  "minDeals": 100
+}

@@ -24,6 +24,7 @@ import { validateIntent, type Intent } from "../src/ai/intent.ts";
 import { IntentTactician } from "../src/ai/intent-tactician.ts";
 import { PLAYSTYLES, PLAYSTYLES_LIST, isPlaystyle, type Playstyle } from "../src/ai/playstyles.ts";
 import { buildHandlerRegistry } from "../src/cards/effects/cards.ts";
+import { runValueBench, wantsValueBench } from "./value/bench-cli.ts";
 import { preconDeck, supportedPrecons } from "../src/ui/deckimport.ts";
 import { buildGame, validateDecks } from "../src/ui/decks.ts";
 
@@ -308,4 +309,7 @@ function main(): void {
   if (summary.errors > 0) process.exit(1);
 }
 
-main();
+// The value-network flags (--precons, --workers, --promotion, --challenger, --vs, --planner, --baseline,
+// --detect) are handled by scripts/value/bench-cli.ts; everything above is the classic mirror bench.
+if (wantsValueBench(process.argv.slice(2))) process.exit(await runValueBench(process.argv.slice(2)));
+else main();
