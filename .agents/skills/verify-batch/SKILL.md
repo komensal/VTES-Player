@@ -54,10 +54,11 @@ Check your system identity and available tools before doing anything else:
 - All batch card lookups go to the `card-checker` subagent in **ONE call** for
   the whole batch (in Antigravity: always pass `Model: "flash"` explicitly to
   `invoke_subagent`; in Claude: `.claude/agents/card-checker.md` runs Haiku).
-- Ask `rules-judge` **only** for a genuinely unsettled rules question (in
-  Antigravity: pass `Model: "Gemini Carbon (High)"` explicitly to
-  `invoke_subagent` as requested by the owner; in Claude:
-  `.claude/agents/rules-judge.md` runs Opus).
+- A genuinely unsettled rules question: in Claude ask
+  `.claude/agents/rules-judge.md` (Opus); in Antigravity there is NO judge
+  subagent — queue it under "## For the rules judge" in `hard-cases.md`
+  with your suggestion (see "Running in Antigravity"); the owner settles
+  the queue with `/judge-queue` in a Gemini Carbon conversation.
 - While working, run single test files
   (`npx vitest run tests/cards/<file>.test.ts`); the full `npm test` runs
   once, at the close of the batch.

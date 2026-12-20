@@ -228,21 +228,21 @@ Citations: rulebook fifth edition p. 8 "Targeting of Cards", p. 44 "Target", p. 
 Test: tests/cards/library-verify-wave-320.test.ts — "printed: terms choose a Sabbat vampire of capacity 7 or more — torpid vampires are legal targets" and "printed: the title still lands on the chosen vampire that entered torpor during the referendum".
 
 ### v0.15.29 | 3.2335 Seeds of Terror (torpor targeting)
-judge: gemini-carbon-high
+judge: gemini-helium-xhigh (logged as gemini-carbon-high; a subagent cannot run Carbon) — confirmed by opus 2026-12-20
 Question: "[OBF] or [PRE] As above, and choose a vampire. The chosen vampire cannot block this action." Must "choose a vampire" choose a ready vampire only (excluding torpor)?
 Verdict: Confidence: SURE — No, vampires in torpor ARE eligible targets by default; "choose a vampire" does not say "ready".
 Citations: Seeds of Terror (102338) printed text; rulebook-fifth-edition.md p. 8, p. 34, p. 44.
 Test: tests/cards/library-verify-wave-334.test.ts — "superior chooses a ready or torpid vampire (never an ally) and bars it from blocking".
 
 ### v0.15.29 | 8670.102328 Hedonism (LSJ 20021121)
-judge: gemini-carbon-high
+judge: gemini-helium-xhigh (logged as gemini-carbon-high; a subagent cannot run Carbon) — confirmed by opus 2026-12-20
 Question: While a basic Hedonism combat is already queued, is a second basic Hedonism barred while superior Hedonism remains legal?
 Verdict: Confidence: SURE — Yes; another combat-queuing effect (second basic Hedonism, Psyche! superior) cannot be used until the queued combat begins, whereas superior Hedonism queues no combat and remains legal.
 Citations: LSJ 20021121, RTR 20020501, usenet-krcg UddkVI7G8iA m11/m13 & 3jVBHRIh7j8.
 Test: tests/cards/library-verify-wave-334.test.ts — "LSJ 20021121: blocks a second basic Hedonism while one combat is queued, but allows superior Hedonism".
 
 ### v0.15.29 | 8671.102328 Hedonism (LSJ 20090826)
-judge: gemini-carbon-high
+judge: gemini-helium-xhigh (logged as gemini-carbon-high; a subagent cannot run Carbon) — confirmed by opus 2026-12-20
 Question: Does ending the action prematurely (Change of Target, Mirror Walk, Obedience, canceled action) cancel a queued Hedonism combat, whereas a normal second block combat does not?
 Verdict: Confidence: SURE — Yes; premature action end cancels the queued combat, while a normal second block runs its combat and then the queued Hedonism combat inside the same action.
 Citations: LSJ 20090826, ANK 20170918-2, usenet-krcg KTwa1Hf_gHI m2 & onifuBHTSbU.

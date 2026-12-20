@@ -17,11 +17,13 @@ Know which runtime you are in from your own system prompt and tools:
   `.claude/agents/rules-judge.md` (Opus). Follow Steps 0–6 directly and ignore
   "Running in Antigravity (Google)" at the end.
 - **Antigravity (Google)** — tools `run_command` (Windows PowerShell 5.1),
-  `read_file`, `edit_file`, `invoke_subagent`: subagents are
-  `.agents/agents/card-checker/agent.md` (`Model: "flash"`) and
-  `.agents/agents/rules-judge/agent.md` (`Model: "Gemini Carbon (High)"`,
-  owner-requested). **In Antigravity, read "Running in Antigravity (Google)"
-  at the end of this file BEFORE Step 0.**
+  `read_file`, `edit_file`, `invoke_subagent`: the only subagent is
+  `.agents/agents/card-checker/agent.md` (`Model: "flash"`). There is NO
+  rules-judge subagent: a subagent cannot run Gemini Carbon (any `Model`
+  value other than `flash` runs Gemini Helium — measured 2026-12-20). Rules
+  questions are queued for a Carbon judge CONVERSATION (`/judge-queue`).
+  **In Antigravity, read "Running in Antigravity (Google)" at the end of
+  this file BEFORE Step 0.**
 
 ## 0. Lock — never two batches at once
 
@@ -70,13 +72,13 @@ Every batch pays the same fixed cost (start-up, reading, the full test
 suite, build, simulate, commit), so a batch that ticks one card is the
 most expensive way to tick it. Fill the batch.
 
-- **The rules-judge queue first (if non-empty).** If `CH/hard-cases.md` has
-  entries under "## For the rules judge" (e.g. left by an earlier run without
-  a judge), send each to `rules-judge` (Opus in Claude / Gemini Carbon High in
-  Antigravity) with its question, checks and any suggested verdict. SURE →
-  move the entry to "Decided — do next" with
-  `Decision: rules-judge (<judge>) SURE — <verdict>` and log it in
-  `CH/rules-judge-verdicts.md` (`judge: opus` or `judge: gemini-carbon-high`);
+- **Claude batches only — the rules-judge queue first (if non-empty).** If
+  `CH/hard-cases.md` has entries under "## For the rules judge" (left by
+  Antigravity batches; a Carbon `/judge-queue` conversation may also clear
+  them), send each to `rules-judge` (Opus) with its question, checks and any
+  suggested verdict. SURE → move the entry to "Decided — do next" with
+  `Decision: rules-judge (opus) SURE — <verdict>` and log it in
+  `CH/rules-judge-verdicts.md` (`judge: opus`);
   UNSURE → move it to "Waiting for a decision" with both answers. This counts
   toward the batch (about 2 entries = 1 item).
 - **Decided hard cases come FIRST.** Open `CH/hard-cases.md` (it holds
@@ -138,8 +140,8 @@ passing tests are not evidence.
   printed clause and every ruling that can be exercised needs a positive
   AND a negative assertion. A gap you only "note" is not done.
 - **Not sure what the rules say? Ask `rules-judge` first.** Do NOT guess and do
-  NOT send it to the owner yet: ask the **`rules-judge`** subagent (Opus in
-  Claude; `Model: "Gemini Carbon (High)"` in Antigravity) once, with the
+  NOT send it to the owner yet: ask the **`rules-judge`** subagent (Opus;
+  in Antigravity see "Running in Antigravity" — queue it instead) once, with the
   card's exact sentence, the question and what you checked. Its answer ends
   with `Confidence: SURE` or `Confidence: UNSURE`.
   - **SURE** → that verdict IS the decision: build it, test it (the test
@@ -281,13 +283,20 @@ Everything in Steps 0–6 applies, with these PowerShell and subagent adaptation
     `invoke_subagent` with `TypeName: "card-checker"` and **always pass
     `Model: "flash"` explicitly** (do not pass `"inherit"`, or it will burn
     the main planner/executor quota on lookups).
-  - **`rules-judge`** (`.agents/agents/rules-judge/`): invoke ONLY when Step 2
-    or Step 4 needs `rules-judge`, via `invoke_subagent` with
-    `TypeName: "rules-judge"` and **`Model: "Gemini Carbon (High)"`
-    explicitly** (owner-requested frontier judge). Apply `Confidence: SURE`
-    verdicts immediately and log them in `CH/rules-judge-verdicts.md` with
-    `judge: gemini-carbon-high`; put `Confidence: UNSURE` items under
-    "## Waiting for a decision" in `CH/hard-cases.md`, exactly as in Step 4.
+  - **No rules-judge subagent.** `invoke_subagent` silently runs any `Model`
+    value other than `flash` on Gemini Helium (on 2026-12-20 a call with
+    `Model: "Gemini Carbon (High)"` ran `gemini-helium-tiered-xhigh`), so a
+    subagent judge would apply weak verdicts under Carbon's name.
+- **Rules questions are queued, never applied.** Skip Step 2's rules-judge
+  queue. Where Step 4 says to ask `rules-judge`, work the question out
+  yourself from the official sources (the evidence rules and
+  `Confidence: SURE | UNSURE` standard of `.claude/agents/rules-judge.md`),
+  then — SURE or UNSURE — put the item in `CH/hard-cases.md` under
+  "## For the rules judge" in the usual entry format plus a line
+  `Suggested: <verdict, citations, Confidence>`; do not tick it; carry on.
+  The owner clears that queue with a Carbon conversation (`/judge-queue`)
+  or a Claude batch clears it with Opus. Never write to
+  `CH/rules-judge-verdicts.md` from a batch in Antigravity.
 - **No web.** Do not call `search_web` or `browser`; all evidence is local.
 - **Commit tag.** End the commit subject with `[Antigravity <model>]` when the
   active model name is visible in `<USER_SETTINGS_CHANGE>` or the user's

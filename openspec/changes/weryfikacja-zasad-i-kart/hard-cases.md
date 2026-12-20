@@ -8,10 +8,11 @@ Items a normal batch could not settle. See `batch-instructions.md` §2 and §4.
   writing on the `Decision:` line and moving the entry to "Decided".
 - **Decided — do next** — batches take the OLDEST ones here (about 8 items) before
   any ordinary item. The `Decision:` line is the approval.
-- **For the rules judge** — rules questions parked by any run without a live
-  judge. The next batch asks `rules-judge` (Opus in Claude / Gemini Carbon
-  High in Antigravity) and moves each entry to "Decided — do next" (SURE) or
-  "Waiting for a decision" (UNSURE).
+- **For the rules judge** — rules questions queued by Antigravity batches
+  (they have no judge). Cleared by the next Claude batch (`rules-judge`,
+  Opus) or by the owner's Gemini Carbon conversation (`/judge-queue`): each
+  entry moves to "Decided — do next" (SURE) or "Waiting for a decision"
+  (UNSURE).
 - **Resolved** — done entries are MOVED to `hard-cases-resolved.md`.
 
 Entry format:
@@ -49,12 +50,12 @@ Decision: —
 
 ### V5 Sabbat printed Path icons on library cards — 3.2308 102311, 3.2310 102313, 3.2320 102323, 3.2322 102325, 3.2325 102328, 3.2335 102338, 3.2338 102341, 3.2339 102342, 3.2340 102343
 Question: Do V5 Sabbat library cards with a printed Path icon require controlling a ready vampire on that Path (Master) / the playing vampire — including the non-acting vampire on `byOtherUnlockedVampire` cards — being on that Path (Minion), and how do Path icons apply to ally/retainer/equipment actions recruited/employed by a vampire? (`Sakura, The Merciless (G6)` 201771 prints: "requiring the Path of Death and the Soul".) Affected batch cards: 3.2308 102311 Burial Site Hunting Ground, 3.2310 102313 Cursed Abattoir, 3.2320 102323 Forward Momentum, 3.2322 102325 Gifts From Hereafter, 3.2325 102328 Hedonism, 3.2335 102338 Seeds of Terror, 3.2338 102341 Subversion, 3.2339 102342 Swift Cover, 3.2340 102343 Terrifying Visage (37 library cards total carry a top-level `path` field in `data/vtes-raw.json`).
-Checked: All 9 batch cards' printed text, rulings, and fixes are verified and break-checked in `tests/cards/library-verify-wave-334.test.ts`. `src/cards/effects/cards.ts:56517-56521` exposes `requiresPaths: () => [card.path!]` (queried only by Sakura-style unlock conditions at `compile.ts:20141`, not enforced as a play-legality gate). The local V5 rulebook (`docs/rules-reference/rulebook-fifth-edition.md` / PDF CreationDate 2024-02-27) predates V5 Sabbat, and `vtes-rulings/`/`usenet-krcg/` contain no Path-icon legality ruling. `rules-judge` (Gemini Carbon High, 2026-12-20, UNSURE) suggests: YES — enforce like clan icons per rulebook p. 7/8/10, `TOM 19960226`, `LSJ 19990425`, across all 37 Path-icon library cards (Master requires controlling a ready vampire on that Path; Minion requires the playing vampire — including the non-acting vampire on `byOtherUnlockedVampire` cards — on that Path).
+Checked: All 9 batch cards' printed text, rulings, and fixes are verified and break-checked in `tests/cards/library-verify-wave-334.test.ts`. `src/cards/effects/cards.ts:56517-56521` exposes `requiresPaths: () => [card.path!]` (queried only by Sakura-style unlock conditions at `compile.ts:20141`, not enforced as a play-legality gate). The local V5 rulebook (`docs/rules-reference/rulebook-fifth-edition.md` / PDF CreationDate 2024-02-27) predates V5 Sabbat, and `vtes-rulings/`/`usenet-krcg/` contain no Path-icon legality ruling. `rules-judge` (labelled Gemini Carbon High but actually ran on Gemini Helium Extra High, 2026-12-20, UNSURE) suggests: YES — enforce like clan icons per rulebook p. 7/8/10, `TOM 19960226`, `LSJ 19990425`, across all 37 Path-icon library cards (Master requires controlling a ready vampire on that Path; Minion requires the playing vampire — including the non-acting vampire on `byOtherUnlockedVampire` cards — on that Path).
 Decision: —
 
 ### 3.2325 102328 | Hedonism — may it be played after another effect has already forced the block attempt to fail?
 Question: Hedonism (102328) says: "Only usable by a ready unlocked vampire other than the acting minion if a minion attempts to block. [for] or [pre] That attempt fails and the blocking minion cannot attempt to block this action again..." After another effect has already forced that block attempt to fail (e.g., `Elder Impersonation`) or cancelled it (`Change of Target`/`Mirror Walk`), may basic/superior Hedonism still be played on that same attempt?
-Checked: `8670.102328` (`LSJ 20021121`), `8671.102328` (`LSJ 20090826`), and `8672.102328` (`ANK 20170918-2`) are fixed, tested (`tests/cards/library-verify-wave-334.test.ts`), and ticked in v0.15.29; `ba.cancelled` is now guarded in `src/cards/effects/compile.ts:8121-8133`, while `ba.forceFail` is left unblocked pending decision. `rules-judge` (Gemini Carbon High, 2026-12-20, UNSURE) suggests: NO — disallow on `ba.forceFail` as well, consistent with `gqhND6kd2wE` and the other block-attempt guards at `compile.ts:8078,8097,8137`.
+Checked: `8670.102328` (`LSJ 20021121`), `8671.102328` (`LSJ 20090826`), and `8672.102328` (`ANK 20170918-2`) are fixed, tested (`tests/cards/library-verify-wave-334.test.ts`), and ticked in v0.15.29; `ba.cancelled` is now guarded in `src/cards/effects/compile.ts:8121-8133`, while `ba.forceFail` is left unblocked pending decision. `rules-judge` (labelled Gemini Carbon High but actually ran on Gemini Helium Extra High, 2026-12-20, UNSURE) suggests: NO — disallow on `ba.forceFail` as well, consistent with `gqhND6kd2wE` and the other block-attempt guards at `compile.ts:8078,8097,8137`.
 Decision: —
 
 ## Imbued expansion — parked for its own change
@@ -92,6 +93,11 @@ Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, grou
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully playable — built under its own change, not by verify batches.
 
 ## Decided — do next
+
+### 8670.102328 | Hedonism — the LSJ 20021121 test's Psyche! check needs a positive control
+Question: none (test gap found in review of v0.15.29). In `tests/cards/library-verify-wave-334.test.ts` ("LSJ 20021121: blocks a second basic Hedonism…", ~l.500–502) the assertion that superior Psyche! is NOT offered while a Hedonism combat is queued may pass for the wrong reason: superior Psyche! is offered in `combat.press` only once an end-of-combat press stands (`src/cards/effects/compile.ts` ~5341–5346), and the test reads Alice's first press decision.
+Checked: rules-judge (Opus) 2026-12-20 upheld the verdict itself (SURE; Psyche! 101507 prints "Not usable if there is already a combat queued").
+Decision: do it — no owner decision needed (test-only): add the same fixture without the queued combat where superior Psyche! IS offered at that decision; if it is not offered there, move the assertion to the decision where it is. Item stays ticked unless the control fails.
 
 ## Resolved
 
