@@ -131,7 +131,7 @@ describe("the planner is an engine of the strategist layer (6.7)", () => {
     expect(seat.requests).toBe(1);
     const log = drainBotLog(seat);
     expect(log.map((e) => e.kind)).toEqual(["say", "comment"]);
-    expect(log[1]!.text).toMatch(/^planner [A-E] K=2 rated \d+\/\d+/);
+    expect(log[1]!.text).toMatch(/^planner [A-E] reactive K1=2 K2=6 M=3 worlds=\d+ rated \d+\/\d+/);
   }, 60_000);
 
   it("is listed disabled with 'no trained value model' when there is none", () => {

@@ -22,6 +22,9 @@ import { vocabularyForIds } from "../../src/ai/value/registry-vocab.ts";
 import { DEFAULT_DISK, dirBytes, freeBytes as realFree, gb, mayWrite, type DiskPolicy } from "./disk.ts";
 import { playShard, shardCount, shardGames, type GameErrorRecord, type RunSettings, type ShardEnv, type ShardMeta, type ShardResult } from "./shard.ts";
 import { makePlannerBot } from "../../src/ai/value/planner-host.ts";
+import type { ValueModel } from "../../src/ai/value/model.ts";
+import type { Agent } from "../../src/engine/agent.ts";
+import type { HandlerRegistry } from "../../src/engine/handlers.ts";
 import { loadModelFile } from "./model-file.ts";
 import { DeckPool } from "./tables.ts";
 
@@ -77,7 +80,7 @@ export function makeEnv(settings: RunSettings): ShardEnv {
   if (settings.plannerShare > 0) {
     if (!settings.plannerModel) throw new Error("plannerShare is above 0 but the run names no planner model");
     const model = loadModelFile(settings.plannerModel);
-    env.planner = (seed) => makePlannerBot({ registry, model, seed, workBudget: SELFPLAY_PLANNER_BUDGET, orders: SELFPLAY_PLANNER_ORDERS });
+    env.planner = selfplayPlanner(registry, model, settings.plannerOpponents ?? "passive");
   }
   return env;
 }
@@ -85,6 +88,16 @@ export function makeEnv(settings: RunSettings): ShardEnv {
 /** The planner's reduced self-play budget: simulated decisions per plan, and library orders (the bench and the table use 1,500 and 2). */
 export const SELFPLAY_PLANNER_BUDGET = 400;
 export const SELFPLAY_PLANNER_ORDERS = 1;
+/** The reacting planner in self-play (openspec siec-wartosci-v2, V3.3): its budget and its successive halving. */
+export const SELFPLAY_REACTIVE_BUDGET = 400;
+export const SELFPLAY_PLANNER_HALVING = { k1: 1, k2: 3, keep: 2 } as const;
+
+/** The self-play planner seat for a run: the one place its reduced settings are chosen. */
+export function selfplayPlanner(registry: HandlerRegistry, model: ValueModel, opponents: "passive" | "reactive"): (seed: number) => Agent {
+  return opponents === "passive"
+    ? (seed) => makePlannerBot({ registry, model, seed, workBudget: SELFPLAY_PLANNER_BUDGET, orders: SELFPLAY_PLANNER_ORDERS, opponents: "passive" })
+    : (seed) => makePlannerBot({ registry, model, seed, workBudget: SELFPLAY_REACTIVE_BUDGET, opponents: "reactive", halving: { ...SELFPLAY_PLANNER_HALVING } });
+}
 
 export interface Progress {
   step: "selfplay";

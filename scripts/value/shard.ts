@@ -41,6 +41,9 @@ export interface RunSettings {
   plannerShare: number;
   /** The planner model file of those tables, relative to the repo (null at generation 0). */
   plannerModel: string | null;
+  /** How those planners play the other seats in their simulations (openspec siec-wartosci-v2, V3). Absent in
+   *  runs written before it existed, which were all "passive". */
+  plannerOpponents?: "passive" | "reactive";
   mixConfig: MixConfig;
   /** The vocabulary the samples are indexed by (krcg ids; indices start after the specials). */
   vocabulary: number[];
@@ -167,6 +170,7 @@ export function newSettings(opts: {
   quietKeep?: number;
   plannerShare?: number;
   plannerModel?: string | null;
+  plannerOpponents?: "passive" | "reactive";
   maxTurns?: number;
 }): RunSettings {
   const mixConfig = structuredClone(opts.mixConfig);
@@ -181,6 +185,7 @@ export function newSettings(opts: {
     quietKeep: opts.quietKeep ?? 10,
     plannerShare: opts.plannerShare ?? 0,
     plannerModel: opts.plannerModel ?? null,
+    ...(opts.plannerOpponents !== undefined ? { plannerOpponents: opts.plannerOpponents } : {}),
     mixConfig,
     vocabulary: opts.vocabulary,
   };

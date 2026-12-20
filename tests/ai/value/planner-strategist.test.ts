@@ -57,7 +57,8 @@ describe("the planner strategist (task 6.4)", () => {
     expect(s.lastPlan?.result.ok).toBe(true);
     const log = s.drainBotLog();
     expect(log.map((e) => e.kind)).toEqual(["say", "comment"]);
-    expect(log[1]!.text).toMatch(/^planner [A-E] K=2 rated \d+\/\d+ work=\d+ chose=\S+ :: empty=/);
+    // The reacting planner (the default; openspec siec-wartosci-v2, V3): worlds, halving, opponent cards.
+    expect(log[1]!.text).toMatch(/^planner [A-E] reactive K1=2 K2=6 M=3 worlds=\d+ rated \d+\/\d+( \(cut by \w+\))? work=\d+( failures=\d+)?( opponent-cards=\d+)? chose=\S+ :: empty=/);
     const plan = s.lastPlan!.result;
     if (plan.ok) for (const c of plan.candidates) expect(log[1]!.text).toContain(`${c.label}=`);
     // The line for the table names no card.

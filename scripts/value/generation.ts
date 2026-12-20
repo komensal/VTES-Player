@@ -445,6 +445,8 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       ...(opts.maxTurns !== null ? { maxTurns: opts.maxTurns } : {}),
       plannerShare: opts.plannerShare,
       plannerModel: opts.plannerModel,
+      // The planners of a new run react (openspec siec-wartosci-v2, V3); runs written before kept no field.
+      ...(opts.plannerShare > 0 ? { plannerOpponents: "reactive" as const } : {}),
     });
     const summary = await steps.selfplay({
       dir: p.selfplay,
@@ -613,7 +615,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
   save();
   const settingsRows: Array<[string, string]> = [
     ["games of self-play", `${opts.games.toLocaleString("en-US")} (shards of ${opts.shardSize}, run seed ${opts.seed}${opts.maxTurns !== null ? `, turn cap ${opts.maxTurns}` : ""})`],
-    ["table mix", opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% champion planners (reduced budget), ${Math.round((1 - opts.plannerShare) * 100)}% generation 0 heuristic tables` : "generation 0: five different decks and bot styles per table, with 5% exploration"],
+    ["table mix", opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% champion planners (reduced budget, reacting opponents), ${Math.round((1 - opts.plannerShare) * 100)}% generation 0 heuristic tables` : "generation 0: five different decks and bot styles per table, with 5% exploration"],
     ["training rounds", String(opts.epochs)],
     ["trained on", [path.relative(root, p.selfplay).replace(/\\/g, "/"), ...(state.trainData ?? []), ...(o.alsoTrainOn ?? [])].join(", ")],
     ["bench", `${opts.deals} deals on the promotion set (${set.precons.join("; ")}), turn cap ${opts.benchMaxTurns}`],

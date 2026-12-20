@@ -34,6 +34,8 @@ export interface BenchSettings {
   /** Deals per shard. FIXED: part of the scheme, not of the machine. */
   shardDeals: number;
   detectBlunders: boolean;
+  /** Table rule `openDecklists`: every seat's deck list is public (openspec siec-wartosci-v2, V3). */
+  openDecklists?: boolean;
 }
 
 export const DEFAULT_SHARD_DEALS = 2;
@@ -77,7 +79,7 @@ export function matchOptions(s: BenchSettings): MatchOptions {
     registry: buildHandlerRegistry(),
     detectBlunders: s.detectBlunders,
     // The game seed is `seed + deal`, so the deal (and with it the precon) is read back off the seed.
-    buildState: (seed) => buildGame({ decks: decksOf[(seed - s.seed) % decksOf.length]!, seed, maxTurns: s.maxTurns }),
+    buildState: (seed) => buildGame({ decks: decksOf[(seed - s.seed) % decksOf.length]!, seed, maxTurns: s.maxTurns, ...(s.openDecklists ? { openDecklists: true } : {}) }),
   };
 }
 

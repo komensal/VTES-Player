@@ -327,6 +327,38 @@ code writes; every folder left out is logged with the reason. The list is frozen
 (`trainData`) when the generation starts, so a resumed run trains on the same set, and the report names it.
 The split is by (folder, game), since every run numbers its games from 0.
 
+**V3: reacting opponents.** `planner:<model>` now plans against opponents that react (`opponents=reactive`, the
+default; `opponents=passive` is the old planner exactly: passive opponents, K = 2 flat, the old seeds and budget).
+A simulation is played on a world from `src/ai/value/belief.ts`, which reads only the masked state, the seat and
+a seed: the seat's own library is its known composition (`ownPiles`, else its list less what has left it) in a
+seeded order; another seat's face-down hand and library are dealt from its published list when the table rule
+`openDecklists` is on, else from one public reference list (the registry's preconstructed and published
+tournament decks, never a playtest deck) drawn by `exp(overlap)` among the lists that hold something the seat
+has shown, else from the discipline prior (reaction and combat cards for its face-up vampires' disciplines).
+The opponent model may then also play a card from hand in a reaction window (another seat's action is open)
+or a combat, when the heuristic scores it above passing. Every candidate is played on the same worlds (world,
+tactician and opponent seeds depend on the world index only), with successive halving: every candidate on
+worlds 0–1, then the empty intent and the best three others on worlds 2–5 while the budget (2,000 simulated
+decisions) lasts; the survivors are compared on the worlds all of them completed. Self-play uses K1 = 1,
+K2 = 3, M = 2 and the old budget of 400; a run records `plannerOpponents` in `run.json` (absent = passive,
+every run before this). `npm run bench -- ... --open-decklists` switches the table rule on for a bench.
+
+Measured on the development machine, idle, 48 turn starts of four seeded precon tables, champion model:
+
+| Planner | Mean plan | p95 | Max | Simulated decisions | Opponent cards per plan | Cut by budget |
+|---|---|---|---|---|---|---|
+| passive | 289 ms | 546 ms | 633 ms | 943 | 0 | 7 / 48 |
+| reactive | 510 ms | 988 ms | 1,142 ms | 1,517 | 29.5 | 8 / 48 |
+| passive, open deck lists | 281 ms | 525 ms | 589 ms | 943 | 0 | 7 / 48 |
+| reactive, open deck lists | 519 ms | 952 ms | 1,272 ms | 1,539 | 30.8 | 9 / 48 |
+
+Self-play planner tables (`perf.mts`, 8 games, run seed 77): passive 0.137 games/s, reactive 0.114 games/s
+(17% slower). Tests: `tests/ai/value/planner-reactive.test.ts` (worlds respect the list's copies and keep shown
+cards; seeded; live states that differ only in hidden cards give the same world and the same plan, open deck
+lists off and on, with the positive control that the live state itself does change the plan; a prey with
+Dominate and a list of Deflections makes the reactive opponent play cards, the passive one none; world seeds
+pinned to (seed, k); halving keeps the empty intent and the best M).
+
 **V4: card traits.** `src/ai/value/card-traits.ts` derives a fixed vector per card from the registry
 (TRAITS_VERSION 1, 193 features today): 13 kinds, pool and blood cost, capacity, group, advanced, a
 vampire's disciplines (inferior 0.5, superior 1) and clan, a library card's discipline and clan

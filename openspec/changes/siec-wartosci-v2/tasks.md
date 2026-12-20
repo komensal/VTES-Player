@@ -31,12 +31,12 @@
 - [x] 5.3 The runner writes the traits file and passes it; test: an unseen card gets a non-zero, trait-dependent embedding
 
 ## 6. Reacting opponents (V3)
-- [ ] 6.1 `src/ai/value/belief.ts`: deck-list worlds and the public-information belief; tests (only `masked` read; copies respected; seeded)
-- [ ] 6.2 `OpponentModel` reactive mode (reaction and combat windows); passive mode unchanged
-- [ ] 6.3 Worlds shared by candidates; successive halving (K1 = 2, K2 = 6, M = 3, budget 2,000); self-play settings
-- [ ] 6.4 `planner:<model>,opponents=passive|reactive` in the bench policies
-- [ ] 6.5 D12 tests: hidden-card swap with open deck lists off and on; positive control (bounce played in a world); world seed independent of the candidate
-- [ ] 6.6 Measure plan time per turn
+- [x] 6.1 `src/ai/value/belief.ts`: deck-list worlds and the public-information belief; tests (only `masked` read; copies respected; seeded)
+- [x] 6.2 `OpponentModel` reactive mode (reaction and combat windows); passive mode unchanged
+- [x] 6.3 Worlds shared by candidates; successive halving (K1 = 2, K2 = 6, M = 3, budget 2,000); self-play settings
+- [x] 6.4 `planner:<model>,opponents=passive|reactive` in the bench policies
+- [x] 6.5 D12 tests: hidden-card swap with open deck lists off and on; positive control (bounce played in a world); world seed independent of the candidate
+- [x] 6.6 Measure plan time per turn
 
 ## 7. Verification
 - [ ] 7.1 Version bump; `npm run typecheck`, `npm test` green

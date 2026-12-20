@@ -9,7 +9,9 @@
  *   style:<name>       a playstyle behind the safety layer
  *   intent:<preset>    the tactician with a hand-written standing intent
  *   value-search:<model>  the lookahead agent valuing positions with a learned model
- *   planner:<model>    the planner strategist over the tactician (D7)
+ *   planner:<model>[,name=<label>][,opponents=passive|reactive]
+ *                      the planner strategist over the tactician (D7); `passive` is the old planner
+ *                      (passive opponents, K = 2 flat), `reactive` (the default) the v2 planner (V3)
  *
  * A name is all a worker process is sent: it builds the policy itself.
  */
@@ -98,17 +100,20 @@ export function policyFromName(name: string): PolicySpec {
       return { name: "search(value)", make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model })) };
     }
     case "planner": {
-      // The planner (K=2 library orders, the standard budget) over an intent tactician, behind the safety layer; synchronous, for bench and self-play.
+      // The planner over an intent tactician, behind the safety layer; synchronous, for bench and self-play.
       if (arg === "") throw new Error("planner needs a model file: planner:<file>");
-      // `planner:<file>` or `planner:<file>,name=<label>`: the label tells two planners apart in one bench (candidate and champion).
+      // `planner:<file>[,name=<label>][,opponents=passive|reactive]`: the label tells two planners apart in one
+      // bench (candidate and champion); `opponents=passive` is the old planner (openspec siec-wartosci-v2, V3.5).
       const [file, ...opts] = arg.split(",");
       let label = "planner";
+      let opponents: "passive" | "reactive" | undefined;
       for (const o of opts) {
-        if (!o.startsWith("name=") || o.length <= 5) throw new Error(`bad planner option "${o}"`);
-        label = o.slice(5);
+        if (o.startsWith("name=") && o.length > 5) label = o.slice(5);
+        else if (o === "opponents=passive" || o === "opponents=reactive") opponents = o.slice(10) as "passive" | "reactive";
+        else throw new Error(`bad planner option "${o}"`);
       }
       const model = modelOf(file!);
-      return { name: label, make: (s) => makePlannerBot({ registry, model, seed: s }) };
+      return { name: label, make: (s) => makePlannerBot({ registry, model, seed: s, ...(opponents ? { opponents } : {}) }) };
     }
     default:
       throw new Error(`unknown policy "${name}"`);

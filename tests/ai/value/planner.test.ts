@@ -105,7 +105,8 @@ describe("the simulated turn and its opponents (task 6.2)", () => {
     let blocks = 0;
     let passes = 0;
     for (const t of starts) {
-      const sim = simulateTurn(t.masked, t.seat, { posture: "race", reason: "x" }, { registry }, 1, 2);
+      // The PASSIVE model (the old planner); the reacting one has its own tests (planner-reactive.test.ts).
+      const sim = simulateTurn(t.masked, t.seat, { posture: "race", reason: "x" }, { registry, opponents: "passive" }, 1, 2);
       expect(sim.opponent.cardsPlayed).toBe(0);
       blocks += sim.opponent.blocks;
       passes += sim.opponent.passes;
@@ -230,6 +231,9 @@ describe("rating, budget and determinism (task 6.3)", () => {
 
 describe("what the planner may know (boundary)", () => {
   const m = model();
+  // The PASSIVE planner reads no other seat's cards at all, so even names written into the masked copy are
+  // ignored. The reacting planner treats a named hand card as one it was shown; its boundary test changes the
+  // LIVE state and redacts it (planner-reactive.test.ts).
   it("adopts the same intent when another seat's hand, library and deck list are changed", () => {
     for (const t of turnStarts(5, 7, 3)) {
       const perturbed = structuredClone(t.masked);
@@ -239,8 +243,8 @@ describe("what the planner may know (boundary)", () => {
         s.library = s.library.map((c, k) => ({ ...c, name: k % 2 === 0 ? "Bogus Card" : c.name }));
         s.hand = s.hand.map((c) => ({ ...c, name: "Bogus Card" }));
       }
-      const a = planTurn(t.masked, t.seat, { registry, model: m, seed: 3, now: () => 0 });
-      const b = planTurn(perturbed, t.seat, { registry, model: m, seed: 3, now: () => 0 });
+      const a = planTurn(t.masked, t.seat, { registry, model: m, seed: 3, now: () => 0, opponents: "passive" });
+      const b = planTurn(perturbed, t.seat, { registry, model: m, seed: 3, now: () => 0, opponents: "passive" });
       expect(a.ok && b.ok).toBe(true);
       if (!a.ok || !b.ok) return;
       expect(b.intent).toEqual(a.intent);

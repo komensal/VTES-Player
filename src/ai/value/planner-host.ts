@@ -32,8 +32,26 @@ export class SyncPlannerHost implements PlannerHost {
 }
 
 /** A planner seat for runs without a screen: the planner over an intent tactician, behind the safety layer. */
-export function makePlannerBot(opts: { registry: HandlerRegistry; model: PlannerOptions["model"]; seed: number; host?: SyncPlannerHost; workBudget?: number; orders?: number }): SafeAgent & { inner: PlannerStrategist } {
-  const host = opts.host ?? new SyncPlannerHost({ registry: opts.registry, model: opts.model, ...(opts.workBudget !== undefined ? { workBudget: opts.workBudget } : {}), ...(opts.orders !== undefined ? { orders: opts.orders } : {}) });
+export function makePlannerBot(opts: {
+  registry: HandlerRegistry;
+  model: PlannerOptions["model"];
+  seed: number;
+  host?: SyncPlannerHost;
+  workBudget?: number;
+  orders?: number;
+  opponents?: PlannerOptions["opponents"];
+  halving?: PlannerOptions["halving"];
+}): SafeAgent & { inner: PlannerStrategist } {
+  const host =
+    opts.host ??
+    new SyncPlannerHost({
+      registry: opts.registry,
+      model: opts.model,
+      ...(opts.workBudget !== undefined ? { workBudget: opts.workBudget } : {}),
+      ...(opts.orders !== undefined ? { orders: opts.orders } : {}),
+      ...(opts.opponents !== undefined ? { opponents: opts.opponents } : {}),
+      ...(opts.halving !== undefined ? { halving: opts.halving } : {}),
+    });
   const tactician: Agent = new IntentTactician({ seed: opts.seed, registry: opts.registry, gate: false });
   const strategist = new PlannerStrategist({ host, tactician, seed: opts.seed });
   return new SafeAgent(strategist) as SafeAgent & { inner: PlannerStrategist };
