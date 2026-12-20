@@ -1,17 +1,17 @@
 # Tasks: value network v2
 
 ## 1. The planner never touches the live game (V0)
-- [ ] 1.1 `determinize` always clones; `simulateTurn` builds its world through one cloning function
-- [ ] 1.2 Test: a planner seat with a snapshot deck plans; the live state is byte-identical before and after
+- [x] 1.1 `determinize` always clones; `simulateTurn` builds its world through one cloning function
+- [x] 1.2 Test: a planner seat with a snapshot deck plans; the live state is byte-identical before and after
 - [ ] 1.3 `scripts/value/taint.ts`: list generation 2 games exposed to the defect; write `data/value/excluded-games.json`
 
 ## 2. The hot path (V1)
-- [ ] 2.1 Measure games/s before (generation-0 tables and planner tables), same seeds, one worker
-- [ ] 2.2 `viewFromMasked`; `viewFor` defined through it; loops compute `masked` once (`runGame`, `runGameAsync`, `playValueGame`, `simulateTurn`)
-- [ ] 2.3 `redactFor`: masked log prefix cache (copy on return); shared collator for canonical sorts
-- [ ] 2.4 `singleOptionPure` on `HeuristicAgent`, passed through by `SafeAgent` and `ExploringAgent`; loops skip the projection for it
-- [ ] 2.5 Parity test against the old functions on real games; identical command logs with and without the skip
-- [ ] 2.6 Measure after; record in `docs/value-network-design.md`
+- [x] 2.1 Measure games/s before (generation-0 tables and planner tables), same seeds, one worker
+- [x] 2.2 `viewFromMasked`; `viewFor` defined through it; loops compute `masked` once (`runGame`, `runGameAsync`, `playValueGame`, `simulateTurn`)
+- [x] 2.3 `redactFor`: masked log prefix cache (copy on return); shared collator for canonical sorts
+- [x] 2.4 `singleOptionPure` on `HeuristicAgent`, passed through by `SafeAgent` and `ExploringAgent`; loops skip the projection for it
+- [x] 2.5 Parity test against the old functions on real games; identical command logs with and without the skip
+- [x] 2.6 Measure after; record in `docs/value-network-design.md`
 
 ## 3. The replay buffer (V2)
 - [ ] 3.1 `replayWindow` / `--replay-window N` / `--no-replay`; earlier `gen-k/selfplay` folders with matching encoding and vocabulary

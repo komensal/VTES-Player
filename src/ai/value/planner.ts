@@ -31,7 +31,7 @@
  * and a Web Worker in the browser (`planner-host.ts`, `planner-worker.ts`).
  */
 
-import { redactFor, viewFor, type Agent } from "../../engine/agent.ts";
+import { redactFor, viewFor, viewFromMasked, type Agent } from "../../engine/agent.ts";
 import { VtesEngine } from "../../engine/engine.ts";
 import type { HandlerRegistry } from "../../engine/handlers.ts";
 import type { DecisionPoint, LegalOption } from "../../engine/options.ts";
@@ -127,6 +127,16 @@ export class OpponentModel implements Agent {
     this.policy = new HeuristicAgent({ seed });
   }
 
+  /** A single-option decision: that option, counted as `decide` counts it. */
+  tally(o: LegalOption): string {
+    if (o.kind === "pass") this.passes++;
+    else if (o.kind === "castVote") this.votes++;
+    else if (o.kind === "declareBlock") this.blocks++;
+    else if (o.kind === "chooseStrike") this.strikes++;
+    else if (o.kind === "playCard") this.cardsPlayed++;
+    return o.id;
+  }
+
   decide(dp: DecisionPoint, options: LegalOption[], view: Parameters<Agent["decide"]>[2]): string {
     const pass = options.find((o) => o.kind === "pass");
     // Only the decisions that rest on what is face up are modelled; the model is seeded with passing.
@@ -207,8 +217,16 @@ export function simulateTurn(
       reached = true;
       break;
     }
-    const view = viewFor(engine.state, dp.seat);
-    const id = dp.seat === seat ? tactician.decide(dp, dp.options, view, redactFor(engine.state, seat)) : opponent.decide(dp, dp.options, view);
+    let id: string;
+    if (dp.seat === seat) {
+      const m = redactFor(engine.state, seat);
+      id = tactician.decide(dp, dp.options, viewFromMasked(engine.state, m, seat), m);
+    } else if (dp.options.length === 1) {
+      // A forced answer: no view needed, the same tally as `decide` would keep.
+      id = opponent.tally(dp.options[0]!);
+    } else {
+      id = opponent.decide(dp, dp.options, viewFor(engine.state, dp.seat));
+    }
     engine.choose(dp.options.some((o) => o.id === id) ? id : dp.options[0]!.id);
     decisions++;
   }

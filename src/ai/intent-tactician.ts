@@ -244,6 +244,11 @@ export interface GateStats {
 }
 
 export class IntentTactician extends HeuristicAgent {
+  /** It tracks the round at every decision (`tick`), so it is never skipped. */
+  override get singleOptionPure(): boolean {
+    return false;
+  }
+
   /** The intent in force, or null. */
   intent: Intent | null = null;
   readonly gateStats: GateStats = { asked: 0, decisions: 0, plays: 0, passes: 0, nothing: 0, unknown: 0, ms: 0 };

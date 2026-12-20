@@ -13,7 +13,7 @@
  */
 
 import type { Agent, PlayerView } from "../engine/agent.ts";
-import { redactFor, viewFor } from "../engine/agent.ts";
+import { forcedChoice, redactFor, viewFromMasked } from "../engine/agent.ts";
 import { VtesEngine } from "../engine/engine.ts";
 import type { HandlerRegistry } from "../engine/handlers.ts";
 import type { DecisionPoint } from "../engine/options.ts";
@@ -165,8 +165,16 @@ export function runGame(
       // The masked state is the SAME information as the view, in the form
       // a search agent can apply a move to — and is exactly what a peer is
       // sent (docs/ai-v2-design.md §2). A policy agent ignores it.
-      const view = viewFor(engine.state, dp.seat);
+      // One masked state per decision and the view built from it (siec-wartosci-v2, V1).
+      // A single option an agent declares it does not need is taken without a projection,
+      // unless an observer is recording the decision.
+      const forced = observer ? null : forcedChoice(agent, dp.options);
+      if (forced !== null) {
+        engine.choose(forced);
+        continue;
+      }
       const masked = redactFor(engine.state, dp.seat);
+      const view = viewFromMasked(engine.state, masked, dp.seat);
       const fallbacksBefore = observer ? fallbackCount(agent) : 0;
       const choice = agent.decide(dp, dp.options, view, masked);
       if (!dp.options.some((o) => o.id === choice)) {
@@ -226,8 +234,8 @@ export async function runGameAsync(
       }
       const agent = agents[dp.seat];
       if (!agent) throw new Error(`no agent for seat ${dp.seat}`);
-      const view = viewFor(engine.state, dp.seat);
       const masked = redactFor(engine.state, dp.seat);
+      const view = viewFromMasked(engine.state, masked, dp.seat);
       const fallbacksBefore = fallbackCount(agent);
       let choice: string;
       if (agent.decideAsync && (dp.options.length > 1 || agent.asyncAlways === true)) {

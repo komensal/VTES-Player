@@ -25,7 +25,7 @@
  */
 
 import type { Agent } from "../../engine/agent.ts";
-import { redactFor, viewFor } from "../../engine/agent.ts";
+import { forcedChoice, redactFor, viewFromMasked } from "../../engine/agent.ts";
 import { VtesEngine } from "../../engine/engine.ts";
 import type { HandlerRegistry } from "../../engine/handlers.ts";
 import type { CommandLogEntry, GameState, SeatId } from "../../engine/state.ts";
@@ -213,9 +213,13 @@ export function playValueGame(opts: PlayOptions): PlayedGame {
       opts.tap?.(engine.state);
       const agent = opts.agents[dp.seat];
       if (!agent) throw new Error(`no agent for seat ${dp.seat}`);
-      const view = viewFor(engine.state, dp.seat);
-      const masked = redactFor(engine.state, dp.seat);
-      const choice = agent.decide(dp, dp.options, view, masked);
+      // One masked state per decision, and the view built from it; nothing at all
+      // for a single option an agent does not need to see (siec-wartosci-v2, V1).
+      let choice = forcedChoice(agent, dp.options);
+      if (choice === null) {
+        const masked = redactFor(engine.state, dp.seat);
+        choice = agent.decide(dp, dp.options, viewFromMasked(engine.state, masked, dp.seat), masked);
+      }
       if (!dp.options.some((o) => o.id === choice)) throw new Error(`agent for ${dp.seat} chose "${choice}", which was not offered`);
       engine.choose(choice);
     }

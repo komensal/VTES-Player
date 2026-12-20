@@ -361,6 +361,55 @@ function faceDownMinion(m: MinionState): MinionState {
  * information yet, so nothing is wrong today — but it must be built before
  * phase 6 ships, not after.
  */
+/**
+ * The canonical order of the sorted redactions (`ownPiles`, the open crypt
+ * list). One shared collator: the same order as `a.localeCompare(b)` (both use
+ * the default locale and options), without building the comparison per call —
+ * the sorts run on every decision of every seat (openspec siec-wartosci-v2, V1).
+ */
+const CANONICAL = new Intl.Collator();
+const canonical = (a: string, b: string): number => CANONICAL.compare(a, b);
+
+/**
+ * THE MASKED LOGS, BUILT ONCE. Both logs only grow during a game, and masking
+ * an entry depends on the entry and the viewer alone, so the masked prefix of
+ * a log for a seat is the same at every later decision. Recomputing it made
+ * `redactFor` O(log length) per decision and O(N²) per game. The cache is keyed
+ * by the log array itself (a replay or a clone is a different array) and
+ * re-derived when the array shrank or the last entry it saw is no longer in
+ * its place. A COPY is returned, so no caller can write into the cache.
+ */
+interface MaskedPrefix<T> {
+  len: number;
+  last: T | undefined;
+  out: T[];
+}
+const eventMasks = new WeakMap<object, Map<SeatId, MaskedPrefix<GameState["eventLog"][number]>>>();
+const commandMasks = new WeakMap<object, Map<SeatId, MaskedPrefix<GameState["commandLog"][number]>>>();
+
+function maskedLog<T>(log: T[], seat: SeatId, cache: WeakMap<object, Map<SeatId, MaskedPrefix<T>>>, mask: (entry: T) => T): T[] {
+  let bySeat = cache.get(log);
+  if (!bySeat) {
+    bySeat = new Map();
+    cache.set(log, bySeat);
+  }
+  let c = bySeat.get(seat);
+  if (!c || c.len > log.length || (c.len > 0 && log[c.len - 1] !== c.last)) {
+    c = { len: 0, last: undefined, out: [] };
+    bySeat.set(seat, c);
+  }
+  for (let i = c.len; i < log.length; i++) c.out.push(mask(log[i]!));
+  c.len = log.length;
+  c.last = log[log.length - 1];
+  return c.out.slice();
+}
+
+const HIDDEN_SELECTIONS = [
+  /^ability:Nehemiah \(G4\):.*:bury:/,
+  /^choice:(?:Nehemiah \(G4\)|Heart of Nizchetus):.*:bury:/,
+  /^choice:Hourglass of the Mind:.*:top:/,
+];
+
 export function redactFor(state: GameState, seat: SeatId): GameState {
   // "While the employer is in combat, the opposing minion's controller
   // plays with an OPEN HAND" (Owl Companion) — derived from the live
@@ -372,18 +421,15 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
     // Mask private selections in the logs. Face-down-zone instance IDs
     // remain visible in the projection, a separate existing tracking issue.
     // The live state retains complete logs for replay.
-    eventLog: state.eventLog.map((ev) =>
+    eventLog: maskedLog(state.eventLog, seat, eventMasks, (ev) =>
       ev.type === "CardBuried" && ev.seat !== seat
         ? { ...ev, cardId: "", name: FACE_DOWN }
         : ev.type === "CardPlacedOnLibraryTop" && ev.seat !== seat
           ? { ...ev, cardId: "" }
           : ev,
     ),
-    commandLog: state.commandLog.map((cmd) =>
-      cmd.seat !== seat &&
-      (/^ability:Nehemiah \(G4\):.*:bury:/.test(cmd.option) ||
-       /^choice:(?:Nehemiah \(G4\)|Heart of Nizchetus):.*:bury:/.test(cmd.option) ||
-       /^choice:Hourglass of the Mind:.*:top:/.test(cmd.option))
+    commandLog: maskedLog(state.commandLog, seat, commandMasks, (cmd) =>
+      cmd.seat !== seat && HIDDEN_SELECTIONS.some((re) => re.test(cmd.option))
         ? { ...cmd, option: "[hidden card selection]" }
         : cmd,
     ),
@@ -433,7 +479,7 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
                 state.openDecklists === true
                   ? {
                       ...deckList,
-                      crypt: [...deckList.crypt].sort((a, b) => a.localeCompare(b)),
+                      crypt: [...deckList.crypt].sort(canonical),
                     }
                   : deckList,
             }
@@ -445,8 +491,8 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
         ...(mine
           ? {
               ownPiles: {
-                library: s.library.map((c) => c.name).sort((a, b) => a.localeCompare(b)),
-                crypt: s.crypt.map((c) => c.name).sort((a, b) => a.localeCompare(b)),
+                library: s.library.map((c) => c.name).sort(canonical),
+                crypt: s.crypt.map((c) => c.name).sort(canonical),
               },
             }
           : {}),
@@ -491,11 +537,30 @@ function maskStore(p: PermanentInPlay, mine: boolean): PermanentInPlay {
  * would be a second chance to leak.
  */
 export function viewFor(state: GameState, seat: SeatId): PlayerView {
-  const redacted = redactFor(state, seat);
+  return viewFromMasked(state, redactFor(state, seat), seat);
+}
+
+/** The innermost open frame of a kind, scanning from the top without copying the stack. */
+function innermostFrame<K extends GameState["frames"][number]["kind"]>(state: GameState, kind: K): Extract<GameState["frames"][number], { kind: K }> | undefined {
+  for (let i = state.frames.length - 1; i >= 0; i--) {
+    const f = state.frames[i]!;
+    if (f.kind === kind) return f as Extract<GameState["frames"][number], { kind: K }>;
+  }
+  return undefined;
+}
+
+/**
+ * The view built from a masked state the caller already holds — which MUST be
+ * `redactFor(state, seat)` for the same `state` and `seat`. The game loops need
+ * both the view and the masked state at every decision; building the view from
+ * the one masked state they pass on, instead of redacting twice, halves the
+ * projection's cost without a second set of rules (openspec siec-wartosci-v2, V1).
+ */
+export function viewFromMasked(state: GameState, redacted: GameState, seat: SeatId): PlayerView {
   // The innermost action, and the numbers that decide a block. Read off
   // the REAL state rather than the redacted copy: these are derived sums
   // over the event log, and every term in them was played face up.
-  const af = [...state.frames].reverse().find((f) => f.kind === "action");
+  const af = innermostFrame(state, "action");
   const action =
     af && af.kind === "action"
       ? {
@@ -523,7 +588,7 @@ export function viewFor(state: GameState, seat: SeatId): PlayerView {
       : null;
   // The combat in progress, same treatment and the same argument: every
   // field is face up at a real table, so none of it is a leak.
-  const cf = [...state.frames].reverse().find((f) => f.kind === "combat");
+  const cf = innermostFrame(state, "combat");
   const combat =
     cf && cf.kind === "combat"
       ? {
@@ -552,7 +617,7 @@ export function viewFor(state: GameState, seat: SeatId): PlayerView {
   // announced face up, terms declared aloud, and a tally the table has
   // been counting. Innermost first, like the two above — a referendum can
   // sit under another frame, and the one being voted on is the live one.
-  const rf = [...state.frames].reverse().find((f) => f.kind === "referendum");
+  const rf = innermostFrame(state, "referendum");
   const referendum =
     rf && rf.kind === "referendum"
       ? {
@@ -676,6 +741,14 @@ export interface Agent {
    */
   readonly asyncAlways?: boolean;
   /**
+   * The agent draws no randomness and keeps no state when it is offered a
+   * single option, and answers with that option — so a game loop may take it
+   * without building the view and the masked state at all. Absent means the
+   * agent wants every decision (a tactician that tracks the round, a
+   * strategist that watches for re-plan triggers). openspec siec-wartosci-v2, V1.
+   */
+  readonly singleOptionPure?: boolean;
+  /**
    * Forget everything remembered from the game as it was. Called on every
    * path that replaces the engine under the agent (undo, rewind to an
    * action's start, restart, load): a bot must not act on an abandoned
@@ -686,6 +759,14 @@ export interface Agent {
 
 /** Always passes when possible; otherwise takes the first option. Useful
  *  as a filler seat and for termination checks. */
+/**
+ * The only option, when the agent may be skipped for it (`singleOptionPure`),
+ * else null. The game loops call this before building any projection.
+ */
+export function forcedChoice(agent: Agent, options: readonly LegalOption[]): string | null {
+  return options.length === 1 && agent.singleOptionPure === true ? options[0]!.id : null;
+}
+
 export class PassAgent implements Agent {
   decide(_dp: DecisionPoint, options: LegalOption[], _view: PlayerView): string {
     const pass = options.find((o) => o.kind === "pass");

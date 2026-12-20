@@ -83,6 +83,11 @@ export class ExploringAgent implements Agent {
     this.rng = new Rng(hashSeed(seed, 0xe8910e));
   }
 
+  /** A single option is never explored and draws nothing from the stream: as pure as the bot inside. */
+  get singleOptionPure(): boolean {
+    return this.inner.singleOptionPure === true;
+  }
+
   decide(dp: DecisionPoint, options: LegalOption[], view: PlayerView, masked?: GameState): string {
     const answer = this.inner.decide(dp, options, view, masked);
     if (options.length < 2) return answer;

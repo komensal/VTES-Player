@@ -647,6 +647,11 @@ export class HeuristicAgent implements Agent {
     this.rng = { rngState: (opts.seed ?? 0x5eed) | 1 };
   }
 
+  /** One option: one score, no draw from the stream, no state (Agent.singleOptionPure). Subclasses that track the game say otherwise. */
+  get singleOptionPure(): boolean {
+    return true;
+  }
+
   decide(dp: DecisionPoint, options: LegalOption[], view: PlayerView): string {
     if (options.length === 0) throw new Error("no options offered");
     let best: LegalOption = options[0]!;

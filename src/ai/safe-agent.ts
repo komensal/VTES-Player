@@ -74,6 +74,11 @@ export class SafeAgent implements Agent {
     return this.check(this.inner.decide(dp, prep.offered, view, masked), dp, options, view, prep);
   }
 
+  /** One option is never replaced (every option guarded, or none), so this layer adds no state: as pure as the bot inside. */
+  get singleOptionPure(): boolean {
+    return this.inner.singleOptionPure === true;
+  }
+
   private prepare(dp: DecisionPoint, options: LegalOption[], view: PlayerView): Prepared {
     const guarded = guardedOptions(dp, options, view);
     if (guarded.size === 0 || guarded.size === options.length) return { guarded, offered: options };
