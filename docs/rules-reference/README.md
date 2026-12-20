@@ -58,7 +58,10 @@ Enlightenment”** (Sabbat V5, 2025 — cztery Ścieżki, wstąpienie na Ścież
 za 1 krew w fazie wpływu, korzyści tylko dla Sabbatu) oraz Red List.
 Źródło pierwotne zasad Ścieżek: Black Chantry, „New Sabbat rules, terms
 and errata”, 2025-06-12 (https://www.blackchantry.com/2025/06/12/new-sabbat-rules-terms-and-errata/).
-Szukaj w niej `grep`, nie czytaj całej (≈200 KB HTML).
+Szukaj w niej `grep`, nie czytaj całej (≈200 KB HTML). Wersja tekstowa do
+grepowania: `vekn/rulebook-online-2026-12-20.txt` (≈115 KB). To pełny
+rulebook VEKN (także sekty i klany spoza V5, cechy, dodatkowe dyscypliny,
+glosariusz, Imbued), szerszy niż `rulebook-fifth-edition.md`.
 
 ## Pozostałe źródła
 
