@@ -50,6 +50,16 @@ których nie ujęto w tej bazie. Źródło pobrania, data migawki, suma SHA-256,
 zakres oraz sposób odczytu są opisane w `usenet-krcg/README.md` i
 `usenet-krcg/metadata.json`.
 
+## Rulebook online VEKN (migawka)
+
+`vekn/rulebook-online-2026-12-20.html` — strona https://www.vekn.net/rulebook
+pobrana 2026-12-20. Nowsza niż PDF 1.1: zawiera sekcję **„Paths of
+Enlightenment”** (Sabbat V5, 2025 — cztery Ścieżki, wstąpienie na Ścieżkę
+za 1 krew w fazie wpływu, korzyści tylko dla Sabbatu) oraz Red List.
+Źródło pierwotne zasad Ścieżek: Black Chantry, „New Sabbat rules, terms
+and errata”, 2025-06-12 (https://www.blackchantry.com/2025/06/12/new-sabbat-rules-terms-and-errata/).
+Szukaj w niej `grep`, nie czytaj całej (≈200 KB HTML).
+
 ## Pozostałe źródła
 
 - [Oficjalny rulebook VEKN](https://www.vekn.net/rulebook) oraz
