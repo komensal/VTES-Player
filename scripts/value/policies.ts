@@ -100,8 +100,15 @@ export function policyFromName(name: string): PolicySpec {
     case "planner": {
       // The planner (K=2 library orders, the standard budget) over an intent tactician, behind the safety layer; synchronous, for bench and self-play.
       if (arg === "") throw new Error("planner needs a model file: planner:<file>");
-      const model = modelOf(arg);
-      return { name: "planner", make: (s) => makePlannerBot({ registry, model, seed: s }) };
+      // `planner:<file>` or `planner:<file>,name=<label>`: the label tells two planners apart in one bench (candidate and champion).
+      const [file, ...opts] = arg.split(",");
+      let label = "planner";
+      for (const o of opts) {
+        if (!o.startsWith("name=") || o.length <= 5) throw new Error(`bad planner option "${o}"`);
+        label = o.slice(5);
+      }
+      const model = modelOf(file!);
+      return { name: label, make: (s) => makePlannerBot({ registry, model, seed: s }) };
     }
     default:
       throw new Error(`unknown policy "${name}"`);

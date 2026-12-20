@@ -1,0 +1,561 @@
+/**
+ * THE GENERATION RUNNER (openspec siec-wartosci, D10, tasks 7.1 to 7.7).
+ *
+ * One generation, in order: self-play, training, export check, bench, report, promotion. Library first,
+ * command second (`scripts/generation.mts`). Everything it knows between runs is in
+ * `data/value/gen-N/state.json`, written after every step, so a run that is stopped (Ctrl+C, a closed
+ * console, a full disk, a missing Python) starts again from the step and the point where it stopped:
+ *
+ *   - self-play resumes shard by shard (scripts/value/selfplay-run.ts) and is never repeated once finished;
+ *   - training resumes from its last per-epoch checkpoint (scripts/train_value.py --checkpoint);
+ *   - a bench that finished is kept in the state; only the ones that did not are played again.
+ *
+ * Layout (all of data/ is git-ignored; models/ and reports/ are committed):
+ *   data/value/gen-N/{selfplay/, cache/, ckpt/, model.json, training.json, train-status.json, state.json}
+ *   models/value/{champion.json, champion.meta.json, gen-N.json}      reports/value/{gen-N.md, live.html}
+ *
+ * Generation 1 is trained on the generation 0 table mix (heuristic bots); from generation 2 on, if a champion
+ * exists, 70% of the tables are champion planners with the reduced self-play budget (config/value-mix.json).
+ */
+
+import { spawn } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { registryCardList } from "../../src/ai/value/registry-vocab.ts";
+import { DEFAULT_DISK, GB, freeBytes, gb, type DiskPolicy } from "./disk.ts";
+import { benchSettings, promotionSet, runBench, type BenchResult, type BenchRunOptions, type BenchSettings } from "./bench-run.ts";
+import { loadModelFile } from "./model-file.ts";
+import { checkParity, type ParityResult } from "./parity.ts";
+import { decidePromotion, type PromotionDecision } from "./promotion.ts";
+import { findPython, type PythonFound, type PythonMissing } from "./python.ts";
+import { renderReport, liveBenchOf, type BenchOutcome, type TrainingReport } from "./report.ts";
+import { duration, writeLive, type LiveStatus } from "./live.ts";
+import { runSelfPlay, type Progress, type RunOptions, type RunSummary } from "./selfplay-run.ts";
+import { newSettings } from "./shard.ts";
+import { REPO_ROOT, loadMixConfig } from "./tables.ts";
+
+export interface TrainArgs {
+  python: PythonFound;
+  data: string[];
+  out: string;
+  checkpoint: string;
+  cache: string;
+  status: string;
+  report: string;
+  epochs: number;
+  floorGb: number;
+  signal: { stop: boolean };
+  /** Called with the training status file's contents whenever they change. */
+  onStatus: (status: Record<string, unknown>) => void;
+  log: (line: string) => void;
+}
+export type TrainOutcome = { stopped: true } | { stopped: false; report: TrainingReport };
+
+/** The pieces a run is made of. The defaults are the real ones; a test hands in cheap stand-ins. */
+export interface Steps {
+  selfplay(o: RunOptions): Promise<RunSummary>;
+  train(a: TrainArgs): Promise<TrainOutcome>;
+  parity(py: PythonFound, model: string, runDir: string, work: string): ParityResult;
+  bench(s: BenchSettings, r: BenchRunOptions): Promise<BenchResult>;
+}
+
+export const REAL_STEPS: Steps = { selfplay: runSelfPlay, train: runTraining, parity: (py, m, r, w) => checkParity(py, m, r, w), bench: runBench };
+
+export interface GenerationOptions {
+  generation: number;
+  /** Where data/, models/ and reports/ live (default: this repository). */
+  root?: string;
+  games: number;
+  shardSize?: number;
+  seed?: number;
+  /** Turn cap of a self-play game (default from config/value-mix.json). */
+  maxTurns?: number;
+  workers: number;
+  benchWorkers?: number;
+  epochs: number;
+  /** Deals of every bench. At least `promotion minDeals` for a promotion. */
+  deals: number;
+  /** Also bench value search against Balanced (default: in generation 1 only, which the spec asks for). */
+  searchBench?: boolean;
+  benchMaxTurns?: number;
+  /** Other self-play run folders to train on as well. */
+  alsoTrainOn?: string[];
+  disk?: DiskPolicy;
+  freeBytesFn?: (dir: string) => number;
+  signal?: { stop: boolean };
+  log?: (line: string) => void;
+  steps?: Partial<Steps>;
+  /** Replaces the Python search (tests). */
+  python?: PythonFound | PythonMissing;
+  /** Start over: forget this generation's state and training checkpoint (self-play shards are kept, they are the same games). */
+  restart?: boolean;
+  now?: () => Date;
+}
+
+export type GenerationStatus = "done" | "stopped";
+export interface GenerationResult {
+  status: GenerationStatus;
+  /** Why it stopped, in plain words (status "stopped"). */
+  reason?: string;
+  reportPath?: string;
+  decision?: PromotionDecision;
+  livePath: string;
+}
+
+type StepName = "selfplay" | "training" | "bench" | "done";
+interface FrozenOptions {
+  games: number;
+  shardSize: number;
+  seed: number;
+  maxTurns: number | null;
+  epochs: number;
+  deals: number;
+  benchMaxTurns: number;
+  plannerShare: number;
+  plannerModel: string | null;
+  championGeneration: number | null;
+  searchBench: boolean;
+}
+export interface GenerationState {
+  version: 1;
+  generation: number;
+  startedAt: string;
+  options: FrozenOptions;
+  step: StepName;
+  selfplay?: RunSummary;
+  selfplayErrors?: Array<{ index: number; seed: number; message: string }>;
+  training?: TrainingReport;
+  parity?: ParityResult;
+  benches: BenchOutcome[];
+  /** The champion the benches are played against, fixed when the bench step first starts (null: none yet). */
+  benchChampion?: { file: string; generation: number | null } | null;
+  /** The promotion, once done: a rerun never promotes (or compares against the new champion) twice. */
+  promotion?: { decision: PromotionDecision; previousChampion: string | null; newChampionFile: string | null; against: string; benchKey: string };
+  finishedAt?: string;
+}
+
+export interface Paths {
+  genDir: string;
+  selfplay: string;
+  cache: string;
+  ckpt: string;
+  model: string;
+  trainReport: string;
+  trainStatus: string;
+  state: string;
+  modelsDir: string;
+  champion: string;
+  championMeta: string;
+  reportsDir: string;
+  report: string;
+  live: string;
+}
+
+export function pathsOf(root: string, generation: number): Paths {
+  const genDir = path.join(root, "data", "value", `gen-${generation}`);
+  const modelsDir = path.join(root, "models", "value");
+  const reportsDir = path.join(root, "reports", "value");
+  return {
+    genDir,
+    selfplay: path.join(genDir, "selfplay"),
+    cache: path.join(genDir, "cache"),
+    ckpt: path.join(genDir, "ckpt"),
+    model: path.join(genDir, "model.json"),
+    trainReport: path.join(genDir, "training.json"),
+    trainStatus: path.join(genDir, "train-status.json"),
+    state: path.join(genDir, "state.json"),
+    modelsDir,
+    champion: path.join(modelsDir, "champion.json"),
+    championMeta: path.join(modelsDir, "champion.meta.json"),
+    reportsDir,
+    report: path.join(reportsDir, `gen-${generation}.md`),
+    live: path.join(reportsDir, "live.html"),
+  };
+}
+
+function writeJson(file: string, value: unknown): void {
+  mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.tmp`;
+  writeFileSync(tmp, JSON.stringify(value, null, 1));
+  renameSync(tmp, file);
+}
+const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, "utf-8")) as T;
+
+/** How a model file is named in a policy (a path the bench workers can open). */
+const policyPath = (file: string): string => file;
+
+/** The champion of this tree, if there is a usable one. */
+export function currentChampion(p: Paths): { file: string; generation: number | null } | null {
+  if (!existsSync(p.champion)) return null;
+  try {
+    loadModelFile(p.champion);
+  } catch {
+    return null;
+  }
+  const generation = existsSync(p.championMeta) ? (readJson<{ generation?: number }>(p.championMeta).generation ?? null) : null;
+  return { file: p.champion, generation };
+}
+
+/** Estimate, before anything starts: the data the run will write, the training cache it needs, and whether both fit (task 7.7). */
+export function estimateGeneration(games: number, bytesPerGame: number): { dataBytes: number; cacheBytes: number } {
+  const dataBytes = games * bytesPerGame;
+  // Measured: the packed training arrays are about six times the size of the compressed shards.
+  return { dataBytes, cacheBytes: dataBytes * 6 };
+}
+
+export function preflight(games: number, bytesPerGame: number, free: number, disk: DiskPolicy): string | null {
+  const e = estimateGeneration(games, bytesPerGame);
+  if (e.dataBytes > disk.budgetBytes) return `the self-play data is estimated at ${gb(e.dataBytes)} for ${games} games, over the data budget of ${gb(disk.budgetBytes)}; play fewer games or raise --budget-gb`;
+  const need = e.dataBytes + e.cacheBytes;
+  if (free - need < disk.floorBytes) return `${gb(free)} are free on the drive and this generation needs about ${gb(need)} (data ${gb(e.dataBytes)} plus training cache ${gb(e.cacheBytes)}) while ${gb(disk.floorBytes)} must stay free; free at least ${gb(need + disk.floorBytes - free)} more`;
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// training: a Python child process
+// ---------------------------------------------------------------------------
+
+export function runTraining(a: TrainArgs): Promise<TrainOutcome> {
+  return new Promise((resolve, reject) => {
+    mkdirSync(path.dirname(a.out), { recursive: true });
+    const args = [
+      ...a.python.args, path.join(REPO_ROOT, "scripts", "train_value.py"), "train",
+      "--data", ...a.data, "--out", a.out, "--checkpoint", a.checkpoint, "--cache", a.cache, "--status", a.status,
+      "--report", a.report, "--epochs", String(a.epochs), "--floor-gb", String(a.floorGb), "--drop-cache",
+    ];
+    const child = spawn(a.python.command, args, { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONUNBUFFERED: "1", PYTHONIOENCODING: "utf-8" } });
+    let tail: string[] = [];
+    const onText = (chunk: Buffer): void => {
+      for (const line of chunk.toString("utf-8").split(/\r?\n/)) {
+        if (line.trim() === "") continue;
+        tail = [...tail.slice(-12), line];
+        if (line.startsWith("model written to")) wroteModel = true;
+        a.log(`  training: ${line}`);
+      }
+    };
+    child.stdout.on("data", onText);
+    child.stderr.on("data", onText);
+    let stopped = false;
+    let wroteModel = false;
+    let last = "";
+    const timer = setInterval(() => {
+      if (a.signal.stop && !stopped) {
+        stopped = true;
+        child.kill();
+      }
+      try {
+        const text = readFileSync(a.status, "utf-8");
+        if (text !== last) {
+          last = text;
+          a.onStatus(JSON.parse(text) as Record<string, unknown>);
+        }
+      } catch {
+        /* not written yet, or caught mid-rename: the next tick reads it */
+      }
+    }, 2000);
+    child.on("error", (e) => {
+      clearInterval(timer);
+      reject(e);
+    });
+    child.on("exit", (code) => {
+      clearInterval(timer);
+      if (stopped) return resolve({ stopped: true });
+      // A crash while Python shuts down after the model was written and the report saved is not a failed run.
+      if (code !== 0 && !(wroteModel && existsSync(a.report))) return reject(new Error(`training failed (exit ${code}): ${tail.slice(-4).join(" | ")}`));
+      try {
+        resolve({ stopped: false, report: readJson<TrainingReport>(a.report) });
+      } catch (e) {
+        reject(new Error(`training finished but its report could not be read: ${e instanceof Error ? e.message : String(e)}`));
+      }
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// the runner
+// ---------------------------------------------------------------------------
+
+function freeze(o: GenerationOptions, p: Paths): FrozenOptions {
+  const mix = loadMixConfig();
+  const champion = o.generation >= 2 ? currentChampion(p) : null;
+  const rel = champion ? path.relative(REPO_ROOT, champion.file) : null;
+  return {
+    games: o.games,
+    shardSize: o.shardSize ?? 250,
+    seed: o.seed ?? o.generation,
+    maxTurns: o.maxTurns ?? null,
+    epochs: o.epochs,
+    deals: o.deals,
+    benchMaxTurns: o.benchMaxTurns ?? 60,
+    plannerShare: champion ? mix.later.championPlanner : 0,
+    plannerModel: champion && rel ? (rel.startsWith("..") || path.isAbsolute(rel) ? champion.file : rel) : null,
+    championGeneration: champion?.generation ?? null,
+    searchBench: o.searchBench ?? o.generation === 1,
+  };
+}
+
+export async function runGeneration(o: GenerationOptions): Promise<GenerationResult> {
+  const root = o.root ?? REPO_ROOT;
+  const p = pathsOf(root, o.generation);
+  const steps: Steps = { ...REAL_STEPS, ...o.steps };
+  const log = o.log ?? ((): void => undefined);
+  const disk = o.disk ?? DEFAULT_DISK;
+  const signal = o.signal ?? { stop: false };
+  const now = o.now ?? ((): Date => new Date());
+  const stamp = (): string => now().toISOString();
+
+  if (o.restart) {
+    rmSync(p.state, { force: true });
+    rmSync(p.ckpt, { recursive: true, force: true });
+  }
+  let state: GenerationState;
+  if (existsSync(p.state)) {
+    state = readJson<GenerationState>(p.state);
+    const want = freeze(o, p);
+    const had = state.options;
+    // A resumed generation keeps its first settings (including which champion it plays against). Only
+    // asking for a different game count, epochs or deals is a change the owner must make on purpose.
+    for (const k of ["games", "epochs", "deals", "shardSize", "seed", "maxTurns", "benchMaxTurns"] as const) {
+      if (had[k] !== want[k]) throw new Error(`generation ${o.generation} was started with ${k} = ${String(had[k])} and is now asked for ${String(want[k])}; use the same settings to resume, or --restart to start it again`);
+    }
+    log(`resuming generation ${o.generation} at the "${state.step}" step`);
+  } else {
+    state = { version: 1, generation: o.generation, startedAt: stamp(), options: freeze(o, p), step: "selfplay", benches: [] };
+    mkdirSync(p.genDir, { recursive: true });
+    writeJson(p.state, state);
+  }
+  const save = (): void => writeJson(p.state, state);
+  const opts = state.options;
+
+  const live: LiveStatus = { generation: o.generation, step: "starting", message: "Starting.", startedAt: state.startedAt, updatedAt: stamp(), benches: state.benches.map(liveBenchOf) };
+  let lastWrite = 0;
+  const emit = (force = true): void => {
+    const t = Date.now();
+    if (!force && t - lastWrite < 2000) return;
+    lastWrite = t;
+    live.updatedAt = stamp();
+    live.benches = state.benches.filter((b) => b.key === "vs-random" || b.key === "vs-balanced").map(liveBenchOf);
+    writeLive(p.live, live);
+  };
+  const stopWith = (reason: string, message: string): GenerationResult => {
+    live.step = "stopped";
+    live.message = message;
+    live.stoppedReason = reason;
+    emit();
+    log(`STOPPED: ${reason}`);
+    return { status: "stopped", reason, livePath: p.live };
+  };
+  emit();
+
+  // The Python check comes first: stopping now costs nothing, and a missing PyTorch found after eight hours of self-play would not.
+  const py = o.python ?? findPython();
+  if (!py.ok && state.step !== "done") {
+    return stopWith(py.problem, "Python with PyTorch is missing, so nothing was started. The data (if any) is kept.");
+  }
+
+  // ----------------------------------------------------------------- self-play
+  if (state.step === "selfplay") {
+    const mix = loadMixConfig();
+    const bad = preflight(opts.games, mix.bytesPerGameEstimate, (o.freeBytesFn ?? freeBytes)(root), disk);
+    const resumed = existsSync(p.selfplay);
+    if (bad && !resumed) return stopWith(bad, "Not enough disk space for this generation, so nothing was started.");
+    live.step = "selfplay";
+    live.message = `The bots are playing ${opts.games.toLocaleString("en-US")} games against each other (${opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% of the tables are champion planners` : "heuristic bots with different styles"}).`;
+    emit();
+    const settings = newSettings({
+      runSeed: opts.seed,
+      games: opts.games,
+      shardSize: opts.shardSize,
+      mixConfig: mix,
+      vocabulary: registryCardList().map((c) => c.id),
+      ...(opts.maxTurns !== null ? { maxTurns: opts.maxTurns } : {}),
+      plannerShare: opts.plannerShare,
+      plannerModel: opts.plannerModel,
+    });
+    const summary = await steps.selfplay({
+      dir: p.selfplay,
+      settings,
+      workers: o.workers,
+      disk,
+      signal,
+      ...(o.freeBytesFn ? { freeBytesFn: o.freeBytesFn } : {}),
+      log,
+      onProgress: (g: Progress) => {
+        live.selfplay = { gamesDone: g.gamesDone, gamesPlanned: g.gamesPlanned, gamesPerSecond: g.gamesPerSecond, etaSeconds: g.etaSeconds, bytes: g.bytes };
+        emit(false);
+      },
+    });
+    if (summary.stopped) {
+      live.selfplay = { gamesDone: summary.games, gamesPlanned: opts.games, gamesPerSecond: summary.gamesPerSecond, etaSeconds: null, bytes: summary.bytes };
+      return stopWith(summary.stopped.reason, `Self-play stopped after ${summary.games.toLocaleString("en-US")} games; everything written is kept. Start the same command again to carry on.`);
+    }
+    if (signal.stop && summary.shardsDone < summary.shardsPlanned) return stopWith("stopped on request", "Stopped on request; start the same command again to carry on.");
+    state.selfplay = summary;
+    state.selfplayErrors = (await import("./selfplay-run.ts")).listErrors(p.selfplay).map((e) => ({ index: e.index, seed: e.seed, message: e.message }));
+    state.step = "training";
+    save();
+    log(`self-play done: ${summary.games} games, ${summary.samples} positions, ${gb(summary.bytes)}`);
+  }
+
+  // ------------------------------------------------------------------ training
+  if (state.step === "training") {
+    if (!py.ok) return stopWith(py.problem, "Python with PyTorch is missing.");
+    live.step = "training";
+    live.message = `The network is learning from the recorded games on ${py.device}.`;
+    live.training = { phase: "starting", epoch: 0, epochs: opts.epochs, loss: null, valRmse: null, baselineRmse: null, device: py.device };
+    emit();
+    const outcome = await steps.train({
+      python: py,
+      data: [p.selfplay, ...(o.alsoTrainOn ?? [])],
+      out: p.model,
+      checkpoint: p.ckpt,
+      cache: p.cache,
+      status: p.trainStatus,
+      report: p.trainReport,
+      epochs: opts.epochs,
+      floorGb: disk.floorBytes / GB,
+      signal,
+      log,
+      onStatus: (s) => {
+        live.training = {
+          phase: String(s.phase ?? "training"),
+          epoch: Number(s.epoch ?? 0),
+          epochs: Number(s.epochs ?? opts.epochs),
+          loss: typeof s.loss === "number" ? s.loss : null,
+          valRmse: typeof s.valRmse === "number" ? s.valRmse : null,
+          baselineRmse: typeof s.baselineRmse === "number" ? s.baselineRmse : null,
+          device: typeof s.device === "string" ? s.device : py.device,
+        };
+        emit(false);
+      },
+    });
+    if (outcome.stopped) return stopWith("stopped on request during training", "Stopped during training; start the same command again and training carries on from its last saved round.");
+    state.training = outcome.report;
+    let lastLoss: number | null = null;
+    try {
+      const hist = (readJson<{ history?: Array<{ train_loss?: number }> }>(p.trainStatus).history ?? []).at(-1)?.train_loss;
+      lastLoss = typeof hist === "number" ? hist : null;
+    } catch {
+      /* no status file: the loss simply is not shown */
+    }
+    live.training = { phase: "done", epoch: opts.epochs, epochs: opts.epochs, loss: lastLoss, valRmse: outcome.report.validationVpRmse, baselineRmse: outcome.report.baselineVpRmse, device: outcome.report.device };
+    // Task 7.1: the file the TypeScript engine will load must answer like the network Python trained.
+    live.message = "Checking that the exported model answers the same in TypeScript as in Python.";
+    emit();
+    state.parity = steps.parity(py, p.model, p.selfplay, p.genDir);
+    rmSync(p.ckpt, { recursive: true, force: true });
+    rmSync(p.cache, { recursive: true, force: true });
+    state.step = "bench";
+    save();
+    log(`training done: validation error ${outcome.report.validationVpRmse.toFixed(3)} VP (guessing the mean: ${outcome.report.baselineVpRmse.toFixed(3)})`);
+  }
+
+  // --------------------------------------------------------------------- bench
+  // The champion this generation is measured against: the one in place when the bench began (fixed in the state, so a rerun after a promotion does not meet itself).
+  if (state.benchChampion === undefined) {
+    state.benchChampion = currentChampion(p);
+    save();
+  }
+  const champion = state.benchChampion;
+  const set = promotionSet();
+  const candidate = `planner:${policyPath(p.model)},name=gen-${o.generation}`;
+  const plan: Array<{ key: string; title: string; challenger: string; baseline: string; detect: boolean }> = [];
+  if (champion) {
+    plan.push({ key: "vs-champion", title: `the planner of generation ${o.generation} against the current champion planner`, challenger: candidate, baseline: `planner:${policyPath(champion.file)},name=champion`, detect: true });
+  }
+  plan.push({ key: "vs-balanced", title: "the planner against the Balanced bot (the heuristic)", challenger: candidate, baseline: "balanced", detect: !champion });
+  plan.push({ key: "vs-random", title: "the planner against the random bot", challenger: candidate, baseline: "random", detect: false });
+  if (opts.searchBench) plan.push({ key: "search-vs-balanced", title: "value search against the Balanced bot (the heuristic)", challenger: `value-search:${policyPath(p.model)}`, baseline: "balanced", detect: false });
+
+  if (state.step === "bench") {
+    live.step = "bench";
+    for (const item of plan) {
+      if (state.benches.some((b) => b.key === item.key)) continue;
+      if (signal.stop) return stopWith("stopped on request during the bench", "Stopped during the bench; the finished tests are kept.");
+      live.message = `Testing the new model: ${item.title}.`;
+      live.benchProgress = { name: item.title, done: 0, total: 1 };
+      emit();
+      const settings = benchSettings({
+        precons: set.precons,
+        challenger: item.challenger,
+        baseline: item.baseline,
+        deals: opts.deals,
+        seed: 1,
+        maxTurns: opts.benchMaxTurns,
+        detectBlunders: item.detect,
+      });
+      const result = await steps.bench(settings, {
+        workers: o.benchWorkers ?? o.workers,
+        onProgress: (done, total) => {
+          live.benchProgress = { name: item.title, done, total };
+          emit(false);
+        },
+      });
+      state.benches.push({ key: item.key, title: item.title, names: result.names, deals: opts.deals, precons: set.precons, overall: result.overall, perPrecon: result.perPrecon, seconds: result.seconds });
+      save();
+      log(`bench done: ${item.title}: gap ${result.overall.difference.toFixed(3)} VP, margin ${result.overall.margin.toFixed(3)}`);
+    }
+    delete live.benchProgress;
+    state.step = "done";
+    save();
+  }
+
+  // ------------------------------------------------------------ promotion, report
+  live.step = "report";
+  live.message = "Writing the report.";
+  emit();
+  const promoKey = champion ? "vs-champion" : "vs-balanced";
+  const promoBench = state.benches.find((b) => b.key === promoKey)!;
+  const against = champion ? "the current champion planner" : "the Balanced bot (there is no champion yet)";
+  const decision = state.promotion?.decision ?? decidePromotion({ deals: promoBench.deals, precons: promoBench.precons.length, summary: promoBench.overall, minDeals: set.minDeals, minPrecons: set.precons.length >= 3 ? 3 : set.precons.length, against });
+  let previousChampion: string | null = state.promotion?.previousChampion ?? null;
+  let newChampionFile: string | null = state.promotion?.newChampionFile ?? null;
+  if (decision.promote && !state.promotion) {
+    mkdirSync(p.modelsDir, { recursive: true });
+    if (champion) {
+      // The champion being replaced is kept under its own generation number.
+      const keep = path.join(p.modelsDir, champion.generation !== null ? `gen-${champion.generation}.json` : `gen-before-${o.generation}.json`);
+      if (!existsSync(keep)) copyFileSync(champion.file, keep);
+      previousChampion = path.relative(root, keep).replace(/\\/g, "/");
+    }
+    const numbered = path.join(p.modelsDir, `gen-${o.generation}.json`);
+    copyFileSync(p.model, numbered);
+    copyFileSync(p.model, p.champion);
+    writeJson(p.championMeta, { generation: o.generation, promotedAt: stamp() });
+    newChampionFile = path.relative(root, p.champion).replace(/\\/g, "/");
+  }
+  state.promotion = { decision, previousChampion, newChampionFile, against, benchKey: promoKey };
+  save();
+  const settingsRows: Array<[string, string]> = [
+    ["games of self-play", `${opts.games.toLocaleString("en-US")} (shards of ${opts.shardSize}, run seed ${opts.seed}${opts.maxTurns !== null ? `, turn cap ${opts.maxTurns}` : ""})`],
+    ["table mix", opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% champion planners (reduced budget), ${Math.round((1 - opts.plannerShare) * 100)}% generation 0 heuristic tables` : "generation 0: five different decks and bot styles per table, with 5% exploration"],
+    ["training rounds", String(opts.epochs)],
+    ["bench", `${opts.deals} deals on the promotion set (${set.precons.join("; ")}), turn cap ${opts.benchMaxTurns}`],
+    ["promotion needs", `at least ${set.minDeals} deals on 3 precons, a gap outside its margin, and blunders per seat-game not up beyond the margin`],
+  ];
+  const finished = state.finishedAt ?? stamp();
+  state.finishedAt = finished;
+  save();
+  const text = renderReport({
+    generation: o.generation,
+    startedAt: state.startedAt,
+    finishedAt: finished,
+    settings: settingsRows,
+    selfplay: state.selfplay!,
+    selfplayErrors: state.selfplayErrors ?? [],
+    training: state.training ?? null,
+    benches: state.benches,
+    promotion: { benchKey: promoKey, against, decision, previousChampion, newChampionFile },
+    parity: state.parity ?? null,
+  });
+  mkdirSync(p.reportsDir, { recursive: true });
+  writeFileSync(p.report, text);
+  live.step = "done";
+  live.message = `Finished in ${duration((Date.parse(finished) - Date.parse(state.startedAt)) / 1000)}.`;
+  live.decision = decision.reason;
+  live.reportPath = p.report;
+  emit();
+  log(`report: ${p.report}`);
+  return { status: "done", reportPath: p.report, decision, livePath: p.live };
+}
+

@@ -239,3 +239,38 @@ describe("the disk budget (task 7.7)", () => {
     expect(drive.stopped!.needBytes).toBeGreaterThan(10);
   });
 });
+
+describe("the later-generation mix (task 7.5)", () => {
+  it("plays champion-planner tables with the reduced budget next to generation 0 tables, and the summary shows the split", async () => {
+    const s = newSettings({
+      runSeed: 11,
+      games: 8,
+      shardSize: 4,
+      mixConfig: loadMixConfig(),
+      vocabulary: registryCardList().map((c) => c.id),
+      maxTurns: 5,
+      plannerShare: 0.5,
+      plannerModel: "tests/fixtures/value/model.json",
+    });
+    const dir = path.join(scratch, "later");
+    const summary = await runSelfPlay({ dir, settings: s, workers: 0 });
+    expect(summary.errors).toBe(0);
+    // Both kinds of table exist (the share is a probability, so a run this small pins the split it drew, not the share).
+    expect(summary.mixes.planner ?? 0).toBeGreaterThan(0);
+    expect(summary.mixes.generation0 ?? 0).toBeGreaterThan(0);
+    expect((summary.mixes.planner ?? 0) + (summary.mixes.generation0 ?? 0)).toBe(8);
+    // A planner table seats five planners; the others none.
+    expect(summary.kinds.planner).toBe(5 * (summary.mixes.planner ?? 0));
+    expect(summary.samples).toBeGreaterThan(0);
+    expect(formatSummary(summary)).toMatch(new RegExp(`tables: .*${summary.mixes.planner} planner`));
+    // The split is a function of the run, not of the machine: the same settings draw the same tables.
+    const again = await runSelfPlay({ dir: path.join(scratch, "later2"), settings: s, workers: 0 });
+    expect(again.mixes).toEqual(summary.mixes);
+  }, 300_000);
+
+  it("refuses a planner share with no model, and a model that is not there", () => {
+    const base = { runSeed: 1, games: 1, mixConfig: loadMixConfig(), vocabulary: [], plannerShare: 0.7 };
+    expect(() => makeEnv(newSettings(base))).toThrow(/no planner model/);
+    expect(() => makeEnv(newSettings({ ...base, plannerModel: "models/value/nonexistent.json" }))).toThrow(/does not exist/);
+  });
+});

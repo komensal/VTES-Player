@@ -57,13 +57,13 @@ owner says so.
 
 ## 7. Generation runner
 
-- [ ] 7.1 Write `scripts/generation.mts`: self-play, training, export, parity check, bench, detectors, report, promotion, with `state.json` for resume. Verify with a tiny end-to-end run (100 games, short training, 10 informational deals) that a stop during training resumes without repeating self-play.
-- [ ] 7.2 Implement promotion: at least 100 deals, the three-precon set, a gap outside its margin, and no rise in blunders beyond the margin. Keep the previous champion as `gen-N.json`. Verify with tests for promote, no proven gain, too few deals (informational only) and stronger but sloppier.
-- [ ] 7.3 Write the plain-language report `reports/value/gen-N.md` with every item the spec lists, and print its path. Verify with the tiny run that every item is present.
-- [ ] 7.4 Add `Train VTES bots.bat` and the Python check before training (missing Python names what to install and keeps the data). Write the owner's steps in plain words. Verify by running the batch file in a fresh console.
-- [ ] 7.6 Write a live progress page (`reports/value/live.html`, self-refreshing, readable from disk) from a status JSON the runner updates: step, games done/planned, speed, ETA, training loss, and the newest model's bench against random and against Balanced. Verify by opening it during the tiny run.
-- [ ] 7.7 Add the disk budget: an estimate before starting, a free-space floor checked per shard (default floor 3 GB, data budget 4 GB), a clean stop with the reason, and removal of the training cache after export. Verify with a test that a simulated low free space stops after the current shard.
-- [ ] 7.5 Add the later-generation mix (70% champion planner games with the reduced self-play budget, 30% generation 0 mix). Verify that the run summary shows the split.
+- [x] 7.1 Write `scripts/generation.mts`: self-play, training, export, parity check, bench, detectors, report, promotion, with `state.json` for resume. Verify with a tiny end-to-end run (100 games, short training, 10 informational deals) that a stop during training resumes without repeating self-play.
+- [x] 7.2 Implement promotion: at least 100 deals, the three-precon set, a gap outside its margin, and no rise in blunders beyond the margin. Keep the previous champion as `gen-N.json`. Verify with tests for promote, no proven gain, too few deals (informational only) and stronger but sloppier.
+- [x] 7.3 Write the plain-language report `reports/value/gen-N.md` with every item the spec lists, and print its path. Verify with the tiny run that every item is present.
+- [x] 7.4 Add `Train VTES bots.bat` and the Python check before training (missing Python names what to install and keeps the data). Write the owner's steps in plain words. Verify by running the batch file in a fresh console.
+- [x] 7.6 Write a live progress page (`reports/value/live.html`, self-refreshing, readable from disk) from a status JSON the runner updates: step, games done/planned, speed, ETA, training loss, and the newest model's bench against random and against Balanced. Verify by opening it during the tiny run.
+- [x] 7.7 Add the disk budget: an estimate before starting, a free-space floor checked per shard (default floor 3 GB, data budget 4 GB), a clean stop with the reason, and removal of the training cache after export. Verify with a test that a simulated low free space stops after the current shard.
+- [x] 7.5 Add the later-generation mix (70% champion planner games with the reduced self-play budget, 30% generation 0 mix). Verify that the run summary shows the split.
 
 ## 8. First generation on the owner's machine
 

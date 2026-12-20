@@ -21,6 +21,8 @@ import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
 import { vocabularyForIds } from "../../src/ai/value/registry-vocab.ts";
 import { DEFAULT_DISK, dirBytes, freeBytes as realFree, gb, mayWrite, type DiskPolicy } from "./disk.ts";
 import { playShard, shardCount, shardGames, type GameErrorRecord, type RunSettings, type ShardEnv, type ShardMeta, type ShardResult } from "./shard.ts";
+import { makePlannerBot } from "../../src/ai/value/planner-host.ts";
+import { loadModelFile } from "./model-file.ts";
 import { DeckPool } from "./tables.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -64,12 +66,25 @@ export function listErrors(dir: string): GameErrorRecord[] {
 
 /** The environment a process needs to play shards of `settings`. */
 export function makeEnv(settings: RunSettings): ShardEnv {
-  return {
+  const registry = buildHandlerRegistry();
+  const env: ShardEnv = {
     pool: new DeckPool(settings.mixConfig.generation0),
     vocab: vocabularyForIds(settings.vocabulary),
-    registry: buildHandlerRegistry(),
+    registry,
   };
+  // Later generations (D6): the champion planner plays the share of tables that ask for it, with a REDUCED
+  // budget (one library order, a smaller work budget) so a game does not take a minute per seat.
+  if (settings.plannerShare > 0) {
+    if (!settings.plannerModel) throw new Error("plannerShare is above 0 but the run names no planner model");
+    const model = loadModelFile(settings.plannerModel);
+    env.planner = (seed) => makePlannerBot({ registry, model, seed, workBudget: SELFPLAY_PLANNER_BUDGET, orders: SELFPLAY_PLANNER_ORDERS });
+  }
+  return env;
 }
+
+/** The planner's reduced self-play budget: simulated decisions per plan, and library orders (the bench and the table use 1,500 and 2). */
+export const SELFPLAY_PLANNER_BUDGET = 400;
+export const SELFPLAY_PLANNER_ORDERS = 1;
 
 export interface Progress {
   step: "selfplay";

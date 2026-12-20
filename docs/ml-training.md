@@ -11,8 +11,12 @@
 >
 > Check CUDA first with the one-liner below; it prints the torch version and the GPU name.
 > Training reads shards, trains, and writes a `vtes-value-v1` model file that the engine
-> loads in plain TypeScript. The whole loop (self-play, training, bench, report) is
-> `scripts/generation.mts` (task group 7).
+> loads in plain TypeScript. The whole loop (self-play, training, export check, bench,
+> report, promotion) is one command, `npm run generation`, or double-click
+> `Train VTES bots.bat`; progress is in `reports/value/live.html` (reloads itself) and the
+> report in `reports/value/gen-N.md`. If Python or PyTorch is missing the run stops before
+> it starts and says what to install: Python 3.10+ from python.org, then PyTorch from
+> pytorch.org (the CUDA build for an NVIDIA card). Details: `docs/value-network-design.md` section 10.
 
 AI Training Lab now has two distinct paths:
 

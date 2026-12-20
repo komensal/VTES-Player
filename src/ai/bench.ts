@@ -101,7 +101,7 @@ export interface MatchSummary {
   /** One reproducing seed per distinct error message. */
   errorSeeds: Record<string, number>;
   /** Blunders per policy and per seat-game, when the detectors ran. */
-  blunders?: { total: [number, number]; perGame: [number, number] };
+  blunders?: { total: [number, number]; perGame: [number, number]; /** Counts by detector kind, per policy. */ byKind: [Record<string, number>, Record<string, number>] };
 }
 
 /**
@@ -160,6 +160,8 @@ export interface GameRecord {
   seed: number;
   /** Blunders found by the detectors per seat (table order), when the match ran them; fallback choices are not counted. */
   blunders?: number[];
+  /** The same by detector kind, per seat (table order). */
+  blundersByKind?: Array<Record<string, number>>;
 }
 
 /**
@@ -199,7 +201,14 @@ export function playDeal(opts: MatchOptions, deal: number): GameRecord[] {
       error: result.error ?? null,
       seed: gameSeed,
       ...(observer
-        ? { blunders: seats.map((id) => observer.blunders.filter((h) => h.seat === id && !h.fallback).length) }
+        ? {
+            blunders: seats.map((id) => observer.blunders.filter((h) => h.seat === id && !h.fallback).length),
+            blundersByKind: seats.map((id) => {
+              const kinds: Record<string, number> = {};
+              for (const h of observer.blunders) if (h.seat === id && !h.fallback) kinds[h.kind] = (kinds[h.kind] ?? 0) + 1;
+              return kinds;
+            }),
+          }
         : {}),
     });
     opts.onGame?.(result, policyBySeat, deal * seats.length + rotation);
@@ -267,9 +276,16 @@ export function summarizeGames(records: readonly GameRecord[], names: [string, s
   }
 
   const blunderTotal: [number, number] = [0, 0];
+  const blunderKinds: [Record<string, number>, Record<string, number>] = [{}, {}];
   const detected = records.length > 0 && records.every((r) => r.blunders !== undefined);
   if (detected) {
-    for (const r of records) r.blunders!.forEach((n, i) => (blunderTotal[r.which[i]!]! += n));
+    for (const r of records) {
+      r.blunders!.forEach((n, i) => (blunderTotal[r.which[i]!]! += n));
+      (r.blundersByKind ?? []).forEach((kinds, i) => {
+        const into = blunderKinds[r.which[i]!]!;
+        for (const [k, n] of Object.entries(kinds)) into[k] = (into[k] ?? 0) + n;
+      });
+    }
   }
   const score = (i: 0 | 1): PolicyScore => ({
     name: names[i],
@@ -297,7 +313,7 @@ export function summarizeGames(records: readonly GameRecord[], names: [string, s
     meanVictoryPointsBySeat: seatVp.map(mean),
     errorSeeds,
     ...(detected
-      ? { blunders: { total: blunderTotal, perGame: [blunderTotal[0] / Math.max(1, a.games), blunderTotal[1] / Math.max(1, b.games)] as [number, number] } }
+      ? { blunders: { total: blunderTotal, perGame: [blunderTotal[0] / Math.max(1, a.games), blunderTotal[1] / Math.max(1, b.games)] as [number, number], byKind: blunderKinds } }
       : {}),
   };
 }

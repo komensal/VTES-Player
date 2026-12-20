@@ -236,6 +236,54 @@ names a planner seat with no model plays that seat as its tactician and the log 
 budget (1,500) is the cap; the 2 s clock cap never fired. In the browser worker the same code runs on the
 same engine, so the same order of time; the page stays responsive while it plans.
 
+## 10. The generation runner (tasks 7.1 to 7.7)
+
+**Run it.** Double-click `Train VTES bots.bat` (or `npm run generation`). It opens `reports/value/live.html`,
+a page that reloads itself every 20 s and shows the step, games done of planned, games a second, the time
+to go, the training loss, and the newest model's tests against the random bot and against Balanced in
+plain words. The status is written INTO the file (a page opened from disk cannot fetch a JSON file).
+`npm run generation -- --games 100 --epochs 2 --deals 10 --generation 9` is a tiny trial.
+
+**Steps** (`scripts/value/generation.ts`, state in `data/value/gen-N/state.json`, written after every step):
+Python check -> self-play -> training (Python child process) -> export check (1,000 recorded positions,
+Python against TypeScript, limit 1e-4) -> benches -> promotion and report. Resuming: self-play skips
+finished shards; training restarts from the last per-epoch checkpoint; finished benches are kept; a finished
+generation is never promoted twice. Asking for other settings on a started generation is refused
+(`--restart` is the way). Generation 1 is trained on the generation 0 mix; from generation 2, with a
+champion, 70% of the tables are champion planners with the reduced budget (400 simulated decisions, one
+library order) and 30% generation 0 tables; the run summary and the report show the split.
+
+**Benches.** Always: the new planner against Balanced (this is the promotion bench when there is no
+champion) and against the random bot. With a champion: the new planner against the champion planner first
+(the promotion bench, blunder detectors on). Generation 1 also: value search against Balanced. All on the
+promotion set (Malkavian, Brujah, Toreador).
+
+**Promotion** (`scripts/value/promotion.ts`, tested): not with engine errors in the bench; informational
+only below 100 deals or 3 precons; not without a positive gap outside its margin; not when blunders per
+seat-game rose beyond the blunder margin (more than 0.02 AND more than 25% of the baseline's rate); the
+report names every detector that rose beyond it. A promoted model is written to `models/value/champion.json`
+and to `models/value/gen-N.json`; the champion it replaces stays under its own number.
+
+**Disk** (task 7.7). Before starting: data estimate (games x 6,500 bytes) against the 4 GB budget, and
+data plus training cache (about 6 times the data, removed after the export) against the free space less the
+3 GB floor. Per shard: the same free-space check; a stop is clean and says how much space is needed. The
+training cache and checkpoint are removed after the export; the self-play shards are kept.
+Estimated for a 100,000-game generation 0: 0.65 GB of shards (measured 5.6 KB a game), a training cache
+of 3.9 GB while training, so about 4.5 GB at the peak.
+
+**Python.** `scripts/value/python.ts` tries `VTES_PYTHON`, `python`, `py -3`, `python3`, needs `import torch`,
+and reports the device. Without one the run stops before anything starts and names what to install.
+`train_value.py` ends with `os._exit(0)` after flushing: on Windows the CUDA runtime crashed while the
+interpreter shut down (exit code 0xC0000005) after a perfect run; the runner also accepts a non-zero exit
+when the model was written and the report saved.
+
+**Tiny end-to-end run** (generation 1, 100 games, 2 training rounds, 10 deals, 12 workers; 8 minutes): self-play
+68 s, training 2 s on the RTX 3070, the checkpoint resumed after a deliberate kill (self-play not repeated),
+parity 6e-7 on 1,000 positions, four benches, the report with every item, the progress page updated
+throughout. Run again from the batch file with other settings in a fresh console: same result. With no
+Python on the PATH it stops at once and names what to install. Ten deals are informational only, so nothing
+was promoted (which the report says).
+
 ## Deviations
 
 - The planner's model is fetched from `models/value/champion.json` relative to the site root: served by the dev

@@ -37,3 +37,4 @@ impl_ids.ts
 
 # Self-play data of the value network (openspec siec-wartosci): gigabytes, local to this machine.
 data/value/
+reports/value/live.html

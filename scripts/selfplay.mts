@@ -15,6 +15,8 @@
  *   --max-turns N    the turn cap of a game (default 120, from config/value-mix.json)
  *   --floor-gb N     free space on the drive that is never used (default 3)
  *   --budget-gb N    data budget of the run (default 4)
+ *   --planner-model F  champion model file: a later-generation run (default share from config/value-mix.json)
+ *   --planner-share X  share of champion-planner tables (default 0.7 with --planner-model)
  */
 
 import path from "node:path";
@@ -42,6 +44,9 @@ async function main(): Promise<void> {
     games: num("games", 1000),
     shardSize: num("shard", 250),
     mixConfig,
+    ...(process.argv.includes("--planner-model")
+      ? { plannerModel: str("planner-model", ""), plannerShare: num("planner-share", mixConfig.later.championPlanner) }
+      : {}),
     vocabulary: registryCardList().map((c) => c.id),
     ...(process.argv.includes("--max-turns") ? { maxTurns: num("max-turns", 120) } : {}),
   });

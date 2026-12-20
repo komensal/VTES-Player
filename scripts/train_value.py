@@ -632,3 +632,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # Everything is written and logged by now. On Windows the CUDA runtime can crash while the interpreter
+    # shuts down (exit code 0xC0000005) after a perfectly good run, which a caller would read as a failure.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
