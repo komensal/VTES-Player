@@ -1,0 +1,159 @@
+/**
+ * The TypeScript value model (openspec siec-wartosci, tasks 3.3 and 3.4).
+ *
+ * The fixture is a small model with RANDOM weights and 36 real encoded positions,
+ * with the answers PYTHON computed (scripts/train_value.py make-fixture). The
+ * parity test is only worth anything if it can fail, so one weight of the fixture
+ * is changed and the comparison must break.
+ */
+
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { redactFor } from "../../../src/engine/agent.ts";
+import { ENCODING_VERSION, type EncodedPosition } from "../../../src/ai/value/encode.ts";
+import { MODEL_FORMAT, ModelRefused, ValueModel, type ModelFile } from "../../../src/ai/value/model.ts";
+import { registryCardList } from "../../../src/ai/value/registry-vocab.ts";
+import { REPO_ROOT } from "../../../scripts/value/tables.ts";
+import { positions as gamePositions } from "./helpers.ts";
+
+const FIX = path.join(REPO_ROOT, "tests", "fixtures", "value");
+const read = <T,>(f: string): T => JSON.parse(readFileSync(path.join(FIX, f), "utf-8")) as T;
+const modelJson = (): ModelFile => read<ModelFile>("model.json");
+const spec = read<{ vocabulary: number[]; positions: EncodedPosition[] }>("positions.json");
+const expected = read<Array<{ vp: number; oust: number }>>("expected.json");
+const cards = registryCardList();
+
+/** The largest difference between the model's answers and Python's. */
+function worstDrift(model: ValueModel): number {
+  let worst = 0;
+  spec.positions.forEach((p, i) => {
+    const out = model.evaluateEncoded(p);
+    worst = Math.max(worst, Math.abs(out.vp - expected[i]!.vp), Math.abs(out.ousted - expected[i]!.oust));
+  });
+  return worst;
+}
+
+/** The file with one float of one weight array changed by `by`. */
+function nudged(name: string, index: number, by: number): ModelFile {
+  const file = modelJson();
+  const bytes = Buffer.from(file.weights[name]!, "base64");
+  const view = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+  view[index] = view[index]! + by;
+  file.weights[name] = Buffer.from(bytes).toString("base64");
+  return file;
+}
+
+describe("Python and TypeScript agree (task 3.4)", () => {
+  it("answer within 1e-4 on every fixture position", () => {
+    const model = ValueModel.parse(modelJson(), cards);
+    expect(spec.positions.length).toBe(36);
+    expect(worstDrift(model)).toBeLessThan(1e-4);
+  });
+
+  it("is not agreeing about a constant: the fixture answers differ from position to position", () => {
+    expect(new Set(expected.map((e) => e.vp.toFixed(3))).size).toBeGreaterThan(20);
+    expect(new Set(expected.map((e) => e.oust.toFixed(3))).size).toBeGreaterThan(20);
+    // The positions use cards, attachments and every slot: the check is on a real encoding.
+    expect(spec.positions.some((p) => p.entities.length > 14 * 40)).toBe(true);
+  });
+
+  it("FAILS when one weight of the fixture is changed", () => {
+    for (const [name, index] of [["emb", 3 * 8 + 1], ["zone_w", 5], ["zone_b", 2], ["w1", 383 * 5 + 325], ["w2", 40], ["head_w", 3], ["head_b", 0]] as const) {
+      const model = ValueModel.parse(nudged(name, index, 0.5), cards);
+      expect(worstDrift(model), `${name}[${index}] changed by 0.5`).toBeGreaterThan(1e-4);
+    }
+  });
+
+  it.skipIf(!process.env["VTES_PYTHON"])("matches Python run live on the same file", () => {
+    const dir = mkdtempSync(path.join(REPO_ROOT, "data", "value", "_py-"));
+    mkdirSync(dir, { recursive: true });
+    try {
+      writeFileSync(path.join(dir, "p.json"), JSON.stringify(spec.positions));
+      const r = spawnSync(process.env["VTES_PYTHON"]!, [path.join(REPO_ROOT, "scripts", "train_value.py"), "predict", "--model", path.join(FIX, "model.json"), "--positions", path.join(dir, "p.json"), "--out", path.join(dir, "o.json")], { encoding: "utf-8" });
+      expect(r.status, r.stderr).toBe(0);
+      const live = JSON.parse(readFileSync(path.join(dir, "o.json"), "utf-8")) as Array<{ vp: number; oust: number }>;
+      const model = ValueModel.parse(modelJson(), cards);
+      spec.positions.forEach((p, i) => {
+        const out = model.evaluateEncoded(p);
+        expect(Math.abs(out.vp - live[i]!.vp)).toBeLessThan(1e-4);
+        expect(Math.abs(out.ousted - live[i]!.oust)).toBeLessThan(1e-4);
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("the model file is refused, not partly used (task 3.3)", () => {
+  it("names both versions when the encoding is not this build's", () => {
+    const old = { ...modelJson(), encoding: ENCODING_VERSION - 1 };
+    expect(() => ValueModel.parse(old, cards)).toThrow(ModelRefused);
+    expect(() => ValueModel.parse(old, cards)).toThrow(new RegExp(`version ${ENCODING_VERSION - 1}.*version ${ENCODING_VERSION}`));
+    expect(() => ValueModel.parse({ ...modelJson(), encoding: ENCODING_VERSION + 1 }, cards)).toThrow(/trained for encoding version 2/);
+  });
+
+  it("names both formats when the format is not vtes-value-v1", () => {
+    expect(() => ValueModel.parse({ ...modelJson(), format: "vtes-value-v0" }, cards)).toThrow(/vtes-value-v0.*vtes-value-v1/);
+    expect(() => ValueModel.parse(null, cards)).toThrow(ModelRefused);
+    expect(() => ValueModel.parse({ format: MODEL_FORMAT, encoding: ENCODING_VERSION }, cards)).toThrow(/missing/);
+  });
+
+  it("refuses weights of the wrong size or missing", () => {
+    const short = modelJson();
+    short.weights["w1"] = short.weights["w1"]!.slice(0, 400);
+    expect(() => ValueModel.parse(short, cards)).toThrow(/"w1"/);
+    const gone = modelJson();
+    delete gone.weights["w2"];
+    expect(() => ValueModel.parse(gone, cards)).toThrow(/"w2" are missing/);
+  });
+});
+
+describe("evaluating positions of real games", () => {
+  const model = ValueModel.parse(modelJson(), cards);
+  const states = gamePositions(17, [300, 900]);
+
+  it("is deterministic: two evaluations give identical answers", () => {
+    for (const s of states) {
+      for (const seat of ["A", "B", "C"]) {
+        const a = model.evaluate(redactFor(s, seat), seat);
+        const b = model.evaluate(redactFor(s, seat), seat);
+        expect(a).toEqual(b);
+        expect(Number.isFinite(a.vp)).toBe(true);
+        expect(a.ousted).toBeGreaterThan(0);
+        expect(a.ousted).toBeLessThan(1);
+      }
+    }
+    // ...and it does answer differently for different positions.
+    const answers = new Set(states.flatMap((s) => ["A", "B", "C", "D", "E"].map((seat) => model.evaluate(redactFor(s, seat), seat).vp.toFixed(4))));
+    expect(answers.size).toBeGreaterThan(4);
+  });
+
+  it("sends a card outside its vocabulary through UNKNOWN, and counts it", () => {
+    // The fixture vocabulary holds 139 cards, so a late position has strangers.
+    const fresh = ValueModel.parse(modelJson(), cards);
+    expect(fresh.unknownUses).toBe(0);
+    const out = fresh.evaluate(redactFor(states[1]!, "A"), "A");
+    expect(Number.isFinite(out.vp)).toBe(true);
+    expect(fresh.unknownUses).toBeGreaterThan(0);
+    expect(fresh.vocab.unknownUses.size).toBeGreaterThan(0);
+    expect(fresh.cardsKnown).toBe(139);
+    // The same position, a vocabulary that knows every card of it: no unknown use.
+    const all = modelJson();
+    all.vocabulary = cards.map((c) => c.id);
+    const fullVocab = ValueModel.parse({ ...all, weights: modelWith(all, cards.length) }, cards);
+    fullVocab.evaluate(redactFor(states[1]!, "A"), "A");
+    expect(fullVocab.unknownUses).toBe(0);
+  });
+});
+
+/** The fixture's weights with an embedding table grown to `n` cards (zero rows), for the all-known case. */
+function modelWith(file: ModelFile, n: number): Record<string, string> {
+  const old = Buffer.from(file.weights["emb"]!, "base64");
+  const grown = Buffer.alloc((3 + n) * file.sizes.embed * 4);
+  old.copy(grown, 0, 0, Math.min(old.length, grown.length));
+  return { ...file.weights, emb: grown.toString("base64") };
+}
+
+afterAll(() => undefined);
