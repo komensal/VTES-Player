@@ -5569,6 +5569,8 @@ export interface CardSpec {
       clan?: string;
       /** A price for the strike, paid by the striker when taken. */
       bloodCost?: number;
+      /** Printed without "Once each combat" (Agnieszka). */
+      unlimited?: boolean;
     };
     /** "Once each round of combat, \<this vampire\> can burn N blood to
      *  make the damage from their hand strikes aggravated that round"

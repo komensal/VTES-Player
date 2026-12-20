@@ -38647,7 +38647,7 @@ export const cryptSpecs: CardSpec[] = [
   }),
   cryptPerm(201736, "Agnieszka, Tempter of Legions (G6)", {
     statics: { bleed: 1 },
-    grantsStrikePerCombat: { kind: "combatEnds", bloodCost: 1 },
+    grantsStrikePerCombat: { kind: "combatEnds", bloodCost: 1, unlimited: true },
   }),
 
   // Strength conditioned on WHO you are fighting — read off the live

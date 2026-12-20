@@ -497,9 +497,31 @@ describe("Hedonism (102328)", () => {
     expect(ids.some((o) => o.startsWith("play:Hedonism:basic:V3"))).toBe(false);
     expect(ids.some((o) => o.startsWith("play:Hedonism:superior:V3"))).toBe(true);
 
-    // Also Psyche! superior (queues a new combat) is barred during V1 vs W combat while Hedonism's combat is queued.
-    const pressDp = advance(g.engine, (d) => d.window === "combat.press" && d.seat === "Alice");
-    expect(pressDp.options.some((o) => o.id.startsWith("play:Psyche!:superior"))).toBe(false);
+    // Also Psyche! superior (queues a new combat) is barred during V1 vs W combat
+    // in combat.endOfRound while Hedonism's combat is queued.
+    const endDp = advance(g.engine, (d) => d.window === "combat.endOfRound" && d.seat === "Alice");
+    expect(endDp.options.some((o) => o.id.startsWith("play:Psyche!:superior"))).toBe(false);
+
+    // Positive control: exact same fixture, except V2 plays superior Hedonism
+    // (no queued combat); in combat.endOfRound Alice IS offered superior Psyche!.
+    const psyControl = setupHed({
+      helperDisc: { for: "superior" },
+      v3Disc: { for: "superior" },
+      hand: [
+        { id: "h1", name: "Hedonism" },
+        { id: "h2", name: "Hedonism" },
+        { id: "psy", name: "Psyche!" },
+      ],
+    });
+    find(psyControl.state, "V1").disciplines = { cel: "superior" };
+    runTrace(psyControl.engine, [["Alice", "bleed:V1"]]);
+    passToBlock(psyControl.engine, "M");
+    choosePrefix(psyControl.engine, "play:Hedonism:superior:V2:h1");
+    settlePlay(psyControl.engine, psyControl.state);
+    advance(psyControl.engine, (d) => d.seat === "Bob" && d.options.some((o) => o.id === "block:W"));
+    psyControl.engine.choose("block:W");
+    const psyCtrlEndDp = advance(psyControl.engine, (d) => d.window === "combat.endOfRound" && d.seat === "Alice");
+    expect(psyCtrlEndDp.options.some((o) => o.id.startsWith("play:Psyche!:superior"))).toBe(true);
   });
 
   it("LSJ 20090826: ending the action prematurely cancels queued Hedonism combat; normal second block does not", () => {
@@ -569,6 +591,33 @@ describe("Hedonism (102328)", () => {
     finishAction(engine, state);
     const turnDp = advance(engine, (d) => d.window === "turn.minion" && d.seat === "Alice");
     expect(turnDp.options.some((o) => o.id.includes("Heidelberg"))).toBe(true);
+  });
+
+  it("not offered once another effect has already forced the block attempt to fail (Elder Impersonation), offered on an ordinary attempt", () => {
+    const { state, engine } = setupHed({
+      actorDisc: { obf: "superior" },
+      helperDisc: { for: "superior" },
+      hand: [
+        { id: "ei", name: "Elder Impersonation" },
+        { id: "hed", name: "Hedonism" },
+      ],
+    });
+    runTrace(engine, [["Alice", "bleed:V1"]]);
+    passToBlock(engine, "M");
+    // Positive control: on an ordinary block attempt, both basic and superior Hedonism are offered.
+    const before = advance(engine, (d) => d.seat === "Alice");
+    expect(state.frames.some((f) => f.kind === "blockAttempt")).toBe(true);
+    expect(before.options.some((o) => o.id.startsWith("play:Hedonism:basic:V2"))).toBe(true);
+    expect(before.options.some((o) => o.id.startsWith("play:Hedonism:superior:V2"))).toBe(true);
+
+    // Elder Impersonation [OBF] forces the block attempt to fail (ba.forceFail = true).
+    choosePrefix(engine, "play:Elder Impersonation:superior");
+    settlePlay(engine, state);
+    const ba = state.frames.find((f) => f.kind === "blockAttempt");
+    expect(ba?.kind === "blockAttempt" && ba.forceFail).toBe(true);
+    const after = advance(engine, (d) => d.seat === "Alice");
+    expect(state.frames.some((f) => f.kind === "blockAttempt")).toBe(true);
+    expect(after.options.some((o) => o.id.startsWith("play:Hedonism"))).toBe(false);
   });
 });
 

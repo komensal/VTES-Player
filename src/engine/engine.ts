@@ -5081,6 +5081,10 @@ export class VtesEngine implements EngineOps {
       return;
     }
     this.emit({ type: "TurnBegan", seat: next, turnNumber });
+    const carriedHandSize = (tf.handSizeBonus ?? []).filter(
+      (g) => g.until === "discardPhase" && g.seat !== tf.seat && !getSeat(this.state, g.seat).ousted,
+    );
+    const lapsingHandSize = (tf.handSizeBonus ?? []).filter((g) => !carriedHandSize.includes(g));
     this.state.frames[this.state.frames.length - 1] = {
       kind: "turn",
       seat: next,
@@ -5093,13 +5097,14 @@ export class VtesEngine implements EngineOps {
       transfersLeft: 0,
       masterActionsLeft: 0,
       trifleGained: false,
+      ...(carriedHandSize.length > 0 ? { handSizeBonus: carriedHandSize } : {}),
     };
     // "+2 hand size UNTIL THE END OF THE TURN" has just lapsed with the
     // old frame: p. 7 sheds the excess now. AFTER the replacement, so
     // `handSizeOf` already excludes the bonus — and after the discard
     // phase, which is the ordering p. 50 spells out for Dreams of the
     // Sphinx. docs/temporary-hand-size-design.md §3
-    this.expireHandSizeBonus(tf.handSizeBonus);
+    this.expireHandSizeBonus(lapsingHandSize);
     // "Do not replace until AFTER THE CURRENT TURN" (Sonar) — a reaction is
     // played on somebody else's turn, so the wait is that turn ending, which
     // is here, and not the reacting seat's own discard phase (which is what
@@ -8040,87 +8045,102 @@ export class VtesEngine implements EngineOps {
     // The blocker can leave play while the attempt is still open (burned
     // by a card played in the same window). There is then nobody blocking:
     // the attempt fails and the action carries on.
-    if (!findMinion(this.state, ba.blocker)) {
+    if (!ba.preBlockTollsDone && !findMinion(this.state, ba.blocker)) {
       this.emit({ type: "BlockFailed", actionId: ba.actionId, blocker: ba.blocker });
       af.step = "A";
       cycleRewind(af.cycle);
       return;
     }
-    if (blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
+    if (ba.preBlockTollsDone || blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
       // Two simultaneous consequences (p. 27): lock the blocker, enter
       // combat. The action is blocked; its cost is never paid.
-      this.emit({ type: "BlockSucceeded", actionId: ba.actionId, blocker: ba.blocker });
-      // "If the attached minion is BLOCKED, they burn 1 blood or life
-      // BEFORE block resolution" (Phantasmagoria superior) — ahead of the
-      // two consequences p. 25 names, which is exactly where the card
-      // puts it (docs/action-attachments-design.md §6).
-      const actor = findMinion(this.state, af.acting);
-      if (actor) actor.blockedSinceUnlock = true;
-      const blockingMinion = findMinion(this.state, ba.blocker);
-      if (actor && blockingMinion) {
-        const older = blockingMinion.kind === "vampire" && capacityOf(blockingMinion) > capacityOf(actor);
-        for (const p of actor.attached) {
-          const own = p.statics.blockedSelfBurn;
-          if (own && (!own.olderBlockerOnly || older) &&
-              (!own.bleedOrPoliticalOnly || af.actionKind === "bleed" || af.political === true)) {
-            const pay = Math.min(actor.blood, own.amount);
-            if (pay > 0) this.emit({ type: "BloodBurned", minion: actor.id, amount: pay });
-          }
-          const bite = p.statics.youngerBlockerBurns;
-          if (bite && blockingMinion.kind === "vampire" && capacityOf(blockingMinion) < capacityOf(actor)) {
-            const pay = Math.min(blockingMinion.blood, bite);
-            if (pay > 0) this.emit({ type: "BloodBurned", minion: blockingMinion.id, amount: pay });
-          }
-          if (p.statics.olderBlockerSeesHand && older) {
-            this.emit({ type: "CardsRevealed", to: ba.blockerSeat, cards: getSeat(this.state, af.actingSeat).hand.map((c) => c.id) });
-          }
-        }
-      }
-      if (actor) {
-        for (const p of actor.attached) {
-          const toll = p.statics.blockedToll;
-          if (!toll) continue;
-          // "1 blood" excludes an ally, who has none; "1 blood or life"
-          // lets them pay out of life (p. 22, the block-tax distinction).
-          if (actor.kind === "ally" && toll.payWith !== "bloodOrLife") continue;
-          const pay = Math.min(actor.blood, toll.amount);
-          if (pay > 0) this.emit({ type: "BloodBurned", minion: actor.id, amount: pay });
-        }
-        // "…If that action is blocked, burn Malajit" — the same moment,
-        // and only for a card that was actually SPENT on the action.
-        // Locking it is how it is spent, so a locked one is a used one;
-        // an untouched retainer pays nothing for a block it never
-        // answered. Collected first, because burning mutates `attached`.
-        for (const p of actor.attached.filter(
-          (x) => x.statics.burnIfEmployerBlocked && x.locked,
-        )) {
-          this.burnPermanent(p.card.id);
-        }
-        // "Burn this card if you block this minion again" (Lesser Boon) —
-        // "you" being the boon's controller, and "block" a successful one.
-        for (const p of actor.attached.filter(
-          (x) => x.statics.burnIfBlockedByController && x.controller === ba.blockerSeat,
-        )) {
-          this.burnPermanent(p.card.id);
-        }
-        // "When a vampire with capacity less than X is blocked WHILE
-        // HUNTING, where X is the number of counters on this card, burn
-        // that vampire and all the counters on this card" (Dr. Marisa
-        // Fletcher, CDC). A triggered effect of a successful block, which
-        // is why it sits beside the tolls [ANK 20220116].
-        if (af.actionKind === "hunt" && actor.kind === "vampire") {
-          for (const s of this.state.seats) {
-            for (const p of [...s.permanents]) {
-              if (!p.statics.blockedHuntBurn) continue;
-              if (capacityOf(actor) >= (p.counters ?? 0)) continue;
-              this.addCounters(p.card.id, -(p.counters ?? 0));
-              this.burnMinion(actor.id);
+      if (!ba.preBlockTollsDone) {
+        this.emit({ type: "BlockSucceeded", actionId: ba.actionId, blocker: ba.blocker });
+        // "If the attached minion is BLOCKED, they burn 1 blood or life
+        // BEFORE block resolution" (Phantasmagoria superior) — ahead of the
+        // two consequences p. 25 names, which is exactly where the card
+        // puts it (docs/action-attachments-design.md §6).
+        const actor = findMinion(this.state, af.acting);
+        if (actor) actor.blockedSinceUnlock = true;
+        const blockingMinion = findMinion(this.state, ba.blocker);
+        if (actor && blockingMinion) {
+          const older = blockingMinion.kind === "vampire" && capacityOf(blockingMinion) > capacityOf(actor);
+          for (const p of actor.attached) {
+            const own = p.statics.blockedSelfBurn;
+            if (own && (!own.olderBlockerOnly || older) &&
+                (!own.bleedOrPoliticalOnly || af.actionKind === "bleed" || af.political === true)) {
+              const pay = Math.min(actor.blood, own.amount);
+              if (pay > 0) this.emit({ type: "BloodBurned", minion: actor.id, amount: pay });
+            }
+            const bite = p.statics.youngerBlockerBurns;
+            if (bite && blockingMinion.kind === "vampire" && capacityOf(blockingMinion) < capacityOf(actor)) {
+              const pay = Math.min(blockingMinion.blood, bite);
+              if (pay > 0) this.emit({ type: "BloodBurned", minion: blockingMinion.id, amount: pay });
+            }
+            if (p.statics.olderBlockerSeesHand && older) {
+              this.emit({ type: "CardsRevealed", to: ba.blockerSeat, cards: getSeat(this.state, af.actingSeat).hand.map((c) => c.id) });
             }
           }
         }
-        // The mirror of the bearer's blood toll above, paid by the
-        // blocking minion's controller in pool.
-        if (!ba.poolTollsCharged) this.chargeBlockedPoolTolls(af, ba.blocker);
+        if (actor) {
+          for (const p of actor.attached) {
+            const toll = p.statics.blockedToll;
+            if (!toll) continue;
+            // "1 blood" excludes an ally, who has none; "1 blood or life"
+            // lets them pay out of life (p. 22, the block-tax distinction).
+            if (actor.kind === "ally" && toll.payWith !== "bloodOrLife") continue;
+            const pay = Math.min(actor.blood, toll.amount);
+            if (pay > 0) this.emit({ type: "BloodBurned", minion: actor.id, amount: pay });
+          }
+          // "…If that action is blocked, burn Malajit" — the same moment,
+          // and only for a card that was actually SPENT on the action.
+          // Locking it is how it is spent, so a locked one is a used one;
+          // an untouched retainer pays nothing for a block it never
+          // answered. Collected first, because burning mutates `attached`.
+          for (const p of actor.attached.filter(
+            (x) => x.statics.burnIfEmployerBlocked && x.locked,
+          )) {
+            this.burnPermanent(p.card.id);
+          }
+          // "Burn this card if you block this minion again" (Lesser Boon) —
+          // "you" being the boon's controller, and "block" a successful one.
+          for (const p of actor.attached.filter(
+            (x) => x.statics.burnIfBlockedByController && x.controller === ba.blockerSeat,
+          )) {
+            this.burnPermanent(p.card.id);
+          }
+          // "When a vampire with capacity less than X is blocked WHILE
+          // HUNTING, where X is the number of counters on this card, burn
+          // that vampire and all the counters on this card" (Dr. Marisa
+          // Fletcher, CDC). A triggered effect of a successful block, which
+          // is why it sits beside the tolls [ANK 20220116].
+          if (af.actionKind === "hunt" && actor.kind === "vampire") {
+            for (const s of this.state.seats) {
+              for (const p of [...s.permanents]) {
+                if (!p.statics.blockedHuntBurn) continue;
+                if (capacityOf(actor) >= (p.counters ?? 0)) continue;
+                this.addCounters(p.card.id, -(p.counters ?? 0));
+                this.burnMinion(actor.id);
+              }
+            }
+          }
+          // The mirror of the bearer's blood toll above, paid by the
+          // blocking minion's controller in pool.
+          if (!ba.poolTollsCharged) {
+            this.chargeBlockedPoolTolls(af, ba.blocker);
+            ba.poolTollsCharged = true;
+          }
+        }
+        ba.preBlockTollsDone = true;
+        if (this.oustVictims().length > 0) {
+          this.processOusts();
+          if (this.state.frames.length === 0) return;
+          if (this.top()?.kind === "oust") {
+            const oust = this.state.frames.pop()!;
+            this.state.frames.push(ba, oust);
+            return;
+          }
+        }
       }
       const pseudoSource = this.findEntry(ba.blocker);
       const pseudoSpec = pseudo?.pseudoCardId ? pseudoSource?.statics.pseudoBlocker : undefined;
@@ -8250,7 +8270,7 @@ export class VtesEngine implements EngineOps {
       // ACTING minion (Dr. Marisa Fletcher burns a blocked hunter). There
       // is then nobody to fight: the action is blocked and over, and
       // pushing a combat would read a minion that is gone.
-      if (!findMinion(this.state, af.acting)) return;
+      if (!findMinion(this.state, af.acting) || !findMinion(this.state, ba.blocker) || (pseudo?.pseudoCardId && !this.findEntry(ba.blocker))) return;
       this.pushCombat(af.acting, af.actingSeat, ba.blocker, ba.blockerSeat, null, true);
       // "If this vampire blocks, it gets N maneuvers/presses" (Spirit's
       // Touch) — the blocker is the opposing side of this combat.
@@ -13630,7 +13650,7 @@ export class VtesEngine implements EngineOps {
     if (ba) {
       // Aching Beauty's trigger is not undone by ending the action here;
       // it applies whenever this block would have succeeded.
-      if (blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
+      if (!ba.poolTollsCharged && blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
         this.chargeBlockedPoolTolls(af, ba.blocker);
         ba.poolTollsCharged = true;
       }
@@ -14004,8 +14024,9 @@ export class VtesEngine implements EngineOps {
     const ba = this.blockAttempt();
     if (!ba) return;
     const af = this.action();
-    if (opts.afterBlocked && af && blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
+    if (opts.afterBlocked && af && !ba.poolTollsCharged && blockWouldSucceed(this.state, ba.actionId, ba.blocker)) {
       this.chargeBlockedPoolTolls(af, ba.blocker);
+      ba.poolTollsCharged = true;
     }
     const blocker = findMinion(this.state, ba.blocker);
     if (opts.blocker && (!blocker || !blockerFits(opts.blocker, blocker, af ? findMinion(this.state, af.acting) : null))) return;

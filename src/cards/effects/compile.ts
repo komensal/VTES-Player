@@ -8122,7 +8122,7 @@ function effectsLegal(
         // "…if a minion attempts to block" (Hedonism), and the vampire
         // stepping in must not be the blocker it is stepping in front of.
         const ba = ctx.blockAttempt;
-        if (!ba || ba.cancelled) return false;
+        if (!ba || ba.cancelled || ba.forceFail) return false;
         if (ba.blocker === minion.id) return false;
         // LSJ 20021121: "Other effects that queue a combat cannot be used
         // until the new combat begins." Superior queues no combat.
@@ -29062,14 +29062,16 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
         (strikeGrant.clan === undefined || bearer.clan === strikeGrant.clan) &&
         // A price the bearer cannot pay is not an option (Agnieszka).
         bearer.blood >= (strikeGrant.bloodCost ?? 0) &&
-        !cf.usedThisCombat.includes(entry.card.id) &&
+        (strikeGrant.unlimited || !cf.usedThisCombat.includes(entry.card.id)) &&
         !(cf.grantedStrikes?.[side] ?? []).some((g) => g.kind === strikeGrant.kind)
       ) {
         // A strike that is barred right now would spend the use (and the
         // blood) for no option at all — the equipment grant's own guards.
         const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
         const barred =
-          (strikeGrant.kind === "combatEnds" && !(foe && !combatEndsBarred(bearer, foe))) ||
+          (strikeGrant.kind === "combatEnds" &&
+            (!(foe && !combatEndsBarred(bearer, foe)) ||
+              (cf.noCombatEndsFirstRound[side] && cf.round === 1))) ||
           ((strikeGrant.kind === "dodge" || strikeGrant.kind === "combatEnds") &&
             strikeBarredThisRound(cf, side, strikeGrant.kind, foe));
         if (!barred) {
@@ -30010,7 +30012,7 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
   if (strikeGrant) {
     extraUse["grantStrike"] = (entry, owner, _choice, ops) => {
       if (!owner.minion) return;
-      ops.markUsedThisCombat(entry.card.id);
+      if (!strikeGrant.unlimited) ops.markUsedThisCombat(entry.card.id);
       // "…can BURN 1 BLOOD to strike: combat ends" (Agnieszka). Paid when
       // the strike is taken; the option is not offered without it.
       if (strikeGrant.bloodCost) {

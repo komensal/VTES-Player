@@ -4367,6 +4367,9 @@ export interface BlockAttemptFrame {
   /** Mirror Walk charges the blocked-pool tolls when it ends the action;
    *  the successful pseudo-block path must not charge them a second time. */
   poolTollsCharged?: boolean;
+  /** Pre-block tolls/triggers already fired and any resulting oust window is
+   *  being settled before combat starts. */
+  preBlockTollsDone?: boolean;
 }
 
 /**

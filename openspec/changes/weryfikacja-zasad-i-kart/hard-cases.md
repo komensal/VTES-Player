@@ -84,16 +84,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 8670.102328 | Hedonism — the LSJ 20021121 test's Psyche! check needs a positive control
-Question: none (test gap found in review of v0.15.29). In `tests/cards/library-verify-wave-334.test.ts` ("LSJ 20021121: blocks a second basic Hedonism…", ~l.500–502) the assertion that superior Psyche! is NOT offered while a Hedonism combat is queued may pass for the wrong reason: superior Psyche! is offered in `combat.press` only once an end-of-combat press stands (`src/cards/effects/compile.ts` ~5341–5346), and the test reads Alice's first press decision.
-Checked: rules-judge (Opus) 2026-12-20 upheld the verdict itself (SURE; Psyche! 101507 prints "Not usable if there is already a combat queued").
-Decision: do it — no owner decision needed (test-only): add the same fixture without the queued combat where superior Psyche! IS offered at that decision; if it is not offered there, move the assertion to the decision where it is. Item stays ticked unless the control fails.
-
-### 3.2325 102328 | Hedonism — may it be played after another effect has already forced the block attempt to fail?
-Question: Hedonism (102328) says: "Only usable by a ready unlocked vampire other than the acting minion if a minion attempts to block. [for] or [pre] That attempt fails and the blocking minion cannot attempt to block this action again..." After another effect has already forced that block attempt to fail (e.g. `Elder Impersonation`), may Hedonism still be played on that same attempt?
-Checked: `ba.cancelled` is guarded in `src/cards/effects/compile.ts:8121-8133` (v0.15.29); `ba.forceFail` is not. rules-judge (Opus, 2026-12-20, UNSURE) suggested NO, by analogy with LSJ 20041022 (gqhND6kd2wE).
-Decision: owner 2026-12-20: NO — not playable once the attempt's failure is already set. Guard `ba.forceFail` like `ba.cancelled`, test both directions (forced-fail attempt: not offered; ordinary attempt: offered), then tick 3.2325 together with its Path-icon entry once that one is decided.
-
 ### Paths of Enlightenment — the basic rule (joining a Path, Sabbat-only benefits)
 Question: none — official text. VEKN rulebook online, "Paths of Enlightenment" (`docs/rules-reference/vekn/rulebook-online-2026-12-20.html`; Black Chantry "New Sabbat rules, terms and errata", 2025-06-12): only Sabbat vampires can follow one of four Paths (Caine, Cathari, Death and the Soul, Power and the Inner Voice); a vampire follows only one Path, and following a new one replaces the old; "A vampire must be Sabbat to receive the benefits of the above Paths"; a Sabbat vampire that changes sect loses the benefit until it is Sabbat again; "Some vampires have a Path already printed on them"; "During your influence phase, each of your Sabbat vampires not following a Path can burn 1 blood to follow a Sabbat Path"; following a Path does not change clan or clan-card requirements.
 Checked (Claude 2026-12-20): `MinionState.path` exists and is read from the printed crypt record (docs/path-cards-design.md); `grep` finds no influence-phase "follow a Path" option and no Sabbat-only gate on Path benefits.
