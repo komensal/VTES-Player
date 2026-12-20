@@ -8122,8 +8122,16 @@ function effectsLegal(
         // "…if a minion attempts to block" (Hedonism), and the vampire
         // stepping in must not be the blocker it is stepping in front of.
         const ba = ctx.blockAttempt;
-        if (!ba) return false;
+        if (!ba || ba.cancelled) return false;
         if (ba.blocker === minion.id) return false;
+        // LSJ 20021121: "Other effects that queue a combat cannot be used
+        // until the new combat begins." Superior queues no combat.
+        if (
+          e.combat &&
+          ((ctx.action?.queuedCombats.length ?? 0) > 0 || !!ctx.action?.pendingFollowupCombat)
+        ) {
+          return false;
+        }
         break;
       }
       case "cryptTopContest": {
@@ -19007,9 +19015,12 @@ export function compileSpec(printed: CardSpec): CardHandler {
       prior?.(entry, owner, info, ops);
       if (info.actionKind !== "bleed") return;
       if (info.actingSeat !== owner.seat) return;
-      const actor = findMinion(ops.state, info.acting);
-      if (!actor || actor.kind !== "vampire" || actor.path !== pbc.path) return;
       const af = ops.action();
+      if (af?.canceled) return;
+      const actor = findMinion(ops.state, info.acting);
+      const isVampire = actor ? actor.kind === "vampire" : af?.actingIsVampire === true;
+      const path = actor ? actor.path : af?.actingPath;
+      if (!isVampire || path !== pbc.path) return;
       // ONE definition of "successful (for 1 or more)", used by both
       // directions — the whole reason this is a single hook. A blocked
       // bleed never transfers pool, and one reduced to 0 resolves without
@@ -19034,7 +19045,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
       if (ctx.window !== "action.afterResolution" || ctx.seat !== owner.seat) return out;
       if ((entry.counters ?? 0) < puc.counters) return out;
       const af = ctx.action;
-      if (!af || af.actingSeat !== owner.seat || af.noUnlock) return out;
+      if (!af || af.canceled || af.actingSeat !== owner.seat || af.noUnlock) return out;
       const actor = findMinion(ctx.state, af.acting);
       // "Performs an action" is not "performs a SUCCESSFUL action": a
       // vampire whose action was blocked has still performed one, which is
@@ -19115,13 +19126,14 @@ export function compileSpec(printed: CardSpec): CardHandler {
       if (!m || m.controller !== owner.seat || !minionHasTag(m, c.tag)) return;
       ops.addCounters(entry.card.id, c.amount);
     };
-    // The printed clause says "(ally OR RETAINER)", and the retainer half
-    // is deliberately not wired: `onLeavePlay` is a SELF-notification (the
-    // card leaving play is the one told), so observing another card's burn
-    // would need a new broadcast — and **the V5 pool contains no wraith or
-    // zombie retainers at all**, so the branch would enumerate nothing.
-    // The Wall Street Night precedent: written where it can be seen, built
-    // when a card needs it. docs/wraith-zombie-design.md §6
+    // A zombie RETAINER (e.g. Zombie, 102210) is a permanent, not a minion:
+    // observe it via the `onPermanentBurned` broadcast.
+    const priorPermBurned = handler.onPermanentBurned?.bind(handler);
+    handler.onPermanentBurned = (entry, owner, info, ops) => {
+      priorPermBurned?.(entry, owner, info, ops);
+      if (!info.isRetainer || info.controller !== owner.seat || !info.tags.includes(c.tag)) return;
+      ops.addCounters(entry.card.id, c.amount);
+    };
   }
   // "Unlock this vampire if this is their FIRST successful recruit ally
   // action this turn" (Spectral Servitor). Counted from the event log
@@ -19537,7 +19549,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         (ctx.window === "action.announce" || ctx.window === "action.effects")
       ) {
         const actor = findMinion(ctx.state, ctx.action.acting);
-        if (actor && actor.controller === owner.seat && minionHasTag(actor, bfc.tag)) {
+        if (actor && actor.kind === "ally" && actor.controller === owner.seat && minionHasTag(actor, bfc.tag)) {
           out.push({
             id: `ability:${spec.name}:${entry.card.id}:bleedcounter`,
             kind: "useAbility",

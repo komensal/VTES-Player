@@ -19575,10 +19575,8 @@ export const cardSpecs: CardSpec[] = [
       where: "seat",
       statics: {},
       tags: ["location", "hunting ground"],
-      // `clan`/`sect`/`title` would be the vampire filter; the Path one has
-      // no field because the engine models no Paths. Setting `amount: 0`
-      // would be a lie, so the vampire branch simply has no filter it can
-      // pass: `path` is unmodelled, and the ally branch is what plays.
+      // The Path filter reads `MinionState.path` (docs/path-cards-design.md §6);
+      // the undead ally branch grants life capped at starting life.
       huntingGround: { amount: 1, undeadAllyLife: 1, path: "Death and the Soul" },
     },
     usable: [],
@@ -53096,7 +53094,8 @@ const wallStreetNight: CardHandler = {
       }
       for (const s of ctx.state.seats) {
         if (s.ousted) continue;
-        for (const p of s.permanents) {
+        const entries = [...s.permanents, ...s.minions.flatMap((mm) => mm.attached)];
+        for (const p of entries) {
           if (!p.tags.includes("investment") || (p.counters ?? 0) <= 0) continue;
           options.push({
             id: `act:Wall Street Night:${entry.card.id}:invest:${m.id}:${p.card.id}`,
@@ -53125,8 +53124,16 @@ const wallStreetNight: CardHandler = {
     if (af.grantedEffect?.key !== "takeInvestment") return;
     const target = af.grantedEffect.params["target"];
     if (!target) return;
+    const inv = ops.state.seats
+      .flatMap((s) => [...s.permanents, ...s.minions.flatMap((m) => m.attached)])
+      .find((p) => p.card.id === target);
+    if (!inv || (inv.counters ?? 0) < 1) return;
     ops.removeCounters(target, 1);
     ops.emit({ type: "PoolGained", seat: af.actingSeat, amount: 1 });
+    const invSpec = cardSpecs.find((s) => s.name === inv.card.name);
+    if (invSpec?.permanent?.bloodStore?.burnWhenEmpty && (inv.counters ?? 0) <= 0) {
+      ops.burnPermanent(target);
+    }
   },
 };
 

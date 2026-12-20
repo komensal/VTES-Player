@@ -3726,6 +3726,11 @@ export interface ActionFrame {
    *  attempts (Unleash Hell's Fury). Kept off every seat's minion array so
    *  they cannot act or be targeted as ordinary minions. */
   pseudoMinions?: Record<MinionId, MinionState>;
+  /** Snapshot of the acting minion's kind/path at announcement, so
+   *  after-resolution triggers (Forward Momentum) still read them if the
+   *  actor was burned during a blocked combat. */
+  actingIsVampire?: boolean;
+  actingPath?: string | null;
   actionKind: ActionKind;
   /** Non-null when the action was announced with an action card. */
   card: ActionCardRef | null;

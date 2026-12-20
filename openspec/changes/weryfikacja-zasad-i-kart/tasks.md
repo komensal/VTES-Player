@@ -2174,7 +2174,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2136 102139 Walk of Flame (Combat)
 - [ ] 3.2137 102140 Walk through Arcadia (Action Modifier)
 - [x] 3.2138 102141 Walks-With-Might (Ally)
-- [ ] 3.2139 102142 Wall Street Night, Financial Newspaper (Master)
+- [x] 3.2139 102142 Wall Street Night, Financial Newspaper (Master)
 - [x] 3.2140 102143 Wanderer's Counsel (Action Modifier/Reaction)
 - [x] 3.2141 102144 War Ghoul (Ally)
 - [ ] 3.2142 102145 War Party (Action)
@@ -5872,9 +5872,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8667.102295|Shroud of Decay — verify ruling against engine: "'[OBL] The cards to remove are chosen by the player playing it. There is no order to the ash heap. [LSJ 20090710]'" ([OBL], [LSJ 20090710])
 - [x] 8668.102304|Rotting Behemoth — verify ruling against engine: "When paying their last life for the action, the action is still considerd succesful, but combat immediately ends. [LSJ"
 - [x] 8669.102304|Rotting Behemoth — verify ruling against engine: "The acting vampire's controller can choose not to remove a minion from his or her ash heap and thus burn the Rotting Behemoth."
-- [ ] 8670.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Other effects that queue a combat cannot be used until the new combat begins. [LSJ 20021121]'" ([for], [pre], [LSJ 20021121])
-- [ ] 8671.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Combat does not occur if the action ends prematurely. [LSJ 20090826]'" ([for], [pre], [LSJ 20090826])
-- [ ] 8672.102328|Hedonism — verify ruling against engine: "'[for]/[pre] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between" ([for], [pre])
+- [x] 8670.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Other effects that queue a combat cannot be used until the new combat begins. [LSJ 20021121]'" ([for], [pre], [LSJ 20021121])
+- [x] 8671.102328|Hedonism — verify ruling against engine: "'[for]/[pre] Combat does not occur if the action ends prematurely. [LSJ 20090826]'" ([for], [pre], [LSJ 20090826])
+- [x] 8672.102328|Hedonism — verify ruling against engine: "'[for]/[pre] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between" ([for], [pre])
 - [x] 8673.102329|Hunting the Quarry — verify ruling against engine: "'[cel]/[tha] effects that are played when a combat "would end" (eg. {101950|Telepathic Tracking}) cannot be play afterwards." ([cel], [tha])
 - [x] 8674.102330|Kiss of Cathari — verify ruling against engine: "'[PRE] If the strike is dodged, the opposing minion is not stunned. [LSJ 20070124]'" ([PRE], [LSJ 20070124])
 - [ ] 8675.200011|Adana de Sforza — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])

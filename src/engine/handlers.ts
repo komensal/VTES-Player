@@ -2362,6 +2362,12 @@ export interface CardHandler {
   /** A minion was burned, from the ready region or from torpor; read
    *  before it left (Virolax Facility, Path of Death and the Soul). */
   onMinionBurned?(entry: PermanentInPlay, owner: { seat: SeatId; minion: MinionId | null }, info: { minion: MinionId; controller: SeatId; capacity: number; vampire: boolean }, ops: EngineOps): void;
+  onPermanentBurned?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    info: { cardId: CardInstanceId; name: string; controller: SeatId; tags: string[]; isRetainer: boolean },
+    ops: EngineOps,
+  ): void;
   onSeatOusted?(
     entry: PermanentInPlay,
     owner: { seat: SeatId; minion: MinionId | null },

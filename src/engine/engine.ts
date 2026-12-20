@@ -947,6 +947,20 @@ export class VtesEngine implements EngineOps {
     const burned = burning
       ? { minion: burning.id, controller: burning.controller, capacity: capacityOf(burning), vampire: burning.kind === "vampire" }
       : null;
+    let burningPerm: { cardId: CardInstanceId; name: string; controller: SeatId; tags: string[]; isRetainer: boolean } | null = null;
+    if (ev.type === "PermanentBurned") {
+      const burningPermEntry = this.findEntry(ev.cardId);
+      const burningPermController = burningPermEntry ? this.controllerOfEntry(ev.cardId) : null;
+      if (burningPermEntry && burningPermController) {
+        burningPerm = {
+          cardId: ev.cardId,
+          name: burningPermEntry.card.name,
+          controller: burningPermController,
+          tags: [...burningPermEntry.tags],
+          isRetainer: this.registry[burningPermEntry.card.name]?.isRetainer === true,
+        };
+      }
+    }
     this.state.eventLog.push(ev);
     this.applyToEntities(ev);
     this.applyToFrames(ev);
@@ -981,6 +995,11 @@ export class VtesEngine implements EngineOps {
     if (burned) {
       for (const { entry, owner } of this.allEntries()) {
         this.registry[entry.card.name]?.onMinionBurned?.(entry, owner, burned, this);
+      }
+    }
+    if (burningPerm) {
+      for (const { entry, owner } of this.allEntries()) {
+        this.registry[entry.card.name]?.onPermanentBurned?.(entry, owner, burningPerm, this);
       }
     }
     if (ev.type === "CountersChanged") {
@@ -6988,6 +7007,8 @@ export class VtesEngine implements EngineOps {
         ? [{ minion: m.id, ...params.afterResolutionDamage }]
         : [],
       queuedCombats: [],
+      actingIsVampire: m.kind === "vampire",
+      actingPath: m.path ?? null,
       blockRestrictions: { noAllies: false, noVampires: false, noTitled: false, cannotBlock: [] },
       cycle: newCycle([seat]),
     };
@@ -11521,6 +11542,8 @@ export class VtesEngine implements EngineOps {
       noUnlock: false,
       afterResolutionDamage: [],
       queuedCombats: [],
+      actingIsVampire: m.kind === "vampire",
+      actingPath: m.path ?? null,
       blockRestrictions: { noAllies: false, noVampires: false, noTitled: false, cannotBlock: [] },
       cycle: newCycle([seat]),
     };
@@ -13639,6 +13662,7 @@ export class VtesEngine implements EngineOps {
       if ((f.kind === "action" || f.kind === "turn") && f.pendingFollowupCombat) {
         delete f.pendingFollowupCombat;
       }
+      if (f.kind === "action") f.queuedCombats = [];
     }
     // Also clear combat-scoped queued follow-up combat.
     const cf = this.state.frames.find((f) => f.kind === "combat");
@@ -13758,7 +13782,9 @@ export class VtesEngine implements EngineOps {
     const blocker = ba.blocker;
     this.failBlockAttempt();
     this.emit({ type: "MinionLocked", minion: interposer });
-    if (!leaveBlockerUnlocked) this.emit({ type: "MinionLocked", minion: blocker });
+    if (!leaveBlockerUnlocked && !findMinion(this.state, blocker)?.locked) {
+      this.emit({ type: "MinionLocked", minion: blocker });
+    }
     if (combat) this.queueCombat(interposer, blocker);
   }
 
@@ -16219,7 +16245,7 @@ export class VtesEngine implements EngineOps {
       // exactly "after action resolution" — no new window, and no change
       // to the after-resolution probe, which only sees cards.
       for (const u of af.awaitingBloodHunt || af.pendingSuccessChoices || af.pendingSuccessCombats ? [] : af.afterResolutionUnlocks ?? []) {
-        if ((u.ifSuccessful && !success) || af.noUnlock) continue;
+        if (af.canceled || (u.ifSuccessful && !success) || af.noUnlock) continue;
         const payer = findMinion(this.state, u.payer);
         const target = findMinion(this.state, u.target);
 
@@ -21602,6 +21628,8 @@ export class VtesEngine implements EngineOps {
       noUnlock: false,
       afterResolutionDamage: [],
       queuedCombats: [],
+      actingIsVampire: m.kind === "vampire",
+      actingPath: m.path ?? null,
       blockRestrictions: { noAllies: false, noVampires: false, noTitled: false, cannotBlock: [] },
       cycle: newCycle([tf.seat]), // placeholder; rebuilt below
     };
