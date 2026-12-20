@@ -10,12 +10,18 @@ one batch, then stop. Do not ask the owner anything — record and move on.
 Working folder: `C:\Users\piotr\VTES-Player`. All paths below are
 relative to it. `CH` = `openspec/changes/weryfikacja-zasad-i-kart`.
 
-This file is read by Claude Code AND by Antigravity. Claude's subagents
-are `.claude/agents/card-checker.md` (Haiku) and `rules-judge.md` (Opus).
-Antigravity has only `card-checker` (`.agents/agents/card-checker/agent.md`,
-tier `flash` = Gemini Hydrogen) and NO rules-judge. **In Antigravity, read
-"Running in Antigravity" at the end of this file first** — it changes how a
-rules question is handled.
+This file is read by **Claude Code (Anthropic)** AND by **Antigravity (Google)**.
+Know which runtime you are in from your own system prompt and tools:
+- **Claude Code (Anthropic)** — tools `Bash` (Git Bash), `Read`, `Edit`,
+  `Grep`, `Agent`: subagents are `.claude/agents/card-checker.md` (Haiku) and
+  `.claude/agents/rules-judge.md` (Opus). Follow Steps 0–6 directly and ignore
+  "Running in Antigravity (Google)" at the end.
+- **Antigravity (Google)** — tools `run_command` (Windows PowerShell 5.1),
+  `read_file`, `edit_file`, `invoke_subagent`: subagents are
+  `.agents/agents/card-checker/agent.md` (`Model: "flash"`) and
+  `.agents/agents/rules-judge/agent.md` (`Model: "Gemini Carbon (High)"`,
+  owner-requested). **In Antigravity, read "Running in Antigravity (Google)"
+  at the end of this file BEFORE Step 0.**
 
 ## 0. Lock — never two batches at once
 
@@ -64,14 +70,15 @@ Every batch pays the same fixed cost (start-up, reading, the full test
 suite, build, simulate, commit), so a batch that ticks one card is the
 most expensive way to tick it. Fill the batch.
 
-- **Claude batches only — the rules-judge queue first.** If
-  `CH/hard-cases.md` has entries under "## For the rules judge" (left by
-  Antigravity batches), send each to `rules-judge` (Opus) with its question,
-  checks and suggested verdict. SURE → move the entry to "Decided — do
-  next" with `Decision: rules-judge (Opus) SURE — <verdict>` and log it in
-  `CH/rules-judge-verdicts.md` (`judge: opus, confirming <suggesting
-  model>`); UNSURE → move it to "Waiting for a decision" with both answers.
-  This counts toward the batch (about 2 entries = 1 item).
+- **The rules-judge queue first (if non-empty).** If `CH/hard-cases.md` has
+  entries under "## For the rules judge" (e.g. left by an earlier run without
+  a judge), send each to `rules-judge` (Opus in Claude / Gemini Carbon High in
+  Antigravity) with its question, checks and any suggested verdict. SURE →
+  move the entry to "Decided — do next" with
+  `Decision: rules-judge (<judge>) SURE — <verdict>` and log it in
+  `CH/rules-judge-verdicts.md` (`judge: opus` or `judge: gemini-carbon-high`);
+  UNSURE → move it to "Waiting for a decision" with both answers. This counts
+  toward the batch (about 2 entries = 1 item).
 - **Decided hard cases come FIRST.** Open `CH/hard-cases.md` (it holds
   only open entries; resolved ones live in `CH/hard-cases-resolved.md`,
   which you never need to read). If "## Decided — do next" has entries,
@@ -130,14 +137,16 @@ passing tests are not evidence.
 - **Test gaps** → **add the missing assertions BEFORE ticking**: every
   printed clause and every ruling that can be exercised needs a positive
   AND a negative assertion. A gap you only "note" is not done.
-- **Not sure what the rules say? Ask Opus first.** Do NOT guess and do
-  NOT send it to the owner yet: ask the **`rules-judge`** subagent (Opus)
-  once, with the card's exact sentence, the question and what you
-  checked. Its answer ends with `Confidence: SURE` or `Confidence: UNSURE`.
+- **Not sure what the rules say? Ask `rules-judge` first.** Do NOT guess and do
+  NOT send it to the owner yet: ask the **`rules-judge`** subagent (Opus in
+  Claude; `Model: "Gemini Carbon (High)"` in Antigravity) once, with the
+  card's exact sentence, the question and what you checked. Its answer ends
+  with `Confidence: SURE` or `Confidence: UNSURE`.
   - **SURE** → that verdict IS the decision: build it, test it (the test
     names the ruling ids it cites), tick the item, and append one entry to
-    `CH/rules-judge-verdicts.md` (format at the top of that file) so the
-    owner can review it and overrule it later.
+    `CH/rules-judge-verdicts.md` (format at the top of that file, including a
+    `judge: opus` or `judge: gemini-carbon-high` line right under the heading)
+    so the owner can review it and overrule it later.
   - **UNSURE** → put the item in `CH/hard-cases.md` under "## Waiting for
     a decision": the exact question with the card's sentence, what you
     checked, **the rules-judge's suggested answer with its citations**,
@@ -246,30 +255,43 @@ If NO unticked items remain outside `hard-cases.md` and "Decided — do
 next" is empty, say "ALL DONE except hard cases waiting for a decision"
 — that is the signal to end the loop/schedule.
 
-## Running in Antigravity
+## Running in Antigravity (Google)
 
-Everything above applies, with these differences:
+*(Claude Code / Anthropic sessions ignore this entire section.)*
 
-- **Shell.** Commands run in Windows PowerShell. Run every Unix-style
-  command of this file through bash: `bash CH/batch-lock.sh take`,
-  `bash -c "df -h /c | tail -1"`, `bash -c "date +'%Y-%m-%d %H:%M'"`,
-  `bash -c "grep -n '^- \[ \] 3\.' CH/tasks.md | head -40"`. `git`, `npm`,
-  `npx` and `node` work directly.
-- **Subagent.** Only `card-checker` (`.agents/agents/card-checker/`);
-  invoke it with `invoke_subagent` by that name. A subagent can never run
-  Neon or Carbon (its tier `pro` is Gemini Helium Extra High), so there is
-  no rules-judge subagent: rules reasoning is done by the conversation's
-  own model (the Orchestrator planner).
-- **A rules verdict is NOT applied in Antigravity.** Where step 4 says to
-  ask `rules-judge`, work the question out yourself from the official
-  sources (same evidence rules and `Confidence: SURE | UNSURE` standard as
-  `.claude/agents/rules-judge.md`), then — SURE or UNSURE — put the item in
-  `CH/hard-cases.md` under "## For the rules judge" in the usual entry
-  format plus a line `Suggested: <verdict, citations, Confidence, model>`,
-  do not tick it, and carry on. A Claude batch confirms it with Opus
-  (step 2). Never write to `CH/rules-judge-verdicts.md` from Antigravity.
-- **No web.** Do not search the web or open pages; all evidence is local.
-- **Commit tag.** End the commit subject with `[Antigravity <model>]`, the
-  model shown in the model selector (e.g. `[Antigravity Gemini Helium High]`,
-  `[Antigravity Orchestrator Neon+Helium]`); add the same as a seventh
-  column in the `CH/batch-log.md` line.
+Everything in Steps 0–6 applies, with these PowerShell and subagent adaptations:
+
+- **Shell (`bash` is NOT in `PATH` in Windows PowerShell 5.1).** `run_command`
+  runs Windows PowerShell 5.1, where `bash` is not on `PATH` and `&&` does not
+  work. Always invoke Git Bash by its full path
+  `& "C:\Program Files\Git\bin\bash.exe"` for every Unix command or script:
+  - `& "C:\Program Files\Git\bin\bash.exe" openspec/changes/weryfikacja-zasad-i-kart/batch-lock.sh take` (and `beat`, `release`)
+  - `& "C:\Program Files\Git\bin\bash.exe" -c "df -h /c | tail -1"`
+  - `& "C:\Program Files\Git\bin\bash.exe" -c "date +'%Y-%m-%d %H:%M'"`
+  - `& "C:\Program Files\Git\bin\bash.exe" -c "grep -n '^- \[ \] 3\.' openspec/changes/weryfikacja-zasad-i-kart/tasks.md | head -40"`
+  - `& "C:\Program Files\Git\bin\bash.exe" -c "grep -c '^\s*- \[ \]' openspec/changes/weryfikacja-zasad-i-kart/tasks.md"`
+  `git`, `npm`, `npx` and `node` work directly in PowerShell **except when
+  redirecting output with `>`**:
+- **UTF-8 safety — NEVER use `>` or `Out-File` in PowerShell 5.1.** PowerShell
+  5.1 `>` writes UTF-16 LE with BOM and corrupts tracked files. In Step 5.1,
+  always run the status regeneration inside Git Bash:
+  `& "C:\Program Files\Git\bin\bash.exe" -c "node scripts/card-status-by-set.cjs > docs/card-status-by-set.md"`
+- **Subagents & explicit model pinning (quota + quality):**
+  - **`card-checker`** (`.agents/agents/card-checker/`): invoke via
+    `invoke_subagent` with `TypeName: "card-checker"` and **always pass
+    `Model: "flash"` explicitly** (do not pass `"inherit"`, or it will burn
+    the main planner/executor quota on lookups).
+  - **`rules-judge`** (`.agents/agents/rules-judge/`): invoke ONLY when Step 2
+    or Step 4 needs `rules-judge`, via `invoke_subagent` with
+    `TypeName: "rules-judge"` and **`Model: "Gemini Carbon (High)"`
+    explicitly** (owner-requested frontier judge). Apply `Confidence: SURE`
+    verdicts immediately and log them in `CH/rules-judge-verdicts.md` with
+    `judge: gemini-carbon-high`; put `Confidence: UNSURE` items under
+    "## Waiting for a decision" in `CH/hard-cases.md`, exactly as in Step 4.
+- **No web.** Do not call `search_web` or `browser`; all evidence is local.
+- **Commit tag.** End the commit subject with `[Antigravity <model>]` when the
+  active model name is visible in `<USER_SETTINGS_CHANGE>` or the user's
+  prompt (e.g. `[Antigravity Orchestrator Neon+Helium]`,
+  `[Antigravity Gemini Carbon High]`), or `[Antigravity]` if the runtime did
+  not expose the model name — never guess a model name you cannot see. Add the
+  same tag as a seventh column in the `CH/batch-log.md` line.
