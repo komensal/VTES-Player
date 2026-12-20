@@ -8,6 +8,11 @@ Items a normal batch could not settle. See `batch-instructions.md` §2 and §4.
   writing on the `Decision:` line and moving the entry to "Decided".
 - **Decided — do next** — batches take the OLDEST ones here (about 8 items) before
   any ordinary item. The `Decision:` line is the approval.
+- **For the rules judge** — rules questions from Antigravity batches, with
+  the Antigravity rules-judge's suggestion. Not applied yet: the next Claude
+  batch asks `rules-judge` (Opus) and moves each entry to "Decided — do
+  next" (SURE) or "Waiting for a decision" (UNSURE). Other batches skip
+  these items.
 - **Resolved** — done entries are MOVED to `hard-cases-resolved.md`.
 
 Entry format:
@@ -18,6 +23,8 @@ Question: <the exact question, quoting the card's or rulebook's sentence>
 Checked: <what was already checked>
 Decision: — | build | do it — no owner decision needed (<why>) | <owner's words>
 ```
+
+## For the rules judge
 
 ## Waiting for a decision
 

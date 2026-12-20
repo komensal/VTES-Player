@@ -10,6 +10,13 @@ one batch, then stop. Do not ask the owner anything — record and move on.
 Working folder: `C:\Users\piotr\VTES-Player`. All paths below are
 relative to it. `CH` = `openspec/changes/weryfikacja-zasad-i-kart`.
 
+This file is read by Claude Code AND by Antigravity. The subagents it names
+exist for both: `.claude/agents/<name>.md` (Claude: `card-checker` = Haiku,
+`rules-judge` = Opus) and `.agents/agents/<name>/agent.md` (Antigravity:
+`card-checker` = flash, `rules-judge` = pro). **In Antigravity, read
+"Running in Antigravity" at the end of this file first** — it changes how a
+rules verdict is used.
+
 ## 0. Lock — never two batches at once
 
 Runs start every 10 minutes, so this step is what keeps exactly one batch
@@ -57,6 +64,14 @@ Every batch pays the same fixed cost (start-up, reading, the full test
 suite, build, simulate, commit), so a batch that ticks one card is the
 most expensive way to tick it. Fill the batch.
 
+- **Claude batches only — the rules-judge queue first.** If
+  `CH/hard-cases.md` has entries under "## For the rules judge" (left by
+  Antigravity batches), send each to `rules-judge` (Opus) with its question,
+  checks and suggested verdict. SURE → move the entry to "Decided — do
+  next" with `Decision: rules-judge (Opus) SURE — <verdict>` and log it in
+  `CH/rules-judge-verdicts.md` (`judge: opus, confirming <suggesting
+  model>`); UNSURE → move it to "Waiting for a decision" with both answers.
+  This counts toward the batch (about 2 entries = 1 item).
 - **Decided hard cases come FIRST.** Open `CH/hard-cases.md` (it holds
   only open entries; resolved ones live in `CH/hard-cases-resolved.md`,
   which you never need to read). If "## Decided — do next" has entries,
@@ -230,3 +245,28 @@ Then stop.
 If NO unticked items remain outside `hard-cases.md` and "Decided — do
 next" is empty, say "ALL DONE except hard cases waiting for a decision"
 — that is the signal to end the loop/schedule.
+
+## Running in Antigravity
+
+Everything above applies, with these differences:
+
+- **Shell.** Commands run in Windows PowerShell. Run every Unix-style
+  command of this file through bash: `bash CH/batch-lock.sh take`,
+  `bash -c "df -h /c | tail -1"`, `bash -c "date +'%Y-%m-%d %H:%M'"`,
+  `bash -c "grep -n '^- \[ \] 3\.' CH/tasks.md | head -40"`. `git`, `npm`,
+  `npx` and `node` work directly.
+- **Subagents.** `card-checker` and `rules-judge` are in
+  `.agents/agents/`. Invoke them with `invoke_subagent` by those names.
+- **A rules verdict is NOT applied in Antigravity** (owner decision pending
+  on who judges outside Claude). Where step 4 says to ask `rules-judge`:
+  ask the Antigravity `rules-judge` once, then — SURE or UNSURE — put the
+  item in `CH/hard-cases.md` under "## For the rules judge" in the usual
+  entry format plus a line `Suggested: <verdict, citations, Confidence,
+  model>`, do not tick it, and carry on. A Claude batch confirms it with
+  Opus (step 2). Never write to `CH/rules-judge-verdicts.md` from
+  Antigravity.
+- **No web.** Do not search the web or open pages; all evidence is local.
+- **Commit tag.** End the commit subject with `[Antigravity <model>]`, the
+  model shown in the model selector (e.g. `[Antigravity Gemini Helium High]`,
+  `[Antigravity Orchestrator Neon+Helium]`); add the same as a seventh
+  column in the `CH/batch-log.md` line.

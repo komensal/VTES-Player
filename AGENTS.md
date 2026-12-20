@@ -1,3 +1,8 @@
+> **Binding project rules are in `CLAUDE.md` — read it at the start of every
+> task.** (Antigravity and other agents load this file by themselves, not
+> `CLAUDE.md`.) Card-verification batches: skill `/verify-batch`
+> (`.agents/skills/verify-batch/`).
+
 # Wskazówki dla pracy nad regułami VTES
 
 Przed implementacją lub audytem karty sprawdź jej aktualny tekst oraz
