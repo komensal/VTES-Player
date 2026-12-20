@@ -248,3 +248,41 @@ describe("what the planner may know (boundary)", () => {
     }
   }, 120_000);
 });
+
+describe("a plan never changes the live game (openspec siec-wartosci-v2, V0)", () => {
+  const m = model();
+  /** The live state at the first decision of `seat`'s turn `turn` or later, and the engine holding it. */
+  function liveTurnStart(seed: number, from: number): { engine: VtesEngine; seat: string } {
+    const engine = new VtesEngine(table(seed, { maxTurns: 60 }), registry);
+    const players = agentsFor(seed);
+    for (let i = 0; i < 20000; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      const t = turnOfState(engine.state);
+      if (t && t.turn >= from && t.seat === dp.seat) return { engine, seat: dp.seat };
+      engine.choose(players[dp.seat]!.decide(dp, dp.options, viewFor(engine.state, dp.seat), redactFor(engine.state, dp.seat)));
+    }
+    throw new Error("no turn start found");
+  }
+
+  it("leaves the live state byte-identical when the planning seat has no deck list (a snapshot deck)", () => {
+    const { engine, seat } = liveTurnStart(5, 6);
+    // A snapshot deck has no deck list: this is the case that used to hand the live projection to the simulation.
+    const own = engine.state.seats.find((s) => s.id === seat)!;
+    delete own.deckList;
+    const before = JSON.stringify(engine.state);
+    const r = planTurn(redactFor(engine.state, seat), seat, { registry, model: m, seed: 11, workBudget: 400, now: () => 0 });
+    expect(r.ok).toBe(true);
+    expect(JSON.stringify(engine.state)).toBe(before);
+    // …and the game goes on from where it was.
+    expect(engine.decision()?.seat).toBe(seat);
+  }, 120_000);
+
+  it("leaves the live state byte-identical with a deck list too", () => {
+    const { engine, seat } = liveTurnStart(9, 5);
+    const before = JSON.stringify(engine.state);
+    const r = planTurn(redactFor(engine.state, seat), seat, { registry, model: m, seed: 11, workBudget: 400, now: () => 0 });
+    expect(r.ok).toBe(true);
+    expect(JSON.stringify(engine.state)).toBe(before);
+  }, 120_000);
+});

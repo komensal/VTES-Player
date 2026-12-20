@@ -230,7 +230,13 @@ export class SearchAgent implements Agent {
    *  nothing useful. */
   determinize(masked: GameState, seat: SeatId): GameState {
     const s = masked.seats.find((x) => x.id === seat);
-    if (!s?.deckList) return masked;
+    // ALWAYS a fresh world, never `masked` itself: a `redactFor` result is a
+    // shallow projection that shares `frames` and nested objects with the
+    // live game, so an engine run on it moves the real game on. A seat with
+    // no deck list (a snapshot deck) used to get `masked` back, and the
+    // planner advanced live self-play games by whole turns
+    // (openspec siec-wartosci-v2, V0).
+    if (!s?.deckList) return structuredClone(masked);
     const left = new Map<string, number>();
     for (const name of s.deckList.library) left.set(name, (left.get(name) ?? 0) + 1);
     const spend = (name: string): void => {

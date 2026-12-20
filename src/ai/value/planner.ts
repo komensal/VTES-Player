@@ -188,6 +188,8 @@ export function simulateTurn(
   limit = SIM_DECISION_LIMIT,
 ): Simulation {
   const world = new SearchAgent({ registry: opts.registry, seed: libSeed }).determinize(masked, seat);
+  // `determinize` returns a fresh copy; this guard keeps it that way if it ever changes.
+  if (world === masked) throw new Error("simulateTurn: the simulation world must be a copy of the masked state");
   const engine = new VtesEngine(world, opts.registry);
   const startTurn = turnOfState(world)?.turn ?? 0;
   const tactician = opts.makeTactician ? opts.makeTactician(seed) : new SafeAgent(new IntentTactician({ seed, registry: opts.registry, gate: false }));
