@@ -1,0 +1,143 @@
+/**
+ * The tables of the self-play (openspec siec-wartosci, D6, tasks 2.2 and 7.5).
+ *
+ * A TABLE RECIPE is everything that decides a game, as plain data: the game seed,
+ * which deck sits at each seat, which bot kind plays each seat, the exploration
+ * rate. It is drawn from the run's seed and the game's index only, so the same
+ * game comes out whichever process plays it. A script, not part of the AI: it
+ * reaches into the deck builder, which the AI layer must not (principle 1).
+ */
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Agent } from "../../src/engine/agent.ts";
+import type { SeatId } from "../../src/engine/state.ts";
+import { makeBot, isTableKind, PLANNER_KIND } from "../../src/ai/value/table-agents.ts";
+import { Rng, hashSeed } from "../../src/ai/value/rng.ts";
+import { preconDeck, supportedPrecons } from "../../src/ui/deckimport.ts";
+import type { DeckDef, GameSetup } from "../../src/ui/decks.ts";
+
+export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+export interface TableMix {
+  maxTurns: number;
+  bots: Record<string, number>;
+  decks: { precons: number; snapshots: number };
+  snapshotFiles: string[];
+  exploration: number;
+}
+
+export interface MixConfig {
+  seats: number;
+  bytesPerGameEstimate: number;
+  generation0: TableMix;
+  later: { championPlanner: number; generation0: number };
+}
+
+export function loadMixConfig(file = path.join(REPO_ROOT, "config", "value-mix.json")): MixConfig {
+  return JSON.parse(readFileSync(file, "utf-8")) as MixConfig;
+}
+
+/** A deck a table can seat, by a stable key. */
+export interface PoolDeck {
+  key: string;
+  source: "precons" | "snapshots";
+  /** The deck for seat `seat`. */
+  build(seat: SeatId): DeckDef;
+}
+
+export class DeckPool {
+  readonly decks: PoolDeck[] = [];
+  private readonly byKey = new Map<string, PoolDeck>();
+
+  constructor(mix: TableMix, root = REPO_ROOT) {
+    for (const p of supportedPrecons().filter((x) => x.playable)) {
+      this.add({ key: `${p.set}|${p.name}`, source: "precons", build: (seat) => preconDeck(p.set, p.name, seat)! });
+    }
+    for (const file of mix.snapshotFiles) {
+      const cfg = JSON.parse(readFileSync(path.join(root, file), "utf-8")) as { decks: DeckDef[] };
+      for (const d of cfg.decks) this.add({ key: `${path.basename(file)}|${d.seat}`, source: "snapshots", build: (seat) => ({ ...structuredClone(d), seat }) as DeckDef });
+    }
+  }
+
+  private add(d: PoolDeck): void {
+    this.decks.push(d);
+    this.byKey.set(d.key, d);
+  }
+
+  get(key: string): PoolDeck {
+    const d = this.byKey.get(key);
+    if (!d) throw new Error(`unknown deck "${key}"`);
+    return d;
+  }
+
+  of(source: PoolDeck["source"]): PoolDeck[] {
+    return this.decks.filter((d) => d.source === source);
+  }
+}
+
+export interface TableRecipe {
+  index: number;
+  /** The game's own seed (deal, first seat, seating). */
+  seed: number;
+  /** "generation0" or "planner": which mix drew this table. */
+  mix: "generation0" | "planner";
+  /** One deck key per seat, in seat order. */
+  decks: string[];
+  /** One bot kind per seat. */
+  kinds: string[];
+  exploration: number;
+  maxTurns: number;
+}
+
+export const SEAT_IDS: SeatId[] = ["A", "B", "C", "D", "E"];
+
+/** Pick `n` distinct decks, each slot from a source drawn by weight. */
+function pickDecks(rng: Rng, pool: DeckPool, mix: TableMix, n: number): string[] {
+  const chosen: string[] = [];
+  const sources: Array<PoolDeck["source"]> = ["precons", "snapshots"];
+  while (chosen.length < n) {
+    const source = sources[rng.weighted(sources.map((s) => mix.decks[s]))]!;
+    const candidates = pool.of(source).filter((d) => !chosen.includes(d.key));
+    if (candidates.length === 0) continue;
+    chosen.push(rng.pick(candidates).key);
+  }
+  return chosen;
+}
+
+export interface TableOptions {
+  /** Generation 2+: the share of champion-planner tables. 0 (the default) is generation 0 only. */
+  plannerShare?: number;
+}
+
+/** The table of game `index` of a run. Depends only on its arguments. */
+export function makeTable(runSeed: number, index: number, config: MixConfig, pool: DeckPool, opts: TableOptions = {}): TableRecipe {
+  const rng = new Rng(hashSeed(runSeed, index, 0x7ab1e));
+  const seed = hashSeed(runSeed, index);
+  const mix = config.generation0;
+  const planner = (opts.plannerShare ?? 0) > 0 && rng.next() < (opts.plannerShare ?? 0);
+  const decks = pickDecks(rng, pool, mix, config.seats);
+  const names = Object.keys(mix.bots);
+  const weights = names.map((n) => mix.bots[n]!);
+  const kinds = decks.map(() => (planner ? PLANNER_KIND : names[rng.weighted(weights)]!));
+  return { index, seed, mix: planner ? "planner" : "generation0", decks, kinds, exploration: mix.exploration, maxTurns: mix.maxTurns };
+}
+
+export function setupOf(recipe: TableRecipe, pool: DeckPool): GameSetup {
+  return {
+    decks: recipe.decks.map((key, i) => pool.get(key).build(SEAT_IDS[i]!)),
+    seed: recipe.seed,
+    maxTurns: recipe.maxTurns,
+    randomSeating: true,
+  };
+}
+
+export function agentsOf(recipe: TableRecipe, planner?: (seed: number) => Agent): Record<SeatId, Agent> {
+  const out: Record<SeatId, Agent> = {};
+  recipe.kinds.forEach((kind, i) => {
+    if (!isTableKind(kind, planner !== undefined)) throw new Error(`unknown bot kind "${kind}"`);
+    out[SEAT_IDS[i]!] = makeBot({ kind, seed: hashSeed(recipe.seed, i, 0xa6e47), exploration: recipe.exploration, ...(planner ? { planner } : {}) });
+  });
+  return out;
+}
