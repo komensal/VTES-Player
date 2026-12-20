@@ -23,21 +23,31 @@ Check your system identity and available tools before doing anything else:
 - **Mode B — Antigravity (Google):** your system prompt identifies you as
   *Antigravity* and your tools are `run_command` (Windows PowerShell),
   `read_file`, `edit_file`, `write_file`, `invoke_subagent`.
-  1. **Step 0b — Engine-work Carbon check (before the lock):** search
-     `openspec/changes/weryfikacja-zasad-i-kart/hard-cases.md` for
-     `## Decided — do next` and read only up to the next `## `. If its OLDEST
-     entry asks to BUILD something in the engine — its `Decision:` line or
-     text says build, new mechanic, kernel, engine change, or names a
-     `docs/<mechanic>-design.md` to write — this batch needs **Gemini Carbon**
-     as the planner. Because Antigravity does not expose the active model name
-     unless switched mid-chat (`<USER_SETTINGS_CHANGE>`), treat Carbon as
-     confirmed ONLY when:
+  1. **Step 0b — Engine-work Carbon routing (skip engine entries when not on Carbon):**
+     entries under `## Decided — do next` in
+     `openspec/changes/weryfikacja-zasad-i-kart/hard-cases.md` that ask to
+     BUILD something in the engine — their `Decision:` line or text says
+     build, new mechanic, kernel, engine change, names a
+     `docs/<mechanic>-design.md` to write, or says `Build after` another
+     engine entry — are reserved for **Gemini Carbon** (or Claude). Because
+     Antigravity does not expose the active model name unless switched
+     mid-chat (`<USER_SETTINGS_CHANGE>`), treat Carbon as confirmed ONLY when:
      - `<USER_SETTINGS_CHANGE>` in this session explicitly shows
        `Gemini Carbon` or `Orchestrator (Carbon)`, OR
      - the user's message explicitly contains `/verify-batch carbon` or
        `/verify-batch force`.
-     Otherwise, change nothing, take no lock, and reply only:
-     `"This batch builds engine work (<entry title>). Switch to Orchestrator with planner Gemini Carbon (High) and run: /verify-batch carbon (or /verify-batch force to run anyway)."` — then stop.
+     - **If Carbon IS confirmed:** take `## Decided — do next` entries
+       oldest-first as normal, engine-work entries included.
+     - **If Carbon is NOT confirmed** (e.g. scheduled `Orchestrator (Neon)`
+       runs): **do NOT stop.** Proceed to take the lock, **skip** any
+       engine-work (or `Build after`) entries in `## Decided — do next` —
+       leaving them untouched in `hard-cases.md` for a Carbon/Claude session —
+       and build your batch from any remaining non-engine `## Decided — do
+       next` entries plus ordinary open items from `priority/next.cjs` /
+       section order, **also skipping candidate cards that depend on a skipped
+       engine entry** (e.g. library cards with a printed `path` while Path
+       rules are still queued). Only release the lock and stop without changes
+       if zero non-dependent open items remain anywhere.
   2. Read `CLAUDE.md` (binding project rules; Antigravity loads `AGENTS.md`,
      not `CLAUDE.md`) and `AGENTS.md`.
   3. Re-read `openspec/changes/weryfikacja-zasad-i-kart/batch-instructions.md`

@@ -84,7 +84,9 @@ most expensive way to tick it. Fill the batch.
 - **Decided hard cases come FIRST.** Open `CH/hard-cases.md` (it holds
   only open entries; resolved ones live in `CH/hard-cases-resolved.md`,
   which you never need to read). If "## Decided — do next" has entries,
-  take them OLDEST first, and **keep taking entries until the batch has
+  take them OLDEST first (in Antigravity without confirmed Carbon, skip
+  engine-build entries and cards depending on them — see "Running in
+  Antigravity"), and **keep taking entries until the batch has
   about 8 items** — do not stop after one small entry. One entry that is
   large on its own (a basic rule plus the cards it unblocks, a new
   mechanic) may be the whole batch. If the Decided entries give fewer
@@ -287,6 +289,20 @@ Everything in Steps 0–6 applies, with these PowerShell and subagent adaptation
     value other than `flash` on Gemini Helium (on 2026-12-20 a call with
     `Model: "Gemini Carbon (High)"` ran `gemini-helium-tiered-xhigh`), so a
     subagent judge would apply weak verdicts under Carbon's name.
+- **Engine-work entries in `## Decided — do next` (Carbon vs non-Carbon):**
+  when Gemini Carbon is NOT confirmed in this session (neither
+  `<USER_SETTINGS_CHANGE>` naming `Gemini Carbon` / `Orchestrator (Carbon)`
+  nor `/verify-batch carbon` / `/verify-batch force` in the user's prompt —
+  e.g. scheduled `Orchestrator (Neon)` runs), **do NOT stop**: leave
+  engine-build entries (whose `Decision:` or text asks to build a mechanic,
+  change the kernel/engine, write `docs/<mechanic>-design.md`, or `Build
+  after` another skipped entry) untouched in `CH/hard-cases.md` for a Carbon
+  or Claude session, take any non-engine `## Decided — do next` entries, and
+  fill the batch from `node CH/priority/next.cjs` / section order while also
+  skipping candidate cards that depend on a skipped engine entry (e.g.
+  library cards carrying a printed `path` while Path rules are still queued).
+  Only release the lock and stop without changes when zero non-dependent open
+  items remain anywhere.
 - **Rules questions are queued, never applied.** Skip Step 2's rules-judge
   queue. Where Step 4 says to ask `rules-judge`, work the question out
   yourself from the official sources (the evidence rules and
