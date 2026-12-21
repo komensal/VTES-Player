@@ -6,7 +6,7 @@
 - [x] 1.3 Resume: recompute the copy's SHA1; refuse with both hashes and the file name if it differs
 - [x] 1.4 After the promotion bench: the D1 table (last-look row checks blunders); `state.generatorDecision` stored once; a rerun of a finished generation changes nothing; a generator-only candidate is archived as `models/value/gen-N.json`
 - [x] 1.5 Report and live page name the generator played with and the generator decision ("champion planners" texts → "generator")
-- [ ] 1.6 Gen-3 as the first generator: ask the owner. If yes: `models/value/gen-3.json` (copy of `data/value/gen-3/model.json`), `models/value/generator.json`, `generator.meta.json {generation: 3, sha1, since, reason: "owner", benchKey: "owner", benches: [100-deal +0.054 ± 0.120, 300-deal +0.047 ± 0.070]}`. If no: leave gen-1 until a sequential bench decides
+- [x] 1.6 Gen-3 as the first generator (owner: yes, 2026-12-21; SHA1 88948fdb…): ask the owner. If yes: `models/value/gen-3.json` (copy of `data/value/gen-3/model.json`), `models/value/generator.json`, `generator.meta.json {generation: 3, sha1, since, reason: "owner", benchKey: "owner", benches: [100-deal +0.054 ± 0.120, 300-deal +0.047 ± 0.070]}`. If no: leave gen-1 until a sequential bench decides
 - [x] 1.7 Tests: fallbacks (generator, champion, none); copy and hash on start; resume after the generator changed uses the copy; altered copy refused; every row of the D1 table; rerun idempotent
 
 ## 2. Sequential promotion bench (D2)

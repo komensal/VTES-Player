@@ -444,6 +444,11 @@ error 1.250 → 1.228 → 1.221. Full plan, two reviews and their outcomes: `ope
   missing `p`, `seq` or `v` keep the final VP and are left out of the chains. Validation and the best epoch stay
   against the final VP. λ and the folders' generator SHA1s are in the checkpoint signature and the summary.
 
+**First generator (owner, 2026-12-21).** Gen-3 (`models/value/gen-3.json`, SHA1 `88948fdb…`) is the
+generator from generation 4 on, by the owner's decision rather than a promotion (it was +0.054 ± 0.120 on 100
+deals and +0.047 ± 0.070 on 300 against gen-1). The champion stays gen-1; `generator.meta.json` says
+`reason: "owner"`.
+
 **Measured while building.**
 
 - λ = 1 against the trainer before v3 (real gen-3 shard, CPU, one epoch): largest weight difference 1.2e-7,
