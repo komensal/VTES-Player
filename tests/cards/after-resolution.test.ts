@@ -315,7 +315,7 @@ describe("Fever Pitch (102321)", () => {
 
   it("superior: played as the bleed modifier, it is put on the vampire when the bleed lands", () => {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { blood: 3, disciplines: { pre: "superior" } });
+    Object.assign(find(state, "V1"), { blood: 3, sect: "sabbat", path: "Cathari", disciplines: { pre: "superior" } });
     state.seats[0]!.hand.push({ id: "fp", name: "Fever Pitch" });
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
@@ -347,7 +347,7 @@ describe("Fever Pitch (102321)", () => {
 
   it("you CAN: declining leaves the successful bleed's card in the ash heap", () => {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { blood: 3, disciplines: { pre: "superior" } });
+    Object.assign(find(state, "V1"), { blood: 3, sect: "sabbat", path: "Cathari", disciplines: { pre: "superior" } });
     state.seats[0]!.hand.push({ id: "fp", name: "Fever Pitch" });
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
@@ -370,7 +370,7 @@ describe("Fever Pitch (102321)", () => {
 
   it("NEGATIVE SPACE: a card in hand is not put on the vampire after a bleed it did not modify", () => {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { blood: 3, disciplines: { pre: "superior" } });
+    Object.assign(find(state, "V1"), { blood: 3, sect: "sabbat", path: "Cathari", disciplines: { pre: "superior" } });
     state.seats[0]!.hand.push({ id: "fp", name: "Fever Pitch" });
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
@@ -392,7 +392,7 @@ describe("Fever Pitch (102321)", () => {
 
   it("NEGATIVE SPACE: a held card is filed, not attached, when the bleed fails", () => {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { blood: 3, disciplines: { pre: "superior" } });
+    Object.assign(find(state, "V1"), { blood: 3, sect: "sabbat", path: "Cathari", disciplines: { pre: "superior" } });
     state.seats[0]!.hand.push({ id: "fp", name: "Fever Pitch" });
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
@@ -453,7 +453,7 @@ describe("Fever Pitch (102321)", () => {
 
   it("a vampire can have only one Fever Pitch: a second copy is filed, the first stays", () => {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { blood: 3, disciplines: { pre: "superior" } });
+    Object.assign(find(state, "V1"), { blood: 3, sect: "sabbat", path: "Cathari", disciplines: { pre: "superior" } });
     find(state, "V1").attached.push({
       card: { id: "fp0", name: "Fever Pitch" },
       locked: false,

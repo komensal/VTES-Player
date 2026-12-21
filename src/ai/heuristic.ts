@@ -732,6 +732,16 @@ export class HeuristicAgent implements Agent {
         return poolAfter(view, me, 1) <= 0 ? w.selfOustGuard : w.cryptDraw;
       case "mergeVampire":
         return poolAfter(view, me, 1) <= 0 ? w.selfOustGuard : w.influenceOut;
+      case "followPath": {
+        const m = (seatOf(view, me)?.minions ?? []).find((x) => x.id === o.minion);
+        const unlocks = o.unlocksCards ?? 0;
+        const boardMatches = (seatOf(view, me)?.minions ?? []).some(
+          (x) => x.kind === "vampire" && x.sect === "sabbat" && x.path === o.path,
+        );
+        if (unlocks <= 0 && !boardMatches) return w.pass - 0.1;
+        if (m && !m.inTorpor && m.blood <= 1 && unlocks <= 0) return w.pass - 0.1;
+        return w.pass + 1 + unlocks;
+      }
       case "transferToPool":
         // Pulling counters back off a vampire undoes your own influence —
         // and is precisely what a seat about to be ousted should do with

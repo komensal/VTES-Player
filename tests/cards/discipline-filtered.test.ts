@@ -40,10 +40,12 @@ function entry(id: string, name: string, over: Partial<PermanentInPlay> = {}): P
  */
 function combatGame(aliceCards: string[], bobCards: string[] = []): GameState {
   const state = threeSeatGame();
+  const aPath = aliceCards.map((n) => testRegistry[n]?.requiresPaths?.()?.[0]).find(Boolean);
   Object.assign(find(state, "V1"), {
     disciplines: { tha: "superior", obf: "superior" },
     blood: 4,
     strength: 2,
+    ...(aPath ? { sect: "sabbat" as const, path: aPath } : {}),
   });
   Object.assign(find(state, "M"), {
     disciplines: { for: "superior", tha: "superior" },

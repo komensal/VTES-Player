@@ -367,7 +367,7 @@ describe("Magnetic Authority (102331)", () => {
     engine: VtesEngine;
   } {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { title: "prince", blood: 4, ...v1 });
+    Object.assign(find(state, "V1"), { title: "prince", blood: 4, sect: "sabbat", path: "Power and the Inner Voice", ...v1 });
     state.seats[0]!.uncontrolled.push(
       { card: makeMinion("U1", "Alice", { sect: "sabbat" }), counters: 0 },
       { card: makeMinion("U2", "Alice", { sect: "sabbat" }), counters: 1 },

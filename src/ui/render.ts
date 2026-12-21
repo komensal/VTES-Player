@@ -23,7 +23,7 @@ import type {
   VampireTitle,
 } from "../engine/index.ts";
 import type { DecisionPoint, LegalOption } from "../engine/index.ts";
-import { isFaceDown, resolvePerSeat } from "../engine/index.ts";
+import { isFaceDown, resolvePerSeat, vampirePath } from "../engine/index.ts";
 import { currentIntercept, currentStealth, predatorOf, preyOf } from "../engine/index.ts";
 // The one reader of the `seat=N,seat=N` allocation format is the one that
 // writes it (`allocToParams` beside it), so the picker below cannot drift
@@ -233,6 +233,7 @@ export function actionsByTableCard(
       case "transferToVampire":
       case "transferToPool":
       case "influenceOut":
+      case "followPath":
         add(o.minion, o);
         break;
       case "useAbility":
@@ -396,6 +397,7 @@ function minionTile(m: MinionState, highlight: boolean, ctx: TableCtx | null): s
     m.inTorpor ? `<span class="badge torpor">torpor</span>` : "",
     m.awake ? `<span class="badge awake">awake</span>` : "",
     m.title ? `<span class="badge title">${esc(titleLabel(m.title))}</span>` : "",
+    vampirePath(m) ? `<span class="badge title">${esc(vampirePath(m)!)}</span>` : "",
   ].join("");
   const counters = m.counters
     ? Object.entries(m.counters)
@@ -960,6 +962,7 @@ const GROUP_LABEL: Record<string, string> = {
   transferToPool: "Influence",
   cryptDraw: "Influence",
   influenceOut: "Influence",
+  followPath: "Influence",
   gainEdgePool: "Edge",
   endMinionPhase: "Phase",
   diablerizeOffer: "Diablerie",

@@ -949,6 +949,8 @@ function sentryGame(opts: { level?: "basic" | "superior"; disc?: "ani" | "tha"; 
     blood: opts.blood ?? 2,
     capacity: 7,
     locked: opts.locked ?? level === "basic",
+    sect: "sabbat",
+    path: "Caine",
     disciplines: { [opts.disc ?? "ani"]: level },
   });
   state.seats[1]!.hand = [{ id: "sent", name: "Sentry Signal" }];
@@ -1101,6 +1103,8 @@ function ensnareCombat(
     blood: 4,
     strength: 1,
     capacity: 7,
+    sect: "sabbat",
+    path: "Caine",
     disciplines: { [disc]: mode },
     ...optsIn.m,
   });
@@ -1136,6 +1140,8 @@ function ensnareAllyCombat(life: number): T {
     blood: 4,
     strength: 1,
     capacity: 7,
+    sect: "sabbat",
+    path: "Caine",
     disciplines: { ani: "superior" },
   });
   state.seats[1]!.hand = [{ id: "eab", name: "Ensnare a Beast" }];
@@ -1205,7 +1211,7 @@ describe("Ensnare a Beast (102319)", () => {
     // Ensnare's +1 intercept is only offered while intercept is needed.
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { blood: 4, strength: 1, disciplines: { pot: "superior" } });
-    Object.assign(find(state, "M"), { blood: 4, disciplines: { ani: "superior" } });
+    Object.assign(find(state, "M"), { blood: 4, sect: "sabbat", path: "Caine", disciplines: { ani: "superior" } });
     state.seats[1]!.hand = [{ id: "eab", name: "Ensnare a Beast" }];
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [
@@ -1268,7 +1274,7 @@ describe("Ensnare a Beast (102319)", () => {
 
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { blood: 4, strength: 1, disciplines: { pot: "superior" } });
-    Object.assign(find(state, "M"), { blood: 4, disciplines: {} });
+    Object.assign(find(state, "M"), { blood: 4, sect: "sabbat", path: "Caine", disciplines: {} });
     state.seats[1]!.hand = [{ id: "eab", name: "Ensnare a Beast" }];
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [

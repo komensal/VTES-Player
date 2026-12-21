@@ -434,7 +434,7 @@ describe("Djeneba (G7) (201782)", () => {
     const t = fight({
       bob: ["Soulgrinder"],
       v1: { blood: 6, strength: 1 },
-      m: { disciplines: { pot: "basic" }, blood: 1, strength: 1 },
+      m: { disciplines: { pot: "basic" }, blood: 1, strength: 1, sect: "sabbat", path: "Caine" },
       setup: scope,
     });
     advance(t.engine, (d) => d.window === "combat.chooseStrike" && d.seat === "Alice");
@@ -449,7 +449,7 @@ describe("Djeneba (G7) (201782)", () => {
     const broke = fight({
       bob: ["Soulgrinder"],
       v1: { blood: 6, strength: 1 },
-      m: { disciplines: { pot: "basic" }, blood: 0, strength: 1 },
+      m: { disciplines: { pot: "basic" }, blood: 0, strength: 1, sect: "sabbat", path: "Caine" },
       setup: scope,
     });
     advance(broke.engine, (d) => d.window === "combat.chooseStrike" && d.seat === "Alice");

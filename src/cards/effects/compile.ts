@@ -112,7 +112,7 @@ import type {
   PlayFromHandFilter,
   UsabilityRule,
 } from "./spec.ts";
-import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred } from "../../engine/state.ts";
+import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred, vampirePath } from "../../engine/state.ts";
 import { blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, vampireMayVote } from "../../engine/derived.ts";
 import { summariseMode } from "./summary.ts";
 import { slaveOfClan } from "./slaves.ts";
@@ -439,6 +439,10 @@ export function meetsRequirements(m: MinionState, spec: CardSpec): boolean {
   if (spec.requiresClan && (m.clan === null || !spec.requiresClan.includes(m.clan))) {
     return false;
   }
+  if (spec.requiresPath) {
+    const p = vampirePath(m);
+    if (p === null || !spec.requiresPath.includes(p)) return false;
+  }
   // "…as a vampire with a capacity of 3" (Rafastio Ghoul): an ally's own
   // `capacity` holds its starting life, so the printed one is read first.
   if (spec.requiresCapacity !== undefined && (m.playsAsCapacity ?? capacityOf(m)) < spec.requiresCapacity) {
@@ -516,7 +520,7 @@ export function controllerMeetsRequirements(
   const reqPath = spec.requiresControlledPath;
   if (reqPath) {
     const n = getSeat(state, seatId).minions.filter(
-      (m) => m.kind === "vampire" && isReady(m) && m.path === reqPath.path,
+      (m) => m.kind === "vampire" && isReady(m) && vampirePath(m) === reqPath.path,
     ).length;
     if (n < reqPath.count) return false;
   }
@@ -10869,8 +10873,8 @@ export function attachTargets(
       if (a.sectOrDiscipline && m.sect !== a.sectOrDiscipline.sect &&
           disciplinesOf(m)[a.sectOrDiscipline.discipline] === undefined) continue;
       // "…on a ready vampire who follows the Path of <x>" (Terrifying
-      // Visage) — a printed crypt trait, like the two filters above it.
-      if (a.path !== undefined && m.path !== a.path) continue;
+      // Visage) — active Sabbat Path only (docs/paths-of-enlightenment-design.md).
+      if (a.path !== undefined && vampirePath(m) !== a.path) continue;
       if (a.minCapacity !== undefined && capacityOf(m) < a.minCapacity) continue;
       // "…a vampire with capacity below 5" (The Damned).
       if (a.maxCapacity !== undefined && capacityOf(m) > a.maxCapacity) continue;
@@ -12532,10 +12536,9 @@ function compileMasterCard(spec: CardSpec): CardHandler {
       for (const m of getSeat(ctx.state, owner.seat).minions) {
         if (m.kind !== "vampire" || !isReady(m)) continue;
         if (hg.blackHand && !isBlackHand(m)) continue;
-        // "…who follows the Path of <x>" (Burial Site Hunting Ground) — a
-        // printed crypt trait, filtered like the clan and sect tests
-        // below (docs/path-cards-design.md §6).
-        if (hg.path !== undefined && m.path !== hg.path) continue;
+        // "…who follows the Path of <x>" (Burial Site Hunting Ground) — active
+        // Sabbat Path only (docs/paths-of-enlightenment-design.md).
+        if (hg.path !== undefined && vampirePath(m) !== hg.path) continue;
         // "A vampire can gain blood from only one hunting ground each
         // turn" — which is also what stops Carfax Abbey's second grant
         // going to the same vampire twice (design §8.1).
@@ -16600,6 +16603,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // reason ("after a successful action requiring HECATA or [obl]" —
   // Cappadocian Crypt; docs/blood-locations-design.md §5).
   handler.requiresClans = () => spec.requiresClan ?? [];
+  handler.requiresPaths = () => spec.requiresPath ?? [];
   // The burn option icon (p. 17): discardable when NO minion this seat
   // controls meets the card's requirements or is a legal target for it —
   // the spec's own `requires*` fields and its attach filter, read over
@@ -19019,7 +19023,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
       if (af?.canceled) return;
       const actor = findMinion(ops.state, info.acting);
       const isVampire = actor ? actor.kind === "vampire" : af?.actingIsVampire === true;
-      const path = actor ? actor.path : af?.actingPath;
+      const path = actor ? vampirePath(actor) : af?.actingPath;
       if (!isVampire || path !== pbc.path) return;
       // ONE definition of "successful (for 1 or more)", used by both
       // directions — the whole reason this is a single hook. A blocked
@@ -19050,7 +19054,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
       // "Performs an action" is not "performs a SUCCESSFUL action": a
       // vampire whose action was blocked has still performed one, which is
       // exactly the case the card exists for.
-      if (!actor || actor.kind !== "vampire" || actor.path !== puc.path) return out;
+      if (!actor || actor.kind !== "vampire" || vampirePath(actor) !== puc.path) return out;
       if (!actor.locked) return out;
       out.push({
         id: `ability:${spec.name}:${entry.card.id}:unlock`,
@@ -19069,6 +19073,8 @@ export function compileSpec(printed: CardSpec): CardHandler {
       }
       const af = ops.action();
       if (!af) return;
+      const actor = findMinion(ops.state, af.acting);
+      if ((entry.counters ?? 0) < puc.counters || !actor || !actor.locked || vampirePath(actor) !== puc.path) return;
       ops.addCounters(entry.card.id, -puc.counters);
       ops.emit({ type: "MinionUnlocked", minion: af.acting });
     };

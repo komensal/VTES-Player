@@ -494,11 +494,15 @@ export const RULE_SECTIONS: RuleSection[] = [
         them; a minion with stun counters does not unlock as normal, and
         during that unlock phase all the stun counters they had at the
         start of the turn are burned.</b></li>
-        <li><b>Paths</b> — a printed trait on some Sabbat crypt cards, like
-        clan or sect: <b>Cathari</b>, <b>Death and the Soul</b>, <b>Power
-        and the Inner Voice</b>, and <b>Caine</b>. Nothing puts a vampire on
-        a Path or takes them off one; cards only ask which one they were
-        printed with.</li>
+        <li><b>Paths</b> — only Sabbat vampires follow one of the four Paths
+        of Enlightenment: <b>Caine</b>, <b>Cathari</b>, <b>Death and the
+        Soul</b>, and <b>Power and the Inner Voice</b>. Some Sabbat crypt
+        cards have a Path printed on them; during your influence phase, each
+        of your Sabbat vampires not following a Path can burn 1 blood to
+        follow one. A vampire who leaves the Sabbat loses the benefit of
+        their Path until they are Sabbat again. Library cards with a Path
+        icon require the playing vampire (minion cards) or a ready controlled
+        vampire (master cards) to follow that Path.</li>
         <li><b>A library card that becomes a vampire</b> — two cards say
         "put this card in play; it becomes a 1-capacity (non-unique)
         vampire". Players call these <b>tokens</b>. They are vampires in

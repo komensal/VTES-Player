@@ -108,6 +108,8 @@ describe("printed True Brujah Celerity restriction", () => {
     const tf = state.frames[0]!;
     if (tf.kind !== "turn") throw new Error("no turn");
     tf.phase = "minion";
+    actor.sect = "sabbat";
+    actor.path = "Cathari";
     actor.disciplines = { cel: "superior", ...(hasPresence ? { pre: "superior" as const } : {}) };
     state.seats[0]!.hand = [{ id: "sub", name: "Subversion" }];
     const engine = new VtesEngine(state, testRegistry);

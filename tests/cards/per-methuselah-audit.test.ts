@@ -10,6 +10,8 @@ describe("per-Methuselah limits are not unique", () => {
   it.each(["Raising the Portcullis", "Augury of Doom"])("%s permits other controllers' copies without a contest but bars a second own copy", (name) => {
     const state = threeSeatGame();
     state.seats[0]!.minions[0]!.clan = "Lasombra";
+    const reqPath = testRegistry[name]?.requiresPaths?.()?.[0];
+    if (reqPath) Object.assign(state.seats[0]!.minions[0]!, { sect: "sabbat", path: reqPath });
     state.seats[1]!.minions[0]!.inTorpor = true;
     state.seats[2]!.minions[0]!.inTorpor = true;
     state.seats[0]!.hand.push({ id: "copy", name });

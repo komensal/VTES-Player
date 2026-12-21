@@ -357,7 +357,7 @@ describe("Gifts From Hereafter (102325)", () => {
     const state = threeSeatGame();
     const scr = ally(state, "Alice", "scr", "Screamer", { bleedAmount: 1 });
     expect(scr.id).toBe("scr");
-    Object.assign(find(state, "V1"), { disciplines: { dom: "basic" }, locked: false, blood: 5 });
+    Object.assign(find(state, "V1"), { disciplines: { dom: "basic" }, locked: false, blood: 5, sect: "sabbat", path: "Death and the Soul" });
     seatOf(state, "Alice").hand.push({ id: "gfh", name: "Gifts From Hereafter" });
     const engine = new VtesEngine(state, testRegistry);
 
@@ -376,7 +376,7 @@ describe("Gifts From Hereafter (102325)", () => {
   it("is NOT offered when the acting minion is a vampire", () => {
     const state = threeSeatGame();
     seatOf(state, "Alice").minions.push(
-      makeMinion("V2", "Alice", { disciplines: { dom: "basic" } }),
+      makeMinion("V2", "Alice", { disciplines: { dom: "basic" }, sect: "sabbat", path: "Death and the Soul" }),
     );
     seatOf(state, "Alice").hand.push({ id: "gfh", name: "Gifts From Hereafter" });
     const engine = new VtesEngine(state, testRegistry);

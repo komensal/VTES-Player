@@ -58,7 +58,7 @@ describe("The Crusader Sword", () => {
       const { state, engine } = intoCombat(faith);
       const cf = state.frames.find((f) => f.kind === "combat") as CombatFrame;
       cf.range = "long";
-      Object.assign(find(state, "M"), { disciplines: { obf: "superior" } });
+      Object.assign(find(state, "M"), { disciplines: { obf: "superior" }, sect: "sabbat", path: "Caine" });
       state.seats[1]!.hand.push({ id: "dd", name: "Dance with the Devil" });
       let offered = false;
       for (let i = 0; i < 12 && state.frames.some((f) => f.kind === "combat"); i++) {

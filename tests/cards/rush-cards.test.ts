@@ -152,7 +152,11 @@ describe("Freakish Conglomeration (102324)", () => {
   it("superior recruit enters with 4 life", () => {
     const state = threeSeatGame();
     const alice = state.seats[0]!;
-    alice.minions[0]!.disciplines = { tha: "superior" };
+    Object.assign(alice.minions[0]!, {
+      disciplines: { tha: "superior" },
+      sect: "sabbat",
+      path: "Death and the Soul",
+    });
     alice.hand.push({ id: "fc1", name: "Freakish Conglomeration" });
     const engine = new VtesEngine(state, testRegistry);
 

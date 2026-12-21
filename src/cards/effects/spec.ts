@@ -7057,6 +7057,9 @@ export interface CardSpec {
   requiresCryptForSect?: Sect[];
   /** "Requires a Ravnos" etc. — the playing vampire's clan. */
   requiresClan?: string[];
+  /** Printed Path icon on a V5 Sabbat minion card — the playing vampire's
+   *  active Sabbat Path (`vampirePath(m)`). docs/paths-of-enlightenment-design.md */
+  requiresPath?: string[];
   /** "Only usable by a … minion WITH A GUN" (Suppressing Fire) — the
    *  playing minion must carry a card in play with one of these tags.
    *  Not a discipline, not a clan: a piece of equipment.

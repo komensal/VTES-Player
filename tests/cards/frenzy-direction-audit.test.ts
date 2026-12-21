@@ -5,7 +5,14 @@ import { makeAlly } from "../engine/fixtures.ts";
 
 function setup(name: string, level = "basic", ally = false) {
   const state = threeSeatGame();
-  Object.assign(state.seats[0]!.minions[0]!, { blood: 10, capacity: 10, strength: 0, disciplines: { ani: "superior" } });
+  const reqPath = testRegistry[name]?.requiresPaths?.()?.[0];
+  Object.assign(state.seats[0]!.minions[0]!, {
+    blood: 10,
+    capacity: 10,
+    strength: 0,
+    disciplines: { ani: "superior" },
+    ...(reqPath ? { sect: "sabbat" as const, path: reqPath } : {}),
+  });
   const foe = state.seats[1]!.minions.find(m => m.id === "M")!;
   Object.assign(foe, ally ? makeAlly("M", "Bob", 10) : { blood: 10, capacity: 10, strength: 0 });
   state.seats[0]!.hand.push({ id: "frenzy", name });

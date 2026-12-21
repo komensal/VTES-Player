@@ -182,7 +182,7 @@ describe("Rage of Apedemak (102336) — +1 hand size this combat", () => {
    *  Alice holding a full hand and a library to draw from. */
   function intoCombat(): { state: GameState; engine: VtesEngine } {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { disciplines: { ani: "basic" }, blood: 6, strength: 1 });
+    Object.assign(find(state, "V1"), { disciplines: { ani: "basic" }, blood: 6, strength: 1, sect: "sabbat", path: "Caine" });
     Object.assign(find(state, "M"), { blood: 6, strength: 1 });
     const alice = seatOf(state, "Alice");
     alice.hand = [...filler("h", 6), { id: "roa", name: "Rage of Apedemak" }];

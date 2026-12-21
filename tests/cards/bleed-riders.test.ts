@@ -20,7 +20,12 @@ function find(state: GameState, id: string): MinionState {
 
 function game(card: string, disc: Record<string, "basic" | "superior">): GameState {
   const state = threeSeatGame();
-  Object.assign(find(state, "V1"), { disciplines: disc, blood: 4 });
+  const reqPath = testRegistry[card]?.requiresPaths?.()?.[0];
+  Object.assign(find(state, "V1"), {
+    disciplines: disc,
+    blood: 4,
+    ...(reqPath ? { sect: "sabbat" as const, path: reqPath } : {}),
+  });
   state.seats[0]!.hand.push({ id: "c", name: card });
   return state;
 }

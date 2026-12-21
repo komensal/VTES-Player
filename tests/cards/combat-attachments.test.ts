@@ -77,6 +77,10 @@ function intoCombat(
   const firstOf = (seat: string): string => cards.find((c) => c[0] === seat)?.[1] ?? "";
   find(state, "V1").clan = testRegistry[firstOf("Alice")]?.requiresClans?.()?.[0] ?? null;
   find(state, "M").clan = testRegistry[firstOf("Bob")]?.requiresClans?.()?.[0] ?? null;
+  const v1Path = testRegistry[firstOf("Alice")]?.requiresPaths?.()?.[0];
+  if (v1Path) Object.assign(find(state, "V1"), { sect: "sabbat", path: v1Path });
+  const mPath = testRegistry[firstOf("Bob")]?.requiresPaths?.()?.[0];
+  if (mPath) Object.assign(find(state, "M"), { sect: "sabbat", path: mPath });
   tweak(state);
   const engine = new VtesEngine(state, testRegistry);
   runTrace(engine, [

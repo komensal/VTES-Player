@@ -212,7 +212,7 @@ describe("Kiss of Cathari (102330)", () => {
     engine: VtesEngine;
   } {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { disciplines: disc, blood: 4, strength: 1 });
+    Object.assign(find(state, "V1"), { disciplines: disc, blood: 4, strength: 1, sect: "sabbat", path: "Cathari" });
     Object.assign(find(state, "M"), { blood: 4, strength: 1, locked: false });
     state.seats[0]!.hand.push({ id: "kc", name: "Kiss of Cathari" });
     const engine = new VtesEngine(state, testRegistry);
@@ -275,7 +275,7 @@ describe("Kiss of Cathari (102330)", () => {
     // "…if the range is close" is the range as combat ENDED. Bob's
     // blocker maneuvers away before the strike.
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { disciplines: { pre: "superior" }, blood: 4 });
+    Object.assign(find(state, "V1"), { disciplines: { pre: "superior" }, blood: 4, sect: "sabbat", path: "Cathari" });
     Object.assign(find(state, "M"), { blood: 4, disciplines: { cel: "basic" } });
     state.seats[0]!.hand.push({ id: "kc", name: "Kiss of Cathari" });
     state.seats[1]!.hand.push({ id: "pu", name: "Pursuit" });

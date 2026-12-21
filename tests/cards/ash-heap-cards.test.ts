@@ -209,6 +209,7 @@ describe("Putrescent Sustenance (102335) — PARTIAL", () => {
   it("removes an ally from an ash heap for 2 blood (basic) / 3 (superior)", () => {
     for (const [level, gain] of [["basic", 2], ["superior", 3]] as const) {
       const { state, engine } = setup(["Putrescent Sustenance"], { obl: level }, (s) => {
+        Object.assign(find(s, "V1"), { sect: "sabbat", path: "Death and the Soul" });
         seatOf(s, "Bob").ashHeap = [{ id: "bA", name: "Political Ally" }];
       });
       const id = optionIds(engine).find((o) =>
@@ -228,6 +229,7 @@ describe("Putrescent Sustenance (102335) — PARTIAL", () => {
     // recorded in docs/partial-support.md. This pins the gap so it cannot
     // rot: only the blood payoff is ever offered.
     const { engine } = setup(["Putrescent Sustenance"], { obl: "basic" }, (s) => {
+      Object.assign(find(s, "V1"), { sect: "sabbat", path: "Death and the Soul" });
       seatOf(s, "Bob").ashHeap = [{ id: "bA", name: "Political Ally" }];
     });
     const ids = optionIds(engine).filter((o) => o.startsWith("play:Putrescent Sustenance"));

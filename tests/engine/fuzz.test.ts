@@ -1504,16 +1504,38 @@ function fourSeatGame(seed: number): GameState {
           // Path filter stopped being a dead `continue`.
           path: "Death and the Soul" as const,
         }),
-        // A vampire already in torpor, so diablerise/rescue and the
-        // blood-hunt referendum are exercised from the first turn.
-        makeMinion(`${id}t`, id, { inTorpor: true, blood: 1, capacity: 2 }),
+        // A ready Sabbat vampire on the remaining Paths so Path-icon cards for
+        // Cathari, Death and the Soul, and Caine are live from turn 1 under the
+        // Sabbat-only Path rule (docs/paths-of-enlightenment-design.md).
+        makeMinion(`${id}p`, id, {
+          disciplines: {
+            cel: "basic" as const,
+            pre: "basic" as const,
+            obf: "basic" as const,
+            for: "basic" as const,
+            dom: "basic" as const,
+            obl: "basic" as const,
+            ani: "basic" as const,
+            pro: "basic" as const,
+            pot: "basic" as const,
+            tha: "basic" as const,
+          },
+          blood: 3,
+          capacity: 5,
+          sect: "sabbat" as const,
+          path: (["Cathari", "Death and the Soul", "Caine", "Cathari"] as const)[i]!,
+        }),
+        // A vampire already in torpor, so diablerise/rescue, the blood-hunt
+        // referendum, and torpid Sabbat Path joining are exercised from turn 1.
+        makeMinion(`${id}t`, id, { inTorpor: true, blood: 1, capacity: 2, sect: "sabbat" as const }),
       ],
       // One vampire mid-influence and one still in the crypt, so random
-      // play exercises transfers, crypt draws, and influencing out.
+      // play exercises transfers, crypt draws, influencing out, and ready
+      // Sabbat Path joining once graduated.
       uncontrolled: [
-        { card: makeMinion(`${id}u`, id, { blood: 0, capacity: 2 }), counters: 1 },
+        { card: makeMinion(`${id}u`, id, { blood: 0, capacity: 2, sect: "sabbat" as const }), counters: 1 },
       ],
-      crypt: [makeMinion(`${id}k`, id, { blood: 0, capacity: 3 })],
+      crypt: [makeMinion(`${id}k`, id, { blood: 0, capacity: 3, sect: "sabbat" as const })],
       hand: cards.slice(0, 7),
       library: cards.slice(7),
       ousted: false,

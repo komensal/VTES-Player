@@ -145,6 +145,8 @@ describe("Putrescent Sustenance (102335) — the zombie half", () => {
     const state = threeSeatGame();
     const v1 = state.seats[0]!.minions[0]!;
     v1.disciplines = { obl: "basic" };
+    v1.sect = "sabbat";
+    v1.path = "Death and the Soul";
     v1.blood = 4;
     state.seats[0]!.hand.push({ id: "ps1", name: "Putrescent Sustenance" });
     // Something to remove: an ally card in Bob's ash heap.

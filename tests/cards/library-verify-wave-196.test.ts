@@ -129,18 +129,18 @@ describe("Alia: the group rulings of G00011 / G00111 under her own name", () => 
   it("ANK 20180928-1: last life on an action modifier — the action fails; with 2 life it does not", () => {
     for (const [life, alive] of [[1, false], [2, true]] as const) {
       const state = threeSeatGame();
-      put(state, ALIA, "alia", life, { obf: "basic" });
-      state.seats[0]!.hand.push({ id: "seeds", name: "Seeds of Terror" });
+      put(state, ALIA, "alia", life, { dom: "basic" });
+      state.seats[0]!.hand.push({ id: "cond", name: "Conditioning" });
       const engine = new VtesEngine(state, testRegistry);
       engine.choose("bleed:alia");
       let played = false;
       for (let i = 0; i < 40 && !played; i++) {
         const dp = engine.decision();
         if (!dp) break;
-        const hit = dp.seat === "Alice" ? dp.options.find((o) => o.id.startsWith("play:Seeds of Terror")) : undefined;
+        const hit = dp.seat === "Alice" ? dp.options.find((o) => o.id.startsWith("play:Conditioning")) : undefined;
         if (hit) { engine.choose(hit.id); played = true; } else engine.choose((dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id);
       }
-      expect(played, "Seeds of Terror never offered to Alia").toBe(true);
+      expect(played, "Conditioning never offered to Alia").toBe(true);
       expect(find(state, "alia") === undefined).toBe(!alive);
       for (let i = 0; i < 30 && state.frames.some((f) => f.kind === "action"); i++) {
         const dp = engine.decision();

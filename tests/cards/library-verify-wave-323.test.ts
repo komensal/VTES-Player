@@ -312,6 +312,8 @@ describe("Kiss of Cathari (102330)", () => {
       disciplines: opts.aliceDisc ?? { pre: "superior" },
       blood: opts.aliceBlood ?? 4,
       strength: 0,
+      sect: "sabbat",
+      path: "Cathari",
     });
     Object.assign(find(state, "M"), {
       disciplines: opts.bobDisc ?? {},
@@ -1110,7 +1112,7 @@ describe("Libertas (101100)", () => {
   it("printed: while the bearer is in combat, another minion's Presence card costs +1 blood", () => {
     function combatCost(withLibertasCard: boolean): { blood: number; stunnedM: boolean } {
       const state = threeSeatGame();
-      Object.assign(find(state, "V1"), { disciplines: { pre: "basic", obl: "basic" }, blood: 3, strength: 0 });
+      Object.assign(find(state, "V1"), { disciplines: { pre: "basic", obl: "basic" }, sect: "sabbat", path: "Cathari", blood: 3, strength: 0 });
       const m = find(state, "M");
       Object.assign(m, { sect: "anarch", blood: 5, strength: 0, locked: false });
       if (withLibertasCard) withLibertas(m);

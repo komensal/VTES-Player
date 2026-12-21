@@ -514,17 +514,14 @@ export interface MinionState {
   scarce?: boolean;
   /** Printed restriction on using cards requiring these Discipline codes. */
   cannotUseDisciplines?: string[];
-  /** The Path of Enlightenment this vampire follows ("Cathari", "Power and
-   *  the Inner Voice", "Death and the Soul").
+  /** The Path of Enlightenment this vampire follows ("Caine", "Cathari",
+   *  "Death and the Soul", "Power and the Inner Voice"), either printed on
+   *  the crypt card or joined during the influence phase.
    *
-   *  **Nothing in the V5 pool can set this.** Six cards FILTER on a Path
-   *  and none grants one — the master cards that do are legacy, which the
-   *  scope lock excludes. So the set of Path-following vampires is
-   *  permanently empty here, which makes a POSITIVE filter match nothing
-   *  and a NEGATIVE one match everything (docs/path-cards-design.md §2).
-   *  Modelled anyway because the filters must read something, and because
-   *  the day the pool widens the three cut Path cards become ordinary
-   *  work rather than a redesign. */
+   *  Preserved across temporary sect changes; every gameplay reader MUST
+   *  funnel through `vampirePath(m)`, which returns the Path only while the
+   *  vampire is Sabbat (VEKN rulebook "Paths of Enlightenment";
+   *  docs/paths-of-enlightenment-design.md). */
   path?: string;
   /** The city a city title belongs to — "Camarilla Prince of MELBOURNE"
    *  (p. 39–40). A printed crypt trait, read straight off the card text
@@ -3145,6 +3142,10 @@ export type GameEvent =
   | { type: "UncontrolledRemovedFromGame"; seat: SeatId; minion: MinionId; name: string }
   /** A circle chosen as a vampire enters, recorded before contesting. */
   | { type: "VampireCircleChosen"; seat: SeatId; minion: MinionId; circle: string }
+  /** A Sabbat vampire without a Path burns 1 blood during its controller's
+   *  influence phase to follow one of the four Sabbat Paths of Enlightenment
+   *  (VEKN rulebook §6; docs/paths-of-enlightenment-design.md). */
+  | { type: "VampireJoinedPath"; seat: SeatId; minion: MinionId; path: SabbatPath }
   | { type: "VampireEnteredPlay"; seat: SeatId; minion: MinionId; blood: number }
   | { type: "MinionSectChanged"; minion: MinionId; sect: Sect; override?: "on" | "off" }
   /** "That vampire cannot act this turn." */
@@ -6797,4 +6798,34 @@ export function preventionBarred(
   if (pd.noPreventBy?.length && disciplines.some((d) => pd.noPreventBy!.includes(d))) return true;
   if (pd.preventOnlyBy?.length && !disciplines.some((d) => pd.preventOnlyBy!.includes(d))) return true;
   return false;
+}
+
+/** The four Sabbat Paths of Enlightenment (VEKN rulebook §6, 2025-06-12). */
+export const SABBAT_PATHS = [
+  "Caine",
+  "Cathari",
+  "Death and the Soul",
+  "Power and the Inner Voice",
+] as const;
+
+export type SabbatPath = (typeof SABBAT_PATHS)[number];
+
+/**
+ * The Sabbat Path a vampire currently receives the benefits of, or `null`.
+ *
+ * VEKN rulebook ("Paths of Enlightenment"):
+ * - "Only Sabbat vampires can follow one of the four Paths of Enlightenment"
+ * - "A vampire must be Sabbat to receive the benefits of the above Paths. If
+ *   a Sabbat vampire following a Sabbat Path changes their sect, they lose
+ *   the benefit of the Path until they change their sect back to Sabbat."
+ *
+ * `MinionState.path` retains the printed or joined Path across temporary sect
+ * changes (`Fall of the Sabbat`, sect overrides, round-trip sect changes);
+ * every gameplay Path reader funnels through this helper.
+ * docs/paths-of-enlightenment-design.md
+ */
+export function vampirePath(
+  m: Pick<MinionState, "kind" | "sect" | "path"> | null | undefined,
+): string | null {
+  return m && m.kind === "vampire" && m.sect === "sabbat" && m.path ? m.path : null;
 }

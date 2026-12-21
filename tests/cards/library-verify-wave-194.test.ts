@@ -80,11 +80,11 @@ function walkOut(engine: VtesEngine, steps = 80): void {
 describe("ANK 20180928-1: last life", () => {
   it("ANK 20180928-1: last life on an action modifier — the action fails", () => {
     const state = threeSeatGame();
-    akhenaten(state, 1, { obf: "basic" });
-    state.seats[0]!.hand.push({ id: "seeds", name: "Seeds of Terror" });
+    akhenaten(state, 1, { dom: "basic" });
+    state.seats[0]!.hand.push({ id: "cond", name: "Conditioning" });
     const engine = new VtesEngine(state, testRegistry);
     engine.choose("bleed:ak");
-    expect(chooseWhenOffered(engine, "Alice", "play:Seeds of Terror")).toBe(true);
+    expect(chooseWhenOffered(engine, "Alice", "play:Conditioning")).toBe(true);
     expect(find(state, "ak")).toBeUndefined();
     for (let i = 0; i < 30 && state.frames.some((f) => f.kind === "action"); i++) passOnce(engine);
     expect(state.frames.some((f) => f.kind === "action")).toBe(false);
@@ -93,11 +93,11 @@ describe("ANK 20180928-1: last life", () => {
 
   it("ANK 20180928-1 (negative): with 2 life the same modifier leaves the ally alive and the bleed lands", () => {
     const state = threeSeatGame();
-    akhenaten(state, 2, { obf: "basic" });
-    state.seats[0]!.hand.push({ id: "seeds", name: "Seeds of Terror" });
+    akhenaten(state, 2, { dom: "basic" });
+    state.seats[0]!.hand.push({ id: "cond", name: "Conditioning" });
     const engine = new VtesEngine(state, testRegistry);
     engine.choose("bleed:ak");
-    expect(chooseWhenOffered(engine, "Alice", "play:Seeds of Terror")).toBe(true);
+    expect(chooseWhenOffered(engine, "Alice", "play:Conditioning")).toBe(true);
     expect(find(state, "ak")).toBeDefined();
     for (let i = 0; i < 30 && state.frames.some((f) => f.kind === "action"); i++) passOnce(engine);
     expect(state.frames.some((f) => f.kind === "action")).toBe(false);

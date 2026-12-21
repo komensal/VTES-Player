@@ -101,6 +101,8 @@ function recruited(name: string, mode: "basic" | "superior") {
   const v1 = find(state, "V1");
   v1.disciplines = { ani: "superior" };
   v1.blood = 4;
+  const reqPath = testRegistry[name]?.requiresPaths?.()?.[0];
+  if (reqPath) Object.assign(v1, { sect: "sabbat", path: reqPath });
   state.seats[0]!.hand.push({ id: "recruit", name });
   const engine = new VtesEngine(state, testRegistry);
   const play = ids(engine).find((id) => id.startsWith(`play:${name}:${mode}`));

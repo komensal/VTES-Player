@@ -143,7 +143,7 @@ import type {
   VoteGrants,
   VampireTitle,
 } from "./state.ts";
-import { equipmentBarred, preventionBarred, HAND_STRIKE, TITLE_VOTES, resolvePerSeat } from "./state.ts";
+import { equipmentBarred, preventionBarred, HAND_STRIKE, SABBAT_PATHS, TITLE_VOTES, resolvePerSeat, vampirePath } from "./state.ts";
 import { cardSpecs } from "../cards/effects/cards.ts";
 import { tagSharedLevels, withInscriptionUse } from "../cards/effects/compile.ts";
 import {
@@ -1625,6 +1625,11 @@ export class VtesEngine implements EngineOps {
             delete minion.dormantTitle;
           }
         }
+        break;
+      }
+      case "VampireJoinedPath": {
+        const minion = findMinion(this.state, ev.minion);
+        if (minion && minion.kind === "vampire") minion.path = ev.path;
         break;
       }
       case "LeftTorpor":
@@ -7013,7 +7018,7 @@ export class VtesEngine implements EngineOps {
         : [],
       queuedCombats: [],
       actingIsVampire: m.kind === "vampire",
-      actingPath: m.path ?? null,
+      actingPath: vampirePath(m),
       blockRestrictions: { noAllies: false, noVampires: false, noTitled: false, cannotBlock: [] },
       cycle: newCycle([seat]),
     };
@@ -11563,7 +11568,7 @@ export class VtesEngine implements EngineOps {
       afterResolutionDamage: [],
       queuedCombats: [],
       actingIsVampire: m.kind === "vampire",
-      actingPath: m.path ?? null,
+      actingPath: vampirePath(m),
       blockRestrictions: { noAllies: false, noVampires: false, noTitled: false, cannotBlock: [] },
       cycle: newCycle([seat]),
     };
@@ -17827,6 +17832,34 @@ export class VtesEngine implements EngineOps {
         label: "Move the top crypt card to the uncontrolled region (4 transfers + 1 pool)",
       });
     }
+    // VEKN rulebook ("Paths of Enlightenment"):
+    // "During your influence phase, each of your Sabbat vampires not
+    // following a Path can burn 1 blood to follow a Sabbat Path from the
+    // above list." Controlled vampires include ready and torpor regions.
+    for (const m of seat.minions) {
+      if (m.kind !== "vampire" || m.sect !== "sabbat" || m.path || m.blood < 1) continue;
+      const basePlayable = this.playableFromHand(seat, m);
+      for (const path of SABBAT_PATHS) {
+        const minionGain = Math.max(0, this.playableFromHand(seat, { ...m, path }) - basePlayable);
+        const alreadyHasReadyOnPath = seat.minions.some(
+          (x) => x.kind === "vampire" && isReady(x) && vampirePath(x) === path,
+        );
+        const masterGain = isReady(m) && !alreadyHasReadyOnPath
+          ? seat.hand.filter((c) => {
+              const h = this.registry[c.name];
+              return h?.isMasterCard === true && (h.requiresPaths?.() ?? []).includes(path);
+            }).length
+          : 0;
+        options.push({
+          id: `inf:path:${m.id}:${path}`,
+          kind: "followPath",
+          label: `${m.name}: burn 1 blood to follow the Path of ${path}`,
+          minion: m.id,
+          path,
+          unlocksCards: minionGain + masterGain,
+        });
+      }
+    }
     options.push(...this.handlerOptions(tf.seat, "turn.influence"));
     return options;
   }
@@ -19669,6 +19702,16 @@ export class VtesEngine implements EngineOps {
         const tf = top as TurnFrame;
         tf.transfersLeft -= 4;
         this.mergeVampire(tf.seat, option.controlled, option.uncontrolled);
+        return;
+      }
+      case "followPath": {
+        const tf = top as TurnFrame;
+        const m = findMinion(this.state, option.minion);
+        if (!m || m.controller !== tf.seat || m.kind !== "vampire" || m.sect !== "sabbat" || m.path || m.blood < 1) {
+          return;
+        }
+        this.emit({ type: "BloodBurned", minion: m.id, amount: 1 });
+        this.emit({ type: "VampireJoinedPath", seat: tf.seat, minion: m.id, path: option.path });
         return;
       }
       case "gainEdgePool": {
@@ -21650,7 +21693,7 @@ export class VtesEngine implements EngineOps {
       afterResolutionDamage: [],
       queuedCombats: [],
       actingIsVampire: m.kind === "vampire",
-      actingPath: m.path ?? null,
+      actingPath: vampirePath(m),
       blockRestrictions: { noAllies: false, noVampires: false, noTitled: false, cannotBlock: [] },
       cycle: newCycle([tf.seat]), // placeholder; rebuilt below
     };

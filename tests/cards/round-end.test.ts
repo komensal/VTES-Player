@@ -68,8 +68,10 @@ function intoCombat(
   tweak: (s: GameState) => void = () => {},
 ) {
   const state = threeSeatGame();
-  Object.assign(find(state, "V1"), { disciplines: disc.v1 ?? {}, blood: 5, strength: 1 });
-  Object.assign(find(state, "M"), { disciplines: disc.m ?? {}, blood: 5, strength: 1 });
+  const v1Path = cards.filter(([s]) => s === "Alice").map(([, n]) => testRegistry[n]?.requiresPaths?.()?.[0]).find(Boolean);
+  const mPath = cards.filter(([s]) => s === "Bob").map(([, n]) => testRegistry[n]?.requiresPaths?.()?.[0]).find(Boolean);
+  Object.assign(find(state, "V1"), { disciplines: disc.v1 ?? {}, blood: 5, strength: 1, ...(v1Path ? { sect: "sabbat", path: v1Path } : {}) });
+  Object.assign(find(state, "M"), { disciplines: disc.m ?? {}, blood: 5, strength: 1, ...(mPath ? { sect: "sabbat", path: mPath } : {}) });
   let a = 0;
   let b = 0;
   for (const [seat, name] of cards) {

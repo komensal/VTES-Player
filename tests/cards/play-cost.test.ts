@@ -342,7 +342,7 @@ describe("Terror Frenzy (101966) superior — the frenzy doc's deferral", () => 
   function combat(): { state: GameState; engine: VtesEngine } {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { disciplines: { pot: "superior" }, blood: 4, strength: 1 });
-    Object.assign(find(state, "M"), { disciplines: { ani: "superior" }, blood: 4 });
+    Object.assign(find(state, "M"), { disciplines: { ani: "superior" }, blood: 4, sect: "sabbat", path: "Caine" });
     state.seats[1]!.hand.push(
       { id: "tf1", name: "Terror Frenzy" },
       { id: "tf2", name: "Terror Frenzy" },
@@ -417,7 +417,7 @@ describe("Ensnare a Beast (102319)", () => {
   it("surcharges the acting minion's STRIKE cards in the resulting combat", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { disciplines: { pot: "superior" }, blood: 4, strength: 1 });
-    Object.assign(find(state, "M"), { disciplines: { ani: "superior" }, blood: 4 });
+    Object.assign(find(state, "M"), { disciplines: { ani: "superior" }, blood: 4, sect: "sabbat", path: "Caine" });
     state.seats[1]!.hand.push({ id: "eab", name: "Ensnare a Beast" });
     state.seats[0]!.hand.push({ id: "slam", name: "Slam" });
     const engine = new VtesEngine(state, testRegistry);
@@ -445,7 +445,7 @@ describe("Ensnare a Beast (102319)", () => {
   it("basic mode grants no such rider", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), { disciplines: { pot: "superior" }, blood: 4, strength: 1 });
-    Object.assign(find(state, "M"), { disciplines: { ani: "superior" }, blood: 4 });
+    Object.assign(find(state, "M"), { disciplines: { ani: "superior" }, blood: 4, sect: "sabbat", path: "Caine" });
     state.seats[1]!.hand.push({ id: "eab", name: "Ensnare a Beast" });
     state.seats[0]!.hand.push({ id: "slam", name: "Slam" });
     const engine = new VtesEngine(state, testRegistry);

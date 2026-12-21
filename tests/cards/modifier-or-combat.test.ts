@@ -15,7 +15,12 @@ import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 /** Alice's V1 with the named discipline and blood, holding `card`. */
 function game(disc: Record<string, "basic" | "superior">, card: string): GameState {
   const state = threeSeatGame();
-  Object.assign(state.seats[0]!.minions[0]!, { disciplines: disc, blood: 4 });
+  const reqPath = testRegistry[card]?.requiresPaths?.()?.[0];
+  Object.assign(state.seats[0]!.minions[0]!, {
+    disciplines: disc,
+    blood: 4,
+    ...(reqPath ? { sect: "sabbat" as const, path: reqPath } : {}),
+  });
   state.seats[1]!.minions.find((m) => m.id === "M")!.blood = 3;
   state.seats[0]!.hand.push({ id: "c", name: card });
   return state;

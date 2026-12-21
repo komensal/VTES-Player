@@ -611,7 +611,12 @@ describe("Absolute Tyranny (102308)", () => {
     setup: (s: GameState) => void = () => {},
   ): string[] {
     const t = startPolitical("Anarchist Uprising", (s) => {
-      Object.assign(find(s, "V1"), { disciplines, blood });
+      Object.assign(find(s, "V1"), {
+        disciplines,
+        blood,
+        sect: "sabbat",
+        path: "Power and the Inner Voice",
+      });
       setup(s);
       s.seats[0]!.hand.push({ id: "at", name: "Absolute Tyranny" });
     });
@@ -645,6 +650,8 @@ describe("Absolute Tyranny (102308)", () => {
         disciplines: { pot: "basic", pre: "basic" },
         blood: 2,
         title: null,
+        sect: "sabbat",
+        path: "Power and the Inner Voice",
       });
       s.seats[0]!.hand.push({ id: "at", name: "Absolute Tyranny" });
     });
@@ -667,8 +674,8 @@ describe("Absolute Tyranny (102308)", () => {
       Object.assign(find(s, "V1"), {
         disciplines: { pot: "superior", pre: "superior" },
         blood: 2,
-        title: "prince",
-        sect: "camarilla",
+        title: "archbishop",
+        sect: "sabbat",
         path: "Power and the Inner Voice",
       });
       Object.assign(find(s, "W"), {
@@ -682,7 +689,7 @@ describe("Absolute Tyranny (102308)", () => {
     });
     t.engine.choose("play:Absolute Tyranny:superior:V1:at");
     finishCardPlays(t.engine, t.state);
-    // V1 is ON the Path and keeps only its prince title's 2 votes (no +3 from basic).
+    // V1 is ON the Path and keeps only its archbishop title's 2 votes (no +3 from basic).
     expect(t.engine.decision()!.options.find((o) => o.id === "vote:V1:for")).toMatchObject({
       count: 2,
     });
@@ -706,6 +713,8 @@ describe("Absolute Tyranny (102308)", () => {
           disciplines: { pot: "superior", pre: "superior" },
           blood,
           locked,
+          sect: "sabbat",
+          path: "Power and the Inner Voice",
         });
         seatOf(s, "Bob").hand.push({ id: "at", name: "Absolute Tyranny" });
       });
@@ -730,6 +739,8 @@ describe("Absolute Tyranny (102308)", () => {
       Object.assign(find(s, "W"), {
         disciplines: { pot: "basic", pre: "basic" },
         blood: 2,
+        sect: "sabbat",
+        path: "Power and the Inner Voice",
       });
       seatOf(s, "Bob").hand.push({ id: "at", name: "Absolute Tyranny" });
     });
@@ -751,6 +762,8 @@ describe("Absolute Tyranny (102308)", () => {
     Object.assign(find(bleedState, "V1"), {
       disciplines: { pot: "superior", pre: "superior" },
       blood: 2,
+      sect: "sabbat",
+      path: "Power and the Inner Voice",
     });
     seatOf(bleedState, "Alice").hand.push({ id: "at", name: "Absolute Tyranny" });
     const bleedEngine = new VtesEngine(bleedState, testRegistry);
@@ -770,6 +783,8 @@ describe("Absolute Tyranny (102308)", () => {
     Object.assign(find(bhState, "W"), {
       disciplines: { pot: "superior", pre: "superior" },
       blood: 2,
+      sect: "sabbat",
+      path: "Power and the Inner Voice",
     });
     seatOf(bhState, "Alice").minions.push(makeMinion("H", "Alice"));
     seatOf(bhState, "Bob").hand.push({ id: "at", name: "Absolute Tyranny" });
@@ -791,6 +806,8 @@ describe("Absolute Tyranny (102308)", () => {
           Object.assign(find(s, "W"), {
             disciplines: { pot: "superior", pre: "superior" },
             blood: 2,
+            sect: "sabbat",
+            path: "Power and the Inner Voice",
           });
           seatOf(s, "Bob").hand.push({ id: "at", name: "Absolute Tyranny" });
         });
@@ -807,24 +824,24 @@ describe("Absolute Tyranny (102308)", () => {
       Object.assign(find(s, "V1"), {
         disciplines: { pot: "superior", pre: "superior" },
         blood: 2,
-        title: "bishop",
+        title: null,
         sect: "sabbat",
-        path: null,
+        path: "Power and the Inner Voice",
       });
       Object.assign(find(s, "W"), {
         title: "archbishop",
         sect: "sabbat",
         path: null,
       });
+      Object.assign(find(s, "M"), { title: "bishop", sect: "sabbat", path: null });
       Object.assign(find(s, "N"), { title: null, sect: "sabbat", path: null });
       s.seats[0]!.hand.push({ id: "at", name: "Absolute Tyranny" });
     });
     t.engine.choose("play:Absolute Tyranny:superior:V1:at");
     finishCardPlays(t.engine, t.state);
     const rf = refOf(t.state)!;
-    // The acting vampire itself is not on the Path: 1 title vote - 1 = 0.
-    expect(vampireVotes(t.state, rf, find(t.state, "V1")).votes).toBe(0);
-    expect(ids(t.engine).some((id) => id.startsWith("vote:V1:"))).toBe(false);
+    // Non-Path bishop M: 1 title vote - 1 = 0.
+    expect(vampireVotes(t.state, rf, find(t.state, "M")).votes).toBe(0);
     // Untitled non-Path vampire: 0 - 1 is net negative, but it is not a vote source.
     expect(vampireVotes(t.state, rf, find(t.state, "N")).votes).toBe(0);
 

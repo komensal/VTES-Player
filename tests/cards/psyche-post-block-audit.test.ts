@@ -98,7 +98,7 @@ describe('Psyche! and post-block reactions',()=>{
  it('waits for a real Hedonism combat after a different vampire blocks',()=>{
   const state=threeSeatGame();
   Object.assign(state.seats[0]!.minions[0]!, {strength:0,blood:5});
-  state.seats[0]!.minions.push(makeMinion('helper','Alice',{blood:5,strength:0,disciplines:{for:'basic'}}));
+  state.seats[0]!.minions.push(makeMinion('helper','Alice',{blood:5,strength:0,disciplines:{for:'basic'},sect:'sabbat',path:'Cathari'}));
   const m=state.seats[1]!.minions.find(v=>v.id==='M')!;
   const w=state.seats[1]!.minions.find(v=>v.id==='W')!;
   Object.assign(m,{strength:0,blood:5});
@@ -125,8 +125,8 @@ describe('Psyche! and post-block reactions',()=>{
   it(`allows ${card} to continue a combat while Hedonism's combat is queued`,()=>{
    const state=threeSeatGame();
    const actor=state.seats[0]!.minions[0]!;
-   Object.assign(actor,{strength:0,blood:7,capacity:10,disciplines:{pre:'basic',aus:'superior',cel:'superior'}});
-   state.seats[0]!.minions.push(makeMinion('helper','Alice',{blood:5,strength:0,disciplines:{for:'basic'}}));
+   Object.assign(actor,{strength:0,blood:7,capacity:10,disciplines:{pre:'basic',aus:'superior',cel:'superior'},sect:'sabbat',path:'Caine'});
+   state.seats[0]!.minions.push(makeMinion('helper','Alice',{blood:5,strength:0,disciplines:{for:'basic'},sect:'sabbat',path:'Cathari'}));
    Object.assign(state.seats[1]!.minions.find(v=>v.id==='M')!,{strength:0,blood:5});
    Object.assign(state.seats[1]!.minions.find(v=>v.id==='W')!,{strength:0,blood:5});
    state.seats[0]!.hand.push({id:'hed',name:'Hedonism'},{id:'majesty',name:'Majesty'},
@@ -167,7 +167,7 @@ describe('Psyche! and post-block reactions',()=>{
   const state=threeSeatGame();
   const actor=state.seats[0]!.minions[0]!;
   Object.assign(actor,{strength:0,blood:7,capacity:10,disciplines:{pro:'superior'}});
-  state.seats[0]!.minions.push(makeMinion('helper','Alice',{blood:5,strength:0,disciplines:{for:'basic'}}));
+  state.seats[0]!.minions.push(makeMinion('helper','Alice',{blood:5,strength:0,disciplines:{for:'basic'},sect:'sabbat',path:'Cathari'}));
   Object.assign(state.seats[1]!.minions.find(v=>v.id==='M')!,{strength:0,blood:5});
   Object.assign(state.seats[1]!.minions.find(v=>v.id==='W')!,{strength:0,blood:5});
   state.seats[0]!.hand.push({id:'hed',name:'Hedonism'},{id:'mist',name:'Form of Mist'});
@@ -190,7 +190,7 @@ describe('Psyche! and post-block reactions',()=>{
   const state=threeSeatGame();
   const actor=state.seats[0]!.minions[0]!;
   Object.assign(actor,{strength:0,blood:5,disciplines:{for:'basic'}});
-  state.seats[0]!.minions.push(makeMinion('helper','Alice',{blood:5,strength:0,disciplines:{for:'basic'}}));
+  state.seats[0]!.minions.push(makeMinion('helper','Alice',{blood:5,strength:0,disciplines:{for:'basic'},sect:'sabbat',path:'Cathari'}));
   Object.assign(state.seats[1]!.minions.find(v=>v.id==='M')!,{strength:0,blood:5});
   state.seats[0]!.hand.push({id:'hed',name:'Hedonism'},{id:'freak',name:'Freak Drive'});
   const engine=new VtesEngine(state,testRegistry);

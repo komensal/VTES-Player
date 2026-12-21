@@ -136,6 +136,7 @@ describe("the forced block honours every bar a declared one does", () => {
 describe("Warning Sirens (102147)", () => {
   it("gives the targeted minion +1 intercept in its own block attempt", () => {
     const state = threeSeatGame();
+    Object.assign(state.seats[0]!.minions[0]!, { sect: "sabbat", path: "Caine" });
     state.seats[0]!.hand.push({ id: "ap", name: "Abuse of Power" });
     state.seats[1]!.hand.push({ id: "ws", name: "Warning Sirens" });
     const engine = new VtesEngine(state, testRegistry);
@@ -168,6 +169,7 @@ describe("Warning Sirens (102147)", () => {
 
   it("is not for a blocker who is not the target", () => {
     const state = threeSeatGame();
+    Object.assign(state.seats[0]!.minions[0]!, { sect: "sabbat", path: "Caine" });
     state.seats[0]!.hand.push({ id: "ap", name: "Abuse of Power" });
     state.seats[1]!.hand.push({ id: "ws", name: "Warning Sirens" });
     const engine = new VtesEngine(state, testRegistry);
@@ -189,6 +191,7 @@ describe("Warning Sirens (102147)", () => {
 
   it("gives a combatant an optional strike: dodge this round", () => {
     const state = threeSeatGame();
+    Object.assign(state.seats[0]!.minions[0]!, { sect: "sabbat", path: "Caine" });
     state.seats[0]!.hand.push({ id: "ap", name: "Abuse of Power" });
     state.seats[0]!.hand.push({ id: "wa", name: "Warning Sirens" });
     state.seats[1]!.hand.push({ id: "ws", name: "Warning Sirens" });

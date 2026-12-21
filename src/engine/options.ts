@@ -10,6 +10,7 @@ import type {
   CardInstanceId,
   DisciplineLevel,
   MinionId,
+  SabbatPath,
   SeatId,
   StrikeKind,
 } from "./state.ts";
@@ -482,7 +483,16 @@ export type LegalOption =
   | { id: string; kind: "transferToPool"; label: string; minion: MinionId }
   | { id: string; kind: "cryptDraw"; label: string }
   | { id: string; kind: "influenceOut"; label: string; minion: MinionId; poolBurn?: number }
-  | { id: string; kind: "mergeVampire"; label: string; controlled: MinionId; uncontrolled: MinionId };
+  | { id: string; kind: "mergeVampire"; label: string; controlled: MinionId; uncontrolled: MinionId }
+  | {
+      id: string;
+      kind: "followPath";
+      label: string;
+      minion: MinionId;
+      path: SabbatPath;
+      /** Cards in hand newly unlocked if this vampire joins `path`. */
+      unlocksCards?: number;
+    };
 
 export interface DecisionPoint {
   seq: number;

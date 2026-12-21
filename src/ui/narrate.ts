@@ -315,6 +315,8 @@ export function narrate(ev: GameEvent, state: GameState): LogLine | null {
       return { text: `${ev.seat} moves a card to the bottom of their library.`, weight: "minor" };
     case "CryptCardDrawn":
       return { text: `${ev.seat} draws a vampire from their crypt.`, weight: "minor" };
+    case "VampireJoinedPath":
+      return { text: `${M(ev.minion)} follows the Path of ${ev.path}.`, weight: "normal" };
     case "UncontrolledRemovedFromGame":
       // LSJ 20080314: removal makes the card public, even though the
       // uncontrolled region itself is face down to the other seats.

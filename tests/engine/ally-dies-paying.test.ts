@@ -43,8 +43,8 @@ describe("an ally that burns its last life to play a card", () => {
     const bob = state.seats[1]!;
     // "Plays cards as a vampire" (p. 11) — the ally holds the Discipline
     // the card requires, which is the whole reason it can play one.
-    bob.minions.push(makeAlly("A1", "Bob", 1, { disciplines: { ani: "superior" } }));
-    bob.hand.push({ id: "ss1", name: "Sentry Signal" });
+    bob.minions.push(makeAlly("A1", "Bob", 1, { disciplines: { dem: "basic" } }));
+    bob.hand.push({ id: "wc1", name: "Wrong and Crosswise" });
     const engine = new VtesEngine(state, testRegistry);
 
     const first = engine.decision()!;
@@ -55,7 +55,7 @@ describe("an ally that burns its last life to play a card", () => {
       const dp = engine.decision();
       if (!dp) break;
       expect(dp.options.length).toBeGreaterThan(0);
-      const signal = dp.options.find((o) => o.id.startsWith("play:Sentry Signal"));
+      const signal = dp.options.find((o) => o.id.startsWith("play:Wrong and Crosswise"));
       if (signal && dp.seat === "Bob") {
         engine.choose(signal.id);
         played = true;
@@ -63,7 +63,7 @@ describe("an ally that burns its last life to play a card", () => {
       }
       engine.choose((dp.options.find((o) => o.kind === "pass") ?? dp.options[0]!).id);
     }
-    expect(played, "Sentry Signal was never offered — the fixture is wrong").toBe(true);
+    expect(played, "Wrong and Crosswise was never offered — the fixture is wrong").toBe(true);
 
     expect(engine.state.seats.flatMap((s) => s.minions).some((m) => m.id === "A1")).toBe(false);
     walkOut(engine);
@@ -76,8 +76,8 @@ describe("an ally that burns its last life to play a card", () => {
     // consequences — has to cope with that.
     const state = threeSeatGame();
     const alice = state.seats[0]!;
-    alice.minions.push(makeAlly("A1", "Alice", 1, { disciplines: { obf: "basic" } }));
-    alice.hand.push({ id: "st1", name: "Seeds of Terror" });
+    alice.minions.push(makeAlly("A1", "Alice", 1, { disciplines: { dom: "basic" } }));
+    alice.hand.push({ id: "c1", name: "Conditioning" });
     const engine = new VtesEngine(state, testRegistry);
 
     const first = engine.decision()!;
@@ -88,7 +88,7 @@ describe("an ally that burns its last life to play a card", () => {
       const dp = engine.decision();
       if (!dp) break;
       expect(dp.options.length).toBeGreaterThan(0);
-      const seeds = dp.options.find((o) => o.id.startsWith("play:Seeds of Terror"));
+      const seeds = dp.options.find((o) => o.id.startsWith("play:Conditioning"));
       if (seeds && dp.seat === "Alice") {
         engine.choose(seeds.id);
         played = true;
@@ -96,7 +96,7 @@ describe("an ally that burns its last life to play a card", () => {
       }
       engine.choose((dp.options.find((o) => o.kind === "pass") ?? dp.options[0]!).id);
     }
-    expect(played, "Seeds of Terror was never offered — the fixture is wrong").toBe(true);
+    expect(played, "Conditioning was never offered — the fixture is wrong").toBe(true);
 
     expect(engine.state.seats.flatMap((s) => s.minions).some((m) => m.id === "A1")).toBe(false);
     walkOut(engine);

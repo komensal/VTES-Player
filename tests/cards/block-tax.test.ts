@@ -24,7 +24,12 @@ function tollOf(dp: { options: LegalOption[] }, id: string): number | null {
 /** Alice's V1 with the given disciplines, holding `card`. */
 function game(disc: Record<string, "basic" | "superior">, card: string): GameState {
   const state = threeSeatGame();
-  Object.assign(state.seats[0]!.minions[0]!, { disciplines: disc, blood: 4 });
+  const reqPath = testRegistry[card]?.requiresPaths?.()?.[0];
+  Object.assign(state.seats[0]!.minions[0]!, {
+    disciplines: disc,
+    blood: 4,
+    ...(reqPath ? { sect: "sabbat" as const, path: reqPath } : {}),
+  });
   state.seats[0]!.hand.push({ id: "c", name: card });
   return state;
 }

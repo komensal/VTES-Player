@@ -718,6 +718,7 @@ describe("no reaction card in a blood hunt (p. 35)", () => {
       makeMinion("LS", "Bob", { clan: "Lasombra" }),
       makeMinion("PR", "Bob", { title: "primogen" }),
       makeMinion("AN", "Bob", { sect: "anarch", disciplines: { pre: "basic" } }),
+      makeMinion("PI", "Bob", { sect: "sabbat", path: "Power and the Inner Voice", blood: 4, capacity: 8, disciplines: { pot: "superior", pre: "superior" } }),
     );
     state.seats[1]!.hand.push(...CARDS.map((name, i) => ({ id: `r${i}`, name })));
     return state;

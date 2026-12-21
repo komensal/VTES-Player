@@ -57,9 +57,12 @@ describe("Terrifying Visage", () => {
     tf.phase = "master";
     tf.masterActionsLeft = 1;
     state.seats[0]!.hand.push({ id: "tv", name: "Terrifying Visage" });
+    Object.assign(state.seats[0]!.minions[0]!, { sect: "sabbat", path: "Cathari" });
     const w = state.seats[1]!.minions.find((m) => m.id === "W")!;
     const m = state.seats[1]!.minions.find((m) => m.id === "M")!;
+    w.sect = "sabbat";
     w.path = "Cathari";
+    m.sect = "sabbat";
     m.path = "Cathari";
     m.inTorpor = true;
     const engine = new VtesEngine(state, testRegistry);

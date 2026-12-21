@@ -30,7 +30,7 @@ import type { LegalOption } from "./options.ts";
 // in this module is asked about a minion that may have left play mid-action
 // or mid-combat, and a throw from here surfaces as a game that cannot be
 // answered rather than as an error anyone can act on.
-import { TITLE_VOTES, canUseCombatManeuver, findMinion, getSeat, isBlackHand, isInfernal, isReady, mustHunt } from "./state.ts";
+import { TITLE_VOTES, canUseCombatManeuver, findMinion, getSeat, isBlackHand, isInfernal, isReady, mustHunt, vampirePath } from "./state.ts";
 
 /** Printed named Blood Brother circles in the card database. A named circle
  * is distinct from a singleton even if a singleton vampire has that name. */
@@ -2813,7 +2813,7 @@ export function vampireVotes(
   // same Math.max: a negative takes votes away, it never hands the
   // other side votes against (docs/path-cards-design.md §4).
   const refMod = (rf.voteModifiers ?? []).reduce((n, v) => {
-    if (v.exceptPath !== undefined && m.path === v.exceptPath) return n;
+    if (v.exceptPath !== undefined && vampirePath(m) === v.exceptPath) return n;
     // "Non-Anarch TITLES are worth -1 vote" (Fee Stake): a vampire
     // with no title has no title to devalue, and the clamp below is
     // what keeps a negative from handing anyone votes against.

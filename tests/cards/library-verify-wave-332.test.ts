@@ -182,6 +182,8 @@ function giveCrypt(m: MinionState, name: string): MinionState {
   m.title = card.title;
   if (card.titleCity !== undefined) m.titleCity = card.titleCity;
   else delete m.titleCity;
+  if (card.path !== undefined) m.path = card.path;
+  else delete m.path;
   m.disciplines = { ...card.disciplines };
   return m;
 }
@@ -711,7 +713,7 @@ describe("Under Siege (102063)", () => {
       const state = threeSeatGame();
       clearHands(state);
       Object.assign(find(state, "N"), { sect: "sabbat", locked: true, blood: 4 });
-      Object.assign(find(state, "V1"), { blood: 4 });
+      Object.assign(find(state, "V1"), { blood: 4, sect: "sabbat", path: "Caine" });
       state.seats[2]!.permanents.push(entry("us1", "Under Siege", { tags: ["Under Siege", "location"], counters: 3 }));
       if (action === "directedRush") state.seats[0]!.hand.push({ id: "aop", name: "Abuse of Power" });
       const engine = new VtesEngine(state, testRegistry);
@@ -1176,6 +1178,7 @@ describe("Abuse of Power (102309)", () => {
     const state = threeSeatGame();
     clearHands(state);
     cards.forEach((name, i) => state.seats[0]!.hand.push({ id: `a${i}`, name }));
+    Object.assign(find(state, "V1"), { sect: "sabbat", path: "Caine" });
     setup?.(state);
     return { state, engine: new VtesEngine(state, testRegistry) };
   }
@@ -1255,7 +1258,7 @@ describe("Augury of Doom (102310)", () => {
   function playAugury(): T {
     const state = threeSeatGame();
     clearHands(state);
-    Object.assign(find(state, "V1"), { blood: 4 });
+    Object.assign(find(state, "V1"), { blood: 4, sect: "sabbat", path: "Caine" });
     state.seats[0]!.hand.push({ id: "ad1", name: "Augury of Doom" });
     const engine = new VtesEngine(state, testRegistry);
     const af = startAction(engine, state, "play:Augury of Doom");
@@ -1295,6 +1298,7 @@ describe("Augury of Doom (102310)", () => {
     // One per Methuselah, not unique: another player may have a copy; a second own copy is refused.
     const state = threeSeatGame();
     clearHands(state);
+    Object.assign(find(state, "V1"), { sect: "sabbat", path: "Caine" });
     state.seats[0]!.permanents.push(entry("adA", "Augury of Doom", { controller: "Alice" }));
     state.seats[1]!.permanents.push(entry("adB", "Augury of Doom", { controller: "Bob" }));
     state.seats[0]!.hand.push({ id: "ad2", name: "Augury of Doom" });
@@ -1305,6 +1309,7 @@ describe("Augury of Doom (102310)", () => {
     // per-Methuselah check does not treat Alice's copy as Bob's.
     const bobState = threeSeatGame();
     clearHands(bobState);
+    Object.assign(find(bobState, "W"), { sect: "sabbat", path: "Caine" });
     bobState.seats[0]!.permanents.push(entry("adA", "Augury of Doom", { controller: "Alice" }));
     bobState.seats[1]!.hand.push({ id: "adB", name: "Augury of Doom" });
     const tf = bobState.frames[0]!;
@@ -1386,7 +1391,7 @@ describe("Pillars Fall (102333)", () => {
   function game(setup?: (s: GameState) => void): T {
     const state = threeSeatGame();
     clearHands(state);
-    Object.assign(find(state, "V1"), { blood: 4, capacity: 8, strength: 1 });
+    Object.assign(find(state, "V1"), { blood: 4, capacity: 8, strength: 1, sect: "sabbat", path: "Caine" });
     Object.assign(find(state, "W"), { blood: 4, capacity: 6, strength: 1 });
     state.seats[0]!.hand.push({ id: "pf1", name: "Pillars Fall" });
     setup?.(state);
@@ -1558,7 +1563,14 @@ describe("Algirdas, The Solar Prophet (G6) (201738)", () => {
     const v1 = giveCrypt(find(state, "V1"), "Algirdas, The Solar Prophet (G6)");
     Object.assign(v1, { blood: 6, strength: 1 });
     const w = find(state, "W");
-    Object.assign(w, { blood: bobBlood, capacity: bobCapacity, strength: 1, disciplines: { pot: "basic", ani: "basic" } });
+    const reqPath = testRegistry[cardName]?.requiresPaths?.()?.[0];
+    Object.assign(w, {
+      blood: bobBlood,
+      capacity: bobCapacity,
+      strength: 1,
+      disciplines: { pot: "basic", ani: "basic" },
+      ...(reqPath ? { sect: "sabbat", path: reqPath } : {}),
+    });
     state.seats[1]!.hand.push({ id: "b0", name: cardName });
     const engine = new VtesEngine(state, testRegistry);
     runTrace(engine, [

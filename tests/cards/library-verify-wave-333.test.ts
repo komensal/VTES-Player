@@ -653,7 +653,7 @@ describe("Enthrall (102320)", () => {
   ): T {
     const state = threeSeatGame();
     clearHands(state);
-    Object.assign(find(state, "V1"), { disciplines: disc, blood: opts.blood ?? 3, strength: 0 });
+    Object.assign(find(state, "V1"), { disciplines: disc, sect: "sabbat", path: "Cathari", blood: opts.blood ?? 3, strength: 0 });
     Object.assign(find(state, "M"), { strength: 0 });
     if (opts.crypt ?? true) {
       state.seats[0]!.crypt.push(
@@ -840,7 +840,7 @@ describe("Fever Pitch (102321)", () => {
   ): T {
     const state = threeSeatGame();
     clearHands(state);
-    Object.assign(find(state, "V1"), { disciplines: disc, blood: opts.blood ?? 3 });
+    Object.assign(find(state, "V1"), { disciplines: disc, sect: "sabbat", path: "Cathari", blood: opts.blood ?? 3 });
     state.seats[0]!.hand.push(...(opts.hand ?? [{ id: "fp", name: "Fever Pitch" }]));
     return { state, engine: new VtesEngine(state, testRegistry) };
   }

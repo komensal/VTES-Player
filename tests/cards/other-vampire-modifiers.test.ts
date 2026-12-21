@@ -16,8 +16,15 @@ import { makeMinion, runTrace, testRegistry, threeSeatGame } from "../engine/fix
 /** Alice gets a second vampire, V2 — the one who plays these cards. */
 function game(card: string, disc: Record<string, "basic" | "superior">): GameState {
   const state = threeSeatGame();
+  const reqPath = testRegistry[card]?.requiresPaths?.()?.[0];
   Object.assign(state.seats[0]!.minions[0]!, { blood: 4 });
-  state.seats[0]!.minions.push(makeMinion("V2", "Alice", { disciplines: disc, blood: 4 }));
+  state.seats[0]!.minions.push(
+    makeMinion("V2", "Alice", {
+      disciplines: disc,
+      blood: 4,
+      ...(reqPath ? { sect: "sabbat" as const, path: reqPath } : {}),
+    }),
+  );
   state.seats[0]!.hand.push({ id: "x", name: card });
   return state;
 }

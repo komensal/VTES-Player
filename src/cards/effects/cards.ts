@@ -92,6 +92,32 @@ const masterClanRequirements = new Map(
     .filter((card) => card.types.includes("Master") && card.clans.length > 0)
     .map((card) => [card.name, card.clans] as const),
 );
+// Owner decision 2026-12-20: V5 Sabbat printed Path icons on library cards
+// are play requirements like printed clan icons — Master cards require a
+// ready controlled Sabbat vampire following that Path; Minion cards require
+// the playing Sabbat vampire to follow that Path
+// (docs/paths-of-enlightenment-design.md).
+const masterPathRequirements = new Map(
+  libraryCards
+    .filter((card) => card.types.includes("Master") && Boolean(card.path))
+    .map((card) => [card.name, card.path!] as const),
+);
+const minionPathRequirements = new Map(
+  libraryCards
+    .filter((card) => !card.types.includes("Master") && Boolean(card.path))
+    .map((card) => [card.id, [card.path!]] as const),
+);
+function withPrintedPath(spec: CardSpec): CardSpec {
+  const printed = minionPathRequirements.get(spec.krcgId);
+  if (!printed) return spec;
+  const requiresPath = spec.requiresPath
+    ? printed.filter((path) => spec.requiresPath!.includes(path))
+    : [...printed];
+  if (requiresPath.length === 0) {
+    throw new Error(`Conflicting printed and explicit path requirements: ${spec.name}`);
+  }
+  return { ...spec, requiresPath, requiresVampire: true };
+}
 // A minion card's icon instead constrains the minion PLAYING the card,
 // not merely some other ready vampire controlled by that Methuselah. The
 // registry also puts Imbued creeds in `clans`; those are NOT vampire clans
@@ -47366,7 +47392,7 @@ const ashesToAshes: CardHandler = {
 function specByName(name: string): CardSpec {
   const spec = cardSpecs.find((s) => s.name === name);
   if (!spec) throw new Error(`no spec named ${name}`);
-  return withPrintedClan(spec);
+  return withPrintedPath(withPrintedClan(spec));
 }
 
 /**
@@ -53500,6 +53526,7 @@ function backfillCentralQueries(h: CardHandler): void {
   }
   if (!h.requiresDisciplines) h.requiresDisciplines = () => [];
   if (!h.requiresClans) h.requiresClans = () => [];
+  if (!h.requiresPaths) h.requiresPaths = () => [];
   if (!h.requiresSectsExplicit) h.requiresSectsExplicit = () => h.requiresSects?.() ?? [];
   if (!h.makesAnarch) h.makesAnarch = () => false;
   // EVERY `playCard` option must report what it costs
@@ -56233,7 +56260,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
         tags: [...new Set([...(spec.permanent?.tags ?? []), ...printedTags])],
       } } : {}),
     };
-    const effectiveSpec = withPrintedClan(base);
+    const effectiveSpec = withPrintedPath(withPrintedClan(base));
     registry[spec.name] = compileSpec(effectiveSpec);
   }
   // The crypt. Keyed by name like every other handler — verified to have
@@ -56554,6 +56581,19 @@ export function buildHandlerRegistry(): HandlerRegistry {
       options: (card, ctx) => {
         const options = handler.options(card, ctx);
         return controllerMeetsRequirements(ctx.state, ctx.seat, { requiresControlledClan: clans })
+          ? options : options.filter((option) => option.kind !== "playCard");
+      },
+    };
+  }
+  for (const [name, path] of masterPathRequirements) {
+    const handler = registry[name];
+    if (!handler) continue;
+    registry[name] = {
+      ...handler,
+      requiresPaths: () => [path],
+      options: (card, ctx) => {
+        const options = handler.options(card, ctx);
+        return controllerMeetsRequirements(ctx.state, ctx.seat, { requiresControlledPath: { path, count: 1 } })
           ? options : options.filter((option) => option.kind !== "playCard");
       },
     };

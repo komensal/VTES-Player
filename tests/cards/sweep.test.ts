@@ -16,6 +16,8 @@ function game(
 ): { state: GameState; engine: VtesEngine } {
   const state = threeSeatGame();
   state.seats[0]!.minions[0]!.disciplines = v1Disciplines;
+  const reqPath = aliceCards.map((n) => testRegistry[n]?.requiresPaths?.()?.[0]).find(Boolean);
+  if (reqPath) Object.assign(state.seats[0]!.minions[0]!, { sect: "sabbat", path: reqPath });
   aliceCards.forEach((name, i) =>
     state.seats[0]!.hand.push({ id: `ac${i}`, name }),
   );

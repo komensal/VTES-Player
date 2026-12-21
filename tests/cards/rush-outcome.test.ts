@@ -30,6 +30,8 @@ function must(state: GameState, id: string): MinionState {
 function game(cards: string[], tweak: (s: GameState) => void = () => {}): GameState {
   const state = threeSeatGame();
   cards.forEach((n, i) => state.seats[0]!.hand.push({ id: `a${i}`, name: n }));
+  const reqPath = cards.map((n) => testRegistry[n]?.requiresPaths?.()?.[0]).find(Boolean);
+  if (reqPath) Object.assign(must(state, "V1"), { sect: "sabbat", path: reqPath });
   tweak(state);
   return state;
 }

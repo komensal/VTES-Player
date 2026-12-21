@@ -633,8 +633,7 @@ describe("Tranquility Shield (102362)", () => {
     // Rage of Apedemak is not "used on" the other vampire — §8.4.
     const { state, engine } = intoBeforeRange(["Tranquility Shield"], { for: "basic" }, (s) => {
       salubri(s);
-      find(s, "M").disciplines = { pot: "basic" };
-      find(s, "M").blood = 4;
+      Object.assign(find(s, "M"), { disciplines: { pot: "basic" }, blood: 4, sect: "sabbat", path: "Caine" });
       s.seats[1]!.hand.push({ id: "b0", name: "Rage of Apedemak" });
     });
     runTrace(engine, [

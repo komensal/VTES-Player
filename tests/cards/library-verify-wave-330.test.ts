@@ -194,8 +194,18 @@ function fight(opts: FightOpts = {}): T {
   state.seats[2]!.hand = [];
   const v1 = find(state, "V1");
   const m = find(state, "M");
-  Object.assign(v1, { blood: 6, capacity: 8, strength: 1, disciplines: {}, clan: null }, opts.v1);
-  Object.assign(m, { blood: 6, capacity: 8, strength: 1, disciplines: {}, clan: null }, opts.m);
+  const v1Path = (opts.alice ?? []).map((n) => testRegistry[n]?.requiresPaths?.()?.[0]).find(Boolean);
+  const mPath = (opts.bob ?? []).map((n) => testRegistry[n]?.requiresPaths?.()?.[0]).find(Boolean);
+  Object.assign(
+    v1,
+    { blood: 6, capacity: 8, strength: 1, disciplines: {}, clan: null, ...(v1Path ? { sect: "sabbat", path: v1Path } : {}) },
+    opts.v1,
+  );
+  Object.assign(
+    m,
+    { blood: 6, capacity: 8, strength: 1, disciplines: {}, clan: null, ...(mPath ? { sect: "sabbat", path: mPath } : {}) },
+    opts.m,
+  );
   (opts.alice ?? []).forEach((name, i) => state.seats[0]!.hand.push({ id: `a${i}`, name }));
   (opts.bob ?? []).forEach((name, i) => state.seats[1]!.hand.push({ id: `b${i}`, name }));
   opts.setup?.(state);

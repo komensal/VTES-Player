@@ -214,6 +214,7 @@ function combatOf(state: GameState): CombatFrame | undefined {
 describe("Forward Momentum (102323)", () => {
   function withFM(counters = 0, actorPath: string | null = "Cathari") {
     const state = threeSeatGame();
+    find(state, "V1").sect = "sabbat";
     if (actorPath !== null) find(state, "V1").path = actorPath;
     else delete find(state, "V1").path;
     find(state, "V1").blood = 5;
@@ -225,6 +226,7 @@ describe("Forward Momentum (102323)", () => {
   it("is unique and costs 0 pool", () => {
     const state = threeSeatGame();
     setMasterPhase(state, 5);
+    Object.assign(find(state, "V1"), { sect: "sabbat", path: "Cathari" });
     state.seats[0]!.hand = [{ id: "fm1", name: "Forward Momentum" }];
     const engine = new VtesEngine(state, testRegistry);
     choosePrefix(engine, "play:Forward Momentum");
@@ -310,7 +312,7 @@ describe("Forward Momentum (102323)", () => {
 
     const opp = threeSeatGame();
     opp.seats[1]!.permanents.push(permEntry("fm", "Forward Momentum", "Bob", { counters: 2 }));
-    find(opp, "V1").path = "Cathari";
+    Object.assign(find(opp, "V1"), { sect: "sabbat", path: "Cathari" });
     const oppEngine = new VtesEngine(opp, testRegistry);
     runTrace(oppEngine, [["Alice", "bleed:V1"]]);
     finishAction(oppEngine, opp);
@@ -370,12 +372,14 @@ describe("Hedonism (102328)", () => {
       makeMinion("V2", "Alice", {
         blood: 5,
         strength: 0,
+        sect: "sabbat",
+        path: "Cathari",
         disciplines: opts.helperDisc ?? { for: "basic" },
       }),
     );
     if (opts.v3Disc) {
       state.seats[0]!.minions.push(
-        makeMinion("V3", "Alice", { blood: 5, strength: 0, disciplines: opts.v3Disc }),
+        makeMinion("V3", "Alice", { blood: 5, strength: 0, sect: "sabbat", path: "Cathari", disciplines: opts.v3Disc }),
       );
     }
     if (opts.extraAlice) state.seats[0]!.minions.push(...opts.extraAlice);
@@ -409,9 +413,9 @@ describe("Hedonism (102328)", () => {
   });
 
   it("restricts play to a ready unlocked vampire other than the acting minion during a block attempt", () => {
-    const locked = makeMinion("VL", "Alice", { blood: 5, locked: true, disciplines: { for: "superior" } });
-    const torpid = makeMinion("VT", "Alice", { blood: 5, inTorpor: true, disciplines: { for: "superior" } });
-    const ally = makeAlly("AL", "Alice", 2, { disciplines: { for: "superior" } });
+    const locked = makeMinion("VL", "Alice", { blood: 5, locked: true, sect: "sabbat", path: "Cathari", disciplines: { for: "superior" } });
+    const torpid = makeMinion("VT", "Alice", { blood: 5, inTorpor: true, sect: "sabbat", path: "Cathari", disciplines: { for: "superior" } });
+    const ally = makeAlly("AL", "Alice", 2, { sect: "sabbat", path: "Cathari", disciplines: { for: "superior" } });
     const { state, engine } = setupHed({ extraAlice: [locked, torpid, ally] });
     runTrace(engine, [["Alice", "bleed:V1"]]);
     passToStepA(engine);
@@ -635,6 +639,8 @@ describe("Seeds of Terror (102338)", () => {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), {
       blood: opts.blood ?? 5,
+      sect: "sabbat",
+      path: "Cathari",
       disciplines: opts.disc ?? { obf: "superior" },
     });
     state.seats[0]!.hand = opts.hand ?? [{ id: "sot", name: "Seeds of Terror" }];
@@ -757,7 +763,7 @@ describe("Seeds of Terror (102338)", () => {
 describe("Subversion (102341)", () => {
   function setupSub(disc: Record<string, "basic" | "superior">, hand?: { id: string; name: string }[]) {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { blood: 5, disciplines: disc });
+    Object.assign(find(state, "V1"), { blood: 5, sect: "sabbat", path: "Cathari", disciplines: disc });
     state.seats[0]!.hand = hand ?? [{ id: "sub", name: "Subversion" }];
     return { state, engine: new VtesEngine(state, testRegistry) };
   }
@@ -847,7 +853,7 @@ describe("Subversion (102341)", () => {
 describe("Swift Cover (102342)", () => {
   function setupSC(disc: Record<string, "basic" | "superior">) {
     const state = threeSeatGame();
-    Object.assign(find(state, "V1"), { blood: 4, strength: 1, disciplines: disc });
+    Object.assign(find(state, "V1"), { blood: 4, strength: 1, sect: "sabbat", path: "Cathari", disciplines: disc });
     Object.assign(find(state, "M"), { blood: 3, strength: 1 });
     state.seats[0]!.hand = [{ id: "sc", name: "Swift Cover" }];
     return { state, engine: new VtesEngine(state, testRegistry) };
@@ -915,12 +921,11 @@ describe("Terrifying Visage (102343)", () => {
   it("costs 1 pool, targets any ready Cathari vampire, rejects torpor/non-Cathari/ally/duplicate", () => {
     const state = threeSeatGame();
     setMasterPhase(state, 2);
-    find(state, "V1").path = "Cathari";
+    Object.assign(find(state, "V1"), { sect: "sabbat", path: "Cathari" });
     const w = find(state, "W");
     const m = find(state, "M");
-    w.path = "Cathari";
-    m.path = "Cathari";
-    m.inTorpor = true;
+    Object.assign(w, { sect: "sabbat", path: "Cathari" });
+    Object.assign(m, { sect: "sabbat", path: "Cathari", inTorpor: true });
     const ally = makeAlly("AL", "Bob", 2);
     state.seats[1]!.minions.push(ally);
     state.seats[0]!.hand = [{ id: "tv", name: "Terrifying Visage" }];
@@ -1040,6 +1045,8 @@ describe("Gifts From Hereafter (102325)", () => {
   } = {}) {
     const state = threeSeatGame();
     Object.assign(find(state, "V1"), {
+      sect: "sabbat",
+      path: "Death and the Soul",
       disciplines: opts.disc ?? { dom: "superior" },
       blood: opts.v1Blood ?? 5,
       locked: opts.v1Locked ?? false,
@@ -1301,6 +1308,7 @@ describe("Burial Site Hunting Ground (102311)", () => {
   it("is a unique location and hunting ground costing 2 pool", () => {
     const state = threeSeatGame();
     setMasterPhase(state, 5);
+    Object.assign(find(state, "V1"), { sect: "sabbat", path: "Death and the Soul" });
     state.seats[0]!.hand = [{ id: "bs1", name: "Burial Site Hunting Ground" }];
     const engine = new VtesEngine(state, testRegistry);
     choosePrefix(engine, "play:Burial Site Hunting Ground");
@@ -1317,14 +1325,12 @@ describe("Burial Site Hunting Ground (102311)", () => {
 
   it("gives 1 blood to a ready Path of Death and the Soul vampire, excluding non-Path/torpid/full/used-HG", () => {
     const { state, engine } = setupBSHG((s) => {
-      find(s, "V1").path = "Death and the Soul";
-      find(s, "V1").blood = 2;
-      find(s, "V1").capacity = 5;
+      Object.assign(find(s, "V1"), { sect: "sabbat", path: "Death and the Soul", blood: 2, capacity: 5 });
       s.seats[0]!.minions.push(
-        makeMinion("V_NO", "Alice", { blood: 2, capacity: 5, path: "Cathari" }),
-        makeMinion("V_TORP", "Alice", { blood: 2, capacity: 5, path: "Death and the Soul", inTorpor: true }),
-        makeMinion("V_FULL", "Alice", { blood: 5, capacity: 5, path: "Death and the Soul" }),
-        makeMinion("V_USED", "Alice", { blood: 2, capacity: 5, path: "Death and the Soul", usedHuntingGroundThisTurn: true }),
+        makeMinion("V_NO", "Alice", { blood: 2, capacity: 5, sect: "sabbat", path: "Cathari" }),
+        makeMinion("V_TORP", "Alice", { blood: 2, capacity: 5, sect: "sabbat", path: "Death and the Soul", inTorpor: true }),
+        makeMinion("V_FULL", "Alice", { blood: 5, capacity: 5, sect: "sabbat", path: "Death and the Soul" }),
+        makeMinion("V_USED", "Alice", { blood: 2, capacity: 5, sect: "sabbat", path: "Death and the Soul", usedHuntingGroundThisTurn: true }),
       );
       putAlly(s, "Alice", "scr", "Screamer", { blood: 1, capacity: 3 });
     });
@@ -1375,6 +1381,7 @@ describe("Cursed Abattoir (102313)", () => {
   it("is a unique location costing 0 pool", () => {
     const state = threeSeatGame();
     setMasterPhase(state, 5);
+    Object.assign(find(state, "V1"), { sect: "sabbat", path: "Death and the Soul" });
     state.seats[0]!.hand = [{ id: "ca1", name: "Cursed Abattoir" }];
     const engine = new VtesEngine(state, testRegistry);
     choosePrefix(engine, "play:Cursed Abattoir");
@@ -1452,7 +1459,7 @@ describe("Cursed Abattoir (102313)", () => {
     // Stacks with a limited bleed modifier (Gifts From Hereafter).
     const stack = withCA(1);
     putAlly(stack.state, "Alice", "ac", "Aggressive Corpse", { bleedAmount: 1 });
-    Object.assign(find(stack.state, "V1"), { blood: 5, disciplines: { dom: "basic" } });
+    Object.assign(find(stack.state, "V1"), { blood: 5, sect: "sabbat", path: "Death and the Soul", disciplines: { dom: "basic" } });
     stack.state.seats[0]!.hand = [{ id: "gfh", name: "Gifts From Hereafter" }];
     const bobPoolStack = stack.state.seats[1]!.pool;
     runTrace(stack.engine, [["Alice", "bleed:ac"]]);
