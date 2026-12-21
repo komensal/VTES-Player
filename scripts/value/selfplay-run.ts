@@ -82,6 +82,15 @@ export function makeEnv(settings: RunSettings): ShardEnv {
     const model = loadModelFile(settings.plannerModel);
     env.planner = selfplayPlanner(registry, model, settings.plannerOpponents ?? "passive");
   }
+  // Every kept sample carries the generator's estimate (siec-wartosci-v3, D3), heuristic tables too.
+  if (settings.generator) {
+    const generator = loadModelFile(settings.generator.file);
+    const ids = generator.vocab.ids;
+    if (ids.length !== settings.vocabulary.length || ids.some((id, i) => id !== settings.vocabulary[i])) {
+      throw new Error(`the generator ${settings.generator.file} indexes a different card vocabulary than the run, so its estimates would read other cards`);
+    }
+    env.estimate = (enc) => generator.evaluateEncoded(enc).vp;
+  }
   return env;
 }
 
@@ -155,7 +164,7 @@ export interface RunOptions {
   log?: (line: string) => void;
 }
 
-const SAME_RUN_KEYS: Array<keyof RunSettings> = ["format", "encoding", "runSeed", "shardSize", "turnKeep", "quietKeep", "plannerShare", "plannerModel", "mixConfig", "vocabulary"];
+const SAME_RUN_KEYS: Array<keyof RunSettings> = ["format", "encoding", "runSeed", "shardSize", "turnKeep", "quietKeep", "plannerShare", "plannerModel", "mixConfig", "vocabulary", "generator"];
 
 /** A run directory is the same run when everything but the game count agrees. */
 export function sameRun(a: RunSettings, b: RunSettings): string | null {

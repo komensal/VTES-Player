@@ -19,13 +19,16 @@
  */
 
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { traitsForVocabulary } from "../../src/ai/value/card-traits.ts";
 import { ENCODING_VERSION } from "../../src/ai/value/encode.ts";
 import { registryCardList } from "../../src/ai/value/registry-vocab.ts";
 import { DEFAULT_DISK, GB, freeBytes, gb, type DiskPolicy } from "./disk.ts";
-import { benchSettings, promotionSet, runBench, type BenchResult, type BenchRunOptions, type BenchSettings } from "./bench-run.ts";
+import type { GameRecord } from "../../src/ai/bench.ts";
+import { benchSettings, promotionSet, runBench, scoreBench, type BenchResult, type BenchRunOptions, type BenchSettings } from "./bench-run.ts";
+import { DEFAULT_LOOKS, decideSequential, looksOf, sequentialSummary, stopAfterLook, type LookRow, type LookStop } from "./sequential.ts";
 import { loadModelFile } from "./model-file.ts";
 import { checkParity, type ParityResult } from "./parity.ts";
 import { decidePromotion, type PromotionDecision } from "./promotion.ts";
@@ -50,6 +53,8 @@ export interface TrainArgs {
   traits?: string;
   /** Games to leave out (siec-wartosci-v2, V0), when the file exists. */
   exclude?: string;
+  /** TD(λ) targets (siec-wartosci-v3, D4); 1 = the final result. */
+  lambda?: number;
   signal: { stop: boolean };
   /** Called with the training status file's contents whenever they change. */
   onStatus: (status: Record<string, unknown>) => void;
@@ -94,6 +99,11 @@ export interface GenerationOptions {
   noReplay?: boolean;
   /** Train with the fixed card traits (siec-wartosci-v2, V4). Default true. */
   traits?: boolean;
+  /** The sequential promotion bench (siec-wartosci-v3, D2): look size and maximum, in deals (default 200 and 1,000). */
+  lookDeals?: number;
+  maxDeals?: number;
+  /** TD(λ) training targets (siec-wartosci-v3, D4); default 1, the final result. */
+  lambda?: number;
   disk?: DiskPolicy;
   freeBytesFn?: (dir: string) => number;
   signal?: { stop: boolean };
@@ -129,6 +139,27 @@ interface FrozenOptions {
   plannerModel: string | null;
   championGeneration: number | null;
   searchBench: boolean;
+  /** siec-wartosci-v3; absent in states written before it (those are never benched sequentially). */
+  lookDeals?: number;
+  maxDeals?: number;
+  lambda?: number;
+}
+
+/** The generator a generation plays with: the frozen copy in its folder (siec-wartosci-v3, D1). */
+export interface FrozenGenerator {
+  generation: number | null;
+  sha1: string;
+  /** The copy, relative to the root. */
+  file: string;
+}
+/** One finished look of the sequential promotion bench; its game records are in `file` (relative to the root). */
+export interface SeqLook {
+  look: number;
+  firstDeal: number;
+  deals: number;
+  file: string;
+  seconds: number;
+  row: LookRow;
 }
 export interface GenerationState {
   version: 1;
@@ -151,6 +182,12 @@ export interface GenerationState {
   benchChampion?: { file: string; generation: number | null } | null;
   /** The promotion, once done: a rerun never promotes (or compares against the new champion) twice. */
   promotion?: { decision: PromotionDecision; previousChampion: string | null; newChampionFile: string | null; against: string; benchKey: string };
+  /** The generator self-play used (siec-wartosci-v3, D1); null: no model yet. Absent in states written before v3. */
+  generator?: FrozenGenerator | null;
+  /** The sequential promotion bench, look by look (siec-wartosci-v3, D2). */
+  seqBench?: { key: string; looks: SeqLook[]; stop: LookStop | null };
+  /** The generator decision, made once (siec-wartosci-v3, D1). */
+  generatorDecision?: { becomesGenerator: boolean; reason: string; generatorFile: string | null };
   finishedAt?: string;
 }
 
@@ -166,6 +203,11 @@ export interface Paths {
   modelsDir: string;
   champion: string;
   championMeta: string;
+  generator: string;
+  generatorMeta: string;
+  /** This generation's frozen copy of its generator. */
+  generatorCopy: string;
+  seqBench: string;
   reportsDir: string;
   report: string;
   live: string;
@@ -187,6 +229,10 @@ export function pathsOf(root: string, generation: number): Paths {
     modelsDir,
     champion: path.join(modelsDir, "champion.json"),
     championMeta: path.join(modelsDir, "champion.meta.json"),
+    generator: path.join(modelsDir, "generator.json"),
+    generatorMeta: path.join(modelsDir, "generator.meta.json"),
+    generatorCopy: path.join(genDir, "generator.json"),
+    seqBench: path.join(genDir, "seqbench"),
     reportsDir,
     report: path.join(reportsDir, `gen-${generation}.md`),
     live: path.join(reportsDir, "live.html"),
@@ -214,6 +260,25 @@ export function currentChampion(p: Paths): { file: string; generation: number | 
   }
   const generation = existsSync(p.championMeta) ? (readJson<{ generation?: number }>(p.championMeta).generation ?? null) : null;
   return { file: p.champion, generation };
+}
+
+export const sha1File = (file: string): string => createHash("sha1").update(readFileSync(file)).digest("hex");
+
+/**
+ * The generator of this tree (siec-wartosci-v3, D1): models/value/generator.json when there is a usable one,
+ * else the champion, else null.
+ */
+export function currentGenerator(p: Paths): { file: string; generation: number | null } | null {
+  if (existsSync(p.generator)) {
+    try {
+      loadModelFile(p.generator);
+      const generation = existsSync(p.generatorMeta) ? (readJson<{ generation?: number }>(p.generatorMeta).generation ?? null) : null;
+      return { file: p.generator, generation };
+    } catch {
+      /* unusable: fall back to the champion */
+    }
+  }
+  return currentChampion(p);
 }
 
 /** Estimate, before anything starts: the data the run will write, the training cache it needs, and whether both fit (task 7.7). */
@@ -244,6 +309,7 @@ export function runTraining(a: TrainArgs): Promise<TrainOutcome> {
       "--report", a.report, "--epochs", String(a.epochs), "--floor-gb", String(a.floorGb), "--drop-cache",
       ...(a.traits ? ["--traits", a.traits] : []),
       ...(a.exclude ? ["--exclude", a.exclude] : []),
+      ...(a.lambda !== undefined && a.lambda !== 1 ? ["--lambda", String(a.lambda)] : []),
     ];
     const child = spawn(a.python.command, args, { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONUNBUFFERED: "1", PYTHONIOENCODING: "utf-8" } });
     let tail: string[] = [];
@@ -341,10 +407,17 @@ export function excludedGamesFile(root: string): string {
 // the runner
 // ---------------------------------------------------------------------------
 
-function freeze(o: GenerationOptions, p: Paths): FrozenOptions {
+/** How a model file is named in run settings: relative to the repository when it is inside it. */
+function runFileName(file: string): string {
+  const rel = path.relative(REPO_ROOT, file);
+  return rel.startsWith("..") || path.isAbsolute(rel) ? file : rel;
+}
+
+/** The frozen options. `plannerFile` is the generator copy self-play plays with (null: none, or a resume that only compares). */
+function freeze(o: GenerationOptions, p: Paths, plannerFile: string | null): FrozenOptions {
   const mix = loadMixConfig();
   const champion = o.generation >= 2 ? currentChampion(p) : null;
-  const rel = champion ? path.relative(REPO_ROOT, champion.file) : null;
+  const looks = { lookDeals: o.lookDeals ?? DEFAULT_LOOKS.lookDeals, maxDeals: o.maxDeals ?? DEFAULT_LOOKS.maxDeals };
   return {
     games: o.games,
     shardSize: o.shardSize ?? 250,
@@ -353,10 +426,12 @@ function freeze(o: GenerationOptions, p: Paths): FrozenOptions {
     epochs: o.epochs,
     deals: o.deals,
     benchMaxTurns: o.benchMaxTurns ?? 60,
-    plannerShare: champion ? mix.later.championPlanner : 0,
-    plannerModel: champion && rel ? (rel.startsWith("..") || path.isAbsolute(rel) ? champion.file : rel) : null,
+    plannerShare: plannerFile ? mix.later.championPlanner : 0,
+    plannerModel: plannerFile ? runFileName(plannerFile) : null,
     championGeneration: champion?.generation ?? null,
     searchBench: o.searchBench ?? o.generation === 1,
+    ...looks,
+    lambda: o.lambda ?? 1,
   };
 }
 
@@ -374,19 +449,38 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     rmSync(p.state, { force: true });
     rmSync(p.ckpt, { recursive: true, force: true });
   }
+  const set = promotionSet();
   let state: GenerationState;
   if (existsSync(p.state)) {
     state = readJson<GenerationState>(p.state);
-    const want = freeze(o, p);
+    const want = freeze(o, p, null);
     const had = state.options;
     // A resumed generation keeps its first settings (including which champion it plays against). Only
     // asking for a different game count, epochs or deals is a change the owner must make on purpose.
-    for (const k of ["games", "epochs", "deals", "shardSize", "seed", "maxTurns", "benchMaxTurns"] as const) {
+    for (const k of ["games", "epochs", "deals", "shardSize", "seed", "maxTurns", "benchMaxTurns", "lookDeals", "maxDeals", "lambda"] as const) {
+      if (had[k] === undefined && (k === "lookDeals" || k === "maxDeals" || k === "lambda")) continue; // a state from before v3
       if (had[k] !== want[k]) throw new Error(`generation ${o.generation} was started with ${k} = ${String(had[k])} and is now asked for ${String(want[k])}; use the same settings to resume, or --restart to start it again`);
+    }
+    // The generator copy must be the one this generation started with (siec-wartosci-v3, D1).
+    if (state.generator && state.step === "selfplay") {
+      const copy = path.resolve(root, state.generator.file);
+      const now = existsSync(copy) ? sha1File(copy) : "missing";
+      if (now !== state.generator.sha1) throw new Error(`the generator copy ${copy} is not the one generation ${o.generation} started with (SHA1 ${state.generator.sha1}, now ${now}); put it back, or --restart to start the generation again`);
     }
     log(`resuming generation ${o.generation} at the "${state.step}" step`);
   } else {
-    state = { version: 1, generation: o.generation, startedAt: stamp(), options: freeze(o, p), step: "selfplay", benches: [] };
+    const looks = looksOf({ lookDeals: o.lookDeals ?? DEFAULT_LOOKS.lookDeals, maxDeals: o.maxDeals ?? DEFAULT_LOOKS.maxDeals }, set.minDeals);
+    if ("problem" in looks) throw new Error(`the sequential promotion bench cannot use ${looks.problem}`);
+    // The generator is frozen as a copy in this generation's folder, with its SHA1 (siec-wartosci-v3, D1).
+    const source = o.generation >= 2 ? currentGenerator(p) : null;
+    let generator: FrozenGenerator | null = null;
+    if (source) {
+      mkdirSync(p.genDir, { recursive: true });
+      copyFileSync(source.file, p.generatorCopy);
+      generator = { generation: source.generation, sha1: sha1File(p.generatorCopy), file: path.relative(root, p.generatorCopy).replace(/\\/g, "/") };
+      log(`generator: ${source.generation !== null ? `generation ${source.generation}` : "a model of unknown generation"} (${source.file}), frozen as ${p.generatorCopy}`);
+    }
+    state = { version: 1, generation: o.generation, startedAt: stamp(), options: freeze(o, p, generator ? p.generatorCopy : null), step: "selfplay", benches: [], generator };
     if (o.generation >= 2 && o.noReplay !== true) {
       const replay = replayFolders(root, o.generation, o.replayWindow ?? null, registryCardList().map((c) => c.id));
       state.trainData = replay.folders;
@@ -434,7 +528,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     const resumed = existsSync(p.selfplay);
     if (bad && !resumed) return stopWith(bad, "Not enough disk space for this generation, so nothing was started.");
     live.step = "selfplay";
-    live.message = `The bots are playing ${opts.games.toLocaleString("en-US")} games against each other (${opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% of the tables are champion planners` : "heuristic bots with different styles"}).`;
+    live.message = `The bots are playing ${opts.games.toLocaleString("en-US")} games against each other (${opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% of the tables are generator planners` : "heuristic bots with different styles"}).`;
     emit();
     const settings = newSettings({
       runSeed: opts.seed,
@@ -447,6 +541,8 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       plannerModel: opts.plannerModel,
       // The planners of a new run react (openspec siec-wartosci-v2, V3); runs written before kept no field.
       ...(opts.plannerShare > 0 ? { plannerOpponents: "reactive" as const } : {}),
+      // Every kept sample carries the generator's estimate (siec-wartosci-v3, D3).
+      ...(state.generator && opts.plannerModel ? { generator: { generation: state.generator.generation, sha1: state.generator.sha1, file: opts.plannerModel } } : {}),
     });
     const summary = await steps.selfplay({
       dir: p.selfplay,
@@ -494,6 +590,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       data: trainData,
       ...(traitsFile ? { traits: traitsFile } : {}),
       ...(existsSync(exclude) ? { exclude } : {}),
+      ...(opts.lambda !== undefined ? { lambda: opts.lambda } : {}),
       out: p.model,
       checkpoint: p.ckpt,
       cache: p.cache,
@@ -544,7 +641,6 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     save();
   }
   const champion = state.benchChampion;
-  const set = promotionSet();
   const candidate = `planner:${policyPath(p.model)},name=gen-${o.generation}`;
   const plan: Array<{ key: string; title: string; challenger: string; baseline: string; detect: boolean }> = [];
   if (champion) {
@@ -554,6 +650,10 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
   plan.push({ key: "vs-random", title: "the planner against the random bot", challenger: candidate, baseline: "random", detect: false });
   if (opts.searchBench) plan.push({ key: "search-vs-balanced", title: "value search against the Balanced bot (the heuristic)", challenger: `value-search:${policyPath(p.model)}`, baseline: "balanced", detect: false });
 
+  const promoKey = champion ? "vs-champion" : "vs-balanced";
+  // The promotion bench is sequential in generations started with v3 (siec-wartosci-v3, D2); older states keep the fixed bench.
+  const seqLooks = opts.lookDeals !== undefined && opts.maxDeals !== undefined ? opts.maxDeals / opts.lookDeals : null;
+
   if (state.step === "bench") {
     live.step = "bench";
     for (const item of plan) {
@@ -562,7 +662,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       live.message = `Testing the new model: ${item.title}.`;
       live.benchProgress = { name: item.title, done: 0, total: 1 };
       emit();
-      const settings = benchSettings({
+      const base = benchSettings({
         precons: set.precons,
         challenger: item.challenger,
         baseline: item.baseline,
@@ -571,13 +671,46 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
         maxTurns: opts.benchMaxTurns,
         detectBlunders: item.detect,
       });
-      const result = await steps.bench(settings, {
-        workers: o.benchWorkers ?? o.workers,
-        onProgress: (done, total) => {
-          live.benchProgress = { name: item.title, done, total };
-          emit(false);
-        },
-      });
+      const progress = (name: string) => (done: number, total: number): void => {
+        live.benchProgress = { name, done, total };
+        emit(false);
+      };
+
+      if (item.key === promoKey && seqLooks !== null) {
+        // Look by look; each look's games are kept in their own file, so a stop loses at most the look being played.
+        const lookDeals = opts.lookDeals!;
+        const sb = (state.seqBench ??= { key: item.key, looks: [], stop: null });
+        const all: GameRecord[] = sb.looks.flatMap((l) => readJson<GameRecord[]>(path.resolve(root, l.file)));
+        while (sb.stop === null) {
+          if (signal.stop) return stopWith("stopped on request during the bench", "Stopped during the bench; the finished looks are kept, and the look that was being played starts again.");
+          const k = sb.looks.length + 1;
+          const firstDeal = (k - 1) * lookDeals;
+          const name = `${item.title}, look ${k} of ${seqLooks} (deals ${firstDeal + 1} to ${firstDeal + lookDeals})`;
+          live.message = `Testing the new model: ${name}.`;
+          live.benchProgress = { name, done: 0, total: 1 };
+          emit();
+          const result = await steps.bench({ ...base, deals: lookDeals, firstDeal }, { workers: o.benchWorkers ?? o.workers, onProgress: progress(name) });
+          const file = path.join(p.seqBench, `look-${k}.json`);
+          writeJson(file, result.records);
+          all.push(...result.records);
+          const scored = scoreBench({ ...base, deals: k * lookDeals }, result.names, all);
+          const { summary, row } = sequentialSummary(scored.overall, all, k, seqLooks);
+          const stop = stopAfterLook(summary, k, seqLooks);
+          sb.looks.push({ look: k, firstDeal, deals: lookDeals, file: path.relative(root, file).replace(/\\/g, "/"), seconds: result.seconds, row: { ...row, stop } });
+          sb.stop = stop;
+          log(`bench look ${k} of ${seqLooks}: ${item.title}: gap ${row.gap.toFixed(3)} VP, SE ${row.se.toFixed(3)}, boundary ${(row.boundary * row.se).toFixed(3)} VP${stop ? ` -> stop (${stop})` : ""}`);
+          if (stop !== null) {
+            state.benches.push({
+              key: item.key, title: item.title, names: result.names, deals: k * lookDeals, precons: set.precons, overall: summary, perPrecon: scored.perPrecon,
+              seconds: sb.looks.reduce((t, l) => t + l.seconds, 0), looks: sb.looks.map((l) => l.row), stop,
+            });
+          }
+          save();
+        }
+        continue;
+      }
+
+      const result = await steps.bench(base, { workers: o.benchWorkers ?? o.workers, onProgress: progress(item.title) });
       state.benches.push({ key: item.key, title: item.title, names: result.names, deals: opts.deals, precons: set.precons, overall: result.overall, perPrecon: result.perPrecon, seconds: result.seconds });
       save();
       log(`bench done: ${item.title}: gap ${result.overall.difference.toFixed(3)} VP, margin ${result.overall.margin.toFixed(3)}`);
@@ -591,10 +724,13 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
   live.step = "report";
   live.message = "Writing the report.";
   emit();
-  const promoKey = champion ? "vs-champion" : "vs-balanced";
   const promoBench = state.benches.find((b) => b.key === promoKey)!;
   const against = champion ? "the current champion planner" : "the Balanced bot (there is no champion yet)";
-  const decision = state.promotion?.decision ?? decidePromotion({ deals: promoBench.deals, precons: promoBench.precons.length, summary: promoBench.overall, minDeals: set.minDeals, minPrecons: set.precons.length >= 3 ? 3 : set.precons.length, against });
+  const minPrecons = set.precons.length >= 3 ? 3 : set.precons.length;
+  const sequential = promoBench.stop !== undefined
+    ? decideSequential(promoBench.stop, promoBench.overall, promoBench.deals, promoBench.precons.length, set.minDeals, minPrecons, against, champion !== null)
+    : null;
+  const decision = state.promotion?.decision ?? sequential?.promotion ?? decidePromotion({ deals: promoBench.deals, precons: promoBench.precons.length, summary: promoBench.overall, minDeals: set.minDeals, minPrecons, against });
   let previousChampion: string | null = state.promotion?.previousChampion ?? null;
   let newChampionFile: string | null = state.promotion?.newChampionFile ?? null;
   if (decision.promote && !state.promotion) {
@@ -613,13 +749,36 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
   }
   state.promotion = { decision, previousChampion, newChampionFile, against, benchKey: promoKey };
   save();
+  // The generator decision, once (siec-wartosci-v3, D1). A generation benched before v3 never changes the generator.
+  if (!state.generatorDecision) {
+    if (!sequential) {
+      state.generatorDecision = { becomesGenerator: false, reason: "benched before siec-wartosci-v3: the generator is left as it was", generatorFile: null };
+    } else if (!sequential.generator) {
+      state.generatorDecision = { becomesGenerator: false, reason: sequential.generatorReason, generatorFile: null };
+    } else {
+      mkdirSync(p.modelsDir, { recursive: true });
+      // data/ is not kept in git: a generator is always also kept under its number, as a promotion keeps a champion.
+      const numbered = path.join(p.modelsDir, `gen-${o.generation}.json`);
+      if (!existsSync(numbered)) copyFileSync(p.model, numbered);
+      copyFileSync(p.model, p.generator);
+      writeJson(p.generatorMeta, { generation: o.generation, sha1: sha1File(p.generator), since: stamp(), reason: sequential.generatorReason, benchKey: promoKey });
+      state.generatorDecision = { becomesGenerator: true, reason: sequential.generatorReason, generatorFile: path.relative(root, p.generator).replace(/\\/g, "/") };
+    }
+    save();
+  }
   const settingsRows: Array<[string, string]> = [
     ["games of self-play", `${opts.games.toLocaleString("en-US")} (shards of ${opts.shardSize}, run seed ${opts.seed}${opts.maxTurns !== null ? `, turn cap ${opts.maxTurns}` : ""})`],
-    ["table mix", opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% champion planners (reduced budget, reacting opponents), ${Math.round((1 - opts.plannerShare) * 100)}% generation 0 heuristic tables` : "generation 0: five different decks and bot styles per table, with 5% exploration"],
+    ["generator", state.generator ? `generation ${state.generator.generation ?? "?"} (SHA1 ${state.generator.sha1.slice(0, 12)}), frozen as ${state.generator.file}` : state.generator === null ? "none yet (heuristic tables only)" : "the champion (generation benched before siec-wartosci-v3)"],
+    ["table mix", opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% generator planners (reduced budget, reacting opponents), ${Math.round((1 - opts.plannerShare) * 100)}% generation 0 heuristic tables` : "generation 0: five different decks and bot styles per table, with 5% exploration"],
     ["training rounds", String(opts.epochs)],
     ["trained on", [path.relative(root, p.selfplay).replace(/\\/g, "/"), ...(state.trainData ?? []), ...(o.alsoTrainOn ?? [])].join(", ")],
-    ["bench", `${opts.deals} deals on the promotion set (${set.precons.join("; ")}), turn cap ${opts.benchMaxTurns}`],
-    ["promotion needs", `at least ${set.minDeals} deals on 3 precons, a gap outside its margin, and blunders per seat-game not up beyond the margin`],
+    ["bench", seqLooks !== null
+      ? `the promotion bench in looks of ${opts.lookDeals} deals up to ${opts.maxDeals} (O'Brien-Fleming boundaries, standard error per deal); the other benches ${opts.deals} deals; promotion set ${set.precons.join("; ")}, turn cap ${opts.benchMaxTurns}`
+      : `${opts.deals} deals on the promotion set (${set.precons.join("; ")}), turn cap ${opts.benchMaxTurns}`],
+    ["promotion needs", seqLooks !== null
+      ? "a gap beyond the look's boundary, and blunders per seat-game not up beyond the margin; a candidate the bench does not reject (no errors, not worse, not futile, blunders not up) becomes the generator"
+      : `at least ${set.minDeals} deals on 3 precons, a gap outside its margin, and blunders per seat-game not up beyond the margin`],
+    ...(opts.lambda !== undefined ? [["training targets", opts.lambda === 1 ? "the final result (λ = 1)" : `TD(λ), λ = ${opts.lambda}`] as [string, string]] : []),
   ];
   const finished = state.finishedAt ?? stamp();
   state.finishedAt = finished;
@@ -633,7 +792,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     selfplayErrors: state.selfplayErrors ?? [],
     training: state.training ?? null,
     benches: state.benches,
-    promotion: { benchKey: promoKey, against, decision, previousChampion, newChampionFile },
+    promotion: { benchKey: promoKey, against, decision, previousChampion, newChampionFile, ...(state.generatorDecision ? { generator: state.generatorDecision } : {}) },
     parity: state.parity ?? null,
   });
   mkdirSync(p.reportsDir, { recursive: true });

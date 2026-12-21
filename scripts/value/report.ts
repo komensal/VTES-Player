@@ -10,6 +10,7 @@
 import type { MatchSummary } from "../../src/ai/bench.ts";
 import { benchWords, duration, type LiveBench } from "./live.ts";
 import type { PromotionDecision } from "./promotion.ts";
+import type { LookRow, LookStop } from "./sequential.ts";
 import type { RunSummary } from "./selfplay-run.ts";
 
 /** One finished bench, stored in the generation's state file (plain JSON). */
@@ -24,6 +25,9 @@ export interface BenchOutcome {
   overall: MatchSummary;
   perPrecon: Array<{ precon: string; deals: number; summary: MatchSummary }>;
   seconds: number;
+  /** A sequential bench (siec-wartosci-v3, D2): every look, and why it stopped. `overall.margin` is then the last look's boundary in VP. */
+  looks?: LookRow[];
+  stop?: LookStop;
 }
 
 export interface TrainingReport {
@@ -57,7 +61,7 @@ export interface ReportData {
   /** Gigabytes of training cache that were removed after the export. */
   benches: BenchOutcome[];
   /** The bench the promotion was decided on, and what it was measured against. */
-  promotion: { benchKey: string; against: string; decision: PromotionDecision; previousChampion: string | null; newChampionFile: string | null };
+  promotion: { benchKey: string; against: string; decision: PromotionDecision; previousChampion: string | null; newChampionFile: string | null; generator?: { becomesGenerator: boolean; reason: string; generatorFile: string | null } };
   parity: { positions: number; maxDrift: number } | null;
 }
 
@@ -93,6 +97,17 @@ function benchSection(b: BenchOutcome): string[] {
     `| **all** | ${b.deals} | ${f3(o.difference)} | ${f3(o.margin)} | ${o.significant ? (o.difference > 0 ? "model ahead" : "model behind") : "no difference proven"} |`,
     "",
   ];
+  if (b.looks && b.looks.length > 0) {
+    const why: Record<LookStop, string> = { "bench-errors": "stopped: engine errors", worse: "stopped: proven worse", better: "stopped: proven better", futility: "stopped: not ahead (futility)", last: "last look" };
+    lines.push(
+      "A sequential bench (siec-wartosci-v3): the gap and its standard error are per deal (a deal's seatings are one observation), and each look has its own boundary; the margin of the \"all\" row is the last look's boundary.",
+      "",
+      "| look | deals so far | gap (VP) | standard error | boundary (VP) | decision |",
+      "| --- | --- | --- | --- | --- | --- |",
+      ...b.looks.map((l) => `| ${l.look} of ${l.looks} | ${l.deals} | ${f3(l.gap)} | ${f3(l.se)} | ${f3(l.boundary * l.se)} (${l.boundary.toFixed(2)} SE) | ${l.stop ? why[l.stop] : "carry on"} |`),
+      "",
+    );
+  }
   return lines;
 }
 
@@ -175,5 +190,10 @@ export function renderReport(d: ReportData): string {
   out.push("## Promotion decision", "", `Measured against ${p.against} on the "${p.benchKey}" bench.`, "", p.decision.reason + ".", "");
   if (p.decision.promote) out.push(`The new champion is \`${p.newChampionFile}\`${p.previousChampion ? `; the previous champion stays as \`${p.previousChampion}\`` : ""}.`, "");
   else out.push("The champion is unchanged.", "");
+  if (p.generator) {
+    out.push("## Generator decision", "", p.generator.becomesGenerator
+      ? `This model is now the generator (\`${p.generator.generatorFile}\`): ${p.generator.reason}. The next generation's self-play plays with it.`
+      : `The generator is unchanged: ${p.generator.reason}.`, "");
+  }
   return out.join("\n");
 }

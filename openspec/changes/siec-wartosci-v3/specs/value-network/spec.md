@@ -5,12 +5,12 @@
 ### Requirement: Training targets have a λ setting that defaults to today's label
 Training SHALL accept a λ setting in [0, 1]. With λ = 1 (the default) the target
 SHALL be the final result, and training on the same data and seed SHALL give the
-same weights as before this change. The λ used SHALL be recorded in the summary
+same weights as before this change, to within the trainer's own run-to-run difference. The λ used SHALL be recorded in the summary
 and the model file's training record.
 
 #### Scenario: Default unchanged
 - **WHEN** training runs without a λ setting on the same data and seed as before
-- **THEN** the exported weights are identical to those trained before this change
+- **THEN** the exported weights differ from those of the trainer before this change by no more than two runs of that trainer differ from each other
 
 ### Requirement: Bootstrapped targets with λ below 1
 With λ < 1, the VP target SHALL be the λ-return over each chain of samples of one

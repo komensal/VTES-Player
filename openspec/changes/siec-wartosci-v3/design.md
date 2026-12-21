@@ -188,8 +188,11 @@ the rule is fixed and tested. Samples of old shards
 keep Z. The oust head keeps the final label.
 
 **Default.** `--lambda 1.0`: every target is Z, the loss and batches are
-unchanged, so the same data and seed give identical weights (pinned by a test on
-a small fixture). The model file differs in its `createdAt` and `training`
+unchanged, so the same data and seed give the same weights. Measured on a real
+gen-3 shard (CPU, one epoch): the old trainer against itself differs by at most
+1.2e-7 per weight (float summation order on CPU threads), and the new trainer at
+λ = 1 against the old by the same 1.2e-7; so "identical" means "within the
+trainer's own run-to-run difference". The model file differs in its `createdAt` and `training`
 record (λ, generator identities).
 
 **Validation.** Validation error and best-epoch choice are against Z for every λ,

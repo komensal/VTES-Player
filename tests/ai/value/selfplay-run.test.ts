@@ -118,6 +118,8 @@ describe("a run stopped and resumed (task 2.3)", () => {
     const dir = path.join(scratch, "grow");
     await runSelfPlay({ dir, settings: settings(4), workers: 0 });
     await expect(runSelfPlay({ dir, settings: { ...settings(4), runSeed: 99 }, workers: 0 })).rejects.toThrow(/different run/);
+    // Another generator is another run too (siec-wartosci-v3, D3): its estimates would mix two models.
+    await expect(runSelfPlay({ dir, settings: { ...settings(4), generator: { generation: 3, sha1: "abc", file: "x.json" } }, workers: 0 })).rejects.toThrow(/different run.*generator|generator.*different run/);
     const grown = await runSelfPlay({ dir, settings: settings(6), workers: 0 });
     expect(grown.games).toBe(6);
     expect(grown.shardsDone).toBe(3);

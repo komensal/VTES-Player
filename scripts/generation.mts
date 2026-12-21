@@ -21,6 +21,9 @@
  *   --replay-window N  train on the previous N generations' self-play too (default: all of them)
  *   --no-replay        train on this generation's own self-play only
  *   --no-traits        train without the fixed card traits
+ *   --look-deals N     the promotion bench is sequential: looks of N deals (default 200)
+ *   --max-deals N      ... up to N deals (default 1000; a whole multiple of --look-deals, at most 5 looks)
+ *   --lambda L         TD(λ) training targets, 0..1 (default 1: the final result)
  *   --floor-gb N       free space that is never used (default 3)    --budget-gb N   data budget (default 4)
  *   --restart          forget this generation's saved progress and start it again
  */
@@ -84,6 +87,9 @@ async function main(): Promise<number> {
     ...(flag("replay-window") !== null ? { replayWindow: num("replay-window", 0) } : {}),
     ...(argv.includes("--no-replay") ? { noReplay: true } : {}),
     ...(argv.includes("--no-traits") ? { traits: false } : {}),
+    ...(flag("look-deals") !== null ? { lookDeals: num("look-deals", 200) } : {}),
+    ...(flag("max-deals") !== null ? { maxDeals: num("max-deals", 1000) } : {}),
+    ...(flag("lambda") !== null ? { lambda: num("lambda", 1) } : {}),
     disk: { floorBytes: num("floor-gb", DEFAULT_DISK.floorBytes / GB) * GB, budgetBytes: num("budget-gb", DEFAULT_DISK.budgetBytes / GB) * GB },
     restart: argv.includes("--restart"),
     signal,

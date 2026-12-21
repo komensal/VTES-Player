@@ -36,6 +36,12 @@ export interface BenchSettings {
   detectBlunders: boolean;
   /** Table rule `openDecklists`: every seat's deck list is public (openspec siec-wartosci-v2, V3). */
   openDecklists?: boolean;
+  /**
+   * The first deal played (default 0): the bench plays deals `firstDeal .. firstDeal + deals - 1`. A look of
+   * the sequential bench (openspec siec-wartosci-v3, D2) is a bench over its own range, so look 1 is exactly the
+   * first deals of a fixed bench, and a look that was killed is played again over the same deals.
+   */
+  firstDeal?: number;
 }
 
 export const DEFAULT_SHARD_DEALS = 2;
@@ -88,7 +94,8 @@ export const benchShardCount = (s: BenchSettings): number => Math.ceil(s.deals /
 /** The records of one shard, in deal then rotation order. */
 export function playBenchShard(opts: MatchOptions, s: BenchSettings, shard: number): GameRecord[] {
   const out: GameRecord[] = [];
-  for (let d = shard * s.shardDeals; d < Math.min(s.deals, (shard + 1) * s.shardDeals); d++) out.push(...playDeal(opts, d));
+  const first = s.firstDeal ?? 0;
+  for (let d = shard * s.shardDeals; d < Math.min(s.deals, (shard + 1) * s.shardDeals); d++) out.push(...playDeal(opts, first + d));
   return out;
 }
 

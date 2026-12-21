@@ -90,6 +90,8 @@ def pack_shard(path):
     """One shard as packed arrays. Entities are split in two tables: minions
     (zones 0-1, which carry attached cards) and everything else."""
     scalars, ys, unf, games, turns = [], [], [], [], []
+    # siec-wartosci-v3, D3: the seat index, observation counter and generator estimate of newer lines (-1 / NaN when absent).
+    seats, seqs, ests, kinds = [], [], [], []
     g_off, m_off = [0], [0]
     g_group, g_card, g_feat = [], [], []
     m_group, m_card, m_att, m_feat = [], [], [], []
@@ -101,6 +103,10 @@ def pack_shard(path):
             unf.append(d["u"])
             games.append(d["g"])
             turns.append(d["t"])
+            seats.append(d.get("p", -1))
+            seqs.append(d.get("seq", -1))
+            ests.append(d.get("v", float("nan")))
+            kinds.append(0 if d.get("k", "b") == "b" else 1)
             e = np.asarray(d["e"], dtype=np.int32).reshape(-1, ENTITY_WIDTH)
             zone = e[:, 0] % ZONES
             mi = zone < MINION_ZONES
@@ -120,6 +126,10 @@ def pack_shard(path):
         unfinished=np.asarray(unf, dtype=np.uint8),
         game=np.asarray(games, dtype=np.int32),
         turn=np.asarray(turns, dtype=np.int16),
+        p=np.asarray(seats, dtype=np.int8),
+        seq=np.asarray(seqs, dtype=np.int32),
+        v=np.asarray(ests, dtype=np.float32),
+        kind=np.asarray(kinds, dtype=np.uint8),
         g_off=np.asarray(g_off, dtype=np.int64),
         g_group=cat(g_group, (), np.uint8), g_card=cat(g_card, (), np.int16), g_feat=cat(g_feat, (FEATS,), np.uint8),
         m_off=np.asarray(m_off, dtype=np.int64),
@@ -179,6 +189,10 @@ def load_cache(files, runs_of=None):
     def cat(key):
         return np.concatenate([p[key] for p in parts])
 
+    def cat_or(key, fill, dtype):
+        # A cache file packed before siec-wartosci-v3 has no such array; its shard had no such field either.
+        return np.concatenate([p[key] if key in p else np.full(len(p["y"]), fill, dtype=dtype) for p in parts]) if parts else np.zeros(0, dtype=dtype)
+
     def cat_off(key, size_key):
         offs, base = [np.zeros(1, dtype=np.int64)], 0
         for p in parts:
@@ -188,10 +202,77 @@ def load_cache(files, runs_of=None):
 
     return dict(
         scalars=cat("scalars"), y=cat("y"), unfinished=cat("unfinished"), game=cat("game"), turn=cat("turn"),
+        p=cat_or("p", -1, np.int8), seq=cat_or("seq", -1, np.int32), v=cat_or("v", np.nan, np.float32), kind=cat_or("kind", 0, np.uint8),
         run=np.concatenate([np.full(len(p["y"]), r, dtype=np.int16) for p, r in zip(parts, runs_of)]) if parts else np.zeros(0, dtype=np.int16),
         g_off=cat_off("g_off", "g_card"), g_group=cat("g_group"), g_card=cat("g_card"), g_feat=cat("g_feat"),
         m_off=cat_off("m_off", "m_card"), m_group=cat("m_group"), m_card=cat("m_card"), m_att=cat("m_att"), m_feat=cat("m_feat"),
     )
+
+
+def td_targets(z, run, game, seat, seq, kind, v, lam):
+    """TD(λ) VP targets (openspec siec-wartosci-v3, D4).
+
+    A chain is the samples of one seat (`seat`) in one game (`game`) of one folder (`run`), ordered by the
+    observation counter `seq`, ties turn sample (kind 0) before quiet sample (kind 1). Along a chain s_1..s_n
+    with recorded estimates v_i and final VP z: G_n = z, G_i = (1 - λ) v_{i+1} + λ G_{i+1}. A sample without a
+    seat, a counter or an estimate is left out of the chains (its neighbours join) and keeps z. λ = 1 gives z
+    everywhere. Returns the targets (VP units) and the number of samples in chains."""
+    t = np.asarray(z, dtype=np.float64).copy()
+    ok = (seat >= 0) & (seq >= 0) & ~np.isnan(v)
+    idx = np.nonzero(ok)[0]
+    if lam >= 1.0 or len(idx) == 0:
+        return t.astype(np.float32), int(len(idx))
+    s = idx[np.lexsort((kind[idx], seq[idx], seat[idx], game[idx], run[idx]))]
+    same_next = (run[s][1:] == run[s][:-1]) & (game[s][1:] == game[s][:-1]) & (seat[s][1:] == seat[s][:-1])
+    g = t[s].copy()
+    vs = v[s].astype(np.float64)
+    for j in range(len(s) - 2, -1, -1):
+        if same_next[j]:
+            g[j] = (1.0 - lam) * vs[j + 1] + lam * g[j + 1]
+    t[s] = g
+    return t.astype(np.float32), int(len(idx))
+
+
+def cmd_selftest_td():
+    """Hand-built chains for td_targets (openspec siec-wartosci-v3, task 4.6). Prints one JSON line of results."""
+    lam = 0.7
+    # run, game, seat, seq, kind, v, z
+    rows = [
+        (0, 17, 2, 10, 0, 1.0, 3.0),   # A: chain (0, 17, 2) first
+        (0, 17, 2, 20, 0, float("nan"), 3.0),  # B: no estimate -> left out, keeps z; A bootstraps from C
+        (0, 17, 2, 30, 0, 2.0, 3.0),   # C
+        (0, 17, 2, 40, 1, 2.5, 3.0),   # D: quiet, same game later
+        (0, 17, 2, 40, 0, 1.5, 3.0),   # E: same seq as D, a turn sample: comes before D
+        (1, 17, 2, 5, 0, 0.5, 1.0),    # F: the same game number in another folder: its own chain (last -> z)
+        (0, 17, 3, 15, 0, 4.0, 0.0),   # G: another seat: its own chain (last -> z)
+        (0, 18, 2, -1, 0, 1.0, 2.0),   # H: no counter (an old line) -> z
+    ]
+    a = np.asarray(rows, dtype=np.float64)
+    run, game, seat, seq, kind = (a[:, i].astype(np.int64) for i in range(5))
+    v, z = a[:, 5].astype(np.float32), a[:, 6]
+    t, n = td_targets(z, run, game, seat, seq, kind, v, lam)
+    one, _ = td_targets(z, run, game, seat, seq, kind, v, 1.0)
+    # Expected by hand, chain (0,17,2) in order A, C, E, D (B left out):
+    g_d = 3.0
+    g_e = (1 - lam) * 2.5 + lam * g_d
+    g_c = (1 - lam) * 1.5 + lam * g_e
+    g_a = (1 - lam) * 2.0 + lam * g_c
+    expected = [g_a, 3.0, g_c, g_d, g_e, 1.0, 0.0, 2.0]
+    print(json.dumps({"targets": [float(x) for x in t], "expected": expected, "inChains": n, "lambdaOne": [float(x) for x in one], "z": [float(x) for x in z]}))
+
+
+def generators_of(run_dirs):
+    """The generator each self-play folder was played with (its run.json), for the summary and the checkpoint signature."""
+    out = []
+    for d in run_dirs:
+        gen = None
+        try:
+            with open(os.path.join(d, "run.json"), "r", encoding="utf-8") as f:
+                gen = json.load(f).get("settings", {}).get("generator")
+        except (OSError, ValueError):
+            pass
+        out.append({"folder": d, "generation": gen.get("generation") if gen else None, "sha1": gen.get("sha1") if gen else None})
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -358,6 +439,8 @@ def train(args):
     from torch import nn
 
     t_start = time.time()
+    if not 0.0 <= args.lam <= 1.0:
+        raise SystemExit(f"--lambda must be between 0 and 1, got {args.lam}")
     torch.manual_seed(args.seed)
     np_rng = np.random.default_rng(args.seed)
     if args.device == "auto":
@@ -426,7 +509,14 @@ def train(args):
     nbytes = sum(v.nbytes for v in data.values())
     on_dev = device == "cuda" and nbytes < 5.0 * 1024 ** 3
     dd = device if on_dev else "cpu"
-    T = {k: torch.from_numpy(v).to(dd) for k, v in data.items() if k not in ("unfinished", "game", "turn", "run")}
+    T = {k: torch.from_numpy(v).to(dd) for k, v in data.items() if k not in ("unfinished", "game", "turn", "run", "p", "seq", "v", "kind")}
+    # TD(λ) targets for training only; validation and the best epoch stay against the final result (siec-wartosci-v3, D4).
+    generators = generators_of(run_dirs)
+    td_samples = 0
+    if args.lam < 1.0:
+        tgt, td_samples = td_targets(data["y"][:, 0], data["run"], data["game"], data["p"], data["seq"], data["kind"], data["v"], args.lam)
+        T["tgt"] = torch.from_numpy(tgt).to(dd)
+        log(f"TD(λ) targets, λ = {args.lam}: {td_samples} samples in chains, the rest keep the final result")
     for k in ("g_group", "g_card", "m_group", "m_card", "m_att"):
         T[k] = T[k].long()
     for k in ("scalars",):
@@ -488,7 +578,9 @@ def train(args):
 
     ckpt_path = os.path.join(args.checkpoint, "last.pt") if args.checkpoint else None
     sig = hashlib.sha1(json.dumps([args.embed, args.pool, args.hidden, args.lr, args.batch, args.epochs, args.seed, len(train_idx), len(val_idx)]
-                                  + ([traits_info["sha1"], args.emb_wd] if traits_info else [])).encode()).hexdigest()
+                                  + ([traits_info["sha1"], args.emb_wd] if traits_info else [])
+                                  # siec-wartosci-v3, D4: a checkpoint belongs to its targets.
+                                  + ["lambda", args.lam, sorted(str(g["sha1"]) for g in generators)]).encode()).hexdigest()
     history, best, best_state, start_epoch = [], None, None, 0
     if ckpt_path and os.path.exists(ckpt_path) and not args.fresh:
         ck = torch.load(ckpt_path, map_location=device, weights_only=False)
@@ -509,7 +601,8 @@ def train(args):
             b = perm[s * args.batch:(s + 1) * args.batch]
             sc, gen, mi, y = batch_of(b)
             out = net(sc, gen, mi)
-            loss = nn.functional.mse_loss(out[:, 0], y[:, 0] / VP_SCALE) + 0.3 * bce(out[:, 1], y[:, 1])
+            target = T["tgt"][b.to(dd)].to(device) if "tgt" in T else y[:, 0]
+            loss = nn.functional.mse_loss(out[:, 0], target / VP_SCALE) + 0.3 * bce(out[:, 1], y[:, 1])
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -565,6 +658,9 @@ def train(args):
         "excludedGames": excluded_games,
         "excludedSamples": excluded_samples,
         "traits": traits_info,
+        "lambda": args.lam,
+        "tdSamples": td_samples,
+        "generators": [{"folder": os.path.basename(os.path.dirname(g["folder"])) or g["folder"], "generation": g["generation"], "sha1": g["sha1"]} for g in generators],
     }
     norm = {"feat": feat_scale.tolist(), "scalarMean": sc_mean.tolist(), "scalarStd": sc_std.tolist(), "poolDiv": POOL_DIV, "vpScale": VP_SCALE}
     model = export_model(net, vocab, norm, summary)
@@ -728,6 +824,7 @@ def main():
     t.add_argument("--drop-cache", action="store_true", help="remove the packed arrays after the model is exported")
     t.add_argument("--traits", default=None, help="card traits file for the data's vocabulary (scripts/value/card-traits.mts)")
     t.add_argument("--emb-wd", type=float, default=1e-4, help="L2 penalty on the per-card embedding when --traits is given")
+    t.add_argument("--lambda", dest="lam", type=float, default=1.0, help="TD(λ) targets, 0..1 (default 1: the final result; openspec siec-wartosci-v3)")
     t.add_argument("--exclude", default=None, help="JSON of games to leave out: {\"<run folder suffix>\": {\"games\": [...]}}")
 
     pr = sub.add_parser("predict")
@@ -744,6 +841,7 @@ def main():
     f.add_argument("--hidden", type=int, nargs="+", default=[16, 8])
     f.add_argument("--seed", type=int, default=7)
 
+    sub.add_parser("selftest-td", help="check td_targets on hand-built chains (tests/ai/value/td-targets.test.ts)")
     st = sub.add_parser("selftest-traits")
     st.add_argument("--positions", required=True, help="JSON: {vocabulary: [ids], positions: [{scalars, entities}]}")
     st.add_argument("--traits", default=None, help="card traits file for that vocabulary")
@@ -754,7 +852,7 @@ def main():
     st.add_argument("--seed", type=int, default=5)
 
     argv = sys.argv[1:]
-    if not argv or argv[0] not in ("train", "predict", "make-fixture", "selftest-traits", "-h", "--help"):
+    if not argv or argv[0] not in ("train", "predict", "make-fixture", "selftest-traits", "selftest-td", "-h", "--help"):
         argv = ["train"] + argv
     args = p.parse_args(argv)
     if args.cmd == "train":
@@ -768,6 +866,8 @@ def main():
         cmd_fixture(args)
     elif args.cmd == "selftest-traits":
         cmd_selftest_traits(args)
+    elif args.cmd == "selftest-td":
+        cmd_selftest_td()
 
 
 if __name__ == "__main__":

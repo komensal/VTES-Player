@@ -7,11 +7,12 @@
  * real steps are pinned in their own tests; the tiny end-to-end run is in docs/value-network-design.md.
  */
 
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import type { MatchSummary } from "../../../src/ai/bench.ts";
+import type { GameRecord, MatchSummary } from "../../../src/ai/bench.ts";
 import { registryCardList } from "../../../src/ai/value/registry-vocab.ts";
 import { excludedGamesFile, replayFolders, runGeneration, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
 import { benchWords, markFailed, readLive, renderLive, type LiveStatus } from "../../../scripts/value/live.ts";
@@ -45,10 +46,50 @@ function summaryOf(g: Scenario["gap"][string]): MatchSummary {
   } as MatchSummary;
 }
 
+/**
+ * Game records that give the scenario's numbers: the per-deal gap alternates around `difference` so that the
+ * per-deal 95% margin over `deals` deals is `margin`; blunders per seat-game and by kind as given; the first
+ * `errors` games broke (seed 77).
+ */
+function recordsOf(g: Scenario["gap"][string], first: number, deals: number): GameRecord[] {
+  const margin = g.margin ?? 0.08;
+  const sd = (margin * Math.sqrt(deals)) / 1.96;
+  const per = g.blunders ?? [0.1, 0.1];
+  const kinds = g.kinds ?? [{ "wasted-card": 10 }, { "wasted-card": 10 }];
+  // Whole counts: each kind's total is handed out one per seat-game until it is used up.
+  const left = kinds.map((k) => ({ ...k }));
+  const take = (q: number): Record<string, number> => Object.fromEntries(Object.keys(left[q]!).map((k) => {
+    const one = left[q]![k]! > 0 ? 1 : 0;
+    left[q]![k]! -= one;
+    return [k, one];
+  }));
+  const out: GameRecord[] = [];
+  let errors = g.errors ?? 0;
+  for (let d = first; d < first + deals; d++) {
+    const gap = g.difference + ((d - first) % 2 === 0 ? sd : -sd);
+    for (let r = 0; r < 5; r++) {
+      const which = [0, 1, 2, 3, 4].map((i) => [0, 0, 0, 1, 1][(i + r) % 5]!);
+      const broke = errors > 0;
+      if (broke) errors--;
+      out.push({
+        deal: d, rotation: r, which, vp: which.map((q) => (q === 0 ? 2 + gap / 2 : 2 - gap / 2)), pool: which.map(() => 5), winner: null,
+        error: broke ? "boom" : null, seed: broke ? 77 : 1 + d,
+        blunders: which.map((q) => per[q]!),
+        blundersByKind: which.map((q) => take(q)),
+      });
+    }
+  }
+  return out;
+}
+
 class Harness {
   calls = { selfplay: 0, train: 0, parity: 0, bench: [] as string[] };
+  /** Every bench call: key, first deal, deals. */
+  benchDeals: Array<[string, number, number]> = [];
   failTrainOnce = false;
   failBenchOn: string | null = null;
+  /** Fail the bench call of this key that starts at this deal (a look of the sequential bench). */
+  failBenchAt: [string, number] | null = null;
   scenario: Scenario = { gap: {} };
   seenSelfplay: unknown[] = [];
   seenTrain: TrainArgs[] = [];
@@ -85,13 +126,18 @@ class Harness {
           this.failBenchOn = null;
           throw new Error(`bench ${key} was killed`);
         }
+        if (this.failBenchAt && this.failBenchAt[0] === key && this.failBenchAt[1] === (s.firstDeal ?? 0)) {
+          this.failBenchAt = null;
+          throw new Error(`bench ${key} was killed at deal ${s.firstDeal}`);
+        }
         this.calls.bench.push(key);
         const g = this.scenario.gap[key] ?? { difference: 0.5 };
         const overall = summaryOf(g);
+        this.benchDeals.push([key, s.firstDeal ?? 0, s.deals]);
         return {
           settings: s, names: ["gen", "other"], overall,
           perPrecon: s.precons.map((precon) => ({ precon, deals: Math.ceil(s.deals / s.precons.length), summary: overall })),
-          records: [], workers: 2, seconds: 5,
+          records: recordsOf(g, s.firstDeal ?? 0, s.deals), workers: 2, seconds: 5,
         } as BenchResult;
       },
     };
@@ -113,7 +159,8 @@ function setup(extra: Partial<GenerationOptions> = {}): { h: Harness; root: stri
   const h = new Harness();
   h.livePath = pathsOf(root, 1).live;
   const base: GenerationOptions = {
-    generation: 1, root, games: 100, shardSize: 50, workers: 2, epochs: 2, deals: 100,
+    // One look of 100 deals: the sequential promotion bench is then the ordinary fixed bench (K = 1, 1.96).
+    generation: 1, root, games: 100, shardSize: 50, workers: 2, epochs: 2, deals: 100, lookDeals: 100, maxDeals: 100,
     python: { ok: true, command: "python", args: [], torch: "9.9", device: "Fake GPU" },
     steps: h.steps(), freeBytesFn: () => 500 * GB, now: () => new Date("2026-12-20T10:00:00Z"),
     ...extra,
@@ -187,13 +234,11 @@ describe("the report names every item the spec lists (7.3)", () => {
 });
 
 describe("promotion in the runner (7.2)", () => {
-  it("too few deals: informational, no champion is written", async () => {
+  it("too few deals for a promotion bench: refused before anything is played (siec-wartosci-v3, D2)", async () => {
     const { h, run, paths } = setup();
-    h.scenario.gap = { "vs-balanced": { difference: 3 } };
-    const r = await run({ deals: 10 });
-    expect(r.decision).toMatchObject({ promote: false, kind: "informational" });
-    expect(existsSync(paths(1).champion)).toBe(false);
-    expect(read(r.reportPath!)).toContain("informational only");
+    await expect(run({ lookDeals: 10, maxDeals: 10 })).rejects.toThrow(/--look-deals 10 and --max-deals 10.*at least 100 deals/);
+    expect(h.calls.selfplay).toBe(0);
+    expect(existsSync(paths(1).state)).toBe(false);
   });
 
   it("no proven gain keeps the champion", async () => {
@@ -224,7 +269,9 @@ describe("promotion in the runner (7.2)", () => {
     };
     const r = await run({ generation: 2, steps });
     expect(h2.seenSelfplay[0]).toMatchObject({ plannerShare: 0.7 });
-    expect((h2.seenSelfplay[0] as { plannerModel: string }).plannerModel).toMatch(/champion\.json$/);
+    // Self-play plays with a frozen copy of the generator, which is the champion while there is no generator (siec-wartosci-v3, D1).
+    expect((h2.seenSelfplay[0] as { plannerModel: string }).plannerModel).toMatch(/gen-2[\\/]generator\.json$/);
+    expect(read(paths(2).generatorCopy)).toBe(before);
     expect(h2.calls.bench).toEqual(["vs-champion", "vs-balanced", "vs-random"]);
     expect(r.decision!.promote).toBe(true);
     expect(read(paths(2).champion)).not.toBe(before);
@@ -541,5 +588,139 @@ describe("the replay buffer (openspec siec-wartosci-v2, V2)", () => {
     await t2.run({ traits: false });
     expect(t2.h.seenTrain[0]!.traits).toBeUndefined();
     expect(t2.h.seenTrain[0]!.exclude).toBeUndefined();
+  });
+});
+
+describe("the generator and the sequential promotion bench (siec-wartosci-v3, D1, D2)", () => {
+  /** Generation 1 promoted (the champion), then generation 2 with two looks of 100 deals. */
+  async function afterChampion(): Promise<ReturnType<typeof setup>> {
+    const t = setup();
+    t.h.scenario.gap = { "vs-balanced": { difference: 0.6 } };
+    await t.run();
+    return t;
+  }
+  const two = { lookDeals: 100, maxDeals: 200 };
+  const gen2 = (t: ReturnType<typeof setup>, gap: Scenario["gap"]): Harness => {
+    const h2 = new Harness();
+    h2.livePath = t.paths(2).live;
+    h2.scenario.gap = gap;
+    return h2;
+  };
+  const sha1 = (f: string): string => createHash("sha1").update(readFileSync(f)).digest("hex");
+
+  it("freezes the generator as a copy with its SHA1 in the state and the run settings", async () => {
+    const t = await afterChampion();
+    const h2 = gen2(t, { "vs-champion": { difference: 0.4 } });
+    await t.run({ generation: 2, steps: h2.steps() });
+    const st = JSON.parse(read(t.paths(2).state)) as GenerationState;
+    expect(st.generator).toEqual({ generation: 1, sha1: sha1(t.paths(2).generatorCopy), file: "data/value/gen-2/generator.json" });
+    expect((h2.seenSelfplay[0] as { generator?: unknown }).generator).toMatchObject({ generation: 1, sha1: st.generator!.sha1 });
+  });
+
+  it("generation 1 has no generator: no copy, no estimates", async () => {
+    const { h, run, paths } = setup();
+    await run();
+    expect((JSON.parse(read(paths(1).state)) as GenerationState).generator).toBeNull();
+    expect(existsSync(paths(1).generatorCopy)).toBe(false);
+    expect((h.seenSelfplay[0] as { generator?: unknown }).generator).toBeUndefined();
+  });
+
+  it("a resume keeps its own copy after the generator changed, and refuses an altered copy", async () => {
+    const t = await afterChampion();
+    const h2 = gen2(t, { "vs-champion": { difference: 0.4 } });
+    const steps = h2.steps();
+    steps.selfplay = async () => {
+      throw new Error("console closed");
+    };
+    await expect(t.run({ generation: 2, steps })).rejects.toThrow("console closed");
+    const first = (JSON.parse(read(t.paths(2).state)) as GenerationState).generator!;
+    // Meanwhile another generator is installed.
+    const other = JSON.parse(read(FIXTURE_MODEL));
+    other.createdAt = "2027-01-01T00:00:00Z";
+    writeFileSync(t.paths(2).generator, JSON.stringify(other));
+    writeFileSync(t.paths(2).generatorMeta, JSON.stringify({ generation: 7 }));
+    const h3 = gen2(t, { "vs-champion": { difference: 0.4 } });
+    await t.run({ generation: 2, steps: h3.steps() });
+    expect((h3.seenSelfplay[0] as { generator: { sha1: string } }).generator.sha1).toBe(first.sha1);
+    expect((JSON.parse(read(t.paths(2).state)) as GenerationState).generator).toEqual(first);
+
+    // An altered copy is refused, naming the file and both hashes.
+    const t2 = await afterChampion();
+    const s2 = gen2(t2, {}).steps();
+    s2.selfplay = async () => {
+      throw new Error("console closed");
+    };
+    await expect(t2.run({ generation: 2, steps: s2 })).rejects.toThrow("console closed");
+    const was = (JSON.parse(read(t2.paths(2).state)) as GenerationState).generator!.sha1;
+    writeFileSync(t2.paths(2).generatorCopy, JSON.stringify(other));
+    await expect(t2.run({ generation: 2, steps: gen2(t2, {}).steps() })).rejects.toThrow(new RegExp(`generator\\.json is not the one.*${was}.*${sha1(t2.paths(2).generatorCopy)}`));
+  });
+
+  it("not proven, not rejected: the champion stays and the candidate becomes the generator; only the promotion bench is sequential", async () => {
+    const t = await afterChampion();
+    const champion = read(t.paths(2).champion);
+    const h2 = gen2(t, { "vs-champion": { difference: 0.03, margin: 0.08 }, "vs-balanced": { difference: 0.9 }, "vs-random": { difference: 2 } });
+    const r = await t.run({ generation: 2, steps: h2.steps(), ...two });
+    expect(h2.benchDeals).toEqual([["vs-champion", 0, 100], ["vs-champion", 100, 100], ["vs-balanced", 0, 100], ["vs-random", 0, 100]]);
+    expect(r.decision).toMatchObject({ promote: false, kind: "no-proven-gain" });
+    expect(read(t.paths(2).champion)).toBe(champion);
+    expect(read(t.paths(2).generator)).toBe(read(t.paths(2).model));
+    expect(read(path.join(t.paths(2).modelsDir, "gen-2.json"))).toBe(read(t.paths(2).model));
+    expect(JSON.parse(read(t.paths(2).generatorMeta))).toMatchObject({ generation: 2, sha1: sha1(t.paths(2).generator), reason: "reached the last look without being rejected", benchKey: "vs-champion" });
+    const st = JSON.parse(read(t.paths(2).state)) as GenerationState;
+    expect(st.seqBench!.looks.map((l) => l.row.stop)).toEqual([null, "last"]);
+    expect(existsSync(path.join(t.paths(2).genDir, "seqbench", "look-2.json"))).toBe(true);
+    const text = read(r.reportPath!);
+    expect(text).toContain("| 1 of 2 | 100 |");
+    expect(text).toContain("| 2 of 2 | 200 |");
+    expect(text).toContain("## Generator decision");
+    expect(text).toContain("This model is now the generator");
+  });
+
+  it("stopped for futility at the second look: neither the champion nor the generator changes", async () => {
+    const t = await afterChampion();
+    // Generation 1 was promoted, so it is the champion AND the generator.
+    const generator = read(t.paths(2).generator);
+    expect(JSON.parse(read(t.paths(2).generatorMeta))).toMatchObject({ generation: 1, reason: "promoted" });
+    const h2 = gen2(t, { "vs-champion": { difference: -0.01, margin: 0.08 } });
+    const r = await t.run({ generation: 2, steps: h2.steps(), ...two });
+    expect(r.decision).toMatchObject({ promote: false, kind: "no-proven-gain" });
+    expect(r.decision!.reason).toMatch(/not ahead/);
+    expect(read(t.paths(2).generator)).toBe(generator);
+    expect(existsSync(path.join(t.paths(2).modelsDir, "gen-2.json"))).toBe(false);
+    expect((JSON.parse(read(t.paths(2).state)) as GenerationState).generatorDecision).toMatchObject({ becomesGenerator: false, reason: "stopped for futility" });
+  });
+
+  it("a rerun of a finished generation does not change the generator", async () => {
+    const t = await afterChampion();
+    await t.run({ generation: 2, steps: gen2(t, { "vs-champion": { difference: 0.03, margin: 0.08 } }).steps(), ...two });
+    const later = JSON.parse(read(FIXTURE_MODEL));
+    later.createdAt = "2027-02-02T00:00:00Z";
+    writeFileSync(t.paths(2).generator, JSON.stringify(later));
+    const left = read(t.paths(2).generator);
+    await t.run({ generation: 2, steps: gen2(t, {}).steps(), ...two });
+    expect(read(t.paths(2).generator)).toBe(left);
+  });
+
+  it("a stop during the second look keeps the first and plays the second again from its first deal", async () => {
+    const t = await afterChampion();
+    const h2 = gen2(t, { "vs-champion": { difference: 0.03, margin: 0.08 } });
+    h2.failBenchAt = ["vs-champion", 100];
+    await expect(t.run({ generation: 2, steps: h2.steps(), ...two })).rejects.toThrow("killed at deal 100");
+    expect((JSON.parse(read(t.paths(2).state)) as GenerationState).seqBench!.looks).toHaveLength(1);
+    const h3 = gen2(t, { "vs-champion": { difference: 0.03, margin: 0.08 } });
+    await t.run({ generation: 2, steps: h3.steps(), ...two });
+    expect(h3.benchDeals[0]).toEqual(["vs-champion", 100, 100]);
+    expect((JSON.parse(read(t.paths(2).state)) as GenerationState).seqBench!.looks.map((l) => l.firstDeal)).toEqual([0, 100]);
+  });
+
+  it("refuses a resume with another look size or λ, naming the setting; λ reaches the trainer", async () => {
+    const t = await afterChampion();
+    const h2 = gen2(t, {});
+    h2.failBenchAt = ["vs-champion", 0];
+    await expect(t.run({ generation: 2, steps: h2.steps(), ...two, lambda: 0.7 })).rejects.toThrow("killed");
+    expect(h2.seenTrain[0]!.lambda).toBe(0.7);
+    await expect(t.run({ generation: 2, steps: gen2(t, {}).steps(), lookDeals: 200, maxDeals: 200, lambda: 0.7 })).rejects.toThrow(/lookDeals = 100 and is now asked for 200/);
+    await expect(t.run({ generation: 2, steps: gen2(t, {}).steps(), ...two, lambda: 1 })).rejects.toThrow(/lambda = 0.7 and is now asked for 1/);
   });
 });

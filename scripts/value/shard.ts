@@ -20,6 +20,7 @@ import type { HandlerRegistry } from "../../src/engine/handlers.ts";
 import type { Agent } from "../../src/engine/agent.ts";
 import { ENCODING_VERSION } from "../../src/ai/value/encode.ts";
 import { playValueGame, type ValueSample } from "../../src/ai/value/selfplay-game.ts";
+import type { EncodedPosition } from "../../src/ai/value/encode.ts";
 import { ExploringAgent } from "../../src/ai/value/table-agents.ts";
 import type { CardVocabulary } from "../../src/ai/value/vocabulary.ts";
 import type { CommandLogEntry } from "../../src/engine/state.ts";
@@ -47,6 +48,12 @@ export interface RunSettings {
   mixConfig: MixConfig;
   /** The vocabulary the samples are indexed by (krcg ids; indices start after the specials). */
   vocabulary: number[];
+  /**
+   * The generator this run plays with (openspec siec-wartosci-v3, D1, D3): the frozen copy's file (as
+   * `plannerModel` names files), its generation and SHA1. Every kept sample carries its VP estimate `v`.
+   * Absent in runs written before v3, and when there is no model yet (generation 1).
+   */
+  generator?: { generation: number | null; sha1: string; file: string };
 }
 
 export interface ShardMeta {
@@ -94,12 +101,22 @@ export interface ShardEnv {
   registry: HandlerRegistry;
   /** Builds the champion planner of a later-generation table. */
   planner?: (seed: number) => Agent;
+  /** The generator's VP estimate of a kept sample (siec-wartosci-v3, D3); absent without a generator. */
+  estimate?: (enc: EncodedPosition) => number;
   /** Test hook: replaces the agents of a game. */
   agentsFor?: (recipe: TableRecipe) => Record<string, Agent> | null;
 }
 
+/**
+ * One shard line. `p` (seat index), `seq` (observation counter) and `v` (the generator's VP estimate) are written
+ * by runs from siec-wartosci-v3 on (D3); older lines have none of them and are read the same way otherwise.
+ */
 export function sampleLine(s: ValueSample): string {
-  return JSON.stringify({ g: s.game, t: s.turn, k: s.kind === "turn" ? "b" : "q", y: [s.vp, s.ousted ? 1 : 0], u: s.unfinished ? 1 : 0, s: s.enc.scalars, e: s.enc.entities });
+  return JSON.stringify({
+    g: s.game, t: s.turn, k: s.kind === "turn" ? "b" : "q", y: [s.vp, s.ousted ? 1 : 0], u: s.unfinished ? 1 : 0,
+    p: s.seatIndex, seq: s.seq, ...(s.estimate !== undefined ? { v: Number(s.estimate.toFixed(6)) } : {}),
+    s: s.enc.scalars, e: s.enc.entities,
+  });
 }
 
 export function shardGames(settings: Pick<RunSettings, "games" | "shardSize">, shard: number): { first: number; count: number } {
@@ -131,7 +148,7 @@ export function playShard(settings: RunSettings, shard: number, env: ShardEnv): 
       agents,
       registry: env.registry,
       vocab: env.vocab,
-      collector: { turnKeep: settings.turnKeep, quietKeep: settings.quietKeep },
+      collector: { turnKeep: settings.turnKeep, quietKeep: settings.quietKeep, ...(env.estimate ? { estimate: env.estimate } : {}) },
     });
     bump(meta.mixes, recipe.mix);
     recipe.decks.forEach((d) => bump(meta.decks, d));
@@ -172,6 +189,7 @@ export function newSettings(opts: {
   plannerModel?: string | null;
   plannerOpponents?: "passive" | "reactive";
   maxTurns?: number;
+  generator?: { generation: number | null; sha1: string; file: string };
 }): RunSettings {
   const mixConfig = structuredClone(opts.mixConfig);
   if (opts.maxTurns !== undefined) mixConfig.generation0.maxTurns = opts.maxTurns;
@@ -188,5 +206,6 @@ export function newSettings(opts: {
     ...(opts.plannerOpponents !== undefined ? { plannerOpponents: opts.plannerOpponents } : {}),
     mixConfig,
     vocabulary: opts.vocabulary,
+    ...(opts.generator !== undefined ? { generator: opts.generator } : {}),
   };
 }

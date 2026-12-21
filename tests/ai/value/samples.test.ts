@@ -19,6 +19,10 @@ import { Rng } from "../../../src/ai/value/rng.ts";
 import { SampleCollector, isQuiet, playValueGame } from "../../../src/ai/value/selfplay-game.ts";
 import { ExploringAgent, RandomIntentTactician, makeBot } from "../../../src/ai/value/table-agents.ts";
 import { agentsFor, registry, table } from "./helpers.ts";
+import path from "node:path";
+import { sampleLine } from "../../../scripts/value/shard.ts";
+import { loadModelFile } from "../../../scripts/value/model-file.ts";
+import { REPO_ROOT } from "../../../scripts/value/tables.ts";
 
 const vocab = registryVocabulary();
 
@@ -208,5 +212,52 @@ describe("the table bots", () => {
     // One draw per own turn: several turns, and not every draw the same.
     expect(tactician.drawn.length).toBeGreaterThanOrEqual(4);
     expect(new Set(tactician.drawn).size).toBeGreaterThan(1);
+  });
+});
+
+describe("seat, observation order and the generator's estimate (siec-wartosci-v3, D3; task 3.4)", () => {
+  it("every kept sample names its seat index and observation counter; no estimate without a generator", () => {
+    const g = play(11, 30);
+    expect(g.samples.length).toBeGreaterThan(0);
+    for (const s of g.samples) {
+      expect(s.seatIndex >= 0 && s.seatIndex < 5).toBe(true);
+      expect(Number.isInteger(s.seq) && s.seq >= 0).toBe(true);
+      expect(s.estimate).toBeUndefined();
+    }
+    // The counter follows the game: a later turn never has a smaller counter.
+    const byTurn = [...g.samples].sort((a, b) => a.seq - b.seq);
+    for (let i = 1; i < byTurn.length; i++) expect(byTurn[i]!.turn).toBeGreaterThanOrEqual(byTurn[i - 1]!.turn);
+    const line = JSON.parse(sampleLine(g.samples[0]!)) as Record<string, unknown>;
+    expect(line).toMatchObject({ p: g.samples[0]!.seatIndex, seq: g.samples[0]!.seq });
+    expect("v" in line).toBe(false);
+  });
+
+  it("orders two quiet samples of one seat in one turn by when they were seen, not by file order", () => {
+    const c = new SampleCollector(vocab, 5, { turnKeep: 0, quietKeep: 50 });
+    const state = table(5, { maxTurns: 5 });
+    // Two observations of the same quiet position: two candidates, the second seen later.
+    c.observe(state);
+    c.observe(state);
+    const kept = c.finish(0, state, true).filter((s) => s.kind === "quiet");
+    expect(kept.length).toBe(2);
+    expect(new Set(kept.map((s) => s.seq)).size).toBe(2);
+    expect(kept.map((s) => s.turn)).toEqual([kept[0]!.turn, kept[0]!.turn]);
+  });
+
+  it("the estimate is the generator's forward pass on the kept sample's own encoding, computed only for kept samples", () => {
+    const model = loadModelFile(path.join(REPO_ROOT, "tests", "fixtures", "value", "model.json"));
+    let calls = 0;
+    const g = playValueGame({
+      index: 7, seed: 11, state: table(11, { maxTurns: 30 }), agents: agentsFor(11), registry, vocab: model.vocab,
+      collector: { estimate: (enc) => (calls++, model.evaluateEncoded(enc).vp) },
+    });
+    expect(g.samples.length).toBeGreaterThan(0);
+    expect(calls).toBe(g.samples.length);
+    for (const s of g.samples) expect(s.estimate).toBeCloseTo(model.evaluateEncoded(s.enc).vp, 12);
+    const line = JSON.parse(sampleLine(g.samples[0]!)) as { v: number; s: unknown; e: unknown };
+    expect(line.v).toBeCloseTo(g.samples[0]!.estimate!, 5);
+    // The seat and the counter are not in the encoding the network reads.
+    expect(line.s).toEqual(g.samples[0]!.enc.scalars);
+    expect(line.e).toEqual(g.samples[0]!.enc.entities);
   });
 });

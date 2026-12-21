@@ -49,6 +49,11 @@ export interface PromotionDecision {
 const risen = (candidate: number, baseline: number): boolean =>
   candidate - baseline > BLUNDER_MARGIN.absolute && candidate - baseline > BLUNDER_MARGIN.relative * baseline;
 
+/** Whether blunders per seat-game rose beyond the margin (rule 4), as the promotion reads it. */
+export function blundersRose(s: MatchSummary): boolean {
+  return s.blunders !== undefined && risen(s.blunders.perGame[0], s.blunders.perGame[1]);
+}
+
 /** Per seat-game rate by detector kind, of both policies, from the bench summary. */
 export function detectorsRisen(s: MatchSummary): string[] {
   if (!s.blunders) return [];

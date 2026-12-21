@@ -411,6 +411,49 @@ games. Generation 3 was started by the owner's decision with this code: `Generat
 (`--generation 3 --games 20000`; champion planners react; it trains on gen-1, gen-2 and gen-3 with traits and
 the exclusion list).
 
+## 12. Value network v3 (openspec `siec-wartosci-v3`)
+
+**Why.** Gen-2 and gen-3 were both played by gen-1's planner: self-play used the champion, and nothing was
+promoted after gen-1. Gen-3 against gen-1: +0.054 ± 0.120 (100 deals), +0.047 ± 0.070 (300 deals); validation VP
+error 1.250 → 1.228 → 1.221. Full plan, two reviews and their outcomes: `openspec/changes/siec-wartosci-v3/`
+(design §R).
+
+**What is built.**
+
+- *Generator role* (`currentGenerator`, `scripts/value/generation.ts`): `models/value/generator.json` +
+  `generator.meta.json`, falling back to the champion. A new generation copies it to
+  `data/value/gen-N/generator.json`, records `{generation, sha1, file}` in `state.json` and in the self-play
+  `run.json` (`SAME_RUN_KEYS` includes it), and a resume refuses a copy whose SHA1 changed. After the promotion
+  bench: promoted → champion and generator; ran to the last look unrejected (and blunders not up) → generator
+  only, archived as `models/value/gen-N.json`; otherwise nothing changes. Decided once (`state.generatorDecision`);
+  a generation benched before v3 never changes the generator.
+- *Sequential promotion bench* (`scripts/value/sequential.ts`): looks of `--look-deals` (200) up to `--max-deals`
+  (1,000), K = 1..5 equal looks, O'Brien–Fleming boundaries `C(K)·sqrt(K/k)` with C(K) = 1.960 / 1.977 / 2.004 /
+  2.024 / 2.040 (a test checks each by simulation: false promotion ≤ 2.5%). The standard error is per DEAL (a
+  deal's rotations are one observation). Stop order: engine errors, proven worse, proven better (then the blunder
+  rule), futility (gap ≤ 0 from look 2), last look. Each look is a bench over its own deals (`firstDeal`); its game
+  records go to `data/value/gen-N/seqbench/look-k.json`, and the report is scored from them by `scoreBench`. A
+  killed look is played again from its first deal. Only the promotion bench is sequential. By hand:
+  `npm run bench -- --promotion --sequential --challenger … --vs …`; any value bench now also prints the per-deal
+  standard error next to the per-game one, and `--records FILE` keeps the game records.
+- *Samples* (`src/ai/value/selfplay-game.ts`, `scripts/value/shard.ts`): every new line carries `p` (seat index)
+  and `seq` (the collector's observation counter); with a generator also `v`, its VP estimate of the line's own
+  encoding, computed in `finish` for kept samples only. Old lines are read as before.
+- *TD(λ)* (`scripts/train_value.py --lambda`, runner `--lambda`, frozen in the state): chains per (folder, game,
+  seat) ordered by `seq` (ties: turn sample first); `G_i = (1−λ)·v_{i+1} + λ·G_{i+1}`, last = final VP; samples
+  missing `p`, `seq` or `v` keep the final VP and are left out of the chains. Validation and the best epoch stay
+  against the final VP. λ and the folders' generator SHA1s are in the checkpoint signature and the summary.
+
+**Measured while building.**
+
+- λ = 1 against the trainer before v3 (real gen-3 shard, CPU, one epoch): largest weight difference 1.2e-7,
+  the same as the old trainer against itself (CPU float summation order).
+- A λ = 0.7 run where a λ = 1 checkpoint exists: "the checkpoint is for different settings; training from
+  scratch".
+- Self-play, 40 heuristic-table games, one process, same seeds: 0.896 games/s without `v`, 0.964 with it. The
+  estimate's cost (one forward pass per kept sample, 35 a game) is below the run-to-run noise.
+- On those 40 games: λ = 0.7 put all 1,400 samples in chains; λ = 1 none (as it must).
+
 ## Deviations
 
 - The planner's model is fetched from `models/value/champion.json` relative to the site root: served by the dev

@@ -49,11 +49,22 @@ export interface ValueSample {
   ousted: boolean;
   /** The game ended without a winner. */
   unfinished: boolean;
+  /** The seat's index at the table (siec-wartosci-v3, D3): orders a seat's samples into a chain. Not a network input. */
+  seatIndex: number;
+  /** The collector's observation counter when the sample was taken: increases through the game (siec-wartosci-v3, D3). */
+  seq: number;
+  /** The generator's VP estimate of `enc`, when the run has a generator (siec-wartosci-v3, D3). */
+  estimate?: number;
 }
 
 export interface CollectorOptions {
   turnKeep?: number;
   quietKeep?: number;
+  /**
+   * The generator's VP estimate of an encoded position (siec-wartosci-v3, D3). Called in `finish`, once per KEPT
+   * sample, not for every candidate the reservoir takes.
+   */
+  estimate?: (enc: EncodedPosition) => number;
 }
 
 export const DEFAULT_TURN_KEEP = 25;
@@ -74,6 +85,7 @@ interface Pending {
   turn: number;
   seat: SeatId;
   enc: EncodedPosition;
+  seq: number;
 }
 
 export class SampleCollector {
@@ -85,6 +97,9 @@ export class SampleCollector {
   private turnSeen = 0;
   private quietSeen = 0;
   private lastTurn: number | null = null;
+  /** Observations so far: the `seq` of a sample taken now. */
+  private observed = 0;
+  private readonly estimate: ((enc: EncodedPosition) => number) | undefined;
 
   constructor(
     private readonly vocab: CardVocabulary,
@@ -94,6 +109,7 @@ export class SampleCollector {
     this.rng = new Rng(hashSeed(seed, 0x5a3b1e));
     this.turnKeep = opts.turnKeep ?? DEFAULT_TURN_KEEP;
     this.quietKeep = opts.quietKeep ?? DEFAULT_QUIET_KEEP;
+    this.estimate = opts.estimate;
   }
 
   /** Candidates offered so far, for the tests. */
@@ -114,6 +130,7 @@ export class SampleCollector {
   observe(state: GameState): void {
     const turn = turnOf(state);
     if (turn === null) return;
+    const seq = this.observed++;
     const standing = state.seats.filter((s) => !s.ousted);
     if (turn !== this.lastTurn) {
       this.lastTurn = turn;
@@ -124,6 +141,7 @@ export class SampleCollector {
           turn,
           seat: s.id,
           enc: encodePosition(redactFor(state, s.id), s.id, this.vocab),
+          seq,
         }));
       }
     }
@@ -131,7 +149,7 @@ export class SampleCollector {
       this.quietSeen++;
       this.take(this.quiets, this.quietKeep, this.quietSeen, () => {
         const s = this.rng.pick(standing);
-        return { kind: "quiet", turn, seat: s.id, enc: encodePosition(redactFor(state, s.id), s.id, this.vocab) };
+        return { kind: "quiet", turn, seat: s.id, enc: encodePosition(redactFor(state, s.id), s.id, this.vocab), seq };
       });
     }
   }
@@ -141,7 +159,9 @@ export class SampleCollector {
     const seatOrder = new Map(final.seats.map((s, i) => [s.id, i]));
     const label = (p: Pending): ValueSample => {
       const s = final.seats.find((x) => x.id === p.seat)!;
-      return { game, kind: p.kind, turn: p.turn, seat: p.seat, enc: p.enc, vp: s.victoryPoints, ousted: s.ousted, unfinished };
+      const out: ValueSample = { game, kind: p.kind, turn: p.turn, seat: p.seat, enc: p.enc, vp: s.victoryPoints, ousted: s.ousted, unfinished, seatIndex: seatOrder.get(p.seat)!, seq: p.seq };
+      if (this.estimate) out.estimate = this.estimate(p.enc);
+      return out;
     };
     const order = (a: Pending, b: Pending): number => a.turn - b.turn || seatOrder.get(a.seat)! - seatOrder.get(b.seat)!;
     return [...[...this.turns].sort(order).map(label), ...[...this.quiets].sort(order).map(label)];
