@@ -2,18 +2,41 @@
 
 ## ADDED Requirements
 
-### Requirement: Samples name their perspective seat
-New self-play samples SHALL carry the index of the seat whose view they encode,
-so the samples of one seat in one game can be ordered by turn, and the generator
-model's VP estimate of that position, computed from the same encoded view when
-the sample is written. Shards without
-that field SHALL remain readable and trainable; the encoding version SHALL NOT
-change. The field SHALL reveal nothing the seat's own view does not.
+### Requirement: Samples name their seat and their moment
+New self-play samples SHALL carry the index of the seat whose view they encode and
+an observation index that increases through the game, so the samples of one seat
+in one game can be put in the order they were seen. Neither SHALL be an input to
+the network.
 
-#### Scenario: Old shards
-- **WHEN** training reads generation 1, 2 or 3 shards (no seat field)
+#### Scenario: Two quiet samples of one seat in one turn
+- **WHEN** a game keeps two quiet samples of the same seat from the same turn
+- **THEN** their observation indexes give the order in which they were seen
+
+### Requirement: Samples carry the generator's estimate when there is one
+When the generation has a generator, each kept sample SHALL carry the generator's
+VP estimate of the encoded position, computed only for samples kept at the end of
+the game, on heuristic tables too. Without a generator the field SHALL be absent.
+
+#### Scenario: Estimate matches the model
+- **WHEN** a sample carries an estimate
+- **THEN** it equals the generator copy's forward pass on that sample's encoding
+
+#### Scenario: No model in the tree
+- **WHEN** self-play runs without a champion or generator
+- **THEN** samples carry the seat and observation index but no estimate
+
+### Requirement: Old shards stay readable
+Shards written before this change SHALL load and train as before, with the final
+result as their label; the encoding version SHALL NOT change.
+
+#### Scenario: Generation 1 to 3 shards
+- **WHEN** training reads generation 1, 2 or 3 shards
 - **THEN** they load as before and are labelled with the final result only
 
-#### Scenario: New shards
-- **WHEN** generation 4 writes a shard
-- **THEN** every sample carries its seat index and the generator's estimate, and samples of one seat in one game are ordered by turn
+### Requirement: A self-play run records its generator
+A self-play run's settings SHALL record the generator's generation number and
+content hash, so a trainer can name the model behind the estimates.
+
+#### Scenario: Trainer names the generator
+- **WHEN** a model is trained on a run with estimates
+- **THEN** its training summary names that run's generator generation and hash

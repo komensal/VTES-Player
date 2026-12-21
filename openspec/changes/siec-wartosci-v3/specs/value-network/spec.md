@@ -4,23 +4,44 @@
 
 ### Requirement: Training targets have a λ setting that defaults to today's label
 Training SHALL accept a λ setting in [0, 1]. With λ = 1 (the default) the target
-SHALL be the final result, exactly as before. The λ used and the model that
-produced the estimates SHALL be recorded in the training summary.
+SHALL be the final result, and training on the same data and seed SHALL give the
+same weights as before this change. The λ used SHALL be recorded in the summary
+and the model file's training record.
 
 #### Scenario: Default unchanged
 - **WHEN** training runs without a λ setting on the same data and seed as before
-- **THEN** the resulting model is identical to the one trained before this change
+- **THEN** the exported weights are identical to those trained before this change
 
 ### Requirement: Bootstrapped targets with λ below 1
-With λ < 1, for samples that name their seat, the VP target SHALL blend the final
-result with the generator's estimates recorded at that seat's later samples in
-the same game (TD(λ)). Samples without a seat, and the oust head, SHALL keep the
-final result. The model file format and the in-game forward pass SHALL NOT change.
+With λ < 1, the VP target SHALL be the λ-return over each chain of samples of one
+seat in one game of one folder, ordered by observation index, using the recorded
+estimates and ending in the final result. Samples without seat, index or estimate,
+and the oust head, SHALL keep the final result.
 
 #### Scenario: Bootstrapped run
-- **WHEN** training runs with λ = 0.7 on shards that name their seat
-- **THEN** each such sample's VP target lies between its final VP and the generator's later estimates, and the summary records λ = 0.7 and the generator
+- **WHEN** training runs with λ = 0.7 on shards with seats, indexes and estimates
+- **THEN** each sample's target is (1 − 0.7) × the next sample's estimate + 0.7 × the next sample's target
 
-#### Scenario: Last sample of a seat
-- **WHEN** a sample is the seat's last one in its game
+#### Scenario: Last sample of a chain
+- **WHEN** a sample is the last of its chain
 - **THEN** its target is the final result
+
+#### Scenario: Same game number in two folders
+- **WHEN** game 17 exists in both generation 3 and generation 4 folders
+- **THEN** their samples form two separate chains
+
+### Requirement: Validation stays against the final result
+Validation error, and the choice of the best epoch, SHALL be measured against the
+final result whatever λ is.
+
+#### Scenario: λ = 0.7 run
+- **WHEN** a λ = 0.7 run reports its validation VP error
+- **THEN** the error is against the final VP, comparable with a λ = 1 run
+
+### Requirement: A checkpoint belongs to its targets
+The training checkpoint's signature SHALL include λ and the generator identities
+of the data, so a run with other targets does not resume from it.
+
+#### Scenario: λ changed between runs
+- **WHEN** training is started with λ = 0.7 where a λ = 1 checkpoint exists
+- **THEN** it trains from scratch and says the checkpoint is for different settings
