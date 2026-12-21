@@ -509,9 +509,12 @@ def train(args):
     base_oust = float(ou[train_idx].mean())
     base_acc = float(((ou[val_idx] > 0.5) == (base_oust > 0.5)).mean())
 
-    # Tensors on the device when they fit, else on the CPU.
+    # Tensors on the device when they fit, else on the CPU. They stay in their packed types (int16, uint8,
+    # float16) and each batch is widened as it is gathered: widening the whole table first made generation 4's
+    # 4.6 GB of data about 18 GB, past the card's memory and Windows' shared-GPU limit, and training crawled.
     nbytes = sum(v.nbytes for v in data.values())
-    on_dev = device == "cuda" and nbytes < 5.0 * 1024 ** 3
+    free_dev = torch.cuda.mem_get_info()[0] if device == "cuda" else 0
+    on_dev = device == "cuda" and nbytes < 0.75 * free_dev
     dd = device if on_dev else "cpu"
     T = {k: torch.from_numpy(v).to(dd) for k, v in data.items() if k not in ("unfinished", "game", "turn", "run", "p", "seq", "v", "kind")}
     # TD(λ) targets for training only; validation and the best epoch stay against the final result (siec-wartosci-v3, D4).
@@ -521,12 +524,7 @@ def train(args):
         tgt, td_samples = td_targets(data["y"][:, 0], data["run"], data["game"], data["p"], data["seq"], data["kind"], data["v"], args.lam)
         T["tgt"] = torch.from_numpy(tgt).to(dd)
         log(f"TD(λ) targets, λ = {args.lam}: {td_samples} samples in chains, the rest keep the final result")
-    for k in ("g_group", "g_card", "m_group", "m_card", "m_att"):
-        T[k] = T[k].long()
-    for k in ("scalars",):
-        T[k] = T[k].float()
-    T["g_feat"] = T["g_feat"].float()
-    T["m_feat"] = T["m_feat"].float()
+    log(f"data: {nbytes / 1024 ** 3:.2f} GB, kept on the {'GPU' if on_dev else 'CPU'}")
 
     traits, traits_info = None, None
     if args.traits:
@@ -558,9 +556,9 @@ def train(args):
         b = b.to(dd)
         gseg, (ggroup, gcard, gfeat) = gather(torch, T["g_off"], [T["g_group"], T["g_card"], T["g_feat"]], b)
         mseg, (mgroup, mcard, matt, mfeat) = gather(torch, T["m_off"], [T["m_group"], T["m_card"], T["m_att"], T["m_feat"]], b)
-        sc = T["scalars"][b].to(device)
-        gen = (gseg.to(device), ggroup.to(device), gcard.to(device), gfeat.to(device))
-        mi = (mseg.to(device), mgroup.to(device), mcard.to(device), mfeat.to(device), matt.to(device))
+        sc = T["scalars"][b].to(device).float()
+        gen = (gseg.to(device), ggroup.to(device).long(), gcard.to(device).long(), gfeat.to(device).float())
+        mi = (mseg.to(device), mgroup.to(device).long(), mcard.to(device).long(), mfeat.to(device).float(), matt.to(device).long())
         return sc, gen, mi, T["y"][b].to(device)
 
     def evaluate(idx):

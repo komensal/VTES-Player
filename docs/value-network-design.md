@@ -474,6 +474,12 @@ deals and +0.047 ± 0.070 on 300 against gen-1). The champion stays gen-1; `gene
   deals +0.047 ± 0.070. Gen-3's edge over gen-1, if any, is small; it is the generator by the owner's decision.
 - Files (local): `data/value/v3-check/aa*.json`, `ab*.json` and their logs.
 
+**Trainer memory (v0.15.25).** The trainer used to widen the whole table (int16/uint8/float16 → int64/float32)
+before training. Generation 4's 4.6 GB of data became about 18 GB, past the 8 GB card and Windows' shared-GPU limit,
+and training fell to ~5 steps a minute (gen-3: 8 minutes for all 12 epochs). Now the table stays packed and each
+batch is widened as it is gathered; the table goes on the GPU only when it takes under 75% of the free card memory.
+The values are the same, so the weights are too (the λ = 1 test against the trainer before v3 still holds).
+
 **After the code review (v0.15.24, `code-review.md`).** The live page shows the generator played, the promotion
 bench look by look and the generator decision; the precon rows of a sequential report are marked descriptive; the
 generator decision is saved before its files are written, which are copied atomically and recovered on resume
