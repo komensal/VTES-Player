@@ -186,9 +186,15 @@ describe("Freakish Conglomeration (102324)", () => {
     if (frame.kind !== "turn") throw new Error("fixture");
     frame.phase = "unlock";
     frame.unlockDone = false;
+    frame.unlockAbilitiesDone = false;
+    frame.edgeDone = true;
     const engine = new VtesEngine(state, testRegistry);
 
-    engine.decision(); // settle the unlock phase
+    const dp = engine.decision()!; // settle into unlock window with mandatory upkeep
+    expect(dp.options.some((o) => o.id === "unlockEffect:fc0:burnLife")).toBe(true);
+    expect(dp.options.some((o) => o.id === "pass")).toBe(false);
+    engine.choose("unlockEffect:fc0:burnLife");
+    engine.decision();
     expect(alice.minions.some((m) => m.id === "fc0")).toBe(false);
     expect(state.eventLog.some((e) => e.type === "MinionBurned" && e.minion === "fc0")).toBe(true);
   });

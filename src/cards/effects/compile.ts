@@ -1765,15 +1765,14 @@ function ashHeapPicks(
 
   // "…OR to add N life to a zombie ally you control" (Putrescent
   // Sustenance): a payoff that names a RECIPIENT, so it is one option per
-  // eligible ally rather than one payoff. An ally already at its printed
-  // starting life is not offered — the cap is `capacityOf`, and a
-  // recipient that could gain nothing is not a choice.
+  // eligible ally rather than one payoff. Allies have no maximum life cap
+  // unless a card prints "not to exceed starting life" (p. 11, [ANK 20171109]),
+  // so a zombie ally already at or above starting life stays eligible.
   const lifeRecipients: string[] = [];
   if (e.addAllyLife) {
     for (const m of getSeat(ctx.state, ctx.seat).minions) {
       if (m.kind !== "ally" || !isReady(m)) continue;
       if (!minionHasTag(m, e.addAllyLife.tag)) continue;
-      if (m.blood >= capacityOf(m)) continue;
       lifeRecipients.push(m.id);
     }
   }
@@ -3946,7 +3945,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
             const one = af.card?.params["card"];
             const chosenCount = !one && e.count > 1 && !e.cardTypes && af.card !== undefined;
             if (one) {
-              // "Remove AN ALLY in any Methuselah's ash heap".
+              // "Remove AN ALLY in any Methuselah's ash heap": if the chosen
+              // card left that ash heap before resolution, the removal cannot
+              // be paid and the action fizzles [ANK 20210124].
+              if (!heap.some((c) => c.id === one)) break;
               ops.removeFromAshHeap(heapSeat, one);
             } else if (chosenCount && af.card) {
               // [LSJ 20090710]: the ACTOR chooses the cards; there is no
@@ -3990,9 +3992,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (payoff === "life" && e.addAllyLife) {
               const to = findMinion(ops.state, af.card?.params["recipient"] ?? "");
               if (to) {
-                // `BloodGained` clamps an ally at `capacityOf`, which for
-                // an ally is its printed starting life (p. 11) — so "not
-                // to exceed" needs no arithmetic here.
+                // Allies can exceed their starting life unless a card prints
+                // "not to exceed starting life" (p. 11, [ANK 20171109]).
                 ops.emit({ type: "BloodGained", minion: to.id, amount: e.addAllyLife.amount });
               }
             }
@@ -14787,6 +14788,7 @@ function compileRetainer(spec: CardSpec): CardHandler {
 }
 
 function compileRetainerBase(spec: CardSpec): CardHandler {
+  const retainerTags = [...new Set(["retainer", ...(spec.permanent?.tags ?? [])])];
   return {
     ...rushGrant(spec),
     ...(spec.permanent?.leechBearer ? leechBearer() : {}),
@@ -14799,7 +14801,7 @@ function compileRetainerBase(spec: CardSpec): CardHandler {
       ...(spec.permanent?.statics ?? {}),
       ...(spec.permanent?.retainerAbilities?.lockForStealth?.burnIfBlocked ? { burnIfEmployerBlocked: true } : {}),
     },
-    permanentTags: spec.permanent?.tags ?? [],
+    permanentTags: retainerTags,
 
     permanentEntry(mode) {
       const m = spec.modes.find((x) => x.level === mode) ?? spec.modes[0];
@@ -14813,7 +14815,7 @@ function compileRetainerBase(spec: CardSpec): CardHandler {
           ...(spec.permanent?.statics ?? {}), ...(m?.statics ?? {}),
           ...(spec.permanent?.retainerAbilities?.lockForStealth?.burnIfBlocked ? { burnIfEmployerBlocked: true } : {}),
         },
-        tags: spec.permanent?.tags ?? [],
+        tags: [...retainerTags],
       };
       if (m?.retainerLife !== undefined) entry.life = m.retainerLife;
       return entry;
@@ -19589,7 +19591,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
 
       // "Once each combat, burn 1 counter to give a wraith or zombie ally
       // you control 1 maneuver or press."
-      if (cgc && ctx.combat && ["combat.beforeRange", "combat.range", "combat.beforeStrikes", "combat.chooseStrike", "combat.beforeResolution", "combat.damageResolution", "combat.endOfRound", "combat.press"].includes(ctx.window)) {
+      if (cgc && ctx.combat && ["combat.beforeRange", "combat.range", "combat.beforeStrikes", "combat.chooseStrike", "combat.beforeResolution", "combat.damageResolution", "combat.afterStrikeDamage", "combat.grantAdditionalStrikes", "combat.endOfRound", "combat.press"].includes(ctx.window)) {
         const cf = ctx.combat;
         if (!cf.usedThisCombat.includes(entry.card.id)) {
           for (const id of [cf.acting, cf.opposing]) {
@@ -24397,7 +24399,7 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       const p = st.preventForCopy;
       const cf = ctx.combat;
       const pending = cf?.pendingDamage[0];
-      if (cf && pending && me.blood >= p.life && !pending.unpreventable && !pending.preventOnlyBy) {
+      if (cf && pending && !pending.retainer && me.blood >= p.life && !pending.unpreventable && !pending.preventOnlyBy) {
         const victim = findMinion(ctx.state, pending.minion);
         if (victim && victim.id !== me.id && otherCopies(ctx.state, me).some((c) => c.id === victim.id)) {
           out.push({

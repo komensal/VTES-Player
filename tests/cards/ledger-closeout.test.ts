@@ -184,13 +184,19 @@ describe("Putrescent Sustenance (102335) — the zombie half", () => {
     expect(ids.some((o) => o.includes("life"))).toBe(false);
   });
 
-  it("does not offer it to a zombie already at its starting life", () => {
-    // "Not to exceed its starting life" — a recipient that could gain
-    // nothing is not a choice.
-    const { engine } = game(3);
+  it("ANK 20171109: offers the life payoff to a zombie already at its starting life and raises life above starting life", () => {
+    const { state, engine } = game(3);
     expect(walkTo(engine, "play:Putrescent Sustenance")).toBe(true);
     const ids = optionIds(engine).filter((o) => o.startsWith("play:Putrescent Sustenance"));
-    expect(ids.some((o) => o.includes("life"))).toBe(false);
+    const lifeId = ids.find((o) => o.includes("life"));
+    expect(lifeId).toBeDefined();
+    engine.choose(lifeId!);
+    for (let i = 0; i < 40 && state.frames.some((f) => f.kind === "action" || f.kind === "cardPlay"); i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      engine.choose((dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id);
+    }
+    expect(state.seats[0]!.minions.find((m) => m.id === "Z")!.blood).toBe(5);
   });
 });
 

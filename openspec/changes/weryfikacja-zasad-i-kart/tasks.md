@@ -2346,7 +2346,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2308 102311 Burial Site Hunting Ground (Master)
 - [ ] 3.2309 102312 Cold War (Political Action)
 - [x] 3.2310 102313 Cursed Abattoir (Master)
-- [ ] 3.2311 102314 Dance of the Dead (Action)
+- [x] 3.2311 102314 Dance of the Dead (Action)
 - [x] 3.2312 102315 Dance with the Devil (Combat)
 - [ ] 3.2313 102316 Dominant Personality (Action Modifier)
 - [x] 3.2314 102317 Dread Mastiff (Retainer)
@@ -2354,12 +2354,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2316 102319 Ensnare a Beast (Reaction)
 - [x] 3.2317 102320 Enthrall (Action)
 - [x] 3.2318 102321 Fever Pitch (Action Modifier)
-- [ ] 3.2319 102322 Fiorella, Empty One (Ally)
+- [x] 3.2319 102322 Fiorella, Empty One (Ally)
 - [x] 3.2320 102323 Forward Momentum (Master)
-- [ ] 3.2321 102324 Freakish Conglomeration (Ally)
+- [x] 3.2321 102324 Freakish Conglomeration (Ally)
 - [x] 3.2322 102325 Gifts From Hereafter (Action Modifier)
-- [ ] 3.2323 102326 Gravebound Drone (Ally)
-- [ ] 3.2324 102327 Heartrender (Ally)
+- [x] 3.2323 102326 Gravebound Drone (Ally)
+- [x] 3.2324 102327 Heartrender (Ally)
 - [x] 3.2325 102328 Hedonism (Action Modifier)
 - [x] 3.2326 102329 Hunting the Quarry (Combat)
 - [x] 3.2327 102330 Kiss of Cathari (Combat)
@@ -2367,7 +2367,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.2329 102332 Morbidity (Combat)
 - [x] 3.2330 102333 Pillars Fall (Action)
 - [ ] 3.2331 102334 Privileged Position (Master)
-- [ ] 3.2332 102335 Putrescent Sustenance (Action)
+- [x] 3.2332 102335 Putrescent Sustenance (Action)
 - [x] 3.2333 102336 Rage of Apedemak (Combat)
 - [ ] 3.2334 102337 Relentlessness (Action Modifier)
 - [x] 3.2335 102338 Seeds of Terror (Action Modifier)
@@ -2599,13 +2599,13 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.193 201762 Lika, The Purger (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.194 201763 Loyiso, The Ruthless (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.195 201764 Lyyli Yösydän (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.196 201765 Nadezhda (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.196 201765 Nadezhda (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.197 201766 Onkabetse, Arriviste (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.198 201767 Osvaldo Kühnemann (G6) (Brujah) — printed ability to verify
 - [x] 4.199 201768 Przemysław, War Beast (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.200 201769 Rasha Tarabzouni (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.201 201770 Rexton "Savage" Abernathy (G6) (Brujah)
-- [ ] 4.202 201771 Sakura, The Merciless (G6) (Lasombra)
+- [x] 4.202 201771 Sakura, The Merciless (G6) (Lasombra)
 - [x] 4.203 201772 Serhat Gunde, Combat Junkie (G6) (Nosferatu) — printed ability to verify
 - [x] 4.204 201773 Surapong (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.205 201774 Suwira (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
@@ -2613,8 +2613,8 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.207 201776 Věnceslava, The Implacable (G6) (Brujah)
 - [x] 4.208 201777 Verrix, Naughty Boy (G6) (Ministry) — printed ability to verify
 - [x] 4.209 201778 Ximena (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.210 201779 Yurena, The Boor (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.211 201780 Zbigniew, Hunter of Mekhet (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.210 201779 Yurena, The Boor (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.211 201780 Zbigniew, Hunter of Mekhet (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.212 201781 Barachiel (G7) (Salubri)
 - [x] 4.213 201782 Djeneba (G7) (Salubri)
 - [x] 4.214 201783 Hafthor Thorsteinsson (G7) (Ravnos)

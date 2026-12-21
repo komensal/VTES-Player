@@ -11072,13 +11072,15 @@ export const cardSpecs: CardSpec[] = [
     name: "Freakish Conglomeration",
     cardType: "ally",
     bloodCost: 2,
-    ally: { life: 3, strength: 3, bleed: 1 },
+    ally: { life: 3, strength: 3, bleed: 1, subtype: "zombie" },
     rush: { targets: "minion" },
     permanent: { where: "bearer", statics: {}, tags: ["zombie"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: ["obl", "tha"], effects: [] },
-      { level: "superior", discipline: ["obl", "tha"], ally: { life: 4 }, effects: [] },
+      { level: "basic", variant: "obl", discipline: "obl", effects: [] },
+      { level: "basic", variant: "tha", discipline: "tha", effects: [] },
+      { level: "superior", variant: "obl", discipline: "obl", ally: { life: 4 }, effects: [] },
+      { level: "superior", variant: "tha", discipline: "tha", ally: { life: 4 }, effects: [] },
     ],
   },
   {
@@ -18722,9 +18724,9 @@ export const cardSpecs: CardSpec[] = [
     // WHOLE as of 2026-09-03. The zombie half was blocked when this
     // shipped and stopped being blocked when the wraith/zombie gate
     // landed. `addAllyLife` enumerates one option per eligible recipient,
-    // so the ally is chosen at announcement like any other target (p. 25),
-    // and an ally already at its printed starting life is not offered —
-    // the cap is `capacityOf` (docs/ledger-closeout.md §4).
+    // so the ally is chosen at announcement like any other target (p. 25).
+    // Allies have no maximum life cap unless a card says "not to exceed
+    // starting life" (p. 11, [ANK 20171109]).
     krcgId: 102335,
     name: "Putrescent Sustenance",
     cardType: "action",
@@ -18733,7 +18735,24 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       {
         level: "basic",
-        discipline: ["obl", "tha"],
+        variant: "obl",
+        discipline: "obl",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "actionRemoveFromAshHeap",
+            whose: "any",
+            count: 1,
+            cardTypes: ["ally"],
+            gainBlood: 2,
+            addAllyLife: { amount: 2, tag: "zombie" },
+          },
+        ],
+      },
+      {
+        level: "basic",
+        variant: "tha",
+        discipline: "tha",
         effects: [
           { kind: "actionStealth", amount: 1 },
           {
@@ -18748,7 +18767,24 @@ export const cardSpecs: CardSpec[] = [
       },
       {
         level: "superior",
-        discipline: ["obl", "tha"],
+        variant: "obl",
+        discipline: "obl",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "actionRemoveFromAshHeap",
+            whose: "any",
+            count: 1,
+            cardTypes: ["ally"],
+            gainBlood: 3,
+            addAllyLife: { amount: 3, tag: "zombie" },
+          },
+        ],
+      },
+      {
+        level: "superior",
+        variant: "tha",
+        discipline: "tha",
         effects: [
           { kind: "actionStealth", amount: 1 },
           {
@@ -19562,7 +19598,7 @@ export const cardSpecs: CardSpec[] = [
     unique: true,
     permanent: {
       where: "seat",
-      statics: {},
+      statics: { burnWhenCountersEmpty: true },
       tags: [],
       combatGrantForCounter: { grants: ["maneuver", "press"], burnWhenEmpty: true },
     },
@@ -47850,13 +47886,21 @@ const homunculus: CardHandler = {
 };
 
 /** Freakish Conglomeration (102324) — compiled ally spec plus mandatory
- *  card text: "During your unlock phase, this ally burns 1 life." At 0
- *  the settle sweep burns it. */
+ *  card text: "During your unlock phase, this ally burns 1 life." Queued as
+ *  an automatic unlock effect so the active Methuselah can order it with
+ *  optional unlock effects such as Burial Site Hunting Ground [LSJ 20110121]. */
 const freakishConglomeration: CardHandler = {
   ...compileSpec(specByName("Freakish Conglomeration")),
-  onControllerUnlock(entry, owner, ops) {
-    if (!owner.minion) return;
-    ops.emit({ type: "BloodBurned", minion: owner.minion, amount: 1 });
+  automaticUnlockEffects(_entry, owner, unlockingSeat, state) {
+    const ally = owner.minion === null ? null : findMinion(state, owner.minion);
+    if (!ally || ally.controller !== unlockingSeat) return [];
+    return [{ key: "burnLife", label: `Freakish Conglomeration: ${ally.name} burns 1 life` }];
+  },
+  resolveAutomaticUnlockEffect(_entry, owner, unlockingSeat, key, ops) {
+    if (key !== "burnLife" || owner.minion === null) return;
+    const ally = findMinion(ops.state, owner.minion);
+    if (!ally || ally.controller !== unlockingSeat) return;
+    ops.emit({ type: "BloodBurned", minion: ally.id, amount: 1 });
   },
 };
 
@@ -50552,6 +50596,7 @@ const heartrender: CardHandler = {
       for (const victim of s.minions) {
         if (victim.kind !== "ally" || victim.id === me.id) continue;
         if (minionHasTag(victim, "wraith", "zombie")) continue;
+        if (untargetableBy(victim, ctx.seat, me)) continue;
         opts.push({
           id: `act:Heartrender:${entry.card.id}:rend:${me.id}:${victim.id}`,
           kind: "useEntryAction",
@@ -50596,7 +50641,7 @@ const heartrender: CardHandler = {
     if (af.grantedEffect?.params["kind"] === "minion") {
       // It can have left play during the action.
       if (findMinion(ops.state, victim)) ops.burnMinion(victim);
-    } else {
+    } else if (ops.controllerOfEntry(victim) !== null) {
       ops.burnPermanent(victim);
     }
     // "…can REMOVE ITSELF FROM THE GAME to…": the cost, paid at
@@ -53519,6 +53564,16 @@ function backfillCentralQueries(h: CardHandler): void {
     // reason the "equipment" tag above is: a hand-rolled handler would
     // otherwise be silently missing from the count.
     // docs/crypt-wave-4.md §3
+    const tagged = h.permanentTags ?? [];
+    if (h.isUnique && !tagged.includes("unique")) {
+      h.permanentTags = [...tagged, "unique"];
+    }
+  }
+  if (h.isRetainer && !h.isMasterCard) {
+    const tags = h.permanentTags ?? [];
+    if (!tags.includes("retainer")) {
+      h.permanentTags = ["retainer", ...tags];
+    }
     const tagged = h.permanentTags ?? [];
     if (h.isUnique && !tagged.includes("unique")) {
       h.permanentTags = [...tagged, "unique"];

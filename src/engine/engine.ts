@@ -1932,6 +1932,12 @@ export class VtesEngine implements EngineOps {
             removeClanChange(u.card, ev.cardId);
           }
         }
+        {
+          const tf = this.state.frames[0];
+          if (tf?.kind === "turn" && tf.pendingUnlockEffects) {
+            tf.pendingUnlockEffects = tf.pendingUnlockEffects.filter((e) => e.cardId !== ev.cardId);
+          }
+        }
         break;
       }
       // -- contests (p. 17-18) ---------------------------------------------
@@ -1963,6 +1969,16 @@ export class VtesEngine implements EngineOps {
           }
         }
         (seat.contested ??= []).push(held);
+        {
+          const tf = this.state.frames[0];
+          if (tf?.kind === "turn" && tf.pendingUnlockEffects) {
+            const removedIds = new Set<string>([
+              ev.cardId,
+              ...(held.minion ? held.minion.attached.map((p) => p.card.id) : []),
+            ]);
+            tf.pendingUnlockEffects = tf.pendingUnlockEffects.filter((e) => !removedIds.has(e.cardId));
+          }
+        }
         break;
       }
       case "ContestSeized": {
