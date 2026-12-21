@@ -33,6 +33,7 @@
  * answer, `finish_reason: "length"`, is a failure, not an answer).
  */
 
+import { readFileSync } from "node:fs";
 import {
   BUSY_TRY_MS, LLM_ERROR_TEXT, llmFailure, validateJson,
   type LlmAttempt, type LlmChatRequest, type LlmChatResult, type LlmErrorCode, type LlmProgressHandler,
@@ -179,6 +180,19 @@ export class LlmClient {
     this.primaryShare = options.primaryShare ?? 0.6;
   }
 
+  private readonly references = new Map<string, string>();
+
+  /** The engine's reference text, read once. An unreadable file throws: a run without it must not pass for a run with it. */
+  private reference(engine: LlmEngine): string | undefined {
+    if (!engine.referenceFile) return undefined;
+    let text = this.references.get(engine.referenceFile);
+    if (text === undefined) {
+      text = readFileSync(engine.referenceFile, "utf8");
+      this.references.set(engine.referenceFile, text);
+    }
+    return text;
+  }
+
   private key(engine: LlmEngine, model: string): string {
     return `${engine.baseUrl}|${model}`;
   }
@@ -316,7 +330,7 @@ export class LlmClient {
       if (remaining <= 0) return done(lastCut ?? "timeout");
       const decisions = engine.api === "decisions";
       const useSchema = !decisions && !this.downgraded.has(this.key(engine, model));
-      const body = JSON.stringify(decisions ? decisionsBody(model, request) : this.body(engine, model, request, useSchema, corrective, cuts));
+      const body = JSON.stringify(decisions ? decisionsBody(model, request, this.reference(engine)) : this.body(engine, model, request, useSchema, corrective, cuts));
       const reserved = this.reserve(engine, model, remaining, body.length);
       if (reserved === null) return done(lastCut ?? "timeout");
       const { wait, booked } = reserved;

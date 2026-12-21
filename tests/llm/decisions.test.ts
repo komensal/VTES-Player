@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LlmClient } from "../../scripts/llm/client.ts";
 import { enumSchema, splitOptions } from "../../scripts/llm/decisions.ts";
@@ -101,6 +104,26 @@ describe("Decisions API engine", () => {
     const free = make(picking((keys) => keys[0]!, 20_000));
     await free.clock.settle(Promise.all(Array.from({ length: 6 }, () => free.client.chat(ask(["a", "b"])))));
     expect(free.calls.at(-1)!.at - free.calls[0]!.at).toBeLessThan(1000);
+  });
+
+  it("sends the reference before the decision, and nothing extra without one", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "vtes-ref-"));
+    try {
+      const referenceFile = join(dir, "rules.md");
+      writeFileSync(referenceFile, "A minion may not act while locked.");
+      const with_ = make(picking((keys) => keys[0]!), { referenceFile });
+      await with_.clock.settle(with_.client.chat(ask(["a", "b"])));
+      expect(with_.calls[0]!.body["input"]).toBe("RULES REFERENCE (the official rulebook):\nA minion may not act while locked.\n\nTHE DECISION:\nthe table");
+      const without = make(picking((keys) => keys[0]!));
+      await without.clock.settle(without.client.chat(ask(["a", "b"])));
+      expect(without.calls[0]!.body["input"]).toBe("the table");
+      // A missing file must not be passed off as a run with the rules.
+      const missing = make(picking((keys) => keys[0]!), { referenceFile: join(dir, "none.md") });
+      await expect(missing.clock.settle(missing.client.chat(ask(["a", "b"])))).rejects.toThrow();
+      expect(missing.calls).toHaveLength(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("leaves a chat engine as it was", async () => {

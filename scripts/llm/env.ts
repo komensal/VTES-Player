@@ -72,6 +72,8 @@ export interface LlmEngine {
   api?: LlmApi;
   /** Input tokens per minute per model; absent means no limit of ours. */
   tpm?: number;
+  /** A text file (the rulebook) sent before every decision; `decisions` only (VTES_LLM_REFERENCE). */
+  referenceFile?: string;
 }
 
 /**
@@ -97,6 +99,7 @@ export interface LlmConfig {
   /** The default engine's protocol and token limit (see `LlmEngine`). */
   api?: LlmApi;
   tpm?: number;
+  referenceFile?: string;
   /** Where cut-off answers are kept; null keeps none. */
   cutDir: string | null;
   /** The named engines that are set up correctly. */
@@ -203,6 +206,8 @@ function readEngine(env: Record<string, string | undefined>, name: string | null
   const apiVar = setting("API", false);
   if (apiVar.raw !== "" && apiVar.raw !== "chat" && apiVar.raw !== "decisions") mine.push(`${apiVar.variable} must be chat or decisions (or left out).`);
 
+  const referenceFile = setting("REFERENCE", false).raw;
+
   let label = name ?? LLM_DEFAULT_ENGINE;
   let paid = false;
   if (name !== null) {
@@ -228,12 +233,18 @@ function readEngine(env: Record<string, string | undefined>, name: string | null
     rpm, rpmTotal, tryTimeoutMs, maxTokens, providerOrder,
     ...(apiVar.raw === "decisions" ? { api: "decisions" as const } : {}),
     ...(tpm !== null ? { tpm } : {}),
+    ...(referenceFile !== "" ? { referenceFile } : {}),
   };
 }
 
-/** The two optional fields, copied only when set. */
-function protocolOf(from: { api?: LlmApi; tpm?: number } | null): { api?: LlmApi; tpm?: number } {
-  return { ...(from?.api !== undefined ? { api: from.api } : {}), ...(from?.tpm !== undefined ? { tpm: from.tpm } : {}) };
+type Protocol = { api?: LlmApi; tpm?: number; referenceFile?: string };
+
+/** The optional protocol fields, copied only when set. */
+function protocolOf(from: Protocol | null): Protocol {
+  return {
+    ...(from?.api !== undefined ? { api: from.api } : {}), ...(from?.tpm !== undefined ? { tpm: from.tpm } : {}),
+    ...(from?.referenceFile !== undefined ? { referenceFile: from.referenceFile } : {}),
+  };
 }
 
 /** Turn the raw variables into a configuration, or say what is wrong with them. */

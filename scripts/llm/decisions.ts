@@ -63,7 +63,7 @@ function keysOf(values: string[]): Array<[string, string]> {
   return values.map((id, i) => [plain ? id : `opt${String(i + 1).padStart(3, "0")}`, id]);
 }
 
-export function decisionsBody(model: string, request: LlmChatRequest): Record<string, unknown> {
+export function decisionsBody(model: string, request: LlmChatRequest, reference?: string): Record<string, unknown> {
   const instructions = [request.system, "Choose the one best option."].filter((s): s is string => !!s).join("\n\n");
   const questions = Object.fromEntries((enumQuestions(request.schema) ?? []).map((q) => [q.name, {
     type: "choice",
@@ -71,7 +71,8 @@ export function decisionsBody(model: string, request: LlmChatRequest): Record<st
     // `fromEntries` defines own properties, so no option id can touch the prototype.
     criteria: Object.fromEntries(keysOf(q.values).map(([key, id]) => [key, key === id ? "" : id])),
   }]));
-  return { model, input: request.prompt, questions };
+  const input = reference ? `RULES REFERENCE (the official rulebook):\n${reference}\n\nTHE DECISION:\n${request.prompt}` : request.prompt;
+  return { model, input, questions };
 }
 
 type Tokens = { promptTokens?: number; completionTokens?: number };
