@@ -15,8 +15,8 @@ and the model file's training record.
 ### Requirement: Bootstrapped targets with λ below 1
 With λ < 1, the VP target SHALL be the λ-return over each chain of samples of one
 seat in one game of one folder, ordered by observation index, using the recorded
-estimates and ending in the final result. Samples without seat, index or estimate,
-and the oust head, SHALL keep the final result.
+estimates and ending in the final result. Samples without seat, index or estimate
+SHALL be left out of the chains and keep the final result, as SHALL the oust head.
 
 #### Scenario: Bootstrapped run
 - **WHEN** training runs with λ = 0.7 on shards with seats, indexes and estimates
@@ -25,6 +25,10 @@ and the oust head, SHALL keep the final result.
 #### Scenario: Last sample of a chain
 - **WHEN** a sample is the last of its chain
 - **THEN** its target is the final result
+
+#### Scenario: A sample without an estimate inside a chain
+- **WHEN** a seat's samples A, B, C are in order and B has no estimate
+- **THEN** B keeps the final result and A's target uses C's estimate
 
 #### Scenario: Same game number in two folders
 - **WHEN** game 17 exists in both generation 3 and generation 4 folders

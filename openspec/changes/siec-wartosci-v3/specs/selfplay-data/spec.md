@@ -37,6 +37,10 @@ result as their label; the encoding version SHALL NOT change.
 A self-play run's settings SHALL record the generator's generation number and
 content hash, so a trainer can name the model behind the estimates.
 
+#### Scenario: Resume with another generator
+- **WHEN** a self-play folder is resumed with settings naming a different generator
+- **THEN** the run refuses, as it does for any other changed run setting
+
 #### Scenario: Trainer names the generator
 - **WHEN** a model is trained on a run with estimates
 - **THEN** its training summary names that run's generator generation and hash

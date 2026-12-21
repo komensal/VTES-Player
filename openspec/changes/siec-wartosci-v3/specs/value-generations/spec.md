@@ -28,7 +28,7 @@ SHALL check the copy's hash and refuse to continue if it differs.
 ### Requirement: Who becomes the generator
 After the promotion bench against a champion, the candidate SHALL become the
 generator when it is promoted, or when the bench reached its last look without
-stopping for engine errors, proven worse, futility, or risen blunders. Without a
+stopping and its blunders did not rise beyond the blunder margin. Without a
 champion, only a promoted candidate SHALL become the generator.
 
 #### Scenario: Not proven, not rejected
@@ -38,6 +38,10 @@ champion, only a promoted candidate SHALL become the generator.
 #### Scenario: Stopped for futility
 - **WHEN** the bench stops at the second look because the gap is at or below zero
 - **THEN** neither the champion nor the generator changes
+
+#### Scenario: Last look with risen blunders
+- **WHEN** the bench reaches its last look with no boundary crossed and blunders risen beyond the margin
+- **THEN** the champion stays (no proven gain) and the generator does not change
 
 #### Scenario: Stronger but sloppier
 - **WHEN** the gap crosses the promotion boundary but blunders rose beyond the blunder margin
@@ -68,6 +72,20 @@ other benches SHALL keep a fixed number of deals.
 #### Scenario: Informational benches
 - **WHEN** a generation with a champion runs its benches
 - **THEN** only the bench against the champion is sequential; against Balanced and Random keep their fixed deals
+
+### Requirement: Look settings are validated
+The maximum deals SHALL be a whole multiple of the look size, giving 1 to 5
+looks, and the look size SHALL be at least the promotion set's minimum deals;
+other settings SHALL be refused with a message naming both. The boundary
+constant SHALL be the O'Brien–Fleming one for that number of looks.
+
+#### Scenario: Uneven looks refused
+- **WHEN** a generation is started with 300-deal looks and a 1,000-deal maximum
+- **THEN** it is refused before any game is played, naming both settings
+
+#### Scenario: One look
+- **WHEN** the look size equals the maximum
+- **THEN** the bench is a fixed bench with the ordinary 1.96 boundary
 
 ### Requirement: The sequential bench stops on errors, worse or futile candidates
 The bench SHALL stop after the look in which an engine error occurred, at the
@@ -104,6 +122,10 @@ only that look, from its first deal.
 The look size, the maximum deals and λ SHALL be recorded in the generation's state
 when it starts; starting it again with a different value SHALL be refused with a
 message naming the setting.
+
+#### Scenario: Look size changed on resume
+- **WHEN** a generation started with 200-deal looks is started again with 100-deal looks
+- **THEN** the runner refuses and names the setting and both values
 
 #### Scenario: λ changed on resume
 - **WHEN** a generation started with λ = 1 is started again with λ = 0.7
