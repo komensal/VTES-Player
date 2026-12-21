@@ -64,7 +64,17 @@ def write_json_atomic(path, obj):
     tmp = f"{path}.tmp-{os.getpid()}"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f)
-    os.replace(tmp, path)
+    # On Windows the replace is refused (WinError 5) while another process has
+    # the target open, and the orchestrator reads train-status.json every few
+    # seconds for the live page. A reader holds it for milliseconds: retry.
+    for attempt in range(100):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 99:
+                raise
+            time.sleep(0.1)
 
 
 # ---------------------------------------------------------------------------
