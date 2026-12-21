@@ -39,7 +39,7 @@
 - [x] 6.6 Measure plan time per turn
 
 ## 7. Verification
-- [ ] 7.1 Version bump; `npm run typecheck`, `npm test` green
-- [ ] 7.2 When generation 2 self-play is complete: train on gen-1 + gen-2 (excluded games left out) with traits; parity Python against TypeScript ≤ 1e-4
-- [ ] 7.3 Bench, promotion set, 100 deals: new planner + new model against the champion with the old planner; new planner against old planner on the same model, open deck lists off and on
-- [ ] 7.4 Record plan time, validation RMSE, VP and blunders in `docs/value-network-design.md`; summary for the owner. Do NOT start generation 3.
+- [x] 7.1 Version bump; `npm run typecheck`, `npm test` green
+- [x] 7.2 When generation 2 self-play is complete: train on gen-1 + gen-2 (excluded games left out) with traits; parity Python against TypeScript ≤ 1e-4
+- [x] 7.3 Bench, promotion set, 100 deals: new planner + new model against the champion with the old planner; new planner against old planner on the same model, open deck lists off and on
+- [x] 7.4 Record plan time, validation RMSE, VP and blunders in `docs/value-network-design.md`; summary for the owner. (Owner, 2026-12-21: start generation 3 when the work is done.)

@@ -386,6 +386,31 @@ switches it off).
 
 The same defects are in the card-verification branch (`fix/buggy-cards`) and need to be merged there.
 
+**Verification before generation 3 (2026-12-21).** Training on gen-1 + gen-2 self-play with card traits and the
+excluded games left out (`models/value/v2-check.json`, 12 epochs, best epoch 7, 3,684,940 samples, 18 minutes on
+the RTX 3070): validation VP error 1.228 against 1.618 for the mean (generation 2's own training, on the same
+two folders without traits or exclusion, stood at 1.240–1.250 in the same epochs); oust accuracy 0.837 against
+0.776. The exclusion removed 87 games (3,045 samples): exactly the exposed games that ended without an error
+(2,701 exposed, 2,614 of them errored and wrote nothing). Export round trip 3.6e-7; TypeScript against Python on
+1,000 recorded positions: largest difference 1.5e-6.
+
+Benches on the promotion set, 100 deals × 5 rotations each, 0 errors:
+
+| Bench | Side A | Side B | Gap (VP) | Margin | Verdict | Blunders per seat-game |
+|---|---|---|---|---|---|---|
+| promotion | new model, reactive planner: 0.897 | champion, passive planner: 0.863 | +0.034 | ±0.120 | no difference proven | 0.023 / 0.020 |
+| planner, same (new) model | reactive: 0.911 | passive: 0.908 | +0.003 | ±0.122 | no difference proven | 0.023 / 0.016 |
+| planner, open deck lists | reactive: 0.875 | passive: 0.896 | −0.021 | ±0.116 | no difference proven | 0.023 / 0.019 |
+
+So, under the runner's own rule, nothing is promoted: the champion stays (generation 1's model). Neither the
+reacting opponents nor the retrained model is measurably stronger at this sample size; the reactive planner
+spends about 1.8 times the plan time for it. Generation 2's own run stopped at 23:41 on 2026-12-20 in epoch 9 of
+12, when the console it ran in closed (its folder was not touched since; a full `npm test` was running at the
+same time, so memory pressure is a possible cause); it was not resumed, since its training reads the damaged
+games. Generation 3 was started by the owner's decision with this code: `Generation 3.bat` in this folder
+(`--generation 3 --games 20000`; champion planners react; it trains on gen-1, gen-2 and gen-3 with traits and
+the exclusion list).
+
 ## Deviations
 
 - The planner's model is fetched from `models/value/champion.json` relative to the site root: served by the dev
