@@ -276,6 +276,7 @@ Everything in Steps 0–6 applies, with these PowerShell and subagent adaptation
   - `& "C:\Program Files\Git\bin\bash.exe" -c "grep -c '^\s*- \[ \]' openspec/changes/weryfikacja-zasad-i-kart/tasks.md"`
   `git`, `npm`, `npx` and `node` work directly in PowerShell **except when
   redirecting output with `>`**:
+- **NEVER pass inner `"` or `\|` inside `bash.exe -c '...'` or `node -e '...'` (hangs forever on `stdin`).** Windows PowerShell 5.1 strips inner double quotes when spawning native `.exe` processes, so `bash.exe -c 'grep -n "a\|b" file.ts'` arrives at Bash unquoted (`grep -n a | b file.ts`), leaving `grep` with no file argument reading `stdin` forever and freezing the batch. For multi-pattern searches in source/docs, use native PowerShell `Select-String -Path <file> -Pattern "a|b"`; for inline Node queries, pipe a single-quoted here-string `@' ... '@ | node`. Only pass simple single-quoted patterns without inner `"` or `|` to `bash.exe -c "..."` (as in the `tasks.md` examples above).
 - **UTF-8 safety — NEVER use `>` or `Out-File` in PowerShell 5.1.** PowerShell
   5.1 `>` writes UTF-16 LE with BOM and corrupts tracked files. In Step 5.1,
   always run the status regeneration inside Git Bash:
