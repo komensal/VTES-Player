@@ -257,6 +257,31 @@ describe("Catatonic Fear (100307)", () => {
     expect(find(state, "M").blood).toBe(4);
   });
 
+  // Unpreventable is not "ignores the victim": immunity, reduction and caps
+  // limit this damage as they limit a strike's [LSJ 20010627].
+  for (const [label, statics, blood] of [
+    ["immune to non-aggravated damage", { immuneNonAggravated: true }, 5],
+    ["takes 1 less from a minion", { damageReduction: { amount: 1, fromMinion: true } }, 5],
+    ["takes at most 2 per effect (control: 1 lands)", { maxDamagePerEffect: 2 }, 4],
+  ] as const) {
+    it(`LSJ 20010627: a victim that ${label}`, () => {
+      const { state, engine } = intoCombat((s) => {
+        Object.assign(find(s, "V1"), { disciplines: { pre: "superior" } });
+        s.seats[0]!.hand.push({ id: "a0", name: "Catatonic Fear" });
+        find(s, "M").attached.push(
+          { card: { id: "x", name: "Probe" }, controller: "Bob", statics, tags: [] } as never,
+        );
+      }, "beforeStrikes");
+      playFear(engine, state);
+      drainCombat(engine, state);
+
+      expect(find(state, "M").blood).toBe(blood);
+      expect(
+        state.eventLog.filter((e) => e.type === "DamageInflicted" && e.minion === "M"),
+      ).toHaveLength(5 - blood);
+    });
+  }
+
   it("printed: the basic mode ends combat and deals nothing", () => {
     const { state, engine } = fearGame("beforeStrikes");
     choosePrefix(engine, "play:Catatonic Fear:basic");

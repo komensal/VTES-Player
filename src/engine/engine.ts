@@ -7647,7 +7647,16 @@ export class VtesEngine implements EngineOps {
           // Dam the Heart's River [ANK 20170111] [PIB 20130319] — the victim
           // side's bonus the strike path applies in `pushPendingDamage`.
           const victimSide = victim === cf.acting ? "acting" : "opposing";
-          const amount = r.amount + (cf.damageTakenBonus?.[victimSide] ?? 0);
+          // Then the victim's own immunity, reduction and cap, as for a
+          // strike: unpreventable damage is still subject to them.
+          const amount = this.limitDamage(
+            victim,
+            r.amount + (cf.damageTakenBonus?.[victimSide] ?? 0),
+            false,
+            true,
+            false,
+          );
+          if (amount <= 0) break;
           // 7254: the damage is done BY the vampire, not environmental — so
           // it carries the vampire as its source, like every strike packet.
           this.emit({
