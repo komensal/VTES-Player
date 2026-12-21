@@ -1149,7 +1149,12 @@ export function actionRequiresClans(af: ActionFrame, registry: HandlerRegistry):
 export function actionCardTypes(af: ActionFrame, registry: HandlerRegistry): PlayCostCardType[] {
   const card = af.card;
   const types = card
-    ? (registry[card.instance.name]?.costTypes?.(card.mode, card.params["variant"]) ?? [])
+    ? (() => {
+        const h = registry[card.instance.name];
+        const base = h?.costTypes?.(card.mode, card.params["variant"]) ?? [];
+        const extra = h?.extraActionTypes?.(card.mode) ?? [];
+        return extra.length > 0 ? [...new Set([...base, ...extra])] : base;
+      })()
     : [];
   return af.political && !types.includes("politicalAction")
     ? [...types, "politicalAction"]

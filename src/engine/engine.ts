@@ -2328,7 +2328,13 @@ export class VtesEngine implements EngineOps {
           // the vampire, p. 9; no trophy is in the pool.)
           // docs/auctions-design.md §5
           for (const a of m!.attached) {
-            if (a.card.id === m!.id || a.controller !== undefined) continue;
+            // A minion's own self-attached crypt/ally entry always belongs to
+            // whoever controls the minion (p. 16).
+            if (a.card.id === m!.id) {
+              a.controller = ev.to;
+              continue;
+            }
+            if (a.controller !== undefined) continue;
             if (this.registry[a.card.name]?.isMasterCard === true) a.controller = ev.from;
           }
           m!.controller = ev.to;
@@ -6889,8 +6895,12 @@ export class VtesEngine implements EngineOps {
     // The announcing card's printed types ride along: "recruit and employ
     // actions" are ally/retainer cards, and nothing else distinguishes
     // them from any other cardEffect action (conditional statics §2).
-    const announcedTypes =
-      this.handler(play.card.name).costTypes?.(play.mode, play.params["variant"]) ?? [];
+    const cardHandler = this.handler(play.card.name);
+    const baseTypes = cardHandler.costTypes?.(play.mode, play.params["variant"]) ?? [];
+    const extraTypes = cardHandler.extraActionTypes?.(play.mode) ?? [];
+    const announcedTypes = extraTypes.length > 0
+      ? [...new Set([...baseTypes, ...extraTypes])]
+      : baseTypes;
     // …and its printed SUB-TYPES, the sibling of the above off the same
     // central query: "an action to recruit or employ a WRAITH OR ZOMBIE"
     // (Paths in Two Worlds) is a question about the announcing card, and
@@ -16587,25 +16597,40 @@ export class VtesEngine implements EngineOps {
       // resolution and only on success (p. 27).
       if (af.grantedCost) {
         // Hrothulf's Edge is spent only on an unblocked action (LSJ
-        // 20030519). If it was lost meanwhile the action still resolves,
-        // but the Edge-dependent rush effect cannot be paid for.
+        // 20030519). If any granted action cost can no longer be paid at
+        // resolution, pay as much as possible and the action fizzles
+        // [RTR 20011007 / TOM 19960514 / ANK 20210124].
         if (af.grantedCost.burnEdge) {
           af.grantedEdgeCostUnpaid = this.state.edge !== af.actingSeat;
           if (!af.grantedEdgeCostUnpaid) this.burnEdge(af.actingSeat);
         }
         if (!af.grantedEdgeCostUnpaid && af.grantedCost.blood) {
-          this.emit({
-            type: "BloodBurned",
-            minion: af.acting,
-            amount: af.grantedCost.blood,
-          });
+          const actor = findMinion(this.state, af.acting);
+          const avail = actor?.blood ?? 0;
+          if (avail < af.grantedCost.blood) {
+            if (avail > 0) this.emit({ type: "BloodBurned", minion: af.acting, amount: avail });
+            af.grantedEdgeCostUnpaid = true;
+          } else {
+            this.emit({
+              type: "BloodBurned",
+              minion: af.acting,
+              amount: af.grantedCost.blood,
+            });
+          }
         }
         if (!af.grantedEdgeCostUnpaid && af.grantedCost.pool) {
-          this.emit({
-            type: "PoolBurned",
-            seat: af.actingSeat,
-            amount: af.grantedCost.pool,
-          });
+          const seat = getSeat(this.state, af.actingSeat);
+          const avail = Math.max(0, seat.pool);
+          if (avail < af.grantedCost.pool) {
+            if (avail > 0) this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: avail });
+            af.grantedEdgeCostUnpaid = true;
+          } else {
+            this.emit({
+              type: "PoolBurned",
+              seat: af.actingSeat,
+              amount: af.grantedCost.pool,
+            });
+          }
         }
       }
       // A granted action that is not a rush: its effect belongs to the

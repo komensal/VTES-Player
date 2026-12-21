@@ -1895,6 +1895,12 @@ export interface CardHandler {
    *  action of the appropriate type for the chosen card" [TOM 19960130] —
    *  so it is an equip action for the cards that ask. */
   isEquipAction?: boolean;
+  /** Additional action-kind card types contributed by an action card mode
+   *  that recruits an ally or employs a retainer [TOM 19960130 / LSJ
+   *  20091207] (e.g. Biothaumaturgic Experiment [tha] -> ["retainer"]).
+   *  Separate from `costTypes` so the card itself is still priced as an
+   *  action card. */
+  extraActionTypes?(mode: DisciplineLevel | null): PlayCostCardType[];
   /** Equipment: the one-per-minion keys the equip action checks ("A minion
    *  can have only one vehicle"); the move from another minion checks the
    *  same ones. docs/equip-from-minion-design.md */

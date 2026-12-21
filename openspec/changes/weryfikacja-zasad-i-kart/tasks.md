@@ -2568,14 +2568,14 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.162 201731 Hel-Blá (G6) (Hecata)
 - [x] 4.163 201732 Roger de Camden (G6) (Hecata)
 - [ ] 4.164 201733 Aaradhya, The Callous Tyrant (G6) (Ventrue)
-- [ ] 4.165 201734 Abderrahim, Death's Hand (G6) (Lasombra)
+- [x] 4.165 201734 Abderrahim, Death's Hand (G6) (Lasombra)
 - [x] 4.166 201735 Aelswith, The Irresistible (G6) (Malkavian)
 - [x] 4.167 201736 Agnieszka, Tempter of Legions (G6) (Ministry)
-- [ ] 4.168 201737 Aitana, The Unholy (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.168 201737 Aitana, The Unholy (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.169 201738 Algirdas, The Solar Prophet (G6) (Banu Haqim)
 - [x] 4.170 201739 Anousha, The Maniac (G6) (Tzimisce) — printed ability to verify
-- [ ] 4.171 201740 Anxo Vilela (G6) (Tremere)
-- [ ] 4.172 201741 Ashur-uballit, Son of the Abyss (G6) (Hecata)
+- [x] 4.171 201740 Anxo Vilela (G6) (Tremere)
+- [x] 4.172 201741 Ashur-uballit, Son of the Abyss (G6) (Hecata)
 - [x] 4.173 201742 Berenguela, The Vicious (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.174 201743 Coco Thorn (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.175 201744 Concordia (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
@@ -2583,15 +2583,15 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.177 201746 Cyan Sin (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.178 201747 Damian (G6) (Lasombra)
 - [x] 4.179 201748 Devorah (G6) (Brujah) — printed ability to verify
-- [ ] 4.180 201749 El Monseñor (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.181 201750 Eulogio Sánchez de los Reyes (G6) (Tremere)
+- [x] 4.180 201749 El Monseñor (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.181 201750 Eulogio Sánchez de los Reyes (G6) (Tremere)
 - [x] 4.182 201751 Fotini Katsikaris (G6) (Malkavian)
-- [ ] 4.183 201752 Frau Schädel (G6) (Tremere) — printed ability to verify
+- [x] 4.183 201752 Frau Schädel (G6) (Tremere) — printed ability to verify
 - [x] 4.184 201753 Glissando (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.185 201754 Gostoso (G6) (Ministry)
 - [x] 4.186 201755 Grażyna "Butcher" Olesińska (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.187 201756 Hekla "Bonecrusher" Jónasdóttir (G6) (Banu Haqim) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.188 201757 Huldu, The Desecrator (G6) (Hecata)
+- [x] 4.188 201757 Huldu, The Desecrator (G6) (Hecata)
 - [x] 4.189 201758 Jürgen, The Libertine (G6) (Toreador)
 - [x] 4.190 201759 Kalyani, Agent of Doom (G6) (Banu Haqim) — printed ability to verify
 - [ ] 4.191 201760 Khin Aye (G6) (Ventrue)
@@ -2611,8 +2611,8 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [ ] 4.205 201774 Suwira (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.206 201775 Üresség (G6) (Brujah)
 - [ ] 4.207 201776 Věnceslava, The Implacable (G6) (Brujah)
-- [ ] 4.208 201777 Verrix, Naughty Boy (G6) (Ministry) — printed ability to verify
-- [ ] 4.209 201778 Ximena (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.208 201777 Verrix, Naughty Boy (G6) (Ministry) — printed ability to verify
+- [x] 4.209 201778 Ximena (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.210 201779 Yurena, The Boor (G6) (Tremere) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.211 201780 Zbigniew, Hunter of Mekhet (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.212 201781 Barachiel (G7) (Salubri)

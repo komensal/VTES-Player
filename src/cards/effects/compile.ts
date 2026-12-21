@@ -4342,6 +4342,27 @@ function compileActionCard(spec: CardSpec): CardHandler {
   ) {
     handler.isEquipAction = true;
   }
+  if (spec.cardType === "action") {
+    const extraForMode = (m: (typeof spec.modes)[number]): PlayCostCardType[] => {
+      const out: PlayCostCardType[] = [];
+      for (const e of m.effects) {
+        if (e.kind === "playFromHand" && e.types.length === 1) {
+          const t = e.types[0]!;
+          if ((t === "ally" || t === "retainer") && !out.includes(t)) out.push(t);
+        } else if (e.kind === "searchEquip" && e.cardTypes.length === 1) {
+          const t = e.cardTypes[0]!;
+          if ((t === "ally" || t === "retainer") && !out.includes(t)) out.push(t);
+        }
+      }
+      return out;
+    };
+    if (spec.modes.some((m) => extraForMode(m).length > 0)) {
+      handler.extraActionTypes = (mode) => {
+        const m = spec.modes.find((x) => x.level === mode) ?? spec.modes[0];
+        return m ? extraForMode(m) : [];
+      };
+    }
+  }
   if (
     spec.modes.some((m) =>
       m.effects.some(
@@ -20867,7 +20888,8 @@ function addCryptAbilities(
           break;
         }
         case "reorderTop": {
-          if (getSeat(state, seat).library.length === 0) break;
+          // An empty library is still a library [LSJ 20030512 / LSJ 20060620],
+          // and Eulogio's granted action also unlocks him.
           out.push({ key: "reorder", label: "look at your library", params: {} });
           break;
         }
@@ -21366,16 +21388,18 @@ function addCryptAbilities(
         }
         case "reorderTop": {
           if (ga.unlockActor && !af.noUnlock) ops.emit({ type: "MinionUnlocked", minion: af.acting });
-          ops.raiseChoice({
-            seat,
-            cardName: spec.name,
-            cardId: entry.card.id,
-            key: "reorderTop",
-            // Repeated and NOT optional, the `unlockToll` shape: one card
-            // placed at a time and the frame re-raised, because each
-            // answer changes the list the next one is chosen from.
-            optional: false,
-          });
+          if (getSeat(ops.state, seat).library.length > 1) {
+            ops.raiseChoice({
+              seat,
+              cardName: spec.name,
+              cardId: entry.card.id,
+              key: "reorderTop",
+              // Repeated and NOT optional, the `unlockToll` shape: one card
+              // placed at a time and the frame re-raised, because each
+              // answer changes the list the next one is chosen from.
+              optional: false,
+            });
+          }
           return;
         }
         case "stripMinion": {
@@ -21924,6 +21948,7 @@ function addCryptAbilities(
         const victim = pd ? findMinion(ctx.state, pd.minion) : null;
         const ok =
           pd &&
+          !pd.retainer &&
           victim &&
           victim.controller === ctx.seat &&
           (preventOther.allowSelf || victim.id !== bearer.id) &&
