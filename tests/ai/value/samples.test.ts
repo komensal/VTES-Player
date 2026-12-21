@@ -255,7 +255,7 @@ describe("seat, observation order and the generator's estimate (siec-wartosci-v3
     expect(calls).toBe(g.samples.length);
     for (const s of g.samples) expect(s.estimate).toBeCloseTo(model.evaluateEncoded(s.enc).vp, 12);
     const line = JSON.parse(sampleLine(g.samples[0]!)) as { v: number; s: unknown; e: unknown };
-    expect(line.v).toBeCloseTo(g.samples[0]!.estimate!, 5);
+    expect(line.v).toBe(g.samples[0]!.estimate!); // the full float, not rounded
     // The seat and the counter are not in the encoding the network reads.
     expect(line.s).toEqual(g.samples[0]!.enc.scalars);
     expect(line.e).toEqual(g.samples[0]!.enc.entities);

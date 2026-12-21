@@ -114,7 +114,7 @@ export interface ShardEnv {
 export function sampleLine(s: ValueSample): string {
   return JSON.stringify({
     g: s.game, t: s.turn, k: s.kind === "turn" ? "b" : "q", y: [s.vp, s.ousted ? 1 : 0], u: s.unfinished ? 1 : 0,
-    p: s.seatIndex, seq: s.seq, ...(s.estimate !== undefined ? { v: Number(s.estimate.toFixed(6)) } : {}),
+    p: s.seatIndex, seq: s.seq, ...(s.estimate !== undefined && Number.isFinite(s.estimate) ? { v: s.estimate } : {}),
     s: s.enc.scalars, e: s.enc.entities,
   });
 }

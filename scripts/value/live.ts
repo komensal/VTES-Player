@@ -43,7 +43,35 @@ export interface LiveStatus {
   stoppedReason?: string;
   decision?: string;
   reportPath?: string;
+  /**
+   * The generator this generation's self-play is played with (siec-wartosci-v3, D1): null = none yet (heuristic
+   * tables only); absent = a generation started before v3.
+   */
+  generatorPlayed?: { generation: number | null; sha1: string; file: string } | null;
+  /** The finished looks of the sequential promotion bench, as they come (siec-wartosci-v3, D2). */
+  looks?: { title: string; rows: LiveLook[] };
+  /** Whether the candidate became the generator, and why (siec-wartosci-v3, D1). */
+  generatorDecision?: { becomesGenerator: boolean; reason: string; generatorFile: string | null };
 }
+
+/** One finished look of the sequential bench; `boundary` in standard errors, `stop` null = carry on. */
+export interface LiveLook {
+  look: number;
+  looks: number;
+  deals: number;
+  gap: number;
+  se: number;
+  boundary: number;
+  stop: string | null;
+}
+
+const LOOK_WORDS: Record<string, string> = {
+  "bench-errors": "stopped: the bench had engine errors",
+  worse: "stopped: proven worse",
+  better: "stopped: proven better",
+  futility: "stopped: not ahead, so more deals would not help",
+  last: "the last look",
+};
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -77,6 +105,12 @@ const STEP_WORDS: Record<LiveStep, string> = {
 
 export function renderLive(s: LiveStatus): string {
   const rows: string[] = [];
+  if (s.generatorPlayed !== undefined) {
+    const g = s.generatorPlayed;
+    rows.push(g === null
+      ? `<h2>Generator</h2><p>No generator yet: the self-play tables are heuristic bots only.</p>`
+      : `<h2>Generator</h2><p>The self-play planners are generation ${g.generation ?? "?"} (<code>${esc(g.file)}</code>, SHA1 ${esc(g.sha1.slice(0, 12))}).</p>`);
+  }
   if (s.selfplay) {
     const p = s.selfplay;
     const pct = p.gamesPlanned > 0 ? Math.round((100 * p.gamesDone) / p.gamesPlanned) : 0;
@@ -99,8 +133,18 @@ export function renderLive(s: LiveStatus): string {
     ? `<p>No test of a trained model yet.</p>`
     : s.benches.map((b) => `<div class="bench"><b>${esc(b.title)}</b> (${b.deals} deals)<br>The model scored ${b.modelVp.toFixed(2)} victory points a game, ${esc(b.otherName)} ${b.otherVp.toFixed(2)}.<br>${esc(benchWords(b))}</div>`).join("");
   rows.push(`<h2>How the newest model does</h2>${benchHtml}`);
+  if (s.looks && s.looks.rows.length > 0) {
+    const lr = s.looks.rows.map((l) =>
+      `<tr><td>${l.look} of ${l.looks}</td><td>${l.deals}</td><td>${l.gap >= 0 ? "+" : ""}${l.gap.toFixed(3)}</td><td>&plusmn;${(l.boundary * l.se).toFixed(3)}</td><td>${esc(l.stop ? (LOOK_WORDS[l.stop] ?? l.stop) : "carry on")}</td></tr>`).join("");
+    rows.push(`<h2>Promotion bench, look by look</h2><p>${esc(s.looks.title)}. The gap is the model's lead in victory points a game; it is proven only beyond the look's boundary.</p>` +
+      `<table><tr><th>look</th><th>deals so far</th><th>gap (VP)</th><th>boundary (VP)</th><th>decision</th></tr>${lr}</table>`);
+  }
   if (s.stoppedReason) rows.push(`<h2>Why it stopped</h2><p class="warn">${esc(s.stoppedReason)}</p>`);
   if (s.decision) rows.push(`<h2>Decision</h2><p>${esc(s.decision)}</p>`);
+  if (s.generatorDecision) {
+    const d = s.generatorDecision;
+    rows.push(`<h2>Generator decision</h2><p>${d.becomesGenerator ? `This model is now the generator (<code>${esc(d.generatorFile ?? "")}</code>): ${esc(d.reason)}.` : `The generator is unchanged: ${esc(d.reason)}.`}</p>`);
+  }
   if (s.reportPath) rows.push(`<p>The full report: <code>${esc(s.reportPath)}</code></p>`);
   const refresh = s.step === "done" || s.step === "failed" ? "" : `<meta http-equiv="refresh" content="${REFRESH_SECONDS}">`;
   return `<!DOCTYPE html>
@@ -108,7 +152,7 @@ export function renderLive(s: LiveStatus): string {
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1d1d1f;background:#fafafa}
 h1{font-size:1.5rem;margin-bottom:.2rem}h2{font-size:1.1rem;margin:1.4rem 0 .3rem}.step{font-size:1.15rem;color:#0b5}
 .bar{background:#ddd;border-radius:6px;height:14px}.bar div{background:#0b5;height:14px;border-radius:6px}
-.bench{background:#fff;border:1px solid #ddd;border-radius:8px;padding:.6rem .8rem;margin:.5rem 0}.warn{color:#b30;font-weight:600}.small{color:#666;font-size:.85rem}</style></head>
+.bench{background:#fff;border:1px solid #ddd;border-radius:8px;padding:.6rem .8rem;margin:.5rem 0}.warn{color:#b30;font-weight:600}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.2rem .5rem;text-align:right}.small{color:#666;font-size:.85rem}</style></head>
 <body><h1>Training the VTES bots: generation ${s.generation}</h1>
 <p class="step">${esc(STEP_WORDS[s.step])}</p><p>${esc(s.message)}</p>
 ${rows.join("\n")}

@@ -15,7 +15,7 @@
 - [x] 2.3 Looks of `lookDeals` up to `maxDeals`; `c_k = 2.04·sqrt(K/k)`; stop order: errors, proven worse, proven better (then cumulative blunder rule), futility from look 2, last look
 - [x] 2.4 Runner: only the promotion bench is sequential; each look's `GameRecord[]` to `data/value/gen-N/seqbench/look-k.json`, `state.seqBench` lists finished looks; report and live page scored by `scoreBench` over all finished looks; stop signal checked between looks; a killed look replays from its first deal
 - [x] 2.5 Flags `--look-deals`, `--max-deals` (runner and `aibench.mts --sequential`, `FLAGS` list); validated at start (whole multiple, K = 1..5, look size ≥ `minDeals`); C(K) table 1.960/1.977/2.004/2.024/2.040; frozen in `state.options`; a resume with another value refused naming it
-- [ ] 2.6 Measure before generation 4: game-level and deal-level SE side by side on a 200-deal bench, and an A/A bench (champion against itself, 200 deals); record in the doc and correct D2's numbers if needed
+- [x] 2.6 Measure before generation 4: game-level and deal-level SE side by side on a 200-deal bench, and an A/A bench (champion against itself, 200 deals); record in the doc and correct D2's numbers if needed
 - [x] 2.7 Report: one row per look (deals, gap, SE, boundary, decision) and the stop reason
 - [x] 2.8 Tests: boundaries for every K; C(K) by simulation (false promotion ≤ 2.5% within simulation error); bad settings refused (uneven, K > 5, look < `minDeals`); K = 1 uses 1.96; each stop rule on synthetic records (including sloppier at a crossing, blunders risen at the last look, an error in look 1); resume after a kill in look 3; look size changed on resume refused; informational benches stay fixed
 

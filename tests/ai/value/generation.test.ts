@@ -14,7 +14,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { GameRecord, MatchSummary } from "../../../src/ai/bench.ts";
 import { registryCardList } from "../../../src/ai/value/registry-vocab.ts";
-import { excludedGamesFile, replayFolders, runGeneration, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
+import { currentGenerator, excludedGamesFile, replayFolders, runGeneration, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
 import { benchWords, markFailed, readLive, renderLive, type LiveStatus } from "../../../scripts/value/live.ts";
 import type { BenchResult, BenchSettings } from "../../../scripts/value/bench-run.ts";
 import type { RunSummary } from "../../../scripts/value/selfplay-run.ts";
@@ -712,6 +712,106 @@ describe("the generator and the sequential promotion bench (siec-wartosci-v3, D1
     await t.run({ generation: 2, steps: h3.steps(), ...two });
     expect(h3.benchDeals[0]).toEqual(["vs-champion", 100, 100]);
     expect((JSON.parse(read(t.paths(2).state)) as GenerationState).seqBench!.looks.map((l) => l.firstDeal)).toEqual([0, 100]);
+  });
+
+  it("the live page names the generator played with, each finished look, and the generator decision", async () => {
+    const t = await afterChampion();
+    const h2 = gen2(t, { "vs-champion": { difference: 0.03, margin: 0.08 } });
+    // Stopped in the second look: the first look is already on the page.
+    h2.failBenchAt = ["vs-champion", 100];
+    await expect(t.run({ generation: 2, steps: h2.steps(), ...two })).rejects.toThrow("killed");
+    const mid = readLive(t.paths(2).live)!;
+    expect(mid.generatorPlayed).toMatchObject({ generation: 1, file: "data/value/gen-2/generator.json" });
+    expect(mid.looks!.rows.map((l) => [l.look, l.deals, l.stop])).toEqual([[1, 100, null]]);
+    expect(mid.generatorDecision).toBeUndefined();
+    const html = read(t.paths(2).live);
+    expect(html).toContain("The self-play planners are generation 1");
+    expect(html).toContain("Promotion bench, look by look");
+    expect(html).toContain("<td>1 of 2</td><td>100</td>");
+
+    await t.run({ generation: 2, steps: gen2(t, { "vs-champion": { difference: 0.03, margin: 0.08 } }).steps(), ...two });
+    const done = readLive(t.paths(2).live)!;
+    expect(done.looks!.rows.map((l) => l.stop)).toEqual([null, "last"]);
+    expect(done.generatorDecision).toMatchObject({ becomesGenerator: true, reason: "reached the last look without being rejected" });
+    expect(read(t.paths(2).live)).toContain("This model is now the generator");
+
+    // The negative: a futile candidate's page says the generator is unchanged; generation 1's says there was none.
+    const t2 = await afterChampion();
+    expect(readLive(t2.paths(1).live)!.generatorPlayed).toBeNull();
+    expect(read(t2.paths(1).live)).toContain("No generator yet");
+    await t2.run({ generation: 2, steps: gen2(t2, { "vs-champion": { difference: -0.01, margin: 0.08 } }).steps(), ...two });
+    expect(readLive(t2.paths(2).live)!.generatorDecision).toMatchObject({ becomesGenerator: false });
+    expect(read(t2.paths(2).live)).toContain("The generator is unchanged: stopped for futility.");
+  });
+
+  it("a generator-only candidate replaces a stale numbered archive left by an earlier run", async () => {
+    const t = await afterChampion();
+    const stale = JSON.parse(read(FIXTURE_MODEL));
+    stale.createdAt = "2026-01-01T00:00:00Z";
+    writeFileSync(path.join(t.paths(2).modelsDir, "gen-2.json"), JSON.stringify(stale));
+    await t.run({ generation: 2, steps: gen2(t, { "vs-champion": { difference: 0.03, margin: 0.08 } }).steps(), ...two });
+    expect(read(path.join(t.paths(2).modelsDir, "gen-2.json"))).toBe(read(t.paths(2).model));
+    expect(read(t.paths(2).generator)).toBe(read(t.paths(2).model));
+  });
+
+  it("a crash after the generator decision was saved writes its files on the next run, but never over a later generation's", async () => {
+    const crashAfterDecision = async (): Promise<ReturnType<typeof setup>> => {
+      const t = await afterChampion();
+      await t.run({ generation: 2, steps: gen2(t, { "vs-champion": { difference: 0.03, margin: 0.08 } }).steps(), ...two });
+      // As if the run died between saving the decision and writing the files.
+      const st = JSON.parse(read(t.paths(2).state)) as GenerationState;
+      st.generatorDecision!.materialized = false;
+      writeFileSync(t.paths(2).state, JSON.stringify(st));
+      return t;
+    };
+    const t = await crashAfterDecision();
+    const decided = (JSON.parse(read(t.paths(2).state)) as GenerationState).generatorDecision!;
+    expect(decided.sha1).toBe(sha1(t.paths(2).model));
+    rmSync(t.paths(2).generator);
+    rmSync(path.join(t.paths(2).modelsDir, "gen-2.json"));
+    await t.run({ generation: 2, steps: gen2(t, {}).steps(), ...two });
+    expect(read(t.paths(2).generator)).toBe(read(t.paths(2).model));
+    expect(read(path.join(t.paths(2).modelsDir, "gen-2.json"))).toBe(read(t.paths(2).model));
+    expect((JSON.parse(read(t.paths(2).state)) as GenerationState).generatorDecision!.materialized).toBe(true);
+
+    // A later generation took over meanwhile: the old decision is not written over it.
+    const t2 = await crashAfterDecision();
+    const later = JSON.parse(read(FIXTURE_MODEL));
+    later.createdAt = "2027-03-03T00:00:00Z";
+    writeFileSync(t2.paths(2).generator, JSON.stringify(later));
+    writeFileSync(t2.paths(2).generatorMeta, JSON.stringify({ generation: 3, sha1: sha1(t2.paths(2).generator) }));
+    const left = read(t2.paths(2).generator);
+    await t2.run({ generation: 2, steps: gen2(t2, {}).steps(), ...two });
+    expect(read(t2.paths(2).generator)).toBe(left);
+    expect(JSON.parse(read(t2.paths(2).generatorMeta))).toMatchObject({ generation: 3 });
+  });
+
+  it("refuses a λ outside 0..1 before anything is played or frozen", async () => {
+    for (const lambda of [1.5, -0.1, Number.NaN]) {
+      const { h, run, paths } = setup();
+      await expect(run({ lambda })).rejects.toThrow(/--lambda must be a number from 0 to 1/);
+      expect(h.seenSelfplay).toHaveLength(0);
+      expect(existsSync(paths(1).state)).toBe(false);
+    }
+  });
+
+  it("a resume past self-play still checks the generator copy", async () => {
+    const t = await afterChampion();
+    const h2 = gen2(t, {});
+    h2.failBenchAt = ["vs-champion", 0];
+    await expect(t.run({ generation: 2, steps: h2.steps(), ...two })).rejects.toThrow("killed");
+    expect((JSON.parse(read(t.paths(2).state)) as GenerationState).step).toBe("bench");
+    const other = JSON.parse(read(FIXTURE_MODEL));
+    other.createdAt = "2027-04-04T00:00:00Z";
+    writeFileSync(t.paths(2).generatorCopy, JSON.stringify(other));
+    await expect(t.run({ generation: 2, steps: gen2(t, {}).steps(), ...two })).rejects.toThrow(/generator\.json is not the one/);
+  });
+
+  it("a generator meta naming another file's SHA1 is stale: the generation is not known", async () => {
+    const t = await afterChampion();
+    expect(currentGenerator(t.paths(2))).toMatchObject({ generation: 1 });
+    writeFileSync(t.paths(2).generatorMeta, JSON.stringify({ generation: 9, sha1: "0".repeat(40) }));
+    expect(currentGenerator(t.paths(2))).toMatchObject({ file: t.paths(2).generator, generation: null });
   });
 
   it("refuses a resume with another look size or λ, naming the setting; λ reaches the trainer", async () => {

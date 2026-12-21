@@ -91,6 +91,7 @@ function benchSection(b: BenchOutcome): string[] {
     `${b.names[0]} scored ${f2(o.policies[0].meanVictoryPoints)} victory points a game, ${b.names[1]} ${f2(o.policies[1].meanVictoryPoints)}.`,
     `Gap ${f3(o.difference)} VP, margin ${f3(o.margin)}. ${benchWords(liveBenchOf(b))}`,
     "",
+    ...(b.looks && b.looks.length > 0 ? ["The precon rows are descriptive: per game, at a plain 95%, with no correction for the looks; only the \"all\" row decides.", ""] : []),
     "| precon | deals | gap (VP) | margin | verdict |",
     "| --- | --- | --- | --- | --- |",
     ...b.perPrecon.map((p) => `| ${p.precon.replace(/\|/g, "\\|")} | ${p.deals} | ${f3(p.summary.difference)} | ${f3(p.summary.margin)} | ${p.summary.significant ? (p.summary.difference > 0 ? "model ahead" : "model behind") : "no difference proven"} |`),

@@ -31,7 +31,13 @@ describe.skipIf(!process.env["VTES_PYTHON"])("TD(λ) targets (needs VTES_PYTHON)
     expect(out!.targets[5]).toBe(out!.z[5]); // F: game 17 of folder 1 is its own one-sample chain
     expect(out!.targets[6]).toBe(out!.z[6]); // G: another seat
     expect(out!.targets[7]).toBe(out!.z[7]); // H: no counter
-    expect(out!.inChains).toBe(6);
+    expect(out!.inChains).toBe(8);
+  });
+
+  it("an infinite estimate is left out like a missing one, and never reaches a target", () => {
+    expect(out!.targets[9]).toBe(out!.z[9]);
+    expect(out!.targets[8]).toBeCloseTo(0.3 * 0.5 + 0.7 * 1.0, 5);
+    expect(out!.targets.every((t) => Number.isFinite(t) && t !== -999)).toBe(true);
   });
 
   it("λ = 1 gives the final result everywhere", () => {

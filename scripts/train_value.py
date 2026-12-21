@@ -105,7 +105,7 @@ def pack_shard(path):
             turns.append(d["t"])
             seats.append(d.get("p", -1))
             seqs.append(d.get("seq", -1))
-            ests.append(d.get("v", float("nan")))
+            ests.append(float(d["v"]) if d.get("v") is not None else float("nan"))
             kinds.append(0 if d.get("k", "b") == "b" else 1)
             e = np.asarray(d["e"], dtype=np.int32).reshape(-1, ENTITY_WIDTH)
             zone = e[:, 0] % ZONES
@@ -218,7 +218,7 @@ def td_targets(z, run, game, seat, seq, kind, v, lam):
     seat, a counter or an estimate is left out of the chains (its neighbours join) and keeps z. λ = 1 gives z
     everywhere. Returns the targets (VP units) and the number of samples in chains."""
     t = np.asarray(z, dtype=np.float64).copy()
-    ok = (seat >= 0) & (seq >= 0) & ~np.isnan(v)
+    ok = (seat >= 0) & (seq >= 0) & np.isfinite(v)
     idx = np.nonzero(ok)[0]
     if lam >= 1.0 or len(idx) == 0:
         return t.astype(np.float32), int(len(idx))
@@ -246,18 +246,22 @@ def cmd_selftest_td():
         (1, 17, 2, 5, 0, 0.5, 1.0),    # F: the same game number in another folder: its own chain (last -> z)
         (0, 17, 3, 15, 0, 4.0, 0.0),   # G: another seat: its own chain (last -> z)
         (0, 18, 2, -1, 0, 1.0, 2.0),   # H: no counter (an old line) -> z
+        (0, 19, 1, 1, 0, 1.0, 1.0),    # I: chain (0, 19, 1): bootstraps from K, J (infinite estimate) left out
+        (0, 19, 1, 2, 0, float("inf"), 1.0),  # J
+        (0, 19, 1, 3, 0, 0.5, 1.0),    # K: last -> z
     ]
     a = np.asarray(rows, dtype=np.float64)
     run, game, seat, seq, kind = (a[:, i].astype(np.int64) for i in range(5))
     v, z = a[:, 5].astype(np.float32), a[:, 6]
     t, n = td_targets(z, run, game, seat, seq, kind, v, lam)
+    t = np.where(np.isfinite(t), t, -999.0)
     one, _ = td_targets(z, run, game, seat, seq, kind, v, 1.0)
     # Expected by hand, chain (0,17,2) in order A, C, E, D (B left out):
     g_d = 3.0
     g_e = (1 - lam) * 2.5 + lam * g_d
     g_c = (1 - lam) * 1.5 + lam * g_e
     g_a = (1 - lam) * 2.0 + lam * g_c
-    expected = [g_a, 3.0, g_c, g_d, g_e, 1.0, 0.0, 2.0]
+    expected = [g_a, 3.0, g_c, g_d, g_e, 1.0, 0.0, 2.0, (1 - lam) * 0.5 + lam * 1.0, 1.0, 1.0]
     print(json.dumps({"targets": [float(x) for x in t], "expected": expected, "inChains": n, "lambdaOne": [float(x) for x in one], "z": [float(x) for x in z]}))
 
 

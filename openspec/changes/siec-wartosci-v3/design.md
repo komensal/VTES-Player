@@ -113,6 +113,15 @@ against itself). With 0.62: SE ≈ 0.044 at 200 deals (first boundary ≈ 0.20 V
 ≈ 0.020 at 1,000 (last boundary ≈ 0.040 VP); a true +0.05 VP gain is promoted
 roughly 70% of the time, against ~10% with today's 100-deal bench.
 
+*Measured (task 2.6, 2026-12-21).* Gen-3 against gen-1, 200 deals: SE per game
+0.0443, per deal 0.0399, so `SE · sqrt(deals) ≈ 0.56`, about 10% below the 0.62
+assumed above; the numbers above are slightly conservative and stand. With 0.56:
+first boundary ≈ 0.18 VP, last ≈ 0.036 VP, a true +0.05 VP gain promoted roughly
+75% of the time. The A/A bench (gen-1 against itself, 200 deals) gave gap −0.002
+± 0.081, no false difference, but its per-deal SE (0.0026) is degenerate: with one
+deterministic policy every rotation of a deal is the same game, so per-deal
+differences cancel. A/A checks bias, not the per-deal SE; only a real pair does.
+
 **Cost** at 0.30 games/s with 14 workers: ~55 min a look, 4.6 h at most; a
 candidate that is not better usually stops at look 2 (~1.9 h).
 

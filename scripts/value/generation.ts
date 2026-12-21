@@ -10,7 +10,7 @@
  *   - training resumes from its last per-epoch checkpoint (scripts/train_value.py --checkpoint);
  *   - a bench that finished is kept in the state; only the ones that did not are played again.
  *
- * Layout (all of data/ is git-ignored; models/ and reports/ are committed):
+ * Layout (data/ is git-ignored; models/ and reports/ stay local, not committed, by the owner's rule):
  *   data/value/gen-N/{selfplay/, cache/, ckpt/, model.json, training.json, train-status.json, state.json}
  *   models/value/{champion.json, champion.meta.json, gen-N.json}      reports/value/{gen-N.md, live.html}
  *
@@ -187,7 +187,11 @@ export interface GenerationState {
   /** The sequential promotion bench, look by look (siec-wartosci-v3, D2). */
   seqBench?: { key: string; looks: SeqLook[]; stop: LookStop | null };
   /** The generator decision, made once (siec-wartosci-v3, D1). */
-  generatorDecision?: { becomesGenerator: boolean; reason: string; generatorFile: string | null };
+  /**
+   * Decided once, saved BEFORE any file is written (siec-wartosci-v3, D1). `materialized` false: the files are still
+   * to be written; `sha1` is the candidate's, so a rerun writes exactly the model that was decided on.
+   */
+  generatorDecision?: { becomesGenerator: boolean; reason: string; generatorFile: string | null; materialized?: boolean; sha1?: string };
   finishedAt?: string;
 }
 
@@ -268,11 +272,20 @@ export const sha1File = (file: string): string => createHash("sha1").update(read
  * The generator of this tree (siec-wartosci-v3, D1): models/value/generator.json when there is a usable one,
  * else the champion, else null.
  */
+/** Copy through a temporary file and a rename, so a reader never sees half a model. */
+function copyAtomic(from: string, to: string): void {
+  const tmp = `${to}.tmp-${process.pid}`;
+  copyFileSync(from, tmp);
+  renameSync(tmp, to);
+}
+
 export function currentGenerator(p: Paths): { file: string; generation: number | null } | null {
   if (existsSync(p.generator)) {
     try {
       loadModelFile(p.generator);
-      const generation = existsSync(p.generatorMeta) ? (readJson<{ generation?: number }>(p.generatorMeta).generation ?? null) : null;
+      const meta = existsSync(p.generatorMeta) ? readJson<{ generation?: number; sha1?: string }>(p.generatorMeta) : null;
+      // A meta that names another file's SHA1 is stale: the generator's generation is then not known.
+      const generation = meta && (meta.sha1 === undefined || meta.sha1 === sha1File(p.generator)) ? (meta.generation ?? null) : null;
       return { file: p.generator, generation };
     } catch {
       /* unusable: fall back to the champion */
@@ -438,6 +451,10 @@ function freeze(o: GenerationOptions, p: Paths, plannerFile: string | null): Fro
 export async function runGeneration(o: GenerationOptions): Promise<GenerationResult> {
   const root = o.root ?? REPO_ROOT;
   const p = pathsOf(root, o.generation);
+  // Checked before anything is played or frozen: a bad λ found by the trainer would cost a whole self-play.
+  if (o.lambda !== undefined && !(Number.isFinite(o.lambda) && o.lambda >= 0 && o.lambda <= 1)) {
+    throw new Error(`--lambda must be a number from 0 to 1, got ${String(o.lambda)}`);
+  }
   const steps: Steps = { ...REAL_STEPS, ...o.steps };
   const log = o.log ?? ((): void => undefined);
   const disk = o.disk ?? DEFAULT_DISK;
@@ -462,7 +479,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       if (had[k] !== want[k]) throw new Error(`generation ${o.generation} was started with ${k} = ${String(had[k])} and is now asked for ${String(want[k])}; use the same settings to resume, or --restart to start it again`);
     }
     // The generator copy must be the one this generation started with (siec-wartosci-v3, D1).
-    if (state.generator && state.step === "selfplay") {
+    if (state.generator) {
       const copy = path.resolve(root, state.generator.file);
       const now = existsSync(copy) ? sha1File(copy) : "missing";
       if (now !== state.generator.sha1) throw new Error(`the generator copy ${copy} is not the one generation ${o.generation} started with (SHA1 ${state.generator.sha1}, now ${now}); put it back, or --restart to start the generation again`);
@@ -496,6 +513,12 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
   const opts = state.options;
 
   const live: LiveStatus = { generation: o.generation, step: "starting", message: "Starting.", startedAt: state.startedAt, updatedAt: stamp(), benches: state.benches.map(liveBenchOf) };
+  if (state.generator !== undefined) live.generatorPlayed = state.generator;
+  const liveLooks = (): void => {
+    if (state.seqBench && state.seqBench.looks.length > 0) live.looks = { title: state.seqBench.key === "vs-champion" ? "The new model against the current champion planner" : "The new model against the Balanced bot (there is no champion yet)", rows: state.seqBench.looks.map((l) => l.row) };
+  };
+  liveLooks();
+  if (state.generatorDecision) live.generatorDecision = state.generatorDecision;
   let lastWrite = 0;
   const emit = (force = true): void => {
     const t = Date.now();
@@ -698,6 +721,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
           const stop = stopAfterLook(summary, k, seqLooks);
           sb.looks.push({ look: k, firstDeal, deals: lookDeals, file: path.relative(root, file).replace(/\\/g, "/"), seconds: result.seconds, row: { ...row, stop } });
           sb.stop = stop;
+          liveLooks();
           log(`bench look ${k} of ${seqLooks}: ${item.title}: gap ${row.gap.toFixed(3)} VP, SE ${row.se.toFixed(3)}, boundary ${(row.boundary * row.se).toFixed(3)} VP${stop ? ` -> stop (${stop})` : ""}`);
           if (stop !== null) {
             state.benches.push({
@@ -750,22 +774,39 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
   state.promotion = { decision, previousChampion, newChampionFile, against, benchKey: promoKey };
   save();
   // The generator decision, once (siec-wartosci-v3, D1). A generation benched before v3 never changes the generator.
+  // The decision is saved first and the files written after, so a crash in between writes the same files on the
+  // next run instead of deciding again.
   if (!state.generatorDecision) {
     if (!sequential) {
       state.generatorDecision = { becomesGenerator: false, reason: "benched before siec-wartosci-v3: the generator is left as it was", generatorFile: null };
     } else if (!sequential.generator) {
       state.generatorDecision = { becomesGenerator: false, reason: sequential.generatorReason, generatorFile: null };
     } else {
-      mkdirSync(p.modelsDir, { recursive: true });
-      // data/ is not kept in git: a generator is always also kept under its number, as a promotion keeps a champion.
-      const numbered = path.join(p.modelsDir, `gen-${o.generation}.json`);
-      if (!existsSync(numbered)) copyFileSync(p.model, numbered);
-      copyFileSync(p.model, p.generator);
-      writeJson(p.generatorMeta, { generation: o.generation, sha1: sha1File(p.generator), since: stamp(), reason: sequential.generatorReason, benchKey: promoKey });
-      state.generatorDecision = { becomesGenerator: true, reason: sequential.generatorReason, generatorFile: path.relative(root, p.generator).replace(/\\/g, "/") };
+      state.generatorDecision = { becomesGenerator: true, reason: sequential.generatorReason, generatorFile: path.relative(root, p.generator).replace(/\\/g, "/"), materialized: false, sha1: sha1File(p.model) };
     }
     save();
   }
+  const gd = state.generatorDecision;
+  if (gd.becomesGenerator && gd.materialized === false) {
+    const meta = existsSync(p.generatorMeta) ? readJson<{ generation?: number | null }>(p.generatorMeta) : null;
+    const now = sha1File(p.model);
+    if (meta && typeof meta.generation === "number" && meta.generation > o.generation) {
+      // A later generation already put its own generator in place: an older decision must not overwrite it.
+      log(`generator: generation ${meta.generation} is already the generator; generation ${o.generation}'s decision is not written over it`);
+    } else if (gd.sha1 !== undefined && now !== gd.sha1) {
+      throw new Error(`${p.model} is not the model generation ${o.generation} decided to make the generator (SHA1 ${gd.sha1}, now ${now}); put it back, or --restart`);
+    } else {
+      mkdirSync(p.modelsDir, { recursive: true });
+      // data/ is not kept in git: a generator is always also kept under its number, as a promotion keeps a champion.
+      // Written every time (atomically), so an older file left by an earlier run of this generation is replaced.
+      copyAtomic(p.model, path.join(p.modelsDir, `gen-${o.generation}.json`));
+      copyAtomic(p.model, p.generator);
+      writeJson(p.generatorMeta, { generation: o.generation, sha1: now, since: stamp(), reason: gd.reason, benchKey: promoKey });
+    }
+    gd.materialized = true;
+    save();
+  }
+  live.generatorDecision = gd;
   const settingsRows: Array<[string, string]> = [
     ["games of self-play", `${opts.games.toLocaleString("en-US")} (shards of ${opts.shardSize}, run seed ${opts.seed}${opts.maxTurns !== null ? `, turn cap ${opts.maxTurns}` : ""})`],
     ["generator", state.generator ? `generation ${state.generator.generation ?? "?"} (SHA1 ${state.generator.sha1.slice(0, 12)}), frozen as ${state.generator.file}` : state.generator === null ? "none yet (heuristic tables only)" : "the champion (generation benched before siec-wartosci-v3)"],

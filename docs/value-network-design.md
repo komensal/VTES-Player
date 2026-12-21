@@ -459,6 +459,29 @@ deals and +0.047 ± 0.070 on 300 against gen-1). The champion stays gen-1; `gene
   estimate's cost (one forward pass per kept sample, 35 a game) is below the run-to-run noise.
 - On those 40 games: λ = 0.7 put all 1,400 samples in chains; λ = 1 none (as it must).
 
+**Standard error, per game against per deal (task 2.6, 2026-12-21).**
+
+| Bench (200 deals, 1,000 games) | gap | margin | SE per game | SE per deal |
+|---|---|---|---|---|
+| A/A: gen-1 against gen-1 | −0.002 | ±0.081 | 0.0415 | 0.0026 (degenerate) |
+| gen-3 against gen-1 | +0.016 | ±0.087 | 0.0443 | 0.0399 |
+
+- A/A shows no false difference, but its per-deal SE means nothing: one deterministic policy plays every rotation
+  of a deal as the same game, so the deal's differences cancel. A/A measures bias only.
+- On a real pair the per-deal SE is about 10% below the per-game one: `SE · sqrt(deals) ≈ 0.56` against the 0.62
+  design D2 assumed. D2's boundaries were slightly conservative; first boundary ≈ 0.18 VP, last ≈ 0.036 VP.
+- Gen-3 against gen-1 on these deals (0..199): +0.016 ± 0.087 (blunders 0.025 against 0.021); on the earlier 300
+  deals +0.047 ± 0.070. Gen-3's edge over gen-1, if any, is small; it is the generator by the owner's decision.
+- Files (local): `data/value/v3-check/aa*.json`, `ab*.json` and their logs.
+
+**After the code review (v0.15.24, `code-review.md`).** The live page shows the generator played, the promotion
+bench look by look and the generator decision; the precon rows of a sequential report are marked descriptive; the
+generator decision is saved before its files are written, which are copied atomically and recovered on resume
+(never over a newer generation's, refused if `model.json` changed); a stale `generator.meta.json` (different SHA1)
+counts as no generator; λ outside 0..1 is refused before anything runs; the copy's SHA1 is checked on every resume;
+`v` is written at full precision and only when finite; a test trains the trainer from before v3 and the new one at
+λ = 1 on the same shard and checks they agree within 1e-5 (and that λ = 0.7 does not).
+
 ## Deviations
 
 - The planner's model is fetched from `models/value/champion.json` relative to the site root: served by the dev
