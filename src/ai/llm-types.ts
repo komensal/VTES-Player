@@ -23,6 +23,12 @@ export const LLM_ROLES: readonly LlmRole[] = ["strategist", "tactician", "playbo
 /** The engine today's `VTES_LLM_*` variables describe. A request without an engine uses it. */
 export const LLM_DEFAULT_ENGINE = "default";
 
+/**
+ * The wire protocol of an engine: OpenAI chat completions, or Google's
+ * Decisions API (a model that only picks among listed options).
+ */
+export type LlmApi = "chat" | "decisions";
+
 /** An engine's name: lowercase letters, digits and hyphens. */
 export const LLM_ENGINE_NAME = /^[a-z0-9][a-z0-9-]{0,31}$/;
 

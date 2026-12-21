@@ -1,7 +1,8 @@
 /**
  * THE PROVIDER CLIENT (openspec boty-2-liga, D7). Server-side Node, no DOM.
  *
- * Speaks OpenAI chat completions to the configured base URL. The Vite bridge
+ * Speaks OpenAI chat completions to the configured base URL, or Google's
+ * Decisions API for an engine set to it (`decisions.ts`). The Vite bridge
  * (`bridge.ts`) and the command-line tools are two front doors onto this one
  * class, so the same request is paced, retried and failed the same way in both.
  *
@@ -37,6 +38,7 @@ import {
   type LlmAttempt, type LlmChatRequest, type LlmChatResult, type LlmErrorCode, type LlmProgressHandler,
 } from "../../src/ai/llm-types.ts";
 import { cutFileRecorder, isStream, joinStream, type CutAnswer, type CutRecorder } from "./cut-answers.ts";
+import { MAX_DECISION_OPTIONS, decisionsBody, enumQuestions, enumSchema, readDecisions, splitOptions } from "./decisions.ts";
 import { allKeys, engineOf, modelChain, type LlmConfig, type LlmEngine } from "./env.ts";
 import { nodeFetch } from "./node-fetch.ts";
 
@@ -112,6 +114,26 @@ interface Tries {
 /** A wait for a free request slot is reported to the table only when it is this long (ms). */
 const SLOT_WORTH_SHOWING_MS = 1000;
 
+/** A minute, and a second of margin for the provider's own counting. */
+const TOKEN_WINDOW_MS = 61_000;
+
+/** The attempts of two requests that made one decision, summed by model. */
+function joinAttempts(first: LlmAttempt[], last: LlmAttempt[]): LlmAttempt[] {
+  const out = first.map((a) => ({ ...a }));
+  const sum = (a?: number, b?: number): number | undefined => (a === undefined && b === undefined ? undefined : (a ?? 0) + (b ?? 0));
+  for (const next of last) {
+    const at = out.findIndex((a) => a.model === next.model);
+    if (at < 0) { out.push(next); continue; }
+    const a = out[at]!;
+    const promptTokens = sum(a.promptTokens, next.promptTokens), completionTokens = sum(a.completionTokens, next.completionTokens), cut = sum(a.cut, next.cut);
+    out[at] = {
+      ...next, retries: a.retries + next.retries, latencyMs: a.latencyMs + next.latencyMs,
+      ...(promptTokens !== undefined ? { promptTokens } : {}), ...(completionTokens !== undefined ? { completionTokens } : {}), ...(cut !== undefined ? { cut } : {}),
+    };
+  }
+  return out;
+}
+
 /** Models whose failure should not be held against them for long, and those where it is ours. */
 const COOLS_DOWN: ReadonlySet<LlmErrorCode> = new Set(["overloaded", "timeout", "network", "provider_error"]);
 
@@ -135,6 +157,10 @@ export class LlmClient {
   private readonly coolUntil = new Map<string, number>();
   /** The earliest time the next request to a bucket may go out. */
   private readonly nextSlot = new Map<string, number>();
+  /** Input tokens sent or booked per bucket in the last minute, oldest first. */
+  private readonly spent = new Map<string, Array<{ at: number; tokens: number }>>();
+  /** Tokens per character of a request body, learned from the provider's counts. */
+  private readonly tokensPerChar = new Map<string, number>();
 
   constructor(options: LlmClientOptions) {
     this.config = options.config;
@@ -159,6 +185,36 @@ export class LlmClient {
 
   /** Ask for one JSON answer. Never throws: every failure is a result. */
   async chat(request: LlmChatRequest, signal?: AbortSignal, onProgress?: LlmProgressHandler): Promise<LlmChatResult> {
+    if (engineOf(this.config, request.engine)?.api !== "decisions") return this.ask(request, signal, onProgress);
+    return this.decide(request, signal, onProgress);
+  }
+
+  /**
+   * A request at a Decisions engine. It can only pick among listed values, so a
+   * schema with anything else is refused here, unsent. Past 255 values the
+   * groups are asked first, then their winners; the two count as one request
+   * in the result (latency, tokens and retries summed).
+   */
+  private async decide(request: LlmChatRequest, signal?: AbortSignal, onProgress?: LlmProgressHandler): Promise<LlmChatResult> {
+    const questions = enumQuestions(request.schema);
+    const large = questions?.filter((q) => q.values.length > MAX_DECISION_OPTIONS) ?? [];
+    const model = request.model ?? "";
+    if (!questions || questions.some((q) => q.values.length < 2) || (large.length > 0 && questions.length > 1)) {
+      return llmFailure("bad_request", model, [], 0, request.engine);
+    }
+    const question = large[0];
+    if (!question) return this.ask(request, signal, onProgress);
+    const start = this.clock.now();
+    const groups = splitOptions(question.values).map((values, i) => ({ name: `g${i + 1}`, values }));
+    const first = await this.ask({ ...request, schema: enumSchema(request.schema.name, groups) }, signal, onProgress);
+    if (!first.ok) return first;
+    const winners = groups.map((g) => (first.value as Record<string, string>)[g.name]!);
+    const left = (request.timeoutMs ?? this.config.timeoutMs) - (this.clock.now() - start);
+    const last = await this.decide({ ...request, schema: enumSchema(request.schema.name, [{ name: question.name, values: winners }]), timeoutMs: Math.max(0, left) }, signal, onProgress);
+    return { ...last, latencyMs: this.clock.now() - start, attempts: joinAttempts(first.attempts, last.attempts) };
+  }
+
+  private async ask(request: LlmChatRequest, signal?: AbortSignal, onProgress?: LlmProgressHandler): Promise<LlmChatResult> {
     const start = this.clock.now();
     const tries: Tries = { failed: 0, limit: request.maxTries ?? null, busySince: null, progress: onProgress };
     const tag = request.engine !== undefined ? { engine: request.engine } : {};
@@ -202,6 +258,7 @@ export class LlmClient {
     const engine = engineOf(this.config, engineName);
     if (!engine) return { ok: false, error: engineName !== undefined ? "unknown_engine" : "not_configured" };
     const raced = await this.race(Math.min(this.config.timeoutMs, 30_000), signal, async (inner) => {
+      // Google's native listing is `{ models: [{ name: "models/…" }] }`, read below.
       const response = await this.doFetch(`${engine.baseUrl}/models`, { method: "GET", headers: this.headers(engine), redirect: "error", signal: inner });
       if (response.status >= 300 && response.status < 400) { void response.body?.cancel(); return { error: "redirect" as LlmErrorCode }; }
       if (!response.ok) { void response.body?.cancel(); return { error: this.statusError(response.status) }; }
@@ -213,8 +270,10 @@ export class LlmClient {
     if (raced.kind === "error") return { ok: false, error: this.isRedirectError(raced.error) ? "redirect" : "network" };
     if ("error" in raced.value) return { ok: false, error: raced.value.error };
     try {
-      const parsed = JSON.parse(raced.value.text) as { data?: Array<{ id?: unknown }> };
-      const models = (Array.isArray(parsed.data) ? parsed.data : []).flatMap((m) => (typeof m?.id === "string" ? [m.id] : []));
+      const parsed = JSON.parse(raced.value.text) as { data?: Array<{ id?: unknown }>; models?: Array<{ name?: unknown }> };
+      const models = engine.api === "decisions"
+        ? (Array.isArray(parsed.models) ? parsed.models : []).flatMap((m) => (typeof m?.name === "string" ? [m.name.replace(/^models\//, "")] : []))
+        : (Array.isArray(parsed.data) ? parsed.data : []).flatMap((m) => (typeof m?.id === "string" ? [m.id] : []));
       return { ok: true, models };
     } catch {
       return { ok: false, error: "provider_error" };
@@ -255,8 +314,12 @@ export class LlmClient {
       if (signal?.aborted) return done("aborted", undefined, true);
       const remaining = modelDeadline - this.clock.now();
       if (remaining <= 0) return done(lastCut ?? "timeout");
-      const wait = this.reserve(engine, model, remaining);
-      if (wait === null) return done(lastCut ?? "timeout");
+      const decisions = engine.api === "decisions";
+      const useSchema = !decisions && !this.downgraded.has(this.key(engine, model));
+      const body = JSON.stringify(decisions ? decisionsBody(model, request) : this.body(engine, model, request, useSchema, corrective, cuts));
+      const reserved = this.reserve(engine, model, remaining, body.length);
+      if (reserved === null) return done(lastCut ?? "timeout");
+      const { wait, booked } = reserved;
       if (wait > 0) {
         // Only a wait worth reading: the client's own pacing between two tries is a moment, not a state.
         if (wait >= SLOT_WORTH_SHOWING_MS) tries.progress?.({ state: "slot" });
@@ -264,8 +327,6 @@ export class LlmClient {
         if (slept.kind === "aborted") return done("aborted", undefined, true);
       }
 
-      const useSchema = !this.downgraded.has(this.key(engine, model));
-      const body = JSON.stringify(this.body(engine, model, request, useSchema, corrective, cuts));
       const sentAt = this.clock.now();
       tries.progress?.({ state: "sent", attempt: tries.failed + 1 });
       const left = Math.max(1, modelDeadline - sentAt);
@@ -309,8 +370,13 @@ export class LlmClient {
           return done("bad_request");
         } else if (wire.bodyTooLarge || wire.body === null) return done("too_large");
         else {
-          const answer = this.readAnswer(wire.body, request);
+          const answer = decisions ? readDecisions(wire.body, request) : this.readAnswer(wire.body, request);
           if (answer.tokens) tokens = answer.tokens;
+          // The booking was a guess from the body's length; the provider's count replaces it.
+          if (booked && answer.tokens?.promptTokens) {
+            booked.tokens = answer.tokens.promptTokens;
+            this.tokensPerChar.set(this.key(engine, model), answer.tokens.promptTokens / body.length);
+          }
           if (answer.kind === "ok") return done(null, answer.value);
           if (answer.kind === "truncated") {
             cutOff("truncated");
@@ -353,7 +419,7 @@ export class LlmClient {
     return {
       "Content-Type": "application/json",
       Accept: "application/json",
-      ...(engine.apiKey ? { Authorization: `Bearer ${engine.apiKey}` } : {}),
+      ...(!engine.apiKey ? {} : engine.api === "decisions" ? { "x-goog-api-key": engine.apiKey } : { Authorization: `Bearer ${engine.apiKey}` }),
     };
   }
 
@@ -385,7 +451,7 @@ export class LlmClient {
   private async send(engine: LlmEngine, body: string, signal: AbortSignal, arrived: Uint8Array[]): Promise<Wire> {
     let response: Response;
     try {
-      response = await this.doFetch(`${engine.baseUrl}/chat/completions`, { method: "POST", headers: this.headers(engine), body, redirect: "error", signal });
+      response = await this.doFetch(`${engine.baseUrl}/${engine.api === "decisions" ? "decisions" : "chat/completions"}`, { method: "POST", headers: this.headers(engine), body, redirect: "error", signal });
     } catch (error) {
       if (signal.aborted) throw error;
       return this.isRedirectError(error) ? { kind: "redirect" } : { kind: "network" };
@@ -460,15 +526,32 @@ export class LlmClient {
    * wait would outlast `remaining`. A bucket with a burst of one: strictly
    * within the limit in every window, which a larger burst would not be.
    */
-  private reserve(engine: LlmEngine, model: string, remaining: number): number | null {
+  private reserve(engine: LlmEngine, model: string, remaining: number, bodyLength: number): { wait: number; booked: { tokens: number } | null } | null {
     const now = this.clock.now();
     const modelKey = this.key(engine, model);
     const total = engine.rpmTotal;
-    const slot = Math.max(now, this.nextSlot.get(modelKey) ?? 0, total ? this.nextSlot.get(engine.baseUrl) ?? 0 : 0);
+    let slot = Math.max(now, this.nextSlot.get(modelKey) ?? 0, total ? this.nextSlot.get(engine.baseUrl) ?? 0 : 0);
+    // Tokens a minute: wait until this request fits beside what the minute before it holds.
+    // A request larger than the whole allowance goes alone, and the provider decides.
+    let booking: { at: number; tokens: number } | null = null;
+    let window: Array<{ at: number; tokens: number }> = [];
+    if (engine.tpm !== undefined) {
+      const tokens = Math.ceil(bodyLength * (this.tokensPerChar.get(modelKey) ?? 1 / 3));
+      // Bookings are made in order of time, so none is slotted before the last one.
+      window = (this.spent.get(modelKey) ?? []).filter((e) => e.at > now - TOKEN_WINDOW_MS);
+      slot = Math.max(slot, window.at(-1)?.at ?? 0);
+      let inWindow = window.filter((e) => e.at > slot - TOKEN_WINDOW_MS);
+      while (inWindow.length > 0 && inWindow.reduce((sum, e) => sum + e.tokens, tokens) > engine.tpm) {
+        slot = inWindow[0]!.at + TOKEN_WINDOW_MS;
+        inWindow = inWindow.slice(1);
+      }
+      booking = { at: slot, tokens };
+    }
     if (slot - now > remaining) return null;
     this.nextSlot.set(modelKey, slot + 60_000 / engine.rpm);
     if (total) this.nextSlot.set(engine.baseUrl, slot + 60_000 / total);
-    return slot - now;
+    if (booking) this.spent.set(modelKey, [...window, booking]);
+    return { wait: slot - now, booked: booking };
   }
 
   /** Run `fn` against a timeout and a caller's signal. `fn` gets a signal that fires on either. */

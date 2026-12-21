@@ -20,6 +20,9 @@
  *   VTES_LLM_MAX_TOKENS          token limit of one answer, reasoning included (default 24000)
  *   VTES_LLM_PROVIDER_ORDER      optional, OpenRouter only: comma-separated companies to ask, in order
  *   VTES_LLM_CUT_DIR             optional, a folder for the answers that were cut off (git must ignore it)
+ *   VTES_LLM_API                 optional: `chat` (default) or `decisions`, Google's Decisions API
+ *                                (base URL https://generativelanguage.googleapis.com/v1beta)
+ *   VTES_LLM_TPM                 optional, input tokens per minute per model to stay within
  *
  * NAMED ENGINES (D7). The variables above describe the engine `default`. More
  * engines are listed in `VTES_LLM_ENGINES=muse,supervl` (lowercase letters,
@@ -44,7 +47,7 @@
 import { loadEnv } from "vite";
 import {
   LLM_DEFAULT_ENGINE, LLM_ENGINE_NAME, LLM_MODEL_NAME,
-  type LlmEngineInfo, type LlmPublicStatus, type LlmRole,
+  type LlmApi, type LlmEngineInfo, type LlmPublicStatus, type LlmRole,
 } from "../../src/ai/llm-types.ts";
 
 /** One provider endpoint with its model and key: the default engine, or a named one. */
@@ -65,6 +68,10 @@ export interface LlmEngine {
   maxTokens: number;
   /** OpenRouter's `provider.order`; empty sends nothing and lets it choose. */
   providerOrder: string[];
+  /** Absent means chat completions. */
+  api?: LlmApi;
+  /** Input tokens per minute per model; absent means no limit of ours. */
+  tpm?: number;
 }
 
 /**
@@ -87,6 +94,9 @@ export interface LlmConfig {
   maxTokens: number;
   /** OpenRouter's `provider.order`; empty sends nothing and lets it choose. */
   providerOrder: string[];
+  /** The default engine's protocol and token limit (see `LlmEngine`). */
+  api?: LlmApi;
+  tpm?: number;
   /** Where cut-off answers are kept; null keeps none. */
   cutDir: string | null;
   /** The named engines that are set up correctly. */
@@ -189,6 +199,10 @@ function readEngine(env: Record<string, string | undefined>, name: string | null
   const providerOrder = order.raw.split(",").map((s) => s.trim()).filter((s) => s !== "");
   if (providerOrder.some((s) => !/^[\w./-]{1,60}$/.test(s))) mine.push(`${order.variable} names an invalid provider.`);
 
+  const tpm = int("TPM", null, 1000, 100_000_000);
+  const apiVar = setting("API", false);
+  if (apiVar.raw !== "" && apiVar.raw !== "chat" && apiVar.raw !== "decisions") mine.push(`${apiVar.variable} must be chat or decisions (or left out).`);
+
   let label = name ?? LLM_DEFAULT_ENGINE;
   let paid = false;
   if (name !== null) {
@@ -212,7 +226,14 @@ function readEngine(env: Record<string, string | undefined>, name: string | null
   return {
     name: name ?? LLM_DEFAULT_ENGINE, label, baseUrl, apiKey: key.raw === "" ? null : key.raw, model: modelVar.raw, paid,
     rpm, rpmTotal, tryTimeoutMs, maxTokens, providerOrder,
+    ...(apiVar.raw === "decisions" ? { api: "decisions" as const } : {}),
+    ...(tpm !== null ? { tpm } : {}),
   };
+}
+
+/** The two optional fields, copied only when set. */
+function protocolOf(from: { api?: LlmApi; tpm?: number } | null): { api?: LlmApi; tpm?: number } {
+  return { ...(from?.api !== undefined ? { api: from.api } : {}), ...(from?.tpm !== undefined ? { tpm: from.tpm } : {}) };
 }
 
 /** Turn the raw variables into a configuration, or say what is wrong with them. */
@@ -265,7 +286,7 @@ export function resolveLlmConfig(env: Record<string, string | undefined>): LlmCo
     config: {
       baseUrl: d?.baseUrl ?? "", apiKey: d?.apiKey ?? null, defaultModel: d?.model ?? "", roleModels, fallbackModels,
       rpm: d?.rpm ?? DEFAULT_RPM, rpmTotal: d?.rpmTotal ?? null, timeoutMs, tryTimeoutMs: d?.tryTimeoutMs ?? null,
-      maxTokens: d?.maxTokens ?? DEFAULT_MAX_TOKENS, providerOrder: d?.providerOrder ?? [], cutDir, engines: named,
+      maxTokens: d?.maxTokens ?? DEFAULT_MAX_TOKENS, providerOrder: d?.providerOrder ?? [], ...protocolOf(d), cutDir, engines: named,
     },
     problems: unique,
   };
@@ -277,6 +298,7 @@ export function defaultEngineOf(config: LlmConfig): LlmEngine | null {
   return {
     name: LLM_DEFAULT_ENGINE, label: LLM_DEFAULT_ENGINE, baseUrl: config.baseUrl, apiKey: config.apiKey, model: config.defaultModel, paid: false,
     rpm: config.rpm, rpmTotal: config.rpmTotal, tryTimeoutMs: config.tryTimeoutMs, maxTokens: config.maxTokens, providerOrder: config.providerOrder,
+    ...protocolOf(config),
   };
 }
 

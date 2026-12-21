@@ -144,6 +144,21 @@ For every model there is a row, under a row for Balanced (the reference):
 
 The final choice of the model is yours.
 
+## Google's decision model (Gemini Decision 2)
+
+A decision model does not write text: it picks one of the listed options. It can therefore make every move of a bot (and be trialled), but it cannot plan a round as a strategist. Its API is not OpenAI chat, so the engine says which protocol it speaks:
+
+```
+VTES_LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta
+VTES_LLM_MODEL=gemini-decision-2
+VTES_LLM_API=decisions
+VTES_LLM_API_KEY=paste-your-key-from-Google-AI-Studio-here
+VTES_LLM_RPM=60
+VTES_LLM_TPM=45000
+```
+
+`VTES_LLM_TPM` keeps the input tokens of any minute under the limit (the free tier allows 50,000). On the free tier Google may use what is sent to improve its products; here that is the game states and card texts. More than 255 options are asked in two rounds: the groups, then their winners.
+
 ## If something goes wrong
 
 - "No provider is configured": check `.env.local` (step 2) and restart the game.
