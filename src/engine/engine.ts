@@ -7640,11 +7640,28 @@ export class VtesEngine implements EngineOps {
           if (cf.strikes[r.source === cf.acting ? "opposing" : "acting"]?.dodge) break;
           const victim = r.source === cf.acting ? cf.opposing : cf.acting;
           if (!findMinion(this.state, victim)) break;
+          // "Immune means damage is not inflicted, even if non-preventable"
+          // [LSJ 20010627] — the same gate `pushPendingDamage` applies.
+          if (this.immuneToDamage(victim, r.source, false)) break;
+          // G00091: a damage-dealing effect, modifiable by other effects like
+          // Dam the Heart's River [ANK 20170111] [PIB 20130319] — the victim
+          // side's bonus the strike path applies in `pushPendingDamage`.
+          const victimSide = victim === cf.acting ? "acting" : "opposing";
+          const amount = r.amount + (cf.damageTakenBonus?.[victimSide] ?? 0);
+          // 7254: the damage is done BY the vampire, not environmental — so
+          // it carries the vampire as its source, like every strike packet.
+          this.emit({
+            type: "DamageInflicted",
+            minion: victim,
+            amount,
+            source: r.source,
+            aggravated: false,
+          });
           // Unpreventable needs no modelling: there is no combat frame
           // left, so there is no prevention window (Daring the Dawn).
           this.applyResolvedDamage({
             minion: victim,
-            amount: r.amount,
+            amount,
             source: r.source,
             aggravated: false,
           });

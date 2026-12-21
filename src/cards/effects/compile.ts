@@ -7970,9 +7970,16 @@ function effectsLegal(
         // while blocks can still be declared or attempted.
         // A penalty "can be played any time during the action before
         // resolution; a block attempt is not required" [LSJ 20020612], so it
-        // is still legal once blocks are declined (state C).
-        if (af.step !== "A" && af.step !== "B" &&
-            !(e.kind === "modifyFilteredIntercept" && af.step === "C")) return false;
+        // is still legal once blocks are declined (state C) — for the
+        // minus-intercept kinds outright, and for a block cost riding on the
+        // same mode (Unthinkable Humiliation superior: "as above, and
+        // minions get -1 intercept"). A bare block cost alone is futile in
+        // C and stays unplayable there.
+        if (af.step !== "A" && af.step !== "B" && af.step !== "C") return false;
+        if (af.step === "C" && e.kind === "blockCost" &&
+            !effects.some((x) => x.kind === "modifyAllIntercept" || x.kind === "modifyFilteredIntercept")) {
+          return false;
+        }
         if (e.kind === "modifyFilteredIntercept" && e.blockerMustBe) {
           const target = ctx.blockAttempt ? findMinion(ctx.state, ctx.blockAttempt.blocker) : null;
           if (!target || !blockerFits(e.blockerMustBe, target, findMinion(ctx.state, af.acting))) return false;
@@ -15414,7 +15421,12 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
       // a political action reaches this enumerator by its own path.
       // docs/hand-churn-design.md §4
       const seat = getSeat(ctx.state, ctx.seat);
-      if (spec.onePerMethuselah && seatControlsCopy(ctx.state, ctx.seat, spec.name)) return [];
+      // A unique political action that puts itself in play cannot be played
+      // twice while a copy is in play (War of Ages) — the same own-copy bar
+      // the plain action compiler applies at line 2398; uniqueness is one of
+      // the terms conditions [LSJ 20100129] [ANK 20191228] (G00158).
+      if ((spec.unique || spec.onePerMethuselah) &&
+          seatControlsCopy(ctx.state, ctx.seat, spec.name)) return [];
       // "Cannot be used or played if the conditions for the terms of the
       // referendum cannot be met (e.g. no legal selection)" [LSJ 20100129]
       // — asked through the same helper the terms use, so the gate and the
