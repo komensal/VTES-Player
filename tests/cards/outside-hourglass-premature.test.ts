@@ -24,7 +24,7 @@ function game() {
 }
 
 describe("Outside the Hourglass (101338): damage survives a premature end of combat", () => {
-  it("the superior's damage is still inflicted when the combat ends prematurely", () => {
+  it("ANK 20180104 / LSJ 19971110: the superior's damage is still inflicted when the combat ends prematurely", () => {
     const { state, engine } = game();
     engine.choose(engine.decision()!.options.find((o) => o.id.startsWith("play:Outside the Hourglass:superior:V1"))!.id);
     for (let i = 0; i < 30; i++) {

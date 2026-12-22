@@ -4279,9 +4279,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7074.100105|Ashes to Ashes — verify ruling against engine: "'[for] If played on a diablerie attempt (eg. {100043|Amaranth}), the diablerie is unsuccessful. Another {100043|Amaranth}" ([for])
 - [ ] 7075.100105|Ashes to Ashes — verify ruling against engine: "'[for] If played by an ally, the ally is burned instead of going to torpor. [ANK 20170412] [RBK allies]'" ([for], [ANK 20170412], [RBK allies])
 - [ ] 7076.100105|Ashes to Ashes — verify ruling against engine: "'[for] Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]'" ([for], [LSJ 20070417])
-- [ ] 7077.100106|Ashur Tablets — verify ruling against engine: "Can be played with no card in the ash heap. [PIB 20130119]" ([PIB 20130119])
-- [ ] 7078.100106|Ashur Tablets — verify ruling against engine: "'Is played without announcing targets: they are only chosen once the third copy get into play. [LSJ 20091030]'" ([LSJ 20091030])
-- [ ] 7079.100106|Ashur Tablets — verify ruling against engine: "You must show which one goes in hand. [LSJ 20081129]" ([LSJ 20081129])
+- [x] 7077.100106|Ashur Tablets — verify ruling against engine: "Can be played with no card in the ash heap. [PIB 20130119]" ([PIB 20130119])
+- [x] 7078.100106|Ashur Tablets — verify ruling against engine: "'Is played without announcing targets: they are only chosen once the third copy get into play. [LSJ 20091030]'" ([LSJ 20091030])
+- [x] 7079.100106|Ashur Tablets — verify ruling against engine: "You must show which one goes in hand. [LSJ 20081129]" ([LSJ 20081129])
 - [ ] 7080.100112|Aura of Invincibility — verify ruling against engine: "If the initial referendum does not pass, then the card is not put into play and the vampire playing it is not sent to"
 - [ ] 7081.100112|Aura of Invincibility — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the referendum passes, it has no effect. [ANK 20220805]" ([ANK 20220805])
 - [ ] 7082.100112|Aura of Invincibility — verify ruling against engine: "Can't be played for cycling if the minion already has one Aura of Invincibility [LSJ 20040730-2]" ([LSJ 20040730-2])
@@ -5244,7 +5244,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8039.101336|Out of the Frying Pan — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence. [LSJ 20100811]" ([LSJ 20100811])
 - [ ] 8040.101336|Out of the Frying Pan — verify ruling against engine: "If the target changes sect to a sect inappropriate for his title, he loses its benefit until his sect is appropriate."
 - [x] 8041.101338|Outside the Hourglass — verify ruling against engine: "The damage is inflicted by the minion (not environmental). [PIB 20120426]" ([PIB 20120426])
-- [ ] 8042.101338|Outside the Hourglass — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. {100954|Illusions of the Kindred}) [ANK 20180104] [LSJ" ([ANK 20180104])
+- [x] 8042.101338|Outside the Hourglass — verify ruling against engine: "The damage is applied even if the combat ends prematurely (eg. {100954|Illusions of the Kindred}) [ANK 20180104] [LSJ" ([ANK 20180104])
 - [x] 8043.101342|Pack Alpha — verify ruling against engine: "Cost reductions apply. [RTR 20070707] [ANK 20230824]" ([RTR 20070707], [ANK 20230824])
 - [ ] 8044.101348|Panacea — verify ruling against engine: "'[aus] The burn blood effect is not reduced by effects that reduce the cost of the card (eg. {200587|Helena (ADV)}). The" ([aus])
 - [ ] 8045.101349|Pandora's Whisper — verify ruling against engine: "The card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
