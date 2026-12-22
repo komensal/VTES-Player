@@ -27726,15 +27726,36 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // The Becoming [100147] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // "+1 stealth action. Requires a non-sterile vampire. Put this card in play;
+    //  it becomes a 0-capacity non-unique vampire of the same clan and sect as
+    //  the acting vampire and cannot act this turn; put up to 3 master
+    //  discipline cards from your hand to this vampire; move up to 1 blood from
+    //  the acting vampire to this new vampire. Burn this vampire if they have
+    //  no capacity-increasing discipline cards." (docs/created-vampire-design.md §4)
     krcgId: 100147,
     name: "The Becoming",
     cardType: "action",
     bloodCost: 2,
-    unique: true,
+    requiresNonSterile: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["The Becoming"] }, { kind: "copyClanSect" }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "becomesVampire",
+            capacity: 0,
+            clanFromActor: true,
+            sectFromActor: true,
+            cannotActThisTurn: true,
+            disciplineMastersFromHand: 3,
+            bloodFromActor: 1,
+            burnWithoutCapacityMaster: true,
+          },
+        ],
+      },
     ],
   },
   {

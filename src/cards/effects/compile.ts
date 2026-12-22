@@ -3224,11 +3224,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
                   actor: af.acting,
                   max: String(e.bloodFromActor),
                   ...(e.bloodFromActorExact ? { exact: "yes" } : {}),
+                  ...(e.burnWithoutCapacityMaster ? { burnWithoutCap: "yes" } : {}),
                 },
                 optional: false,
               });
             }
-            if (e.searchDisciplineMaster || e.disciplineMasterFromHand) {
+            if (e.searchDisciplineMaster || e.disciplineMasterFromHand || e.disciplineMastersFromHand) {
               ops.raiseChoice({
                 seat: af.actingSeat,
                 cardName: spec.name,
@@ -3237,7 +3238,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 params: {
                   minion: af.card?.instance.id ?? "",
                   // Tumnimos: "…FROM YOUR HAND" — so no library, and no shuffle.
-                  ...(e.disciplineMasterFromHand ? { zones: "hand" } : {}),
+                  ...(e.disciplineMasterFromHand || e.disciplineMastersFromHand ? { zones: "hand" } : {}),
+                  ...(e.disciplineMastersFromHand ? { left: String(e.disciplineMastersFromHand) } : {}),
                   ...(e.magajiOnly ? { pay: "yes" } : {}),
                 },
                 optional: false,
@@ -18860,6 +18862,18 @@ export function compileSpec(printed: CardSpec): CardHandler {
           const price = frame.params["pay"] === "yes" && found ? (ops.registry?.[found.name]?.poolCost ?? 0) : 0;
           if (price > 0) ops.emit({ type: "PoolBurned", seat: frame.seat, amount: price });
           ops.attachFromZone({ seat: frame.seat, cardId: card, zone, attachTo: minion });
+          // "Put UP TO N …" (The Becoming): ask again while any are owed.
+          const left = Number(frame.params["left"] ?? "0") - 1;
+          if (left > 0) {
+            ops.raiseChoice({
+              seat: frame.seat,
+              cardName: frame.cardName,
+              cardId: frame.cardId,
+              key: "searchDiscipline",
+              params: { ...frame.params, left: String(left) },
+              optional: false,
+            });
+          }
         }
         // "If you search your library … you must shuffle it afterwards"
         // (p. 14) — either way, because the searcher looked at it. A
@@ -18876,7 +18890,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
         const token = findMinion(state, frame.params["minion"] ?? "");
         const actor = findMinion(state, frame.params["actor"] ?? "");
         const max = Number(frame.params["max"] ?? "0");
-        const room = token ? capacityOf(token) - token.blood : 0;
+        // A 0-capacity vampire (The Becoming) has only the room its cards gave:
+        // capacityOf floors at 1, which is not a printed capacity.
+        const floor = token && token.capacity < 1 ? 1 : 0;
+        const room = token ? capacityOf(token) - floor - token.blood : 0;
         const most = Math.max(0, Math.min(max, actor?.blood ?? 0, room));
         const out: LegalOption[] = [];
         for (let n = frame.params["exact"] === "yes" ? most : 0; n <= most; n++) {
@@ -18893,10 +18910,19 @@ export function compileSpec(printed: CardSpec): CardHandler {
         const n = Number(choice.params["n"] ?? "0");
         const token = findMinion(ops.state, frame.params["minion"] ?? "");
         const actor = findMinion(ops.state, frame.params["actor"] ?? "");
-        if (!token || !actor || n <= 0) return;
-        const moved = Math.min(n, actor.blood);
-        ops.emit({ type: "BloodBurned", minion: actor.id, amount: moved });
-        ops.emit({ type: "BloodGained", minion: token.id, amount: moved });
+        if (!token || !actor) return;
+        if (n > 0) {
+          const moved = Math.min(n, actor.blood);
+          ops.emit({ type: "BloodBurned", minion: actor.id, amount: moved });
+          ops.emit({ type: "BloodGained", minion: token.id, amount: moved });
+        }
+        // "Burn this vampire if it has no capacity-increasing discipline
+        // cards" (The Becoming): a 0-capacity base, so any bonus shows as
+        // capacityOf above its floor of 1.
+        if (frame.params["burnWithoutCap"] === "yes") {
+          const t = findMinion(ops.state, token.id);
+          if (t && t.capacity < 1 && capacityOf(t) <= 1) ops.burnMinion(t.id);
+        }
       },
     };
   }

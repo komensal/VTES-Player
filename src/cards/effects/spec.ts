@@ -940,6 +940,13 @@ export type EffectPrimitive =
        *  vampire" (Tumnimos) — the search's hand-only sibling, and so NO
        *  library shuffle: nobody looked at the library (p. 14). §5 */
       disciplineMasterFromHand?: boolean;
+      /** "Put UP TO N master discipline cards FROM YOUR HAND on this
+       *  vampire" (The Becoming, N = 3) — the hand-only put, repeated. */
+      disciplineMastersFromHand?: number;
+      /** "Burn this vampire if it has no capacity-increasing discipline
+       *  cards" (The Becoming): checked after the blood move, and the
+       *  blood room of a 0-capacity vampire is only what the cards gave. */
+      burnWithoutCapacityMaster?: boolean;
       /** "You can search your library (shuffle afterward), hand, and/or
        *  ash heap for a Discipline master card and put it on this new
        *  vampire" — optional, and finding nothing is always legal

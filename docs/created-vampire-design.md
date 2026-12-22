@@ -83,3 +83,26 @@ Mata Hari / Vidal Jarbeaux: they can only play the card if they can meet the cla
 requirement "Baali"; no requirement-impersonation mechanism exists
 (`flatCrypt` with empty abilities), so those two ruling ids stay open and queued
 in hard-cases.md.
+
+## 4. The Becoming (100147)
+
+Printed: "+1 stealth action. Requires a non-sterile vampire. Put this card in play;
+it becomes a 0-capacity non-unique vampire of the same clan and sect as the
+acting vampire and cannot act this turn; put up to 3 master discipline cards
+from your hand to this vampire; move up to 1 blood from the acting vampire to
+this new vampire. Burn this vampire if they have no capacity-increasing
+discipline cards." Rulings: LSJ 20090625 (1-capacity vampire in the uncontrolled
+region — `capacityOf` floors at 1 and ignores attached cards there), G00054 as
+above. The old spec said `unique` and used the self-attach shape; neither is
+printed.
+
+- `becomesVampire { capacity: 0, clanFromActor, sectFromActor, cannotActThisTurn,
+  disciplineMastersFromHand: 3, bloodFromActor: 1, burnWithoutCapacityMaster }`.
+- `disciplineMastersFromHand: N` — the hand-only `searchDiscipline` frame carries
+  `left: N`; each answer re-raises it with `left - 1`. "None" ends it. No shuffle.
+- Blood room of a base-0 vampire is `capacityOf - 1 - blood` (the floor of 1 is not
+  a printed capacity), so with no master it is 0 and with two masters it is
+  still capped by "up to 1".
+- The burn runs in the `tokenBlood` answer (last frame of the stack, so after the
+  masters and the blood move): a vampire whose `capacityOf` is still the floor
+  burns, filing its ACTION card in the ash heap.
