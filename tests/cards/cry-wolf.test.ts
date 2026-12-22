@@ -2,7 +2,8 @@
  * Cry Wolf (100475): "If the action to recruit this ally is blocked, the
  * acting anarch goes to torpor. … This werewolf does not unlock as normal
  * during your unlock phase. If he is locked during your unlock phase, burn
- * him." (Batch 4: the mandatory Ⓓ rush is still not modelled.)
+ * him." (The mandatory Ⓓ rush is covered in cry-wolf-mandatory-rush.test.ts;
+ * rulings in library-verify-wave-358.test.ts.)
  */
 import { describe, expect, it } from "vitest";
 import type { GameState, MinionState } from "../../src/engine/index.ts";

@@ -113,3 +113,76 @@ describe("Lilith's Blessing (101108)", () => {
     expect(masterOptions(engine).some((id) => id.startsWith("ability:Lilith's Blessing"))).toBe(false);
   });
 });
+
+describe("Lilith's Blessing (101108) — every offer condition, break-checked", () => {
+  const offered = (engine: VtesEngine) =>
+    engine.decision()?.options.some((o) => o.id.startsWith("ability:Lilith's Blessing")) ?? false;
+
+  it("a master phase action is spent: with none left the card is not offered (control: offered with one)", () => {
+    const { state, engine } = setup();
+    intoAliceMaster(engine);
+    expect(offered(engine)).toBe(true);
+    const tf = state.frames.find((f) => f.kind === "turn");
+    if (tf?.kind !== "turn") throw new Error("no turn");
+    tf.masterActionsLeft = 0;
+    expect(offered(engine)).toBe(false);
+  });
+
+  it("'ready' means not in torpor: a LOCKED vampire is still offered", () => {
+    const { state, engine } = setup();
+    intoAliceMaster(engine);
+    expect(offered(engine)).toBe(true);
+    find(state, "V1").locked = true;
+    expect(offered(engine)).toBe(true);
+  });
+
+  it("a vampire in torpor is not 'ready'", () => {
+    const { state, engine } = setup();
+    intoAliceMaster(engine);
+    find(state, "V1").inTorpor = true;
+    expect(offered(engine)).toBe(false);
+  });
+
+  it("a vampire that already became Bahari through the card (static) is not offered again", () => {
+    const { state, engine } = setup();
+    intoAliceMaster(engine);
+    find(state, "V1").attached.push({
+      card: { id: "bz", name: "Lilith's Blessing" }, locked: false, usedThisPhase: false, statics: { bahari: true }, tags: [],
+    } as never);
+    expect(offered(engine)).toBe(false);
+  });
+
+  it("only a VAMPIRE: an ally with no blood is not offered", () => {
+    const { state, engine } = setup();
+    intoAliceMaster(engine);
+    (find(state, "V1") as { kind: string }).kind = "ally";
+    expect(offered(engine)).toBe(false);
+  });
+
+  it("only in the controller's own master phase: not offered during another Methuselah's turn", () => {
+    const { engine } = setup();
+    for (let i = 0; i < 80; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      if (dp.window === "turn.master" && dp.seat === "Bob") break;
+      const opt = dp.options.find((o) => o.id === "end") ?? dp.options.find((o) => o.id === "pass") ?? dp.options[0]!;
+      engine.choose(opt.id);
+    }
+    const dp = engine.decision()!;
+    expect(dp.window === "turn.master" && dp.seat === "Bob").toBe(true);
+    expect(offered(engine)).toBe(false);
+  });
+
+  it("only in the master phase: not offered earlier in Alice's own turn", () => {
+    const { engine } = setup();
+    let early = false;
+    for (let i = 0; i < 40; i++) {
+      const dp = engine.decision();
+      if (!dp || (dp.window === "turn.master" && dp.seat === "Alice")) break;
+      if (dp.options.some((o) => o.id.startsWith("ability:Lilith's Blessing"))) early = true;
+      const opt = dp.options.find((o) => o.id === "end") ?? dp.options.find((o) => o.id === "pass") ?? dp.options[0]!;
+      engine.choose(opt.id);
+    }
+    expect(early).toBe(false);
+  });
+});

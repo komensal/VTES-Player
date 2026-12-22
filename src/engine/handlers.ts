@@ -1666,6 +1666,10 @@ export interface CardHandler {
    *  a vampire who must hunt may play it and Restricted Vitae's bar reaches
    *  it. docs/hunt-success-design.md §1 */
   huntAction?: boolean;
+  /** Whether this mode prints an enhanced BLEED (`actionBleed`): such a
+   *  card is a bleed action, so it can perform a mandatory bleed (Spirit
+   *  Marionette loan, LSJ 20021121-2). */
+  bleedActionMode?(mode: DisciplineLevel | null, variant?: string): boolean;
   /** An ally whose own rush is compelled (Cry Wolf): offered first in the
    *  minion phase, before non-mandatory actions. */
   mandatoryRush?: boolean;

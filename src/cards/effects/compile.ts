@@ -16416,6 +16416,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
   if (spec.delayedReplaceUntil) handler.delayedReplaceUntil = spec.delayedReplaceUntil;
   if (spec.successUnlocksActor) handler.successUnlocksActor = spec.successUnlocksActor;
   if (spec.huntAction) handler.huntAction = true;
+  if (spec.modes.some((mode) => mode.effects.some((e) => e.kind === "actionBleed"))) {
+    handler.bleedActionMode = (mode, variant) =>
+      modeOf(spec, mode, variant).effects.some((e) => e.kind === "actionBleed");
+  }
   if (spec.removeFromGameWhenPlayed) handler.removeFromGameWhenPlayed = true;
   if (spec.rush?.mandatory) handler.mandatoryRush = true;
   if (spec.bloodHuntAfterSuccess) handler.bloodHuntAfterSuccess = true;

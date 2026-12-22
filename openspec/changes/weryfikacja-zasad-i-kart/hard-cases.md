@@ -84,22 +84,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.1848 + 8372.101848 | Spirit Marionette — finish ruling tests
-Decision: do it — no owner decision needed (test gaps only; src already handles the loan, must-hunt exception, ousted owner).
-Missing: wave-357 covers 8372 (requirement ally), 8373, must-hunt, 8375 (weakly: the bleed is blocked, not canceled — use Deflection/real cancel), but NOT 8374 (LSJ 20021121-2: mandatory bleed performed by a card, e.g. Computer Hacking) and NOT 8376 (LSJ 20030219: after-resolution effects before the return). Name tests by ruling id; break-check the loan conditions.
-
-### 3.1591 + 8184.101591 | Reins of Power — Poison Pill ruling
-Decision: do it — no owner decision needed (no test names ANK 20180813; gain-then-loss order and Poison Pill take only the loss).
-
-### 3.1108 | Lilith's Blessing — break-check only
-Decision: do it — no owner decision needed (lilith-blessing.test.ts has positives/negatives; conditions not yet break-checked).
-
-### 3.585 + 7456/7457.100585 | Drawing Out the Beast — ruling tests
-Decision: do it — no owner decision needed. Missing: RTR 19970630 (press-step damage environmental), LSJ 20010312/20001027 (press-step damage not applied if combat ends early), PIB 20121028 (not against an ally) named tests.
-
-### 3.475 + 7361-7363.100475 | Cry Wolf — ruling tests
-Decision: do it — no owner decision needed. Missing: LSJ 20100212 (non-werewolf still bound), LSJ 20031014 (unlocked in unlock phase → not burned), ANK/RTR "if blocked" ordering group; stale header comment in cry-wolf.test.ts.
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

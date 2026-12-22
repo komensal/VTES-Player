@@ -18427,6 +18427,17 @@ export class VtesEngine implements EngineOps {
     const bleedValue = (m: MinionState): number =>
       prospectiveBleed(this.state, m, preySeat);
     if (mustBleed.length > 0) {
+      // "The mandatory bleed can be performed by playing a card (eg. Computer
+      // Hacking)" [LSJ 20021121-2]: a card that prints a bleed discharges a
+      // LOAN's obligation too. Not Elen's — hers is discharged only by the
+      // basic bleed [ANK 20211009-2].
+      const loanIds = new Set(mustBleed.filter((m) => !owesCryptBleed(m)).map((m) => m.id));
+      for (const o of this.handlerOptions(tf.seat, "turn.minion")) {
+        if (o.kind === "playCard" && o.minion !== null && loanIds.has(o.minion) &&
+            this.registry[o.name]?.bleedActionMode?.(o.mode, o.params["variant"]) === true) {
+          options.push(o);
+        }
+      }
       for (const m of mustBleed) {
         const amount = bleedValue(m);
         options.push({

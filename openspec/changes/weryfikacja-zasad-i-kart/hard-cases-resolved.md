@@ -535,3 +535,24 @@ DONE v0.15.60: general fizzle-on-short-cost (1) and Nergal use not spent on a fi
 Update 2026-12-22 (batch after v0.15.59, rules-judge opus SURE, RTR 20011007 + LSJ 20091021-2): (1) GENERAL ENGINE GAP, affects every action card: when the acting minion cannot pay the full blood/pool cost at resolution, he pays what he has and the action is SUCCESSFUL but has NO EFFECT (fizzles). applySuccessEffects (engine.ts ~16486) emits the full BloodBurned (reducer clamps to 0) and the card's effects still run (a 2-blood ally recruited for free). Fix: reuse the `grantedEdgeCostUnpaid` pattern (engine.ts ~16650-16694): compare net cost after counters with the actor's blood / seat pool, burn what is there, mark the frame unpaid, skip the card's effects and rush (16455, 17198), keep the action successful; test with a non-Nergal vampire that lost blood mid-action. (2) Nergal: consumeOncePlayCostMods must not spend the use when the action fizzles even with the discount. (3) The use/don't prompt: only when full price unaffordable now, discounted price affordable, full price affordable at announcement (LSJ 20091021-2 'can choose'); if he could ONLY ever pay with it, it is forced, no prompt. Declining => (1) applies. Open: where the fizzled action card goes (burned, per LSJ 20040623 'as appropriate'). Needs a suspension before effects like pendingSuccessChoices.
 Decision: rules-judge (opus) SURE — ask the player "use ability / don't" at resolution ONLY in case (b) (full price unaffordable now, discounted price affordable, full price was affordable at announcement); keep auto-apply elsewhere. Do it: prompt at applySuccessEffects (engine.ts ~16505). Also check the latch is not spent when another modifier already made the cost 0.
 Resolved v0.15.61: use/decline prompt built (engine-owned choice `onceCostUse`, docs/nergal-design.md "(b)"), wave-356 tests, all conditions break-checked; 7097.201048 and 8913-8916.201048 ticked.
+
+### 3.1848 + 8372.101848 | Spirit Marionette — finish ruling tests
+Decision: do it — no owner decision needed (test gaps only; src already handles the loan, must-hunt exception, ousted owner).
+Missing: wave-357 covers 8372 (requirement ally), 8373, must-hunt, 8375 (weakly: the bleed is blocked, not canceled — use Deflection/real cancel), but NOT 8374 (LSJ 20021121-2: mandatory bleed performed by a card, e.g. Computer Hacking) and NOT 8376 (LSJ 20030219: after-resolution effects before the return). Name tests by ruling id; break-check the loan conditions.
+Resolved: v0.15.63 (wave-358, batch 2026-12-22).
+
+### 3.1591 + 8184.101591 | Reins of Power — Poison Pill ruling
+Decision: do it — no owner decision needed (no test names ANK 20180813; gain-then-loss order and Poison Pill take only the loss).
+Resolved: v0.15.63 (wave-358, batch 2026-12-22).
+
+### 3.1108 | Lilith's Blessing — break-check only
+Decision: do it — no owner decision needed (lilith-blessing.test.ts has positives/negatives; conditions not yet break-checked).
+Resolved: v0.15.63 (wave-358, batch 2026-12-22).
+
+### 3.585 + 7456/7457.100585 | Drawing Out the Beast — ruling tests
+Decision: do it — no owner decision needed. Missing: RTR 19970630 (press-step damage environmental), LSJ 20010312/20001027 (press-step damage not applied if combat ends early), PIB 20121028 (not against an ally) named tests.
+Resolved: v0.15.63 (wave-358, batch 2026-12-22).
+
+### 3.475 + 7361-7363.100475 | Cry Wolf — ruling tests
+Decision: do it — no owner decision needed. Missing: LSJ 20100212 (non-werewolf still bound), LSJ 20031014 (unlocked in unlock phase → not burned), ANK/RTR "if blocked" ordering group; stale header comment in cry-wolf.test.ts.
+Resolved: v0.15.63 (wave-358, batch 2026-12-22).
