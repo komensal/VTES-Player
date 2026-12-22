@@ -301,7 +301,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.263 100263 Brutal Influence (Action)
 - [ ] 3.264 100264 Brute Force (Combat)
 - [x] 3.265 100265 Bujo (Action)
-- [ ] 3.266 100266 Bum's Rush (Action)
+- [x] 3.266 100266 Bum's Rush (Action)
 - [x] 3.267 100267 Bundi (Equipment)
 - [x] 3.268 100268 Burden the Mind (Master)
 - [x] 3.269 100269 Bureaucratic Overload (Master)
@@ -1959,7 +1959,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1921 101921 Sword of the Righteous (Combat)
 - [x] 3.1922 101922 Sword of Troile (Equipment)
 - [ ] 3.1923 101923 Sympathetic Agony (Combat)
-- [ ] 3.1924 101924 Tabriz Assembly (Master)
+- [x] 3.1924 101924 Tabriz Assembly (Master)
 - [ ] 3.1925 101925 Tainted Spring (Action Modifier)
 - [ ] 3.1926 101926 Tainted Vitae (Reaction)
 - [x] 3.1927 101927 Tajdid (Master)
@@ -2609,7 +2609,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.203 201772 Serhat Gunde, Combat Junkie (G6) (Nosferatu) — printed ability to verify
 - [x] 4.204 201773 Surapong (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.205 201774 Suwira (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.206 201775 Üresség (G6) (Brujah)
+- [x] 4.206 201775 Üresség (G6) (Brujah)
 - [ ] 4.207 201776 Věnceslava, The Implacable (G6) (Brujah)
 - [x] 4.208 201777 Verrix, Naughty Boy (G6) (Ministry) — printed ability to verify
 - [x] 4.209 201778 Ximena (G6) (Ministry) — no printed ability (bare sect/title); confirm no handler needed
