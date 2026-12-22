@@ -84,6 +84,10 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
+### 3.545 3.645 3.941 3.1103 + rulings 7205/7206.100239 7446.100571 7500.100645 7853-7857.101103 8434.101931 | Direct Intervention, Enkil Cog, Hourglass of the Mind, Life Boon, Book of Going Forth, Domain of Evernight, Talbot's Chainsaw — ruling-named tests missing
+Decision: do it — no owner decision needed (v0.15.47 batch ran out of time after Big Game; handlers exist, only ruling-named tests + break-checks missing).
+Missing: Book — TOM 19960226-1 (no requirements when taking control of a card in play), ANK 20220816 (not Imbued incapacitation); Domain — LSJ 20020314/PIB 20130319 (tem rider only combat damage, not after-combat e.g. Catatonic Fear); Enkil Cog — "during any Methuselah's minion phase" timing + ANK 20210124; Life Boon — RTR 19951017, RTR 19970630/ANK 20230817-2, RTR 19991206, LSJ 20021029, RTR 20000501/LSJ 20020620-2 (check claimsVictoryPoint for predator boon when ousted); Talbot — LSJ 19971215, RTR 19960221 (fizzle if not attached); Direct Intervention — cancel groups G00058/G00061 ids named in tests; Hourglass — LSJ 20011204-3, PIB 20130704, LSJ 20060620 named tests.
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.
