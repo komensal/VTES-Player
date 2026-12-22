@@ -1156,6 +1156,9 @@ export interface EngineOps {
   /** Discard a card; No files replaced false skips the replacement draw (a
    *  "discard down" is not a play, p. 7). */
   discardFromHand(seat: SeatId, cardId: CardInstanceId, replace: boolean): void;
+  /** "Do not replace these cards until after combat" (The Death of My
+   *  Conscience): hold N replacement draws on the running combat frame. */
+  deferDrawAfterCombat(seat: SeatId, count: number): void;
   /** "Shuffle this card into your library" (Aranthebes) — leaves play,
    *  back to its owner's library, which is shuffled. */
   shuffleIntoLibrary(cardId: CardInstanceId): void;

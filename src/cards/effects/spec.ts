@@ -750,7 +750,20 @@ export type EffectPrimitive =
   // Action-card primitives: what the announced action IS.
   | { kind: "actionBleed"; bonus: number; anyMethuselah?: boolean }
   | { kind: "actionStealth"; amount: number }
-  | { kind: "addUncontrolledBlood"; amount: number; youngerOnly: boolean; clan?: string; sect?: Sect; titledOnly?: boolean; discipline?: string; blackHand?: boolean; minCapacity?: number }
+  | { kind: "addUncontrolledBlood"; amount: number; youngerOnly: boolean; clan?: string; sect?: Sect; titledOnly?: boolean; discipline?: string; blackHand?: boolean; minCapacity?: number;
+      /** "Lock X <name> on this vampire to move X blood from the bank to …"
+       *  (Brutal Influence [POT]): X rides in the `lockX` param (fixed at
+       *  announcement, p. 25); the locks happen as the effect resolves and
+       *  the blood moved is the number actually locked. `amount` is ignored. */
+      fromLockedX?: string }
+  /** "When the action is announced, this vampire may lock X <name> on him or
+   *  her to get an additional +X bleed" (Brutal Influence [pot]): one option
+   *  per X the actor can lock, X riding as `lockX`; the locks are paid at
+   *  announcement. [ANK 20221208]: the vampire need not be a Laibon. */
+  | { kind: "lockAttachedForBleed"; name: string }
+  /** The announcement half of `addUncontrolledBlood.fromLockedX`: offers one
+   *  option per X (at least 1) and per legal target. */
+  | { kind: "lockAttachedXAtResolution"; name: string }
   /** "Each [younger] <clan> in your uncontrolled region gains N blood." */
   | { kind: "uncontrolledSweep"; amount: number; clan: string; youngerOnly: boolean }
   /** "Search your crypt for a <filter> vampire, reveal them, and move them

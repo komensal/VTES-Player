@@ -58,14 +58,18 @@ describe("The Admonitions (100023)", () => {
     expect(entry(state).locked).toBe(true);
   });
 
-  it("locks to discard one chosen card without replacing it for a ready Sabbat vampire", () => {
+  it("locks to discard one chosen card and draws back up to hand size at once (p. 7: an effect that removes a card from hand)", () => {
     const { state, engine } = game();
     play(engine);
+    // A full hand (7): the draw-up has exactly one card to draw back.
+    for (let k = 0; state.seats[0]!.hand.length < 7; k++) state.seats[0]!.hand.push({ id: `pad${k}`, name: "Direct Intervention" });
     const libraryBefore = state.seats[0]!.library.length;
+    const handBefore = state.seats[0]!.hand.length;
     engine.choose("ability:The Admonitions:adm:discard:c1");
     expect(state.seats[0]!.hand.some((card) => card.id === "c1")).toBe(false);
     expect(state.seats[0]!.ashHeap?.some((card) => card.id === "c1")).toBe(true);
-    expect(state.seats[0]!.library).toHaveLength(libraryBefore);
+    expect(state.seats[0]!.library).toHaveLength(libraryBefore - 1);
+    expect(state.seats[0]!.hand).toHaveLength(handBefore);
     expect(entry(state).locked).toBe(true);
   });
 

@@ -28247,14 +28247,32 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Brutal Influence [100263] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Brutal Influence [100263]: "[pot] Ⓓ Bleed at +1 bleed. When the action
+    // is announced, this vampire may lock X Orun on him or her to get an
+    // additional +X bleed. [POT] +1 stealth action. Lock X Orun on this
+    // vampire to move X blood from the bank to a younger Laibon in your
+    // uncontrolled region." [ANK 20221208]: Orun may be locked by a non-Laibon.
+    // docs/brutal-influence-design.md
     krcgId: 100263,
     name: "Brutal Influence",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pot", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "pot",
+        effects: [{ kind: "actionBleed", bonus: 1 }, { kind: "lockAttachedForBleed", name: "Orun" }],
+      },
+      {
+        level: "superior",
+        discipline: "pot",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "addUncontrolledBlood", amount: 0, youngerOnly: true, sect: "laibon", fromLockedX: "Orun" },
+          { kind: "lockAttachedXAtResolution", name: "Orun" },
+        ],
+      },
     ],
   },
   {
@@ -41541,7 +41559,12 @@ const theAdmonitions: CardHandler = {
       return;
     }
     const target = choice.params["target"];
-    if (target) ops.discardFromHand(controller, target, false);
+    if (target) {
+      // "Lock to discard one card": an effect that removes a card from hand,
+      // so the hand is drawn back up at once (p. 7).
+      ops.discardFromHand(controller, target, false);
+      ops.drawUpToHandSize(controller);
+    }
   },
   onDiscardPhase(entry, owner, turnSeat, ops) {
     const controller = entry.controller ?? owner.seat;
@@ -55348,6 +55371,8 @@ const pathOfTheVoid = (base: CardHandler): CardHandler => ({
       ops.emit({ type: "MinionLocked", minion: frame.params["minion"]! });
     } else if (choice.params["card"]) {
       ops.discardFromHand(frame.seat, choice.params["card"], false);
+      // An effect discard, not a discard-down: draw back up (p. 7).
+      ops.drawUpToHandSize(frame.seat);
     }
   },
   onDiablerie(entry, owner, info, ops) {
@@ -55426,7 +55451,8 @@ const orunCard = (base: CardHandler): CardHandler => {
   const burnOne = (entry: PermanentInPlay, owner: { minion: MinionId | null }, info: object, ops: EngineOps): void => {
     if (paid.has(info)) return;
     const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
-    if (!bearer || firstOfName(bearer, "Orun") !== entry) return;
+    // "The effects do not apply if the vampire is not Laibon" [ANK 20221208].
+    if (!bearer || bearer.sect !== "laibon" || firstOfName(bearer, "Orun") !== entry) return;
     paid.add(info);
     ops.burnPermanent(entry.card.id);
   };

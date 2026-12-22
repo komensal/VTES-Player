@@ -89,23 +89,12 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.263 | Brutal Influence — spec is a stub, build it whole (Business Pressure done v0.15.71; Border Skirmish v0.15.70)
-Question: batch v0.15.69 found supported cards whose spec does not match the print (card-checker; spec in `src/cards/effects/cards.ts`).
-- Brutal Influence (100263): "[pot] [D] Bleed at +1 bleed. When the action is announced, this vampire may lock X Orun on him or her to get an additional +X bleed. [POT] +1 stealth action. Lock X Orun on this vampire to move X blood from the bank to a younger Laibon in your uncontrolled region." Spec has one [pot] mode with +1 stealth (not printed there), no superior mode, no Orun lock, no blood move; `limited: true` unverified. Ruling ANK 20221208 (7223.100263): Orun may be locked even if the vampire is not Laibon, then none burns.
-Checked: card-checker 2026-12-22; no tests exist. Needs: announce-time lock of X unlocked Orun attached to the vampire (+X bleed), [POT] lock X Orun to move X blood from the bank to a younger Laibon in the uncontrolled region; tick 3.263 and 7223.100263.
-Decision: do it — no owner decision needed (three rebuilds incl. a new vote-burning prompt; too big to fit with the rest of this batch). Tick 3.263, 3.274, 7223.100263, 7234.100274, 7235.100274 when whole + tested.
-
 ### 3.256 + 3.280 (+ 8891.200955, 9015.201446) | Brother in Arms, Call the Great Beast — vampire-creating actions
 Question: both specs are stealth/prevent stubs; neither creates a vampire. Brother in Arms (100256): "Requires a ready, non-sterile Salubri antitribu with capacity above 2. Put this card in play; it becomes a 2-capacity non-unique Salubri antitribu ... with basic Valeren. Move 1 blood from the acting vampire to this vampire. This vampire cannot act this turn. During your unlock phase, burn excess ready Brothers in Arms." Call the Great Beast (100280): ritual counters = capacity, +1 stealth action to add a counter, at 11+ the Baali burns and the card becomes a 9-capacity unique clanless Independent infernal vampire with 3 chosen disciplines (rulings 7237/7238.100280: sterile cannot do it, LSJ 20101130 one at a time; ANK 20180723 on Mata Hari 8891.200955 / Vidal Jarbeaux 9015.201446: capacity above 10 -> vampire burns and card is put into play; G00054: created vampire not in ash heap (LSJ 20020115), stays a vampire in uncontrolled region (RTR 19990712), burned instead of crypt (LSJ 20041201-2)). Spec also sets `unique: true` on both with no unique marker in raw data — check the scan. Share one "action creates a vampire" mechanic; write `docs/created-vampire-design.md` first.
 Checked: card-checker 2026-12-22; no tests.
 Decision: do it — build (new mechanic: card becomes a vampire; too big for this batch).
 
 
-
-### effect-discards from hand with replace=false — draw-up audit (found v0.15.71)
-Question: rulebook p. 7 "Whenever an effect changes your hand size or adds or removes cards from your hand, immediately discard down to or draw up to match your hand size." Call the Wild Hunt was missing the draw-up (fixed v0.15.71). Other effect-discards pass `replace=false` and may have the same gap: compile.ts ~7460 and ~12221; cards.ts ~41544, 49077, 50600, 55350, 55590. Hand-size discard-downs (engine.ts ~23299) are correctly false. Check each card's text/rulings; fix those with no "unless" text, with a test (hand size back to starting size).
-Checked: rules-judge (opus) 2026-12-22, SURE on the rule.
-Decision: do it — no owner decision needed (audit across several cards).
 
 ## Resolved
 

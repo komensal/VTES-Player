@@ -587,3 +587,9 @@ Built whole: +1 stealth, requires anarch, [D] othersDiscardRandom (every other n
 
 ### 3.274 + 3.251 + 3.259 + 3.282 | Business Pressure rebuilt; Bribes, Bruisers, Call the Wild Hunt test gaps (resolved v0.15.71)
 Business Pressure: new effect burnPoolForVotes (every Methuselah burns pool ONE at a time, round-robin, +2/+3 votes each as a per-seat vote source; political action only, not auto-passing). Wild Hunt: engine bug fixed — frenzyShield cancelled earlier frenzy effects for every card; now only Tranquility Shield / Armor of Caine's Fury (cancelPrior), per LSJ 20040210; X animals discarded then hand drawn back up (p. 7, rules-judge opus SURE). wave-364 19 tests; Bruisers test renamed with G00036/LSJ 20090324 and break-checked.
+
+### 3.263 + 7223.100263 | Brutal Influence built whole (resolved v0.15.72)
+[pot] actionBleed +1 and announce-time lock of X Orun (+X bleed, lockAttachedForBleed); [POT] +1 stealth and X Orun locked at resolution to move X blood from the bank to a younger Laibon in the uncontrolled region (addUncontrolledBlood.fromLockedX; the action enumerator now honours `sect`). Orun's own bleed-burn now requires a Laibon bearer (ANK 20221208). wave-365, docs/brutal-influence-design.md.
+
+### draw-up audit (replace=false discards) (resolved v0.15.72)
+Audited every effect discard with replace=false. Fixed: Border Skirmish, The Admonitions (discard), Path of the Void (unlock discard) now draw back up (p. 7). The Death of My Conscience (3.507) rebuilt: player picks up to four cards, replaced after combat (deferDrawAfterCombat). Correct already: discard-downs, exchanges, Nightmares upon Nightmares, Call the Wild Hunt.

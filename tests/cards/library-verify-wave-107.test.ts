@@ -194,6 +194,20 @@ describe("Path of the Void", () => {
     expect(find(t.state, "V1").locked).toBe(false);
   });
 
+  it("the discarded master is replaced at once: an effect that removes a card draws back up (p. 7)", () => {
+    const t = attached("Path of the Void");
+    t.state.seats[0]!.hand = [{ id: "m1", name: "Sermon of Caine" }];
+    for (let k = 0; k < 6; k++) t.state.seats[0]!.hand.push({ id: `pad${k}`, name: "Conditioning" });
+    t.state.seats[0]!.library = [{ id: "lib1", name: "Conditioning" }, { id: "lib2", name: "Conditioning" }];
+    find(t.state, "V1").locked = false;
+    unlockPhaseOf(t, "Alice");
+    until(t, (o) => o.startsWith("choice:Path of the Void:"));
+    runTrace(t.engine, [["Alice", ids(t).find((o) => o.includes(":discard:m1"))!]]);
+    expect(t.state.seats[0]!.hand.some((c) => c.id === "m1")).toBe(false);
+    expect(t.state.seats[0]!.hand).toHaveLength(7);
+    expect(t.state.seats[0]!.library).toHaveLength(1);
+  });
+
   it("locks the vampire when there is no master to discard", () => {
     const t = attached("Path of the Void");
     t.state.seats[0]!.hand = [{ id: "s1", name: "Conditioning" }];

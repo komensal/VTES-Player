@@ -2141,6 +2141,7 @@ function enumerateActionTargets(
   if (e.kind === "addUncontrolledBlood") {
     for (const u of seat.uncontrolled) {
       if (e.clan !== undefined && u.card.clan !== e.clan) continue;
+      if (e.sect !== undefined && u.card.sect !== e.sect) continue;
       if (e.discipline !== undefined && u.card.disciplines[e.discipline] === undefined) continue;
       if (e.blackHand && u.card.blackHand !== true) continue;
       if (!uncontrolledCanTakeCounters(u)) continue;
@@ -2573,6 +2574,31 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             continue;
           }
+          // "Lock X Orun on this vampire …" (Brutal Influence): X is fixed at
+          // announcement, one option per X the vampire can lock (p. 25). The
+          // bleed half may take X = 0; the blood-move half needs X >= 1 and
+          // a younger Laibon in the uncontrolled region.
+          const lockForBleed = mode.effects.find((e) => e.kind === "lockAttachedForBleed") as
+            | Extract<EffectPrimitive, { kind: "lockAttachedForBleed" }>
+            | undefined;
+          const lockAtRes = mode.effects.find((e) => e.kind === "lockAttachedXAtResolution") as
+            | Extract<EffectPrimitive, { kind: "lockAttachedXAtResolution" }>
+            | undefined;
+          if (lockForBleed || lockAtRes) {
+            const free = m.attached.filter((p) => p.card.name === (lockForBleed ?? lockAtRes)!.name && !p.locked).length;
+            if (lockForBleed) {
+              for (let x = 0; x <= free; x++) push(mode, { lockX: String(x) });
+            } else {
+              const xRider = targetRider(mode);
+              const xTargets = xRider
+                ? enumerateActionTargets(ctx.state, ctx.seat, m, xRider, modeDisciplines(mode))
+                : [];
+              for (let x = 1; x <= free; x++) {
+                for (const t of xTargets) push(mode, { target: t, lockX: String(x) });
+              }
+            }
+            continue;
+          }
           const chooseOwn = chooseOwnMinionsOf(mode);
           if (chooseOwn) {
             // "Cost: X blood. Choose X minions" (Bloodlust): one option per
@@ -2805,6 +2831,15 @@ function compileActionCard(spec: CardSpec): CardHandler {
         }
         if (e.kind === "actionStealth") {
           params.inherentStealth = e.amount;
+        }
+        if (e.kind === "lockAttachedForBleed") {
+          // Paid now, at announcement: lock X, get +X bleed (after the
+          // actionBleed effect has set the base bonus).
+          const x = Number(play.params["lockX"] ?? "0");
+          const bearer = play.minion ? findMinion(ops.state, play.minion) : null;
+          const free = bearer?.attached.filter((p) => p.card.name === e.name && !p.locked) ?? [];
+          for (const p of free.slice(0, x)) ops.emit({ type: "PermanentLocked", cardId: p.card.id });
+          params.bleedBonus = (params.bleedBonus ?? 0) + x;
         }
         if (e.kind === "rushRiders") {
           addRiders(e);
@@ -3249,11 +3284,23 @@ function compileActionCard(spec: CardSpec): CardHandler {
           case "addUncontrolledBlood": {
             const target = af.card?.params["target"];
             if (!target) throw new Error(`${spec.name}: no uncontrolled target`);
+            let amount = e.amount;
+            if (e.fromLockedX !== undefined) {
+              // "Lock X Orun on this vampire to move X blood": the locks are
+              // paid now; only Orun still unlocked can be locked, and the
+              // blood moved is what was locked.
+              const actor = findMinion(ops.state, af.acting);
+              const free = actor?.attached.filter((p) => p.card.name === e.fromLockedX && !p.locked) ?? [];
+              const locked = free.slice(0, Number(af.card?.params["lockX"] ?? "0"));
+              for (const p of locked) ops.emit({ type: "PermanentLocked", cardId: p.card.id });
+              amount = locked.length;
+              if (amount <= 0) break;
+            }
             ops.emit({
               type: "UncontrolledBloodAdded",
               seat: af.actingSeat,
               minion: target,
-              amount: e.amount,
+              amount,
             });
             break;
           }
@@ -3823,6 +3870,9 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 if (!card) break;
                 ops.discardFromHand(s.id, card.id, false);
               }
+              // p. 7: an effect that removes cards from a hand draws it back
+              // up to hand size at once (no "do not replace" on the card).
+              ops.drawUpToHandSize(s.id);
             }
             break;
           }
@@ -5080,6 +5130,7 @@ function outsidePreventOptions(
 
 const CALL_WILD_HUNT_COUNT = "callWildHuntCount";
 const CALL_WILD_HUNT_PICK = "callWildHuntPick";
+const BURN_HAND_PICK = "burnHandPick";
 
 function animalRetainersInHand(
   state: GameState,
@@ -7453,13 +7504,17 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             }
             break;
           case "burnHandForStrength": {
-            const toBurn = Math.min(e.maxCards, ops.state.seats.find(se=>se.id===play.seat)?.hand.length ?? 0);
-            // Burn up to maxCards from hand, each gives strengthPerCard
-            const seat = ops.state.seats.find(se=>se.id===play.seat)!;
-            const cards = seat.hand.slice(0, toBurn).map(c=>c.id);
-            for (const cid of cards) ops.discardFromHand(play.seat, cid, false);
-            const bonus = toBurn * e.strengthPerCard;
-            if (bonus>0 && play.minion) ops.addStrength(play.minion, bonus);
+            // "Burn up to four cards in your hand": the player picks them one
+            // at a time, or stops (a pick loop, BURN_HAND_PICK).
+            if (play.minion && getSeat(ops.state, play.seat).hand.length > 0) {
+              ops.raiseChoice({
+                seat: play.seat,
+                cardName: spec.name,
+                cardId: play.card.id,
+                key: BURN_HAND_PICK,
+                params: { minion: play.minion, left: String(e.maxCards), per: String(e.strengthPerCard) },
+              });
+            }
             break;
           }
           case "celerityCancelStrike":
@@ -16796,6 +16851,44 @@ export function compileSpec(printed: CardSpec): CardHandler {
       ) => void;
     }
   > = {};
+
+  if (spec.modes.some((mode) => mode.effects.some((e) => e.kind === "burnHandForStrength"))) {
+    choiceByKey[BURN_HAND_PICK] = {
+      options: (frame, state) => [
+        ...getSeat(state, frame.seat).hand.map((c) => ({
+          id: `choice:${spec.name}:${frame.cardId}:${BURN_HAND_PICK}:${c.id}`,
+          kind: "answerChoice" as const,
+          label: `Burn ${c.name} (+${frame.params["per"]} strength)`,
+          params: { card: c.id },
+        })),
+        {
+          id: `choice:${spec.name}:${frame.cardId}:${BURN_HAND_PICK}:done`,
+          kind: "answerChoice" as const,
+          label: "Burn no more cards",
+          params: { done: "yes" },
+        },
+      ],
+      apply: (frame, choice, ops) => {
+        const card = choice.params["card"];
+        const minion = frame.params["minion"];
+        const left = Number(frame.params["left"] ?? "0");
+        if (!card || !minion || left < 1) return;
+        if (!getSeat(ops.state, frame.seat).hand.some((c) => c.id === card)) return;
+        ops.discardFromHand(frame.seat, card, false);
+        ops.deferDrawAfterCombat(frame.seat, 1);
+        ops.addStrength(minion, Number(frame.params["per"] ?? "0"));
+        if (left > 1 && getSeat(ops.state, frame.seat).hand.length > 0) {
+          ops.raiseChoice({
+            seat: frame.seat,
+            cardName: frame.cardName,
+            cardId: frame.cardId,
+            key: BURN_HAND_PICK,
+            params: { ...frame.params, left: String(left - 1) },
+          });
+        }
+      },
+    };
+  }
 
   if (spec.modes.some((mode) => mode.effects.some((e) => e.kind === "strikeBurnDiscipline"))) {
     choiceByKey["burnDiscipline"] = {

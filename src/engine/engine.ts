@@ -11055,6 +11055,16 @@ export class VtesEngine implements EngineOps {
     (cf.aggravatedImmuneRound ??= []).push(minion);
   }
 
+  deferDrawAfterCombat(seat: SeatId, count: number): void {
+    const cf = this.combatFrame();
+    // No combat running: nothing to wait for, so replace at once.
+    if (!cf) {
+      for (let i = 0; i < count; i++) this.drawToReplace(seat);
+      return;
+    }
+    for (let i = 0; i < count; i++) (cf.drawAfterCombat ??= []).push(seat);
+  }
+
   /** Random discards by the opposing Methuselah, redrawn after combat. */
   opposingDiscardsRandom(minion: MinionId, count: number): void {
     const cf = this.requireCombat();

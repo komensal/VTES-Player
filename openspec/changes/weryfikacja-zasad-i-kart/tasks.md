@@ -298,7 +298,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.260 100260 Brujah Debate (Master)
 - [x] 3.261 100261 Brujah Frenzy (Master)
 - [x] 3.262 100262 Brujah Justicar (Political Action)
-- [ ] 3.263 100263 Brutal Influence (Action)
+- [x] 3.263 100263 Brutal Influence (Action)
 - [x] 3.264 100264 Brute Force (Combat)
 - [x] 3.265 100265 Bujo (Action)
 - [x] 3.266 100266 Bum's Rush (Action)
@@ -542,7 +542,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.504 100504 Dead-End Alley (Combat)
 - [x] 3.505 100505 The Deadliest Sin (Reaction)
 - [ ] 3.506 100506 Deal with the Devil (Master)
-- [ ] 3.507 100507 The Death of My Conscience (Combat)
+- [x] 3.507 100507 The Death of My Conscience (Combat)
 - [x] 3.508 100508 Death of the Drum (Combat)
 - [ ] 3.509 100509 Death Pact (Action)
 - [ ] 3.510 100510 Death Seeker (Combat)
@@ -4225,7 +4225,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7020.100014|Abyssal Hunter — verify ruling against engine: "Burns if ranged aggravated damage is inflicted on it at close range. [PIB 20110818]" ([PIB 20110818])
 - [ ] 7021.100014|Abyssal Hunter — verify ruling against engine: "If he burns an ally with his action, this counts as a directed action burning an ally (eg. for Trophies). [ANK 20220507]" ([ANK 20220507])
 - [ ] 7022.100018|Aching Beauty — verify ruling against engine: "Burn pool effects are cumulative. [LSJ 19980225]" ([LSJ 19980225])
-- [ ] 7023.100023|The Admonitions — verify ruling against engine: "Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
+- [x] 7023.100023|The Admonitions — verify ruling against engine: "Cannot be used when a card is played, to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
 - [x] 7024.100023|The Admonitions — verify ruling against engine: "If you are the only Methuselah to control a Sabbat vampire, you keep control of The Admonitions each turn. [LSJ 20031121]" ([LSJ 20031121])
 - [x] 7025.100024|Agate Talisman — verify ruling against engine: "Can be equipped by a vampire with capacity less than 4, although they cannot lock it to get a vote. [LSJ 20030607]" ([LSJ 20030607])
 - [ ] 7026.100025|Agent of Power — verify ruling against engine: "Is unique and provides a discipline even when it was not played in the normal fashion (eg. diablerie, {100536|Deviki Prasanta},"
@@ -4425,7 +4425,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7220.100261|Brujah Frenzy — verify ruling against engine: "'Only causes the affected Brujah to enter combat with a second minion: that minion is not considered to be blocking the"
 - [ ] 7221.100261|Brujah Frenzy — verify ruling against engine: "Must select a "ready, unlocked minion" to send the Brujah into combat with. It cannot be played if there are no such minions."
 - [ ] 7222.100261|Brujah Frenzy — verify ruling against engine: "Can only be played on a ready acting Brujah. [RTR 19980623]" ([RTR 19980623])
-- [ ] 7223.100263|Brutal Influence — verify ruling against engine: ""You may lock Orun cards the vampire has even if they're not Laibon: in this case none burns because of the bleed. [ANK\"
+- [x] 7223.100263|Brutal Influence — verify ruling against engine: ""You may lock Orun cards the vampire has even if they're not Laibon: in this case none burns because of the bleed. [ANK\"
 - [x] 7224.100264|Brute Force — verify ruling against engine: "The "make a melee strike" option can be used with {100267|Bundi} while {100959|Immortal Grapple} is in effect. [LSJ 20090114]" ([LSJ 20090114])
 - [x] 7225.100265|Bujo — verify ruling against engine: "The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political"
 - [x] 7226.100265|Bujo — verify ruling against engine: "Cannot choose a Political action that cannot be played anymore. (e.g. {102099|Veles' Hunt}) [LSJ 20050308]" ([LSJ 20050308])
