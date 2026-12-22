@@ -40,6 +40,6 @@
 - [ ] 5.3 Report to the owner; generation 4 is the owner's to start
 
 ## 6. After generation 4's self-play (D5)
-- [ ] 6.1 Train λ = 0.7 on generation 4's training folders with the runner's seed and epochs
-- [ ] 6.2 Sequential bench: λ = 0.7 model against the λ = 1 model
-- [ ] 6.3 Record both validation errors (against the final result) and the verdict; change the runner's default λ only on a proven gain
+- [x] 6.1 Train λ = 0.7 on generation 4's training folders with the runner's seed and epochs
+- [x] 6.2 Sequential bench: λ = 0.7 model against the λ = 1 model
+- [x] 6.3 Record both validation errors (against the final result) and the verdict; change the runner's default λ only on a proven gain

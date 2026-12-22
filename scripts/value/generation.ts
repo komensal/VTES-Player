@@ -427,6 +427,9 @@ function runFileName(file: string): string {
 }
 
 /** The frozen options. `plannerFile` is the generator copy self-play plays with (null: none, or a resume that only compares). */
+/** TD(λ) targets of a new generation: 0.7 beat 1 (the final result) on generation 4's data (siec-wartosci-v3, D5; docs/value-network-design.md §12). */
+export const DEFAULT_LAMBDA = 0.7;
+
 function freeze(o: GenerationOptions, p: Paths, plannerFile: string | null): FrozenOptions {
   const mix = loadMixConfig();
   const champion = o.generation >= 2 ? currentChampion(p) : null;
@@ -444,7 +447,7 @@ function freeze(o: GenerationOptions, p: Paths, plannerFile: string | null): Fro
     championGeneration: champion?.generation ?? null,
     searchBench: o.searchBench ?? o.generation === 1,
     ...looks,
-    lambda: o.lambda ?? 1,
+    lambda: o.lambda ?? DEFAULT_LAMBDA,
   };
 }
 

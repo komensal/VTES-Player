@@ -480,6 +480,23 @@ and training fell to ~5 steps a minute (gen-3: 8 minutes for all 12 epochs). Now
 batch is widened as it is gathered; the table goes on the GPU only when it takes under 75% of the free card memory.
 The values are the same, so the weights are too (the λ = 1 test against the trainer before v3 still holds).
 
+**λ experiment (D5, v0.15.26).** λ = 0.7 trained on generation 4's folders (gen-4 to gen-1 self-play, seed 1, 12
+epochs, the same traits and exclusions); only gen-4's 700,000 samples carry `v`/`seq`, so TD targets change about
+13% of the training set and the rest still learns from the final result. Validation VP error against the final
+result: λ = 0.7 1.2197 (best epoch 8), λ = 1 (generation 4's model) 1.2205 (best epoch 8); the same within noise.
+Sequential bench, λ = 0.7 planner against the λ = 1 planner, promotion precons, 14 workers:
+
+| look | deals | gap (VP) | SE | boundary (VP) |
+|---|---|---|---|---|
+| 1 | 200 | +0.007 | 0.0371 | 0.169 |
+| 2 | 400 | +0.053 | 0.0265 | 0.086 |
+| 3 | 600 | +0.044 | 0.0216 | 0.057 |
+| 4 | 800 | +0.043 | 0.0188 | 0.043 → stop: better |
+
+λ = 0.7 is ahead in each 200-deal block. The runner's default is now `DEFAULT_LAMBDA = 0.7`
+(`scripts/value/generation.ts`); `--lambda 1` keeps the old targets, and a generation started at λ = 1 resumes only
+with `--lambda 1`. One value, one bench (design Risks). Files (local): `data/value/lambda-0.7/`.
+
 **After the code review (v0.15.24, `code-review.md`).** The live page shows the generator played, the promotion
 bench look by look and the generator decision; the precon rows of a sequential report are marked descriptive; the
 generator decision is saved before its files are written, which are copied atomically and recovered on resume

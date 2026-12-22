@@ -23,7 +23,7 @@
  *   --no-traits        train without the fixed card traits
  *   --look-deals N     the promotion bench is sequential: looks of N deals (default 200)
  *   --max-deals N      ... up to N deals (default 1000; a whole multiple of --look-deals, at most 5 looks)
- *   --lambda L         TD(λ) training targets, 0..1 (default 1: the final result)
+ *   --lambda L         TD(λ) training targets, 0..1 (default 0.7; 1 = the final result)
  *   --floor-gb N       free space that is never used (default 3)    --budget-gb N   data budget (default 4)
  *   --restart          forget this generation's saved progress and start it again
  */

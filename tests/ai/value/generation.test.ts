@@ -14,7 +14,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { GameRecord, MatchSummary } from "../../../src/ai/bench.ts";
 import { registryCardList } from "../../../src/ai/value/registry-vocab.ts";
-import { currentGenerator, excludedGamesFile, replayFolders, runGeneration, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
+import { currentGenerator, DEFAULT_LAMBDA, excludedGamesFile, replayFolders, runGeneration, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
 import { benchWords, markFailed, readLive, renderLive, type LiveStatus } from "../../../scripts/value/live.ts";
 import type { BenchResult, BenchSettings } from "../../../scripts/value/bench-run.ts";
 import type { RunSummary } from "../../../scripts/value/selfplay-run.ts";
@@ -821,6 +821,16 @@ describe("the generator and the sequential promotion bench (siec-wartosci-v3, D1
     await expect(t.run({ generation: 2, steps: h2.steps(), ...two, lambda: 0.7 })).rejects.toThrow("killed");
     expect(h2.seenTrain[0]!.lambda).toBe(0.7);
     await expect(t.run({ generation: 2, steps: gen2(t, {}).steps(), lookDeals: 200, maxDeals: 200, lambda: 0.7 })).rejects.toThrow(/lookDeals = 100 and is now asked for 200/);
+    await expect(t.run({ generation: 2, steps: gen2(t, {}).steps(), ...two, lambda: 1 })).rejects.toThrow(/lambda = 0.7 and is now asked for 1/);
+  });
+
+  it("with no --lambda a new generation trains on TD(0.7) targets (D5's winner), and λ = 1 is still asked for by name", async () => {
+    expect(DEFAULT_LAMBDA).toBe(0.7);
+    const t = await afterChampion();
+    const h2 = gen2(t, {});
+    h2.failBenchAt = ["vs-champion", 0];
+    await expect(t.run({ generation: 2, steps: h2.steps(), ...two })).rejects.toThrow("killed");
+    expect(h2.seenTrain[0]!.lambda).toBe(0.7);
     await expect(t.run({ generation: 2, steps: gen2(t, {}).steps(), ...two, lambda: 1 })).rejects.toThrow(/lambda = 0.7 and is now asked for 1/);
   });
 });
