@@ -569,3 +569,9 @@ Decision: do it — no owner decision needed (add basic case, range-independence
 Question: "[aus] This reacting vampire gets +1 intercept." Only the superior mode is covered (reading-the-outcome.test.ts:153); there is no assertion that the basic mode gives +1 intercept (positive and negative) and the superior's amount/conditions are not break-checked.
 Decision: do it — no owner decision needed (add basic +1 intercept test, break-check amount and `ifBleedSucceeded`/`predatorBleedingYou`)
 Resolved: v0.15.66 (wave-360, batch 2026-12-22).
+
+### 3.174 + 7138 + 7139 | Blade Clot — spec is only "+1 stealth", none of the printed card
+Question: "Requires an anarch. Only usable when this anarch diablerizes a vampire with capacity 7 or more. Put this card in play with 3 clot counters. When an anarch you control inflicts hand or melee weapon damage, you may move a clot counter from this card to the opposing minion. A minion with a clot counter goes to torpor or is burned during his or her unlock phase. If an older vampire rescues the vampire, burn the clot counter." Rulings PIB 20150122 (counters stack; a rescue burns all), LSJ 20080612-3 (controller of a clot-countered vampire in torpor chooses stay or burn; allies cannot go to torpor so they burn).
+Checked: cards.ts ~21292 (modifyStealth +1 only; no diablerize gate, no counters, no unlock-phase effect); no test names it (v0.15.65 batch).
+Decision: do it — build (needs a diablerize-time play window, clot counters on the card and on minions, unlock-phase trigger; write docs/blade-clot-design.md first)
+Resolved: v0.15.67 (wave-361, batch 2026-12-22).

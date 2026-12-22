@@ -1634,6 +1634,10 @@ export interface TrophyRules {
 }
 
 export interface CardHandler {
+  /** A hand-choice card (`onDiablerieWindow`, `onHandTrigger`…) that is NOT
+   *  an out-of-turn master, so the once-a-turn out-of-turn limit must not
+   *  hide it (Blade Clot). */
+  handChoiceIgnoresOutOfTurnLimit?: boolean;
   /** A card in HAND that answers a control change or the start of a combat
    *  (The Diamond Thunderbolt); returns the question's params, or null. */
   onHandTrigger?(card: CardInstance, seat: SeatId, ev: GameEvent, state: GameState): Record<string, string> | null;

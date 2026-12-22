@@ -21289,7 +21289,8 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Blade Clot [100174] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Blade Clot [100174] — everything it prints is the bespoke `bladeClot`
+    // handler (docs/blade-clot-design.md); the old +1 stealth was invented.
     krcgId: 100174,
     name: "Blade Clot",
     requiresSect: ["anarch"],
@@ -21298,7 +21299,7 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [] }
     ],
   },
   {
@@ -43852,6 +43853,73 @@ const heavensGate: CardHandler = {
   },
 };
 
+/**
+ * Blade Clot — "Requires an anarch. Only usable when this anarch diablerizes
+ * a vampire with capacity 7 or more. Put this card in play with 3 clot
+ * counters. When an anarch you control inflicts hand or melee weapon damage,
+ * you may move a clot counter from this card to the opposing minion. A
+ * minion with a clot counter goes to torpor or is burned during his or her
+ * unlock phase. If an older vampire rescues the vampire, burn the clot
+ * counter." The unlock-phase half and the rescue half are the ENGINE's
+ * (CLOT_UNLOCK, the rescue branch), because the counters outlive this card.
+ * docs/blade-clot-design.md
+ */
+const bladeClot: CardHandler = {
+  name: "Blade Clot",
+  bloodCost: 0,
+  costTypes: () => ["actionModifier"],
+  handChoiceIgnoresOutOfTurnLimit: true,
+  options: () => [],
+  resolve: () => undefined,
+  onDiablerieWindow(_card, seat, info, state) {
+    const d = findMinion(state, info.diablerist);
+    if (!d || d.controller !== seat || d.sect !== "anarch" || info.victimCap < 7) return null;
+    return { diablerist: d.id, victim: info.victim };
+  },
+  choiceOptions(frame, state) {
+    if (frame.key !== "hand" || !inHand(state, frame) || !findMinion(state, frame.params["diablerist"]!)) return [];
+    return [{
+      id: `choice:Blade Clot:${frame.cardId}:hand:play`,
+      kind: "answerChoice" as const,
+      label: "Blade Clot: put it in play with 3 clot counters",
+      params: {},
+    }];
+  },
+  applyChoice(frame, _choice, ops) {
+    const card = getSeat(ops.state, frame.seat).hand.find((c) => c.id === frame.cardId);
+    if (!card) return;
+    ops.emit({ type: "CardLeftZone", seat: frame.seat, cardId: card.id, name: card.name, zone: "hand" });
+    ops.putPermanentInPlay({ card, seat: frame.seat, attachTo: null, statics: {}, tags: ["clot"], counters: 3 });
+    ops.drawUpToHandSize(frame.seat);
+  },
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "combat.afterStrikeDamage" || (entry.counters ?? 0) <= 0) return [];
+    const packet = ctx.combat?.afterStrikeDamage;
+    if (!packet || packet.source === null || packet.clotMovedBy?.includes(entry.card.id)) return [];
+    const striker = findMinion(ctx.state, packet.source);
+    const victim = findMinion(ctx.state, packet.minion);
+    const controller = entry.controller ?? owner.seat;
+    if (!striker || !victim || striker.controller !== controller || ctx.seat !== controller ||
+        striker.sect !== "anarch") return [];
+    return [{
+      id: `ability:Blade Clot:${entry.card.id}:clot:${victim.id}`,
+      kind: "useAbility" as const,
+      label: `Blade Clot: move a clot counter to ${victim.name}`,
+      source: entry.card.id,
+      params: { target: victim.id },
+    }];
+  },
+  useAbility(entry, _owner, choice, ops) {
+    const target = choice.params["target"];
+    const cf = ops.state.frames.find((f) => f.kind === "combat");
+    const packet = cf?.kind === "combat" ? cf.afterStrikeDamage : undefined;
+    if (!target || !packet || (entry.counters ?? 0) <= 0 || !findMinion(ops.state, target)) return;
+    (packet.clotMovedBy ??= []).push(entry.card.id);
+    ops.addCounters(entry.card.id, -1);
+    ops.addMinionCounters(target, "clot", 1);
+  },
+};
+
 const rebirth: CardHandler = {
   name: "Rebirth",
   bloodCost: 0,
@@ -56463,6 +56531,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     reformBody,
     ashesToAshes,
     heavensGate,
+    bladeClot,
     rebirth,
     carltonVanWyk,
     layLow,

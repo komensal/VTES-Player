@@ -84,11 +84,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.174 + 7138 + 7139 | Blade Clot — spec is only "+1 stealth", none of the printed card
-Question: "Requires an anarch. Only usable when this anarch diablerizes a vampire with capacity 7 or more. Put this card in play with 3 clot counters. When an anarch you control inflicts hand or melee weapon damage, you may move a clot counter from this card to the opposing minion. A minion with a clot counter goes to torpor or is burned during his or her unlock phase. If an older vampire rescues the vampire, burn the clot counter." Rulings PIB 20150122 (counters stack; a rescue burns all), LSJ 20080612-3 (controller of a clot-countered vampire in torpor chooses stay or burn; allies cannot go to torpor so they burn).
-Checked: cards.ts ~21292 (modifyStealth +1 only; no diablerize gate, no counters, no unlock-phase effect); no test names it (v0.15.65 batch).
-Decision: do it — build (needs a diablerize-time play window, clot counters on the card and on minions, unlock-phase trigger; write docs/blade-clot-design.md first)
-
 ### 3.257 + 7215 | Brother's Blood — spec is one `prevent base 2` mode
 Question: "Requires a ready Blood Brother of the same circle as another one in combat. [san] This vampire can burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle in combat. [SAN] Put this card on this vampire. The vampire with this card can burn …  A vampire may have only one Brother's Blood." Rulings LSJ 20100527 (playable with no damage yet; heal and prevent destruction in the same turn), LSJ 20020609 (no circle = circle of one).
 Checked: cards.ts ~21981: basic san `prevent base 2` only; no requirement, no heal, no [SAN] attach mode, no circle scope (v0.15.65 batch).

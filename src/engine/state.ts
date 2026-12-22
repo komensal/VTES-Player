@@ -4557,6 +4557,9 @@ export type OutcomeEffect =
   | { kind: "selfDamage"; amount: number };
 
 export interface PendingDamage {
+  /** Blade Clot cards that already moved a counter for this damage
+   *  ("you may move a clot counter" — once per card per hit). */
+  clotMovedBy?: CardInstanceId[];
   /** Strike at the True Flesh: no card may prevent it. */
   onlyEquipmentPrevents?: boolean;
   /** "If this minion is still ready…" (Shoulder Drop). */

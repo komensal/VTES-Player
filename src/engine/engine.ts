@@ -218,6 +218,11 @@ const LEAVE_READY_DRAIN_ORDER = "leaveReadyDrainOrder";
  *  makes the action's payment possible [LSJ 20091021-2 b].
  *  docs/nergal-design.md */
 const ONCE_COST_USE = "onceCostUse";
+/** Blade Clot: "A minion with a clot counter goes to torpor or is burned
+ *  during his or her unlock phase." A vampire already in torpor has its
+ *  controller choose to stay or burn [LSJ 20080612-3].
+ *  docs/blade-clot-design.md */
+const CLOT_UNLOCK = "clotUnlock";
 /** Flesh of Marble superior: which simultaneous damage point (normal or
  *  aggravated) the vampire's controller lets through [LSJ 20021001].
  *  docs/flesh-of-marble-design.md */
@@ -4472,10 +4477,13 @@ export class VtesEngine implements EngineOps {
    *  not spent its out-of-turn master. Each is an optional choice. */
   private offerHandChoices(ask: (h: CardHandler, card: CardInstance, seat: SeatId) => Record<string, string> | null | undefined): void {
     for (const seat of this.state.seats) {
-      if (seat.ousted || seat.outOfTurnMasterUsed) continue;
+      if (seat.ousted) continue;
       for (const card of [...seat.hand]) {
         const h = this.registry[card.name];
         if (!h) continue;
+        // The once-per-turn out-of-turn master limit does not bind a card
+        // that is not one (Blade Clot is an action modifier).
+        if (seat.outOfTurnMasterUsed && !h.handChoiceIgnoresOutOfTurnLimit) continue;
         const params = ask(h, card, seat.id);
         if (!params) continue;
         this.raiseChoice({ seat: seat.id, cardName: card.name, cardId: card.id, key: "hand", params, optional: true });
@@ -4812,6 +4820,16 @@ export class VtesEngine implements EngineOps {
               p.phaseUses = 0;
             }
           }
+        }
+        // Blade Clot: a minion with a clot counter goes to torpor or is
+        // burned during its unlock phase. A ready vampire goes to torpor;
+        // one already there is its controller's choice (stay or burn)
+        // [LSJ 20080612-3]; an ally cannot go to torpor, so it burns.
+        for (const m of [...seat.minions]) {
+          if ((m.counters?.["clot"] ?? 0) <= 0) continue;
+          if (m.kind === "ally") this.burnMinion(m.id);
+          else if (!m.inTorpor) this.sendToTorpor(m.id);
+          else this.raiseChoice({ seat: m.controller, cardName: m.name, cardId: CLOT_UNLOCK, key: CLOT_UNLOCK, params: { minion: m.id } });
         }
         // Automatic unlock-phase card text (Double Deuce's regen).
         for (const m of seat.minions) {
@@ -16686,6 +16704,13 @@ export class VtesEngine implements EngineOps {
         // The rescued vampire moves to the ready region, no longer
         // wounded, and does NOT change lock state (p. 23).
         this.emit({ type: "LeftTorpor", minion: af.targetMinion });
+        // Blade Clot: "If an older vampire rescues the vampire, burn the
+        // clot counter" — all of them [PIB 20150122]. A younger or equal
+        // rescuer leaves them. docs/blade-clot-design.md
+        const clots = victimM?.counters?.["clot"] ?? 0;
+        if (actorM && victimM && clots > 0 && capacityOf(actorM) > capacityOf(victimM)) {
+          this.addMinionCounters(victimM.id, "clot", -clots);
+        }
         // "…and if the action is successful, the rescued vampire gains 1
         // blood" — after they are out of torpor.
         if (bonusBlood > 0) {
@@ -22968,6 +22993,16 @@ export class VtesEngine implements EngineOps {
         params: { minion: id },
       }));
     }
+    if (frame.key === CLOT_UNLOCK) {
+      return (["stay", "burn"] as const).map((pick) => ({
+        id: `choice:${frame.cardName}:${frame.cardId}:${CLOT_UNLOCK}:${pick}`,
+        kind: "answerChoice" as const,
+        label: pick === "stay"
+          ? `${frame.cardName} (clot counter): stay in torpor`
+          : `${frame.cardName} (clot counter): burn`,
+        params: { pick },
+      }));
+    }
     if (frame.key === ONCE_COST_USE) {
       return (["use", "decline"] as const).map((pick) => ({
         id: `choice:${frame.cardName}:${frame.cardId}:${ONCE_COST_USE}:${pick}`,
@@ -23230,6 +23265,11 @@ export class VtesEngine implements EngineOps {
       // Another pick owed? Ask it. Otherwise the play goes ahead with every
       // detail fixed, and the as-played window opens on it as usual.
       if (!this.raisePrePlayPick(next)) this.playCard(next);
+      return;
+    }
+    if (frame.key === CLOT_UNLOCK) {
+      const target = frame.params["minion"] ?? "";
+      if (option.params["pick"] === "burn" && findMinion(this.state, target)) this.burnMinion(target);
       return;
     }
     if (frame.key === ONCE_COST_USE) {

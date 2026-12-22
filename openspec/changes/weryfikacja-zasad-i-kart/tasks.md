@@ -209,7 +209,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.171 100171 Black Sunrise (Reaction)
 - [x] 3.172 100172 The Black Throne (Master)
 - [x] 3.173 100173 Blackmail (Action)
-- [ ] 3.174 100174 Blade Clot (Action Modifier/Combat)
+- [x] 3.174 100174 Blade Clot (Action Modifier/Combat)
 - [x] 3.175 100175 Blade of Bellona (Equipment)
 - [x] 3.176 100176 Blade of Enoch (Equipment)
 - [x] 3.177 100177 Blanket of Night (Action Modifier)
@@ -4340,8 +4340,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7135.100166|Black Gloves — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [x] 7136.100172|The Black Throne — verify ruling against engine: "The contract effect can be used even if the target is burned or if the contract is burned when the target leaves the ready"
 - [x] 7137.100172|The Black Throne — verify ruling against engine: "The contract effect can be used if a minion with a contract leaves the ready region because his controller is ousted."
-- [ ] 7138.100174|Blade Clot — verify ruling against engine: "Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire,"
-- [ ] 7139.100174|Blade Clot — verify ruling against engine: "The controller of a vampire with a clot counter in torpor chooses whether they stay there or burn. Allies cannot go to"
+- [x] 7138.100174|Blade Clot — verify ruling against engine: "Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire,"
+- [x] 7139.100174|Blade Clot — verify ruling against engine: "The controller of a vampire with a clot counter in torpor chooses whether they stay there or burn. Allies cannot go to"
 - [ ] 7140.100176|Blade of Enoch — verify ruling against engine: "Can be equipped by a vampire with capacity less than 6, although he cannot use it to strike and does not gain immunity"
 - [ ] 7141.100177|Blanket of Night — verify ruling against engine: "'[OBT] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([OBT], [LSJ 19990425])
 - [ ] 7142.100177|Blanket of Night — verify ruling against engine: "'[OBT] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBT], [ANK 20200515])
