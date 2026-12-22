@@ -401,7 +401,9 @@ describe("Life Boon (101103)", () => {
     expect(boon?.boonTarget).toBe("Bob");
   });
 
-  it("from negative pool, at least enough to compensate [RTR 19970630]", () => {
+  // RTR 19991206: not applicable — no card in the pool awards half a victory
+  // point, so there is no half to hand to the Boon's player.
+  it("RTR 19970630 / ANK 20230817-2: from negative pool, at least enough to compensate", () => {
     const { engine } = boonGame((s) => {
       seat(s, "Bob").pool = -2;
     });
@@ -471,7 +473,7 @@ describe("Life Boon (101103)", () => {
     expect(seen.some((id) => id.startsWith("ability:Life Boon"))).toBe(false);
   });
 
-  it("takes the debtor's next point — the point only, not the pool — then burns", () => {
+  it("LSJ 20021029: takes the debtor's next point — the point only, the debtor still gets the 6 pool — then burns", () => {
     // Alice holds a boon on Bob; Bob's prey Carol is ousted on Alice's turn.
     const state = threeSeatGame();
     inPlay(state, "Alice", entry("lb", "Life Boon", { boonTarget: "Bob" }));
@@ -489,7 +491,7 @@ describe("Life Boon (101103)", () => {
     expect(seat(state, "Bob").victoryPoints).toBe(1);
   });
 
-  it("several boons reserve a SERIES of points, first played first [RTR 19951017]", () => {
+  it("RTR 19951017: several boons reserve a SERIES of points, first played first", () => {
     const state = threeSeatGame();
     inPlay(state, "Carol", entry("lbc", "Life Boon", { boonTarget: "Bob" }));
     inPlay(state, "Alice", entry("lba", "Life Boon", { boonTarget: "Bob" }));
@@ -503,7 +505,7 @@ describe("Life Boon (101103)", () => {
     expect(seat(state, "Bob").victoryPoints).toBe(1);
   });
 
-  it("a boon on your predator does not take the point for ousting you [RTR 20000501]", () => {
+  it("RTR 20000501 / LSJ 20020620-2: a boon on your predator does not take the point for ousting you", () => {
     // Carol holds a boon on Bob, who is her predator, and is ousted.
     const state = threeSeatGame();
     inPlay(state, "Carol", entry("lb", "Life Boon", { boonTarget: "Bob" }));

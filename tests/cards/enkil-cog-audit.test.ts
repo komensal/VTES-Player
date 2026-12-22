@@ -41,7 +41,10 @@ describe("Enkil Cog: attachment and bleed", () => {
     bleed(engine); settleAction(engine);
     expect(engine.decision()!.options.some(o => o.id.includes("Enkil Cog"))).toBe(false);
   });
-  it("canceled action does not consume Cog - can retry [LSJ 20081213-1]", () => {
+  // NOTE: despite its name this test only shows the Cog card stays in hand
+  // until played; the LSJ 20081213-1 / ANK 20210124 cancel of the granted
+  // ACTION is NOT asserted here — queued in hard-cases.md (Enkil Cog).
+  it("the Cog is not attached before it is played (hand card unspent)", () => {
     const { state, actor, engine } = board();
     // Play Enkil Cog as action modifier after successful bleed
     bleed(engine);

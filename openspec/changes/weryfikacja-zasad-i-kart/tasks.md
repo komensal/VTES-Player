@@ -1138,7 +1138,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1100 101100 Libertas (Master)
 - [ ] 3.1101 101101 Liberty Club Intrigue (Action)
 - [x] 3.1102 101102 Library Hunting Ground (Master)
-- [ ] 3.1103 101103 Life Boon (Master)
+- [x] 3.1103 101103 Life Boon (Master)
 - [x] 3.1104 101104 Life in the City (Master)
 - [ ] 3.1105 101105 Lifeless Tongues (Action)
 - [x] 3.1106 101106 Light Intensifying Goggles (Equipment)
@@ -5055,11 +5055,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7850.101095|Lesser Boon — verify ruling against engine: "Effects that depend on the successful block do not see the block as successful. [RTR 20080808]" ([RTR 20080808])
 - [ ] 7851.101098|Leverage — verify ruling against engine: "A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]" ([LSJ 20100218], [RTR 20180511-2])
 - [x] 7852.101100|Libertas — verify ruling against engine: "The additional cost does not apply once the minion has failed to block, so it does not apply to the cost of the action"
-- [ ] 7853.101103|Life Boon — verify ruling against engine: "If a player is saved more than once by Life Boon, the various Boons reserve a series of victory points, rather than competing"
-- [ ] 7854.101103|Life Boon — verify ruling against engine: "If a player has gone to negative pool, or has to pay more than he has, the Life Boon player must give her enough pool"
-- [ ] 7855.101103|Life Boon — verify ruling against engine: "If the target receives half of a victory point, then the Methuselah who played the Boon receives that half. The Boon is"
-- [ ] 7856.101103|Life Boon — verify ruling against engine: "If the effect ousting the target simultaneously ousts the target's prey (eg. {101056|Kine Resources Contested}), the victory"
-- [ ] 7857.101103|Life Boon — verify ruling against engine: "If you played a Life Boon on your predator, you will not get the VP when you are ousted.  (Reversal of RTR 19990712) [RTR"
+- [x] 7853.101103|Life Boon — verify ruling against engine: "If a player is saved more than once by Life Boon, the various Boons reserve a series of victory points, rather than competing"
+- [x] 7854.101103|Life Boon — verify ruling against engine: "If a player has gone to negative pool, or has to pay more than he has, the Life Boon player must give her enough pool"
+- [x] 7855.101103|Life Boon — verify ruling against engine: "If the target receives half of a victory point, then the Methuselah who played the Boon receives that half. The Boon is"
+- [x] 7856.101103|Life Boon — verify ruling against engine: "If the effect ousting the target simultaneously ousts the target's prey (eg. {101056|Kine Resources Contested}), the victory"
+- [x] 7857.101103|Life Boon — verify ruling against engine: "If you played a Life Boon on your predator, you will not get the VP when you are ousted.  (Reversal of RTR 19990712) [RTR"
 - [ ] 7858.101110|The Line — verify ruling against engine: "Can reduce the cost in blood (not in pool) of any action (ally, retainer, equipment, political). [ANK 20181007]" ([ANK 20181007])
 - [ ] 7859.101110|The Line — verify ruling against engine: "Cannot be used by an ally acting "as a vampire". [ANK 20200605]" ([ANK 20200605])
 - [ ] 7860.101112|Liquidation — verify ruling against engine: "Is not playable if you have less than 7 cards in your library. [LSJ 20070901]" ([LSJ 20070901])
@@ -5636,7 +5636,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8431.101926|Tainted Vitae — verify ruling against engine: ""[abo] [ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does\" ([abo], [ACTION MODIFIER])
 - [ ] 8432.101926|Tainted Vitae — verify ruling against engine: "'[abo] [ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but" ([abo], [ACTION MODIFIER])
 - [ ] 8433.101930|Talaq, The Immortal — verify ruling against engine: "While he can play cards that require [qui] or [tha], he does not actually have those Disciplines. He does not benefit" ([qui], [tha])
-- [ ] 8434.101931|Talbot's Chainsaw — verify ruling against engine: "Using the Chainsaw action to enter combat or preventing damage with it does not force the minion to strike with it. [LSJ"
+- [x] 8434.101931|Talbot's Chainsaw — verify ruling against engine: "Using the Chainsaw action to enter combat or preventing damage with it does not force the minion to strike with it. [LSJ"
 - [x] 8435.101931|Talbot's Chainsaw — verify ruling against engine: "The damage inflicted during the unlock phase is weapon damage, it is neither inflicted by the wearer nor environmental."
 - [ ] 8436.101932|Talith — verify ruling against engine: "'The "strike: destroy weapon" cannot be chosen if there is no weapon to destroy. [RTR 19980928]'" ([RTR 19980928])
 - [ ] 8437.101934|Taming the Beast — verify ruling against engine: "'[abo] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([abo], [TOM 19960225])
