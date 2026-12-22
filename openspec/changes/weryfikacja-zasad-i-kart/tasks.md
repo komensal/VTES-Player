@@ -275,7 +275,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.237 100237 Bone Spur (Combat)
 - [x] 3.238 100238 Bonecraft (Combat)
 - [x] 3.239 100239 The Book of Going Forth by Night (Equipment)
-- [ ] 3.240 100240 Border Skirmish (Action)
+- [x] 3.240 100240 Border Skirmish (Action)
 - [x] 3.241 100241 Botched Move (Combat)
 - [x] 3.242 100242 Bounty (Master)
 - [x] 3.243 100243 Bowl of Convergence (Equipment)

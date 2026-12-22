@@ -581,3 +581,6 @@ Question: "[tha] [COMBAT] Strike: 1 damage. This damage cannot be prevented by c
 Checked: cards.ts ~28258: both modes are basic `modifyBleed +1 limited`; the [tha] strike, the [val] blocker burn + decline-to-block, and the "only during a bleed" gate are missing; +1 bleed belongs to [VAL] superior (v0.15.65 batch). Group G00105 rulings (triggered by block) apply to [val].
 Decision: do it — build (dual-type card: combat strike not preventable by [for] fortitude cards; action modifier burn-on-block + block withdrawal)
 Resolved: v0.15.68 (wave-362, batch 2026-12-22): spec rebuilt (modifierOrCombat; [tha] strike 1 no-[for]-prevent; [val] blockerBurnsBloodOrLife + offerBlockerCancel anyMinion; [VAL] +1 bleed). onlyDuringBleed on the [VAL] mode is redundant to modifyBleed own bleed gate (break-check stayed green).
+
+### 3.240 100240 | Border Skirmish — spec was a stub (resolved v0.15.70)
+Built whole: +1 stealth, requires anarch, [D] othersDiscardRandom (every other non-ousted Methuselah, one random card, no replacement draw) and actionUnlockSelf when "endOfTurn". wave-363, 5 tests, count/unlock/requiresSect break-checked.

@@ -3812,8 +3812,23 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             break;
           }
+          case "othersDiscardRandom": {
+            // "Each other Methuselah discards N at random" — the acting
+            // seat is the one that is NOT asked; ousted seats have no hand.
+            for (const s of ops.state.seats) {
+              if (s.ousted || s.id === af.actingSeat) continue;
+              for (let i = 0; i < e.count; i++) {
+                const hand = getSeat(ops.state, s.id).hand;
+                const card = hand.length > 0 ? hand[ops.randomIndex(hand.length)] : undefined;
+                if (!card) break;
+                ops.discardFromHand(s.id, card.id, false);
+              }
+            }
+            break;
+          }
           case "actionUnlockSelf": {
-            if (e.when === "nextDiscard") ops.grantDiscardPhaseUnlock(af.acting);
+            if (e.when === "endOfTurn") ops.oweUnlockAtEndOfTurn(af.acting);
+            else if (e.when === "nextDiscard") ops.grantDiscardPhaseUnlock(af.acting);
             else if (findMinion(ops.state, af.acting)?.locked && !af.noUnlock) {
               ops.emit({ type: "MinionUnlocked", minion: af.acting });
             }

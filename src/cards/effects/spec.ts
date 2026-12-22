@@ -1699,6 +1699,13 @@ export type EffectPrimitive =
    */
   | { kind: "unlockActorAtEndOfTurn" }
   /**
+   * "Each other Methuselah discards N card(s) at random from his or her
+   * hand" (Border Skirmish) — every non-ousted seat except the acting one,
+   * each hand drawn from independently. A forced discard is not a play, so
+   * nothing is drawn back (p. 7).
+   */
+  | { kind: "othersDiscardRandom"; count: number }
+  /**
    * "Remove the top card of that Methuselah's CRYPT from the game"
    * (Innocent Bystander) — the target of the bleed that just succeeded, not
    * the card's own player.
@@ -3617,7 +3624,7 @@ export type EffectPrimitive =
   | { kind: "actionDamageUpToTwoMinions"; amount: number; discardSameName: boolean }
   /** "Unlock this vampire" as an action's own payoff, now, at the end of
    *  the turn, or during the next discard phase (Engling Fury). */
-  | { kind: "actionUnlockSelf"; when: "now" | "nextDiscard" }
+  | { kind: "actionUnlockSelf"; when: "now" | "nextDiscard" | "endOfTurn" }
   /** "After resolution, this vampire takes N unpreventable damage even if
    *  the action is blocked" (Force of Will). */
   | { kind: "actionSelfDamageRegardless"; amount: number; aggravated: boolean }

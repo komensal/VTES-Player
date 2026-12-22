@@ -28177,7 +28177,7 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["anarch"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "othersDiscardRandom", count: 1 }, { kind: "actionUnlockSelf", when: "endOfTurn" }] }
     ],
   },
   {
