@@ -247,3 +247,17 @@ Question: Does ending the action prematurely (Change of Target, Mirror Walk, Obe
 Verdict: Confidence: SURE — Yes; premature action end cancels the queued combat, while a normal second block runs its combat and then the queued Hedonism combat inside the same action.
 Citations: LSJ 20090826, ANK 20170918-2, usenet-krcg KTwa1Hf_gHI m2 & onifuBHTSbU.
 Test: tests/cards/library-verify-wave-334.test.ts — "LSJ 20090826: ending the action prematurely cancels queued Hedonism combat; normal second block does not".
+
+### v0.15.57 | 7047.201645 Mithras (G6) — toll while in torpor
+judge: opus
+Question: LSJ 20011022 (group G00107, "Ability active in torpor") lists Mithras G6. Does "Younger vampires must burn 1 blood to attempt to block Mithras" still apply while he is in torpor?
+Verdict: Confidence: SURE — Yes. A torpid vampire's only action is leave torpor (undirected, blockable), so a younger blocker still pays; the vote toll cannot be reached because a torpid Mithras cannot call a referendum.
+Citations: LSJ 20011022 (G00107); rulebook p. 34 (Torpor), p. 22 (Leave Torpor).
+Test: tests/cards/library-verify-wave-352.test.ts — "LSJ 20011022: a younger vampire blocking his leave-torpor action still pays 1 blood".
+
+### v0.15.57 | 6065.200039 Alabástrom (G6) — once-per-turn cap
+judge: opus
+Question: "If Alabástrom is ready during your turn, you can unlock another ready Gargoyle you control." Is the unlock limited to once per turn?
+Verdict: Confidence: SURE — Yes, one per turn per Alabástrom: the "During X, do Y" template allows only one Y per X (rulebook p. 16; LSJ 19970625).
+Citations: rulebook fifth edition p. 16 "Wording templates"; general rulings, Terminology [LSJ 19970625].
+Test: tests/cards/library-verify-wave-352.test.ts — "one unlock per turn covers every Gargoyle, not just the first one unlocked"; tests/cards/crypt-wave-5.test.ts "Alabástrom".

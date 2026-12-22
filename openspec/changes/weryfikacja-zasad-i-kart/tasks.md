@@ -2666,7 +2666,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6038.200013 Adhiambo (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6039.201636 Adisa (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6040.200014 Adonai (G2) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6041.200015 Adri, The Seeker (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6041.200015 Adri, The Seeker (G6) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6042.200016 Adrianne (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6043.200017 Aeron (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6044.200018 Afifa, The Herald (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2690,7 +2690,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6062.200036 Al-Ashrad, Amr of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6063.200037 Al-Muntaquim, The Avenger (G4) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6064.200038 Al-Muntathir, God's Witness (G5) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6065.200039 Alabástrom (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6065.200039 Alabástrom (G6) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6066.200040 Alan Sovereign (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6067.200041 Alan Sovereign (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6068.200042 Alcoan (G6) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2699,7 +2699,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6071.200045 Aleph (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6072.200046 Alessandro Garcia (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6073.200047 Alex Camille (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6074.200048 Alex Wilkins (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6074.200048 Alex Wilkins (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6075.200049 Alexandra (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6076.200050 Alexis Sorokin (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6077.200051 Alfred Benezri (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2714,7 +2714,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6086.200059 Almodo Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6087.200060 Alonso Petrodon (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6088.200061 Alonzo Guillen (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6089.200062 Alu (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6089.200062 Alu (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6090.200063 Alvaro, The Scion of Angelica (G2) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6091.200064 Amadeo (G2) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6092.200065 Amaravati (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3130,7 +3130,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6502.200467 Fidus, The Shrunken Beast (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6503.201616 Fiorenza Savona (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6504.200468 Fish (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6505.200469 Flavia, Avenging Angel (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6505.200469 Flavia, Avenging Angel (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6506.200470 Fleurdumal (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6507.200471 Florentina Lengauer (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6508.200472 Fode Kourouma (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3672,7 +3672,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7044.200999 Mistress Fanchon (G4) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7045.201000 Mitchell, The Headhunter (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7046.201001 Mithras (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7047.201645 Mithras (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7047.201645 Mithras (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7048.201002 Mitru the Hunter (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7049.201703 Modius (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7050.201704 Molly MacDonald (G7) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4094,7 +4094,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7466.201408 Uncle George (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7467.201409 Undele (G5) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7468.201410 Unmada (G5) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7469.201411 unnamed, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7469.201411 unnamed, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7470.201412 Unre, Keeper of Golgotha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7471.201413 Ur-Shulgi, The Shepherd (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7472.201414 Urenna Bunu (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4195,7 +4195,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7567.201507 Zip (G3) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7568.201508 Zizi (G6) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7569.201509 Zöe (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7570.201510 Zubeida (G5) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7570.201510 Zubeida (G5) (Abomination) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7571.201511 Zygodat (G4) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
 
 
