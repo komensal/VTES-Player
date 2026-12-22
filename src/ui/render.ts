@@ -23,7 +23,7 @@ import type {
   VampireTitle,
 } from "../engine/index.ts";
 import type { DecisionPoint, LegalOption } from "../engine/index.ts";
-import { isFaceDown, resolvePerSeat, vampirePath } from "../engine/index.ts";
+import { combatStrikeStrength, isFaceDown, resolvePerSeat, vampirePath } from "../engine/index.ts";
 import { currentIntercept, currentStealth, predatorOf, preyOf } from "../engine/index.ts";
 // The one reader of the `seat=N,seat=N` allocation format is the one that
 // writes it (`allocToParams` beside it), so the picker below cannot drift
@@ -32,7 +32,14 @@ import { parseAlloc } from "../cards/effects/compile.ts";
 import { cardNamePattern, cardText, imageFor } from "./cardinfo.ts";
 import { chatLines, MAX_CHAT_TEXT } from "./chat.ts";
 import { minionName, narrate, owned } from "./narrate.ts";
-import { actionStepLabel, activeCards, combatStepLabel, minionRoles } from "./activecards.ts";
+import {
+  actionStepLabel,
+  activeCards,
+  activeEffects,
+  combatStepLabel,
+  minionRoles,
+  scope,
+} from "./activecards.ts";
 import type { MinionRole } from "./activecards.ts";
 import type { RuleSection } from "./rules.ts";
 import { CREDITS, RULE_SECTIONS, searchRules } from "./rules.ts";
@@ -852,7 +859,7 @@ function combatStrip(state: GameState): string {
         <b>${esc(m.name)}</b>
         <span class="dim">${esc(owned(state, m.id))}</span>
         <span class="cstats">
-          <span class="stat str" title="strength">STR <b>${m.strength}</b></span>
+          <span class="stat str" title="strength now (printed ${m.strength}) — what a hand strike is dealt with">STR <b>${combatStrikeStrength(state, cf, role)}</b></span>
           <span class="stat blood" title="blood left">BLOOD <b>${m.blood}</b></span>
         </span>
         <span class="cstrike" title="strike chosen">${strike ? `strike: <b>${strikeOf(strike)}</b>` : `<span class="dim">no strike yet</span>`}</span>
@@ -889,8 +896,8 @@ function combatStrip(state: GameState): string {
  * (src/ui/activecards.ts reads the event log; nothing here is stored.)
  */
 function activeCardsStrip(state: GameState): string {
-  const inProgress = state.frames.some((f) => f.kind === "action" || f.kind === "combat");
-  if (!inProgress) return "";
+  const sc = scope(state);
+  if (!sc) return "";
   // A card still on the stack is drawn by the play strip already.
   const onStack = new Set(
     state.frames.flatMap((f) => (f.kind === "cardPlay" ? [f.card.id] : [])),
@@ -913,11 +920,22 @@ function activeCardsStrip(state: GameState): string {
           </span>`;
         })
         .join("")
-    : `<span class="dim">no cards played into this yet</span>`;
+    : `<span class="dim">${sc.live ? "no cards played into this yet" : "no cards were played into it"}</span>`;
+  // What happened in it, in order: damage, prevention, blood burned,
+  // counters spent. These used to be findable only by scrolling the log.
+  const effects = activeEffects(state);
+  const effectRow = effects.length
+    ? `<span class="effects">${effects
+        .map((t) => `<span class="effect">${esc(t)}</span>`)
+        .join("")}</span>`
+    : "";
+  // Over, but still on screen until the next action or the next turn.
+  const label = sc.live ? "IN PLAY" : "LAST ACTION";
   return `
-    <div class="activestrip">
-      <span class="clabel">IN PLAY</span>
+    <div class="activestrip${sc.live ? "" : " done"}">
+      <span class="clabel">${label}</span>
       <span class="actcards">${body}</span>
+      ${effectRow}
     </div>`;
 }
 
@@ -988,13 +1006,120 @@ function eventLine(ev: GameEvent, state: GameState, raw: boolean): string {
   // line, and the same `data-zoom` hook the table uses opens the
   // magnifier on hover.
   let image = "";
-  if (ev.type === "CardPlayed") {
-    const src = imageFor(ev.name);
-    if (src) {
-      image = ` <img class="evimg" src="${esc(src)}" alt="" data-zoom="${esc(src)}" data-name="${esc(ev.name)}" />`;
-    }
+  // A card played shows its own scan. An ACTION shows the card it is done
+  // with: the action card when there is one, otherwise the acting vampire
+  // (a plain hunt or bleed has no card of its own — the vampire is the
+  // thing to point at, as at a real table).
+  const scanOf = (name: string | null | undefined): string => {
+    const src = name ? imageFor(name) : undefined;
+    return src
+      ? ` <img class="evimg" src="${esc(src)}" alt="" data-zoom="${esc(src)}" data-name="${esc(name ?? "")}" />`
+      : "";
+  };
+  if (ev.type === "CardPlayed") image = scanOf(ev.name);
+  else if (ev.type === "ActionAnnounced") {
+    image = scanOf(ev.cardName ?? minionName(state, ev.acting));
   }
-  return `<div class="ev ${line.weight}">${linkifyCards(line.text)}${image}${tag}</div>`;
+  return `<div class="ev ${line.weight}${ev.type === "ActionAnnounced" ? " actionline" : ""}">${linkifyCards(line.text)}${image}${tag}</div>`;
+}
+
+/**
+ * The three things the log can show, picked from the little menu over it.
+ * STANDARD is what a player reads to follow the game; DETAIL is the
+ * bookkeeping around it (locks, draws, counters, pool moved); DEBUG adds
+ * the engine's own event names and the frame stack. They are independent
+ * boxes, not a ladder, so "debug only" is a legitimate thing to ask for.
+ */
+export interface LogLevels {
+  standard: boolean;
+  detail: boolean;
+  debug: boolean;
+}
+export const DEFAULT_LOG_LEVELS: LogLevels = { standard: true, detail: false, debug: false };
+
+/** Which box a line belongs to: routine bookkeeping is detail, the rest is
+ *  what happened. */
+function levelOf(weight: string): "standard" | "detail" {
+  return weight === "minor" ? "detail" : "standard";
+}
+
+/**
+ * The log as HTML, grouped by turn. A turn starts at its TurnBegan event,
+ * which is the heading; everything until the next one sits under it.
+ * Notices (a seat changing hands) are always shown — they are not events.
+ */
+function logHtml(
+  state: GameState,
+  notices: ReadonlyArray<{ afterEvent: number; text: string }>,
+  levels: LogLevels,
+  textFilter: string,
+): string {
+  const noticeAt = new Map<number, string[]>();
+  for (const n of notices) noticeAt.set(n.afterEvent, [...(noticeAt.get(n.afterEvent) ?? []), n.text]);
+  type Entry = { turn: string | null; html: string };
+  const entries: Entry[] = [];
+  const addNotices = (at: number): void => {
+    for (const t of noticeAt.get(at) ?? []) {
+      entries.push({ turn: null, html: `<div class="ev notice">${esc(t)}</div>` });
+    }
+  };
+  addNotices(0);
+  state.eventLog.forEach((ev, i) => {
+    if (ev.type === "TurnBegan") {
+      // Heading: always shown, so the grouping survives every filter.
+      entries.push({ turn: `Turn ${ev.turnNumber} · ${ev.seat}`, html: "" });
+    } else {
+      const line = narrate(ev, state);
+      if (line && levels[levelOf(line.weight)]) {
+        const html = eventLine(ev, state, levels.debug);
+        if (html) entries.push({ turn: null, html });
+      }
+    }
+    addNotices(i + 1);
+  });
+  // The 400-line window counts lines, not headings.
+  const body = entries.filter((e) => e.turn !== null || e.html !== "");
+  const windowed = body.slice(-400);
+  const needle = textFilter.toLowerCase();
+  const out: string[] = [];
+  let pending: string | null = null;
+  for (const e of windowed) {
+    if (e.turn !== null) {
+      pending = e.turn;
+      continue;
+    }
+    if (needle && !e.html.toLowerCase().includes(needle)) continue;
+    if (pending !== null) {
+      out.push(`<div class="turnhead">${esc(pending)}</div>`);
+      pending = null;
+    }
+    out.push(e.html);
+  }
+  // A turn that has just begun and has no lines yet still gets its heading.
+  if (pending !== null && !needle) out.push(`<div class="turnhead">${esc(pending)}</div>`);
+  return out.join("");
+}
+
+/** The little "what do you want to see" menu on the log's header. */
+function logMenu(levels: LogLevels, open: boolean): string {
+  const box = (key: keyof LogLevels, label: string, hint: string): string => `
+    <label class="logopt" title="${esc(hint)}">
+      <input type="checkbox" data-loglevel="${key}" ${levels[key] ? "checked" : ""} />
+      <span><b>${label}</b><span class="dim"> — ${esc(hint)}</span></span>
+    </label>`;
+  return `
+    <span class="logmenu">
+      <button type="button" id="logmenu-btn" class="logmenu-btn" aria-expanded="${open}" title="Choose what the log shows">Show ▾</button>
+      ${
+        open
+          ? `<div class="logmenu-pop">
+              ${box("standard", "Standard", "what happened")}
+              ${box("detail", "Details", "locks, draws, counters")}
+              ${box("debug", "Debug", "engine names + frame stack")}
+            </div>`
+          : ""
+      }
+    </span>`;
 }
 
 /**
@@ -2288,6 +2413,10 @@ export interface RenderInput {
   dp: DecisionPoint | null;
   /** Substring filter for the event log. */
   eventFilter: string;
+  /** Which kinds of line the log shows (standard when absent). */
+  logLevels?: LogLevels;
+  /** Whether the "Show" menu over the log is dropped down. */
+  logMenuOpen?: boolean;
   canUndo: boolean;
   /** False for a client that may not rewind (a peer, phase 6) — the whole
    *  history control group is hidden rather than shown disabled. */
@@ -2460,30 +2589,8 @@ export function render(input: RenderInput): string {
   //
   // The window is applied AFTER interleaving, so a notice cannot be
   // dropped by the 400-event trim while the events around it survive.
-  const noticeAt = new Map<number, string[]>();
-  for (const n of input.notices) {
-    noticeAt.set(n.afterEvent, [...(noticeAt.get(n.afterEvent) ?? []), n.text]);
-  }
-  const noticeLines = (afterEvent: number): string =>
-    (noticeAt.get(afterEvent) ?? [])
-      .map((t) => `<div class="ev notice">${esc(t)}</div>`)
-      .join("");
-  const lines: string[] = [];
-  // Anything written before the first event still belongs at the top.
-  lines.push(noticeLines(0));
-  state.eventLog.forEach((ev, i) => {
-    lines.push(eventLine(ev, state, input.omniscient));
-    lines.push(noticeLines(i + 1));
-  });
-  const events = lines
-    .filter((line) => line !== "")
-    .slice(-400)
-    .filter((line) =>
-      input.eventFilter
-        ? line.toLowerCase().includes(input.eventFilter.toLowerCase())
-        : true,
-    )
-    .join("");
+  const logLevels = input.logLevels ?? DEFAULT_LOG_LEVELS;
+  const events = logHtml(state, input.notices, logLevels, input.eventFilter);
 
   // Layout, top to bottom: a slim header, the table, then YOUR half of the
   // screen — your hand with the action bar directly beneath it, so the
@@ -2574,14 +2681,20 @@ export function render(input: RenderInput): string {
         </div>
       </div>
       <aside class="side">
-        <div class="panel" ${input.omniscient ? "" : "hidden"}>
+        ${
+          // The engine's frame stack is for whoever is debugging, not for
+          // whoever is playing: it appears only when Debug is ticked.
+          logLevels.debug
+            ? `<div class="panel">
           <h3>Frame stack <span class="dim">(debug)</span></h3>
           <div class="frames">
             ${state.frames.map((f) => `<div class="frame">${frameLine(f)}</div>`).join("")}
           </div>
-        </div>
+        </div>`
+            : ""
+        }
         <div class="panel log">
-          <h3>Game log <input id="evfilter" placeholder="filter…" value="${esc(input.eventFilter)}" /></h3>
+          <h3>Game log ${logMenu(logLevels, input.logMenuOpen ?? false)} <input id="evfilter" placeholder="filter…" value="${esc(input.eventFilter)}" /></h3>
           <!-- Events and notices are interleaved above, in order. -->
           <div class="events" id="events">${events}</div>
         </div>

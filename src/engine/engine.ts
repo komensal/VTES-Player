@@ -18,6 +18,7 @@ import {
   maneuverBarredByStatics,
   auraBonus,
   mayAttemptBlock,
+  combatStrikeStrength,
   conditionalStaticNoAction,
   opposingGrantedStrength,
   uncontrolledCanTakeCounters,
@@ -10739,35 +10740,9 @@ export class VtesEngine implements EngineOps {
 
   /** A combatant's strength as a hand strike reads it this round. */
   private strikeStrength(cf: CombatFrame, side: "acting" | "opposing"): number {
-    const minion = getMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
-    // Torn Signpost sets BASE strength (it can reduce Rock Cat's 3 to 2
-    // [PIB 20130303]); every separate +X strength effect then adds to it
-    // [LSJ 20100813]. Keep those two layers separate: an override must not
-    // erase attached, aura, conditional or opposing-minion bonuses.
-    let base = minion.strength;
-    if (minion.attached.some((p) => p.statics.strengthPerLife)) base += minion.blood;
-    let additive = 0;
-    for (const p of minion.attached) additive += p.statics.strength ?? 0;
-    // Cards in play that radiate strength onto a clan (Gangrel Revel).
-    additive += auraBonus(this.state, minion, "strength");
-    // "While you have the Edge, Anxo gets +1 strength" — a crypt card's
-    // conditional static. Read with NO action: a combat can outlive the
-    // action that started it (a rush pushes it after the frame pops),
-    // so only board conditions are meaningful here.
-    additive += conditionalStaticNoAction(this.state, minion, "strength");
-    // "Brujah get +1 strength in combat with him" (Kevin Jackson) — a
-    // bonus granted by the OTHER combatant, read off the live frame.
-    additive += opposingGrantedStrength(this.state, minion);
-    return (
-      (cf.strengthOverride[side] ?? base) +
-      additive +
-      cf.strengthBonus[side] +
-      cf.strengthBonusRound[side] +
-      (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
-      (cf.strengthBonusPerRound ?? [])
-        .filter((rider) => rider.side === side)
-        .reduce((sum, rider) => sum + rider.amount * Math.max(0, cf.round - rider.startRound + 1), 0)
-    );
+    // One place, shared with the screen (derived.ts), so the number shown is
+    // the number the strike is dealt with.
+    return combatStrikeStrength(this.state, cf, side);
   }
 
   /**

@@ -15,6 +15,7 @@
  */
 
 import type { GameEvent, GameState, MinionId, SeatId } from "../engine/state.ts";
+import { narrate } from "./narrate.ts";
 
 /** One card that is still part of the action or the combat being played. */
 export interface ActiveCard {
@@ -39,21 +40,74 @@ export type MinionRole = "acting" | "blocking" | "target" | "opposing";
  * from the turn before.
  */
 function startOfPlay(state: GameState): number {
+  return scope(state)?.from ?? state.eventLog.length;
+}
+
+/**
+ * What the zone is showing: the action or combat IN PROGRESS (`live`), or,
+ * once it is over, the LAST action of this turn — kept on screen until the
+ * next action starts or the turn changes, so that what was prevented, burned
+ * or played in the fight just finished is not gone the moment it ends.
+ */
+export function scope(state: GameState): { from: number; live: boolean } | null {
   const log = state.eventLog;
   const af = state.frames.find((f) => f.kind === "action");
   if (af && af.kind === "action") {
     for (let i = log.length - 1; i >= 0; i--) {
       const ev = log[i]!;
-      if (ev.type === "ActionAnnounced" && ev.actionId === af.actionId) return i + 1;
+      if (ev.type === "ActionAnnounced" && ev.actionId === af.actionId) {
+        return { from: i + 1, live: true };
+      }
     }
   }
   const cf = state.frames.find((f) => f.kind === "combat");
   if (cf && cf.kind === "combat") {
     for (let i = log.length - 1; i >= 0; i--) {
-      if (log[i]!.type === "CombatBegan") return i + 1;
+      if (log[i]!.type === "CombatBegan") return { from: i + 1, live: true };
     }
   }
-  return log.length;
+  // Nothing in progress: the last action announced since this turn began.
+  for (let i = log.length - 1; i >= 0; i--) {
+    const type = log[i]!.type;
+    if (type === "TurnBegan") return null;
+    if (type === "ActionAnnounced") return { from: i + 1, live: false };
+  }
+  return null;
+}
+
+/** Events that change what a fight is worth, shown in the zone as plain
+ *  sentences — prevention, damage, mending, blood burned, counters spent. */
+const EFFECT_EVENTS = new Set<string>([
+  "DamageInflicted",
+  "DamagePrevented",
+  "DamageMended",
+  "BloodBurned",
+  "BloodGained",
+  "CountersChanged",
+  "StrengthSet",
+  "RangeSet",
+  "StealthModified",
+  "InterceptModified",
+  "ActionInterceptModified",
+]);
+
+/**
+ * The effects of the action or fight, oldest first, in the log's own
+ * words. There is no event that says WHICH ability caused a prevention, so
+ * this does not pretend to: an ability that burns blood and the prevention
+ * that follows stand next to each other, in order.
+ */
+export function activeEffects(state: GameState): string[] {
+  const sc = scope(state);
+  if (!sc) return [];
+  const out: string[] = [];
+  for (let i = sc.from; i < state.eventLog.length; i++) {
+    const ev = state.eventLog[i]!;
+    if (!EFFECT_EVENTS.has(ev.type)) continue;
+    const line = narrate(ev, state);
+    if (line) out.push(line.text);
+  }
+  return out;
 }
 
 /**
@@ -164,4 +218,45 @@ export function actionStepLabel(step: string): string {
     default:
       return step;
   }
+}
+
+/**
+ * Whom an option is about, for lighting them up on the table while the
+ * pointer is over its button.
+ *
+ * `actors` are the minions that would DO it (the vampire playing the card,
+ * taking the action, blocking); `targets` are the minions it is aimed at.
+ * Read off the option's own fields — never parsed out of its id — and a
+ * parameter counts as a target only when its value really is a minion on the
+ * table, so a "mode" or an amount cannot light the wrong card up.
+ */
+export function highlightsFor(
+  option: { kind: string; minion?: unknown; targetMinion?: unknown; params?: unknown },
+  state: GameState,
+): { actors: MinionId[]; targets: MinionId[] } {
+  const known = new Set<string>();
+  for (const seat of state.seats) {
+    for (const m of seat.minions) known.add(m.id);
+    for (const u of seat.uncontrolled) known.add(u.card.id);
+  }
+  const actors: MinionId[] = [];
+  const targets: MinionId[] = [];
+  if (typeof option.minion === "string" && known.has(option.minion)) actors.push(option.minion);
+  if (typeof option.targetMinion === "string" && known.has(option.targetMinion)) {
+    targets.push(option.targetMinion);
+  }
+  if (option.params && typeof option.params === "object") {
+    for (const v of Object.values(option.params as Record<string, unknown>)) {
+      if (typeof v !== "string") continue;
+      for (const part of v.split(",")) {
+        if (known.has(part) && !actors.includes(part) && !targets.includes(part)) targets.push(part);
+      }
+    }
+  }
+  // A block is aimed at whoever is acting.
+  if (option.kind === "declareBlock") {
+    const af = state.frames.find((f) => f.kind === "action");
+    if (af && af.kind === "action" && !targets.includes(af.acting)) targets.push(af.acting);
+  }
+  return { actors, targets };
 }

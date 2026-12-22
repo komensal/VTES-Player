@@ -14,6 +14,7 @@
  */
 
 import type { DecisionPoint, GameState, LegalOption } from "../engine/index.ts";
+import { highlightsFor } from "./activecards.ts";
 import { freeTextOptionId, normalizeFreeText } from "../engine/index.ts";
 import type { DeckDef, GameSetup } from "./decks.ts";
 import { validateDecks } from "./decks.ts";
@@ -23,8 +24,8 @@ import { DevServerSink, GameLog } from "./gamelog.ts";
 import { downloadSave, readSaveFile } from "./history.ts";
 import { autoSave, loadSaves, saveAs } from "./savedgames.ts";
 import { DEFAULT_CHAT_COLOR } from "./profile.ts";
-import type { FinishedView, ModerationView, SeatFace } from "./render.ts";
-import { DEFAULT_EMOJI_CATEGORY } from "./render.ts";
+import type { FinishedView, LogLevels, ModerationView, SeatFace } from "./render.ts";
+import { DEFAULT_EMOJI_CATEGORY, DEFAULT_LOG_LEVELS } from "./render.ts";
 import {
   allocationChoices,
   allocKey,
@@ -134,8 +135,35 @@ const escapeText = (s: string): string =>
 let activeTable: DebugApp | null = null;
 let keyListening = false;
 
+const LOG_LEVELS_KEY = "vtes.logLevels";
+function loadLogLevels(): LogLevels {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOG_LEVELS_KEY) ?? "null") as Partial<LogLevels> | null;
+    if (raw && typeof raw === "object") {
+      return {
+        standard: raw.standard ?? DEFAULT_LOG_LEVELS.standard,
+        detail: raw.detail ?? DEFAULT_LOG_LEVELS.detail,
+        debug: raw.debug ?? DEFAULT_LOG_LEVELS.debug,
+      };
+    }
+  } catch {
+    // no storage, or a damaged value: the defaults are fine
+  }
+  return { ...DEFAULT_LOG_LEVELS };
+}
+function saveLogLevels(levels: LogLevels): void {
+  try {
+    localStorage.setItem(LOG_LEVELS_KEY, JSON.stringify(levels));
+  } catch {
+    // not worth failing a click over
+  }
+}
+
 export class DebugApp {
   private eventFilter = "";
+  /** What the log shows — a client preference, kept in this browser. */
+  private logLevels: LogLevels = loadLogLevels();
+  private logMenuOpen = false;
   /** The hand card the player has clicked; its plays show on the card. */
   private selectedCard: string | null = null;
   /**
@@ -216,6 +244,14 @@ export class DebugApp {
     private readonly table: TableIdentity = {},
   ) {
     this.settings = loadSettings();
+    // The log's "Show" menu closes when you click anywhere else, like any
+    // dropdown. One listener for the life of the root, not one per paint.
+    this.root.addEventListener("click", (e) => {
+      if (this.logMenuOpen && !(e.target as HTMLElement).closest(".logmenu")) {
+        this.logMenuOpen = false;
+        this.paint();
+      }
+    });
     // Preferences are stored by this client but ENFORCED by the authority,
     // so hand them to the transport rather than acting on them here.
     if (this.transport instanceof LocalTransport) {
@@ -532,6 +568,94 @@ export class DebugApp {
     if (refocus) box.focus();
   }
 
+  /**
+   * Pointing at an option lights up the vampires it is about: the one that
+   * would do it in green, the one it is aimed at in orange — the table's
+   * "this vampire plays this on that one". Classes only, no repaint, so it
+   * costs nothing and cannot disturb a click.
+   */
+  private wireHighlights(dp: DecisionPoint | null, state: GameState): void {
+    if (!dp) return;
+    const byId = new Map(dp.options.map((o) => [o.id, o]));
+    const minionIds = new Set(state.seats.flatMap((s) => s.minions.map((m) => m.id)));
+    const clear = (): void => {
+      for (const el of Array.from(this.root.querySelectorAll(".hl-actor, .hl-target"))) {
+        el.classList.remove("hl-actor", "hl-target");
+      }
+    };
+    const light = (ids: string[], cls: string): void => {
+      for (const id of ids) {
+        for (const el of Array.from(this.root.querySelectorAll<HTMLElement>("[data-minion]"))) {
+          if (el.dataset.minion === id) el.classList.add(cls);
+        }
+      }
+    };
+    for (const btn of Array.from(this.root.querySelectorAll<HTMLElement>("[data-opt]"))) {
+      const option = byId.get(btn.dataset.opt ?? "");
+      if (!option) continue;
+      btn.addEventListener("mouseenter", () => {
+        clear();
+        const h = highlightsFor(option, state);
+        light(h.actors, "hl-actor");
+        light(h.targets, "hl-target");
+      });
+      btn.addEventListener("mouseleave", clear);
+    }
+
+    // The stepped menu asks "which vampire?" with buttons that carry the
+    // minion id; pointing at one lights that vampire up as well.
+    for (const btn of Array.from(this.root.querySelectorAll<HTMLElement>("[data-narrow]"))) {
+      const value = (btn.dataset.narrow ?? "").split("=").slice(1).join("=");
+      if (!minionIds.has(value)) continue;
+      btn.addEventListener("mouseenter", () => {
+        clear();
+        light([value], "hl-target");
+      });
+      btn.addEventListener("mouseleave", clear);
+    }
+
+    // POINTING AT THE TABLE INSTEAD OF READING THE MENU. With a hand card
+    // selected, every vampire that menu can act on or aim at is framed, and
+    // clicking one does exactly what clicking its button would. A vampire
+    // that two different buttons want is left alone — the menu is still
+    // there to say which — so a click is never a guess.
+    const wants = new Map<string, HTMLElement[]>();
+    const want = (id: string, btn: HTMLElement): void => {
+      const list = wants.get(id) ?? [];
+      if (!list.includes(btn)) list.push(btn);
+      wants.set(id, list);
+    };
+    for (const btn of Array.from(this.root.querySelectorAll<HTMLElement>(".playmenu [data-narrow]"))) {
+      const value = (btn.dataset.narrow ?? "").split("=").slice(1).join("=");
+      if (minionIds.has(value)) want(value, btn);
+    }
+    for (const btn of Array.from(this.root.querySelectorAll<HTMLElement>(".playmenu [data-opt]"))) {
+      const option = byId.get(btn.dataset.opt ?? "");
+      if (!option) continue;
+      const h = highlightsFor(option, state);
+      for (const id of [...h.actors, ...h.targets]) want(id, btn);
+    }
+    for (const [id, buttons] of wants) {
+      if (buttons.length !== 1) continue;
+      const only = buttons[0]!;
+      for (const tile of Array.from(this.root.querySelectorAll<HTMLElement>("[data-minion]"))) {
+        if (tile.dataset.minion !== id) continue;
+        tile.classList.add("pickable");
+        tile.addEventListener(
+          "click",
+          (e) => {
+            // A button INSIDE the tile (its own menu) keeps its own click.
+            if ((e.target as HTMLElement).closest("button, [data-opt]")) return;
+            e.stopPropagation();
+            e.preventDefault();
+            only.click();
+          },
+          true,
+        );
+      }
+    }
+  }
+
   private repaint(): void {
     const typing = document.activeElement?.id === "freetext";
     // Read the scroll positions BEFORE the markup that holds them is
@@ -545,6 +669,8 @@ export class DebugApp {
       state,
       dp,
       eventFilter: this.eventFilter,
+      logLevels: this.logLevels,
+      logMenuOpen: this.logMenuOpen,
       canUndo: this.transport.history?.canUndo() ?? false,
       canRewind: this.transport.history !== null,
       omniscient: this.transport instanceof LocalTransport && this.transport.isOmniscient,
@@ -605,6 +731,7 @@ export class DebugApp {
       moderation: this.modOpen ? (this.table.moderate?.() ?? null) : null,
     });
     this.wire();
+    this.wireHighlights(dp, state);
     this.wireFreeText(typing);
     this.numberOptions();
     this.restoreScroll();
@@ -1522,6 +1649,19 @@ export class DebugApp {
 
     this.wireSettings();
     this.wireHelp();
+
+    on("#logmenu-btn", () => {
+      this.logMenuOpen = !this.logMenuOpen;
+      this.paint();
+    });
+    for (const box of Array.from(this.root.querySelectorAll<HTMLInputElement>("input[data-loglevel]"))) {
+      box.addEventListener("change", () => {
+        const key = box.dataset.loglevel as keyof LogLevels;
+        this.logLevels = { ...this.logLevels, [key]: box.checked };
+        saveLogLevels(this.logLevels);
+        this.paint();
+      });
+    }
 
     const filter = this.root.querySelector<HTMLInputElement>("#evfilter");
     filter?.addEventListener("input", () => {

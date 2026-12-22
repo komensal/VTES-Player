@@ -67,6 +67,24 @@ function cardName(state: GameState, cardId: string, known?: string): string {
   return known && known.length > 0 ? known : "a card";
 }
 
+/** The name of a card that is IN PLAY (on the table or on a minion) by its
+ *  instance id, with the minion it sits on when there is one. */
+function inPlayCardName(state: GameState, cardId: string): string {
+  for (const seat of state.seats) {
+    for (const p of seat.permanents) {
+      if (p.card.id === cardId) return isFaceDown(p.card) ? "a card" : p.card.name;
+    }
+    for (const mn of seat.minions) {
+      for (const p of mn.attached) {
+        if (p.card.id === cardId) {
+          return isFaceDown(p.card) ? "a card" : `${p.card.name} (on ${minionName(state, mn.id)})`;
+        }
+      }
+    }
+  }
+  return cardName(state, cardId);
+}
+
 const plural = (n: number, one: string, many = `${one}s`): string =>
   `${n} ${n === 1 ? one : many}`;
 
@@ -397,6 +415,17 @@ export function narrate(ev: GameEvent, state: GameState): LogLine | null {
       };
     case "VictoryPointGained":
       return { text: `${ev.seat} gains a victory point.`, weight: "major" };
+    case "CountersChanged": {
+      // Counters on a card in play (a Weighted Walking Stick spending its
+      // prevention, a store filling up). Named by the card, never by its
+      // instance id.
+      const name = inPlayCardName(state, ev.cardId);
+      const n = Math.abs(ev.delta);
+      return {
+        text: `${name}: ${ev.delta >= 0 ? "+" : "−"}${plural(n, "counter")}.`,
+        weight: "minor",
+      };
+    }
     case "PoolDebtChanged":
       return {
         text:

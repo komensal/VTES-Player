@@ -1976,3 +1976,62 @@ button.keybind.capturing { color: var(--gold); border-color: var(--gold); }
   border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
 .played.cancelled { opacity: .5; }
 .played.cancelled .playinfo b { text-decoration: line-through; }
+
+/* The effects of the fight, in order, under the cards: prevention, damage,
+   blood burned, counters spent. */
+.effects { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; padding-left: 4px; }
+.effect {
+  font-size: 12px; padding: 2px 8px; border-radius: 10px;
+  background: var(--panel2); border: 1px solid var(--line);
+}
+/* A finished action stays up, quieter, until the next one begins. */
+.activestrip.done { opacity: .78; }
+.activestrip.done .clabel { color: var(--dim); }
+
+/* --- the log: turns, the "Show" menu --------------------------------------- */
+.turnhead {
+  position: sticky; top: 0; z-index: 1;
+  margin: 8px 0 2px; padding: 3px 6px; font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--gold); background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.ev.actionline { margin-top: 4px; }
+.logmenu { position: relative; display: inline-block; margin: 0 6px; font-weight: normal; }
+.logmenu-btn {
+  font-size: 11px; padding: 1px 8px; background: var(--panel2); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+}
+.logmenu-pop {
+  position: absolute; left: 0; top: 100%; z-index: 20; min-width: 250px; margin-top: 4px;
+  padding: 8px 10px; background: var(--panel2); border: 1px solid var(--gold);
+  border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.5);
+  display: flex; flex-direction: column; gap: 6px; text-transform: none; letter-spacing: 0;
+}
+.logopt { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; cursor: pointer; }
+.logopt input { margin-top: 2px; }
+
+/* --- pointing at an option lights up the vampires it is about ----------- */
+.minion.hl-actor, .uncontrolled.hl-actor {
+  outline: 3px solid #35d068; outline-offset: 2px; border-radius: 4px;
+  box-shadow: 0 0 14px 3px rgba(53, 208, 104, .7);
+}
+.minion.hl-target, .uncontrolled.hl-target {
+  outline: 3px solid #ff8a3d; outline-offset: 2px; border-radius: 4px;
+  box-shadow: 0 0 14px 3px rgba(255, 138, 61, .7);
+}
+[data-minion].hl-actor, [data-minion].hl-target { position: relative; z-index: 2; }
+.logopt span { text-align: left; }
+.logopt b { color: var(--ink); }
+.logmenu-pop { align-items: stretch; text-align: left; }
+.logopt { justify-content: flex-start; width: 100%; }
+
+/* --- a selected card's possible vampires, pickable on the table --------- */
+.minion.pickable {
+  outline: 2px dashed #35d068; outline-offset: 2px; border-radius: 4px; cursor: pointer;
+  animation: pickpulse 1.4s ease-in-out infinite;
+}
+.minion.pickable.hl-actor, .minion.pickable.hl-target { animation: none; }
+@keyframes pickpulse {
+  0%, 100% { box-shadow: 0 0 4px 0 rgba(53, 208, 104, .35); }
+  50% { box-shadow: 0 0 14px 4px rgba(53, 208, 104, .75); }
+}
