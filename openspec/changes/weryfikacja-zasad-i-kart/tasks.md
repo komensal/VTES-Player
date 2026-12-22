@@ -4407,8 +4407,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7202.100236|Bonding — verify ruling against engine: "'[DOM] Cannot be used to increase the stealth of a non-bleed action. [LSJ 19980824] [RTR 19941109]'" ([DOM], [LSJ 19980824], [RTR 19941109])
 - [ ] 7203.100237|Bone Spur — verify ruling against engine: "Must be played before strike resolution and damage prevention in order to affect the current strike. (can be played after"
 - [ ] 7204.100238|Bonecraft — verify ruling against engine: "The rest of the effect applies if the damage is prevented, it does not if it is dodged. [LSJ 19990106-2]" ([LSJ 19990106-2])
-- [ ] 7205.100239|The Book of Going Forth by Night — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
-- [ ] 7206.100239|The Book of Going Forth by Night — verify ruling against engine: "Does not apply to Imbued getting incapacitated. [ANK 20220816]" ([ANK 20220816])
+- [x] 7205.100239|The Book of Going Forth by Night — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [x] 7206.100239|The Book of Going Forth by Night — verify ruling against engine: "Does not apply to Imbued getting incapacitated. [ANK 20220816]" ([ANK 20220816])
 - [ ] 7207.100241|Botched Move — verify ruling against engine: "Damage is environmental. [RTR 19970630]" ([RTR 19970630])
 - [ ] 7208.100241|Botched Move — verify ruling against engine: "Can be played against any combat card, even those played at the end of the round. [LSJ 20070214]" ([LSJ 20070214])
 - [ ] 7209.100241|Botched Move — verify ruling against engine: "Is not affected by a {100493|Dark Influences} in play. [LSJ 20081120-2]" ([LSJ 20081120-2])
