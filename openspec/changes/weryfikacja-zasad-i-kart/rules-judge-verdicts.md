@@ -268,3 +268,10 @@ Question: "Once each turn, Nergal can reduce the cost of a card he plays by 1 bl
 Verdict: Yes except LSJ 20091021-2 (b): after losing blood mid-action so only the reduction lets him pay, he chooses whether to use it; declining leaves it unspent (c). Confidence: SURE.
 Citations: LSJ 20091021-2 (a)-(d), ANK 20180719-4, rulebook p. 27.
 Test: tests/cards/library-verify-wave-354.test.ts (auto-apply parts; the (b) prompt is queued)
+
+### v0.15.59+ | 7097.201048 Nergal (G5) — decline outcome
+judge: opus
+Question: when a vampire cannot pay the full cost of an action at resolution (Nergal declining the discount), what happens?
+Verdict: he pays what he has; the action is successful but has no effect (fizzles); Nergal's once-per-turn use is not spent if even the discount does not let him pay. Confidence: SURE.
+Citations: VEKN general rulings, Actions [RTR 20011007]; LSJ 20091021-2; rulebook online Actions.
+Test: none yet (engine work queued in hard-cases.md).
