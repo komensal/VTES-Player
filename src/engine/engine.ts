@@ -16502,7 +16502,6 @@ export class VtesEngine implements EngineOps {
           variant,
           findMinion(this.state, af.acting),
         );
-        if (!free) this.consumeOncePlayCostMods(handler, af.card.mode, variant, findMinion(this.state, af.acting));
         // "Cost: X blood" on an ACTION card (Bloodlust) — X rides in the
         // option like Kindred Coercion's, but is paid here, on success,
         // rather than as the card is played.
@@ -16510,11 +16509,24 @@ export class VtesEngine implements EngineOps {
         const paid = this.spendCostCounters(af, { blood: price.blood + xBlood, pool: price.pool });
         const blood = Math.max(0, price.blood + xBlood - paid.blood);
         const pool = Math.max(0, price.pool - paid.pool);
-        if (blood > 0) {
-          this.emit({ type: "BloodBurned", minion: af.acting, amount: blood });
+        // "If a minion cannot pay the entire cost of an action when the
+        // action resolves, what cost can be paid is paid, and the action
+        // continues with no effect. It is considered successful."
+        // [RTR 20011007]. The same flag the granted-action cost sets.
+        const availBlood = findMinion(this.state, af.acting)?.blood ?? 0;
+        const availPool = Math.max(0, getSeat(this.state, af.actingSeat).pool);
+        if (blood > availBlood || pool > availPool) af.grantedEdgeCostUnpaid = true;
+        // A once-each-turn reduction (Nergal) is spent only when the cost
+        // is really paid — not for an action that fizzles even with it
+        // [LSJ 20091021-2].
+        if (!free && !af.grantedEdgeCostUnpaid) {
+          this.consumeOncePlayCostMods(handler, af.card.mode, variant, findMinion(this.state, af.acting));
         }
-        if (pool > 0) {
-          this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: pool });
+        if (blood > 0 && availBlood > 0) {
+          this.emit({ type: "BloodBurned", minion: af.acting, amount: Math.min(blood, availBlood) });
+        }
+        if (pool > 0 && availPool > 0) {
+          this.emit({ type: "PoolBurned", seat: af.actingSeat, amount: Math.min(pool, availPool) });
         }
       }
       // An equipment-provided bleed (Codex of the Edenic Groundskeepers)
@@ -16523,7 +16535,7 @@ export class VtesEngine implements EngineOps {
       const bleedSourceOk =
         !af.equipmentSource ||
         !!findMinion(this.state, af.acting)?.attached.some((p) => p.card.id === af.equipmentSource);
-      if (af.actionKind === "bleed" && af.target !== null && bleedSourceOk) {
+      if (af.actionKind === "bleed" && af.target !== null && bleedSourceOk && !(af.card && af.grantedEdgeCostUnpaid)) {
         // "If more than 1 pool is bled in this action, ignore the excess"
         // (Contingency Planning): what is BLED is capped, so every reader
         // below — the burn and the success hooks — sees the capped figure.
@@ -16706,7 +16718,7 @@ export class VtesEngine implements EngineOps {
       // Equipment/retainers attach and allies enter play first, so
       // resolveCardAction sees them in play ("after this ally enters
       // play…" riders, War Ghoul).
-      if (af.card) entered = this.enterPermanentFromAction(af);
+      if (af.card && !af.grantedEdgeCostUnpaid) entered = this.enterPermanentFromAction(af);
       // A granted equip action (Vast Wealth) has no `af.card` for
       // `enterPermanentFromAction` to see; "any minion who successfully
       // performs an equip action unlocks at the end of the turn" (NRA PAC)
@@ -16717,7 +16729,7 @@ export class VtesEngine implements EngineOps {
         if (actor) actor.unlocksAtEndOfTurn = true;
       }
       // The card's own resolution effect (e.g. Govern superior).
-      if (af.card) {
+      if (af.card && !af.grantedEdgeCostUnpaid) {
         this.handler(af.card.instance.name).resolveCardAction?.(af, this);
       }
       // The rush is part of this success resolution, before ActionResolved
