@@ -3235,7 +3235,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6607.200565 Hannibal (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6608.200566 Hannibal (G2) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6609.200567 Hannigan (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6610.200568 Hardestadt (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6610.200568 Hardestadt (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6611.200569 Harika Guljan (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6612.200570 Harlan Graves (G6) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6613.200571 Harold Tanner (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3600,7 +3600,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6972.200927 Marie Faucigny (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6973.200928 Marie-Pierre (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6974.200929 Mariel, Lady Thunder (G1) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6975.200930 Mariel St. John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6975.200930 Mariel St. John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6976.200931 Marino Reymundo Vásquez (G3) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6977.200932 Mario Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6978.200933 Marion French (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3827,7 +3827,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7199.201148 Rachel Brandywine (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7200.201149 Radeyah (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7201.201150 Radu Bistri (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7202.201151 Rafael de Corazon (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7202.201151 Rafael de Corazon (G4) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7203.201152 Rafaele Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7204.201153 Raful al-Zarqa (G2) (Nagaraja) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7205.201154 Rain (G4) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
