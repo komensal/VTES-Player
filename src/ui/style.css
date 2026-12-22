@@ -1925,3 +1925,54 @@ button.keybind.capturing { color: var(--gold); border-color: var(--gold); }
 
 /* The field class sets display:flex; respect the deck input hidden state. */
 #lab-deck-paste-label[hidden] { display: none; }
+
+/* --- who is doing what, worn on the card ------------------------------- */
+
+/* A vampire in the middle of something wears a tag on its card — the
+   acting one, the one blocking, the one aimed at — the way a player at a
+   real table points. Colours: red acts, blue blocks, gold is the target. */
+.rolebadge {
+  position: absolute; top: 3px; left: 3px; z-index: 5;
+  font-size: 10px; font-weight: 700; letter-spacing: .08em;
+  padding: 1px 6px; border-radius: 3px; color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.6);
+}
+.rolebadge.acting { background: var(--accent); }
+.rolebadge.blocking, .rolebadge.opposing { background: #3d6fb0; }
+.rolebadge.target { background: #a8841f; }
+.minion.role-blocking .scanwrap,
+.minion.role-opposing .scanwrap { border-color: #3d6fb0; box-shadow: 0 0 8px #3d6fb0; }
+.minion.role-target .scanwrap { border-color: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.minion.role-acting .scanwrap { border-color: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* --- combat strip: the two fighters, readable -------------------------- */
+
+.combat { gap: 22px; }
+.scanwrap.combat-scan { --cw: 72px; --ch: 100px; }
+.cmeta { display: inline-flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.combatant { display: inline-flex; gap: 8px; align-items: center; white-space: normal; }
+.combatant.acting .scanwrap { border-color: var(--accent); }
+.combatant.opposing .scanwrap { border-color: #3d6fb0; }
+.cinfo { display: flex; flex-direction: column; gap: 2px; font-size: 12px; min-width: 130px; }
+.cinfo b { font-size: 13px; }
+.cstats { display: inline-flex; gap: 8px; }
+.stat { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); }
+.stat b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.stat.str b { color: var(--gold); }
+.stat.blood b { color: var(--accent); }
+.swords { font-size: 22px; }
+.cpending { font-size: 12px; }
+
+/* --- the active-cards row ---------------------------------------------- */
+
+.activestrip {
+  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+  background: #1a2230; border-top: 1px solid var(--line);
+  padding: 6px 12px; min-height: 56px;
+}
+.activestrip .clabel { color: var(--gold); }
+.actcards { display: inline-flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.played { display: inline-flex; gap: 8px; align-items: center; padding: 3px 8px 3px 3px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
+.played.cancelled { opacity: .5; }
+.played.cancelled .playinfo b { text-decoration: line-through; }

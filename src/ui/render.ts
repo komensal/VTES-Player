@@ -32,6 +32,8 @@ import { parseAlloc } from "../cards/effects/compile.ts";
 import { cardNamePattern, cardText, imageFor } from "./cardinfo.ts";
 import { chatLines, MAX_CHAT_TEXT } from "./chat.ts";
 import { minionName, narrate, owned } from "./narrate.ts";
+import { actionStepLabel, activeCards, combatStepLabel, minionRoles } from "./activecards.ts";
+import type { MinionRole } from "./activecards.ts";
 import type { RuleSection } from "./rules.ts";
 import { CREDITS, RULE_SECTIONS, searchRules } from "./rules.ts";
 import type { LogNotice } from "./transport.ts";
@@ -391,7 +393,19 @@ export function titleLabel(title: VampireTitle): string {
  * named counters, and a 90° turn for locked, the way a locked card really
  * sits on the table.
  */
-function minionTile(m: MinionState, highlight: boolean, ctx: TableCtx | null): string {
+const ROLE_LABEL: Record<MinionRole, string> = {
+  acting: "ACTING",
+  blocking: "BLOCKING",
+  target: "TARGET",
+  opposing: "FIGHTING",
+};
+
+function minionTile(
+  m: MinionState,
+  highlight: boolean,
+  ctx: TableCtx | null,
+  role: MinionRole | null = null,
+): string {
   const mark = tableActionMarks(m.id, ctx);
   const badges = [
     m.inTorpor ? `<span class="badge torpor">torpor</span>` : "",
@@ -412,9 +426,10 @@ function minionTile(m: MinionState, highlight: boolean, ctx: TableCtx | null): s
         .join("")
     : "";
   return `
-    <div class="minion ${m.kind} ${m.inTorpor ? "in-torpor" : ""} ${highlight ? "acting" : ""} ${mark.cls}"
+    <div class="minion ${m.kind} ${m.inTorpor ? "in-torpor" : ""} ${highlight ? "acting" : ""} ${role ? `role-${role}` : ""} ${mark.cls}"
          data-minion="${esc(m.id)}" data-tcard="${esc(m.id)}">
       <div class="cardslot">
+        ${role ? `<span class="rolebadge ${role}">${ROLE_LABEL[role]}</span>` : ""}
         ${cardImage(m.name, "minion-scan", m.locked)}
         <div class="blood-overlay">${pips(m.blood)}</div>
         ${m.kind === "vampire" ? `<div class="cap-overlay">${m.capacity}</div>` : ""}
@@ -503,6 +518,9 @@ function seatMat(
   const torpor = seat.minions.filter((m) => m.inTorpor);
   const acting = state.frames.find((f) => f.kind === "action");
   const actingId = acting && acting.kind === "action" ? acting.acting : null;
+  // Who is acting, blocking or being aimed at right now — worn on the
+  // card itself, the way a player points at a vampire across a table.
+  const roles = minionRoles(state);
 
   const zone = (label: string, body: string): string =>
     `<div class="zone"><div class="zlabel">${label}</div><div class="zbody">${body}</div></div>`;
@@ -537,8 +555,8 @@ function seatMat(
         }
       </header>
 
-      ${zone("READY", ready.length ? ready.map((m) => minionTile(m, m.id === actingId, ctx)).join("") : `<span class="dim">empty</span>`)}
-      ${zone("TORPOR", torpor.length ? torpor.map((m) => minionTile(m, false, ctx)).join("") : `<span class="dim">empty</span>`)}
+      ${zone("READY", ready.length ? ready.map((m) => minionTile(m, m.id === actingId, ctx, roles.get(m.id) ?? null)).join("") : `<span class="dim">empty</span>`)}
+      ${zone("TORPOR", torpor.length ? torpor.map((m) => minionTile(m, false, ctx, roles.get(m.id) ?? null)).join("") : `<span class="dim">empty</span>`)}
       ${zone(
         "UNCONTROLLED",
         seat.uncontrolled.length
@@ -671,7 +689,7 @@ function actionStrip(state: GameState): string {
         <span class="clabel">ACTION</span>
         <span>${esc(af.actionKind)}</span>
         ${af.target ? `<span>at <b>${esc(af.target)}</b></span>` : `<span class="dim">undirected</span>`}
-        <span class="dim">step ${esc(af.step)}</span>
+        <span class="dim" title="engine step: ${esc(af.step)}">${esc(actionStepLabel(af.step))}</span>
       </span>
       <span class="actminions">
         <span class="am acting" title="the acting minion">
@@ -816,33 +834,90 @@ function combatStrip(state: GameState): string {
   if (!cf || cf.kind !== "combat") return "";
   const find = (id: string): MinionState | undefined =>
     state.seats.flatMap((s) => s.minions).find((m) => m.id === id);
-  const side = (id: string, label: string): string => {
+  const strikeOf = (s: { name: string | null; source: string } | null): string =>
+    s ? esc(s.name ?? s.source) : "—";
+  // Each fighter on their own side, large enough to read: the scan, whose
+  // it is, the strength they are fighting with and the blood they have
+  // left, and the strike they have chosen.
+  const side = (id: string, role: "acting" | "opposing"): string => {
     const m = find(id);
-    if (!m) return `<span class="dim">${label}: gone</span>`;
-    return `<span class="combatant">
+    if (!m) return `<span class="combatant dim">gone</span>`;
+    const strike = cf.strikes[role];
+    return `<span class="combatant ${role}">
       <span class="cardslot mini">
         ${cardImage(m.name, "combat-scan", m.locked)}
         <div class="blood-overlay">${pips(m.blood)}</div>
       </span>
-      <b>${esc(m.name)}</b>
+      <span class="cinfo">
+        <b>${esc(m.name)}</b>
+        <span class="dim">${esc(owned(state, m.id))}</span>
+        <span class="cstats">
+          <span class="stat str" title="strength">STR <b>${m.strength}</b></span>
+          <span class="stat blood" title="blood left">BLOOD <b>${m.blood}</b></span>
+        </span>
+        <span class="cstrike" title="strike chosen">${strike ? `strike: <b>${strikeOf(strike)}</b>` : `<span class="dim">no strike yet</span>`}</span>
+      </span>
     </span>`;
   };
-  const strikeOf = (s: { name: string | null; source: string } | null): string =>
-    s ? esc(s.name ?? s.source) : "—";
+  const who = (id: string): string => {
+    const m = find(id);
+    return m ? esc(m.name) : esc(id);
+  };
   const pending = cf.pendingDamage.length
     ? cf.pendingDamage
-        .map((d) => `${esc(d.minion)} ${d.amount}${d.aggravated ? " agg" : ""}`)
+        .map((d) => `${who(d.minion)} −${d.amount}${d.aggravated ? " agg" : ""}`)
         .join(", ")
     : "none";
   return `
     <div class="combat">
       <span class="clabel">COMBAT</span>
-      <span>round ${cf.round}</span>
-      <span>${esc(cf.range)} range</span>
-      <span>${esc(cf.step)}</span>
-      <span class="vs">${side(cf.acting, "acting")} <b>⚔</b> ${side(cf.opposing, "opposing")}</span>
-      <span>strikes: ${strikeOf(cf.strikes.acting)} / ${strikeOf(cf.strikes.opposing)}</span>
-      <span>pending damage: ${pending}</span>
+      <span class="cmeta">
+        <b>round ${cf.round}</b>
+        <span>${esc(cf.range)} range</span>
+        <span class="dim" title="engine step: ${esc(cf.step)}">${esc(combatStepLabel(cf.step))}</span>
+      </span>
+      <span class="vs">${side(cf.acting, "acting")} <b class="swords">⚔</b> ${side(cf.opposing, "opposing")}</span>
+      <span class="cpending">damage about to land: <b>${pending}</b></span>
+    </div>`;
+}
+
+/**
+ * THE ACTIVE-CARDS ROW: every card played into the action or the fight in
+ * progress, face up, staying until it is over — the cards a table would
+ * leave in the middle. Which minion played it and at what level is written
+ * under each. Only drawn while an action or a combat is on the stack.
+ * (src/ui/activecards.ts reads the event log; nothing here is stored.)
+ */
+function activeCardsStrip(state: GameState): string {
+  const inProgress = state.frames.some((f) => f.kind === "action" || f.kind === "combat");
+  if (!inProgress) return "";
+  // A card still on the stack is drawn by the play strip already.
+  const onStack = new Set(
+    state.frames.flatMap((f) => (f.kind === "cardPlay" ? [f.card.id] : [])),
+  );
+  const cards = activeCards(state).filter((c) => !onStack.has(c.cardId));
+  const body = cards.length
+    ? cards
+        .map((c) => {
+          const by = c.minion ? owned(state, c.minion) : c.seat;
+          const level = c.mode
+            ? `<span class="pmode">${esc(c.mode)}${c.discipline ? ` [${esc(c.discipline)}]` : ""}</span>`
+            : "";
+          const aimed = c.target ? `<span class="dim">→ ${esc(owned(state, c.target))}</span>` : "";
+          return `<span class="played ${c.cancelled ? "cancelled" : ""}" data-seat="${esc(c.seat)}">
+            <span class="cardslot mini">${cardImage(c.name, "playing-scan")}</span>
+            <span class="playinfo">
+              <b>${esc(c.name)}</b>${level}
+              <span class="dim">${c.cancelled ? "cancelled · " : ""}by ${esc(by)}</span>${aimed}
+            </span>
+          </span>`;
+        })
+        .join("")
+    : `<span class="dim">no cards played into this yet</span>`;
+  return `
+    <div class="activestrip">
+      <span class="clabel">IN PLAY</span>
+      <span class="actcards">${body}</span>
     </div>`;
 }
 
@@ -862,7 +937,7 @@ function combatStrip(state: GameState): string {
  * taller than the floor, and clipping it would be worse than the jump.
  */
 function stage(state: GameState): string {
-  const body = `${actionStrip(state)}${voteStrip(state)}${combatStrip(state)}`;
+  const body = `${actionStrip(state)}${voteStrip(state)}${combatStrip(state)}${activeCardsStrip(state)}`;
   return `
     <div class="stage">
       ${
