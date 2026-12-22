@@ -880,6 +880,10 @@ export interface PlayCostMod {
  * be the unconditional case.
  */
 export interface ConditionalStatic {
+  /** Hand-size statics only: the text does NOT say "while <bearer> is
+   *  ready", so the passive applies even while the bearer is in torpor
+   *  (Khin Aye; LSJ 20011022 G00107). Default: ready bearers only. */
+  activeInTorpor?: boolean;
   /** "The anarch with this equipment …" — a condition on the bearer. */
   bearerSect?: Sect;
   /** "The Akunanse with this equipment …" */

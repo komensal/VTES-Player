@@ -2567,7 +2567,7 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.161 201730 Egidia Arrú (G6) (Lasombra)
 - [x] 4.162 201731 Hel-Blá (G6) (Hecata)
 - [x] 4.163 201732 Roger de Camden (G6) (Hecata)
-- [ ] 4.164 201733 Aaradhya, The Callous Tyrant (G6) (Ventrue)
+- [x] 4.164 201733 Aaradhya, The Callous Tyrant (G6) (Ventrue)
 - [x] 4.165 201734 Abderrahim, Death's Hand (G6) (Lasombra)
 - [x] 4.166 201735 Aelswith, The Irresistible (G6) (Malkavian)
 - [x] 4.167 201736 Agnieszka, Tempter of Legions (G6) (Ministry)
@@ -2578,10 +2578,10 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.172 201741 Ashur-uballit, Son of the Abyss (G6) (Hecata)
 - [x] 4.173 201742 Berenguela, The Vicious (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.174 201743 Coco Thorn (G6) (Malkavian) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.175 201744 Concordia (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.175 201744 Concordia (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.176 201745 Crossbreaker (G6) (Nosferatu) — printed ability to verify
 - [x] 4.177 201746 Cyan Sin (G6) (Toreador) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.178 201747 Damian (G6) (Lasombra)
+- [x] 4.178 201747 Damian (G6) (Lasombra)
 - [x] 4.179 201748 Devorah (G6) (Brujah) — printed ability to verify
 - [x] 4.180 201749 El Monseñor (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.181 201750 Eulogio Sánchez de los Reyes (G6) (Tremere)
@@ -2594,21 +2594,21 @@ For each crypt card: if it prints an ability, verify the ability against its han
 - [x] 4.188 201757 Huldu, The Desecrator (G6) (Hecata)
 - [x] 4.189 201758 Jürgen, The Libertine (G6) (Toreador)
 - [x] 4.190 201759 Kalyani, Agent of Doom (G6) (Banu Haqim) — printed ability to verify
-- [ ] 4.191 201760 Khin Aye (G6) (Ventrue)
+- [x] 4.191 201760 Khin Aye (G6) (Ventrue)
 - [x] 4.192 201761 Lawbringer (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.193 201762 Lika, The Purger (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.193 201762 Lika, The Purger (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.194 201763 Loyiso, The Ruthless (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.195 201764 Lyyli Yösydän (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.195 201764 Lyyli Yösydän (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.196 201765 Nadezhda (G6) (Hecata) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.197 201766 Onkabetse, Arriviste (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.197 201766 Onkabetse, Arriviste (G6) (Brujah) — no printed ability (bare sect/title); confirm no handler needed
 - [x] 4.198 201767 Osvaldo Kühnemann (G6) (Brujah) — printed ability to verify
 - [x] 4.199 201768 Przemysław, War Beast (G6) (Tzimisce) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.200 201769 Rasha Tarabzouni (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.201 201770 Rexton "Savage" Abernathy (G6) (Brujah)
+- [x] 4.200 201769 Rasha Tarabzouni (G6) (Lasombra) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.201 201770 Rexton "Savage" Abernathy (G6) (Brujah)
 - [x] 4.202 201771 Sakura, The Merciless (G6) (Lasombra)
 - [x] 4.203 201772 Serhat Gunde, Combat Junkie (G6) (Nosferatu) — printed ability to verify
 - [x] 4.204 201773 Surapong (G6) (Nosferatu) — no printed ability (bare sect/title); confirm no handler needed
-- [ ] 4.205 201774 Suwira (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
+- [x] 4.205 201774 Suwira (G6) (Ventrue) — no printed ability (bare sect/title); confirm no handler needed
 - [ ] 4.206 201775 Üresség (G6) (Brujah)
 - [ ] 4.207 201776 Věnceslava, The Implacable (G6) (Brujah)
 - [x] 4.208 201777 Verrix, Naughty Boy (G6) (Ministry) — printed ability to verify

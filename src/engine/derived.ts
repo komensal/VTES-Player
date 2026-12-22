@@ -690,7 +690,17 @@ export function handSizeOf(state: GameState, seatId: SeatId): number {
   // static carrying an action condition correctly contributes nothing
   // (docs/crypt-wave-1.md §2).
   for (const m of getSeat(state, seatId).minions) {
-    if (!isReady(m)) continue;
+    if (!isReady(m)) {
+      // Printed without "while ready": the passive works in torpor too.
+      for (const p of m.attached) {
+        for (const c of p.statics.conditional ?? []) {
+          if (c.activeInTorpor && c.handSize !== undefined && conditionHolds(c, null, m, state)) {
+            size += c.handSize;
+          }
+        }
+      }
+      continue;
+    }
     size += conditionalStaticNoAction(state, m, "handSize");
     // "+1 hand size for each counter on this card, while this vampire is
     // ready" (Hourglass of the Mind [TEM]) — attached to the minion, so it

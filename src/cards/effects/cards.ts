@@ -38572,7 +38572,7 @@ export const cryptSpecs: CardSpec[] = [
   ]),
   condCrypt(201625, "Carmelita Neillson (G7)", [{ handSize: 1 }]),
   condCrypt(201760, "Khin Aye (G6)", [
-    { handSize: 1, controller: { predatorHasMoreReadyMinions: true } },
+    { handSize: 1, activeInTorpor: true, controller: { predatorHasMoreReadyMinions: true } },
   ]),
   condCrypt(201678, "Neserian (G6)", [
     { bleed: -1, controller: { locations: "none" } },
