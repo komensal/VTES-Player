@@ -788,7 +788,7 @@ describe("Abderrahim", () => {
 });
 
 describe("Věnceslava", () => {
-  it("offers no gain once her controller is ousted before the action resolves (ANK 20220808)", () => {
+  it("ANK 20220808: offers no gain once her controller is ousted before the action resolves", () => {
     const state = threeSeatGame();
     asVampire(find(state, "V1"), "Věnceslava, The Implacable (G6)");
     const engine = new VtesEngine(state, testRegistry);
@@ -825,7 +825,7 @@ describe("Věnceslava", () => {
     expect(state.seats[0]!.pool).toBe(before + 1);
   });
 
-  it("her ability still applies when she is in torpor at resolution [LSJ 20011022]", () => {
+  it("LSJ 20011022: her ability still applies when she is in torpor at resolution", () => {
     const state = threeSeatGame();
     const v = asVampire(find(state, "V1"), "Věnceslava, The Implacable (G6)");
     const before = state.seats[0]!.pool;
@@ -877,6 +877,27 @@ describe("Věnceslava", () => {
     expect(actor.attached.find(p => p.card.id === "V1")!.usedThisTurn).toBe(true);
   });
 
+  it("only an action performed by Věnceslava herself pays — another vampire's bleed does not", () => {
+    const state = threeSeatGame();
+    asVampire(find(state, "V1"), "Věnceslava, The Implacable (G6)");
+    state.seats[0]!.minions.push(makeMinion("V2", "Alice", { disciplines: { dom: "basic" } }));
+    const before = state.seats[0]!.pool;
+    const engine = new VtesEngine(state, testRegistry);
+    walkTo(engine, "bleed:V2");
+    runTrace(engine, [["Alice", "bleed:V2"]]);
+    for (let i = 0; i < 40; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      if (state.eventLog.some((e) => e.type === "ActionResolved")) break;
+      runTrace(engine, [[dp.seat, dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id]]);
+    }
+    // Positive control: the bleed DID burn Bob's pool, so only the actor differs from the gain test.
+    expect(state.eventLog.some((e) => e.type === "PoolBurned" && e.seat === "Bob")).toBe(true);
+    const dp = engine.decision();
+    expect(dp?.window === "choice" && dp.options.some((o) => o.id.includes("actionPoolGain"))).toBe(false);
+    expect(state.seats[0]!.pool).toBe(before);
+  });
+
   it("gains nothing from a HUNT — the prey burns no pool", () => {
     const state = threeSeatGame();
     const v = find(state, "V1");
@@ -893,6 +914,29 @@ describe("Věnceslava", () => {
       runTrace(engine, [[dp.seat, dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id]]);
     }
     expect(state.seats[0]!.pool).toBe(before);
+    // Negative space: the optional gain is not even OFFERED (nothing burned).
+    const dp = engine.decision();
+    expect(dp?.window === "choice" && dp.options.some((o) => o.id.includes("actionPoolGain"))).toBe(false);
+  });
+
+  it("once each turn: after the gain was used, a second qualifying action offers none", () => {
+    const state = threeSeatGame();
+    const v = find(state, "V1");
+    asVampire(v, "Věnceslava, The Implacable (G6)");
+    // The turn's use is already spent; the first-action control is the 'gains a pool' test.
+    v.attached.find((p) => p.card.id === "V1")!.usedThisTurn = true;
+    const engine = new VtesEngine(state, testRegistry);
+    walkTo(engine, "bleed:V1");
+    runTrace(engine, [["Alice", "bleed:V1"]]);
+    for (let i = 0; i < 40; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      if (state.eventLog.some((e) => e.type === "ActionResolved")) break;
+      runTrace(engine, [[dp.seat, dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id]]);
+    }
+    expect(state.eventLog.some((e) => e.type === "PoolBurned" && e.seat === "Bob")).toBe(true);
+    const dp = engine.decision();
+    expect(dp?.window === "choice" && dp.options.some((o) => o.id.includes("actionPoolGain"))).toBe(false);
   });
 });
 

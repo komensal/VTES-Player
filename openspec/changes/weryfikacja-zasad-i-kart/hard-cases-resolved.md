@@ -517,3 +517,8 @@ Decision: owner 2026-12-20: YES — a Path icon is a play requirement like a cla
 Resolved (v0.15.35): Enforced printed Path icons across all 37 V5 Sabbat Path-icon library cards (`CardSpec.requiresPath` + `withPrintedPath` + `meetsRequirements` via `vampirePath` for the 32 minion cards; `masterPathRequirements` + `controllerMeetsRequirements` gating `playCard` for the 5 master cards). Re-verified `library-verify-wave-334.test.ts` (41 tests), added full 5-way requirement matrix + all-37-cards + ally/retainer/dual-type tests in `tests/cards/library-verify-wave-336.test.ts` (20 tests), break-checked all four gates, updated 41 pre-existing test fixtures, and ticked all 9 items (`3.2308`, `3.2310`, `3.2320`, `3.2322`, `3.2325`, `3.2335`, `3.2338`, `3.2339`, `3.2340`).
 
 ### 3.1103 7853-7857.101103 8434.101931 | Life Boon, Talbot's Chainsaw — ruling-named tests (resolved v0.15.49, wave-347 + victory-points.test.ts renames)
+
+### 4.207 201776 + rulings 9061–9294.201776 — Věnceslava, The Implacable — ruling items are mis-attached (found v0.15.51)
+Decision: do it — no owner decision needed (data/tooling defect, not a rules question).
+Missing: `npm run rules:lookup -- "Věnceslava"` prints only TWO rulings for the card (ANK 20220808 referendum-ousted; LSJ 20011022 G00027 ability usable in torpor), but tasks.md section 7 holds ~234 ruling items for 201776 (9061–9294) whose text is about unrelated cards (Priscii sub-referendum, hunt bonus, Heidelberg Castle, "overrides:"…). Find which script generated them (probably a group id / name-substring join), regenerate or drop the bogus items, then verify Věnceslava with its two real rulings (and her vote/ability handler).
+Resolved v0.15.52: 233 bogus items dropped, Věnceslava verified.
