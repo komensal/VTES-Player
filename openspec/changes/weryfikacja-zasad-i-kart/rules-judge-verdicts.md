@@ -275,3 +275,11 @@ Question: when a vampire cannot pay the full cost of an action at resolution (Ne
 Verdict: he pays what he has; the action is successful but has no effect (fizzles); Nergal's once-per-turn use is not spent if even the discount does not let him pay. Confidence: SURE.
 Citations: VEKN general rulings, Actions [RTR 20011007]; LSJ 20091021-2; rulebook online Actions.
 Test: none yet (engine work queued in hard-cases.md).
+
+### v0.15.71 | 7241.100282 Call the Wild Hunt — replacement draw
+judge: opus
+Question: [ANI][PRO] "burn X animals from your hand" — are replacements drawn? Engine discarded without drawing.
+Verdict: Yes: an effect that removes cards from the hand draws back up to hand size at once (p. 7); the replacements cannot be used as further discards for this X [LSJ 20060215]. Confidence: SURE.
+Citations: rulebook p. 7 "Drawing Cards"; LSJ 20060215.
+Test: tests/cards/library-verify-wave-364.test.ts — "LSJ 20060215 / LSJ 20060217 / p. 7 …"
+Note: other effect-discards passing replace=false (compile.ts ~7460, ~12221; cards.ts ~41544, 49077, 50600, 55350, 55590) may have the same gap — unverified.

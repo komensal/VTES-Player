@@ -16868,13 +16868,13 @@ export const cardSpecs: CardSpec[] = [
         level: "basic",
         discipline: "for",
         usable: ["onlyFirstRound"],
-        effects: [{ kind: "preventEachRound", amount: 1 }, { kind: "frenzyShield" }],
+        effects: [{ kind: "preventEachRound", amount: 1 }, { kind: "frenzyShield", cancelPrior: true }],
       },
       {
         level: "superior",
         discipline: "for",
         usable: ["onlyFirstRound"],
-        effects: [{ kind: "preventEachRound", amount: 2 }, { kind: "frenzyShield" }],
+        effects: [{ kind: "preventEachRound", amount: 2 }, { kind: "frenzyShield", cancelPrior: true }],
       },
     ],
   },
@@ -21079,8 +21079,8 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "pre", effects: [{ kind: "prevent", base: 1, perBloodX: false }] },
-      { level: "basic", discipline: "val", effects: [{ kind: "roundPrevent", amount: 1 }, { kind: "frenzyShield" }] },
-      { level: "superior", discipline: "val", effects: [{ kind: "roundPrevent", amount: 2 }, { kind: "frenzyShield" }] },
+      { level: "basic", discipline: "val", effects: [{ kind: "roundPrevent", amount: 1 }, { kind: "frenzyShield", cancelPrior: true }] },
+      { level: "superior", discipline: "val", effects: [{ kind: "roundPrevent", amount: 2 }, { kind: "frenzyShield", cancelPrior: true }] },
     ],
   },
   {
@@ -22011,7 +22011,8 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "pre", effects: [{ kind: "burnPoolForVotes", perPool: 2 }] },
+      { level: "superior", discipline: "pre", effects: [{ kind: "burnPoolForVotes", perPool: 3 }] },
     ],
   },
   {

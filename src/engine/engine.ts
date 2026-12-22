@@ -15349,10 +15349,13 @@ export class VtesEngine implements EngineOps {
    * two ops that aim a frenzy card at the other combatant record that
    * they did, and this clears exactly those. §6
    */
-  shieldFromFrenzy(play: CardPlayFrame): void {
+  shieldFromFrenzy(play: CardPlayFrame, cancelPrior = false): void {
     const cf = this.requireCombat();
     const side = this.sideOf(cf, play.minion);
     cf.frenzyImmune[side] = true;
+    // Plain "immune to frenzy cards" (Call the Wild Hunt) does not undo a
+    // frenzy card already played [LSJ 20040210].
+    if (!cancelPrior) return;
     if (cf.frenzyDirection) cf.frenzyDirection[side] = {};
     // The master Frenzy cards (Frenzy, Battle Frenzy) are undone whole.
     if (cf.equipmentBarRound) cf.equipmentBarRound[side] = false;

@@ -140,6 +140,13 @@ export type EffectPrimitive =
        *  vampire can pay; adds `perX * X`. X may be zero [LSJ 20030502]. */
       perX?: number;
     }
+  /** "Methuselahs can burn pool to get votes during the resolution of this
+   *  card … +N votes for each pool they burn" (Business Pressure). Every
+   *  Methuselah with pool may burn it, ONE pool at a time, round after
+   *  round, until each has said "done" [RTR 19960530]. The votes are the
+   *  Methuselah's own (a seat source). Political action only; not in an
+   *  automatically passing referendum [PIB 20150105] [LSJ 19980107]. */
+  | { kind: "burnPoolForVotes"; perPool: number }
   /** "This vampire burns N blood to …" — a price inside one discipline
    *  level of a card whose printed cost is nothing (Ears of the Hare [pro]).
    *  Not offered to a vampire who cannot pay [ANK 20210226]. */
@@ -3015,7 +3022,14 @@ export type EffectPrimitive =
    *  the effects of frenzy cards already used on them this combat"
    *  (Tranquility Shield) — closes the deferral in docs/frenzy-design.md.
    *  docs/round-recurring-combat-design.md §6 */
-  | { kind: "frenzyShield" }
+  | {
+      kind: "frenzyShield";
+      /** Tranquility Shield / Armor of Caine's Fury print "cancel the
+       *  effects of frenzy cards already used"; Call the Wild Hunt's plain
+       *  "immune to frenzy cards" does NOT undo one already played
+       *  [LSJ 20040210]. */
+      cancelPrior?: boolean;
+    }
   /** Superior Call the Wild Hunt: during the initial strike-resolution
    *  phase, choose X animal retainers from hand to discard and inflict X
    *  ranged ENVIRONMENTAL damage. This is a delayed trigger on the combat

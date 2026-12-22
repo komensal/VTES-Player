@@ -584,3 +584,6 @@ Resolved: v0.15.68 (wave-362, batch 2026-12-22): spec rebuilt (modifierOrCombat;
 
 ### 3.240 100240 | Border Skirmish — spec was a stub (resolved v0.15.70)
 Built whole: +1 stealth, requires anarch, [D] othersDiscardRandom (every other non-ousted Methuselah, one random card, no replacement draw) and actionUnlockSelf when "endOfTurn". wave-363, 5 tests, count/unlock/requiresSect break-checked.
+
+### 3.274 + 3.251 + 3.259 + 3.282 | Business Pressure rebuilt; Bribes, Bruisers, Call the Wild Hunt test gaps (resolved v0.15.71)
+Business Pressure: new effect burnPoolForVotes (every Methuselah burns pool ONE at a time, round-robin, +2/+3 votes each as a per-seat vote source; political action only, not auto-passing). Wild Hunt: engine bug fixed — frenzyShield cancelled earlier frenzy effects for every card; now only Tranquility Shield / Armor of Caine's Fury (cancelPrior), per LSJ 20040210; X animals discarded then hand drawn back up (p. 7, rules-judge opus SURE). wave-364 19 tests; Bruisers test renamed with G00036/LSJ 20090324 and break-checked.

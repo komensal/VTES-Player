@@ -89,11 +89,10 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.263 + 3.274 | Brutal Influence, Business Pressure — specs are stubs, build them whole (Border Skirmish done v0.15.70)
+### 3.263 | Brutal Influence — spec is a stub, build it whole (Business Pressure done v0.15.71; Border Skirmish v0.15.70)
 Question: batch v0.15.69 found supported cards whose spec does not match the print (card-checker; spec in `src/cards/effects/cards.ts`).
 - Brutal Influence (100263): "[pot] [D] Bleed at +1 bleed. When the action is announced, this vampire may lock X Orun on him or her to get an additional +X bleed. [POT] +1 stealth action. Lock X Orun on this vampire to move X blood from the bank to a younger Laibon in your uncontrolled region." Spec has one [pot] mode with +1 stealth (not printed there), no superior mode, no Orun lock, no blood move; `limited: true` unverified. Ruling ANK 20221208 (7223.100263): Orun may be locked even if the vampire is not Laibon, then none burns.
-- Business Pressure (100274): "Only usable during the polling step of a political action. [pre] Methuselahs can burn pool to get votes during the resolution of this card... +2 votes for each pool they burn. [PRE] As above, but +3 votes for each pool." Spec is `modifyStealth 1` — wrong card. Rulings RTR 19960530 (7234), RTR 20040501 (7235, not before terms are set), G00022 (not during an automatically passing referendum).
-Checked: card-checker 2026-12-22; no tests exist for any of the three.
+Checked: card-checker 2026-12-22; no tests exist. Needs: announce-time lock of X unlocked Orun attached to the vampire (+X bleed), [POT] lock X Orun to move X blood from the bank to a younger Laibon in the uncontrolled region; tick 3.263 and 7223.100263.
 Decision: do it — no owner decision needed (three rebuilds incl. a new vote-burning prompt; too big to fit with the rest of this batch). Tick 3.263, 3.274, 7223.100263, 7234.100274, 7235.100274 when whole + tested.
 
 ### 3.256 + 3.280 (+ 8891.200955, 9015.201446) | Brother in Arms, Call the Great Beast — vampire-creating actions
@@ -101,11 +100,12 @@ Question: both specs are stealth/prevent stubs; neither creates a vampire. Broth
 Checked: card-checker 2026-12-22; no tests.
 Decision: do it — build (new mechanic: card becomes a vampire; too big for this batch).
 
-### 3.251 + 3.259 + 3.282 (+ 7240-7242.100282) | Bribes, The Bruisers, Call the Wild Hunt — test gaps only
-Question: specs look right; missing named tests. Bribes: PIB 20150105 / LSJ 19980107 (not usable in an automatically passing referendum — also G00022 for Business Pressure). Bruisers: G00036 / LSJ 20090324 (directed at a card = directed at its controller; name the id). Wild Hunt: LSJ 20040210 (no immunity to a Frenzy played earlier), LSJ 20060215 (animals drawn as replacements cannot be discarded), "only before range is determined", "one per vampire per combat", basic mode frenzy immunity — add positive + negative tests and break-check.
-Checked: card-checker 2026-12-22.
-Decision: do it — no owner decision needed (test fixtures for frenzy and referendum windows).
 
+
+### effect-discards from hand with replace=false — draw-up audit (found v0.15.71)
+Question: rulebook p. 7 "Whenever an effect changes your hand size or adds or removes cards from your hand, immediately discard down to or draw up to match your hand size." Call the Wild Hunt was missing the draw-up (fixed v0.15.71). Other effect-discards pass `replace=false` and may have the same gap: compile.ts ~7460 and ~12221; cards.ts ~41544, 49077, 50600, 55350, 55590. Hand-size discard-downs (engine.ts ~23299) are correctly false. Check each card's text/rulings; fix those with no "unless" text, with a test (hand size back to starting size).
+Checked: rules-judge (opus) 2026-12-22, SURE on the rule.
+Decision: do it — no owner decision needed (audit across several cards).
 
 ## Resolved
 

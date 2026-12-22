@@ -675,7 +675,7 @@ export interface EngineOps {
   setAutoPreventAfterFirst(play: CardPlayFrame, aggravated: boolean): void;
   /** "Frenzy cards cannot be used on this vampire this combat; cancel the
    *  effects of those already used on them" (Tranquility Shield). §6 */
-  shieldFromFrenzy(play: CardPlayFrame): void;
+  shieldFromFrenzy(play: CardPlayFrame, cancelPrior?: boolean): void;
   /** Prevent damage on the currently-resolving pending damage. */
   preventDamage(play: CardPlayFrame, amount: number, destroyMeleeWeapon?: boolean): void;
   /** Grant a press credit spendable in this round's press step. */

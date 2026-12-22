@@ -80,7 +80,7 @@ describe("The Bruisers (100259)", () => {
     expect(ids).not.toContain("act:The Bruisers:br:granted:br:burn:predloc");
   });
 
-  it("burns it, and only its controller may block", () => {
+  it("G00036 / LSJ 20090324: an action directed at a card controlled by another Methuselah is directed at that Methuselah — burns it, and only its controller may block", () => {
     const { state, engine: make } = withAlly("The Bruisers", "br");
     state.seats[1]!.permanents.push(location("preyloc", "Alamut"));
     const engine = make();

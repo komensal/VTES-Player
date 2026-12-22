@@ -7698,7 +7698,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             ops.barSelfStrikeThisRound();
             break;
           case "frenzyShield":
-            ops.shieldFromFrenzy(play);
+            ops.shieldFromFrenzy(play, e.cancelPrior === true);
             break;
           default:
             break;
@@ -8476,6 +8476,11 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             ) &&
             !(!referendumOpenToPlay(ref) && mode.effects.some((e) =>
               (e.kind === "modifyVotes" || e.kind === "modifyAllVotes") && e.notWhenAutoPassing)) &&
+            // Business Pressure: "during the polling step of a POLITICAL
+            // ACTION" (not a blood hunt), and never in an automatically
+            // passing referendum [PIB 20150105] [LSJ 19980107].
+            !(mode.effects.some((e) => e.kind === "burnPoolForVotes") &&
+              (ref.variant !== "political" || !referendumOpenToPlay(ref))) &&
             !(spec.cardType === "modifierOrReaction" && mode.role !== undefined &&
               (mode.role === "modifier") !== (ctx.seat === ref.caller)) &&
             // A rider that charges or joins "the vampire calling the
@@ -9343,6 +9348,15 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       }
       if (mode.effects.some((e) => e.kind === "banCorruptedVoters")) {
         ops.banCorruptedVoters();
+        return;
+      }
+      // Business Pressure: raise one question per Methuselah with pool; each
+      // answer burns ONE pool and re-asks, until all have said "done".
+      const poolVotes = mode.effects.find((e) => e.kind === "burnPoolForVotes") as
+        | Extract<EffectPrimitive, { kind: "burnPoolForVotes" }>
+        | undefined;
+      if (poolVotes) {
+        askPoolForVotes(ops, spec.name, play.card.id, poolVotes.perPool, []);
         return;
       }
       // Polling-step vote grant — no action underway. "THIS vampire gets +2
@@ -15132,6 +15146,8 @@ const POLLING_ONLY_EFFECTS: ReadonlySet<EffectPrimitive["kind"]> = new Set([
   "burnPoolVotedForOnPass",
   "mirrorPoolLossToCaller",
   "attachFromAshHeapOnPass",
+  // Business Pressure: every Methuselah may burn pool for votes.
+  "burnPoolForVotes",
 ]);
 
 /** Polling riders that name "the vampire calling the referendum" or "the
@@ -15145,6 +15161,37 @@ const NEEDS_CALLING_VAMPIRE: ReadonlySet<EffectPrimitive["kind"]> = new Set([
   "mirrorPoolLossToCaller",
   "attachFromAshHeapOnPass",
 ]);
+
+/** Business Pressure: ask the next Methuselah (table order, rotating) who
+ *  still has pool and has not said "done". One pool at a time
+ *  [RTR 19960530]. */
+function askPoolForVotes(
+  ops: EngineOps,
+  cardName: string,
+  cardId: string,
+  perPool: number,
+  done: string[],
+  after?: SeatId,
+): void {
+  const seats = ops.state.seats.filter((s) => !s.ousted);
+  const live = seats.filter((s) => s.pool > 0 && !done.includes(s.id));
+  if (live.length === 0) return;
+  const order = seats.map((s) => s.id);
+  const start = after === undefined ? 0 : (order.indexOf(after) + 1) % order.length;
+  let next = live[0]!;
+  for (let i = 0; i < order.length; i++) {
+    const cand = live.find((s) => s.id === order[(start + i) % order.length]);
+    if (cand) { next = cand; break; }
+  }
+  ops.raiseChoice({
+    seat: next.id,
+    cardName,
+    cardId,
+    key: "poolForVotes",
+    params: { perPool: String(perPool), done: done.join(",") },
+    optional: false,
+  });
+}
 
 /** Every minion in play, in seat order — the candidate pool for a
  *  referendum that chooses minions rather than Methuselahs. */
@@ -16872,6 +16919,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
         // discards do not draw replacements, and a discard trigger cannot
         // turn a newly drawn animal into another selection for this effect.
         for (const id of selected) ops.discardFromHand(frame.seat, id, false);
+        // p. 7: an effect that removes cards from the hand draws back up to
+        // hand size at once; the replacements cannot join this X
+        // [LSJ 20060215] — rules-judge (opus) SURE.
+        ops.drawUpToHandSize(frame.seat);
         ops.addInitialStrikeDamage({ cardId: frame.cardId, minion: victim, amount: x });
       },
     };
@@ -16992,6 +17043,46 @@ export function compileSpec(printed: CardSpec): CardHandler {
             s.referendumVampireChoice === undefined,
         );
         if (pending.length === 0) payEachSeatChoice(eachSeatChoice, ops);
+      },
+    };
+  }
+
+  // Business Pressure: "burn 1 pool for +N votes" or "done", re-asked.
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "burnPoolForVotes"))) {
+    choiceByKey["poolForVotes"] = {
+      options: (frame, state) => {
+        const per = Number(frame.params["perPool"] ?? "0");
+        const opts: LegalOption[] = [];
+        if (getSeat(state, frame.seat).pool > 0) {
+          opts.push({
+            id: `choice:${spec.name}:${frame.cardId}:poolForVotes:burn`,
+            kind: "answerChoice" as const,
+            label: `${spec.name}: burn 1 pool for +${per} votes`,
+            params: { burn: "1" },
+          });
+        }
+        opts.push({
+          id: `choice:${spec.name}:${frame.cardId}:poolForVotes:done`,
+          kind: "answerChoice" as const,
+          label: `${spec.name}: burn no more pool`,
+          params: { burn: "" },
+        });
+        return opts;
+      },
+      apply: (frame, choice, ops) => {
+        const per = Number(frame.params["perPool"] ?? "0");
+        const done = (frame.params["done"] ?? "").split(",").filter((x) => x !== "");
+        if (choice.params["burn"]) {
+          if (getSeat(ops.state, frame.seat).pool > 0) {
+            ops.emit({ type: "PoolBurned", seat: frame.seat, amount: 1 });
+            // One source per Methuselah: the grant is keyed card+seat, or
+            // the first burner's record would swallow everyone else's.
+            ops.grantVotes({ seat: frame.seat, card: `${frame.cardId}:${frame.seat}`, name: spec.name }, per);
+          }
+        } else {
+          done.push(frame.seat);
+        }
+        askPoolForVotes(ops, spec.name, frame.cardId, per, done, frame.seat);
       },
     };
   }

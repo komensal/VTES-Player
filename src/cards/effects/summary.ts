@@ -301,6 +301,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   mirrorPoolLossToCaller: "poolDrain",
   attachFromAshHeapOnPass: "votes",
   forceAbstain: "votes",
+  burnPoolForVotes: "votes",
   modifyAllVotes: "votes",
   modifyVotes: "votes",
   payBlood: "board",
