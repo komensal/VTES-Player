@@ -56359,6 +56359,9 @@ export function buildHandlerRegistry(): HandlerRegistry {
     // Nephandus in combat inflicts 1 less damage." Only the combat's OPPOSING
     // minion counts; damage from anywhere else is not reduced.
     Nephandus: (victim, pd, state) => {
+      // Damage from a strike card after combat ends (Catatonic Fear) is still
+      // reduced [LSJ 20080630] [ANK 20170111]; environmental (no source) is not.
+      if (pd.afterCombatStrike && pd.source !== null && pd.source !== victim.id && pd.amount > 0) return 1;
       const cf = state.frames.find((f) => f.kind === "combat");
       if (cf?.kind !== "combat" || pd.source === null || pd.amount <= 0) return 0;
       const opposingId =

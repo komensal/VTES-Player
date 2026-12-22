@@ -4551,6 +4551,10 @@ export interface PendingDamage {
   /** This packet is damage from a minion's strike, not environmental,
    *  retainer, or other damage that happens during strike resolution. */
   fromStrike?: boolean;
+  /** Damage a strike card inflicts AFTER combat ends (Catatonic Fear): the
+   *  combat frame is gone, but the victim's reduction of the opposing
+   *  minion's damage still applies [LSJ 20080630] [ANK 20170111]. */
+  afterCombatStrike?: boolean;
   /** Ranged strike packet, retained for Abyssal Hunter's burn even if the
    *  strike has already left the frame by prevention time. */
   ranged?: boolean;

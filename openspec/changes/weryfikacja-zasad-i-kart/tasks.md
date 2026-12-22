@@ -5190,7 +5190,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7985.101268|Necrosis — verify ruling against engine: "'[THN] If the strike is dodged, environmental damage is not applied. [ANK 20200517]'" ([THN], [ANK 20200517])
 - [ ] 7986.101268|Necrosis — verify ruling against engine: "'[THN] The environmental damage is not strike damage (eg. {101942|Target Vitals} does not add to the environmental damage)." ([THN])
 - [x] 7987.101272|Nephandus — verify ruling against engine: "His life total can exceed his starting life capacity (it is the case for all allies). [ANK 20171109]" ([ANK 20171109])
-- [ ] 7988.101272|Nephandus — verify ruling against engine: "Damage reduction applies to damage done outside of or after combat if it comes from a strike (eg. {100307|Catatonic Fear})."
+- [x] 7988.101272|Nephandus — verify ruling against engine: "Damage reduction applies to damage done outside of or after combat if it comes from a strike (eg. {100307|Catatonic Fear})."
 - [x] 7989.101272|Nephandus — verify ruling against engine: "Damage reduction does not apply to environmental damage (eg. {100301|Carrion Crows}). [PIB 20111017] [LSJ 20010626]" ([PIB 20111017], [LSJ 20010626])
 - [x] 7990.101272|Nephandus — verify ruling against engine: "Damage reduction applies to unpreventable damage. [LSJ 20100519]" ([LSJ 20100519])
 - [x] 7991.101272|Nephandus — verify ruling against engine: "Additional damage provided by Aim cards are not reduced separately. [LSJ 20091123-2]" ([LSJ 20091123-2])

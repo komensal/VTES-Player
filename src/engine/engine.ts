@@ -7673,6 +7673,7 @@ export class VtesEngine implements EngineOps {
             amount,
             source: r.source,
             aggravated: false,
+            afterCombatStrike: true,
           });
           break;
         }
