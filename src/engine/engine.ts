@@ -48,6 +48,8 @@ import {
   currentStealth,
   defendersFor,
   disciplinesOf,
+  borrowedDisciplinesOf,
+  unborrowedDisciplinesOf,
   handSizeOf,
   cardsTowardHandSize,
   auraBlocksHunt,
@@ -5146,6 +5148,15 @@ export class VtesEngine implements EngineOps {
     for (const id of expiring) {
       if (this.findEntry(id)) this.burnPermanent(id);
     }
+    // "Burn this card at the end of YOUR NEXT turn" (Bestow Vigor): the end
+    // of the turn it came into play only arms it.
+    const dueBurn: CardInstanceId[] = [];
+    for (const { entry, owner } of this.allEntries()) {
+      if (!entry.statics.burnAtEndOfOwnNextTurn || owner.seat !== tf.seat) continue;
+      if (entry.statics.burnArmed) dueBurn.push(entry.card.id);
+      else entry.statics = { ...entry.statics, burnArmed: true };
+    }
+    for (const id of dueBurn) if (this.findEntry(id)) this.burnPermanent(id);
     // "Since your last turn means between the END of your last turn and
     // now" [LSJ 20020429] (Lextalionis).
     getSeat(this.state, tf.seat).lastTurnEnded = tf.turnNumber;
@@ -18947,6 +18958,17 @@ export class VtesEngine implements EngineOps {
           if (own?.playsAsVampireCombatOnly && !handler.isCombatCard) continue;
           if (own?.playsAsVampireOncePerTurn && this.playedDisciplineCardThisTurn(opt.minion!)) continue;
           if (own?.playsAsVampireNotAlly && handler.allyEntry && !handler.isCombatCard) continue;
+          // A BORROWED basic level (Bestow Vigor) meets a requirement of a
+          // COMBAT card only, and at most ONE of a multi-Discipline card's
+          // requirements [LSJ 20011217, LSJ 20090508, LSJ 20020218].
+          const borrower = opt.minion ? findMinion(this.state, opt.minion) : null;
+          const borrowed = borrower ? borrowedDisciplinesOf(borrower) : [];
+          if (borrower && borrowed.length > 0) {
+            const real = unborrowedDisciplinesOf(borrower);
+            const missing = (handler.requiresDisciplines?.(opt.mode, opt.params["variant"]) ?? [])
+              .filter((d) => real[d] === undefined);
+            if (missing.length > 0 && (!handler.isCombatCard || missing.length > 1)) continue;
+          }
         }
         // "…cannot use cards requiring <discipline> during the resulting combat".
         if (opt.kind === "playCard" && ctx.combat?.barredDisciplines?.minion === opt.minion &&

@@ -190,7 +190,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.152 100152 Beretta 9mm (Equipment)
 - [x] 3.153 100153 Bestial Vengeance (Combat)
 - [x] 3.154 100154 Bestial Visage (Master)
-- [ ] 3.155 100155 Bestow Vigor (Action)
+- [x] 3.155 100155 Bestow Vigor (Action)
 - [x] 3.156 100156 Betrayer (Master)
 - [x] 3.157 100157 Bewitching Oration (Action Modifier)
 - [x] 3.158 100158 Beyond Reproach (Political Action)

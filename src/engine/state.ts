@@ -2045,6 +2045,19 @@ export interface PermanentStatics {
   /** "Burn this card at the end of this turn" (Enrage inferior, Bloodlust)
    *  — swept once as the turn ends. */
   burnAtEndOfTurn?: boolean;
+  /** "Burn this card at the end of YOUR NEXT turn" (Bestow Vigor): the card
+   *  is put in play during its controller's turn, so the end of THAT turn
+   *  only arms it (`burnArmed`) and the end of the controller's following
+   *  turn burns it. docs/borrowed-combat-discipline-design.md */
+  burnAtEndOfOwnNextTurn?: boolean;
+  burnArmed?: boolean;
+  /** "May play combat cards that require <Discipline> as a vampire with
+   *  BASIC <Discipline>" (Bestow Vigor, Leech, Putrescent Servitude): a
+   *  borrowed basic level, never a real one [LSJ 19980303] — see
+   *  `unborrowedDisciplinesOf`. Combat cards only, one missing discipline of
+   *  a multi-discipline card at most [LSJ 20011217], never superior
+   *  [ANK 20180111]. */
+  borrowedCombatDiscipline?: string;
   /** "Each CHOSEN minion gets an optional press each combat" (Bloodlust) —
    *  a seat-level card naming its minions in `chosenMinions`, summed when
    *  a combat begins beside `pressPerCombat`. */

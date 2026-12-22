@@ -27797,7 +27797,10 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Bestow Vigor [100155] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Bestow Vigor [100155]: +1 stealth action. [for] play on a vampire you
+    // control and unlock the actor; the minion may play combat cards requiring
+    // [for] as a vampire with basic [for]; burn at the end of YOUR NEXT turn.
+    // [FOR] as above on an ally. G00083-85, docs/borrowed-combat-discipline-design.md
     krcgId: 100155,
     name: "Bestow Vigor",
     cardType: "action",
@@ -27809,8 +27812,25 @@ export const cardSpecs: CardSpec[] = [
         discipline: "for",
         effects: [
           { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Bestow Vigor"] },
-          { kind: "unlockActor" },
+          {
+            kind: "putInPlayOnTarget", target: "ownMinion", tags: ["Bestow Vigor"],
+            targetFilter: { kind: "vampire" },
+            statics: { borrowedCombatDiscipline: "for", burnAtEndOfOwnNextTurn: true },
+          },
+          { kind: "actionUnlockSelf", when: "now" },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "for",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnTarget", target: "ownMinion", tags: ["Bestow Vigor"],
+            targetFilter: { kind: "ally" },
+            statics: { borrowedCombatDiscipline: "for", burnAtEndOfOwnNextTurn: true },
+          },
+          { kind: "actionUnlockSelf", when: "now" },
         ],
       },
     ],

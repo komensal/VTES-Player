@@ -199,7 +199,23 @@ export function disciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
  *  play-as-a-vampire permission used by requirement checks; stripping that
  *  record leaves real Disciplines granted by other cards in place. */
 export function actualDisciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
-  return m.kind === "ally" ? disciplinesOf({ ...m, disciplines: {} }) : disciplinesOf(m);
+  return underTreaty(m, ownDisciplines(m.kind === "ally" ? { ...m, disciplines: {} } : m, false));
+}
+
+/** Disciplines the minion has or may play cards as if it had, WITHOUT the
+ *  borrowed basic level of Bestow Vigor-style cards — the baseline the
+ *  engine compares against to see which requirement a borrow is meeting
+ *  (docs/borrowed-combat-discipline-design.md). */
+export function unborrowedDisciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
+  return underTreaty(m, ownDisciplines(m, false));
+}
+
+/** The disciplines this minion's cards let it borrow at basic. */
+export function borrowedDisciplinesOf(m: MinionState): string[] {
+  const barred = m.barredEquipment;
+  return m.attached
+    .filter((p) => p.statics.borrowedCombatDiscipline !== undefined && !(barred?.includes(p.card.id)))
+    .map((p) => p.statics.borrowedCombatDiscipline!);
 }
 
 /** "Each Follower of Set is considered to have a level of Blood Sorcery
@@ -216,7 +232,7 @@ function underTreaty(m: MinionState, d: Record<string, DisciplineLevel>): Record
   return out;
 }
 
-function ownDisciplines(m: MinionState): Record<string, DisciplineLevel> {
+function ownDisciplines(m: MinionState, withBorrowed = true): Record<string, DisciplineLevel> {
   // Equipment the minion may not use right now gives nothing [RTR 20010710].
   const barred = m.barredEquipment;
   const attached = barred ? m.attached.filter((p) => !barred.includes(p.card.id)) : m.attached;
@@ -240,7 +256,8 @@ function ownDisciplines(m: MinionState): Record<string, DisciplineLevel> {
     ...(p.statics.disciplineGrants ?? []),
   ]);
   const raises = attached.flatMap((p) => (p.statics.disciplineRaise ? [p.statics.disciplineRaise] : []));
-  if (boosts.length === 0 && grants.length === 0 && raises.length === 0) return m.disciplines;
+  const borrows = withBorrowed ? borrowedDisciplinesOf(m) : [];
+  if (boosts.length === 0 && grants.length === 0 && raises.length === 0 && borrows.length === 0) return m.disciplines;
   const out: Record<string, DisciplineLevel> = { ...m.disciplines };
   for (const d of boosts) {
     out[d] = out[d] === undefined ? "basic" : "superior";
@@ -252,6 +269,9 @@ function ownDisciplines(m: MinionState): Record<string, DisciplineLevel> {
     if (out[g.discipline] !== "superior") out[g.discipline] = g.level;
   }
   for (const d of raises) if (out[d] !== undefined) out[d] = "superior";
+  // A borrowed level is BASIC and only fills a gap: it never stacks to
+  // superior and never lowers a real level [ANK 20180111].
+  for (const d of borrows) if (out[d] === undefined) out[d] = "basic";
   return out;
 }
 

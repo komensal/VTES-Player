@@ -608,3 +608,6 @@ Question: Abjure: bespoke handler (cards.ts ~43843) overrides a shadowed spec th
 Checked: card-checker 2026-12-22; tests abjure.test.ts and belonging-grants-protection-audit.test.ts exist, no break-checks run.
 Decision: do it — no owner decision needed (test gaps only, left out of this batch for size)
 Resolved: v0.15.76 — wave-368 break-checks; Belonging requiresReady/excludeActor redundant to other gates, Abjure spec type shadowed by its handler.
+
+### 3.155 100155 | Bestow Vigor — STUB spec, built whole
+Resolved: v0.15.78 — borrowedCombatDiscipline (basic, combat cards only, one missing discipline of a multi-discipline card, never superior/never actually had) + burnAtEndOfOwnNextTurn; [for] vampire / [FOR] ally; wave-370 10 tests, break-checked.
