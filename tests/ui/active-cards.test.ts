@@ -23,6 +23,7 @@ import {
 import type { RenderInput } from "../../src/ui/render.ts";
 import { render } from "../../src/ui/render.ts";
 import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
+import { actionIcon, badgeSeats, seatAlias, seatEmblem } from "../../src/ui/seatmark.ts";
 
 function screenInput(state: unknown): RenderInput {
   return ({
@@ -341,7 +342,7 @@ describe("the log: levels, turns, pictures (owner request, 2026-12-22)", () => {
     expect(heads.length).toBeGreaterThanOrEqual(1);
     expect(heads.at(-1)).toContain("Turn 99 · Bob");
     // The line sits AFTER its heading.
-    expect(html.indexOf("Turn 99 · Bob")).toBeLessThan(html.indexOf("Bob gains 1 pool"));
+    expect(html.indexOf("Turn 99 · Bob")).toBeLessThan(html.indexOf("gains 1 pool"));
   });
 
   it("draws the menu only when it is open, with all three boxes", () => {
@@ -371,5 +372,54 @@ describe("highlightsFor: whom an option is about", () => {
     const { state } = announced();
     const h = highlightsFor({ kind: "answerChoice", params: { pick: "no-such-minion" } }, state);
     expect(h).toEqual({ actors: [], targets: [] });
+  });
+});
+
+describe("seats and actions you can tell apart (owner request, 2026-12-22)", () => {
+  it("themes the default bot names for display only, and leaves every other name alone", () => {
+    expect(seatAlias("Bot 1")).toBe("Lord Ashcroft");
+    expect(seatAlias("Bot 2")).toBe("Madame Voss");
+    expect(seatAlias("Alice")).toBe("Alice");
+    // Not a default name: a bot the player renamed, or a ninth bot.
+    expect(seatAlias("Bot 9")).toBe("Bot 9");
+    expect(seatAlias("Robot 1")).toBe("Robot 1");
+  });
+
+  it("gives each seat its own emblem and colour", () => {
+    const state = threeSeatGame();
+    const marks = state.seats.map((s) => `${seatEmblem(state, s.id).glyph}${seatEmblem(state, s.id).color}`);
+    expect(new Set(marks).size).toBe(state.seats.length);
+  });
+
+  it("puts the emblem in front of a seat name in escaped text, and leaves tags alone", () => {
+    const state = threeSeatGame();
+    const out = badgeSeats(state, `<span data-name="Alice">Alice bleeds Bob</span>`);
+    // Text is badged…
+    expect((out.match(/class="sbadge"/g) ?? []).length).toBe(2);
+    // …the attribute is not.
+    expect(out).toContain(`data-name="Alice"`);
+  });
+
+  it("shows the action as the first thing in play, with its icon", () => {
+    const { state } = announced();
+    const html = screen(state);
+    expect(html).toContain("actionchip");
+    expect(html).toContain(actionIcon("bleed"));
+  });
+
+  it("credits a strength bonus to the card that gave it, in play and in the log", () => {
+    const { state } = inCombat();
+    state.eventLog.push(
+      { type: "CardPlayed", cardId: "c9", name: "Immortal Grapple", seat: "Alice", minion: "V1", mode: "superior" } as never,
+      { type: "CombatStrengthChanged", minion: "V1", delta: 2, source: "Immortal Grapple" } as never,
+    );
+    const card = activeCards(state).find((c) => c.name === "Immortal Grapple");
+    expect(card?.effects).toEqual(["+2 STR (V1)"]);
+    const html = screen(state);
+    expect(html).toContain(`class="ceffect">+2 STR`);
+    // Negative space: a bonus from a source that played nothing here is not
+    // pinned on an unrelated card.
+    state.eventLog.push({ type: "CombatStrengthChanged", minion: "M", delta: 1, source: "Something Else" } as never);
+    expect(activeCards(state).find((c) => c.name === "Immortal Grapple")?.effects).toEqual(["+2 STR (V1)"]);
   });
 });

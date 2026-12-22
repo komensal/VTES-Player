@@ -2026,12 +2026,29 @@ button.keybind.capturing { color: var(--gold); border-color: var(--gold); }
 .logopt { justify-content: flex-start; width: 100%; }
 
 /* --- a selected card's possible vampires, pickable on the table --------- */
-.minion.pickable {
-  outline: 2px dashed #35d068; outline-offset: 2px; border-radius: 4px; cursor: pointer;
-  animation: pickpulse 1.4s ease-in-out infinite;
+/* Nothing is drawn until you point at it: a vampire a selected card can use
+   only shows a hand cursor, and a green frame when the pointer is on it. */
+.minion.pickable { cursor: pointer; }
+.minion.pickable:hover { outline: 3px solid #35d068; outline-offset: 2px; border-radius: 4px; }
+
+/* --- a seat's emblem: header disc, and the badge in running text ------- */
+.seatface {
+  width: 34px; height: 34px; font-size: 19px;
+  border: 2px solid var(--sc, var(--line)); border-style: solid;
+  box-shadow: 0 0 6px -1px var(--sc, transparent);
 }
-.minion.pickable.hl-actor, .minion.pickable.hl-target { animation: none; }
-@keyframes pickpulse {
-  0%, 100% { box-shadow: 0 0 4px 0 rgba(53, 208, 104, .35); }
-  50% { box-shadow: 0 0 14px 4px rgba(53, 208, 104, .75); }
+.seatface.bot { border-style: solid; color: inherit; }
+.sbadge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.45em; height: 1.45em; margin-right: .3em; vertical-align: middle;
+  border-radius: 50%; font-size: .95em; line-height: 1;
+  background: var(--panel2); border: 2px solid var(--sc, var(--line));
+}
+.sname { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--sc, transparent); }
+.aicon { display: inline-block; margin-right: 2px; }
+.aicon.big { font-size: 30px; line-height: 1; margin: 0 6px; align-self: center; }
+.played.actionchip { border-color: var(--gold); }
+.ceffect {
+  display: inline-block; margin: 2px 4px 0 0; padding: 0 7px; border-radius: 9px;
+  font-size: 12px; font-weight: 700; color: #1b1b1b; background: #7fe3a0;
 }

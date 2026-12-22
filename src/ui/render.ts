@@ -33,7 +33,16 @@ import { cardNamePattern, cardText, imageFor } from "./cardinfo.ts";
 import { chatLines, MAX_CHAT_TEXT } from "./chat.ts";
 import { minionName, narrate, owned } from "./narrate.ts";
 import {
+  actionIcon,
+  badgeSeats,
+  seatAlias,
+  seatEmblem,
+  seatLabelHtml,
+  strikeIcon,
+} from "./seatmark.ts";
+import {
   actionStepLabel,
+  activeAction,
   activeCards,
   activeEffects,
   combatStepLabel,
@@ -68,13 +77,21 @@ export interface SeatFace {
   label?: string;
 }
 
-function seatThumb(seat: string, face: SeatFace | undefined): string {
-  const initial = esc((seat.trim()[0] ?? "?").toUpperCase());
+function seatThumb(state: GameState, seat: string, face: SeatFace | undefined): string {
+  const e = seatEmblem(state, seat);
   const cls = face?.bot ? "seatface bot" : "seatface";
+  const ring = `style="--sc:${e.color}"`;
   if (face?.avatar) {
-    return `<span class="${cls}"><img src="${esc(face.avatar)}" alt="" /></span>`;
+    return `<span class="${cls}" ${ring}><img src="${esc(face.avatar)}" alt="" /></span>`;
   }
-  return `<span class="${cls}">${face?.bot ? "🤖" : initial}</span>`;
+  // Every seat gets its OWN emblem and colour (the same one that precedes
+  // its name wherever the name appears), instead of a robot or an initial.
+  return `<span class="${cls}" ${ring}>${e.glyph}</span>`;
+}
+
+/** A minion with its owner, as HTML: the owner's emblem and display name. */
+function ownedHtml(state: GameState, id: string | null | undefined): string {
+  return badgeSeats(state, esc(owned(state, id)));
 }
 
 const esc = (s: string): string =>
@@ -535,8 +552,8 @@ function seatMat(
   return `
     <section class="mat ${seat.ousted ? "ousted" : ""} ${dp?.seat === seat.id ? "deciding" : ""}" data-seat="${esc(seat.id)}">
       <header>
-        ${seatThumb(seat.id, face)}
-        <span class="seatname">${esc(face?.label ?? seat.id)}</span>
+        ${seatThumb(state, seat.id, face)}
+        <span class="seatname">${esc(face?.label ?? seatAlias(seat.id))}</span>
         ${
           // Who they bleed and who bleeds them, small and unbolded beside
           // the name. Read through `preyOf`/`predatorOf` rather than the
@@ -668,13 +685,13 @@ function actionStrip(state: GameState): string {
   const cards = plays
     .map((f) => {
       if (f.kind !== "cardPlay") return "";
-      const by = f.minion ? owned(state, f.minion) : f.seat;
+      const by = f.minion ? ownedHtml(state, f.minion) : seatLabelHtml(state, f.seat);
       return `<span class="playing">
         <span class="cardslot mini">${cardImage(f.card.name, "playing-scan")}</span>
         <span class="playinfo">
           <b>${esc(f.card.name)}</b>
           ${f.mode ? `<span class="pmode">${esc(f.mode)}</span>` : ""}
-          <span class="dim">played by ${esc(by)}</span>
+          <span class="dim">played by ${by}</span>
         </span>
       </span>`;
     })
@@ -694,8 +711,9 @@ function actionStrip(state: GameState): string {
     action = `
       <span class="actinfo">
         <span class="clabel">ACTION</span>
+        <span class="aicon" title="${esc(af.actionKind)}">${actionIcon(af.actionKind)}</span>
         <span>${esc(af.actionKind)}</span>
-        ${af.target ? `<span>at <b>${esc(af.target)}</b></span>` : `<span class="dim">undirected</span>`}
+        ${af.target ? `<span>at <b>${badgeSeats(state, esc(af.target))}</b></span>` : `<span class="dim">undirected</span>`}
         <span class="dim" title="engine step: ${esc(af.step)}">${esc(actionStepLabel(af.step))}</span>
       </span>
       <span class="actminions">
@@ -707,7 +725,7 @@ function actionStrip(state: GameState): string {
           .map(
             (b) => `<span class="am ${b.intercept >= stealth ? "canblock" : ""}"
                           title="intercept against this action">
-              ${esc(owned(state, b.m.id))}
+              ${ownedHtml(state, b.m.id)}
               <b class="num">int ${b.intercept}</b>
             </span>`,
           )
@@ -857,12 +875,12 @@ function combatStrip(state: GameState): string {
       </span>
       <span class="cinfo">
         <b>${esc(m.name)}</b>
-        <span class="dim">${esc(owned(state, m.id))}</span>
+        <span class="dim">${ownedHtml(state, m.id)}</span>
         <span class="cstats">
           <span class="stat str" title="strength now (printed ${m.strength}) — what a hand strike is dealt with">STR <b>${combatStrikeStrength(state, cf, role)}</b></span>
           <span class="stat blood" title="blood left">BLOOD <b>${m.blood}</b></span>
         </span>
-        <span class="cstrike" title="strike chosen">${strike ? `strike: <b>${strikeOf(strike)}</b>` : `<span class="dim">no strike yet</span>`}</span>
+        <span class="cstrike" title="strike chosen">${strike ? `strike: <b>${strikeIcon(strike.name ?? strike.source)} ${strikeOf(strike)}</b>` : `<span class="dim">no strike yet</span>`}</span>
       </span>
     </span>`;
   };
@@ -903,10 +921,24 @@ function activeCardsStrip(state: GameState): string {
     state.frames.flatMap((f) => (f.kind === "cardPlay" ? [f.card.id] : [])),
   );
   const cards = activeCards(state).filter((c) => !onStack.has(c.cardId));
+  // The ACTION is the first thing in play, with its own icon: a bleed or a
+  // hunt has no card, and an action card's own rider (Show of Force's +2)
+  // is credited here rather than to nobody.
+  const act = activeAction(state);
+  const actionChip = act
+    ? `<span class="played actionchip">
+        <span class="aicon big">${actionIcon(act.kind)}</span>
+        <span class="playinfo">
+          <b>${esc(act.cardName ?? act.kind.replace(/([a-z])([A-Z])/g, "$1 $2"))}</b>
+          <span class="dim">by ${ownedHtml(state, act.acting)}${act.target ? ` → ${badgeSeats(state, esc(act.target))}` : ""}</span>
+          ${act.effects.map((e) => `<span class="ceffect">${esc(e)}</span>`).join("")}
+        </span>
+      </span>`
+    : "";
   const body = cards.length
-    ? cards
+    ? actionChip + cards
         .map((c) => {
-          const by = c.minion ? owned(state, c.minion) : c.seat;
+          const by = c.minion ? ownedHtml(state, c.minion) : seatLabelHtml(state, c.seat);
           const level = c.mode
             ? `<span class="pmode">${esc(c.mode)}${c.discipline ? ` [${esc(c.discipline)}]` : ""}</span>`
             : "";
@@ -915,12 +947,13 @@ function activeCardsStrip(state: GameState): string {
             <span class="cardslot mini">${cardImage(c.name, "playing-scan")}</span>
             <span class="playinfo">
               <b>${esc(c.name)}</b>${level}
-              <span class="dim">${c.cancelled ? "cancelled · " : ""}by ${esc(by)}</span>${aimed}
+              <span class="dim">${c.cancelled ? "cancelled · " : ""}by ${by}</span>${aimed}
+              ${c.effects.map((e) => `<span class="ceffect">${esc(e)}</span>`).join("")}
             </span>
           </span>`;
         })
         .join("")
-    : `<span class="dim">${sc.live ? "no cards played into this yet" : "no cards were played into it"}</span>`;
+    : actionChip + `<span class="dim">${sc.live ? "no cards played into this yet" : "no cards were played into it"}</span>`;
   // What happened in it, in order: damage, prevention, blood burned,
   // counters spent. These used to be findable only by scrolling the log.
   const effects = activeEffects(state);
@@ -1020,7 +1053,7 @@ function eventLine(ev: GameEvent, state: GameState, raw: boolean): string {
   else if (ev.type === "ActionAnnounced") {
     image = scanOf(ev.cardName ?? minionName(state, ev.acting));
   }
-  return `<div class="ev ${line.weight}${ev.type === "ActionAnnounced" ? " actionline" : ""}">${linkifyCards(line.text)}${image}${tag}</div>`;
+  return `<div class="ev ${line.weight}${ev.type === "ActionAnnounced" ? " actionline" : ""}">${badgeSeats(state, linkifyCards(line.text))}${image}${tag}</div>`;
 }
 
 /**

@@ -3028,6 +3028,10 @@ export type GameEvent =
   | { type: "RangeSet"; range: Range }
   | { type: "StrikeChosen"; minion: MinionId; strike: string }
   | { type: "StrengthSet"; minion: MinionId; value: number }
+  /** A combatant's strike strength moved because of `source` (a card or an
+   *  action rider) — recorded so the screen can say where a +2 came from.
+   *  Informational: nothing reads it to decide anything. */
+  | { type: "CombatStrengthChanged"; minion: MinionId; delta: number; source: string }
   | { type: "DamagePrevented"; minion: MinionId; amount: number; retainer?: CardInstanceId }
   | { type: "PressUsed"; seat: SeatId; toContinue: boolean }
   | { type: "PressGranted"; minion: MinionId }

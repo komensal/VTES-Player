@@ -6658,6 +6658,60 @@ export class VtesEngine implements EngineOps {
     return false;
   }
 
+  /** Both combatants' strike strength right now, or null outside a combat. */
+  private strengthsNow(): { cf: CombatFrame; acting: number; opposing: number } | null {
+    const cf = this.combatFrame();
+    if (!cf) return null;
+    return {
+      cf,
+      acting: combatStrikeStrength(this.state, cf, "acting"),
+      opposing: combatStrikeStrength(this.state, cf, "opposing"),
+    };
+  }
+
+  /** The strength the acting minion is OWED in the combat an action may
+   *  still cause — set by a modifier before any combat exists (Adhocracy,
+   *  Invigorate), and applied when the combat is pushed. Null outside an
+   *  action, or once a combat is running (then `strengthsNow` reads it). */
+  private pendingRiderStrength(): { acting: MinionId; amount: number } | null {
+    if (this.combatFrame()) return null;
+    const af = this.state.frames.find((f) => f.kind === "action");
+    if (!af || af.kind !== "action") return null;
+    const amount =
+      af.actorCombatRider.strength +
+      (af.combatStrengthRiders ?? [])
+        .filter((r) => r.minion === af.acting)
+        .reduce((sum, r) => sum + r.amount, 0);
+    return { acting: af.acting, amount };
+  }
+
+  private recordRiderStrengthChange(before: { acting: MinionId; amount: number } | null, source: string): void {
+    if (!before) return;
+    const after = this.pendingRiderStrength();
+    if (!after) return;
+    const delta = after.amount - before.amount;
+    if (delta !== 0) this.emit({ type: "CombatStrengthChanged", minion: before.acting, delta, source });
+  }
+
+  /** Say, in the log, how much `source` moved either combatant's strength
+   *  since `before` was read. A pure read-and-record: no state changes. */
+  private recordStrengthChange(
+    before: { cf: CombatFrame; acting: number; opposing: number } | null,
+    source: string,
+  ): void {
+    if (!before) return;
+    const cf = before.cf;
+    // The combat can have ended, or a combatant left play, during the
+    // resolution; then there is nothing left to compare.
+    if (!this.state.frames.includes(cf)) return;
+    for (const side of ["acting", "opposing"] as const) {
+      const id = side === "acting" ? cf.acting : cf.opposing;
+      if (!findMinion(this.state, id)) continue;
+      const delta = combatStrikeStrength(this.state, cf, side) - before[side];
+      if (delta !== 0) this.emit({ type: "CombatStrengthChanged", minion: id, delta, source });
+    }
+  }
+
   private resolveCardPlay(cp: CardPlayFrame): void {
     // Pop before resolving: an action card's resolve() pushes the new
     // ActionFrame, which must land on top of the enclosing frame.
@@ -6673,11 +6727,15 @@ export class VtesEngine implements EngineOps {
       const outer = this.resolvingPlay;
       const resolutionEventsStart = this.state.eventLog.length;
       this.resolvingPlay = cp;
+      const strengthBefore = this.strengthsNow();
+      const riderBefore = this.pendingRiderStrength();
       try {
         this.withOrunView(cp.seat, cp.card.name, () => handler.resolve(cp, this));
       } finally {
         this.resolvingPlay = outer;
       }
+      this.recordStrengthChange(strengthBefore, cp.card.name);
+      this.recordRiderStrengthChange(riderBefore, cp.card.name);
       this.emit({ type: "CardResolved", cardId: cp.card.id, name: cp.card.name });
       // "A card is played by … placing it from the hand in the ash heap
       // UPON RESOLUTION" (p. 8) — but only if it did not go INTO PLAY
@@ -19667,8 +19725,14 @@ export class VtesEngine implements EngineOps {
           }
           const amount = top.optionalStrengthFirstRound ?? 0;
           if (amount <= 0) throw new Error("stale actor strength rider");
+          const before = this.strengthsNow();
           top.strengthBonus.acting += amount;
           top.optionalStrengthFirstRound = 0;
+          const rider = this.state.frames.find((f) => f.kind === "action");
+          this.recordStrengthChange(
+            before,
+            (rider && rider.kind === "action" ? rider.card?.instance.name : undefined) ?? "the action",
+          );
           cycleRewind(top.cycle);
           return;
         }

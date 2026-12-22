@@ -15,7 +15,7 @@
  */
 
 import type { GameEvent, GameState, MinionId, SeatId } from "../engine/state.ts";
-import { narrate } from "./narrate.ts";
+import { minionName, narrate } from "./narrate.ts";
 
 /** One card that is still part of the action or the combat being played. */
 export interface ActiveCard {
@@ -29,7 +29,23 @@ export interface ActiveCard {
   target: string | null;
   /** Cancelled after it was played — kept visible, struck through. */
   cancelled: boolean;
+  /** What it did to the fight that the engine recorded, short: "+2 STR". */
+  effects: string[];
 }
+
+/** The action being played (or just played): what it is and what it did. */
+export interface ActiveAction {
+  kind: string;
+  /** The action card's name, when it is a card's action. */
+  cardName: string | null;
+  acting: MinionId;
+  seat: SeatId;
+  target: string | null;
+  effects: string[];
+}
+
+const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);
+
 
 export type MinionRole = "acting" | "blocking" | "target" | "opposing";
 
@@ -85,6 +101,7 @@ const EFFECT_EVENTS = new Set<string>([
   "BloodGained",
   "CountersChanged",
   "StrengthSet",
+  "CombatStrengthChanged",
   "RangeSet",
   "StealthModified",
   "InterceptModified",
@@ -132,10 +149,43 @@ export function activeCards(state: GameState): ActiveCard[] {
         discipline: ev.discipline ?? null,
         target: ev.target ?? null,
         cancelled: false,
+        effects: [],
       });
+    }
+    // A strength change is credited to the latest card of that name.
+    if (ev.type === "CombatStrengthChanged") {
+      const owner = [...played].reverse().find((c) => c.name === ev.source);
+      if (owner) owner.effects.push(`${signed(ev.delta)} STR (${minionName(state, ev.minion)})`);
     }
   }
   return played.map((c) => ({ ...c, cancelled: cancelled.has(c.cardId) }));
+}
+
+/**
+ * The action itself, as a thing on the table: its kind, who does it, whom it
+ * is aimed at, and any strength it gave (an action card's own rider, which no
+ * CardPlayed event carries). Null when no action is in scope.
+ */
+export function activeAction(state: GameState): ActiveAction | null {
+  const sc = scope(state);
+  if (!sc) return null;
+  const start = state.eventLog[sc.from - 1];
+  if (!start || start.type !== "ActionAnnounced") return null;
+  const effects: string[] = [];
+  for (let i = sc.from; i < state.eventLog.length; i++) {
+    const ev = state.eventLog[i]!;
+    if (ev.type === "CombatStrengthChanged" && start.cardName && ev.source === start.cardName) {
+      effects.push(`${signed(ev.delta)} STR (${minionName(state, ev.minion)})`);
+    }
+  }
+  return {
+    kind: start.actionKind,
+    cardName: start.cardName ?? null,
+    acting: start.acting,
+    seat: start.seat,
+    target: start.target ?? null,
+    effects,
+  };
 }
 
 /**
