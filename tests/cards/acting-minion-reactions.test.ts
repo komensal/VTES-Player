@@ -91,6 +91,39 @@ describe("Banner of Neutrality (100132)", () => {
     expect(currentBleed(state, af)).toBe(3);
   });
 
+  it("NEGATIVE SPACE: only the bleed's TARGET may play it (a bystander anarch is not offered it)", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { blood: 4, sect: "camarilla", bleedAmount: 4 });
+    Object.assign(find(state, "N"), { blood: 4, sect: "anarch" });
+    Object.assign(find(state, "M"), { blood: 4, sect: "anarch" });
+    state.seats[2]!.hand.push({ id: "c9", name: "Banner of Neutrality" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "bleed:V1"]]);
+    // Carol (not the target) is never asked: the bleed resolves with no
+    // reaction window for her, the card staying in her hand.
+    let sawCarol = false;
+    for (let i = 0; i < 12; i++) {
+      const dp = engine.decision();
+      if (!dp || dp.window === "turn.minion") break;
+      if (dp.seat === "Carol") {
+        sawCarol = true;
+        expect(offered(engine, "Banner of Neutrality")).toBe(false);
+      }
+      runTrace(engine, [[dp.seat, "pass"]]);
+    }
+    expect(sawCarol).toBe(true); // the guard really looked at her decisions
+    expect(state.seats[2]!.hand.some((c) => c.id === "c9")).toBe(true);
+  });
+
+  it("…positive control: the same fixture with the card in the TARGET's hand does offer it", () => {
+    const { engine } = bleedDeclined(
+      "Banner of Neutrality",
+      { sect: "camarilla", bleedAmount: 4 },
+      { sect: "anarch" },
+    );
+    expect(offered(engine, "Banner of Neutrality")).toBe(true);
+  });
+
   it("NEGATIVE SPACE: and the reactor's own sect still gates it", () => {
     // Requires an Independent or Anarch vampire — a Camarilla reactor
     // cannot play it however right the acting minion is.

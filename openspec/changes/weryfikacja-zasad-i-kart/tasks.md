@@ -167,7 +167,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.129 100129 Bamba (Action)
 - [x] 3.130 100130 Bang Nakh
 - [x] 3.131 100131 Banishment (Political Action)
-- [ ] 3.132 100132 Banner of Neutrality (Reaction)
+- [x] 3.132 100132 Banner of Neutrality (Reaction)
 - [x] 3.133 100133 Banshee Ironwail (Equipment)
 - [ ] 3.134 100134 Barrenness (Action)
 - [x] 3.135 100135 The Barrens (Master)

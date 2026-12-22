@@ -89,6 +89,16 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
+### 3.128 + 3.134 + 3.142 + 3.147 + 3.155 (+7089-7091, 7100-7101, 7105-7107, 7115) | Baltimore Purge, Barrenness, Bauble, The Becoming, Bestow Vigor — STUB specs, build whole
+Question: each spec carries only `actionStealth` (Bauble/Becoming/Bestow Vigor a little more); none matches the printed text. Missing: Baltimore Purge — Ravnos +1 stealth, Put-on attachment, unlock-phase burn + each other Methuselah chooses a ready not-older vampire (Lasombra: you choose), torpor [LSJ 20050111, PIB 20121028, ANK 20210529]. Barrenness — [mal] put-on + unlock actor, sterile, capacity -2 min 1, [MAL] burn capacity-1 vampire [ANK 20180719-1, LSJ 20091203]. Bauble — [VIC] mode, non-unique non-location equipment search, "another minion you control", cannot act/block/vote, burn conditions [LSJ 20090113-1, RTR 20080808, LSJ 20040726, ANK 20191031, group G00110]. The Becoming — non-sterile requirement, 0-capacity non-unique vampire, cannot act this turn, move up to 3 master discipline cards and 1 blood, burn without capacity-increasing cards [LSJ 20090625, G00054]; `unique: true` not printed. Bestow Vigor — [FOR] ally mode, "vampire you control" target, Fortitude-as-basic for combat cards, burn at end of your next turn [G00083-85].
+Checked: card-checker 2026-12-22 (v0.15.74); none has a test (library-coverage-debt.json lists all five).
+Decision: do it — no owner decision needed (five cards, several new mechanics: put-on unlock-phase effects, sterile/capacity, equipment search-and-attach; split into one wave per card)
+
+### 3.7 + 3.150 (+7011.100007) | Abjure, Belonging Grants Protection — test gaps
+Question: Abjure: bespoke handler (cards.ts ~43843) overrides a shadowed spec that still says cardType combat; break-check each condition (beforeRange window, unlocked, monster-vs-mortal, conviction only when mortal is not the bearer) and make the spec agree with the Power type. Belonging: the engine reads "ready" as the unlockable (locked) Laibon; confirm vs rulebook, add ruling-less break-checks (magaji title, younger, sect, amount 2).
+Checked: card-checker 2026-12-22; tests abjure.test.ts and belonging-grants-protection-audit.test.ts exist, no break-checks run.
+Decision: do it — no owner decision needed (test gaps only, left out of this batch for size)
+
 
 ## Resolved
 
