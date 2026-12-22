@@ -611,7 +611,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.573 100573 Dominate Kine (Action)
 - [x] 3.574 100574 Dominion (Master)
 - [ ] 3.575 100575 Donate ()
-- [ ] 3.576 100576 Donnybrook (Combat)
+- [x] 3.576 100576 Donnybrook (Combat)
 - [ ] 3.577 100577 Dr. Marisa Fletcher, CDC (Event)
 - [ ] 3.578 100578 Draba (Action/Reaction)
 - [x] 3.579 100579 Draeven Softfoot (Ally)
@@ -640,7 +640,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.602 100602 Earth Swords (Combat)
 - [ ] 3.603 100603 Earth-Feeder (Action)
 - [ ] 3.604 100604 Earthshock (Combat)
-- [ ] 3.605 100605 Eat the Rich (Political Action)
+- [x] 3.605 100605 Eat the Rich (Political Action)
 - [x] 3.606 100606 Ebony Fox Hunt (Master)
 - [x] 3.607 100607 Eccentric Billionaire (Ally)
 - [ ] 3.608 100608 Echo of Harmonies (Action Modifier)
@@ -752,7 +752,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.714 100714 Fee Stake: Los Angeles (Action)
 - [x] 3.715 100715 Fee Stake: New York (Action)
 - [ ] 3.716 100716 Fee Stake: Perth (Action)
-- [ ] 3.717 100717 Fee Stake: Seattle (Action)
+- [x] 3.717 100717 Fee Stake: Seattle (Action)
 - [ ] 3.718 100718 Feline Saboteur (Action)
 - [ ] 3.719 100719 Felix "Fix" Hessian (Ally)
 - [x] 3.720 100720 Femur of Toomler (Equipment)
@@ -3955,7 +3955,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7327.201271 Shaggydog (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7328.201272 Shahara al-Rashwa (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7329.201273 Shahid (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7330.201274 Shalmath (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7330.201274 Shalmath (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7331.201275 Shane Grimald (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7332.201276 Shannon Price, the Whisperer (G2) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7333.201277 Shasa Abu Badr (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4651,7 +4651,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7446.100571|Domain of Evernight — verify ruling against engine: "'[TEM] Is played after resolution, but still during the action. Action modifiers and effects that can be played "after" ([TEM])
 - [x] 7447.100573|Dominate Kine — verify ruling against engine: "'[DOM] If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller." ([DOM])
 - [ ] 7448.100575|Donate — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
-- [ ] 7449.100576|Donnybrook — verify ruling against engine: "'[ser] can target a minion with less than 2 blood or life. [RTR 20010711]'" ([ser], [RTR 20010711])
+- [x] 7449.100576|Donnybrook — verify ruling against engine: "'[ser] can target a minion with less than 2 blood or life. [RTR 20010711]'" ([ser], [RTR 20010711])
 - [ ] 7450.100580|Dragon's Breath Rounds — verify ruling against engine: "'Does not burn the gun if combat ends before the strike resolves (eg. {101654|Rötschreck} or if the opponent uses a "strike:"
 - [ ] 7451.100580|Dragon's Breath Rounds — verify ruling against engine: "Does not make the gun base damage aggravated. [LSJ 20030419-2]" ([LSJ 20030419-2])
 - [ ] 7452.100582|Drain Essence — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])

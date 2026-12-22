@@ -65,7 +65,10 @@ describe("printed True Brujah Celerity restriction", () => {
     expect(offered(engine).some((o) => o.kind === "playCard" && o.name === "Flurry of Action")).toBe(true);
   });
 
-  it("blocks only the chosen Celerity mode of Line Brawl, not the Potence or Presence modes", () => {
+  // LSJ 20011015: not applicable — Scarce's "apparent clan while controlled"
+  // only matters under Clan Impersonation/Banishment; clan-change is out of
+  // scope (CLAUDE.md, Known deviations).
+  it("LSJ 20050322-2: a True Brujah can use a multi-discipline card with a potential (unused) Celerity effect — blocks only the chosen Celerity mode of Line Brawl, not the Potence or Presence modes", () => {
     const { state, actor } = game();
     const tf = state.frames[0]!;
     if (tf.kind !== "turn") throw new Error("no turn");

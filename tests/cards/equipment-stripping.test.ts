@@ -243,6 +243,57 @@ describe("Donnybrook (100576)", () => {
     expect(a.v1.blood).toBeGreaterThan(2);
   });
 
+  it.each([[1, 1], [0, 0]])(
+    "RTR 20010711: [ser] can target a minion with less than 2 blood (opponent at %i blood loses %i)",
+    (oppBlood, lost) => {
+      const a = inCombat("Donnybrook", { ser: "basic" }, null);
+      a.v1.sect = "anarch";
+      a.v1.blood = 2;
+      a.m.blood = oppBlood;
+      const id = atStrike(a.engine).find((x) => x.includes(":V1:ser:"));
+      expect(id).toBeDefined();
+      a.engine.choose(id!);
+      settle(a.engine);
+      playOut(a.engine, a.state);
+      expect(a.m.blood).toBe(oppBlood - lost);
+      // CONTROL: the same strike against a full target steals the full 2.
+      const full = inCombat("Donnybrook", { ser: "basic" }, null);
+      full.v1.sect = "anarch";
+      full.v1.blood = 2;
+      const fid = atStrike(full.engine).find((x) => x.includes(":V1:ser:"));
+      full.engine.choose(fid!);
+      settle(full.engine);
+      playOut(full.engine, full.state);
+      expect(full.m.blood).toBe(full.m.capacity - 2);
+    },
+  );
+
+  it("printed: [ser] steals 2 LIFE from an ally, which becomes the vampire's blood", () => {
+    const a = inCombat("Donnybrook", { ser: "basic" }, null);
+    a.v1.sect = "anarch";
+    a.v1.blood = 1;
+    // Strength 0: the ally's own hand strike (strength 1) would otherwise
+    // wound the vampire after the steal and blur the blood count.
+    Object.assign(a.m, { kind: "ally", blood: 5, strength: 0 });
+    const id = atStrike(a.engine).find((x) => x.includes(":V1:ser:"));
+    expect(id).toBeDefined();
+    a.engine.choose(id!);
+    settle(a.engine);
+    playOut(a.engine, a.state);
+    expect(a.m.blood).toBe(3);
+    expect(a.v1.blood).toBe(3);
+  });
+
+  it("LSJ 20011204-3 / PIB 20130704: a multi-discipline card counts as requiring only the discipline being used", () => {
+    // Donnybrook is offered with ONLY Serpentis (no obf, no pro) — each
+    // mode needs just its own discipline.
+    const a = inCombat("Donnybrook", { ser: "basic" }, null);
+    a.v1.sect = "anarch";
+    const ids = atStrike(a.engine).filter((x) => x.startsWith("play:Donnybrook"));
+    expect(ids.some((x) => x.includes(":ser:"))).toBe(true);
+    expect(ids.some((x) => x.includes(":pro:") || x.includes(":obf:"))).toBe(false);
+  });
+
   it("is not offered at long range even with Protean and Anarch", () => {
     const a = inCombat("Donnybrook", { pro: "basic" }, null);
     a.v1.sect = "anarch";
