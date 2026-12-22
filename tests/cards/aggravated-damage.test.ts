@@ -130,7 +130,7 @@ describe("Song in the Dark (101825) — the flag, and nothing else", () => {
 });
 
 describe("Burning Wrath (100271) — an aggravated HAND strike", () => {
-  it("is +1 at basic and +2 at superior, and sends M to torpor either way", () => {
+  it("LSJ 20020122: ALL the damage is aggravated — +1 at basic and +2 at superior, M to torpor either way", () => {
     for (const mode of ["basic", "superior"] as const) {
       const a = inCombat(["Burning Wrath"], { pot: "superior" });
       const before = a.v1.blood;

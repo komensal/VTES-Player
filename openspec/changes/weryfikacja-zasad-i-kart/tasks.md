@@ -270,7 +270,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.232 100232 Bollix (Combat)
 - [x] 3.233 100233 Bomb (Equipment)
 - [ ] 3.234 100234 Bond (Action)
-- [ ] 3.235 100235 Bond with the Mountain (Combat)
+- [x] 3.235 100235 Bond with the Mountain (Combat)
 - [x] 3.236 100236 Bonding (Action Modifier)
 - [x] 3.237 100237 Bone Spur (Combat)
 - [x] 3.238 100238 Bonecraft (Combat)
@@ -306,7 +306,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.268 100268 Burden the Mind (Master)
 - [x] 3.269 100269 Bureaucratic Overload (Master)
 - [ ] 3.270 100270 Burning Touch (Action Modifier/Combat)
-- [ ] 3.271 100271 Burning Wrath (Combat)
+- [x] 3.271 100271 Burning Wrath (Combat)
 - [ ] 3.272 100272 Burnt Offerings (Reaction)
 - [ ] 3.273 100273 Burst of Sunlight (Combat)
 - [ ] 3.274 100274 Business Pressure (Action Modifier)
@@ -4401,8 +4401,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7196.100233|Bomb — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 7197.100233|Bomb — verify ruling against engine: "'When used as a strike, it does not burn if combat ends before it resolves (eg. if the opponent uses a "strike: combat"
 - [ ] 7198.100234|Bond — verify ruling against engine: "The gain life effect is reminder text, it does not add to the life normally gained by an Imbued leaving the incapacited"
-- [ ] 7199.100235|Bond with the Mountain — verify ruling against engine: "'[vis] [VIS] The unlock effect takes place before the end of combat. [RTR 19970630]'" ([vis], [VIS], [RTR 19970630])
-- [ ] 7200.100235|Bond with the Mountain — verify ruling against engine: "'[vis] [VIS] The vampires still unlock if an effect continues the combat or begins a new combat. [RTR 20020501] [LSJ 20030717]'" ([vis], [VIS], [RTR 20020501], [LSJ 20030717])
+- [x] 7199.100235|Bond with the Mountain — verify ruling against engine: "'[vis] [VIS] The unlock effect takes place before the end of combat. [RTR 19970630]'" ([vis], [VIS], [RTR 19970630])
+- [x] 7200.100235|Bond with the Mountain — verify ruling against engine: "'[vis] [VIS] The vampires still unlock if an effect continues the combat or begins a new combat. [RTR 20020501] [LSJ 20030717]'" ([vis], [VIS], [RTR 20020501], [LSJ 20030717])
 - [x] 7201.100236|Bonding — verify ruling against engine: "'[DOM] Cannot be used if you do not need the stealth at the time you play it. [TOM 19951109]'" ([DOM], [TOM 19951109])
 - [x] 7202.100236|Bonding — verify ruling against engine: "'[DOM] Cannot be used to increase the stealth of a non-bleed action. [LSJ 19980824] [RTR 19941109]'" ([DOM], [LSJ 19980824], [RTR 19941109])
 - [ ] 7203.100237|Bone Spur — verify ruling against engine: "Must be played before strike resolution and damage prevention in order to affect the current strike. (can be played after"
@@ -4434,7 +4434,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7229.100267|Bundi — verify ruling against engine: "Inherits all of the properties of the base hand strike. [TOM 19960225] [LSJ 20071020]" ([TOM 19960225], [LSJ 20071020])
 - [ ] 7230.100267|Bundi — verify ruling against engine: "Effects that affect or improve hand strikes can be used on its strike. [LSJ 20071020]" ([LSJ 20071020])
 - [ ] 7231.100267|Bundi — verify ruling against engine: "'Cannot be used with a strike card that reads: "Strike: make a hand strike." but can be use it with a strike card that"
-- [ ] 7232.100271|Burning Wrath — verify ruling against engine: "All the damage is aggravated. [LSJ 20020122]" ([LSJ 20020122])
+- [x] 7232.100271|Burning Wrath — verify ruling against engine: "All the damage is aggravated. [LSJ 20020122]" ([LSJ 20020122])
 - [ ] 7233.100273|Burst of Sunlight — verify ruling against engine: "Damage done to the striking minion is environmental, it is inflicted regardless of the range. [LSJ 19970801] [ANK 20221212]" ([LSJ 19970801], [ANK 20221212])
 - [ ] 7234.100274|Business Pressure — verify ruling against engine: "Each Methuselah must decide how much pool to burn for it during the resolution of the effect. It does not give an ability"
 - [ ] 7235.100274|Business Pressure — verify ruling against engine: "Cannot be used before the terms are set. [RTR 20040501]" ([RTR 20040501])

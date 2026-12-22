@@ -84,6 +84,33 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
+### 3.174 + 7138 + 7139 | Blade Clot — spec is only "+1 stealth", none of the printed card
+Question: "Requires an anarch. Only usable when this anarch diablerizes a vampire with capacity 7 or more. Put this card in play with 3 clot counters. When an anarch you control inflicts hand or melee weapon damage, you may move a clot counter from this card to the opposing minion. A minion with a clot counter goes to torpor or is burned during his or her unlock phase. If an older vampire rescues the vampire, burn the clot counter." Rulings PIB 20150122 (counters stack; a rescue burns all), LSJ 20080612-3 (controller of a clot-countered vampire in torpor chooses stay or burn; allies cannot go to torpor so they burn).
+Checked: cards.ts ~21292 (modifyStealth +1 only; no diablerize gate, no counters, no unlock-phase effect); no test names it (v0.15.65 batch).
+Decision: do it — build (needs a diablerize-time play window, clot counters on the card and on minions, unlock-phase trigger; write docs/blade-clot-design.md first)
+
+### 3.257 + 7215 | Brother's Blood — spec is one `prevent base 2` mode
+Question: "Requires a ready Blood Brother of the same circle as another one in combat. [san] This vampire can burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle in combat. [SAN] Put this card on this vampire. The vampire with this card can burn …  A vampire may have only one Brother's Blood." Rulings LSJ 20100527 (playable with no damage yet; heal and prevent destruction in the same turn), LSJ 20020609 (no circle = circle of one).
+Checked: cards.ts ~21981: basic san `prevent base 2` only; no requirement, no heal, no [SAN] attach mode, no circle scope (v0.15.65 batch).
+Decision: do it — build (circle requirement + heal/prevent-destruction by burning own blood + superior attach mode, one per vampire)
+
+### 3.270 | Burning Touch — spec has +1 bleed in the wrong modes
+Question: "[tha] [COMBAT] Strike: 1 damage. This damage cannot be prevented by cards that require Fortitude [for]. [val] [ACTION MODIFIER] If this action is blocked, the blocking minion burns one blood or life before combat begins. Any minion currently attempting to block may now choose not to block. [VAL] [ACTION MODIFIER] Only usable during a bleed action. +1 bleed (limited)."
+Checked: cards.ts ~28258: both modes are basic `modifyBleed +1 limited`; the [tha] strike, the [val] blocker burn + decline-to-block, and the "only during a bleed" gate are missing; +1 bleed belongs to [VAL] superior (v0.15.65 batch). Group G00105 rulings (triggered by block) apply to [val].
+Decision: do it — build (dual-type card: combat strike not preventable by [for] fortitude cards; action modifier burn-on-block + block withdrawal)
+
+### 3.264 + 7224 | Brute Force — ruling test missing (spec matches)
+Question: LSJ 20090114 "the melee option can be used with Bundi while Immortal Grapple is in effect"; G00148 (RTR 19960221, RTR 19970630, TOM 19960225) for added damage. Wave-359 batch found the spec matches the text, but tests/cards/bigger-strikes.test.ts cites LSJ 20090114 for Undead Strength, not Brute Force.
+Decision: do it — no owner decision needed (a Bundi + Immortal Grapple fixture, plus the G00148 no-damage-stays-no-damage assertion; break-check each bonus)
+
+### 3.273 + 7233 | Burst of Sunlight — ruling tests missing (spec matches)
+Question: LSJ 19970801 / ANK 20221212: the damage to the striking minion is environmental and is inflicted regardless of range. Existing tests (aggravated-damage.test.ts:223) cover only the superior 2R + 2 self-damage; no basic 1R case, no ruling-named test, no long-range assertion.
+Decision: do it — no owner decision needed (add basic case, range-independence assertion, name both ruling ids; break-check amounts)
+
+### 3.272 | Burnt Offerings — basic mode untested
+Question: "[aus] This reacting vampire gets +1 intercept." Only the superior mode is covered (reading-the-outcome.test.ts:153); there is no assertion that the basic mode gives +1 intercept (positive and negative) and the superior's amount/conditions are not break-checked.
+Decision: do it — no owner decision needed (add basic +1 intercept test, break-check amount and `ifBleedSucceeded`/`predatorBleedingYou`)
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

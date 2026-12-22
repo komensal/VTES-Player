@@ -21413,8 +21413,9 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "strikeDodge" }, { kind: "press", continueOnly: false }, { kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "strikeDodge" }, { kind: "press", continueOnly: false }, { kind: "strikeCombatEnds", unlockSelf: false }] }
+      { level: "basic", discipline: "tha", effects: [{ kind: "strikeDodge" }, { kind: "press", continueOnly: false }] },
+      { level: "basic", discipline: "vis", effects: [{ kind: "strikeCombatEnds", unlockSelf: true, unlockOpponent: true }] },
+      { level: "superior", discipline: "vis", effects: [{ kind: "strikeCombatEnds", unlockSelf: true }] }
     ],
   },
   {
