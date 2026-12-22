@@ -602,3 +602,9 @@ Question: both are empty flatCrypt vampires in the pool. Mata Hari: "You and Mat
 Checked: v0.15.73 Call the Great Beast is built whole (capacity above 10 transforms; a holder that is not Baali gets no ritual action, tested with a non-Baali holder); no requirement-impersonation mechanism exists in src/engine or src/cards (meetsRequirements reads the minion's own clan/title only).
 Decision: do it — build (new mechanic: a vampire meets requirements as another clan/sect/trait; write docs/requirement-impersonation-design.md first). Then tick 8891.200955 and 9015.201446 with tests that play Call the Great Beast with each.
 Resolved: v0.15.74 — built (docs/requirement-impersonation-design.md), wave-367 tests.
+
+### 3.7 + 3.150 (+7011.100007) | Abjure, Belonging Grants Protection — test gaps
+Question: Abjure: bespoke handler (cards.ts ~43843) overrides a shadowed spec that still says cardType combat; break-check each condition (beforeRange window, unlocked, monster-vs-mortal, conviction only when mortal is not the bearer) and make the spec agree with the Power type. Belonging: the engine reads "ready" as the unlockable (locked) Laibon; confirm vs rulebook, add ruling-less break-checks (magaji title, younger, sect, amount 2).
+Checked: card-checker 2026-12-22; tests abjure.test.ts and belonging-grants-protection-audit.test.ts exist, no break-checks run.
+Decision: do it — no owner decision needed (test gaps only, left out of this batch for size)
+Resolved: v0.15.76 — wave-368 break-checks; Belonging requiresReady/excludeActor redundant to other gates, Abjure spec type shadowed by its handler.

@@ -42,7 +42,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.4 100004 Abactor (Action)
 - [x] 3.5 100005 Abandoning the Flesh (Combat/Reaction)
 - [x] 3.6 100006 Abbot (Action)
-- [ ] 3.7 100007 Abjure ()
+- [x] 3.7 100007 Abjure ()
 - [x] 3.8 100008 Ablative Skin (Action)
 - [x] 3.9 100009 Abombwe (Master)
 - [x] 3.10 100010 Abomination (Action)
@@ -185,7 +185,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.147 100147 The Becoming (Action)
 - [x] 3.148 100148 Becoming of Ennoia (Event)
 - [x] 3.149 100149 Behind You! (Combat)
-- [ ] 3.150 100150 Belonging Grants Protection (Action)
+- [x] 3.150 100150 Belonging Grants Protection (Action)
 - [x] 3.151 100151 Benefit Performance (Political Action)
 - [x] 3.152 100152 Beretta 9mm (Equipment)
 - [x] 3.153 100153 Bestial Vengeance (Combat)
@@ -4213,7 +4213,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7008.100005|Abandoning the Flesh — verify ruling against engine: "Cannot be played when burned as a result of a Blood Hunt referendum. [LSJ 20070417]" ([LSJ 20070417])
 - [ ] 7009.100005|Abandoning the Flesh — verify ruling against engine: "Will not trigger the {101832|Soul Gem of Etrius} since the vampire is removed from the game instead of being burned. [LSJ"
 - [x] 7010.100006|Abbot — verify ruling against engine: "The +1 intercept applies to actions directed at cards controlled by the controller. It does not apply to actions directed"
-- [ ] 7011.100007|Abjure — verify ruling against engine: "Can be used by an incapacitated Imbued. [LSJ 20081016]" ([LSJ 20081016])
+- [x] 7011.100007|Abjure — verify ruling against engine: "Can be used by an incapacitated Imbued. [LSJ 20081016]" ([LSJ 20081016])
 - [ ] 7012.100008|Ablative Skin — verify ruling against engine: "Cannot be used to prevent damage that cannot be prevented by cards that require Fortitude. [LSJ 19990216]" ([LSJ 19990216])
 - [ ] 7013.100009|Abombwe — verify ruling against engine: "The requirements are ignored if the card is not played in the normal fashion (eg. diablerie or {100160|Bima}). [LSJ 20051116-2]" ([LSJ 20051116-2])
 - [ ] 7014.100010|Abomination — verify ruling against engine: "Can be played by burning a werewolf that has been recruited the same turn. [RTR 20180303]" ([RTR 20180303])

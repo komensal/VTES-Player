@@ -94,11 +94,6 @@ Question: each spec carries only `actionStealth` (Bauble/Becoming/Bestow Vigor a
 Checked: card-checker 2026-12-22 (v0.15.74); none has a test (library-coverage-debt.json lists all five).
 Decision: do it — no owner decision needed (five cards, several new mechanics: put-on unlock-phase effects, sterile/capacity, equipment search-and-attach; split into one wave per card)
 
-### 3.7 + 3.150 (+7011.100007) | Abjure, Belonging Grants Protection — test gaps
-Question: Abjure: bespoke handler (cards.ts ~43843) overrides a shadowed spec that still says cardType combat; break-check each condition (beforeRange window, unlocked, monster-vs-mortal, conviction only when mortal is not the bearer) and make the spec agree with the Power type. Belonging: the engine reads "ready" as the unlockable (locked) Laibon; confirm vs rulebook, add ruling-less break-checks (magaji title, younger, sect, amount 2).
-Checked: card-checker 2026-12-22; tests abjure.test.ts and belonging-grants-protection-audit.test.ts exist, no break-checks run.
-Decision: do it — no owner decision needed (test gaps only, left out of this batch for size)
-
 
 ## Resolved
 
