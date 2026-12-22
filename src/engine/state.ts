@@ -832,6 +832,13 @@ export interface PlayCostMod {
    *  enumeration and removed only at payment, so enumeration stays a
    *  pure read. */
   once?: boolean;
+  /** "Once each turn, <this minion> can reduce the cost of a card he plays"
+   *  (Nergal). Radiated by the minion's own entry: it is in force until a
+   *  card whose cost it actually reduced is PAID FOR, which sets that
+   *  entry's `usedThisTurn` (cleared at every TurnBegan — "once during each
+   *  player's turn", ANK 20180719-4). A card cancelled before payment spends
+   *  nothing (LSJ 20091021-2). docs/nergal-design.md */
+  onceEachTurn?: boolean;
   /** "…while this Anarch is acting, attempting to block or in combat"
    *  (Libertas) — the bearer must currently be engaged for the modifier
    *  to bite. Only meaningful on a modifier radiated by a card in play,

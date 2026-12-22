@@ -261,3 +261,10 @@ Question: "If Alabástrom is ready during your turn, you can unlock another read
 Verdict: Confidence: SURE — Yes, one per turn per Alabástrom: the "During X, do Y" template allows only one Y per X (rulebook p. 16; LSJ 19970625).
 Citations: rulebook fifth edition p. 16 "Wording templates"; general rulings, Terminology [LSJ 19970625].
 Test: tests/cards/library-verify-wave-352.test.ts — "one unlock per turn covers every Gargoyle, not just the first one unlocked"; tests/cards/crypt-wave-5.test.ts "Alabástrom".
+
+### v0.15.59 | 7097.201048 Nergal (G5)
+judge: opus
+Question: "Once each turn, Nergal can reduce the cost of a card he plays by 1 blood." Is auto-applying the reduction acceptable?
+Verdict: Yes except LSJ 20091021-2 (b): after losing blood mid-action so only the reduction lets him pay, he chooses whether to use it; declining leaves it unspent (c). Confidence: SURE.
+Citations: LSJ 20091021-2 (a)-(d), ANK 20180719-4, rulebook p. 27.
+Test: tests/cards/library-verify-wave-354.test.ts (auto-apply parts; the (b) prompt is queued)

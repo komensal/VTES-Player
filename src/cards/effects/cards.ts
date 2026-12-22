@@ -40425,7 +40425,11 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201044, "Nehemiah (G4)", {}), // fala 47 wierna (300) cryptPerm
     flatCrypt(201045, "Nehsi (G2)", { maneuverPerCombat: 1 }), // fala 32 wierna (421): przejrzane
     flatCrypt(201046, "Neighbor John (G4)", { intercept: 1 }), // fala 32 wierna (421)
-    flatCrypt(201048, "Nergal (G5)", { bleed: 2 }), // fala 32 wierna (421)
+    // "Once each turn, Nergal can reduce the cost of a card he plays by 1 blood."
+    // A static in force until a payment spends it (docs/nergal-design.md).
+    cryptPerm(201048, "Nergal (G5)", { statics: { bleed: 2, playCostMod: {
+      amount: -1, pays: "blood", onlyBloodCost: true, minions: "bearer", onceEachTurn: true,
+    } } }),
     cryptPerm(201049, "Nergal (G5 ADV)", { statics: { playCostMod: {
       amount: 1, pays: "blood", cardTypes: ["reaction"], whileBearerActing: true,
     } } }),

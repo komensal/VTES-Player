@@ -12020,7 +12020,7 @@ export class VtesEngine implements EngineOps {
     const bearer = getMinion(this.state, args.minion);
 
     const price = this.priceOf(handler, args.mode, undefined, bearer, bearer.id, seat.id, !args.asAction);
-    this.consumeOncePlayCostMods(handler, args.mode, undefined);
+    this.consumeOncePlayCostMods(handler, args.mode, undefined, bearer);
     // "…can pay up to half the cost rounded down with their blood"
     // (Contraband superior): blood substitutes for pool, one for one.
     const blood = Math.min(args.blood ?? 0, price.pool) + price.blood;
@@ -12939,6 +12939,7 @@ export class VtesEngine implements EngineOps {
     handler: CardHandler,
     mode: DisciplineLevel | null,
     variant: string | undefined,
+    payer?: MinionState | null,
   ): void {
     const card = {
       name: handler.name,
@@ -12951,6 +12952,16 @@ export class VtesEngine implements EngineOps {
       ...(minionCardRedirects(handler, mode, variant) ? { redirectsBleed: true } : {}),
       ...(handler.requiresSuperiorDiscipline?.(mode, variant) ? { requiresSuperior: true } : {}),
     };
+    // "Once each turn, he can reduce the cost of a card he plays" (Nergal):
+    // the use is spent by the payment, and only if the reduction bit.
+    if (payer) {
+      for (const p of payer.attached) {
+        const mod = p.statics.playCostMod;
+        if (mod?.onceEachTurn && !p.usedThisTurn && p.card.id === payer.id && playCostModApplies(mod, card)) {
+          p.usedThisTurn = true;
+        }
+      }
+    }
     for (const frame of [this.action(), this.combatFrame()]) {
       if (!frame) continue;
       const i = frame.playCostMods.findIndex(
@@ -16491,7 +16502,7 @@ export class VtesEngine implements EngineOps {
           variant,
           findMinion(this.state, af.acting),
         );
-        if (!free) this.consumeOncePlayCostMods(handler, af.card.mode, variant);
+        if (!free) this.consumeOncePlayCostMods(handler, af.card.mode, variant, findMinion(this.state, af.acting));
         // "Cost: X blood" on an ACTION card (Bloodlust) — X rides in the
         // option like Kindred Coercion's, but is paid here, on success,
         // rather than as the card is played.
@@ -22441,7 +22452,7 @@ export class VtesEngine implements EngineOps {
           targetMinion,
           seat.id,
         );
-    if (!asAction) this.consumeOncePlayCostMods(handler, option.mode, option.params["variant"]);
+    if (!asAction) this.consumeOncePlayCostMods(handler, option.mode, option.params["variant"], payer);
     // "X is the number already played this combat": the history already
     // holds this play (Groaning Corpse).
     if (handler.costsPerCombatCopy) {

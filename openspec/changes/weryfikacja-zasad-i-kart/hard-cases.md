@@ -84,10 +84,9 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 7097.201048 + 8913-8916.201048 | Nergal (G5) — printed once-each-turn cost reduction is NOT implemented
-Question: "Independent: Once each turn, Nergal can reduce the cost of a card he plays by 1 blood. Infernal. +2 bleed." The entry (cards.ts ~40428) carries only bleed 2; no ability, no tests.
-Checked: rulings LSJ 20091021-2 (x4: must use it on resolution if only payable with it; may choose after losing blood; not used if unpayable even with it; not used if cancelled with no cost paid), ANK 20180719-4 (once per each player's turn). Pattern to copy: Powerbase: Tshwane / Sunset Strip lock-to-reduce-cost (cards.ts ~54844, ~55555).
-Decision: do it — no owner decision needed (new per-vampire once-per-turn cost-reduction ability with payment-timing rulings; too big to add on top of a 3-card batch)
+### 7097.201048 + 8913-8916.201048 | Nergal (G5) — LSJ 20091021-2 (b) choice at resolution still missing
+Question: base ability is BUILT (v0.15.59, docs/nergal-design.md: auto-applied, latch spent at payment, wave-354 tests). Left: ruling (b) — he announced an action he could pay for, then lost blood so only the -1 lets him pay; the player CHOOSES whether to use it (declining leaves the action unpaid and the use unspent, per (c)). Also assert (a)/(c)/(d) with a real cancel/blocked action and an unpayable-even-with-it case.
+Decision: rules-judge (opus) SURE — ask the player "use ability / don't" at resolution ONLY in case (b) (full price unaffordable now, discounted price affordable, full price was affordable at announcement); keep auto-apply elsewhere. Do it: prompt at applySuccessEffects (engine.ts ~16505). Also check the latch is not spent when another modifier already made the cost 0.
 
 ## Resolved
 

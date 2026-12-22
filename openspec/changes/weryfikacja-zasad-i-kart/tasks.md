@@ -3723,7 +3723,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7095.201046 Neighbor John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7096.201047 Nepata (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7097.201048 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7098.201049 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7098.201049 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7099.201050 Nestor Kaba (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7100.201051 Nettie Hale (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7101.201052 New Blood (GANY) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -6119,7 +6119,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8914.201048|Nergal — verify ruling against engine: "If he lost a blood during the course of an action that he could have paid for when announced, he can choose whether or"
 - [ ] 8915.201048|Nergal — verify ruling against engine: "If he cannot pay for the action even with his ability, his ability is not considered used for the action (even if it was"
 - [ ] 8916.201048|Nergal — verify ruling against engine: "If a card he plays is cancelled as it played and no cost is paid, his ability is not considered used for the turn. [LSJ"
-- [ ] 8917.201049|Nergal — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
+- [x] 8917.201049|Nergal — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
 - [x] 8918.201052|New Blood — verify ruling against engine: "A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609] [ANK 20211113]" ([LSJ 20020609], [ANK 20211113])
 - [x] 8919.201052|New Blood — verify ruling against engine: "New Blood can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled New"
 - [x] 8920.201052|New Blood — verify ruling against engine: "Cannot choose to be part of the "Inner Circle" and get the title. The Inner Circle title and a Blood Brothers circle are"
