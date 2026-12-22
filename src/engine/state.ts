@@ -4379,6 +4379,8 @@ export interface BlockAttemptFrame {
    *  is underway. A re-attempt is a NEW frame with this unset, which is
    *  what stops the offer repeating. */
   mayCancel?: boolean;
+  /** The offer names "any minion" (Burning Touch), not just a vampire. */
+  mayCancelAnyMinion?: boolean;
   /** The blocker took that offer. Distinct from `forceFail`: a withdrawal
    *  does not lock them and does not spend their right to attempt again
    *  (p. 25). docs/dawn-operation-design.md */

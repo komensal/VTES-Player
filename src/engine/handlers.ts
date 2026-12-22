@@ -928,7 +928,7 @@ export interface EngineOps {
   /** "If a vampire is currently attempting to block, they can cancel their
    *  block attempt" (Dawn Operation) — offers the blocking seat a way out
    *  in its own impulse. A no-op with no attempt underway. */
-  offerBlockerCancel(): void;
+  offerBlockerCancel(anyMinion?: boolean): void;
   /** "Lock this vampire and the blocking minion, and queue a combat
    *  between them" (Hedonism) — neither is the acting minion, and the
    *  combat waits until this action is off the stack. */

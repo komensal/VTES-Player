@@ -48,6 +48,11 @@ Question: "[ani] This Anarch gets +1 strength this action." May Invigorate's [an
 Checked: rulebook p. 26 passage ("Stealth can be added during an action only when needed… Likewise, intercept can be added during an action only when needed…") — no mention of strength or combat riders; `npm run rules:lookup -- "Invigorate"` prints only the multi-discipline group ruling (LSJ 20011204-3 / PIB 20130704), nothing on futile riders. Everything else on the card is tested and break-checked (tests/cards/library-verify-wave-309.test.ts, tests/cards/actor-riders.test.ts). Suggested answer: YES, riders are legal whenever their other conditions hold — the p. 26 needed-gate is stealth/intercept-scoped by its own text — so delete the dead `evenIfNotNeeded` flags from the [ani]/[pro] modes in the spec and re-tick 3.2248. (If the answer is NO instead, the v0.14.98 effectsLegal gate returns and the flags stay.)
 Decision: —
 
+### 3.257 + 7215 100257 | Brother's Blood — two readings unsettled before it can be built
+Question: "Requires a ready Blood Brother of the same circle as another one in combat." (Q1) Combat cards are played by combatants (Detailed Play Summary 6.4), so "another one in combat" can only be the OPPONENT: playable only in Brother-vs-same-circle-Brother combat (literal), or may a ready Brother OUTSIDE the combat play it (as its sibling Coordinate Attacks, which adds "Usable by a vampire not involved in the combat")? (Q4) "[san] This vampire can burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle in combat." — no duration printed: current combat, or the round?
+Checked: rules-judge (opus) 2026-12-22, UNSURE on Q1 and Q4 only. SURE on the rest, to build once settled: the holder (not the victim) burns its OWN blood; may cover damage taken by any circle member in the combat including itself; heal = the holder pays the 1-per-point mend of normal damage instead of the victim; prevent destruction = the holder pays the 1-per-point for aggravated points landing on an ALREADY wounded victim (aggravated on an unwounded victim still wounds it); both in one resolution [LSJ 20100527]; optional, offered at damage resolution after prevention (holder declares k <= min(its blood, damage), victim pays the rest); [SAN] attaches permanently, one per vampire; playable with no damage yet. Suggested: Q1 = (a) literal, opponent only (Golden Rule p.16); Q4 = current combat. To close: confirm or choose (b)/other, then move to "Decided — do next" with Decision: build.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be
@@ -84,15 +89,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.257 + 7215 | Brother's Blood — spec is one `prevent base 2` mode
-Question: "Requires a ready Blood Brother of the same circle as another one in combat. [san] This vampire can burn his or her own blood to heal or prevent destruction from damage taken by a member of this circle in combat. [SAN] Put this card on this vampire. The vampire with this card can burn …  A vampire may have only one Brother's Blood." Rulings LSJ 20100527 (playable with no damage yet; heal and prevent destruction in the same turn), LSJ 20020609 (no circle = circle of one).
-Checked: cards.ts ~21981: basic san `prevent base 2` only; no requirement, no heal, no [SAN] attach mode, no circle scope (v0.15.65 batch).
-Decision: do it — build (circle requirement + heal/prevent-destruction by burning own blood + superior attach mode, one per vampire)
-
-### 3.270 | Burning Touch — spec has +1 bleed in the wrong modes
-Question: "[tha] [COMBAT] Strike: 1 damage. This damage cannot be prevented by cards that require Fortitude [for]. [val] [ACTION MODIFIER] If this action is blocked, the blocking minion burns one blood or life before combat begins. Any minion currently attempting to block may now choose not to block. [VAL] [ACTION MODIFIER] Only usable during a bleed action. +1 bleed (limited)."
-Checked: cards.ts ~28258: both modes are basic `modifyBleed +1 limited`; the [tha] strike, the [val] blocker burn + decline-to-block, and the "only during a bleed" gate are missing; +1 bleed belongs to [VAL] superior (v0.15.65 batch). Group G00105 rulings (triggered by block) apply to [val].
-Decision: do it — build (dual-type card: combat strike not preventable by [for] fortitude cards; action modifier burn-on-block + block withdrawal)
 
 ## Resolved
 

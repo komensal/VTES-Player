@@ -28257,15 +28257,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Burning Touch [100270] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Burning Touch [100270]. "[tha] [COMBAT] Strike: 1 damage. This damage
+    // cannot be prevented by cards that require Fortitude [for]. [val]
+    // [ACTION MODIFIER] If this action is blocked, the blocking minion burns
+    // one blood or life before combat begins. Any minion currently attempting
+    // to block may now choose not to block. [VAL] [ACTION MODIFIER] Only
+    // usable during a bleed action. +1 bleed (limited)."
     krcgId: 100270,
     name: "Burning Touch",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "val", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] }
+      {
+        level: "basic",
+        discipline: "tha",
+        effects: [{ kind: "strikeDamage", amount: 1, ranged: false, aggravated: false, riders: { noPreventBy: ["for"] } }],
+      },
+      {
+        level: "basic",
+        discipline: "val",
+        effects: [{ kind: "blockerBurnsBloodOrLife", amount: 1 }, { kind: "offerBlockerCancel", anyMinion: true }],
+      },
+      {
+        level: "superior",
+        discipline: "val",
+        usable: ["onlyDuringBleed"],
+        effects: [{ kind: "modifyBleed", amount: 1, limited: true }],
+      },
     ],
   },
   {

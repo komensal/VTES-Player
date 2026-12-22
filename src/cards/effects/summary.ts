@@ -574,6 +574,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   modifyInterceptOpponent: "intercept",
   delayReplaceFor: null,
   offerBlockerCancel: null,
+  blockerBurnsBloodOrLife: "deny",
   playCostMod: null,
   actionBurnAttachedCard: "deny",
 };

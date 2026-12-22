@@ -367,7 +367,11 @@ export type EffectPrimitive =
    *  block attempt" (Dawn Operation inferior). Offers the blocking seat a
    *  built-in option in its own impulse; a no-op with no attempt open, so
    *  the card stays playable for its other clause. */
-  | { kind: "offerBlockerCancel" }
+  | { kind: "offerBlockerCancel"; anyMinion?: boolean }
+  /** "If this action is blocked, the blocking minion burns N blood or life
+   *  before combat begins" (Burning Touch [val]). Read at a block attempt
+   *  underway; a no-op with none (an ally's life IS its blood counters). */
+  | { kind: "blockerBurnsBloodOrLife"; amount: number }
   /** "This vampire unlocks and attempts to block" (Sense the Savage Way,
    *  Second Tradition: Domain). `ignoreRestrictions` skips the normal
    *  prey/predator/target eligibility (Eagle's Sight). `penaltyIfNoBlock`

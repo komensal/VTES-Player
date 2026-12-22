@@ -7417,7 +7417,7 @@ export class VtesEngine implements EngineOps {
     const m = findMinion(this.state, ba.blocker);
     // Dawn Operation names a vampire; LSJ 20031121-2's withdrawal from a
     // newly imposed blood/life toll applies to any minion.
-    if (!m || (!newlyTaxed && m.kind !== "vampire")) return [];
+    if (!m || (!newlyTaxed && m.kind !== "vampire" && !ba.mayCancelAnyMinion)) return [];
     return [
       {
         id: `cancelblock:${ba.blocker}`,
@@ -13307,9 +13307,11 @@ export class VtesEngine implements EngineOps {
    * the card unplayable. The offer is scoped to the attempt that is open
    * right now — a later re-attempt is a new frame and gets no offer.
    */
-  offerBlockerCancel(): void {
+  offerBlockerCancel(anyMinion?: boolean): void {
     const ba = this.blockAttempt();
-    if (ba) ba.mayCancel = true;
+    if (!ba) return;
+    ba.mayCancel = true;
+    if (anyMinion) ba.mayCancelAnyMinion = true;
   }
 
   /** Psyche!: start a new combat after the current combat's aftermath. */

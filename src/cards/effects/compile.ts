@@ -10329,8 +10329,17 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             break;
           }
           case "offerBlockerCancel":
-            ops.offerBlockerCancel();
+            ops.offerBlockerCancel(e.anyMinion);
             break;
+          case "blockerBurnsBloodOrLife": {
+            const blockerId = ops.attemptingBlocker();
+            const blocker = blockerId ? findMinion(ops.state, blockerId) : null;
+            if (blocker) {
+              const burn = Math.min(blocker.blood, e.amount);
+              if (burn > 0) ops.emit({ type: "BloodBurned", minion: blocker.id, amount: burn });
+            }
+            break;
+          }
           case "preventUnlockDuringAction":
             ops.preventUnlockDuringAction();
             break;

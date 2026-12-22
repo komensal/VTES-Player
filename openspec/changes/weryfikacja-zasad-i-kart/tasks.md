@@ -305,7 +305,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.267 100267 Bundi (Equipment)
 - [x] 3.268 100268 Burden the Mind (Master)
 - [x] 3.269 100269 Bureaucratic Overload (Master)
-- [ ] 3.270 100270 Burning Touch (Action Modifier/Combat)
+- [x] 3.270 100270 Burning Touch (Action Modifier/Combat)
 - [x] 3.271 100271 Burning Wrath (Combat)
 - [x] 3.272 100272 Burnt Offerings (Reaction)
 - [x] 3.273 100273 Burst of Sunlight (Combat)

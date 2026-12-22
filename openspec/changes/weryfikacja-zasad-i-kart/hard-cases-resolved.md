@@ -575,3 +575,9 @@ Question: "Requires an anarch. Only usable when this anarch diablerizes a vampir
 Checked: cards.ts ~21292 (modifyStealth +1 only; no diablerize gate, no counters, no unlock-phase effect); no test names it (v0.15.65 batch).
 Decision: do it — build (needs a diablerize-time play window, clot counters on the card and on minions, unlock-phase trigger; write docs/blade-clot-design.md first)
 Resolved: v0.15.67 (wave-361, batch 2026-12-22).
+
+### 3.270 | Burning Touch — spec has +1 bleed in the wrong modes
+Question: "[tha] [COMBAT] Strike: 1 damage. This damage cannot be prevented by cards that require Fortitude [for]. [val] [ACTION MODIFIER] If this action is blocked, the blocking minion burns one blood or life before combat begins. Any minion currently attempting to block may now choose not to block. [VAL] [ACTION MODIFIER] Only usable during a bleed action. +1 bleed (limited)."
+Checked: cards.ts ~28258: both modes are basic `modifyBleed +1 limited`; the [tha] strike, the [val] blocker burn + decline-to-block, and the "only during a bleed" gate are missing; +1 bleed belongs to [VAL] superior (v0.15.65 batch). Group G00105 rulings (triggered by block) apply to [val].
+Decision: do it — build (dual-type card: combat strike not preventable by [for] fortitude cards; action modifier burn-on-block + block withdrawal)
+Resolved: v0.15.68 (wave-362, batch 2026-12-22): spec rebuilt (modifierOrCombat; [tha] strike 1 no-[for]-prevent; [val] blockerBurnsBloodOrLife + offerBlockerCancel anyMinion; [VAL] +1 bleed). onlyDuringBleed on the [VAL] mode is redundant to modifyBleed own bleed gate (break-check stayed green).
