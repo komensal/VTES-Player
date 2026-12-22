@@ -4092,7 +4092,16 @@ export interface ActionFrame {
   bloodHuntResolutionEntered?: boolean;
   /** A success effect is awaiting card-owned choices; the action tail must
    * wait until those choices (including redirected draws) have finished. */
-  pendingSuccessChoices?: { entered?: boolean; continued?: boolean };
+  pendingSuccessChoices?: { entered?: boolean; continued?: boolean; rerun?: boolean };
+  /** The acting minion's blood when this card action was announced — the
+   *  "could he pay the full price then?" half of Nergal's elective use
+   *  [LSJ 20091021-2 b]. docs/nergal-design.md */
+  bloodAtAnnounce?: number;
+  /** The player declined a once-each-turn cost reduction at resolution
+   *  (Nergal): the action is priced without it and the use stays unspent. */
+  declineOnceCostMods?: boolean;
+  /** The use/don't question was already put for this resolution. */
+  onceCostAsked?: boolean;
   /** Success effects are complete, but queued combats must finish before
    * action resolution and its after-resolution window can complete.
    * `continued` resumes Go-getter's success tail rather than the ordinary

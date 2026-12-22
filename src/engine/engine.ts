@@ -214,6 +214,10 @@ const PRE_PLAY_PICK = "prePlayPick";
  *  burns [LSJ 20090208-2]. Engine-owned because the ordered records are a
  *  game-level queue, not a choice handled by whichever copy left play. */
 const LEAVE_READY_DRAIN_ORDER = "leaveReadyDrainOrder";
+/** Nergal: use the once-each-turn -1 blood, or decline it, when it alone
+ *  makes the action's payment possible [LSJ 20091021-2 b].
+ *  docs/nergal-design.md */
+const ONCE_COST_USE = "onceCostUse";
 /** Flesh of Marble superior: which simultaneous damage point (normal or
  *  aggravated) the vampire's controller lets through [LSJ 20021001].
  *  docs/flesh-of-marble-design.md */
@@ -2913,6 +2917,25 @@ export class VtesEngine implements EngineOps {
         }
         // All choices raised by a success effect are now complete. Resume
         // without paying the cost or applying the success effects twice.
+        if (top.pendingSuccessChoices?.rerun) {
+          // Answered a question put before payment: apply the success
+          // effects now, with the answer in force.
+          const continued = top.pendingSuccessChoices.continued;
+          delete top.pendingSuccessChoices;
+          if (continued) {
+            const entered = this.applySuccessEffects(top);
+            const again = top.pendingSuccessChoices as ActionFrame["pendingSuccessChoices"];
+            if (again) {
+              if (!again.rerun) again.entered = entered;
+              again.continued = true;
+            } else {
+              this.finishContinuedAction(top, entered);
+            }
+          } else {
+            this.resolveAction(top, true);
+          }
+          continue;
+        }
         if (top.pendingSuccessChoices?.entered !== undefined) {
           const pending = top.pendingSuccessChoices;
           delete top.pendingSuccessChoices;
@@ -2961,7 +2984,7 @@ export class VtesEngine implements EngineOps {
             top.reopenBlocks = false;
             const entered = this.applySuccessEffects(top);
             if (top.pendingSuccessChoices) {
-              top.pendingSuccessChoices.entered = entered;
+              if (!top.pendingSuccessChoices.rerun) top.pendingSuccessChoices.entered = entered;
               top.pendingSuccessChoices.continued = true;
             } else {
               this.finishContinuedAction(top, entered);
@@ -6968,6 +6991,7 @@ export class VtesEngine implements EngineOps {
       actionId,
       actionKind: params.actionKind,
       card: { instance: play.card, mode: play.mode, params: play.params },
+      bloodAtAnnounce: m.blood,
       // Recorded HERE, where the handler is already in hand: this is the
       // only one of the three action-frame sites that has a card at all,
       // the other two being built-in actions and granted entry actions.
@@ -16506,6 +16530,36 @@ export class VtesEngine implements EngineOps {
         // option like Kindred Coercion's, but is paid here, on success,
         // rather than as the card is played.
         const xBlood = handler.xBloodAtPlay ? 0 : Number(af.card.params["xBlood"] ?? "0");
+        // A once-each-turn reduction (Nergal) is ELECTIVE [LSJ 20091021-2 b]:
+        // the player is asked ONLY when the discount is what makes the
+        // payment possible now, yet the full price was payable when the
+        // action was announced. Otherwise it is applied (forced when it is
+        // the only way to pay, harmless when it is not needed).
+        if (!free && !af.onceCostAsked && !af.declineOnceCostMods) {
+          const actor = findMinion(this.state, af.acting);
+          af.declineOnceCostMods = true;
+          const full = this.priceOf(handler, af.card.mode, variant, actor);
+          af.declineOnceCostMods = false;
+          const have = actor?.blood ?? 0;
+          const discounted = price.blood + xBlood;
+          const fullBlood = full.blood + xBlood;
+          if (
+            actor && fullBlood > discounted && fullBlood > have && discounted <= have &&
+            price.pool <= Math.max(0, getSeat(this.state, af.actingSeat).pool) &&
+            (af.bloodAtAnnounce ?? 0) >= fullBlood
+          ) {
+            af.onceCostAsked = true;
+            this.raiseChoice({
+              seat: actor.controller,
+              cardName: actor.name,
+              cardId: ONCE_COST_USE,
+              key: ONCE_COST_USE,
+              params: { minion: actor.id },
+            });
+            af.pendingSuccessChoices = { rerun: true };
+            return false;
+          }
+        }
         const paid = this.spendCostCounters(af, { blood: price.blood + xBlood, pool: price.pool });
         const blood = Math.max(0, price.blood + xBlood - paid.blood);
         const pool = Math.max(0, price.pool - paid.pool);
@@ -16748,7 +16802,9 @@ export class VtesEngine implements EngineOps {
     }
     const enteredAtSuccess = resumeEntered ?? (success ? this.applySuccessEffects(af) : false);
     if (resumeEntered === undefined && af.pendingSuccessChoices) {
-      af.pendingSuccessChoices.entered = enteredAtSuccess;
+      // A question asked BEFORE payment (Nergal's use/don't) re-runs the
+      // success effects once answered; nothing has been applied yet.
+      if (!af.pendingSuccessChoices.rerun) af.pendingSuccessChoices.entered = enteredAtSuccess;
       return;
     }
     // Abactor's blood hunt interrupts the action as soon as its hunt has
@@ -16995,7 +17051,7 @@ export class VtesEngine implements EngineOps {
     }
     const entered = this.applySuccessEffects(af);
     if (af.pendingSuccessChoices) {
-      af.pendingSuccessChoices.entered = entered;
+      if (!af.pendingSuccessChoices.rerun) af.pendingSuccessChoices.entered = entered;
       af.pendingSuccessChoices.continued = true;
       return;
     }
@@ -22901,6 +22957,16 @@ export class VtesEngine implements EngineOps {
         params: { minion: id },
       }));
     }
+    if (frame.key === ONCE_COST_USE) {
+      return (["use", "decline"] as const).map((pick) => ({
+        id: `choice:${frame.cardName}:${frame.cardId}:${ONCE_COST_USE}:${pick}`,
+        kind: "answerChoice" as const,
+        label: pick === "use"
+          ? `${frame.cardName}: use the -1 blood reduction (pay the action's cost)`
+          : `${frame.cardName}: decline it (the action goes through unpaid, with no effect)`,
+        params: { pick },
+      }));
+    }
     if (frame.key === LEAVE_READY_DRAIN_ORDER) {
       return (this.state.pendingLeaveReadyDrains ?? []).map((drain) => ({
         id: `choice:${frame.cardName}:${frame.cardId}:${LEAVE_READY_DRAIN_ORDER}:${drain.cardId}:${drain.minion}`,
@@ -23153,6 +23219,11 @@ export class VtesEngine implements EngineOps {
       // Another pick owed? Ask it. Otherwise the play goes ahead with every
       // detail fixed, and the as-played window opens on it as usual.
       if (!this.raisePrePlayPick(next)) this.playCard(next);
+      return;
+    }
+    if (frame.key === ONCE_COST_USE) {
+      const af = this.action();
+      if (af) af.declineOnceCostMods = option.params["pick"] === "decline";
       return;
     }
     if (frame.key === LEAVE_READY_DRAIN_ORDER) {

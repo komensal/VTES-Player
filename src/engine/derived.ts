@@ -2341,7 +2341,7 @@ export function activePlayCostMods(
       for (const p of m.attached) {
         for (const mod of [p.statics.playCostMod, ...(p.statics.playCostMods ?? [])]) {
           if (!mod) continue;
-          if (mod.onceEachTurn && p.usedThisTurn) continue;
+          if (mod.onceEachTurn && (p.usedThisTurn || af?.declineOnceCostMods)) continue;
           if (mod.minions === "bearer" && m.id !== minion?.id) continue;
           if (mod.minions === "others" && m.id === minion?.id) continue;
           if (mod.whileBearer === "ready" && !isReady(m)) continue;

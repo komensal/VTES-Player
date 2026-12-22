@@ -3722,7 +3722,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7094.201045 Nehsi (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7095.201046 Neighbor John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7096.201047 Nepata (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7097.201048 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7097.201048 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7098.201049 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7099.201050 Nestor Kaba (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7100.201051 Nettie Hale (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -6115,10 +6115,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8910.201030|Nahir — verify ruling against engine: "Can use her ability multiple times during the same master phase if there are multiple master phase actions. [ANK 20191218]" ([ANK 20191218])
 - [ ] 8911.201033|Nakhthorheb — verify ruling against engine: "If the block succeeds and the blocking minion gets a corruption counter (eg. {102104|Venenation}), Nakhthorheb is still"
 - [ ] 8912.201043|Neferu — verify ruling against engine: "Cannot use her ability to force an abstaining vampire to vote. [ANK 20190731]" ([ANK 20190731])
-- [ ] 8913.201048|Nergal — verify ruling against engine: "If he plays a action he can only pay for with his ability, he has to use his ability when the action resolves (even if"
-- [ ] 8914.201048|Nergal — verify ruling against engine: "If he lost a blood during the course of an action that he could have paid for when announced, he can choose whether or"
-- [ ] 8915.201048|Nergal — verify ruling against engine: "If he cannot pay for the action even with his ability, his ability is not considered used for the action (even if it was"
-- [ ] 8916.201048|Nergal — verify ruling against engine: "If a card he plays is cancelled as it played and no cost is paid, his ability is not considered used for the turn. [LSJ"
+- [x] 8913.201048|Nergal — verify ruling against engine: "If he plays a action he can only pay for with his ability, he has to use his ability when the action resolves (even if"
+- [x] 8914.201048|Nergal — verify ruling against engine: "If he lost a blood during the course of an action that he could have paid for when announced, he can choose whether or"
+- [x] 8915.201048|Nergal — verify ruling against engine: "If he cannot pay for the action even with his ability, his ability is not considered used for the action (even if it was"
+- [x] 8916.201048|Nergal — verify ruling against engine: "If a card he plays is cancelled as it played and no cost is paid, his ability is not considered used for the turn. [LSJ"
 - [x] 8917.201049|Nergal — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
 - [x] 8918.201052|New Blood — verify ruling against engine: "A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609] [ANK 20211113]" ([LSJ 20020609], [ANK 20211113])
 - [x] 8919.201052|New Blood — verify ruling against engine: "New Blood can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled New"

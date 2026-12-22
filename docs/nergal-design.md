@@ -25,3 +25,15 @@ attachments for every seat, which is "each player's turn".
   automatically. Using it is never worse than keeping it (it saves exactly 1
   blood whichever card it is spent on), so the elective choice is not
   modelled — recorded in the batch log.
+
+## (b) is now modelled (v0.15.61)
+
+When the discount alone makes the payment possible at resolution, the full
+price was payable at announcement (`ActionFrame.bloodAtAnnounce`), and the
+discounted price is payable now, `applySuccessEffects` raises the engine-owned
+choice `onceCostUse` (use / decline) BEFORE paying and suspends with
+`pendingSuccessChoices.rerun`; once answered the success effects re-run.
+Decline sets `declineOnceCostMods` (read by `activePlayCostMods`): the action is
+priced without the reduction, so it fizzles unpaid (RTR 20011007) and the use
+stays unspent. In every other case the reduction is applied automatically
+(forced when it is the only way to pay, harmless otherwise). Tests: wave-356.

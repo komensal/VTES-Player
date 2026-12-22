@@ -10,7 +10,7 @@ import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 const P: Array<[string, string]> = [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]];
 const rest: Array<[string, string]> = [...P, ...P, ...P];
 
-function run(opts: { nergal: boolean; blood: number; dropTo: number }) {
+function run(opts: { nergal: boolean; blood: number; dropTo: number; onlyWithDiscount?: boolean }) {
   const state = threeSeatGame();
   const v = state.seats[0]!.minions[0]!;
   Object.assign(v, { blood: opts.blood, clan: "Nosferatu antitribu" });
@@ -23,6 +23,9 @@ function run(opts: { nergal: boolean; blood: number; dropTo: number }) {
   const engine = new VtesEngine(state, testRegistry);
   const opt = engine.decision()!.options.find((o) => o.id.startsWith("play:Vermin Channel"))!;
   runTrace(engine, [["Alice", opt.id], ...P]);
+  // Fixture: he could not have paid the full price at announcement (see
+  // wave-356 for the elective case, where he could have).
+  if (opts.onlyWithDiscount) (state.frames.find((f) => f.kind === "action") as { bloodAtAnnounce?: number }).bloodAtAnnounce = 0;
   v.blood = opts.dropTo; // blood lost during the action
   runTrace(engine, rest);
   return { state, v };
@@ -40,8 +43,8 @@ describe("RTR 20011007: cost unpayable at resolution → pays what it can, no ef
     expect(state.seats[1]!.pool).toBe(9);
   });
   it("LSJ 20091021-2 (a): Nergal with 0 blood left pays the 1-blood card with his discount: it resolves and the use is spent", () => {
-    const { state, v } = run({ nergal: true, blood: 3, dropTo: 0 });
-        expect(v.attached[0]!.usedThisTurn).toBe(true);
+    const { state, v } = run({ nergal: true, blood: 3, dropTo: 0, onlyWithDiscount: true });
+    expect(v.attached[0]!.usedThisTurn).toBe(true);
     expect(state.seats[1]!.pool).toBe(7);
   });
 });
