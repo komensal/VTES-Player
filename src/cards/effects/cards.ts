@@ -39706,7 +39706,7 @@ export const cryptSpecs: CardSpec[] = [
         flatCrypt(200078, "Anastasz di Zagreb (G3)", {}), // fala 46 wierna (300) dobrane vanilla
     cryptPerm(200079, "Anatole, Prophet of Gehenna (G2)", { statics: { intercept: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200080, "Andre LeRoux (G5)", {}),
-        condCrypt(200081, "André the Manipulator (G5)", [{ handSize: 2 }], { discardPhaseDrawDiscard: { amount: 1 } }), // fala 46 wierna (300) dobrane vanilla
+        condCrypt(200081, "André the Manipulator (G5)", [{ handSize: 2 }]), // printed text is only "+2 hand size while ready"; the draw/discard clause was invented
     condCrypt(200082, "Andrea Giovanni (G2)", [{ stealth: 1, actionRequiresDiscipline: ["nec"] }]),
     flatCrypt(200083, "Andreas, The Bard of Crete (G1)", { intercept: 1 }), // fala 46 wierna (300) statics
         cryptPerm(200086, "Andrew Stuart (G4)", { requiresReady: true }), // fala 46 wierna (300) cryptPerm

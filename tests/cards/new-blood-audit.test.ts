@@ -85,7 +85,7 @@ describe("New Blood circle choice", () => {
     expect(vampireCircle(newBlood)).toBe("named:Kiev");
     expect(saved.seats[0]!.uncontrolled.map(u => u.card.id)).toEqual(["crypt1"]);
   });
-  it("may join another vampire's circle of one under the later Rules Director ruling", () => {
+  it("ANK 20211113: may join the unique circle of one of any vampire, including another New Blood", () => {
     const { state, seat, engine } = setup();
     state.seats[1]!.minions.push(makeMinion("singleton", "Bob", { name: "Embrace", clan: "Blood Brother" }));
     state.seats[1]!.uncontrolled.push({ card: makeMinion("secret", "Bob"), counters: 0 });
@@ -97,18 +97,26 @@ describe("New Blood circle choice", () => {
     engine.choose("choice:New Blood (ANY):new:circle:individual:singleton");
     expect(vampireCircle(seat.minions.find(m => m.id === "new")!)).toBe(vampireCircle(state.seats[1]!.minions.find(m => m.id === "singleton")!));
   });
-  it("ignores New Blood's selected circle while uncontrolled", () => {
+  it("LSJ 20020609: a vampire with no circle (New Blood uncontrolled) is in his own unique circle of one", () => {
     const m = makeMinion("new", "Alice", { chosenCircle: "named:Kiev" });
     expect(vampireCircle(m, false)).toBe("individual:new");
     expect(vampireCircle(m, true)).toBe("named:Kiev");
   });
-  it("two uncontrolled New Bloods are in DIFFERENT circles of one [ANK 20211113]", () => {
+  it("ANK 20211113: two uncontrolled New Bloods are in DIFFERENT circles of one", () => {
     const nb1 = makeMinion("nb1", "Alice", { name: "New Blood (ANY)", clan: "Blood Brother" });
     const nb2 = makeMinion("nb2", "Alice", { name: "New Blood (ANY)", clan: "Blood Brother" });
     // Each is in its own unique circle of one while uncontrolled.
     expect(vampireCircle(nb1, false)).toBe("individual:nb1");
     expect(vampireCircle(nb2, false)).toBe("individual:nb2");
     expect(vampireCircle(nb1, false)).not.toBe(vampireCircle(nb2, false));
+  });
+  it("ANK 20190117-2: cannot choose the Inner Circle (title) - no Inner Circle option is offered", () => {
+    const { engine } = setup();
+    engine.choose("inf:out:new");
+    const ids = engine.decision()!.options.map(o => o.id);
+    // positive control: circle choices ARE offered
+    expect(ids.some(i => i.startsWith("choice:New Blood (ANY):new:circle:"))).toBe(true);
+    expect(ids.filter(i => /inner/i.test(i))).toEqual([]);
   });
   it("forgets a chosen circle when returned to uncontrolled and chooses again on re-entry", () => {
     const { state, seat, engine } = setup();

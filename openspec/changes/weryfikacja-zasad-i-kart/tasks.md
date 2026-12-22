@@ -2729,12 +2729,12 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6101.201512 America Johnson (G5) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6102.200074 Amisa (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6103.200075 Ana Rita Montaña (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6104.200076 Anarch Convert (GANY) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6104.200076 Anarch Convert (GANY) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6105.200077 Anastasia Grey (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6106.200078 Anastasz di Zagreb (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6107.200079 Anatole, Prophet of Gehenna (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6108.200080 Andre LeRoux (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6109.200081 André the Manipulator (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6108.200080 Andre LeRoux (G5) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6109.200081 André the Manipulator (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6110.200082 Andrea Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6111.200083 Andreas, The Bard of Crete (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6112.200084 Andrei Puxon (G2) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3027,7 +3027,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6399.200363 Don Michael Antonio Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6400.200364 Dónal O'Connor (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6401.201695 Dónal O'Connor (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6402.200365 Donald Cargill (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6402.200365 Donald Cargill (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6403.200366 Donatello Giovanni (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6404.200367 Donatien (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6405.200368 Dorian Strack (G1) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3726,7 +3726,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7098.201049 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7099.201050 Nestor Kaba (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7100.201051 Nettie Hale (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7101.201052 New Blood (GANY) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7101.201052 New Blood (GANY) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7102.201053 Ngozi Ekwensu (G5) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7103.201054 Nichodemus (G5) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7104.201055 Nicholas Chang (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4148,7 +4148,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7520.201459 Volo (G5) (Blood Brother) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7521.201460 Vulture (G2) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7522.201461 Wah Chun-Yuen (G3) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7523.201462 Walker Grimes (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7523.201462 Walker Grimes (G5) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7524.201463 Wamukota (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7525.201464 Watenda (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7526.201465 Weirich Waldburg (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5895,13 +5895,13 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8690.200072|Amelia, The Blood Red Tears — verify ruling against engine: "Her ability triggers after combat if she's still in play, even in torpor. If she is burned during combat, it does not"
 - [ ] 8691.200072|Amelia, The Blood Red Tears — verify ruling against engine: "If multiple combats occur in the same action, the opposing minion burns 1 blood or life each time the combat ends. [ANK"
 - [ ] 8692.200072|Amelia, The Blood Red Tears — verify ruling against engine: "In the case of {100789|Free Fight}, the last opposing minion burns the blood. [ANK 20200420-1]" ([ANK 20200420-1])
-- [ ] 8693.200076|Anarch Convert — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest if there is another one in play. This is not self-contesting."
-- [ ] 8694.200076|Anarch Convert — verify ruling against engine: "Can "convert" an already anarch vampire if he is not titled. [PIB 20121031]" ([PIB 20121031])
-- [ ] 8695.200080|Andre LeRoux — verify ruling against engine: "His ability can be used only once per successful bleed, but can be used multiple times on different bleeds during the"
-- [ ] 8696.200080|Andre LeRoux — verify ruling against engine: "It is used in the "would/about to be successful" window like {101857|Spying Mission}. [LSJ 20081123]" ([LSJ 20081123])
-- [ ] 8697.200080|Andre LeRoux — verify ruling against engine: "Only modifiers and reactions that can be played "when the action/bleed would be successful" can be played after it. [LSJ"
-- [ ] 8698.200080|Andre LeRoux — verify ruling against engine: "He can use his ability on his own bleed to get (-1 +2) = +1 bleed. [LSJ 20081124-2]" ([LSJ 20081124-2])
-- [ ] 8699.200080|Andre LeRoux — verify ruling against engine: "His ability cannot be used after {101857|Spying Mission}. If his ability reduces a bleed to zero, it is no longer successful"
+- [x] 8693.200076|Anarch Convert — verify ruling against engine: "His "as he enters play" ability can be used before he enters contest if there is another one in play. This is not self-contesting."
+- [x] 8694.200076|Anarch Convert — verify ruling against engine: "Can "convert" an already anarch vampire if he is not titled. [PIB 20121031]" ([PIB 20121031])
+- [x] 8695.200080|Andre LeRoux — verify ruling against engine: "His ability can be used only once per successful bleed, but can be used multiple times on different bleeds during the"
+- [x] 8696.200080|Andre LeRoux — verify ruling against engine: "It is used in the "would/about to be successful" window like {101857|Spying Mission}. [LSJ 20081123]" ([LSJ 20081123])
+- [x] 8697.200080|Andre LeRoux — verify ruling against engine: "Only modifiers and reactions that can be played "when the action/bleed would be successful" can be played after it. [LSJ"
+- [x] 8698.200080|Andre LeRoux — verify ruling against engine: "He can use his ability on his own bleed to get (-1 +2) = +1 bleed. [LSJ 20081124-2]" ([LSJ 20081124-2])
+- [x] 8699.200080|Andre LeRoux — verify ruling against engine: "His ability cannot be used after {101857|Spying Mission}. If his ability reduces a bleed to zero, it is no longer successful"
 - [ ] 8700.200086|Andrew Stuart — verify ruling against engine: "His ability needs to be applied before anyone has an opportunity to play another cancellation effect (eg. {100545|Direct"
 - [ ] 8701.200091|Angela Preston — verify ruling against engine: "When she is influenced out, her ability to unlock a vampire can be used during the ongoing influence phase. [RTR 20180303]" ([RTR 20180303])
 - [ ] 8702.200092|Angelica, The Canonicus — verify ruling against engine: "Can only use her ability once per action if she needs intercept, but she can get more than she needs. [RBK wording-templates]" ([RBK wording-templates])
@@ -5961,8 +5961,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8756.200360|Don Caravelli — verify ruling against engine: "His ability to give a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
 - [ ] 8757.200364|Dónal O'Connor — verify ruling against engine: "An empty blocking vampire may still block and will try and fail to burn a blood if the block is successful. [TOM 19951215-1]" ([TOM 19951215-1])
 - [ ] 8758.200364|Dónal O'Connor — verify ruling against engine: "The blocking vampire burns 1 blood immediately upon successfully blocking Donal, regardless of whether combat begins."
-- [ ] 8759.200365|Donald Cargill — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]" ([LSJ 20090115-2])
-- [ ] 8760.200365|Donald Cargill — verify ruling against engine: "His ability is still applied if the predator is ousted by the referendum effects. [LSJ 20090115-2]" ([LSJ 20090115-2])
+- [x] 8759.200365|Donald Cargill — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [LSJ 20090115-2]" ([LSJ 20090115-2])
+- [x] 8760.200365|Donald Cargill — verify ruling against engine: "His ability is still applied if the predator is ousted by the referendum effects. [LSJ 20090115-2]" ([LSJ 20090115-2])
 - [ ] 8761.200381|Dr. Morrow, The Skindoctor — verify ruling against engine: "Multiple graft counters may be placed on the same minion, but they have no additional effect. A minion with one or more"
 - [ ] 8762.200383|Dr. Solomon Grey — verify ruling against engine: "You burn one pool before he enters contest if there is another one in play. [LSJ 20080526]" ([LSJ 20080526])
 - [ ] 8763.200386|Dragos — verify ruling against engine: "A "burn blood" effect on a combat card (eg. {100344|Chiropteran Marauder}) is not a card cost, but an effect cost, and"
@@ -6120,9 +6120,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8915.201048|Nergal — verify ruling against engine: "If he cannot pay for the action even with his ability, his ability is not considered used for the action (even if it was"
 - [ ] 8916.201048|Nergal — verify ruling against engine: "If a card he plays is cancelled as it played and no cost is paid, his ability is not considered used for the turn. [LSJ"
 - [ ] 8917.201049|Nergal — verify ruling against engine: "Card with multiple types (eg. Reaction/Action Modifier) are considered of the type they are played as, not both. [PIB"
-- [ ] 8918.201052|New Blood — verify ruling against engine: "A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609] [ANK 20211113]" ([LSJ 20020609], [ANK 20211113])
-- [ ] 8919.201052|New Blood — verify ruling against engine: "New Blood can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled New"
-- [ ] 8920.201052|New Blood — verify ruling against engine: "Cannot choose to be part of the "Inner Circle" and get the title. The Inner Circle title and a Blood Brothers circle are"
+- [x] 8918.201052|New Blood — verify ruling against engine: "A vampire with no circle designation is in his own "unique circle of one". [LSJ 20020609] [ANK 20211113]" ([LSJ 20020609], [ANK 20211113])
+- [x] 8919.201052|New Blood — verify ruling against engine: "New Blood can be in the "unique circle of one" of any vampire, including another copy of himself. Two uncontrolled New"
+- [x] 8920.201052|New Blood — verify ruling against engine: "Cannot choose to be part of the "Inner Circle" and get the title. The Inner Circle title and a Blood Brothers circle are"
 - [ ] 8921.201067|Nu, The Pillar — verify ruling against engine: "He can unlock during an action, for instance during the polling step of a {100570|Domain Challenge} so that their controller"
 - [ ] 8922.201085|Osric Vladislav — verify ruling against engine: "His ability can be used more than once during an action, but only if he is acting and stealth is needed. [LSJ 20020814]" ([LSJ 20020814])
 - [ ] 8923.201087|Owain Evans, The Wanderer — verify ruling against engine: "His ability can only be used once each unlock, even if control of Owain changes during that unlock phase. [LSJ 20040127]" ([LSJ 20040127])
@@ -6230,7 +6230,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9025.201456|Vlad Tepes — verify ruling against engine: "'He cannot use a card as a vampire of a sect or with a title if the card does not require the sect or title to be played."
 - [ ] 9026.201456|Vlad Tepes — verify ruling against engine: "'If Vlad gains a title via a title card (eg. {100716|Fee Stake: Perth}), as long as Vlad is not the correct sect, the"
 - [ ] 9027.201460|Vulture — verify ruling against engine: "His ability applies when equipping in a non-normal way (eg. {101400|Pier 13, Port of Baltimore}). [PIB 20150105-2]" ([PIB 20150105-2])
-- [ ] 9028.201462|Walker Grimes — verify ruling against engine: "His special ability only affects the cost of masters played by his controller. [LSJ 20081124-1]" ([LSJ 20081124-1])
+- [x] 9028.201462|Walker Grimes — verify ruling against engine: "His special ability only affects the cost of masters played by his controller. [LSJ 20081124-1]" ([LSJ 20081124-1])
 - [x] 9029.201463|Wamukota — verify ruling against engine: "If the action continues "as if unblocked", all action modifiers and reaction cards are still in effect, even those pertaining"
 - [x] 9030.201463|Wamukota — verify ruling against engine: "If the action continues "as if unblocked", Methuselah that had declined to block before do not get another opportunity"
 - [x] 9031.201463|Wamukota — verify ruling against engine: "'"continue as if unblocked" moves the action card from the ash heap (where it went when the action was blocked) to limbo"

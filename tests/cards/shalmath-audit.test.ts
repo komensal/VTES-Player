@@ -14,7 +14,7 @@ function setup(seat = 0) {
 const has = (engine: VtesEngine) => engine.decision()!.options.some(o => o.id === ability);
 
 describe("Shalmath (G6)", () => {
-  it("unlocks in his own action, at most once per turn, and retains the use after restore", () => {
+  it("ANK 20180719-4: once each turn means once during each player's turn - unlocks, at most once per turn, retained after restore", () => {
     const { state, m, engine } = setup();
     expect(has(engine)).toBe(false);
     engine.choose("bleed:V1");

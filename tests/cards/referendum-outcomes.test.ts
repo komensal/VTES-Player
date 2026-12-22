@@ -782,7 +782,7 @@ describe("Donald Cargill", () => {
     expect(bearer.blood).toBe(expected);
   });
 
-  it("still burns when the predator is ousted by the referendum itself [LSJ 20090115-2]", () => {
+  it("LSJ 20090115-2: applied after the referendum effects (pool burn, oust) and still burns when the predator is ousted by the referendum itself", () => {
     // Alice (the caller, Bob's predator) has 1 pool: the Uprising burn takes
     // it to 0, then Treachery's caller burn ousts her. Donald still applies.
     const state = votingGame();

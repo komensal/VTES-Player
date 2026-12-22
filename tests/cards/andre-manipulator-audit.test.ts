@@ -36,18 +36,22 @@ function walkToDiscardPhase(e: VtesEngine) {
 }
 
 describe("André the Manipulator (G5)", () => {
-  it("has +2 hand size", () => {
+  it("has +2 hand size exactly while ready, and none in torpor", () => {
     const { state } = setup();
-    const hs = handSizeOf(state, "Alice");
-    expect(hs).toBeGreaterThanOrEqual(7); // base 5 + 2
+    const withAndre = handSizeOf(state, "Alice");
+    find(state, "V1").inTorpor = true;
+    const inTorpor = handSizeOf(state, "Alice");
+    expect(withAndre - inTorpor).toBe(2);
   });
 
-  it("draws 1 card and discards 1 during discard phase", () => {
+  it("prints no draw/discard clause: the discard phase draws nothing extra", () => {
     const { state, engine } = setup();
     walkToDiscardPhase(engine);
-    const handSizeBefore = state.seats[0]!.hand.length;
-    const librarySizeBefore = state.seats[0]!.library.length;
-    // The draw should happen automatically
-    expect(state.seats[0]!.hand.length).toBeGreaterThanOrEqual(handSizeBefore);
+    const hand = state.seats[0]!.hand.length;
+    const lib = state.seats[0]!.library.length;
+    engine.choose(engine.decision()!.options.find((o) => o.id === "pass")?.id ?? engine.decision()!.options[0]!.id);
+    expect(state.seats[0]!.library.length).toBe(lib);
+    expect(state.seats[0]!.hand.length).toBeLessThanOrEqual(hand);
+    expect(state.eventLog.some((e) => e.type === "DiscardPhaseDrawDiscard")).toBe(false);
   });
 });

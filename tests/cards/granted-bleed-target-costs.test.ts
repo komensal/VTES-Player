@@ -318,7 +318,7 @@ describe("Walker Grimes — master cards targeting him cost his controller +1 po
     expect(options.some(o => o.kind === "playCard" && o.name === "Pentex™ Subversion" && o.params["target"] === "second")).toBe(true);
   });
 
-  it("prices, gates and pays on Walker, but not another vampire, and follows control", () => {
+  it("LSJ 20081124-1: only masters played by his controller cost extra; prices, gates and pays on Walker, not another vampire, and follows control", () => {
     const state = threeSeatGame();
     const walker = find(state, "V1");
     const statics = testRegistry["Walker Grimes (G5)"]!.cryptEntry!().statics;

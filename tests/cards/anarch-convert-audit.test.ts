@@ -44,7 +44,7 @@ describe("Anarch Convert", () => {
     expect(copy.seats[0].minions.some((m: { id: string }) => m.id === "convert")).toBe(false);
     expect(copy.eventLog.some((e: { type: string; minion?: string }) => e.type === "MinionRemovedFromGame" && e.minion === "convert")).toBe(true);
   });
-  it("may target an already Anarch vampire and draw a crypt card", () => {
+  it("PIB 20121031: may convert an already Anarch non-titled vampire and draw a crypt card", () => {
     const { seat, engine } = setup();
     seat.minions[0]!.sect = "anarch";
     engine.choose("inf:out:convert");
@@ -53,7 +53,7 @@ describe("Anarch Convert", () => {
     expect(seat.uncontrolled.map(u => u.card.id)).toContain("next");
     expect(seat.crypt).toHaveLength(0);
   });
-  it("can choose to draw from an empty crypt while still converting the vampire", () => {
+  it("LSJ 20060620: can choose to draw from an empty crypt while still converting the vampire", () => {
     const { state, seat, engine } = setup();
     seat.crypt = [];
     const pool = seat.pool;
@@ -75,7 +75,7 @@ describe("Anarch Convert", () => {
     expect(seat.minions.some(m => m.id === "convert")).toBe(true);
     expect(engine.decision()!.window).not.toBe("choice");
   });
-  it("decides before contesting a copy controlled by another Methuselah", () => {
+  it("LSJ 20080526 / RTR 20180303 / ANK 20211214: decides before contesting a copy controlled by another Methuselah (not self-contesting)", () => {
     const { state, seat, engine } = setup();
     state.seats[1]!.minions.push(makeMinion("other-convert", "Bob", { name: "Anarch Convert (ANY)", capacity: 1, sect: "anarch" }));
     engine.choose("inf:out:convert");
