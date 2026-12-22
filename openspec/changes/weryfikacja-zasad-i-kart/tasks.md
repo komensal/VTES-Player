@@ -291,7 +291,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.253 100253 Brick Laying (Action)
 - [x] 3.254 100254 Brigitte Gebauer (Ally)
 - [x] 3.255 100255 Brinksmanship (Political Action)
-- [ ] 3.256 100256 Brother in Arms (Action)
+- [x] 3.256 100256 Brother in Arms (Action)
 - [ ] 3.257 100257 Brother's Blood (Combat)
 - [x] 3.258 100258 Brothers Grimm (Master)
 - [x] 3.259 100259 The Bruisers (Ally)
@@ -315,7 +315,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.277 100277 Cairo Int'l Airport (Master)
 - [x] 3.278 100278 The Call (Action)
 - [x] 3.279 100279 Call of the Hungry Dead (Action Modifier)
-- [ ] 3.280 100280 Call the Great Beast (Action)
+- [x] 3.280 100280 Call the Great Beast (Action)
 - [x] 3.281 100281 Call the Lamprey (Combat)
 - [x] 3.282 100282 Call the Wild Hunt (Combat)
 - [ ] 3.283 100283 Camaraderie (Reaction)
@@ -4439,8 +4439,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7234.100274|Business Pressure — verify ruling against engine: "Each Methuselah must decide how much pool to burn for it during the resolution of the effect. It does not give an ability"
 - [x] 7235.100274|Business Pressure — verify ruling against engine: "Cannot be used before the terms are set. [RTR 20040501]" ([RTR 20040501])
 - [x] 7236.100275|Cadet — verify ruling against engine: "The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]" ([LSJ 20070322])
-- [ ] 7237.100280|Call the Great Beast — verify ruling against engine: "The action to put the 11th counter on it is an action to put a vampire into play, a sterile vampire cannot do it (eg."
-- [ ] 7238.100280|Call the Great Beast — verify ruling against engine: "You cannot  play Call the Great Beast with an 11-capacity vampire if you already control a Call the Great Beast vampire."
+- [x] 7237.100280|Call the Great Beast — verify ruling against engine: "The action to put the 11th counter on it is an action to put a vampire into play, a sterile vampire cannot do it (eg."
+- [x] 7238.100280|Call the Great Beast — verify ruling against engine: "You cannot  play Call the Great Beast with an 11-capacity vampire if you already control a Call the Great Beast vampire."
 - [ ] 7239.100281|Call the Lamprey — verify ruling against engine: "'[OBT] Can be played against a vampire with no blood. [RTR 20010711]'" ([OBT], [RTR 20010711])
 - [x] 7240.100282|Call the Wild Hunt — verify ruling against engine: "Does not render immune to a previously-played Frenzy card. [LSJ 20040210]" ([LSJ 20040210])
 - [x] 7241.100282|Call the Wild Hunt — verify ruling against engine: "'[ANI][PRO] you choose X and then discard that many animals form your hand and cannot use any animals drawn to replace" ([ANI], [PRO])

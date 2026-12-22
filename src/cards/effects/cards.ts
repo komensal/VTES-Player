@@ -28224,14 +28224,39 @@ export const cardSpecs: CardSpec[] = [
   {
     // Brother in Arms [100256] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100256,
+    // +1 stealth action. Requires a ready, non-sterile Salubri antitribu with
+    // capacity above 2. Put this card in play; it becomes a 2-capacity,
+    // non-unique Salubri antitribu of the same sect as the acting vampire with
+    // basic Valeren. Move 1 blood from the acting vampire to this vampire. It
+    // cannot act this turn. Excess ready Brothers burn in your unlock phase
+    // (handler brotherInArms). docs/created-vampire-design.md
     name: "Brother in Arms",
     cardType: "action",
     bloodCost: 0,
     poolCost: 1,
-    unique: true,
+    requiresClan: ["Salubri antitribu"],
+    requiresCapacity: 3,
+    requiresReady: true,
+    requiresNonSterile: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "becomesVampire",
+            capacity: 2,
+            clan: "Salubri antitribu",
+            sectFromActor: true,
+            disciplines: { val: "basic" },
+            cannotActThisTurn: true,
+            bloodFromActor: 1,
+            bloodFromActorExact: true,
+          },
+        ],
+      },
     ],
   },
   {
@@ -34831,13 +34856,19 @@ export const cardSpecs: CardSpec[] = [
   {
     // Call the Great Beast [100280] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100280,
+    // +1 stealth action. Put this card with X ritual counters on this Baali (X =
+    // capacity); the Baali can add a counter as a +1 stealth action; at 11 the
+    // card becomes a 9-capacity unique clanless Independent infernal vampire
+    // (handler callTheGreatBeast, docs/created-vampire-design.md §3). The
+    // prevent clause belongs to the VAMPIRE, not the action card.
     name: "Call the Great Beast",
     cardType: "action",
     bloodCost: 1,
-    unique: true,
+    requiresClan: ["Baali"],
+    permanent: { where: "bearer", statics: {}, tags: ["ritual"], preventSelfEachCombat: { amount: 1, gated: true } },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "prevent", base: 1, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
     ],
   },
   {
@@ -43508,6 +43539,180 @@ const shockTroops: CardHandler = {
         tags: ["vampire", "shockTroops", ...(card.name === "Agent of Power" ? ["placeholder"] : [])],
       });
     }
+  },
+};
+
+/** Brother in Arms (100256): "During your unlock phase, if you control more
+ *  ready Brothers in Arms than ready unique Salubri antitribu, burn the excess
+ *  ready Brothers in Arms." The player picks which burn, one at a time.
+ *  docs/created-vampire-design.md §2 */
+function brotherExcess(state: GameState, seat: SeatId): { brothers: MinionState[]; excess: number } {
+  const mine = getSeat(state, seat).minions.filter((m) => m.kind === "vampire" && isReady(m));
+  const brothers = mine.filter((m) => m.name === "Brother in Arms");
+  const uniques = mine.filter((m) => m.name !== "Brother in Arms" && m.clan === "Salubri antitribu" && m.nonUnique !== true);
+  return { brothers, excess: brothers.length - uniques.length };
+}
+const brotherCompiled = compileSpec(specByName("Brother in Arms"));
+const brotherInArms: CardHandler = {
+  ...brotherCompiled,
+  onAnyUnlock(entry, owner, unlockingSeat, ops) {
+    if (owner.seat !== unlockingSeat) return;
+    const { brothers, excess } = brotherExcess(ops.state, unlockingSeat);
+    // One card raises the question: the lowest-id Brother only.
+    if (excess <= 0 || brothers.map((b) => b.id).sort()[0] !== entry.card.id) return;
+    ops.raiseChoice({ seat: unlockingSeat, cardName: "Brother in Arms", cardId: entry.card.id, key: "brotherBurn", params: {}, optional: false });
+  },
+  choiceOptions(frame, state, _registry) {
+    if (frame.key !== "brotherBurn") return brotherCompiled.choiceOptions?.(frame, state, _registry) ?? [];
+    return brotherExcess(state, frame.seat).brothers.map((m) => ({
+      id: `choice:Brother in Arms:${frame.cardId}:brotherBurn:${m.id}`,
+      kind: "answerChoice" as const,
+      label: `Burn ${m.name} (${m.blood} blood)`,
+      params: { target: m.id },
+    }));
+  },
+  applyChoice(frame, option, ops) {
+    if (frame.key !== "brotherBurn") { brotherCompiled.applyChoice?.(frame, option, ops); return; }
+    const target = option.params["target"];
+    if (target) ops.burnMinion(target);
+    if (brotherExcess(ops.state, frame.seat).excess > 0) {
+      const next = brotherExcess(ops.state, frame.seat).brothers[0];
+      ops.raiseChoice({ seat: frame.seat, cardName: "Brother in Arms", cardId: next!.id, key: "brotherBurn", params: {}, optional: false });
+    }
+  },
+};
+
+/** Call the Great Beast (100280) — docs/created-vampire-design.md §3. */
+const CTGB = "Call the Great Beast";
+const CTGB_DISC = "ctgbDiscipline";
+const callBeastCompiled = compileSpec(specByName(CTGB));
+function controlsBeast(state: GameState, seat: SeatId): boolean {
+  return getSeat(state, seat).minions.some((m) => m.kind === "vampire" && m.name === CTGB);
+}
+function beastToken(): { capacity: number; clan: null; sect: "independent"; blood: number; strength: number; bleed: number; nonUnique: false; statics: PermanentStatics; tags: string[] } {
+  return {
+    capacity: 9, clan: null, sect: "independent", blood: 9, strength: 4, bleed: 3, nonUnique: false,
+    statics: { infernal: true, grantsPrevent: true }, tags: ["vampire", "infernal", "ritual"],
+  };
+}
+function raiseBeastDisciplines(ops: EngineOps, seat: SeatId, cardId: CardInstanceId, left: number): void {
+  ops.raiseChoice({ seat, cardName: CTGB, cardId, key: CTGB_DISC, params: { left: String(left) }, optional: false });
+}
+const callTheGreatBeast: CardHandler = {
+  ...callBeastCompiled,
+  options(card, ctx) {
+    return (callBeastCompiled.options?.(card, ctx) ?? []).flatMap((o): LegalOption[] => {
+      if (o.kind !== "playCard") return [o];
+      const actor = o.minion ? findMinion(ctx.state, o.minion) : null;
+      if (!actor) return [];
+      const x = capacityOf(actor);
+      // Above 10 the play creates a vampire: a sterile vampire cannot, and a
+      // second Call the Great Beast vampire is barred [LSJ 20101130].
+      if (x > 10 && (actor.sterile === true || controlsBeast(ctx.state, ctx.seat))) return [];
+      return [{ ...o, params: { ...o.params, x: String(x) } }];
+    });
+  },
+  beforeVampireTokenEnteredPlay(af, ops) {
+    const actor = findMinion(ops.state, af.acting);
+    if (actor && capacityOf(actor) > 10) ops.burnMinion(actor.id);
+    return true;
+  },
+  becomesVampireOnSuccess: (_mode, actor) => (actor && capacityOf(actor) > 10 ? beastToken() : null),
+  putsInPlayOnSuccess: (_mode, params, actor) => ({
+    counters: Number(params?.["x"] ?? "0"),
+    ...(actor ? { attachedTo: actor } : {}),
+    tags: ["ritual"],
+    statics: {},
+  }),
+  resolveCardAction(af, ops) {
+    callBeastCompiled.resolveCardAction?.(af, ops);
+    const id = af.card?.instance.id;
+    if (id && findMinion(ops.state, id)?.kind === "vampire") raiseBeastDisciplines(ops, af.actingSeat, id, 3);
+  },
+  actionOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.minion" || owner.minion === null || ctx.seat !== owner.seat) return [];
+    const holder = findMinion(ctx.state, owner.minion);
+    if (!holder || !canAct(holder)) return [];
+    if (holder.id === entry.card.id) {
+      // The vampire: "can enter combat with a minion as a Ⓓ action".
+      if (entry.grantedActionUses?.some((use) => use.minion === holder.id && use.key === "enterCombat")) return [];
+      return ctx.state.seats.flatMap((seat) => seat.minions)
+        .filter((target) => target.controller !== holder.controller && isReady(target))
+        .map((target) => ({
+          id: `act:${CTGB}:${entry.card.id}:${target.id}`,
+          kind: "useEntryAction" as const,
+          label: `${holder.name}: enter combat with ${target.name} (Ⓓ)`,
+          source: entry.card.id,
+          minion: holder.id,
+          params: { target: target.id },
+          entersCombat: true,
+        }));
+    }
+    // The ritual: "This Baali can put 1 ritual counter on this card as a +1
+    // stealth action". Only a Baali — Mata Hari and Vidal cannot [ANK 20180723].
+    if (holder.clan !== "Baali") return [];
+    const next = (entry.counters ?? 0) + 1;
+    if (next >= 11 && (holder.sterile === true || controlsBeast(ctx.state, ctx.seat))) return [];
+    return [{
+      id: `act:${CTGB}:${entry.card.id}:ritual`,
+      kind: "useEntryAction" as const,
+      label: `${holder.name}: put a ritual counter on ${CTGB} (+1 stealth)`,
+      source: entry.card.id,
+      minion: holder.id,
+      params: { what: "ritual" },
+    }];
+  },
+  useActionOption(entry, _owner, choice, ops) {
+    const target = choice.params["target"];
+    if (target) {
+      ops.announceEntryAction(entry, choice.minion, { targetMinion: target });
+      return;
+    }
+    ops.announceEntryAction(entry, choice.minion, { effect: { key: "ritual" }, stealth: 1 });
+  },
+  resolveGrantedAction(entry, af, ops) {
+    if (af.grantedEffect?.key !== "ritual") return;
+    const bearer = findMinion(ops.state, af.acting);
+    if (!bearer) return;
+    const next = (entry.counters ?? 0) + 1;
+    ops.emit({ type: "CountersChanged", cardId: entry.card.id, delta: 1 });
+    if (next < 11) return;
+    // "Move this card to your ready region, burn this Baali and choose three
+    // Disciplines; this card becomes a 9-capacity unique … vampire".
+    const seat = bearer.controller;
+    ops.emit({ type: "PermanentDetached", cardId: entry.card.id });
+    ops.burnMinion(bearer.id);
+    const t = beastToken();
+    ops.emit({
+      type: "VampireTokenEnteredPlay", seat, minion: entry.card.id, cardId: entry.card.id, name: CTGB,
+      capacity: t.capacity, clan: t.clan, sect: t.sect, blood: t.blood, strength: t.strength, bleed: t.bleed,
+      nonUnique: t.nonUnique, statics: t.statics, tags: t.tags,
+    });
+    ops.emit({
+      type: "PermanentEnteredPlay", seat, cardId: entry.card.id, name: CTGB, attachedTo: entry.card.id,
+      statics: t.statics, tags: t.tags,
+    });
+    raiseBeastDisciplines(ops, seat, entry.card.id, 3);
+  },
+  choiceOptions(frame, state, registry) {
+    if (frame.key !== CTGB_DISC) return callBeastCompiled.choiceOptions?.(frame, state, registry) ?? [];
+    const token = findMinion(state, frame.cardId);
+    return DISCIPLINES.filter((code) => token?.disciplines[code] === undefined).map((code) => ({
+      id: `choice:${CTGB}:${frame.cardId}:${CTGB_DISC}:${code}`,
+      kind: "answerChoice" as const,
+      label: `Choose ${code} (superior)`,
+      params: { discipline: code },
+    }));
+  },
+  applyChoice(frame, option, ops) {
+    if (frame.key !== CTGB_DISC) { callBeastCompiled.applyChoice?.(frame, option, ops); return; }
+    const code = option.params["discipline"];
+    if (!code) return;
+    // Two levels: absent → basic → superior.
+    ops.emit({ type: "DisciplineGained", minion: frame.cardId, discipline: code });
+    ops.emit({ type: "DisciplineGained", minion: frame.cardId, discipline: code });
+    const left = Number(frame.params["left"] ?? "0") - 1;
+    if (left > 0) raiseBeastDisciplines(ops, frame.seat, frame.cardId, left);
   },
 };
 
@@ -56570,6 +56775,8 @@ export function buildHandlerRegistry(): HandlerRegistry {
     absimiliardsArmy,
     abomination,
     dualForm,
+    brotherInArms,
+    callTheGreatBeast,
     shockTroops,
     abjure,
     ...convictionCards,

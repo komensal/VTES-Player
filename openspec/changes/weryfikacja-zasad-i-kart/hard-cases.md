@@ -89,11 +89,10 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.256 + 3.280 (+ 8891.200955, 9015.201446) | Brother in Arms, Call the Great Beast — vampire-creating actions
-Question: both specs are stealth/prevent stubs; neither creates a vampire. Brother in Arms (100256): "Requires a ready, non-sterile Salubri antitribu with capacity above 2. Put this card in play; it becomes a 2-capacity non-unique Salubri antitribu ... with basic Valeren. Move 1 blood from the acting vampire to this vampire. This vampire cannot act this turn. During your unlock phase, burn excess ready Brothers in Arms." Call the Great Beast (100280): ritual counters = capacity, +1 stealth action to add a counter, at 11+ the Baali burns and the card becomes a 9-capacity unique clanless Independent infernal vampire with 3 chosen disciplines (rulings 7237/7238.100280: sterile cannot do it, LSJ 20101130 one at a time; ANK 20180723 on Mata Hari 8891.200955 / Vidal Jarbeaux 9015.201446: capacity above 10 -> vampire burns and card is put into play; G00054: created vampire not in ash heap (LSJ 20020115), stays a vampire in uncontrolled region (RTR 19990712), burned instead of crypt (LSJ 20041201-2)). Spec also sets `unique: true` on both with no unique marker in raw data — check the scan. Share one "action creates a vampire" mechanic; write `docs/created-vampire-design.md` first.
-Checked: card-checker 2026-12-22; no tests.
-Decision: do it — build (new mechanic: card becomes a vampire; too big for this batch).
-
+### 8891.200955 + 9015.201446 | Mata Hari, Vidal Jarbeaux — requirement impersonation (Decided: build)
+Question: both are empty flatCrypt vampires in the pool. Mata Hari: "You and Mata Hari can play cards requiring a sect and/or clan as if she were of that required sect and/or clan." Vidal Jarbeaux: "Camarilla: Vidal can meet the clan, sect, or non-infernal vampire trait (e.g., Black Hand) requirement to play any card. He can meet a given requirement only once each game." Their ANK 20180723 rulings on Call the Great Beast (capacity above 10: burns and the card is put into play; less: card put on her with counters = capacity, cannot add counters later) cannot be exercised until they can PLAY the Baali-only card. Groups G00068-G00073 and the rulings on both cards (LSJ 20070708, LSJ 20071109, LSJ 20050526, LSJ 20050119, LSJ 20101013, ANK 20231221 etc.) define the mechanic: impersonation applies to that card's effects only, not to in-play effects; not for cards not played normally; Vidal once per requirement per game; title requirements by sect.
+Checked: v0.15.73 Call the Great Beast is built whole (capacity above 10 transforms; a holder that is not Baali gets no ritual action, tested with a non-Baali holder); no requirement-impersonation mechanism exists in src/engine or src/cards (meetsRequirements reads the minion's own clan/title only).
+Decision: do it — build (new mechanic: a vampire meets requirements as another clan/sect/trait; write docs/requirement-impersonation-design.md first). Then tick 8891.200955 and 9015.201446 with tests that play Call the Great Beast with each.
 
 
 ## Resolved

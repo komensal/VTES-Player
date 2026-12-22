@@ -2298,6 +2298,7 @@ export interface CardHandler {
     /** Dual Form enters play locked. */
     locked?: boolean;
     strength?: number;
+    bleed?: number;
     nonUnique?: boolean;
     statics?: PermanentStatics;
     tags?: string[];

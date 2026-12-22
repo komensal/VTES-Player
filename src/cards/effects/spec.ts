@@ -934,6 +934,8 @@ export type EffectPrimitive =
        *  (Creation Rites 1, Third Tradition 2) — the player's choice of how
        *  much, after the action's own cost is paid. §4 */
       bloodFromActor?: number;
+      /** "Move 1 blood" (Brother in Arms) — forced, not "up to". */
+      bloodFromActorExact?: boolean;
       /** "You can put a master Discipline card FROM YOUR HAND on this new
        *  vampire" (Tumnimos) — the search's hand-only sibling, and so NO
        *  library shuffle: nobody looked at the library (p. 14). §5 */

@@ -3307,12 +3307,18 @@ export type GameEvent =
       locked?: boolean;
       /** Printed base strength; default 1. */
       strength?: number;
+      /** Printed bleed; default 1 (Call the Great Beast: 3). */
+      bleed?: number;
       /** Most tokens are non-unique; Abomination is unique. */
       nonUnique?: boolean;
       /** Static abilities on the self-attached card text. */
       statics?: PermanentStatics;
       tags?: string[];
     }
+  /** A card in play leaves its place WITHOUT going to the ash heap: it is about
+   *  to re-enter play elsewhere (Call the Great Beast: "move this card to your
+   *  ready region"). docs/created-vampire-design.md §3 */
+  | { type: "PermanentDetached"; cardId: CardInstanceId }
   | { type: "MinionBurned"; minion: MinionId }
   /** "Remove a vampire from the game" (Golconda: Inner Peace) — p. 16
    *  names this as a distinct fate from burning, and a card keyed on

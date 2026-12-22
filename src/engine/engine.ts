@@ -2146,6 +2146,17 @@ export class VtesEngine implements EngineOps {
         }
         break;
       }
+      case "PermanentDetached": {
+        for (const seat of this.state.seats) {
+          for (const m of seat.minions) {
+            const idx = m.attached.findIndex((p) => p.card.id === ev.cardId);
+            if (idx >= 0) { m.attached.splice(idx, 1); removeClanChange(m, ev.cardId); }
+          }
+          const si = seat.permanents.findIndex((p) => p.card.id === ev.cardId);
+          if (si >= 0) seat.permanents.splice(si, 1);
+        }
+        break;
+      }
       case "CountersChanged": {
         const p = this.findPermanent(ev.cardId);
         p.counters = Math.max(0, (p.counters ?? 0) + ev.delta);
@@ -2242,7 +2253,7 @@ export class VtesEngine implements EngineOps {
           capacity: ev.capacity,
           cost: 0,
           strength: ev.strength ?? 1,
-          bleedAmount: 1,
+          bleedAmount: ev.bleed ?? 1,
           locked: ev.locked === true,
           awake: false,
           inTorpor: false,
@@ -16007,6 +16018,7 @@ export class VtesEngine implements EngineOps {
           ...(token.blood !== undefined ? { blood: token.blood } : {}),
           ...(token.locked !== undefined ? { locked: token.locked } : {}),
           ...(token.strength !== undefined ? { strength: token.strength } : {}),
+          ...(token.bleed !== undefined ? { bleed: token.bleed } : {}),
           ...(token.nonUnique !== undefined ? { nonUnique: token.nonUnique } : {}),
           ...(token.statics !== undefined ? { statics: token.statics } : {}),
           ...(token.tags !== undefined ? { tags: token.tags } : {}),

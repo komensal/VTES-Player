@@ -593,3 +593,6 @@ Business Pressure: new effect burnPoolForVotes (every Methuselah burns pool ONE 
 
 ### draw-up audit (replace=false discards) (resolved v0.15.72)
 Audited every effect discard with replace=false. Fixed: Border Skirmish, The Admonitions (discard), Path of the Void (unlock discard) now draw back up (p. 7). The Death of My Conscience (3.507) rebuilt: player picks up to four cards, replaced after combat (deferDrawAfterCombat). Correct already: discard-downs, exchanges, Nightmares upon Nightmares, Call the Wild Hunt.
+
+### 3.256 + 3.280 | Brother in Arms, Call the Great Beast built whole (resolved v0.15.73)
+Brother in Arms: becomesVampire (cap 2, Salubri antitribu of the actor's sect, basic val, 1 blood forced via bloodFromActorExact, cannot act) and the unlock-phase excess burn with player choice. Call the Great Beast: X counters on the Baali, ritual +1 stealth action, the 11th counter detaches the card (new PermanentDetached), burns the Baali and makes the 9-capacity unique infernal vampire (new token bleed field), three chosen disciplines, rush, prevent 1 each combat. Both unique:true flags removed (not printed). docs/created-vampire-design.md; tests/cards/library-verify-wave-366.test.ts. Mata Hari / Vidal Jarbeaux ruling ids moved to a new Decided entry (requirement impersonation).

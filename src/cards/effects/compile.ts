@@ -3175,6 +3175,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
                   minion: af.card?.instance.id ?? "",
                   actor: af.acting,
                   max: String(e.bloodFromActor),
+                  ...(e.bloodFromActorExact ? { exact: "yes" } : {}),
                 },
                 optional: false,
               });
@@ -18829,7 +18830,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         const room = token ? capacityOf(token) - token.blood : 0;
         const most = Math.max(0, Math.min(max, actor?.blood ?? 0, room));
         const out: LegalOption[] = [];
-        for (let n = 0; n <= most; n++) {
+        for (let n = frame.params["exact"] === "yes" ? most : 0; n <= most; n++) {
           out.push({
             id: `choice:${spec.name}:${frame.cardId}:tokenBlood:${n}`,
             kind: "answerChoice" as const,
