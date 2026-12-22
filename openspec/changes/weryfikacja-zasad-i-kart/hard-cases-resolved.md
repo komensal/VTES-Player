@@ -556,3 +556,16 @@ Resolved: v0.15.63 (wave-358, batch 2026-12-22).
 ### 3.475 + 7361-7363.100475 | Cry Wolf — ruling tests
 Decision: do it — no owner decision needed. Missing: LSJ 20100212 (non-werewolf still bound), LSJ 20031014 (unlocked in unlock phase → not burned), ANK/RTR "if blocked" ordering group; stale header comment in cry-wolf.test.ts.
 Resolved: v0.15.63 (wave-358, batch 2026-12-22).
+
+### 3.264 + 7224 | Brute Force — ruling test missing (spec matches)
+Question: LSJ 20090114 "the melee option can be used with Bundi while Immortal Grapple is in effect"; G00148 (RTR 19960221, RTR 19970630, TOM 19960225) for added damage. Wave-359 batch found the spec matches the text, but tests/cards/bigger-strikes.test.ts cites LSJ 20090114 for Undead Strength, not Brute Force.
+Decision: do it — no owner decision needed (a Bundi + Immortal Grapple fixture, plus the G00148 no-damage-stays-no-damage assertion; break-check each bonus)
+
+### 3.273 + 7233 | Burst of Sunlight — ruling tests missing (spec matches)
+Question: LSJ 19970801 / ANK 20221212: the damage to the striking minion is environmental and is inflicted regardless of range. Existing tests (aggravated-damage.test.ts:223) cover only the superior 2R + 2 self-damage; no basic 1R case, no ruling-named test, no long-range assertion.
+Decision: do it — no owner decision needed (add basic case, range-independence assertion, name both ruling ids; break-check amounts)
+
+### 3.272 | Burnt Offerings — basic mode untested
+Question: "[aus] This reacting vampire gets +1 intercept." Only the superior mode is covered (reading-the-outcome.test.ts:153); there is no assertion that the basic mode gives +1 intercept (positive and negative) and the superior's amount/conditions are not break-checked.
+Decision: do it — no owner decision needed (add basic +1 intercept test, break-check amount and `ifBleedSucceeded`/`predatorBleedingYou`)
+Resolved: v0.15.66 (wave-360, batch 2026-12-22).

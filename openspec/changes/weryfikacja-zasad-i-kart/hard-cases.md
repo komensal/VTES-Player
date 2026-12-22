@@ -99,18 +99,6 @@ Question: "[tha] [COMBAT] Strike: 1 damage. This damage cannot be prevented by c
 Checked: cards.ts ~28258: both modes are basic `modifyBleed +1 limited`; the [tha] strike, the [val] blocker burn + decline-to-block, and the "only during a bleed" gate are missing; +1 bleed belongs to [VAL] superior (v0.15.65 batch). Group G00105 rulings (triggered by block) apply to [val].
 Decision: do it — build (dual-type card: combat strike not preventable by [for] fortitude cards; action modifier burn-on-block + block withdrawal)
 
-### 3.264 + 7224 | Brute Force — ruling test missing (spec matches)
-Question: LSJ 20090114 "the melee option can be used with Bundi while Immortal Grapple is in effect"; G00148 (RTR 19960221, RTR 19970630, TOM 19960225) for added damage. Wave-359 batch found the spec matches the text, but tests/cards/bigger-strikes.test.ts cites LSJ 20090114 for Undead Strength, not Brute Force.
-Decision: do it — no owner decision needed (a Bundi + Immortal Grapple fixture, plus the G00148 no-damage-stays-no-damage assertion; break-check each bonus)
-
-### 3.273 + 7233 | Burst of Sunlight — ruling tests missing (spec matches)
-Question: LSJ 19970801 / ANK 20221212: the damage to the striking minion is environmental and is inflicted regardless of range. Existing tests (aggravated-damage.test.ts:223) cover only the superior 2R + 2 self-damage; no basic 1R case, no ruling-named test, no long-range assertion.
-Decision: do it — no owner decision needed (add basic case, range-independence assertion, name both ruling ids; break-check amounts)
-
-### 3.272 | Burnt Offerings — basic mode untested
-Question: "[aus] This reacting vampire gets +1 intercept." Only the superior mode is covered (reading-the-outcome.test.ts:153); there is no assertion that the basic mode gives +1 intercept (positive and negative) and the superior's amount/conditions are not break-checked.
-Decision: do it — no owner decision needed (add basic +1 intercept test, break-check amount and `ifBleedSucceeded`/`predatorBleedingYou`)
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

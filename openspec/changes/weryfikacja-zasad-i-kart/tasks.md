@@ -299,7 +299,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.261 100261 Brujah Frenzy (Master)
 - [x] 3.262 100262 Brujah Justicar (Political Action)
 - [ ] 3.263 100263 Brutal Influence (Action)
-- [ ] 3.264 100264 Brute Force (Combat)
+- [x] 3.264 100264 Brute Force (Combat)
 - [x] 3.265 100265 Bujo (Action)
 - [x] 3.266 100266 Bum's Rush (Action)
 - [x] 3.267 100267 Bundi (Equipment)
@@ -307,8 +307,8 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.269 100269 Bureaucratic Overload (Master)
 - [ ] 3.270 100270 Burning Touch (Action Modifier/Combat)
 - [x] 3.271 100271 Burning Wrath (Combat)
-- [ ] 3.272 100272 Burnt Offerings (Reaction)
-- [ ] 3.273 100273 Burst of Sunlight (Combat)
+- [x] 3.272 100272 Burnt Offerings (Reaction)
+- [x] 3.273 100273 Burst of Sunlight (Combat)
 - [ ] 3.274 100274 Business Pressure (Action Modifier)
 - [x] 3.275 100275 Cadet (Master)
 - [x] 3.276 100276 Caiaphas Smith (Ally)
@@ -4426,7 +4426,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7221.100261|Brujah Frenzy — verify ruling against engine: "Must select a "ready, unlocked minion" to send the Brujah into combat with. It cannot be played if there are no such minions."
 - [ ] 7222.100261|Brujah Frenzy — verify ruling against engine: "Can only be played on a ready acting Brujah. [RTR 19980623]" ([RTR 19980623])
 - [ ] 7223.100263|Brutal Influence — verify ruling against engine: ""You may lock Orun cards the vampire has even if they're not Laibon: in this case none burns because of the bleed. [ANK\"
-- [ ] 7224.100264|Brute Force — verify ruling against engine: "The "make a melee strike" option can be used with {100267|Bundi} while {100959|Immortal Grapple} is in effect. [LSJ 20090114]" ([LSJ 20090114])
+- [x] 7224.100264|Brute Force — verify ruling against engine: "The "make a melee strike" option can be used with {100267|Bundi} while {100959|Immortal Grapple} is in effect. [LSJ 20090114]" ([LSJ 20090114])
 - [x] 7225.100265|Bujo — verify ruling against engine: "The chosen action card does not provide its +1 Vote, since it was not played to call the Referendum. Another Political"
 - [x] 7226.100265|Bujo — verify ruling against engine: "Cannot choose a Political action that cannot be played anymore. (e.g. {102099|Veles' Hunt}) [LSJ 20050308]" ([LSJ 20050308])
 - [x] 7227.100265|Bujo — verify ruling against engine: "When {100519|Delaying Tactics} is played during the referendum called by Bujo, the card is not returned to anyone's hand."
@@ -4435,7 +4435,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7230.100267|Bundi — verify ruling against engine: "Effects that affect or improve hand strikes can be used on its strike. [LSJ 20071020]" ([LSJ 20071020])
 - [ ] 7231.100267|Bundi — verify ruling against engine: "'Cannot be used with a strike card that reads: "Strike: make a hand strike." but can be use it with a strike card that"
 - [x] 7232.100271|Burning Wrath — verify ruling against engine: "All the damage is aggravated. [LSJ 20020122]" ([LSJ 20020122])
-- [ ] 7233.100273|Burst of Sunlight — verify ruling against engine: "Damage done to the striking minion is environmental, it is inflicted regardless of the range. [LSJ 19970801] [ANK 20221212]" ([LSJ 19970801], [ANK 20221212])
+- [x] 7233.100273|Burst of Sunlight — verify ruling against engine: "Damage done to the striking minion is environmental, it is inflicted regardless of the range. [LSJ 19970801] [ANK 20221212]" ([LSJ 19970801], [ANK 20221212])
 - [ ] 7234.100274|Business Pressure — verify ruling against engine: "Each Methuselah must decide how much pool to burn for it during the resolution of the effect. It does not give an ability"
 - [ ] 7235.100274|Business Pressure — verify ruling against engine: "Cannot be used before the terms are set. [RTR 20040501]" ([RTR 20040501])
 - [x] 7236.100275|Cadet — verify ruling against engine: "The target vampire is not Black Hand if he is not Sabbat. [LSJ 20070322]" ([LSJ 20070322])
