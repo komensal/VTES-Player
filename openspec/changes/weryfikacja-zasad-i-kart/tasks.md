@@ -1932,7 +1932,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1894 101894 Succulent Vitae (Action Modifier)
 - [ ] 3.1895 101895 Sudario Refraction (Action)
 - [x] 3.1896 101896 Sudden Reversal (Master)
-- [ ] 3.1897 101897 Summon History (Action)
+- [x] 3.1897 101897 Summon History (Action)
 - [ ] 3.1898 101898 Summon Soul (Action)
 - [ ] 3.1899 101899 Summon Spirit Beast (Combat/Reaction)
 - [ ] 3.1900 101900 Summon the Abyss (Action)
@@ -5615,8 +5615,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8410.101895|Sudario Refraction — verify ruling against engine: "If the library is empty and the hand is not full, you draw the returned cards up to hand size before discarding at random."
 - [x] 8411.101896|Sudden Reversal — verify ruling against engine: "Can only cancel master cards that are played from the hand in the normal fashion. [RTR 20001020]" ([RTR 20001020])
 - [x] 8412.101896|Sudden Reversal — verify ruling against engine: "If used to cancel a Trifle, the target does not get an extra Master Phase Action from the canceled Trifle. [LSJ 20090626]" ([LSJ 20090626])
-- [ ] 8413.101897|Summon History — verify ruling against engine: "You must decide the value of X (blood cost) when playing the card. [LSJ 20100314]" ([LSJ 20100314])
-- [ ] 8414.101897|Summon History — verify ruling against engine: "If used to fetch a card with a variable cost of X, X is zero (eg. {101563|Reanimated Corpse}), whatever cost was announced"
+- [x] 8413.101897|Summon History — verify ruling against engine: "You must decide the value of X (blood cost) when playing the card. [LSJ 20100314]" ([LSJ 20100314])
+- [x] 8414.101897|Summon History — verify ruling against engine: "If used to fetch a card with a variable cost of X, X is zero (eg. {101563|Reanimated Corpse}), whatever cost was announced"
 - [ ] 8415.101898|Summon Soul — verify ruling against engine: "'[NEC] Is removed from play as part of the resolution, it cannot be retrieved by {101776|Shroudsight}. [ANK 20170331]'" ([NEC], [ANK 20170331])
 - [ ] 8416.101902|The Summoning — verify ruling against engine: "'[PRE] The ally cannot act this turn. [RBK recruit-ally]'" ([PRE], [RBK recruit-ally])
 - [ ] 8417.101902|The Summoning — verify ruling against engine: ""[PRE] The ally card itself cannot be cancelled (eg. {200860|Louhi}'s ability cannot cancel it). [ANK 20201229]"" ([PRE], [ANK 20201229])
