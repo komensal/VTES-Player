@@ -22926,14 +22926,13 @@ export const cardSpecs: CardSpec[] = [
     requiresCapacity: 10,
     permanent: {
       where: "bearer",
-      statics: {},
+      statics: { lockToTakeAction: true },
       tags: ["enkilCog"],
-      grantedAction: { do: "bleed", stealth: 1, directed: true, unlockActor: true },
     },
     usable: ["afterResolutionByActor", "ifBleedSucceeded", "bleedTargetIsPrey"],
     modes: [
       { level: "basic", discipline: null, effects: [
-        { kind: "afterResolutionAttach", tags: ["enkilCog"], statics: { bleed: 1 } },
+        { kind: "afterResolutionAttach", tags: ["enkilCog"], statics: { bleed: 1, lockToTakeAction: true } },
       ] },
     ],
   },

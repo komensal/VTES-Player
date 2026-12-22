@@ -140,7 +140,7 @@ describe("Hourglass basic Temporis resolution", () => {
   // G00160 (LSJ 20060620): "draw as much as you can" — if the library holds
   // fewer than four cards, draw what is available and still allow moving
   // those cards (plus any already in hand) to the top in chosen order.
-  it("[tem] draws as many cards as available when the library is short", () => {
+  it("LSJ 20060620: [tem] draws as many cards as available when the library is short", () => {
     const { state, engine, m } = setup();
     // Library has only 3 cards instead of the usual 20
     state.seats[0]!.library = state.seats[0]!.library.slice(0, 3);
@@ -159,7 +159,7 @@ describe("Hourglass basic Temporis resolution", () => {
     expect(state.eventLog.some((e: { type: string }) => e.type === "ActionResolved")).toBe(true);
   });
 
-  it("[tem] with empty library and empty hand still unlocks", () => {
+  it("LSJ 20060620: [tem] with empty library and empty hand still unlocks", () => {
     const { state, engine, m } = setup();
     state.seats[0]!.library = [];
     engine.choose("play:Hourglass of the Mind:basic:V1:tem:hg");

@@ -1139,6 +1139,11 @@ export interface PermanentStatics {
   treatyOfLaibach?: boolean;
   /** Madness Network: unlocked Malkavians act in any minion phase. */
   madnessNetwork?: boolean;
+  /** Enkil Cog: "During any Methuselah's minion phase, this vampire can
+   *  lock this card to take an action." The bearer, if ready and unlocked,
+   *  may act in another Methuselah's minion phase after locking the card
+   *  (docs/enkil-cog-design.md). */
+  lockToTakeAction?: boolean;
   /** Political Seizure: contests the card named by `chosenCard`. */
   politicalSeizure?: boolean;
   /** Trophy: Safe Passage. */
@@ -3562,6 +3567,10 @@ export interface TurnFrame {
    *  after this minion phase's own, in order. */
   networkQueue?: SeatId[];
   networkDone?: boolean;
+  /** Enkil Cog: the minions whose locked Cog still lets them take ONE
+   *  action in another Methuselah's minion phase. Dropped when that action
+   *  resolves; an action canceled as played keeps it (LSJ 20081213-1). */
+  cogPermits?: Array<{ seat: SeatId; minion: MinionId; cardId: CardInstanceId }>;
   /** Hanging Fermata: "no cards named Choir are burned". */
   noChoirBurn?: boolean;
   /** Red List minions marked this turn (p. 41). */

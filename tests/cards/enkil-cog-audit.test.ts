@@ -41,9 +41,9 @@ describe("Enkil Cog: attachment and bleed", () => {
     bleed(engine); settleAction(engine);
     expect(engine.decision()!.options.some(o => o.id.includes("Enkil Cog"))).toBe(false);
   });
-  // NOTE: despite its name this test only shows the Cog card stays in hand
-  // until played; the LSJ 20081213-1 / ANK 20210124 cancel of the granted
-  // ACTION is NOT asserted here — queued in hard-cases.md (Enkil Cog).
+  // LSJ 20081213-1 / ANK 20210124 (cancel of the Cog-paid ACTION) are asserted
+  // in library-verify-wave-348.test.ts; LSJ 19981028 / ANK 20190425 (played
+  // after resolution, after combats) under PIB 20150915 in wave-346.
   it("the Cog is not attached before it is played (hand card unspent)", () => {
     const { state, actor, engine } = board();
     // Play Enkil Cog as action modifier after successful bleed

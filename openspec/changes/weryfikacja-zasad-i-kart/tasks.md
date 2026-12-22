@@ -4702,7 +4702,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7497.100635|Emergency Powers — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [ ] 7498.100639|Empowering the Puppet King — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
 - [ ] 7499.100641|Enchanted Marionette — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
-- [ ] 7500.100645|Enkil Cog — verify ruling against engine: "If locked to take an action and the action is canceled as it is played (not if it is canceled after, eg. with {101935|Tangle"
+- [x] 7500.100645|Enkil Cog — verify ruling against engine: "If locked to take an action and the action is canceled as it is played (not if it is canceled after, eg. with {101935|Tangle"
 - [ ] 7501.100646|Ennoia's Theater — verify ruling against engine: "Only requires one clan or the other (Gangrel or Gangrel antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
 - [ ] 7502.100646|Ennoia's Theater — verify ruling against engine: "Can be used at any moment during the influence phase to get the additional transfer. [RTR 20180303]" ([RTR 20180303])
 - [ ] 7503.100647|Enrage — verify ruling against engine: "'[PRE] If the vampire cannot burn 2 blood, he cannot attempt an action other than hunt or enter combat. [ANK 20180327]'" ([PRE], [ANK 20180327])

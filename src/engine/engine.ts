@@ -16813,6 +16813,16 @@ export class VtesEngine implements EngineOps {
       this.burnActionCard(af);
     }
     this.emit({ type: "ActionResolved", actionId: af.actionId, success });
+    // Enkil Cog: the one action the lock paid for has been taken. An action
+    // canceled AFTER it was announced (Tangle Atropos' Hand) is spent too; one
+    // canceled AS IT IS PLAYED never reaches here, so the effect stays
+    // available [LSJ 20081213-1] [ANK 20210124].
+    {
+      const turn = this.state.frames[0];
+      if (turn?.kind === "turn" && turn.cogPermits) {
+        turn.cogPermits = turn.cogPermits.filter((p) => !(p.minion === af.acting && p.seat === af.actingSeat));
+      }
+    }
     // Cards that answer an action having resolved (the archetypes). Fired
     // with the frame still on the stack, so a handler can still read what
     // was played during it (docs/archetypes-design.md §3).
@@ -17943,15 +17953,42 @@ export class VtesEngine implements EngineOps {
   /** Madness Network: what an unlocked Malkavian may do in someone else's
    *  minion phase — actions only, by Malkavians only. */
   private networkOptions(tf: TurnFrame, seat: SeatId): LegalOption[] {
-    const only = (m: MinionState | null): boolean => m !== null && m.kind === "vampire" && m.clan === "Malkavian";
-    return this.minionPhaseOptions({ ...tf, seat }, only).filter((o) =>
+    const net = this.madnessNetworkInPlay();
+    const permits = (tf.cogPermits ?? []).filter((p) => p.seat === seat);
+    const only = (m: MinionState | null): boolean => m !== null &&
+      ((net && m.kind === "vampire" && m.clan === "Malkavian") || permits.some((p) => p.minion === m.id));
+    const out = this.minionPhaseOptions({ ...tf, seat }, only).filter((o) =>
       o.kind === "endMinionPhase" ||
       ((o.kind === "takeAction" || o.kind === "useEntryAction") && only(findMinion(this.state, o.minion))) ||
       (o.kind === "playCard" && o.minion !== null && only(findMinion(this.state, o.minion))));
+    // Enkil Cog: lock the card to take an action (docs/enkil-cog-design.md).
+    const seatState = getSeat(this.state, seat);
+    for (const m of seatState.minions) {
+      if (!canAct(m) || permits.some((p) => p.minion === m.id) || (net && only(m))) continue;
+      const cog = m.attached.find((p) => p.statics.lockToTakeAction === true && !p.locked);
+      if (!cog) continue;
+      const hasAction = this.ordinaryMinionPhaseOptions({ ...tf, seat }, (x) => x.id === m.id).some((o) => o.kind !== "endMinionPhase");
+      if (!hasAction) continue;
+      out.push({
+        id: `act:${cog.card.name}:${cog.card.id}:lock:${m.id}`,
+        kind: "useEntryAction",
+        label: `${m.name}: lock ${cog.card.name} to take an action`,
+        source: cog.card.id,
+        minion: m.id,
+        actionKey: "cogLock",
+        params: { act: "cogLock" },
+      });
+    }
+    return out;
   }
 
   private madnessNetworkInPlay(): boolean {
     return this.state.seats.some((s) => s.permanents.some((p) => p.statics.madnessNetwork === true));
+  }
+
+  /** Enkil Cog on any minion, unlocked. */
+  private cogInPlay(): boolean {
+    return this.state.seats.some((s) => !s.ousted && s.minions.some((m) => m.attached.some((p) => p.statics.lockToTakeAction === true && !p.locked)));
   }
 
   // -- "attempt the same action" (docs/forced-repeat-design.md) -------------
@@ -19554,7 +19591,7 @@ export class VtesEngine implements EngineOps {
           if (tf.networkQueue.length > 0) return;
           delete tf.networkQueue;
           tf.networkDone = true;
-        } else if (!tf.networkDone && this.madnessNetworkInPlay()) {
+        } else if (!tf.networkDone && (this.madnessNetworkInPlay() || this.cogInPlay())) {
           tf.networkDone = true;
           const queue: SeatId[] = [];
           for (let s = preyOf(this.state, tf.seat); s !== tf.seat; s = preyOf(this.state, s)) {
@@ -20154,6 +20191,16 @@ export class VtesEngine implements EngineOps {
             option.minion,
             { targetMinion: option.params["target"]!, stealth: 1, cost: { blood: 1 } },
           );
+          return;
+        }
+        // Enkil Cog: locking the card is the whole price; the action is then
+        // chosen from the bearer's ordinary menu (docs/enkil-cog-design.md).
+        if (option.params["act"] === "cogLock") {
+          const tf = this.state.frames[0];
+          if (tf?.kind !== "turn") throw new Error("cog lock outside a turn");
+          this.emit({ type: "PermanentLocked", cardId: option.source });
+          const bearer = findMinion(this.state, option.minion);
+          (tf.cogPermits ??= []).push({ seat: bearer?.controller ?? this.currentSeatOfTop(), minion: option.minion, cardId: option.source });
           return;
         }
         // Locate the entry and its bearer; the handler announces via
@@ -21612,6 +21659,9 @@ export class VtesEngine implements EngineOps {
     opts: { targetMinion?: MinionId | undefined; rescueActorPortion?: number | undefined; equipCards?: CardInstanceId[] | undefined } = {},
   ): void {
     const m = getMinion(this.state, minionId);
+    // Madness Network / Enkil Cog: in another Methuselah's minion phase the acting
+    // seat is the queue head, not the turn's seat (its prey, its cycle).
+    const actSeat: SeatId = tf.networkQueue?.[0] ?? tf.seat;
     const actionId = this.freshId("action-");
     // "Not usable if any NON-MANDATORY actions have been performed this turn"
     // (Uncontrolled Impulse). Counted here, before the hunt spends anything,
@@ -21645,7 +21695,7 @@ export class VtesEngine implements EngineOps {
     if (kind === "bleed") {
       if (compulsoryCryptBleed) m.mandatoryBleedThisTurn = true;
       noteBleed(m); // one bleed per minion per turn (p. 20)
-      target = preyOf(this.state, tf.seat); // default target: your prey
+      target = preyOf(this.state, actSeat); // default target: your prey
       directed = true;
     } else if (kind === "hunt" && opts.targetMinion) {
       // "…can steal 1 blood from a younger vampire as a Ⓓ HUNT action"
@@ -21681,7 +21731,7 @@ export class VtesEngine implements EngineOps {
       targetMinion = opts.targetMinion ?? null;
       if (!targetMinion) throw new Error(`${kind} without a target`);
       const controller = getMinion(this.state, targetMinion).controller;
-      if (controller !== tf.seat) {
+      if (controller !== actSeat) {
         target = controller;
         directed = true;
         inherentStealth = 0;
@@ -21708,7 +21758,7 @@ export class VtesEngine implements EngineOps {
       actionId,
       actionKind: kind,
       acting: m.id,
-      seat: tf.seat,
+      seat: actSeat,
       target,
       directed,
       ...(targetMinion !== null ? { targetMinion } : {}),
@@ -21720,7 +21770,7 @@ export class VtesEngine implements EngineOps {
       actionKind: kind,
       card: null,
       acting: m.id,
-      actingSeat: tf.seat,
+      actingSeat: actSeat,
       target,
       directed,
       targetMinion,
@@ -21763,10 +21813,10 @@ export class VtesEngine implements EngineOps {
       actingIsVampire: m.kind === "vampire",
       actingPath: vampirePath(m),
       blockRestrictions: { noAllies: false, noVampires: false, noTitled: false, cannotBlock: [] },
-      cycle: newCycle([tf.seat]), // placeholder; rebuilt below
+      cycle: newCycle([actSeat]), // placeholder; rebuilt below
     };
     frame.cycle = newCycle(
-      sequencingOrder(this.state, tf.seat, defendersFor(this.state, frame)),
+      sequencingOrder(this.state, actSeat, defendersFor(this.state, frame)),
     );
     this.state.frames.push(frame);
     this.notifyActionAnnounced(frame);
