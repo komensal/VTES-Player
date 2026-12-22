@@ -170,3 +170,34 @@ describe("Horatio Ballard (G3)", () => {
     expect(rival.titleContest).toEqual({ title: "archbishop", city: "Chicago" });
   });
 });
+
+describe("PIB 20150105 / LSJ 19980107: Gustav is not usable in an automatically passing referendum", () => {
+  it("PIB 20150105: offered in a normal poll, withheld once the referendum is automatically passing", () => {
+    const { state, engine } = pollingGustav();
+    expect(options(engine).some(o => o.id === gustavOption)).toBe(true); // positive control
+    const ref = state.frames.find(f => f.kind === "referendum");
+    if (!ref || ref.kind !== "referendum") throw new Error("fixture: no referendum");
+    ref.autoPass = true;
+    const fresh = new VtesEngine(JSON.parse(JSON.stringify(state)) as GameState, testRegistry);
+    expect(options(fresh).some(o => o.id === gustavOption)).toBe(false);
+  });
+  it("LSJ 19980107: same rule, polling already ended", () => {
+    const { state } = pollingGustav();
+    const ref = state.frames.find(f => f.kind === "referendum");
+    if (!ref || ref.kind !== "referendum") throw new Error("fixture: no referendum");
+    ref.pollingEnded = true;
+    const fresh = new VtesEngine(JSON.parse(JSON.stringify(state)) as GameState, testRegistry);
+    expect(options(fresh).some(o => o.id === gustavOption)).toBe(false);
+  });
+});
+
+describe("LSJ 20030202: Horatio loses his ability after leaving the Camarilla", () => {
+  it("LSJ 20030202: Camarilla Horatio may call it, a changed-sect Horatio may not", () => {
+    const { m, engine } = horatio();
+    expect(options(engine).some(o => o.id === horatioOption)).toBe(true);
+    m.sect = "sabbat";
+    expect(options(engine).some(o => o.id === horatioOption)).toBe(false);
+    m.sect = "independent";
+    expect(options(engine).some(o => o.id === horatioOption)).toBe(false);
+  });
+});

@@ -49490,10 +49490,11 @@ const cedric: CardHandler = {
   ...compileSpec(cryptSpecs.find(s => s.name === "Cedric (G4)")!),
   abilityOptions(entry, owner, ctx) {
     const af = ctx.action;
-    const windows = ["turn.unlock", "turn.master", "turn.minion", "turn.influence", "turn.discard",
-      "action.announce", "action.effects", "action.afterResolution", "referendum.polling",
-      "referendum.afterResolution", "combat.beforeRange", "combat.beforeStrikes", "combat.endOfRound"];
-    if (!windows.includes(ctx.window) || !owner.minion || entry.usedThisTurn) return [];
+    // "If Cedric successfully blocks a directed action, he may burn 1 blood
+    //  when the action ends (after combat, if any)": only in that action's
+    //  end window, and only for the action Cedric himself blocked.
+    if (ctx.window !== "action.afterResolution" || !owner.minion || entry.usedThisTurn) return [];
+    if (!af || af.blockedBy !== owner.minion || af.target === null) return [];
     const bearer = findMinion(ctx.state, owner.minion);
     if (!bearer || bearer.controller !== ctx.seat || !bearer.locked) return [];
     if (ctx.action?.noUnlock) return [];
@@ -49587,6 +49588,8 @@ const gustavBreidenstein: CardHandler = {
   ...compileSpec(cryptSpecs.find(s => s.name === "Gustav Breidenstein (G4)")!),
   abilityOptions(entry, owner, ctx) {
     if (ctx.window !== "referendum.polling" || ctx.seat !== owner.seat || !owner.minion) return [];
+    // "Cannot be used during a referendum that is automatically passing" [PIB 20150105] [LSJ 19980107]
+    if (!ctx.referendum || !referendumOpenToPlay(ctx.referendum)) return [];
     const gustav = findMinion(ctx.state, owner.minion);
     if (!gustav || gustav.controller !== ctx.seat || !isReady(gustav) || gustav.locked) return [];
     return [{ id: `ability:Gustav Breidenstein (G4):${entry.card.id}:votes`, kind: "useAbility",

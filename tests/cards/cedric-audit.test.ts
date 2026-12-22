@@ -86,4 +86,26 @@ describe("Cedric (G4)", () => {
     expect(m.locked).toBe(false);
     expect(cedric.blood).toBe(3); // spent 1 blood
   });
+  it("is not offered when Cedric is merely locked and did not block the action", () => {
+    const state = threeSeatGame();
+    const c = state.seats[1]!.minions.find(m => m.id === "W")!;
+    Object.assign(c, { name: "Cedric (G4)", blood: 4, locked: true });
+    const self = testRegistry["Cedric (G4)"]!.cryptEntry!();
+    c.attached.push({ card: { id: "cedric", name: "Cedric (G4)" }, locked: false, usedThisPhase: false, statics: self.statics, tags: self.tags });
+    const e = new VtesEngine(state, testRegistry);
+    runTrace(e, [["Alice", "bleed:V1"], ["Alice", "pass"]]);
+    for (let i = 0; i < 12 && e.decision() && state.frames.some(f => f.kind === "action"); i++) {
+      expect(e.decision()!.options.some(o => o.id.startsWith("ability:Cedric")), e.decision()!.window).toBe(false);
+      e.choose(e.decision()!.options.find(o => o.id === "pass")!.id);
+    }
+  });
+  it("is not offered during combat, only when the action ends", () => {
+    const { engine } = setup();
+    for (let i = 0; i < 80; i++) {
+      const dp = engine.decision()!;
+      if (dp.window === "action.afterResolution") break;
+      expect(dp.options.some(o => o.id === abilitySelf), dp.window).toBe(false);
+      engine.choose((dp.options.find(o => o.id === "pass") ?? dp.options.find(o => o.id === "strike:hand")!).id);
+    }
+  });
 });

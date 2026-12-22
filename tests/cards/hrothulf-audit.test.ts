@@ -40,7 +40,7 @@ describe("Hrothulf (G3)", () => {
     state.edge = "Bob";
     expect(ids(engine).some(id => id.startsWith("act:Hrothulf"))).toBe(false);
   });
-  it("burns Edge on successful resolution and enters combat with the chosen minion", () => {
+  it("LSJ 20030519: burns Edge on successful resolution and enters combat with the chosen minion", () => {
     const { state, engine, actor } = setup();
     engine.choose(actionId);
     expect(state.edge).toBe("Alice");
@@ -52,7 +52,7 @@ describe("Hrothulf (G3)", () => {
     expect(restored.eventLog.some(e => e.type === "EdgeBurned" && e.seat === "Alice")).toBe(true);
     expect(restored.eventLog.some(e => e.type === "CombatBegan" && e.acting === "V1" && e.opposing === "M")).toBe(true);
   });
-  it("does not burn the Edge when blocked", () => {
+  it("LSJ 20030519: does not burn the Edge when blocked", () => {
     const { state, engine } = setup();
     runTrace(engine, [["Alice", actionId], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
       ["Alice", "pass"], ["Bob", "block:M"], ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]]);

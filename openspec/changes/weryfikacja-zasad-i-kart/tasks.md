@@ -2913,7 +2913,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6285.200254 Cassandra Langely, The Waif (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6286.200255 Castiel (G3) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6287.200256 Catherine du Bois (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6288.200257 Cedric (G4) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6288.200257 Cedric (G4) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6289.200258 Céleste, The Voice of a Secret (G2) (Daughter of Cacophony) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6290.200259 Céleste Lamontagne (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6291.200260 Celine Chevalier (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3216,7 +3216,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6588.200547 Gunnar (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6589.200548 Gunther, Beast Lord (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6590.200549 Gustaphe Brunnelle (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6591.200550 Gustav Breidenstein (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6591.200550 Gustav Breidenstein (G4) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6592.200551 Gustav Mallenhous (G2) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6593.200552 Gustavo Morales (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6594.200553 Gwen Brand (G5) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3271,11 +3271,11 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6643.200601 Honest Abe (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6644.200602 Honorine Ateba (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6645.200603 Horatio (G2) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6646.200604 Horatio Ballard (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6646.200604 Horatio Ballard (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6647.200605 Horde, The (G6) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6648.200606 Horrock (G3) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6649.200607 Howler (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6650.200608 Hrothulf (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6650.200608 Hrothulf (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6651.200609 Huang, Blood Cultist (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6652.200610 Hugo (G2) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6653.200611 Huitzilopochtli (G2) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3968,7 +3968,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7340.201284 Shiloh Marie, Vengeance (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7341.201285 Siamese, The (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7342.201286 Sigrid Bekker (G2) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7343.201287 Silas (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7343.201287 Silas (G6) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7344.201288 Silvia Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7345.201706 Silvian Popescu (G7) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7346.201289 Sir Henry Johnson (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -6008,11 +6008,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8803.200592|Hermana Hambrienta Mayor — verify ruling against engine: "If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual"
 - [ ] 8804.200593|Hermana Hambrienta Menor — verify ruling against engine: "If influenced with more blood than her capacity, the blood drain off before her ability forces her to burn 2. [LSJ 20051126]" ([LSJ 20051126])
 - [ ] 8805.200593|Hermana Hambrienta Menor — verify ruling against engine: "If she creates a vampire (eg. {100633|The Embrace}), they are not Mexico Circle, they are each in their own individual"
-- [ ] 8806.200604|Horatio Ballard — verify ruling against engine: "Cannot use his special ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]" ([LSJ 20030202])
+- [x] 8806.200604|Horatio Ballard — verify ruling against engine: "Cannot use his special ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]" ([LSJ 20030202])
 - [ ] 8807.200606|Horrock — verify ruling against engine: "Card with disciplines choices (eg. [pro]/[obf]) are considered of the discipline they are played as. [PIB 20150924-2]" ([pro], [obf], [PIB 20150924-2])
 - [ ] 8808.200607|Howler — verify ruling against engine: "She can have and equip weapons, but not use them. [LSJ 20100321]" ([LSJ 20100321])
 - [ ] 8809.200607|Howler — verify ruling against engine: "A {100819|Ghoul Retainer} on her can use a weapon she is holding [LSJ 20040607]" ([LSJ 20040607])
-- [ ] 8810.200608|Hrothulf — verify ruling against engine: "Only burns the Edge if the action is successful. [LSJ 20030519]" ([LSJ 20030519])
+- [x] 8810.200608|Hrothulf — verify ruling against engine: "Only burns the Edge if the action is successful. [LSJ 20030519]" ([LSJ 20030519])
 - [ ] 8811.200612|Hukros — verify ruling against engine: "He can accumulate as many cards as he likes with his special, at the rate of one each unlock. [LSJ 20070320-2]" ([LSJ 20070320-2])
 - [ ] 8812.200625|Igo the Hungry — verify ruling against engine: "His ability only applies to the default rulebook hunt action (eg. he gets {101119|Loki's Gift} +1 stealth). [PIB 20150820-2]" ([PIB 20150820-2])
 - [ ] 8813.200632|Inez "Nurse216" Villagrande — verify ruling against engine: "Her "as she enters play" ability can be used before she enters contest if there is another one in play. [LSJ 20080526]" ([LSJ 20080526])
