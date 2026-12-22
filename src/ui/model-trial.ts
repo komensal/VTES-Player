@@ -36,6 +36,7 @@ import { rngInt } from "../engine/rng.ts";
 import type { GameState, SeatId } from "../engine/state.ts";
 import { BlunderObserver } from "../ai/blunder-observer.ts";
 import { DirectLlmAgent } from "../ai/direct-llm-agent.ts";
+import { StrategistAgent } from "../ai/strategist-agent.ts";
 import { HeuristicAgent } from "../ai/heuristic.ts";
 import { LLM_ERROR_TEXT, llmFailure, type LlmChatRequest, type LlmTransport } from "../ai/llm-types.ts";
 import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
@@ -162,6 +163,10 @@ export interface TrialConfig {
   parallel?: number;
   /** One request's own overall deadline, in ms. */
   deadlineMs?: number;
+  /** The model under test gets computed option facts and the short strategy. */
+  hints?: boolean;
+  /** A named engine that plans each round for the model under test (`StrategistAgent`). */
+  strategist?: string;
   /** Test hooks. */
   maxChoices?: number;
   checkDeals?: number;
@@ -323,7 +328,7 @@ interface PlayInput {
   /** The model, or null for the Balanced reference. */
   model: string | null;
   replay: string[];
-  config: Required<Pick<TrialConfig, "deadlineMs" | "maxChoices">>;
+  config: Required<Pick<TrialConfig, "deadlineMs" | "maxChoices">> & Pick<TrialConfig, "hints" | "strategist">;
   deps: TrialDeps;
   signal: AbortSignal | undefined;
   /** The model gave another answer for real (not a replay). */
@@ -345,14 +350,20 @@ async function playOnce(input: PlayInput): Promise<Once> {
   if (model === null) candidate = new HeuristicAgent({ seed: deal.seed ^ seatSeed(seat) });
   else {
     const ctx: TrialGameContext = { model, deal: deal.index, seat, seed: deal.seed, current: () => trialSeat?.current() ?? null };
-    const transport = recordingTransport(deps.transport(ctx), replay!, () => {
+    const base = deps.transport(ctx);
+    const transport = recordingTransport(base, replay!, () => {
       if (replay!.answers.length % 5 === 0) input.onAnswers?.([...replay!.answers], direct?.usage.snapshot() ?? []);
     });
     direct = new DirectLlmAgent({
       transport, model, seed: deal.seed ^ seatSeed(seat), seat,
       timeoutMs: input.config.deadlineMs, patient: true,
+      ...(input.config.hints ? { hints: true } : {}),
     });
-    candidate = direct;
+    // Plans are not decisions: they pass the recording by, and a resumed game asks for them again.
+    candidate = input.config.strategist === undefined ? direct : new StrategistAgent({
+      transport: (request, signal) => base({ ...request, timeoutMs: input.config.deadlineMs, patient: true, noBackup: true }, signal),
+      engine: input.config.strategist, tactician: direct, usage: direct.usage,
+    });
   }
   const seatAgent = new TrialSeat(new SafeAgent(candidate), direct, input.config.maxChoices, replay);
   trialSeat = seatAgent;
@@ -434,7 +445,10 @@ export async function runTrial(config: TrialConfig, deps: TrialDeps): Promise<Tr
   const deals = Math.max(1, Math.floor(config.deals));
   const parallel = Math.max(1, Math.floor(config.parallel ?? TRIAL_PARALLEL));
   const check = config.checkDeals ?? TRIAL_CHECK_DEALS;
-  const settings = { deadlineMs: config.deadlineMs ?? TRIAL_DEADLINE_MS, maxChoices: config.maxChoices ?? TRIAL_MAX_CHOICES };
+  const settings = {
+    deadlineMs: config.deadlineMs ?? TRIAL_DEADLINE_MS, maxChoices: config.maxChoices ?? TRIAL_MAX_CHOICES,
+    ...(config.hints ? { hints: true } : {}), ...(config.strategist !== undefined ? { strategist: config.strategist } : {}),
+  };
   const version = config.tables ? trialTablesVersion() : trialDealsVersion();
   const dealOf = config.tables ? trialTableDeal : trialDeal;
   const store = parseStore(await deps.storage.load(), config.seed, version) ?? emptyStore(config.seed, version);

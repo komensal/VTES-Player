@@ -69,7 +69,10 @@ export function decisionsBody(model: string, request: LlmChatRequest, reference?
     type: "choice",
     instructions,
     // `fromEntries` defines own properties, so no option id can touch the prototype.
-    criteria: Object.fromEntries(keysOf(q.values).map(([key, id]) => [key, key === id ? "" : id])),
+    criteria: Object.fromEntries(keysOf(q.values).map(([key, id]) => {
+      const label = request.labels && Object.hasOwn(request.labels, id) ? request.labels[id]! : "";
+      return [key, key === id ? label : label ? `${id}: ${label}` : id];
+    })),
   }]));
   const input = reference ? `RULES REFERENCE (the official rulebook):\n${reference}\n\nTHE DECISION:\n${request.prompt}` : request.prompt;
   return { model, input, questions };

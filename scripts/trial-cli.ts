@@ -48,6 +48,9 @@ interface Options {
   pilot: boolean;
   fresh: boolean;
   dir: string;
+  hints?: boolean;
+  /** A named engine that plans each round. */
+  strategist?: string;
 }
 
 export const USAGE = [
@@ -61,10 +64,12 @@ export const USAGE = [
   "  --pilot     play one game per model and print the estimate only",
   "  --fresh     forget the stored results of this seed first",
   "  --dir       where results are kept (default trials)",
+  "  --hints     add computed facts, option descriptions and a short strategy to the model under test",
+  "  --strategist name of an engine (VTES_LLM_ENGINES) that plans each round for the model under test",
 ].join("\n");
 
-const VALUE_FLAGS = new Set(["models", "deals", "tables", "seed", "parallel", "timeout", "dir"]);
-const SWITCHES = new Set(["pilot", "fresh", "help"]);
+const VALUE_FLAGS = new Set(["models", "deals", "tables", "seed", "parallel", "timeout", "dir", "strategist"]);
+const SWITCHES = new Set(["pilot", "fresh", "help", "hints"]);
 
 /** The options in `argv`, or why they are not usable. */
 export function parseTrialArgs(argv: string[]): { ok: true; options: Options } | { ok: false; error: string } | { ok: "help" } {
@@ -101,6 +106,7 @@ export function parseTrialArgs(argv: string[]): { ok: true; options: Options } |
     options: {
       models, deals: tables ? (tables as number) * TABLE_DEALS : deals as number, tables: tables as number, seed: seed as number, parallel: parallel as number, deadlineMs: (timeout as number) * 1000,
       pilot: switches.has("pilot"), fresh: switches.has("fresh"), dir: values.get("dir") ?? "trials",
+      ...(switches.has("hints") ? { hints: true } : {}), ...(values.has("strategist") ? { strategist: values.get("strategist")! } : {}),
     },
   };
 }
@@ -136,6 +142,12 @@ export async function trialMain(argv: string[], io: TrialCliIo): Promise<number>
   let llm = io.llm;
   if (llm === undefined) {
     const node = nodeLlm(io.cwd);
+    // A missing planner would not fail a game, only leave it unplanned: refuse before anything is played.
+    if (o.strategist && !node.loaded.config?.engines.some((e) => e.name === o.strategist)) {
+      for (const problem of node.loaded.problems) io.err(problem);
+      io.err(`The strategist engine "${o.strategist}" is not set up in .env.local.`);
+      return 1;
+    }
     // A trial asks the default engine (one model, no backups): named engines alone cannot run it.
     if (node.client && node.loaded.config?.baseUrl) llm = { transport: node.transport, rpm: node.loaded.config.rpm };
     else {
@@ -172,7 +184,7 @@ export async function trialMain(argv: string[], io: TrialCliIo): Promise<number>
   let balancedDone = 0;
   try {
     const run = await runTrial(
-      { models: o.models, deals: o.pilot ? 1 : o.deals, seed: o.seed, tables: o.tables > 0, parallel: o.parallel, deadlineMs: o.deadlineMs },
+      { models: o.models, deals: o.pilot ? 1 : o.deals, seed: o.seed, tables: o.tables > 0, parallel: o.parallel, deadlineMs: o.deadlineMs, ...(o.hints ? { hints: true } : {}), ...(o.strategist ? { strategist: o.strategist } : {}) },
       {
         // One client behind every game: pacing per model and per key holds across them.
         transport: factory,

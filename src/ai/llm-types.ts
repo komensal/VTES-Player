@@ -49,6 +49,8 @@ export interface LlmChatRequest {
   system?: string;
   prompt: string;
   schema: LlmSchema;
+  /** What each offered value means, in words; a Decisions engine sends them as the option descriptions. */
+  labels?: Record<string, string>;
   /**
    * The engine to ask, by name (never an address or a key: the server side
    * looks those up). Absent means the default engine, with the role's model.
