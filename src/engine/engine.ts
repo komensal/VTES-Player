@@ -22552,6 +22552,16 @@ export class VtesEngine implements EngineOps {
       ...(discipline !== undefined ? { discipline } : {}),
       ...(target !== undefined ? { target } : {}),
     });
+    // Vidal Jarbeaux: a requirement met by impersonation is spent for the
+    // game [LSJ 20101013] — recorded once the card is actually played.
+    {
+      const imp = option.minion ? findMinion(this.state, option.minion) : null;
+      const kinds = imp ? handler.impersonatedKinds?.(imp) ?? [] : [];
+      if (imp && kinds.length > 0 &&
+          imp.attached.some((e) => e.card.id === imp.id && e.statics.impersonatesRequirements === "once")) {
+        (imp.impersonationUsed ??= []).push(...kinds.filter((k) => !(imp.impersonationUsed ?? []).includes(k)));
+      }
+    }
     // "Burn this card if it has no cards on it" — after the play is on
     // record, and whatever becomes of the card: it was played, so the
     // store lost it even if the play is cancelled.

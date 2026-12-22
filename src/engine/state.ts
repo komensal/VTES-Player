@@ -633,6 +633,9 @@ export interface MinionState {
   /** Card names this minion has played since its controller's last unlock
    *  phase — for "between their unlock phases" limits (On the Qui Vive). */
   playedSinceUnlock: string[];
+  /** Vidal Jarbeaux: the requirement kinds (clan, sect, blackhand, seraph,
+   *  redlist) he has already met by impersonation this game. */
+  impersonationUsed?: string[];
   /** "…cannot perform the same action again this turn" (Change of Target,
    *  Obedience). Action KEYS: the card's name for an action announced by
    *  a card, the `ActionKind` otherwise. Cleared on TurnBegan.
@@ -1399,6 +1402,10 @@ export interface PermanentStatics {
   guardSwap?: boolean;
   /** "Plays cards … as an <sect> vampire" (Vivienne Géroux). */
   playsAsSect?: Sect;
+  /** Requirement impersonation (docs/requirement-impersonation-design.md):
+   *  "all" = Mata Hari (any clan/sect requirement, every time); "once" =
+   *  Vidal Jarbeaux (clan, sect or non-infernal trait, each once a game). */
+  impersonatesRequirements?: "all" | "once";
   /** "Red List." printed on a card in play. */
   printedRedList?: boolean;
   /** "If a minion controlled by your prey would be burned, instead remove it

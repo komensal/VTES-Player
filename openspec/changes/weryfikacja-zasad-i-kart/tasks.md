@@ -6093,7 +6093,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8888.200955|Mata Hari — verify ruling against engine: "If a contract chooses her when played (eg. {100546|Dirty Contract}), she is "chosen for the contract" for other cards"
 - [ ] 8889.200955|Mata Hari — verify ruling against engine: "When playing a card requiring a sect, her title makes her a titled vampire of that sect (eg. she can play {100881|Hand"
 - [ ] 8890.200955|Mata Hari — verify ruling against engine: "Orun and Aye cards cannot be placed on her as long as she's not a Laibon. [LSJ 20110611]" ([LSJ 20110611])
-- [ ] 8891.200955|Mata Hari — verify ruling against engine: "If her capacity is above 10 when playing {100280|Call the Great Beast}, she burns and it is put into play. If her capacity"
+- [x] 8891.200955|Mata Hari — verify ruling against engine: "If her capacity is above 10 when playing {100280|Call the Great Beast}, she burns and it is put into play. If her capacity"
 - [ ] 8892.200955|Mata Hari — verify ruling against engine: "You can still use the burn options of cards with a requirement she could meet when you play them, but does not meet while"
 - [ ] 8893.200960|Matteus, Flesh Sculptor — verify ruling against engine: "Can use his ability to get intercept multiple times during the same action. [ANK 20180307-2]" ([ANK 20180307-2])
 - [ ] 8894.200966|Maxwell — verify ruling against engine: "Cannot use his ability to become a Prince if he has changed sect and is no longer Camarilla. [LSJ 20030202]" ([LSJ 20030202])
@@ -6217,7 +6217,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 9012.201446|Vidal Jarbeaux — verify ruling against engine: "'Titles: When meeting a title requirement, he is considered a member of the underlying sect. He can meet a given generic"
 - [ ] 9013.201446|Vidal Jarbeaux — verify ruling against engine: "If a contract chooses him when played (eg. {100546|Dirty Contract}), he is "chosen for the contract" for other cards (eg."
 - [ ] 9014.201446|Vidal Jarbeaux — verify ruling against engine: "Orun and Aye cards cannot be placed on him as long as he's not a Laibon. [LSJ 20110611]" ([LSJ 20110611])
-- [ ] 9015.201446|Vidal Jarbeaux — verify ruling against engine: "If his capacity is above 10 when playing {100280|Call the Great Beast}, he burns and it is put into play. If his capacity"
+- [x] 9015.201446|Vidal Jarbeaux — verify ruling against engine: "If his capacity is above 10 when playing {100280|Call the Great Beast}, he burns and it is put into play. If his capacity"
 - [ ] 9016.201446|Vidal Jarbeaux — verify ruling against engine: "You can still use the burn options of cards with a requirement he could meet when you play them, but does not meet while"
 - [ ] 9017.201446|Vidal Jarbeaux — verify ruling against engine: "His ability do not let him fulfill card requirements if they are not played normally, like when using {100392|Concealed"
 - [ ] 9018.201449|Violet Tremain — verify ruling against engine: "Capacity reduction happens at end of combat even if {101507|Psyche!} Is used [LSJ 20020915]" ([LSJ 20020915])

@@ -40419,7 +40419,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200951, "Masika (G1 ADV)", { intercept: 1 }), // wierna fala 31 (500)
     cryptPerm(200953, "Maskini (G4)", { failureBurn: 1 }),
     rushCrypt(200954, "Massassi (G4)", { targets: "vampire", othersOnly: true, maneuver: 1 }, {}),
-    flatCrypt(200955, "Mata Hari (G4)", {}), // wierna fala 31 (500): przejrzane
+    flatCrypt(200955, "Mata Hari (G4)", { impersonatesRequirements: "all" }), // wierna fala 31 (500): przejrzane
     flatCrypt(200956, "Matasuntha (G5)", { strength: 2 }), // wierna fala 31 (500): przejrzane
     flatCrypt(200957, "Matata (G3)", { strength: 1, pressPerCombat: 1 }), // wierna fala 31 (500)
     flatCrypt(200958, "Mateusz Gryzbowsky (G3)", { strength: 2 }), // wierna fala 31 (500): przejrzane
@@ -40800,7 +40800,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201443, "Victoria (G2)", { phaseActs: [{ window: "master", burnEdge: true, do: { kind: "gainPool", amount: 2 } }] }),
     flatCrypt(201444, "Victoria Ash (G2)", { stealth: 1 }), // fala 32 wierna (421)
     cryptPerm(201445, "Victorine Lafourcade (G3)", { statics: { pressPerCombat: 1 } }), // fala 47 wierna (300) cryptPerm
-    flatCrypt(201446, "Vidal Jarbeaux (G5)", { bleed: 1 }), // fala 32 wierna (421)
+    flatCrypt(201446, "Vidal Jarbeaux (G5)", { bleed: 1, impersonatesRequirements: "once" }), // fala 32 wierna (421)
     flatCrypt(201447, "Viktor, The Night General (G5)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201448, "Vincent Day, Paladin and Paragon (G2)", { ownerEdgeVoteBonus: 1 }),
     flatCrypt(201449, "Violet Tremain (G2)", {}), // fala 32 wierna (421): przejrzane
@@ -52432,7 +52432,7 @@ function trophyCandidates(
     for (const card of zone === "hand" ? seat.hand : seat.library) {
       if (!retainerCardNames.has(card.name)) continue;
       const spec = cardSpecs.find((s) => s.name === card.name);
-      if (spec && !meetsRequirements(bearer, spec)) continue;
+      if (spec && !meetsRequirements(bearer, spec, true)) continue;
       out.push({ zone, card });
     }
   }

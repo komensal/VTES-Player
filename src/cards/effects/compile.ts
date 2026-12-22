@@ -383,7 +383,55 @@ export function cannotHaveRangedWeapon(
   return !!restricted && ranged && name !== "Ivory Bow";
 }
 
-export function meetsRequirements(m: MinionState, spec: CardSpec): boolean {
+/** Requirement impersonation (docs/requirement-impersonation-design.md):
+ *  which requirement kinds of `spec` a vampire meets ONLY by impersonating
+ *  [LSJ 20101013, G00073]. Empty when it meets the spec on its own or cannot
+ *  impersonate. Mata Hari: clan and sect; Vidal: also Black Hand, Seraph and
+ *  Red List, never Infernal. */
+export function impersonatedKinds(m: MinionState, spec: CardSpec): string[] {
+  const mode = m.attached.find((e) => e.card.id === m.id)?.statics.impersonatesRequirements;
+  if (!mode || m.kind !== "vampire") return [];
+  if (meetsOwnRequirements(m, spec)) return [];
+  const allowed = mode === "once"
+    ? ["clan", "sect", "blackhand", "seraph", "redlist"]
+    : ["clan", "sect"];
+  const present = allowed.filter((k) => relaxSpec(spec, [k]).hit);
+  if (present.length === 0) return [];
+  if (!meetsOwnRequirements(m, relaxSpec(spec, present).spec)) return [];
+  // A kind counts as impersonated when keeping ONLY it printed still fails.
+  return present.filter((k) => !meetsOwnRequirements(m, relaxSpec(spec, present.filter((x) => x !== k)).spec));
+}
+
+/** `spec` with the named kinds' requirement fields removed; `hit` is true
+ *  when it actually prints one of them. */
+function relaxSpec(spec: CardSpec, kinds: string[]): { spec: CardSpec; hit: boolean } {
+  const out: CardSpec = { ...spec };
+  let hit = false;
+  const drop = (field: keyof CardSpec) => {
+    if (out[field] !== undefined && out[field] !== false) { hit = true; delete out[field]; }
+  };
+  if (kinds.includes("clan")) drop("requiresClan");
+  if (kinds.includes("sect")) drop("requiresSect");
+  if (kinds.includes("blackhand")) drop("requiresBlackHand");
+  if (kinds.includes("seraph")) drop("requiresSeraph");
+  if (kinds.includes("redlist")) drop("requiresRedList");
+  return { spec: out, hit };
+}
+
+/** Meets the card's requirements, by impersonation too unless `strict`
+ *  (a card not played normally cannot use it [LSJ 20050119, G00072]). */
+export function meetsRequirements(m: MinionState, spec: CardSpec, strict = false): boolean {
+  if (meetsOwnRequirements(m, spec)) return true;
+  if (strict) return false;
+  const kinds = impersonatedKinds(m, spec);
+  if (kinds.length === 0) return false;
+  // Only Vidal's impersonation is spent; Mata Hari's is every time.
+  if (m.attached.find((e) => e.card.id === m.id)?.statics.impersonatesRequirements !== "once") return true;
+  const used = m.impersonationUsed ?? [];
+  return !kinds.some((k) => used.includes(k));
+}
+
+function meetsOwnRequirements(m: MinionState, spec: CardSpec): boolean {
   if (spec.requiresTitle && (m.title === null || !spec.requiresTitle.includes(m.title)) &&
       !(m.title === "imperator" && spec.name === "Blood Hunt")) {
     return false;
@@ -530,8 +578,8 @@ export function controllerMeetsRequirements(
     (m) =>
       m.kind === "vampire" &&
       isReady(m) &&
-      (!reqSect || (m.sect !== null && reqSect.includes(m.sect))) &&
-      (!reqClan || (m.clan !== null && reqClan.includes(m.clan))) &&
+      (!reqSect || (m.sect !== null && reqSect.includes(m.sect)) || m.attached.some((p) => p.card.id === m.id && p.statics.impersonatesRequirements === "all")) &&
+      (!reqClan || (m.clan !== null && reqClan.includes(m.clan)) || m.attached.some((p) => p.card.id === m.id && p.statics.impersonatesRequirements === "all")) &&
       (!spec.requiresControlledBlackHand || isBlackHand(m)) &&
       (!spec.requiresControlledSeraph || isSeraph(m)) &&
       (reqCapacity === undefined || capacityOf(m) >= reqCapacity) &&
@@ -16793,6 +16841,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // Open War "requires a baron" and so requires an Anarch.
   // docs/granted-action-requirements-design.md §5
   if (spec.requiresTitle && !spec.requiresTitle.includes("magaji")) handler.requiresNonLaibonTitle = true;
+  handler.impersonatedKinds = (m) => impersonatedKinds(m, spec);
   handler.requiresSects = () => [
     ...new Set([
       ...(spec.requiresSect ?? []),

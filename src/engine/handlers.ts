@@ -2011,6 +2011,8 @@ export interface CardHandler {
    *  Blood Doll). Read by "after a successful action requiring Hecata or
    *  [obl]" (Cappadocian Crypt). docs/blood-locations-design.md §5 */
   requiresClans?(): string[];
+  /** Requirement kinds the minion meets only by impersonation (Vidal). */
+  impersonatedKinds?(m: MinionState): string[];
   /** Path requirement printed on the library card, if any. */
   requiresPaths?(): string[];
   /** Sects this card requires ("Requires an Anarch"). The sibling of
