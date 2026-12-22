@@ -24,9 +24,13 @@ describe("Liquidation", () => {
     expect(seat.hand).toHaveLength(0);
     expect(state.eventLog.filter(e => e.type === "LibraryTopBurned")).toHaveLength(7);
   });
-  it.each([0, 6])("is not playable with only %s cards in the library", (n) => {
+  it.each([0, 6])("LSJ 20070901: is not playable with only %s cards in the library", (n) => {
     const { engine } = game(n);
     expect(engine.decision()!.options.some(o => o.id.startsWith("play:Liquidation"))).toBe(false);
+  });
+  it("LSJ 20070901 (control): exactly 7 cards in the library IS playable", () => {
+    const { engine } = game(7);
+    expect(engine.decision()!.options.some(o => o.id.startsWith("play:Liquidation"))).toBe(true);
   });
   it("does not grant pool if the seven cards are no longer available on resolution", () => {
     const { seat, engine } = game(7);

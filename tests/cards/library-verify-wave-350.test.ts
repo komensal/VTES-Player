@@ -124,8 +124,10 @@ describe("Direct Intervention — G00058 / G00061 cancel rulings", () => {
     expect(piper).toBeDefined();
     runTrace(t.engine, [["Alice", piper!]]);
     let offered = false;
+    let sawAllyPlayFrame = false;
     for (let i = 0; i < 40 && t.engine.decision(); i++) {
       const dp = t.engine.decision()!;
+      if (state.frames.some((f) => f.kind === "cardPlay" && f.card.name === "Cry Wolf")) sawAllyPlayFrame = true;
       if (dp.seat === "Carol" && dp.options.some((o) => o.id.startsWith("play:Direct Intervention"))) {
         // Piper itself is a master card: Direct Intervention must not answer the ally.
         if (state.frames.some((f) => f.kind === "cardPlay" && f.card.name === "Cry Wolf")) offered = true;
@@ -134,5 +136,9 @@ describe("Direct Intervention — G00058 / G00061 cancel rulings", () => {
       passive(t);
     }
     expect(offered).toBe(false);
+    // Not vacuous: the ally DID enter play, and never through a card-play frame
+    // (so there was never a window in which Direct Intervention could answer it).
+    expect(state.seats[0]!.minions.some((m) => m.name === "Cry Wolf" || m.id === "cw")).toBe(true);
+    expect(sawAllyPlayFrame).toBe(false);
   });
 });

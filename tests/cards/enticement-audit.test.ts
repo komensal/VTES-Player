@@ -36,7 +36,7 @@ describe("Enticement", () => {
     }
     expect(ids(game().engine)).toContain("play:Enticement:basic:V1:ent");
   });
-  it.each([["basic", 2], ["superior", 3]] as const)("%s burns the Edge and %i prey pool without stealing it", (mode, amount) => {
+  it.each([["basic", 2], ["superior", 3]] as const)("LSJ 20010807: directed at your prey — %s burns the Edge and %i prey pool without stealing it", (mode, amount) => {
     const { state, engine } = game();
     announce(engine, mode);
     const af = state.frames.find(f => f.kind === "action");
@@ -121,7 +121,7 @@ describe("Enticement", () => {
     expect(ids(engine)).toContain("hunt:V2");
   });
 
-  it("if the Edge is lost during the action, burns no pool but still bars bleeds", () => {
+  it("LSJ 20100527: if the Edge is lost during the action, burns no pool but still bars bleeds", () => {
     const { state, engine } = game();
     announce(engine, "superior");
     engine.takeEdge("Bob");
