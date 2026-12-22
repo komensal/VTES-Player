@@ -890,7 +890,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.852 100852 Graverobbing (Action)
 - [x] 3.853 100853 Great Symposium (Master)
 - [ ] 3.854 100854 Greater Curse (Action)
-- [ ] 3.855 100855 Gregory Winter (Ally)
+- [x] 3.855 100855 Gregory Winter (Ally)
 - [ ] 3.856 100856 Gremlins (Action)
 - [x] 3.857 100857 Grenade (Equipment)
 - [x] 3.858 100858 Grey Thorne (Ally)
@@ -4326,7 +4326,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7121.100156|Betrayer — verify ruling against engine: "'Is cumulative: a player can be damaged by multiple Betrayers each turn. A Methuselah targeted by more than one Betrayer"
 - [ ] 7122.100156|Betrayer — verify ruling against engine: "If the vampire chosen for Betrayer is burned, so is Betrayer. If the vampire chosen for Betrayer becomes contested, Betrayer"
 - [ ] 7123.100156|Betrayer — verify ruling against engine: "You select an uncontrolled vampire when you play the card. If you have a choice (more than one of your uncontrolled vampires"
-- [ ] 7124.100159|Big Game — verify ruling against engine: "'"that minion" refers to the target and "this minion" to the acting minion. [ANK 20180518]'" ([ANK 20180518])
+- [x] 7124.100159|Big Game — verify ruling against engine: "'"that minion" refers to the target and "this minion" to the acting minion. [ANK 20180518]'" ([ANK 20180518])
 - [ ] 7125.100160|Bima — verify ruling against engine: "The discipline needs not be announced when Bima is played. The replacement card can be used if it is a discipline. [PIB"
 - [ ] 7126.100160|Bima — verify ruling against engine: "'"that Discipline" refers to the card on Bima. If the card is no longer there, then the effect cannot be used. [LSJ 20071006]'" ([LSJ 20071006])
 - [ ] 7127.100160|Bima — verify ruling against engine: "When putting {100025|Agent of Power} on Bima, its card text is applied as normal (Choose a discipline and burn it in your"
@@ -4854,7 +4854,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7649.100851|Grasp the Ghostly — verify ruling against engine: "If the equipment is burned before it runs out of pathos counters, it goes to its owner's ash heap and is not removed from"
 - [x] 7650.100853|Great Symposium — verify ruling against engine: "Search the crypt for only one Kiasyd, not any number. [ANK 20210304]" ([ANK 20210304])
 - [x] 7651.100853|Great Symposium — verify ruling against engine: "The search can fail, you still get to distribute 3 blood. [LSJ 20100306]" ([LSJ 20100306])
-- [ ] 7652.100855|Gregory Winter — verify ruling against engine: "Can use his action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
+- [x] 7652.100855|Gregory Winter — verify ruling against engine: "Can use his action on a vampire with no blood. [RTR 20010711]" ([RTR 20010711])
 - [ ] 7653.100856|Gremlins — verify ruling against engine: ""[myt] Is directed against the Methuselah controlling the equipment, not the minion it's on. [LSJ 20090324]"" ([myt], [LSJ 20090324])
 - [ ] 7654.100857|Grenade — verify ruling against engine: "Damage done to the bearer is environmental. [LSJ 19970801]" ([LSJ 19970801])
 - [ ] 7655.100857|Grenade — verify ruling against engine: "Does not burn nor inflict damage if combat ends before it resolves. [LSJ 20001127-2] [LSJ 20010806-1] [LSJ 19981006]" ([LSJ 20001127-2], [LSJ 20010806-1], [LSJ 19981006])

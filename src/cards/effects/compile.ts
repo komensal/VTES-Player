@@ -20710,7 +20710,7 @@ function addCryptAbilities(
             if (s.ousted || (s.id === seat && !ga.anyMinion)) continue;
             for (const m of s.minions) {
               if (ga.anyMinion ? m.id === actor.id || !isReady(m)
-                : m.kind !== "vampire" || (ga.torporOnly ? !m.inTorpor : !isReady(m)) || m.blood <= 0) continue;
+                : m.kind !== "vampire" || (ga.torporOnly ? !m.inTorpor : !isReady(m)) || (m.blood <= 0 && !ga.emptyTargetOk)) continue;
               if (!grantedTargetFits(ga, actor, m)) continue;
               // "…from a LOCKED vampire with a capacity LESS THAN 8" (Young
               // Bloods) — filters on the target, so they gate the option.

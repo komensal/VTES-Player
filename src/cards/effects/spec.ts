@@ -6305,6 +6305,9 @@ export interface CardSpec {
       targetNotSect?: Sect;
       /** `burnBlood`: allies' life as well as vampires' blood. */
       anyMinion?: boolean;
+      /** `burnBlood`: the target may have no blood (Gregory Winter,
+       *  RTR 20010711 "can use his action on a vampire with no blood"). */
+      emptyTargetOk?: boolean;
       /** `damageMinion`: the damage is AGGRAVATED (Jar of Skin Eaters). */
       aggravated?: boolean;
       /** "Burn after use": the card that offers the action burns when the

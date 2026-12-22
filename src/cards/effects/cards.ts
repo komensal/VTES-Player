@@ -4701,7 +4701,7 @@ export const cardSpecs: CardSpec[] = [
       where: "bearer",
       statics: { unlockBurnLife: 1 },
       tags: [],
-      grantedAction: { do: "burnBlood", amount: 1, steal: true, stealth: 1, directed: true },
+      grantedAction: { do: "burnBlood", amount: 1, steal: true, stealth: 1, directed: true, emptyTargetOk: true },
       grantedActions: [{ do: "burnTorporVampire", gainLife: 2, directed: true }],
     },
     usable: [],
