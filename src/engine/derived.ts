@@ -2996,3 +2996,43 @@ export function contestName(m: MinionState): string {
     ? m.name.replace(/\s*\((?:g\s*\d+(?:\s+adv)?|adv)\)\s*$/i, "").trim()
     : m.name;
 }
+
+/**
+ * A combatant's strength as a hand strike reads it this round. ONE place: the engine's strike resolution
+ * and the player view (`combat.strength`, docs/value-search-bot-design.md §9) both call it. Total: a
+ * combatant no longer in play reads 0.
+ */
+export function combatStrength(state: GameState, cf: CombatFrame, side: "acting" | "opposing"): number {
+  const minion = findMinion(state, side === "acting" ? cf.acting : cf.opposing);
+  if (!minion) return 0;
+  // Torn Signpost sets BASE strength (it can reduce Rock Cat's 3 to 2
+  // [PIB 20130303]); every separate +X strength effect then adds to it
+  // [LSJ 20100813]. Keep those two layers separate: an override must not
+  // erase attached, aura, conditional or opposing-minion bonuses.
+  let base = minion.strength;
+  if (minion.attached.some((p) => p.statics.strengthPerLife)) base += minion.blood;
+  let additive = 0;
+  for (const p of minion.attached) additive += p.statics.strength ?? 0;
+  // Cards in play that radiate strength onto a clan (Gangrel Revel).
+  additive += auraBonus(state, minion, "strength");
+  // "While you have the Edge, Anxo gets +1 strength" — a crypt card's
+  // conditional static. Read with NO action: a combat can outlive the
+  // action that started it (a rush pushes it after the frame pops),
+  // so only board conditions are meaningful here.
+  additive += conditionalStaticNoAction(state, minion, "strength");
+  // "Brujah get +1 strength in combat with him" (Kevin Jackson) — a
+  // bonus granted by the OTHER combatant, read off the live frame.
+  additive += opposingGrantedStrength(state, minion);
+  // Read with `?.`: the view calls this on every combat frame, and a hand-built frame (a test fixture)
+  // may lack the per-side records the engine always fills in.
+  return (
+    (cf.strengthOverride?.[side] ?? base) +
+    additive +
+    (cf.strengthBonus?.[side] ?? 0) +
+    (cf.strengthBonusRound?.[side] ?? 0) +
+    (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
+    (cf.strengthBonusPerRound ?? [])
+      .filter((rider) => rider.side === side)
+      .reduce((sum, rider) => sum + rider.amount * Math.max(0, cf.round - rider.startRound + 1), 0)
+  );
+}

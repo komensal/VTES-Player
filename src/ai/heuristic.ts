@@ -28,7 +28,9 @@ import type { DecisionPoint, LegalOption, PlayEffect, PlayEffectTag, WindowId } 
 import { TITLE_VOTES, type MinionState, type SeatId } from "../engine/state.ts";
 import { predatorOf, preyOf, relationTo } from "./seats.ts";
 import { isOwnDiablerie, referendumBurnsOwnMinion, referendumOustsSeat, selfOusts } from "./safety.ts";
-import { combatShown, deckType, desperate, handHasType, standing } from "./soft-rules.ts";
+import {
+  cardCombatRoles, cardTypes, combatShown, deckType, desperate, handHasType, mayPlayByDiscipline, ownHand, standing,
+} from "./soft-rules.ts";
 
 /**
  * Every weight the policy uses, in one place so it can be read, argued
@@ -451,6 +453,10 @@ export interface Weights {
   /** The size of one soft-rule nudge, in policy points: enough to move a play below `pass`, small
    *  enough for the search's lookahead to override. */
   ruleNudge: number;
+  /** The second batch of soft rules, derived from the rulebook and card definitions and approved by the
+   *  owner 2026-12-23 (docs/value-search-bot-design.md §9; docs/strategy-rules-candidates.md): 0 off,
+   *  1 on. A separate switch so the first eight can be measured alone. */
+  softRules2: number;
 }
 
 export const DEFAULT_WEIGHTS: Weights = {
@@ -580,6 +586,7 @@ export const DEFAULT_WEIGHTS: Weights = {
   pass: 0.5,
   softRules: 0,
   ruleNudge: 3,
+  softRules2: 0,
 };
 
 /** A seeded, reproducible stream. The same shape the engine's RNG uses. */
@@ -695,8 +702,10 @@ export class HeuristicAgent implements Agent {
       case "pass":
         return w.pass;
 
-      case "takeAction":
-        return this.scoreAction(o, view, me, prey);
+      case "takeAction": {
+        const base = this.scoreAction(o, view, me, prey);
+        return w.softRules2 !== 0 ? base + w.softRules2 * this.actionRule(o, dp, view, me) : base;
+      }
 
       case "endMinionPhase":
         // Slightly worse than passing, so the AI does not close its phase
@@ -717,8 +726,10 @@ export class HeuristicAgent implements Agent {
       case "declareBlock":
         return this.scoreBlock(o, view, me);
 
-      case "chooseStrike":
-        return this.scoreStrike(o, view, me);
+      case "chooseStrike": {
+        const base = this.scoreStrike(o, view, me);
+        return w.softRules2 !== 0 ? base + w.softRules2 * this.strikeRule(o, view) : base;
+      }
 
       case "usePress":
         return this.scorePress(o, view, me);
@@ -730,7 +741,7 @@ export class HeuristicAgent implements Agent {
         return this.scorePlay(o, dp, view, me);
 
       case "discard":
-        return w.discard;
+        return w.softRules2 !== 0 ? w.discard + w.softRules2 * this.discardRule(o, view) : w.discard;
 
       case "burnOptionDiscard":
         // A card no minion of ours can use, swapped for a fresh draw at no
@@ -1119,7 +1130,8 @@ export class HeuristicAgent implements Agent {
       w.influenceTransfer +
       w.influenceProgress / remaining +
       w.influenceCapacity * capacity +
-      w.influenceUnlocks * unlocks
+      w.influenceUnlocks * unlocks +
+      (w.softRules2 !== 0 ? w.softRules2 * this.secondVampireRule(view, me, o.minion) : 0)
     );
   }
 
@@ -1646,6 +1658,7 @@ export class HeuristicAgent implements Agent {
     // A nearly-empty blocker cannot pay tolls or mend damage (p. 31).
     if (blocker.kind === "vampire" && blocker.blood <= 1) score += w.blockOutmatched / 2;
     if (w.softRules !== 0) score += w.softRules * this.blockRule(view, me, bleedAtMe, blocker);
+    if (w.softRules2 !== 0) score += w.softRules2 * this.escapeBlockRule(view, blocker);
     return score;
   }
 
@@ -1866,6 +1879,7 @@ export class HeuristicAgent implements Agent {
     // Prefer using cards during our own actions over speculative ones.
     if (windowIsOurAction(dp.window)) score += 1;
     if (w.softRules !== 0) score += w.softRules * this.playRules(o, dp, view, me);
+    if (w.softRules2 !== 0) score += w.softRules2 * this.playRules2(o, dp, view, me);
     return score;
   }
 
@@ -1917,15 +1931,305 @@ export class HeuristicAgent implements Agent {
     return nudge;
   }
 
+  // ---------------------------------------------------------------------------------------------------
+  // The second batch (docs/value-search-bot-design.md §9, docs/strategy-rules-candidates.md). Each returns
+  // a nudge in policy points. Rules that HOLD a card for later switch off when the seat is desperate;
+  // rules that only stop a plain waste (C3) or pick a target (D3) do not.
+  // ---------------------------------------------------------------------------------------------------
+
+  /** A1: discard a dead card — one no minion of ours can play — or a third copy of a reaction or combat card. */
+  private discardRule(o: Extract<LegalOption, { kind: "discard" }>, view: PlayerView): number {
+    const w = this.w;
+    const hand = ownHand(view);
+    const card = hand.find((c) => c.id === o.card);
+    if (!card) return 0;
+    const lift = w.pass - w.discard;
+    if (o.usable === false) return lift + w.ruleNudge;
+    const t = cardTypes(card.name);
+    if ((t.includes("Reaction") || t.includes("Combat")) && hand.filter((c) => c.name === card.name).length >= 3) {
+      return lift + w.ruleNudge / 2;
+    }
+    return 0;
+  }
+
+  /** B2: until two vampires are out, prefer the uncontrolled vampire closest to coming out (cheaper on ties). */
+  private secondVampireRule(view: PlayerView, me: SeatId, target: string): number {
+    const seat = seatOf(view, me);
+    if (!seat) return 0;
+    if (seat.minions.filter((m) => m.kind === "vampire" && !m.inTorpor).length >= 2) return 0;
+    let best: { id: string; left: number; cap: number } | null = null;
+    for (const u of seat.uncontrolled) {
+      if (!u.card) continue;
+      const left = Math.max(0, u.card.capacity - u.counters);
+      if (!best || left < best.left || (left === best.left && u.card.capacity < best.cap)) {
+        best = { id: u.card.id, left, cap: u.card.capacity };
+      }
+    }
+    return best?.id === target ? this.w.ruleNudge / 2 : 0;
+  }
+
+  /** Votes a seat's ready vampires hold, as the table can count them (titles and attached votes). */
+  private visibleVotes(view: PlayerView, seat: SeatId): number {
+    let n = 0;
+    for (const m of seatOf(view, seat)?.minions ?? []) {
+      if (m.kind !== "vampire" || m.inTorpor) continue;
+      n += (m.title ? TITLE_VOTES[m.title] : 0) + m.attached.reduce((k, p) => k + (p.statics.votes ?? 0), 0);
+    }
+    return n;
+  }
+
+  /** C5, C6, C9 on a minion's action. */
+  private actionRule(
+    o: Extract<LegalOption, { kind: "takeAction" }>,
+    dp: DecisionPoint,
+    view: PlayerView,
+    me: SeatId,
+  ): number {
+    const w = this.w;
+    const N = w.ruleNudge;
+    let nudge = 0;
+    // C9. A rescue costs 2 blood (p. 22): worth it for a big or titled vampire, not for a small one.
+    if (o.action === "rescue") {
+      const t = findMinion(view, o.targetMinion ?? "")?.m;
+      if (t) nudge += t.capacity >= 5 || t.title ? N : t.capacity <= 3 ? -N : 0;
+    }
+    if (desperate(view)) return nudge;
+    const seat = seatOf(view, me);
+    const type = deckType(seat?.deckList?.library ?? []);
+    nudge += this.lastBlockerRule(view, me, o.minion);
+    // C5. While the prey has unlocked blockers, lead with the weakest bleed and keep the best for when they
+    // are spent (a blocker locks, p. 24). Never hold back a bleed that ousts; a racer with stealth in hand
+    // does not need to bait.
+    if (o.action === "bleed" && !(type === "racer" && handHasType(view, "Action Modifier"))) {
+      const prey = preyOf(view, me);
+      const preySeat = prey ? seatOf(view, prey) : undefined;
+      const blockers = (preySeat?.minions ?? []).filter((m) => !m.locked && !m.inTorpor).length;
+      const bleeds = dp.options.filter(
+        (x): x is Extract<LegalOption, { kind: "takeAction" }> => x.kind === "takeAction" && x.action === "bleed",
+      );
+      const actors = new Set(bleeds.map((x) => x.minion));
+      if (preySeat && blockers > 0 && actors.size >= 2) {
+        const amounts = bleeds.map((x) => x.bleed ?? 1);
+        const hi = Math.max(...amounts), lo = Math.min(...amounts);
+        const amt = o.bleed ?? 1;
+        if (hi > lo && hi < preySeat.pool) {
+          if (amt === hi) nudge -= N / 2;
+          else if (amt === lo) nudge += N / 2;
+        }
+      }
+    }
+    return nudge;
+  }
+
+  /** C6: a combat or wall deck keeps its last unlocked minion home against a predator that can bleed a
+   *  third of the pool next turn. Off when desperate (racing is then the way out). */
+  private lastBlockerRule(view: PlayerView, me: SeatId, minion: string): number {
+    if (desperate(view)) return 0;
+    const seat = seatOf(view, me);
+    if (!seat) return 0;
+    const type = deckType(seat.deckList?.library ?? []);
+    if (type !== "fighter" && type !== "wall") return 0;
+    const free = seat.minions.filter((m) => !m.locked && !m.inTorpor);
+    if (free.length !== 1 || free[0]!.id !== minion) return 0;
+    const pred = predatorOf(view, me);
+    const threat = (seatOf(view, pred ?? "")?.minions ?? [])
+      .filter((m) => !m.inTorpor)
+      .reduce((n, m) => n + Math.max(1, m.bleedAmount ?? 1), 0);
+    return threat * 3 >= seat.pool ? -this.w.ruleNudge : 0;
+  }
+
+  /** H1: with a combat-ends or dodge card the blocker can play, a block is safe — the block itself stops
+   *  the action (p. 27), the fight only risks the blocker. */
+  private escapeBlockRule(view: PlayerView, blocker: MinionState): number {
+    if (desperate(view)) return 0;
+    const escape = ownHand(view).some((c) => {
+      const roles = cardCombatRoles(c.name);
+      return (roles.has("combatEnds") || roles.has("dodge")) && mayPlayByDiscipline(blocker, c.name);
+    });
+    return escape ? this.w.ruleNudge / 2 : 0;
+  }
+
+  /** The fight from the viewer's side, or null when the viewer is not in it. */
+  private fight(view: PlayerView) {
+    const c = view.combat;
+    if (!c?.side || !c.opponent) return null;
+    const mine = findMinion(view, c.side === "acting" ? c.acting : c.opposing)?.m;
+    const foe = findMinion(view, c.opponent)?.m;
+    if (!mine || !foe) return null;
+    const foeSide: "acting" | "opposing" = c.side === "acting" ? "opposing" : "acting";
+    const myStr = c.strength?.[c.side] ?? power(mine);
+    const foeStr = c.strength?.[foeSide] ?? power(foe);
+    const close = c.range !== "long";
+    const foeStrike = c.strikes?.[foeSide] ?? null;
+    // What the foe's strike would take off us: its announced strike if there is one, else its hands.
+    const foeHits = foeStrike
+      ? foeStrike.combatEnds || foeStrike.dodge || foeStrike.declined ? 0 : foeStrike.damage
+      : close ? foeStr : 0;
+    return {
+      c, mine, foe, myStr, foeStr, close, foeStrike, foeSide,
+      // Our hand strike sends the foe to torpor (a vampire) or burns it (an ally).
+      canDrop: close && myStr > 0 && myStr >= foe.blood,
+      // Its strike would do the same to ours.
+      losing: foeHits > 0 && foeHits >= mine.blood,
+      side: c.side,
+    };
+  }
+
+  /** H5 for the built-in strikes: the second chooser reads the first (p. 30). */
+  private strikeRule(o: Extract<LegalOption, { kind: "chooseStrike" }>, view: PlayerView): number {
+    const f = this.fight(view);
+    if (!f || desperate(view) || f.side !== "opposing" || !f.foeStrike) return 0;
+    if (f.losing && !f.canDrop && (o.strike === "dodge" || o.strike === "combatEnds")) return this.w.ruleNudge;
+    return 0;
+  }
+
+  /** C3, C7, D1+, D3 and the combat rules H2–H9 on a card play. */
+  private playRules2(
+    o: Extract<LegalOption, { kind: "playCard" }>,
+    dp: DecisionPoint,
+    view: PlayerView,
+    me: SeatId,
+  ): number {
+    const w = this.w;
+    const N = w.ruleNudge;
+    const tags = new Set((o.effects ?? []).map((e) => e.tag));
+    const act = view.action;
+    let nudge = 0;
+    // D3. A redirect picks the victim: the prey, never an oust that pays somebody else (p. 36).
+    const target = o.params["target"];
+    if (
+      target !== undefined && act && act.kind === "bleed" && act.target === me && act.actingSeat !== me &&
+      view.seats.some((s) => s.id === target)
+    ) {
+      nudge += this.redirectRule(view, me, target, act.bleed ?? 1);
+    }
+    // C3. No +bleed past the oust: the bleed already takes the target to 0.
+    if (
+      act && act.actingSeat === me && act.kind === "bleed" && act.target !== null && act.bleed !== undefined &&
+      tags.size > 0 && [...tags].every((t) => t === "bleed") &&
+      (o.effects ?? []).some((e) => e.tag === "bleed" && (e.amount ?? 1) > 0) &&
+      act.bleed >= (seatOf(view, act.target)?.pool ?? Infinity)
+    ) nudge -= N;
+    if (desperate(view)) return nudge;
+    // D1+. An "unlock to block" reaction (Second Tradition: Domain at superior; Forced Awakening is a wake
+    // and rule 1 has it) only for a block that can happen — rule 1's test, with the card's +2 intercept.
+    if (
+      (o.combat ?? []).includes("unlockToBlock") && act && act.actingSeat !== me &&
+      !this.blockFeasible(view, me, o.minion, 2)
+    ) nudge -= N;
+    // C6 for an action played from a card.
+    if (dp.window === "turn.minion" && o.minion !== null && cardTypes(o.name).some((t) => t.includes("Action"))) {
+      nudge += this.lastBlockerRule(view, me, o.minion);
+    }
+    // C7. Do not call a referendum the visible votes say you lose.
+    if (dp.window === "turn.minion" && o.minion !== null && cardTypes(o.name).includes("Political Action")) {
+      const mine = this.visibleVotes(view, me) + 1 + (view.edge === me ? 1 : 0);
+      let others = view.edge && view.edge !== me ? 1 : 0;
+      for (const s of view.seats) if (s.id !== me && !s.ousted) others += this.visibleVotes(view, s.id);
+      if (others > mine + 1) nudge -= N;
+    }
+    if (dp.window.startsWith("combat.") && (o.combat?.length ?? 0) > 0) nudge += this.combatCardRule(o, dp, view);
+    return nudge;
+  }
+
+  /** D3: where a redirected bleed should land. */
+  private redirectRule(view: PlayerView, me: SeatId, target: SeatId, bleed: number): number {
+    const N = this.w.ruleNudge;
+    if (target === me) return -2 * N;
+    const rel = relationTo(view, me, target);
+    if (rel === "prey") return N;
+    if (bleed >= (seatOf(view, target)?.pool ?? Infinity)) return -2 * N;
+    if (rel === "predator") return -N;
+    const prey = preyOf(view, me);
+    return prey && standing(view, prey) <= -0.3 && standing(view, target) >= 0.5 ? N / 2 : -N / 2;
+  }
+
+  /** H2–H9: a combat card by what it does in the fight (`o.combat`) and the window it is offered in. */
+  private combatCardRule(o: Extract<LegalOption, { kind: "playCard" }>, dp: DecisionPoint, view: PlayerView): number {
+    const f = this.fight(view);
+    if (!f) return 0;
+    const N = this.w.ruleNudge;
+    const roles = new Set(o.combat ?? []);
+    const { mine, foe, myStr, close, canDrop, losing, foeStrike, c } = f;
+    const myRanged = dp.options.some((x) => x.kind === "useManeuver" && x.rangedStrikeAvailable === true);
+    switch (dp.window) {
+      case "combat.beforeRange":
+        // H2. A strength boost only where it changes the outcome; a steal only where there is blood to take
+        // and room to keep it.
+        if (roles.has("strength")) return canDrop || (losing && myStr + 2 < foe.blood) ? -N : 0;
+        if (roles.has("steal")) return foe.blood === 0 ? -N : mine.blood >= mine.capacity ? -N / 2 : 0;
+        return 0;
+      case "combat.range":
+        // H3. A manoeuvre only to reach the range that suits us: long with a ranged strike or when losing
+        // up close, close otherwise.
+        if (roles.has("maneuver") && !roles.has("strike") && !roles.has("combatEnds")) {
+          const wantLong = myRanged || (losing && !canDrop);
+          return (c.range === "long") === wantLong ? -N : 0;
+        }
+        return 0;
+      case "combat.beforeStrikes":
+        // H4. Grapple is for the stronger hand striker.
+        if (roles.has("handStrikesOnly")) return !losing && (canDrop || myStr > f.foeStr) ? 0 : -N;
+        return 0;
+      case "combat.chooseStrike": {
+        // H5. Read the first chooser; combat ends to save, not to win; damage cards past a threshold.
+        if (f.side === "opposing" && foeStrike) {
+          if (foeStrike.combatEnds) return -N;
+          if (foeStrike.dodge && (roles.has("strike") || roles.has("steal") || roles.has("dodge"))) return -N;
+        }
+        if (roles.has("combatEnds") || roles.has("dodge")) return canDrop && !losing ? -N : losing ? N / 2 : 0;
+        if (roles.has("steal") && foe.blood === 0) return -N;
+        if (roles.has("strike")) {
+          if (!close && !roles.has("steal")) return 0;
+          const extra = (o.effects ?? []).find((e) => e.tag === "damage")?.amount ?? 1;
+          if (roles.has("aggravated") && foe.kind === "vampire" && myStr + extra >= foe.blood) return N / 2;
+          if (canDrop) return -N;
+          return myStr + extra >= foe.blood ? N / 2 : 0;
+        }
+        return 0;
+      }
+      case "combat.grantAdditionalStrikes":
+        // H6. An additional strike only if it lands and matters.
+        if (roles.has("additionalStrike")) {
+          if ((!close && !myRanged) || myStr === 0) return -N;
+          if (foe.blood > 2 * myStr) return -N / 2;
+        }
+        return 0;
+      case "combat.damageResolution": {
+        // H7. Prevent only damage that matters: torpor, a dead ally, aggravated, or a vampire left too
+        // empty to act. Otherwise mend with blood and keep the card.
+        if (!roles.has("prevent")) return 0;
+        const pend = (c.pendingDamage ?? []).filter((d) => d.minion === mine.id);
+        if (pend.length === 0) return 0;
+        const aggr = pend.filter((d) => d.aggravated).reduce((n, d) => n + d.amount, 0);
+        const norm = pend.filter((d) => !d.aggravated).reduce((n, d) => n + d.amount, 0);
+        if (mine.kind !== "vampire") return norm + aggr >= mine.blood ? 0 : -N;
+        return aggr > 0 || norm >= mine.blood - 1 ? 0 : -N;
+      }
+      case "combat.press":
+        // H8. A press card only to press a fight we win, or to end one we lose.
+        if (roles.has("press")) return canDrop || losing ? 0 : -N;
+        return 0;
+      case "combat.endOfRound":
+        // H9. Taste of Vitae: take the blood when the foe lost some and ours has room.
+        if (roles.has("bloodGain")) {
+          const lost = c.bloodLost?.[f.foeSide] ?? 0;
+          return lost > 0 && mine.blood < mine.capacity ? N / 2 : -N;
+        }
+        return 0;
+    }
+    return 0;
+  }
+
   /** May this seat block the action in flight with `minion`, and would its intercept reach (p. 26)? */
-  private blockFeasible(view: PlayerView, me: SeatId, minion: string | null): boolean {
+  private blockFeasible(view: PlayerView, me: SeatId, minion: string | null, bonus = 0): boolean {
     const act = view.action;
     if (!act || act.actingSeat === me || act.blockedBy !== null || minion === null) return false;
     const mayBlock = act.directed
       ? act.target === me || (act.targetSeats ?? []).includes(me)
       : preyOf(view, act.actingSeat) === me || predatorOf(view, act.actingSeat) === me;
     if (!mayBlock || (act.declinedBlocks ?? []).includes(me)) return false;
-    return (act.intercept[minion] ?? 0) >= act.stealth;
+    return (act.intercept[minion] ?? 0) + bonus >= act.stealth;
   }
 
   /** §7 rule 8: a small bleed at us, judged by our deck type and the actor's shown combat. */

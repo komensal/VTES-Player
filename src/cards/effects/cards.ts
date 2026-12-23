@@ -53240,7 +53240,10 @@ function backfillCentralQueries(h: CardHandler): void {
         if (o.kind !== "playCard") return o;
         const cost = o.cost ?? { blood: h.bloodCost ?? 0, pool: h.poolCost ?? 0 };
         const effects = o.effects ?? h.playEffects?.(o.mode, o.params["variant"]) ?? [];
-        return { ...o, cost, effects };
+        // What it does in a fight, by category — only when there is something to say, so an option
+        // that has none is unchanged (docs/value-search-bot-design.md §9).
+        const combat = o.combat ?? h.combatRoles?.(o.mode, o.params["variant"]) ?? [];
+        return combat.length > 0 ? { ...o, cost, effects, combat } : { ...o, cost, effects };
       });
   }
   if (!h.requiresSects) h.requiresSects = () => [];

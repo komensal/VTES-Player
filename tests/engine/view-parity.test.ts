@@ -9,8 +9,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { forcedChoice, redactFor, viewFor, viewFromMasked, type PlayerView } from "../../src/engine/agent.ts";
-import { currentBleed, currentIntercept, currentStealth, openHandsFor } from "../../src/engine/derived.ts";
+import { forcedChoice, redactFor, strikeView, viewFor, viewFromMasked, type PlayerView } from "../../src/engine/agent.ts";
+import { combatStrength, currentBleed, currentIntercept, currentStealth, openHandsFor } from "../../src/engine/derived.ts";
 import { VtesEngine } from "../../src/engine/engine.ts";
 import type { GameState, MinionState, PermanentInPlay, SeatId } from "../../src/engine/state.ts";
 import { resolvePerSeat } from "../../src/engine/state.ts";
@@ -114,6 +114,17 @@ function oldViewFor(state: GameState, seat: SeatId): PlayerView {
           side: cf.actingSeat === seat ? ("acting" as const) : cf.opposingSeat === seat ? ("opposing" as const) : null,
           opponent: cf.actingSeat === seat ? cf.opposing : cf.opposingSeat === seat ? cf.acting : null,
           fromBlock: cf.fromBlock,
+          // Added to both projections together (v0.15.33, docs/value-search-bot-design.md §9): the fight's
+          // public numbers. Not part of the speed change this file guards; kept so the two still match.
+          strength: { acting: combatStrength(state, cf, "acting"), opposing: combatStrength(state, cf, "opposing") },
+          strikes: {
+            acting: strikeView(cf.strikes?.acting ?? null, combatStrength(state, cf, "acting")),
+            opposing: strikeView(cf.strikes?.opposing ?? null, combatStrength(state, cf, "opposing")),
+          },
+          pendingDamage: (cf.pendingDamage ?? []).map((d) => ({
+            minion: d.minion, amount: d.amount, aggravated: d.aggravated, fromStrike: d.fromStrike === true,
+          })),
+          bloodLost: { acting: cf.bloodLostThisRound?.acting ?? 0, opposing: cf.bloodLostThisRound?.opposing ?? 0 },
         }
       : null;
   const rf = [...state.frames].reverse().find((f) => f.kind === "referendum");

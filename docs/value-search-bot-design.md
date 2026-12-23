@@ -189,3 +189,52 @@ Two independent knobs, each benched against plain value search:
   (blocks, like votes, are decided from face-up facts: its unlocked minions and their intercept), and a
   decision with no `pass` (a strike) is answered by the deciding seat's policy instead of stopping the
   simulation mid-combat. Hands stay blank, so no modelled seat plays a card it cannot be seen to hold.
+
+## 9. Second batch of soft rules (v0.15.33)
+
+Derived from the rulebook and the card definitions instead of logged games, listed for review in
+`docs/strategy-rules-candidates.md`; the owner approved every NEW item ("Wszystkie NEW", 2026-12-23). Same
+shape as §7: a nudge of `ruleNudge` (or half of one) on the policy score, behind its own weight
+`softRules2` so the first batch can still be measured alone. Bench names: `balanced:rules2` (both batches),
+`balanced:rules2only` (this batch alone), `value-search:<model>,rules2` (both, in the search's policy).
+
+| ID | Rule | Where |
+|---|---|---|
+| A1 | Discard a dead card (no minion of ours, in play or in the uncontrolled region, can play any mode of it), or a third copy of a reaction or combat card. Balanced never discarded before (−1 against `pass` 0.5). | `discard`; engine sets `usable` on the option |
+| B2 | Until two vampires are out, prefer transfers onto the uncontrolled vampire closest to coming out, the cheaper on ties. | `scoreInfluence` |
+| C3 | No pure +bleed card once the bleed already takes the target to 0. No desperation exception. | `playRules2` |
+| C5 | While the prey has unlocked blockers and two or more of ours can bleed, lead with the weakest bleed and keep the best for later (a blocker locks, p. 24). Never holds back a bleed that ousts; off for a racer with action modifiers in hand. | `actionRule` |
+| C6 | A combat or wall deck does not send out its last unlocked minion (any action, built-in or from a card) when the predator's minions could bleed a third of the pool next turn. | `lastBlockerRule` |
+| C7 | No political action when the other seats' visible votes (titles, attached votes, the Edge) exceed ours plus the calling card's vote by more than one. | `playRules2` |
+| C9 | A rescue (2 blood, p. 22) for a vampire of capacity 5+ or with a title; not for capacity 1–3. | `actionRule` |
+| D1+ | An unlock-to-block reaction (Second Tradition: Domain superior) only when the block can happen with the card's +2 intercept — rule 1's test. Forced Awakening is a wake card and rule 1 already has it. | `playRules2`, role `unlockToBlock` |
+| D3 | A bleed redirect (Deflection, Telepathic Misdirection) goes to the prey; never into an oust that pays somebody else (p. 36: the oust pays the ousted seat's predator); to a cross-table leader only when our prey is the weakest seat. Before this every target scored the same and the tie-break chose. | `redirectRule` |
+| H1 | A combat-ends or dodge card the blocker can play makes a block safe: the block stops the action (p. 27), the fight only risks the blocker. | `escapeBlockRule` |
+| H2 | Before range: a strength card only where it changes the outcome (not when the hand strike already drops the foe, nor when losing and still short); a steal-blood card not against an empty foe, half a nudge when ours is full. | `combatCardRule` |
+| H3 | A manoeuvre card only to reach the range that suits us (long with a ranged strike or when losing up close; close otherwise). | `combatCardRule` |
+| H4 | Grapple (hand strikes only) for the stronger hand striker who is not losing. | `combatCardRule` |
+| H5 | Strikes. The second chooser reads the first (p. 30): no strike card into the foe's combat ends; no damage, steal or dodge card into its dodge; built-in dodge or combat ends when its strike would drop us and ours would not drop it. Combat-ends and dodge cards to save, not to win. A damage card when it crosses the foe's blood, not when the plain hand strike already does; aggravated preferred against a vampire it will wound. | `combatCardRule`, `strikeRule` |
+| H6 | An additional strike only when it reaches (close, or a ranged strike) and two hits would matter. | `combatCardRule` |
+| H7 | Prevent only damage that matters: torpor, a dead ally, aggravated damage, or a vampire left with 1 blood or less. Otherwise mend and keep the card. | `combatCardRule` |
+| H8 | A press card only to press a fight we win or to end one we lose. | `combatCardRule` |
+| H9 | Taste of Vitae when the foe lost blood to damage this round and ours has room. | `combatCardRule` |
+
+Not built: **E2** (cast votes late). Polling is an impulse window here (p. 8): a seat that passes and
+sees everyone else pass loses its votes, so "wait for the other side to vote" can forfeit the vote it was
+meant to protect, for a gain only against a Scalpel Tongue the AI cannot see coming. The PART items of the
+candidate list (A2, B1, B3, C4, C8, D4, F1) are the next batch.
+
+Rules that HOLD a card switch off when the seat is desperate (§7); C3 and D3 do not, since they only stop
+a plain waste or pick a target.
+
+**New public facts.** The combat view gains `strength` (the engine's own `combatStrength`, now one
+function in `derived.ts` that strike resolution also calls), `strikes` (the strikes announced in the
+current pair: the acting minion chooses first, p. 30), `pendingDamage` and `bloodLost` (this round).
+A `playCard` option gains `combat`, the card mode's fight roles (`combatRolesOf` in `summary.ts`, read
+from the spec's effect kinds, never card text; present only when non-empty). A `discard` option gains
+`usable`.
+
+**Probe** (`scripts/value/rules2-probe.mts`, 20 trial-table games, 39,887 decisions, all seats on
+Balanced with both batches): every family moves options; the decisions it changes most are manoeuvre,
+prevention and grapple cards turned into `pass` (64, 44, 39), built-in strikes turned into strike cards
+(32), and passes turned into discards (22). D1+ had no chance in those decks and is covered by a test.

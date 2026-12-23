@@ -7,8 +7,11 @@
  */
 
 import registry from "../cards/registry.json" with { type: "json" };
+import { cardSpecs } from "../cards/effects/cards.ts";
+import { combatRolesOf } from "../cards/effects/summary.ts";
 import type { PlayerView } from "../engine/agent.ts";
-import type { SeatId } from "../engine/state.ts";
+import type { CombatRole } from "../engine/options.ts";
+import type { MinionState, SeatId } from "../engine/state.ts";
 import { predatorOf } from "./seats.ts";
 
 let typesByName: Map<string, readonly string[]> | null = null;
@@ -23,6 +26,52 @@ export function cardTypes(name: string): readonly string[] {
     }
   }
   return typesByName.get(name) ?? [];
+}
+
+let disciplinesByName: Map<string, readonly string[]> | null = null;
+
+/** The disciplines printed on a library card's requirement line (registry; [] when none). */
+export function cardDisciplines(name: string): readonly string[] {
+  if (!disciplinesByName) {
+    disciplinesByName = new Map();
+    const entries = (registry as unknown as { entries: Record<string, { card: { kind: string; name: string; disciplines?: string[] } }> }).entries;
+    for (const e of Object.values(entries)) {
+      if (e.card.kind === "library" && Array.isArray(e.card.disciplines)) disciplinesByName.set(e.card.name, e.card.disciplines);
+    }
+  }
+  return disciplinesByName.get(name) ?? [];
+}
+
+/** Could this minion play the card, by its printed disciplines alone? Rough on purpose: a card with no
+ *  discipline is playable, a card with several needs any one of them. */
+export function mayPlayByDiscipline(m: MinionState, name: string): boolean {
+  const need = cardDisciplines(name);
+  return need.length === 0 || need.some((d) => m.disciplines[d.toLowerCase()] !== undefined);
+}
+
+let rolesByName: Map<string, ReadonlySet<CombatRole>> | null = null;
+
+/**
+ * Every fight role any printed version of a library card has (docs/value-search-bot-design.md §9). Read
+ * from the card DEFINITIONS, which are public — every player knows what a card in their hand does. A
+ * hand-rolled card with no spec reports none.
+ */
+export function cardCombatRoles(name: string): ReadonlySet<CombatRole> {
+  if (!rolesByName) {
+    rolesByName = new Map();
+    for (const spec of cardSpecs) {
+      const roles = new Set<CombatRole>();
+      for (const mode of spec.modes) for (const r of combatRolesOf(mode.effects)) roles.add(r);
+      if (roles.size > 0) rolesByName.set(spec.name, roles);
+    }
+  }
+  return rolesByName.get(name) ?? new Set();
+}
+
+/** The viewer's hand, or [] when the view hides it. */
+export function ownHand(view: PlayerView): readonly { id: string; name: string }[] {
+  const mine = view.seats.find((s) => s.id === view.you);
+  return mine && Array.isArray(mine.hand) ? mine.hand : [];
 }
 
 /** How a library plays, from the share of its card types (§7, rule 8). */

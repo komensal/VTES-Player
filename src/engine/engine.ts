@@ -80,6 +80,7 @@ import {
   coachBound,
   ashCombatOptions,
   locquipmentTargets,
+  combatStrength,
 } from "./derived.ts";
 import { rngInt } from "./rng.ts";
 import { drawRedirectSources } from "./draw-redirect.ts";
@@ -10384,37 +10385,10 @@ export class VtesEngine implements EngineOps {
     );
   }
 
-  /** A combatant's strength as a hand strike reads it this round. */
+  /** A combatant's strength as a hand strike reads it this round — one place, shared with the
+   *  player view (`combatStrength` in derived.ts). */
   private strikeStrength(cf: CombatFrame, side: "acting" | "opposing"): number {
-    const minion = getMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
-    // Torn Signpost sets BASE strength (it can reduce Rock Cat's 3 to 2
-    // [PIB 20130303]); every separate +X strength effect then adds to it
-    // [LSJ 20100813]. Keep those two layers separate: an override must not
-    // erase attached, aura, conditional or opposing-minion bonuses.
-    let base = minion.strength;
-    if (minion.attached.some((p) => p.statics.strengthPerLife)) base += minion.blood;
-    let additive = 0;
-    for (const p of minion.attached) additive += p.statics.strength ?? 0;
-    // Cards in play that radiate strength onto a clan (Gangrel Revel).
-    additive += auraBonus(this.state, minion, "strength");
-    // "While you have the Edge, Anxo gets +1 strength" — a crypt card's
-    // conditional static. Read with NO action: a combat can outlive the
-    // action that started it (a rush pushes it after the frame pops),
-    // so only board conditions are meaningful here.
-    additive += conditionalStaticNoAction(this.state, minion, "strength");
-    // "Brujah get +1 strength in combat with him" (Kevin Jackson) — a
-    // bonus granted by the OTHER combatant, read off the live frame.
-    additive += opposingGrantedStrength(this.state, minion);
-    return (
-      (cf.strengthOverride[side] ?? base) +
-      additive +
-      cf.strengthBonus[side] +
-      cf.strengthBonusRound[side] +
-      (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
-      (cf.strengthBonusPerRound ?? [])
-        .filter((rider) => rider.side === side)
-        .reduce((sum, rider) => sum + rider.amount * Math.max(0, cf.round - rider.startRound + 1), 0)
-    );
+    return combatStrength(this.state, cf, side);
   }
 
   /**
@@ -17099,7 +17073,8 @@ export class VtesEngine implements EngineOps {
           (tf.discardActionsLeft ?? 1) > 0 &&
           (discardTax === 0 || getSeat(this.state, tf.seat).pool > discardTax)
         ) {
-          for (const card of getSeat(this.state, tf.seat).hand) {
+          const discarder = getSeat(this.state, tf.seat);
+          for (const card of discarder.hand) {
             options.push({
               id: `discard:${card.id}`,
               kind: "discard",
@@ -17108,6 +17083,7 @@ export class VtesEngine implements EngineOps {
                   ? `Discard ${card.name} (${discardTax} pool)`
                   : `Discard ${card.name}`,
               card: card.id,
+              usable: this.usableBySeat(discarder, card.name),
             });
           }
         }
@@ -17354,6 +17330,18 @@ export class VtesEngine implements EngineOps {
    * card cannot be played by anybody, so counting it would make every
    * candidate look equally good — empty for the wrong reason.
    */
+  /**
+   * Could any minion this seat controls, or any vampire in its uncontrolled region, play some mode of the
+   * card? The same requirement test `playableFromHand` asks, turned around: false marks a DEAD card for a
+   * discard decision (docs/value-search-bot-design.md §9). A card with no requirement test is usable.
+   */
+  private usableBySeat(seat: SeatState, name: string): boolean {
+    const h = this.registry[name];
+    if (!h?.modesPlayableBy) return true;
+    const minions: MinionState[] = [...seat.minions, ...seat.uncontrolled.map((u) => u.card)];
+    return minions.some((m) => m !== undefined && m !== null && h.modesPlayableBy!(m).length > 0);
+  }
+
   private playableFromHand(seat: SeatState, vampire: MinionState): number {
     let n = 0;
     for (const c of seat.hand) {

@@ -74,10 +74,18 @@ export function policyFromName(name: string): PolicySpec {
     case "default":
       return { name: "default", make: (s) => new HeuristicAgent({ seed: s }) };
     case "balanced": {
-      // `balanced:rules` turns the owner's soft rules on (docs/value-search-bot-design.md §7).
-      if (arg !== "" && arg !== "rules") throw new Error(`bad balanced option "${arg}"`);
-      const weights = arg === "rules" ? { ...PLAYSTYLES.balanced, softRules: 1 } : PLAYSTYLES.balanced;
-      return { name: arg === "rules" ? "Balanced+rules" : "Balanced", make: (s) => new SafeAgent(new HeuristicAgent({ seed: s, weights })) };
+      // `balanced:rules` turns the owner's soft rules on (docs/value-search-bot-design.md §7); `rules2`
+      // adds the second batch (§9); `rules2only` is the second batch alone, for measuring it apart.
+      const BAL: Record<string, { name: string; extra: { softRules?: number; softRules2?: number } }> = {
+        "": { name: "Balanced", extra: {} },
+        rules: { name: "Balanced+rules", extra: { softRules: 1 } },
+        rules2: { name: "Balanced+rules+rules2", extra: { softRules: 1, softRules2: 1 } },
+        rules2only: { name: "Balanced+rules2", extra: { softRules2: 1 } },
+      };
+      const pick = BAL[arg];
+      if (!pick) throw new Error(`bad balanced option "${arg}"`);
+      const weights = { ...PLAYSTYLES.balanced, ...pick.extra };
+      return { name: pick.name, make: (s) => new SafeAgent(new HeuristicAgent({ seed: s, weights })) };
     }
     case "random":
       return { name: "Random", make: (s) => new RandomPolicyAgent(s) };
@@ -105,6 +113,7 @@ export function policyFromName(name: string): PolicySpec {
       const defer = new Set<string>();
       // §7–8: `rules` (the owner's soft rules in the policy), `samples=K`, `replies=model`.
       let rules = false;
+      let rules2 = false;
       let samples = 1;
       let replies: "pass" | "model" = "pass";
       for (const o of opts) {
@@ -114,6 +123,7 @@ export function policyFromName(name: string): PolicySpec {
         else if (k === "defer" && v !== undefined && v.split("+").every((d) => ["referendum", "political", "discard", "idle"].includes(d))) v.split("+").forEach((d) => defer.add(d));
         else if (k === "lookahead" && v !== undefined && Number.isFinite(Number(v))) weights.lookahead = Number(v);
         else if (k === "rules" && v === undefined) rules = true;
+        else if (k === "rules2" && v === undefined) rules2 = true;
         else if (k === "samples" && v !== undefined && Number.isInteger(Number(v)) && Number(v) >= 1) samples = Number(v);
         else if (k === "replies" && (v === "model" || v === "pass")) replies = v;
         else throw new Error(`bad value-search option "${o}"`);
@@ -125,9 +135,11 @@ export function policyFromName(name: string): PolicySpec {
       const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
       // `idle` (§6): in another seat's action that is not aimed at this seat and that it cannot block, pass.
       const forcePass = defer.has("idle") ? idleInAction : undefined;
-      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : [])];
+      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : [])];
       const name = tags.length > 0 ? `search(value, ${tags.join(", ")})` : "search(value)";
-      const extra = { ...(rules ? { policyWeights: { softRules: 1 } } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}) };
+      // `rules2` (§9) is the second batch on top of the first.
+      const policyWeights = rules2 ? { softRules: 1, softRules2: 1 } : rules ? { softRules: 1 } : null;
+      const extra = { ...(policyWeights ? { policyWeights } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}) };
       return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...extra, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
     }
     case "planner": {

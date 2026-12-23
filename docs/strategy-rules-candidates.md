@@ -18,6 +18,10 @@ is p. 46–47). Card text quoted is from `src/cards/registry.json`.
 **Recommended first** are marked ★: they are the clearest, the cheapest to detect, and the AI today does
 something plainly wrong there.
 
+**Owner decision 2026-12-23: build every NEW item.** Built in v0.15.33 behind `softRules2`
+(`value-search-bot-design.md` §9), with H3 and H8 for combat CARDS. Not built: E2 (see §9 for why). The
+PART items are the next batch.
+
 ## A. Hand and discard
 
 **A1 ★ Discard dead cards in the discard phase.** NEW for Balanced. Balanced scores every discard at −1 and

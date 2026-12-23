@@ -6,9 +6,20 @@
  */
 
 import type { DecisionPoint, LegalOption } from "./options.ts";
-import type { ActionKind, CardInstance, CardInstanceId, CombatStep, GameState, MinionId, MinionState, PermanentInPlay, Range, SeatId } from "./state.ts";
-import { currentBleed, currentIntercept, currentStealth, openHandsFor } from "./derived.ts";
+import type { ActionKind, CardInstance, CardInstanceId, CombatStep, GameState, MinionId, MinionState, PermanentInPlay, Range, SeatId, Strike } from "./state.ts";
+import { combatStrength, currentBleed, currentIntercept, currentStealth, openHandsFor } from "./derived.ts";
 import { resolvePerSeat } from "./state.ts";
+
+/** One announced strike, as the table sees it (docs/value-search-bot-design.md §9). */
+export interface StrikeView {
+  combatEnds: boolean;
+  dodge: boolean;
+  damage: number;
+  ranged: boolean;
+  aggravated: boolean;
+  stealBlood: number;
+  declined: boolean;
+}
 
 export interface PlayerView {
   you: SeatId;
@@ -179,6 +190,18 @@ export interface PlayerView {
     opponent: MinionId | null;
     /** True when this combat came from a successful block. */
     fromBlock: boolean;
+    /** Each combatant's strength as a hand strike reads it this round (`combatStrength`, the engine's
+     *  own number). Face up: the cards that set it were played face up. */
+    strength?: { acting: number; opposing: number };
+    /** The strikes announced in the current pair, null where none is chosen yet. Strikes are chosen in
+     *  turn, the acting minion first (p. 30), so the opposing minion sees the acting minion's choice
+     *  before making its own. `damage` is the strike's damage as it stands (a hand strike: strength plus
+     *  its bonus). docs/value-search-bot-design.md §9 */
+    strikes?: { acting: StrikeView | null; opposing: StrikeView | null };
+    /** Damage awaiting prevention and mending (p. 31), acting minion's first. */
+    pendingDamage?: Array<{ minion: MinionId; amount: number; aggravated: boolean; fromStrike: boolean }>;
+    /** Blood each combatant has lost to damage this round (what Taste of Vitae reads). */
+    bloodLost?: { acting: number; opposing: number };
   };
   /**
    * The referendum in progress, if there is one.
@@ -618,6 +641,18 @@ export function viewFromMasked(state: GameState, redacted: GameState, seat: Seat
           opponent:
             cf.actingSeat === seat ? cf.opposing : cf.opposingSeat === seat ? cf.acting : null,
           fromBlock: cf.fromBlock,
+          strength: { acting: combatStrength(state, cf, "acting"), opposing: combatStrength(state, cf, "opposing") },
+          strikes: {
+            acting: strikeView(cf.strikes?.acting ?? null, combatStrength(state, cf, "acting")),
+            opposing: strikeView(cf.strikes?.opposing ?? null, combatStrength(state, cf, "opposing")),
+          },
+          pendingDamage: (cf.pendingDamage ?? []).map((d) => ({
+            minion: d.minion,
+            amount: d.amount,
+            aggravated: d.aggravated,
+            fromStrike: d.fromStrike === true,
+          })),
+          bloodLost: { acting: cf.bloodLostThisRound?.acting ?? 0, opposing: cf.bloodLostThisRound?.opposing ?? 0 },
         }
       : null;
   // The referendum, same treatment and the same argument: a card
@@ -782,4 +817,19 @@ export class PassAgent implements Agent {
     if (!first) throw new Error("no options offered");
     return first.id;
   }
+}
+
+/** One announced strike as the table sees it; null when none is chosen. */
+export function strikeView(st: Strike | null, strength: number): StrikeView | null {
+  if (!st) return null;
+  const hand = st.source === "hand" || st.handStrike === true;
+  return {
+    combatEnds: st.combatEnds,
+    dodge: st.dodge,
+    damage: st.damage ?? (hand ? strength + st.handBonus : 0),
+    ranged: st.ranged,
+    aggravated: st.aggravated,
+    stealBlood: st.stealBlood ?? 0,
+    declined: st.declined === true,
+  };
 }
