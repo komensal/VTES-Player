@@ -28186,12 +28186,25 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 2,
     usable: [],
     modes: [
+      // "[tha] +1 stealth action. Ⓓ Burn an ally."
+      { level: "basic", discipline: "tha", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBurnAlly" }] },
+      // "[THA] +6 stealth action. Ⓓ Put this card on a ready locked younger vampire. Reaction
+      // cards the attached vampire plays while locked are canceled as they are played (their
+      // cost must be paid still). Burn this card if the attached vampire is in torpor."
       {
-        level: "basic",
+        level: "superior",
         discipline: "tha",
         effects: [
-          { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Blood of Sandman"] },
+          { kind: "actionStealth", amount: 6 },
+          {
+            kind: "putInPlayOnTarget",
+            target: "anyMinion",
+            directed: true,
+            requireLockedTarget: true,
+            tags: ["Blood of Sandman"],
+            statics: { cancelsBearerReactionsWhileLocked: true, burnOnTorpor: true },
+            targetFilter: { kind: "vampire", youngerThanActor: true },
+          },
         ],
       },
     ],
@@ -28255,8 +28268,43 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "for", effects: [{ kind: "prevent", base: 1, perBloodX: false }, { kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "qui", effects: [{ kind: "prevent", base: 1, perBloodX: false }, { kind: "actionStealth", amount: 1 }] }
+      // "+1 stealth action." — printed with no Discipline, so anyone may play it as that.
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] },
+      // "[for][qui] Put this card on an equipment. This melee weapon inflicts +1 damage each
+      // strike. If this equipment prevents damage in combat, it can prevent 1 additional
+      // point. An equipment can have only one Blood Tempering."
+      {
+        level: "basic",
+        discipline: { all: ["for", "qui"] },
+        variant: "put",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnTarget",
+            target: "equipment",
+            onePerBearer: true,
+            tags: ["Blood Tempering"],
+            statics: { equipmentMeleeDamageBonus: 1, equipmentPreventBonus: 1 },
+          },
+        ],
+      },
+      // "[FOR][QUI] As above, and unlock this vampire."
+      {
+        level: "superior",
+        discipline: { all: ["for", "qui"] },
+        variant: "put",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnTarget",
+            target: "equipment",
+            onePerBearer: true,
+            tags: ["Blood Tempering"],
+            statics: { equipmentMeleeDamageBonus: 1, equipmentPreventBonus: 1 },
+            unlockActor: true,
+          },
+        ],
+      },
     ],
   },
   {

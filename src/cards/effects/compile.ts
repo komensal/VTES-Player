@@ -1782,6 +1782,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionBurnBloodOrDamage" ||
       e.kind === "actionBurnHavenOrLock" ||
       e.kind === "actionBurnVampireWithCapacity" ||
+      e.kind === "actionBurnAlly" ||
       e.kind === "actionStealBloodOrLife" ||
       e.kind === "actionMarkRedList" ||
       e.kind === "takeControlOfMinion" ||
@@ -2172,6 +2173,18 @@ function enumerateActionTargets(
       if (s.ousted) continue;
       for (const m of s.minions) {
         if (m.kind !== "vampire" || capacityOf(m) !== e.capacity) continue;
+        if (untargetableBy(m, seatId, actor)) continue;
+        targets.push(m.id);
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "actionBurnAlly") {
+    // "Burn an ally" — any Methuselah's ally (Blood of Sandman [tha]).
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (m.kind !== "ally") continue;
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
       }
@@ -2652,6 +2665,22 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const putTarget = mode.effects.find(
             (e) => e.kind === "putInPlayOnTarget",
           ) as Extract<EffectPrimitive, { kind: "putInPlayOnTarget" }> | undefined;
+          if (putTarget && putTarget.target === "equipment") {
+            // "Put this card on an equipment" — any equipment card in play, chosen
+            // at announcement (p. 25). "An equipment can have only one <this>".
+            const all = ctx.state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions);
+            const taken = new Set(
+              all.flatMap((x) => x.attached).filter((p) => p.card.name === spec.name)
+                .flatMap((p) => p.tags.filter((t) => t.startsWith("onCard:")).map((t) => t.slice(7))),
+            );
+            for (const host of all) {
+              for (const p of host.attached) {
+                if (!p.tags.includes("equipment") || taken.has(p.card.id)) continue;
+                push(mode, { target: p.card.id });
+              }
+            }
+            continue;
+          }
           if (putTarget && (putTarget.target === "ownMinion" || putTarget.target === "anyMinion" || putTarget.target === "otherMinion")) {
             // Target fixed at announcement (p. 25), one option each.
             const pool =
@@ -2675,6 +2704,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (filter?.blackHand === true && !isBlackHand(t)) continue;
               if (filter?.notActor && t.id === m.id) continue;
               if (putTarget.unlockedTargetsOnly && t.locked) continue;
+              if (putTarget.requireLockedTarget && !t.locked) continue;
               if (putTarget.onePerBearer && t.attached.some((p) => p.tags.includes(spec.name))) continue;
               if (untargetableBy(t, ctx.seat, m)) continue;
               push(mode, { target: t.id });
@@ -3159,7 +3189,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = bearer?.id ?? target;
           params.noCombat = true;
         }
-        if (e.kind === "actionBurnVampireWithCapacity") {
+        if (e.kind === "actionBurnVampireWithCapacity" || e.kind === "actionBurnAlly") {
           const target = play.params["target"];
           if (!target) throw new Error(`${spec.name}: no target`);
           params.targetMinion = target;
@@ -3961,6 +3991,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
           if (victim && victim.kind === "vampire" && capacityOf(victim) === e.capacity) ops.burnMinion(victim.id);
           break;
         }
+        case "actionBurnAlly": {
+          const target = af.card?.params["target"] ?? af.targetMinion;
+          if (!target) break;
+          const victim = findMinion(ops.state, target);
+          // Re-derived at resolution: still an ally in play.
+          if (victim && victim.kind === "ally") ops.burnMinion(victim.id);
+          break;
+        }
         case "actionBurnBloodOrDamage": {
           const target = af.card?.params["target"] ?? af.targetMinion;
           if (!target) break;
@@ -4746,6 +4784,9 @@ function compileActionCard(spec: CardSpec): CardHandler {
         attachedTo?: MinionId;
         linkedMinion?: MinionId;
         lockBearer?: boolean;
+        requireLockedBearer?: boolean;
+        onEquipment?: string;
+        unlockActor?: boolean;
       } = {
         tags: eff.tags ?? [spec.name, "location"],
       };
@@ -4761,9 +4802,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
         // On the acting vampire; the chosen minion is only NAMED by it.
         r.attachedTo = actor;
         if (chosen !== undefined) r.chosenMinion = chosen;
-      } else if (eff.kind === "putInPlayOnTarget" && chosen !== undefined) r.attachedTo = chosen;
+      } else if (eff.kind === "putInPlayOnTarget" && eff.target !== "equipment" && chosen !== undefined) r.attachedTo = chosen;
       if (eff.kind === "putInPlayOnTarget" && eff.linkActor && actor !== undefined) r.linkedMinion = actor;
       if (eff.kind === "putInPlayOnTarget" && eff.lockTarget) r.lockBearer = true;
+      if (eff.kind === "putInPlayOnTarget" && eff.requireLockedTarget) r.requireLockedBearer = true;
+      if (eff.kind === "putInPlayOnTarget" && eff.unlockActor) r.unlockActor = true;
+      // "Put this card on an equipment" (Blood Tempering): the equipment's id, and a
+      // tag that ties this entry to it for every reader (damage, prevention, burn, move).
+      if (eff.kind === "putInPlayOnTarget" && eff.target === "equipment" && chosen !== undefined) {
+        r.onEquipment = chosen;
+        r.tags = [...(eff.tags ?? [spec.name]), `onCard:${chosen}`];
+      }
       // "Choose X minions and put this card in play" (Bloodlust): the
       // minions picked before announcement, as a list.
       if (eff.kind === "putInPlayOnSuccess" && eff.chooseOwnMinions) {

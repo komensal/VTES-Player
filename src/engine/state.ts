@@ -1255,6 +1255,16 @@ export interface PermanentStatics {
   additionalStrikeEachRound?: boolean;
   /** "…gains N blood after each successful directed action". */
   bloodAfterDirectedAction?: number;
+  /** "Reaction cards the attached vampire plays while locked are canceled as they
+   *  are played (their cost must be paid still)" (Blood of Sandman [THA]) [G00155]. */
+  cancelsBearerReactionsWhileLocked?: boolean;
+  /** A card put ON AN EQUIPMENT (tag `onCard:<id>`; Blood Tempering): "this melee
+   *  weapon inflicts +N damage each strike" — read where the strike's damage is
+   *  decided, and only when the strike already deals damage [RTR 19960221, G00148]. */
+  equipmentMeleeDamageBonus?: number;
+  /** "If this equipment prevents damage in combat, it can prevent N additional
+   *  point(s)" — read where an equipment's prevention is applied. */
+  equipmentPreventBonus?: number;
   /** "…gains N additional vote unless he or she has a title" (Bloodbath). */
   votesIfUntitled?: number;
   /** "This vampire gets X additional votes, where X is the number of ready

@@ -864,8 +864,13 @@ export type EffectPrimitive =
        *  vampire — the target is chosen at announcement (p. 25) and rides
        *  in `params["target"]`. `anyMinion` offers any seat's minions;
        *  `otherMinion` only those of OTHER Methuselahs (Blood Clots). */
-      target?: "ownMinion" | "anyMinion" | "otherMinion";
-      /** "A vampire may have only one <this>." */
+      target?: "ownMinion" | "anyMinion" | "otherMinion" | "equipment";
+      /** "Put this card on an EQUIPMENT" (Blood Tempering): the target is an
+       *  equipment card in play, chosen at announcement (its card id rides in
+       *  `params["target"]`). The card sits on the equipment's current bearer,
+       *  tagged `onCard:<equipment id>`: it follows the equipment when it moves
+       *  and burns with it. "An equipment can have only one <this>" is
+       *  `onePerBearer` read against the equipment. */
       onePerBearer?: boolean;
       /** "…and lock them" (Art's Traumatic Essence): the target is locked
        *  as the card arrives; a target locked by then fizzles. */
@@ -881,6 +886,13 @@ export type EffectPrimitive =
       directed?: boolean;
       /** The acting vampire is remembered on the card (`linkedMinion`). */
       linkActor?: boolean;
+      /** "…As above, and unlock this vampire" (Blood Tempering [FOR][QUI]): the acting
+       *  vampire unlocks as the card arrives. */
+      unlockActor?: boolean;
+      /** "…on a ready LOCKED younger vampire" (Blood of Sandman [THA]): only locked
+       *  targets are offered, and one unlocked by resolution fizzles the action
+       *  (cost paid, successful, no effect) [ANK 20210124, G00078]. */
+      requireLockedTarget?: boolean;
       /** Filters on the chosen target (Kaymakli Barrier-style). */
       targetFilter?: {
         kind?: "vampire" | "ally";
@@ -3656,6 +3668,9 @@ export type EffectPrimitive =
    *  view and the minimum of 1 [ANK 20180719-1]), asked again at
    *  resolution so a vampire that grew since announcement survives. */
   | { kind: "actionBurnVampireWithCapacity"; capacity: number }
+  /** "Ⓓ Burn an ally" (Blood of Sandman [tha]) — any Methuselah's ally, chosen at
+   *  announcement (p. 25), re-checked at resolution. */
+  | { kind: "actionBurnAlly" }
   /** "Ⓓ Burn a haven on an ally or younger vampire, or lock an ally or younger
    *  vampire" (Brick Laying); the superior adds "inflict N damage on that
    *  minion". One pick at announcement: a haven's card id (burn it) or a

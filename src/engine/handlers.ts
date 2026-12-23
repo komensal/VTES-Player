@@ -2129,6 +2129,15 @@ export interface CardHandler {
      *  already-locked bearer at resolution fizzles the action [ANK
      *  20210124]. */
     lockBearer?: boolean;
+    /** "Put this card on a READY LOCKED younger vampire" (Blood of Sandman [THA]):
+     *  a bearer unlocked by resolution fizzles the action [ANK 20210124, G00078]. */
+    requireLockedBearer?: boolean;
+    /** "Put this card on an equipment" (Blood Tempering): the equipment's card
+     *  id; the engine finds its bearer when the action resolves, and the action
+     *  fizzles if the equipment has left play. */
+    onEquipment?: string;
+    /** "…and unlock this vampire" — the acting vampire unlocks as the card arrives. */
+    unlockActor?: boolean;
   } | null;
   /** "Put this master card in play as a seat-level permanent" (Carthage
    *  Remembered, Form of Corruption, etc.) — instead of going to ash heap

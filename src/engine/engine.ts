@@ -1013,6 +1013,13 @@ export class VtesEngine implements EngineOps {
         this.registry[entry.card.name]?.onPermanentBurned?.(entry, owner, burningPerm, this);
       }
     }
+    // A card put ON an equipment (Blood Tempering, tag `onCard:<id>`) does not outlive it.
+    if (ev.type === "PermanentBurned") {
+      const onIt = `onCard:${ev.cardId}`;
+      for (const { entry } of [...this.allEntries()]) {
+        if (entry.tags.includes(onIt)) this.burnPermanent(entry.card.id, true);
+      }
+    }
     if (ev.type === "CountersChanged") {
       const entry = this.findEntry(ev.cardId);
       if (entry) this.registry[entry.card.name]?.onCountersChanged?.(entry, this);
@@ -2199,6 +2206,11 @@ export class VtesEngine implements EngineOps {
           if (entry.statics.countersBurnOnMove) entry.counters = 0;
           removeClanChange(from, entry.card.id);
           to.attached.push(entry);
+          // A card put ON this equipment (Blood Tempering) follows it.
+          for (const stacked of from.attached.filter((p) => p.tags.includes(`onCard:${ev.cardId}`))) {
+            from.attached = from.attached.filter((p) => p !== stacked);
+            to.attached.push(stacked);
+          }
           if (entry.card.name === "Clan Impersonation" && entry.chosen && to.kind === "vampire") {
             (to.clanChanges ??= [{ clan: to.clan }]).push({ clan: entry.chosen, source: entry.card.id });
             to.clan = entry.chosen;
@@ -9627,6 +9639,17 @@ export class VtesEngine implements EngineOps {
             amount += b.amount;
           }
         }
+        // "This melee weapon inflicts +1 damage each strike" (Blood Tempering) —
+        // a card put ON the weapon (tag `onCard:<weapon id>`). Only a strike that
+        // already deals damage gains it [RTR 19960221, G00148]; the extra damage
+        // keeps the base damage's properties [RTR 19970630] (it is added to the
+        // same amount, so aggravation reads the same).
+        if (tags.includes("melee")) {
+          const onWeapon = `onCard:${strike.weaponCard}`;
+          for (const e of this.allEntries()) {
+            if (e.entry.tags.includes(onWeapon)) amount += e.entry.statics.equipmentMeleeDamageBonus ?? 0;
+          }
+        }
         // "The chosen minions inflict +1 damage with melee weapons"
         // (Blessing of the Name) — a seat-level card, so not attached.
         if (tags.includes("melee")) {
@@ -11789,6 +11812,12 @@ export class VtesEngine implements EngineOps {
     cf.step = "damageResolution";
   }
 
+  /** The extra points of prevention cards put ON an equipment grant it (Blood Tempering). */
+  private equipmentPreventBonus(cardId: string): number {
+    return this.allEntries().reduce(
+      (n, e) => n + (e.entry.tags.includes(`onCard:${cardId}`) ? (e.entry.statics.equipmentPreventBonus ?? 0) : 0), 0);
+  }
+
   preventDamageAbility(
     minionId: MinionId,
     cardId: string,
@@ -11806,8 +11835,10 @@ export class VtesEngine implements EngineOps {
       // A pool prevents min(points, damage) — "if fewer points are being
       // resolved, the effect prevents all of those" [RTR 20041202] — and
       // keeps the rest for a later strike.
-      const actual = Math.min(amount, pd.amount);
-      const left = poolLeft + (amount - actual);
+      const spent = Math.min(amount, pd.amount);
+      const left = poolLeft + (amount - spent);
+      // Blood Tempering's additional point is not drawn from the pool.
+      const actual = spent + Math.min(this.equipmentPreventBonus(cardId), pd.amount - spent);
       cf.gunPreventionLeft ??= {};
       if (left > 0) cf.gunPreventionLeft[cardId] = left;
       else {
@@ -11821,6 +11852,11 @@ export class VtesEngine implements EngineOps {
     }
     if (scope === "combat") cf.usedThisCombat.push(cardId);
     else cf.usedThisRound.push(cardId);
+    // "If this equipment prevents damage in combat, it can prevent 1 additional
+    // point" (Blood Tempering, tag `onCard:<equipment id>`): the extra point goes
+    // only where there is damage left to prevent.
+    const bonus = this.equipmentPreventBonus(cardId);
+    if (bonus > 0) amount += Math.min(bonus, Math.max(0, pd.amount - amount));
     this.emit({ type: "DamagePrevented", minion: pd.minion, amount });
     pd.amount -= amount;
     if (pd.amount <= 0) cf.pendingDamage.shift();
@@ -14719,6 +14755,7 @@ export class VtesEngine implements EngineOps {
     if (!m || !m.inTorpor) return;
     const seat = m.controller;
     let burn = false;
+    const burnCards: CardInstanceId[] = [];
     for (const p of [...m.attached]) {
       const pool = p.statics.torporPool;
       if (pool?.self) this.emit({ type: "PoolBurned", seat, amount: pool.self });
@@ -14731,8 +14768,16 @@ export class VtesEngine implements EngineOps {
         const card = hand.length > 0 ? hand[this.randomIndex(hand.length)] : undefined;
         if (card) this.discardCard(seat, card.id, true);
       }
-      burn ||= p.statics.burnOnTorpor === true;
+      // "If <this vampire> goes to torpor, burn HIM" (Julius) is the vampire's
+      // own entry; "Burn THIS CARD if the vampire is in torpor" (Repulsion,
+      // Elemental Stoicism, Blood of Sandman) burns the attached card, never
+      // the vampire.
+      if (p.statics.burnOnTorpor === true) {
+        if (p.card.id === m.id) burn = true;
+        else burnCards.push(p.card.id);
+      }
     }
+    for (const cardId of burnCards) this.burnPermanent(cardId);
     if (burn) this.burnMinion(id);
   }
 
@@ -16103,11 +16148,27 @@ export class VtesEngine implements EngineOps {
       // "Put this card in play with N counters" (Under Siege) — a seat-level
       // permanent, not attached, not burned.
       const entry = inPlayEntry;
+      // "Put this card on an EQUIPMENT" (Blood Tempering): the card sits on the
+      // equipment's current bearer. An equipment gone by resolution fizzles the
+      // action (cost paid, successful, no effect) [ANK 20210124].
+      if (entry.onEquipment !== undefined) {
+        const host = this.state.seats.flatMap((s) => s.minions)
+          .find((x) => x.attached.some((p) => p.card.id === entry.onEquipment));
+        if (!host) return false;
+        entry.attachedTo = host.id;
+      }
       // "…and lock them": a bearer already locked (or gone) by resolution
       // makes the action fizzle — successful, no effect [ANK 20210124].
       if (entry.lockBearer) {
         const b = entry.attachedTo ? findMinion(this.state, entry.attachedTo) : null;
         if (!b || b.locked) return false;
+      }
+      // "…on a ready LOCKED younger vampire" (Blood of Sandman [THA]): the target
+      // was fixed at announcement, but an action on a locked minion that finds
+      // it unlocked (or no longer ready) fizzles [ANK 20210124, LSJ 20070411].
+      if (entry.requireLockedBearer) {
+        const b = entry.attachedTo ? findMinion(this.state, entry.attachedTo) : null;
+        if (!b || !b.locked || !isReady(b)) return false;
       }
       const ev: Extract<GameEvent, { type: "PermanentEnteredPlay" }> = {
         type: "PermanentEnteredPlay",
@@ -16137,6 +16198,11 @@ export class VtesEngine implements EngineOps {
       }
       if (entry.lockBearer && entry.attachedTo) {
         this.emit({ type: "MinionLocked", minion: entry.attachedTo });
+      }
+      // "…and unlock this vampire" (Blood Tempering [FOR][QUI]).
+      if (entry.unlockActor && !af.noUnlock) {
+        const actor = findMinion(this.state, af.acting);
+        if (actor?.locked) this.emit({ type: "MinionUnlocked", minion: actor.id });
       }
       // `onEnterPlay` is documented as firing "from both entry paths", and
       // these two action paths were neither of them: a card that puts
@@ -22911,6 +22977,15 @@ export class VtesEngine implements EngineOps {
       if (veil.burn && option.minion) {
         const vm = findMinion(this.state, option.minion);
         if (vm && vm.blood > 0) this.emit({ type: "BloodBurned", minion: vm.id, amount: Math.min(2, vm.blood) });
+      }
+    }
+    // "Reaction cards the attached vampire plays while locked are canceled as
+    // they are played (their cost must be paid still)" (Blood of Sandman
+    // [THA]) — answered as the card is PUSHED, cost stays paid [G00155].
+    if (frame.isReaction && frame.minion) {
+      const rm = findMinion(this.state, frame.minion);
+      if (rm && rm.locked && rm.attached.some((p) => p.statics.cancelsBearerReactionsWhileLocked)) {
+        this.markCanceled(frame, false);
       }
     }
     // "A minion can play only one aim each strike" counts the PLAY: a

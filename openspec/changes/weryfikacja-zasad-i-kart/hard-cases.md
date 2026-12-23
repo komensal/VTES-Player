@@ -94,16 +94,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.204 100204 | Blood of Sandman — stub spec (only +1 stealth and a generic attach)
-Question: Printed: "[tha] +1 stealth action. Ⓓ Burn an ally. [THA] +6 stealth action. Ⓓ Put this card on a ready locked younger vampire. Reaction cards the attached vampire plays while locked are canceled as they are played (their cost must be paid still). Burn this card if the attached vampire is in torpor." Spec (cards.ts ~28182) has only actionStealth 1 + putInPlayOnTarget anyMinion.
-Checked: card-checker 2026-12-23. Missing: [tha] burn-an-ally Ⓓ, [THA] +6 stealth, ready-locked-younger-vampire target, reaction-cancel static (cost still paid), torpor burn; rulings G00078 (target unlocked at resolution -> fizzles) and G00155 need named tests. No tests exist.
-Decision: do it — no owner decision needed (stub card: build whole)
-
-### 3.213 100213 | Blood Tempering — stub spec
-Question: Printed: "+1 stealth action. [for][qui] Put this card on an equipment. This melee weapon inflicts +1 damage each strike. If this equipment prevents damage in combat, it can prevent 1 additional point. An equipment can have only one Blood Tempering. [FOR][QUI] As above, and unlock this vampire." Spec (cards.ts ~28251) is prevent+stealth in both modes, no attach.
-Checked: card-checker 2026-12-23. Missing: attach to equipment, +1 strike damage (G00148: no effect on a strike dealing no damage; inherits base damage properties), +1 prevention, one per equipment, [FOR][QUI] unlock. No tests.
-Decision: do it — no owner decision needed (stub card: build whole)
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.
