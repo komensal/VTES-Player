@@ -371,7 +371,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.333 100333 Charismatic Aura (Combat)
 - [ ] 3.334 100334 Charming Lobby (Action)
 - [x] 3.335 100335 Charnas the Imp (Retainer)
-- [ ] 3.336 100336 Cheat the Fates (Action)
+- [x] 3.336 100336 Cheat the Fates (Action)
 - [ ] 3.337 100337 Cheval de Bataille (Action Modifier)
 - [ ] 3.338 100338 Childling Muse (Retainer)
 - [ ] 3.339 100339 Children of Osiris (Master)

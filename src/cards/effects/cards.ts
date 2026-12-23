@@ -28746,7 +28746,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "tem", effects: [{ kind: "actionBleed", bonus: 0 }] },
       { level: "basic", discipline: "pre", effects: [{ kind: "actionBleed", bonus: 2 }] },
-      { level: "superior", discipline: "tem", effects: [{ kind: "actionBleed", bonus: 0 }, { kind: "unlockActor" }] }
+      { level: "superior", discipline: "tem", effects: [{ kind: "actionBleed", bonus: 0 }, { kind: "actionUnlockSelf", when: "now" }] }
     ],
   },
   {
@@ -43052,18 +43052,27 @@ function alastorTargets(state: GameState): MinionState[] {
       !minion.attached.some((entry) => entry.card.name === "Alastor"));
 }
 
+const cheatTheFatesBase = compileSpec(specByName("Cheat the Fates"));
 const cheatTheFates: CardHandler = {
-  ...compileSpec(specByName("Cheat the Fates")),
+  ...cheatTheFatesBase,
   resolve(play, ops) {
-    ops.announceCardAction(play, { actionKind: "bleed" });
+    // The compiled resolve announces the bleed AND carries its "+2 bleed"
+    // and "unlock this vampire" effects; only the two printed restrictions
+    // are bespoke.
+    cheatTheFatesBase.resolve(play, ops);
     const af = ops.action();
     if (!af) return;
+    // The [pre] mode is a plain +2 bleed: both restrictions are printed on
+    // the [tem] clause, and "[TEM] As [tem] above" carries them too.
+    if (play.params["variant"] === "pre") return;
     for (const minion of ops.state.seats.flatMap((seat) => seat.minions)) {
       if (disciplinesOf(minion).tem === undefined && !af.blockRestrictions.cannotBlock.includes(minion.id)) {
         af.blockRestrictions.cannotBlock.push(minion.id);
       }
     }
-    if (play.mode === "basic") af.barDisciplines = true;
+    // "This vampire cannot play other cards requiring 1 or more
+    // Disciplines this action" — the actor only, not every seat.
+    ops.barActorDisciplines();
   },
 };
 

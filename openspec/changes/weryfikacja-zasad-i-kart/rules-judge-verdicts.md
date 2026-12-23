@@ -298,3 +298,10 @@ Question: "[aus] Ⓓ Lock X-1 allies or younger vampires controlled by your pred
 Verdict: Targets (and [MEL] capacity gain) are fixed at announcement (p. 25); the action is directed at every Methuselah controlling a chosen minion (blocks clockwise among them); X may be announced only if at least X-1 legal targets exist (Ankha 2015-09-02, Command the Legion); targets need not be ready/unlocked (locked or torpid allowed). Edge case X=1 (locks nobody, undirected) UNSURE — build X>=2 only. Confidence: SURE (X=1 aside).
 Citations: rulebook p. 25, p. 8; LSJ 19981117; Ankha 2015-09-02; PIB 20121031; LSJ 20010508; ANK 20170303.
 Test: tests/cards/library-verify-wave-378.test.ts (25 tests; X>=2, X-1 targets, directed at chosen minions' controllers, [MEL] gain).
+
+### v0.15.95 | 3.333 Charismatic Aura
+judge: opus
+Question: "A vampire can play only one Charismatic Aura at basic each round." Does the limit also stop a superior play in the same round?
+Verdict: No — Confidence: SURE. Only basic plays count; a superior play is not "at basic". Basic then superior is legal, basic then basic is not.
+Citations: printed text (100333); rulebook 5th ed. Disciplines (basic or superior, never both); Golden Rule p. 16; ANK 20200525-2 (cancelled card still counts for its own limit).
+Test: not yet built — queued under "Decided — do next" in hard-cases.md.
