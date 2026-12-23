@@ -29163,10 +29163,21 @@ export const cardSpecs: CardSpec[] = [
     name: "Consecration Rites",
     cardType: "action",
     bloodCost: 0,
-    requiresTitled: true,
+    // "Requires a ready archbishop, priscus, cardinal or regent."
+    requiresTitle: ["archbishop", "priscus", "cardinal", "regent"],
+    permanent: { where: "seat", statics: {}, tags: ["Consecration Rites"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "+1 stealth action. Put this card on a location you control." The
+      // burn-to-fail clause is the bespoke `consecrationRites` overlay.
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnTarget", target: "location", tags: ["Consecration Rites"] },
+        ],
+      }
     ],
   },
   {
@@ -42943,6 +42954,39 @@ function actionTargetsController(state: GameState, af: ActionFrame, seat: SeatId
   }
   return false;
 }
+
+/**
+ * Consecration Rites [100413] — "You may burn this card to cause an action
+ * directed at the location to fail." The location is the card id in this
+ * entry's `onCard:<id>` tag. Not usable while a block is being attempted or
+ * once a block has succeeded [ANK 20260316] [LSJ 20041022]; the location's
+ * own controller need not be the card's controller (the card's controller
+ * decides). docs/consecration-rites-design.md
+ */
+const consecrationRites: CardHandler = {
+  ...compileSpec(specByName("Consecration Rites")),
+  abilityOptions(entry, owner, ctx) {
+    const af = ctx.action;
+    if (ctx.seat !== owner.seat || !af || ctx.blockAttempt ||
+        (ctx.window !== "action.announce" && ctx.window !== "action.effects")) return [];
+    if (af.step === "afterResolution" || af.step === "blocked") return [];
+    if (!af.directed || !af.targetPermanent) return [];
+    const location = entry.tags.find((t) => t.startsWith("onCard:"))?.slice(7);
+    if (location === undefined || af.targetPermanent !== location) return [];
+    return [{
+      id: `ability:Consecration Rites:${entry.card.id}:fail`,
+      kind: "useAbility",
+      label: "Consecration Rites: burn to fail the action",
+      source: entry.card.id,
+      params: { do: "fail" },
+    }];
+  },
+  useAbility(entry, _owner, _choice, ops) {
+    if (!ops.action()) return;
+    ops.burnPermanent(entry.card.id);
+    ops.failAction();
+  },
+};
 
 const ahrimaneProtectorate: CardHandler = {
   ...compileSpec(specByName("Ahrimane Protectorate")),
@@ -57439,6 +57483,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     ebonyFoxHunt,
     gangrelConspiracy,
     ahrimaneProtectorate,
+    consecrationRites,
     akunanseKholo,
     alsArmyApparatus,
     cheatTheFates,

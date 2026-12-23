@@ -2174,6 +2174,10 @@ export interface CardHandler {
      *  id; the engine finds its bearer when the action resolves, and the action
      *  fizzles if the equipment has left play. */
     onEquipment?: string;
+    /** "Put this card on a location you control" (Consecration Rites): the
+     *  location's card id; the action fizzles if it has left play or your
+     *  control by resolution. */
+    onLocation?: string;
     /** "…and unlock this vampire" — the acting vampire unlocks as the card arrives. */
     unlockActor?: boolean;
   } | null;

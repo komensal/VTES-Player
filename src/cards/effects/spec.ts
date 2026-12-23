@@ -910,7 +910,13 @@ export type EffectPrimitive =
        *  vampire — the target is chosen at announcement (p. 25) and rides
        *  in `params["target"]`. `anyMinion` offers any seat's minions;
        *  `otherMinion` only those of OTHER Methuselahs (Blood Clots). */
-      target?: "ownMinion" | "anyMinion" | "otherMinion" | "equipment";
+      target?: "ownMinion" | "anyMinion" | "otherMinion" | "equipment" | "location";
+      /** "Put this card on a LOCATION YOU CONTROL" (Consecration Rites,
+       *  `target: "location"`): the location's card id rides in
+       *  `params["target"]`; the card sits at seat level tagged
+       *  `onCard:<location id>` (burns with it) and fizzles if the location
+       *  left play or your control by resolution [ANK 20210124]. The action
+       *  is undirected (own card). docs/consecration-rites-design.md */
       /** "Put this card on an EQUIPMENT" (Blood Tempering): the target is an
        *  equipment card in play, chosen at announcement (its card id rides in
        *  `params["target"]`). The card sits on the equipment's current bearer,

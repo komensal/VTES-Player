@@ -448,7 +448,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.410 100410 Consanguineous Boon (Political Action)
 - [ ] 3.411 100411 Consanguineous Condemnation (Political Action)
 - [x] 3.412 100412 Conscripted Statue (Action Modifier)
-- [ ] 3.413 100413 Consecration Rites (Action)
+- [x] 3.413 100413 Consecration Rites (Action)
 - [x] 3.414 100414 Conservative Agitation (Political Action)
 - [x] 3.415 100415 Consignment to Duat (Action)
 - [x] 3.416 100416 Constant Revolution (Action)

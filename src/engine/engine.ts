@@ -16335,6 +16335,14 @@ export class VtesEngine implements EngineOps {
         if (!host) return false;
         entry.attachedTo = host.id;
       }
+      // "Put this card on a LOCATION YOU CONTROL" (Consecration Rites): a
+      // location gone, or no longer yours, by resolution fizzles the action
+      // (cost paid, successful, no effect) [ANK 20210124].
+      if (entry.onLocation !== undefined) {
+        const loc = this.findEntry(entry.onLocation);
+        if (!loc || !loc.tags.includes("location") ||
+            this.controllerOfEntry(entry.onLocation) !== af.actingSeat) return false;
+      }
       // "…and lock them": a bearer already locked (or gone) by resolution
       // makes the action fizzle — successful, no effect [ANK 20210124].
       if (entry.lockBearer) {

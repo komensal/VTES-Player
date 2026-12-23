@@ -721,3 +721,6 @@ Resolved: v0.16.25 — anyBlood + bothOnOneLock, wave blood-and-gear tests.
 
 ### Conquer the Beast 3.408 100408 — counters, resets, press step, equipment bar
 Resolved: v0.16.26 — cf.conquerTheBeast read at the press step (mandatory = willContinue, [ANI] = optional continue credit), reset to 3 on any card played, equipment barred; wave-411 5 tests, reset/mandatory conditions break-checked.
+
+### Consecration Rites 3.413 100413 — title requirement, attach to a location, burn to fail
+Resolved: v0.16.27 — requiresTitle archbishop/priscus/cardinal/regent, putInPlayOnTarget target "location" (onCard tag, fizzles if location gone or not yours), consecrationRites overlay burns to fail a directed action (not during/after a block); wave-412 13 tests, conditions break-checked; docs/consecration-rites-design.md.

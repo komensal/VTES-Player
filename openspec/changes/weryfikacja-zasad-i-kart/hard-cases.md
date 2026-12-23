@@ -119,9 +119,8 @@ Decision: do it — no owner decision needed (each handler in `src/cards/effects
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
 - Checked, not stubs, still open (tests only): 3.385 Cathedral (handler fixes blood: 1, text says "move blood" — check ruling), 3.390 Computer Hacking, 3.392 Concealed Weapon (timing gate before range unconfirmed; many rulings unnamed).
 
-### Stubs found by the 2026-12-23 (18:40) section 3 batch (3.408 3.413 3.417 3.418) — rebuild each whole
+### Stubs found by the 2026-12-23 (18:40) section 3 batch (3.408 3.413 3.417 3.418; 3.408 and 3.413 done) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
-- 3.413 Consecration Rites (~l.29161): requiresTitled admits any title (text: ready archbishop/priscus/cardinal/regent); missing attach to own location and burn to make an action directed at the location fail. Rulings ANK 20260316, LSJ 20041022, ANK 20221205, ANK 20220118, RTR 20180719, ANK 20211015, LSJ 20070219. No tests.
 - 3.417 Consume the Dead (~l.35417): only +1 stealth. Missing: Nagaraja requirement, Ⓓ combat with wraith ally / burn wraith retainer (ANK 20240610 + item 7343: burn option unusable with a ready Nagaraja), the whole [REACTION] (remove from game instead of burn, blood gain). No tests.
 - 3.418 Contagion (~l.35428): only +1 stealth. Missing: requiresInfernal, [dai] attach + other Methuselahs burn 1 pool in unlock phase while ready, [DAI] corruption-counter strike and steal (ANK 20200909, LSJ 20040130, item 7344). No tests.
 - Checked, not stubs, still open (tests only): 3.360 Cloak of Blood (no fizzle test for ANK 20210124, no ruling ids in test names), 3.367 Club Zombie (check BloodGained capacity), 3.411 Consanguineous Condemnation, 3.419 Contingency Planning (LSJ 20061207, LSJ 20060106 untested), 3.420 Contract (LSJ 20080604 unnamed).

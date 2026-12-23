@@ -2938,6 +2938,24 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             continue;
           }
+          if (putTarget && putTarget.target === "location") {
+            // "Put this card on a location you control" — one option per
+            // location, fixed at announcement (p. 25). Locations sit at seat
+            // level, or on a minion when printed as equipment (Living Manse).
+            const mine = (e: { controller?: SeatId | null }, home: SeatId) => (e.controller ?? home) === ctx.seat;
+            for (const s of ctx.state.seats) {
+              if (s.ousted) continue;
+              for (const p of s.permanents) {
+                if (p.tags.includes("location") && mine(p, s.id)) push(mode, { target: p.card.id });
+              }
+              for (const x of s.minions) {
+                for (const p of x.attached) {
+                  if (p.tags.includes("location") && mine(p, x.controller)) push(mode, { target: p.card.id });
+                }
+              }
+            }
+            continue;
+          }
           if (putTarget && (putTarget.target === "ownMinion" || putTarget.target === "anyMinion" || putTarget.target === "otherMinion")) {
             // Target fixed at announcement (p. 25), one option each.
             const pool =
@@ -5338,6 +5356,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         lockBearer?: boolean;
         requireLockedBearer?: boolean;
         onEquipment?: string;
+        onLocation?: string;
         unlockActor?: boolean;
         toSeat?: SeatId;
       } = {
@@ -5358,7 +5377,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
         // On the acting vampire; the chosen minion is only NAMED by it.
         r.attachedTo = actor;
         if (chosen !== undefined) r.chosenMinion = chosen;
-      } else if (eff.kind === "putInPlayOnTarget" && eff.target !== "equipment" && chosen !== undefined) r.attachedTo = chosen;
+      } else if (eff.kind === "putInPlayOnTarget" && eff.target !== "equipment" && eff.target !== "location" && chosen !== undefined) r.attachedTo = chosen;
+      // "Put this card on a location you control" (Consecration Rites): a
+      // seat-level card tied to the location by an `onCard:<id>` tag.
+      if (eff.kind === "putInPlayOnTarget" && eff.target === "location" && chosen !== undefined) {
+        r.onLocation = chosen;
+        r.tags = [...(eff.tags ?? [spec.name]), `onCard:${chosen}`];
+      }
       if (eff.kind === "putInPlayOnTarget" && eff.linkActor && actor !== undefined) r.linkedMinion = actor;
       if (eff.kind === "putInPlayOnTarget" && eff.lockTarget) r.lockBearer = true;
       if (eff.kind === "putInPlayOnTarget" && eff.requireLockedTarget) r.requireLockedBearer = true;
