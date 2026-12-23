@@ -126,9 +126,101 @@ turns while the pool can afford it.
 
 **F3 Blood movers.** HAS (§7 rule 6).
 
+## H. Combat, by card category
+
+The owner rejected one sentence for every combat card (2026-12-23) and asked for rules per category instead.
+
+**What the rules say** (p. 29–34): seven steps a round — before range, range, before strikes, strike, damage
+resolution, press, end of round. The acting minion goes first at every step. Strikes are CHOSEN in turn, the
+acting minion first, then its opponent (p. 30), and RESOLVED together. Combat ends resolves before anything
+else; a dodge protects only from the opposing strike. Each point of damage costs a vampire 1 blood to mend;
+unmended damage sends it to torpor; aggravated damage cannot be mended and burns a vampire already wounded
+(p. 31–32). One card for additional strikes per round ("limited", p. 31).
+
+**What the AI does today.** Built-in strikes, presses and equipment manoeuvres have their own scores
+(`scoreStrike`, `scorePress`, `scoreManeuver`). Combat CARDS do not: they go through the generic `scorePlay`,
+`playCard` (2) plus their effects, always above `pass` (0.5). So **Balanced plays every combat card it can**,
+and the search's policy prior pushes the same way. In the Muse exam:
+
+| Window (category) | Muse passed | search played instead | Balanced passed |
+|---|---|---|---|
+| damage resolution (prevent) | 21 of 23 | 14 (Hidden Strength, Rego Motum) | 1 of 23 |
+| before strikes (Immortal Grapple) | 9 of 12 | 6 | 0 |
+| before range (Hunger of Marduk, Torn Signpost) | 14 of 22 | 5 | 0 |
+
+**Facts the view would need** (all public at a real table): the strike the acting minion has chosen, while
+its opponent chooses; the damage pending on my minion in damage resolution (amount, aggravated or not, from a
+strike or environmental); the blood each combatant lost this round; the combatants' current strength.
+
+The window says the category, so no card text is read: `combat.beforeRange`, `combat.range`,
+`combat.beforeStrikes`, `combat.chooseStrike`, `combat.grantAdditionalStrikes`, `combat.damageResolution`,
+`combat.press`, `combat.endOfRound`.
+
+**H1 ★ A combat-ends or dodge card in hand makes a block safe.** NEW (extends §7 rule 8). The block itself stops
+the action (p. 27): the fight afterwards only risks the blocker. With combat ends in hand even a weak vampire
+can block; end the combat at the first strike.
+
+**H2 Before-range cards only if they will be used this combat.** NEW. A strength boost for the combat (Torn
+Signpost: "a strength of 2 this combat") only if this minion will hand strike at close range, not when it plans
+to end combat, dodge, or the opponent can push to long range. A ranged steal for the round (Hunger of Marduk)
+only when the steal matters: it empties or kills the opponent, or refills a vampire that needs blood.
+Detect: the window; my strike options and range tools in hand.
+
+**H3 Manoeuvres.** PART (equipment manoeuvres only). For manoeuvre CARDS (Flash, Pursuit, Swallowed by the
+Night at superior):
+- go long only with a ranged strike, or as the WEAKER close fighter against an opponent with no ranged strike
+  shown: at long range nobody's hand strike lands (p. 30), a free round;
+- go close only as the stronger close fighter;
+- do not spend a manoeuvre when the range already suits me; keep one to answer the opponent's (p. 29: each
+  offsets the last; no two in a row);
+- a strike card's manoeuvre commits that strike (p. 29): use it only when that strike is the one wanted.
+
+**H4 ★ Grapple only when it helps me.** NEW. Immortal Grapple ("strikes that are not hand strikes cannot be
+used this round, by either combatant") is for the STRONGER hand striker against an opponent who would dodge,
+end combat, or use a weapon or ranged strike. Never when my own plan is a dodge, combat ends, a weapon or a
+ranged strike. Detect: my strength against the opponent's; my strike options.
+
+**H5 Strikes.**
+- **★ The second chooser reads the first** (p. 30). As the opposing minion: the acting minion chose combat
+  ends → my strike does nothing, hand strike, keep the cards; it dodged → no strike card (wasted), hand
+  strike; its strike would send me to torpor → dodge, combat ends, or plan a prevention. NEW, needs the chosen
+  strike in the view.
+- **A damage strike card only past a threshold.** Roundhouse ("hand strike at +2 damage") when the plain hand
+  strike does not already wound the opponent or kill an ally and the card's damage does. NEW.
+- **Combat ends to save, not to win.** Use it when losing the exchange, or when the fight only risks my minion
+  (I blocked and the action is stopped; my action was blocked and has failed anyway). Not when I can send the
+  opponent to torpor. HAS for the built-in combat ends; NEW for strike cards (Majesty, Pass Through Shadow).
+- **Steal blood when it counts** (it is not damage, cannot be prevented, p. 33): against an empty target it
+  does nothing.
+- **Aggravated against the wounded** (p. 32): an aggravated strike on a vampire that will be wounded can burn
+  it. Prefer it then. NEW.
+
+**H6 Additional strikes only if the extra strike lands.** NEW. Quickness, Pursuit at superior: only when the
+opponent is still fighting, my strike reaches at this range, and the extra damage wounds or kills; or when the
+opponent took one and mine evens it. The acting minion decides first (p. 31), so the opponent sees it.
+
+**H7 ★ Prevent only damage that matters.** NEW. Hidden Strength, Rego Motum ("from the opposing minion's
+strike"), Rolling with the Punches: prevent when the damage would wound my vampire (send it to torpor), kill
+my ally, or is aggravated; or when mending it would leave the vampire too empty to act. Otherwise mend with
+blood and keep the card. Already-paid prevention credits are still used (HAS, `preventCredit`). Needs the
+pending damage in the view.
+
+**H8 Presses.** PART (`scorePress` for press credits). A press CARD (Flash as press, Hidden Strength's optional
+press) to continue only when winning the next round on paper; to cancel the opponent's press when losing
+(p. 32: a press to end cancels a press to continue). Not spent otherwise.
+
+**H9 End of round: take the blood.** NEW. Taste of Vitae ("gains blood equal to the amount of blood lost by the
+opposing vampire to damage this round") when the opponent lost blood to damage this round and my vampire has
+room under capacity. Muse played it twice where our search passed: a missed gain, not a waste. Needs the blood
+lost this round in the view.
+
+**H10 (optional) A fight is worth what it decides.** The budget behind H2–H9: stopping a bleed of 1 is not
+worth three combat cards; sending the predator's best bleeder to torpor is. Only if the per-category rules
+leave a gap.
+
 ## G. Left out on purpose
 
-- General combat rules ("a combat card only when it changes the fight"): the owner rejected this as too broad
-  (2026-12-23). Combat stays with the search.
+- One sentence for every combat card ("a combat card only when it changes the fight"): rejected by the owner
+  (2026-12-23) as too broad; section H splits it by category.
 - Anything that needs an opponent's hand: the AI may not see it, and guessing from a deck it has not seen is
   the opponent model the project has not built.
