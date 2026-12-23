@@ -1015,6 +1015,9 @@ export type EffectPrimitive =
        *  (p. 21). §3 */
       cannotActThisTurn?: boolean;
       mustHuntThisTurn?: boolean;
+      /** "…a slave Gargoyle enslaved to the acting vampire's clan" (Create
+       *  Gargoyle) — read once, at creation. */
+      slaveOfActorClan?: boolean;
       /** "…with basic Chimerstry [chi]" (Tumnimos). */
       disciplines?: Record<string, "basic" | "superior">;
       /** "MOVE UP TO N BLOOD from the acting vampire to this new vampire"

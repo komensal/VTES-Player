@@ -2999,7 +2999,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (filter?.minCapacity !== undefined && capacityOf(t) < filter.minCapacity) continue;
               if (filter?.maxCapacity !== undefined && capacityOf(t) > filter.maxCapacity) continue;
               if (filter?.clan !== undefined && t.clan !== filter.clan) continue;
-              if (filter?.slaveOnly === true && slaveOfClan(t.name) === undefined) continue;
+              if (filter?.slaveOnly === true && slaveOfClan(t.name) === undefined && t.slaveOf === undefined) continue;
               if (filter?.blackHand === true && !isBlackHand(t)) continue;
               if (filter?.notActor && t.id === m.id) continue;
               if (putTarget.unlockedTargetsOnly && t.locked) continue;
@@ -5320,6 +5320,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         ...(eff.disciplines ? { disciplines: eff.disciplines } : {}),
         ...(eff.cannotActThisTurn ? { cannotActThisTurn: true } : {}),
         ...(eff.mustHuntThisTurn ? { mustHuntThisTurn: true } : {}),
+        ...(eff.slaveOfActorClan && actor?.clan ? { slaveOf: actor.clan } : {}),
       };
     };
   }
@@ -14027,7 +14028,7 @@ export function permanentSlaveBloodGrant(
       for (const m of getSeat(ctx.state, controller).minions) {
         if (!canAct(m) || m.id === bearer.id) continue;
         // "Enslaved to this vampire": the slave's master clan is the bearer's.
-        if (slaveOfClan(m.name) !== bearer.clan) continue;
+        if ((slaveOfClan(m.name) ?? m.slaveOf) !== bearer.clan) continue;
         // The blood must exist to be moved.
         if (m.blood < g.amount) continue;
         if ((entry.grantedActionUses ?? []).some((u) => u.minion === m.id && u.key === "slaveBlood")) continue;

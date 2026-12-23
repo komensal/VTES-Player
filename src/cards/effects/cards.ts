@@ -29271,9 +29271,28 @@ export const cardSpecs: CardSpec[] = [
     cardType: "action",
     bloodCost: 0,
     poolCost: 2,
+    requiresClan: ["Tremere", "Tremere antitribu"],
+    requiresNonSterile: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "becomesVampire",
+            capacity: 2,
+            clan: "Gargoyle",
+            sectFromActor: true,
+            slaveOfActorClan: true,
+            disciplines: { vis: "basic", flight: "basic" },
+            cannotActThisTurn: true,
+            searchDisciplineMaster: true,
+            bloodFromActor: 3,
+          },
+        ],
+      },
     ],
   },
   {

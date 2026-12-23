@@ -130,7 +130,7 @@ Decision: do it — no owner decision needed (handlers in `src/cards/effects/car
 ### Stubs found by the 2026-12-23 (20:40) section 3 batch (3.436 3.440 3.446; 3.436 and 3.446 done) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
 - 3.436 Covenant of Blood — DONE v0.16.34 (wave-417).
-- 3.440 Create Gargoyle (~l.29243; needs a SLAVE-Gargoyle token with flight — slaves.ts is a printed-trait table, so the token needs a slave/flight flag first): only +1 stealth. Missing: non-sterile requirement, put in play as 2-cap slave Gargoyle (same sect, vis + flight), master-discipline search (hand/library/ash heap), move up to 3 blood, cannot act this turn. Ruling ANK 20190203 (7355). Model on Creation Rites (becomesVampire).
+- 3.440 Create Gargoyle — DONE v0.16.36 (wave-419: becomesVampire + slaveOf on the token, flight/vis, requiresClan both Tremere clans).
 - 3.446 CrimethInc. — DONE v0.16.35 (wave-418, docs/crimethinc-design.md).
 
 ### Test-only leftovers — DONE v0.16.33 (wave-416: Creation Rites, Creep Show, Crematorium ticked)

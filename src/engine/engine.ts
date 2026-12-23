@@ -2349,6 +2349,7 @@ export class VtesEngine implements EngineOps {
           // The separate printed hunt obligation survives gaining blood.
           cannotActThisTurn: ev.cannotActThisTurn === true,
           ...(ev.mustHuntThisTurn ? { mustHuntThisTurn: true } : {}),
+          ...(ev.slaveOf ? { slaveOf: ev.slaveOf } : {}),
           playedSinceUnlock: [],
           attached: [],
           // Chameleon reads actual entry, not the later action's resolution.
@@ -16330,6 +16331,7 @@ export class VtesEngine implements EngineOps {
           ...(token.disciplines ? { disciplines: token.disciplines } : {}),
           ...(token.cannotActThisTurn ? { cannotActThisTurn: true } : {}),
           ...(token.mustHuntThisTurn ? { mustHuntThisTurn: true } : {}),
+          ...(token.slaveOf ? { slaveOf: token.slaveOf } : {}),
           ...(token.crypt ? { crypt: true } : {}),
           ...(token.blood !== undefined ? { blood: token.blood } : {}),
           ...(token.locked !== undefined ? { locked: token.locked } : {}),

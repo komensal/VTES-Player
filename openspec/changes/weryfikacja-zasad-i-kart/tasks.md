@@ -475,7 +475,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.437 100437 Covincraft (Reaction)
 - [x] 3.438 100438 Cracking the Wall (Master)
 - [x] 3.439 100439 Crawling Chamber (Combat)
-- [ ] 3.440 100440 Create Gargoyle (Action)
+- [x] 3.440 100440 Create Gargoyle (Action)
 - [x] 3.441 100441 Creation Rites (Action)
 - [x] 3.442 100442 Creep Show (Master)
 - [x] 3.443 100443 Creeping Infection (Combat)
@@ -4557,7 +4557,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7352.100435|The Coven — verify ruling against engine: "Can be locked during damage resolution, but not while healing damage or preventing destruction (you cannot take 2, lock"
 - [x] 7353.100435|The Coven — verify ruling against engine: "The predator must take control of it when he gets the opportunity to play effects. If the controller declares his turn"
 - [x] 7354.100439|Crawling Chamber — verify ruling against engine: "'[VIS] Damage is environmental. [RTR 19970630]'" ([VIS], [RTR 19970630])
-- [ ] 7355.100440|Create Gargoyle — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [x] 7355.100440|Create Gargoyle — verify ruling against engine: "Only requires one clan or the other (Tremere or Tremere antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
 - [x] 7356.100441|Creation Rites — verify ruling against engine: "The decision to move blood on the Creation Rites or not is taken upon resolution. [PIB 20150418]" ([PIB 20150418])
 - [x] 7357.100446|CrimethInc. — verify ruling against engine: "Can be played if the action is unblocked even if it has no effect due to lack of a suitable target. [LSJ 20070411]" ([LSJ 20070411])
 - [x] 7358.100446|CrimethInc. — verify ruling against engine: "An action requiring a Baron (eg. {101324|Open War}) is an action requiring an Anarch. [LSJ 20080603] [LSJ 20050128]" ([LSJ 20080603], [LSJ 20050128])

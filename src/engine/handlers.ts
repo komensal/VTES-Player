@@ -2354,6 +2354,7 @@ export interface CardHandler {
     disciplines?: Record<string, "basic" | "superior">;
     cannotActThisTurn?: boolean;
     mustHuntThisTurn?: boolean;
+    slaveOf?: string;
     crypt?: boolean;
     blood?: number;
     /** Dual Form enters play locked. */

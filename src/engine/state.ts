@@ -566,6 +566,10 @@ export interface MinionState {
   nextActionStealth?: { amount: number; source: string };
   /** A token vampire still owes the hunt printed on its creation card this turn. */
   mustHuntThisTurn?: boolean;
+  /** "…a slave Gargoyle enslaved to the acting vampire's clan" (Create
+   *  Gargoyle): the clan this minion is a slave to, where the printed-name
+   *  table in slaves.ts cannot say (the token carries the CARD's name). */
+  slaveOf?: string;
   /** "Take control of them UNTIL THE END OF YOUR TURN" (Puppet Master
    *  superior) — the seat control goes back to. Every other control
    *  change in the engine is permanent; this one reverts in `endTurn`,
@@ -3411,6 +3415,7 @@ export type GameEvent =
       /** "…and cannot perform actions this turn" (Creation Rites). §3 */
       cannotActThisTurn?: boolean;
       mustHuntThisTurn?: boolean;
+      slaveOf?: string;
       /** When true, this token vampire returns to its owner's CRYPT when
        *  burned (Childe of the Revolution). When absent, it goes to ash heap
        *  like a normal library card (Waters of Duat). */
