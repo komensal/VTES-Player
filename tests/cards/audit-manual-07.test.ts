@@ -83,6 +83,27 @@ describe("Dark Steel (100495)", () => {
     expect(victim.blood).toBe(8);
   });
 
+  // RTR 19941109 / TOM 19951216 / PIB 20140324 / ANK 20200422: environmental damage rulings —
+  // damage applies at strike resolution regardless of the opponent's strike; no extra rule
+  // beyond the roundDamage packets asserted above.
+  it("only usable before range is determined: not offered once the range step is past", () => {
+    const { state, engine } = game("basic");
+    // positive control: offered in beforeRange
+    expect(engine.decision()!.window).toBe("combat.beforeRange");
+    expect(engine.decision()!.options.some((o) => o.id.startsWith("play:Dark Steel"))).toBe(true);
+    // advance past beforeRange without playing it
+    let seen = false;
+    for (let i = 0; i < 40 && state.frames.some((f) => f.kind === "combat"); i++) {
+      const dp = engine.decision()!;
+      if (dp.window !== "combat.beforeRange") {
+        seen = true;
+        expect(dp.options.some((o) => o.id.startsWith("play:Dark Steel"))).toBe(false);
+      }
+      engine.choose((dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id);
+    }
+    expect(seen).toBe(true);
+  });
+
   it("allows only one Dark Steel per combat", () => {
     const { state, engine } = game("superior");
     state.seats[0]!.hand.push({ id: "second", name: "Dark Steel" });

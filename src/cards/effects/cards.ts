@@ -20343,7 +20343,7 @@ export const cardSpecs: CardSpec[] = [
     name: "Dark Steel",
     cardType: "combat",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyBeforeRange"],
     combatLimit: "combat",
     modes: [
       { level: "basic", discipline: { all: ["obt", "pot"] }, effects: [{ kind: "roundDamage", amount: 1, targets: "opposing", ranged: false, when: "strikeResolution" }, { kind: "roundCloseManeuver" }] },
