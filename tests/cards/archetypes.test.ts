@@ -649,6 +649,41 @@ describe("Creep Show (100442)", () => {
   });
 });
 
+describe("Creep Show (100442) — wave 416 clauses", () => {
+  it("a vampire can have only one archetype (positive control: a bare Sabbat vampire is offered it)", () => {
+    const mk = (withBravo: boolean) => {
+      const state = threeSeatGame();
+      masterPhase(state);
+      find(state, "V1").sect = "sabbat";
+      if (withBravo) find(state, "V1").attached.push(archetype("Bravo", "b1"));
+      state.seats[0]!.hand.push({ id: "cs9", name: "Creep Show" });
+      const engine = new VtesEngine(state, testRegistry);
+      return engine.decision()!.options.filter((o) => o.id.startsWith("play:Creep Show:") && o.id.includes(":V1:"));
+    };
+    expect(mk(false).length).toBeGreaterThan(0);
+    expect(mk(true).length).toBe(0);
+  });
+
+  it("once per turn: a spent Creep Show pays nothing on a dodge (positive control: unspent pays)", () => {
+    const run = (spent: boolean): GameState => {
+      const state = threeSeatGame();
+      const v1 = find(state, "V1");
+      v1.sect = "sabbat";
+      v1.blood = 3;
+      const cs = archetype("Creep Show", "cs1");
+      cs.usedThisTurn = spent;
+      v1.attached.push(cs);
+      find(state, "W").blood = 5;
+      find(state, "W").capacity = 8;
+      state.seats[1]!.hand.push({ id: "dg1", name: "Dodge" });
+      walk(rushW(state), combatOver(state), { Bob: "play:Dodge" });
+      return state;
+    };
+    expect(gains(run(false), "V1")).toBe(1);
+    expect(gains(run(true), "V1")).toBe(0);
+  });
+});
+
 describe("Guru (100872)", () => {
   function callUprising(vote: boolean): GameState {
     const state = threeSeatGame();
