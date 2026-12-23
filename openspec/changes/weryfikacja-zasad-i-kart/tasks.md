@@ -335,7 +335,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.297 100297 Carfax Abbey (Master)
 - [ ] 3.298 100298 Carlton Van Wyk (Ally)
 - [x] 3.299 100299 Carnivale (Master)
-- [ ] 3.300 100300 Carrion Coffin (Action)
+- [x] 3.300 100300 Carrion Coffin (Action)
 - [x] 3.301 100301 Carrion Crows (Combat)
 - [x] 3.302 100302 Carthage Remembered (Master)
 - [x] 3.303 100303 Carver's Meat Packing and Storage (Master)

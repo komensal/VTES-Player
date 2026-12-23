@@ -94,17 +94,8 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.300 100300 | Carrion Coffin — stub card, no tests (audit 2026-12-23)
-Question: Printed: "[pro] Put this card on the acting vampire. The vampire with this card may burn 1 blood to unlock at the end of any Methuselah's turn. Any vampire can burn this card as a Ⓓ action. [PRO] As above, but this action is at +1 stealth." No rulings.
-Checked: cards.ts ~28613 has ONE basic mode that gives +1 stealth (the printed [pro] gives none), no [PRO] superior mode (the +1 stealth belongs there), and no "any vampire can burn this card as a Ⓓ action" clause. No tests at all. The comment "fala 49 wierna" is no evidence.
-Decision: do it — no owner decision needed (rebuild whole: [pro] basic without stealth, [PRO] +1 stealth, burn as Ⓓ action by any vampire, unlock for 1 blood at end of any turn; tests with break-checks).
-
-### Audit notes, same batch (small)
-Canine Horde: basic mode is ranged:true from the "1R" notation, but the printed basic text does not say ranged — confirm "R" = ranged against the rulebook and pin it in a test. Cauldron of Blood (7258.100309): no test names TOM 19960225 on this card. Carlton Van Wyk (7252.100298): ANK 20180517 only in a code comment — name a test; LSJ 20020429 (G00010) not cited. Handler krcgIds look wrong: Bloodlust has 100187 (should be 100222), Can't Take it with You has 102303 (should be 100289) — check what reads them before editing.
-Decision: do it — no owner decision needed.
-
-### Test gaps (small, same audit)
-Camaraderie: name a test for LSJ 20020609; the Angelo (G3) any-circle exception in the wrapper (cards.ts ~50527) has no cited source — verify or remove. Can't Take it with You: name a test for LSJ 20071005-2. Canine Horde: name a test for RTR 19980928. Bloodlust, Bloodwork, Camarilla Threat have no rulings and look whole; still need break-checks before ticking.
+### Audit notes (small; Carrion Coffin resolved v0.15.90, Carlton ids named, krcgIds verified correct, Angelo sourced)
+Still open: Canine Horde — confirm "R" in "1R" = ranged against the rulebook and pin it in a test. Cauldron of Blood (7258.100309): add a test named TOM 19960225 ("additional damage inherits the base damage's properties" — the +2/+4 is part of the hand strike's own packet; cf. wave-177 Blissful Agony). Can't Take it with You: name a test for LSJ 20071005-2. Bloodlust (100222), Bloodwork, Camarilla Threat, Camaraderie, Canine Horde: break-check every printed condition before ticking (Camaraderie's LSJ 20020609 and Angelo tests already exist in camaraderie-circle-audit.test.ts; the Angelo exception is sourced by his printed text + ANK 20211113).
 Decision: do it — no owner decision needed.
 
 ## Resolved
