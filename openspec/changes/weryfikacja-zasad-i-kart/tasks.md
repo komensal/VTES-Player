@@ -458,7 +458,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.420 100420 Contract (Master)
 - [x] 3.421 100421 Convergence (Master)
 - [x] 3.422 100422 Cooler (Equipment)
-- [ ] 3.423 100423 Coordinate Attacks (Combat)
+- [x] 3.423 100423 Coordinate Attacks (Combat)
 - [x] 3.424 100424 Coroner's Contact (Master)
 - [x] 3.425 100425 Corporal Reservoir (Master)
 - [x] 3.426 100426 Corporate Hunting Ground (Master)
@@ -4547,7 +4547,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7342.100416|Constant Revolution — verify ruling against engine: "The cards are all discarded at once (no replace). One cannot discard more cards than they have in hand, the rest must"
 - [ ] 7343.100417|Consume the Dead — verify ruling against engine: "The burn option can only be used if you do not control a ready Nagaraja (no matter the presence or absence of a valid"
 - [x] 7344.100418|Contagion — verify ruling against engine: "'[DAI] Stealing the minion is part of the strike resolution, it does not happen if the strike is not selected and it can" ([DAI])
-- [ ] 7345.100423|Coordinate Attacks — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
+- [x] 7345.100423|Coordinate Attacks — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
 - [x] 7346.100428|Corpse Minion — verify ruling against engine: "May be used any number of times during a single action. [TOM 19960109]" ([TOM 19960109])
 - [ ] 7347.100432|Coterie Tactics — verify ruling against engine: "The vampire who ceases to block is still considered to have blocked the action (e.g. they can play {100308|Cats' Guidance})."
 - [ ] 7348.100433|Council of Seraphim — verify ruling against engine: "The burn option cannot be used if all your Seraph are in torpor. [LSJ 20091204]" ([LSJ 20091204])

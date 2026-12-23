@@ -37,6 +37,7 @@ import type {
   PlayCostMod,
   ReferendumAfterEffect,
   ReferendumFrame,
+  RushRiders,
   Sect,
   SeatId,
   StrikeKind,
@@ -1068,7 +1069,8 @@ export interface EngineOps {
     inflictedBy?: MinionId,
     provenance?: { weapon?: boolean },
   ): void;
-  queueFollowupCombat(acting: MinionId, opposing: MinionId): void;
+  queueFollowupCombat(acting: MinionId, opposing: MinionId, riders?: RushRiders): void;
+  queueCoordinateAttacks(minion: MinionId, foe: MinionId, maneuver: boolean): void;
   followupCombatPending(): boolean;
   damageAfterThisCombat(minion: MinionId, amount: number): void;
   /** "The opposing minion cannot strike: dodge / combat ends this round". */

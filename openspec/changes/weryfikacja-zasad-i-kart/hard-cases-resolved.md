@@ -727,3 +727,6 @@ Resolved: v0.16.27 — requiresTitle archbishop/priscus/cardinal/regent, putInPl
 
 ### 3.418 Contagion (stub) — resolved v0.16.28
 Rebuilt whole: card-level requiresInfernal, [dai]/[DAI] attachSelf, othersUnlockBurnPool unlock sweep, corruptionStrike granted strike (corrupt, once each combat, dodgeable, steal at capacity/cost ending combat); docs/contagion-design.md; wave-413 20 tests.
+
+### 3.423 Coordinate Attacks (stub) — resolved v0.16.37
+Rebuilt whole: outside-Blood-Brother play (same circle as a controlled combatant, foe ready, combat about to end, premature end allowed), after-combat rider locks the player and queues a follow-up combat with first-round riders (opposing cannot play strike cards; [SAN] optional maneuver); dropped if the combat continues. docs/coordinate-attacks-design.md, wave-420 (19 tests, all conditions break-checked).

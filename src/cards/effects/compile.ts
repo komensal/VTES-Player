@@ -5964,6 +5964,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
         return "combat.endOfRound";
       // "[CEL] Queue a combat with the opposing minion" (Psyche! superior).
       case "queueCombat":
+      case "coordinateAttacks":
         return "combat.endOfRound";
       // "Only usable AS THIS MINION CHOOSES A STRIKE" (Target Vitals, §3).
       case "aimRider":
@@ -6277,6 +6278,27 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           if (v.blood < costOf(spec, ctx, v, mode).blood) continue;
           if (!meetsRequirements(v, spec)) continue;
           if (!canPlayMode(v, mode, spec)) continue;
+          // Coordinate Attacks: "Requires a ready unlocked Blood Brother of
+          // the same circle as another one you control in combat." Only
+          // usable "at the end of a round if the minion opposing the Blood
+          // Brother you control is still ready and combat is about to end"
+          // — after the presses are handled, and still playable when the
+          // round ends prematurely [RTR 20030519]. The combatant rides in
+          // the option id (p. 25).
+          if (mode.effects.some((x) => x.kind === "coordinateAttacks")) {
+            if (cf.willContinue || cf.queuedFollowupCombat || (ctx.action?.queuedCombats.length ?? 0) > 0) continue;
+            if (ctx.state.frames.some((f) => (f.kind === "action" || f.kind === "turn") && !!f.pendingFollowupCombat)) continue;
+            if (v.clan !== "Blood Brother") continue;
+            for (const id of [cf.acting, cf.opposing]) {
+              const mine = findMinion(ctx.state, id);
+              const foe = findMinion(ctx.state, id === cf.acting ? cf.opposing : cf.acting);
+              if (!mine || !foe || mine.controller !== ctx.seat || mine.kind !== "vampire" || mine.clan !== "Blood Brother") continue;
+              if (vampireCircle(mine) !== vampireCircle(v)) continue;
+              if (!isReady(foe)) continue;
+              outside.push(makeOption(spec, card, v, mode, { target: mine.id }));
+            }
+            continue;
+          }
           const hush = mode.effects.find((x) => x.kind === "cancelCombatCard");
           if (hush?.kind === "cancelCombatCard") {
             const p = ctx.pendingCard;
@@ -6586,6 +6608,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         // "The opposing minion cannot play any strike cards" (Thoughts
         // Betrayed) - range-step strike cards included [ANK 20210928-2].
         if (cf.noStrikeCards?.[side] && isStrikeMode(mode)) continue;
+        // "The first round of combat, the opposing minion cannot play any
+        // strike cards" (Coordinate Attacks).
+        if (cf.noStrikeCardsFirstRound?.[side] && cf.round === 1 && isStrikeMode(mode)) continue;
         // "The opposing minion cannot play grapple cards" (Immense Size).
         if (spec.keywords?.includes("grapple") && cf.noGrapple?.[side]) continue;
         // A price an effect puts on top of the card's own cost.
@@ -8545,6 +8570,15 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             }
             ops.startNewRound();
             break;
+          case "coordinateAttacks": {
+            const combatant = play.params["target"];
+            if (play.minion && combatant) {
+              const cfNow = ops.state.frames.find((f) => f.kind === "combat") as CombatFrame | undefined;
+              const foe = cfNow ? (cfNow.acting === combatant ? cfNow.opposing : cfNow.acting) : null;
+              if (foe) ops.queueCoordinateAttacks(play.minion, foe, e.maneuver === true);
+            }
+            break;
+          }
           case "queueCombat": {
             // Psyche! starts a new combat after this combat, still inside
             // the action if there is one. It is not the action-tail queue.

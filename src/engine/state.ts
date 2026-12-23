@@ -3681,7 +3681,7 @@ export interface TurnFrame {
   forcedRepeats?: ForcedRepeat[];
   kind: "turn";
   /** A new combat queued by a finished combat, waiting for its aftermath. */
-  pendingFollowupCombat?: { acting: MinionId; opposing: MinionId };
+  pendingFollowupCombat?: { acting: MinionId; opposing: MinionId; riders?: RushRiders };
   seat: SeatId;
   phase: TurnPhase;
   turnNumber: number;
@@ -3864,7 +3864,7 @@ export interface ActionFrame {
   /** "No other equipment can increase the bleed amount of this action." */
   noEquipmentBleed?: boolean;
   /** A combat queued at the end of another combat during this action. */
-  pendingFollowupCombat?: { acting: MinionId; opposing: MinionId };
+  pendingFollowupCombat?: { acting: MinionId; opposing: MinionId; riders?: RushRiders };
   /** "…THIS ACTION" effects earned in a combat (Target Hand's -1 strength,
    *  Target Leg's maneuver/press restriction), keyed by the affected
    *  minion. Kept here so a later combat of the same action gets them. */
@@ -4575,6 +4575,11 @@ export type CombatStep =
 /** A rider that fires once a combat frame has popped
  *  (docs/after-combat-ends-design.md §2). */
 export type AfterCombatRider = (
+  /** "After this round, this Blood Brother locks and enters combat with the
+   *  opposing minion" (Coordinate Attacks): lock `minion` once this combat
+   *  has ended and queue the new combat against `foe`.
+   *  docs/coordinate-attacks-design.md */
+  | { kind: "coordinateAttacks"; minion: MinionId; foe: MinionId; maneuver: boolean }
   /** "…if the range is close, this vampire inflicts N unpreventable
    *  damage on the opposing minion" (Catatonic Fear). */
   | { kind: "damage"; source: MinionId; amount: number; closeRangeOnly: boolean }
@@ -4667,6 +4672,12 @@ export interface RushRiders {
   /** "May prevent up to X damage during that combat" (Coagulated Entity
    *  [SAN]) — a combat-long prevention credit for the acting vampire. */
   prevent?: number;
+  /** "…gets an optional maneuver on the first round of combat"
+   *  (Coordinate Attacks [SAN]) — a first-round credit, not combat-long. */
+  firstRoundManeuver?: number;
+  /** "The first round of combat, the opposing minion cannot play any strike
+   *  cards" (Coordinate Attacks). */
+  noOpposingStrikeCardsFirstRound?: boolean;
 }
 
 export type OutcomeCondition =
@@ -5580,6 +5591,8 @@ export interface CombatFrame {
   /** "The opposing minion cannot play any strike cards for the duration of
    *  this combat" (Thoughts Betrayed), keyed on the side that is barred. */
   noStrikeCards?: { acting: boolean; opposing: boolean };
+  /** As `noStrikeCards`, but only while the round is 1 (Coordinate Attacks). */
+  noStrikeCardsFirstRound?: { acting: boolean; opposing: boolean };
   /** "Strikes that are not hand strikes cannot be used this round (BY
    *  EITHER COMBATANT)" (Immortal Grapple) — a single boolean rather
    *  than the usual per-side pair, because reaching both combatants is

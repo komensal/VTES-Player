@@ -2876,6 +2876,13 @@ export type EffectPrimitive =
    *  Queues a new combat after the current combat ends. Only usable if
    *  both combatants are still ready and combat would end. */
   | { kind: "queueCombat"; bloodCost?: number }
+  /** "After this round, this Blood Brother locks and enters combat with the
+   *  opposing minion. The first round of combat, the opposing minion cannot
+   *  play any strike cards." (Coordinate Attacks); `maneuver` is [SAN]'s
+   *  "optional maneuver on the first round". Played by a ready unlocked
+   *  Blood Brother NOT in the combat, of the same circle as one the player
+   *  controls in it (the target). docs/coordinate-attacks-design.md */
+  | { kind: "coordinateAttacks"; maneuver?: boolean }
   /** "Strikes that are not hand strikes cannot be used this round (by
    *  EITHER combatant)" (Immortal Grapple). §2 */
   | { kind: "handStrikesOnly"; skipNextRange?: boolean }

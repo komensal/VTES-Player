@@ -299,6 +299,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   setStrength: "combat",
   startNewRound: "combat",
   queueCombat: "combat",
+  coordinateAttacks: "combat",
 
   // Politics.
   autoPassReferendum: "votes",

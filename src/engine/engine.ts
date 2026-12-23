@@ -2973,7 +2973,7 @@ export class VtesEngine implements EngineOps {
             continue;
           }
           delete top.pendingFollowupCombat;
-          this.pushCombat(a.id, a.controller, b.id, b.controller, null, false, null);
+          this.pushCombat(a.id, a.controller, b.id, b.controller, next.riders ?? null, false, null);
         } else {
           delete top.pendingFollowupCombat;
         }
@@ -7778,6 +7778,24 @@ export class VtesEngine implements EngineOps {
     for (const r of cf.afterCombatEnds) {
       if (cf.queuedFollowupCombat && r.lostIfFollowupCombat) continue;
       switch (r.kind) {
+        case "coordinateAttacks": {
+          // "After this round, this Blood Brother locks and enters combat
+          // with the opposing minion": a NEW combat, queued behind this
+          // one's aftermath. Refused while another combat is waiting
+          // [RTR 20020501]; the foe must still be ready.
+          const who = findMinion(this.state, r.minion);
+          const foe = findMinion(this.state, r.foe);
+          if (!who || !foe || !isReady(who) || !isReady(foe)) break;
+          if (this.followupCombatPending() || this.newCombatFor(who.id) || this.newCombatFor(foe.id)) break;
+          if (!who.locked) this.emit({ type: "MinionLocked", minion: who.id });
+          this.queueFollowupCombat(who.id, foe.id, {
+            maneuver: 0,
+            press: 0,
+            noOpposingStrikeCardsFirstRound: true,
+            ...(r.maneuver ? { firstRoundManeuver: 1 } : {}),
+          });
+          break;
+        }
         case "regainLost": {
           const who = findMinion(this.state, r.minion);
           const side = r.minion === cf.acting ? "acting" : "opposing";
@@ -8882,6 +8900,24 @@ export class VtesEngine implements EngineOps {
       if (cf) {
         cf.range = riders.setRange;
         cf.skipRangeNextRound = true;
+      }
+    }
+    // Coordinate Attacks: "the first round of combat, the opposing minion
+    // cannot play any strike cards"; [SAN] "an optional maneuver on the
+    // first round". Both are first-round only.
+    if (riders?.firstRoundManeuver || riders?.noOpposingStrikeCardsFirstRound) {
+      const cf = this.combatFrame();
+      if (cf) {
+        if (riders.firstRoundManeuver) {
+          cf.firstRoundCredits ??= {
+            acting: { maneuver: 0, press: 0, either: 0 },
+            opposing: { maneuver: 0, press: 0, either: 0 },
+          };
+          cf.firstRoundCredits.acting.maneuver += riders.firstRoundManeuver;
+        }
+        if (riders.noOpposingStrikeCardsFirstRound) {
+          cf.noStrikeCardsFirstRound = { acting: false, opposing: true };
+        }
       }
     }
     if (fromBlock && this.action()?.closeCombatIfBlocked) {
@@ -11207,6 +11243,9 @@ export class VtesEngine implements EngineOps {
    *  docs/round-end-design.md §1 */
   startNewRound(): void {
     const cf = this.requireCombat();
+    // Coordinate Attacks was waiting for the end of this round; the combat
+    // goes on instead, so its new combat does not happen.
+    cf.afterCombatEnds = cf.afterCombatEnds.filter((r) => r.kind !== "coordinateAttacks");
     // A strike: combat ends can have jumped directly to end-of-round.
     // Continuing that combat replaces the end and loses its non-unlock
     // after-combat effects [RTR 20020501].
@@ -13680,15 +13719,24 @@ export class VtesEngine implements EngineOps {
 
   /** "…begin another combat" chosen after a combat has popped. Refused
    *  while another combat is already queued [RTR 20020501]. */
-  queueFollowupCombat(acting: MinionId, opposing: MinionId): void {
+  queueFollowupCombat(acting: MinionId, opposing: MinionId, riders?: RushRiders): void {
     if (this.followupCombatPending()) return;
     for (let i = this.state.frames.length - 1; i >= 0; i--) {
       const f = this.state.frames[i]!;
       if (f.kind === "action" || f.kind === "turn") {
-        f.pendingFollowupCombat = { acting, opposing };
+        f.pendingFollowupCombat = { acting, opposing, ...(riders ? { riders } : {}) };
         return;
       }
     }
+  }
+
+  /** Coordinate Attacks: when this combat has ended, `minion` locks and
+   *  enters a new combat with `foe`. Fixed here, at announcement, because
+   *  the rider needs the played mode (p. 25). A combat that CONTINUES
+   *  (`startNewRound`) drops it: "after this round" never came.
+   *  docs/coordinate-attacks-design.md */
+  queueCoordinateAttacks(minion: MinionId, foe: MinionId, maneuver: boolean): void {
+    this.requireCombat().afterCombatEnds.push({ kind: "coordinateAttacks", minion, foe, maneuver });
   }
 
   followupCombatPending(): boolean {

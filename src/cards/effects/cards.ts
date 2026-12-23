@@ -22491,14 +22491,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Coordinate Attacks [100423] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Coordinate Attacks [100423] — rebuilt whole (docs/coordinate-attacks-design.md):
+    // "Requires a ready unlocked Blood Brother of the same circle as another
+    // one you control in combat. [san] Only usable at the end of a round if
+    // the minion opposing the Blood Brother you control is still ready and
+    // combat is about to end. After this round, this Blood Brother locks and
+    // enters combat with the opposing minion. The first round of combat, the
+    // opposing minion cannot play any strike cards. [SAN] As [san] above, and
+    // this Blood Brother gets an optional maneuver on the first round."
+    // Rulings: RTR 20030519 (played after the presses; playable if the round
+    // ends prematurely), Circle LSJ 20020609.
     krcgId: 100423,
     name: "Coordinate Attacks",
     cardType: "combat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "san", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "san", usable: ["byOutsideUnlockedVampire"], effects: [{ kind: "coordinateAttacks" }] },
+      { level: "superior", discipline: "san", usable: ["byOutsideUnlockedVampire"], effects: [{ kind: "coordinateAttacks", maneuver: true }] },
     ],
   },
   {
