@@ -5,6 +5,7 @@
  * Web Worker (`planner-worker.ts`, `planner-worker-host.ts`) answering the same questions.
  */
 
+import { IntentSearchTactician } from "./intent-search.ts";
 import type { Agent } from "../../engine/agent.ts";
 import type { HandlerRegistry } from "../../engine/handlers.ts";
 import { IntentTactician } from "../intent-tactician.ts";
@@ -41,6 +42,10 @@ export function makePlannerBot(opts: {
   orders?: number;
   opponents?: PlannerOptions["opponents"];
   halving?: PlannerOptions["halving"];
+  /** Who plays the decisions: the intent tactician (default) or value search over it (docs/value-search-bot-design.md §5). */
+  tactician?: "heuristic" | "search";
+  /** The model the search evaluates with (default: the planner's `model`). */
+  searchModel?: PlannerOptions["model"];
 }): SafeAgent & { inner: PlannerStrategist } {
   const host =
     opts.host ??
@@ -52,7 +57,10 @@ export function makePlannerBot(opts: {
       ...(opts.opponents !== undefined ? { opponents: opts.opponents } : {}),
       ...(opts.halving !== undefined ? { halving: opts.halving } : {}),
     });
-  const tactician: Agent = new IntentTactician({ seed: opts.seed, registry: opts.registry, gate: false });
+  const tactician: Agent =
+    opts.tactician === "search"
+      ? new IntentSearchTactician({ registry: opts.registry, seed: opts.seed, model: opts.searchModel ?? opts.model })
+      : new IntentTactician({ seed: opts.seed, registry: opts.registry, gate: false });
   const strategist = new PlannerStrategist({ host, tactician, seed: opts.seed });
   return new SafeAgent(strategist) as SafeAgent & { inner: PlannerStrategist };
 }

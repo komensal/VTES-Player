@@ -29,6 +29,8 @@ import { RandomPolicyAgent } from "../../src/ai/value/random-agent.ts";
 import type { ValueModel } from "../../src/ai/value/model.ts";
 import { makePlannerBot } from "../../src/ai/value/planner-host.ts";
 import { loadModelFile } from "./model-file.ts";
+import type { GameState, SeatId } from "../../src/engine/state.ts";
+import { predatorOf, preyOf } from "../../src/ai/seats.ts";
 import type { LegalOption } from "../../src/engine/options.ts";
 import registryJson from "../../src/cards/registry.json" with { type: "json" };
 
@@ -101,7 +103,7 @@ export function policyFromName(name: string): PolicySpec {
         const [k, v] = o.split("=");
         if (k === "politics" && v === "policy") defer.add("referendum");
         else if (k === "politics" && v === "search") continue;
-        else if (k === "defer" && v !== undefined && v.split("+").every((d) => ["referendum", "political", "discard"].includes(d))) v.split("+").forEach((d) => defer.add(d));
+        else if (k === "defer" && v !== undefined && v.split("+").every((d) => ["referendum", "political", "discard", "idle"].includes(d))) v.split("+").forEach((d) => defer.add(d));
         else if (k === "lookahead" && v !== undefined && Number.isFinite(Number(v))) weights.lookahead = Number(v);
         else throw new Error(`bad value-search option "${o}"`);
       }
@@ -110,8 +112,10 @@ export function policyFromName(name: string): PolicySpec {
         ? (dp: { window: string }) => (defer.has("referendum") && dp.window.startsWith("referendum.")) || (defer.has("discard") && dp.window === "turn.discard")
         : undefined;
       const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
+      // `idle` (§6): in another seat's action that is not aimed at this seat and that it cannot block, pass.
+      const forcePass = defer.has("idle") ? idleInAction : undefined;
       const name = defer.size > 0 ? `search(value, ${[...defer].sort().join("+")} by policy)` : "search(value)";
-      return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}) })) };
+      return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
     }
     case "planner": {
       // The planner over an intent tactician, behind the safety layer; synchronous, for bench and self-play.
@@ -121,13 +125,21 @@ export function policyFromName(name: string): PolicySpec {
       const [file, ...opts] = arg.split(",");
       let label = "planner";
       let opponents: "passive" | "reactive" | undefined;
+      // `tactician=search[,eval=<file>]`: value search plays the decisions under the planner's intent (docs/value-search-bot-design.md §5).
+      let tactician: "heuristic" | "search" = "heuristic";
+      let evalFile: string | undefined;
       for (const o of opts) {
         if (o.startsWith("name=") && o.length > 5) label = o.slice(5);
         else if (o === "opponents=passive" || o === "opponents=reactive") opponents = o.slice(10) as "passive" | "reactive";
+        else if (o === "tactician=search" || o === "tactician=heuristic") tactician = o.slice(10) as "heuristic" | "search";
+        else if (o.startsWith("eval=") && o.length > 5) evalFile = o.slice(5);
         else throw new Error(`bad planner option "${o}"`);
       }
+      if (evalFile !== undefined && tactician !== "search") throw new Error("eval=<file> needs tactician=search");
       const model = modelOf(file!);
-      return { name: label, make: (s) => makePlannerBot({ registry, model, seed: s, ...(opponents ? { opponents } : {}) }) };
+      const searchModel = evalFile !== undefined ? modelOf(evalFile) : undefined;
+      if (tactician === "search" && label === "planner") label = "planner+search";
+      return { name: label, make: (s) => makePlannerBot({ registry, model, seed: s, ...(opponents ? { opponents } : {}), ...(tactician === "search" ? { tactician, ...(searchModel ? { searchModel } : {}) } : {}) }) };
     }
     default:
       throw new Error(`unknown policy "${name}"`);
@@ -141,5 +153,23 @@ function politicalActions(): Set<string> {
   const reg = registryJson as unknown as { entries: Record<string, { card?: { name: string; types?: string[] } }> };
   politicalNames = new Set(Object.values(reg.entries).filter((e) => e.card?.types?.includes("Political Action")).map((e) => e.card!.name));
   return politicalNames;
+}
+
+/** The windows of an action in flight where a reaction or modifier may be played. */
+const ACTION_WINDOWS = new Set(["action.effects", "action.afterResolution", "card.asPlayed"]);
+
+/**
+ * True when the deciding seat has no stake in the action in flight (docs/value-search-bot-design.md §6): it is
+ * not acting, not a target, and, for an undirected action, neither the acting seat's prey nor its predator (the
+ * seats that may block it, p. 26).
+ */
+export function idleInAction(dp: { window: string; seat: SeatId }, masked: GameState): boolean {
+  if (!ACTION_WINDOWS.has(dp.window)) return false;
+  const action = [...masked.frames].reverse().find((f) => f.kind === "action");
+  if (!action || action.kind !== "action") return false;
+  const me = dp.seat;
+  if (action.actingSeat === me || action.target === me || action.targetSeats?.includes(me)) return false;
+  if (!action.directed && (preyOf(masked, action.actingSeat) === me || predatorOf(masked, action.actingSeat) === me)) return false;
+  return true;
 }
 

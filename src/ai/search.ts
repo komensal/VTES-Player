@@ -124,6 +124,14 @@ export interface SearchOptions {
   policyWindow?: (dp: DecisionPoint) => boolean;
   /** Policy choices the search keeps as they are (a diagnostic, §4): when the policy's own choice satisfies it, it is played. */
   keepPolicyChoice?: (choice: LegalOption, dp: DecisionPoint) => boolean;
+  /** Decisions where the search passes outright (a diagnostic, §6): when it returns true and pass is offered. */
+  forcePass?: (dp: DecisionPoint, masked: GameState) => boolean;
+  /**
+   * The policy whose choice is the fallback and whose score is blended and orders candidates (§5): an
+   * `IntentTactician` carries a round intent into the search. Default: Balanced with `policyWeights`. It is asked
+   * with the masked state. Modelled opponents' votes never use it (they use a plain Balanced policy).
+   */
+  policy?: HeuristicAgent;
 }
 
 /** Search values are on the heuristic's scale: one expected VP is worth this much. */
@@ -131,12 +139,15 @@ export const VALUE_SCALE = 100;
 
 export class SearchAgent implements Agent {
   private readonly policy: HeuristicAgent;
+  /** Scores a MODELLED OPPONENT's vote: plain Balanced, never our own intent (§5). */
+  private readonly opponentPolicy: HeuristicAgent;
   private readonly w: SearchWeights;
   private readonly registry: HandlerRegistry;
   private readonly maxOptions: number;
   private readonly valueModel: ValueModel | undefined;
   private readonly policyWindow: ((dp: DecisionPoint) => boolean) | undefined;
   private readonly keepPolicyChoice: ((choice: LegalOption, dp: DecisionPoint) => boolean) | undefined;
+  private readonly forcePass: ((dp: DecisionPoint, masked: GameState) => boolean) | undefined;
   /** Counted, not logged: a simulation that throws is a fact about the
    *  engine worth reporting, and silently falling back would hide it. */
   public simulationFailures = 0;
@@ -160,11 +171,14 @@ export class SearchAgent implements Agent {
     this.valueModel = opts.valueModel;
     this.policyWindow = opts.policyWindow;
     this.keepPolicyChoice = opts.keepPolicyChoice;
+    this.forcePass = opts.forcePass;
     this.rng = (opts.seed ?? 1) >>> 0;
-    this.policy = new HeuristicAgent({
+    const balanced = new HeuristicAgent({
       seed: opts.seed ?? 1,
       ...(opts.policyWeights ? { weights: opts.policyWeights } : {}),
     });
+    this.policy = opts.policy ?? balanced;
+    this.opponentPolicy = opts.policy ? new HeuristicAgent({ seed: opts.seed ?? 1 }) : balanced;
   }
 
   decide(
@@ -173,9 +187,15 @@ export class SearchAgent implements Agent {
     view: PlayerView,
     masked?: GameState,
   ): string {
-    const fallback = this.policy.decide(dp, options, view);
+    // Through the Agent interface: an intent policy reads the masked state, while Balanced's own signature takes
+    // only the view (the hidden-information boundary, tests/ai/heuristic.test.ts).
+    const fallback = (this.policy as Agent).decide(dp, options, view, masked);
     // No state to search, nothing to choose between, or a window left to the policy.
     if (!masked || options.length < 2 || this.policyWindow?.(dp)) return fallback;
+    if (this.forcePass?.(dp, masked)) {
+      const pass = options.find((o) => o.kind === "pass");
+      if (pass) return pass.id;
+    }
     if (this.keepPolicyChoice) {
       const chosen = options.find((o) => o.id === fallback);
       if (chosen && this.keepPolicyChoice(chosen, dp)) return fallback;
@@ -393,9 +413,9 @@ export class SearchAgent implements Agent {
         // Seeded with PASSING, so a vote has to beat declining to be
         // cast — the same shape as the search's own fallback seeding.
         let bestId: string | null = pass?.id ?? null;
-        let best = pass ? this.policy.score(pass, dp, view) : -Infinity;
+        let best = pass ? this.opponentPolicy.score(pass, dp, view) : -Infinity;
         for (const o of votes) {
-          const s = this.policy.score(o, dp, view);
+          const s = this.opponentPolicy.score(o, dp, view);
           if (s > best) {
             best = s;
             bestId = o.id;

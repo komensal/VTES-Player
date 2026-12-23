@@ -90,3 +90,57 @@ Balanced policy itself. Voting is not the gap either. Politics as a whole remain
 often the search CALLS a referendum (+0.04, not proven). Toreador mirror tables end without a single leader in
 about 72% of games, so its VP differences are small and slow to measure. Still open: what the planner's round
 intents do on Toreador that a one-ply search does not.
+
+## 5. Planner + search (v0.15.31)
+
+The remaining Toreador lead (§4) is the planner's round intent, which a one-ply search does not have. So the
+two are combined: the **planner strategist** keeps choosing a round intent exactly as before (its candidates,
+its simulated rounds, its value-network rating). The **tactician** that plays the decisions becomes value
+search whose policy is the intent tactician.
+
+- `SearchAgent` takes an optional `policy` (a `HeuristicAgent`; `IntentTactician` is one). The policy's choice
+  is the fallback, and its score is the blended opinion and the candidate order. That score includes the
+  intent's terms (reserve, avoid, pool floor, actor, pressure, influence target, blocks, votes), so the intent
+  steers the search through the same channel it steers the heuristic. The lookahead adds the value-network
+  difference on top. The policy is now asked with the masked state too, so an intent tactician tracks the
+  round (`tick`).
+- **The opponent model is NOT the intent policy.** A modelled opponent's vote (`settleChoice`) is scored by a
+  plain Balanced policy. Our intent must not be read as theirs.
+- `IntentSearchTactician` (`src/ai/value/intent-search.ts`) is the tactician the strategist sees: an agent
+  that decides through the search and forwards `adopt` / `clearIntent` to its intent policy, so
+  `isIntentAware` holds.
+- `makePlannerBot({ …, tactician: "search", searchModel })` builds it. The planner's own model plans; the
+  search evaluates with `searchModel` (default: the planner's model). Bench name:
+  `planner:<model>,tactician=search[,eval=<file>]`.
+- The planner's internal round simulations are unchanged: they still play the round with the heuristic
+  tactician. Only the moves actually played go through the search.
+
+Gate: the hybrid must beat plain value search overall on the promotion set, and must not lose to the planner
+on Toreador.
+
+## 6. The Muse exam (2026-12-23)
+
+`scripts/value/muse-exam.mts` replays Muse Ember's games and asks our bots the same questions at each of its
+decisions: the 10-game trial (`trial-tables-seed-7.json`, tables `tables-273b083`; deals 0–4 and 8 replay to the
+end with the recorded VP, deals 5/6/7/9 up to a later engine change) and the unfinished five-Muse table
+(`logs/muse5/game-1.jsonl`, 635 decisions, all replayed). 1,990 decisions in all.
+
+Agreement with Muse: value search 41–44 %, Balanced 34–35 %. No single window explains the minion phase (63 % of
+choices differ, mixed bleed/play/rescue). One pattern is large and clear:
+
+- **Wake reactions.** On the Qui Vive, Eyes of Argus and Wake with Evening's Freshness were offered at 650 of Muse's
+  decisions. Muse played one 18 times; value search 444; Balanced 597.
+- In actions where the seat has no stake (not acting, not targeted, not able to block: `idleInAction`), Muse
+  passed 404 of 406 times, value search 111, Balanced **never**. Balanced's whole idle output is wake cards.
+
+The variant `value-search:<model>,defer=idle` (`forcePass`) passes in exactly those decisions; its bench against
+plain value search is the test.
+
+### 5.1 Result (2026-12-23): the gate is not met
+
+- Planner + search vs plain value search, promotion set, 400 deals: +0.039 VP ±0.044, not proven (Malkavian
+  +0.110 proven; Brujah +0.048, Toreador −0.041, neither proven).
+- Planner + search vs the champion planner on Toreador, 200 deals: −0.049 VP ±0.051, not proven.
+
+Plain value search stays the default ("Learned"). The hybrid stays available as `planner:<model>,tactician=search`
+for benches; it is not offered in the UI.
