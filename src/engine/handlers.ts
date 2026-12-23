@@ -1164,6 +1164,9 @@ export interface EngineOps {
   shuffleIntoLibrary(cardId: CardInstanceId): void;
   /** Burn a permanent in play (Vessel eating a Blood Doll). */
   burnPermanent(cardId: CardInstanceId, unguarded?: boolean): void;
+  /** End any "Do not replace until" wait on the card in play and draw its
+   *  replacement now if it was still owed (Black Hand Ritual). */
+  endDelayedReplacement(cardId: CardInstanceId): void;
   /** "…can burn 1 blood during your next discard phase to unlock"
    *  (Fiendish Tongue) — recorded on the minion, since the card granting
    *  it is burnt at resolution. docs/last-buildable-design.md §1 */
@@ -1704,7 +1707,7 @@ export interface CardHandler {
   prePlayPicks?(
     option: Extract<LegalOption, { kind: "playCard" }>,
     state: GameState,
-  ): { remaining: number; candidates: MinionId[] } | null;
+  ): { remaining: number; candidates: MinionId[]; optional?: boolean } | null;
   /** "If the action to equip with / recruit THIS CARD is successful, unlock
    *  the acting minion at the end of the turn" (Baseball Bat, Repo Man) /
    *  "…during the next discard phase" (Powder of Rigidity). Read where the

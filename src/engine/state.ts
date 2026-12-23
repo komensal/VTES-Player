@@ -2085,6 +2085,13 @@ export interface PermanentStatics {
    *  a seat-level card naming its minions in `chosenMinions`, summed when
    *  a combat begins beside `pressPerCombat`. */
   chosenPressPerCombat?: number;
+  /** "The chosen minions inflict +N damage with melee weapons" (Blessing of
+   *  the Name) — a seat-level card naming its minions in `chosenMinions`,
+   *  read where a weapon strike becomes damage. */
+  chosenMeleeDamage?: number;
+  /** "The chosen minions have +N intercept" (Blessing of the Name) — the
+   *  seat-level sibling of `chosenIntercept`, read from `chosenMinions`. */
+  chosenMinionsIntercept?: number;
   /** "The attached vampire must burn 1 additional blood to announce a bleed
    *  action (if it is not canceled as played) AGAINST YOU" (Tainted Vitae)
    *  — "you" is this card's CONTROLLER, not the bearer's. Read through

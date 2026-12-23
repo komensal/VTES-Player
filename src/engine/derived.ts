@@ -1950,6 +1950,12 @@ function chosenBonus(state: GameState, minion: MinionId, key: "chosenIntercept" 
         if (p.chosenMinion === minion) n += p.statics[key] ?? 0;
       }
     }
+    // A seat-level card naming a LIST of minions (Blessing of the Name).
+    if (key === "chosenIntercept") {
+      for (const p of s.permanents) {
+        if (p.chosenMinions?.includes(minion)) n += p.statics.chosenMinionsIntercept ?? 0;
+      }
+    }
   }
   return n;
 }

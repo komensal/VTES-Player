@@ -398,6 +398,10 @@ export type EffectPrimitive =
    *  ("this vampire burns 1 blood to unlock", Deep Ecology) — it gates
    *  the option as well as charging it (p. 9). */
   | { kind: "unlockMinion"; bloodCost?: number }
+  /** "The chosen minions unlock" (Blessing of the Name) — the minions picked
+   *  before announcement (`params.chosen`) and the acting vampire, when the
+   *  action resolves. A chosen minion that left play is skipped. */
+  | { kind: "unlockChosenMinions" }
   /** "During this action, this vampire can burn 1 blood to get +1
    *  intercept" (Eyes of the Wild) — a repeatable, action-scoped grant. */
   | { kind: "grantBurnForIntercept"; once?: boolean }
@@ -817,7 +821,13 @@ export type EffectPrimitive =
        *  per X (`xBlood`, paid on success, p. 27); the minions are picked
        *  before announcement (`prePlayPicks`) and written on the entry as
        *  `chosenMinions`. docs/bearer-rush-grants-design.md §3 */
-      chooseOwnMinions?: { extra: number };
+      chooseOwnMinions?: {
+        extra: number;
+        /** "Choose this acting vampire and UP TO N other minions you
+         *  control" (Blessing of the Name): no X, the actor is chosen
+         *  automatically, and the picker offers a "that is enough" answer. */
+        upTo?: number;
+      };
     }
   /**
    * "Put this card in play on this vampire" (Blessing of Chaos, Blithe
@@ -6534,6 +6544,11 @@ export interface CardSpec {
      *  the choosing and the torpor [LSJ 20050111]; with a ready Lasombra
      *  the chosen may not be older than the bearer [ANK 20210529]. */
     unlockPhaseMutualTorpor?: boolean;
+    /** "During your unlock phase, burn this card and lock the chosen
+     *  minions" (Blessing of the Name) — a seat-level card naming its
+     *  minions in `chosenMinions`. Not an action; chosen minions that have
+     *  left play are skipped. docs/blessing-of-the-name-design.md */
+    unlockPhaseBurnLockChosen?: boolean;
     /** "You can burn this card and the chosen equipment during your unlock
      *  phase or after the minion with the chosen equipment leaves the
      *  controlled region" (Bauble; the [VIC] version: at any time). The

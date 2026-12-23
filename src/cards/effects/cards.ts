@@ -28022,14 +28022,35 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Blessing of the Name [100185] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Blessing of the Name [100185]. "+1 stealth action. Usable by a locked
+    // Salubri antitribu. You may not play this card if you have a Blessing of
+    // the Name in play. Put this card in play and choose this acting vampire
+    // and up to two other minions you control. The chosen minions unlock, and
+    // they have +1 intercept and inflict +1 damage with melee weapons while
+    // this card is in play. During your unlock phase, burn this card and lock
+    // the chosen minions." docs/blessing-of-the-name-design.md
     krcgId: 100185,
     name: "Blessing of the Name",
     cardType: "action",
     bloodCost: 1,
-    usable: [],
+    onePerMethuselah: true,
+    permanent: {
+      where: "seat",
+      statics: { chosenMinionsIntercept: 1, chosenMeleeDamage: 1 },
+      tags: ["Blessing of the Name"],
+      unlockPhaseBurnLockChosen: true,
+    },
+    usable: ["alsoByLockedMinion"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnSuccess", chooseOwnMinions: { extra: 0, upTo: 2 }, tags: ["Blessing of the Name"] },
+          { kind: "unlockChosenMinions" },
+        ],
+      },
     ],
   },
   {

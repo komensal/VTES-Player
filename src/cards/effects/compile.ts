@@ -1694,7 +1694,7 @@ function actingConditionHolds(
 
 /** "Choose X minions and put this card in play" (Bloodlust), if this mode
  *  prints it. docs/bearer-rush-grants-design.md §3 */
-function chooseOwnMinionsOf(mode: CardMode): { extra: number } | null {
+function chooseOwnMinionsOf(mode: CardMode): { extra: number; upTo?: number } | null {
   for (const e of mode.effects) {
     if (e.kind === "putInPlayOnSuccess" && e.chooseOwnMinions) return e.chooseOwnMinions;
   }
@@ -2503,7 +2503,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
       for (const m of seat.minions) {
         if (spec.usable.includes("onlyByLockedActor")
             ? !(m.locked && canAct({ ...m, locked: false }))
-            : !canAct(m)) continue;
+            // "Usable by a locked vampire" (Blessing of the Name): a locked
+            // one may act too, an unlocked one still can.
+            : spec.usable.includes("alsoByLockedMinion")
+              ? !(canAct(m) || (m.locked && canAct({ ...m, locked: false })))
+              : !canAct(m)) continue;
         // "…can play NON-ACTION cards … as a vampire" (Spectral Servitor).
         if (playsNonActionOnly(m)) continue;
         /**
@@ -2699,6 +2703,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
             continue;
           }
           const chooseOwn = chooseOwnMinionsOf(mode);
+          if (chooseOwn && chooseOwn.upTo !== undefined) {
+            // "Choose this acting vampire and up to N other minions you
+            // control" (Blessing of the Name): no X; the picks come before
+            // announcement and may stop early.
+            push(mode, {});
+            continue;
+          }
           if (chooseOwn) {
             // "Cost: X blood. Choose X minions" (Bloodlust): one option per
             // X, which the acting vampire must be able to pay (p. 9) and
@@ -3432,6 +3443,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
               key: "cryptFind", params: { minion: af.acting, level: af.card?.mode ?? "basic", variant: af.card?.params["variant"] ?? "" }, optional: false });
             break;
           }
+          case "unlockChosenMinions": {
+            // "The chosen minions unlock" (Blessing of the Name): the acting
+            // vampire and the minions picked before announcement.
+            if (af.noUnlock) break;
+            const ids = [af.acting, ...(af.card?.params["chosen"] ?? "").split(",").filter(Boolean)];
+            for (const id of new Set(ids)) {
+              const m = findMinion(ops.state, id);
+              if (m?.locked) ops.emit({ type: "MinionUnlocked", minion: id });
+            }
+            break;
+          }
           case "actionGainBlood": {
             // "This vampire gains N blood" on a successful action
             // (Restoration); excess over capacity drains as usual.
@@ -3757,11 +3779,16 @@ function compileActionCard(spec: CardSpec): CardHandler {
           }
           case "burnGehennaCard": {
             // "Ⓓ Burn any Gehenna card in play. Any 'Do not replace until'
-            // directive on that card is ended" — burnPermanent already
-            // releases the delayed replacement draw, which is the second
-            // sentence (Black Hand Ritual).
+            // directive on that card is ended" (Black Hand Ritual).
             const target = af.targetPermanent ?? af.card?.params["target"];
-            if (target) ops.burnPermanent(target);
+            if (target) {
+              // "Any 'Do not replace until' directive on that card is ended
+              // (and the controller draws to replace it, if it hadn't been
+              // replaced yet)": the seat counters are NOT released by
+              // `burnPermanent`, which only knows the as-long-as-in-play kind.
+              ops.endDelayedReplacement(target);
+              ops.burnPermanent(target);
+            }
             break;
           }
           case "actionUnlockMinion": {
@@ -4501,11 +4528,24 @@ function compileActionCard(spec: CardSpec): CardHandler {
   }
   if (spec.modes.some((m) => chooseOwnMinionsOf(m) !== null)) {
     handler.prePlayPicks = (option, state) => {
-      const extra = chooseOwnMinionsOf(modeOf(spec, option.mode, option.params["variant"]))?.extra;
+      const own = chooseOwnMinionsOf(modeOf(spec, option.mode, option.params["variant"]));
+      const extra = own?.extra;
       const actor = option.minion ? findMinion(state, option.minion) : null;
       if (extra === undefined || !actor) return null;
-      const want = Number(option.params["xBlood"] ?? "0") + extra;
       const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
+      if (own?.upTo !== undefined) {
+        // The actor is chosen without being picked; up to N OTHER minions,
+        // and "that is enough" ends the picks.
+        if (option.params["chosenDone"] === "1") return null;
+        return {
+          remaining: own.upTo - picked.length,
+          optional: true,
+          candidates: getSeat(state, actor.controller)
+            .minions.filter((m) => m.id !== actor.id && !picked.includes(m.id))
+            .map((m) => m.id),
+        };
+      }
+      const want = Number(option.params["xBlood"] ?? "0") + extra;
       // Distinct minions YOU control, ready or in torpor, the acting
       // vampire among them (design §4).
       const candidates = getSeat(state, actor.controller)
@@ -4651,6 +4691,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
       // minions picked before announcement, as a list.
       if (eff.kind === "putInPlayOnSuccess" && eff.chooseOwnMinions) {
         r.chosenMinions = (playParams?.["chosen"] ?? "").split(",").filter(Boolean);
+        // "Choose this acting vampire and up to two other minions"
+        // (Blessing of the Name): the actor is always chosen.
+        if (eff.chooseOwnMinions.upTo !== undefined && actor !== undefined && !r.chosenMinions.includes(actor)) {
+          r.chosenMinions.unshift(actor);
+        }
       }
       // "Put this card in play, LOCKED" (Gather) — the card pays a turn
       // before its own ability is available.
@@ -22891,6 +22936,22 @@ function addCryptAbilities(
   // answer accumulated in the frame's params; only after the LAST answer do
   // all of them go to torpor together [LSJ 20050111]. Not an action, so the
   // bearer's state (locked, Secure Haven) is irrelevant [PIB 20121028].
+  // "During your unlock phase, burn this card and lock the chosen minions"
+  // (Blessing of the Name). Not an action; minions that left play are skipped.
+  if (perm?.unlockPhaseBurnLockChosen) {
+    const priorBless = handler.onAnyUnlock?.bind(handler);
+    handler.onAnyUnlock = (entry, owner, unlockingSeat, ops) => {
+      priorBless?.(entry, owner, unlockingSeat, ops);
+      if (unlockingSeat !== (entry.controller ?? owner.seat)) return;
+      const chosen = [...(entry.chosenMinions ?? [])];
+      ops.burnPermanent(entry.card.id);
+      for (const id of chosen) {
+        const m = findMinion(ops.state, id);
+        if (m && !m.locked) ops.emit({ type: "MinionLocked", minion: id });
+      }
+    };
+  }
+
   if (perm?.unlockPhaseMutualTorpor) {
     const priorPurge = handler.onAnyUnlock?.bind(handler);
     // The seats that must choose, in turn order from the controller, each

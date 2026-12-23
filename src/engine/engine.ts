@@ -9627,6 +9627,15 @@ export class VtesEngine implements EngineOps {
             amount += b.amount;
           }
         }
+        // "The chosen minions inflict +1 damage with melee weapons"
+        // (Blessing of the Name) — a seat-level card, so not attached.
+        if (tags.includes("melee")) {
+          for (const s of this.state.seats) {
+            for (const p of s.permanents) {
+              if (p.chosenMinions?.includes(source)) amount += p.statics.chosenMeleeDamage ?? 0;
+            }
+          }
+        }
       }
       // "All damaging strikes requiring Potence made by this vampire get
       // +N damage" (Increased Strength) applies to the strike card's
@@ -12421,6 +12430,36 @@ export class VtesEngine implements EngineOps {
     if (due.length > 0) {
       this.state.drawWhenCondition = waiting.filter((w) => w.until !== "vampireHunts");
       for (const w of due) this.drawToReplace(w.seat);
+    }
+  }
+
+  /** "Any 'Do not replace until' directive on that card is ended (and the
+   *  controller draws to replace it, if it hadn't been replaced yet)" (Black
+   *  Hand Ritual). The waits for a phase or a condition are SEAT counters,
+   *  not keyed by card, so the card's own kind says which counter its wait is
+   *  in; every card of one kind comes due together, so a non-zero counter
+   *  means this card has not been replaced yet. "As long as this card is in
+   *  play" is keyed by card and settles in `burnPermanent`. */
+  endDelayedReplacement(cardId: CardInstanceId): void {
+    const entry = this.findPermanent(cardId);
+    const handler = this.registry[entry.card.name];
+    const seatId = this.controllerOfEntry(cardId) ?? entry.owner;
+    if (!handler || !seatId) return;
+    const seat = getSeat(this.state, seatId);
+    if (handler.delayedReplaceUntil) {
+      const list = this.state.drawWhenCondition ?? [];
+      const i = list.findIndex((d) => d.seat === seatId && d.until === handler.delayedReplaceUntil);
+      if (i < 0) return;
+      list.splice(i, 1);
+      this.drawToReplace(seatId);
+    } else if (handler.delayedReplace === "unlock") {
+      if (seat.delayedDraws <= 0) return;
+      seat.delayedDraws -= 1;
+      this.drawToReplace(seatId);
+    } else if (handler.delayedReplace === "discard") {
+      if ((seat.delayedDrawsDiscard ?? 0) <= 0) return;
+      seat.delayedDrawsDiscard = (seat.delayedDrawsDiscard ?? 0) - 1;
+      this.drawToReplace(seatId);
     }
   }
 
@@ -22444,6 +22483,8 @@ export class VtesEngine implements EngineOps {
     // No candidates left cannot happen (the enumerator caps X by the minions
     // there are), and a picker with no options would wedge the game.
     if (!picks || picks.remaining <= 0 || picks.candidates.length === 0) return false;
+    // An "up to N" picker that was ended stays ended (Blessing of the Name).
+    if (picks.optional && option.params["chosenDone"] === "1") return false;
     this.raiseChoice({
       seat: this.currentSeatOfTop(),
       cardName: option.name,
@@ -23055,12 +23096,22 @@ export class VtesEngine implements EngineOps {
       const option = JSON.parse(frame.params["option"] ?? "{}") as Extract<LegalOption, { kind: "playCard" }>;
       const picks = this.registry[option.name]?.prePlayPicks?.(option, this.state);
       const done = (option.params["chosen"] ?? "").split(",").filter(Boolean).length;
-      return (picks?.candidates ?? []).map((id) => ({
+      const pickOptions: Array<Extract<LegalOption, { kind: "answerChoice" }>> = (picks?.candidates ?? []).map((id) => ({
         id: `choice:${frame.cardName}:${frame.cardId}:${PRE_PLAY_PICK}:${id}`,
         kind: "answerChoice" as const,
         label: `${frame.cardName}: choose ${findMinion(this.state, id)?.name ?? id} (${done + 1} of ${done + picks!.remaining})`,
-        params: { minion: id },
+        params: { minion: id } as Record<string, string>,
       }));
+      // "Up to N" (Blessing of the Name): the picker may also stop.
+      if (picks?.optional) {
+        pickOptions.push({
+          id: `choice:${frame.cardName}:${frame.cardId}:${PRE_PLAY_PICK}:done`,
+          kind: "answerChoice" as const,
+          label: `${frame.cardName}: no more minions`,
+          params: { minion: "", done: "1" },
+        });
+      }
+      return pickOptions;
     }
     if (frame.key === CLOT_UNLOCK) {
       return (["stay", "burn"] as const).map((pick) => ({
@@ -23330,7 +23381,8 @@ export class VtesEngine implements EngineOps {
     if (frame.key === PRE_PLAY_PICK) {
       const play = JSON.parse(frame.params["option"] ?? "{}") as Extract<LegalOption, { kind: "playCard" }>;
       const chosen = [...(play.params["chosen"] ?? "").split(",").filter(Boolean), option.params["minion"] ?? ""];
-      const next = { ...play, params: { ...play.params, chosen: chosen.filter(Boolean).join(",") } };
+      const next = { ...play, params: { ...play.params, chosen: chosen.filter(Boolean).join(",") } as Record<string, string> };
+      if (option.params["done"] === "1") next.params["chosenDone"] = "1";
       // Another pick owed? Ask it. Otherwise the play goes ahead with every
       // detail fixed, and the as-played window opens on it as usual.
       if (!this.raisePrePlayPick(next)) this.playCard(next);
