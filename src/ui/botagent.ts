@@ -29,7 +29,11 @@ import { NO_ENGINES, isPlainBot, type SeatEngines } from "../ai/seat-engines.ts"
 import { PLAYSTYLES, isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import deckPlaystyles from "../../config/deck-playstyles.json" with { type: "json" };
 import type { DeckSource } from "./newgame.ts";
-import { plannerHost } from "./planner-engine.ts";
+import { plannerHost, plannerState } from "./planner-engine.ts";
+import { SearchAgent } from "../ai/search.ts";
+import { parseValueModel } from "../ai/value/load.ts";
+import type { ValueModel } from "../ai/value/model.ts";
+import { buildHandlerRegistry } from "../cards/effects/cards.ts";
 import { botPlaystyleFor, loadSettings, seatSeed, type UiSettings } from "./settings.ts";
 
 const STYLES = (deckPlaystyles as { styles: Record<string, string> }).styles;
@@ -121,6 +125,7 @@ export function botAgentFor(seat: string, opts: BotAgentOptions = {}): StyledAge
   let styleAgent: Agent | null = null;
   if (style === "ollama") styleAgent = new OllamaAgent(settings.ollamaModel ?? "qwen3:8b", seatSeed(seat), true, seat);
   else if (style === "neural" && settings.trainedMlModel) styleAgent = new MlAgent({ model: settings.trainedMlModel, seed: seatSeed(seat) });
+  else if (style === "learned") styleAgent = learnedAgent(seat);
 
   const engines = opts.engines ?? NO_ENGINES;
   if (isPlainBot(engines)) {
@@ -144,6 +149,24 @@ export function botAgentFor(seat: string, opts: BotAgentOptions = {}): StyledAge
     plannerHost,
   });
   return new SafeAgent(bot) as unknown as StyledAgent;
+}
+
+/** The parsed champion model and the registry, built once and only when a learned seat first asks. */
+let learnedModel: { source: unknown; model: ValueModel } | null = null;
+let learnedRegistry: ReturnType<typeof buildHandlerRegistry> | null = null;
+
+/**
+ * The learned bot: value search over the champion value model (docs/value-search-bot-design.md §1), or null
+ * while the model is missing or loading, and the seat then plays Balanced (the style's overlay is `{}`).
+ */
+export function learnedAgent(seat: string): Agent | null {
+  const s = plannerState();
+  if (s.state !== "ready") return null;
+  let loaded = learnedModel;
+  if (loaded === null || loaded.source !== s.model) loaded = { source: s.model, model: parseValueModel(s.model) };
+  learnedModel = loaded;
+  learnedRegistry ??= buildHandlerRegistry();
+  return new SearchAgent({ registry: learnedRegistry, seed: seatSeed(seat), valueModel: loaded.model });
 }
 
 /**

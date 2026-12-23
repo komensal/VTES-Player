@@ -44,6 +44,7 @@ describe("the styles themselves", () => {
       "trained",
       "neural",
       "ollama",
+      "learned",
     ]);
     expect(Object.values(PLAYSTYLE_LABELS)).toEqual([
       "Balanced",
@@ -55,6 +56,7 @@ describe("the styles themselves", () => {
       "Trained (AI Lab)",
       "Neural network (PyTorch)",
       "Ollama (local LLM)",
+      "Learned (value search)",
     ]);
   });
 

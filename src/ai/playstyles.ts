@@ -31,6 +31,7 @@ export const PLAYSTYLES_LIST = [
   "trained",
   "neural",
   "ollama",
+  "learned",
 ] as const;
 export type Playstyle = (typeof PLAYSTYLES_LIST)[number];
 
@@ -46,7 +47,16 @@ export const PLAYSTYLE_LABELS: Record<Playstyle, string> = {
   trained: "Trained (AI Lab)",
   neural: "Neural network (PyTorch)",
   ollama: "Ollama (local LLM)",
+  learned: "Learned (value search)",
 };
+
+/**
+ * The styles that are a whole bot of their own, not a weight set for the heuristic tactician: a strategist
+ * cannot plan for them, so a two-layer seat does not offer them (docs/value-search-bot-design.md §1).
+ */
+export function isWholeBotStyle(style: Playstyle): boolean {
+  return style === "neural" || style === "ollama" || style === "learned";
+}
 
 export function isPlaystyle(value: unknown): value is Playstyle {
   return typeof value === "string" && (PLAYSTYLES_LIST as readonly string[]).includes(value);
@@ -243,5 +253,15 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
     poolFloor: 3,
     lowPoolThreshold: 9,
     lowPoolCaution: 1,
+  },
+  /**
+   * Value search's own policy is Balanced, as benched; with no model the seat plays Balanced
+   * (docs/value-search-bot-design.md §1). The survival trio is stated at the DEFAULT values: Balanced's, said
+   * out loud, as every style must.
+   */
+  learned: {
+    poolFloor: DEFAULT_WEIGHTS.poolFloor,
+    lowPoolThreshold: DEFAULT_WEIGHTS.lowPoolThreshold,
+    lowPoolCaution: DEFAULT_WEIGHTS.lowPoolCaution,
   },
 };

@@ -14,7 +14,7 @@
  * the table, which owns the game from then on.
  */
 
-import { PLAYSTYLES_LIST, PLAYSTYLE_LABELS, isPlaystyle } from "../ai/playstyles.ts";
+import { PLAYSTYLES_LIST, PLAYSTYLE_LABELS, isPlaystyle, isWholeBotStyle } from "../ai/playstyles.ts";
 import { createInitialMlModel, isMlModel, type MlModel } from "../ai/ml-agent.ts";
 import { MlWorkerPool } from "./ml-worker-pool.ts";
 import type { ComparedBot, ComparisonConfig, ComparisonPair } from "./bot-comparison.ts";
@@ -2444,7 +2444,7 @@ Library:
       this.plannerOption(engines.strategist === PLANNER_ENGINE),
     ].join("");
     // A strategist plans for a weight-set tactician: the neural and Ollama bots play only on their own.
-    const styles = PLAYSTYLES_LIST.filter((style) => !planned || (style !== "neural" && style !== "ollama"));
+    const styles = PLAYSTYLES_LIST.filter((style) => !planned || !isWholeBotStyle(style));
     const tactician = [
       `<option value="default"${!isEngineName(engines.tactician) && !isPlaystyle(seat.botStyle) ? " selected" : ""}>Use Settings / deck default</option>`,
       ...styles.map((style) => `<option value="${style}"${!isEngineName(engines.tactician) && seat.botStyle === style ? " selected" : ""}>${esc(PLAYSTYLE_LABELS[style])}</option>`),
@@ -4327,7 +4327,7 @@ Library:
       const engines = seatEnginesOf(this.table, seat.name.trim(), settings);
       change(engines);
       // A strategist plans for a weight-set playstyle; the neural and Ollama bots cannot carry a plan.
-      if (engines.strategist !== NO_STRATEGIST && (seat.botStyle === "neural" || seat.botStyle === "ollama")) delete seat.botStyle;
+      if (engines.strategist !== NO_STRATEGIST && isPlaystyle(seat.botStyle) && isWholeBotStyle(seat.botStyle)) delete seat.botStyle;
       seat.engines = engines;
       const ordinal = botSeats(this.table).indexOf(seat.name.trim()) + 1;
       if (ordinal > 0) {
