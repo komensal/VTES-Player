@@ -3799,6 +3799,13 @@ export type EffectPrimitive =
    *  is chosen at announcement by the paired `blockRestriction` (who
    *  "chosen", chosenScope "readyAllyOrYounger"); this marks it on success. */
   | { kind: "actionMarkRedList" }
+  /** "Ⓓ Put 1 corruption counter on a minion controlled by your prey. If the
+   *  number of your corruption counters on the minion equals or exceeds
+   *  their capacity or cost, you can burn those counters to steal the
+   *  target minion" (Corruption). The minion is chosen at announcement; the
+   *  counter goes on at resolution, and an optional `corruptSteal` choice
+   *  follows when the threshold is met. docs/corruption-design.md */
+  | { kind: "actionCorruptMinion" }
   /** "Ⓓ Inflict N unpreventable damage on a READY minion" (Horseshoes) —
    *  environmental damage, so there is no prevention window to open and no
    *  combat. §4 */

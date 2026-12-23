@@ -2005,6 +2005,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "burnRecentDiablerist" ||
       e.kind === "actionStealBloodOrLife" ||
       e.kind === "actionMarkRedList" ||
+      e.kind === "actionCorruptMinion" ||
       e.kind === "takeControlOfMinion" ||
       e.kind === "attachToOpponent" ||
       e.kind === "lockVampire" ||
@@ -2252,6 +2253,17 @@ function enumerateActionTargets(
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
       }
+    }
+    return targets;
+  }
+  if (e.kind === "actionCorruptMinion") {
+    // "…a minion controlled by your PREY" — any of theirs, torpid ones
+    // included (the card says "minion", not "ready minion").
+    const prey = preyOf(state, seatId);
+    if (prey === seatId) return targets;
+    for (const m of getSeat(state, prey).minions) {
+      if (untargetableBy(m, seatId, actor)) continue;
+      targets.push(m.id);
     }
     return targets;
   }
@@ -3652,6 +3664,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = target;
           params.noCombat = true;
         }
+        if (e.kind === "actionCorruptMinion") {
+          // Ⓓ: directed at the prey, never a fight.
+          params.targetMinion = play.params["target"] ?? "";
+          params.noCombat = true;
+        }
         if (e.kind === "actionMarkRedList") {
           // Named for directedness and the block restriction, not a combat.
           params.targetMinion = play.params["target"] ?? "";
@@ -4374,6 +4391,27 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (m2 && !m2.redList) ops.emit({ type: "MinionRedListed", minion: m2.id });
             break;
           }
+          case "actionCorruptMinion": {
+            // The target was fixed at announcement; it can have left play.
+            const who = af.targetMinion;
+            const m2 = who ? findMinion(ops.state, who) : null;
+            if (!m2) break;
+            ops.addCorruption(m2.id, af.actingSeat, 1);
+            // "…capacity or cost": vampires by capacity, allies by cost.
+            const threshold = m2.kind === "ally" ? (m2.cost ?? 0) : capacityOf(m2);
+            if ((m2.corruption?.[af.actingSeat] ?? 0) >= threshold) {
+              // "You CAN burn those counters to steal" — the player's call.
+              ops.raiseChoice({
+                seat: af.actingSeat,
+                cardName: spec.name,
+                cardId: af.card?.instance.id ?? "",
+                key: "corruptSteal",
+                params: { victim: m2.id },
+                optional: true,
+              });
+            }
+            break;
+          }
           case "actionLockMinion": {
             const who = af.targetMinion;
             const m2 = who ? findMinion(ops.state, who) : null;
@@ -5031,6 +5069,19 @@ function compileActionCard(spec: CardSpec): CardHandler {
           },
         ];
       }
+      if (frame.key === "corruptSteal") {
+        const victim = frame.params["victim"];
+        const m = victim ? findMinion(state, victim) : null;
+        if (!victim || !m) return [];
+        return [
+          {
+            id: `choice:${spec.name}:${frame.cardId}:corruptSteal:${victim}`,
+            kind: "answerChoice" as const,
+            label: `${spec.name}: burn your corruption counters to steal ${m.name}`,
+            params: { victim },
+          },
+        ];
+      }
       if (frame.key === "lockPreyMinion") {
         const prey = frame.params["prey"];
         if (!prey) return [];
@@ -5062,6 +5113,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
       return [];
     },
     applyChoice(frame, choice, ops) {
+      if (frame.key === "corruptSteal") {
+        const victim = choice.params["victim"] ? findMinion(ops.state, choice.params["victim"]) : null;
+        if (!victim) return;
+        const counters = victim.corruption?.[frame.seat] ?? 0;
+        ops.removeCorruption(victim.id, frame.seat, counters);
+        ops.changeMinionControl(victim.id, frame.seat);
+        return;
+      }
       const minion = choice.params["minion"];
       if (!minion) return;
       if (frame.key === "lockPreyMinion") {

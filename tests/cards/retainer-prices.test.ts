@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { CombatFrame, GameState, PermanentInPlay } from "../../src/engine/index.ts";
-import { VtesEngine, currentStealth } from "../../src/engine/index.ts";
+import { VtesEngine, currentIntercept, currentStealth } from "../../src/engine/index.ts";
 import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 /** A card in play, carrying the STATICS ITS SPEC COMPILED. Building the
@@ -101,16 +101,48 @@ function drain(engine: VtesEngine, state: GameState, limit = 40): void {
 // ---------------------------------------------------------------------------
 
 describe("Corpse Minion (100428)", () => {
-  it("buys intercept a point at a time, and can be used again", () => {
+  it("TOM 19960109: buys intercept a point at a time, any number of times in one action", () => {
     const { state, engine } = blockAttempt(entry("cm", "Corpse Minion", { life: 1 }), "W");
     const id = "ability:Corpse Minion:cm:bloodintercept";
+    const aid = actionId(state);
+    expect(currentIntercept(state, aid, "W")).toBe(0);
     expect(walkTo(engine, id)).toBe(true);
     runTrace(engine, [["Bob", id]]);
     expect(find(state, "W").blood).toBe(4);
+    // "burn X blood to get +X intercept": each point of blood is a point.
+    expect(currentIntercept(state, aid, "W")).toBe(1);
     // "May be used any number of times during a single action"
     // [TOM 19960109] — no latch, so it is there again next time Bob is
     // asked, with the second point still affordable.
     expect(walkTo(engine, id)).toBe(true);
+    runTrace(engine, [["Bob", id]]);
+    expect(find(state, "W").blood).toBe(3);
+    expect(currentIntercept(state, aid, "W")).toBe(2);
+    // The retainer is never spent: still unlocked, still alive.
+    const cm = find(state, "W").attached.find((p) => p.card.id === "cm")!;
+    expect(cm.locked).toBe(false);
+    expect(cm.life).toBe(1);
+  });
+
+  it("NEGATIVE SPACE: nothing to buy with no blood to burn (positive control above)", () => {
+    const state = threeSeatGame();
+    find(state, "V1").blood = 5;
+    find(state, "W").blood = 0;
+    find(state, "W").attached.push(entry("cm", "Corpse Minion", { life: 1 }));
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"],
+    ]);
+    const dp = engine.decision()!;
+    const block = dp.options.find((o) => o.id === "block:W");
+    if (block) runTrace(engine, [["Bob", "block:W"]]);
+    for (let i = 0; i < 6 && state.frames.some((f) => f.kind === "blockAttempt"); i++) {
+      expect(optionIds(engine).some((x) => x.startsWith("ability:Corpse Minion"))).toBe(false);
+      const d = engine.decision()!;
+      runTrace(engine, [[d.seat, "pass"]]);
+    }
   });
 
   it("NEGATIVE SPACE: nothing to buy when this minion is not the blocker", () => {

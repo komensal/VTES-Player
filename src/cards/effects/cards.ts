@@ -35493,12 +35493,17 @@ export const cardSpecs: CardSpec[] = [
   {
     // Corruption [100430] — fala 45 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100430,
+    // "+1 stealth action. Ⓓ Put 1 corruption counter on a minion controlled
+    // by your prey. If the number of your corruption counters on the minion
+    // equals or exceeds their capacity or cost, you can burn those counters
+    // to steal the target minion." docs/corruption-design.md
     name: "Corruption",
+    requiresClan: ["Ministry"],
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionCorruptMinion" }] }
     ],
   },
   {

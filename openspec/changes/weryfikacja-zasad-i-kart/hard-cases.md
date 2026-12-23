@@ -125,9 +125,7 @@ Decision: do it — no owner decision needed (handlers in `src/cards/effects/car
 ### Stubs found by the 2026-12-23 (19:56) section 3 batch (3.423 3.430 3.432) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
 - 3.423 Coordinate Attacks (~l.22494): only a maneuver. Missing: requirement (ready unlocked Blood Brother, same circle as another you control in combat), end-of-round "locks and enters combat with the opposing minion", opposing minion cannot play strikes first round, [SAN] optional maneuver. Ruling RTR 20030519 (after presses handled; playable if round ends prematurely), group Circle LSJ 20020609 (item 7345.100423).
-- 3.430 Corruption (~l.35496): only +1 stealth. Missing: [D] put 1 corruption counter on a minion controlled by prey; burn counters >= capacity/cost to steal (the corruptionStrike/Contagion counter machinery of v0.16.28 may be reusable).
 - 3.432 Coterie Tactics (~l.22518): only +1 intercept. Missing: second same-sect ready unlocked vampire, block attempt on summed intercept, both lock, choose blocker. LSJ 20090509 vs 20090309 date mismatch in item 7347.100432 — check source. Group Forces Block attempt (ANK 20181122-2, LSJ 20010714-2, ANK 20180623).
-- 3.428 Corpse Minion is implemented and tested; only its ruling-named tests (TOM 19960109 repeatable) and the poolCost 1 vs printed text need a check — test-only leftover.
 
 ## Resolved
 
