@@ -340,3 +340,10 @@ Question: "[TEM] Put this card on this vampire, locked. During your minion phase
 Verdict: The bearer unlocks (SURE), as its twin Rutor's Hand [LSJ 20031106 "extra unlock"] with 1 blood added; modes are exclusive; card goes on the acting vampire.
 Citations: G00086 (LSJ 20011204-3, PIB 20130704), G00160 (LSJ 20060620), LSJ 20031106, rulebook p. 6, p. 7, p. 17.
 Test: tests/cards/library-verify-wave-402.test.ts — "the bearer can lock the card and burn 1 blood to unlock"
+
+### v0.16.24 | 3.385 Communal Haven: Cathedral
+judge: opus
+Question: "transfer equipment and/or move blood between any two ready Sabbat vampires you control" — how much blood per lock, and may one lock do both?
+Verdict: Any amount (1 to all of the giver's blood), and blood and equipment together on one lock (SURE). Engine currently fixes 1 and shuts the other half after one; queued to rebuild in hard-cases.md.
+Citations: card text (Golden Rule p. 16); sibling Heidelberg Castle, Germany [ANK 20170804] (excess blood to bank); Spawning Pool / Blood Trade print "1".
+Test: not yet built — queued under "Decided — do next".

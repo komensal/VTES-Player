@@ -425,9 +425,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.387 100387 Community Justice (Action)
 - [x] 3.388 100388 Compel the Spirit (Action)
 - [x] 3.389 100389 Compress (Combat)
-- [ ] 3.390 100390 Computer Hacking (Action)
+- [x] 3.390 100390 Computer Hacking (Action)
 - [x] 3.391 100391 Conceal (Action)
-- [ ] 3.392 100392 Concealed Weapon (Combat)
+- [x] 3.392 100392 Concealed Weapon (Combat)
 - [x] 3.393 100393 Concert Tour (Action)
 - [x] 3.394 100394 Concoction of Vitality (Equipment)
 - [x] 3.395 100395 Concordance (Action)
@@ -4528,11 +4528,11 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7323.100389|Compress — verify ruling against engine: "'[pot] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([pot], [TOM 19960225])
 - [ ] 7324.100389|Compress — verify ruling against engine: "'[thn], [THN] Not a hand strike. [LSJ 20020211]'" ([thn], [THN], [LSJ 20020211])
 - [x] 7325.100391|Conceal — verify ruling against engine: "Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]" ([LSJ 20090324])
-- [ ] 7326.100392|Concealed Weapon — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike against a generic opponent."
-- [ ] 7327.100392|Concealed Weapon — verify ruling against engine: "Strength or other bonus from the minion or other cards in play are not counted for the damage limit. [LSJ 20020821] [LSJ" ([LSJ 20020821])
-- [ ] 7328.100392|Concealed Weapon — verify ruling against engine: "Cost modifications that are not limited to cards "played" are considered before checking for card cost (eg. {200201|Black"
-- [ ] 7329.100392|Concealed Weapon — verify ruling against engine: "Paying from another source (eg. {200041|Alan Sovereign (ADV)}) does not reduce the cost as seen by Concealed Weapon. [LSJ"
-- [ ] 7330.100392|Concealed Weapon — verify ruling against engine: "Conditional damage effects (e.g. {101408|Poker}'s aggravated damage against Kiasyd) are not considered when checking {100392|Concealed"
+- [x] 7326.100392|Concealed Weapon — verify ruling against engine: "A weapon's "current damage" is the amount of damage that it would inflict if used as a strike against a generic opponent."
+- [x] 7327.100392|Concealed Weapon — verify ruling against engine: "Strength or other bonus from the minion or other cards in play are not counted for the damage limit. [LSJ 20020821] [LSJ" ([LSJ 20020821])
+- [x] 7328.100392|Concealed Weapon — verify ruling against engine: "Cost modifications that are not limited to cards "played" are considered before checking for card cost (eg. {200201|Black"
+- [x] 7329.100392|Concealed Weapon — verify ruling against engine: "Paying from another source (eg. {200041|Alan Sovereign (ADV)}) does not reduce the cost as seen by Concealed Weapon. [LSJ"
+- [x] 7330.100392|Concealed Weapon — verify ruling against engine: "Conditional damage effects (e.g. {101408|Poker}'s aggravated damage against Kiasyd) are not considered when checking {100392|Concealed"
 - [ ] 7331.100394|Concoction of Vitality — verify ruling against engine: "Can be used after declaring an action using a discipline (eg. {100845|Govern the Unaligned}). [LSJ 20100402]" ([LSJ 20100402])
 - [x] 7332.100395|Concordance — verify ruling against engine: "'[dai], [DAI] Once played, it continues to apply even if the vampire stops being Infernal (eg. {101962|The Textbook Damnation})" ([dai], [DAI])
 - [ ] 7333.100396|Condemn the Sins of the Father — verify ruling against engine: "Is directed at all Methuselah controlling one of the chosen targets. [RTR 20081119] [ANK 20180917]" ([RTR 20081119], [ANK 20180917])
