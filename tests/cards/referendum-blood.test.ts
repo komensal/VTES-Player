@@ -73,7 +73,7 @@ describe("Mob Rule (101230)", () => {
 });
 
 describe("Cheval de Bataille (100337)", () => {
-  it("charges the against-voters at the TALLY, including earlier votes", () => {
+  it("RTR 19951110: charges the against-voters at the TALLY, including votes cast before it was played", () => {
     const state = threeSeatGame();
     pushReferendum(state, {
       // A vote cast BEFORE the card was played [RTR 19951110].

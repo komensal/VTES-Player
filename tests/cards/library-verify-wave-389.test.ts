@@ -40,6 +40,22 @@ describe("Cheval de Bataille (100337) rulings", () => {
     expect(engine.decision()!.window).toBe("referendum.polling");
     expect(offered(engine)).toBe(true);
   });
+  it("RTR 19951110: once played, the referendum taxes each against-voter exactly 1 blood at the tally", () => {
+    const { state, engine } = chevalGame();
+    const rf = () => {
+      const f = state.frames.find((x) => x.kind === "referendum");
+      if (f?.kind !== "referendum") throw new Error("no referendum");
+      return f;
+    };
+    expect(rf().againstBloodTaxAtTally ?? 0).toBe(0);
+    const play = engine.decision()!.options.map((o) => o.id).find((id) => id.startsWith("play:Cheval de Bataille"))!;
+    engine.choose(play);
+    for (let i = 0; i < 8 && rf().againstBloodTaxAtTally === undefined; i++) {
+      const dp = engine.decision()!;
+      engine.choose(dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id);
+    }
+    expect(rf().againstBloodTaxAtTally).toBe(1);
+  });
   it("PIB 20150105: withheld in an automatically passing referendum", () => {
     const { state } = chevalGame();
     const rf = state.frames.find((f) => f.kind === "referendum");
