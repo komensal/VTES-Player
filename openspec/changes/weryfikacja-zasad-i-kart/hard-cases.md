@@ -94,6 +94,17 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
+### 3.293 + 3.295 + 3.296 | Car Bomb, Cardinal Sin: Failure of Mission, Cardinal Sin: Insubordination — stub specs (stub-card entry)
+Found by the section 3 audit (batch 2026-12-23). All three specs hold only a `modifyIntercept` effect that none of them prints, are listed as supported (config/supported.json) and have no test (tests/cards/fixtures/library-coverage-debt.json).
+- Car Bomb (100293): "Requires a ready anarch. Only usable as the action is announced. Lock this reacting minion. If the acting minion has a vehicle, the action fails, the vehicle is burned, and the acting minion takes 2 damage (not preventable). Otherwise, the action gets -1 stealth." Rulings: PIB 20150820; groups G00147 and G00157 (fail an action).
+- Failure of Mission (100295): block-timing condition, attach to the blocked vampire (you still control it), Sabbat vampires of other Methuselahs may enter combat with it as a Ⓓ action, any Sabbat vampire may burn it as a Ⓓ action. Group G00138 (LSJ 20080604).
+- Insubordination (100296): usable after a combat with a non-titled Sabbat vampire, opposing vampire ready, usable by a locked vampire, opposing vampire goes to torpor.
+Decision: do it — build whole, no owner decision needed (three reaction/post-combat mechanics the engine may lack). Write docs/<mechanic>-design.md first, test every clause and ruling id with break-checks.
+
+### Test gaps (small, same audit)
+Camaraderie: name a test for LSJ 20020609; the Angelo (G3) any-circle exception in the wrapper (cards.ts ~50527) has no cited source — verify or remove. Can't Take it with You: name a test for LSJ 20071005-2. Canine Horde: name a test for RTR 19980928. Bloodlust, Bloodwork, Camarilla Threat have no rulings and look whole; still need break-checks before ticking.
+Decision: do it — no owner decision needed.
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.
