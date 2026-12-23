@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, isSterile, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -27679,14 +27679,45 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Barrenness [100134] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Barrenness [100134]: "+1 stealth action. [mal] Ⓓ Put this card on a
+    // vampire and unlock this acting vampire. This vampire is sterile and his
+    // or her capacity decreases by 2 (to a minimum of 1). [MAL] Ⓓ Burn a
+    // vampire whose capacity is 1." Rulings ANK 20180719-1, LSJ 20091203.
+    // Sterile and the capacity cut are read off the attached card
+    // (`isSterile`, `capacityOf`), so burning the card lifts both.
     krcgId: 100134,
     name: "Barrenness",
+    burnOption: true,
     cardType: "action",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "mal", effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "mal",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "attachSelf",
+            target: "anyMinion",
+            // "A vampire", not "a ready vampire": one in torpor is eligible.
+            targetFilter: { kind: "vampire", inTorporToo: true },
+            // The card prints no "only one per vampire": a second copy stacks.
+            stacks: true,
+            unlockActor: true,
+            statics: { capacityBonus: -2, makesBearerSterile: true },
+          },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "mal",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionBurnVampireWithCapacity", capacity: 1 },
+        ],
+      },
     ],
   },
   {
@@ -43649,7 +43680,7 @@ const callTheGreatBeast: CardHandler = {
       const x = capacityOf(actor);
       // Above 10 the play creates a vampire: a sterile vampire cannot, and a
       // second Call the Great Beast vampire is barred [LSJ 20101130].
-      if (x > 10 && (actor.sterile === true || controlsBeast(ctx.state, ctx.seat))) return [];
+      if (x > 10 && (isSterile(actor) || controlsBeast(ctx.state, ctx.seat))) return [];
       return [{ ...o, params: { ...o.params, x: String(x) } }];
     });
   },
@@ -43693,7 +43724,7 @@ const callTheGreatBeast: CardHandler = {
     // stealth action". Only a Baali — Mata Hari and Vidal cannot [ANK 20180723].
     if (holder.clan !== "Baali") return [];
     const next = (entry.counters ?? 0) + 1;
-    if (next >= 11 && (holder.sterile === true || controlsBeast(ctx.state, ctx.seat))) return [];
+    if (next >= 11 && (isSterile(holder) || controlsBeast(ctx.state, ctx.seat))) return [];
     return [{
       id: `act:${CTGB}:${entry.card.id}:ritual`,
       kind: "useEntryAction" as const,
@@ -51325,6 +51356,19 @@ const unleashHellFury: CardHandler = {
   },
 };
 
+/** LSJ 20091203: Barrenness's burn option is available when every [mal]
+ *  vampire the controller has is in torpor (or there is none). Like Fury,
+ *  readiness is the whole test — the "legal target" clause does not stop the
+ *  discard (rules-judge opus SURE, wave 371). */
+const barrenness: CardHandler = {
+  ...compileSpec(specByName("Barrenness")),
+  burnOptionDiscardable(state, seatId) {
+    return !getSeat(state, seatId).minions.some(
+      (m) => m.kind === "vampire" && disciplinesOf(m)["mal"] !== undefined && isReady(m),
+    );
+  },
+};
+
 /** Alamut (100037) — bespoke counter location. Accumulate: after a Banu
  *  Haqim (Assamite) you control successfully bleeds a Methuselah, add the
  *  pool lost as counters. Spend: during polling, burn X counters to give a
@@ -54509,7 +54553,7 @@ const trophyProgeny = (base: CardHandler): CardHandler => ({
     tags: ["trophy", "Trophy: Progeny"],
     statics: () => ({}),
     instead(entry, bearer, ops) {
-      if (bearer.sterile === true) return false;
+      if (isSterile(bearer)) return false;
       const card = entry.card;
       const seat = bearer.controller;
       ops.emit({ type: "TrophyWithdrawn", cardId: card.id });
@@ -56928,6 +56972,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     caveOfApples,
     heartrender,
     unleashHellFury,
+    barrenness,
     alamut,
     deadPool,
     constantRevolution,

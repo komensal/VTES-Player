@@ -283,3 +283,11 @@ Verdict: Yes: an effect that removes cards from the hand draws back up to hand s
 Citations: rulebook p. 7 "Drawing Cards"; LSJ 20060215.
 Test: tests/cards/library-verify-wave-364.test.ts — "LSJ 20060215 / LSJ 20060217 / p. 7 …"
 Note: other effect-discards passing replace=false (compile.ts ~7460, ~12221; cards.ts ~41544, 49077, 50600, 55350, 55590) may have the same gap — unverified.
+
+### v0.15.79 | 7101.100134 Barrenness
+judge: opus
+Question: LSJ 20091203 "The burn option can be used if all your vampires with [mal] are in torpor." What does it require? Card prints the burn-option icon.
+Verdict: Burn option (rulebook, Advanced rules) is offered in any unlock phase when the controller has no READY vampire with [mal] (none at all, or all torpid; locked still blocks). The "or is a legal target" clause does not block it. Confidence: SURE.
+Citations: LSJ 20091203; rulebook burn option passage; rulebook-online.txt:259 (ready region).
+Test: tests/cards/library-verify-wave-371.test.ts — "LSJ 20091203: …" (5 tests)
+Note: compile.ts default burnOptionDiscardable counts torpid minions; other cards with group ruling LSJ 20091203 (Evil Eye, Deep Cover Agent, Emergency Powers…) may need the same ready-only override — unverified.

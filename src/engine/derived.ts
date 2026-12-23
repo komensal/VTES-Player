@@ -115,7 +115,16 @@ export function capacityOf(m: MinionState): number {
   // Orun: considered larger only while ANOTHER Methuselah's card is in play.
   capacity += m.orunBoost ?? 0;
   if (m.capacityCeiling !== undefined) capacity = Math.min(capacity, m.capacityCeiling);
-  return capacity;
+  // "…decreases by 2 (to a minimum of 1)" (Barrenness): additions and
+  // subtractions are all applied BEFORE the minimum [ANK 20180719-1].
+  return Math.max(1, capacity);
+}
+
+/** Printed sterile, or a card on the vampire that makes it so (Barrenness)
+ *  — derived on every read, so burning the card lifts it. */
+export function isSterile(m: MinionState): boolean {
+  if (m.sterile === true) return true;
+  return !m.attachmentsOutOfPlay && m.attached.some((p) => p.statics.makesBearerSterile === true);
 }
 
 /**

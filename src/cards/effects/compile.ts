@@ -66,6 +66,7 @@ import {
   canRepeatAction,
   canGainBlood,
   capacityOf,
+  isSterile,
   costSourceAvailable,
   uncontrolledCanTakeCounters,
   CITY_TITLES,
@@ -453,7 +454,7 @@ function meetsOwnRequirements(m: MinionState, spec: CardSpec): boolean {
   // "Requires a NON-STERILE …" (p. 42): printed Sterile is imported
   // into the minion state. Cards without this requirement still need their
   // own implementation of the general vampire-creation restriction.
-  if (spec.requiresNonSterile && m.sterile === true) return false;
+  if (spec.requiresNonSterile && isSterile(m)) return false;
   if (spec.requiresBlackHand && !isBlackHand(m)) return false;
   if (spec.requiresSeraph && !isSeraph(m)) return false;
   const either = spec.requiresTitleOrTag;
@@ -1719,6 +1720,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionDamageUpToTwoMinions" ||
       e.kind === "actionBurnBloodOrDamage" ||
       e.kind === "actionBurnHavenOrLock" ||
+      e.kind === "actionBurnVampireWithCapacity" ||
       e.kind === "actionStealBloodOrLife" ||
       e.kind === "actionMarkRedList" ||
       e.kind === "takeControlOfMinion" ||
@@ -2097,6 +2099,20 @@ function enumerateActionTargets(
         for (const p of m.attached) {
           if (p.card.id !== m.id && p.tags.includes("haven")) targets.push(p.card.id);
         }
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "actionBurnVampireWithCapacity") {
+    // "Burn a vampire whose capacity is 1" — torpid vampires too, and the
+    // capacity read here is the one the Orun view lifts for other
+    // Methuselahs' cards.
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (m.kind !== "vampire" || capacityOf(m) !== e.capacity) continue;
+        if (untargetableBy(m, seatId, actor)) continue;
+        targets.push(m.id);
       }
     }
     return targets;
@@ -3037,6 +3053,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = bearer?.id ?? target;
           params.noCombat = true;
         }
+        if (e.kind === "actionBurnVampireWithCapacity") {
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no target`);
+          params.targetMinion = target;
+          params.noCombat = true;
+        }
         if (e.kind === "actionStealBloodOrLife") {
           const target = play.params["target"];
           if (!target) throw new Error(`${spec.name}: no target`);
@@ -3776,6 +3798,15 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
           }
           if (victim && e.damage) ops.applyEnvironmentalDamage(victim.id, e.damage, false);
+          break;
+        }
+        case "actionBurnVampireWithCapacity": {
+          const target = af.card?.params["target"] ?? af.targetMinion;
+          if (!target) break;
+          const victim = findMinion(ops.state, target);
+          // Re-derived at resolution: the target was fixed at announcement
+          // (p. 25) but its capacity may have changed since.
+          if (victim && victim.kind === "vampire" && capacityOf(victim) === e.capacity) ops.burnMinion(victim.id);
           break;
         }
         case "actionBurnBloodOrDamage": {

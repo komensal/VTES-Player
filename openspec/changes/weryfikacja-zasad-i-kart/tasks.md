@@ -169,7 +169,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.131 100131 Banishment (Political Action)
 - [x] 3.132 100132 Banner of Neutrality (Reaction)
 - [x] 3.133 100133 Banshee Ironwail (Equipment)
-- [ ] 3.134 100134 Barrenness (Action)
+- [x] 3.134 100134 Barrenness (Action)
 - [x] 3.135 100135 The Barrens (Master)
 - [x] 3.136 100136 Base Hunting Ground (Master)
 - [x] 3.137 100137 Baseball Bat (Equipment)
@@ -4302,8 +4302,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7097.100131|Banishment — verify ruling against engine: ""The vampire is placed in their last permanent controller's uncontrolled region: it might not be the card owner. It is\"
 - [x] 7098.100133|Banshee Ironwail — verify ruling against engine: "Triggering the burn blood effect does not force the minion to strike with the weapon. [LSJ 19971215]" ([LSJ 19971215])
 - [ ] 7099.100133|Banshee Ironwail — verify ruling against engine: "If a block is successful, the blood is burned before any other effect can be used (eg. {101494|Promise of 1528}). REVERSAL"
-- [ ] 7100.100134|Barrenness — verify ruling against engine: "'[mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum" ([mal], [MAL])
-- [ ] 7101.100134|Barrenness — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
+- [x] 7100.100134|Barrenness — verify ruling against engine: "'[mal] is unaffected by {101331|Orun}. [MAL] is affected by {101331|Orun} (add and subtract before applying the minimum" ([mal], [MAL])
+- [x] 7101.100134|Barrenness — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
 - [x] 7102.100135|The Barrens — verify ruling against engine: "Cannot be used when a card is played to draw a card that would cancel it "as it is played". [RTR 20040501]" ([RTR 20040501])
 - [ ] 7103.100137|Baseball Bat — verify ruling against engine: "If put into play in a special way (eg. using {100392|Concealed Weapon}), it is replaced immediately. [LSJ 20080702-2]" ([LSJ 20080702-2])
 - [ ] 7104.100137|Baseball Bat — verify ruling against engine: "If played normally, it is not replaced if {100825|Gift of Bellona} is played after being blocked. [ANK 20200517-3]" ([ANK 20200517-3])

@@ -1952,6 +1952,11 @@ export interface PermanentStatics {
    *  the card goes on whichever vampire called it.
    *  docs/title-riders-design.md §2 */
   capacityBonusIfClan?: { clan: string; amount: number };
+  /** "This vampire is sterile" WHILE the card sits on them (Barrenness) —
+   *  read through `isSterile()`, never written onto the bearer, so burning
+   *  the card lifts it (unlike `becomesSterile`, which a clan change
+   *  makes permanent). */
+  makesBearerSterile?: boolean;
   /** "+1 level of Celerity [cel]" (the Discipline master cards) — the
    *  3-letter code; read through disciplinesOf(). */
   disciplineBoost?: string;

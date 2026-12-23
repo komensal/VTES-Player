@@ -3619,6 +3619,12 @@ export type EffectPrimitive =
    *  or retainer" (Cryptic Mission). Target chosen at announcement; the
    *  superior adds "the acting vampire gains N blood from the blood bank". */
   | { kind: "actionBurnBloodOrDamage"; amount: number; actorGainsBlood?: number }
+  /** "Ⓓ Burn a vampire whose capacity is N" (Barrenness [MAL]) — any
+   *  Methuselah's, ready or in torpor ("a vampire", p. 44 "Target"). The
+   *  capacity is the CURRENT one (`capacityOf`, which carries the Orun
+   *  view and the minimum of 1 [ANK 20180719-1]), asked again at
+   *  resolution so a vampire that grew since announcement survives. */
+  | { kind: "actionBurnVampireWithCapacity"; capacity: number }
   /** "Ⓓ Burn a haven on an ally or younger vampire, or lock an ally or younger
    *  vampire" (Brick Laying); the superior adds "inflict N damage on that
    *  minion". One pick at announcement: a haven's card id (burn it) or a
