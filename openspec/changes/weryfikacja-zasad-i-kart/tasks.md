@@ -443,7 +443,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.405 100405 Confusion (Action Modifier)
 - [x] 3.406 100406 Confusion of the Eye (Reaction)
 - [x] 3.407 100407 Conniver (Master)
-- [ ] 3.408 100408 Conquer the Beast (Combat)
+- [x] 3.408 100408 Conquer the Beast (Combat)
 - [x] 3.409 100409 Conquest of Humanity (Event)
 - [x] 3.410 100410 Consanguineous Boon (Political Action)
 - [ ] 3.411 100411 Consanguineous Condemnation (Political Action)

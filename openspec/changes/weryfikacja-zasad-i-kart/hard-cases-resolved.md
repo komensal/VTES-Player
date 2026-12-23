@@ -718,3 +718,6 @@ lockYoungerOfClan (clan fixed at announcement, directed at other controllers, [Q
 ### Cathedral 3.385 100385 — rebuild: variable blood amount and blood+equipment on one lock (rules-judge opus SURE 2026-12-23)
 Decision: do it — rules-judge (opus) SURE: one lock moves 1..all of the giver's blood (not a fixed 1) and may do blood AND equipment together ("and/or"); the carryTransfer spec (`blood: 1`, compile.ts ~30002-30036 offers only a fixed amount; ~31128-31149 each half locks the card and shuts the other) must change: amount as a parameter 1..giver blood, combined option or follow-up without a second lock. Spawning Pool / Blood Trade stay fixed 1. Update docs/blood-and-gear-design.md §2 (it reads "and/or" backwards). Also check Heidelberg Castle's ruling ANK 20170804 (excess to blood bank). Open side question (not blocking): may one lock move several equipment cards? Suggested yes.
 Resolved: v0.16.25 — anyBlood + bothOnOneLock, wave blood-and-gear tests.
+
+### Conquer the Beast 3.408 100408 — counters, resets, press step, equipment bar
+Resolved: v0.16.26 — cf.conquerTheBeast read at the press step (mandatory = willContinue, [ANI] = optional continue credit), reset to 3 on any card played, equipment barred; wave-411 5 tests, reset/mandatory conditions break-checked.

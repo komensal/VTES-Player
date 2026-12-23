@@ -5553,6 +5553,20 @@ export class VtesEngine implements EngineOps {
               cf.trap.counters -= 1;
               cf.willContinue = true;
             }
+            // Conquer the Beast: "During the press step of each round this
+            // combat, this card automatically burns 1 of those counters to
+            // give this vampire 1 mandatory press" ([ANI]: optional).
+            // Counters reset to 3 whenever any card is played.
+            const ctb = cf.conquerTheBeast;
+            if (ctb && ctb.counters > 0) {
+              ctb.counters -= 1;
+              if (ctb.mandatoryPress) {
+                cf.willContinue = true;
+              } else {
+                cf.pressesContinueRound ??= { acting: 0, opposing: 0 };
+                cf.pressesContinueRound[ctb.side] += 1;
+              }
+            }
             // Frenzy (master): "this round has a press, only usable to
             // continue combat" — the same standing press.
             if (cf.frenzyPressRound) cf.willContinue = true;
@@ -22907,6 +22921,7 @@ export class VtesEngine implements EngineOps {
           option.params["variant"],
         );
         if (cf.trap) cf.trap.counters = cf.trap.full;
+        if (cf.conquerTheBeast) cf.conquerTheBeast.counters = 3;
         (cf.playedHistory ??= []).push({
           name: card.name,
           minion: option.minion,
