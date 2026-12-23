@@ -4084,6 +4084,10 @@ export type UsabilityRule =
   | "byOtherUnlockedVampire"
   /** "Only usable by a ready unlocked minion other than the acting minion" — includes allies (Suppressing Fire). */
   | "byOtherUnlockedMinion"
+  /** "…a Blood Brother of the same circle as another one who has just
+   *  been blocked" (Claiming the Body): the ACTING minion must be a
+   *  vampire in the same circle as the playing minion. */
+  | "sameCircleAsActor"
   /** "Only one <card> can be played each action" — across every minion,
    *  which is stricter than the per-minion p. 10 limit (Veil the
    *  Legions). */

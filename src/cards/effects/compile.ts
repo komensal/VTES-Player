@@ -9629,6 +9629,11 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               continue;
             }
           }
+          if (spec.usable.includes("sameCircleAsActor") || (mode.usable?.includes("sameCircleAsActor") ?? false)) {
+            const actingVamp = findMinion(ctx.state, af.acting);
+            if (!actingVamp || actingVamp.kind !== "vampire" || actingVamp.clan !== "Blood Brother" ||
+                m.kind !== "vampire" || vampireCircle(actingVamp) !== vampireCircle(m)) continue;
+          }
           // Per-mode lock gate (Eyes of Argus): a locked-only mode is for
           // locked minions, a normal mode for those who can react.
           //

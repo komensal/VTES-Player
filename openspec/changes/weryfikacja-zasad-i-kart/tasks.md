@@ -387,7 +387,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.349 100349 Circle (Combat)
 - [x] 3.350 100350 Circumspect Revelation (Action Modifier)
 - [x] 3.351 100351 City Gangrel Connections (Master)
-- [ ] 3.352 100352 Claiming the Body (Action Modifier)
+- [x] 3.352 100352 Claiming the Body (Action Modifier)
 - [ ] 3.353 100353 Clan Impersonation (Action)
 - [x] 3.354 100354 Clan Loyalty (Action Modifier)
 - [ ] 3.355 100355 Clandestine Contract (Action)

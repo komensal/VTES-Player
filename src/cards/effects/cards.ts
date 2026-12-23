@@ -22296,14 +22296,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Claiming the Body [100352] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Claiming the Body [100352]: "Requires a ready unlocked Blood Brother
+    // of the same circle as another one who has just been blocked, before
+    // block resolution. [san] Lock the blocking minion and end the action.
+    // [SAN] As above, and unlock the acting Blood Brother."
+    // Played by a OTHER ready unlocked Blood Brother (p. 12); the acting
+    // one must be a Blood Brother of the same circle (LSJ 20020609).
+    // docs/claiming-the-body-design.md
     krcgId: 100352,
     name: "Claiming the Body",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    requiresClan: ["Blood Brother"],
+    usable: ["byOtherUnlockedVampire", "sameCircleAsActor"],
     modes: [
-      { level: "basic", discipline: "san", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "san", effects: [{ kind: "endAction", lockBlocker: true }] },
+      { level: "superior", discipline: "san", effects: [{ kind: "endAction", lockBlocker: true, unlockActor: true }] },
     ],
   },
   {
