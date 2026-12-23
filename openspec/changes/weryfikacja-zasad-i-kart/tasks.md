@@ -339,7 +339,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.301 100301 Carrion Crows (Combat)
 - [x] 3.302 100302 Carthage Remembered (Master)
 - [x] 3.303 100303 Carver's Meat Packing and Storage (Master)
-- [ ] 3.304 100304 Caseless Rounds (Combat)
+- [x] 3.304 100304 Caseless Rounds (Combat)
 - [x] 3.305 100305 Cat Burglary (Action)
 - [x] 3.306 100306 Catacombs (Equipment)
 - [x] 3.307 100307 Catatonic Fear (Combat)
@@ -615,7 +615,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.577 100577 Dr. Marisa Fletcher, CDC (Event)
 - [ ] 3.578 100578 Draba (Action/Reaction)
 - [x] 3.579 100579 Draeven Softfoot (Ally)
-- [ ] 3.580 100580 Dragon's Breath Rounds (Combat)
+- [x] 3.580 100580 Dragon's Breath Rounds (Combat)
 - [ ] 3.581 100581 Dragonbound (Event)
 - [ ] 3.582 100582 Drain Essence (Combat)
 - [x] 3.583 100583 Dramatic Upheaval (Political Action)
@@ -4652,8 +4652,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7447.100573|Dominate Kine — verify ruling against engine: "'[DOM] If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller." ([DOM])
 - [ ] 7448.100575|Donate — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
 - [x] 7449.100576|Donnybrook — verify ruling against engine: "'[ser] can target a minion with less than 2 blood or life. [RTR 20010711]'" ([ser], [RTR 20010711])
-- [ ] 7450.100580|Dragon's Breath Rounds — verify ruling against engine: "'Does not burn the gun if combat ends before the strike resolves (eg. {101654|Rötschreck} or if the opponent uses a "strike:"
-- [ ] 7451.100580|Dragon's Breath Rounds — verify ruling against engine: "Does not make the gun base damage aggravated. [LSJ 20030419-2]" ([LSJ 20030419-2])
+- [x] 7450.100580|Dragon's Breath Rounds — verify ruling against engine: "'Does not burn the gun if combat ends before the strike resolves (eg. {101654|Rötschreck} or if the opponent uses a "strike:"
+- [x] 7451.100580|Dragon's Breath Rounds — verify ruling against engine: "Does not make the gun base damage aggravated. [LSJ 20030419-2]" ([LSJ 20030419-2])
 - [ ] 7452.100582|Drain Essence — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])
 - [ ] 7453.100584|Draught of the Soul — verify ruling against engine: "'[COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]'" ([COMBAT], [LSJ 20090922])
 - [ ] 7454.100584|Draught of the Soul — verify ruling against engine: ""[ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count\" ([ACTION MODIFIER])

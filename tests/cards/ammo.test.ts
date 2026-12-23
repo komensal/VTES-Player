@@ -287,7 +287,7 @@ describe("Scattershot (101689)", () => {
 });
 
 describe("Dragon's Breath Rounds (100580)", () => {
-  it("adds a SEPARATE aggravated packet and leaves the base damage normal", () => {
+  it("LSJ 20030419-2: adds a SEPARATE aggravated packet and leaves the base damage normal", () => {
     // [LSJ 20030419-2]: "does not make the gun base damage aggravated."
     // A .44 with Dragon's Breath is 2 normal AND 2 aggravated — two
     // pending damages, not one aggravated four.
