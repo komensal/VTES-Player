@@ -893,6 +893,8 @@ export type EffectPrimitive =
         /** "…on A VAMPIRE", not "a ready vampire": a vampire in torpor is
          *  eligible by default. Without it a filter means READY only. */
         inTorporToo?: boolean;
+        /** "…on a ready BLACK HAND vampire" (Black Hand Emissary). */
+        blackHand?: boolean;
       };
     }
   /**

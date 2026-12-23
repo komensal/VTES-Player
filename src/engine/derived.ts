@@ -2839,7 +2839,11 @@ export function vampireVotes(
   const mithraicVotes = m.attached.some((p) => p.statics.mithraicCultist) &&
     getSeat(state, m.controller).minions.some((x) => x.name.startsWith("Mithras")) ? 1 : 0;
   const cardVotes = mithraicVotes + choir + elder + m.attached.reduce(
-    (n, p) => n + (p.statics.votes ?? 0) + (m.title === null ? (p.statics.votesIfUntitled ?? 0) : 0),
+    (n, p) => n + (p.statics.votes ?? 0) + (m.title === null ? (p.statics.votesIfUntitled ?? 0) : 0) +
+      (p.statics.votesPerReadyBlackHand
+        ? getSeat(state, p.controller ?? m.controller).minions.filter((x) =>
+            x.kind === "vampire" && isReady(x) && isBlackHand(x)).length
+        : 0),
     0,
   );
   // Orun's vote is one per group of THREE cards on the Laibon, not one

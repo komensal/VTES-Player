@@ -1257,6 +1257,10 @@ export interface PermanentStatics {
   bloodAfterDirectedAction?: number;
   /** "…gains N additional vote unless he or she has a title" (Bloodbath). */
   votesIfUntitled?: number;
+  /** "This vampire gets X additional votes, where X is the number of ready
+   *  Black Hand vampires YOU control" (Black Hand Emissary) — read live from
+   *  the card's current controller. */
+  votesPerReadyBlackHand?: boolean;
   /** "This Sabbat vampire is Black Hand" (Blooding). */
   grantsBlackHand?: boolean;
   /** Cadet: Black Hand only while this Sabbat vampire is CONTROLLED. */

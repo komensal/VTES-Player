@@ -2646,6 +2646,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (filter?.maxCapacity !== undefined && capacityOf(t) > filter.maxCapacity) continue;
               if (filter?.clan !== undefined && t.clan !== filter.clan) continue;
               if (filter?.slaveOnly === true && slaveOfClan(t.name) === undefined) continue;
+              if (filter?.blackHand === true && !isBlackHand(t)) continue;
               if (filter?.notActor && t.id === m.id) continue;
               if (putTarget.unlockedTargetsOnly && t.locked) continue;
               if (putTarget.onePerBearer && t.attached.some((p) => p.tags.includes(spec.name))) continue;

@@ -202,7 +202,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.164 100164 The Black Beast (Combat)
 - [x] 3.165 100165 Black Forest Base (Master)
 - [x] 3.166 100166 Black Gloves (Equipment)
-- [ ] 3.167 100167 Black Hand Emissary (Action)
+- [x] 3.167 100167 Black Hand Emissary (Action)
 - [x] 3.168 100168 Black Hand Ritual (Action)
 - [x] 3.169 100169 Black Metamorphosis (Action)
 - [x] 3.170 100170 Black Spiral Buddy (Ally)

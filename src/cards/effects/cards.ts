@@ -7,7 +7,7 @@
  */
 
 import type { ActionFrame, CardHandler, CardInstance, CardInstanceId, DisciplineLevel, CardPlayFrame, ChoiceFrame, ConditionalStatic, MinionId, EngineOps, GameState, HandlerRegistry, LegalOption, MinionState, PermanentInPlay, PermanentStatics, PlayContext, PlayCostCardType, ReferendumFrame, SeatId, VampireTitle } from "../../engine/index.ts";
-import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, isSterile, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
+import { TITLE_VOTES, isInfernal, BLOOD_BROTHER_CIRCLES, actionCardContinuable, actionTargetSeats, ashCombatOptions, locquipmentTargets,vampireCircle, auraBlocksPolitical, canRepeatAction, blockEligibleSeats, blockWouldSucceed, bleedAnnounceTax, bleedBarred, bleedSpent, cannotAttemptBleed, canReact, mayAttemptBlock, canAct, canUseCombatManeuver, canManeuverNow, committedDiablerieSinceLastTurn, isMinionCardPlay, playCostFor, canGainBlood, capacityOf, isSterile, CITY_TITLES, CLANS, disciplinesOf, DISCIPLINES, handSizeOf, cardsTowardHandSize, minionHasTag, cannotBeEquipped, currentBleed, currentIntercept, currentStealth, findMinion, getMinion, getSeat, hasVoice, isBlackHand, isReady, isSeraph, playOptionId, predatorOf, preyOf, referendumOpenToPlay, titleContestKey, untargetableBy, vampireMayVote, vampireVotes } from "../../engine/index.ts";
 import {
   allocToParams,
   applyReferendumRiders,
@@ -27925,8 +27925,12 @@ export const cardSpecs: CardSpec[] = [
     poolCost: 1,
     unique: true,
     usable: [],
+    // "+1 stealth action. Requires a ready Seraph. Unique. Put this card on a
+    // ready Black Hand vampire. This vampire gets X additional votes, X = ready
+    // Black Hand vampires you control." The move action is the bespoke handler
+    // blackHandEmissary (docs/black-hand-emissary-design.md).
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Black Hand Emissary"], onePerBearer: true, statics: { votesPerReadyBlackHand: true }, targetFilter: { kind: "vampire", blackHand: true } }] }
     ],
   },
   {
@@ -43090,6 +43094,46 @@ const ambulance: CardHandler = {
   },
 };
 
+const blackHandEmissary: CardHandler = {
+  ...compileSpec(specByName("Black Hand Emissary")),
+  // "Any Seraph may move this card to a ready Black Hand vampire as a +1
+  // stealth Ⓓ action, directed at the controller of this card."
+  actionOptions(entry, _owner, ctx) {
+    if (ctx.window !== "turn.minion") return [];
+    const bearer = ctx.state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === entry.card.id));
+    if (!bearer) return [];
+    const targets = ctx.state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions)
+      .filter((t) => t.kind === "vampire" && isReady(t) && isBlackHand(t) && t.id !== bearer.id);
+    const actors = getSeat(ctx.state, ctx.seat).minions
+      .filter((m) => m.kind === "vampire" && canAct(m) && isSeraph(m) &&
+        !entry.grantedActionUses?.some((u) => u.minion === m.id));
+    return actors.flatMap((actor) => targets.map((t) => ({
+      id: `act:Black Hand Emissary:${entry.card.id}:move:${actor.id}:${t.id}`,
+      kind: "useEntryAction" as const,
+      label: `${actor.name}: move Black Hand Emissary to ${t.name} (+1 stealth)`,
+      source: entry.card.id,
+      minion: actor.id,
+      actionKey: "move",
+      params: { target: t.id },
+    })));
+  },
+  useActionOption(entry, _owner, choice, ops) {
+    const target = choice.params["target"];
+    if (!target) throw new Error("Black Hand Emissary: no target");
+    ops.announceEntryAction(entry, choice.minion, {
+      targetPermanent: entry.card.id,
+      stealth: 1,
+      effect: { key: "move", params: { target } },
+    });
+  },
+  resolveGrantedAction(entry, af, ops) {
+    if (af.grantedEffect?.key !== "move") return;
+    const target = findMinion(ops.state, af.grantedEffect.params["target"] ?? "");
+    if (!target || target.kind !== "vampire" || !isReady(target) || !isBlackHand(target)) return;
+    ops.moveAttachment(entry.card.id, target.id);
+  },
+};
+
 const ambrosius: CardHandler = {
   ...compileSpec(specByName("Ambrosius, The Ferryman")),
   incomingDamageReduction: (_victim, pd) => pd.aggravated || pd.amount <= 0 ? 0 : pd.amount,
@@ -56946,6 +56990,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     cheatTheFates,
     amuletOfTemporalPerception,
     ambulance,
+    blackHandEmissary,
     ambrosius,
     alvusia,
     alia,

@@ -291,3 +291,10 @@ Verdict: Burn option (rulebook, Advanced rules) is offered in any unlock phase w
 Citations: LSJ 20091203; rulebook burn option passage; rulebook-online.txt:259 (ready region).
 Test: tests/cards/library-verify-wave-371.test.ts — "LSJ 20091203: …" (5 tests)
 Note: compile.ts default burnOptionDiscardable counts torpid minions; other cards with group ruling LSJ 20091203 (Evil Eye, Deep Cover Agent, Emergency Powers…) may need the same ready-only override — unverified.
+
+### v0.15.85 | 3.179 100179 Blessed Audience
+judge: opus
+Question: "[aus] Ⓓ Lock X-1 allies or younger vampires controlled by your predator and/or prey." When are the targets chosen, who is it directed at, how many legal targets are needed, may targets be locked/torpid?
+Verdict: Targets (and [MEL] capacity gain) are fixed at announcement (p. 25); the action is directed at every Methuselah controlling a chosen minion (blocks clockwise among them); X may be announced only if at least X-1 legal targets exist (Ankha 2015-09-02, Command the Legion); targets need not be ready/unlocked (locked or torpid allowed). Edge case X=1 (locks nobody, undirected) UNSURE — build X>=2 only. Confidence: SURE (X=1 aside).
+Citations: rulebook p. 25, p. 8; LSJ 19981117; Ankha 2015-09-02; PIB 20121031; LSJ 20010508; ANK 20170303.
+Test: pending (card not built yet — queued in hard-cases.md).
