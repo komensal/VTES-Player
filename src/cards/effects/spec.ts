@@ -29,6 +29,9 @@ export interface PlayFromHandFilter {
   /** "…can pay up to half the cost rounded down of that equipment with
    *  their blood" (Contraband superior): one option per legal split. */
   halfCostInBlood?: boolean;
+  /** "…and reduce its cost by 1 pool or 1 blood" (Children of Stone): the
+   *  incoming card costs this much less of whichever cost it prints. */
+  reduceCost?: number;
   /** Piper: the bearer is a CHOSEN ready unlocked vampire of this sect,
    *  locked to do it, rather than the playing or acting minion. */
   actor?: { sect?: Sect; unlockedOnly?: boolean; lock?: boolean };
@@ -2309,6 +2312,11 @@ export type EffectPrimitive =
    *  siblings — bring a permanent card into play outside its own
    *  equip/employ/recruit action (docs/play-from-hand-design.md). */
   | ({ kind: "playFromHand" } & PlayFromHandFilter)
+  /** "Search your library (shuffle afterward) and/or hand for a <subtype>
+   *  retainer and employ it (requirements and cost apply as normal)"
+   *  (Children of Stone). Raised at RESOLUTION (p. 48), never announced;
+   *  "find nothing" is always legal. docs/children-of-stone-design.md */
+  | { kind: "searchHandOrLibraryPlay"; types: PlayCostCardType[]; tags?: string[]; reduceCost?: number }
   /** "This round, this vampire gets 1 optional maneuver, only usable to
    *  get to close range" (Angel's Gift). */
   | { kind: "roundCloseManeuver" }

@@ -35159,15 +35159,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Children of Stone [100340] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Children of Stone [100340] — rebuilt whole (docs/children-of-stone-design.md)
     krcgId: 100340,
     name: "Children of Stone",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "vis", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchLibraryGeneric", cardTypes: ["equipment"], attachToActor: false }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Children of Stone"] }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchLibraryGeneric", cardTypes: ["equipment"], attachToActor: false }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Children of Stone"] }] }
+      // "+2 stealth action. [tha] Equip with an equipment card from your
+      // hand and reduce its cost by 1 pool or 1 blood (requirements apply
+      // as normal)." An equip action [TOM 19960130]; the card is announced
+      // by name from hand [LSJ 20100130].
+      { level: "basic", discipline: "tha", variant: "equip", effects: [{ kind: "actionStealth", amount: 2 }, { kind: "playFromHand", types: ["equipment"], reduceCost: 1 }] },
+      // "[vis] Search your library (shuffle afterward) and/or hand for a
+      // gargoyle creature retainer and employ it (requirements and cost
+      // apply as normal)." An employ action.
+      { level: "basic", discipline: "vis", variant: "employ", effects: [{ kind: "actionStealth", amount: 2 }, { kind: "searchHandOrLibraryPlay", types: ["retainer"], tags: ["gargoyle creature"] }] },
+      // "[VIS] As [vis] above, but reduce its cost by 1 blood or pool."
+      { level: "superior", discipline: "vis", variant: "employ", effects: [{ kind: "actionStealth", amount: 2 }, { kind: "searchHandOrLibraryPlay", types: ["retainer"], tags: ["gargoyle creature"], reduceCost: 1 }] }
     ],
   },
   {

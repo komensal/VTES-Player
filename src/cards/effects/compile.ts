@@ -114,7 +114,7 @@ import type {
   UsabilityRule,
 } from "./spec.ts";
 import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred, vampirePath } from "../../engine/state.ts";
-import { contestName, blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
+import { isEquipActionCard, reducedPrice, contestName, blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
 import { summariseMode } from "./summary.ts";
 import { slaveOfClan } from "./slaves.ts";
 
@@ -167,7 +167,7 @@ function rulesHold(
         // An equip action is the equipment card played, the basic
         // equip-from-another-minion action (announced with its cards), or a
         // granted equip action (Vast Wealth).
-        if (!(af.equipAction === true || (af.card && (ctx.registry[af.card.instance.name]?.isEquipment || ctx.registry[af.card.instance.name]?.isEquipAction)) || (af.equipMove && af.equipMove.length > 0))) return false;
+        if (!(af.equipAction === true || (af.card && (ctx.registry[af.card.instance.name]?.isEquipment || isEquipActionCard(ctx.registry[af.card.instance.name], af.card.params["variant"]))) || (af.equipMove && af.equipMove.length > 0))) return false;
         break;
       case "notDuringBleed":
         if (af.actionKind === "bleed") return false;
@@ -1039,7 +1039,7 @@ export function playFromHandChoices(
         continue;
       }
       for (const mode of h.modesPlayableBy?.(bearer, filter.ignoreRequirements) ?? []) {
-        const cost = playCostFor(
+        const fullCost = playCostFor(
           ctx.state,
           {
             name: h.name,
@@ -1058,6 +1058,8 @@ export function playFromHandChoices(
           bearer.id,
           ctx.seat,
         );
+        // "…and reduce its cost by 1 pool or 1 blood" (Children of Stone).
+        const cost = filter.reduceCost ? reducedPrice(fullCost, filter.reduceCost) : fullCost;
         // "The weapon CANNOT COST 3 OR MORE POOL" (Concealed Weapon, §4)
         // — measured on `cost`, the figure this bearer would actually
         // pay, which is what the ruling asks for: Black Cat's reduction
@@ -1117,6 +1119,7 @@ function applyPlayFromHand(
     minion: bearer,
     mode: mode === "-" || mode === undefined ? null : (mode as "basic" | "superior"),
     ...(blood > 0 ? { blood } : {}),
+    ...(filter.reduceCost ? { reduceCost: filter.reduceCost } : {}),
   });
 }
 
@@ -1470,6 +1473,110 @@ function equipSearchChoice(
       ops.shuffleLibrary(frame.seat);
       },
     };
+}
+
+/**
+ * "Search your library (shuffle afterward) and/or hand for a <subtype>
+ * retainer and employ it (requirements and cost apply as normal)" — the
+ * found card comes from either pile, priced as an employ by the acting
+ * vampire, less the card's own discount. "Find nothing" is always legal
+ * (p. 48) and the library is shuffled either way.
+ */
+function handOrLibraryPlayChoice(
+  spec: CardSpec,
+  eff: Extract<EffectPrimitive, { kind: "searchHandOrLibraryPlay" }>,
+  _level: string,
+): {
+  options: (frame: ChoiceFrame, state: GameState, registry: HandlerRegistry) => LegalOption[];
+  apply: (frame: ChoiceFrame, choice: Extract<LegalOption, { kind: "answerChoice" }>, ops: EngineOps) => void;
+} {
+  const bearerOf = (frame: ChoiceFrame, state: GameState) => findMinion(state, frame.params["minion"] ?? "");
+  const reduceOf = (frame: ChoiceFrame): number => Number(frame.params["reduce"] ?? 0);
+  const matches = (c: CardInstance, registry: HandlerRegistry, state: GameState, seatId: SeatId, bearer: MinionState, reduce: number): DisciplineLevel | null | undefined => {
+    const h = registry[c.name];
+    if (!h) return undefined;
+    const types = h.costTypes?.(null, undefined) ?? [];
+    if (!eff.types.some((t) => types.includes(t))) return undefined;
+    const tags = h.permanentTags ?? [];
+    if ((eff.tags ?? []).some((t) => !tags.includes(t))) return undefined;
+    if (h.isRetainer && cannotBeEquipped(bearer, "retainer")) return undefined;
+    if (h.isUnique && seatControlsCopy(state, seatId, c.name)) return undefined;
+    if (bearer.attached.some((p) => (p.statics.cannotPlayCardTypes ?? []).some((t) => types.includes(t)))) return undefined;
+    const mode = (h.modesPlayableBy?.(bearer) ?? [])[0];
+    if (mode === undefined) return undefined;
+    const fullCost = playCostFor(
+      state,
+      {
+        name: h.name,
+        bloodCost: h.bloodCost,
+        poolCost: h.poolCost ?? 0,
+        types,
+        requires: h.requiresDisciplines?.(mode, undefined) ?? [],
+        requiresClans: h.requiresClans?.() ?? [],
+        tags,
+        outsideAction: true,
+        ...(h.requiresSuperiorDiscipline?.(mode, undefined) ? { requiresSuperior: true } : {}),
+      },
+      bearer,
+      null,
+      null,
+      bearer.id,
+      seatId,
+    );
+    const cost = reduce ? reducedPrice(fullCost, reduce) : fullCost;
+    if (bearer.blood < cost.blood || getSeat(state, seatId).pool <= cost.pool) return undefined;
+    return mode;
+  };
+  return {
+    options: (frame, state, registry) => {
+      const seat = getSeat(state, frame.seat);
+      const bearer = bearerOf(frame, state);
+      const out: LegalOption[] = [];
+      if (bearer) {
+        for (const [zone, pile] of [["hand", seat.hand], ["library", seat.library]] as const) {
+          for (const c of pile) {
+            if (matches(c, registry, state, frame.seat, bearer, reduceOf(frame)) === undefined) continue;
+            out.push({
+              id: `choice:${spec.name}:${frame.cardId}:${frame.key}:${c.id}`,
+              kind: "answerChoice",
+              label: `Employ ${c.name} (from ${zone})`,
+              params: { pick: c.id, zone },
+            });
+          }
+        }
+      }
+      out.push({
+        id: `choice:${spec.name}:${frame.cardId}:${frame.key}:none`,
+        kind: "answerChoice",
+        label: "Find nothing",
+        params: { pick: "none" },
+      });
+      return out;
+    },
+    apply: (frame, choice, ops) => {
+      const pick = choice.params["pick"] ?? "none";
+      const bearer = bearerOf(frame, ops.state);
+      if (pick !== "none" && bearer) {
+        const seat = getSeat(ops.state, frame.seat);
+        const zone = seat.hand.some((c) => c.id === pick) ? "hand" : "library";
+        const card = (zone === "hand" ? seat.hand : seat.library).find((c) => c.id === pick);
+        const mode = card ? matches(card, ops.registry, ops.state, frame.seat, bearer, reduceOf(frame)) : undefined;
+        if (card && mode !== undefined) {
+          ops.playCardFromHand({
+            cardId: pick,
+            seat: frame.seat,
+            minion: bearer.id,
+            mode,
+            from: { zone },
+            asAction: true,
+            ...(reduceOf(frame) ? { reduceCost: reduceOf(frame) } : {}),
+          });
+        }
+      }
+      // "(shuffle afterward)" — found or not.
+      ops.shuffleLibrary(frame.seat);
+    },
+  };
 }
 
 /** Does a library card match a search filter? Its printed types come from
@@ -3682,6 +3789,22 @@ function compileActionCard(spec: CardSpec): CardHandler {
             });
             break;
           }
+          case "searchHandOrLibraryPlay": {
+            // "Search your library (shuffle afterward) and/or hand for a
+            // gargoyle creature retainer and employ it" (Children of
+            // Stone): at RESOLUTION (p. 48), never announced.
+            ops.raiseChoice({
+              seat: af.actingSeat,
+              cardName: spec.name,
+              cardId: af.card?.instance.id ?? "",
+              key: "searchHandOrLibraryPlay",
+              // The [VIS] version differs only in its discount, which the
+              // shared choice cannot read off the spec's first mode.
+              params: { minion: af.acting, reduce: String(e.reduceCost ?? 0) },
+              optional: false,
+            });
+            break;
+          }
           case "searchEquip": {
             // p. 48: "You do NOT search your library until the action is
             // successful", and the card is never announced — so this is
@@ -4791,13 +4914,20 @@ function compileActionCard(spec: CardSpec): CardHandler {
   // "+3 stealth EQUIP action … equip this vampire with … from your hand"
   // (Anonymous Freight): an equip action [TOM 19960130]. So is a search that
   // equips (Magic of the Smith).
-  if (
-    spec.cardType === "action" &&
-    spec.modes.some((m) => m.effects.some((e) =>
+  if (spec.cardType === "action") {
+    const equips = (m: (typeof spec.modes)[number]) => m.effects.some((e) =>
       (e.kind === "playFromHand" && e.types.length === 1 && e.types[0] === "equipment") ||
-      (e.kind === "searchEquip" && e.cardTypes.length === 1 && e.cardTypes[0] === "equipment")))
-  ) {
-    handler.isEquipAction = true;
+      (e.kind === "searchEquip" && e.cardTypes.length === 1 && e.cardTypes[0] === "equipment"));
+    const equipModes = spec.modes.filter(equips);
+    if (equipModes.length > 0 && equipModes.length === spec.modes.length) {
+      handler.isEquipAction = true;
+    } else if (equipModes.length > 0 && equipModes.every((m) => m.variant !== undefined)) {
+      // One version equips, another does not (Children of Stone [tha] vs
+      // [vis]): only that variant is an equip action [TOM 19960130].
+      handler.equipActionVariants = equipModes.map((m) => m.variant!);
+    } else if (equipModes.length > 0) {
+      handler.isEquipAction = true;
+    }
   }
   if (spec.cardType === "action") {
     const extraForMode = (m: (typeof spec.modes)[number]): PlayCostCardType[] => {
@@ -4809,13 +4939,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
         } else if (e.kind === "searchEquip" && e.cardTypes.length === 1) {
           const t = e.cardTypes[0]!;
           if ((t === "ally" || t === "retainer") && !out.includes(t)) out.push(t);
+        } else if (e.kind === "searchHandOrLibraryPlay" && e.types.length === 1) {
+          const t = e.types[0]!;
+          if ((t === "ally" || t === "retainer") && !out.includes(t)) out.push(t);
         }
       }
       return out;
     };
     if (spec.modes.some((m) => extraForMode(m).length > 0)) {
-      handler.extraActionTypes = (mode) => {
-        const m = spec.modes.find((x) => x.level === mode) ?? spec.modes[0];
+      handler.extraActionTypes = (mode, variant) => {
+        const m = spec.modes.find((x) => x.level === mode && (variant === undefined || x.variant === variant || x.variant === undefined)) ??
+          spec.modes.find((x) => x.level === mode) ?? spec.modes[0];
         return m ? extraForMode(m) : [];
       };
     }
@@ -17688,6 +17822,18 @@ export function compileSpec(printed: CardSpec): CardHandler {
     };
   }
 
+  // "Search your library (shuffle afterward) and/or hand for a gargoyle
+  // creature retainer and employ it" (Children of Stone).
+  const handLibMode = spec.modes.find((m) =>
+    m.effects.some((e) => e.kind === "searchHandOrLibraryPlay"),
+  );
+  if (handLibMode) {
+    const heff = handLibMode.effects.find((e) => e.kind === "searchHandOrLibraryPlay") as Extract<
+      EffectPrimitive,
+      { kind: "searchHandOrLibraryPlay" }
+    >;
+    choiceByKey["searchHandOrLibraryPlay"] = handOrLibraryPlayChoice(spec, heff, handLibMode.level);
+  }
   // "Search your library for an equipment card and equip this vampire
   // with it" — the choice is raised at RESOLUTION (p. 48), so its options
   // and its answer live here rather than in the option id.
@@ -24535,7 +24681,7 @@ function addContinueOtherBlocked(spec: CardSpec, handler: CardHandler): void {
     if (!self || self.locked || ctx.seat !== self.controller) return out;
     if (!actor || actor.id === self.id || actor.controller !== self.controller || actor.sect !== clause.sect) return out;
     const def = af.card ? ctx.registry[af.card.instance.name] : undefined;
-    const gear = af.equipAction === true || !!(def?.isEquipment || def?.isEquipAction) || (af.equipMove?.length ?? 0) > 0;
+    const gear = af.equipAction === true || !!(def?.isEquipment || isEquipActionCard(def, af.card?.params["variant"])) || (af.equipMove?.length ?? 0) > 0;
     if (!gear && !def?.isAlly && !def?.isRetainer) return out;
     if (findMinion(ctx.state, ba.blocker)?.pseudoCardId && !ba.pseudoPayoffDone) return out;
     if (!ba.pseudoPayoffDone && !blockWouldSucceed(ctx.state, af.actionId, ba.blocker)) return out;
@@ -29210,7 +29356,7 @@ function addPhaseActs(
       // A search or hand-equip action attaches another card, or does so
       // after this hook: it is still an equip action [TOM 19960130]. A
       // granted equip action (Vast Wealth) has no `af.card` at all.
-      const did = (after.includes("equip") && (grantedEquip || !!attached?.tags.includes("equipment") || playedHandler?.isEquipAction === true)) ||
+      const did = (after.includes("equip") && (grantedEquip || !!attached?.tags.includes("equipment") || isEquipActionCard(playedHandler, af?.card?.params["variant"]))) ||
         (after.includes("employ") && !!attached?.tags.includes("retainer")) ||
         (after.includes("recruit") && played !== undefined && findMinion(ops.state, played)?.kind === "ally");
       if (did) ops.oweUnlockAtNextDiscardPhase(bearer.id);

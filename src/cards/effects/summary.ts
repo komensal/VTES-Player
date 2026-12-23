@@ -573,6 +573,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   // "Equip with a weapon from your hand, cost as normal" (Angel's Gift,
   // Contraband, Piper) — the card that arrives is what the play is for.
   playFromHand: "board",
+  searchHandOrLibraryPlay: "search",
 
   searchEquip: "search",
   searchLibraryEquipment: "search",

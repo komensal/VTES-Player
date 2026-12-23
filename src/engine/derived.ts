@@ -1179,6 +1179,34 @@ export function actionRequiresClans(af: ActionFrame, registry: HandlerRegistry):
 }
 
 /**
+ * "…reduce its cost by N pool or blood" (Children of Stone): the discount
+ * comes off whichever cost the card prints — pool first, else blood — and
+ * never below zero.
+ */
+export function reducedPrice(
+  price: { blood: number; pool: number },
+  by: number,
+): { blood: number; pool: number } {
+  if (price.pool > 0) return { blood: price.blood, pool: Math.max(0, price.pool - by) };
+  return { blood: Math.max(0, price.blood - by), pool: price.pool };
+}
+
+/**
+ * Is this announced action card an EQUIP action? A card whose every mode
+ * equips is one whatever the version; one with an equip mode beside other
+ * modes (Children of Stone: [tha] equips, [vis] employs) is one only when
+ * played in that variant [TOM 19960130].
+ */
+export function isEquipActionCard(
+  h: { isEquipAction?: boolean; equipActionVariants?: string[] } | undefined,
+  variant: string | undefined,
+): boolean {
+  if (!h) return false;
+  if (h.isEquipAction === true) return true;
+  return variant !== undefined && (h.equipActionVariants ?? []).includes(variant);
+}
+
+/**
  * The card types an action counts as, for "a political action" and
  * "recruit and employ actions" readers: the announcing card's types, plus
  * `politicalAction` for ANY political action — a type of action whatever
@@ -1191,7 +1219,7 @@ export function actionCardTypes(af: ActionFrame, registry: HandlerRegistry): Pla
     ? (() => {
         const h = registry[card.instance.name];
         const base = h?.costTypes?.(card.mode, card.params["variant"]) ?? [];
-        const extra = h?.extraActionTypes?.(card.mode) ?? [];
+        const extra = h?.extraActionTypes?.(card.mode, card.params["variant"]) ?? [];
         return extra.length > 0 ? [...new Set([...base, ...extra])] : base;
       })()
     : [];

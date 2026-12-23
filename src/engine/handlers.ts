@@ -1186,6 +1186,9 @@ export interface EngineOps {
     mode: DisciplineLevel | null;
     /** Blood the bearer pays in place of pool (Contraband superior). */
     blood?: number;
+    /** "…reduce its cost by 1 pool or 1 blood" (Children of Stone): taken
+     *  off the cost the card actually prints — pool first, else blood. */
+    reduceCost?: number;
     /** The enclosing effect is itself an equip/employ/recruit action. */
     asAction?: boolean;
     /** "…ignore requirements and cost" (Bauble): nothing is paid. The
@@ -1918,12 +1921,16 @@ export interface CardHandler {
    *  action of the appropriate type for the chosen card" [TOM 19960130] —
    *  so it is an equip action for the cards that ask. */
   isEquipAction?: boolean;
+  /** Variants of a MULTI-version action card that equip while its other
+   *  versions do not (Children of Stone [tha]) — read with
+   *  `isEquipActionCard`. */
+  equipActionVariants?: string[];
   /** Additional action-kind card types contributed by an action card mode
    *  that recruits an ally or employs a retainer [TOM 19960130 / LSJ
    *  20091207] (e.g. Biothaumaturgic Experiment [tha] -> ["retainer"]).
    *  Separate from `costTypes` so the card itself is still priced as an
    *  action card. */
-  extraActionTypes?(mode: DisciplineLevel | null): PlayCostCardType[];
+  extraActionTypes?(mode: DisciplineLevel | null, variant?: string): PlayCostCardType[];
   /** Equipment: the one-per-minion keys the equip action checks ("A minion
    *  can have only one vehicle"); the move from another minion checks the
    *  same ones. docs/equip-from-minion-design.md */

@@ -82,6 +82,8 @@ import {
   coachBound,
   ashCombatOptions,
   locquipmentTargets,
+  reducedPrice,
+  isEquipActionCard,
 } from "./derived.ts";
 import { rngInt } from "./rng.ts";
 import { drawRedirectSources } from "./draw-redirect.ts";
@@ -7035,7 +7037,7 @@ export class VtesEngine implements EngineOps {
     // them from any other cardEffect action (conditional statics §2).
     const cardHandler = this.handler(play.card.name);
     const baseTypes = cardHandler.costTypes?.(play.mode, play.params["variant"]) ?? [];
-    const extraTypes = cardHandler.extraActionTypes?.(play.mode) ?? [];
+    const extraTypes = cardHandler.extraActionTypes?.(play.mode, play.params["variant"]) ?? [];
     const announcedTypes = extraTypes.length > 0
       ? [...new Set([...baseTypes, ...extraTypes])]
       : baseTypes;
@@ -12147,6 +12149,7 @@ export class VtesEngine implements EngineOps {
     minion: MinionId;
     mode: DisciplineLevel | null;
     blood?: number;
+    reduceCost?: number;
     /** The enclosing effect is itself an equip/employ/recruit action. */
     asAction?: boolean;
     free?: boolean;
@@ -12188,9 +12191,10 @@ export class VtesEngine implements EngineOps {
     const handler = this.handler(card.name);
     const bearer = getMinion(this.state, args.minion);
 
-    const price = args.free
+    const rawPrice = args.free
       ? { blood: 0, pool: 0 }
       : this.priceOf(handler, args.mode, undefined, bearer, bearer.id, seat.id, !args.asAction);
+    const price = args.reduceCost ? reducedPrice(rawPrice, args.reduceCost) : rawPrice;
     if (!args.free) this.consumeOncePlayCostMods(handler, args.mode, undefined, bearer);
     // "…can pay up to half the cost rounded down with their blood"
     // (Contraband superior): blood substitutes for pool, one for one.
@@ -16175,7 +16179,7 @@ export class VtesEngine implements EngineOps {
     // to its arrival in play" [LSJ 20061218] follows from reading the
     // table now rather than at end of turn.
     if (
-      (handler.isEquipment || handler.isEquipAction) &&
+      (handler.isEquipment || isEquipActionCard(handler, af.card.params["variant"])) &&
       this.state.seats.some((s) => s.permanents.some((p) => p.statics.unlockAfterEquip))
     ) {
       const actor = findMinion(this.state, af.acting);
