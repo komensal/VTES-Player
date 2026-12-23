@@ -100,7 +100,7 @@ describe("Carlton Van Wyk (100298)", () => {
     expect(dp.options.some((option) => option.id === "ability:Carlton Van Wyk:carlton:strike")).toBe(true);
   });
 
-  it("ANK 20180517: burns a vampire who diablerized since the controller's last turn, spending the discard action (recruitment does not suppress it)", () => {
+  it("ANK 20180517: burns a vampire who diablerized since the controller's last turn, without spending the discard action (recruitment does not suppress it)", () => {
     const state = threeSeatGame();
     const carlton = addCarlton(state, "Alice");
     // Recruitment does not suppress this non-action ability [ANK 20180517].
@@ -118,7 +118,8 @@ describe("Carlton Van Wyk (100298)", () => {
 
     expect(state.seats[1]!.minions.some((minion) => minion.id === target.id)).toBe(false);
     expect(state.seats[0]!.minions.some((minion) => minion.id === carlton.id)).toBe(false);
-    expect(tf.discardActionsLeft).toBe(0);
+    // rules-judge opus SURE: a free "during your discard phase" ability, not a discard phase action.
+    expect(tf.discardActionsLeft).toBe(1);
   });
 
   it("offers no discard burn without a qualifying diablerie and spends nothing", () => {
@@ -151,5 +152,24 @@ describe("Carlton Van Wyk (100298)", () => {
     expect(offered(1)).toBe(false); // the controller's last turn (ended at 1): does not qualify
     expect(offered(2)).toBe(true); // another Methuselah's turn since then
     expect(offered(4)).toBe(true); // the current turn qualifies
+  });
+});
+
+describe("Carlton Van Wyk (100298) — discard-phase action budget (wave 394)", () => {
+  const burnOffered = (actionsLeft: number): boolean => {
+    const state = threeSeatGame();
+    addCarlton(state, "Alice");
+    state.seats[1]!.minions.find((minion) => minion.id === "M")!.lastDiablerieTurn = 1;
+    const tf = state.frames[0]!;
+    if (tf.kind !== "turn") throw new Error("no turn");
+    tf.phase = "discard";
+    tf.discardActionsLeft = actionsLeft;
+    const engine = new VtesEngine(state, testRegistry);
+    return engine.decision()!.options.some((option) => option.id === "ability:Carlton Van Wyk:carlton:burn:M");
+  };
+
+  it("printed text: 'During your discard phase, you can burn Carlton' is free — still offered after the discard action is spent", () => {
+    expect(burnOffered(1)).toBe(true); // positive control: same fixture
+    expect(burnOffered(0)).toBe(true);
   });
 });

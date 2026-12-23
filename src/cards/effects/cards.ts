@@ -44576,14 +44576,16 @@ const carltonVanWyk: CardHandler = {
       return [];
     }
     const tf = ctx.state.frames.find((frame) => frame.kind === "turn");
-    if (tf?.kind !== "turn" || (tf.discardActionsLeft ?? 1) <= 0) return [];
+    // A free "during your discard phase" ability, not a discard phase action
+    // (rules-judge opus SURE): offered whether or not the discard is spent.
+    if (tf?.kind !== "turn") return [];
     return ctx.state.seats.flatMap((seat) => seat.minions)
       .filter((target) => target.kind === "vampire" &&
         committedDiablerieSinceLastTurn(ctx.state, target, bearer.controller))
       .map((target) => ({
         id: `ability:Carlton Van Wyk:${entry.card.id}:burn:${target.id}`,
         kind: "useAbility" as const,
-        label: `Carlton Van Wyk: burn Carlton and ${target.name} (discard phase action)`,
+        label: `Carlton Van Wyk: burn Carlton and ${target.name} (discard phase)`,
         source: entry.card.id,
         params: { act: "burn", target: target.id },
       }));
@@ -44608,9 +44610,8 @@ const carltonVanWyk: CardHandler = {
     const target = targetId ? findMinion(ops.state, targetId) : null;
     const tf = ops.state.frames.find((frame) => frame.kind === "turn");
     if (tf?.kind !== "turn" || tf.seat !== bearer.controller || tf.phase !== "discard" ||
-        (tf.discardActionsLeft ?? 1) <= 0 || !target || target.kind !== "vampire" ||
+        !target || target.kind !== "vampire" ||
         !committedDiablerieSinceLastTurn(ops.state, target, bearer.controller)) return;
-    ops.spendDiscardPhaseAction();
     ops.burnMinion(target.id);
     ops.burnMinion(bearer.id);
   },
@@ -54303,10 +54304,41 @@ function charmingLobbyOptions(card: Parameters<CardHandler["options"]>[0], ctx: 
   const seat = getSeat(ctx.state, ctx.seat);
   const out: LegalOption[] = [];
   for (const m of seat.minions) {
-    if (m.kind !== "vampire" || !canAct(m) || m.calledPoliticalThisTurn) continue;
+    // An ally that plays [pre] cards "as a vampire" may play Lobby and call
+    // the referendum [RTR 20020501]; the discipline gate below
+    // (`modesPlayableBy`) is what keeps every other ally out.
+    if ((m.kind !== "vampire" && m.kind !== "ally") || !canAct(m) || m.calledPoliticalThisTurn) continue;
     if (auraBlocksPolitical(ctx.state, m) || m.playedSinceUnlock.includes(card.name)) continue;
     if (!canRepeatAction(ctx.state, m, card.name)) continue;
     const levels = charmingLobbyBase.modesPlayableBy?.(m) ?? [];
+    // "…or allowed by an effect in play": a card in play (any seat's) that
+    // lets this minion call a referendum — Black Forest Base's pool
+    // referendum, a burn-this-card referendum — names a referendum Lobby may
+    // call. Enumerated through the card's OWN action enumerator, so its
+    // `who` / once-per-turn / Beyond Reproach gates are the ones applied.
+    for (const [entry, owner] of inPlayPoliticalEntries(ctx.state)) {
+      const h = ctx.registry[entry.card.name];
+      const own = h?.actionOptions?.(entry, owner, ctx) ?? [];
+      const grant = own.find((o) => o.kind === "useEntryAction" && o.minion === m.id);
+      if (!grant) continue;
+      // The grant's printed cost applies as normal [ANK 20220704, rules-judge
+      // opus SURE]: War of Ages' 1 pool must be payable.
+      const gc = inPlayGrantCost(entry.card.name);
+      if (m.blood < (gc.blood ?? 0) || seat.pool < (gc.pool ?? 0)) continue;
+      for (const mode of (["basic", "superior"] as const)) {
+        if (!levels.includes(mode)) continue;
+        out.push({
+          id: playOptionId(card.name, mode, m.id, `@${entry.card.id}`, card.id),
+          kind: "playCard",
+          label: `${card.name} (${mode}) — ${m.name}: call the referendum of ${entry.card.name} (in play)`,
+          card: card.id,
+          name: card.name,
+          minion: m.id,
+          mode,
+          params: { politicalEntry: entry.card.id },
+        });
+      }
+    }
     for (const chosen of seat.hand) {
       if (chosen.id === card.id) continue;
       // Lobby and Bujo are political ACTIONS, not political action CARDS
@@ -54349,6 +54381,27 @@ function charmingLobbyOptions(card: Parameters<CardHandler["options"]>[0], ctx: 
 /** At successful action resolution the nested card is played and its cost is
  *  paid [ANK 20220704]. It stays set aside until the referendum resolves. */
 function resolveCharmingLobby(af: ActionFrame, ops: EngineOps): void {
+  const inPlayId = af.card?.params["politicalEntry"];
+  if (inPlayId) {
+    // The referendum of a card IN PLAY: nothing is played from hand and
+    // nothing is paid; the in-play card's own referendum effect runs.
+    const found = inPlayPoliticalEntries(ops.state).find(([e]) => e.card.id === inPlayId);
+    if (found) {
+      const gc = inPlayGrantCost(found[0].card.name);
+      const actor = findMinion(ops.state, af.acting);
+      const blood = Math.min(actor?.blood ?? 0, gc.blood ?? 0);
+      if (blood > 0) ops.emit({ type: "BloodBurned", minion: af.acting, amount: blood });
+      if ((gc.pool ?? 0) > 0) ops.emit({ type: "PoolBurned", seat: af.actingSeat, amount: gc.pool! });
+    }
+    af.referendumSource = {
+      cardName: found?.[0].card.name ?? "Charming Lobby",
+      cardInstanceId: found ? inPlayId : (af.card?.instance.id ?? ""),
+      handlerName: "Charming Lobby",
+      handlerMode: af.card?.mode ?? null,
+      ...(found ? { fromCardInPlay: true } : {}),
+    };
+    return;
+  }
   const chosenId = af.card?.params["politicalCard"];
   const seat = getSeat(ops.state, af.actingSeat);
   const index = chosenId ? seat.hand.findIndex((c) => c.id === chosenId) : -1;
@@ -54388,8 +54441,34 @@ function resolveCharmingLobby(af: ActionFrame, ops: EngineOps): void {
   };
 }
 
+/** The printed cost of the referendum a card in play grants. */
+function inPlayGrantCost(name: string): { blood?: number; pool?: number } {
+  return cardSpecs.find((s) => s.name === name)?.permanent?.vulnerableTo?.cost ?? {};
+}
+
+/** Every card in play (any seat) whose spec grants a referendum to call:
+ *  a burn-this-card referendum or a political grant. */
+function inPlayPoliticalEntries(state: GameState): Array<[PermanentInPlay, { seat: SeatId; minion: MinionId | null }]> {
+  const out: Array<[PermanentInPlay, { seat: SeatId; minion: MinionId | null }]> = [];
+  const political = (name: string): boolean => {
+    const p = cardSpecs.find((s) => s.name === name)?.permanent;
+    return !!p && (p.vulnerableTo?.via === "politicalAction" || !!p.politicalGrant);
+  };
+  for (const s of state.seats) {
+    if (s.ousted) continue;
+    for (const m of s.minions) {
+      for (const p of m.attached) if (political(p.card.name)) out.push([p, { seat: s.id, minion: m.id }]);
+    }
+    for (const p of s.permanents) if (political(p.card.name)) out.push([p, { seat: s.id, minion: null }]);
+  }
+  return out;
+}
+
 function burnCharmingLobbyCard(frame: ReferendumFrame, ops: EngineOps): void {
   const handler = ops.registry[frame.cardName];
+  // A card in play is not the Lobby's to burn: its own referendum effect
+  // decides its fate.
+  if (frame.fromCardInPlay) return;
   if (!frame.cardInstanceId || handler?.holdsCardForReferendum) return;
   ops.emit({
     type: "CardBurned",
@@ -54429,7 +54508,7 @@ const charmingLobby: CardHandler = {
     burnCharmingLobbyCard(frame, ops);
   },
   applyReferendumCanceled(frame, ops) {
-    if (frame.cardName === "Charming Lobby" || !frame.cardInstanceId) return;
+    if (frame.cardName === "Charming Lobby" || !frame.cardInstanceId || frame.fromCardInPlay) return;
     // The action was cancelled: the nested card was announced but never
     // played, so it returns instead of going to the ash heap [ANK 20201029-2].
     ops.emit({

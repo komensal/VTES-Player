@@ -33,6 +33,11 @@ Question: "After this action, the chosen Osebo must attempt the same action…".
 Checked: card built and tested (tests/cards/library-verify-wave-254.test.ts, docs/forced-repeat-design.md). rules-judge 2026-12-13 (UNSURE on these three only) suggests, and the code does: (a) player's choice, rulebook p. 19; (b) yes, the text does not exclude it; (c) yes, only the state when the repeat is due counts. To close: confirm, or say what differs, then move to "Decided — do next" and tick 3.1186.
 Decision: —
 
+### 3.334 100334 Charming Lobby — built (v0.16.05), one open point: does calling an in-play referendum use up the grant's "once each turn"?
+Question: Black Forest Base: "Once each turn, a Sabbat vampire can call a referendum to have their controller gain 2 pool as a +1 stealth political action." Lobby: "calls a referendum … allowed by an effect in play." When Lobby calls the base's referendum, does that use up the base's once-each-turn (and does a blocked attempt)?
+Checked: rules-judge (opus) 2026-12-23: Q1 SURE — the grant's cost applies (ANK 20220704; built: War of Ages' 1 pool is paid and required to offer); Q3 SURE — only Lobby's own +1 stealth. Q2 UNSURE. Suggested: YES, it uses up the use (LSJ 20091224: limit is on attempting the action), also when blocked. Today the engine does NOT mark the base used. Built and tested in tests/cards/library-verify-wave-394.test.ts (in-play offer, who-gate, cost, ally as vampire RTR 20020501). To close: confirm/reject, then (if yes) set entry.usedThisTurn at Lobby announcement and tick 3.334 and 7284–7296.
+Decision: —
+
 ### 4.5 201529 | Alexa Draper (G6) — may she buy a vote while in torpor?
 Question: "During the polling step of any referendum, Alexa can discard a card requiring Dominate [dom] to get +1 vote." Should a vampire in torpor be offered this discard (same for Yewon Ong and the other "discard for +1 vote" vampires)? Today the engine offers it, and the bought vote is added.
 Checked: everything else on the card is tested and break-checked (tests/cards/library-verify-wave-261.test.ts). Rulebook p. 28 "A minion's votes and ballots can be used only when the minion is ready"; torpor: "cannot cast any votes or ballots (they must abstain)". KRCG group G00027 [LSJ 20011022] "usable in torpor" lists Yewon and Modius but not Alexa (tests/cards/library-verify-wave-248.test.ts pins it for Yewon). rules-judge 2026-12-13 (UNSURE) suggests: NO offer for any vote-buying vampire — the vote cannot be cast, so it only throws a card away; G00027 is a general "card text applies" answer, not about votes. To close: confirm or reject, then move to "Decided — do next" and tick 4.5.
@@ -97,18 +102,6 @@ Printed: "[REACTION] [2 CONVICTION] Only usable when a monster controlled by ano
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its own change, not by verify batches.
 
 ## Decided — do next
-
-### Audit leftovers (section 3, Carlton..Childling Muse) — ruling-id test names + break-checks
-Question: Done in v0.15.99 (wave-389) and v0.16.03 (wave-392 + ammo.test.ts): Cheval de Bataille, Charge of the Buffalo, Channeling the Beast, Children of Osiris, Caseless Rounds (all break-checked and ticked except Caseless/Cheval already ticked or unticked per tasks.md). Charming Lobby ruling ids done in v0.16.04 (wave-393; the card itself moved to its own entry below). Still to do: Childling Muse (ruling-id test names + break-checks), Carlton break-checks, Cheval RTR 19951110 break-check, Caseless Rounds break-checks beyond additionalStrikeSelf.
-Decision: do it — no owner decision needed (test names and break-checks only; no engine work expected)
-
-
-### 3.334 100334 Charming Lobby — two printed/ruled clauses missing (ticks 3.334 and 7284–7296 only after both)
-Printed: "[pre] This vampire calls a referendum listed on a political action card in your hand (play that card) OR ALLOWED BY AN EFFECT IN PLAY." Rulings: ANK 20201029 (not "as if from hand" effects, e.g. Echo of Harmonies), RTR 20020501 ("If played by an ally 'as a vampire', they can call a referendum listed on a political action card in hand").
-Found v0.16.04 (wave-393 pins every other Lobby ruling id; 18 tests, break-checked): (1) `charmingLobbyOptions` (cards.ts) only offers hand cards — it never offers the referendum of an in-play effect (politicalGrant / `vulnerableTo.via: "politicalAction"` permanents such as Rumors of Gehenna, compile.ts ~13975/14150, `referendumSource.fromCardInPlay`). Build: enumerate the seat's in-play referendum-granting entries for the chosen vampire, new option param `politicalEntry`, resolution sets `referendumSource` from the entry (fromCardInPlay) with Lobby as handler; Delaying Tactics must retrieve nothing for it. (2) `m.kind !== "vampire"` filter: an ally that plays [pre] cards "as a vampire" (Herald of Topheth, capacity 5) cannot play Lobby; per RTR 20020501 it can call the referendum (check votes/caller fields in the referendum frame for a non-vampire caller; superior's +2 votes).
-Also fixed in v0.16.04: Lobby could name a second Lobby (or Bujo) as its "political action card" (both are Actions); Lobby now applies `referendumTermsPossible` and the once-per-game checks Bujo already had.
-Not asserted (no reader / no card): X cost chosen at resolution [ANK 20220704] [LSJ 20100819] — no political action card in the pool prints an X cost; Ravnos Carnival test (LSJ 20091021) passes trivially (resolution burns blood directly, never consults the Carnival) and cannot be broken; "inherent vote" (ANK 20220704) not modelled separately.
-Decision: do it — no owner decision needed (engine build: in-play referendum options + ally-as-vampire caller)
 
 ## Resolved
 

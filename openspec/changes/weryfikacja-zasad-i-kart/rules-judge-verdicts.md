@@ -319,3 +319,17 @@ Question: "This strike is at +1 damage." A strength-0 vampire hand strikes (or S
 Verdict: No. The ruling is about strikes that print no damage (dodge, Rowan Ring); a hand strike and a strength-based weapon say they deal damage, so +1 adds even at strength 0, and inherits aggravated.
 Citations: RTR 19960221 (General Ruling 4), rulebook 5th ed. Strike Effects, G00148 RTR 19970630 / TOM 19960225.
 Test: tests/cards/library-verify-wave-392.test.ts — "RTR 19960221 (rules-judge opus SURE): a strength-0 hand strike still SAYS it deals damage, so the +1 applies"
+
+### v0.16.05 | 3.298 Carlton Van Wyk
+judge: opus
+Question: "During your discard phase, you can burn Carlton to burn a vampire who has committed diablerie since your last turn." Does the burn cost the turn's discard phase action?
+Verdict: No — Confidence: SURE. It is a free timed ability; a card that spends a discard phase action says "can use a discard phase action to". Usable before or after the normal discard.
+Citations: rulebook "5. Discard Phase" and glossary "Discard Phase Action"; LSJ 20100812 / LSJ 20020904-2 (discard actions vs other "during the discard phase" effects); ANK 20180517; Golden Rule p. 16.
+Test: tests/cards/carlton-van-wyk.test.ts — "ANK 20180517 … without spending the discard action", "printed text … still offered after the discard action is spent"
+
+### v0.16.05 | 3.334 Charming Lobby (in-play referendum cost)
+judge: opus
+Question: When Lobby calls a referendum granted by a card in play (War of Ages: 1 pool), is the grant's cost paid? Only Lobby's stealth?
+Verdict: Yes, the cost is paid (SURE); only Lobby's own +1 stealth applies (SURE). Once-each-turn use (Q2) UNSURE — queued under Waiting.
+Citations: ANK 20220704 (vekn thread 79890), LSJ 20100819, LSJ 20091021.
+Test: tests/cards/library-verify-wave-394.test.ts — "in-play referendum cost"

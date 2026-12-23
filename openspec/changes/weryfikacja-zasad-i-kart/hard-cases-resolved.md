@@ -675,3 +675,6 @@ Question: Printed: "Requires a ready vampire in combat with an acting minion. On
 Checked: card-checker 2026-12-23.
 Decision: do it — no owner decision needed (new mechanic: card given to another Methuselah holding a moved ash-heap card, per-card extra-cost; write docs/chiram-hold-design.md then build)
 Resolved v0.16.02: bespoke overlay chiramsHold (given to the acting minion's controller, chosen combat card stored face up, +1 blood playCostMod for that card name, discard-phase burn by discarding a copy, one per Methuselah); docs/chiram-hold-design.md; wave-391 16 tests, all conditions break-checked (the opposing-side check was redundant with the controller check and removed).
+
+### Audit leftovers (Carlton, Childling Muse) — resolved v0.16.05
+Childling Muse clauses pinned (wave-394); Carlton break-checked, discard-phase burn made free (rules-judge opus SURE).
