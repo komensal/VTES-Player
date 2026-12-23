@@ -3058,3 +3058,11 @@ export function locquipmentTargets(
       (ex.vehicle === true && p.tags.includes("vehicle")));
   });
 }
+
+/** Catalog group and ADV suffixes distinguish printings, not vampire names:
+ *  the name two copies of one unique vampire share (self-contest, p. 17). */
+export function contestName(m: MinionState): string {
+  return m.kind === "vampire"
+    ? m.name.replace(/\s*\((?:g\s*\d+(?:\s+adv)?|adv)\)\s*$/i, "").trim()
+    : m.name;
+}

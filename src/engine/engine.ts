@@ -32,6 +32,7 @@ import {
   costSourceAvailable,
   auraFillsHunt,
   bleedAnnounceTax,
+  contestName,
   bleedSpent,
   cannotAttemptBleed,
   huntBonusOf,
@@ -285,13 +286,6 @@ const CONTEST = "contest";
  *  which follow-up combat resolves [PIB 20120225]. Engine-owned: the
  *  question arises at strike resolution, from neither card. */
 const BLISSFUL_ORDER = "blissfulOrder";
-
-/** Catalog group and ADV suffixes distinguish printings, not vampire names. */
-function contestName(m: MinionState): string {
-  return m.kind === "vampire"
-    ? m.name.replace(/\s*\((?:g\s*\d+(?:\s+adv)?|adv)\)\s*$/i, "").trim()
-    : m.name;
-}
 
 function isAdvancedVampire(m: MinionState): boolean {
   return m.kind === "vampire" && /\((?:g\s*\d+\s+adv|adv)\)\s*$/i.test(m.name);
@@ -1613,6 +1607,38 @@ export class VtesEngine implements EngineOps {
         seat.crypt.push(u!.card);
         break;
       }
+      case "VampiresCommanded": {
+        for (const id of ev.minions) {
+          const m = findMinion(this.state, id);
+          if (m) m.commandGroup = ev.group;
+        }
+        break;
+      }
+      case "CommandBleedSucceeded": {
+        for (const s of this.state.seats) {
+          for (const m of s.minions) if (m.commandGroup === ev.group) m.commandSucceeded = true;
+        }
+        break;
+      }
+      case "MinionReturnedToCryptBottom": {
+        for (const s of this.state.seats) {
+          const i = s.minions.findIndex((m) => m.id === ev.minion);
+          if (i < 0) continue;
+          const [m] = s.minions.splice(i, 1);
+          // The cards on it were burned by the events before this one. Like
+          // a vampire returned from uncontrolled, it is a fresh crypt card.
+          m!.attached = [];
+          m!.blood = 0;
+          m!.locked = false;
+          m!.inTorpor = false;
+          m!.bledThisTurn = false;
+          for (const k of ["commandGroup", "commandSucceeded", "mustBleedOnLoan", "controlRevertsTo", "controlRevertsAt",
+            "controlRevertsAfterAction", "chosenCircle", "enteredPlayAt", "bledSeats"] as const) delete m![k];
+          getSeat(this.state, m!.owner ?? s.id).crypt.push(m!);
+          break;
+        }
+        break;
+      }
       case "MinionBarredFromActing": {
         const m = findMinion(this.state, ev.minion);
         if (m) m.cannotActThisTurn = true;
@@ -2735,6 +2761,7 @@ export class VtesEngine implements EngineOps {
         }
       }
       if (this.settleAnathema()) continue;
+      if (this.settleCommandGroups()) continue;
 
       // An ally or retainer that has lost its last life is burned (p. 22,
       // p. 31–32) — checked before any frame transition so a combat with a
@@ -12694,6 +12721,60 @@ export class VtesEngine implements EngineOps {
     this.registry[entry.card.name]?.onVampireEnteredFromUncontrolled?.(seatId, minion, duringInfluence, this);
   }
 
+  /**
+   * "Put X younger vampires from your uncontrolled region in play with 1
+   * blood from the blood bank each (and with any blood they already have)"
+   * (Chain of Command). The blood joins the counters first, so the move
+   * itself caps the total at capacity like any other. The vampires form one
+   * group that owes a bleed each. docs/chain-of-command-design.md
+   */
+  commandVampires(seatId: SeatId, ids: MinionId[], group: string): void {
+    const moved: MinionId[] = [];
+    for (const id of ids) {
+      if (!getSeat(this.state, seatId).uncontrolled.some((u) => u.card.id === id)) continue;
+      this.emit({ type: "UncontrolledBloodAdded", seat: seatId, minion: id, amount: 1 });
+      this.moveUncontrolledToReady(seatId, id, false, true);
+      if (findMinion(this.state, id)) moved.push(id);
+    }
+    if (moved.length > 0) this.emit({ type: "VampiresCommanded", group, minions: moved });
+  }
+
+  /** Can this commanded vampire still make its bleed? One predicate for the
+   *  settle below, so "all that can bleed have" cannot drift from the
+   *  mandatory-bleed generator's own reading. */
+  private commandBleedPossible(m: MinionState): boolean {
+    const prey = preyOf(this.state, m.controller);
+    return canAct(m) && !bleedSpent(m) && !mustHunt(m) && !cannotAttemptBleed(this.state, m) &&
+      canRepeatAction(this.state, m, "bleed") && m.blood >= bleedAnnounceTax(m, prey);
+  }
+
+  /** "When one of them bleeds successfully, or when all that can bleed have,
+   *  move them all to the bottom of your crypt" (Chain of Command, LSJ
+   *  20040518-2: if none can bleed, all go at once). Derived on every settle,
+   *  between actions only, so a group never moves while its bleed is open. */
+  private settleCommandGroups(): boolean {
+    if (this.top()?.kind !== "turn") return false;
+    const groups = new Map<string, MinionState[]>();
+    for (const s of this.state.seats) {
+      for (const m of s.minions) {
+        if (m.commandGroup !== undefined) (groups.get(m.commandGroup) ?? groups.set(m.commandGroup, []).get(m.commandGroup)!).push(m);
+      }
+    }
+    for (const members of groups.values()) {
+      if (!members.some((m) => m.commandSucceeded === true) && members.some((m) => this.commandBleedPossible(m))) continue;
+      for (const m of members) {
+        if (!m.inTorpor) this.notifyLeaveReady(m.id, "removed");
+        for (const p of [...m.attached]) {
+          if (p.card.id === m.id) continue;
+          this.emit({ type: "PermanentBurned", cardId: p.card.id, name: p.card.name });
+        }
+        this.emit({ type: "MinionReturnedToCryptBottom", minion: m.id });
+      }
+      return true;
+    }
+    return false;
+  }
+
   /** "Burn this card when this vampire LEAVES the uncontrolled region"
    *  (Tomb of Rameses III) — however it leaves: influenced out by the
    *  phase, graduated by a card, or removed from the game. Called from the
@@ -17320,6 +17401,11 @@ export class VtesEngine implements EngineOps {
       for (const m of seat.minions) m.awake = false;
     }
     this.pop();
+    // "When one of them bleeds successfully" (Chain of Command).
+    const commanded = af.actionKind === "bleed" && success ? findMinion(this.state, af.acting) : null;
+    if (commanded?.commandGroup !== undefined) {
+      this.emit({ type: "CommandBleedSucceeded", group: commanded.commandGroup });
+    }
     this.drawAfterAction(af);
     this.startForcedRepeat(af);
     // "…or this card if you don't burn at least 1 pool" (Major Boon) — the
@@ -18599,7 +18685,7 @@ export class VtesEngine implements EngineOps {
     // action, he is stuck and cannot act" [LSJ 19980112] — the bleed half;
     // the barred hunt is `canAct`'s.
     for (const m of actors) {
-      if ((owesCryptBleed(m) || (m.mustBleedOnLoan === true && !mustHunt(m))) &&
+      if ((owesCryptBleed(m) || ((m.mustBleedOnLoan === true || m.commandGroup !== undefined) && !mustHunt(m))) &&
           !canRepeatAction(this.state, m, "bleed")) {
         stuck.add(m.id);
       }
@@ -18610,7 +18696,7 @@ export class VtesEngine implements EngineOps {
       // A borrowed minion on a Spirit Marionette loan must bleed its
       // controller's prey — unless it must hunt, which is the mandatory
       // action instead (Spirit Marionette ruling).
-      const loanBleed = m.mustBleedOnLoan === true && !mustHunt(m);
+      const loanBleed = (m.mustBleedOnLoan === true || m.commandGroup !== undefined) && !mustHunt(m);
       if (!cryptBleed && !loanBleed) return false;
       if (cryptBleed ? m.bledThisTurn : bleedSpent(m)) return false;
       // A bleed she cannot announce is not one she must make — "cannot
@@ -23194,7 +23280,7 @@ export class VtesEngine implements EngineOps {
       const pickOptions: Array<Extract<LegalOption, { kind: "answerChoice" }>> = (picks?.candidates ?? []).map((id) => ({
         id: `choice:${frame.cardName}:${frame.cardId}:${PRE_PLAY_PICK}:${id}`,
         kind: "answerChoice" as const,
-        label: `${frame.cardName}: choose ${findMinion(this.state, id)?.name ?? id} (${done + 1} of ${done + picks!.remaining})`,
+        label: `${frame.cardName}: choose ${findMinion(this.state, id)?.name ?? getSeat(this.state, frame.seat).uncontrolled.find((u) => u.card.id === id)?.card.name ?? id} (${done + 1} of ${done + picks!.remaining})`,
         params: { minion: id } as Record<string, string>,
       }));
       // "Up to N" (Blessing of the Name): the picker may also stop.

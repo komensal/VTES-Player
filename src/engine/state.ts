@@ -576,6 +576,11 @@ export interface MinionState {
    *  (unless it must hunt) before any non-mandatory action. Cleared when the
    *  loan ends. */
   mustBleedOnLoan?: boolean;
+  /** Chain of Command: the group this vampire was put in play with; it must
+   *  bleed (unless it must hunt) until the group is moved to the crypt. */
+  commandGroup?: string;
+  /** Chain of Command: a member of the group has bled successfully. */
+  commandSucceeded?: boolean;
   /** Heaven's Gate: no combat, action or block for the rest of the turn. */
   gatedThisTurn?: boolean;
   /** "The chosen minions cannot play reaction cards, block or cast votes
@@ -3227,6 +3232,16 @@ export type GameEvent =
    *  (VEKN rulebook §6; docs/paths-of-enlightenment-design.md). */
   | { type: "VampireJoinedPath"; seat: SeatId; minion: MinionId; path: SabbatPath }
   | { type: "VampireEnteredPlay"; seat: SeatId; minion: MinionId; blood: number }
+  /** "Those vampires must bleed" (Chain of Command): the vampires put in
+   *  play by one play of the card form a group that owes a bleed each.
+   *  docs/chain-of-command-design.md */
+  | { type: "VampiresCommanded"; group: string; minions: MinionId[] }
+  /** "When one of them bleeds successfully" — recorded on the whole group. */
+  | { type: "CommandBleedSucceeded"; group: string }
+  /** "Move them all to the bottom of your crypt" (Chain of Command): the
+   *  vampire leaves play, its cards already burned, and joins the bottom of
+   *  its owner's crypt. */
+  | { type: "MinionReturnedToCryptBottom"; minion: MinionId }
   | { type: "MinionSectChanged"; minion: MinionId; sect: Sect; override?: "on" | "off" }
   /** "That vampire cannot act this turn." */
   | { type: "MinionBarredFromActing"; minion: MinionId }

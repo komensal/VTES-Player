@@ -418,6 +418,14 @@ export type EffectPrimitive =
    *  actor may raise its capacity for the "younger" test by `params.capacityGain`,
    *  chosen at announcement, +1 blood per point. docs/blessed-audience-design.md */
   | { kind: "lockChosenEnemyMinions"; gainsCapacity?: boolean }
+  /** "Cost: X blood. Put X (+`extra`) younger vampires from your uncontrolled
+   *  region in play with 1 blood from the blood bank each… Those vampires
+   *  must bleed. When one of them bleeds successfully, or when all that can
+   *  bleed have, move them all to the bottom of your crypt" (Chain of
+   *  Command). One play option per X (`xBlood`, paid on success); the
+   *  vampires are picked before announcement (`prePlayPicks`, `params.chosen`).
+   *  docs/chain-of-command-design.md */
+  | { kind: "commandVampires"; extra: number }
   /** "During this action, this vampire can burn 1 blood to get +1
    *  intercept" (Eyes of the Wild) — a repeatable, action-scoped grant. */
   | { kind: "grantBurnForIntercept"; once?: boolean }

@@ -28702,7 +28702,8 @@ export const cardSpecs: CardSpec[] = [
     unique: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "dom", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "commandVampires", extra: 0 }] },
+      { level: "superior", discipline: "dom", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "commandVampires", extra: 1 }] }
     ],
   },
   {

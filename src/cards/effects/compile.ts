@@ -114,7 +114,7 @@ import type {
   UsabilityRule,
 } from "./spec.ts";
 import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred, vampirePath } from "../../engine/state.ts";
-import { blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
+import { contestName, blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
 import { summariseMode } from "./summary.ts";
 import { slaveOfClan } from "./slaves.ts";
 
@@ -1755,6 +1755,29 @@ function audienceTargets(
   return out;
 }
 
+/**
+ * The uncontrolled vampires Chain of Command may put in play: "younger"
+ * than the acting vampire, and not a "unique vampire already in play" (every
+ * crypt vampire is unique, a token is not). Two copies of one vampire cannot
+ * both come out [LSJ 20040722], which the caller enforces among its picks.
+ */
+function commandTargets(state: GameState, seatId: string, actor: MinionState): MinionState[] {
+  const inPlay = new Set<string>();
+  for (const s of state.seats) {
+    for (const m of s.minions) if (m.kind === "vampire" && m.nonUnique !== true) inPlay.add(contestName(m));
+  }
+  return getSeat(state, seatId).uncontrolled
+    .map((u) => u.card)
+    .filter((c) => c.kind === "vampire" && capacityOf(c) < capacityOf(actor) &&
+      (c.nonUnique === true || !inPlay.has(contestName(c))));
+}
+
+/** How many DISTINCT vampires `commandTargets` can supply: copies of one
+ *  vampire count once. */
+function commandPickable(cands: MinionState[]): number {
+  return new Set(cands.map((c) => (c.nonUnique === true ? c.id : contestName(c)))).size;
+}
+
 /** The play an action card's own frame describes, for ops that take a
  *  CardPlayFrame (bloodBankToUncontrolled). Action resolution keeps an
  *  ActionFrame, so this is the single place that adapts it. */
@@ -2806,6 +2829,19 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             continue;
           }
+          const command = mode.effects.find((e) => e.kind === "commandVampires") as
+            | Extract<EffectPrimitive, { kind: "commandVampires" }>
+            | undefined;
+          if (command) {
+            // "Cost: X blood. Put X younger vampires from your uncontrolled
+            // region in play…": one option per X the vampire can pay and
+            // that the region can supply (distinct vampires). X + extra >= 1.
+            const can = commandPickable(commandTargets(ctx.state, ctx.seat, m));
+            for (let x = 0; x <= m.blood && x + command.extra <= can; x++) {
+              if (x + command.extra >= 1) push(mode, { xBlood: String(x) });
+            }
+            continue;
+          }
           const chooseOwn = chooseOwnMinionsOf(mode);
           if (chooseOwn && chooseOwn.upTo !== undefined) {
             // "Choose this acting vampire and up to N other minions you
@@ -3564,6 +3600,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
               const m = findMinion(ops.state, id);
               if (m?.locked) ops.emit({ type: "MinionUnlocked", minion: id });
             }
+            break;
+          }
+          case "commandVampires": {
+            // Re-derive the eligible set NOW (a picked vampire may have come
+            // out some other way, or a copy of it entered play meanwhile) and
+            // re-check "younger" against the actor as it is now.
+            const actor = findMinion(ops.state, af.acting);
+            const picked = (af.card?.params["chosen"] ?? "").split(",").filter(Boolean);
+            const legal = actor ? commandTargets(ops.state, af.actingSeat, actor) : [];
+            // (The picker already refuses a second copy among the picks.)
+            ops.commandVampires(af.actingSeat, picked.filter((id) => legal.some((l) => l.id === id)), af.actionId);
             break;
           }
           case "lockChosenEnemyMinions": {
@@ -4656,8 +4703,25 @@ function compileActionCard(spec: CardSpec): CardHandler {
     handler.xBloodAtPlay = true;
   }
   const hasAudience = spec.modes.some((m) => m.effects.some((e) => e.kind === "lockChosenEnemyMinions"));
-  if (hasAudience || spec.modes.some((m) => chooseOwnMinionsOf(m) !== null)) {
+  const hasCommand = spec.modes.some((m) => m.effects.some((e) => e.kind === "commandVampires"));
+  if (hasAudience || hasCommand || spec.modes.some((m) => chooseOwnMinionsOf(m) !== null)) {
     handler.prePlayPicks = (option, state) => {
+      if (hasCommand) {
+        const mode = modeOf(spec, option.mode, option.params["variant"]);
+        const cmd = mode.effects.find((e) => e.kind === "commandVampires") as
+          | Extract<EffectPrimitive, { kind: "commandVampires" }>
+          | undefined;
+        const actor = option.minion ? findMinion(state, option.minion) : null;
+        if (!cmd || !actor) return null;
+        const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
+        const all = commandTargets(state, actor.controller, actor);
+        const taken = new Set(all.filter((c) => picked.includes(c.id)).map((c) => contestName(c)));
+        return {
+          remaining: Number(option.params["xBlood"] ?? "0") + cmd.extra - picked.length,
+          // A second copy of a vampire already picked cannot come out too.
+          candidates: all.filter((c) => !picked.includes(c.id) && !taken.has(contestName(c))).map((c) => c.id),
+        };
+      }
       if (hasAudience) {
         const mode = modeOf(spec, option.mode, option.params["variant"]);
         const actor = option.minion ? findMinion(state, option.minion) : null;

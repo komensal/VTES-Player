@@ -651,3 +651,6 @@ Resolved v0.15.93: rebuilt whole — [ani] maneuver; [spi] press OR maneuver wit
 
 ### Audit notes (Can't Take it with You, Bloodlust, Camarilla Threat, Camaraderie)
 Resolved v0.15.93: all four break-checked. Fixed tests that passed for the wrong reason: Camaraderie's bystander test (Carol held no card — now holds one and a qualified Blood Brother), Bloodlust's in-play fixture (hand-written statics hid burnAtEndOfTurn/chosenPressPerCombat — now a real-play test), Bloodlust +1 stealth (both modes) pinned, Can't Take it with You (decoy permanents, gain-before-burn order, failed referendum), Camarilla Threat (enters play only on a pass, any vampire may call the +1 stealth burn, burn passes/fails).
+
+### 3.316 100316 | Chain of Command — stub spec, built whole
+Resolved v0.15.94: [dom]/[DOM] put X (X+1) younger uncontrolled vampires in play with 1 bank blood + counters; picks before announcement (distinct vampires, none already in play); commanded group must bleed (mandatory-bleed generator), moves to the bottom of the crypt when one bleeds successfully or none can bleed (LSJ 20040518-2); burned members not returned (LSJ 20040616); no second copy (LSJ 20040722). docs/chain-of-command-design.md; wave-384, 20 tests, every condition break-checked.

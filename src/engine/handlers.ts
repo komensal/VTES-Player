@@ -1226,6 +1226,10 @@ export interface EngineOps {
    *  same move `inf:out` makes, pool tax and all.
    *  docs/uncontrolled-graduation-design.md §2 */
   moveUncontrolledToReady(seat: SeatId, minion: MinionId, duringInfluenceEnd?: boolean, skipEnteringChoice?: boolean): void;
+  /** "Put X younger vampires from your uncontrolled region in play with 1
+   *  blood from the blood bank each" (Chain of Command); they form a group
+   *  that must bleed, then goes to the bottom of the crypt. */
+  commandVampires(seat: SeatId, minions: MinionId[], group: string): void;
   /** "Choose a vampire in your uncontrolled region" (Gather, Tomb of
    *  Rameses III) — the card in play remembers which one. §2 */
   linkUncontrolled(cardId: CardInstanceId, minion: MinionId): void;

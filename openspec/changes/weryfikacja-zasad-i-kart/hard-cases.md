@@ -98,10 +98,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ## Decided — do next
 
-### 3.316 | Chain of Command — stub spec (build whole; Chameleon's Colors closed v0.15.93)
-Chain of Command (100316): spec is only +1 stealth, no tests. Printed: "+1 stealth action. [dom] Put X younger vampires from your uncontrolled region in play with 1 blood from the blood bank each (and with any blood they already have). You cannot choose any unique vampires already in play. Those vampires must bleed. When one of them bleeds successfully, or when all that can bleed have, move them all to the bottom of your crypt. [DOM] As above, but move X+1 younger vampires." Cost X blood. Rulings LSJ 20040722 (no second copy of a unique vampire), LSJ 20040616 (a commanded vampire that is burned is not brought back), LSJ 20040518-2 (if none can bleed, all go to the crypt bottom), G00002 LSJ 20041201 (crypt cards never go to the library). Needs X cost, put-in-play from uncontrolled, must-bleed, move-to-crypt-bottom.
-Decision: do it — no owner decision needed (new mechanic: put X younger uncontrolled vampires in play with 1 blood each, must-bleed obligation on them, return all to crypt bottom on first successful bleed or when none can bleed; burned ones not returned; engine pieces to reuse: mustBleedOnLoan-style mandatory bleed in engine.ts ~18588, buryInCrypt, moveUncontrolledToReady)
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.
