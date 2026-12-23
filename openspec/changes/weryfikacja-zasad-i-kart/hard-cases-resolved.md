@@ -730,3 +730,6 @@ Rebuilt whole: card-level requiresInfernal, [dai]/[DAI] attachSelf, othersUnlock
 
 ### 3.423 Coordinate Attacks (stub) — resolved v0.16.37
 Rebuilt whole: outside-Blood-Brother play (same circle as a controlled combatant, foe ready, combat about to end, premature end allowed), after-combat rider locks the player and queues a follow-up combat with first-round riders (opposing cannot play strike cards; [SAN] optional maneuver); dropped if the combat continues. docs/coordinate-attacks-design.md, wave-420 (19 tests, all conditions break-checked).
+
+### 3.432 100432 | Coterie Tactics — resolved v0.16.38
+Rebuilt whole: jointBlockAttempt effect (partner picked before play, same sect/ready/unlocked/able to attempt), summed intercept via ActionFrame.jointBlock read by blockWouldSucceed, both lock on success then the controller picks the blocker (coterieBlocker choice), also usable by a vampire already attempting. wave-421, 16 tests, conditions break-checked.

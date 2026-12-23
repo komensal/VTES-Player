@@ -7283,6 +7283,12 @@ export class VtesEngine implements EngineOps {
         source: "unlock-and-block",
       });
     }
+    // Coterie Tactics: the partner attempts too — same toll, same record.
+    const partner = pending.partner ? findMinion(this.state, pending.partner) : null;
+    if (partner && partner.kind === "vampire" && isReady(partner) && !partner.locked &&
+        mayAttemptBlock(this.state, af, partner)) {
+      this.joinPartnerToBlock(af, blocker.id, partner);
+    }
     af.step = "B";
     (af.blockAttemptedBy ??= []).push(blocker.id);
     this.emit({
@@ -7300,12 +7306,64 @@ export class VtesEngine implements EngineOps {
         sequencingOrder(this.state, af.actingSeat, defendersFor(this.state, af)),
       ),
     });
+    if (af.jointBlock?.blocker === blocker.id) this.notifyBlockDeclared(af, af.jointBlock.partner);
     // A forced block is still a block, so it triggers the same cards a
     // declared one does (docs/block-tax-design.md made the same point
     // about the toll). After the frame push, so a hook that raises a
     // choice gets it answered before the attempt resolves — which is what
     // "before block resolution" asks for (Rebel).
     this.notifyBlockDeclared(af, blocker.id);
+  }
+
+  /** Coterie Tactics: `partner` attempts to block together with `blocker`
+   *  (sum of intercept). Pays the partner's toll and records the attempt;
+   *  the partner stays unlocked until the attempt succeeds.
+   *  docs/coterie-tactics-design.md */
+  private joinPartnerToBlock(af: ActionFrame, blocker: MinionId, partner: MinionState): void {
+    const actor = findMinion(this.state, af.acting);
+    const toll = blockTollFor(af, partner, actor, this.state);
+    if (toll !== null && toll > 0) this.emit({ type: "BloodBurned", minion: partner.id, amount: toll });
+    this.payLibraryBlockToll(partner, actor);
+    const rec = (af.blockAttemptedBy ??= []);
+    if (!rec.includes(partner.id)) rec.push(partner.id);
+    this.emit({ type: "BlockDeclared", actionId: af.actionId, seat: partner.controller, blocker: partner.id });
+    af.jointBlock = { blocker, partner: partner.id };
+  }
+
+  /** "These two vampires attempt to block" (Coterie Tactics). With the
+   *  reactor already attempting (ANK 20181122-2) the partner joins the open
+   *  attempt; otherwise a forced attempt is queued for both. */
+  jointBlockAttempt(reactor: MinionId, partner: MinionId): void {
+    const af = this.action();
+    if (!af) throw new Error("jointBlockAttempt outside an action");
+    const open = this.state.frames.find(
+      (f) => f.kind === "blockAttempt" && f.actionId === af.actionId && f.blocker === reactor,
+    );
+    const p = findMinion(this.state, partner);
+    if (open && af.step === "B") {
+      if (p && p.kind === "vampire" && isReady(p) && !p.locked && mayAttemptBlock(this.state, af, p)) {
+        this.joinPartnerToBlock(af, reactor, p);
+        this.notifyBlockDeclared(af, partner);
+      }
+      return;
+    }
+    af.pendingAutoBlock = { minion: reactor, interceptBonus: 0, partner };
+  }
+
+  /** The controller's pick between the two joint blockers: the chosen one
+   *  becomes THE blocking vampire; the other ceases to block but still
+   *  counts as having blocked (LSJ 20090309). */
+  chooseJointBlocker(chosen: MinionId): void {
+    const af = this.action();
+    const jb = af?.jointBlock;
+    if (!af || !jb) return;
+    const ba = this.state.frames.find((f) => f.kind === "blockAttempt" && f.actionId === af.actionId);
+    if (!ba || ba.kind !== "blockAttempt") return;
+    const m = findMinion(this.state, chosen);
+    if (!m) return;
+    ba.blocker = chosen;
+    ba.blockerSeat = m.controller;
+    af.jointBlock = { blocker: chosen, partner: chosen === jb.blocker ? jb.partner : jb.blocker };
   }
 
   /** "This vampire unlocks and attempts to block" (Sense the Savage Way):
@@ -8228,6 +8286,14 @@ export class VtesEngine implements EngineOps {
   }
 
   private resolveBlockAttempt(ba: BlockAttemptFrame): void {
+    this.resolveBlockAttemptInner(ba);
+    // A failed or withdrawn joint attempt (Coterie Tactics) ends with the
+    // action back in state A: a later solo attempt must not sum the partner.
+    const live = this.action();
+    if (live?.jointBlock && live.step === "A") delete live.jointBlock;
+  }
+
+  private resolveBlockAttemptInner(ba: BlockAttemptFrame): void {
     const af = this.action();
     if (!af) throw new Error("block attempt without an action");
     this.pop();
@@ -8421,7 +8487,31 @@ export class VtesEngine implements EngineOps {
         this.state.frames.push(ba);
         return;
       }
-      this.lockBlockerForBlocking(ba.blocker, af.acting);
+      const jb = af.jointBlock;
+      if (jb && !ba.jointResolved && jb.blocker === ba.blocker) {
+        // Coterie Tactics: both lock, then the controller picks who blocks.
+        this.lockBlockerForBlocking(jb.blocker, af.acting);
+        const partnerAlive = findMinion(this.state, jb.partner);
+        if (partnerAlive) this.lockBlockerForBlocking(jb.partner, af.acting);
+        ba.jointResolved = true;
+        if (partnerAlive && findMinion(this.state, jb.blocker)) {
+          this.state.frames.push(ba);
+          this.raiseChoice({
+            seat: ba.blockerSeat,
+            cardName: "Coterie Tactics",
+            cardId: "coterie-blocker",
+            key: "coterieBlocker",
+            params: { a: jb.blocker, b: jb.partner },
+          });
+          return;
+        }
+        if (!findMinion(this.state, jb.blocker) && partnerAlive) {
+          ba.blocker = jb.partner;
+          ba.blockerSeat = partnerAlive.controller;
+        }
+      } else if (!(jb && ba.jointResolved)) {
+        this.lockBlockerForBlocking(ba.blocker, af.acting);
+      }
       this.markNotBlockPenaltiesAfterBlock(af, ba.blocker);
       af.blockedBy = ba.blocker;
       af.step = "blocked";

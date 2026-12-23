@@ -9070,6 +9070,18 @@ function effectsLegal(
         if (e.bloodCost !== undefined && minion.blood < e.bloodCost) return false;
         break;
       }
+      case "jointBlockAttempt": {
+        // Coterie Tactics: state A with no attempt open, or the reactor is the
+        // vampire already attempting [ANK 20181122-2]. Both must be able to
+        // attempt [LSJ 20010714-2] without ignoring restrictions [ANK 20180623].
+        const open = ctx.blockAttempt;
+        if (!(af.step === "A" && !open) && !(open && af.step === "B" && open.blocker === minion.id)) return false;
+        if (minion.kind !== "vampire" || !isReady(minion) || minion.locked && !open) return false;
+        if (!blockEligibleSeats(ctx.state, af).includes(ctx.seat)) return false;
+        if (!mayAttemptBlock(ctx.state, af, minion)) return false;
+        if (jointPartners(ctx.state, af, minion).length === 0) return false;
+        break;
+      }
       case "unlockMinion":
         // "Unlock this vampire" so it can then block — blocks still
         // declarable (locked-ness comes from the mode's byLockedMinion).
@@ -11318,6 +11330,19 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             }
             break;
           }
+          case "jointBlockAttempt": {
+            // Coterie Tactics: the partner was picked before the play; a pick
+            // that is no longer a legal partner does nothing (the reactor
+            // still attempts alone).
+            if (!play.minion) throw new Error(`${spec.name}: no playing minion`);
+            const reactor = findMinion(ops.state, play.minion);
+            const afj = ops.action();
+            const pick = (play.params["chosen"] ?? "").split(",").filter(Boolean)[0];
+            if (!reactor || !afj) break;
+            const ok = pick && jointPartners(ops.state, afj, reactor).some((m) => m.id === pick);
+            ops.jointBlockAttempt(play.minion, ok ? pick! : "");
+            break;
+          }
           case "unlockOtherSect": {
             // "Unlock another ready Anarch" (CrimethInc. [qui]): the pick was
             // made before the play (`prePlayPicks`) and is re-derived here —
@@ -12022,6 +12047,30 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
     mode.effects.find((e) => e.kind === "unlockOtherSect") as
       | Extract<EffectPrimitive, { kind: "unlockOtherSect" }>
       | undefined;
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "jointBlockAttempt"))) {
+    handler.prePlayPicks = (option, state) => {
+      const actor = option.minion ? findMinion(state, option.minion) : null;
+      const afp = state.frames.find((f) => f.kind === "action");
+      if (!actor || afp?.kind !== "action") return null;
+      const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
+      return { remaining: 1 - picked.length, candidates: jointPartners(state, afp, actor).map((m) => m.id) };
+    };
+    const priorChoices = handler.choiceOptions?.bind(handler);
+    handler.choiceOptions = (frame, state, registry) => {
+      if (frame.key !== "coterieBlocker") return priorChoices?.(frame, state, registry) ?? [];
+      return [frame.params["a"]!, frame.params["b"]!].map((id) => ({
+        id: `choice:${spec.name}:${frame.cardId}:coterieBlocker:${id}`,
+        kind: "answerChoice" as const,
+        label: `${spec.name}: ${findMinion(state, id)?.name ?? id} is the blocking vampire`,
+        params: { blocker: id },
+      }));
+    };
+    const priorApply = handler.applyChoice?.bind(handler);
+    handler.applyChoice = (frame, choice, ops) => {
+      if (frame.key !== "coterieBlocker") { priorApply?.(frame, choice, ops); return; }
+      ops.chooseJointBlocker(choice.params["blocker"]!);
+    };
+  }
   if (spec.modes.some((m) => unlockOther(m) !== undefined)) {
     handler.prePlayPicks = (option, state) => {
       const eff = unlockOther(modeOf(spec, option.mode, option.params["variant"]));
@@ -12042,6 +12091,15 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
 // ---------------------------------------------------------------------------
 // Master cards (one-shots; permanents arrive with the cards-in-play model)
 // ---------------------------------------------------------------------------
+
+/** Coterie Tactics: another ready unlocked vampire the reactor's controller
+ *  controls, of the reactor's sect, that can itself attempt to block. */
+export function jointPartners(state: GameState, af: ActionFrame, reactor: MinionState): MinionState[] {
+  return getSeat(state, reactor.controller).minions.filter(
+    (m) => m.kind === "vampire" && m.id !== reactor.id && m.sect === reactor.sect && isReady(m) && !m.locked &&
+      mayAttemptBlock(state, af, m),
+  );
+}
 
 /** Does this seat already control a copy of the named card in play? A
  *  Methuselah cannot voluntarily contest with themself (p. 17). */

@@ -339,6 +339,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   lockCardToUnlockBearer: "unlock",
   unlockActor: "unlock",
   unlockOtherSect: "unlock",
+  jointBlockAttempt: "intercept",
   unlockAfterAction: "unlock",
   drainBloodLife: "damage",
   searchLibraryGeneric: "search",

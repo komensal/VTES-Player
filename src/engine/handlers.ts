@@ -773,6 +773,10 @@ export interface EngineOps {
       noBlockPenalty?: { kind: "lock" } | { kind: "attach"; cardId: CardInstanceId; cardName: string };
     },
   ): void;
+  /** Coterie Tactics: two vampires attempt to block together. */
+  jointBlockAttempt(reactor: MinionId, partner: MinionId): void;
+  /** Coterie Tactics: pick which of the two is the blocking vampire. */
+  chooseJointBlocker(chosen: MinionId): void;
   /** "Unlock this vampire" (Guard Dogs) — unlock so the controller can then
    *  block through the normal flow. */
   unlockReactingMinion(minion: MinionId): void;

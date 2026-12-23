@@ -124,7 +124,7 @@ Decision: do it — no owner decision needed (handlers in `src/cards/effects/car
 
 ### Stubs found by the 2026-12-23 (19:56) section 3 batch (3.423 3.430 3.432) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
-- 3.432 Coterie Tactics — design + build plan in docs/coterie-tactics-design.md (engine pieces: partner on blockAttempt frame, intercept sum, blocker choice). Original note: (~l.22518): only +1 intercept. Missing: second same-sect ready unlocked vampire, block attempt on summed intercept, both lock, choose blocker. LSJ 20090509 vs 20090309 date mismatch in item 7347.100432 — check source. Group Forces Block attempt (ANK 20181122-2, LSJ 20010714-2, ANK 20180623).
+- 3.432 Coterie Tactics — DONE v0.16.38 (wave-421, docs/coterie-tactics-design.md).
 
 ### Stubs found by the 2026-12-23 (20:40) section 3 batch (3.436 3.440 3.446; 3.436 and 3.446 done) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).

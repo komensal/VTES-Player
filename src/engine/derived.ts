@@ -2588,10 +2588,14 @@ export function blockWouldSucceed(
   actionId: ActionId,
   blocker: MinionId,
 ): boolean {
-  return (
-    currentIntercept(state, actionId, blocker) >=
-    currentStealth(state, actionId)
-  );
+  // Coterie Tactics: "using the sum of their intercept".
+  let sum = currentIntercept(state, actionId, blocker);
+  const af = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+  const jb = af?.kind === "action" ? af.jointBlock : undefined;
+  if (jb && jb.blocker === blocker && findMinion(state, jb.partner)) {
+    sum += currentIntercept(state, actionId, jb.partner);
+  }
+  return sum >= currentStealth(state, actionId);
 }
 
 /**

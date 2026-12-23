@@ -404,6 +404,11 @@ export type EffectPrimitive =
       withoutUnlock?: boolean;
       penaltyIfNoBlock?: "lock" | "attach";
     }
+  /** "Choose another ready unlocked vampire you control of the same sect as
+   *  this reacting vampire. These two attempt to block, using the sum of their
+   *  intercept" (Coterie Tactics). The partner is picked before the play
+   *  (`prePlayPicks`, params.chosen). docs/coterie-tactics-design.md */
+  | { kind: "jointBlockAttempt" }
   /** "Unlock this vampire" so its controller can block normally (Guard
    *  Dogs, Rat's Warning). `bloodCost` is the price some cards put on it
    *  ("this vampire burns 1 blood to unlock", Deep Ecology) — it gates

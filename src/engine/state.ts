@@ -4352,7 +4352,11 @@ export interface ActionFrame {
   /** "This vampire unlocks and attempts to block" (Sense the Savage Way) —
    *  a reaction records the forced block here; the settle loop converts it
    *  into a normal block attempt when control returns to the action. */
-  pendingAutoBlock?: { minion: MinionId; interceptBonus: number };
+  pendingAutoBlock?: { minion: MinionId; interceptBonus: number; partner?: MinionId };
+  /** Coterie Tactics: the open block attempt by `blocker` counts `partner`'s
+   *  intercept too (summed) and, on success, locks both and lets the
+   *  controller pick which one blocks. docs/coterie-tactics-design.md */
+  jointBlock?: { blocker: MinionId; partner: MinionId };
   /** "If this vampire does not block this action, lock / attach after
    *  action resolution" (Dogged Pursuit) — settled at action resolution
    *  for any minion that is not the successful blocker. */
@@ -4541,6 +4545,8 @@ export interface BlockAttemptFrame {
   /** Pre-block tolls/triggers already fired and any resulting oust window is
    *  being settled before combat starts. */
   preBlockTollsDone?: boolean;
+  /** Coterie Tactics: both vampires are locked and the blocker picked. */
+  jointResolved?: boolean;
 }
 
 /**

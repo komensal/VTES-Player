@@ -1,4 +1,6 @@
-# Coterie Tactics — joint block attempt (design, not yet built)
+# Coterie Tactics — joint block attempt (BUILT v0.16.38, wave-421)
+
+Built as planned: `ActionFrame.jointBlock {blocker, partner}` (summed in `blockWouldSucceed`, cleared when a failed attempt returns the action to state A) instead of a field on the attempt frame, because the attempt frame is popped before resolution. Choice key `coterieBlocker`; `jointResolved` on the attempt frame stops a second lock.
 
 Card (100432, reaction): "Choose another ready unlocked vampire you control of
 the same sect as this reacting vampire. These two vampires attempt to block,

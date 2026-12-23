@@ -467,7 +467,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.429 100429 Corrupt Construction (Ally)
 - [x] 3.430 100430 Corruption (Action)
 - [x] 3.431 100431 Corruption's Purge (Political Action)
-- [ ] 3.432 100432 Coterie Tactics (Reaction)
+- [x] 3.432 100432 Coterie Tactics (Reaction)
 - [x] 3.433 100433 Council of Seraphim (Action Modifier)
 - [x] 3.434 100434 Courier (Ally)
 - [x] 3.435 100435 The Coven (Master)
@@ -4549,7 +4549,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7344.100418|Contagion — verify ruling against engine: "'[DAI] Stealing the minion is part of the strike resolution, it does not happen if the strike is not selected and it can" ([DAI])
 - [x] 7345.100423|Coordinate Attacks — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
 - [x] 7346.100428|Corpse Minion — verify ruling against engine: "May be used any number of times during a single action. [TOM 19960109]" ([TOM 19960109])
-- [ ] 7347.100432|Coterie Tactics — verify ruling against engine: "The vampire who ceases to block is still considered to have blocked the action (e.g. they can play {100308|Cats' Guidance})."
+- [x] 7347.100432|Coterie Tactics — verify ruling against engine: "The vampire who ceases to block is still considered to have blocked the action (e.g. they can play {100308|Cats' Guidance})."
 - [ ] 7348.100433|Council of Seraphim — verify ruling against engine: "The burn option cannot be used if all your Seraph are in torpor. [LSJ 20091204]" ([LSJ 20091204])
 - [ ] 7349.100434|Courier — verify ruling against engine: "Needs not be unlocked to let you look at a card. [LSJ 20001102]" ([LSJ 20001102])
 - [ ] 7350.100434|Courier — verify ruling against engine: "Multiple Courier can look at and discard the top library card in succession. [LSJ 20001102]" ([LSJ 20001102])
