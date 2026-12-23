@@ -466,7 +466,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.428 100428 Corpse Minion (Retainer)
 - [x] 3.429 100429 Corrupt Construction (Ally)
 - [x] 3.430 100430 Corruption (Action)
-- [ ] 3.431 100431 Corruption's Purge (Political Action)
+- [x] 3.431 100431 Corruption's Purge (Political Action)
 - [ ] 3.432 100432 Coterie Tactics (Reaction)
 - [x] 3.433 100433 Council of Seraphim (Action Modifier)
 - [x] 3.434 100434 Courier (Ally)

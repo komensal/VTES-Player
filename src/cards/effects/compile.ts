@@ -16607,6 +16607,10 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
       // the terms conditions [LSJ 20100129] [ANK 20191228] (G00158).
       if ((spec.unique || spec.onePerMethuselah) &&
           seatControlsCopy(ctx.state, ctx.seat, spec.name)) return [];
+      // "Requires a prince, justicar, or Inner Circle member" (Corruption's
+      // Purge): a condition on the Methuselah, like every other enumerator.
+      // This one was missing it (found by wave-415).
+      if (!controllerMeetsRequirements(ctx.state, ctx.seat, spec)) return [];
       // "Cannot be used or played if the conditions for the terms of the
       // referendum cannot be met (e.g. no legal selection)" [LSJ 20100129]
       // — asked through the same helper the terms use, so the gate and the

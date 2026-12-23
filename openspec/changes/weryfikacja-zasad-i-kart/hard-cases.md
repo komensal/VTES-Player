@@ -135,7 +135,8 @@ Decision: do it — no owner decision needed (handlers in `src/cards/effects/car
 
 ### Test-only leftovers (2026-12-23 20:40, no src change needed expected)
 - 3.441 Creation Rites: add tests for 7356 PIB 20150418 (blood move decided at resolution), G00054 (ash heap not a vampire; uncontrolled region stays vampire; crypt -> burned LSJ 20041201-2), hand/ash heap search; check "ready" on sponsor.
-- 3.431 Corruption's Purge, 3.442 Creep Show: negative tests (title unmet, referendum failed; once-per-turn, non-opposing). 3.445 Crematorium: raw clan Harbinger of Skulls — check icon requirement. 3.447 Crimson Fury covered.
+- (v0.16.32: 3.431 Corruption's Purge DONE — political-action enumerator lacked controllerMeetsRequirements, fixed, wave-415; Crematorium lock test added but 3.445 still open for the Harbinger of Skulls icon question: is it a requirement on a master? Creep Show once-per-turn test still open.)
+- 3.431 Corruption's Purge (done), 3.442 Creep Show: negative tests (title unmet, referendum failed; once-per-turn, non-opposing). 3.445 Crematorium: raw clan Harbinger of Skulls — check icon requirement. 3.447 Crimson Fury covered.
 
 ## Resolved
 
