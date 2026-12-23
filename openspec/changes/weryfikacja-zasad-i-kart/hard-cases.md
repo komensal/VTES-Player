@@ -94,8 +94,8 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### Audit notes (small; Carrion Coffin resolved v0.15.90, Carlton ids named, krcgIds verified correct, Angelo sourced)
-Still open: Canine Horde — confirm "R" in "1R" = ranged against the rulebook and pin it in a test. Cauldron of Blood (7258.100309): add a test named TOM 19960225 ("additional damage inherits the base damage's properties" — the +2/+4 is part of the hand strike's own packet; cf. wave-177 Blissful Agony). Can't Take it with You: name a test for LSJ 20071005-2. Bloodlust (100222), Bloodwork, Camarilla Threat, Camaraderie, Canine Horde: break-check every printed condition before ticking (Camaraderie's LSJ 20020609 and Angelo tests already exist in camaraderie-circle-audit.test.ts; the Angelo exception is sourced by his printed text + ANK 20211113).
+### Audit notes (small; Canine Horde, Cauldron, Bloodwork closed v0.15.91)
+Still open: Can't Take it with You (3.289 / 7248.100289): the LSJ 20071005-2 test exists — break-check each printed condition (equipment, location, retainer tally; everyone gains 1 first) before ticking. Bloodlust (3.222), Camarilla Threat (3.285), Camaraderie (3.283): break-check every printed condition before ticking (Camaraderie's wrapper-only Angelo clause is sourced by his printed text + ANK 20211113; its LSJ 20020609 test exists; Camarilla Threat "any vampire may call the burn" has no visible spec field — pin by test).
 Decision: do it — no owner decision needed.
 
 ## Resolved

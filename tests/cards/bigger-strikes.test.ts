@@ -189,7 +189,7 @@ describe("Cauldron of Blood (100309) — the hand-only control", () => {
     expect(ids.some((x) => x.startsWith("play:Cauldron of Blood"))).toBe(false);
   });
 
-  it("deals strength + 2, and + 4 at superior, from round 2", () => {
+  it("TOM 19960225: the additional damage is part of the hand strike's own packet — strength + 2, and + 4 at superior, from round 2", () => {
     for (const [mode, expected] of [
       ["basic", 3],
       ["superior", 5],
@@ -207,6 +207,20 @@ describe("Cauldron of Blood (100309) — the hand-only control", () => {
       // exactly to 0 rather than overflowing into torpor.
       expect(before - a.m.blood, `${mode}`).toBe(expected);
     }
+  });
+});
+
+describe("Cauldron of Blood (100309) — printed blood cost", () => {
+  it("costs 1 blood from the vampire playing it (cost 1 printed)", () => {
+    const a = inCombat("Cauldron of Blood", { tha: "superior" });
+    const cf = a.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat frame");
+    cf.round = 2;
+    const before = a.v1.blood;
+    const ids = atStrike(a.engine);
+    a.engine.choose(ids.find((x) => x.startsWith("play:Cauldron of Blood:basic"))!);
+    settle(a.engine);
+    expect(before - a.v1.blood).toBe(1);
   });
 });
 

@@ -336,6 +336,20 @@ describe("Canine Horde (100290) — two different KINDS of strike", () => {
     expect(a.m.blood).toBe(before);
   });
 
+  it("rulebook p. 30: the 'R' in '1R damage' works at any range (basic offered AND deals damage at long range)", () => {
+    // The rulebook names "ranged" and "R damage" as two properties with the
+    // same range effect; the spec models 1R as the ranged strike flag.
+    const a = inCombat("Canine Horde", { ani: "superior" });
+    const cf = a.state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat frame");
+    cf.range = "long";
+    const before = a.m.blood;
+    const ids = atStrike(a.engine);
+    a.engine.choose(ids.find((x) => x.startsWith("play:Canine Horde:basic"))!);
+    playOut(a.engine, a.state);
+    expect(a.m.blood).toBe(before - 1);
+  });
+
   it("RTR 19980928: [ANI] cannot be used with no equipment to destroy; its BASIC is still offered with nothing to destroy", () => {
     // Only the superior takes gear, so the range gate on the card as a whole
     // must not follow: a gate that hid the whole card would look identical in
