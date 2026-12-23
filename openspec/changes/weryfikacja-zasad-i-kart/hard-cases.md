@@ -127,6 +127,16 @@ Decision: do it — no owner decision needed (handlers in `src/cards/effects/car
 - 3.423 Coordinate Attacks (~l.22494): only a maneuver. Missing: requirement (ready unlocked Blood Brother, same circle as another you control in combat), end-of-round "locks and enters combat with the opposing minion", opposing minion cannot play strikes first round, [SAN] optional maneuver. Ruling RTR 20030519 (after presses handled; playable if round ends prematurely), group Circle LSJ 20020609 (item 7345.100423).
 - 3.432 Coterie Tactics (~l.22518): only +1 intercept. Missing: second same-sect ready unlocked vampire, block attempt on summed intercept, both lock, choose blocker. LSJ 20090509 vs 20090309 date mismatch in item 7347.100432 — check source. Group Forces Block attempt (ANK 20181122-2, LSJ 20010714-2, ANK 20180623).
 
+### Stubs found by the 2026-12-23 (20:40) section 3 batch (3.436 3.440 3.446) — rebuild each whole
+Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
+- 3.436 Covenant of Blood (~l.29219): only +1 stealth (not printed). Missing: put in play, non-Camarilla vampire may enter combat with a Camarilla vampire of another Methuselah as a Ⓓ action, any vampire may burn the card as a Ⓓ action with -1 stealth for Camarilla, requirement ready. Group G00035 (LSJ 20100909, two actions not cross-restrictive). No tests.
+- 3.440 Create Gargoyle (~l.29243): only +1 stealth. Missing: non-sterile requirement, put in play as 2-cap slave Gargoyle (same sect, vis + flight), master-discipline search (hand/library/ash heap), move up to 3 blood, cannot act this turn. Ruling ANK 20190203 (7355). Model on Creation Rites (becomesVampire).
+- 3.446 CrimethInc. (~l.22587): three +1 stealth modes (wrong). Missing: [pro] unlock this Anarch, [qui] unlock another ready Anarch, [tha] put in play + minion-phase burn 1 pool to unlock a ready Anarch; only after resolution of a successful action requiring an Anarch / making the vampire Anarch. Rulings 7357 (LSJ 20070411), 7358 (LSJ 20080603/20050128), G00006, G00086.
+
+### Test-only leftovers (2026-12-23 20:40, no src change needed expected)
+- 3.441 Creation Rites: add tests for 7356 PIB 20150418 (blood move decided at resolution), G00054 (ash heap not a vampire; uncontrolled region stays vampire; crypt -> burned LSJ 20041201-2), hand/ash heap search; check "ready" on sponsor.
+- 3.431 Corruption's Purge, 3.442 Creep Show: negative tests (title unmet, referendum failed; once-per-turn, non-opposing). 3.445 Crematorium: raw clan Harbinger of Skulls — check icon requirement. 3.447 Crimson Fury covered.
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.
