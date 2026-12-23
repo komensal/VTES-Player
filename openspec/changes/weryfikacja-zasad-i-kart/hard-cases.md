@@ -120,7 +120,7 @@ Decision: do it — no owner decision needed (handlers in `src/cards/effects/car
 
 ### Stubs found by the 2026-12-23 (18:40) section 3 batch (3.408 3.413 3.417 3.418; 3.408, 3.413 and 3.418 done) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
-- 3.417 Consume the Dead (~l.35417): only +1 stealth. Missing: Nagaraja requirement, Ⓓ combat with wraith ally / burn wraith retainer (ANK 20240610 + item 7343: burn option unusable with a ready Nagaraja), the whole [REACTION] (remove from game instead of burn, blood gain). No tests.
+- 3.417 Consume the Dead — DONE v0.16.39 (wave-422).
 
 ### Stubs found by the 2026-12-23 (19:56) section 3 batch (3.423 3.430 3.432) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).

@@ -68,6 +68,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   actionBurnHavenOrLock: "deny",
   actionBurnVampireWithCapacity: "deny",
   actionBurnAlly: "deny",
+  actionBurnTaggedRetainer: "deny",
   actionStealBloodOrLife: "damage",
   actionDamageEachReady: "damage",
   actionDamageAllyOrRetainer: "damage",

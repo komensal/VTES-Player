@@ -35480,14 +35480,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Consume the Dead [100417] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Consume the Dead [100417] — Action/Reaction, Nagaraja. The action half
+    // is two modes (the player's pick at announcement): "Ⓓ Enter combat with a
+    // wraith ally" or "burn a wraith retainer". The [REACTION] half (remove the
+    // burning minion or retainer from the game instead) is the overlay
+    // `consumeTheDead`. The BURN OPTION is unavailable while a READY Nagaraja is
+    // controlled [ANK 20240610]. docs/consume-the-dead-design.md
     krcgId: 100417,
     name: "Consume the Dead",
     cardType: "action",
+    burnOption: true,
+    burnOptionReadyOnly: true,
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", variant: "combat", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionEnterCombat", targets: "minion", allyTag: "wraith" }] },
+      { level: "basic", variant: "burn", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBurnTaggedRetainer", tag: "wraith" }] }
     ],
   },
   {
@@ -56052,6 +56060,62 @@ const leftForDead = (base: CardHandler): CardHandler => ({
   },
 });
 
+/**
+ * Consume the Dead [REACTION]: "Only usable when a minion or retainer is being
+ * burned by any means except diablerie. Usable during combat. Usable by a
+ * locked Nagaraja. Remove that minion or retainer from the game instead. This
+ * Nagaraja gains 1 blood if the minion was a vampire or gains X+1 blood, where
+ * X is the blood or pool cost of that ally or retainer." The action half is
+ * the compiled spec; this overlay adds the reaction in the "minion.wouldBurn"
+ * window the engine opens when a seat holds the card and a ready Nagaraja
+ * (`consumeOffer` frame). One option per Nagaraja and per thing it may remove:
+ * the burning minion, or one of its retainers — which burn with it — or the
+ * burning retainer itself. docs/consume-the-dead-design.md
+ */
+const consumeTheDead = (base: CardHandler): CardHandler => ({
+  ...base,
+  options(card, ctx) {
+    const own = base.options(card, ctx);
+    if (ctx.window !== "minion.wouldBurn") return own;
+    const frame = [...ctx.state.frames].reverse().find((f) => f.kind === "minionBurn" && f.consumeOffer === true);
+    if (frame?.kind !== "minionBurn") return own;
+    const targets: Array<{ id: string; label: string }> = [];
+    if (frame.retainer) {
+      const held = ctx.state.seats.flatMap((s) => s.minions.flatMap((m) => m.attached)).find((p) => p.card.id === frame.retainer);
+      if (held) targets.push({ id: held.card.id, label: held.card.name });
+    } else {
+      const burning = findMinion(ctx.state, frame.minion);
+      if (burning) {
+        targets.push({ id: burning.id, label: burning.name });
+        for (const p of burning.attached) {
+          if (p.card.id !== burning.id && ctx.registry[p.card.name]?.isRetainer === true) {
+            targets.push({ id: p.card.id, label: p.card.name });
+          }
+        }
+      }
+    }
+    const nagaraja = getSeat(ctx.state, ctx.seat).minions.filter((v) => v.kind === "vampire" && v.clan === "Nagaraja" && isReady(v));
+    const reactions = nagaraja.flatMap((n) => targets.map((t): LegalOption => ({
+      id: playOptionId(base.name, "basic", n.id, "reaction", t.id, card.id),
+      kind: "playCard",
+      label: `${n.name}: Consume the Dead — remove ${t.label} from the game instead of burning it`,
+      card: card.id,
+      name: base.name,
+      minion: n.id,
+      mode: "basic",
+      params: { reaction: "1", target: t.id },
+    })));
+    return [...own, ...reactions];
+  },
+  resolve(play, ops) {
+    if (play.params["reaction"] === "1") {
+      ops.consumeTheDead(play, play.params["target"]!);
+      return;
+    }
+    base.resolve(play, ops);
+  },
+});
+
 /** "Choose a minion who successfully bled you for more than 1 pool since your
  *  last turn. The chosen minion takes 3 unpreventable damage." */
 const retribution = (base: CardHandler): CardHandler => ({
@@ -57397,6 +57461,7 @@ const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]>
   ["Brujah Frenzy", brujahFrenzy],
   ["Rötschreck", rotschreck],
   ["Left for Dead", leftForDead],
+  ["Consume the Dead", consumeTheDead],
   ["Retribution", retribution],
   ["Political Seizure", politicalSeizure],
   ["The Diamond Thunderbolt", diamondThunderbolt],

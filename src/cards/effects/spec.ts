@@ -1176,6 +1176,9 @@ export type EffectPrimitive =
       targets: "minion" | "vampire";
       /** Fleetness superior: "a locked minion". */
       lockedOnly?: boolean;
+      /** "Enter combat with a WRAITH ally" (Consume the Dead): only an ally
+       *  carrying this printed sub-type is a target. */
+      allyTag?: string;
       /** "Ⓓ Enter combat with a ready minion controlled by another
        *  Methuselah" (Big Game). */
       othersOnly?: boolean;
@@ -3802,6 +3805,11 @@ export type EffectPrimitive =
   /** "Ⓓ Burn an ally" (Blood of Sandman [tha]) — any Methuselah's ally, chosen at
    *  announcement (p. 25), re-checked at resolution. */
   | { kind: "actionBurnAlly" }
+  /** "Ⓓ Burn a wraith retainer" (Consume the Dead) — any Methuselah's
+   *  retainer carrying the printed sub-type `tag`; chosen at announcement
+   *  (p. 25), directed at its bearer's controller, re-checked at
+   *  resolution. docs/consume-the-dead-design.md */
+  | { kind: "actionBurnTaggedRetainer"; tag: string }
   /** "Ⓓ Burn a haven on an ally or younger vampire, or lock an ally or younger
    *  vampire" (Brick Laying); the superior adds "inflict N damage on that
    *  minion". One pick at announcement: a haven's card id (burn it) or a
@@ -7430,6 +7438,11 @@ export interface CardSpec {
    *  reads the spec's own requirement and attach filters.
    *  docs/burn-option-design.md */
   burnOption?: boolean;
+  /** The burn option is unavailable while the Methuselah controls a READY
+   *  minion who meets the requirements, a torpid one not counting
+   *  (Consume the Dead [ANK 20240610]); without it any controlled minion
+   *  counts, as p. 17 says. */
+  burnOptionReadyOnly?: boolean;
   /** "Requires 2 OR MORE ready vampires who follow the Path of \<x\>"
    *  (Privileged Position). The only counting requirement in the pool: its
    *  three siblings ask whether SOME ready vampire matches, which one

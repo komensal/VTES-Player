@@ -733,3 +733,6 @@ Rebuilt whole: outside-Blood-Brother play (same circle as a controlled combatant
 
 ### 3.432 100432 | Coterie Tactics — resolved v0.16.38
 Rebuilt whole: jointBlockAttempt effect (partner picked before play, same sect/ready/unlocked/able to attempt), summed intercept via ActionFrame.jointBlock read by blockWouldSucceed, both lock on success then the controller picks the blocker (coterieBlocker choice), also usable by a vampire already attempting. wave-421, 16 tests, conditions break-checked.
+
+### 3.417 100417 | Consume the Dead — DONE v0.16.39 (wave-422, docs/consume-the-dead-design.md)
+Action modes (wraith ally combat / wraith retainer burn), reaction frame (minion, bearer's retainers, lone retainer), burn option read ready-only per ANK 20240610.

@@ -1300,6 +1300,10 @@ export interface EngineOps {
    *  names it as a fate distinct from burning, so a card keyed on
    *  `how: "burned"` does not fire. docs/cross-table-masters-design.md §3 */
   removeMinionFromGame(minion: MinionId): void;
+  /** Consume the Dead's reaction: remove `target` (the burning minion, one
+   *  of its retainers, or the burning retainer) from the game instead of
+   *  burning it; the playing Nagaraja gains blood. docs/consume-the-dead-design.md */
+  consumeTheDead(play: CardPlayFrame, target: string): void;
   /** The current action's actor plays no Discipline cards until it is
    *  complete. */
   barActorDisciplines(): void;

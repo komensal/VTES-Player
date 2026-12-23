@@ -2014,6 +2014,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionBurnHavenOrLock" ||
       e.kind === "actionBurnVampireWithCapacity" ||
       e.kind === "actionBurnAlly" ||
+      e.kind === "actionBurnTaggedRetainer" ||
       e.kind === "burnRecentDiablerist" ||
       e.kind === "actionStealBloodOrLife" ||
       e.kind === "actionMarkRedList" ||
@@ -2040,7 +2041,7 @@ function enumerateRushTargets(
   e:
     | Extract<EffectPrimitive, { kind: "actionEnterCombat" }>
     | {
-        targets: "minion" | "vampire"; lockedOnly?: boolean; othersOnly?: boolean;
+        targets: "minion" | "vampire"; lockedOnly?: boolean; othersOnly?: boolean; allyTag?: string;
         clans?: string[]; sect?: Sect; younger?: boolean; predatorOrPrey?: boolean;
         notClans?: string[]; notSect?: Sect; maxCapacity?: number; twiceCapacityOrAlly?: boolean;
         allyOrYounger?: boolean;
@@ -2056,6 +2057,8 @@ function enumerateRushTargets(
       if (untargetableBy(m, actor.controller, actor)) continue;
       if (e.targets === "vampire" && m.kind !== "vampire") continue;
       if (e.lockedOnly && !m.locked) continue;
+      // "…with a WRAITH ally" (Consume the Dead): an ally of that sub-type.
+      if ("allyTag" in e && e.allyTag && !(m.kind === "ally" && minionHasTag(m, e.allyTag))) continue;
       // "…controlled by ANOTHER Methuselah" (Muddled Vampire Hunter).
       if ("othersOnly" in e && e.othersOnly && m.controller === actor.controller) continue;
       if ("clans" in e && e.clans && !(m.clan !== null && e.clans.includes(m.clan))) continue;
@@ -2468,6 +2471,22 @@ function enumerateActionTargets(
         if (m.kind !== "ally") continue;
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "actionBurnTaggedRetainer") {
+    // "Burn a wraith retainer" — any Methuselah's, on a minion of any
+    // region; retainers are the attached cards with a life total, never a
+    // bearer's own self-entry.
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (untargetableBy(m, seatId, actor)) continue;
+        for (const p of m.attached) {
+          if (p.card.id === m.id || p.life === undefined) continue;
+          if (p.tags.includes(e.tag)) targets.push(p.card.id);
+        }
       }
     }
     return targets;
@@ -3633,6 +3652,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = target;
           params.noCombat = true;
         }
+        if (e.kind === "actionBurnTaggedRetainer") {
+          // A retainer is an attached card, so the action is directed at
+          // its BEARER's controller (p. 25); never a fight.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no retainer target`);
+          const host = ops.state.seats
+            .flatMap((s) => s.minions)
+            .find((x) => x.attached.some((p) => p.card.id === target && p.card.id !== x.id));
+          params.targetMinion = host?.id ?? target;
+          params.noCombat = true;
+        }
         if (e.kind === "actionDamageAllyOrRetainer") {
           // Named like Cryptic Mission: directed at the bearer's (or
           // ally's) controller, never to fight.
@@ -4519,6 +4549,18 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (n > 0) ops.emit({ type: "BloodBurned", minion: v.id, amount: n });
             }
           }
+          break;
+        }
+        case "actionBurnTaggedRetainer": {
+          // Re-derived at resolution: still a retainer of that sub-type in
+          // play. The burn goes through burnPermanent, so a reaction
+          // (Consume the Dead) gets its say first.
+          const target = af.card?.params["target"];
+          if (!target) break;
+          const held = ops.state.seats
+            .flatMap((s) => s.minions.flatMap((x) => x.attached.map((p) => ({ p, bearer: x }))))
+            .find((h) => h.p.card.id === target && h.p.card.id !== h.bearer.id);
+          if (held && held.p.life !== undefined && held.p.tags.includes(e.tag)) ops.burnPermanent(target);
           break;
         }
         case "actionBurnAlly": {
@@ -17979,6 +18021,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
       const clan = spec.permanent?.attachClan;
       return !getSeat(state, seatId).minions.some(
         (m) =>
+          (!spec.burnOptionReadyOnly || isReady(m)) &&
           meetsRequirements(m, spec) &&
           (clan === undefined || (m.kind === "vampire" && m.clan === clan)) &&
           (!spec.permanent?.attach || attachTargets(state, seatId, spec).some((t) => t.id === m.id)),

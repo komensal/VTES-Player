@@ -6500,6 +6500,16 @@ export interface MinionBurnFrame {
   gateSource?: MinionId | null;
   /** Offered before the diablerie's own steps: only Reform Body fits. */
   reformOnly?: boolean;
+  /** Consume the Dead's window: any Methuselah with the card in hand and a
+   *  ready Nagaraja may remove the burning minion (or one of its retainers,
+   *  or — `retainer` — the burning retainer itself, whose card id is then
+   *  also `minion`) from the game instead. Opens after Reform Body and
+   *  Abandoning the Flesh were declined; never for a diablerie.
+   *  docs/consume-the-dead-design.md */
+  consumeOffer?: boolean;
+  retainer?: CardInstanceId;
+  /** The burn that follows a declined offer keeps the credit it had. */
+  uncredited?: boolean;
   diablerie?: {
     diablerist: MinionId;
     victim: MinionId;

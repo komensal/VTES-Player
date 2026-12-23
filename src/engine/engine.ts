@@ -2916,7 +2916,19 @@ export class VtesEngine implements EngineOps {
         const frame = top;
         this.pop();
         if (frame.replacementUsed !== true) {
-          if (frame.gateOnly) {
+          if (frame.consumeOffer) {
+            // Consume the Dead declined by everyone: the burn goes ahead.
+            if (frame.retainer) {
+              const held = this.findEntry(frame.retainer);
+              if (held && held.life !== undefined && held.life <= 0) {
+                this.emit({ type: "PermanentBurned", cardId: held.card.id, name: held.card.name });
+              } else if (held) {
+                this.burnPermanent(frame.retainer, false, true);
+              }
+            } else if (findMinion(this.state, frame.minion)) {
+              this.burnMinionNow(frame.minion, false, frame.uncredited !== true);
+            }
+          } else if (frame.gateOnly) {
             const fight = this.combatFrame();
             if (fight) (fight.gateDeclined ??= []).push(frame.minion);
             if (findMinion(this.state, frame.minion)) {
@@ -2929,13 +2941,13 @@ export class VtesEngine implements EngineOps {
               this.commitDiablerie(frame.diablerie.diablerist, frame.diablerie.victim, frame.diablerie.fromSuccessfulAction, true);
             } else {
               const m = findMinion(this.state, frame.minion);
-              if (m && !this.offerAbandoningTheFlesh(m)) this.burnMinionNow(m.id);
+              if (m && !this.offerAbandoningTheFlesh(m)) this.finishBurn(m.id, true);
             }
           } else if (frame.diablerie) {
             // Abandoning the Flesh declined: diablerie proceeds from step 1.
             this.commitDiablerie(frame.diablerie.diablerist, frame.diablerie.victim, frame.diablerie.fromSuccessfulAction, true, true);
           } else {
-            this.burnMinionNow(frame.minion);
+            this.finishBurn(frame.minion, true);
           }
         }
         continue;
@@ -3566,6 +3578,8 @@ export class VtesEngine implements EngineOps {
         }
         for (const p of m.attached) {
           if (p.life !== undefined && p.life <= 0) {
+            if (this.state.frames.some((f) => f.kind === "minionBurn" && f.minion === p.card.id)) continue;
+            if (this.offerConsumeForRetainer(p)) return true;
             this.emit({ type: "PermanentBurned", cardId: p.card.id, name: p.card.name });
             return true;
           }
@@ -3616,7 +3630,86 @@ export class VtesEngine implements EngineOps {
     if (cause !== "bloodHunt" && (this.offerReform(m) || this.offerAbandoningTheFlesh(m))) return;
     // A side-effect burn (Blood Brother Ambush leaving at combat end) is
     // credited to nobody [ANK 20220916]; docs/burn-a-minion-design.md §2.
-    this.burnMinionNow(minionId, false, cause !== "sideEffect");
+    // A blood hunt answers to nothing [LSJ 20070417]: Consume the Dead
+    // included.
+    if (cause === "bloodHunt") this.burnMinionNow(minionId, false, true);
+    else this.finishBurn(minionId, cause !== "sideEffect");
+  }
+
+  /** The burn proper, once Reform Body / Abandoning the Flesh were declined —
+   *  after Consume the Dead's window (docs/consume-the-dead-design.md). */
+  private finishBurn(minionId: MinionId, credited: boolean): void {
+    const m = findMinion(this.state, minionId);
+    if (m && this.offerConsumeTheDead(m.id, m.controller, credited)) return;
+    this.burnMinionNow(minionId, false, credited);
+  }
+
+  /** Seats that could answer a burn with Consume the Dead: the card in hand
+   *  and a ready Nagaraja ("Usable by a locked Nagaraja" — locked or not),
+   *  starting at `first`. */
+  private consumeSeats(first: SeatId): SeatId[] {
+    const order = this.state.seats.filter((s) => !s.ousted).map((s) => s.id);
+    const at = Math.max(0, order.indexOf(first));
+    return [...order.slice(at), ...order.slice(0, at)].filter((id) => {
+      const s = getSeat(this.state, id);
+      return s.hand.some((c) => c.name === "Consume the Dead") &&
+        s.minions.some((v) => v.kind === "vampire" && v.clan === "Nagaraja" && isReady(v));
+    });
+  }
+
+  private offerConsumeTheDead(minion: MinionId, controller: SeatId, credited: boolean): boolean {
+    if (this.state.frames.some((f) => f.kind === "minionBurn" && f.minion === minion)) return false;
+    const seats = this.consumeSeats(controller);
+    if (seats.length === 0) return false;
+    this.state.frames.push({
+      kind: "minionBurn", minion, offerSeat: seats[0]!, cycle: newCycle(seats), consumeOffer: true,
+      ...(credited ? {} : { uncredited: true }),
+    });
+    return true;
+  }
+
+  /** A retainer about to be burned on its own (life 0, a burn effect). */
+  private offerConsumeForRetainer(entry: PermanentInPlay): boolean {
+    if (this.registry[entry.card.name]?.isRetainer !== true) return false;
+    if (this.state.frames.some((f) => f.kind === "minionBurn" && f.minion === entry.card.id)) return false;
+    const holder = this.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry));
+    if (!holder) return false;
+    const seats = this.consumeSeats(holder.controller);
+    if (seats.length === 0) return false;
+    this.state.frames.push({
+      kind: "minionBurn", minion: entry.card.id, offerSeat: seats[0]!, cycle: newCycle(seats),
+      consumeOffer: true, retainer: entry.card.id,
+    });
+    return true;
+  }
+
+  consumeTheDead(play: CardPlayFrame, target: string): void {
+    const frame = [...this.state.frames].reverse().find((f) => f.kind === "minionBurn" && f.consumeOffer === true);
+    if (frame?.kind !== "minionBurn") return;
+    const cost = (name: string) => {
+      const h = this.registry[name];
+      // A card prints a blood cost OR a pool cost; the other reads 0.
+      return h?.poolCost || h?.bloodCost || 0;
+    };
+    let gain = 0;
+    const m = findMinion(this.state, target);
+    if (m) {
+      if (frame.retainer || frame.minion !== target) return;
+      gain = m.kind === "vampire" ? 1 : cost(m.name) + 1;
+      frame.replacementUsed = true;
+      this.removeMinionFromGame(target);
+    } else {
+      const entry = this.findEntry(target);
+      if (!entry) return;
+      gain = cost(entry.card.name) + 1;
+      if (frame.retainer === target) frame.replacementUsed = true;
+      this.emit({ type: "PermanentBurned", cardId: target, name: entry.card.name, removed: true });
+    }
+    const nagaraja = play.minion ? findMinion(this.state, play.minion) : null;
+    if (nagaraja && nagaraja.kind === "vampire") {
+      const amount = Math.min(gain, Math.max(0, capacityOf(nagaraja) - nagaraja.blood));
+      if (amount > 0) this.emit({ type: "BloodGained", minion: nagaraja.id, amount });
+    }
   }
 
   /**
@@ -12458,10 +12551,12 @@ export class VtesEngine implements EngineOps {
     });
   }
 
-  burnPermanent(cardId: string, unguarded = false): void {
+  burnPermanent(cardId: string, unguarded = false, consumeDeclined = false): void {
     const entry = this.findPermanent(cardId);
     if (!unguarded && entry.tags.includes("location") && this.offerLocationGuard(entry)) return;
     if (this.bearerPaysFor(cardId, 1)) return;
+    // Consume the Dead may remove a burning retainer instead.
+    if (!consumeDeclined && this.offerConsumeForRetainer(entry)) return;
     const hurts = entry.statics.damageBearerWhenBurned;
     const holder = hurts ? this.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry)) : undefined;
     // A title exists only while the card representing it is in play
@@ -23105,8 +23200,12 @@ export class VtesEngine implements EngineOps {
     // A card that is BOTH (Action/Combat) is a combat card when played in a
     // combat: it pays its cost now and is filed as one. Without this every
     // such combat mode was free.
+    // An Action/Reaction card played as its REACTION (Consume the Dead,
+    // `reaction=1`) is no action: it costs nothing as an action and is filed
+    // when it resolves. docs/consume-the-dead-design.md
     const asAction = handler.isActionCard === true &&
-      !(handler.isCombatCard === true && this.combatFrame() !== null);
+      !(handler.isCombatCard === true && this.combatFrame() !== null) &&
+      option.params["reaction"] !== "1";
     const isMaster = handler.isMasterCard === true;
     const topAtPlay = this.top();
     if (!asAction && topAtPlay?.kind === "action" && topAtPlay.step === "A" &&
@@ -23421,7 +23520,7 @@ export class VtesEngine implements EngineOps {
       isCombat: !!this.handler(card.name).isCombatCard,
       ...(requiresDiscipline ? { requiresDiscipline: true } : {}),
       ...(handler.revealsOpposingReplacement ? { shieldExempt: true } : {}),
-      isReaction: !!this.handler(card.name).isReactionCard,
+      isReaction: !!this.handler(card.name).isReactionCard || option.params["reaction"] === "1",
       isFrenzy: !!this.handler(card.name).isFrenzy,
       // "Cancel a STRIKE card as it is played" (The Vozhd of Gravesend) —
       // per-MODE, since a dual-mode combat card can have a strike mode and
