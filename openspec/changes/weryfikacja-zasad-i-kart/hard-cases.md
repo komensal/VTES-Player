@@ -106,6 +106,10 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 Printed: "[REACTION] [2 CONVICTION] Only usable when a monster controlled by another Methuselah is taking an action directed at you or an imbued controlled by any player. The action fails and the acting monster enters combat with this imbued instead." Rulings LSJ 20070403, 20070413, 20070217, 20070214-2, G00156/G00157.
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its own change, not by verify batches.
 
+### 3.358 100358 | Cleave — IMBUED combat card, spec is a plain [ven] maneuver stub
+Printed: "Choose a melee weapon this imbued has or spend 1 conviction to put this card on this imbued to represent a melee weapon that does strength damage each strike. This melee weapon inflicts +1 additional damage this action. If the opposing minion is (or becomes) immune to non-aggravated damage, he or she loses that immunity for handling damage from this weapon. Burn the melee weapon at the end of the action." Rulings TOM 19960225, LSJ 20060412, LSJ 20100211-2, LSJ 20060608. Spec (cards.ts ~l.35374) prints none of it and has no test; supported.json marks it true.
+Decision: moved here by the 2026-12-24 batch: needs imbued minions + conviction, built under the Imbued change.
+
 ## Decided — do next
 
 ### Stubs found by the 2026-12-23 section 3 batch (3.363 3.365 3.369 3.375 3.384; 3.369 done v0.16.17) — rebuild each whole
@@ -113,7 +117,6 @@ Decision: do it — no owner decision needed (each handler in `src/cards/effects
 
 ### Stubs found by the 2026-12-23 audit (3.346 3.352 3.358 3.359) — rebuild each whole
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one card per batch or two).
-- 3.358 Cleave (~l.35205): plain maneuver. Missing: melee weapon choice / 1 conviction, +1 damage, immunity removal, burn at end of action. Imbued — check against the Imbued expansion change before building. Rulings TOM 19960225, LSJ 20060412, LSJ 20100211-2, LSJ 20060608.
 
 ### Stubs found by the 2026-12-23 (15:30) section 3 batch (3.387 3.388 3.395 3.396) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
