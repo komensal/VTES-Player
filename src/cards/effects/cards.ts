@@ -22460,14 +22460,32 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Confusion of the Eye [100406] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Confusion of the Eye [100406] — rebuilt whole (docs/confusion-of-the-eye-design.md)
     krcgId: 100406,
     name: "Confusion of the Eye",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "obf",
+        usable: ["bleedTargetsYou"],
+        effects: [{ kind: "modifyBleed", amount: -1, limited: false, allyOrYoungerOnly: true }],
+      },
+      {
+        level: "superior",
+        discipline: "obf",
+        effects: [
+          {
+            kind: "forceAbstain",
+            callingMinionOnly: true,
+            beforeVotesCast: true,
+            notWhenAutoPassing: true,
+            failIfTitledRequired: true,
+          },
+        ],
+      },
     ],
   },
   {
@@ -52743,9 +52761,8 @@ const loner: CardHandler = {
  * The pool loss is read off the `PoolBurned` event after it is applied, and
  * only a loss by the bearer's CURRENT prey counts.
  *
- * Deviation, recorded for the audit: the card says "may", and this takes the
- * gain automatically rather than asking. A question for the controller would
- * be the faithful version; it is not built here.
+ * "May": the controller is ASKED (an optional choice frame, built at the
+ * Conniver handler further down); no deviation.
  */
 const INCEPTOR_STORE = "inceptorStore";
 

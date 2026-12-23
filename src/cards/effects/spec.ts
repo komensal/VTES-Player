@@ -610,6 +610,10 @@ export type EffectPrimitive =
       /** "Only usable during a referendum BEFORE votes and ballots are
        *  cast" (Under the Skin). */
       beforeVotesCast?: boolean;
+      /** "If the referendum requires a titled vampire, the referendum
+       *  fails" (Confusion of the Eye [OBF]) — read off the calling
+       *  political action card's own requirement. */
+      failIfTitledRequired?: boolean;
       /** "…and lock that vampire at the end of the action if the
        *  referendum passes" (Under the Skin superior) — a `postTally`
        *  rider. Its lock lands whether or not the vampire could vote, so

@@ -9553,7 +9553,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
                   // count, which this used to approximate from the title
                   // alone (docs/vote-changing-design.md §3.1). A lock on a
                   // pass lands either way, so it is never futile.
-                  if (!abstain.onlyIfVoted && !abstain.lockOnPass && !hasVoice(ctx.state, ref, t)) {
+                  if (!abstain.onlyIfVoted && !abstain.lockOnPass && !hasVoice(ctx.state, ref, t) &&
+                      !(abstain.failIfTitledRequired && TITLED_CALLERS.has(ref.handlerName ?? ref.cardName) && ref.variant === "political")) {
                     continue;
                   }
                   targets.push(t);
@@ -10244,6 +10245,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               ops.emit({ type: "BloodBurned", minion: target, amount: e.burnTargetBlood });
             }
             ops.forceAbstain(target);
+            if (e.failIfTitledRequired && ops.referendumRequiresTitled()) ops.failReferendum();
             // "…lock that vampire at the end of the action if the
             // referendum passes" (Under the Skin superior).
             if (e.lockOnPass) ops.addPostTally({ kind: "lockOnPass", minion: target });
@@ -17447,6 +17449,10 @@ export function tagSharedLevels(spec: CardSpec): CardSpec {
   return changed ? { ...spec, modes } : spec;
 }
 
+/** Names of cards printing "requires a titled vampire", filled as specs
+ *  compile — read by the polling enumerator (Confusion of the Eye). */
+const TITLED_CALLERS = new Set<string>();
+
 export function compileSpec(printed: CardSpec): CardHandler {
   const spec = tagSharedLevels(printed);
   const handler = compileByType(spec);
@@ -20042,6 +20048,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
     )
   ) {
     handler.holdsCardForReferendum = true;
+  }
+  if (spec.requiresTitled) {
+    handler.requiresTitledCaller = true;
+    TITLED_CALLERS.add(spec.name);
   }
   // A card in play whose removal clause is a referendum needs to know what
   // a passed one means. A political action CARD already has its own

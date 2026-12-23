@@ -13911,6 +13911,12 @@ export class VtesEngine implements EngineOps {
 
   /** Yoruba Shrine: the referendum resolves as a FAILURE rather than being
    *  cancelled — so a title-granting card still burns. */
+  referendumRequiresTitled(): boolean {
+    const rf = this.referendum();
+    if (!rf || rf.variant !== "political") return false;
+    return this.handler(rf.handlerName ?? rf.cardName).requiresTitledCaller === true;
+  }
+
   failReferendum(): void {
     const rf = this.referendum();
     if (rf) rf.forcedFail = true;

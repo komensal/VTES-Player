@@ -979,6 +979,9 @@ export interface EngineOps {
   cancelReferendum(): void;
   /** "…have the referendum fail" — it DOES resolve, as a failure. */
   failReferendum(): void;
+  /** Whether the political action card that called the current referendum
+   *  prints "requires a titled vampire" (Confusion of the Eye [OBF]). */
+  referendumRequiresTitled(): boolean;
   /** "…have the action fail" (Yoruba Shrine) — no cost paid, no effect. */
   /** Whether the named card is a master card. */
   isMasterCardName(name: string): boolean;
@@ -2077,6 +2080,9 @@ export interface CardHandler {
    *  Ages). This is what the two engine sites were really asking when
    *  they read `isTitleGrant`. docs/pool-drain-design.md §6 */
   holdsCardForReferendum?: boolean;
+  /** The card prints "requires a titled vampire" — carried onto the
+   *  handler so a referendum can be asked about its calling card. */
+  requiresTitledCaller?: boolean;
   /** Seed per-seat bonus votes when the referendum is created, before
    *  polling ("each Malkavian gets +1 vote", p. 28). */
   referendumSetup?(frame: ReferendumFrame, state: GameState): void;

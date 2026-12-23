@@ -711,3 +711,6 @@ lockYoungerOfClan (clan fixed at announcement, directed at other controllers, [Q
 
 ### 3.395 100395 | Concordance — rebuilt whole (v0.16.21)
 [ser] capped bleed; [dai] infernal attach (+1 strength, -1 stealth, aggravated as normal); [DAI] flight + influence-phase unlock for 1 blood (new static influenceUnlockForBlood). docs/concordance-design.md, wave-407.
+
+### 3.406 100406 | Confusion of the Eye — rebuilt whole (v0.16.23)
+[obf] younger/ally bleed -1; [OBF] acting vampire abstains, titled-requiring referendum fails (docs/confusion-of-the-eye-design.md, wave-409).
