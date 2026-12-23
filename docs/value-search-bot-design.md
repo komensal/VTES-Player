@@ -144,3 +144,10 @@ plain value search is the test.
 
 Plain value search stays the default ("Learned"). The hybrid stays available as `planner:<model>,tactician=search`
 for benches; it is not offered in the UI.
+
+### 6.1 Result: passing when idle changes nothing
+
+`value-search:gen-5,defer=idle` vs plain value search, promotion set, 400 deals: −0.002 VP ±0.045 (every precon
+within ±0.03). The wake cards thrown into idle actions are not what costs our bot games: On the Qui Vive and Eyes
+of Argus replace themselves, so playing one is close to cycling a card. The disagreement with Muse here is style,
+not strength. The variant stays as a diagnostic.
