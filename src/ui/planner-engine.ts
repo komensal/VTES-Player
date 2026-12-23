@@ -82,3 +82,49 @@ export function plannerHost(): PlannerHost | null {
 export function plannerUnavailable(): string | null {
   return current.state === "none" ? current.why : null;
 }
+
+/**
+ * THE LEARNED BOT'S OWN MODEL (docs/value-search-bot-design.md §3).
+ *
+ * Value search judges positions better with generation 5's model than with the champion planner's
+ * (+0.289 against +0.158 VP over the champion planner, 400 deals each), so it has a file of its own. It is
+ * looked for beside the champion, once, and when it is missing the learned bot reads the champion file.
+ */
+export const SEARCH_PATH = "models/value/search.json";
+
+let searchCurrent: PlannerState = { state: "loading" };
+let searchAsked: Promise<PlannerState> | null = null;
+
+/** Look for the learned bot's own model once (again with `force`). Never throws. */
+export function refreshSearchModel(force = false, fetcher: typeof fetch = fetch): Promise<PlannerState> {
+  if (searchAsked && !force) return searchAsked;
+  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/";
+  searchAsked = fetcher(`${base}${SEARCH_PATH}`)
+    .then(async (r): Promise<PlannerState> => {
+      if (!r.ok) return { state: "none", why: NO_MODEL_TEXT };
+      let json: unknown;
+      try {
+        json = await r.json();
+      } catch {
+        return { state: "none", why: NO_MODEL_TEXT };
+      }
+      return modelHeaderProblem(json) === null ? { state: "ready", model: json } : { state: "none", why: NO_MODEL_TEXT };
+    })
+    .catch((): PlannerState => ({ state: "none", why: NO_MODEL_TEXT }))
+    .then((s) => setSearchModelState(s));
+  return searchAsked;
+}
+
+/** Set the learned bot's own model state directly (tests). */
+export function setSearchModelState(next: PlannerState): PlannerState {
+  searchCurrent = next;
+  searchAsked = Promise.resolve(next);
+  return next;
+}
+
+/** The model the learned bot reads: its own file when valid, else the champion's, else null. */
+export function learnedModelSource(): unknown | null {
+  if (searchCurrent.state === "ready") return searchCurrent.model;
+  if (current.state === "ready") return current.model;
+  return null;
+}

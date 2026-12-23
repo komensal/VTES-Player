@@ -1,6 +1,6 @@
 # The learned bot: value search at the table
 
-Status: stage 1 built in v0.15.28 (a selectable style). Stage 2, making it the default, waits on the benches in §3.
+Status: stage 1 (a selectable style) built in v0.15.28; stage 2 (the default, with its own model) in v0.15.29.
 
 ## 0. Why
 
@@ -43,9 +43,28 @@ pessimistic): 4,228 decisions, mean 15 ms, median 0 ms (single-option decisions 
 p99 300 ms, max 0.67 s. That is on the main thread. Bots already pause between moves, so this fits without a
 worker. A worker host like the planner's is the fix if a slow browser shows freezes.
 
-## 3. Stage 2: the default (not built)
+## 3. Stage 2: the default and its own model (built in v0.15.29)
 
-Make `learned` the fallback style in `playstyleFor` when the model is ready, instead of `balanced`. A deck's
-own style and a Profile override still win. Gate: value search must hold its lead in 400-deal benches against
-the champion planner and against Balanced (`data/value/search-2026-12-23/`). The champion file must be the one
-benched, so value search is also benched with `models/value/champion.json` as its evaluator, not only gen-5.
+Benches, 400 deals each on the promotion precons, 14 workers (`data/value/search-2026-12-23/`,
+`search2-2026-12-23/`):
+
+| value search, evaluator | against | gap (VP) | Malkavian | Brujah | Toreador |
+|---|---|---|---|---|---|
+| gen-5 | planner gen-5 | +0.352 ±0.045 | +0.59 | +0.39 | +0.08 |
+| gen-5 | champion planner (gen-1) | +0.289 ±0.047 | +0.57 | +0.36 | −0.06 (ns) |
+| gen-5 | Balanced | +0.451 ±0.049 | +0.57 | +0.57 | +0.21 |
+| champion (gen-1) | champion planner | +0.158 ±0.050 | +0.50 | +0.17 | −0.20 |
+
+The evaluator matters. Gen-5 ties gen-1 as a planner but is clearly the better evaluator for search. So:
+
+- **Its own model file:** `models/value/search.json` (a copy of gen-5's model, SHA1 9d1308df…), loaded once
+  beside the champion (`refreshSearchModel`, `src/ui/planner-engine.ts`). `learnedModelSource()` returns it,
+  else the champion's model, else null.
+- **The default (owner decision 2026-12-23, "Learned wszędzie"):** `defaultPlaystyle` makes a seat nobody chose
+  a style for the learned bot whenever a model is present, also on a precon with its own deck style (every
+  shipped precon has one, so "deck style first" would have left it default almost nowhere). A style chosen in
+  the Profile or at the table still wins. With no model, the old rule stands: deck style, else Balanced. A
+  game started before the model has loaded seats its bots on the old rule, and a save remembers what they were.
+- **Known weak spot:** the politician precon (Toreador). There the planner plays better (−0.20 with the champion
+  evaluator, a tie with gen-5's), though value search still beats Balanced (+0.21). A one-ply lookahead is
+  likely to judge votes poorly. This is the next thing to look at.

@@ -17,7 +17,7 @@ import { cleanSeatEngines, isEngineName, NO_ENGINES, type SeatEngines } from "..
 import type { EngineDirectory } from "./engine-desk.ts";
 import { botSeats, type TableConfig } from "./newgame.ts";
 import { botEnginesFor, type UiSettings } from "./settings.ts";
-import { PLANNER_ENGINE, PLANNER_LABEL, refreshPlanner } from "./planner-engine.ts";
+import { PLANNER_ENGINE, PLANNER_LABEL, refreshPlanner, refreshSearchModel } from "./planner-engine.ts";
 import type { LocalTransport } from "./transport.ts";
 
 export type EngineList =
@@ -41,7 +41,7 @@ export function engineList(): EngineList {
 /** Ask the bridge once (again with `force`). Never throws; never blocks the caller beyond its own await. */
 export function refreshEngines(force = false): Promise<EngineList> {
   // The local planner's model is looked for with the same question, and awaited with it.
-  const planner = refreshPlanner(force);
+  const planner = Promise.all([refreshPlanner(force), refreshSearchModel(force)]);
   return askBridge(force).then(async (l) => {
     await planner;
     return l;

@@ -29,7 +29,7 @@ import { NO_ENGINES, isPlainBot, type SeatEngines } from "../ai/seat-engines.ts"
 import { PLAYSTYLES, isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import deckPlaystyles from "../../config/deck-playstyles.json" with { type: "json" };
 import type { DeckSource } from "./newgame.ts";
-import { plannerHost, plannerState } from "./planner-engine.ts";
+import { learnedModelSource, plannerHost } from "./planner-engine.ts";
 import { SearchAgent } from "../ai/search.ts";
 import { parseValueModel } from "../ai/value/load.ts";
 import type { ValueModel } from "../ai/value/model.ts";
@@ -64,7 +64,18 @@ export function playstyleFor(
   botIndex: number,
   deck: DeckSource | null | undefined,
 ): Playstyle {
-  return botPlaystyleFor(settings, botIndex) ?? deckPlaystyle(deck) ?? "balanced";
+  return botPlaystyleFor(settings, botIndex) ?? defaultPlaystyle(deck);
+}
+
+/**
+ * The style of a seat nobody chose one for (owner decision 2026-12-23): the learned bot whenever a value
+ * model is present, since it beat Balanced on every promotion precon and the champion planner overall
+ * (docs/value-search-bot-design.md §3); else the deck's own style, else Balanced. A choice in the Profile or
+ * at the table still wins, in `playstyleFor`.
+ */
+export function defaultPlaystyle(deck: DeckSource | null | undefined): Playstyle {
+  if (learnedModelSource() !== null) return "learned";
+  return deckPlaystyle(deck) ?? "balanced";
 }
 
 export interface BotAgentOptions {
@@ -113,7 +124,7 @@ export function botAgentFor(seat: string, opts: BotAgentOptions = {}): StyledAge
     opts.playstyle ??
     (opts.settings && opts.botIndex !== undefined
       ? playstyleFor(opts.settings, opts.botIndex, opts.deck)
-      : (deckPlaystyle(opts.deck) ?? "balanced"));
+      : defaultPlaystyle(opts.deck));
   const settings = opts.settings ?? loadSettings();
   const trainedWeights =
     style === "trained"
@@ -160,10 +171,10 @@ let learnedRegistry: ReturnType<typeof buildHandlerRegistry> | null = null;
  * while the model is missing or loading, and the seat then plays Balanced (the style's overlay is `{}`).
  */
 export function learnedAgent(seat: string): Agent | null {
-  const s = plannerState();
-  if (s.state !== "ready") return null;
+  const source = learnedModelSource();
+  if (source === null) return null;
   let loaded = learnedModel;
-  if (loaded === null || loaded.source !== s.model) loaded = { source: s.model, model: parseValueModel(s.model) };
+  if (loaded === null || loaded.source !== source) loaded = { source, model: parseValueModel(source) };
   learnedModel = loaded;
   learnedRegistry ??= buildHandlerRegistry();
   return new SearchAgent({ registry: learnedRegistry, seed: seatSeed(seat), valueModel: loaded.model });
