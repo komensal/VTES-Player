@@ -29002,14 +29002,18 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Command the Legion [100384] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Command the Legion [100384]
     krcgId: 100384,
     name: "Command the Legion",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "seniorityException" }] }
+      // "[dom] Lock X-1 allies or younger vampires. [DOM] As above, but one of the
+      // minions may be the same age or older." Cost X blood; no Ⓓ, no stealth.
+      // docs/command-the-legion-design.md
+      { level: "basic", discipline: "dom", effects: [{ kind: "lockChosenEnemyMinions", anyMinions: true }] },
+      { level: "superior", discipline: "dom", effects: [{ kind: "lockChosenEnemyMinions", anyMinions: true, oneOlder: true }] },
     ],
   },
   {

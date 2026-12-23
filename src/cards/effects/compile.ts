@@ -1847,19 +1847,41 @@ function audienceTargets(
   actor: MinionState,
   gain: number,
   cardDisciplines: string[],
+  legion?: { oneOlder: boolean; picked: string[] },
 ): MinionState[] {
-  const seats = new Set([predatorOf(state, seatId), preyOf(state, seatId)]);
-  seats.delete(seatId);
+  // Command the Legion (`legion`): minions of EVERY Methuselah, own included.
+  const seats = legion
+    ? new Set(state.seats.map((s) => s.id))
+    : new Set([predatorOf(state, seatId), preyOf(state, seatId)]);
+  if (!legion) seats.delete(seatId);
   const out: MinionState[] = [];
+  let elderPicked = false;
+  if (legion) {
+    for (const id of legion.picked) {
+      const p = findMinion(state, id);
+      if (p && p.kind === "vampire" && capacityOf(p) >= capacityOf(actor) + gain) elderPicked = true;
+    }
+  }
   for (const id of seats) {
     for (const t of getSeat(state, id).minions) {
-      if (t.kind === "vampire" && capacityOf(t) >= capacityOf(actor) + gain) continue;
       if (t.kind !== "vampire" && t.kind !== "ally") continue;
+      if (t.kind === "vampire" && capacityOf(t) >= capacityOf(actor) + gain) {
+        // [DOM]: ONE chosen vampire may be the same age or older.
+        if (!legion?.oneOlder || elderPicked) continue;
+      }
       if (untargetableBy(t, seatId, actor, cardDisciplines)) continue;
       out.push(t);
     }
   }
   return out;
+}
+
+/** How many distinct minions Command the Legion may lock at most: every
+ *  younger vampire and ally, plus ONE older vampire at [DOM]. */
+function legionReach(state: GameState, seatId: string, actor: MinionState, disciplines: string[], oneOlder: boolean): number {
+  const all = audienceTargets(state, seatId, actor, 0, disciplines, { oneOlder, picked: [] });
+  const elder = all.filter((t) => t.kind === "vampire" && capacityOf(t) >= capacityOf(actor));
+  return all.length - elder.length + (elder.length > 0 ? 1 : 0);
 }
 
 /**
@@ -2925,6 +2947,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // (X = 1 locks nobody — UNSURE, not built), X + capacity gain
             // payable, and at least X-1 legal targets for that gain. A gain
             // that adds no target is futile, so it is not offered.
+            if (audience.anyMinions) {
+              // Command the Legion: X-1 distinct targets, one of which may be
+              // older at [DOM]; X (blood) payable.
+              const n = legionReach(ctx.state, ctx.seat, m, modeDisciplines(mode), audience.oneOlder === true);
+              for (let x = 2; x <= m.blood && x - 1 <= n; x++) push(mode, { xBlood: String(x) });
+              continue;
+            }
             let prev = -1;
             for (let gain = 0; gain <= (audience.gainsCapacity ? m.blood : 0); gain++) {
               const n = audienceTargets(ctx.state, ctx.seat, m, gain, modeDisciplines(mode)).length;
@@ -3230,7 +3259,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (e.kind === "actionStealth") {
           params.inherentStealth = e.amount;
         }
-        if (e.kind === "lockChosenEnemyMinions") {
+        if (e.kind === "lockChosenEnemyMinions" && !e.anyMinions) {
           // Directed at EVERY Methuselah controlling a chosen minion, the
           // set fixed at announcement (p. 25).
           const seats = (play.params["chosen"] ?? "").split(",").filter(Boolean)
@@ -4936,9 +4965,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (!actor) return null;
         const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
         const gain = Number(option.params["capacityGain"] ?? "0");
+        const aud = mode.effects.find((e) => e.kind === "lockChosenEnemyMinions") as
+          | Extract<EffectPrimitive, { kind: "lockChosenEnemyMinions" }>
+          | undefined;
+        const legion = aud?.anyMinions ? { oneOlder: aud.oneOlder === true, picked } : undefined;
         return {
           remaining: Number(option.params["xBlood"] ?? "0") - 1 - picked.length,
-          candidates: audienceTargets(state, actor.controller, actor, gain, modeDisciplines(mode))
+          candidates: audienceTargets(state, actor.controller, actor, gain, modeDisciplines(mode), legion)
             .filter((t) => !picked.includes(t.id))
             .map((t) => t.id),
         };

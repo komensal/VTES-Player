@@ -694,3 +694,5 @@ Resolved: wave-395 tests named by ruling id (ANK 20180321; LSJ 20011204-3 / PIB 
 ### Clan Impersonation (3.353) — clan-inappropriate title not modelled
 Decision: do it — no owner decision needed (engine build). RTR 20201130 + LSJ 20060904: if the vampire changes clan to one inappropriate for his title (e.g. justicar/inner circle keyed by clan, derived.ts ~l.1819), he loses the title benefit until the clan is appropriate again and immediately yields the title if contested / receives a new one. The engine only models dormantTitle by SECT. Build clan-based dormancy, then add the test (wave-395 has the other rulings: RTR 20201130 sect, ANK 20200415, LSJ 20021209; LSJ 20030511 slave status not modelled — confirm no slave field) and break-check actionStealth/attachSelf, then tick 3.353.
 Resolved v0.16.11: clan-keyed title dormancy (justicar/Inner Circle, titleClan, syncClanTitles in engine.ts); wave-395 +5 tests.
+
+- (v0.16.13) 3.384 Command the Legion — rebuilt whole (lockChosenEnemyMinions anyMinions/oneOlder, undirected, no stealth); docs/command-the-legion-design.md, wave-400.

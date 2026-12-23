@@ -420,7 +420,18 @@ export type EffectPrimitive =
    *  at every Methuselah controlling one (p. 25). `gainsCapacity` ([MEL]): the
    *  actor may raise its capacity for the "younger" test by `params.capacityGain`,
    *  chosen at announcement, +1 blood per point. docs/blessed-audience-design.md */
-  | { kind: "lockChosenEnemyMinions"; gainsCapacity?: boolean }
+  | {
+      kind: "lockChosenEnemyMinions";
+      gainsCapacity?: boolean;
+      /** "Lock X-1 allies or younger vampires" with NO controller named
+       *  (Command the Legion): minions of ANY Methuselah, the actor's own
+       *  included, and no Ⓓ is printed, so the action is not directed at
+       *  their controllers. docs/command-the-legion-design.md */
+      anyMinions?: boolean;
+      /** "…but one of the minions may be the same age or older" (Command
+       *  the Legion [DOM]): at most one chosen vampire need not be younger. */
+      oneOlder?: boolean;
+    }
   /** "Cost: X blood. Put X (+`extra`) younger vampires from your uncontrolled
    *  region in play with 1 blood from the blood bank each… Those vampires
    *  must bleed. When one of them bleeds successfully, or when all that can
