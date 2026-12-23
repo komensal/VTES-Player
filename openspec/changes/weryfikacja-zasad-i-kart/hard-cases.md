@@ -92,7 +92,16 @@ Question: Printed: "Master: out-of-turn. Requires a ready imbued. Unlock an imbu
 Checked: card-checker v0.13.96: no handler, no tests; rulings LSJ 20060410, group G00131.
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully playable — built under its own change, not by verify batches.
 
+### 3.322 100322 | Champion — IMBUED reaction, spec is a plain [def] maneuver stub
+Printed: "[REACTION] [2 CONVICTION] Only usable when a monster controlled by another Methuselah is taking an action directed at you or an imbued controlled by any player. The action fails and the acting monster enters combat with this imbued instead." Rulings LSJ 20070403, 20070413, 20070217, 20070214-2, G00156/G00157.
+Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its own change, not by verify batches.
+
 ## Decided — do next
+
+### 3.316 + 3.321 | Chain of Command, Chameleon's Colors — stub specs (build whole)
+Chain of Command (100316): spec is only +1 stealth, no tests. Printed: "[dom] Put X younger vampires from your uncontrolled region in play with 1 blood from the blood bank each (and with any blood they already have). You cannot choose any unique vampires already in play. Those vampires must bleed. When one of them bleeds successfully, or when all that can bleed have, move them all to the bottom of your crypt. [DOM] As above, but move X+1 younger vampires." Rulings LSJ 20040722, LSJ 20040616, LSJ 20040518-2, G00002 LSJ 20041201. Needs X cost, put-in-play from uncontrolled, must-bleed, move-to-crypt-bottom.
+Chameleon's Colors (100321): spec lacks "maneuver with an optional press" for [spi] and the "if blocked while performing an action other than bleeding, the action continues as if unblocked" clause; no tests. Rulings G00071, G00086, G00096, G00098 (RTR 19970630), G00099.
+Decision: do it — no owner decision needed (two stub cards, new mechanics each)
 
 ### Audit notes (small; Canine Horde, Cauldron, Bloodwork closed v0.15.91)
 Still open: Can't Take it with You (3.289 / 7248.100289): the LSJ 20071005-2 test exists — break-check each printed condition (equipment, location, retainer tally; everyone gains 1 first) before ticking. Bloodlust (3.222), Camarilla Threat (3.285), Camaraderie (3.283): break-check every printed condition before ticking (Camaraderie's wrapper-only Angelo clause is sourced by his printed text + ANK 20211113; its LSJ 20020609 test exists; Camarilla Threat "any vampire may call the burn" has no visible spec field — pin by test).

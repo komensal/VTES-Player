@@ -61,6 +61,8 @@ describe("Chair of Hades (100318)", () => {
   it("[nec] removes the ally from the game, not to the ash heap", () => {
     const { state, engine } = game("basic");
     resolveUnblocked(engine, "play:Chair of Hades:basic:V1:nec:GHOUL:ch");
+    expect(state.eventLog.some((e) => e.type === "StealthModified" && e.delta === 1)).toBe(true); // +1 stealth, exactly
+    expect(state.eventLog.some((e) => e.type === "StealthModified" && e.delta !== 1)).toBe(false);
     expect(state.seats[0]!.minions.some((m) => m.id === "GHOUL")).toBe(false);
     expect(state.eventLog.some((e) => e.type === "MinionRemovedFromGame" && e.minion === "GHOUL")).toBe(true);
     expect(state.seats[0]!.ashHeap?.some((c) => c.id === "GHOUL") ?? false).toBe(false);
@@ -80,6 +82,7 @@ describe("Chair of Hades (100318)", () => {
   it("[NEC] removes a small vampire from the game", () => {
     const { state, engine } = game("superior");
     resolveUnblocked(engine, "play:Chair of Hades:superior:V1:nec:SMALL:ch");
+    expect(state.eventLog.some((e) => e.type === "StealthModified" && e.delta === 1)).toBe(true);
     expect(state.seats[0]!.minions.some((m) => m.id === "SMALL")).toBe(false);
     expect(state.eventLog.some((e) => e.type === "MinionRemovedFromGame" && e.minion === "SMALL")).toBe(true);
   });

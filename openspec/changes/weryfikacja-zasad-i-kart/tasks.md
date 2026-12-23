@@ -353,7 +353,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.315 100315 Centralized Background Check (Master)
 - [ ] 3.316 100316 Chain of Command (Action)
 - [x] 3.317 100317 Chainsaw (Equipment)
-- [ ] 3.318 100318 Chair of Hades (Action)
+- [x] 3.318 100318 Chair of Hades (Action)
 - [x] 3.319 100319 Chalice of Kinship (Equipment)
 - [x] 3.320 100320 Chameleon (Action)
 - [ ] 3.321 100321 Chameleon's Colors (Combat)
