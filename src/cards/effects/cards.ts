@@ -22583,18 +22583,24 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // CrimethInc. [100446] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // CrimethInc. [100446]: "Requires an Anarch. Only usable after
+    // resolution of a successful action requiring an Anarch or making this
+    // vampire Anarch. [pro] Unlock this Anarch. [qui] Unlock another ready
+    // Anarch. [tha] Put this card in play. During your minion phase, you can
+    // burn 1 pool to unlock a ready Anarch you control."
+    // docs/crimethinc-design.md
     krcgId: 100446,
     name: "CrimethInc.",
     requiresSect: ["anarch"],
     requiresVampire: true,
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    permanent: { where: "seat", statics: {}, tags: [], unlockSectForPool: { sect: "anarch", pool: 1 } },
+    usable: ["afterResolutionByActor", "ifActionSucceeded", "ifActionRequiresAnarch"],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "qui", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "tha", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", variant: "pro", discipline: "pro", effects: [{ kind: "unlockActor" }] },
+      { level: "basic", variant: "qui", discipline: "qui", effects: [{ kind: "unlockOtherSect", sect: "anarch" }] },
+      { level: "basic", variant: "tha", discipline: "tha", effects: [{ kind: "afterResolutionAttach", where: "controller", tags: ["crimethinc"] }] },
     ],
   },
   {

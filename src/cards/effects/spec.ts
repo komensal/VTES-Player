@@ -2071,6 +2071,11 @@ export type EffectPrimitive =
   /** "Unlock a vampire" (Belonging Grants Protection) — unlock a chosen
    *  vampire (not necessarily the actor). §4 */
   | { kind: "unlockVampire" }
+  /** "Unlock ANOTHER READY <sect>" (CrimethInc. [qui]) — one ready vampire
+   *  of that sect other than the player, of any Methuselah (no "you
+   *  control" is printed), picked before the card is played
+   *  (`prePlayPicks`, params.chosen). docs/crimethinc-design.md */
+  | { kind: "unlockOtherSect"; sect: Sect }
   /** "Burn N blood after successful bleed" (Blood of Sandman, etc.) —
    *  burn blood from the acting minion after a successful bleed. §4 */
   | {
@@ -4319,6 +4324,13 @@ export type UsabilityRule =
   | "beforeVotesCast"
   /** "…if the action was successful" — with afterResolutionByActor. */
   | "ifActionSucceeded"
+  /** "Only usable after resolution of a successful action REQUIRING AN
+   *  ANARCH or MAKING THIS VAMPIRE Anarch" (CrimethInc.): the announcing
+   *  card's explicit sect requirement (a required Baron counts, LSJ
+   *  20080603) or a card that turns the acting vampire Anarch. Built-in
+   *  actions and a nested card's requirement do not count (LSJ 20100725).
+   *  docs/crimethinc-design.md */
+  | "ifActionRequiresAnarch"
   /** "…if the action was blocked" (Freak Drive superior). */
   | "ifActionBlocked"
   /** "Only usable after a combat resulting from a block" (Shadow Boxing). */
@@ -4793,6 +4805,10 @@ export interface CardSpec {
     /** "Lock this card during your minion phase to unlock a ready <clan>"
      *  (Command Performance). */
     lockToUnlockClan?: string;
+    /** "During your minion phase, you can burn N pool to unlock a ready
+     *  <sect> you control" (CrimethInc. [tha]) — repeatable, costs pool
+     *  only (the card does not lock). docs/crimethinc-design.md */
+    unlockSectForPool?: { sect: Sect; pool: number };
     /** "Each <clan> burns N blood during their controller's unlock phase;
      *  one who cannot is locked instead" (Cultivated Blood Shortage). */
     unlockClanTax?: { clan: string; blood: number };

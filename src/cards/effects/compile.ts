@@ -266,6 +266,18 @@ function rulesHold(
       case "ifActionSucceeded":
         if (af.resolvedSuccess !== true) return false;
         break;
+      case "ifActionRequiresAnarch": {
+        // "…an action REQUIRING AN ANARCH or MAKING THIS VAMPIRE Anarch"
+        // (CrimethInc.): the announcing card's explicit sect requirement —
+        // a required baron is one [LSJ 20080603] — or a card that turns the
+        // acting vampire Anarch. Only the action's OWN card counts
+        // [LSJ 20100725]. docs/crimethinc-design.md
+        const def = af.card ? ctx.registry[af.card.instance.name] : undefined;
+        const requires = def?.requiresSectsExplicit?.().includes("anarch") === true;
+        const makes = def?.makesAnarch?.() === true;
+        if (!requires && !makes) return false;
+        break;
+      }
       case "ifActionBlocked":
         // "…if the action was BLOCKED" — not merely unsuccessful: a
         // cancelled or self-ended action was never blocked.
@@ -11271,6 +11283,17 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             }
             break;
           }
+          case "unlockOtherSect": {
+            // "Unlock another ready Anarch" (CrimethInc. [qui]): the pick was
+            // made before the play (`prePlayPicks`) and is re-derived here —
+            // a pick that left the ready region or the sect does nothing.
+            const picked = (play.params["chosen"] ?? "").split(",").filter(Boolean)[0];
+            const m2 = picked ? findMinion(ops.state, picked) : null;
+            if (m2 && m2.kind === "vampire" && m2.sect === e.sect && isReady(m2) && m2.id !== play.minion && m2.locked) {
+              ops.emit({ type: "MinionUnlocked", minion: m2.id });
+            }
+            break;
+          }
           case "unlockActor": {
             // "Unlock this vampire" (Freak Drive) — in the after-resolution
             // window, where the actor may be in torpor (p. 48). Unlocking a
@@ -11958,6 +11981,26 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
   const playable = handler.options.bind(handler);
   handler.options = (card, ctx) =>
     ctx.action?.noMoreModifiers && ctx.seat === ctx.action.actingSeat ? [] : playable(card, ctx);
+  // "Unlock ANOTHER READY Anarch" (CrimethInc. [qui]): one pick, made before
+  // the play, from any Methuselah's locked ready vampires of that sect.
+  const unlockOther = (mode: (typeof spec.modes)[number]) =>
+    mode.effects.find((e) => e.kind === "unlockOtherSect") as
+      | Extract<EffectPrimitive, { kind: "unlockOtherSect" }>
+      | undefined;
+  if (spec.modes.some((m) => unlockOther(m) !== undefined)) {
+    handler.prePlayPicks = (option, state) => {
+      const eff = unlockOther(modeOf(spec, option.mode, option.params["variant"]));
+      const actor = option.minion ? findMinion(state, option.minion) : null;
+      if (!eff || !actor) return null;
+      const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
+      return {
+        remaining: 1 - picked.length,
+        candidates: state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions)
+          .filter((m) => m.kind === "vampire" && m.sect === eff.sect && m.id !== actor.id && isReady(m) && m.locked)
+          .map((m) => m.id),
+      };
+    };
+  }
   return handler;
 }
 
@@ -21378,6 +21421,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addPhaseActs(spec, handler, choiceByKey);
   addLockToFeedUncontrolled(spec, handler);
   addLockToUnlockClan(spec, handler);
+  addUnlockSectForPool(spec, handler);
   addUnlockClanTax(spec, handler);
   addLockForEndPress(spec, handler);
   addDiscardUnlockForPool(spec, handler);
@@ -27354,6 +27398,38 @@ function addLockToUnlockClan(spec: CardSpec, handler: CardHandler): void {
     if (choice.params["act"] !== "rouse") return priorUse?.(entry, owner, choice, ops);
     ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
     ops.emit({ type: "MinionUnlocked", minion: choice.params["to"]! });
+  };
+}
+
+/** "During your minion phase, you can burn N pool to unlock a ready <sect>
+ *  you control" (CrimethInc. [tha]) — no lock on the card, so it repeats. */
+function addUnlockSectForPool(spec: CardSpec, handler: CardHandler): void {
+  const cfg = spec.permanent?.unlockSectForPool;
+  if (!cfg) return;
+  const priorOptions = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+    const controller = entry.controller ?? owner.seat;
+    if (ctx.seat !== controller || ctx.turnSeat !== controller || ctx.window !== "turn.minion") return out;
+    const seat = getSeat(ctx.state, controller);
+    if (seat.pool < cfg.pool) return out;
+    for (const m of seat.minions) {
+      if (m.kind !== "vampire" || m.sect !== cfg.sect || !m.locked || !isReady(m)) continue;
+      out.push({ id: `ability:${spec.name}:${entry.card.id}:poolUnlock:${m.id}`, kind: "useAbility",
+        label: `${spec.name}: burn ${cfg.pool} pool, unlock ${m.name}`, source: entry.card.id,
+        params: { act: "poolUnlock", to: m.id } });
+    }
+    return out;
+  };
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    if (choice.params["act"] !== "poolUnlock") return priorUse?.(entry, owner, choice, ops);
+    const seatId = entry.controller ?? owner.seat;
+    const target = findMinion(ops.state, choice.params["to"] ?? "");
+    if (!target || target.controller !== seatId || target.sect !== cfg.sect || !isReady(target) || !target.locked) return;
+    if (getSeat(ops.state, seatId).pool < cfg.pool) return;
+    ops.emit({ type: "PoolBurned", seat: seatId, amount: cfg.pool });
+    ops.emit({ type: "MinionUnlocked", minion: target.id });
   };
 }
 
