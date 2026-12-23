@@ -398,7 +398,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.360 100360 Cloak of Blood (Action)
 - [x] 3.361 100361 Cloak of the Abalone (Equipment)
 - [x] 3.362 100362 Cloak the Gathering (Action Modifier)
-- [ ] 3.363 100363 Clockwerx (Combat)
+- [x] 3.363 100363 Clockwerx (Combat)
 - [x] 3.364 100364 Closed Session (Action Modifier)
 - [ ] 3.365 100365 Clotho's Gift (Action)
 - [x] 3.366 100366 Club Illusion (Master)

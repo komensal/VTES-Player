@@ -5377,6 +5377,21 @@ function addCombatAftermath(
   }
 }
 
+/** Equipment cards a Blood Brother combatant may take from a READY Blood
+ *  Brother of the same circle (Clockwerx; G00003, LSJ 20020609). */
+function circleEquipmentCandidates(state: GameState, m: MinionState): string[] {
+  if (m.kind !== "vampire" || m.clan !== "Blood Brother" || cannotBeEquipped(m, "equipment")) return [];
+  const out: string[] = [];
+  for (const seatX of state.seats) {
+    for (const src of seatX.minions) {
+      if (src.id === m.id || src.kind !== "vampire" || src.clan !== "Blood Brother" || !isReady(src)) continue;
+      if (vampireCircle(src) !== vampireCircle(m)) continue;
+      for (const p of src.attached) if (p.tags.includes("equipment")) out.push(p.card.id);
+    }
+  }
+  return out;
+}
+
 /** Windows in which a combat card may be played — the set an
  *  `anyCombatWindow` mode is offered in. */
 const ANY_COMBAT_WINDOWS: readonly string[] = [
@@ -5513,6 +5528,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "combatCostModOnOpponent":
       // "Only usable before range is determined" — the whole
       // play-from-hand family (docs/play-from-hand-design.md).
+      case "moveCircleEquipment":
       case "equipTopWeapon":
       case "playFromHand":
       case "roundCloseManeuver":
@@ -6309,6 +6325,14 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             (ctx.window === "combat.range" || ctx.window === "combat.press") &&
               cf.awaiting !== side
           ) continue;
+          // "Move an equipment from a ready Blood Brother of the same circle"
+          // (Clockwerx [SAN]) — the choice rides in the option id here too.
+          if (mode.effects.some((e) => e.kind === "moveCircleEquipment")) {
+            for (const eq of circleEquipmentCandidates(ctx.state, m)) {
+              options.push(makeOption(spec, card, m, mode, { equipment: eq }));
+            }
+            continue;
+          }
           options.push(makeOption(spec, card, m, mode, {}));
           continue;
         }
@@ -6795,6 +6819,15 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // "Equip this vampire with a melee weapon from your hand" —
             // one option per legal (hand card × version × payment split),
             // all of it in the option id (docs/play-from-hand-design.md).
+            // "Move an equipment from a ready Blood Brother of the same
+            // circle to this Blood Brother in combat" (Clockwerx) — one
+            // option per equipment card; none, not offered.
+            if (mode.effects.some((e) => e.kind === "moveCircleEquipment")) {
+              for (const eq of circleEquipmentCandidates(ctx.state, m)) {
+                options.push(makeOption(spec, card, m, mode, { equipment: eq }));
+              }
+              break;
+            }
             const from = mode.effects.find((e) => e.kind === "playFromHand");
             if (from?.kind === "playFromHand") {
               for (const c of playFromHandChoices(ctx, from, m)) {
@@ -7800,6 +7833,18 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           case "playFromHand":
             applyPlayFromHand(ops, e, play.seat, play.minion, play.params);
             break;
+          case "moveCircleEquipment": {
+            if (!play.minion) throw new Error(`${spec.name}: no combatant`);
+            const eq = play.params["equipment"];
+            if (!eq) throw new Error(`${spec.name}: no equipment chosen`);
+            const holder = ops.state.seats.flatMap((x) => x.minions).find((x) => x.attached.some((p) => p.card.id === eq));
+            const dest = findMinion(ops.state, play.minion);
+            // Re-derived at resolution: the card may have moved or burned.
+            if (holder && dest && holder.id !== dest.id && isReady(holder)) {
+              ops.emit({ type: "EquipmentMoved", cardId: eq, from: holder.id, to: dest.id });
+            }
+            break;
+          }
           case "equipTopWeapon":
             ops.equipFirstLibraryWeapon(play.seat, play.minion!, e.shuffleBack);
             break;

@@ -696,3 +696,6 @@ Decision: do it — no owner decision needed (engine build). RTR 20201130 + LSJ 
 Resolved v0.16.11: clan-keyed title dormancy (justicar/Inner Circle, titleClan, syncClanTitles in engine.ts); wave-395 +5 tests.
 
 - (v0.16.13) 3.384 Command the Legion — rebuilt whole (lockChosenEnemyMinions anyMinions/oneOlder, undirected, no stealth); docs/command-the-legion-design.md, wave-400.
+
+### 3.363 100363 | Clockwerx — rebuilt whole (v0.16.14)
+moveCircleEquipment: [san] before range / [SAN] any combat window, one option per equipment on a ready same-circle Blood Brother (G00003 LSJ 20020609); docs/clockwerx-design.md; wave-401.

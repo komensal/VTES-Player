@@ -22315,14 +22315,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Clockwerx [100363] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Clockwerx [100363] — [san] before range / [SAN] any time in combat: move an equipment from a ready same-circle Blood Brother (G00003, LSJ 20020609).
     krcgId: 100363,
     name: "Clockwerx",
     cardType: "combat",
     bloodCost: 0,
+    requiresClan: ["Blood Brother"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "san", effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: "san", usable: ["onlyBeforeRange"], effects: [{ kind: "moveCircleEquipment" }] },
+      { level: "superior", discipline: "san", usable: ["anyCombatWindow"], effects: [{ kind: "moveCircleEquipment" }] },
     ],
   },
   {

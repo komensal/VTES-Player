@@ -3629,6 +3629,10 @@ export type EffectPrimitive =
    *  contest. At the end of this combat burn it / shuffle it back" (Horrid
    *  Reality). */
   | { kind: "equipTopWeapon"; shuffleBack: boolean }
+  /** "Move an equipment from a ready Blood Brother of the same circle to
+   *  this Blood Brother in combat" (Clockwerx). One option per equipment on
+   *  such a Blood Brother; with none the mode is not offered. */
+  | { kind: "moveCircleEquipment" }
   /** "Move a vampire in your ash heap with these Disciplines who was burned
    *  from play to your ready region (with no blood)" (Blessed Resilience). */
   | { kind: "reviveAshVampire"; superiors: string[] }

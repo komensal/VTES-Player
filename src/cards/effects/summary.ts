@@ -168,6 +168,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   girdMinions: "bloodGain",
   sermonOfCaine: "bloodGain",
   equipTopWeapon: "search",
+  moveCircleEquipment: "search",
   reviveAshVampire: "search",
   addUncontrolledBlood: "bloodGain",
   uncontrolledSweep: "bloodGain",
