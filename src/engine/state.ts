@@ -3749,6 +3749,9 @@ export interface TurnFrame {
    *  under the choice: ending it then overwrote the choice frame, lost the
    *  draw, and left this frame on the stack reading as the current turn. */
   endTurnWhenSurfaced?: boolean;
+  /** Cards (by id) whose end-of-turn offer was already made this turn
+   *  (Carrion Coffin), so `endTurn` re-entered after the answer moves on. */
+  endUnlockAsked?: CardInstanceId[];
   /** Actions announced so far in this minion phase, counted so a card can
    *  ask "is this the first action in a minion phase?" (Channel 10).
    *  Incremented at ANNOUNCEMENT, in `applyToFrames` rather than at the

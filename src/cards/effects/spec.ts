@@ -4833,6 +4833,11 @@ export interface CardSpec {
     /** "This vampire does not unlock as normal; in their controller's unlock
      *  phase they burn N blood to unlock or are burned" (Obsession). */
     unlockForBloodOrBurn?: number;
+    /** "The vampire with this card may burn N blood to unlock at the end of
+     *  any Methuselah's turn" (Carrion Coffin) — offered to the bearer's
+     *  controller as every turn ends, once per turn, only while the bearer
+     *  is locked, ready and holds the blood. docs/carrion-coffin-design.md */
+    unlockForBloodAtTurnEnd?: number;
     /** "The bearer can burn up to N blood from a ready vampire as a +S
      *  stealth Ⓓ action" (Lazarene Inquisitor). */
     bearerDrain?: { max: number; stealth: number };

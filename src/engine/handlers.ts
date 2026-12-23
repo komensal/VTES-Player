@@ -2715,6 +2715,15 @@ export interface CardHandler {
     owner: { seat: SeatId; minion: MinionId | null },
     ops: EngineOps,
   ): boolean;
+  /** "…at the end of any Methuselah's turn" (Carrion Coffin) — asked of
+   *  every card in play as a turn ends, before the end-of-turn expiries.
+   *  Return true when it raised a choice: the engine then waits for the
+   *  answer and calls it again (the card is asked once per turn). */
+  onTurnEnding?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    ops: EngineOps,
+  ): boolean;
   /** "During your discard phase, your predator takes control of this
    *  card" (The Coven) — the third sibling of `onMasterPhase` and
    *  `onInfluencePhase`, fired for every card in play as a discard phase

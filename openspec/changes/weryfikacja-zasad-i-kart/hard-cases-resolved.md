@@ -642,3 +642,6 @@ Found by the section 3 audit (batch 2026-12-23). All three specs hold only a `mo
 - Insubordination (100296): usable after a combat with a non-titled Sabbat vampire, opposing vampire ready, usable by a locked vampire, opposing vampire goes to torpor.
 Decision: do it — build whole, no owner decision needed (three reaction/post-combat mechanics the engine may lack). Write docs/<mechanic>-design.md first, test every clause and ruling id with break-checks.
 Resolved v0.15.88: Car Bomb (carBomb effect), Insubordination (afterResolutionByCombatant + opposingToTorpor, ActionFrame.combatsEnded), Failure of Mission (attachToBlockedActor in the first combat window, rushedBy.sect, vulnerableTo othersOnly; rules-judge opus SURE). docs/cardinal-sins-car-bomb-design.md.
+
+### 3.300 100300 | Carrion Coffin — stub card, no tests
+Resolved v0.15.90: rebuilt whole — [pro] put on the acting vampire (no stealth), [PRO] +1 stealth, `vulnerableTo` any vampire (Ⓓ burn), new `unlockForBloodAtTurnEnd` + `onTurnEnding` hook (optional end-of-any-turn unlock for 1 blood, bearer's controller, locked+ready+blood). docs/carrion-coffin-design.md; wave-382 9 tests, all conditions break-checked. Also: Carlton Van Wyk ANK 20180517 / LSJ 20020429 tests named; Bloodlust/Can't Take krcgIds verified correct.

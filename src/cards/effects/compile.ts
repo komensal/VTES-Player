@@ -114,7 +114,7 @@ import type {
   UsabilityRule,
 } from "./spec.ts";
 import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred, vampirePath } from "../../engine/state.ts";
-import { blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, vampireMayVote } from "../../engine/derived.ts";
+import { blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
 import { summariseMode } from "./summary.ts";
 import { slaveOfClan } from "./slaves.ts";
 
@@ -20691,6 +20691,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addUnlockClanTax(spec, handler);
   addLockForEndPress(spec, handler);
   addDiscardUnlockForPool(spec, handler);
+  addUnlockForBloodAtTurnEnd(spec, handler);
   if (spec.permanent?.burnIfBearerNotReady) {
     const prior = handler.onLeaveReady?.bind(handler);
     handler.onLeaveReady = (entry, owner, info, ops) => {
@@ -28427,6 +28428,47 @@ function addWave37(spec: CardSpec, handler: CardHandler): void {
       ops.removeMinionFromGame(m.id);
       if (worth > 0) ops.emit({ type: "PoolGained", seat: controller, amount: worth });
     }
+  };
+}
+
+/** "The vampire with this card may burn N blood to unlock at the end of any
+ *  Methuselah's turn" (Carrion Coffin). Offered to the bearer's controller as
+ *  every turn ends; the bearer must be a locked, ready vampire with the blood.
+ *  docs/carrion-coffin-design.md */
+function addUnlockForBloodAtTurnEnd(spec: CardSpec, handler: CardHandler): void {
+  const cost = spec.permanent?.unlockForBloodAtTurnEnd;
+  if (cost === undefined) return;
+  const key = "turnEndUnlock";
+  const eligible = (state: GameState, minion: MinionId | null): MinionState | null => {
+    const m = minion === null ? null : findMinion(state, minion);
+    return m && m.kind === "vampire" && m.locked && isReady(m) && m.blood >= cost &&
+      !unlockSuppressed(state, m.id) ? m : null;
+  };
+  const priorEnding = handler.onTurnEnding?.bind(handler);
+  handler.onTurnEnding = (entry, owner, ops) => {
+    if (priorEnding?.(entry, owner, ops)) return true;
+    const m = eligible(ops.state, owner.minion);
+    if (!m) return false;
+    ops.raiseChoice({ seat: m.controller, cardName: spec.name, cardId: entry.card.id, key,
+      params: { minion: m.id }, optional: true });
+    return true;
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== key) return priorChoices?.(frame, state, registry) ?? [];
+    const m = eligible(state, frame.params["minion"] ?? "");
+    if (!m) return [];
+    return [{ id: `choice:${spec.name}:${frame.cardId}:${key}:unlock`, kind: "answerChoice",
+      label: `${m.name}: burn ${cost} blood to unlock (${spec.name})`, params: { pick: "unlock" } }];
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== key) return priorApply?.(frame, choice, ops);
+    if (choice.params["pick"] !== "unlock") return;
+    const m = eligible(ops.state, frame.params["minion"] ?? "");
+    if (!m) return;
+    ops.emit({ type: "BloodBurned", minion: m.id, amount: cost });
+    ops.emit({ type: "MinionUnlocked", minion: m.id });
   };
 }
 

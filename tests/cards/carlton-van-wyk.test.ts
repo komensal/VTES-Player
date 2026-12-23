@@ -100,7 +100,7 @@ describe("Carlton Van Wyk (100298)", () => {
     expect(dp.options.some((option) => option.id === "ability:Carlton Van Wyk:carlton:strike")).toBe(true);
   });
 
-  it("burns a vampire who diablerized since the controller's last turn, spending the discard action", () => {
+  it("ANK 20180517: burns a vampire who diablerized since the controller's last turn, spending the discard action (recruitment does not suppress it)", () => {
     const state = threeSeatGame();
     const carlton = addCarlton(state, "Alice");
     // Recruitment does not suppress this non-action ability [ANK 20180517].
@@ -132,5 +132,24 @@ describe("Carlton Van Wyk (100298)", () => {
     expect(engine.decision()!.options.some((option) =>
       option.id.startsWith("ability:Carlton Van Wyk:carlton:burn:"))).toBe(false);
     expect(tf.discardActionsLeft).toBe(1);
+  });
+
+  it("LSJ 20020429: 'since your last turn' = between the end of your last turn and now — your last turn does not qualify, the current one does", () => {
+    const offered = (diablerieTurn: number): boolean => {
+      const state = threeSeatGame();
+      addCarlton(state, "Alice");
+      state.seats[0]!.lastTurnEnded = 1;
+      state.seats[1]!.minions.find((minion) => minion.id === "M")!.lastDiablerieTurn = diablerieTurn;
+      const tf = state.frames[0]!;
+      if (tf.kind !== "turn") throw new Error("no turn");
+      tf.turnNumber = 4;
+      tf.phase = "discard";
+      tf.discardActionsLeft = 1;
+      const engine = new VtesEngine(state, testRegistry);
+      return engine.decision()!.options.some((o) => o.id === "ability:Carlton Van Wyk:carlton:burn:M");
+    };
+    expect(offered(1)).toBe(false); // the controller's last turn (ended at 1): does not qualify
+    expect(offered(2)).toBe(true); // another Methuselah's turn since then
+    expect(offered(4)).toBe(true); // the current turn qualifies
   });
 });

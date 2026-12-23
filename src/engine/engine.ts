@@ -5124,6 +5124,17 @@ export class VtesEngine implements EngineOps {
   }
 
   private endTurn(tf: TurnFrame): void {
+    // "…at the end of any Methuselah's turn" (Carrion Coffin): each card is
+    // asked once; an answer pauses the turn until its choice frame resolves.
+    const asked = (tf.endUnlockAsked ??= []);
+    for (const { entry, owner } of this.allEntries()) {
+      if (asked.includes(entry.card.id)) continue;
+      asked.push(entry.card.id);
+      if (this.registry[entry.card.name]?.onTurnEnding?.(entry, owner, this)) {
+        tf.endTurnWhenSurfaced = true;
+        return;
+      }
+    }
     // "Cannot act this turn" (recruited allies, p. 22) expires now.
     for (const seat of this.state.seats) {
       for (const m of seat.minions) {

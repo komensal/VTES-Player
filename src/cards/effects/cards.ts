@@ -28608,22 +28608,26 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Carrion Coffin [100300] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Carrion Coffin [100300]: "[pro] Put this card on the acting vampire. The
+    // vampire with this card may burn 1 blood to unlock at the end of any
+    // Methuselah's turn. Any vampire can burn this card as a Ⓓ action.
+    // [PRO] As above, but this action is at +1 stealth." No rulings.
+    // docs/carrion-coffin-design.md
     krcgId: 100300,
     name: "Carrion Coffin",
     cardType: "action",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Carrion Coffin"],
+      unlockForBloodAtTurnEnd: 1,
+      vulnerableTo: { who: { kind: "vampire" } },
+    },
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "pro",
-        effects: [
-          { kind: "modifyStealth", amount: 1 },
-          { kind: "putInPlayOnSelf", tags: ["Carrion Coffin"] },
-          { kind: "unlockForBlood", blood: 1 },
-        ],
-      },
+      { level: "basic", discipline: "pro", effects: [{ kind: "putInPlayOnSelf", tags: ["Carrion Coffin"] }] },
+      { level: "superior", discipline: "pro", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Carrion Coffin"] }] },
     ],
   },
   {
