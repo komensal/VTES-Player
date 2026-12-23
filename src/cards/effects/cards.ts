@@ -35319,31 +35319,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Concordance [100395] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Concordance [100395]: +1 stealth action. [ser] Ⓓ bleed, excess over 1
+    // ignored; [dai] (infernal vampire) attach: aggravated as normal, +1
+    // strength, -1 stealth; [DAI] adds flight and an influence-phase unlock
+    // for 1 blood. docs/concordance-design.md
     krcgId: 100395,
     name: "Concordance",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "dai",
-        effects: [
-          { kind: "addStrength", amount: 1 },
-          { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnSelf", tags: ["Concordance"] },
-        ],
-      },
-      {
-        level: "basic",
-        discipline: "ser",
-        effects: [
-          { kind: "addStrength", amount: 1 },
-          { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnSelf", tags: ["Concordance"] },
-        ],
-      },
+      { level: "basic", variant: "bleed", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBleed", bonus: 0 }, { kind: "capBleed", amount: 1 }] },
+      { level: "basic", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", strength: 1, tags: ["Concordance"], statics: { stealth: -1, treatsAggravatedAsNormalInCombat: true } }] },
+      { level: "superior", variant: "attach", discipline: "dai", requiresInfernal: true, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", strength: 1, tags: ["Concordance"], statics: { stealth: -1, treatsAggravatedAsNormalInCombat: true, grantsFlight: true, influenceUnlockForBlood: 1 } }] },
     ],
   },
   {

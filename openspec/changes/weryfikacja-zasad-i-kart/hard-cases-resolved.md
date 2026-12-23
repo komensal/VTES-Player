@@ -708,3 +708,6 @@ choose-X same-circle picker, tribute blood before combat (cancel if a chosen can
 
 ### 3.396 Condemn the Sins of the Father, 3.387 Community Justice — rebuilt whole (v0.16.19)
 lockYoungerOfClan (clan fixed at announcement, directed at other controllers, [QUI] burns 1 blood); burnRecentDiablerist now a real Ⓓ target rider with per-victim-clan diablerie stamps (diablerieClanTurns). Tests: wave-405.
+
+### 3.395 100395 | Concordance — rebuilt whole (v0.16.21)
+[ser] capped bleed; [dai] infernal attach (+1 strength, -1 stealth, aggravated as normal); [DAI] flight + influence-phase unlock for 1 blood (new static influenceUnlockForBlood). docs/concordance-design.md, wave-407.

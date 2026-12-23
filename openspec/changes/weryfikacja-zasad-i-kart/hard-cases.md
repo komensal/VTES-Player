@@ -117,7 +117,6 @@ Decision: do it — no owner decision needed (each handler in `src/cards/effects
 
 ### Stubs found by the 2026-12-23 (15:30) section 3 batch (3.387 3.388 3.395 3.396) — rebuild each whole
 Decision: do it — no owner decision needed (handlers in `src/cards/effects/cards.ts` print far less than the card; big builds, one or two per batch).
-- 3.395 Concordance (~l.35308): [ser] Ⓓ bleed (excess over 1 ignored) missing and wrongly +1 strength; [dai] needs infernal requirement, lasting +1 strength/-1 stealth, aggravated as normal; [DAI] flight + influence-phase unlock for 1 blood. Ruling LSJ 20090207.
 - Checked, not stubs, still open (tests only): 3.385 Cathedral (handler fixes blood: 1, text says "move blood" — check ruling), 3.389 Compress (no damage assertions, rulings TOM 19960225, LSJ 20020211 unnamed), 3.390 Computer Hacking, 3.392 Concealed Weapon (timing gate before range unconfirmed; many rulings unnamed).
 
 ## Resolved

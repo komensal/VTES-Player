@@ -1972,6 +1972,11 @@ export interface PermanentStatics {
   /** "…and the attached minion's controller burns the top card of their
    *  library during their unlock phase" (Condemnation: Betrayed [DAI]). */
   unlockBurnLibrary?: number;
+  /** "During your influence phase, this vampire can burn N blood to unlock"
+   *  (Concordance [DAI]) — offered to the bearer's controller as their
+   *  influence phase begins, only while the bearer is locked, ready and
+   *  holds the blood. docs/concordance-design.md */
+  influenceUnlockForBlood?: number;
   /** "If the attached minion is blocked, their controller burns N pool
    *  before block resolution" (Condemnation: Doomed [DAI]) — the
    *  BLOCKED side's controller, the mirror of `blockedPoolToll`. */

@@ -430,7 +430,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.392 100392 Concealed Weapon (Combat)
 - [x] 3.393 100393 Concert Tour (Action)
 - [x] 3.394 100394 Concoction of Vitality (Equipment)
-- [ ] 3.395 100395 Concordance (Action)
+- [x] 3.395 100395 Concordance (Action)
 - [x] 3.396 100396 Condemn the Sins of the Father (Action)
 - [x] 3.397 100397 Condemnation: Betrayed (Action)
 - [x] 3.398 100398 Condemnation: Doomed (Action)
@@ -4534,7 +4534,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7329.100392|Concealed Weapon — verify ruling against engine: "Paying from another source (eg. {200041|Alan Sovereign (ADV)}) does not reduce the cost as seen by Concealed Weapon. [LSJ"
 - [ ] 7330.100392|Concealed Weapon — verify ruling against engine: "Conditional damage effects (e.g. {101408|Poker}'s aggravated damage against Kiasyd) are not considered when checking {100392|Concealed"
 - [ ] 7331.100394|Concoction of Vitality — verify ruling against engine: "Can be used after declaring an action using a discipline (eg. {100845|Govern the Unaligned}). [LSJ 20100402]" ([LSJ 20100402])
-- [ ] 7332.100395|Concordance — verify ruling against engine: "'[dai], [DAI] Once played, it continues to apply even if the vampire stops being Infernal (eg. {101962|The Textbook Damnation})" ([dai], [DAI])
+- [x] 7332.100395|Concordance — verify ruling against engine: "'[dai], [DAI] Once played, it continues to apply even if the vampire stops being Infernal (eg. {101962|The Textbook Damnation})" ([dai], [DAI])
 - [ ] 7333.100396|Condemn the Sins of the Father — verify ruling against engine: "Is directed at all Methuselah controlling one of the chosen targets. [RTR 20081119] [ANK 20180917]" ([RTR 20081119], [ANK 20180917])
 - [ ] 7334.100396|Condemn the Sins of the Father — verify ruling against engine: "Only affects votes, and not ballots. [PIB 20110802]" ([PIB 20110802])
 - [x] 7335.100405|Confusion — verify ruling against engine: "'[DEM] Can only be used during a bleed action. [ANK 20171023] [RTR 19941109]'" ([DEM], [ANK 20171023], [RTR 19941109])

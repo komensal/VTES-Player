@@ -229,6 +229,10 @@ const ONCE_COST_USE = "onceCostUse";
  *  controller choose to stay or burn [LSJ 20080612-3].
  *  docs/blade-clot-design.md */
 const CLOT_UNLOCK = "clotUnlock";
+/** Concordance [DAI]: "During your influence phase, this vampire can burn 1
+ *  blood to unlock." An optional choice raised as the influence phase
+ *  begins. docs/concordance-design.md */
+const INFLUENCE_UNLOCK = "influenceUnlock";
 /** Flesh of Marble superior: which simultaneous damage point (normal or
  *  aggravated) the vampire's controller lets through [LSJ 20021001].
  *  docs/flesh-of-marble-design.md */
@@ -20106,6 +20110,16 @@ export class VtesEngine implements EngineOps {
         for (const { entry, owner } of this.allEntries()) {
           this.registry[entry.card.name]?.onInfluencePhase?.(entry, owner, tf.seat, this);
         }
+        // "During your influence phase, this vampire can burn N blood to
+        // unlock" (Concordance [DAI]) — the bearer's controller only.
+        for (const m of [...getSeat(this.state, tf.seat).minions]) {
+          for (const p of m.attached) {
+            const cost = p.statics.influenceUnlockForBlood;
+            if (cost === undefined || !this.influenceUnlockLegal(m.id, cost)) continue;
+            this.raiseChoice({ seat: tf.seat, cardName: p.card.name, cardId: p.card.id, key: INFLUENCE_UNLOCK,
+              params: { minion: m.id, cost: String(cost) }, optional: true });
+          }
+        }
         return;
       }
       case "useAbility": {
@@ -23390,6 +23404,13 @@ export class VtesEngine implements EngineOps {
       params: shuffleAfter ? { shuffleAfter: "true" } : {} });
   }
 
+  /** A locked, ready vampire holding the blood (Concordance [DAI]). */
+  private influenceUnlockLegal(minion: MinionId, cost: number): boolean {
+    const m = findMinion(this.state, minion);
+    return !!m && m.kind === "vampire" && m.locked && isReady(m) && m.blood >= cost &&
+      !unlockSuppressed(this.state, m.id);
+  }
+
   /**
    * The discard-down question is answered by the ENGINE, not by a card
    * handler: p. 7 is a rule of the game, and the two cards that reach it
@@ -23442,6 +23463,17 @@ export class VtesEngine implements EngineOps {
         });
       }
       return pickOptions;
+    }
+    if (frame.key === INFLUENCE_UNLOCK) {
+      const cost = Number(frame.params["cost"] ?? "1");
+      const m = findMinion(this.state, frame.params["minion"] ?? "");
+      if (!m || !this.influenceUnlockLegal(m.id, cost)) return [];
+      return [{
+        id: `choice:${frame.cardName}:${frame.cardId}:${INFLUENCE_UNLOCK}:unlock`,
+        kind: "answerChoice" as const,
+        label: `${m.name}: burn ${cost} blood to unlock (${frame.cardName})`,
+        params: { pick: "unlock" },
+      }];
     }
     if (frame.key === CLOT_UNLOCK) {
       return (["stay", "burn"] as const).map((pick) => ({
@@ -23716,6 +23748,15 @@ export class VtesEngine implements EngineOps {
       // Another pick owed? Ask it. Otherwise the play goes ahead with every
       // detail fixed, and the as-played window opens on it as usual.
       if (!this.raisePrePlayPick(next)) this.playCard(next);
+      return;
+    }
+    if (frame.key === INFLUENCE_UNLOCK) {
+      const target = frame.params["minion"] ?? "";
+      const cost = Number(frame.params["cost"] ?? "1");
+      if (option.params["pick"] === "unlock" && this.influenceUnlockLegal(target, cost)) {
+        this.emit({ type: "BloodBurned", minion: target, amount: cost });
+        this.emit({ type: "MinionUnlocked", minion: target });
+      }
       return;
     }
     if (frame.key === CLOT_UNLOCK) {
