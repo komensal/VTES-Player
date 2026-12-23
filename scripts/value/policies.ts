@@ -29,6 +29,8 @@ import { RandomPolicyAgent } from "../../src/ai/value/random-agent.ts";
 import type { ValueModel } from "../../src/ai/value/model.ts";
 import { makePlannerBot } from "../../src/ai/value/planner-host.ts";
 import { loadModelFile } from "./model-file.ts";
+import type { LegalOption } from "../../src/engine/options.ts";
+import registryJson from "../../src/cards/registry.json" with { type: "json" };
 
 /** Hand-written standing intents (none can name a minion or card: they differ in every deal). */
 export const INTENT_PRESETS: Record<string, Intent> = {
@@ -90,14 +92,26 @@ export function policyFromName(name: string): PolicySpec {
       if (arg === "") throw new Error("value-search needs a model file: value-search:<file>");
       // `value-search:<file>` or `value-search:<file>,lookahead=0` (the control: no lookahead, so the policy alone decides).
       const [file, ...opts] = arg.split(",");
+      // Diagnostics (docs/value-search-bot-design.md §4): `politics=policy` leaves every referendum window to the
+      // policy; `defer=a+b` leaves these to it: `referendum` (the referendum windows), `political` (a political
+      // action card the policy chooses is played), `discard` (the discard phase).
       const weights: { lookahead?: number } = {};
+      const defer = new Set<string>();
       for (const o of opts) {
         const [k, v] = o.split("=");
-        if (k !== "lookahead" || v === undefined || !Number.isFinite(Number(v))) throw new Error(`bad value-search option "${o}"`);
-        weights.lookahead = Number(v);
+        if (k === "politics" && v === "policy") defer.add("referendum");
+        else if (k === "politics" && v === "search") continue;
+        else if (k === "defer" && v !== undefined && v.split("+").every((d) => ["referendum", "political", "discard"].includes(d))) v.split("+").forEach((d) => defer.add(d));
+        else if (k === "lookahead" && v !== undefined && Number.isFinite(Number(v))) weights.lookahead = Number(v);
+        else throw new Error(`bad value-search option "${o}"`);
       }
       const model = modelOf(file!);
-      return { name: "search(value)", make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model })) };
+      const policyWindow = defer.has("referendum") || defer.has("discard")
+        ? (dp: { window: string }) => (defer.has("referendum") && dp.window.startsWith("referendum.")) || (defer.has("discard") && dp.window === "turn.discard")
+        : undefined;
+      const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
+      const name = defer.size > 0 ? `search(value, ${[...defer].sort().join("+")} by policy)` : "search(value)";
+      return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}) })) };
     }
     case "planner": {
       // The planner over an intent tactician, behind the safety layer; synchronous, for bench and self-play.
@@ -119,3 +133,13 @@ export function policyFromName(name: string): PolicySpec {
       throw new Error(`unknown policy "${name}"`);
   }
 }
+
+/** The names of the political action cards in the registry, read once. */
+let politicalNames: Set<string> | null = null;
+function politicalActions(): Set<string> {
+  if (politicalNames) return politicalNames;
+  const reg = registryJson as unknown as { entries: Record<string, { card?: { name: string; types?: string[] } }> };
+  politicalNames = new Set(Object.values(reg.entries).filter((e) => e.card?.types?.includes("Political Action")).map((e) => e.card!.name));
+  return politicalNames;
+}
+

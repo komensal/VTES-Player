@@ -117,6 +117,13 @@ export interface SearchOptions {
    * are unchanged.
    */
   valueModel?: ValueModel;
+  /**
+   * Decision windows the search leaves to its policy (a diagnostic, docs/value-search-bot-design.md §4): when it
+   * returns true the policy's choice is played as is, with no lookahead. Default: none.
+   */
+  policyWindow?: (dp: DecisionPoint) => boolean;
+  /** Policy choices the search keeps as they are (a diagnostic, §4): when the policy's own choice satisfies it, it is played. */
+  keepPolicyChoice?: (choice: LegalOption, dp: DecisionPoint) => boolean;
 }
 
 /** Search values are on the heuristic's scale: one expected VP is worth this much. */
@@ -128,6 +135,8 @@ export class SearchAgent implements Agent {
   private readonly registry: HandlerRegistry;
   private readonly maxOptions: number;
   private readonly valueModel: ValueModel | undefined;
+  private readonly policyWindow: ((dp: DecisionPoint) => boolean) | undefined;
+  private readonly keepPolicyChoice: ((choice: LegalOption, dp: DecisionPoint) => boolean) | undefined;
   /** Counted, not logged: a simulation that throws is a fact about the
    *  engine worth reporting, and silently falling back would hide it. */
   public simulationFailures = 0;
@@ -149,6 +158,8 @@ export class SearchAgent implements Agent {
     this.w = { ...DEFAULT_SEARCH_WEIGHTS, ...opts.weights };
     this.maxOptions = opts.maxOptions ?? 24;
     this.valueModel = opts.valueModel;
+    this.policyWindow = opts.policyWindow;
+    this.keepPolicyChoice = opts.keepPolicyChoice;
     this.rng = (opts.seed ?? 1) >>> 0;
     this.policy = new HeuristicAgent({
       seed: opts.seed ?? 1,
@@ -163,8 +174,12 @@ export class SearchAgent implements Agent {
     masked?: GameState,
   ): string {
     const fallback = this.policy.decide(dp, options, view);
-    // No state to search, or nothing to choose between.
-    if (!masked || options.length < 2) return fallback;
+    // No state to search, nothing to choose between, or a window left to the policy.
+    if (!masked || options.length < 2 || this.policyWindow?.(dp)) return fallback;
+    if (this.keepPolicyChoice) {
+      const chosen = options.find((o) => o.id === fallback);
+      if (chosen && this.keepPolicyChoice(chosen, dp)) return fallback;
+    }
 
     // The policy's opinion does two jobs: it is half the score, and it
     // ORDERS the candidates so a cap keeps the ones worth looking at.

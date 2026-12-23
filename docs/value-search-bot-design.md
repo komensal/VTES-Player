@@ -68,3 +68,25 @@ The evaluator matters. Gen-5 ties gen-1 as a planner but is clearly the better e
 - **Known weak spot:** the politician precon (Toreador). There the planner plays better (−0.20 with the champion
   evaluator, a tie with gen-5's), though value search still beats Balanced (+0.21). A one-ply lookahead is
   likely to judge votes poorly. This is the next thing to look at.
+
+## 4. The Toreador gap: what it is not (v0.15.30)
+
+Value search trails the planner on the politician precon. Diagnostics, all against plain value search (gen-5
+evaluator), 14 workers. The options are `value-search:<model>,defer=referendum|political|discard`
+(`scripts/value/policies.ts`, backed by `SearchAgent`'s `policyWindow` / `keepPolicyChoice`). The trace is
+`scripts/value/search-trace.mts`.
+
+| variant | precons, deals | gap against plain search |
+|---|---|---|
+| referendum windows by the policy | Toreador, 200 | **−0.093 ±0.050**: the search votes better |
+| political card the policy picks is played | Toreador, 200 | +0.042 ±0.049 (not proven) |
+| discard phase by the policy | promotion, 300 | **−0.146 ±0.056**: worse on all three |
+
+The trace (6 Toreador mirror games, search in every seat) shows two departures from the policy. The search
+plays a political action card at 21 of the 336 decisions that offer one, where the policy would at 33. It also
+discards at every discard phase (180 of 180), which the policy almost never does. The discard cycling is
+**good**, not winner's-curse noise: leaving it to the policy costs 0.15 VP. That is worth a look for the
+Balanced policy itself. Voting is not the gap either. Politics as a whole remains a candidate, through how
+often the search CALLS a referendum (+0.04, not proven). Toreador mirror tables end without a single leader in
+about 72% of games, so its VP differences are small and slow to measure. Still open: what the planner's round
+intents do on Toreador that a one-ply search does not.
