@@ -111,11 +111,9 @@ Decision: do it — no owner decision needed (each handler in `src/cards/effects
 - 3.358 Cleave (~l.35205): plain maneuver. Missing: melee weapon choice / 1 conviction, +1 damage, immunity removal, burn at end of action. Imbued — check against the Imbued expansion change before building. Rulings TOM 19960225, LSJ 20060412, LSJ 20100211-2, LSJ 20060608.
 - 3.359 Clio's Kiss (~l.28896): [dom] has the [tem] effects instead of burning 1 pool from a contesting Methuselah; no [TEM] superior mode; wrongly `unique`. Rulings LSJ 20011204-3, PIB 20130704, LSJ 20000222, LSJ 20011023.
 
-### Audit leftovers (3.353 Clan Impersonation, 3.354 Clan Loyalty, 3.357 Cleansing Ritual)
-Decision: do it — no owner decision needed (handlers match the text; only ruling-id-named tests + break-checks are missing).
-- Clan Impersonation: tests in ahrimane-audit.test.ts have no ruling ids; add LSJ 20030511 (slave status kept), RTR 20201130 (sect unchanged; revert on removal; clan inappropriate for title), ANK 20200415, LSJ 20060904, LSJ 20021209 (latest clan change wins).
-- Clan Loyalty: ANK 20180321 is cited in no-combat.test.ts; needs a ruling-named test and break-checks of same-clan and bar-for-turn conditions.
-- Cleansing Ritual: cleansing-ritual-audit.test.ts needs LSJ 20011204-3 / PIB 20130704 named tests and break-checks.
+### Clan Impersonation (3.353) — clan-inappropriate title not modelled
+Decision: do it — no owner decision needed (engine build). RTR 20201130 + LSJ 20060904: if the vampire changes clan to one inappropriate for his title (e.g. justicar/inner circle keyed by clan, derived.ts ~l.1819), he loses the title benefit until the clan is appropriate again and immediately yields the title if contested / receives a new one. The engine only models dormantTitle by SECT. Build clan-based dormancy, then add the test (wave-395 has the other rulings: RTR 20201130 sect, ANK 20200415, LSJ 20021209; LSJ 20030511 slave status not modelled — confirm no slave field) and break-check actionStealth/attachSelf, then tick 3.353.
+
 
 ## Resolved
 
