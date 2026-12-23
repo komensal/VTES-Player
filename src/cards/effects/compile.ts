@@ -2896,6 +2896,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (e.kind === "actionStealth") {
           params.inherentStealth = e.amount;
         }
+        if (e.kind === "actionStealthIfActorClan") {
+          const actorM = play.minion ? findMinion(ops.state, play.minion) : null;
+          if (actorM && actorM.kind === "vampire" && actorM.clan === e.clan) {
+            params.inherentStealth = (params.inherentStealth ?? 0) + e.amount;
+          }
+        }
         if (e.kind === "lockAttachedForBleed") {
           // Paid now, at announcement: lock X, get +X bleed (after the
           // actionBleed effect has set the base bonus).
@@ -22696,6 +22702,114 @@ function addCryptAbilities(
         if (m) ops.applyEnvironmentalDamage(m, upd.amount, upd.aggravated ?? false, undefined, {
           weapon: upd.weapon === true,
         });
+      },
+    };
+  }
+
+  // "During your unlock phase, burn this card and each other Methuselah
+  // chooses a ready vampire they control who is not older than this
+  // vampire; if you control a ready Lasombra, you choose the vampires
+  // instead; this vampire and the chosen vampires go to torpor"
+  // (Baltimore Purge). The choosers are asked one after another, each
+  // answer accumulated in the frame's params; only after the LAST answer do
+  // all of them go to torpor together [LSJ 20050111]. Not an action, so the
+  // bearer's state (locked, Secure Haven) is irrelevant [PIB 20121028].
+  if (perm?.unlockPhaseMutualTorpor) {
+    const priorPurge = handler.onAnyUnlock?.bind(handler);
+    // The seats that must choose, in turn order from the controller, each
+    // paired with who chooses FOR them.
+    const purgeQueue = (state: GameState, controller: SeatId, bearer: MinionState): string[] => {
+      const lasombra = getSeat(state, controller).minions.some(
+        (m) => m.kind === "vampire" && m.clan === "Lasombra" && isReady(m),
+      );
+      const out: string[] = [];
+      for (const s of state.seats) {
+        if (s.id === controller || s.ousted) continue;
+        const eligible = s.minions.some(
+          (m) => m.kind === "vampire" && isReady(m) && capacityOf(m) <= capacityOf(bearer),
+        );
+        if (eligible) out.push(`${s.id}:${lasombra ? "L" : "S"}`);
+      }
+      return out;
+    };
+    const raisePurge = (
+      ops: EngineOps,
+      cardId: CardInstanceId,
+      controller: SeatId,
+      bearer: MinionId,
+      queue: string[],
+      picked: string[],
+    ): void => {
+      const [head, ...rest] = queue;
+      if (head === undefined) {
+        // Everyone has chosen: the bearer and every chosen vampire go to
+        // torpor with nothing in between.
+        for (const id of [bearer, ...picked]) {
+          const m = findMinion(ops.state, id);
+          if (m && isReady(m)) ops.sendToTorpor(id);
+        }
+        return;
+      }
+      const [seatId, mode] = head.split(":") as [SeatId, string];
+      ops.raiseChoice({
+        seat: mode === "L" ? controller : seatId,
+        cardName: spec.name,
+        cardId,
+        key: "purgeChoose",
+        // "chooses" — mandatory.
+        optional: false,
+        params: {
+          controller,
+          bearer,
+          from: seatId,
+          mode: mode ?? "S",
+          rest: rest.join(","),
+          picked: picked.join(","),
+        },
+      });
+    };
+    handler.onAnyUnlock = (entry, owner, unlockingSeat, ops) => {
+      priorPurge?.(entry, owner, unlockingSeat, ops);
+      const controller = entry.controller ?? owner.seat;
+      // "YOUR unlock phase".
+      if (unlockingSeat !== controller) return;
+      const bearer = owner.minion === null ? null : findMinion(ops.state, owner.minion);
+      if (!bearer) return;
+      // "Burn this card" comes first; the effect is already under way.
+      ops.burnPermanent(entry.card.id);
+      raisePurge(ops, entry.card.id, controller, bearer.id, purgeQueue(ops.state, controller, bearer), []);
+    };
+    choiceByKey["purgeChoose"] = {
+      options: (frame, state) => {
+        const bearer = findMinion(state, frame.params["bearer"]!);
+        const seat = getSeat(state, frame.params["from"] as SeatId);
+        return seat.minions
+          .filter(
+            (m) =>
+              m.kind === "vampire" &&
+              isReady(m) &&
+              m.id !== frame.params["bearer"] &&
+              (!bearer || capacityOf(m) <= capacityOf(bearer)),
+          )
+          .map((m) => ({
+            id: `choice:${spec.name}:${frame.cardId}:purgeChoose:${m.id}`,
+            kind: "answerChoice" as const,
+            label: `${m.name} goes to torpor`,
+            params: { minion: m.id },
+          }));
+      },
+      apply: (frame, choice, ops) => {
+        const m = choice.params["minion"];
+        const picked = (frame.params["picked"] ?? "").split(",").filter((x) => x);
+        if (m) picked.push(m);
+        raisePurge(
+          ops,
+          frame.cardId,
+          frame.params["controller"] as SeatId,
+          frame.params["bearer"]!,
+          (frame.params["rest"] ?? "").split(",").filter((x) => x),
+          picked,
+        );
       },
     };
   }

@@ -412,6 +412,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   chooseStrikeAsRanged: "combat",
   capBleed: "bleed",
   conditionalStealthIfTargetSect: "stealth",
+  actionStealthIfActorClan: "stealth",
   putInPlayWithCounters: "board",
   payCountersOnTorporBurnDiablerie: "poolGain",
   blockTransfers: "deny",

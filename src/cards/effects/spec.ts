@@ -2171,6 +2171,9 @@ export type EffectPrimitive =
    *  this action is at +N stealth" (Bloodwork) — evaluated at announcement
    *  against the bleed's actual target, not a blanket bonus. */
   | { kind: "conditionalStealthIfTargetSect"; sect: Sect; amount: number }
+  /** "If this vampire is <clan>, this is a +N stealth action" (Baltimore
+   *  Purge) — read off the ACTING vampire at announcement. */
+  | { kind: "actionStealthIfActorClan"; clan: string; amount: number }
   /** "Put in play with counters" (Bounty) — put in play with counters. §4 */
   | { kind: "putInPlayWithCounters"; counters: number }
   /** "Pay counters on torpor burn diablerie" (Bounty) — pay counters. §4 */
@@ -6515,6 +6518,14 @@ export interface CardSpec {
        *  weapon-damage immunity applies [LSJ 20090304-1]. */
       weapon?: boolean;
     };
+    /** "During your unlock phase, burn this card and each other Methuselah
+     *  chooses a ready vampire they control who is not older than this
+     *  vampire; if you control a ready Lasombra, you choose the vampires
+     *  instead; this vampire and the chosen vampires go to torpor"
+     *  (Baltimore Purge). Not an action [PIB 20121028]; no time between
+     *  the choosing and the torpor [LSJ 20050111]; with a ready Lasombra
+     *  the chosen may not be older than the bearer [ANK 20210529]. */
+    unlockPhaseMutualTorpor?: boolean;
     /** "If \<this vampire\> is ready at the start of your discard phase,
      *  you get +N discard phase actions" (Sreelekha). p. 37 grants one by
      *  default, and the hook fires after that default is set.

@@ -163,7 +163,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.125 100125 Backstep (Combat)
 - [x] 3.126 100126 Backways (Master)
 - [x] 3.127 100127 Baleful Doll (Equipment)
-- [ ] 3.128 100128 Baltimore Purge (Action)
+- [x] 3.128 100128 Baltimore Purge (Action)
 - [x] 3.129 100129 Bamba (Action)
 - [x] 3.130 100130 Bang Nakh
 - [x] 3.131 100131 Banishment (Political Action)
@@ -4291,9 +4291,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7086.100121|Baal's Bloody Talons — verify ruling against engine: "The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). [LSJ 20100211-2]" ([LSJ 20100211-2])
 - [ ] 7087.100124|Backstab — verify ruling against engine: "Can be played at any time before strike resolution, including after both minions have selected their strikes. [LSJ 20000215]" ([LSJ 20000215])
 - [ ] 7088.100127|Baleful Doll — verify ruling against engine: "The bearer (if he unlocks normally) unlocks at the beginning of the unlock phase, before this effect can be used. [PIB"
-- [ ] 7089.100128|Baltimore Purge — verify ruling against engine: "There is no time to use other effects between the choosing of the vampires and those vampires going to torpor. [LSJ 20050111]" ([LSJ 20050111])
-- [ ] 7090.100128|Baltimore Purge — verify ruling against engine: "The effect during the unlock phase is not an action, you can choose a vampire with a {101711|Secure Haven} on them. [PIB"
-- [ ] 7091.100128|Baltimore Purge — verify ruling against engine: "If you control a ready Lasombra, the chosen vampires may not be older than the acting vampire. [ANK 20210529]" ([ANK 20210529])
+- [x] 7089.100128|Baltimore Purge — verify ruling against engine: "There is no time to use other effects between the choosing of the vampires and those vampires going to torpor. [LSJ 20050111]" ([LSJ 20050111])
+- [x] 7090.100128|Baltimore Purge — verify ruling against engine: "The effect during the unlock phase is not an action, you can choose a vampire with a {101711|Secure Haven} on them. [PIB"
+- [x] 7091.100128|Baltimore Purge — verify ruling against engine: "If you control a ready Lasombra, the chosen vampires may not be older than the acting vampire. [ANK 20210529]" ([ANK 20210529])
 - [x] 7092.100129|Bamba — verify ruling against engine: "You only fetch one discipline card in total, not one in each of hand, library and ash heap. [LSJ 20090528-1]" ([LSJ 20090528-1])
 - [x] 7093.100131|Banishment — verify ruling against engine: "Is not directed (eg. {101711|Secure Haven} offers no protection). [ANK 20221019-3]" ([ANK 20221019-3])
 - [x] 7094.100131|Banishment — verify ruling against engine: "A banished vampire can be re-influenced normally. Cards on the banished vampire that change their capacity do not apply"

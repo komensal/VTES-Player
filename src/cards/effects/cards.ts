@@ -27667,15 +27667,29 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Baltimore Purge [100128] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Baltimore Purge [100128]: "Requires a vampire. If this vampire is
+    // Ravnos, this is a +1 stealth action. Put this card on this vampire.
+    // During your unlock phase, burn this card and each other Methuselah
+    // chooses a ready vampire they control who is not older than this
+    // vampire; if you control a ready Lasombra, you choose the vampires
+    // instead; this vampire and the chosen vampires go to torpor."
+    // Rulings LSJ 20050111, PIB 20121028, ANK 20210529.
     krcgId: 100128,
     name: "Baltimore Purge",
     requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [], unlockPhaseMutualTorpor: true },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealthIfActorClan", clan: "Ravnos", amount: 1 },
+          { kind: "putInPlayOnSelf", tags: [] },
+        ],
+      },
     ],
   },
   {
