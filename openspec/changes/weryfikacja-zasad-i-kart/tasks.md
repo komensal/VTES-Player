@@ -471,7 +471,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.433 100433 Council of Seraphim (Action Modifier)
 - [x] 3.434 100434 Courier (Ally)
 - [x] 3.435 100435 The Coven (Master)
-- [ ] 3.436 100436 Covenant of Blood (Action)
+- [x] 3.436 100436 Covenant of Blood (Action)
 - [x] 3.437 100437 Covincraft (Reaction)
 - [x] 3.438 100438 Cracking the Wall (Master)
 - [x] 3.439 100439 Crawling Chamber (Combat)

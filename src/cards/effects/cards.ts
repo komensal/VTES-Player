@@ -29215,7 +29215,14 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Covenant of Blood [100436] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // "Requires a ready non-Camarilla vampire with a capacity above 7. Put
+    // this card in play. Any non-Camarilla vampire may enter combat with
+    // any Camarilla vampire controlled by another Methuselah as a Ⓓ
+    // action. Any vampire may burn this card as a Ⓓ action. Camarilla
+    // vampires get -1 stealth when attempting that action." No stealth is
+    // printed on the play. The two actions are not cross-restrictive
+    // [LSJ 20100909] (the rush is tracked under key "enterCombat", the burn
+    // under its own).
     krcgId: 100436,
     name: "Covenant of Blood",
     requiresNotSect: ["camarilla"],
@@ -29223,9 +29230,22 @@ export const cardSpecs: CardSpec[] = [
     requiresVampire: true,
     cardType: "action",
     bloodCost: 1,
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: [],
+      rushGrant: {
+        who: { scope: "any", kind: "vampire", notSect: "camarilla" },
+        target: { scope: "any", kind: "vampire", sect: "camarilla", othersOnly: true },
+      },
+      vulnerableTo: {
+        who: { kind: "vampire" },
+        stealthFor: [{ sect: "camarilla", delta: -1 }],
+      },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "putInPlayOnSuccess" }] }
     ],
   },
   {

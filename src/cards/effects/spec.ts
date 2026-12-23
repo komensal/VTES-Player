@@ -6103,6 +6103,9 @@ export interface CardSpec {
          *  have looked right — and been narrower than the card. */
         clan?: string | string[];
         sect?: Sect;
+        /** "Any NON-CAMARILLA vampire may enter combat …" (Covenant of
+         *  Blood) — a sectless vampire passes. */
+        notSect?: Sect;
         /** "Independent or Anarch": the union of several sects. */
         sects?: Sect[];
         /** "Any vampire CONTROLLED BY ANOTHER METHUSELAH may enter combat

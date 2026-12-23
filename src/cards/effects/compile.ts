@@ -14120,10 +14120,12 @@ export function permanentRushGrant(
       clan?: string | string[];
       notClan?: string;
       sect?: Sect;
+      notSect?: Sect;
       sects?: Sect[];
     },
   ): boolean => {
     if (f.kind !== undefined && m.kind !== f.kind) return false;
+    if (f.notSect !== undefined && m.sect === f.notSect) return false;
     if ("tag" in f && typeof f.tag === "string" && !m.attached.some((p) => p.tags.includes(f.tag as string))) return false;
     if ("blackHand" in f && f.blackHand && !isBlackHand(m)) return false;
     if ("notBlackHand" in f && f.notBlackHand && isBlackHand(m)) return false;
