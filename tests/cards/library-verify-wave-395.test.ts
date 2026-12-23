@@ -62,7 +62,38 @@ describe("Clan Impersonation (100353) rulings", () => {
   });
   // LSJ 20030511: not applicable — the engine has no slave status that a clan change could
   //   touch (no field on MinionState reads or writes it).
-  // RTR 20201130 + LSJ 20060904 (title clan-inappropriate): NOT modelled — queued in hard-cases.md.
+  it("RTR 20201130 / LSJ 20060904: a clan-inappropriate justicar loses the title's benefit until the clan is appropriate again", () => {
+    const { s, e } = impersonate("Gangrel antitribu", { sect: "camarilla", title: "justicar" });
+    expect(find(s, "V1").title).toBeNull();
+    expect(find(s, "V1").dormantTitle).toBe("justicar");
+    e.burnPermanent("ci");
+    expect(find(s, "V1").clan).toBe("Brujah");
+    expect(find(s, "V1").title).toBe("justicar");
+  });
+  it("positive control: a justicar impersonating its own clan, or a prince changing clan, keeps the title", () => {
+    expect(find(impersonate("Brujah", { sect: "camarilla", title: "justicar" }).s, "V1").title).toBe("justicar");
+    expect(find(impersonate("Gangrel antitribu", { sect: "camarilla", title: "prince", titleCity: "Paris" }).s, "V1").title).toBe("prince");
+  });
+  it("LSJ 20060904: an Inner Circle member is affected the same way", () => {
+    const { s } = impersonate("Ventrue", { sect: "camarilla", title: "innerCircle" });
+    expect(find(s, "V1").title).toBeNull();
+  });
+  it("LSJ 20060904: he immediately yields the lost title if he receives a new one", () => {
+    const { s, e } = impersonate("Gangrel antitribu", { sect: "camarilla", title: "justicar" });
+    e.emit({ type: "TitleGranted", minion: "V1", title: "primogen" });
+    expect(find(s, "V1").title).toBe("primogen");
+    expect(find(s, "V1").dormantTitle).toBeUndefined();
+    e.burnPermanent("ci");
+    expect(find(s, "V1").title).toBe("primogen");
+  });
+  it("LSJ 20060904: he yields the lost title if it is contested when his clan is appropriate again", () => {
+    const { s, e } = impersonate("Gangrel antitribu", { sect: "camarilla", title: "justicar" });
+    s.seats[1]!.minions.push(makeMinion("V9", s.seats[1]!.id, { clan: "Brujah", sect: "camarilla", title: "justicar", blood: 3 }));
+    e.burnPermanent("ci");
+    expect(find(s, "V1").clan).toBe("Brujah");
+    expect(find(s, "V1").title).toBeNull();
+    expect(find(s, "V9").title).toBe("justicar");
+  });
 });
 
 describe("Clan Loyalty (100354) ruling ANK 20180321", () => {

@@ -302,6 +302,19 @@ function clanWhenControlled(m: MinionState): string | null {
   return temporary ? temporary.clan : (m.clanChanges.filter((change) => change.source === undefined).at(-1)?.clan ?? null);
 }
 
+/** Titles that only a vampire of one clan can hold (p. 41). */
+const CLAN_TITLES: VampireTitle[] = ["justicar", "innerCircle"];
+
+/** "If the vampire changes clan to a clan inappropriate for his title, he
+ *  loses its benefit until his clan is appropriate" [RTR 20201130, LSJ 20060904].
+ *  The title's clan is the clan it was held under (printed clan for a title
+ *  the vampire was dealt). */
+function clanInappropriate(m: MinionState, title: VampireTitle): boolean {
+  if (!CLAN_TITLES.includes(title)) return false;
+  const home = m.titleClan ?? m.clanChanges?.[0]?.clan ?? m.clan;
+  return home !== null && home !== undefined && m.clan !== home;
+}
+
 function removeClanChange(m: MinionState, source: CardInstanceId): void {
   if (!m.clanChanges?.some((change) => change.source === source)) return;
   m.clanChanges = m.clanChanges.filter((change) => change.source !== source);
@@ -1033,6 +1046,7 @@ export class VtesEngine implements EngineOps {
       }
     }
     if (!(ev.type === "MinionSectChanged" && ev.override !== undefined)) this.syncSectOverrides();
+    this.syncClanTitles();
     if (ev.type === "PermanentEnteredPlay" || ev.type === "EquipmentMoved") this.enforceRingWards();
     // Blood Weakens: "…or until a Methuselah's hand is empty" releases the held draws.
     if (ev.type === "CardLeftZone" && ev.zone === "hand" && getSeat(this.state, ev.seat).hand.length === 0) {
@@ -1246,6 +1260,10 @@ export class VtesEngine implements EngineOps {
         // title to the same city", silently not happening.
         if (ev.city !== undefined) gm.titleCity = ev.city;
         else delete gm.titleCity;
+        // A new title replaces a title lost to a clan change [LSJ 20060904].
+        if (gm.dormantTitle && CLAN_TITLES.includes(gm.dormantTitle)) delete gm.dormantTitle;
+        if (CLAN_TITLES.includes(ev.title) && gm.clan) gm.titleClan = gm.clan;
+        else delete gm.titleClan;
         break;
       }
       case "TitleLost": {
@@ -1665,7 +1683,8 @@ export class VtesEngine implements EngineOps {
             // The override stays; only what lies beneath it changes.
             minion.underlyingSect = ev.sect;
           } else minion.sect = ev.sect;
-          const fits = (t: VampireTitle) => TITLE_SECTS[t] === undefined || TITLE_SECTS[t] === minion.sect;
+          const fits = (t: VampireTitle) => (TITLE_SECTS[t] === undefined || TITLE_SECTS[t] === minion.sect) &&
+            !clanInappropriate(minion, t);
           if (minion.title && !fits(minion.title)) {
             minion.dormantTitle = minion.title;
             minion.title = null;
@@ -21124,6 +21143,34 @@ export class VtesEngine implements EngineOps {
    * they treat aggravated as normal damage anyway (p. 32), but tagging
    * them would make the log say something the card does not.
    */
+  /** Clan-keyed titles go dormant while the clan is inappropriate and come
+   *  back when it is; a title that would then be contested is yielded. */
+  private syncClanTitles(): void {
+    for (const seat of this.state.seats) {
+      for (const m of seat.minions) {
+        if (m.kind !== "vampire") continue;
+        if (m.title && CLAN_TITLES.includes(m.title)) {
+          const home = m.clanChanges?.[0]?.clan ?? m.clan;
+          if (m.titleClan === undefined && home) m.titleClan = home;
+          if (clanInappropriate(m, m.title)) {
+            m.dormantTitle = m.title;
+            m.title = null;
+            delete m.titleContest;
+          }
+        } else if (!m.title && m.dormantTitle && CLAN_TITLES.includes(m.dormantTitle) &&
+                   TITLE_SECTS[m.dormantTitle] === m.sect && !clanInappropriate(m, m.dormantTitle)) {
+          const back = m.dormantTitle;
+          delete m.dormantTitle;
+          m.title = back;
+          const key = titleContestKey(m);
+          const contested = key !== null && this.state.seats.some((s) => s.minions.some((x) =>
+            x.id !== m.id && x.kind === "vampire" && titleContestKey(x) === key));
+          if (contested) { m.title = null; delete m.titleClan; }
+        }
+      }
+    }
+  }
+
   private syncSectOverrides(): void {
     // Fall of the Sabbat: "There is no Sabbat. Instead, Sabbat vampires are
     // considered Independent" - a temporary override that never outranks a

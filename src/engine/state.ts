@@ -491,6 +491,9 @@ export interface MinionState {
   /** A title whose benefit is lost while the vampire is in a sect it does not
    *  belong to [LSJ 20060904]; restored when the sect fits again. */
   dormantTitle?: VampireTitle;
+  /** The clan a justicar / Inner Circle title belongs to. The benefit is
+   *  lost while the vampire's clan differs [RTR 20201130, LSJ 20060904]. */
+  titleClan?: string;
   /** The turn in whose influence phase this vampire was moved to the ready
    *  region (Legendary Vampire, Paragon, New in Town). */
   influencedTurn?: number;

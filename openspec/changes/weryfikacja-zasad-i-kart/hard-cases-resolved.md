@@ -690,3 +690,7 @@ Resolved: wave-395 tests named by ruling id (ANK 20180321; LSJ 20011204-3 / PIB 
 - 3.352 Claiming the Body (~l.22299): handler is just +1 stealth. Missing: requires ready unlocked Blood Brother of the same circle as the blocked one, before block resolution; [san] lock blocker + end action; [SAN] also unlock acting Blood Brother. Rulings LSJ 20020609, RTR 20180719, ANK 20200207. — RESOLVED v0.16.09 (wave-398, docs/claiming-the-body-design.md)
 
 - 3.355 Clandestine Contract — rebuilt whole in v0.16.10 (requires Assamite cap 5+, enter combat + put on target, chosen actor, granted +1 stealth rush; docs/clandestine-contract-design.md, wave-399 11 tests).
+
+### Clan Impersonation (3.353) — clan-inappropriate title not modelled
+Decision: do it — no owner decision needed (engine build). RTR 20201130 + LSJ 20060904: if the vampire changes clan to one inappropriate for his title (e.g. justicar/inner circle keyed by clan, derived.ts ~l.1819), he loses the title benefit until the clan is appropriate again and immediately yields the title if contested / receives a new one. The engine only models dormantTitle by SECT. Build clan-based dormancy, then add the test (wave-395 has the other rulings: RTR 20201130 sect, ANK 20200415, LSJ 20021209; LSJ 20030511 slave status not modelled — confirm no slave field) and break-check actionStealth/attachSelf, then tick 3.353.
+Resolved v0.16.11: clan-keyed title dormancy (justicar/Inner Circle, titleClan, syncClanTitles in engine.ts); wave-395 +5 tests.

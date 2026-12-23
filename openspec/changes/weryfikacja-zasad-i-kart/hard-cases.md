@@ -107,10 +107,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one card per batch or two).
 - 3.358 Cleave (~l.35205): plain maneuver. Missing: melee weapon choice / 1 conviction, +1 damage, immunity removal, burn at end of action. Imbued — check against the Imbued expansion change before building. Rulings TOM 19960225, LSJ 20060412, LSJ 20100211-2, LSJ 20060608.
 
-### Clan Impersonation (3.353) — clan-inappropriate title not modelled
-Decision: do it — no owner decision needed (engine build). RTR 20201130 + LSJ 20060904: if the vampire changes clan to one inappropriate for his title (e.g. justicar/inner circle keyed by clan, derived.ts ~l.1819), he loses the title benefit until the clan is appropriate again and immediately yields the title if contested / receives a new one. The engine only models dormantTitle by SECT. Build clan-based dormancy, then add the test (wave-395 has the other rulings: RTR 20201130 sect, ANK 20200415, LSJ 20021209; LSJ 20030511 slave status not modelled — confirm no slave field) and break-check actionStealth/attachSelf, then tick 3.353.
-
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.
