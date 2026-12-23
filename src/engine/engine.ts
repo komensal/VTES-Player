@@ -16319,7 +16319,7 @@ export class VtesEngine implements EngineOps {
       }
       const ev: Extract<GameEvent, { type: "PermanentEnteredPlay" }> = {
         type: "PermanentEnteredPlay",
-        seat: af.actingSeat,
+        seat: entry.toSeat ?? af.actingSeat,
         cardId: af.card.instance.id,
         name: af.card.instance.name,
         attachedTo: entry.attachedTo ?? null,
@@ -16331,6 +16331,7 @@ export class VtesEngine implements EngineOps {
         // re-derived later, when the action frame is gone.
         linkedMinion: entry.linkedMinion ?? entry.attachedTo ?? af.acting,
       };
+      if (entry.toSeat !== undefined) ev.controller = entry.toSeat;
       if (entry.counters !== undefined) ev.counters = entry.counters;
       // "Choose a vampire and put this card in play" (Distant Friend): the
       // vampire chosen at announcement, written down as the card arrives.

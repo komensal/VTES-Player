@@ -58,6 +58,11 @@ Question: "Requires a ready Blood Brother of the same circle as another one in c
 Checked: rules-judge (opus) 2026-12-22, UNSURE on Q1 and Q4 only. SURE on the rest, to build once settled: the holder (not the victim) burns its OWN blood; may cover damage taken by any circle member in the combat including itself; heal = the holder pays the 1-per-point mend of normal damage instead of the victim; prevent destruction = the holder pays the 1-per-point for aggravated points landing on an ALREADY wounded victim (aggravated on an unwounded victim still wounds it); both in one resolution [LSJ 20100527]; optional, offered at damage resolution after prevention (holder declares k <= min(its blood, damage), victim pays the rest); [SAN] attaches permanently, one per vampire; playable with no damage yet. Suggested: Q1 = (a) literal, opponent only (Golden Rule p.16); Q4 = current combat. To close: confirm or choose (b)/other, then move to "Decided — do next" with Decision: build.
 Decision: —
 
+### 3.375 100375 | Cold Amber's Hold — built (v0.16.18), two points open
+Question: "Ⓓ Give this card to another Methuselah and move an action card from that Methuselah's ash heap to this card." (Q1) May it be played on a Methuselah whose ash heap holds no action card? "Any vampire can move up to 4 blood to this card as a +1 stealth action." (Q3) When a vampire of a Methuselah who does NOT control the card does this, is it directed at the controller (p. 25) or undirected because no Ⓓ is printed (p. 20)?
+Checked: rules-judge (opus) 2026-12-23: UNSURE on both; SURE on the rest (any vampire, overflow allowed 3+4=7, tax on vampires only, blood paid at success). Built and tested (tests/cards/library-verify-wave-404.test.ts, docs/cold-ambers-hold-design.md) with the suggested answers: Q1 = not offered; Q3 = directed at the controller for foreign vampires, undirected for the controller's own. To close: confirm or reject, then tick 3.375.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be
@@ -105,7 +110,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ### Stubs found by the 2026-12-23 section 3 batch (3.363 3.365 3.369 3.375 3.384; 3.369 done v0.16.17) — rebuild each whole
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one or two per batch).
-- 3.375 Cold Amber's Hold (~l.35274): only +1 stealth. Missing: Ⓓ give to another Methuselah, move an action card from their ash heap onto it, that action costs +1 blood, any vampire moves up to 4 blood to it (+1 stealth), burn at 4, one per Methuselah. G00028 (LSJ 20021128).
 
 ### Stubs found by the 2026-12-23 audit (3.346 3.352 3.358 3.359) — rebuild each whole
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one card per batch or two).

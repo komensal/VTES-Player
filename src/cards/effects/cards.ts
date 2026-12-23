@@ -35302,7 +35302,7 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "giveWithAshAction", tags: ["Cold Amber's Hold"] }] }
     ],
   },
   {
@@ -55260,6 +55260,71 @@ const betrayer = (base: CardHandler): CardHandler => ({
   },
 });
 
+/** Cold Amber's Hold: "Ⓓ Give this card to another Methuselah and move an
+ *  action card from that Methuselah's ash heap to this card. The chosen
+ *  action costs that Methuselah's vampires an additional blood. Any vampire
+ *  can move up to 4 blood to this card as a +1 stealth action. Burn this
+ *  card when it has 4 blood counters." docs/cold-ambers-hold-design.md */
+const coldAmbersHold = (base: CardHandler): CardHandler => ({
+  ...base,
+  resolveCardAction(af, ops) {
+    base.resolveCardAction?.(af, ops);
+    const entry = seatEntry(ops.state, af.card!.instance.id);
+    const pick = af.card!.params["pick"];
+    if (!entry || !pick) return;
+    const holder = entry.controller ?? af.target ?? af.targetSeats?.[0];
+    const heap = getSeat(ops.state, holder as SeatId).ashHeap ?? [];
+    const held = heap.find((c) => c.id === pick);
+    if (!held) return; // gone by resolution: nothing to move, nothing to tax
+    ops.storeCard({ holder: entry.card.id, from: "ashHeap", cardId: pick, faceUp: true });
+    entry.statics = {
+      ...entry.statics,
+      playCostMod: { amount: 1, pays: "blood", cardName: held.name, controllerOnly: true },
+    };
+  },
+  actionOptions(entry, _owner, ctx) {
+    if (ctx.window !== "turn.minion") return [];
+    if ((entry.counters ?? 0) >= 4) return [];
+    const out: LegalOption[] = [];
+    for (const actor of ctx.state.seats.flatMap((s) => s.minions)) {
+      if (actor.controller !== ctx.seat || actor.kind !== "vampire" || !canAct(actor) || actor.blood < 1) continue;
+      for (let n = 1; n <= Math.min(actor.blood, 4); n++) {
+        out.push({
+          id: `act:Cold Amber's Hold:${entry.card.id}:${n}:${actor.id}`,
+          kind: "useEntryAction" as const,
+          label: `${actor.name}: move ${n} blood to Cold Amber's Hold (+1 stealth)`,
+          source: entry.card.id,
+          minion: actor.id,
+          actionKey: "move",
+          params: { amount: String(n) },
+        });
+      }
+    }
+    return out;
+  },
+  useActionOption(entry, _owner, choice, ops) {
+    const amount = choice.params["amount"]!;
+    const mine = (entry.controller ?? ops.state.seats.find((s) => s.permanents.some((p) => p.card.id === entry.card.id))?.id) as SeatId;
+    const actor = findMinion(ops.state, choice.minion);
+    // Directed at the controller when it is another Methuselah's vampire
+    // acting (p. 25; owner question open, hard-cases.md).
+    ops.announceEntryAction(entry, choice.minion, {
+      effect: { key: "move", params: { amount } },
+      stealth: 1,
+      ...(actor && actor.controller !== mine ? { targetSeat: mine } : {}),
+    });
+  },
+  resolveGrantedAction(entry, af, ops) {
+    if (af.grantedEffect?.key !== "move") return;
+    const actor = findMinion(ops.state, af.acting);
+    const n = Math.min(Number(af.grantedEffect.params?.["amount"] ?? "0"), actor?.blood ?? 0);
+    if (!actor || n <= 0) return;
+    ops.emit({ type: "BloodBurned", minion: actor.id, amount: n });
+    ops.addCounters(entry.card.id, n);
+    if ((seatEntry(ops.state, entry.card.id)?.counters ?? 0) >= 4) ops.burnPermanent(entry.card.id);
+  },
+});
+
 /** "Put this card on an Ahrimane you control with any cards requiring
  *  Spiritus from your hand (before replacing), face down". */
 const blessingOfTheBeast = (base: CardHandler): CardHandler => ({
@@ -57211,6 +57276,7 @@ const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]>
   ["Subdued by the Blood", subduedByTheBlood],
   ["Betrayer", betrayer],
   ["Blessing of the Beast", blessingOfTheBeast],
+  ["Cold Amber's Hold", coldAmbersHold],
   ["Choir", choir],
   ["Cracking the Wall", crackingTheWall],
   ["Hanging Fermata", hangingFermata],

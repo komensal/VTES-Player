@@ -3068,6 +3068,24 @@ function compileActionCard(spec: CardSpec): CardHandler {
             for (const s of ctx.state.seats) {
               if (!s.ousted && s.id !== ctx.seat) push(mode, { seat: s.id });
             }
+          } else if (mode.effects.some((e) => e.kind === "giveWithAshAction")) {
+            // "Give this card to another Methuselah and move an action card
+            // from THAT Methuselah's ash heap to this card": the Methuselah
+            // and the card are named at announcement (p. 25). One option per
+            // card NAME (same-name copies are interchangeable); not offered
+            // to a Methuselah who already has a copy in play ("A Methuselah
+            // can have only 1"), who has left the game, or whose ash heap
+            // holds no action card. docs/cold-ambers-hold-design.md
+            for (const s of ctx.state.seats) {
+              if (s.ousted || s.id === ctx.seat) continue;
+              if (s.permanents.some((p) => p.card.name === spec.name)) continue;
+              const seen = new Set<string>();
+              for (const c of s.ashHeap ?? []) {
+                if (c.crypt || seen.has(c.name) || ctx.registry[c.name]?.isActionCard !== true) continue;
+                seen.add(c.name);
+                push(mode, { to: s.id, pick: c.id });
+              }
+            }
           } else if (mode.effects.some((e) => e.kind === "actionBurnPoolContester")) {
             // "Ⓓ Burn 1 pool from a Methuselah who is contesting a card with
             // you": the Methuselah is fixed at announcement (p. 25); not
@@ -3296,6 +3314,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
         }
         if (e.kind === "rushRiders") {
           addRiders(e);
+        }
+        if (e.kind === "giveWithAshAction") {
+          // Directed at the Methuselah it is given to (Ⓓ, p. 25).
+          const to = play.params["to"];
+          if (!to) throw new Error(`${spec.name}: no Methuselah to give to`);
+          params.targetSeat = to;
         }
         if (e.kind === "circleTribute") {
           // The chosen brothers were picked before announcement; X is how
@@ -5116,7 +5140,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
           e.kind === "putInPlayOnSuccess" ||
           e.kind === "putInPlayOnSelf" ||
           e.kind === "putInPlayOnTarget" ||
-          e.kind === "putInPlayEquipment",
+          e.kind === "putInPlayEquipment" ||
+          e.kind === "giveWithAshAction",
       ),
     )
   ) {
@@ -5134,8 +5159,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
             e.kind === "putInPlayOnSuccess" ||
             e.kind === "putInPlayOnSelf" ||
             e.kind === "putInPlayOnTarget" ||
-            e.kind === "putInPlayEquipment",
+            e.kind === "putInPlayEquipment" ||
+            e.kind === "giveWithAshAction",
         ) as
+          | Extract<EffectPrimitive, { kind: "giveWithAshAction" }>
           | Extract<EffectPrimitive, { kind: "putInPlayOnSuccess" }>
           | Extract<EffectPrimitive, { kind: "putInPlayOnSelf" }>
           | Extract<EffectPrimitive, { kind: "putInPlayOnTarget" }>
@@ -5168,9 +5195,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
         requireLockedBearer?: boolean;
         onEquipment?: string;
         unlockActor?: boolean;
+        toSeat?: SeatId;
       } = {
-        tags: eff.tags ?? [spec.name, "location"],
+        tags: ("tags" in eff ? eff.tags : undefined) ?? [spec.name, "location"],
       };
+      // "Give this card to another Methuselah" (Cold Amber's Hold): it
+      // enters play under THEIR control, named at announcement.
+      if (eff.kind === "giveWithAshAction" && playParams?.["to"] !== undefined) r.toSeat = playParams["to"];
       if (eff.counters !== undefined) r.counters = eff.counters;
       // "Choose a vampire and put this card in play" (Distant Friend): the
       // vampire chosen at announcement goes onto the entry.

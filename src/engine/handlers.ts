@@ -2137,6 +2137,9 @@ export interface CardHandler {
     chosenMinions?: MinionId[];
     /** The vampire the card is ABOUT while attached elsewhere. */
     linkedMinion?: MinionId;
+    /** "Give this card to another Methuselah" (Cold Amber's Hold): the seat
+     *  that holds and controls it from the moment it enters play. */
+    toSeat?: SeatId;
     /** The minion this permanent attaches to (putInPlayOnSelf /
      *  putInPlayOnTarget). Seat-level putInPlayOnSuccess leaves null. */
     attachedTo?: MinionId;

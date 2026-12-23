@@ -1202,6 +1202,13 @@ export type EffectPrimitive =
    *  the action is canceled. `preventUpToX` ([SAN]): it may prevent up to X
    *  damage during that combat. Sits beside `actionEnterCombat`. */
   | { kind: "circleTribute"; preventUpToX?: boolean }
+  /** "Ⓓ Give this card to another Methuselah and move an action card from
+   *  that Methuselah's ash heap to this card" (Cold Amber's Hold): the
+   *  Methuselah (`params.to`) and the ash-heap action card (`params.pick`)
+   *  are named at announcement (p. 25); the action is directed at them. On
+   *  success the card enters play under THEIR control and the chosen card
+   *  is stored on it (docs/cold-ambers-hold-design.md). */
+  | { kind: "giveWithAshAction"; counters?: number; locked?: boolean; tags?: string[] }
   /** "This Anarch gets 1 optional maneuver / +1 strength during that
    *  combat" as a clause of its OWN, separate from the rush that starts
    *  it (Make the Misere, where the rush is unconditional and each rider
