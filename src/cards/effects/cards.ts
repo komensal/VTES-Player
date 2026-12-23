@@ -22245,13 +22245,15 @@ export const cardSpecs: CardSpec[] = [
   },
   {
     // Chiram's Hold [100343] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Printed (Anarchs, rare): see the overlay `chiramsHold` — the card is
+    // GIVEN to the acting minion's controller, so it is bespoke.
     krcgId: 100343,
     name: "Chiram's Hold",
     cardType: "combat",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "maneuver" }] }
+      { level: "basic", discipline: null, usable: ["onlyBeforeRange"], effects: [] }
     ],
   },
   {
@@ -56941,6 +56943,94 @@ const PATH_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
   ["Static Virtue", staticVirtue],
 ];
 
+/**
+ * Chiram's Hold (100343) — "Requires a ready vampire in combat with an acting
+ * minion. Only usable before range is determined. Give this card to the
+ * controller of the acting minion and move a combat card from that
+ * Methuselah's ash heap to this card. The chosen combat card costs that
+ * Methuselah's vampires an additional blood. That Methuselah may burn this
+ * card by discarding a copy of the chosen combat card during his or her
+ * discard phase. A Methuselah can have only 1 Chiram's Hold."
+ * [LSJ 20021128: if it leaves play, the card on it is burned.]
+ * docs/chiram-hold-design.md
+ */
+const chiramsHold = (base: CardHandler): CardHandler => {
+  const name = "Chiram's Hold";
+  const combatNames = (state: GameState, seat: SeatId, registry: HandlerRegistry) => {
+    const seen = new Map<string, CardInstance>();
+    for (const c of getSeat(state, seat).ashHeap ?? []) {
+      if (seen.has(c.name)) continue;
+      if ((registry[c.name]?.costTypes?.(null) ?? []).includes("combat")) seen.set(c.name, c);
+    }
+    return [...seen.values()];
+  };
+  return {
+    ...base,
+    options(card, ctx) {
+      const cf = ctx.combat;
+      if (!cf || ctx.window !== "combat.beforeRange") return [];
+      const out: LegalOption[] = [];
+      for (const o of base.options(card, ctx)) {
+        if (o.kind !== "playCard" || !o.minion) continue;
+        const m = findMinion(ctx.state, o.minion);
+        // "A ready vampire in combat with an ACTING minion": the foe is the acting one.
+        if (!m || m.kind !== "vampire") continue;
+        const acting = findMinion(ctx.state, cf.acting);
+        if (!acting || acting.controller === ctx.seat) continue;
+        const target = getSeat(ctx.state, acting.controller);
+        if (target.ousted || target.permanents.some((p) => p.card.name === name)) continue;
+        for (const c of combatNames(ctx.state, acting.controller, ctx.registry)) {
+          out.push({
+            ...o,
+            id: playOptionId(name, o.mode ?? null, m.id, c.id, card.id),
+            label: `${name} — ${m.name} → give to ${acting.controller}, hold ${c.name}`,
+            params: { chosen: c.id },
+          });
+        }
+      }
+      return out;
+    },
+    resolve(play, ops) {
+      const cf = ops.state.frames.find((f) => f.kind === "combat");
+      const acting = cf?.kind === "combat" ? findMinion(ops.state, cf.acting) : undefined;
+      const chosenId = play.params["chosen"];
+      if (!acting || !chosenId) return;
+      const victim = acting.controller;
+      const chosen = (getSeat(ops.state, victim).ashHeap ?? []).find((c) => c.id === chosenId);
+      if (!chosen) return;
+      ops.putPermanentInPlay({ card: play.card, seat: victim, attachTo: null, statics: {}, tags: [name], counters: 0 });
+      const entry = seatEntry(ops.state, play.card.id);
+      if (entry) entry.statics = { ...entry.statics, playCostMod: { amount: 1, pays: "blood", cardName: chosen.name, controllerOnly: true } };
+      ops.storeCard({ holder: play.card.id, from: "ashHeap", cardId: chosen.id, faceUp: true });
+    },
+    abilityOptions(entry, owner, ctx) {
+      const controller = entry.controller ?? owner.seat;
+      if (ctx.window !== "turn.discard" || ctx.seat !== controller || ctx.turnSeat !== controller) return [];
+      const tf = ctx.state.frames.find((f) => f.kind === "turn");
+      if (tf?.kind !== "turn" || (tf.discardActionsLeft ?? 1) <= 0) return [];
+      const chosen = entry.statics.playCostMod?.cardName;
+      const copy = getSeat(ctx.state, controller).hand.find((c) => c.name === chosen);
+      if (!chosen || !copy) return [];
+      return [{
+        id: `ability:${name}:${entry.card.id}:burn`,
+        kind: "useAbility" as const,
+        label: `${name}: discard ${chosen} to burn this card`,
+        source: entry.card.id,
+        params: { card: copy.id },
+      }];
+    },
+    useAbility(entry, owner, choice, ops) {
+      const controller = entry.controller ?? owner.seat;
+      const cardId = choice.params["card"];
+      if (!cardId) return;
+      ops.spendDiscardPhaseAction();
+      ops.discardFromHand(controller, cardId, false);
+      ops.drawUpToHandSize(controller);
+      ops.burnPermanent(entry.card.id);
+    },
+  };
+};
+
 const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
   ["Frenzy", frenzyMaster],
   ["Battle Frenzy", battleFrenzy],
@@ -56953,6 +57043,7 @@ const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]>
   ["Malkavian Prank", malkavianPrank],
   ["Powerbase: Tshwane", powerbaseTshwane],
   ["Regarhagan's Hold", regarhagansHold],
+  ["Chiram's Hold", chiramsHold],
   ["Subdued by the Blood", subduedByTheBlood],
   ["Betrayer", betrayer],
   ["Blessing of the Beast", blessingOfTheBeast],

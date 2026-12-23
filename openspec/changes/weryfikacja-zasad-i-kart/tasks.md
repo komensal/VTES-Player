@@ -378,7 +378,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.340 100340 Children of Stone (Action)
 - [x] 3.341 100341 Chill of Oblivion (Action)
 - [x] 3.342 100342 Chimerstry (Master)
-- [ ] 3.343 100343 Chiram's Hold (Combat)
+- [x] 3.343 100343 Chiram's Hold (Combat)
 - [x] 3.344 100344 Chiropteran Marauder (Combat)
 - [x] 3.345 100345 Choir (Action)
 - [ ] 3.346 100346 Chronicle of the Lost Tribe (Action)
