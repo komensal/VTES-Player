@@ -274,3 +274,56 @@ describe("the Crusade rider — unlock during your next discard phase", () => {
     expect(v1(state).locked).toBe(false);
   });
 });
+
+// Verification wave 423: the whole Crusade family against the PRINTED text
+// (no rulings exist for any Crusade in the snapshot; the Golden Rule applies).
+describe("Crusade family — every city against its printed text (wave 423)", () => {
+  const crusades = Object.values(registry.entries)
+    .map((e) => e.card)
+    .filter((c) => c.name.startsWith("Crusade: ") && c.name !== "Crusade: Aragon");
+  const riderClan = (text: string): string | null => {
+    const m = /If this vampire is ([A-Za-z' ]+?), (?:he or she|they) unlocks? during your next discard phase/.exec(text);
+    return m ? m[1]! : null;
+  };
+
+  it("the family has 22 cities besides Aragon", () => {
+    expect(crusades).toHaveLength(22);
+  });
+
+  describe.each(crusades.map((c) => [c.name, c] as const))("%s", (name, printed) => {
+    const city = name.replace("Crusade: ", "");
+    const clan = riderClan(printed.cardText);
+
+    it("prints the Sabbat requirement and its own city", () => {
+      expect(printed.cardText).toContain("Sabbat vampire");
+      expect(printed.cardText).toContain(`Archbishop of ${city}`);
+    });
+
+    it("grants archbishop of its city to a Sabbat caller, never to a Camarilla one", () => {
+      const ok = callAndPass(name, { sect: "sabbat", clan: "Lasombra" });
+      expect(v1(ok.state).title).toBe("archbishop");
+      expect(v1(ok.state).titleCity).toBe(city);
+      const bad = threeSeatGame();
+      Object.assign(v1(bad), { sect: "camarilla" });
+      bad.seats[0]!.hand.push({ id: "cr", name });
+      const dp = new VtesEngine(bad, testRegistry).decision()!;
+      expect(dp.options.some((o) => o.id.startsWith(`play:${name}`))).toBe(false);
+    });
+
+    it(clan ? `unlocks only a ${clan} bearer next discard phase` : "has no unlock rider: the bearer stays locked", () => {
+      if (clan) {
+        const hit = callAndPass(name, { sect: "sabbat", clan });
+        walkToNextTurn(hit.engine, hit.state);
+        expect(v1(hit.state).locked).toBe(false);
+        const other = clan === "Lasombra" ? "Tzimisce" : "Lasombra";
+        const miss = callAndPass(name, { sect: "sabbat", clan: other });
+        walkToNextTurn(miss.engine, miss.state);
+        expect(v1(miss.state).locked).toBe(true);
+      } else {
+        const r = callAndPass(name, { sect: "sabbat", clan: "Lasombra" });
+        walkToNextTurn(r.engine, r.state);
+        expect(v1(r.state).locked).toBe(true);
+      }
+    });
+  });
+});
