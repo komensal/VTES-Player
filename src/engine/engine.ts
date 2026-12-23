@@ -33,6 +33,7 @@ import {
   auraFillsHunt,
   bleedAnnounceTax,
   contestName,
+  contestRivalsOf,
   bleedSpent,
   cannotAttemptBleed,
   huntBonusOf,
@@ -16124,6 +16125,23 @@ export class VtesEngine implements EngineOps {
       { kind: "choice", seat: seatId, cardName: CONTEST, cardId: id, key: CONTEST, params: { what, id }, optional: false },
       true,
     );
+  }
+
+  /** Every other Methuselah holding a copy in a contest this seat is in
+   *  (Clio's Kiss). `mine` is the seat's held card, `theirs` the rival's
+   *  held copy — a rival's copy that is not itself held cannot be yielded
+   *  by `yieldContest`, so it is not listed. docs/clios-kiss-design.md */
+  contestRivals(seatId: SeatId, vampiresOnly: boolean): Array<{ mine: CardInstanceId; seat: SeatId; theirs: CardInstanceId }> {
+    return contestRivalsOf(this.state, seatId, vampiresOnly);
+  }
+
+  /** "If no other Methuselah is contesting the vampire, turn the vampire
+   *  face up (unlocked)" — the contest ends now rather than at the next
+   *  unlock phase (Clio's Kiss [TEM]). */
+  winContestNow(seatId: SeatId, cardId: CardInstanceId): void {
+    const held = (getSeat(this.state, seatId).contested ?? []).find((c) => c.card.id === cardId);
+    if (!held || this.contestClaimants(held).size > 1) return;
+    this.emit({ type: "ContestWon", seat: seatId, cardId: held.card.id, name: held.card.name });
   }
 
   putTitle(minion: MinionId, title: VampireTitle, city?: string): void {

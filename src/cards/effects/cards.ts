@@ -28904,16 +28904,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Clio's Kiss [100359] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Clio's Kiss [100359] — rebuilt whole (docs/clios-kiss-design.md). Three
+    // exclusive modes; the card is not unique.
     krcgId: 100359,
     name: "Clio's Kiss",
     cardType: "action",
     bloodCost: 1,
-    unique: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "tem", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "contestCard" }, { kind: "moveCardFromAshHeap" }] },
-      { level: "basic", discipline: "dom", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "contestCard" }, { kind: "moveCardFromAshHeap" }] }
+      { level: "basic", discipline: "tem", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionExchangeAshHeapNonUniqueNonMaster" }] },
+      { level: "basic", discipline: "dom", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBurnPoolContester", amount: 1 }] },
+      { level: "superior", discipline: "tem", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionYieldContester" }] }
     ],
   },
   {

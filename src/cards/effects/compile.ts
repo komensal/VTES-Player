@@ -114,7 +114,7 @@ import type {
   UsabilityRule,
 } from "./spec.ts";
 import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred, vampirePath } from "../../engine/state.ts";
-import { isEquipActionCard, reducedPrice, contestName, blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
+import { isEquipActionCard, reducedPrice, contestName, contestRivalsOf, blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
 import { summariseMode } from "./summary.ts";
 import { slaveOfClan } from "./slaves.ts";
 
@@ -3028,6 +3028,47 @@ function compileActionCard(spec: CardSpec): CardHandler {
             for (const s of ctx.state.seats) {
               if (!s.ousted && s.id !== ctx.seat) push(mode, { seat: s.id });
             }
+          } else if (mode.effects.some((e) => e.kind === "actionBurnPoolContester")) {
+            // "Ⓓ Burn 1 pool from a Methuselah who is contesting a card with
+            // you": the Methuselah is fixed at announcement (p. 25); not
+            // offered when this seat is in no contest.
+            const seen = new Set<string>();
+            for (const r of contestRivalsOf(ctx.state, ctx.seat, false)) {
+              if (seen.has(r.seat)) continue;
+              seen.add(r.seat);
+              push(mode, { seat: r.seat });
+            }
+          } else if (mode.effects.some((e) => e.kind === "actionYieldContester")) {
+            // "Choose a Methuselah who is contesting a vampire with you": the
+            // Methuselah and the contested vampire (the rival's copy) are
+            // named at announcement. A Methuselah contesting two vampires
+            // with you gets one option per vampire.
+            for (const r of contestRivalsOf(ctx.state, ctx.seat, true)) {
+              push(mode, { seat: r.seat, mine: r.mine, theirs: r.theirs });
+            }
+          } else if (mode.effects.some((e) => e.kind === "actionExchangeAshHeapNonUniqueNonMaster")) {
+            // "Exchange a card from your hand for a non-unique non-master
+            // library card in your ash heap": both cards are named when the
+            // action is announced [LSJ 20000222] [LSJ 20011023]. The played
+            // card has left the hand. Same-name cards are interchangeable,
+            // so one option per name pair.
+            const heap = (seat.ashHeap ?? []).filter((c) => {
+              if (c.crypt) return false;
+              const h = ctx.registry[c.name];
+              if (!h || h.isUnique) return false;
+              return !(h.costTypes?.(null) ?? []).includes("master");
+            });
+            const heapNames = new Set<string>();
+            for (const a of heap) {
+              if (heapNames.has(a.name)) continue;
+              heapNames.add(a.name);
+              const handNames = new Set<string>();
+              for (const c of seat.hand) {
+                if (c.id === card.id || handNames.has(c.name)) continue;
+                handNames.add(c.name);
+                push(mode, { hand: c.id, ash: a.id });
+              }
+            }
           } else if (mode.effects.some((e) => e.kind === "actionStealPool" || e.kind === "actionDamageEachReady")) {
             // "…from another Methuselah": a SEAT target, one option each,
             // fixed at announcement like any other target (p. 25).
@@ -3446,6 +3487,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
         }
         if (e.kind === "actionSelfDamageRegardless") {
           params.afterResolutionDamage = { amount: e.amount, aggravated: e.aggravated };
+        }
+        if (e.kind === "actionBurnPoolContester" || e.kind === "actionYieldContester") {
+          const seat = play.params["seat"];
+          if (!seat) throw new Error(`${spec.name}: no target Methuselah`);
+          params.targetSeat = seat;
         }
         if (e.kind === "actionStealPool" || e.kind === "actionDamageEachReady") {
           const seat = play.params["seat"];
@@ -4360,6 +4406,35 @@ function compileActionCard(spec: CardSpec): CardHandler {
             else if (findMinion(ops.state, af.acting)?.locked && !af.noUnlock) {
               ops.emit({ type: "MinionUnlocked", minion: af.acting });
             }
+            break;
+          }
+          case "actionBurnPoolContester": {
+            // Re-derived at resolution: the Methuselah must still be in a
+            // contest with the actor's seat.
+            const victim = af.target;
+            if (victim === null) break;
+            if (!contestRivalsOf(ops.state, af.actingSeat, false).some((r) => r.seat === victim)) break;
+            const burned = Math.min(e.amount, getSeat(ops.state, victim).pool);
+            if (burned > 0) ops.emit({ type: "PoolBurned", seat: victim, amount: burned });
+            break;
+          }
+          case "actionYieldContester": {
+            const rivalSeat = af.target;
+            const mine = af.card?.params["mine"];
+            const theirs = af.card?.params["theirs"];
+            if (rivalSeat === null || !mine || !theirs) break;
+            // Both copies must still be held in the same contest.
+            if (!contestRivalsOf(ops.state, af.actingSeat, true).some(
+              (r) => r.seat === rivalSeat && r.mine === mine && r.theirs === theirs)) break;
+            ops.yieldContest(rivalSeat, "card", theirs);
+            ops.winContestNow(af.actingSeat, mine);
+            break;
+          }
+          case "actionExchangeAshHeapNonUniqueNonMaster": {
+            const hand = af.card?.params["hand"];
+            const ash = af.card?.params["ash"];
+            if (!hand || !ash) break;
+            ops.exchangeHandWithAshHeap(af.actingSeat, hand, ash);
             break;
           }
           case "actionStealPool": {

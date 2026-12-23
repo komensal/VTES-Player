@@ -700,6 +700,10 @@ export interface EngineOps {
   awardTrophy(cardId: CardInstanceId, minion: MinionId): void;
   /** "That Methuselah yields" (Praxis Solomon). */
   yieldContest(seat: SeatId, what: "card" | "title", id: string): void;
+  /** Clio's Kiss: the other Methuselahs holding a copy in a contest this
+   *  seat is in, and the "contest ends now" win. */
+  contestRivals(seat: SeatId, vampiresOnly: boolean): Array<{ mine: CardInstanceId; seat: SeatId; theirs: CardInstanceId }>;
+  winContestNow(seat: SeatId, cardId: CardInstanceId): void;
   /** "Skip his or her entire turn" (First Tradition: The Masquerade). */
   skipTurn(): void;
   /** "You cannot gain the Edge this action; if you would get the Edge, it

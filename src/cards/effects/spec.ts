@@ -2077,6 +2077,18 @@ export type EffectPrimitive =
   | { kind: "showHandAllButOne"; all: boolean }
   /** "Contest a card" (Clio's Kiss, etc.) — contest a card in play. §4 */
   | { kind: "contestCard" }
+  /** "Ⓓ Burn N pool from a Methuselah who is contesting a card with you"
+   *  (Clio's Kiss [dom]). The Methuselah is the directed target, fixed at
+   *  announcement from the contests the actor's seat is in (p. 25). */
+  | { kind: "actionBurnPoolContester"; amount: number }
+  /** "Exchange a card from your hand for a non-unique non-master library
+   *  card in your ash heap" (Clio's Kiss [tem]). Both cards are named at
+   *  announcement [LSJ 20000222] [LSJ 20011023]; undirected. */
+  | { kind: "actionExchangeAshHeapNonUniqueNonMaster" }
+  /** "Ⓓ Choose a Methuselah who is contesting a vampire with you. That
+   *  Methuselah yields their copy. If no other Methuselah is contesting the
+   *  vampire, turn the vampire face up (unlocked)" (Clio's Kiss [TEM]). */
+  | { kind: "actionYieldContester" }
   /** "Burn N influence" (Choir) — burn N influence from uncontrolled
    *  vampires. §4 */
   | { kind: "burnInfluence"; amount: number }

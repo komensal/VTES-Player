@@ -3094,3 +3094,31 @@ export function contestName(m: MinionState): string {
     ? m.name.replace(/\s*\((?:g\s*\d+(?:\s+adv)?|adv)\)\s*$/i, "").trim()
     : m.name;
 }
+
+/** Every other Methuselah holding a copy in a contest `seatId` is in
+ *  (Clio's Kiss). `mine` is the seat's held card, `theirs` the rival's held
+ *  copy; a copy that is not itself held cannot be yielded, so it is not
+ *  listed. docs/clios-kiss-design.md */
+export function contestRivalsOf(
+  state: GameState,
+  seatId: SeatId,
+  vampiresOnly: boolean,
+): Array<{ mine: string; seat: SeatId; theirs: string }> {
+  const out: Array<{ mine: string; seat: SeatId; theirs: string }> = [];
+  const me = getSeat(state, seatId);
+  for (const held of me.contested ?? []) {
+    if (vampiresOnly && held.minion?.kind !== "vampire") continue;
+    const name = held.minion ? contestName(held.minion) : held.card.name;
+    for (const s of state.seats) {
+      if (s.ousted || s.id === seatId) continue;
+      for (const other of s.contested ?? []) {
+        const same =
+          held.contestKey !== undefined
+            ? other.contestKey === held.contestKey
+            : (other.minion ? contestName(other.minion) : other.card.name) === name;
+        if (same) out.push({ mine: held.card.id, seat: s.id, theirs: other.card.id });
+      }
+    }
+  }
+  return out;
+}

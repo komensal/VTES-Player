@@ -684,3 +684,5 @@ Resolved: wave-395 tests named by ruling id (ANK 20180321; LSJ 20011204-3 / PIB 
 
 ### 3.346 100346 Chronicle of the Lost Tribe — rebuilt whole (v0.16.07)
 +1 stealth, put in play on success, +1 hand size, steal by vampire capacity >4. wave-396 7 tests, break-checked.
+
+- 3.359 Clio's Kiss — rebuilt whole in v0.16.08 (three modes, docs/clios-kiss-design.md, wave-397 14 tests).
