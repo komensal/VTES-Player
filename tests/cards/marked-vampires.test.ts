@@ -10,6 +10,7 @@
 import { describe, expect, it } from "vitest";
 import type { ActionFrame, GameState, MinionState } from "../../src/engine/index.ts";
 import { VtesEngine, currentStealth } from "../../src/engine/index.ts";
+import { actionRequiresClans } from "../../src/engine/derived.ts";
 import { makeMinion, runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function find(state: GameState, id: string): MinionState {
@@ -406,5 +407,17 @@ describe("Contract (100420)", () => {
     expect(ids(carol)).not.toContain("act:Contract:ct:rush:P:M");
     carol.choose("act:Contract:ct:rush:N:M");
     expect(currentStealth(state, actionFrame(state).actionId)).toBe(1);
+  });
+
+  it("LSJ 20080604: the granted rush counts as an action requiring an Assamite (Banu Haqim), not the card's own icon", () => {
+    const { state, engine } = contractGame(["N"]);
+    runTrace(engine, [["Alice", "play:Contract:-:M:ct"]]);
+    passUntil(engine, () => ids(engine).some((i) => i.startsWith("choice:Contract")));
+    engine.choose("choice:Contract:ct:assamite:N");
+    turnFrame(state).phase = "minion";
+    turnFrame(state).seat = "Carol";
+    const carol = new VtesEngine(state, testRegistry);
+    carol.choose("act:Contract:ct:rush:N:M");
+    expect(actionRequiresClans(actionFrame(state), testRegistry)).toEqual(["Banu Haqim"]);
   });
 });

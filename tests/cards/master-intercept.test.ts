@@ -283,6 +283,19 @@ describe("Club Zombie (100367)", () => {
     expect(state.seats[1]!.minions[1]!.blood).toBe(3);
   });
 
+  it("the blood gain stops at capacity (p. 21), and a vampire in torpor is not a ready vampire", () => {
+    const { state, engine } = bobsUnlock(false);
+    const full = state.seats[1]!.minions[1]!;
+    full.blood = full.capacity;
+    runTrace(engine, [["Bob", "choice:Club Zombie:cz:gainBlood:M"]]);
+    expect(full.blood).toBe(full.capacity); // excess returns to the bank
+
+    const t = bobsUnlock(false);
+    t.state.seats[1]!.minions[1]!.inTorpor = true;
+    const eng = new VtesEngine(t.state, testRegistry);
+    expect(ids(eng).every((id) => !id.endsWith(":gainBlood:M"))).toBe(true);
+  });
+
   it("locked at the start of your turn: it unlocks, and nobody gains", () => {
     const { state, engine } = bobsUnlock(true);
     expect(engine.decision()!.window).toBe("turn.unlock");

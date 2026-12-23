@@ -241,6 +241,22 @@ describe("Consanguineous Condemnation (100411) — lock every vampire of a clan"
     expect(minion(state, "M").locked).toBe(false);
   });
 
+  it("a referendum that FAILS locks nobody — control for the pass case above", () => {
+    const { state, engine } = setup(
+      "Consanguineous Condemnation",
+      (s) => {
+        s.seats[0]!.minions[0]!.clan = "Brujah";
+        s.seats[1]!.minions[0]!.clan = "Brujah";
+        s.seats[2]!.minions[0]!.clan = "Brujah";
+      },
+    );
+    announce(engine, "Consanguineous Condemnation", "Brujah");
+    runTrace(engine, [["Alice", "vote:caller:against"]]);
+    drain(engine, state);
+    expect(minion(state, "W").locked).toBe(false);
+    expect(minion(state, "N").locked).toBe(false);
+  });
+
   it("offers every clan in the POOL, not just the ones on the table [p. 49]", () => {
     // The Consanguineous Boon rule, and the reason both cards share one
     // terms enumeration. Nothing in this fixture has a clan at all.

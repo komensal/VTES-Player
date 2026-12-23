@@ -217,6 +217,42 @@ describe("Contingency Planning (100419)", () => {
     expect(ids(engine)).toEqual(["pass"]);
   });
 
+  it("LSJ 20061207: the cancel is offered at once in the as-played window — the only options are pass and the cancel", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.hand.push({ id: "cp", name: "Contingency Planning" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, BLEED_THEN_DEFLECT);
+    expect(ids(engine)).toEqual(["pass", "play:Contingency Planning:-:cp"]);
+
+    // Control: without the card in hand only pass remains.
+    const bare = threeSeatGame();
+    const e2 = new VtesEngine(bare, testRegistry);
+    runTrace(e2, BLEED_THEN_DEFLECT);
+    expect(ids(e2)).toEqual(["pass"]);
+  });
+
+  it("ANK 20190104: the canceled Deflection has still been played — it is in the ash heap and the same minion is not offered it again", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.hand.push({ id: "cp", name: "Contingency Planning" });
+    state.seats[1]!.hand.push({ id: "d2", name: "Deflection" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, BLEED_THEN_DEFLECT);
+    runTrace(engine, [["Alice", "play:Contingency Planning"]]);
+    // The first test fixes this pass order after the cancel; Bob is never
+    // offered Deflection again from W.
+    const order = ["Alice", "Bob", "Carol", "Alice", "Bob", "Carol", "Alice", "Bob", "Carol"];
+    for (const who of order) {
+      expect(ids(engine).some((o) => o.startsWith("play:Deflection:superior:W:"))).toBe(false);
+      runTrace(engine, [[who, "pass"]]);
+    }
+    expect(ash(state, 1)).toContain("Deflection");
+  });
+
+  // LSJ 20080630, LSJ 20011023: not applicable — Deflection has no "do not
+  // replace until" clause and no alternate replacement.
+  // LSJ 20030224: not applicable — a redirect is not a limited effect.
+  // LSJ 20060106: not applicable — no "as if from hand" redirect in the pool.
+
   it("does not answer Murmur of the False Will played as a MODIFIER", () => {
     const state = threeSeatGame();
     state.seats[0]!.hand.push(
