@@ -179,6 +179,8 @@ export interface PlayedGame {
   decisions: number;
   /** The command log as far as the game got: what an error report replays. */
   commands: CommandLogEntry[];
+  /** Every seat's VP when the game stopped (the noise-floor probe reads it; scripts/value/noise.ts). */
+  finalVp: Record<SeatId, number>;
 }
 
 export interface PlayOptions {
@@ -257,6 +259,7 @@ export function playValueGame(opts: PlayOptions): PlayedGame {
     turns,
     decisions,
     commands: [...state.commandLog],
+    finalVp: Object.fromEntries(state.seats.map((x) => [x.id, x.victoryPoints])),
     samples: error === undefined ? collector.finish(opts.index, state, unfinished) : [],
   };
   if (error !== undefined) out.error = error;

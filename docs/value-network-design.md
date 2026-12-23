@@ -497,6 +497,24 @@ Sequential bench, λ = 0.7 planner against the λ = 1 planner, promotion precons
 (`scripts/value/generation.ts`); `--lambda 1` keeps the old targets, and a generation started at λ = 1 resumes only
 with `--lambda 1`. One value, one bench (design Risks). Files (local): `data/value/lambda-0.7/`.
 
+**Noise floor probe (v0.15.27, `scripts/value/noise.mts`).** Validation error has sat near 1.22 VP from generation
+1 to 5 and across net sizes 0.4 to 5.7 ms, and generation 5's planner (val 1.2156, the lowest yet) benches level with
+generation 1's. The probe asks how much of 1.22 is the game's own luck. A heuristic self-play table is played out and
+forked at one random turn boundary (turn >= 2). K continuations are then played from the fork. Each re-shuffles every
+library and uncontrolled crypt, reseeds the engine RNG and reseeds every bot, and keeps hands, board and pools. The
+unbiased spread of a standing seat's final VP across the K runs, averaged and rooted, is the RMSE a perfect model of
+that position would still have. It is a lower bound, since the opponents' hands, hidden from the network, are kept.
+`PlayedGame.finalVp` was added for it. Run: `--games N --k K [--first F] --json f`, then `--merge a,b,…`.
+
+Measured 2026-12-23: 700 forks, K = 16, 14 processes, 693 s, 0 errors. The floor is **1.086 VP** (variance 1.179)
+against the network's 1.2156 (variance 1.478), so at least 80% of the error variance is luck. By fork turn: 2-10:
+1.240, 11-25: 1.156, 26-45: 0.871, 46+: 0.679 (29 seat-forks only). The same night, 400-deal fixed benches on the
+promotion precons gave these results. Value search (`value-search:gen-5`) beat `planner:gen-5` by **+0.352 VP ±0.045**
+(0.895 against 0.544; Malkavian +0.59, Brujah +0.39, Toreador +0.08), at 0.40 games/s against 0.29 for planner pairs.
+`planner:gen-5` against `planner:gen-4` came out −0.018 ±0.061, so the λ = 0.7 gain above did not repeat. Generation 5
+(λ = 0.7, val 1.2156) against champion generation 1 was +0.008 ±0.035 over 1,000 deals, so it was not promoted.
+Conclusion: the target is mostly luck. Training gains are small; how the network is used is where the play is.
+
 **After the code review (v0.15.24, `code-review.md`).** The live page shows the generator played, the promotion
 bench look by look and the generator decision; the precon rows of a sequential report are marked descriptive; the
 generator decision is saved before its files are written, which are copied atomically and recovered on resume
