@@ -98,11 +98,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ## Decided — do next
 
-### 3.333 100333 | Charismatic Aura — the once-per-round limit covers BASIC plays only
-Question: "A vampire can play only one Charismatic Aura at basic each round." The spec carries `combatLimit: "round"` on the whole card (cards.ts ~19976), so a basic play also blocks the superior "Strike: combat ends" in the same round.
-Checked: rules-judge (opus) 2026-12-23 SURE: the limit covers basic plays only; basic then superior in a round is legal, basic then basic is not (a cancelled basic still counts, ANK 20200525-2). Fix: add a basic-level token (`oncePerRoundAtBasic`, beside `oncePerRoundAtSuperior`, spec.ts ~4260, compile.ts modeCombatLimit ~17029 and the gate ~5767-5775), put it on the basic mode, drop card-wide `combatLimit`; test basic→superior offered, basic→basic not; break-check. Logged in rules-judge-verdicts.md.
-Decision: do it — rules-judge (opus) SURE: basic plays only (small engine change, no room left in this batch).
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

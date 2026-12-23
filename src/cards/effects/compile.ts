@@ -5916,7 +5916,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
         // limit one scope shorter. `playedThisRound` is cleared at the round
         // boundary beside the other "each round" resets.
         if (
-          mode.usable?.includes("oncePerRoundAtSuperior") &&
+          (mode.usable?.includes("oncePerRoundAtSuperior") || mode.usable?.includes("oncePerRoundAtBasic")) &&
           (cf.playedHistory ?? []).some(
             h => h.minion === m.id && h.name === spec.name && h.mode === mode.level && h.round === cf.round,
           )
@@ -17032,7 +17032,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
     if (u?.includes("oncePerCombatAtSuperior")) return "combat";
     // Sideslip's per-ROUND limit. The engine's `"round"` branch has existed
     // since this field was written and no card had used it (§3).
-    if (u?.includes("oncePerRoundAtSuperior")) return "round";
+    if (u?.includes("oncePerRoundAtSuperior") || u?.includes("oncePerRoundAtBasic")) return "round";
     return undefined;
   };
   // "Unique." and "which printed versions could this minion bring into

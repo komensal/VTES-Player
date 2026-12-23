@@ -368,7 +368,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.330 100330 Charge of the Buffalo (Action)
 - [x] 3.331 100331 Charigger, The Axe (Retainer)
 - [x] 3.332 100332 Charisma (Master)
-- [ ] 3.333 100333 Charismatic Aura (Combat)
+- [x] 3.333 100333 Charismatic Aura (Combat)
 - [ ] 3.334 100334 Charming Lobby (Action)
 - [x] 3.335 100335 Charnas the Imp (Retainer)
 - [x] 3.336 100336 Cheat the Fates (Action)

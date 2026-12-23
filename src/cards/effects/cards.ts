@@ -19977,9 +19977,10 @@ export const cardSpecs: CardSpec[] = [
     cardType: "combat",
     bloodCost: 0,
     usable: [],
-    combatLimit: "round",
+    // The once-per-round limit is on the BASIC mode only (rules-judge opus
+    // SURE 2026-12-23): basic then superior is legal, basic then basic not.
     modes: [
-      { level: "basic", discipline: { all: ["aus", "pre"] }, effects: [{ kind: "cancelCombatCard", bloodCost: 1, keywords: ["grapple"] }, { kind: "cancelStrikeCard", bloodCost: 1 }] },
+      { level: "basic", discipline: { all: ["aus", "pre"] }, usable: ["oncePerRoundAtBasic"], effects: [{ kind: "cancelCombatCard", bloodCost: 1, keywords: ["grapple"] }, { kind: "cancelStrikeCard", bloodCost: 1 }] },
       { level: "superior", discipline: { all: ["aus", "pre"] }, effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
     ],
   },

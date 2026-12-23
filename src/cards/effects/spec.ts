@@ -4266,6 +4266,9 @@ export type UsabilityRule =
    *  accepted `"round"`; nothing had asked for it.
    *  docs/dodges-design.md §3 */
   | "oncePerRoundAtSuperior"
+  /** "A vampire can play only one <card> at BASIC each round" (Charismatic
+   *  Aura) — the basic-level sibling: the superior mode stays free. */
+  | "oncePerRoundAtBasic"
   /** "A vampire can play only one <card> at superior each ACTION" (Form
    *  of Mist) — the per-action sibling, read off `ActionFrame.played`,
    *  which records the mode for exactly this. */

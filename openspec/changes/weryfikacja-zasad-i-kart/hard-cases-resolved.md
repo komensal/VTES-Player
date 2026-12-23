@@ -654,3 +654,9 @@ Resolved v0.15.93: all four break-checked. Fixed tests that passed for the wrong
 
 ### 3.316 100316 | Chain of Command — stub spec, built whole
 Resolved v0.15.94: [dom]/[DOM] put X (X+1) younger uncontrolled vampires in play with 1 bank blood + counters; picks before announcement (distinct vampires, none already in play); commanded group must bleed (mandatory-bleed generator), moves to the bottom of the crypt when one bleeds successfully or none can bleed (LSJ 20040518-2); burned members not returned (LSJ 20040616); no second copy (LSJ 20040722). docs/chain-of-command-design.md; wave-384, 20 tests, every condition break-checked.
+
+### 3.333 100333 | Charismatic Aura — the once-per-round limit covers BASIC plays only
+Question: "A vampire can play only one Charismatic Aura at basic each round." The spec carries `combatLimit: "round"` on the whole card (cards.ts ~19976), so a basic play also blocks the superior "Strike: combat ends" in the same round.
+Checked: rules-judge (opus) 2026-12-23 SURE: the limit covers basic plays only; basic then superior in a round is legal, basic then basic is not (a cancelled basic still counts, ANK 20200525-2). Fix: add a basic-level token (`oncePerRoundAtBasic`, beside `oncePerRoundAtSuperior`, spec.ts ~4260, compile.ts modeCombatLimit ~17029 and the gate ~5767-5775), put it on the basic mode, drop card-wide `combatLimit`; test basic→superior offered, basic→basic not; break-check. Logged in rules-judge-verdicts.md.
+Decision: do it — rules-judge (opus) SURE: basic plays only (small engine change, no room left in this batch).
+Resolved v0.15.96: oncePerRoundAtBasic token on the basic mode, card-wide combatLimit dropped; wave-386 4 tests (basic->basic barred with a second cancellable grapple, basic->superior offered), both break-checked.
