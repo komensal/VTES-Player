@@ -702,3 +702,6 @@ moveCircleEquipment: [san] before range / [SAN] any combat window, one option pe
 
 ### 3.365 100365 | Clotho's Gift — rebuilt whole (v0.16.15)
 [obf] actionDrawCrypt (legal from empty crypt, G00160), [tem] +2 blood to younger uncontrolled, [TEM] attach locked + lockCardToUnlockBearer burnBlood 1 (bearer unlocks, as Rutor's Hand); docs/clothos-gift-design.md; wave-402.
+
+### 3.369 100369 | Coagulated Entity — rebuilt whole (v0.16.17)
+choose-X same-circle picker, tribute blood before combat (cancel if a chosen cannot pay), +X strength/+X capacity during the action, [SAN] prevent up to X; docs/coagulated-entity-design.md, wave-403.

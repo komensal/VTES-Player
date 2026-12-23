@@ -293,6 +293,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   press: "combat",
   roundCloseManeuver: "combat",
   rushRiders: "combat",
+  circleTribute: "combat",
   setStrength: "combat",
   startNewRound: "combat",
   queueCombat: "combat",

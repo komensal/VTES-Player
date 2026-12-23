@@ -28969,14 +28969,29 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Coagulated Entity [100369] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Coagulated Entity [100369] — rebuilt whole (docs/coagulated-entity-design.md).
     krcgId: 100369,
     name: "Coagulated Entity",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "san", effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      {
+        level: "basic",
+        discipline: "san",
+        effects: [
+          { kind: "actionEnterCombat", targets: "minion", othersOnly: true },
+          { kind: "circleTribute" },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "san",
+        effects: [
+          { kind: "actionEnterCombat", targets: "minion", othersOnly: true },
+          { kind: "circleTribute", preventUpToX: true },
+        ],
+      },
     ],
   },
   {

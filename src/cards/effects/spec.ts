@@ -1194,6 +1194,14 @@ export type EffectPrimitive =
           | { kind: "bloodToUncontrolled"; amount: number; clan?: string };
       };
     }
+  /** Coagulated Entity: "Choose X other ready Blood Brothers you control who
+   *  belong to the same circle as this acting vampire" — an "any number"
+   *  pre-announcement pick (`prePlayPicks`, `params.chosen`). The acting
+   *  vampire gets +X strength during the combat and +X capacity during the
+   *  action; before the combat each chosen vampire moves 1 blood to it or
+   *  the action is canceled. `preventUpToX` ([SAN]): it may prevent up to X
+   *  damage during that combat. Sits beside `actionEnterCombat`. */
+  | { kind: "circleTribute"; preventUpToX?: boolean }
   /** "This Anarch gets 1 optional maneuver / +1 strength during that
    *  combat" as a clause of its OWN, separate from the rush that starts
    *  it (Make the Misere, where the rush is unconditional and each rider

@@ -404,7 +404,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.366 100366 Club Illusion (Master)
 - [ ] 3.367 100367 Club Zombie (Master)
 - [x] 3.368 100368 Coagulate Blood (Combat)
-- [ ] 3.369 100369 Coagulated Entity (Action)
+- [x] 3.369 100369 Coagulated Entity (Action)
 - [x] 3.370 100370 Cobra Fangs (Combat)
 - [x] 3.371 100371 Code of Milan Suspended (Political Action)
 - [x] 3.372 100372 Code of Samiel (Master)

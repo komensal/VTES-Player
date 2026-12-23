@@ -114,6 +114,7 @@ export function capacityOf(m: MinionState): number {
   }
   // Orun: considered larger only while ANOTHER Methuselah's card is in play.
   capacity += m.orunBoost ?? 0;
+  capacity += m.actionCapacityBonus ?? 0;
   if (m.capacityCeiling !== undefined) capacity = Math.min(capacity, m.capacityCeiling);
   // "…decreases by 2 (to a minimum of 1)" (Barrenness): additions and
   // subtractions are all applied BEFORE the minimum [ANK 20180719-1].

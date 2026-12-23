@@ -375,6 +375,9 @@ export interface MinionState {
   /** Permanent printed-capacity adjustment (Dual Form). Unlike an attached
    *  bonus, this survives the creating card and travel to uncontrolled. */
   permanentCapacityDelta?: number;
+  /** "+X capacity during this action" (Coagulated Entity) — set when the
+   *  action's combat is entered, cleared when the action ends. */
+  actionCapacityBonus?: number;
   /** Pool cost as printed — recorded for allies, whose "cost" is what
    *  effects compare against (Cave of Apples: "…equals or exceeds their
    *  capacity or cost"). Undefined for vampires, who use `capacity`. */
@@ -4141,6 +4144,10 @@ export interface ActionFrame {
    *  ready" — on ANY end of the action (successful or blocked), but only if
    *  the acting minion is still ready. Unlike `unlockOnSuccess`. */
   unlockActorIfReady?: boolean;
+  /** Coagulated Entity: the same-circle Blood Brothers chosen at
+   *  announcement. "Before the combat begins, each chosen vampire must move
+   *  1 blood to the acting vampire or this action is canceled." */
+  circleTribute?: MinionId[];
   /** "\<This vampire\> can burn N blood to unlock \<self | the acting
    *  ally\> after action resolution" (Paths in Two Worlds superior, Gifts
    *  From Hereafter superior) — unlike `unlockOnSuccess`, it is an OFFER
@@ -4626,6 +4633,9 @@ export interface RushRiders {
    *  hand strike at +N damage" (Charge of the Buffalo [spi]/[SPI]) — the
    *  acting side's forced initial hand strike, `forcedHandStrike` below. */
   forcedHandStrike?: number;
+  /** "May prevent up to X damage during that combat" (Coagulated Entity
+   *  [SAN]) — a combat-long prevention credit for the acting vampire. */
+  prevent?: number;
 }
 
 export type OutcomeCondition =

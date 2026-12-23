@@ -103,9 +103,8 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ## Decided — do next
 
-### Stubs found by the 2026-12-23 section 3 batch (3.363 3.365 3.369 3.375 3.384) — rebuild each whole
+### Stubs found by the 2026-12-23 section 3 batch (3.363 3.365 3.369 3.375 3.384; 3.369 done v0.16.17) — rebuild each whole
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one or two per batch).
-- 3.369 Coagulated Entity (~l.28968): spec is `prevent base 2` only. Missing: choose X same-circle ready Blood Brothers, [san] Ⓓ enter combat with other Methuselah's minion, +X strength/capacity if successful, chosen move 1 blood before combat, [SAN] part (read full text first; G00153 RTR 20041202, ANK 20200318).
 - 3.375 Cold Amber's Hold (~l.35274): only +1 stealth. Missing: Ⓓ give to another Methuselah, move an action card from their ash heap onto it, that action costs +1 blood, any vampire moves up to 4 blood to it (+1 stealth), burn at 4, one per Methuselah. G00028 (LSJ 20021128).
 
 ### Stubs found by the 2026-12-23 audit (3.346 3.352 3.358 3.359) — rebuild each whole

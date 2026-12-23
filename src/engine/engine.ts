@@ -7133,6 +7133,7 @@ export class VtesEngine implements EngineOps {
               ? { noCombatEndsFirstRound: true }
               : {}),
             ...(params.rushRiders.setRange ? { setRange: params.rushRiders.setRange } : {}),
+            ...(params.rushRiders.prevent ? { prevent: params.rushRiders.prevent } : {}),
             ...(params.rushRiders.forcedHandStrike !== undefined
               ? { forcedHandStrike: params.rushRiders.forcedHandStrike }
               : {}),
@@ -7151,6 +7152,7 @@ export class VtesEngine implements EngineOps {
       ...(params.lockTarget ? { lockTargetOnSuccess: true } : {}),
       ...(params.requiresLockedTarget ? { rushRequiresLockedTarget: true } : {}),
       ...(params.unlockActorIfReady ? { unlockActorIfReady: true } : {}),
+      ...(params.circleTribute ? { circleTribute: params.circleTribute } : {}),
       grantedEffect: null,
       grantedCost: null,
       // "…can use those counters to pay some or all of the cost" — the
@@ -8793,7 +8795,7 @@ export class VtesEngine implements EngineOps {
         acting: false,
         opposing: riders?.noCombatEndsFirstRound ?? false,
       },
-      preventCredits: { acting: 0, opposing: 0 },
+      preventCredits: { acting: riders?.prevent ?? 0, opposing: 0 },
       preventCreditsRound: { acting: [], opposing: [] },
       preventPerRound: { acting: 0, opposing: 0 },
       preventPerRoundUsed: { acting: 0, opposing: 0 },
@@ -16804,7 +16806,24 @@ export class VtesEngine implements EngineOps {
     // A locked-only target is re-read at resolution, not just announcement.
     const lockedOk = !af.rushRequiresLockedTarget || target?.locked === true;
     const sourceOk = !af.equipmentSource || !!actor?.attached.some((p) => p.card.id === af.equipmentSource);
-    if (actor && isReady(actor) && target && isReady(target) && lockedOk && sourceOk) {
+    // Coagulated Entity: "Before the combat begins, each chosen vampire must
+    // move 1 blood to the acting vampire or this action is canceled." A
+    // chosen vampire that has left play or has no blood cancels the action:
+    // nobody pays, no combat, no bonus.
+    let tributeOk = true;
+    if (af.circleTribute && af.circleTribute.length > 0) {
+      const payers = af.circleTribute.map((id) => findMinion(this.state, id));
+      tributeOk = payers.every((p) => !!p && p.kind === "vampire" && p.blood >= 1);
+    }
+    if (actor && isReady(actor) && target && isReady(target) && lockedOk && sourceOk && tributeOk) {
+      if (af.circleTribute && af.circleTribute.length > 0) {
+        // "+X capacity during this action" first, so the blood fits.
+        actor.actionCapacityBonus = af.circleTribute.length;
+        for (const id of af.circleTribute) {
+          this.emit({ type: "BloodBurned", minion: id, amount: 1 });
+          this.emit({ type: "BloodGained", minion: actor.id, amount: 1 });
+        }
+      }
       if (af.lockTargetOnSuccess && !target.locked) {
         this.emit({ type: "MinionLocked", minion: target.id });
       }
@@ -17249,6 +17268,11 @@ export class VtesEngine implements EngineOps {
     // Big Game: "unlocks at the end of the action if he or she is still
     // ready" — any end of the action, blocked or not, and only if the
     // acting minion is still ready (a torpid vampire stays locked).
+    if (af.circleTribute) {
+      // "+X capacity during this action" ends with the action.
+      const bonused = findMinion(this.state, af.acting);
+      if (bonused) delete bonused.actionCapacityBonus;
+    }
     if (af.unlockActorIfReady && !af.noUnlock) {
       const actor = findMinion(this.state, af.acting);
       if (actor?.locked && isReady(actor)) {

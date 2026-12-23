@@ -1597,6 +1597,8 @@ export interface CardActionParams {
     /** "This acting vampire's initial strike during that round is strike:
      *  hand strike at +N damage" (Charge of the Buffalo). */
     forcedHandStrike?: number;
+    /** "May prevent up to X damage during that combat" (Coagulated Entity). */
+    prevent?: number;
   };
   /** "At the end of that combat, if <who is standing>, <payoff>" — a
    *  rider installed on the rush's own combat (docs/rush-outcome-design.md
@@ -1638,6 +1640,9 @@ export interface CardActionParams {
   requiresLockedTarget?: boolean;
   /** Big Game: unlock the acting minion at the end of the action if still ready. */
   unlockActorIfReady?: boolean;
+  /** Coagulated Entity: the chosen same-circle Blood Brothers who each move
+   *  1 blood to the acting vampire before the combat (else it is canceled). */
+  circleTribute?: MinionId[];
   /** "Unlock a vampire" (Precognizant Mobility) — this action names a minion
    *  but prints NO Ⓓ, so naming another Methuselah's vampire must not make it
    *  directed at them (p. 25: the Ⓓ is what directs an action, not the

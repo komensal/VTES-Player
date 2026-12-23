@@ -1829,6 +1829,17 @@ function actingConditionHolds(
 
 /** "Choose X minions and put this card in play" (Bloodlust), if this mode
  *  prints it. docs/bearer-rush-grants-design.md §3 */
+/** Coagulated Entity: the other ready Blood Brothers the acting vampire's
+ *  controller has who share its circle. A vampire with no printed circle is
+ *  a circle of one (G00003, LSJ 20020609), so it has none. */
+function circleBrothers(state: GameState, actor: MinionState): MinionState[] {
+  if (actor.kind !== "vampire" || actor.clan !== "Blood Brother") return [];
+  return getSeat(state, actor.controller).minions.filter(
+    (m) => m.id !== actor.id && m.kind === "vampire" && m.clan === "Blood Brother" &&
+      isReady(m) && vampireCircle(m) === vampireCircle(actor),
+  );
+}
+
 function chooseOwnMinionsOf(mode: CardMode): { extra: number; upTo?: number } | null {
   for (const e of mode.effects) {
     if (e.kind === "putInPlayOnSuccess" && e.chooseOwnMinions) return e.chooseOwnMinions;
@@ -3209,6 +3220,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (r.noCombatEndsFirstRound) riders.noCombatEndsFirstRound = true;
         if (r.setRange) riders.setRange = r.setRange;
         if (r.forcedHandStrike) riders.forcedHandStrike = r.forcedHandStrike;
+        if (r.prevent) riders.prevent = (riders.prevent ?? 0) + r.prevent;
       };
       for (const e of mode.effects) {
         if (e.kind === "showHandAllButOne") {
@@ -3284,6 +3296,18 @@ function compileActionCard(spec: CardSpec): CardHandler {
         }
         if (e.kind === "rushRiders") {
           addRiders(e);
+        }
+        if (e.kind === "circleTribute") {
+          // The chosen brothers were picked before announcement; X is how
+          // many. Re-checked against the circle at announcement, so a pick
+          // that stopped qualifying is dropped, not honoured.
+          const actorM = play.minion ? findMinion(ops.state, play.minion) : null;
+          const picked = (play.params["chosen"] ?? "").split(",").filter(Boolean);
+          const valid = actorM ? circleBrothers(ops.state, actorM).filter((b) => picked.includes(b.id)).map((b) => b.id) : [];
+          if (valid.length > 0) {
+            params.circleTribute = valid;
+            addRiders({ strength: valid.length, ...(e.preventUpToX ? { prevent: valid.length } : {}) });
+          }
         }
         if (e.kind === "actionEnterCombat") {
           const target = play.params["target"];
@@ -4945,8 +4969,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
   }
   const hasAudience = spec.modes.some((m) => m.effects.some((e) => e.kind === "lockChosenEnemyMinions"));
   const hasCommand = spec.modes.some((m) => m.effects.some((e) => e.kind === "commandVampires"));
-  if (hasAudience || hasCommand || spec.modes.some((m) => chooseOwnMinionsOf(m) !== null)) {
+  const hasTribute = spec.modes.some((m) => m.effects.some((e) => e.kind === "circleTribute"));
+  if (hasTribute || hasAudience || hasCommand || spec.modes.some((m) => chooseOwnMinionsOf(m) !== null)) {
     handler.prePlayPicks = (option, state) => {
+      if (hasTribute) {
+        const actor = option.minion ? findMinion(state, option.minion) : null;
+        if (!actor || option.params["chosenDone"] === "1") return null;
+        const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
+        const left = circleBrothers(state, actor).filter((b) => !picked.includes(b.id)).map((b) => b.id);
+        // "Choose X": any number, so the picker may stop at any point.
+        return { remaining: left.length, optional: true, candidates: left };
+      }
       if (hasCommand) {
         const mode = modeOf(spec, option.mode, option.params["variant"]);
         const cmd = mode.effects.find((e) => e.kind === "commandVampires") as
