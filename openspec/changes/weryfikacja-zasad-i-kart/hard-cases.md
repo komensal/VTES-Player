@@ -99,7 +99,7 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 ## Decided — do next
 
 ### Audit leftovers (section 3, Carlton..Childling Muse) — ruling-id test names + break-checks
-Question: Children of Stone itself is rebuilt (v0.15.98, moved to resolved). Still to do from the audit: Cheval de Bataille (ready-requirement and auto-pass exclusion PIB 20150105 / LSJ 19980107 need tests), Channeling the Beast (RTR 19960221 / RTR 19970630 / TOM 19960225 names), Charge of the Buffalo (G00078, G00127 names), Charming Lobby ruling-id test names + break-checks, Caseless Rounds (RTR 19990105, LSJ 20020425, one-ammo-per-combat), Children of Osiris (LSJ 20050114), Childling Muse, Carlton break-checks.
+Question: Done in v0.15.99 (wave-389): Cheval de Bataille PIB 20150105 / LSJ 19980107, Charge of the Buffalo ANK 20210124 / LSJ 20070411 / LSJ 20090514 (all break-checked). Still to do: Channeling the Beast (RTR 19960221 / RTR 19970630 / TOM 19960225 names; also verify bloodCost 1 against the printed card), Charge of the Buffalo (G00127 RTR 19970630 / ANK 20180720 / PIB 20120214 range tests, TOM 19960225, LSJ 20011204-3 / PIB 20130704 names), Charming Lobby (17 direct ruling ids + G00140 test names + break-checks), Children of Osiris (LSJ 20050114 infernal pay-pool unlock), Childling Muse break-checks, Carlton break-checks, Cheval RTR 19951110 break-check, Caseless Rounds break-checks.
 Decision: do it — no owner decision needed (test names and break-checks only; no engine work expected)
 
 
