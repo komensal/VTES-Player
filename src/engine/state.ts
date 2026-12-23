@@ -1653,6 +1653,17 @@ export interface PermanentStatics {
    *  the single per-minion gate every compiler already funnels through,
    *  so a new card type cannot miss it (docs/ledger-closeout.md §2). */
   cannotPlayCardNames?: string[];
+  /** "In combat, opposing vampires cannot play cards requiring [dem],
+   *  [chi], [dom] or [pre]. If this vampire attempts to block, the acting
+   *  vampire cannot play action modifier cards requiring any of those
+   *  Disciplines until the end of the action" (Blessing of Chaos; the
+   *  block clause runs from the attempt even if it fails to block, LSJ
+   *  20080818). Read in `canPlayMode`; docs/blessing-discipline-bar-design.md */
+  barsOpposingDisciplines?: string[];
+  /** "Minions cannot perform actions requiring [dem], [chi], [dom] or
+   *  [pre] directed at this vampire" (Blessing of Chaos, [DEM]) — a bar on
+   *  the options that name the bearer as their target. */
+  barsDirectedActionDisciplines?: string[];
   /** "Allies AND vampires with capacity 3 or less cannot block this
    *  vampire" (Rexton "Savage" Abernathy) — a persistent BAR on who may
    *  attempt, keyed on the blocker, where `blockToll` beside it is a
@@ -3759,6 +3770,9 @@ export interface ActionFrame {
   burns?: BurnRecord[];
   /** "…to make the action unblockable" (Trophy: No Questions). */
   noBlocks?: boolean;
+  /** Minions that attempted to block this action, whether or not the
+   *  block went through (Blessing of Chaos, LSJ 20080818). */
+  blockAttemptedBy?: MinionId[];
   /** Minions barred from blocking this one action (Creeping Infection). */
   barredBlockers?: MinionId[];
   /** Predator's Mastery: weak minions cannot block. */

@@ -7168,6 +7168,7 @@ export class VtesEngine implements EngineOps {
       });
     }
     af.step = "B";
+    (af.blockAttemptedBy ??= []).push(blocker.id);
     this.emit({
       type: "BlockDeclared",
       actionId: af.actionId,
@@ -20158,6 +20159,7 @@ export class VtesEngine implements EngineOps {
         if (toll) this.emit({ type: "BloodBurned", minion: blocker.id, amount: toll });
         this.payLibraryBlockToll(blocker, actor);
         top.step = "B";
+        (top.blockAttemptedBy ??= []).push(blocker.id);
         this.emit({
           type: "BlockDeclared",
           actionId: top.actionId,

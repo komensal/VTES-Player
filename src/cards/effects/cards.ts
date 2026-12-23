@@ -27978,7 +27978,14 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [{ kind: "reviveAshVampire", superiors: ["for", "nec"] }] }],
   },
   {
-    // Blessing of Chaos [100182] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Blessing of Chaos [100182]. "+1 stealth action. [dem] Put this card on this
+    // vampire. In combat, opposing vampires cannot play cards requiring [dem],
+    // [chi], [dom] or [pre]. If this vampire attempts to block, the acting vampire
+    // cannot play action modifier cards requiring any of those Disciplines until
+    // the end of the action. [DEM] As above, and minions cannot perform actions
+    // requiring any of those Disciplines directed at this vampire." The block
+    // clause runs from the attempt even when it fails [LSJ 20080818].
+    // docs/blessing-discipline-bar-design.md
     krcgId: 100182,
     name: "Blessing of Chaos",
     cardType: "action",
@@ -27991,7 +27998,16 @@ export const cardSpecs: CardSpec[] = [
         discipline: "dem",
         effects: [
           { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnSelf", tags: ["Blessing of Chaos"] },
+          { kind: "putInPlayOnSelf", tags: ["Blessing of Chaos"], statics: { barsOpposingDisciplines: ["dem", "chi", "dom", "pre"] } },
+        ],
+      },
+      {
+        level: "superior",
+        variant: "dem",
+        discipline: "dem",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnSelf", tags: ["Blessing of Chaos"], statics: { barsOpposingDisciplines: ["dem", "chi", "dom", "pre"], barsDirectedActionDisciplines: ["dem", "chi", "dom", "pre"] } },
         ],
       },
     ],

@@ -217,7 +217,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.179 100179 Blessed Audience (Action)
 - [x] 3.180 100180 Blessed Blade (Combat)
 - [x] 3.181 100181 Blessed Resilience (Master)
-- [ ] 3.182 100182 Blessing of Chaos (Action)
+- [x] 3.182 100182 Blessing of Chaos (Action)
 - [x] 3.183 100183 Blessing of Durga Syn (Combat)
 - [x] 3.184 100184 Blessing of the Beast (Master)
 - [ ] 3.185 100185 Blessing of the Name (Action)
@@ -4347,7 +4347,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7142.100177|Blanket of Night — verify ruling against engine: "'[OBT] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBT], [ANK 20200515])
 - [ ] 7143.100180|Blessed Blade — verify ruling against engine: "A minion who maneuvers with a weapon (eg. {100175|Blade of Bellona}) may still use Blessed Blade to strike with that weapon"
 - [x] 7144.100181|Blessed Resilience — verify ruling against engine: "Only a controlled vampire can be burned from play. Uncontrolled and contested vampires do not qualify. [ANK 20210813]" ([ANK 20210813])
-- [ ] 7145.100182|Blessing of Chaos — verify ruling against engine: "The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action,"
+- [x] 7145.100182|Blessing of Chaos — verify ruling against engine: "The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action,"
 - [ ] 7146.100183|Blessing of Durga Syn — verify ruling against engine: "Cannot be used if there is no equipment to steal. [RTR 19980928]" ([RTR 19980928])
 - [ ] 7147.100184|Blessing of the Beast — verify ruling against engine: "The number of cards to put on it is announced when the card is played, they must be in hand before drawing the replacement"
 - [x] 7148.100189|Bliss — verify ruling against engine: "'[dom][pre] [COMBAT] Can be used during a combat by a vampire in torpor. [LSJ 20020416]'" ([dom], [pre], [COMBAT], [LSJ 20020416])

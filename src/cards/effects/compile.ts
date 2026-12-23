@@ -623,8 +623,43 @@ function modeNamesDiscipline(mode: CardMode, d: string): boolean {
   return (Array.isArray(mode.discipline) ? mode.discipline : [mode.discipline]).includes(d);
 }
 
+/**
+ * Blessing of Chaos: what the options being enumerated may know about the
+ * table. `canPlayMode` is the one per-minion gate on playing a mode but is
+ * given no state, so the enumerator (the `options` wrapper in `compileSpec`)
+ * scopes the state, combat and action it was handed around the call — the
+ * `inscriptionUse` pattern. Outside an enumeration nothing is barred.
+ * docs/blessing-discipline-bar-design.md
+ */
+let barScope: { state: GameState; combat: CombatFrame | null; action: ActionFrame | null } | null = null;
+
+/** Disciplines a card in `spec` may not be played with by `m` right now:
+ *  `any` for every card, `modifier` for action modifier cards only. */
+function disciplinesBarredOn(m: MinionState): { any: string[]; modifier: string[] } {
+  const out = { any: [] as string[], modifier: [] as string[] };
+  if (!barScope) return out;
+  const { state, combat, action } = barScope;
+  if (combat && (combat.acting === m.id || combat.opposing === m.id)) {
+    const other = findMinion(state, combat.acting === m.id ? combat.opposing : combat.acting);
+    for (const p of other?.attached ?? []) out.any.push(...(p.statics.barsOpposingDisciplines ?? []));
+  }
+  if (action && action.acting === m.id) {
+    for (const id of action.blockAttemptedBy ?? []) {
+      if (id === m.id) continue;
+      for (const p of findMinion(state, id)?.attached ?? []) out.modifier.push(...(p.statics.barsOpposingDisciplines ?? []));
+    }
+  }
+  return out;
+}
+
 function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
   if (inscriptionUse && (mode.level !== inscriptionUse.level || !modeNamesDiscipline(mode, "tha"))) return false;
+  if (barScope && mode.discipline !== null) {
+    const barred = disciplinesBarredOn(m);
+    const isModifier = COST_TYPES_BY_CARD_TYPE[spec.cardType].includes("actionModifier");
+    const list = isModifier ? [...barred.any, ...barred.modifier] : barred.any;
+    if (list.length > 0 && modeDisciplines(mode).some((d) => list.includes(d))) return false;
+  }
   if (
     m.attached.some((p) => (p.statics.cannotPlayCardNames ?? []).includes(spec.name))
   ) {
@@ -20472,7 +20507,39 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addEquipmentAbilities(spec, handler);
   addDeclinedBleedBonus(spec, handler);
   addOptionCost(spec, handler);
+  addDisciplineBarScope(spec, handler);
   return handler;
+}
+
+/**
+ * Blessing of Chaos: scope the table around every enumeration of this card's
+ * options (read by `canPlayMode`), and drop an action played with a barred
+ * Discipline that is directed at a vampire bearing the DEM bar — "minions
+ * cannot perform actions requiring [dem]… directed at this vampire". The
+ * target of an action card option is `params.target`.
+ */
+function addDisciplineBarScope(spec: CardSpec, handler: CardHandler): void {
+  const inner = handler.options;
+  if (!inner) return;
+  handler.options = function (card, ctx) {
+    const prior = barScope;
+    barScope = { state: ctx.state, combat: ctx.combat ?? null, action: ctx.action ?? null };
+    try {
+      const options = inner.call(this, card, ctx);
+      if (!COST_TYPES_BY_CARD_TYPE[spec.cardType].includes("action")) return options;
+      return options.filter((o) => {
+        if (o.kind !== "playCard") return true;
+        const target = o.params["target"] ? findMinion(ctx.state, o.params["target"]) : undefined;
+        if (!target) return true;
+        const bar = target.attached.flatMap((p) => p.statics.barsDirectedActionDisciplines ?? []);
+        if (bar.length === 0) return true;
+        const mode = spec.modes.find((x) => x.level === o.mode && (x.variant === undefined || x.variant === o.params["variant"])) ?? null;
+        return !(mode && modeDisciplines(mode).some((d) => bar.includes(d)));
+      });
+    } finally {
+      barScope = prior;
+    }
+  };
 }
 
 /**
