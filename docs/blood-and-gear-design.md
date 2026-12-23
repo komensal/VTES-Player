@@ -34,13 +34,16 @@ Two shared rules fall out of existing lessons:
 - **"During X, do Y" is once per phase** (p. 16), tracked on `entry.phaseUses`
   — and for the Cathedral the lock says so as well, so both are checked.
 
-## §2 — The Cathedral's "and/or" is one lock
+## §2 — The Cathedral's "and/or" is one lock (rebuilt v0.16.25)
 
-"Transfer equipment **and/or** move blood" with a single lock: the option list
-offers both kinds and the lock is spent on whichever is taken. The test pins
-that taking the equipment half leaves the card with nothing more to give this
-phase, which is the honest reading of a one-lock card — the alternative (both
-halves for one lock) would need the card to say "and".
+"Transfer equipment **and/or** move blood" is ONE lock for both halves
+(rules-judge opus SURE 2026-12-23). The card prints no number, so the blood
+half offers every amount 1..the giver's blood, capped by the receiver's room
+(`anyBlood`); option ids end in `:<amount>`. `bothOnOneLock`: the first half
+spends the lock; blood can then be taken once per phase (latched in
+`actLatch.carryBlood`) and equipment moves stay on
+offer (more than one piece per lock; the owner-facing side question, answered
+yes). Spawning Pool and Blood Trade keep their fixed 1.
 
 ## §3 — Equipment moves without leaving play
 

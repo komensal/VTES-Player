@@ -119,15 +119,65 @@ describe("Communal Haven: Cathedral (100385)", () => {
     const ids = optionIds(engine).filter((i) => i.includes("carryblood"));
     // V1 (3 blood) and S2 (1 blood) can each give to the other; the Camarilla
     // vampire is neither a giver nor a receiver.
+    // Any amount 1..giver's blood (rules-judge opus SURE 2026-12-23: no
+    // number is printed), so V1 (3) offers 1, 2 and 3; S2 (1) offers 1.
     expect(ids).toEqual([
-      "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2",
-      "ability:Communal Haven: Cathedral:ch:carryblood:S2:V1",
+      "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2:1",
+      "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2:2",
+      "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2:3",
+      "ability:Communal Haven: Cathedral:ch:carryblood:S2:V1:1",
     ]);
 
-    runTrace(engine, [["Alice", "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2"]]);
+    runTrace(engine, [["Alice", "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2:1"]]);
     expect(find(state, "V1").blood).toBe(2);
     expect(find(state, "S2").blood).toBe(2);
     expect(seatOf(state, "Alice").permanents[0]!.locked).toBe(true);
+  });
+
+  it("moves ALL of the giver's blood in one go when the receiver has room", () => {
+    const state = game();
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2:3"]]);
+    expect(find(state, "V1").blood).toBe(0);
+    expect(find(state, "S2").blood).toBe(4);
+  });
+
+  it("caps the amount at the receiver's room (positive control: room 2 offers 1 and 2 only)", () => {
+    const state = game();
+    Object.assign(find(state, "S2"), { blood: 3, capacity: 5 });
+    const ids = optionIds(new VtesEngine(state, testRegistry)).filter((i) =>
+      i.includes("carryblood:V1:S2"),
+    );
+    expect(ids).toEqual([
+      "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2:1",
+      "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2:2",
+    ]);
+  });
+
+  it("blood AND equipment on ONE lock, blood once, either order", () => {
+    const state = game();
+    find(state, "V1").attached.push(inPlay("gun", ".44 Magnum", "Alice"));
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "ability:Communal Haven: Cathedral:ch:carryblood:V1:S2:2"]]);
+    expect(seatOf(state, "Alice").permanents[0]!.locked).toBe(true);
+    // The lock is spent, yet the equipment half is still on offer; blood is not.
+    const ids = optionIds(engine).filter((i) => i.includes("Cathedral"));
+    expect(ids).toContain("ability:Communal Haven: Cathedral:ch:carrygear:gun:S2");
+    expect(ids.some((i) => i.includes("carryblood"))).toBe(false);
+    runTrace(engine, [["Alice", "ability:Communal Haven: Cathedral:ch:carrygear:gun:S2"]]);
+    expect(find(state, "S2").attached.some((p) => p.card.id === "gun")).toBe(true);
+    expect(find(state, "V1").blood).toBe(1);
+    expect(find(state, "S2").blood).toBe(3);
+    // Blood was taken once: no second blood move on the same lock.
+    expect(optionIds(engine).some((i) => i.includes("carryblood"))).toBe(false);
+  });
+
+  it("equipment first leaves the blood half open on the same lock", () => {
+    const state = game();
+    find(state, "V1").attached.push(inPlay("gun", ".44 Magnum", "Alice"));
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "ability:Communal Haven: Cathedral:ch:carrygear:gun:S2"]]);
+    expect(optionIds(engine).some((i) => i.includes("carryblood:V1:S2:2"))).toBe(true);
   });
 
   it("moves EQUIPMENT the same way, on the same one lock", () => {
@@ -141,8 +191,9 @@ describe("Communal Haven: Cathedral (100385)", () => {
     // The same entry, on a different minion: it never left play.
     expect(find(state, "V1").attached.some((p) => p.card.id === "gun")).toBe(false);
     expect(find(state, "S2").attached.some((p) => p.card.id === "gun")).toBe(true);
-    // One lock, spent on whichever half was taken.
-    expect(optionIds(engine).some((i) => i.includes("Cathedral"))).toBe(false);
+    // One lock; the blood half is still open on it (and/or), the gear is gone.
+    expect(optionIds(engine)).not.toContain("ability:Communal Haven: Cathedral:ch:carrygear:gun:S2");
+    expect(optionIds(engine).some((i) => i.includes("carryblood"))).toBe(true);
   });
 
   it("cannot move equipment to Helen, but can move it away from her", () => {
@@ -175,7 +226,10 @@ describe("Communal Haven: Cathedral (100385)", () => {
       i.includes("carryblood"),
     );
     // S2 can still GIVE; nobody can give TO them.
-    expect(ids).toEqual(["ability:Communal Haven: Cathedral:ch:carryblood:S2:V1"]);
+    expect(ids).toEqual([
+      "ability:Communal Haven: Cathedral:ch:carryblood:S2:V1:1",
+      "ability:Communal Haven: Cathedral:ch:carryblood:S2:V1:2",
+    ]);
   });
 });
 

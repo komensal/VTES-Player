@@ -14092,6 +14092,8 @@ export const cardSpecs: CardSpec[] = [
         lock: true,
         who: { sect: "sabbat" },
         blood: 1,
+        anyBlood: true,
+        bothOnOneLock: true,
         equipment: true,
       },
     },

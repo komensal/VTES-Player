@@ -420,7 +420,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.382 100382 Command of the Harpies (Political Action)
 - [x] 3.383 100383 Command Performance (Master)
 - [x] 3.384 100384 Command the Legion (Action)
-- [ ] 3.385 100385 Communal Haven: Cathedral (Master)
+- [x] 3.385 100385 Communal Haven: Cathedral (Master)
 - [x] 3.386 100386 Communal Haven: Temple (Master)
 - [x] 3.387 100387 Community Justice (Action)
 - [x] 3.388 100388 Compel the Spirit (Action)

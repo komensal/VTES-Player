@@ -29989,7 +29989,15 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
           : ctx.window === "turn.unlock" && ctx.turnSeat === mine;
       // "During X, do Y" is once per phase (p. 16) — and for the cards that
       // lock, the lock says so as well.
-      const spent = (entry.phaseUses ?? 0) > 0 || (carry.lock === true && entry.locked);
+      const both = carry.bothOnOneLock === true;
+      const turnNo = ctx.state.frames[0]?.kind === "turn" ? ctx.state.frames[0].turnNumber : -1;
+      const bloodLatch = `${turnNo}:${carry.window}`;
+      // "…and/or": the lock is spent by whichever half comes first; the
+      // other half stays open for the rest of that phase (Cathedral).
+      const spent = both
+        ? entry.locked && (entry.phaseUses ?? 0) === 0
+        : (entry.phaseUses ?? 0) > 0 || (carry.lock === true && entry.locked);
+      const bloodDone = both && entry.actLatch?.["carryBlood"] === bloodLatch;
       if (inWindow && !spent && (carry.anySeat === true || ctx.seat === controller)) {
         const who = carry.who ?? {};
         const eligible = getSeat(ctx.state, mine).minions.filter(
@@ -29999,11 +30007,11 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
             (who.sect === undefined || m.sect === who.sect) &&
             (who.clan === undefined || m.clan === who.clan),
         );
-        if (carry.blood !== undefined) {
-          const amount = carry.blood;
+        if (carry.blood !== undefined && !bloodDone) {
           for (const from of eligible) {
-            if (from.blood < amount) continue;
+            if (from.blood < (carry.blood)) continue;
             if (carry.toCard === true) {
+              const amount = carry.blood;
               out.push({
                 id: `ability:${spec.name}:${entry.card.id}:carryblood:${from.id}:card`,
                 kind: "useAbility",
@@ -30025,6 +30033,22 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
               // A vampire already at capacity gains nothing: the counter
               // would drain straight back (docs/futile-options-design.md).
               if (to.kind === "vampire" && to.blood >= capacityOf(to)) continue;
+              if (carry.anyBlood === true) {
+                // No number printed: any amount the giver holds and the
+                // receiver has room for (blood past capacity is lost, p. 6).
+                const room = to.kind === "vampire" ? capacityOf(to) - to.blood : from.blood;
+                for (let n = 1; n <= Math.min(from.blood, room); n++) {
+                  out.push({
+                    id: `ability:${spec.name}:${entry.card.id}:carryblood:${from.id}:${to.id}:${n}`,
+                    kind: "useAbility",
+                    label: `${spec.name}: move ${n} blood from ${from.name} to ${to.name}`,
+                    source: entry.card.id,
+                    params: { act: "carryBlood", from: from.id, to: to.id, amount: String(n) },
+                  });
+                }
+                continue;
+              }
+              const amount = carry.blood;
               out.push({
                 id: `ability:${spec.name}:${entry.card.id}:carryblood:${from.id}:${to.id}`,
                 kind: "useAbility",
@@ -31128,10 +31152,17 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
     extraUse["carryBlood"] = (entry, _owner, choice, ops) => {
       const from = choice.params["from"];
       const to = choice.params["to"];
-      const amount = carry.blood ?? 0;
-      if (!from || !to || amount <= 0) return;
-      if (carry.lock === true) ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
+      const asked = choice.params["amount"];
+      const amount = carry.anyBlood === true && asked !== undefined ? Number(asked) : (carry.blood ?? 0);
+      if (!from || !to || !(amount > 0)) return;
+      const giver = findMinion(ops.state, from);
+      if (!giver || giver.blood < amount) return;
+      if (carry.lock === true && !entry.locked) ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
       entry.phaseUses = (entry.phaseUses ?? 0) + 1;
+      if (carry.bothOnOneLock === true) {
+        const tf = ops.state.frames[0];
+        entry.actLatch = { ...entry.actLatch, carryBlood: `${tf?.kind === "turn" ? tf.turnNumber : -1}:${carry.window}` };
+      }
       ops.emit({ type: "BloodBurned", minion: from, amount });
       if (to === "card") ops.addCounters(entry.card.id, amount);
       else ops.emit({ type: "BloodGained", minion: to, amount });
@@ -31143,7 +31174,7 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
       if (!card || !from || !to) return;
       const target = findMinion(ops.state, to);
       if (!target || cannotBeEquipped(target, "equipment")) return;
-      if (carry.lock === true) ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
+      if (carry.lock === true && !entry.locked) ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
       entry.phaseUses = (entry.phaseUses ?? 0) + 1;
       ops.emit({ type: "EquipmentMoved", cardId: card, from, to });
     };

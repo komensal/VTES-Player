@@ -5308,6 +5308,13 @@ export interface CardSpec {
       inTorporToo?: boolean;
       /** "…move N blood between them." */
       blood?: number;
+      /** "…move BLOOD between them" with no number printed (Cathedral): one
+       *  option per amount 1..giver's blood, capped by the receiver's room. */
+      anyBlood?: boolean;
+      /** "…transfer equipment AND/OR move blood" on ONE lock (Cathedral): the
+       *  first half spends the lock; the other half (and more equipment) stays
+       *  available that phase without a second lock. */
+      bothOnOneLock?: boolean;
       /** "…to THIS CARD" (The Spawning Pool): the blood becomes a counter on
        *  the card, which another clause then counts. */
       toCard?: boolean;
