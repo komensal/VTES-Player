@@ -2052,6 +2052,12 @@ export type EffectPrimitive =
   /** "Move a card from ash heap to hand" (Gear Up, Clio's Kiss) — move an
    *  ash heap card to the controller's hand. §4 */
   | { kind: "moveCardFromAshHeap" }
+  /** "Move an ally or retainer that has been burned from play since your
+   *  last turn from your ash heap to your hand" ([nec]) / "…to your ready
+   *  region (ignore requirements and cost) with life equal to its starting
+   *  life; a retainer goes to the acting minion" ([NEC]) — Compel the
+   *  Spirit. Chosen at announcement; undirected. docs/compel-the-spirit-design.md */
+  | { kind: "actionRetrieveBurnedMinionCard"; toReady: boolean }
   /** "Unlock a vampire" (Belonging Grants Protection) — unlock a chosen
    *  vampire (not necessarily the actor). §4 */
   | { kind: "unlockVampire" }

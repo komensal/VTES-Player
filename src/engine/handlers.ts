@@ -1328,6 +1328,10 @@ export interface EngineOps {
   /** Move a card OUT of an ash heap and into a hand (Garibaldi-Meucci
    *  Museum's exchange). */
   takeFromAshHeap(seat: SeatId, cardId: CardInstanceId): void;
+  /** Compel the Spirit: move an ally/retainer burned from play out of the
+   *  ash heap to the hand or the ready region (retainer onto `bearer`).
+   *  Returns false when nothing moved. */
+  retrieveBurnedMinionCard(args: { seat: SeatId; cardId: CardInstanceId; to: "hand" | "ready"; bearer?: MinionId }): boolean;
   exchangeHandWithAshHeap(seat: SeatId, handCard: CardInstanceId, ashCard: CardInstanceId): void;
   /** Lock a permanent (lock-to-use abilities). */
   lockPermanent(cardId: CardInstanceId): void;

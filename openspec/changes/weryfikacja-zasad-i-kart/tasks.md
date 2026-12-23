@@ -423,7 +423,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.385 100385 Communal Haven: Cathedral (Master)
 - [x] 3.386 100386 Communal Haven: Temple (Master)
 - [x] 3.387 100387 Community Justice (Action)
-- [ ] 3.388 100388 Compel the Spirit (Action)
+- [x] 3.388 100388 Compel the Spirit (Action)
 - [ ] 3.389 100389 Compress (Combat)
 - [ ] 3.390 100390 Computer Hacking (Action)
 - [x] 3.391 100391 Conceal (Action)
@@ -4522,9 +4522,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7317.100378|Coma — verify ruling against engine: "Only effective at close range. [RBK resolve-strike] [LSJ 20000110]" ([RBK resolve-strike], [LSJ 20000110])
 - [ ] 7318.100378|Coma — verify ruling against engine: "The opponent is wounded (if they play {102068|Undying Tenacity}, they go to torpor after combat). [LSJ 20090622-2]" ([LSJ 20090622-2])
 - [x] 7319.100381|Command of the Beast — verify ruling against engine: "'[DOM] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([DOM], [LSJ 20100218], [RTR 20180511-2])
-- [ ] 7320.100388|Compel the Spirit — verify ruling against engine: "Can only be played if the ally or retainer is in the ash heap, not if he was moved elsewhere. [RTR 19980928] [LSJ 19980929]" ([RTR 19980928], [LSJ 19980929])
-- [ ] 7321.100388|Compel the Spirit — verify ruling against engine: "The ally or retainer retrieved is considered a new ally or retainer for all game purposes. In particular, he is not bound"
-- [ ] 7322.100388|Compel the Spirit — verify ruling against engine: "Cannot be used if the ally in the ash heap was representing something else while in play (eg. {101046|Khazar's Diary (Endless"
+- [x] 7320.100388|Compel the Spirit — verify ruling against engine: "Can only be played if the ally or retainer is in the ash heap, not if he was moved elsewhere. [RTR 19980928] [LSJ 19980929]" ([RTR 19980928], [LSJ 19980929])
+- [x] 7321.100388|Compel the Spirit — verify ruling against engine: "The ally or retainer retrieved is considered a new ally or retainer for all game purposes. In particular, he is not bound"
+- [x] 7322.100388|Compel the Spirit — verify ruling against engine: "Cannot be used if the ally in the ash heap was representing something else while in play (eg. {101046|Khazar's Diary (Endless"
 - [ ] 7323.100389|Compress — verify ruling against engine: "'[pot] Additional damage inherits all of the properties of the base damage. [TOM 19960225]'" ([pot], [TOM 19960225])
 - [ ] 7324.100389|Compress — verify ruling against engine: "'[thn], [THN] Not a hand strike. [LSJ 20020211]'" ([thn], [THN], [LSJ 20020211])
 - [x] 7325.100391|Conceal — verify ruling against engine: "Is directed against the Methuselah controlling the equipment or location, not the minion it's on. [LSJ 20090324]" ([LSJ 20090324])

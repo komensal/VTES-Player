@@ -2065,6 +2065,27 @@ function enumerateRushTargets(
 }
 
 /**
+ * "An ally or retainer that has been burned from play since your last
+ * turn" (Compel the Spirit): the seat's own ash-heap cards that left play by
+ * BURNING (`burnedAt`, never set by a discard or a played card) after the
+ * end of the seat's last turn. "Since your last turn" means between the end
+ * of that turn and now — the last turn does not qualify, the current one
+ * does [LSJ 20020429]; with no last turn yet, everything counts.
+ */
+function burnedMinionCardsSinceLastTurn(
+  state: GameState,
+  registry: HandlerRegistry,
+  seatId: SeatId,
+): CardInstance[] {
+  const since = state.lastTurnEndedAt?.[seatId] ?? -1;
+  return (getSeat(state, seatId).ashHeap ?? []).filter((c) => {
+    if (c.crypt || c.burnedAt === undefined || c.burnedAt < since) return false;
+    const h = registry[c.name];
+    return h?.isAlly === true || h?.isRetainer === true;
+  });
+}
+
+/**
  * The option params for "remove N cards in <an> ash heap from the game to
  * <payoff>" (Shroud of Decay superior, Psychophagia).
  *
@@ -3183,6 +3204,19 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 handNames.add(c.name);
                 push(mode, { hand: c.id, ash: a.id });
               }
+            }
+          } else if (mode.effects.some((e) => e.kind === "actionRetrieveBurnedMinionCard")) {
+            // "Move an ally or retainer that has been burned from play since
+            // your last turn from your ash heap…": the card is named when the
+            // action is announced (p. 25) and the action is UNDIRECTED (an
+            // ash heap is no minion). Same-name cards are interchangeable, so
+            // one option per name. With no such card the mode is not offered
+            // [RTR 19980928].
+            const seenNames = new Set<string>();
+            for (const c of burnedMinionCardsSinceLastTurn(ctx.state, ctx.registry, ctx.seat)) {
+              if (seenNames.has(c.name)) continue;
+              seenNames.add(c.name);
+              push(mode, { ash: c.id });
             }
           } else if (mode.effects.some((e) => e.kind === "actionStealPool" || e.kind === "actionDamageEachReady")) {
             // "…from another Methuselah": a SEAT target, one option each,
@@ -4611,6 +4645,21 @@ function compileActionCard(spec: CardSpec): CardHandler {
             const ash = af.card?.params["ash"];
             if (!hand || !ash) break;
             ops.exchangeHandWithAshHeap(af.actingSeat, hand, ash);
+            break;
+          }
+          case "actionRetrieveBurnedMinionCard": {
+            // Re-derive at resolution: the card may have left the ash heap
+            // since announcement (another retrieval, a removal).
+            const ash = af.card?.params["ash"];
+            if (!ash) break;
+            const still = burnedMinionCardsSinceLastTurn(ops.state, ops.registry, af.actingSeat).some((c) => c.id === ash);
+            if (!still) break;
+            ops.retrieveBurnedMinionCard({
+              seat: af.actingSeat,
+              cardId: ash,
+              to: e.toReady ? "ready" : "hand",
+              bearer: af.acting,
+            });
             break;
           }
           case "actionStealPool": {

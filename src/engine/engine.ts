@@ -1976,7 +1976,7 @@ export class VtesEngine implements EngineOps {
           if (tokenMinion?.kind === "vampire" && tokenMinion.crypt === true) {
             // Skip ash heap — MinionBurned handler files to crypt instead.
           } else {
-            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card);
+            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card, true);
           }
           // "If it leaves play, the card on it is burned" [LSJ 20021128,
           // group Cards holding cards] — a store does not outlive its
@@ -2144,7 +2144,11 @@ export class VtesEngine implements EngineOps {
         // duplicate option id from every card that reads the ash heap
         // (docs/thrown-objects-design.md §4).
         if (!(seat.ashHeap ??= []).some((c) => c.id === ev.cardId)) {
-          seat.ashHeap.push({ id: ev.cardId, name: ev.name });
+          seat.ashHeap.push({
+            id: ev.cardId,
+            name: ev.name,
+            ...(ev.fromPlay === true ? { burnedAt: this.state.eventLog.length } : {}),
+          });
         }
         break;
       }
@@ -22325,8 +22329,44 @@ export class VtesEngine implements EngineOps {
    * own spelling — the `minionActionsThisPhase` pattern.
    * docs/ash-heap-design.md §3
    */
-  private toAshHeap(seatId: SeatId, card: CardInstance): void {
-    this.emit({ type: "CardToAshHeap", seat: seatId, cardId: card.id, name: card.name });
+  private toAshHeap(seatId: SeatId, card: CardInstance, fromPlay = false): void {
+    this.emit({
+      type: "CardToAshHeap",
+      seat: seatId,
+      cardId: card.id,
+      name: card.name,
+      ...(fromPlay ? { fromPlay: true as const } : {}),
+    });
+  }
+
+  /**
+   * Compel the Spirit: move an ally or retainer that was BURNED FROM PLAY
+   * (`CardInstance.burnedAt`) out of the ash heap. `to: "hand"` is the
+   * [nec] version; `to: "ready"` the [NEC] one — an ally enters the ready
+   * region with its starting life, a retainer goes onto `bearer`, both as
+   * the inferior version and for no cost [RBK recruit-ally/employ-retainer,
+   * LSJ 20100204]. It is a MOVE, so the ally can act this turn and the card
+   * is a new ally/retainer [LSJ 20010627]. Returns false when nothing moved.
+   * docs/compel-the-spirit-design.md
+   */
+  retrieveBurnedMinionCard(args: { seat: SeatId; cardId: CardInstanceId; to: "hand" | "ready"; bearer?: MinionId }): boolean {
+    const seat = getSeat(this.state, args.seat);
+    const card = (seat.ashHeap ?? []).find((c) => c.id === args.cardId);
+    const handler = card ? this.registry[card.name] : undefined;
+    if (!card || card.crypt || card.burnedAt === undefined || !handler) return false;
+    if (handler.isAlly !== true && handler.isRetainer !== true) return false;
+    if (args.to === "hand") {
+      this.takeFromAshHeap(args.seat, card.id);
+      return true;
+    }
+    if (handler.isAlly === true) {
+      this.returnAllyFromAshHeap(args.seat, card.id);
+      return (seat.ashHeap ?? []).every((c) => c.id !== card.id);
+    }
+    const bearer = args.bearer ? findMinion(this.state, args.bearer) : null;
+    if (!bearer) return false;
+    this.emit({ type: "CardLeftZone", seat: args.seat, cardId: card.id, name: card.name, zone: "ashHeap" });
+    return this.enterPermanent({ card, handler, mode: "basic", seat: bearer.controller, bearer: bearer.id, cost: 0 });
   }
 
   /**

@@ -682,6 +682,12 @@ export interface CardInstance {
    *  count removals — which would otherwise silently start counting
    *  vampires (docs/ledger-closeout.md §9). */
   crypt?: true;
+  /** Event-log index at which this card was BURNED FROM PLAY (an ally,
+   *  retainer or any in-play card; a discard or a played action never sets
+   *  it). "Burned from play since your last turn" (Compel the Spirit)
+   *  compares it with `lastTurnEndedAt`, the same clock `enteredPlayAt`
+   *  uses. docs/compel-the-spirit-design.md */
+  burnedAt?: number;
   /** A burnt vampire's CAPACITY, recorded as it goes to the ash heap.
    *
    *  The ash heap kept a name and nothing else, which is fine while every
@@ -3281,7 +3287,7 @@ export type GameEvent =
   /** A card moved into an ash heap (p. 16). Emitted alongside the event
    *  that caused it rather than folded into one, so the log still says
    *  WHY the card left where it was. docs/ash-heap-design.md §3 */
-  | { type: "CardToAshHeap"; seat: SeatId; cardId: CardInstanceId; name: string }
+  | { type: "CardToAshHeap"; seat: SeatId; cardId: CardInstanceId; name: string; fromPlay?: true }
   /** "Remove a card in an ash heap from the game" — it leaves the state
    *  entirely, because p. 16 says such a card cannot be retrieved or
    *  affected in any way. docs/ash-heap-design.md §4 */

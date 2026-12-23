@@ -29063,14 +29063,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Compel the Spirit [100388] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Compel the Spirit [100388]. "+1 stealth action. [nec] Move an ally or
+    // retainer that has been burned from play since your last turn from your
+    // ash heap to your hand. [NEC] As above, but move it to your ready region
+    // (ignore requirements and cost) with life equal to its starting life. If
+    // it is a retainer, move it to the acting minion." Undirected (ash heap).
     krcgId: 100388,
     name: "Compel the Spirit",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "moveCardFromAshHeap" }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionRetrieveBurnedMinionCard", toReady: false }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionRetrieveBurnedMinionCard", toReady: true }] }
     ],
   },
   {

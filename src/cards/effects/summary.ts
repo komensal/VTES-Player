@@ -345,6 +345,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   drawFromResearchAreaInsteadOfLibrary: "board",
   moveFromAshHeapToReadyVampire: "board",
   moveCardFromAshHeap: "board",
+  actionRetrieveBurnedMinionCard: "board",
   unlockVampire: "unlock",
   burnBloodAfterSuccessfulBleed: "damage",
   burnPoolPrey: "poolDrain",
