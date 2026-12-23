@@ -54292,6 +54292,10 @@ function backfillCentralQueries(h: CardHandler): void {
 
 const charmingLobbyBase = compileSpec(specByName("Charming Lobby"));
 
+/** Cards whose spec says `politicalAction` but whose printed type is Action:
+ *  the action is political, the CARD is not a "political action card". */
+const NOT_POLITICAL_ACTION_CARDS: ReadonlySet<string> = new Set(["Charming Lobby", "Bujo"]);
+
 /** Charming Lobby: the nested political action card is chosen at announcement,
  *  before Lobby is replaced [RTR 19991001] [LSJ 20101210]. */
 function charmingLobbyOptions(card: Parameters<CardHandler["options"]>[0], ctx: PlayContext): LegalOption[] {
@@ -54305,6 +54309,9 @@ function charmingLobbyOptions(card: Parameters<CardHandler["options"]>[0], ctx: 
     const levels = charmingLobbyBase.modesPlayableBy?.(m) ?? [];
     for (const chosen of seat.hand) {
       if (chosen.id === card.id) continue;
+      // Lobby and Bujo are political ACTIONS, not political action CARDS
+      // (their printed type is Action) [ANK 20220704] [LSJ 20070927].
+      if (NOT_POLITICAL_ACTION_CARDS.has(chosen.name)) continue;
       const handler = ctx.registry[chosen.name];
       if (!handler?.isPoliticalAction) continue;
       const chosenSpec = cardSpecs.find((s) => s.name === chosen.name);
@@ -54312,6 +54319,15 @@ function charmingLobbyOptions(card: Parameters<CardHandler["options"]>[0], ctx: 
       if (!controllerMeetsRequirements(ctx.state, ctx.seat, chosenSpec)) continue;
       if ((handler.modesPlayableBy?.(m) ?? []).length === 0) continue;
       if (m.blood < handler.bloodCost || seat.pool < (handler.poolCost ?? 0)) continue;
+      // The chosen card's own play conditions hold [LSJ 20100819]: a
+      // referendum with nothing to choose, a once-per-game card already
+      // called (same checks as Bujo's).
+      if (handler.referendumTermsPossible && !handler.referendumTermsPossible(ctx.state, m)) continue;
+      if (
+        chosenSpec.oncePerGameByName &&
+        ctx.state.eventLog.some((ev) => ev.type === "CardPlayed" && ev.name === chosen.name)
+      ) continue;
+      if (chosen.name === "Veles' Hunt" && ctx.state.velesHuntsBarred) continue;
       for (const mode of (["basic", "superior"] as const)) {
         if (!levels.includes(mode)) continue;
         out.push({
@@ -54453,7 +54469,7 @@ function bujoOptions(card: Parameters<CardHandler["options"]>[0], ctx: PlayConte
       for (const chosen of owner.ashHeap ?? []) {
         // Bujo lists no referendum of its own — choosing a Bujo would
         // call nothing (the empty-call shape). Never offered.
-        if (chosen.name === card.name) continue;
+        if (chosen.name === card.name || NOT_POLITICAL_ACTION_CARDS.has(chosen.name)) continue;
         const handler = ctx.registry[chosen.name];
         if (!handler?.isPoliticalAction) continue;
         const chosenSpec = cardSpecs.find((s) => s.name === chosen.name);

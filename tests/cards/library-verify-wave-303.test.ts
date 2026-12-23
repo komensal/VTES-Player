@@ -170,17 +170,22 @@ describe("Bujo (100265)", () => {
     const state = bujoGame();
     // Alice's OWN ash heap card is not choosable.
     state.seats[0]!.ashHeap = [{ id: "auOwn", name: "Anarchist Uprising" }];
-    // A chosen card whose requirement V1 does not meet (Charming Lobby
-    // needs Presence) is not choosable; granting it makes it choosable.
-    state.seats[1]!.ashHeap!.push({ id: "cl9", name: "Charming Lobby" });
+    // A chosen card whose requirement V1 does not meet (Empires Fall needs
+    // a Sabbat vampire) is not choosable; granting it makes it choosable.
+    // (Charming Lobby is an Action, not a political action CARD, so it is
+    // never choosable [LSJ 20070927] — asserted below and in wave-393.)
+    state.seats[1]!.ashHeap!.push({ id: "cl9", name: "Empires Fall" });
     const engine = new VtesEngine(state, testRegistry);
     let ids = engine.decision()!.options.map((o) => o.id);
     expect(ids.some((i) => i.includes(":auOwn:"))).toBe(false);
     expect(ids.some((i) => i.includes(":cl9:"))).toBe(false);
     expect(ids.some((i) => i.includes(":au9:"))).toBe(true);
-    find(state, "V1").disciplines = { pre: "basic" };
+    find(state, "V1").sect = "sabbat";
     ids = engine.decision()!.options.map((o) => o.id);
     expect(ids.some((i) => i.includes(":cl9:"))).toBe(true);
+    state.seats[1]!.ashHeap!.push({ id: "cl8", name: "Charming Lobby" });
+    ids = engine.decision()!.options.map((o) => o.id);
+    expect(ids.some((i) => i.includes(":cl8:"))).toBe(false);
     // A non-Ravnos cannot play Bujo at all.
     find(state, "V1").clan = "Toreador";
     ids = engine.decision()!.options.map((o) => o.id);
