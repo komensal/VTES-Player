@@ -166,6 +166,17 @@ describe("Cloak of Blood (100360)", () => {
     expect(find(state, "V1")!.disciplines["aus"]).toBe("basic");
   });
 
+  it("G00080 ANK 20210124: target no longer in torpor when it resolves — fizzles, no diablerie", () => {
+    const { state, engine } = game();
+    runTrace(engine, [["Alice", "play:Cloak of Blood:basic:V1:W:cb"]]);
+    // The target leaves torpor after announcement, before the action resolves.
+    find(state, "W")!.inTorpor = false;
+    drive(engine, state);
+    expect(find(state, "W")).toBeDefined();
+    expect(state.eventLog.some((e) => e.type === "DiablerieCommitted")).toBe(false);
+    expect(state.eventLog.some((e) => e.type === "MinionBurned" && e.minion === "W")).toBe(false);
+  });
+
   it("gives the diablerist 2 extra votes in the resulting blood hunt", () => {
     const { state, engine } = game();
     runTrace(engine, [["Alice", "play:Cloak of Blood:basic:V1:W:cb"]]);

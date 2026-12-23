@@ -395,7 +395,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.357 100357 Cleansing Ritual (Action)
 - [ ] 3.358 100358 Cleave (Combat)
 - [x] 3.359 100359 Clio's Kiss (Action)
-- [ ] 3.360 100360 Cloak of Blood (Action)
+- [x] 3.360 100360 Cloak of Blood (Action)
 - [x] 3.361 100361 Cloak of the Abalone (Equipment)
 - [x] 3.362 100362 Cloak the Gathering (Action Modifier)
 - [x] 3.363 100363 Clockwerx (Combat)
