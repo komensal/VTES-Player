@@ -2587,12 +2587,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const putTarget = mode.effects.find(
             (e) => e.kind === "putInPlayOnTarget",
           ) as Extract<EffectPrimitive, { kind: "putInPlayOnTarget" }> | undefined;
-          if (putTarget && (putTarget.target === "ownMinion" || putTarget.target === "anyMinion")) {
+          if (putTarget && (putTarget.target === "ownMinion" || putTarget.target === "anyMinion" || putTarget.target === "otherMinion")) {
             // Target fixed at announcement (p. 25), one option each.
             const pool =
               putTarget.target === "ownMinion"
                 ? seat.minions
-                : ctx.state.seats.filter((s) => !s.ousted).flatMap((s) => s.minions);
+                : ctx.state.seats.filter((s) => !s.ousted && (putTarget.target !== "otherMinion" || s.id !== seat.id)).flatMap((s) => s.minions);
             const filter = putTarget.targetFilter;
             for (const t of pool) {
               // "…and choose ANOTHER minion you control" (Anima Gathering).
@@ -13582,6 +13582,12 @@ export function vulnerableGrant(
       const penalty = v?.bearerPenalty;
       if (penalty) {
         const bearer = bearerOf(ops.state, entry.card.id);
+        // "…burning this card also burns 1 blood or life from the attached
+        // minion" (Blood Clots [QUI]) — a superior-version rider, read from
+        // the tag the entry carries.
+        if (bearer && bearer.blood > 0 && penalty.burnBlood && (!penalty.onlyWithTag || entry.tags.includes(penalty.onlyWithTag))) {
+          ops.emit({ type: "BloodBurned", minion: bearer.id, amount: Math.min(penalty.burnBlood, bearer.blood) });
+        }
         // "this Anarch is locked" — nothing happens to a bearer of another
         // sect who was merely handed the vehicle (LSJ 20040301).
         if (bearer && (!spec.requiresSect || (bearer.kind === "vampire" && bearer.sect !== null && spec.requiresSect.includes(bearer.sect)))) {

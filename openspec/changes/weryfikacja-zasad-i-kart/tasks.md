@@ -232,7 +232,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.194 100194 Blood Bond (Action)
 - [x] 3.195 100195 Blood Brother Ambush (Action Modifier)
 - [x] 3.196 100196 Blood Buff (Master)
-- [ ] 3.197 100197 Blood Clots (Action)
+- [x] 3.197 100197 Blood Clots (Action)
 - [ ] 3.198 100198 Blood Cult Awareness Network (Event)
 - [x] 3.199 100199 Blood Doll (Master)
 - [ ] 3.200 100200 Blood Feast (Action)

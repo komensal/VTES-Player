@@ -844,8 +844,9 @@ export type EffectPrimitive =
       locked?: boolean;
       /** "Put this card on A MINION YOU CONTROL" rather than on the acting
        *  vampire — the target is chosen at announcement (p. 25) and rides
-       *  in `params["target"]`. `anyMinion` offers any seat's minions. */
-      target?: "ownMinion" | "anyMinion";
+       *  in `params["target"]`. `anyMinion` offers any seat's minions;
+       *  `otherMinion` only those of OTHER Methuselahs (Blood Clots). */
+      target?: "ownMinion" | "anyMinion" | "otherMinion";
       /** "A vampire may have only one <this>." */
       onePerBearer?: boolean;
       /** "…and lock them" (Art's Traumatic Essence): the target is locked
@@ -6720,7 +6721,15 @@ export interface CardSpec {
        *  Police Cruiser) — a rider on the bearer, on top of the burn.
        *  `MinionState.skipNextUnlock` was built for Toreador Grand Ball
        *  and has been waiting for this. docs/opposing-statics-design.md §2 */
-      bearerPenalty?: { lock?: boolean; skipNextUnlock?: boolean };
+      bearerPenalty?: {
+        lock?: boolean;
+        skipNextUnlock?: boolean;
+        /** "…and burning this card also burns 1 blood or life from the
+         *  attached minion" (Blood Clots [QUI]) — only when the entry
+         *  carries `onlyWithTag` (the superior-mode tag). */
+        burnBlood?: number;
+        onlyWithTag?: string;
+      };
       /** "This minion may burn this card AND UNLOCK as a Ⓓ action" (Burden
        *  the Mind) — the mirror of `bearerPenalty`: the bearer's own escape
        *  action leaves them unlocked, which is the point of taking it, since

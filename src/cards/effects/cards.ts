@@ -28089,17 +28089,46 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Blood Clots [100197] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Blood Clots [100197] — "+1 stealth action. [qui] Ⓓ Put this card on a
+    // minion controlled by another Methuselah. The attached minion cannot
+    // gain blood or life (instead, any blood or life this minion would gain
+    // goes to the blood bank). Any minion can burn this card as an action.
+    // [QUI] As above, and burning this card also burns 1 blood or life from
+    // the attached minion." ANK 20221019-2: ANY effect that gives blood
+    // counts (moves, steals) — read in the BloodGained applier.
     krcgId: 100197,
     name: "Blood Clots",
     cardType: "action",
     bloodCost: 1,
+    permanent: {
+      where: "bearer",
+      statics: { cannotGainBlood: true },
+      tags: ["Blood Clots"],
+      // "Any minion can burn this card as an action" — no Ⓓ on it, so
+      // undirected; the burn is a plain action, stealth 0.
+      vulnerableTo: {
+        outcome: "burn",
+        undirected: true,
+        bearerPenalty: { burnBlood: 1, onlyWithTag: "superior" },
+      },
+    },
     usable: [],
     modes: [
       {
         level: "basic",
         discipline: "qui",
-        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "moveBloodBankToVampire", amount: 1 }]
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnTarget", target: "otherMinion", directed: true, tags: ["Blood Clots"], onePerBearer: false, statics: { cannotGainBlood: true }, targetFilter: { inTorporToo: true } },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "qui",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnTarget", target: "otherMinion", directed: true, tags: ["Blood Clots", "superior"], onePerBearer: false, statics: { cannotGainBlood: true }, targetFilter: { inTorporToo: true } },
+        ],
       },
     ],
   },

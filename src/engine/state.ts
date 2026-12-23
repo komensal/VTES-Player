@@ -1339,6 +1339,10 @@ export interface PermanentStatics {
   /** "This ally cannot gain life" (Rotting Behemoth) — read in the
    *  `BloodGained` applier, so burning and paying are unaffected. */
   cannotGainLife?: boolean;
+  /** "The attached minion cannot gain blood or life" (Blood Clots) — any
+   *  gain goes to the blood bank instead, vampire or ally. Read in the
+   *  `BloodGained` applier. */
+  cannotGainBlood?: boolean;
   /** "This ally cannot be the target of directed actions requiring
    *  Dominate [dom] or Presence [pre]" (Aggressive Corpse). Keyed on what
    *  the CARD being played requires, not on what the actor happens to

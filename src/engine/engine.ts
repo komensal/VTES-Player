@@ -1288,6 +1288,9 @@ export class VtesEngine implements EngineOps {
         // "This ally cannot gain life" (Rotting Behemoth) — read where
         // life is ADDED, so burning and paying still work normally.
         if (m.attached.some((e) => e.card.id === m.id && e.statics.cannotGainLife)) break;
+        // "The attached minion cannot gain blood or life" (Blood Clots) —
+        // attached by ANOTHER Methuselah, so the entry's card is not m.id.
+        if (m.attached.some((e) => e.statics.cannotGainBlood)) break;
         m.blood =
           m.kind === "ally"
             ? m.blood + ev.amount

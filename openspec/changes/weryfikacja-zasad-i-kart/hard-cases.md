@@ -89,11 +89,11 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.167 3.168 3.179 3.182 3.185 3.197 3.200 3.202 | Black Hand Emissary, Blessed Audience, Blessing of Chaos, Blessing of the Name, Blood Clots (STUB specs) + Black Hand Ritual, Blood Feast, Blood Hunt (test gaps)
+### 3.167 3.168 3.179 3.182 3.185 3.200 3.202 | Black Hand Emissary, Blessed Audience, Blessing of Chaos, Blessing of the Name (STUB specs; Blood Clots DONE v0.15.82) + Black Hand Ritual, Blood Feast, Blood Hunt (test gaps)
 Question: five supported cards carry stub specs that do not match the printed text (card-checker 2026-12-23): Black Hand Emissary (cards.ts ~27919: no attach, no X extra votes, no Seraph move); Blessed Audience (~27960: no lock of X-1 allies/younger vampires of predator/prey, no [MEL] capacity-for-blood option, bloodCost should be X); Blessing of Chaos (~27983: only put-in-play tag, no combat card restriction, no block restriction, no [DEM] superior mode; LSJ 20080818); Blessing of the Name (~28010: no Salubri antitribu requirement, no one-in-play limit, no put-in-play, no unlock of chosen minions, no +1 intercept/+1 melee damage, no unlock-phase burn+lock); Blood Clots (~28094: wrong effect, must be an attached cannot-gain-blood card, anyone may burn it, [QUI] burns 1 blood; ANK 20221019-2).
 Also: Black Hand Ritual needs a named test for the "Do not replace until" release; Blood Feast (~7543) and Blood Hunt (~14521) have no requiresReady although the text says "ready archbishop/prince..." — check the requirement helper implies ready, add assertions; none of the three has ruling-id tests or break-checks yet.
 Checked: card-checker report; no rulings for most. Build each whole (docs/<mechanic>-design.md), group by mechanic (attached restriction statics: Chaos/Clots; unlock-phase cycle: Name; vote grant: Emissary).
-Decision: do it — no owner decision needed (five whole-card builds, too big for an unattended run)
+Decision: do it — no owner decision needed (four whole-card builds, too big for an unattended run). Blood Clots built in v0.15.82 (target otherMinion, statics.cannotGainBlood read in BloodGained, vulnerableTo burn + bearerPenalty.burnBlood for [QUI]; wave-374).
 
 ## Resolved
 
