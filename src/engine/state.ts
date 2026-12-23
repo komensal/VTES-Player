@@ -1258,6 +1258,9 @@ export interface PermanentStatics {
   bearerMayBurnForBlood?: number;
   /** "…gets N optional additional strike (limited) each round". */
   additionalStrikeEachRound?: boolean;
+  /** "The attached vampire can burn this card in combat to treat aggravated
+   *  damage as normal damage until the end of combat" (Chill of Oblivion). */
+  burnInCombatForNormal?: boolean;
   /** "…gains N blood after each successful directed action". */
   bloodAfterDirectedAction?: number;
   /** "Reaction cards the attached vampire plays while locked are canceled as they

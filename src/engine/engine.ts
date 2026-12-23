@@ -11049,6 +11049,12 @@ export class VtesEngine implements EngineOps {
     if (!cf.usedThisRound.includes(cardId)) cf.usedThisRound.push(cardId);
   }
 
+  treatMinionAggravatedAsNormalInCombat(minion: MinionId): void {
+    const cf = this.requireCombat();
+    (cf as any).aggravatedAsNormalCombat ??= [];
+    if (!(cf as any).aggravatedAsNormalCombat.includes(minion)) (cf as any).aggravatedAsNormalCombat.push(minion);
+  }
+
   /** The minion-addressed form of `grantAdditionalStrike`, for a card in
    *  play (which has no `CardPlayFrame`). */
   /** "…they get an optional additional strike (limited)" (AK-47, Caseless

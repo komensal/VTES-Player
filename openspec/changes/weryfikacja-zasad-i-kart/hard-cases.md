@@ -98,11 +98,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ## Decided — do next
 
-### 3.341 100341 | Chill of Oblivion — stub: [NEC] superior mode missing, no tests
-Question: Printed: "+1 stealth action. [nec] Put this card on a ready vampire. The attached vampire can burn this card in combat to treat aggravated damage as normal damage until the end of combat. A vampire can have only one Chill of Oblivion. [NEC] As above, and this acting vampire unlocks during your next discard phase." Spec (cards.ts ~28754) has only the basic nec mode, so the [NEC] superior mode ("unlocks during your next discard phase") is absent; putInPlayOnSelf puts it on the actor (printed: on a ready vampire — check target), one-per-vampire limit and burn-in-combat untested. No tests at all.
-Checked: card-checker 2026-12-23; no direct rulings.
-Decision: do it — no owner decision needed (build superior mode with deferred unlock at next discard phase, check "put on a ready vampire" target, add scenario test with negatives)
-
 ### 3.343 100343 | Chiram's Hold — stub: only a maneuver effect
 Question: Printed: "Requires a ready vampire in combat with an acting minion. Only usable before range is determined. Give this card to the controller of the acting minion and move a combat card from that Methuselah's ash heap to this card. The chosen combat card costs that Methuselah's vampires an additional blood. That Methuselah may burn this card by discarding a copy of the chosen combat card during his or her discard phase. A Methuselah can have only 1 Chiram's Hold." Spec (cards.ts ~22246) is a bare maneuver; none of the transfer, ash-heap card move, extra blood cost, burn clause or one-per-Methuselah limit exists. Ruling LSJ 20021128 (G00028: if it leaves play, the card on it is burned). No tests.
 Checked: card-checker 2026-12-23.

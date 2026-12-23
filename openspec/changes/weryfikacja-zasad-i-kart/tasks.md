@@ -376,7 +376,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.338 100338 Childling Muse (Retainer)
 - [ ] 3.339 100339 Children of Osiris (Master)
 - [x] 3.340 100340 Children of Stone (Action)
-- [ ] 3.341 100341 Chill of Oblivion (Action)
+- [x] 3.341 100341 Chill of Oblivion (Action)
 - [x] 3.342 100342 Chimerstry (Master)
 - [ ] 3.343 100343 Chiram's Hold (Combat)
 - [x] 3.344 100344 Chiropteran Marauder (Combat)

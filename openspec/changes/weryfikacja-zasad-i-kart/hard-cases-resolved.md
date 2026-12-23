@@ -663,3 +663,9 @@ Resolved v0.15.96: oncePerRoundAtBasic token on the basic mode, card-wide combat
 
 ### 3.340 100340 | Children of Stone — STUB spec, rebuilt whole
 Resolved v0.15.98: [tha] = `playFromHand` equipment with new `reduceCost` (announced from hand, equip action via variant-keyed `equipActionVariants`); [vis]/[VIS] = new `searchHandOrLibraryPlay` choice at resolution (hand + library, find nothing, shuffle, gargoyle creature retainers, requirements/cost as normal, [VIS] −1); +2 stealth on all; `docs/children-of-stone-design.md`; wave-388 13 tests, all printed conditions break-checked.
+
+### 3.341 100341 | Chill of Oblivion — stub: [NEC] superior mode missing, no tests
+Question: Printed: "+1 stealth action. [nec] Put this card on a ready vampire. The attached vampire can burn this card in combat to treat aggravated damage as normal damage until the end of combat. A vampire can have only one Chill of Oblivion. [NEC] As above, and this acting vampire unlocks during your next discard phase." Spec (cards.ts ~28754) has only the basic nec mode, so the [NEC] superior mode ("unlocks during your next discard phase") is absent; putInPlayOnSelf puts it on the actor (printed: on a ready vampire — check target), one-per-vampire limit and burn-in-combat untested. No tests at all.
+Checked: card-checker 2026-12-23; no direct rulings.
+Decision: do it — no owner decision needed (build superior mode with deferred unlock at next discard phase, check "put on a ready vampire" target, add scenario test with negatives)
+Resolved v0.16.01: rules-judge (opus) SURE — LSJ 20040126: target is any ready vampire chosen at announcement, directed iff another Methuselah's; superior unlock is the ACTOR's and independent of the card. Built (burnInCombatForNormal static, directedIfOther); tests/cards/library-verify-wave-390.test.ts.

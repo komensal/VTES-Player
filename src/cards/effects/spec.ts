@@ -908,6 +908,8 @@ export type EffectPrimitive =
       /** "Ⓓ Put this card on a minion": the action is DIRECTED at the chosen
        *  minion (p. 25) without fighting it. */
       directed?: boolean;
+      /** "Put this card on a ready vampire" (Chill of Oblivion): directed ONLY when the chosen minion belongs to another Methuselah; on one of your own (the actor included) the action is undirected [LSJ 20040126]. */
+      directedIfOther?: boolean;
       /** The acting vampire is remembered on the card (`linkedMinion`). */
       linkActor?: boolean;
       /** "…As above, and unlock this vampire" (Blood Tempering [FOR][QUI]): the acting

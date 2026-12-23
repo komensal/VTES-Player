@@ -498,6 +498,8 @@ export interface EngineOps {
   /** "…they get an optional additional strike (limited)" — as
    *  `grantAdditionalStrikeTo`, but the striker may decline it. */
   grantOptionalAdditionalStrikeTo(minion: MinionId): boolean;
+  /** "…treat aggravated damage as normal damage until the end of combat" (Chill of Oblivion) — for a minion, from a card in play. */
+  treatMinionAggravatedAsNormalInCombat(minion: MinionId): void;
   /** "1 additional strike: DODGE" (Wind Dance superior) — the additional
    *  sub-round's strike is forced to this kind, not merely offered.
    *  docs/ledger-closeout.md §3 */

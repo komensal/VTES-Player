@@ -28763,8 +28763,16 @@ export const cardSpecs: CardSpec[] = [
         discipline: "nec",
         effects: [
           { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnSelf", tags: ["Chill of Oblivion"] },
-          { kind: "convertAggravatedToNormal" },
+          { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, tags: ["Chill of Oblivion"], onePerBearer: true, statics: { burnInCombatForNormal: true }, targetFilter: { kind: "vampire" } },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "nec",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, tags: ["Chill of Oblivion"], onePerBearer: true, statics: { burnInCombatForNormal: true }, targetFilter: { kind: "vampire" } },
+          { kind: "actionUnlockSelf", when: "nextDiscard" },
         ],
       },
     ],

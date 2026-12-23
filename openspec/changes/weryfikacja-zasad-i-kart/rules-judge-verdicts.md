@@ -305,3 +305,10 @@ Question: "A vampire can play only one Charismatic Aura at basic each round." Do
 Verdict: No — Confidence: SURE. Only basic plays count; a superior play is not "at basic". Basic then superior is legal, basic then basic is not.
 Citations: printed text (100333); rulebook 5th ed. Disciplines (basic or superior, never both); Golden Rule p. 16; ANK 20200525-2 (cancelled card still counts for its own limit).
 Test: not yet built — queued under "Decided — do next" in hard-cases.md.
+
+### v0.16.01 | 3.341 Chill of Oblivion
+judge: opus
+Question: "[nec] Put this card on a ready vampire." — the acting vampire, or any ready vampire? Is the [NEC] unlock conditional on success?
+Verdict: Any ready vampire, chosen at announcement; the action is directed iff the vampire belongs to another Methuselah. The superior's discard-phase unlock is the ACTING vampire's, only on a successful action, and does not depend on the card staying in play.
+Citations: LSJ 2004-01-26 (usenet.krcg.org/t/YoF5v8UBwwM, "Yes to all"); LSJ 2006-06-21 (Brinksmanship Q); rulebook p. 25.
+Test: tests/cards/library-verify-wave-390.test.ts ("Chill of Oblivion (100341) — the action …")

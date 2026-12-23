@@ -3400,6 +3400,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetSeat = findMinion(ops.state, targets[0]!)?.controller ?? play.seat;
           params.noCombat = true;
         }
+        if (e.kind === "putInPlayOnTarget" && e.directedIfOther) {
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no target`);
+          if (findMinion(ops.state, target)?.controller !== play.seat) {
+            params.targetMinion = target;
+            params.noCombat = true;
+          }
+        }
         if (e.kind === "putInPlayOnTarget" && e.directed) {
           // "Ⓓ Put this card on a ready minion": directed, never a fight.
           const target = play.params["target"];
@@ -26770,7 +26778,7 @@ function addAttachedRiders(spec: CardSpec, handler: CardHandler): void {
     };
   }
 
-  if (has("bearerMayBurnForBlood") || has("additionalStrikeEachRound")) {
+  if (has("bearerMayBurnForBlood") || has("additionalStrikeEachRound") || has("burnInCombatForNormal")) {
     const priorOptions = handler.abilityOptions?.bind(handler);
     handler.abilityOptions = (entry, owner, ctx) => {
       const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
@@ -26783,6 +26791,15 @@ function addAttachedRiders(spec: CardSpec, handler: CardHandler): void {
           source: entry.card.id, params: { act: "shed" } });
       }
       const cf = ctx.combat;
+      // Chill of Oblivion: the bearer may burn the card at any point of its
+      // own combat; the conversion then lasts until the combat ends.
+      if (entry.statics.burnInCombatForNormal && cf &&
+          (cf.acting === bearer.id || cf.opposing === bearer.id) &&
+          !((cf as any).aggravatedAsNormalCombat ?? []).includes(bearer.id)) {
+        out.push({ id: `ability:${spec.name}:${entry.card.id}:chill`, kind: "useAbility",
+          label: `${spec.name}: burn it — ${bearer.name} treats aggravated damage as normal this combat`,
+          source: entry.card.id, params: { act: "chill" } });
+      }
       if (entry.statics.additionalStrikeEachRound && cf && ctx.window === "combat.grantAdditionalStrikes") {
         const side = cf.acting === bearer.id ? "acting" : cf.opposing === bearer.id ? "opposing" : null;
         if (side && !cf.usedLimitedAddl?.[side] && !cf.usedThisRound.includes(entry.card.id) &&
@@ -26799,6 +26816,11 @@ function addAttachedRiders(spec: CardSpec, handler: CardHandler): void {
       if (choice.params["act"] === "shed" && owner.minion) {
         ops.emit({ type: "BloodBurned", minion: owner.minion, amount: entry.statics.bearerMayBurnForBlood ?? 0 });
         ops.burnPermanent(entry.card.id);
+        return;
+      }
+      if (choice.params["act"] === "chill" && owner.minion) {
+        ops.burnPermanent(entry.card.id);
+        ops.treatMinionAggravatedAsNormalInCombat(owner.minion);
         return;
       }
       if (choice.params["act"] === "extraStrike" && owner.minion) {
