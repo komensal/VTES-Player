@@ -366,6 +366,36 @@ describe("Caseless Rounds (100304)", () => {
     expect(walkWhile(engine, (ids) => ids.some(isGunStrike), 30)).toBe(false);
   });
 
+  it("RTR 19990105: 'before resolution' means after strikes are declared — Caseless Rounds is not offered before, is after", () => {
+    const { engine } = gunFight("Caseless Rounds", ".44 Magnum", { mBlood: 30 });
+    const offered = (): boolean => optionIds(engine).some((o) => o.startsWith("play:Caseless Rounds"));
+    expect(walkWhile(engine, (ids) => ids.some(isGunStrike))).toBe(true);
+    expect(offered(), "offered while choosing the strike").toBe(false);
+    runTrace(engine, [["Alice", optionIds(engine).find(isGunStrike)!]]);
+    expect(walkTo(engine, "strike:hand")).toBe(true);
+    expect(offered(), "offered before the opponent declared").toBe(false);
+    runTrace(engine, [["Bob", "strike:hand"]]);
+    expect(offered()).toBe(true);
+  });
+
+  it("LSJ 20020425: cannot be played on an opponent's weapon — Bob holding Caseless Rounds gets no offer for Alice's gun", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { blood: 5, strength: 1 });
+    Object.assign(find(state, "M"), { blood: 10, strength: 1 });
+    equip(state, "V1", "gun1", ".44 Magnum");
+    state.seats[1]!.hand.push({ id: "cr1", name: "Caseless Rounds" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "bleed:V1"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+      ["Alice", "pass"], ["Bob", "block:M"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    bothStrike(engine);
+    expect(optionIds(engine).some((o) => o.startsWith("play:Caseless Rounds"))).toBe(false);
+    // control: the same hand card in Alice's hand IS offered (RTR 19990105 test above)
+  });
+
   it("grants it only ONCE each round", () => {
     // "Once each round when the bearer strikes with this gun" — the
     // second shot must not buy a third.

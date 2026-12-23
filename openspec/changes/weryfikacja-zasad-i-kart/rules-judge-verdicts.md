@@ -312,3 +312,10 @@ Question: "[nec] Put this card on a ready vampire." — the acting vampire, or a
 Verdict: Any ready vampire, chosen at announcement; the action is directed iff the vampire belongs to another Methuselah. The superior's discard-phase unlock is the ACTING vampire's, only on a successful action, and does not depend on the card staying in play.
 Citations: LSJ 2004-01-26 (usenet.krcg.org/t/YoF5v8UBwwM, "Yes to all"); LSJ 2006-06-21 (Brinksmanship Q); rulebook p. 25.
 Test: tests/cards/library-verify-wave-390.test.ts ("Chill of Oblivion (100341) — the action …")
+
+### v0.16.03 | 3.328 Channeling the Beast
+judge: opus
+Question: "This strike is at +1 damage." A strength-0 vampire hand strikes (or Sengir Dagger, strength aggravated). Does RTR 19960221 (+damage on a strike that does not deal damage has no effect) stop the +1?
+Verdict: No. The ruling is about strikes that print no damage (dodge, Rowan Ring); a hand strike and a strength-based weapon say they deal damage, so +1 adds even at strength 0, and inherits aggravated.
+Citations: RTR 19960221 (General Ruling 4), rulebook 5th ed. Strike Effects, G00148 RTR 19970630 / TOM 19960225.
+Test: tests/cards/library-verify-wave-392.test.ts — "RTR 19960221 (rules-judge opus SURE): a strength-0 hand strike still SAYS it deals damage, so the +1 applies"
