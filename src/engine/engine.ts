@@ -1421,7 +1421,10 @@ export class VtesEngine implements EngineOps {
         // below, so a replayed log stamps it too.
         const d = findMinion(this.state, ev.diablerist);
         const turn = this.state.frames[0];
-        if (d && turn?.kind === "turn") d.lastDiablerieTurn = turn.turnNumber;
+        if (d && turn?.kind === "turn") {
+          d.lastDiablerieTurn = turn.turnNumber;
+          if (ev.victimClan) (d.diablerieClanTurns ??= {})[ev.victimClan] = turn.turnNumber;
+        }
         break;
       }
       case "VictoryPointGained": {
@@ -4233,7 +4236,7 @@ export class VtesEngine implements EngineOps {
     fromSuccessfulAction: boolean,
   ): void {
     const v = getMinion(this.state, victim);
-    this.emit({ type: "DiablerieCommitted", diablerist, victim });
+    this.emit({ type: "DiablerieCommitted", diablerist, victim, victimClan: v.clan ?? null });
     if (fromSuccessfulAction) {
       this.state.completedDiablerieActions ??= [];
       if (!this.state.completedDiablerieActions.includes(diablerist)) {

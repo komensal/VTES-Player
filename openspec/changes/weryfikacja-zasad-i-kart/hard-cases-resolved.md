@@ -705,3 +705,6 @@ moveCircleEquipment: [san] before range / [SAN] any combat window, one option pe
 
 ### 3.369 100369 | Coagulated Entity — rebuilt whole (v0.16.17)
 choose-X same-circle picker, tribute blood before combat (cancel if a chosen cannot pay), +X strength/+X capacity during the action, [SAN] prevent up to X; docs/coagulated-entity-design.md, wave-403.
+
+### 3.396 Condemn the Sins of the Father, 3.387 Community Justice — rebuilt whole (v0.16.19)
+lockYoungerOfClan (clan fixed at announcement, directed at other controllers, [QUI] burns 1 blood); burnRecentDiablerist now a real Ⓓ target rider with per-victim-clan diablerie stamps (diablerieClanTurns). Tests: wave-405.

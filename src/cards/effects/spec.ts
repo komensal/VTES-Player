@@ -432,6 +432,13 @@ export type EffectPrimitive =
        *  the Legion [DOM]): at most one chosen vampire need not be younger. */
       oneOlder?: boolean;
     }
+  /** "Ⓓ Choose a clan. Lock all younger vampires of the chosen clan" and, at
+   *  [QUI], "each of those vampires burns 1 blood" (Condemn the Sins of the
+   *  Father). The clan rides in `params.clan`, fixed at announcement (one play
+   *  option per clan with a younger vampire in play); the action is directed
+   *  at every OTHER Methuselah controlling such a vampire [RTR 20081119,
+   *  ANK 20180917]. Younger-ness is re-derived at resolution. */
+  | { kind: "lockYoungerOfClan"; burnBlood?: number }
   /** "Cost: X blood. Put X (+`extra`) younger vampires from your uncontrolled
    *  region in play with 1 blood from the blood bank each… Those vampires
    *  must bleed. When one of them bleeds successfully, or when all that can

@@ -29053,9 +29053,13 @@ export const cardSpecs: CardSpec[] = [
     name: "Community Justice",
     cardType: "action",
     bloodCost: 0,
+    // "Requires an Independent or Anarch vampire."
+    requiresSect: ["independent", "anarch"],
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "+1 stealth action. Ⓓ Burn a vampire who has diablerized a vampire
+      // of the same clan as this acting vampire since your last turn."
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "burnRecentDiablerist" }] }
     ],
   },
   {
@@ -29088,7 +29092,11 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] },
+      // "[qui] Ⓓ Choose a clan. Lock all younger vampires of the chosen clan."
+      { level: "basic", discipline: "qui", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockYoungerOfClan" }] },
+      // "[QUI] As above, and each of those vampires burns 1 blood."
+      { level: "superior", discipline: "qui", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockYoungerOfClan", burnBlood: 1 }] },
     ],
   },
   {

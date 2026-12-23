@@ -442,6 +442,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   unlockMinion: "unlock",
   unlockChosenMinions: "unlock",
   lockChosenEnemyMinions: "deny",
+  lockYoungerOfClan: "deny",
   commandVampires: "board",
   unlockSelf: "unlock",
   unlockViaCorruption: "unlock",

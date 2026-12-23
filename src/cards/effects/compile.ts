@@ -1943,6 +1943,34 @@ function actionPlayFrame(af: ActionFrame): CardPlayFrame {
 }
 
 /** The one effect in a mode that needs an announced target, if any. */
+/** Every vampire of <clan>, anywhere, younger than the actor (Condemn the
+ *  Sins of the Father). Ready or in torpor: "all younger vampires". */
+function youngerOfClan(state: GameState, actor: MinionState, clan: string): MinionState[] {
+  const out: MinionState[] = [];
+  for (const s of state.seats) {
+    if (s.ousted) continue;
+    for (const v of s.minions) {
+      if (v.kind === "vampire" && v.clan === clan && v.id !== actor.id && capacityOf(v) < capacityOf(actor)) out.push(v);
+    }
+  }
+  return out;
+}
+
+/** "Has diablerized a vampire of <clan> since <seat>'s last turn" (Community
+ *  Justice) — same window as Rogue's test [LSJ 20020429]. */
+function diablerizedClanSinceLastTurn(
+  state: GameState,
+  m: MinionState,
+  clan: string | null,
+  since: SeatId,
+): boolean {
+  if (clan === null) return false;
+  const got = m.diablerieClanTurns?.[clan];
+  if (got === undefined) return false;
+  const last = getSeat(state, since).lastTurnEnded;
+  return last === undefined || got > last;
+}
+
 function targetRider(mode: CardMode): EffectPrimitive | null {
   for (const e of mode.effects) {
     if (
@@ -1974,6 +2002,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionBurnHavenOrLock" ||
       e.kind === "actionBurnVampireWithCapacity" ||
       e.kind === "actionBurnAlly" ||
+      e.kind === "burnRecentDiablerist" ||
       e.kind === "actionStealBloodOrLife" ||
       e.kind === "actionMarkRedList" ||
       e.kind === "takeControlOfMinion" ||
@@ -2364,6 +2393,22 @@ function enumerateActionTargets(
       if (s.ousted) continue;
       for (const m of s.minions) {
         if (m.kind !== "vampire" || capacityOf(m) !== e.capacity) continue;
+        if (untargetableBy(m, seatId, actor)) continue;
+        targets.push(m.id);
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "burnRecentDiablerist") {
+    // "Burn a vampire who has diablerized a vampire of the same clan as this
+    // acting vampire since your last turn" (Community Justice) — any
+    // Methuselah's vampire, torpid too; "your last turn does not qualify, your
+    // current turn does" [LSJ 20020429].
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (m.kind !== "vampire") continue;
+        if (!diablerizedClanSinceLastTurn(state, m, actor?.clan ?? null, seatId)) continue;
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
       }
@@ -2976,6 +3021,18 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             continue;
           }
+          if (mode.effects.some((e) => e.kind === "lockYoungerOfClan")) {
+            // "Choose a clan" is fixed at announcement (p. 25): one option per
+            // clan that has a younger vampire in play (else it is a claim the
+            // card cannot honour).
+            const clans = new Set(
+              ctx.state.seats.flatMap((s) => (s.ousted ? [] : s.minions))
+                .filter((v) => v.kind === "vampire" && v.clan !== null && v.id !== m.id && capacityOf(v) < capacityOf(m))
+                .map((v) => v.clan as string),
+            );
+            for (const clan of [...clans].sort()) push(mode, { clan });
+            continue;
+          }
           const command = mode.effects.find((e) => e.kind === "commandVampires") as
             | Extract<EffectPrimitive, { kind: "commandVampires" }>
             | undefined;
@@ -3297,6 +3354,16 @@ function compileActionCard(spec: CardSpec): CardHandler {
             .filter((s): s is SeatId => s !== undefined);
           params.targetSeats = [...new Set(seats)];
         }
+        if (e.kind === "lockYoungerOfClan") {
+          // Directed at every OTHER Methuselah controlling a vampire of the
+          // chosen clan younger than the actor, fixed now (p. 25)
+          // [RTR 20081119, ANK 20180917].
+          const actorM = play.minion ? findMinion(ops.state, play.minion) : null;
+          const clan = play.params["clan"];
+          if (!actorM || !clan) throw new Error(`${spec.name}: no clan chosen`);
+          params.targetSeats = [...new Set(youngerOfClan(ops.state, actorM, clan).map((v) => v.controller))]
+            .filter((s) => s !== actorM.controller);
+        }
         if (e.kind === "actionStealthIfActorClan") {
           const actorM = play.minion ? findMinion(ops.state, play.minion) : null;
           if (actorM && actorM.kind === "vampire" && actorM.clan === e.clan) {
@@ -3478,7 +3545,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = bearer?.id ?? target;
           params.noCombat = true;
         }
-        if (e.kind === "actionBurnVampireWithCapacity" || e.kind === "actionBurnAlly") {
+        if (e.kind === "actionBurnVampireWithCapacity" || e.kind === "actionBurnAlly" || e.kind === "burnRecentDiablerist") {
           const target = play.params["target"];
           if (!target) throw new Error(`${spec.name}: no target`);
           params.targetMinion = target;
@@ -4322,6 +4389,34 @@ function compileActionCard(spec: CardSpec): CardHandler {
           // Re-derived at resolution: the target was fixed at announcement
           // (p. 25) but its capacity may have changed since.
           if (victim && victim.kind === "vampire" && capacityOf(victim) === e.capacity) ops.burnMinion(victim.id);
+          break;
+        }
+        case "burnRecentDiablerist": {
+          // Chosen at announcement (p. 25); the qualification is asked
+          // again NOW against the acting vampire's clan as it is.
+          const target = af.card?.params["target"] ?? af.targetMinion;
+          if (!target) break;
+          const victim = findMinion(ops.state, target);
+          const actorNow = findMinion(ops.state, af.acting);
+          if (victim && victim.kind === "vampire" &&
+              diablerizedClanSinceLastTurn(ops.state, victim, actorNow?.clan ?? null, af.actingSeat)) {
+            ops.burnMinion(victim.id);
+          }
+          break;
+        }
+        case "lockYoungerOfClan": {
+          // "Lock all younger vampires of the chosen clan; [QUI] each of
+          // those vampires burns 1 blood." Younger is asked NOW.
+          const actorNow = findMinion(ops.state, af.acting);
+          const clan = af.card?.params["clan"];
+          if (!actorNow || !clan) break;
+          for (const v of youngerOfClan(ops.state, actorNow, clan)) {
+            if (!v.locked) ops.emit({ type: "MinionLocked", minion: v.id });
+            if (e.burnBlood) {
+              const n = Math.min(v.blood, e.burnBlood);
+              if (n > 0) ops.emit({ type: "BloodBurned", minion: v.id, amount: n });
+            }
+          }
           break;
         }
         case "actionBurnAlly": {

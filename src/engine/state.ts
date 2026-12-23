@@ -463,6 +463,10 @@ export interface MinionState {
    *  diablerie happens, because nothing else remembers who diablerized
    *  whom. docs/marked-vampires-design.md §3 */
   lastDiablerieTurn?: number;
+  /** Per CLAN of the victim, the `turnNumber` of this vampire's latest
+   *  diablerie of a vampire of that clan (Community Justice: "diablerized a
+   *  vampire of the same clan as the acting vampire since your last turn"). */
+  diablerieClanTurns?: Record<string, number>;
   /** "…unlocks at the end of the turn" (NRA PAC) — recorded on the minion
    *  when the equip succeeds, because the promise outlives the card that
    *  made it [LSJ 20080619]. docs/table-rule-events-design.md §2 */
@@ -3455,7 +3459,7 @@ export type GameEvent =
       to: SeatId;
     }
   // Diablerie, rescue, and the blood hunt (docs/diablerie-design.md).
-  | { type: "DiablerieCommitted"; diablerist: MinionId; victim: MinionId }
+  | { type: "DiablerieCommitted"; diablerist: MinionId; victim: MinionId; victimClan?: string | null }
   | { type: "BloodHuntCalled"; diablerist: MinionId };
 
 // ---------------------------------------------------------------------------
