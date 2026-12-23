@@ -65,6 +65,11 @@ Checked: card-checker 2026-12-07; handlers cards.ts ~37875 / 37897 / 37941 empty
 Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully playable — built under its own change, not by verify batches.
 Progress (batch v0.14.95, wave-308): Feast of the Soul's Secrets ruling 8656.102248 ("Is affected by Blood Cult Awareness Network, when choosing a younger vampire in your uncontrolled region" [LSJ 20060414] [ANK 20240118-2]) belongs to THIS card: BCAN's spec is still empty (cards.ts ~38048, modes basic effects []), so Feast's uncontrolled-rider choice cannot be exercised against it. 8656 stays unticked until BCAN is built here; Feast 3.2245 + 8655 verified in wave-308 (declared-target timing included). Test file carries the not-applicable comment naming 8656.102248.
 
+### 3.234 100234 | Bond — IMBUED card, spec only carries +1 stealth
+Question: Printed: "+1 stealth action. Move an incapacitated imbued to his or her controller's ready region. That imbued gains a life (not to exceed his or her starting amount)." Ruling LSJ 20091118: the gain-life is reminder text.
+Checked: card-checker 2026-12-23: stub (cards.ts ~34964), no tests.
+Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its own change, not by verify batches.
+
 ### 3.110 100110 | Augur — IMBUED card, spec only carries +1 stealth, yet supported
 Question: Printed: "+1 stealth action. Look at the hands of your predator and prey and at the top three cards of your library. This acting imbued unlocks at the end of the action." Imbued are out of scope (CLAUDE.md) so the card can never be played in this pool, and the look-at-hands/top-three clauses need a reveal prompt that does not exist. Remove it from supported, or build the reveal prompt?
 Checked: card-checker 2026-12-07: handler cards.ts:34341 mode viz actionStealth 1 only; no tests.
@@ -89,7 +94,15 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-(none queued)
+### 3.204 100204 | Blood of Sandman — stub spec (only +1 stealth and a generic attach)
+Question: Printed: "[tha] +1 stealth action. Ⓓ Burn an ally. [THA] +6 stealth action. Ⓓ Put this card on a ready locked younger vampire. Reaction cards the attached vampire plays while locked are canceled as they are played (their cost must be paid still). Burn this card if the attached vampire is in torpor." Spec (cards.ts ~28182) has only actionStealth 1 + putInPlayOnTarget anyMinion.
+Checked: card-checker 2026-12-23. Missing: [tha] burn-an-ally Ⓓ, [THA] +6 stealth, ready-locked-younger-vampire target, reaction-cancel static (cost still paid), torpor burn; rulings G00078 (target unlocked at resolution -> fizzles) and G00155 need named tests. No tests exist.
+Decision: do it — no owner decision needed (stub card: build whole)
+
+### 3.213 100213 | Blood Tempering — stub spec
+Question: Printed: "+1 stealth action. [for][qui] Put this card on an equipment. This melee weapon inflicts +1 damage each strike. If this equipment prevents damage in combat, it can prevent 1 additional point. An equipment can have only one Blood Tempering. [FOR][QUI] As above, and unlock this vampire." Spec (cards.ts ~28251) is prevent+stealth in both modes, no attach.
+Checked: card-checker 2026-12-23. Missing: attach to equipment, +1 strike damage (G00148: no effect on a strike dealing no damage; inherits base damage properties), +1 prevention, one per equipment, [FOR][QUI] unlock. No tests.
+Decision: do it — no owner decision needed (stub card: build whole)
 
 ## Resolved
 
