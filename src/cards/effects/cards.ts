@@ -28800,9 +28800,19 @@ export const cardSpecs: CardSpec[] = [
     cardType: "action",
     bloodCost: 0,
     unique: true,
+    // "+1 stealth action. Put this card in play. You get +1 hand size. Any
+    // vampire with a capacity above 4 may steal this card for his or her
+    // controller as a Ⓓ action." (capacity above 4 = minCapacity 5, as the
+    // Erciyes Fragments.)
+    permanent: {
+      where: "seat",
+      statics: { handSize: 1 },
+      tags: ["Chronicle of the Lost Tribe"],
+      vulnerableTo: { who: { kind: "vampire", minCapacity: 5 }, outcome: "steal" },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSuccess", tags: ["Chronicle of the Lost Tribe"] }] }
     ],
   },
   {

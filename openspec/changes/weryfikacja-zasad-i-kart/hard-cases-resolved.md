@@ -681,3 +681,6 @@ Childling Muse clauses pinned (wave-394); Carlton break-checked, discard-phase b
 
 ### Audit leftovers: Clan Loyalty 3.354, Cleansing Ritual 3.357 (v0.16.06)
 Resolved: wave-395 tests named by ruling id (ANK 20180321; LSJ 20011204-3 / PIB 20130704), conditions break-checked.
+
+### 3.346 100346 Chronicle of the Lost Tribe — rebuilt whole (v0.16.07)
++1 stealth, put in play on success, +1 hand size, steal by vampire capacity >4. wave-396 7 tests, break-checked.
