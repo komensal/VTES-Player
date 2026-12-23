@@ -28,7 +28,7 @@ export type Range = "close" | "long";
  *  `combatEnds` and `burnEquipment` are GRANTED by a rider or a card and
  *  offered only while the frame says so. */
 export type StrikeKind = "hand" | "combatEnds" | "burnEquipment" | "dodge" | "stealBlood" | "decline"
-  | "rangedDamage" | "stealEquipment";
+  | "rangedDamage" | "stealEquipment" | "corrupt";
 
 /** A specified strike a card has granted, with whatever number it
  *  carries ("strike, ranged: steal 2 blood", Hunger of Marduk superior).
@@ -1074,6 +1074,17 @@ export interface PermanentStatics {
   /** "During the attached minion's unlock phase, they burn 1 blood or life. If
    *  they cannot, they go to torpor" (Consignment to Duat). */
   unlockBurnBloodElseTorpor?: boolean;
+  /** "During each OTHER Methuselah's unlock phase, they burn N pool if this
+   *  vampire is ready" (Contagion [dai]) — read off the bearer in the
+   *  unlock sweep; the card's controller is exempt.
+   *  docs/contagion-design.md §2 */
+  othersUnlockBurnPool?: number;
+  /** "Once each combat, this vampire can strike: put 1 corruption counter on
+   *  the opposing minion; … burn those counters to steal the opposing minion
+   *  after the resolution of this strike (ending combat)" (Contagion [DAI]).
+   *  Offered from the bearer's attached card, once per combat per card.
+   *  docs/contagion-design.md §3 */
+  corruptionStrike?: boolean;
   /** "The attached minion burns N blood or life each time they announce an
    *  action" (Art's Traumatic Essence): a vampire burns blood, an ally
    *  loses life (an emptied ally burns at the next settle). */
@@ -4942,6 +4953,10 @@ export interface Strike {
   torporVictim?: boolean;
   /** Burns 1 blood and 1 capacity instead of doing damage (Elixir). */
   drain?: boolean;
+  /** "Strike: put 1 corruption counter on the opposing minion" (Contagion
+   *  [DAI]): the card whose controller owns the counter. A dodge cancels it
+   *  [ANK 20200909, LSJ 20040130]. docs/contagion-design.md §3 */
+  corruptFrom?: CardInstanceId;
   /** A separate packet of normal damage in the same strike (Eruption of Vitae). */
   extraNormalDamage?: number;
   /** Cobra Fangs' on-damage riders. */

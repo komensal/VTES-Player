@@ -4975,6 +4975,16 @@ export class VtesEngine implements EngineOps {
             });
           }
           handler?.onAnyUnlock?.(entry, owner, seat.id, this);
+          // "During each other Methuselah's unlock phase, they burn 1 pool if
+          // this vampire is ready" (Contagion): the BEARER's readiness, read
+          // now, and never the card controller's own phase.
+          const drain = entry.statics.othersUnlockBurnPool;
+          if (drain && owner.seat !== seat.id && owner.minion !== null) {
+            const bearer = findMinion(this.state, owner.minion);
+            if (bearer && isReady(bearer) && getSeat(this.state, seat.id).pool > 0) {
+              this.emit({ type: "PoolBurned", seat: seat.id, amount: Math.min(drain, getSeat(this.state, seat.id).pool) });
+            }
+          }
         }
         this.offerHandChoices((h, card, other) => other === seat.id ? null : h.onRivalUnlock?.(card, other, seat.id, this.state));
         if (!seat.withdrawing && [...this.allEntries()].some(({ entry }) => entry.statics.forcesWithdrawal) &&
@@ -9649,6 +9659,30 @@ export class VtesEngine implements EngineOps {
         if (v && v.kind === "ally" && !minionHasTag(v, "wraith")) {
           this.burnMinion(victim);
           this.notifyCombatLeave(victim, source);
+        }
+        return;
+      }
+      // "Strike: put 1 corruption counter on the opposing minion; if the
+      // number of YOUR corruption counters on the minion equals or exceeds
+      // their capacity or cost, you can burn those counters to steal the
+      // opposing minion after the resolution of this strike (ending
+      // combat)" (Contagion [DAI]). Part of the strike's resolution, so the
+      // dodge above already cancelled both halves [ANK 20200909, LSJ
+      // 20040130]. "Your" counters belong to the CARD's controller (p. 16),
+      // a total read: the card or the victim may be gone by now.
+      // docs/contagion-design.md §3
+      if (strike.corruptFrom) {
+        const v = findMinion(this.state, victim);
+        const owner = this.findEntry(strike.corruptFrom)?.controller;
+        if (!v || owner === undefined) return;
+        this.emit({ type: "CorruptionChanged", minion: victim, seat: owner, delta: 1 });
+        const have = findMinion(this.state, victim)?.corruption?.[owner] ?? 0;
+        const handler = this.registry[v.name];
+        const worth = v.kind === "ally" ? (handler?.poolCost ?? handler?.bloodCost ?? 1) : capacityOf(v);
+        if (have >= Math.max(1, worth) && v.controller !== owner) {
+          this.emit({ type: "CorruptionChanged", minion: victim, seat: owner, delta: -have });
+          this.changeMinionControl(victim, owner);
+          cf.combatEndsAfterDamage = true;
         }
         return;
       }
@@ -19811,6 +19845,24 @@ export class VtesEngine implements EngineOps {
               });
             }
           }
+        // "Once each combat, this vampire can strike: put 1 corruption counter
+        // on the opposing minion" (Contagion [DAI]) — a strike granted by a
+        // card on the striker, so the strikes barred by Immortal Grapple
+        // (handStrikesOnly) take it off the table with the rest.
+        if (!cf.handStrikesOnly) {
+          const striker = findMinion(this.state, cf[side]);
+          const target = findMinion(this.state, cf[side === "acting" ? "opposing" : "acting"]);
+          for (const p of striker?.attached ?? []) {
+            if (!p.statics.corruptionStrike || !target || cf.usedThisCombat.includes(p.card.id)) continue;
+            options.push({
+              id: `strike:corrupt:${p.card.id}`,
+              kind: "chooseStrike",
+              label: `Strike: put a corruption counter on ${target.name} (${p.card.name})`,
+              strike: "corrupt",
+              params: { card: p.card.id },
+            });
+          }
+        }
         if (cf.range === "close" && !cf.handStrikesOnly) {
           const me = findMinion(this.state, cf[side]);
           const foe = findMinion(this.state, cf[side === "acting" ? "opposing" : "acting"]);
@@ -20563,6 +20615,20 @@ export class VtesEngine implements EngineOps {
             type: "StrikeChosen",
             minion: side === "acting" ? top.acting : top.opposing,
             strike: "steal equipment",
+          });
+          return;
+        }
+        if (option.strike === "corrupt") {
+          const cardId = option.params?.["card"];
+          if (!cardId) throw new Error("corrupt strike with no card");
+          // "Once each combat": spent when the strike is taken, even if it is
+          // then dodged — the same latch every once-each-combat grant uses.
+          this.markUsedThisCombat(cardId);
+          top.strikes[side] = { ...HAND_STRIKE, source: "ability", damage: 0, corruptFrom: cardId };
+          this.emit({
+            type: "StrikeChosen",
+            minion: side === "acting" ? top.acting : top.opposing,
+            strike: "corruption",
           });
           return;
         }

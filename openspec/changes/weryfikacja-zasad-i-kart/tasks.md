@@ -453,7 +453,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.415 100415 Consignment to Duat (Action)
 - [x] 3.416 100416 Constant Revolution (Action)
 - [ ] 3.417 100417 Consume the Dead (Action/Reaction)
-- [ ] 3.418 100418 Contagion (Action)
+- [x] 3.418 100418 Contagion (Action)
 - [ ] 3.419 100419 Contingency Planning (Master)
 - [ ] 3.420 100420 Contract (Master)
 - [x] 3.421 100421 Convergence (Master)
@@ -4546,7 +4546,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7341.100415|Consignment to Duat — verify ruling against engine: ""[ser] If it burns an ally as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's Transformation}).\" ([ser])
 - [x] 7342.100416|Constant Revolution — verify ruling against engine: "The cards are all discarded at once (no replace). One cannot discard more cards than they have in hand, the rest must"
 - [ ] 7343.100417|Consume the Dead — verify ruling against engine: "The burn option can only be used if you do not control a ready Nagaraja (no matter the presence or absence of a valid"
-- [ ] 7344.100418|Contagion — verify ruling against engine: "'[DAI] Stealing the minion is part of the strike resolution, it does not happen if the strike is not selected and it can" ([DAI])
+- [x] 7344.100418|Contagion — verify ruling against engine: "'[DAI] Stealing the minion is part of the strike resolution, it does not happen if the strike is not selected and it can" ([DAI])
 - [ ] 7345.100423|Coordinate Attacks — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
 - [ ] 7346.100428|Corpse Minion — verify ruling against engine: "May be used any number of times during a single action. [TOM 19960109]" ([TOM 19960109])
 - [ ] 7347.100432|Coterie Tactics — verify ruling against engine: "The vampire who ceases to block is still considered to have blocked the action (e.g. they can play {100308|Cats' Guidance})."

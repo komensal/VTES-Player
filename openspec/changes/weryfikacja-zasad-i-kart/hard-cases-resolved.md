@@ -724,3 +724,6 @@ Resolved: v0.16.26 — cf.conquerTheBeast read at the press step (mandatory = wi
 
 ### Consecration Rites 3.413 100413 — title requirement, attach to a location, burn to fail
 Resolved: v0.16.27 — requiresTitle archbishop/priscus/cardinal/regent, putInPlayOnTarget target "location" (onCard tag, fizzles if location gone or not yours), consecrationRites overlay burns to fail a directed action (not during/after a block); wave-412 13 tests, conditions break-checked; docs/consecration-rites-design.md.
+
+### 3.418 Contagion (stub) — resolved v0.16.28
+Rebuilt whole: card-level requiresInfernal, [dai]/[DAI] attachSelf, othersUnlockBurnPool unlock sweep, corruptionStrike granted strike (corrupt, once each combat, dodgeable, steal at capacity/cost ending combat); docs/contagion-design.md; wave-413 20 tests.

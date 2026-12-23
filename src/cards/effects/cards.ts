@@ -35436,15 +35436,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Contagion [100418] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Contagion [100418]: +1 stealth action, requires an infernal vampire.
+    // [dai] put on this vampire: during each OTHER Methuselah's unlock phase
+    // they burn 1 pool while this vampire is ready. [DAI] as above, and once
+    // each combat this vampire can strike: 1 corruption counter on the
+    // opposing minion, stealing them (ending combat) when the counters reach
+    // their capacity or cost. docs/contagion-design.md
     krcgId: 100418,
     name: "Contagion",
     cardType: "action",
     bloodCost: 0,
     unique: true,
+    requiresInfernal: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", variant: "attach", discipline: "dai", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", tags: ["Contagion"], statics: { othersUnlockBurnPool: 1 } }] },
+      { level: "superior", variant: "attach", discipline: "dai", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", tags: ["Contagion"], statics: { othersUnlockBurnPool: 1, corruptionStrike: true } }] },
     ],
   },
   {
