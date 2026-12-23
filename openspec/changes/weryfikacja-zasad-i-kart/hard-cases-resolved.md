@@ -688,3 +688,5 @@ Resolved: wave-395 tests named by ruling id (ANK 20180321; LSJ 20011204-3 / PIB 
 - 3.359 Clio's Kiss — rebuilt whole in v0.16.08 (three modes, docs/clios-kiss-design.md, wave-397 14 tests).
 
 - 3.352 Claiming the Body (~l.22299): handler is just +1 stealth. Missing: requires ready unlocked Blood Brother of the same circle as the blocked one, before block resolution; [san] lock blocker + end action; [SAN] also unlock acting Blood Brother. Rulings LSJ 20020609, RTR 20180719, ANK 20200207. — RESOLVED v0.16.09 (wave-398, docs/claiming-the-body-design.md)
+
+- 3.355 Clandestine Contract — rebuilt whole in v0.16.10 (requires Assamite cap 5+, enter combat + put on target, chosen actor, granted +1 stealth rush; docs/clandestine-contract-design.md, wave-399 11 tests).

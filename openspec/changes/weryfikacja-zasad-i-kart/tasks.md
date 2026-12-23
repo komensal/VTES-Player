@@ -390,7 +390,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.352 100352 Claiming the Body (Action Modifier)
 - [ ] 3.353 100353 Clan Impersonation (Action)
 - [x] 3.354 100354 Clan Loyalty (Action Modifier)
-- [ ] 3.355 100355 Clandestine Contract (Action)
+- [x] 3.355 100355 Clandestine Contract (Action)
 - [x] 3.356 100356 Claws of the Dead (Combat)
 - [x] 3.357 100357 Cleansing Ritual (Action)
 - [ ] 3.358 100358 Cleave (Combat)
@@ -4510,7 +4510,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7305.100353|Clan Impersonation — verify ruling against engine: "If the vampire changes clan to a clan inappropriate for his title, he loses its benefit until his clan is appropriate."
 - [ ] 7306.100353|Clan Impersonation — verify ruling against engine: "If another effect also changes the clan (eg. {100527|Derange}), the most recent one takes precedenced. [LSJ 20021209]" ([LSJ 20021209])
 - [ ] 7307.100354|Clan Loyalty — verify ruling against engine: "The blocking minion is not locked [ANK 20180321]" ([ANK 20180321])
-- [ ] 7308.100355|Clandestine Contract — verify ruling against engine: "The action to put the card in play and the one once the card is in play are different (a vampire can take both in the"
+- [x] 7308.100355|Clandestine Contract — verify ruling against engine: "The action to put the card in play and the one once the card is in play are different (a vampire can take both in the"
 - [ ] 7309.100358|Cleave — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [ ] 7310.100358|Cleave — verify ruling against engine: "The effect lasts until the end of the action. [LSJ 20060412]" ([LSJ 20060412])
 - [ ] 7311.100358|Cleave — verify ruling against engine: "The weapon does not burn if it is temporarily out of play (eg. {101039|Kerrie}, {100487|Dagger}). The active Methuselah"

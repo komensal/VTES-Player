@@ -1092,6 +1092,14 @@ export type EffectPrimitive =
        *  fields above (Phantasmagoria's −1 stealth, Tier of Souls'
        *  bleed-against-prey). */
       statics?: PermanentStatics;
+      /** "Enter combat with a minion and put this card on the target
+       *  minion" (Clandestine Contract): the bearer is the rush target
+       *  already named by `actionEnterCombat`, not a second pick. */
+      onRushTarget?: boolean;
+      /** "This Assamite is chosen for this contract": the acting vampire
+       *  is written to `entry.chosen`, which `rushGrant.who.scope:
+       *  "chosen"` reads. */
+      chooseActor?: boolean;
       /** "Burn this card if this vampire is in torpor" (Heroic Might). */
       burnWhenBearerLeavesReady?: boolean;
       /** "Burn this card during your unlock phase" (Khabar: Glory). */

@@ -28859,15 +28859,42 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Clandestine Contract [100355] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Clandestine Contract [100355] — "+1 stealth action. Contract.
+    // Requires an Assamite with capacity 5 or more. Ⓓ Enter combat with a
+    // minion and put this card on the target minion. This Assamite is
+    // chosen for this contract. This Assamite can enter combat with the
+    // attached minion as a +1 stealth Ⓓ action." The granted action counts
+    // as one requiring an Assamite [LSJ 20080604]; the first action and the
+    // granted one are different actions [ANK 20220910].
     krcgId: 100355,
     name: "Clandestine Contract",
     cardType: "action",
     bloodCost: 0,
     poolCost: 1,
+    requiresVampire: true,
+    requiresClan: ["Banu Haqim"],
+    requiresCapacity: 5,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Contract", "contract"],
+      rushGrant: {
+        who: { scope: "chosen", clan: "Banu Haqim" },
+        target: { scope: "bearer" },
+        stealth: 1,
+      },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionEnterCombat", targets: "minion" },
+          { kind: "attachSelf", onRushTarget: true, chooseActor: true, tags: ["Contract", "contract"] },
+        ],
+      }
     ],
   },
   {

@@ -4872,6 +4872,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         tags: string[];
         locked?: boolean;
         bearerFromTarget?: boolean;
+        chooseActor?: boolean;
         grantsTitle?: VampireTitle;
         grantsTitleCity?: string;
         burnsOthersWithTag?: string;
@@ -4890,7 +4891,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
       }
       // Only a card that names its own bearer reads `params.target` as
       // one; otherwise that param belongs to a different clause (§9).
-      if (eff.target !== undefined) r.bearerFromTarget = true;
+      if (eff.target !== undefined || eff.onRushTarget === true) r.bearerFromTarget = true;
+      if (eff.chooseActor === true) r.chooseActor = true;
       return r;
     };
   }

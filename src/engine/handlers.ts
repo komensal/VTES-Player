@@ -2099,6 +2099,9 @@ export interface CardHandler {
      *  (Tier of Souls' steal target).
      *  docs/action-attachments-design.md §9 */
     bearerFromTarget?: boolean;
+    /** "This Assamite is chosen for this contract" — the acting vampire
+     *  is recorded on the entry as `chosen`. */
+    chooseActor?: boolean;
     /** "…to represent the unique Anarch title of Baron of Boston"
      *  (Fee Stake) — the title the bearer holds while the card is on
      *  them, and the CITY it contests on. docs/fee-stake-design.md §2 */

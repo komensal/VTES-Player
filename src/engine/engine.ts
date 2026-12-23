@@ -16376,6 +16376,12 @@ export class VtesEngine implements EngineOps {
         // Phantasmagoria lands on another Methuselah's minion.
         controller: af.actingSeat,
       });
+      // "This Assamite is chosen for this contract" (Clandestine Contract):
+      // the acting vampire is remembered after the card lands.
+      if (entry.chooseActor) {
+        const placed = this.findEntry(af.card.instance.id);
+        if (placed) placed.chosen = af.acting;
+      }
       // "Put this card on this vampire, LOCKED" (Rutor's Hand) — the
       // event already exists, so entry stays one shape.
       if (entry.locked) {

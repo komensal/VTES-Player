@@ -103,9 +103,8 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ## Decided — do next
 
-### Stubs found by the 2026-12-23 audit (3.346 3.352 3.355 3.358 3.359) — rebuild each whole
+### Stubs found by the 2026-12-23 audit (3.346 3.352 3.358 3.359) — rebuild each whole
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one card per batch or two).
-- 3.355 Clandestine Contract (~l.28844): no Assamite cap 5 requirement, no contract attach, no [D] enter-combat action; two stealth effects where one is printed. Rulings ANK 20220910, LSJ 20080604.
 - 3.358 Cleave (~l.35205): plain maneuver. Missing: melee weapon choice / 1 conviction, +1 damage, immunity removal, burn at end of action. Imbued — check against the Imbued expansion change before building. Rulings TOM 19960225, LSJ 20060412, LSJ 20100211-2, LSJ 20060608.
 
 ### Clan Impersonation (3.353) — clan-inappropriate title not modelled
