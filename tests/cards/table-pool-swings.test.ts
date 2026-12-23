@@ -76,7 +76,7 @@ describe("Political Stranglehold (101417)", () => {
 });
 
 describe("Can't Take it with You (100289)", () => {
-  it("counts equipment and retainers ON MINIONS as well as locations in play", () => {
+  it("LSJ 20071005-2: each Methuselah burns 1 pool per equipment, location and retainer — counts equipment and retainers ON MINIONS as well as locations in play", () => {
     const state = threeSeatGame();
     callerWith(state, "Can't Take it with You");
     // Bob: a location in his play area, a weapon and a retainer on W.

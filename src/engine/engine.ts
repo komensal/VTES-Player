@@ -5794,6 +5794,12 @@ export class VtesEngine implements EngineOps {
             }
             this.emit({ type: "CombatEnded", rounds: cf.round });
             this.pop();
+            {
+              const owner = this.top();
+              if (owner?.kind === "action") {
+                (owner.combatsEnded ??= []).push({ acting: cf.acting, opposing: cf.opposing });
+              }
+            }
             // Resume only once after-combat choices and replacements have
             // settled, while the underlying action remains on the stack.
             const parent = this.top();

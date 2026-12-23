@@ -183,6 +183,14 @@ export type EffectPrimitive =
   | { kind: "actingStealthThisTurn"; amount: number }
   /** "…or lock to …": the reacting minion locks as part of this mode. */
   | { kind: "lockReactor" }
+  /** Car Bomb: lock the reactor; if the acting minion has a vehicle the
+   *  action fails, the vehicle burns and the actor takes N unpreventable
+   *  damage, otherwise the action gets -1 stealth. */
+  | { kind: "carBomb"; damage: number }
+  /** "Only usable after a combat involving this vampire and a non-titled
+   *  Sabbat vampire; only usable if the opposing vampire is ready. The
+   *  opposing vampire goes into torpor." */
+  | { kind: "opposingToTorpor"; opposingSect: Sect; opposingUntitled: boolean }
   /** "Only usable if a <clan> is hunting. The action fails and the acting
    *  vampire goes to torpor." */
   | { kind: "failActionActorTorpor"; actorClan: string; actionKind: "hunt" }
@@ -423,6 +431,11 @@ export type EffectPrimitive =
   /** "If this vampire blocks, put this card on the acting minion; you still
    *  control it" (Melange) — attached at block success. */
   | { kind: "attachToActorOnBlock" }
+  /** Cardinal Sin: Failure of Mission — "Only usable when this vampire has
+   *  blocked a Sabbat vampire without a title, before combat begins. Put this
+   *  card on that vampire. You still control this card." Played in the first
+   *  window of the combat the block produced, to the blocker. */
+  | { kind: "attachToBlockedActor"; blockedSect: Sect; blockedUntitled: boolean }
   /** "Put this card on the acting minion; you still control it. This minion
    *  gets -N bleed/stealth when bleeding you" (Aversion, Darksight);
    *  `onBlock`: only if this vampire then blocks. */
@@ -4174,6 +4187,10 @@ export type UsabilityRule =
    *  `afterResolutionByActor` was the only rule that opened it.
    *  docs/reading-the-outcome-design.md §2 */
   | "afterResolutionByTarget"
+  /** The after-resolution window, for a minion that fought a combat of this
+   *  action (Cardinal Sin: Insubordination). The minion-level test lives in
+   *  the effect's gate. */
+  | "afterResolutionByCombatant"
   /** "Only usable after resolution of a political action whose
    *  referendum PASSED" (Voter Captivation, Amici Noctis, Magnetic
    *  Authority) — played in the after-referendum impulse.
@@ -5660,7 +5677,15 @@ export interface CardSpec {
       firstStrike?: boolean;
     }>;
     /** "Any <clan> can enter combat with X as a Ⓓ action". */
-    rushedBy?: { clans: string[]; stealth?: number };
+    rushedBy?: {
+      clans?: string[];
+      /** "Any Sabbat vampire …" (Cardinal Sin: Failure of Mission). */
+      sect?: Sect;
+      stealth?: number;
+      /** Who may NOT rush: default the bearer's controller; "card" = the
+       *  controller of the card itself (the bearer's own controller may). */
+      excludes?: "bearerController" | "cardController";
+    };
     grantsStrikePerCombat?: {
       /** "Can strike: dodge" (Treasured Samadji, Flávio) or "can burn 1
        *  blood to strike: combat ends" (Agnieszka). */

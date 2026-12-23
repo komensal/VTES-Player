@@ -336,7 +336,7 @@ describe("Canine Horde (100290) — two different KINDS of strike", () => {
     expect(a.m.blood).toBe(before);
   });
 
-  it("its BASIC is still offered with nothing to destroy", () => {
+  it("RTR 19980928: [ANI] cannot be used with no equipment to destroy; its BASIC is still offered with nothing to destroy", () => {
     // Only the superior takes gear, so the range gate on the card as a whole
     // must not follow: a gate that hid the whole card would look identical in
     // a test that only checked the superior was gone.

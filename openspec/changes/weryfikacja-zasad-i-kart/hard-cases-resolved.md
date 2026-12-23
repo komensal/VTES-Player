@@ -634,3 +634,11 @@ Checked: card-checker 2026-12-23. Missing: attach to equipment, +1 strike damage
 Decision: do it — no owner decision needed (stub card: build whole)
 
 Resolved v0.15.87: Blood of Sandman built whole (wave-379, docs/blood-of-sandman-design.md: actionBurnAlly, requireLockedTarget fizzle [G00078], cancelsBearerReactionsWhileLocked [G00155]) and Blood Tempering built whole (wave-380, docs/blood-tempering-design.md: putInPlayOnTarget.target equipment, onCard:<id> tag, +1 melee strike damage, +1 prevention, burns/moves with the equipment). Engine defect fixed on the way: burnOnTorpor on an attached card burned the VAMPIRE instead of the card (Repulsion, Elemental Stoicism).
+
+### 3.293 + 3.295 + 3.296 | Car Bomb, Cardinal Sin: Failure of Mission, Cardinal Sin: Insubordination — stub specs (stub-card entry)
+Found by the section 3 audit (batch 2026-12-23). All three specs hold only a `modifyIntercept` effect that none of them prints, are listed as supported (config/supported.json) and have no test (tests/cards/fixtures/library-coverage-debt.json).
+- Car Bomb (100293): "Requires a ready anarch. Only usable as the action is announced. Lock this reacting minion. If the acting minion has a vehicle, the action fails, the vehicle is burned, and the acting minion takes 2 damage (not preventable). Otherwise, the action gets -1 stealth." Rulings: PIB 20150820; groups G00147 and G00157 (fail an action).
+- Failure of Mission (100295): block-timing condition, attach to the blocked vampire (you still control it), Sabbat vampires of other Methuselahs may enter combat with it as a Ⓓ action, any Sabbat vampire may burn it as a Ⓓ action. Group G00138 (LSJ 20080604).
+- Insubordination (100296): usable after a combat with a non-titled Sabbat vampire, opposing vampire ready, usable by a locked vampire, opposing vampire goes to torpor.
+Decision: do it — build whole, no owner decision needed (three reaction/post-combat mechanics the engine may lack). Write docs/<mechanic>-design.md first, test every clause and ruling id with break-checks.
+Resolved v0.15.88: Car Bomb (carBomb effect), Insubordination (afterResolutionByCombatant + opposingToTorpor, ActionFrame.combatsEnded), Failure of Mission (attachToBlockedActor in the first combat window, rushedBy.sect, vulnerableTo othersOnly; rules-judge opus SURE). docs/cardinal-sins-car-bomb-design.md.

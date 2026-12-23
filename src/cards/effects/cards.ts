@@ -22114,9 +22114,9 @@ export const cardSpecs: CardSpec[] = [
     requiresReady: true,
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "carBomb", damage: 2 }] }
     ],
   },
   {
@@ -22128,8 +22128,22 @@ export const cardSpecs: CardSpec[] = [
     cardType: "reaction",
     bloodCost: 2,
     usable: [],
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Cardinal Sin: Failure of Mission"],
+      // rules-judge (opus) SURE: "another Methuselah" = other than the
+      // carrier's controller (a Ⓓ action targets another Methuselah).
+      rushedBy: { sect: "sabbat" },
+      vulnerableTo: { who: { kind: "vampire", sect: "sabbat", othersOnly: true } },
+    },
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        usable: ["afterBlockResolution"],
+        effects: [{ kind: "attachToBlockedActor", blockedSect: "sabbat", blockedUntitled: true }],
+      }
     ],
   },
   {
@@ -22140,9 +22154,9 @@ export const cardSpecs: CardSpec[] = [
     requiresReady: true,
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["afterResolutionByCombatant", "alsoByLockedMinion"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "opposingToTorpor", opposingSect: "sabbat", opposingUntitled: true }] }
     ],
   },
   {

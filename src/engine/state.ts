@@ -4061,6 +4061,10 @@ export interface ActionFrame {
     minion: MinionId;
     opposing: MinionId;
   }>;
+  /** Every combat of this action that has ended, oldest first — who fought
+   *  whom. Read by "usable after a combat involving this vampire"
+   *  (Cardinal Sin: Insubordination). */
+  combatsEnded?: Array<{ acting: MinionId; opposing: MinionId }>;
   /** Sticky per-seat "declined to block" flags (p. 27 A.3), cleared only by
    *  a target change. Distinct from the freely-rewinding impulse cursor. */
   declinedBlocks: SeatId[];

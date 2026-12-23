@@ -69,6 +69,13 @@ describe("Camaraderie and Blood Brother circles", () => {
     play(engine, "superior");
     expect(state.eventLog.some(e => e.type === "BleedAmountModified" && e.delta === -3)).toBe(true);
   });
+  it("LSJ 20020609: two Blood Brothers with no circle each sit in a circle of one — not companions", () => {
+    const { engine } = setup({ printedCircle: "" }, { printedCircle: "" });
+    expect(options(engine).some(id => id.startsWith("play:Camaraderie:basic:M"))).toBe(true);
+    expect(options(engine).some(id => id.startsWith("play:Camaraderie:superior:M"))).toBe(false);
+  });
+  // Angelo (G3) exception: sourced by his printed text, "All Blood Brothers may play cards that
+  // require Sanguinus as if Angelo were a member of any circle" (covered by the Angelo tests below).
   it("does not count the reacting vampire itself as the other Blood Brother", () => {
     const { engine } = setup();
     expect(options(engine).some(id => id.startsWith("play:Camaraderie:superior:M"))).toBe(false);

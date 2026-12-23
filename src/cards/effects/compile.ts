@@ -122,6 +122,29 @@ import { slaveOfClan } from "./slaves.ts";
 // Shared helpers
 // ---------------------------------------------------------------------------
 
+/** Cardinal Sin: Insubordination — the opposing vampire of the latest ended
+ *  combat of this action in which `me` fought: a READY vampire of the named
+ *  sect, without a title when asked. Undefined when there is none. */
+function insubordinationFoe(
+  state: GameState,
+  af: ActionFrame,
+  me: MinionState,
+  e: { opposingSect: Sect; opposingUntitled: boolean },
+): MinionState | undefined {
+  const fights = af.combatsEnded ?? [];
+  for (let i = fights.length - 1; i >= 0; i--) {
+    const c = fights[i]!;
+    const otherId = c.acting === me.id ? c.opposing : c.opposing === me.id ? c.acting : null;
+    if (otherId === null) continue;
+    const foe = findMinion(state, otherId);
+    if (!foe || foe.kind !== "vampire" || !isReady(foe)) continue;
+    if (foe.sect !== e.opposingSect) continue;
+    if (e.opposingUntitled && foe.title !== null) continue;
+    return foe;
+  }
+  return undefined;
+}
+
 function rulesHold(
   rules: UsabilityRule[] | undefined,
   ctx: PlayContext,
@@ -227,6 +250,11 @@ function rulesHold(
       case "afterResolutionByActor":
         // The window gate itself is structural (the option enumerator);
         // this only asserts we are actually in it.
+        if (af.step !== "afterResolution") return false;
+        break;
+      case "afterResolutionByCombatant":
+        // Any seat: the per-minion "fought in this action" test is the
+        // `opposingToTorpor` gate.
         if (af.step !== "afterResolution") return false;
         break;
       case "afterResolutionByTarget":
@@ -355,7 +383,7 @@ function burnRulesHold(
 }
 
 /** What a successful blocker plays as its combat opens. */
-const AFTER_BLOCK_EFFECTS: ReadonlySet<string> = new Set(["noLockForBlocking", "cancelResultingCombat", "firstStrikeRound"]);
+const AFTER_BLOCK_EFFECTS: ReadonlySet<string> = new Set(["noLockForBlocking", "cancelResultingCombat", "firstStrikeRound", "attachToBlockedActor"]);
 
 /** "Requires a …" clauses: the playing vampire's title/sect/clan/capacity
  *  (docs/clan-sect-design.md §3). Allies (no clan/sect/title) fail any
@@ -8443,6 +8471,14 @@ function effectsLegal(
       case "lockReactor":
         if (minion.locked) return false;
         break;
+      case "opposingToTorpor":
+        if (!insubordinationFoe(ctx.state, af, minion, e)) return false;
+        break;
+      case "carBomb":
+        // "Lock this reacting minion" is part of the effect: a locked one
+        // cannot pay it. As announced only: no block attempt yet.
+        if (minion.locked || ctx.blockAttempt || af.step !== "A") return false;
+        break;
       case "failActionActorTorpor": {
         if (ctx.blockAttempt || af.step !== "A" || af.actionKind !== e.actionKind) return false;
         const actor = findMinion(ctx.state, af.acting);
@@ -8780,6 +8816,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           // Case). `effectsLegal` is written for state A, so the condition
           // is asked directly. docs/lock-as-currency-design.md §1
           if (mo.effects.some(e => e.kind === "noLockForBlocking") && !m.locked) return false;
+          // "…has blocked a Sabbat vampire without a title" (Failure of Mission).
+          const bl = mo.effects.find((e) => e.kind === "attachToBlockedActor");
+          if (bl?.kind === "attachToBlockedActor" &&
+              !(foe.kind === "vampire" && foe.sect === bl.blockedSect && (!bl.blockedUntitled || foe.title === null))) return false;
           if (mo.effects.some(e => e.kind === "noLockForBlocking" || e.kind === "cancelResultingCombat") &&
               foe.kind === "vampire" && capacityOf(foe) >= capacityOf(m)) return false;
           return true;
@@ -9102,7 +9142,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       // actor's, so a reaction the VICTIM plays after resolution could not be
       // offered at all (docs/reading-the-outcome-design.md §2).
       const afterOnly =
-        wantsAfter("afterResolutionByActor") || wantsAfter("afterResolutionByTarget");
+        wantsAfter("afterResolutionByActor") || wantsAfter("afterResolutionByTarget") ||
+        wantsAfter("afterResolutionByCombatant");
       if (ctx.window === "action.afterResolution") {
         // A wake is also legal here [LSJ 20091123]; non-wake modes still
         // need one of the explicit after-resolution clauses below.
@@ -9111,7 +9152,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         const windowOk =
           ctx.window === "action.effects" ||
           (hasWake && ctx.window === "card.asPlayed");
-        if (!windowOk || spec.usable.includes("afterResolutionByActor") || spec.usable.includes("afterResolutionByTarget")) return [];
+        if (!windowOk || spec.usable.includes("afterResolutionByActor") || spec.usable.includes("afterResolutionByTarget") ||
+            spec.usable.includes("afterResolutionByCombatant")) return [];
       }
       if (!rulesHold(spec.usable, ctx, af)) return [];
       // "BURN THE EDGE to …" (Leverage) — you cannot burn what you do not
@@ -9255,6 +9297,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           if (spec.unique && mode.effects.some(e => e.kind === "afterResolutionAttach") &&
               seatControlsCopy(ctx.state, ctx.seat, spec.name)) continue;
           const modeAfter = spec.usable.includes("afterResolutionByActor") || spec.usable.includes("afterResolutionByTarget") ||
+            spec.usable.includes("afterResolutionByCombatant") || (mode.usable?.includes("afterResolutionByCombatant") ?? false) ||
             (mode.usable?.includes("afterResolutionByActor") ?? false) || (mode.usable?.includes("afterResolutionByTarget") ?? false);
           const modeWakes = mode.effects.some((effect) => effect.kind === "wake" || effect.kind === "wakeOther");
           if (ctx.window === "action.afterResolution") {
@@ -10396,6 +10439,32 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           case "lockReactor":
             if (play.minion) ops.emit({ type: "MinionLocked", minion: play.minion });
             break;
+          case "attachToBlockedActor": {
+            // The blocked vampire is the combat's acting minion.
+            const cfa = ops.state.frames.find((f) => f.kind === "combat");
+            const blocked = cfa?.kind === "combat" ? cfa.acting : af.acting;
+            ops.attachToReactor(blocked, play.card.id, spec.name, play.seat, {});
+            break;
+          }
+          case "opposingToTorpor": {
+            const me = play.minion ? findMinion(ops.state, play.minion) : undefined;
+            const foe = me ? insubordinationFoe(ops.state, af, me, e) : undefined;
+            if (foe) ops.sendToTorpor(foe.id);
+            break;
+          }
+          case "carBomb": {
+            if (play.minion) ops.emit({ type: "MinionLocked", minion: play.minion });
+            const actor = findMinion(ops.state, af.acting);
+            const vehicle = actor?.attached.find((p) => p.tags.includes("vehicle"));
+            if (actor && vehicle) {
+              ops.failAction();
+              ops.burnPermanent(vehicle.card.id, true);
+              ops.applyEnvironmentalDamage(actor.id, e.damage, false, play.minion ?? undefined);
+            } else {
+              ops.emit({ type: "StealthModified", actionId: af.actionId, delta: -1, source: spec.name });
+            }
+            break;
+          }
           case "failActionActorTorpor": {
             const actor = af.acting;
             ops.failAction();
@@ -22505,9 +22574,14 @@ function addCryptAbilities(
       if (ctx.window !== "turn.minion" || owner.minion === null) return out;
       const target = findMinion(ctx.state, owner.minion);
       // A Ⓓ action: it names another Methuselah's vampire.
-      if (!target || !isReady(target) || target.controller === ctx.seat) return out;
+      if (!target || !isReady(target)) return out;
+      if (rushedBy.excludes === "cardController"
+        ? ctx.seat === (entry.controller ?? owner.seat)
+        : target.controller === ctx.seat) return out;
       for (const m of getSeat(ctx.state, ctx.seat).minions) {
-        if (m.clan === null || !rushedBy.clans.includes(m.clan) || !canAct(m)) continue;
+        if (rushedBy.clans && (m.clan === null || !rushedBy.clans.includes(m.clan))) continue;
+        if (rushedBy.sect && (m.kind !== "vampire" || m.sect !== rushedBy.sect)) continue;
+        if (!canAct(m) || m.id === target.id) continue;
         if (untargetableBy(target, ctx.seat, m)) continue;
         if (entry.grantedActionUses?.some((u) => u.minion === m.id && u.key === "enterCombat")) continue;
         out.push({
