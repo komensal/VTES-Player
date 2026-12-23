@@ -699,3 +699,6 @@ Resolved v0.16.11: clan-keyed title dormancy (justicar/Inner Circle, titleClan, 
 
 ### 3.363 100363 | Clockwerx — rebuilt whole (v0.16.14)
 moveCircleEquipment: [san] before range / [SAN] any combat window, one option per equipment on a ready same-circle Blood Brother (G00003 LSJ 20020609); docs/clockwerx-design.md; wave-401.
+
+### 3.365 100365 | Clotho's Gift — rebuilt whole (v0.16.15)
+[obf] actionDrawCrypt (legal from empty crypt, G00160), [tem] +2 blood to younger uncontrolled, [TEM] attach locked + lockCardToUnlockBearer burnBlood 1 (bearer unlocks, as Rutor's Hand); docs/clothos-gift-design.md; wave-402.

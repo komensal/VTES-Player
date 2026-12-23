@@ -3834,6 +3834,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // minion's CONTROLLER, which is the seat that played the card.
             ops.emit({ type: "PoolGained", seat: af.actingSeat, amount: e.amount });
             break;
+          case "actionDrawCrypt":
+            // Clotho's Gift [obf]: draw 1, as many as there are [G00160].
+            ops.drawFromCrypt(af.actingSeat);
+            break;
           case "cryptToUncontrolled":
             // "Move the top card from your crypt to your uncontrolled
             // region" (Kindred Intelligence) — the action twin of the
@@ -28925,6 +28929,9 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
   const unlockAbility = spec.modes
     .flatMap((m) => m.effects)
     .some((e) => e.kind === "lockCardToUnlockBearer");
+  const unlockBurn = spec.modes
+    .flatMap((m) => m.effects)
+    .reduce((n, e) => (e.kind === "lockCardToUnlockBearer" ? (e.burnBlood ?? 0) : n), 0);
   // BEFORE the early return: an `afterResolutionAttach` card has no
   // `attachSelf` effect, so Shadow Cloak left this function immediately and
   // its printed "burn this card during your unlock phase" was never wired.
@@ -29017,7 +29024,7 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
       });
       const armed = lastControl < 0 ||
         log.some((e, i) => i > lastControl && e.type === "TurnBegan" && e.seat === ctx.seat);
-      if (armed && ctx.seat === bearer.controller && !entry.locked && bearer.locked) {
+      if (armed && ctx.seat === bearer.controller && !entry.locked && bearer.locked && bearer.blood >= unlockBurn) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:unlock`,
           kind: "useAbility",
@@ -29075,6 +29082,7 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
     const act = choice.params["act"];
     if (act === "unlockBearer") {
       ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
+      if (owner.minion && unlockBurn > 0) ops.emit({ type: "BloodBurned", minion: owner.minion, amount: unlockBurn });
       if (owner.minion) ops.emit({ type: "MinionUnlocked", minion: owner.minion });
       return;
     }

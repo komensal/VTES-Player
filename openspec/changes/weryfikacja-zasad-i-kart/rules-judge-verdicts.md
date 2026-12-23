@@ -333,3 +333,10 @@ Question: When Lobby calls a referendum granted by a card in play (War of Ages: 
 Verdict: Yes, the cost is paid (SURE); only Lobby's own +1 stealth applies (SURE). Once-each-turn use (Q2) UNSURE — queued under Waiting.
 Citations: ANK 20220704 (vekn thread 79890), LSJ 20100819, LSJ 20091021.
 Test: tests/cards/library-verify-wave-394.test.ts — "in-play referendum cost"
+
+### v0.16.15 | 3.365 Clotho's Gift
+judge: opus
+Question: "[TEM] Put this card on this vampire, locked. During your minion phase, this vampire can lock this card and burn 1 blood to unlock." Who unlocks?
+Verdict: The bearer unlocks (SURE), as its twin Rutor's Hand [LSJ 20031106 "extra unlock"] with 1 blood added; modes are exclusive; card goes on the acting vampire.
+Citations: G00086 (LSJ 20011204-3, PIB 20130704), G00160 (LSJ 20060620), LSJ 20031106, rulebook p. 6, p. 7, p. 17.
+Test: tests/cards/library-verify-wave-402.test.ts — "the bearer can lock the card and burn 1 blood to unlock"

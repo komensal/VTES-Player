@@ -137,6 +137,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   burnTorpidVampire: "deny",
   burnLocation: "deny",
   cryptToUncontrolled: null,
+  actionDrawCrypt: "search",
   lockAllMatching: "deny",
   distributePerVoteMargin: "poolGain",
   actionStealPool: "poolDrain",

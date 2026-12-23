@@ -28955,15 +28955,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Clotho's Gift [100365] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Clotho's Gift [100365] — rebuilt whole (G00086, G00160; rules-judge
+    // SURE: the bearer unlocks, as Rutor's Hand [LSJ 20031106], for 1 blood).
     krcgId: 100365,
     name: "Clotho's Gift",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "tem", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "tem", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "addUncontrolledBlood", amount: 2, youngerOnly: true }] },
+      { level: "basic", discipline: "obf", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionDrawCrypt" }] },
+      { level: "superior", discipline: "tem", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", locked: true }, { kind: "lockCardToUnlockBearer", burnBlood: 1 }] }
     ],
   },
   {

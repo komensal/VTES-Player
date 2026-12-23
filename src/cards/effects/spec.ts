@@ -2561,7 +2561,10 @@ export type EffectPrimitive =
     }
   /** "During your minion phase, this vampire can lock this card to
    *  unlock" (Rutor's Hand) — an ability of the attached card. */
-  | { kind: "lockCardToUnlockBearer" }
+  | { kind: "lockCardToUnlockBearer";
+      /** "…lock this card and burn 1 blood to unlock" (Clotho's Gift): the
+       *  bearer burns this much blood after the lock; not offered without it. */
+      burnBlood?: number }
   /** "Additional strike(s)" (p. 32). `limited` consumes the one granting
    *  source per round; `perBloodX` enumerates X (Lightning Reflexes sup:
    *  burn X for X strikes). */
@@ -3595,6 +3598,10 @@ export type EffectPrimitive =
    *  (Effective Management). *"Cannot be played when the target crypt is
    *  empty"* [RTR 20000501], so the option is gated, not a no-op. */
   | { kind: "cryptToUncontrolled" }
+  /** "Draw 1 card from your crypt" (Clotho's Gift [obf]): the card goes to
+   *  the uncontrolled region, and unlike `cryptToUncontrolled` it is legal
+   *  from an empty crypt — draw what you can [LSJ 20060620, G00160]. */
+  | { kind: "actionDrawCrypt" }
   /** "Move N blood from EACH ready vampire you control to your pool"
    *  (Tribute to the Master). *"Can be played with no ready vampire"*
    *  [ANK 20210717] — deliberately NOT gated, the mirror of the ruling
