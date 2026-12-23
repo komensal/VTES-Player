@@ -103,6 +103,15 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ## Decided — do next
 
+### Stubs found by the 2026-12-23 section 3 batch (3.363 3.365 3.369 3.375 3.384) — rebuild each whole
+Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one or two per batch).
+- 3.363 Clockwerx (~l.22317): plain [san] maneuver. Missing: [san] before range, move equipment from a ready same-circle Blood Brother to this one in combat; [SAN] any time in combat. Ruling G00003 (LSJ 20020609).
+- 3.365 Clotho's Gift (~l.28955): only +1 stealth under both [tem] and [obf]. Missing: [obf] draw 1 from crypt (G00160 LSJ 20060620), [tem] +2 blood to a younger vampire in uncontrolled region, [TEM] put on vampire locked; lock it in minion phase and burn 1 blood to unlock. G00086 (LSJ 20011204-3/PIB 20130704).
+- 3.369 Coagulated Entity (~l.28968): spec is `prevent base 2` only. Missing: choose X same-circle ready Blood Brothers, [san] Ⓓ enter combat with other Methuselah's minion, +X strength/capacity if successful, chosen move 1 blood before combat, [SAN] part (read full text first; G00153 RTR 20041202, ANK 20200318).
+- 3.375 Cold Amber's Hold (~l.35274): only +1 stealth. Missing: Ⓓ give to another Methuselah, move an action card from their ash heap onto it, that action costs +1 blood, any vampire moves up to 4 blood to it (+1 stealth), burn at 4, one per Methuselah. G00028 (LSJ 20021128).
+- 3.384 Command the Legion (~l.29004): spec adds an UNPRINTED +1 stealth, no lock effect (`seniorityException`/`lockMinionsX` are compile no-ops); cost X vs spec 0. Missing: [dom] lock X-1 allies/younger vampires, [DOM] one may be same age or older.
+- Note: 3.382 Command of the Harpies matches text and has a test (tests/cards/legacy-political-removal.test.ts); not ticked — needs a G00158 ruling test (LSJ 20100129/ANK 20191228) and break-check.
+
 ### Stubs found by the 2026-12-23 audit (3.346 3.352 3.358 3.359) — rebuild each whole
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one card per batch or two).
 - 3.358 Cleave (~l.35205): plain maneuver. Missing: melee weapon choice / 1 conviction, +1 damage, immunity removal, burn at end of action. Imbued — check against the Imbued expansion change before building. Rulings TOM 19960225, LSJ 20060412, LSJ 20100211-2, LSJ 20060608.
