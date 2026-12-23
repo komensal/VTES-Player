@@ -20249,8 +20249,22 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "ani", effects: [{ kind: "maneuver" }] },
-      { level: "superior", discipline: "spi", variant: "press", effects: [{ kind: "press", continueOnly: true }] },
-      { level: "superior", discipline: "spi", variant: "strike", usable: ["onlyAtLongRange"], effects: [{ kind: "strikeCombatEnds", unlockSelf: true }] },
+      // "[spi] Press, or maneuver with an optional press" — "or" is two
+      // variants of the basic mode (Dissolution, Resist Earth's Grasp).
+      { level: "basic", discipline: "spi", variant: "press", effects: [{ kind: "press", continueOnly: false }] },
+      { level: "basic", discipline: "spi", variant: "maneuver", effects: [{ kind: "maneuver" }, { kind: "grantPress" }] },
+      // "[SPI] Only usable at long range. Strike: combat ends. If this
+      // vampire was blocked while performing an action other than
+      // bleeding, the action continues as if unblocked."
+      {
+        level: "superior",
+        discipline: "spi",
+        usable: ["onlyAtLongRange"],
+        effects: [
+          { kind: "strikeCombatEnds", unlockSelf: false },
+          { kind: "afterCombatEnds", continueAction: { bloodCost: 0, stealth: 0, excludeBleed: true } },
+        ],
+      },
     ],
   },
   {

@@ -98,14 +98,9 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ## Decided — do next
 
-### 3.316 + 3.321 | Chain of Command, Chameleon's Colors — stub specs (build whole)
-Chain of Command (100316): spec is only +1 stealth, no tests. Printed: "[dom] Put X younger vampires from your uncontrolled region in play with 1 blood from the blood bank each (and with any blood they already have). You cannot choose any unique vampires already in play. Those vampires must bleed. When one of them bleeds successfully, or when all that can bleed have, move them all to the bottom of your crypt. [DOM] As above, but move X+1 younger vampires." Rulings LSJ 20040722, LSJ 20040616, LSJ 20040518-2, G00002 LSJ 20041201. Needs X cost, put-in-play from uncontrolled, must-bleed, move-to-crypt-bottom.
-Chameleon's Colors (100321): spec lacks "maneuver with an optional press" for [spi] and the "if blocked while performing an action other than bleeding, the action continues as if unblocked" clause; no tests. Rulings G00071, G00086, G00096, G00098 (RTR 19970630), G00099.
-Decision: do it — no owner decision needed (two stub cards, new mechanics each)
-
-### Audit notes (small; Canine Horde, Cauldron, Bloodwork closed v0.15.91)
-Still open: Can't Take it with You (3.289 / 7248.100289): the LSJ 20071005-2 test exists — break-check each printed condition (equipment, location, retainer tally; everyone gains 1 first) before ticking. Bloodlust (3.222), Camarilla Threat (3.285), Camaraderie (3.283): break-check every printed condition before ticking (Camaraderie's wrapper-only Angelo clause is sourced by his printed text + ANK 20211113; its LSJ 20020609 test exists; Camarilla Threat "any vampire may call the burn" has no visible spec field — pin by test).
-Decision: do it — no owner decision needed.
+### 3.316 | Chain of Command — stub spec (build whole; Chameleon's Colors closed v0.15.93)
+Chain of Command (100316): spec is only +1 stealth, no tests. Printed: "+1 stealth action. [dom] Put X younger vampires from your uncontrolled region in play with 1 blood from the blood bank each (and with any blood they already have). You cannot choose any unique vampires already in play. Those vampires must bleed. When one of them bleeds successfully, or when all that can bleed have, move them all to the bottom of your crypt. [DOM] As above, but move X+1 younger vampires." Cost X blood. Rulings LSJ 20040722 (no second copy of a unique vampire), LSJ 20040616 (a commanded vampire that is burned is not brought back), LSJ 20040518-2 (if none can bleed, all go to the crypt bottom), G00002 LSJ 20041201 (crypt cards never go to the library). Needs X cost, put-in-play from uncontrolled, must-bleed, move-to-crypt-bottom.
+Decision: do it — no owner decision needed (new mechanic: put X younger uncontrolled vampires in play with 1 blood each, must-bleed obligation on them, return all to crypt bottom on first successful bleed or when none can bleed; burned ones not returned; engine pieces to reuse: mustBleedOnLoan-style mandatory bleed in engine.ts ~18588, buryInCrypt, moveUncontrolledToReady)
 
 ## Resolved
 

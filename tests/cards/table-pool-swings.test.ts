@@ -92,6 +92,47 @@ describe("Can't Take it with You (100289)", () => {
   });
 });
 
+describe("Can't Take it with You (100289) — what is NOT counted, order, and failure", () => {
+  const decoys = (state: GameState) => {
+    // Cards a Methuselah controls that are NOT equipment, locations or retainers.
+    state.seats[1]!.permanents.push(entry("m1", "Some Master", ["master"]));
+    state.seats[1]!.minions[0]!.attached.push(entry("c1", "Some Ally Aura", ["aura"]));
+  };
+
+  it("counts only equipment, location and retainer cards — decoy permanents cost nothing", () => {
+    const state = threeSeatGame();
+    callerWith(state, "Can't Take it with You");
+    decoys(state);
+    const engine = new VtesEngine(state, testRegistry);
+    pass(engine, "Can't Take it with You");
+    expect(pools(state)).toEqual([11, 11, 11]); // everyone +1, nobody billed
+  });
+
+  it("everyone gains 1 FIRST, then burns: a 1-pool Methuselah with 2 counted cards ends at 0, not 1", () => {
+    const state = threeSeatGame();
+    callerWith(state, "Can't Take it with You");
+    state.seats[2]!.pool = 1;
+    state.seats[2]!.permanents.push(entry("l1", "The Barrens", ["location"]), entry("l2", "Another Place", ["location"]));
+    const engine = new VtesEngine(state, testRegistry);
+    pass(engine, "Can't Take it with You");
+    // gain-then-burn: 1 + 1 − 2 → 0. (burn-then-gain: 1 − 2 → 0, then +1 → 1.)
+    expect(state.seats[2]!.pool).toBe(0);
+  });
+
+  it("a referendum that FAILS changes no pool at all", () => {
+    const state = threeSeatGame();
+    callerWith(state, "Can't Take it with You");
+    state.seats[1]!.permanents.push(entry("loc", "The Barrens", ["location"]));
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ...politicalTrace("play:Can't Take it with You"),
+      ["Alice", "vote:V1:against"],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    expect(pools(state)).toEqual([10, 10, 10]);
+  });
+});
+
 describe("Mark of the Damned (101167)", () => {
   it("bills each Methuselah from their PREY's ash heap, vampires only", () => {
     const state = threeSeatGame();

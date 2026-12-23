@@ -478,6 +478,47 @@ describe("Bloodlust (100222)", () => {
     expect(find(state, "V1").blood).toBe(1);
   });
 
+  it("is a +1 stealth action", () => {
+    const { state, engine } = bloodlustGame();
+    engine.choose("play:Bloodlust:basic:V1:1:bl");
+    engine.choose("choice:Bloodlust:bl:prePlayPick:V2");
+    passUntil(engine, inAction(state));
+    const af = state.frames.find((f) => f.kind === "action");
+    if (af?.kind !== "action") throw new Error("no action");
+    expect(currentStealth(state, af.actionId)).toBe(1);
+  });
+
+  it("superior is a +1 stealth action too", () => {
+    const { state, engine } = bloodlustGame((s) => (find(s, "V1").disciplines = { pre: "superior" }));
+    engine.choose("play:Bloodlust:superior:V1:1:bl");
+    engine.choose("choice:Bloodlust:bl:prePlayPick:V2");
+    engine.choose("choice:Bloodlust:bl:prePlayPick:A1");
+    passUntil(engine, inAction(state));
+    const af = state.frames.find((f) => f.kind === "action");
+    if (af?.kind !== "action") throw new Error("no action");
+    expect(currentStealth(state, af.actionId)).toBe(1);
+  });
+
+  it("a REALLY played Bloodlust carries the spec's rules: rush for the chosen only, press in their combat, burns at turn end", () => {
+    const { state, engine } = bloodlustGame();
+    engine.choose("play:Bloodlust:basic:V1:1:bl");
+    engine.choose("choice:Bloodlust:bl:prePlayPick:V2");
+    passUntil(engine, () => inPlay(state) !== undefined);
+    expect(inPlay(state)!.statics.burnAtEndOfTurn).toBe(true);
+    expect(inPlay(state)!.statics.chosenPressPerCombat).toBe(1);
+    // The chosen V2 may rush; V1 (not chosen) may not.
+    expect(ids(engine)).toContain("act:Bloodlust:bl:rush:V2:W");
+    expect(has(engine, "act:Bloodlust:bl:rush:V1:")).toBe(false);
+    engine.choose("act:Bloodlust:bl:rush:V2:W");
+    passUntil(engine, () => state.frames.some((f) => f.kind === "combat"));
+    const cf = state.frames.find((f) => f.kind === "combat");
+    if (cf?.kind !== "combat") throw new Error("no combat");
+    expect(cf.pressesCombat.acting).toBe(1);
+    walkUntil(engine, settled(state));
+    endTurn(engine, state);
+    expect(inPlay(state)).toBeUndefined();
+  });
+
   it("superior with X = 0 chooses one minion for free", () => {
     const { state, engine } = bloodlustGame((s) => (find(s, "V1").disciplines = { pre: "superior" }));
     engine.choose("play:Bloodlust:superior:V1:0:bl");

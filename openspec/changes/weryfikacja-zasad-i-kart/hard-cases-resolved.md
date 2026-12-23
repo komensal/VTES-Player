@@ -645,3 +645,9 @@ Resolved v0.15.88: Car Bomb (carBomb effect), Insubordination (afterResolutionBy
 
 ### 3.300 100300 | Carrion Coffin — stub card, no tests
 Resolved v0.15.90: rebuilt whole — [pro] put on the acting vampire (no stealth), [PRO] +1 stealth, `vulnerableTo` any vampire (Ⓓ burn), new `unlockForBloodAtTurnEnd` + `onTurnEnding` hook (optional end-of-any-turn unlock for 1 blood, bearer's controller, locked+ready+blood). docs/carrion-coffin-design.md; wave-382 9 tests, all conditions break-checked. Also: Carlton Van Wyk ANK 20180517 / LSJ 20020429 tests named; Bloodlust/Can't Take krcgIds verified correct.
+
+### 3.321 100321 | Chameleon's Colors — stub spec (half of the Chain of Command entry)
+Resolved v0.15.93: rebuilt whole — [ani] maneuver; [spi] press OR maneuver with an optional press (two variants); [SPI] long range only, strike combat ends (no unlock), afterCombatEnds continueAction with `excludeBleed` (G00099). wave-383, 9 tests, every condition break-checked.
+
+### Audit notes (Can't Take it with You, Bloodlust, Camarilla Threat, Camaraderie)
+Resolved v0.15.93: all four break-checked. Fixed tests that passed for the wrong reason: Camaraderie's bystander test (Carol held no card — now holds one and a qualified Blood Brother), Bloodlust's in-play fixture (hand-written statics hid burnAtEndOfTurn/chosenPressPerCombat — now a real-play test), Bloodlust +1 stealth (both modes) pinned, Can't Take it with You (decoy permanents, gain-before-burn order, failed referendum), Camarilla Threat (enters play only on a pass, any vampire may call the +1 stealth burn, burn passes/fails).

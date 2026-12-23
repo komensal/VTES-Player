@@ -17,7 +17,7 @@ import type {
   PermanentInPlay,
 } from "../../src/engine/index.ts";
 import { cardSpecs } from "../../src/cards/effects/cards.ts";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { VtesEngine, currentStealth } from "../../src/engine/index.ts";
 import { makeMinion, runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function find(state: GameState, id: string): MinionState | undefined {
@@ -114,6 +114,62 @@ describe("Camarilla Threat (100285)", () => {
     expect(state.seats[2]!.permanents.map((p) => p.card.id)).toContain("Ca");
     const filed = state.seats.flatMap((s) => s.ashHeap ?? []).map((c) => c.id);
     expect(filed).not.toContain("Ca");
+  });
+});
+
+describe("Camarilla Threat (100285) — entering play, burning it, stealth", () => {
+  /** Alice calls the card from her hand with an inner-circle vote; she votes `way`. */
+  function called(way: "for" | "against"): GameState {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1")!, { title: "innerCircle", sect: "camarilla" });
+    state.seats[0]!.hand.push({ id: "pa", name: "Camarilla Threat" });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [
+      ["Alice", "play:Camarilla Threat"],
+      ...Array.from({ length: 4 }, () => [["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"]] as Array<[string, string]>).flat(),
+      ["Alice", `vote:V1:${way}`],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    return state;
+  }
+  const inPlayIds = (s: GameState) => s.seats.flatMap((x) => x.permanents).map((p) => p.card.id);
+
+  it("a SUCCESSFUL referendum puts the card in play; a failed one does not", () => {
+    expect(inPlayIds(called("for"))).toContain("pa");
+    expect(inPlayIds(called("against"))).not.toContain("pa");
+  });
+
+  function burnReferendum(sect: "camarilla" | "sabbat", way: "for" | "against") {
+    const state = threeSeatGame();
+    state.seats[2]!.permanents.push(inPlay("Camarilla Threat"));
+    const tf = state.frames.find((f) => f.kind === "turn")!;
+    if (tf.kind === "turn") { tf.phase = "minion"; tf.seat = "Bob"; }
+    Object.assign(find(state, "W")!, { title: "innerCircle", sect });
+    const engine = new VtesEngine(state, testRegistry);
+    const offered = ids(engine).some((i) => i === "act:Camarilla Threat:Ca:vote:W");
+    if (!offered) return { state, offered, stealth: null as number | null };
+    runTrace(engine, [["Bob", "act:Camarilla Threat:Ca:vote:W"]]);
+    const af = state.frames.find((f) => f.kind === "action");
+    const stealth = af?.kind === "action" ? currentStealth(state, af.actionId) : null;
+    for (let i = 0; i < 80 && state.frames.some((f) => f.kind !== "turn"); i++) {
+      const dp = engine.decision()!;
+      const vote = dp.options.find((o) => o.id === `vote:W:${way}`);
+      runTrace(engine, [[dp.seat, (vote ?? dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id]]);
+    }
+    return { state, offered, stealth };
+  }
+
+  it("ANY vampire may call the burn — a Sabbat one too — as a +1 stealth action", () => {
+    for (const sect of ["camarilla", "sabbat"] as const) {
+      const r = burnReferendum(sect, "for");
+      expect(r.offered).toBe(true);
+      expect(r.stealth).toBe(1);
+    }
+  });
+
+  it("a successful burn referendum burns the card; a failed one leaves it", () => {
+    expect(inPlayIds(burnReferendum("camarilla", "for").state)).not.toContain("Ca");
+    expect(inPlayIds(burnReferendum("camarilla", "against").state)).toContain("Ca");
   });
 });
 

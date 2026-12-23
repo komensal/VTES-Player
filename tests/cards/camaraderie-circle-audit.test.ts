@@ -80,6 +80,10 @@ describe("Camaraderie and Blood Brother circles", () => {
     const { engine } = setup();
     expect(options(engine).some(id => id.startsWith("play:Camaraderie:superior:M"))).toBe(false);
   });
+  it("requires [san]: a Blood Brother without Sanguinus is offered neither mode", () => {
+    const { engine } = setup({ disciplines: {} }, {});
+    expect(options(engine).some(id => id.startsWith("play:Camaraderie"))).toBe(false);
+  });
   it("basic works for a non-Blood Brother with Sanguinus", () => {
     const { state, engine } = setup({ clan: "Tremere", disciplines: { san: "basic" } });
     play(engine, "basic");
@@ -111,7 +115,16 @@ describe("Camaraderie and Blood Brother circles", () => {
     expect(currentBleed(state, action(state))).toBe(1);
   });
   it("cannot be played by a bystander not targeted by the bleed", () => {
-    const { engine } = setup({}, {});
+    const { state, engine } = setup({}, {});
+    // Carol holds her own Camaraderie and a qualified Sanguinus Blood Brother
+    // (with a companion), so the ONLY thing keeping it out of her hands is
+    // that the bleed is not aimed at her.
+    const carol = state.seats[2]!;
+    Object.assign(carol.minions.find(m => m.id === "N")!, { clan: "Blood Brother", printedCircle: "Chicago", disciplines: { san: "superior" } });
+    carol.minions.push(makeMinion("carolFriend", "Carol", { clan: "Blood Brother", printedCircle: "Chicago" }));
+    carol.hand.push({ id: "camaraderie-c", name: "Camaraderie" });
+    // Positive control: the targeted Methuselah (Bob) is offered it now.
+    expect(options(engine).some(id => id.startsWith("play:Camaraderie:basic:M"))).toBe(true);
     engine.choose("pass");
     expect(engine.decision()!.seat).toBe("Carol");
     expect(options(engine).some(id => id.startsWith("play:Camaraderie"))).toBe(false);
