@@ -116,6 +116,24 @@ describe("Command of the Harpies (100382) — a ready prince loses the title", (
     expect(offered("sabbat")).toBe(false);
     expect(offered("camarilla")).toBe(true);
   });
+
+  const playable = (prepare: (s: GameState) => void): boolean =>
+    setup("Command of the Harpies", (s) => {
+      princes(s);
+      prepare(s);
+    })
+      .engine.decision()!
+      .options.some((o) => o.id.startsWith("play:Command of the Harpies"));
+
+  it("LSJ 20100129 / ANK 20191228 (G00158): cannot be played when no ready prince exists", () => {
+    expect(playable(() => {})).toBe(true); // positive control
+    expect(playable((s) => { s.seats[1]!.minions[0]!.title = "archbishop"; })).toBe(false);
+  });
+
+  it("LSJ 20100129 / ANK 20191228 (G00158): a prince in torpor is not a legal choice (locked is still ready)", () => {
+    expect(playable((s) => { s.seats[1]!.minions[0]!.locked = true; })).toBe(true);
+    expect(playable((s) => { s.seats[1]!.minions[0]!.inTorpor = true; })).toBe(false);
+  });
 });
 
 describe("Excommunication (100672) — a ready archbishop loses the title", () => {

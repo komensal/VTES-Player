@@ -417,7 +417,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.379 100379 Combat Shotgun (Equipment)
 - [x] 3.380 100380 Command (Action Modifier)
 - [x] 3.381 100381 Command of the Beast (Action Modifier)
-- [ ] 3.382 100382 Command of the Harpies (Political Action)
+- [x] 3.382 100382 Command of the Harpies (Political Action)
 - [x] 3.383 100383 Command Performance (Master)
 - [x] 3.384 100384 Command the Legion (Action)
 - [ ] 3.385 100385 Communal Haven: Cathedral (Master)
