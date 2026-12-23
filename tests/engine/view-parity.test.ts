@@ -99,6 +99,10 @@ function oldViewFor(state: GameState, seat: SeatId): PlayerView {
           ...(af.actionKind === "bleed" ? { bleed: currentBleed(state, af) } : {}),
           intercept: Object.fromEntries((state.seats.find((s) => s.id === seat)?.minions ?? []).map((m) => [m.id, currentIntercept(state, af.actionId, m.id)])),
           blockedBy: af.blockedBy,
+          // Added to both projections together (v0.15.32, docs/value-search-bot-design.md §7): the blocking step
+          // and who declined. Not part of the speed change this file guards; kept here so the two still match.
+          ...(af.step !== undefined ? { step: af.step } : {}),
+          ...(af.declinedBlocks ? { declinedBlocks: [...af.declinedBlocks] } : {}),
         }
       : null;
   const cf = [...state.frames].reverse().find((f) => f.kind === "combat");

@@ -151,3 +151,41 @@ for benches; it is not offered in the UI.
 within ±0.03). The wake cards thrown into idle actions are not what costs our bot games: On the Qui Vive and Eyes
 of Argus replace themselves, so playing one is close to cycling a card. The disagreement with Muse here is style,
 not strength. The variant stays as a diagnostic.
+
+## 7. Soft rules from the owner (v0.15.32)
+
+The owner reviewed eight candidate rules drawn from the Muse exam and their own logged games
+(2026-12-23). They are SOFT: a penalty or bonus on the policy score, so the search's lookahead can still
+override them when the position calls for it ("usually", never "never"). All sit behind one weight,
+`softRules` (0 = off, the default until a bench says otherwise; `balanced,rules` and
+`value-search:<model>,rules` turn them on).
+
+| # | Rule (owner's words, condensed) | Where |
+|---|---|---|
+| 1 | Hold wake reactions for a block. Play one only when a block is possible now (the seat may block this action and the woken minion's intercept reaches the acting minion's stealth), or as a quick discard when two or more wake cards sit in hand. | `scorePlay`, tag `wake` |
+| 2 | Stealth only when needed — already an ENGINE rule (p. 26; `blockAttempt` gates it). Where the Veil Thins at superior is legal before a block because of its blood toll. No AI change. | — |
+| 3 | Bleed modifiers after blocks are declined (FAQ p. 46, `impulse-design.md` §8.1): while the action is still in its blocking step (A) and unblocked, the acting seat holds a pure `+bleed` card. | `scorePlay`, needs `view.action.step` |
+| 4 | (rejected by the owner: "combat card only when it changes something" is too broad) | — |
+| 5 | Votes for our side. A burn of a vampire: our own → against (spend edge or a card to save it, existing); prey's or predator's → for; a cross-table seat's → for only when that seat leads the table, against when it is the weakest (a lopsided table is lost to the leader). Pool deltas get a table-balance term: hurting the leader is worth more, hurting the weakest less. The predator is kept short but alive: ousting it hands our predator's seat to a stronger player. | `referendumValue` |
+| 6 | Blood movers (Blood Doll, Vessel): to pool when the vampire is rich and can refill (a hunting ground, a blood-gain card), when the pool is threatened, or to pay for a vampire waiting in the uncontrolled region; not off a vampire with 2 blood or less; pool to a vampire only when it is nearly empty and the pool is comfortable. Otherwise leave it (no fiddling). | `useAbility`, `dir` param |
+| 7 | Unlock-after-action cards (Freak Drive) only with a plan: an action card in hand or a prey close to ousting. | `scorePlay`, tag `unlock` |
+| 8 | Blocking by deck type. A racing deck (stealth and bleed modifiers, little combat) lets a bleed of 1–2 through; a combat or wall deck blocks more readily. Against an actor whose deck shows combat (3+ combat cards in its ash heap) a vampire with 3 blood or less and no combat card in hand takes the small bleed rather than the fight. | `scoreBlock`, deck type from the registry's card types |
+
+**Desperation turns rules 1, 3 and 7 off**: when this seat's pool is at or below what its predator's
+unlocked minions can bleed in one turn (at least 2), holding resources has no future to pay off in —
+the owner's example is throwing manoeuvres away in a pointless combat to dig for the one card that saves
+the game.
+
+Deck type is read from card TYPES in the registry (Combat, Reaction, Action Modifier), never from card
+text. The view gains two public facts: `action.step` (A, B, C…) and `action.declinedBlocks`.
+
+## 8. Deeper search (v0.15.32)
+
+Two independent knobs, each benched against plain value search:
+
+- `samples=K`: each candidate is valued over K determinizations of the own library, averaged; the policy
+  seed rule is unchanged. Cost ×K.
+- `replies=model`: inside `settle`, another seat's BLOCK decision is answered by its Balanced policy
+  (blocks, like votes, are decided from face-up facts: its unlocked minions and their intercept), and a
+  decision with no `pass` (a strike) is answered by the deciding seat's policy instead of stopping the
+  simulation mid-combat. Hands stay blank, so no modelled seat plays a card it cannot be seen to hold.

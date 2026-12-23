@@ -124,6 +124,11 @@ export interface SearchOptions {
   policyWindow?: (dp: DecisionPoint) => boolean;
   /** Policy choices the search keeps as they are (a diagnostic, §4): when the policy's own choice satisfies it, it is played. */
   keepPolicyChoice?: (choice: LegalOption, dp: DecisionPoint) => boolean;
+  /** Determinizations each candidate is valued over, averaged (§8). Default 1. */
+  samples?: number;
+  /** How the simulated table answers inside `settle` (§8): `pass` (default: everyone passes, votes modelled) or
+   *  `model` (blocks and pass-less decisions such as strikes answered by the deciding seat's policy too). */
+  replies?: "pass" | "model";
   /** Decisions where the search passes outright (a diagnostic, §6): when it returns true and pass is offered. */
   forcePass?: (dp: DecisionPoint, masked: GameState) => boolean;
   /**
@@ -148,6 +153,8 @@ export class SearchAgent implements Agent {
   private readonly policyWindow: ((dp: DecisionPoint) => boolean) | undefined;
   private readonly keepPolicyChoice: ((choice: LegalOption, dp: DecisionPoint) => boolean) | undefined;
   private readonly forcePass: ((dp: DecisionPoint, masked: GameState) => boolean) | undefined;
+  private readonly samples: number;
+  private readonly replies: "pass" | "model";
   /** Counted, not logged: a simulation that throws is a fact about the
    *  engine worth reporting, and silently falling back would hide it. */
   public simulationFailures = 0;
@@ -162,6 +169,8 @@ export class SearchAgent implements Agent {
    * correctly on its own since item 3, so the argmax agrees either way.
    */
   public modelledVotes = 0;
+  /** Blocks the simulated table declared under `replies: "model"` (§8). */
+  public modelledBlocks = 0;
   private rng: number;
 
   constructor(opts: SearchOptions) {
@@ -172,6 +181,8 @@ export class SearchAgent implements Agent {
     this.policyWindow = opts.policyWindow;
     this.keepPolicyChoice = opts.keepPolicyChoice;
     this.forcePass = opts.forcePass;
+    this.samples = Math.max(1, Math.floor(opts.samples ?? 1));
+    this.replies = opts.replies ?? "pass";
     this.rng = (opts.seed ?? 1) >>> 0;
     const balanced = new HeuristicAgent({
       seed: opts.seed ?? 1,
@@ -211,15 +222,23 @@ export class SearchAgent implements Agent {
     // ONCE per decision, not once per option: every candidate must be
     // judged against the same deck, or the comparison measures the
     // shuffle instead of the move.
-    const world = this.determinize(masked, dp.seat);
-    const before = this.evaluate(world, dp.seat);
+    // With `samples` > 1 (§8), K decks, the same K for every candidate, and the gains averaged.
+    const worlds = Array.from({ length: this.samples }, () => this.determinize(masked, dp.seat));
+    const befores = worlds.map((world) => this.evaluate(world, dp.seat));
     /** Policy opinion plus the lookahead. A move that could not be
      *  simulated keeps its policy score and loses the lookahead term
      *  rather than being dropped: an option that cannot be searched is
      *  not an illegal one. */
     const total = (o: LegalOption, policy: number): number => {
-      const gain = this.simulate(world, dp, o);
-      return policy + (gain === null ? 0 : this.w.lookahead * (gain - before));
+      let sum = 0;
+      let n = 0;
+      for (let k = 0; k < worlds.length; k++) {
+        const gain = this.simulate(worlds[k]!, dp, o);
+        if (gain === null) continue;
+        sum += gain - befores[k]!;
+        n++;
+      }
+      return policy + (n === 0 ? 0 : this.w.lookahead * (sum / n));
     };
 
     // SEEDED WITH THE POLICY'S OWN CHOICE, so the search must strictly
@@ -406,6 +425,32 @@ export class SearchAgent implements Agent {
    */
   private settleChoice(sim: VtesEngine, dp: DecisionPoint, me: SeatId): string | null {
     const pass = dp.options.find((o) => o.kind === "pass");
+    if (this.replies === "model") {
+      // §8: a block is decided from face-up facts (the blocker's seat, its unlocked minions, their intercept),
+      // like a vote, so another seat's block is answered by its policy, seeded with passing.
+      const blocks = dp.options.filter((o) => o.kind === "declareBlock");
+      if (dp.seat !== me && blocks.length > 0) {
+        const view = viewFor(sim.state, dp.seat);
+        let bestId: string | null = pass?.id ?? null;
+        let best = pass ? this.opponentPolicy.score(pass, dp, view) : -Infinity;
+        for (const o of blocks) {
+          const s = this.opponentPolicy.score(o, dp, view);
+          if (s > best) {
+            best = s;
+            bestId = o.id;
+          }
+        }
+        if (bestId !== null) {
+          if (bestId !== pass?.id) this.modelledBlocks++;
+          return bestId;
+        }
+      }
+      // A decision with no pass (a strike) is answered rather than ending the simulation mid-combat.
+      if (!pass && dp.options.length > 0) {
+        const agent: Agent = dp.seat === me ? this.policy : this.opponentPolicy;
+        return agent.decide(dp, dp.options, viewFor(sim.state, dp.seat));
+      }
+    }
     if (dp.seat !== me && dp.window === "referendum.polling") {
       const votes = dp.options.filter((o) => o.kind === "castVote");
       if (votes.length > 0) {

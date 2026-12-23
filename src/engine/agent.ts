@@ -141,6 +141,11 @@ export interface PlayerView {
     intercept: Record<MinionId, number>;
     /** Set once a block has succeeded. */
     blockedBy: MinionId | null;
+    /** Where the action stands (A: blocks may still be declared; C: every seat has passed; p. 27). Public:
+     *  every seat watched the blockers decline. */
+    step?: string;
+    /** The seats that have declined to block, as everyone at the table saw them pass (p. 27 A.3). */
+    declinedBlocks?: SeatId[];
   };
   /**
    * The combat in progress, if there is one.
@@ -584,6 +589,8 @@ export function viewFromMasked(state: GameState, redacted: GameState, seat: Seat
             ]),
           ),
           blockedBy: af.blockedBy,
+          ...(af.step !== undefined ? { step: af.step } : {}),
+          ...(af.declinedBlocks ? { declinedBlocks: [...af.declinedBlocks] } : {}),
         }
       : null;
   // The combat in progress, same treatment and the same argument: every

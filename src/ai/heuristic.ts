@@ -28,6 +28,7 @@ import type { DecisionPoint, LegalOption, PlayEffect, PlayEffectTag, WindowId } 
 import { TITLE_VOTES, type MinionState, type SeatId } from "../engine/state.ts";
 import { predatorOf, preyOf, relationTo } from "./seats.ts";
 import { isOwnDiablerie, referendumBurnsOwnMinion, referendumOustsSeat, selfOusts } from "./safety.ts";
+import { combatShown, deckType, desperate, handHasType, standing } from "./soft-rules.ts";
 
 /**
  * Every weight the policy uses, in one place so it can be read, argued
@@ -444,6 +445,12 @@ export interface Weights {
   /** A tiny bias toward passing, so the AI does not take pointless
    *  actions purely because they scored 0.001. */
   pass: number;
+  /** The owner's soft rules (docs/value-search-bot-design.md §7): 0 off, 1 on. Off by default until a
+   *  bench says otherwise. */
+  softRules: number;
+  /** The size of one soft-rule nudge, in policy points: enough to move a play below `pass`, small
+   *  enough for the search's lookahead to override. */
+  ruleNudge: number;
 }
 
 export const DEFAULT_WEIGHTS: Weights = {
@@ -571,6 +578,8 @@ export const DEFAULT_WEIGHTS: Weights = {
   discard: -1,
   answerChoice: 2,
   pass: 0.5,
+  softRules: 0,
+  ruleNudge: 3,
 };
 
 /** A seeded, reproducible stream. The same shape the engine's RNG uses. */
@@ -789,6 +798,10 @@ export class HeuristicAgent implements Agent {
           const d = opp.disciplines;
           const wolf = opp.attached.some((p) => p.card.id === opp.id && p.tags.includes("werewolf"));
           return d["pro"] || d["vic"] || wolf ? w.playCard : -w.playCard;
+        }
+        if (w.softRules !== 0 && o.params["dir"] !== undefined) {
+          const rule = this.bloodMoveRule(o, view, me);
+          if (rule !== null) return w.playCard + w.softRules * rule;
         }
         return w.playCard;
 
@@ -1392,6 +1405,7 @@ export class HeuristicAgent implements Agent {
       // 1-capacity one, whichever seat it belongs to — so the urgency to
       // vote one way or the other scales with what would be lost or gained.
       if (referendumBurnsOwnMinion(view)) return w.voteBurnMyMinion - cap;
+      if (w.softRules !== 0) return w.voteBurnTheirMinion + cap * 0.5 + w.softRules * this.burnRule(view, me, target.seat, cap);
       return w.voteBurnTheirMinion + cap * 0.5;
     }
 
@@ -1406,7 +1420,12 @@ export class HeuristicAgent implements Agent {
         // pool (p. 44, p. 36), whoever caused it.
         if (referendumOustsSeat(view, seat)) {
           value += this.oustWeight(view, me, seat);
+          // §7 rule 5: keep the predator short but alive — its oust hands its seat to a stronger player.
+          if (w.softRules !== 0 && relationTo(view, me, seat) === "predator") value -= w.softRules * (w.voteOustsPredator + w.ruleNudge);
         }
+        // §7 rule 5: table balance. A cross-table seat losing pool is worth more when it leads the table and
+        // less (or a loss) when it is the weakest: a lopsided table goes to the leader.
+        if (w.softRules !== 0 && relationTo(view, me, seat) === "cross") value += w.softRules * -delta * 0.5 * standing(view, seat);
       }
     }
 
@@ -1626,6 +1645,7 @@ export class HeuristicAgent implements Agent {
     if (actor && power(actor) > power(blocker) + blocker.blood) score += w.blockOutmatched;
     // A nearly-empty blocker cannot pay tolls or mend damage (p. 31).
     if (blocker.kind === "vampire" && blocker.blood <= 1) score += w.blockOutmatched / 2;
+    if (w.softRules !== 0) score += w.softRules * this.blockRule(view, me, bleedAtMe, blocker);
     return score;
   }
 
@@ -1845,6 +1865,7 @@ export class HeuristicAgent implements Agent {
     score += this.effectValue(o.effects);
     // Prefer using cards during our own actions over speculative ones.
     if (windowIsOurAction(dp.window)) score += 1;
+    if (w.softRules !== 0) score += w.softRules * this.playRules(o, dp, view, me);
     return score;
   }
 
@@ -1860,6 +1881,99 @@ export class HeuristicAgent implements Agent {
    * and it keeps its sign: taking two bleed off an opponent's action is
    * worth about what adding two to your own is.
    */
+  /** §7 rules 1, 3 and 7, on a card play. Each returns a nudge; desperation turns them off. */
+  private playRules(
+    o: Extract<LegalOption, { kind: "playCard" }>,
+    dp: DecisionPoint,
+    view: PlayerView,
+    me: SeatId,
+  ): number {
+    const w = this.w;
+    const tags = new Set((o.effects ?? []).map((e) => e.tag));
+    if (tags.size === 0 || desperate(view)) return 0;
+    let nudge = 0;
+    // 1. Hold a wake for a block, unless two or more sit in hand (a quick discard).
+    if (tags.has("wake")) {
+      const wakes = new Set(
+        dp.options
+          .filter((x) => x.kind === "playCard" && (x.effects ?? []).some((e) => e.tag === "wake"))
+          .map((x) => x.id.split(":").pop()),
+      );
+      if (wakes.size < 2 && !this.blockFeasible(view, me, o.minion)) nudge -= w.ruleNudge;
+    }
+    // 3. A pure +bleed card waits until the blocking step is over (FAQ p. 46).
+    const act = view.action;
+    if (
+      act && act.actingSeat === me && act.kind === "bleed" && act.blockedBy === null && act.step === "A" &&
+      dp.window === "action.effects" && [...tags].every((t) => t === "bleed") &&
+      (o.effects ?? []).some((e) => e.tag === "bleed" && (e.amount ?? 1) > 0)
+    ) nudge -= w.ruleNudge;
+    // 7. Unlock after an action only with a plan: an action card in hand, or a prey close to ousting.
+    if (tags.has("unlock") && dp.window === "action.afterResolution") {
+      const prey = preyOf(view, me);
+      const preyPool = prey ? (seatOf(view, prey)?.pool ?? 99) : 99;
+      if (!handHasType(view, "Action") && preyPool > 5) nudge -= w.ruleNudge;
+    }
+    return nudge;
+  }
+
+  /** May this seat block the action in flight with `minion`, and would its intercept reach (p. 26)? */
+  private blockFeasible(view: PlayerView, me: SeatId, minion: string | null): boolean {
+    const act = view.action;
+    if (!act || act.actingSeat === me || act.blockedBy !== null || minion === null) return false;
+    const mayBlock = act.directed
+      ? act.target === me || (act.targetSeats ?? []).includes(me)
+      : preyOf(view, act.actingSeat) === me || predatorOf(view, act.actingSeat) === me;
+    if (!mayBlock || (act.declinedBlocks ?? []).includes(me)) return false;
+    return (act.intercept[minion] ?? 0) >= act.stealth;
+  }
+
+  /** §7 rule 8: a small bleed at us, judged by our deck type and the actor's shown combat. */
+  private blockRule(view: PlayerView, me: SeatId, bleedAtMe: number, blocker: MinionState): number {
+    const w = this.w;
+    const act = view.action;
+    const pool = seatOf(view, me)?.pool ?? 0;
+    if (!act || bleedAtMe <= 0 || bleedAtMe > 2 || bleedAtMe >= pool) return 0;
+    const type = deckType(seatOf(view, me)?.deckList?.library ?? []);
+    let nudge = type === "racer" ? -w.ruleNudge : type === "fighter" || type === "wall" ? w.ruleNudge / 2 : 0;
+    if (combatShown(view, act.actingSeat) >= 3 && blocker.kind === "vampire" && blocker.blood <= 3 && !handHasType(view, "Combat")) {
+      nudge -= w.ruleNudge;
+    }
+    return nudge;
+  }
+
+  /** §7 rule 6: Blood Doll and Vessel move blood only for a reason. Null when the bearer is not found. */
+  private bloodMoveRule(o: Extract<LegalOption, { kind: "useAbility" }>, view: PlayerView, me: SeatId): number | null {
+    const w = this.w;
+    const seat = seatOf(view, me);
+    const bearer = seat?.minions.find((m) => m.attached.some((p) => p.card.id === o.source));
+    if (!seat || !bearer) return null;
+    const despair = desperate(view);
+    if (o.params["dir"] === "toPool") {
+      const threatened = despair || seat.pool <= w.poolFloor + 1;
+      const rich = bearer.blood >= Math.max(4, (bearer.capacity ?? 0) - 1);
+      const refill = seat.permanents.some((p) => /Hunting Ground/.test(p.card.name));
+      const waiting = seat.uncontrolled.some((u) => u.card !== null && u.counters > 0);
+      if (threatened) return 1;
+      if (bearer.blood <= 2) return -w.ruleNudge;
+      if ((rich && refill) || (waiting && bearer.blood >= 3)) return 1;
+      return -(2 / 3) * w.ruleNudge;
+    }
+    return bearer.blood <= 1 && seat.pool >= w.poolFloor + 4 && !despair ? 1 : -w.ruleNudge;
+  }
+
+  /** §7 rule 5: burning another seat's vampire — prey or predator usually yes; a cross seat by standing. */
+  private burnRule(view: PlayerView, me: SeatId, seat: SeatId, cap: number): number {
+    const w = this.w;
+    const rel = relationTo(view, me, seat);
+    if (rel === "prey" || rel === "predator") return w.ruleNudge;
+    if (rel !== "cross") return 0;
+    const st = standing(view, seat);
+    if (st >= 0.5) return w.ruleNudge;
+    if (st <= -0.3) return -(w.voteBurnTheirMinion + cap * 0.5 + w.ruleNudge);
+    return 0;
+  }
+
   private effectValue(effects: PlayEffect[] | undefined): number {
     let total = 0;
     for (const e of effects ?? []) total += (this.w.effectValue[e.tag] ?? 0) * (e.amount ?? 1);

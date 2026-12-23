@@ -73,8 +73,12 @@ export function policyFromName(name: string): PolicySpec {
   switch (head) {
     case "default":
       return { name: "default", make: (s) => new HeuristicAgent({ seed: s }) };
-    case "balanced":
-      return { name: "Balanced", make: (s) => new SafeAgent(new HeuristicAgent({ seed: s, weights: PLAYSTYLES.balanced })) };
+    case "balanced": {
+      // `balanced:rules` turns the owner's soft rules on (docs/value-search-bot-design.md §7).
+      if (arg !== "" && arg !== "rules") throw new Error(`bad balanced option "${arg}"`);
+      const weights = arg === "rules" ? { ...PLAYSTYLES.balanced, softRules: 1 } : PLAYSTYLES.balanced;
+      return { name: arg === "rules" ? "Balanced+rules" : "Balanced", make: (s) => new SafeAgent(new HeuristicAgent({ seed: s, weights })) };
+    }
     case "random":
       return { name: "Random", make: (s) => new RandomPolicyAgent(s) };
     case "tactician":
@@ -99,12 +103,19 @@ export function policyFromName(name: string): PolicySpec {
       // action card the policy chooses is played), `discard` (the discard phase).
       const weights: { lookahead?: number } = {};
       const defer = new Set<string>();
+      // §7–8: `rules` (the owner's soft rules in the policy), `samples=K`, `replies=model`.
+      let rules = false;
+      let samples = 1;
+      let replies: "pass" | "model" = "pass";
       for (const o of opts) {
         const [k, v] = o.split("=");
         if (k === "politics" && v === "policy") defer.add("referendum");
         else if (k === "politics" && v === "search") continue;
         else if (k === "defer" && v !== undefined && v.split("+").every((d) => ["referendum", "political", "discard", "idle"].includes(d))) v.split("+").forEach((d) => defer.add(d));
         else if (k === "lookahead" && v !== undefined && Number.isFinite(Number(v))) weights.lookahead = Number(v);
+        else if (k === "rules" && v === undefined) rules = true;
+        else if (k === "samples" && v !== undefined && Number.isInteger(Number(v)) && Number(v) >= 1) samples = Number(v);
+        else if (k === "replies" && (v === "model" || v === "pass")) replies = v;
         else throw new Error(`bad value-search option "${o}"`);
       }
       const model = modelOf(file!);
@@ -114,8 +125,10 @@ export function policyFromName(name: string): PolicySpec {
       const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
       // `idle` (§6): in another seat's action that is not aimed at this seat and that it cannot block, pass.
       const forcePass = defer.has("idle") ? idleInAction : undefined;
-      const name = defer.size > 0 ? `search(value, ${[...defer].sort().join("+")} by policy)` : "search(value)";
-      return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
+      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : [])];
+      const name = tags.length > 0 ? `search(value, ${tags.join(", ")})` : "search(value)";
+      const extra = { ...(rules ? { policyWeights: { softRules: 1 } } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}) };
+      return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...extra, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
     }
     case "planner": {
       // The planner over an intent tactician, behind the safety layer; synchronous, for bench and self-play.
