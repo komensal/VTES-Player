@@ -98,6 +98,12 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 
 ## Decided — do next
 
+### 3.340 100340 | Children of Stone — STUB spec, rebuild whole
+Question: Printed: "+2 stealth action. [tha] Equip with an equipment card from your hand and reduce its cost by 1 pool or 1 blood (requirements apply as normal). [vis] Search your library (shuffle afterward) and/or hand for a gargoyle creature retainer and employ it (requirements and cost apply as normal). [VIS] As [vis] above, but reduce its cost by 1 blood or pool." The spec (cards.ts ~35162) has stealth 1 not 2, [vis] searches EQUIPMENT and puts it in play on a minion (should be a gargoyle creature retainer employed by the actor), [tha] searches the library instead of equipping from hand with a cost reduction, no [VIS] superior mode, no cost reduction, no tests.
+Checked: card-checker 2026-12-23; rulings TOM 19960130 (equip action), G00128 (card announced by name, in hand; LSJ 20100130, ANK 20180925-2, LSJ 19991207, LSJ 20050913), G00132 (ANK 20180817, LSJ 20100303, LSJ 20100725, LSJ 20080803), G00086 (LSJ 20011204-3, PIB 20130704). Reuse the Charming Lobby / Cheat the Fates nested-card announcement pattern. Also still to do from this batch's audit: Cheval de Bataille (ready-requirement and auto-pass exclusion PIB 20150105 / LSJ 19980107 need tests), Channeling the Beast (RTR 19960221 / RTR 19970630 / TOM 19960225 names), Charge of the Buffalo (G00078, G00127 names), Charming Lobby ruling-id test names + break-checks, Caseless Rounds (RTR 19990105, LSJ 20020425, one-ammo-per-combat), Children of Osiris (LSJ 20050114), Childling Muse, Carlton break-checks.
+Decision: do it — no owner decision needed (stub card: whole rebuild with nested equip/employ announcement, big)
+
+
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.
