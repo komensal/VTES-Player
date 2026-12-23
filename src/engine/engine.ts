@@ -12056,6 +12056,8 @@ export class VtesEngine implements EngineOps {
     blood?: number;
     /** The enclosing effect is itself an equip/employ/recruit action. */
     asAction?: boolean;
+    free?: boolean;
+    extraTags?: string[];
     /** Where the card comes from. Defaults to the hand; a search pulls it
      *  from the LIBRARY (Magic of the Smith, Vast Wealth) and Fleshforge
      *  Chamber plays it out of a STORE — the cost and requirement rules
@@ -12093,8 +12095,10 @@ export class VtesEngine implements EngineOps {
     const handler = this.handler(card.name);
     const bearer = getMinion(this.state, args.minion);
 
-    const price = this.priceOf(handler, args.mode, undefined, bearer, bearer.id, seat.id, !args.asAction);
-    this.consumeOncePlayCostMods(handler, args.mode, undefined, bearer);
+    const price = args.free
+      ? { blood: 0, pool: 0 }
+      : this.priceOf(handler, args.mode, undefined, bearer, bearer.id, seat.id, !args.asAction);
+    if (!args.free) this.consumeOncePlayCostMods(handler, args.mode, undefined, bearer);
     // "…can pay up to half the cost rounded down with their blood"
     // (Contraband superior): blood substitutes for pool, one for one.
     const blood = Math.min(args.blood ?? 0, price.pool) + price.blood;
@@ -12136,6 +12140,7 @@ export class VtesEngine implements EngineOps {
       seat: seat.id,
       bearer: bearer.id,
       cost: pool,
+      ...(args.extraTags ? { extraTags: args.extraTags } : {}),
     });
   }
 

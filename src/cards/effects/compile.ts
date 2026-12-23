@@ -3484,6 +3484,27 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // minion (or a chosen target). The search itself is mandatory
             // (no "find nothing" decline) but the attachment target is
             // fixed at announcement via putInPlayOnTarget-style params.
+            if (e.otherMinion === true) {
+              // Bauble: the minion is chosen NOW, the card after it. With
+              // no other minion there is nothing to equip, but the library
+              // is still searched and so still shuffled.
+              const others = getSeat(ops.state, af.actingSeat).minions.filter(
+                (m) => m.id !== af.acting && !cannotBeEquipped(m, "equipment"),
+              );
+              if (others.length === 0) {
+                ops.shuffleLibrary(af.actingSeat);
+                break;
+              }
+              ops.raiseChoice({
+                seat: af.actingSeat,
+                cardName: spec.name,
+                cardId: af.card?.instance.id ?? "",
+                key: "baubleTarget",
+                params: { actor: af.acting, source: af.card?.instance.id ?? "" },
+                optional: false,
+              });
+              break;
+            }
             ops.raiseChoice({
               seat: af.actingSeat,
               cardName: spec.name,
@@ -17352,12 +17373,23 @@ export function compileSpec(printed: CardSpec): CardHandler {
         const out: LegalOption[] = [];
         if (!bearer) return out;
         for (const c of seat.library) {
-          if (!searchMatches(c, registry, leff.cardTypes ?? ["equipment"], false)) continue;
+          if (!searchMatches(c, registry, leff.cardTypes ?? ["equipment"], leff.otherMinion === true)) continue;
           const h = registry[c.name]!;
-          const modes = h.modesPlayableBy?.(bearer) ?? [];
+          // "…ignore requirements and cost" (Bauble): any equipment fits,
+          // at its basic version, for nothing.
+          const modes = h.modesPlayableBy?.(bearer, leff.otherMinion === true) ?? [];
           if (modes.length === 0) continue;
           if (h.isUnique && seatControlsCopy(state, frame.seat, c.name)) continue;
           const mode = modes[0] ?? null;
+          if (leff.otherMinion === true) {
+            out.push({
+              id: `choice:${spec.name}:${frame.cardId}:searchLibraryEquipment:${c.id}`,
+              kind: "answerChoice",
+              label: `Equip with ${c.name}`,
+              params: { pick: c.id },
+            });
+            continue;
+          }
           const cost = playCostFor(
             state,
             {
@@ -17397,11 +17429,12 @@ export function compileSpec(printed: CardSpec): CardHandler {
         if (pick !== "none") {
           const card = getSeat(ops.state, frame.seat).library.find((c) => c.id === pick);
           if (card) {
-            const bearer = leff.attachToActor !== false
+            const bearer = leff.attachToActor !== false || leff.otherMinion === true
               ? findMinion(ops.state, frame.params["minion"] ?? "")
               : null;
             if (bearer && !cannotBeEquipped(bearer, "equipment")) {
-              const mode = (ops.registry[card.name]?.modesPlayableBy?.(bearer) ?? [null])[0] ?? null;
+              const free = leff.otherMinion === true;
+              const mode = (ops.registry[card.name]?.modesPlayableBy?.(bearer, free) ?? [null])[0] ?? null;
               ops.playCardFromHand({
                 cardId: pick,
                 seat: frame.seat,
@@ -17409,11 +17442,37 @@ export function compileSpec(printed: CardSpec): CardHandler {
                 mode,
                 from: { zone: "library" },
                 asAction: true,
+                ...(free ? { free: true, extraTags: [`pair:${frame.params["source"] ?? ""}`] } : {}),
               });
             }
           }
         }
         ops.shuffleLibrary(frame.seat);
+      },
+    };
+  }
+  // Bauble: "…put it on another minion you control" — the minion first, the
+  // card second (sequential pickers, never a cross product).
+  if (searchLibraryMode?.effects.some((e) => e.kind === "searchLibraryEquipment" && e.otherMinion === true)) {
+    choiceByKey["baubleTarget"] = {
+      options: (frame, state) =>
+        getSeat(state, frame.seat).minions
+          .filter((m) => m.id !== frame.params["actor"] && !cannotBeEquipped(m, "equipment"))
+          .map((m) => ({
+            id: `choice:${spec.name}:${frame.cardId}:baubleTarget:${m.id}`,
+            kind: "answerChoice" as const,
+            label: `Equip ${m.name}`,
+            params: { minion: m.id },
+          })),
+      apply: (frame, choice, ops) => {
+        ops.raiseChoice({
+          seat: frame.seat,
+          cardName: spec.name,
+          cardId: frame.cardId,
+          key: "searchLibraryEquipment",
+          params: { minion: choice.params["minion"] ?? "", source: frame.params["source"] ?? "" },
+          optional: false,
+        });
       },
     };
   }
@@ -22703,6 +22762,51 @@ function addCryptAbilities(
           weapon: upd.weapon === true,
         });
       },
+    };
+  }
+
+  // "You can burn this card and the chosen equipment during your unlock
+  // phase or after the minion with the chosen equipment leaves the
+  // controlled region" / "[VIC] …at any time" (Bauble). The equipment is the
+  // entry tagged `pair:<this card's id>`; once it is gone (burned, even if a
+  // copy came back) there is nothing to burn [RTR 20080808, LSJ 20040726,
+  // ANK 20191031]. Burning the card by other means leaves the equipment
+  // alone [LSJ 20090113-1] — nothing here reacts to that.
+  if (perm?.pairedBurn) {
+    const priorPairOptions = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const base = priorPairOptions?.(entry, owner, ctx) ?? [];
+      const controller = entry.controller ?? owner.seat;
+      if (ctx.seat !== controller) return base;
+      const tag = `pair:${entry.card.id}`;
+      let holder: MinionState | undefined;
+      let equipment: PermanentInPlay | undefined;
+      for (const s of ctx.state.seats) {
+        for (const m of s.minions) {
+          const e = m.attached.find((p) => p.tags.includes(tag));
+          if (e) { holder = m; equipment = e; }
+        }
+      }
+      if (!holder || !equipment) return base;
+      const left = !getSeat(ctx.state, controller).minions.some((m) => m.id === holder!.id);
+      const unlock = ctx.window === "turn.unlock" && ctx.turnSeat === controller;
+      if (!entry.statics.pairedBurnAnyTime && !unlock && !left) return base;
+      return [...base, {
+        id: `ability:${spec.name}:${entry.card.id}:burnPair`,
+        kind: "useAbility" as const,
+        label: `${spec.name}: burn it and ${equipment.card.name}`,
+        source: entry.card.id,
+        params: { act: "burnPair", equipment: equipment.card.id },
+      }];
+    };
+    const priorPairUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "burnPair") { priorPairUse?.(entry, owner, choice, ops); return; }
+      const eq = choice.params["equipment"];
+      if (eq && ops.state.seats.some((s) => s.minions.some((m) => m.attached.some((p) => p.card.id === eq)))) {
+        ops.burnPermanent(eq);
+      }
+      ops.burnPermanent(entry.card.id);
     };
   }
 

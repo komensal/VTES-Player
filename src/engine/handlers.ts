@@ -1185,6 +1185,11 @@ export interface EngineOps {
     blood?: number;
     /** The enclosing effect is itself an equip/employ/recruit action. */
     asAction?: boolean;
+    /** "…ignore requirements and cost" (Bauble): nothing is paid. The
+     *  caller picks `mode` from `modesPlayableBy(bearer, true)`. */
+    free?: boolean;
+    /** Extra tags on the entry that enters play (Bauble's pair link). */
+    extraTags?: string[];
     /** Which pile the card comes from — hand by default; the LIBRARY for
      *  a search (Magic of the Smith) and a card's out-of-play STORE for
      *  Fleshforge Chamber. docs/library-search-design.md §7 */

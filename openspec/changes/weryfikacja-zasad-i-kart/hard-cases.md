@@ -89,22 +89,6 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE and must be fully p
 
 ## Decided — do next
 
-### 3.142 (+7105-7107) | Bauble — STUB spec, build whole (The Becoming DONE v0.15.77, Bestow Vigor DONE v0.15.78, Barrenness DONE v0.15.79, Baltimore Purge DONE v0.15.80)
-Question: each spec carries only `actionStealth` (Bauble/Becoming/Bestow Vigor a little more); none matches the printed text. Missing: Baltimore Purge — Ravnos +1 stealth, Put-on attachment, unlock-phase burn + each other Methuselah chooses a ready not-older vampire (Lasombra: you choose), torpor [LSJ 20050111, PIB 20121028, ANK 20210529]. Barrenness — [mal] put-on + unlock actor, sterile, capacity -2 min 1, [MAL] burn capacity-1 vampire [ANK 20180719-1, LSJ 20091203]. Bauble — [VIC] mode, non-unique non-location equipment search, "another minion you control", cannot act/block/vote, burn conditions [LSJ 20090113-1, RTR 20080808, LSJ 20040726, ANK 20191031, group G00110]. The Becoming — non-sterile requirement, 0-capacity non-unique vampire, cannot act this turn, move up to 3 master discipline cards and 1 blood, burn without capacity-increasing cards [LSJ 20090625, G00054]; `unique: true` not printed. Bestow Vigor — [FOR] ally mode, "vampire you control" target, Fortitude-as-basic for combat cards, burn at end of your next turn [G00083-85].
-Checked: card-checker 2026-12-22 (v0.15.74); none has a test (library-coverage-debt.json lists all five).
-Facts gathered 2026-12-22 (v0.15.76 batch, nothing built): handlers in `src/cards/effects/cards.ts` — Baltimore Purge ~27670, Barrenness ~27682, Bauble ~34737 (also wrongly `unique`, bloodCost 2, no [VIC] mode, no cannot-act/block/vote, no burn conditions), The Becoming ~27729 (spec only putInPlayOnSelf + copyClanSect; reuse the action-created-vampire machinery of Brother in Arms / Call the Great Beast, wave-366), Bestow Vigor ~27779 (target is anyMinion, must be "vampire you control"; no [FOR] ally mode, no Fortitude-as-basic, no end-of-next-turn burn; rulings G00083-85 — no stacking, meets one discipline only, does not actually have it). Suggested build order: Becoming (machinery exists) → Bestow Vigor (borrowed-discipline static) → Barrenness (sterile/capacity) → Baltimore Purge (unlock-phase burn + torpor choices) → Bauble. One wave per card.
-Facts 2026-12-22 23:45 (v0.15.77 follow-up run, nothing built): the four specs are confirmed stubs with no tests (Baltimore Purge cards.ts ~27670, Barrenness ~27682, Bauble ~34758 [wrongly unique, bloodCost 2], Bestow Vigor ~27800). Bestow Vigor's mechanic does NOT exist yet: Putrescent Servitude (cards.ts ~32310) is also an `actionStealth`-only stub, so a "borrowed basic discipline for combat-card requirements" static (G00083-85: no stacking, meets ONE discipline, does not actually have it, burn at end of owner's next turn) must be built first and then reused by Putrescent Servitude / Leech. Build Bestow Vigor next, as its own wave.
-Decision: do it — no owner decision needed (five cards, several new mechanics: put-on unlock-phase effects, sterile/capacity, equipment search-and-attach; split into one wave per card)
-
-
-
-Baltimore Purge built v0.15.80 (wave-372, docs/unlock-phase-mutual-torpor-design.md): permanent.unlockPhaseMutualTorpor + actionStealthIfActorClan; choosers asked in turn, torpor only after the last answer. Next: Bauble (last card of this entry).
-
-Barrenness built v0.15.79 (wave-371): new `makesBearerSterile` static + `isSterile()` helper (all four sterile readers use it), capacityOf minimum of 1 applied last [ANK 20180719-1], new `actionBurnVampireWithCapacity` primitive, bespoke burnOptionDiscardable (ready-[mal] only, LSJ 20091203, judge opus SURE). Follow-up: other LSJ 20091203 group cards (Evil Eye, Deep Cover Agent, Emergency Powers…) use compile.ts's default that counts torpid minions — audit. Next: Baltimore Purge (unlock-phase burn + torpor choices) -> Bauble.
-
-Bestow Vigor built v0.15.78 (wave-370, docs/borrowed-combat-discipline-design.md): borrowedCombatDiscipline static + burnAtEndOfOwnNextTurn; the same static is ready for Putrescent Servitude / Leech. Next: Barrenness (sterile/capacity) -> Baltimore Purge (unlock-phase burn + torpor choices) -> Bauble.
-
-
 ## Resolved
 
 Moved to `hard-cases-resolved.md` — append finished entries there.

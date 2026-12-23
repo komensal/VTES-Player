@@ -34820,21 +34820,39 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Bauble [100142] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Bauble [100142] — "+1 stealth action. [vic] Put this card on this
+    // vampire, search your library for a non-unique non-location equipment
+    // card, and put it on another minion you control (ignore requirements
+    // and cost; shuffle afterward). This vampire cannot perform actions,
+    // block or cast votes or ballots. You can burn this card and the chosen
+    // equipment during your unlock phase or after the minion with the chosen
+    // equipment leaves the controlled region. [VIC] As above, but you can
+    // burn this card and the chosen equipment at any time."
+    // docs/paired-equipment-design.md
     krcgId: 100142,
     name: "Bauble",
     cardType: "action",
+    requiresVampire: true,
     bloodCost: 2,
-    unique: true,
     usable: [],
+    permanent: { where: "bearer", statics: {}, tags: [], pairedBurn: true },
     modes: [
       {
         level: "basic",
         discipline: "vic",
         effects: [
           { kind: "actionStealth", amount: 1 },
-          { kind: "searchLibraryEquipment", cardTypes: ["equipment"], attachToActor: false },
-          { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Bauble"] },
+          { kind: "putInPlayOnSelf", statics: { cannotTakeActions: true, cannotBlock: true, cannotCastVotes: true } },
+          { kind: "searchLibraryEquipment", cardTypes: ["equipment"], attachToActor: false, otherMinion: true },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "vic",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnSelf", statics: { cannotTakeActions: true, cannotBlock: true, cannotCastVotes: true, pairedBurnAnyTime: true } },
+          { kind: "searchLibraryEquipment", cardTypes: ["equipment"], attachToActor: false, otherMinion: true },
         ],
       },
     ],

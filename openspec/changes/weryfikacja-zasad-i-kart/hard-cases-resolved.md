@@ -611,3 +611,6 @@ Resolved: v0.15.76 — wave-368 break-checks; Belonging requiresReady/excludeAct
 
 ### 3.155 100155 | Bestow Vigor — STUB spec, built whole
 Resolved: v0.15.78 — borrowedCombatDiscipline (basic, combat cards only, one missing discipline of a multi-discipline card, never superior/never actually had) + burnAtEndOfOwnNextTurn; [for] vampire / [FOR] ally; wave-370 10 tests, break-checked.
+
+### 3.142 100142 (+7105-7107) | Bauble + the stub-card entry (Baltimore Purge, Barrenness, Bauble, The Becoming, Bestow Vigor) — all built whole
+Resolved: v0.15.81 — Bauble built whole (wave-373, docs/paired-equipment-design.md): searchLibraryEquipment.otherMinion (target minion then non-unique equipment, free at basic, tagged pair:<id>), playCardFromHand free/extraTags, permanent.pairedBurn (unlock phase / minion left controlled region / [VIC] any time), cannot act/block/vote statics. Earlier cards of the entry: Becoming v0.15.77, Bestow Vigor v0.15.78, Barrenness v0.15.79, Baltimore Purge v0.15.80.

@@ -1064,6 +1064,9 @@ export interface PermanentStatics {
   burnWhenLinkedEntersCombat?: boolean;
   /** "…or leaves the ready region" (same link). */
   burnWhenLinkedLeavesReady?: boolean;
+  /** Bauble [VIC]: the pair may be burned at any time, not only in the
+   *  controller's unlock phase. */
+  pairedBurnAnyTime?: boolean;
   /** "Burn this card during your discard phase" (Taking the Skin: Minion) —
    *  swept as its controller's discard phase opens. */
   burnAtDiscardPhase?: boolean;

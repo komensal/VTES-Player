@@ -1851,6 +1851,13 @@ export type EffectPrimitive =
       /** Attach to the acting minion (default). If false, the target is
        *  chosen at announcement like putInPlayOnTarget. */
       attachToActor?: boolean;
+      /** Bauble: "search your library for a NON-UNIQUE equipment card and
+       *  put it on ANOTHER minion you control (ignore requirements and
+       *  cost; shuffle afterward)". The minion is chosen at resolution, the
+       *  card is put in play free at its basic version, and its entry is
+       *  tagged `pair:<this card's id>` so the pair can be burned together.
+       *  docs/paired-equipment-design.md */
+      otherMinion?: boolean;
     }
   /** "Put this master card in play" (Carthage Remembered, Form of
    *  Corruption, Guide and Mentor, Guinea-Bissau Carnival, Imperial
@@ -6526,6 +6533,12 @@ export interface CardSpec {
      *  the choosing and the torpor [LSJ 20050111]; with a ready Lasombra
      *  the chosen may not be older than the bearer [ANK 20210529]. */
     unlockPhaseMutualTorpor?: boolean;
+    /** "You can burn this card and the chosen equipment during your unlock
+     *  phase or after the minion with the chosen equipment leaves the
+     *  controlled region" (Bauble; the [VIC] version: at any time). The
+     *  equipment is the entry tagged `pair:<this card's id>`; with it gone
+     *  nothing can be burned [RTR 20080808, LSJ 20040726, ANK 20191031]. */
+    pairedBurn?: boolean;
     /** "If \<this vampire\> is ready at the start of your discard phase,
      *  you get +N discard phase actions" (Sreelekha). p. 37 grants one by
      *  default, and the hook fires after that default is set.
