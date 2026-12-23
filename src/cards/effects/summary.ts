@@ -430,6 +430,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   retrievePlayedAfterResolution: "board",
   unlockMinion: "unlock",
   unlockChosenMinions: "unlock",
+  lockChosenEnemyMinions: "deny",
   unlockSelf: "unlock",
   unlockViaCorruption: "unlock",
   unlockForBlood: "unlock",

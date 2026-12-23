@@ -1701,6 +1701,32 @@ function chooseOwnMinionsOf(mode: CardMode): { extra: number; upTo?: number } | 
   return null;
 }
 
+/** "Allies or younger vampires controlled by your predator and/or prey"
+ *  (Blessed Audience): the legal targets for an actor that has gained
+ *  `gain` capacity for the purpose. Locked and torpid minions are legal
+ *  (the card says "lock", not "ready"); Secure Haven style protection
+ *  still applies. docs/blessed-audience-design.md */
+function audienceTargets(
+  state: GameState,
+  seatId: string,
+  actor: MinionState,
+  gain: number,
+  cardDisciplines: string[],
+): MinionState[] {
+  const seats = new Set([predatorOf(state, seatId), preyOf(state, seatId)]);
+  seats.delete(seatId);
+  const out: MinionState[] = [];
+  for (const id of seats) {
+    for (const t of getSeat(state, id).minions) {
+      if (t.kind === "vampire" && capacityOf(t) >= capacityOf(actor) + gain) continue;
+      if (t.kind !== "vampire" && t.kind !== "ally") continue;
+      if (untargetableBy(t, seatId, actor, cardDisciplines)) continue;
+      out.push(t);
+    }
+  }
+  return out;
+}
+
 /** The play an action card's own frame describes, for ops that take a
  *  CardPlayFrame (bloodBankToUncontrolled). Action resolution keeps an
  *  ActionFrame, so this is the single place that adapts it. */
@@ -2703,6 +2729,25 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             continue;
           }
+          const audience = mode.effects.find((e) => e.kind === "lockChosenEnemyMinions") as
+            | Extract<EffectPrimitive, { kind: "lockChosenEnemyMinions" }>
+            | undefined;
+          if (audience) {
+            // "Lock X-1 allies or younger vampires…" (Blessed Audience): X >= 2
+            // (X = 1 locks nobody — UNSURE, not built), X + capacity gain
+            // payable, and at least X-1 legal targets for that gain. A gain
+            // that adds no target is futile, so it is not offered.
+            let prev = -1;
+            for (let gain = 0; gain <= (audience.gainsCapacity ? m.blood : 0); gain++) {
+              const n = audienceTargets(ctx.state, ctx.seat, m, gain, modeDisciplines(mode)).length;
+              if (gain > 0 && n === prev) continue;
+              prev = n;
+              for (let x = 2; x + gain <= m.blood && x - 1 <= n; x++) {
+                push(mode, gain > 0 ? { xBlood: String(x), capacityGain: String(gain) } : { xBlood: String(x) });
+              }
+            }
+            continue;
+          }
           const chooseOwn = chooseOwnMinionsOf(mode);
           if (chooseOwn && chooseOwn.upTo !== undefined) {
             // "Choose this acting vampire and up to N other minions you
@@ -2942,6 +2987,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
         }
         if (e.kind === "actionStealth") {
           params.inherentStealth = e.amount;
+        }
+        if (e.kind === "lockChosenEnemyMinions") {
+          // Directed at EVERY Methuselah controlling a chosen minion, the
+          // set fixed at announcement (p. 25).
+          const seats = (play.params["chosen"] ?? "").split(",").filter(Boolean)
+            .map((id) => findMinion(ops.state, id)?.controller)
+            .filter((s): s is SeatId => s !== undefined);
+          params.targetSeats = [...new Set(seats)];
         }
         if (e.kind === "actionStealthIfActorClan") {
           const actorM = play.minion ? findMinion(ops.state, play.minion) : null;
@@ -3452,6 +3505,15 @@ function compileActionCard(spec: CardSpec): CardHandler {
             for (const id of new Set(ids)) {
               const m = findMinion(ops.state, id);
               if (m?.locked) ops.emit({ type: "MinionUnlocked", minion: id });
+            }
+            break;
+          }
+          case "lockChosenEnemyMinions": {
+            // Lock the minions picked at announcement; one that left play
+            // is skipped, one already locked stays locked.
+            for (const id of new Set((af.card?.params["chosen"] ?? "").split(",").filter(Boolean))) {
+              const t = findMinion(ops.state, id);
+              if (t && !t.locked) ops.emit({ type: "MinionLocked", minion: id });
             }
             break;
           }
@@ -4527,8 +4589,22 @@ function compileActionCard(spec: CardSpec): CardHandler {
   if (spec.modes.some((m) => m.effects.some((e) => e.kind === "variableBloodX"))) {
     handler.xBloodAtPlay = true;
   }
-  if (spec.modes.some((m) => chooseOwnMinionsOf(m) !== null)) {
+  const hasAudience = spec.modes.some((m) => m.effects.some((e) => e.kind === "lockChosenEnemyMinions"));
+  if (hasAudience || spec.modes.some((m) => chooseOwnMinionsOf(m) !== null)) {
     handler.prePlayPicks = (option, state) => {
+      if (hasAudience) {
+        const mode = modeOf(spec, option.mode, option.params["variant"]);
+        const actor = option.minion ? findMinion(state, option.minion) : null;
+        if (!actor) return null;
+        const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
+        const gain = Number(option.params["capacityGain"] ?? "0");
+        return {
+          remaining: Number(option.params["xBlood"] ?? "0") - 1 - picked.length,
+          candidates: audienceTargets(state, actor.controller, actor, gain, modeDisciplines(mode))
+            .filter((t) => !picked.includes(t.id))
+            .map((t) => t.id),
+        };
+      }
       const own = chooseOwnMinionsOf(modeOf(spec, option.mode, option.params["variant"]));
       const extra = own?.extra;
       const actor = option.minion ? findMinion(state, option.minion) : null;

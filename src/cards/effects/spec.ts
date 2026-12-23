@@ -402,6 +402,14 @@ export type EffectPrimitive =
    *  before announcement (`params.chosen`) and the acting vampire, when the
    *  action resolves. A chosen minion that left play is skipped. */
   | { kind: "unlockChosenMinions" }
+  /** "Lock X-1 allies or younger vampires controlled by your predator and/or
+   *  prey" (Blessed Audience). X rides as `xBlood` (one play option per X >= 2
+   *  with at least X-1 legal targets); the X-1 minions are picked before
+   *  announcement (`prePlayPicks`, `params.chosen`) and the action is directed
+   *  at every Methuselah controlling one (p. 25). `gainsCapacity` ([MEL]): the
+   *  actor may raise its capacity for the "younger" test by `params.capacityGain`,
+   *  chosen at announcement, +1 blood per point. docs/blessed-audience-design.md */
+  | { kind: "lockChosenEnemyMinions"; gainsCapacity?: boolean }
   /** "During this action, this vampire can burn 1 blood to get +1
    *  intercept" (Eyes of the Wild) — a repeatable, action-scoped grant. */
   | { kind: "grantBurnForIntercept"; once?: boolean }

@@ -297,4 +297,4 @@ judge: opus
 Question: "[aus] Ⓓ Lock X-1 allies or younger vampires controlled by your predator and/or prey." When are the targets chosen, who is it directed at, how many legal targets are needed, may targets be locked/torpid?
 Verdict: Targets (and [MEL] capacity gain) are fixed at announcement (p. 25); the action is directed at every Methuselah controlling a chosen minion (blocks clockwise among them); X may be announced only if at least X-1 legal targets exist (Ankha 2015-09-02, Command the Legion); targets need not be ready/unlocked (locked or torpid allowed). Edge case X=1 (locks nobody, undirected) UNSURE — build X>=2 only. Confidence: SURE (X=1 aside).
 Citations: rulebook p. 25, p. 8; LSJ 19981117; Ankha 2015-09-02; PIB 20121031; LSJ 20010508; ANK 20170303.
-Test: pending (card not built yet — queued in hard-cases.md).
+Test: tests/cards/library-verify-wave-378.test.ts (25 tests; X>=2, X-1 targets, directed at chosen minions' controllers, [MEL] gain).

@@ -214,7 +214,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.176 100176 Blade of Enoch (Equipment)
 - [x] 3.177 100177 Blanket of Night (Action Modifier)
 - [x] 3.178 100178 Bleeding the Vine (Master)
-- [ ] 3.179 100179 Blessed Audience (Action)
+- [x] 3.179 100179 Blessed Audience (Action)
 - [x] 3.180 100180 Blessed Blade (Combat)
 - [x] 3.181 100181 Blessed Resilience (Master)
 - [x] 3.182 100182 Blessing of Chaos (Action)

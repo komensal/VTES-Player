@@ -27967,8 +27967,13 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      // "[aus] Ⓓ Lock X-1 allies or younger vampires controlled by your predator
+      // and/or prey. [mel] As above, with +1 stealth. [MEL] As [mel], and the
+      // vampire may raise its capacity for choosing targets, +1 blood per
+      // point (chosen at announcement)." Cost X blood. docs/blessed-audience-design.md
+      { level: "basic", discipline: "aus", effects: [{ kind: "lockChosenEnemyMinions" }] },
+      { level: "basic", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockChosenEnemyMinions" }] },
+      { level: "superior", discipline: "mel", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "lockChosenEnemyMinions", gainsCapacity: true }] },
     ],
   },
   {

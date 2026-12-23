@@ -16633,7 +16633,10 @@ export class VtesEngine implements EngineOps {
         // "Cost: X blood" on an ACTION card (Bloodlust) — X rides in the
         // option like Kindred Coercion's, but is paid here, on success,
         // rather than as the card is played.
-        const xBlood = handler.xBloodAtPlay ? 0 : Number(af.card.params["xBlood"] ?? "0");
+        // "+1 blood for each point of capacity gained" (Blessed Audience
+        // [MEL]) rides as `capacityGain`, chosen at announcement.
+        const xBlood = handler.xBloodAtPlay ? 0
+          : Number(af.card.params["xBlood"] ?? "0") + Number(af.card.params["capacityGain"] ?? "0");
         // A once-each-turn reduction (Nergal) is ELECTIVE [LSJ 20091021-2 b]:
         // the player is asked ONLY when the discount is what makes the
         // payment possible now, yet the full price was payable when the
