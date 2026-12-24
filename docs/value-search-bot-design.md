@@ -238,3 +238,24 @@ from the spec's effect kinds, never card text; present only when non-empty). A `
 Balanced with both batches): every family moves options; the decisions it changes most are manoeuvre,
 prevention and grapple cards turned into `pass` (64, 44, 39), built-in strikes turned into strike cards
 (32), and passes turned into discards (22). D1+ had no chance in those decks and is covered by a test.
+
+### 9.1 Result (2026-12-24)
+
+Promotion benches, mirrored precons, seat rotation, 2000 deals for Balanced and 400 for the search
+(`data/value/rules2-2026-12-24/`, `data/value/night-2026-12-23/`):
+
+| Challenger | vs | Gap (VP) | Verdict |
+|---|---|---|---|
+| Balanced + first batch (§7) | Balanced | +0.053 ±0.030 | ahead (Malkavian +0.10) |
+| Balanced + both batches | Balanced | **+0.075 ±0.030** | ahead (Malkavian +0.16) |
+| Balanced + both batches | Balanced + first batch | +0.019 ±0.030 | no difference proven |
+| Balanced + this batch alone | Balanced | +0.030 ±0.030 | at the edge of the margin |
+| search gen-5 + first batch | search gen-5 | −0.020 ±0.047 | no difference proven |
+| search gen-5 + both batches | search gen-5 | −0.018 ±0.045 | no difference proven |
+| search gen-5 + opponent replies | search gen-5 | **+0.088 ±0.048** | ahead (Brujah +0.17, Toreador +0.20) |
+| search gen-5, 3 hidden-card samples | search gen-5 | +0.026 ±0.046 | no difference proven |
+
+The rules make the policy bot stronger and the two batches add up in the same direction, but the second
+batch alone is not proven on top of the first. Inside the search they change nothing: the search ranks
+moves by the value net, and a nudge on the policy score rarely moves its choice. The replies knob is the
+one search change that is proven. Nothing is switched on by default yet: that is the owner's call.
