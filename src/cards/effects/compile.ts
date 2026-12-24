@@ -6189,13 +6189,20 @@ function animalRetainersInHand(
  *  window opens, p. 25); a frenzy COMBAT card lands on its own player or
  *  on the other combatant (`frenzyOnOpponent`). The same three readings the
  *  frenzy-shield path below makes (owner ruling 2026-10-28). */
-function frenzyVictims(play: CardPlayFrame, cf: CombatFrame | null | undefined): string[] {
+function frenzyVictims(
+  play: CardPlayFrame,
+  cf: CombatFrame | null | undefined,
+  actingMinion?: string | null,
+): string[] {
   if (play.asAction || play.isMaster) {
     const named = [play.params["target"] ?? "", ...(play.params["chosen"] ?? "").split(",")].filter((id) => id !== "");
     // An action frenzy that names nobody (Deep Song basic) lands on the
     // vampire that plays it.
     return named.length === 0 && play.asAction && play.minion ? [play.minion] : named;
   }
+  // A frenzy ACTION MODIFIER (Devil-Channel: Throat) is "played on this
+  // acting vampire": whoever plays it, it lands on the acting minion.
+  if (!cf && !play.isCombat && !play.isReaction && actingMinion) return [actingMinion];
   if (!cf || !play.minion) return [];
   const own = play.minion === cf.acting ? cf.acting : cf.opposing;
   const other = own === cf.acting ? cf.opposing : cf.acting;
@@ -6299,7 +6306,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           // Bliss: a reaction to ANOTHER Methuselah's card.
           if (bliss && pend.seat === ctx.seat) continue;
           const torpor0 = mode.usable?.includes("byOutsideVampireInTorporToo") === true;
-          const victims = frenzyVictims(pend, null);
+          const victims = frenzyVictims(pend, null, ctx.action?.acting);
           for (const v of getSeat(ctx.state, ctx.seat).minions) {
             if (v.kind !== "vampire") continue;
             if (!isReady(v) && !(torpor0 && v.inTorpor)) continue;
@@ -10097,6 +10104,15 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             continue;
           }
           if (!canPlayMode(m, mode, spec)) continue;
+          // "[REFLEX] Cancel a frenzy card played on this vampire as it is
+          // played" (Devil-Channel: Throat): only in the as-played window,
+          // against a pending frenzy card that lands on THIS vampire.
+          const frenzyReflex = mode.effects.find((e) => e.kind === "cancelCombatCard");
+          if (frenzyReflex?.kind === "cancelCombatCard" && frenzyReflex.playedOnSelf === true) {
+            const pend = ctx.pendingCard;
+            if (ctx.window !== "card.asPlayed" || !pend || pend.canceled || pend.isFrenzy !== true) continue;
+            if (!frenzyVictims(pend, ctx.combat, ctx.action?.acting).includes(m.id)) continue;
+          }
           // A dual-typed card's halves go to different minions: a MODIFIER
           // mode only to the acting minion, a REACTION mode only to
           // somebody else (design §5).
@@ -31229,6 +31245,9 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
         // A frenzy MASTER names the minion it is used on (Frenzy, Battle
         // Frenzy, Rötschreck, Brujah Frenzy).
         if (shielded(play.params["target"])) offerCancel();
+      } else if (play && play.isFrenzy && !cf && !play.isCombat && !play.isReaction && ctx.action) {
+        // A frenzy ACTION MODIFIER lands on the acting vampire.
+        if (shielded(ctx.action.acting)) offerCancel();
       } else if (play && play.isFrenzy && cf) {
         // Which combatant the frenzy card is used ON, derived from its
         // own mode's effects — the query the round-recurring wave built

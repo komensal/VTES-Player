@@ -1933,7 +1933,7 @@ export function blockerMatchesFilter(
 /** Does an attempting blocker match "a Sabbat vampire / an ally / an ally
  *  or younger vampire attempts to block"? */
 export function blockerFits(
-  filter: { kind?: string; sect?: string; notSect?: string; allyOrYounger?: boolean; notOlder?: boolean } | undefined,
+  filter: { kind?: string; sect?: string; notSect?: string; allyOrYounger?: boolean; notOlder?: boolean; notTag?: string } | undefined,
   blocker: MinionState,
   actor: MinionState | null,
 ): boolean {
@@ -1942,6 +1942,8 @@ export function blockerFits(
   if (filter.kind !== undefined && blocker.kind !== filter.kind) return false;
   if (filter.sect !== undefined && blocker.sect !== filter.sect) return false;
   if (filter.notSect !== undefined && blocker.kind === "vampire" && blocker.sect === filter.notSect) return false;
+  // "non-werewolf ally or younger vampire" (Devil-Channel: Throat).
+  if (filter.notTag !== undefined && minionHasTag(blocker, filter.notTag)) return false;
   if (filter.allyOrYounger && blocker.kind !== "ally" &&
       !(actor && actor.kind === "vampire" && capacityOf(blocker) < capacityOf(actor))) return false;
   return true;

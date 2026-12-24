@@ -35723,9 +35723,14 @@ export const cardSpecs: CardSpec[] = [
     name: "Devil-Channel: Throat",
     cardType: "actionModifier",
     bloodCost: 1,
+    // "Frenzy (played on this acting vampire)" — the card is a frenzy card,
+    // so its OWN [REFLEX] mode lets another Devil-Channel cancel it.
+    frenzy: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "abo", effects: [{ kind: "failBlockAttempt", blocker: { allyOrYounger: true, notTag: "werewolf" } }] },
+      { level: "superior", discipline: "abo", effects: [{ kind: "failBlockAttempt", blocker: { allyOrYounger: true, notTag: "werewolf" }, lockBlocker: true }] },
+      { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
   {

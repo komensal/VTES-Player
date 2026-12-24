@@ -680,7 +680,7 @@ describe("frenzy classification (docs/round-recurring-combat-design.md §6)", ()
     expect(
       frenzy.filter((s) => s.cardType !== "combat").map((s) => s.name).sort(),
     ).toEqual([
-      "Battle Frenzy", "Bloodlust", "Brujah Frenzy", "Deep Song", "Enrage", "Frenzy", "Rötschreck",
+      "Battle Frenzy", "Bloodlust", "Brujah Frenzy", "Deep Song", "Devil-Channel: Throat", "Enrage", "Frenzy", "Rötschreck",
     ]);
     const target = (name: string, level: string): string => {
       const spec = frenzy.find((s) => s.name === name)!;

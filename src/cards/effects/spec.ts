@@ -4107,6 +4107,8 @@ export interface BlockerFilter {
   allyOrYounger?: boolean;
   /** "Not usable if the blocking minion is an older vampire." */
   notOlder?: boolean;
+  /** "a NON-WEREWOLF ally or younger vampire" (Devil-Channel: Throat). */
+  notTag?: string;
 }
 
 export interface BankBloodFilter {

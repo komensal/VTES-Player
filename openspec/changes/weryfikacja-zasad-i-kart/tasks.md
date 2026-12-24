@@ -575,7 +575,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.537 100537 Devil-Channel: Back (Combat)
 - [ ] 3.538 100538 Devil-Channel: Feet (Combat)
 - [ ] 3.539 100539 Devil-Channel: Hands (Combat)
-- [ ] 3.540 100540 Devil-Channel: Throat (Action Modifier)
+- [x] 3.540 100540 Devil-Channel: Throat (Action Modifier)
 - [x] 3.541 100541 Día de los Muertos (Master)
 - [ ] 3.542 100542 Diabolic Lure (Reaction)
 - [x] 3.543 100543 The Diamond Thunderbolt (Master)
