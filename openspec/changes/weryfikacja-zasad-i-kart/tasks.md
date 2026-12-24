@@ -670,7 +670,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.632 100632 Elysium: The Palace of Versailles (Master)
 - [ ] 3.633 100633 The Embrace (Action)
 - [x] 3.634 100634 Emerald Legionnaire (Ally)
-- [ ] 3.635 100635 Emergency Powers (Action)
+- [x] 3.635 100635 Emergency Powers (Action)
 - [ ] 3.636 100636 Emergency Preparations (Master)
 - [ ] 3.637 100637 Emergency Rations (Action)
 - [ ] 3.638 100638 Emissary (Action Modifier)
@@ -4699,7 +4699,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7494.100627|Elixir of Distillation — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
 - [ ] 7495.100634|Emerald Legionnaire — verify ruling against engine: "His ability cannot be used from the ash heap, he needs to be ready. [ANK 20180511-1]" ([ANK 20180511-1])
 - [ ] 7496.100634|Emerald Legionnaire — verify ruling against engine: "When using his ability to put another one into play, it does not require a ready Harbinger, the pool cost of the new one"
-- [ ] 7497.100635|Emergency Powers — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [x] 7497.100635|Emergency Powers — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [ ] 7498.100639|Empowering the Puppet King — verify ruling against engine: "Can only be played by the controller of the acting minion. [LSJ 19990425]" ([LSJ 19990425])
 - [ ] 7499.100641|Enchanted Marionette — verify ruling against engine: "The effect is not optional. [RTR 19980707] [LSJ 19980722]" ([RTR 19980707], [LSJ 19980722])
 - [x] 7500.100645|Enkil Cog — verify ruling against engine: "If locked to take an action and the action is canceled as it is played (not if it is canceled after, eg. with {101935|Tangle"

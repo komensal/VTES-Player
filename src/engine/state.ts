@@ -1361,6 +1361,13 @@ export interface PermanentStatics {
    *  Black Hand vampires YOU control" (Black Hand Emissary) — read live from
    *  the card's current controller. */
   votesPerReadyBlackHand?: boolean;
+  /** "During each political action, this Seraph gets X additional votes,
+   *  where X is the number of Gehenna cards in play" (Emergency Powers) —
+   *  read live, political referendums only. */
+  votesPerGehennaCard?: boolean;
+  /** "If there are no Gehenna cards in play, burn this card" — swept in
+   *  `burnLapsedBoons`, so it holds whichever way the table moved. */
+  burnWhenNoGehenna?: boolean;
   /** "This Sabbat vampire is Black Hand" (Blooding). */
   grantsBlackHand?: boolean;
   /** Cadet: Black Hand only while this Sabbat vampire is CONTROLLED. */

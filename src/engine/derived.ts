@@ -1073,6 +1073,17 @@ export function huntBonusOf(state: GameState, minion: MinionState): number {
   return auraBonus(state, minion, "hunt") + attached;
 }
 
+/** Gehenna cards in play, anywhere at the table (seat permanents and
+ *  attached cards both — `seat.permanents` alone misses the attached). */
+export function gehennaCardsInPlayCount(state: GameState): number {
+  let n = 0;
+  for (const s of state.seats) {
+    for (const p of s.permanents) if (p.tags.includes("gehenna")) n++;
+    for (const m of s.minions) for (const p of m.attached) if (p.tags.includes("gehenna")) n++;
+  }
+  return n;
+}
+
 /** "Vampires cannot hunt unless they must hunt" (Restricted Vitae) is in
  *  force — one Gehenna event, any play area. docs/hunt-success-design.md §5 */
 export function huntingRestricted(state: GameState): boolean {
@@ -2926,6 +2937,7 @@ export function vampireVotes(
     getSeat(state, m.controller).minions.some((x) => x.name.startsWith("Mithras")) ? 1 : 0;
   const cardVotes = mithraicVotes + choir + elder + m.attached.reduce(
     (n, p) => n + (p.statics.votes ?? 0) + (m.title === null ? (p.statics.votesIfUntitled ?? 0) : 0) +
+      (p.statics.votesPerGehennaCard && rf.variant === "political" ? gehennaCardsInPlayCount(state) : 0) +
       (p.statics.votesPerReadyBlackHand
         ? getSeat(state, p.controller ?? m.controller).minions.filter((x) =>
             x.kind === "vampire" && isReady(x) && isBlackHand(x)).length

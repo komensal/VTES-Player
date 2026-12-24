@@ -36282,13 +36282,29 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 100635,
     name: "Emergency Powers",
     requiresSeraph: true,
+    // A Seraph is a vampire trait: allies never qualify (black-hand-traits.test.ts).
     requiresVampire: true,
+    burnOption: true,
+    // "Requires a READY Seraph": a Seraph in torpor does not meet it, so the
+    // burn option is open [LSJ 20091203]; a ready one closes it even with a
+    // copy already in play [LSJ 20100203-2].
+    burnOptionReadyOnly: true,
     cardType: "action",
     bloodCost: 0,
     unique: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnSelf",
+            statics: { votesPerGehennaCard: true, burnWhenNoGehenna: true },
+          },
+        ],
+      },
     ],
   },
   {

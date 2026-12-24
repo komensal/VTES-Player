@@ -40,6 +40,7 @@ import {
   noteBleed,
   huntGain,
   huntingRestricted,
+  gehennaCardsInPlayCount,
   stealHuntTargets,
   libraryBlockToll,
   minionHasTag,
@@ -15550,6 +15551,7 @@ export class VtesEngine implements EngineOps {
         for (const p of m.attached) {
           const below = p.statics.burnWhenBearerControllerPoolBelow;
           const lapsed = (below !== undefined && getSeat(this.state, m.controller).pool < below) ||
+            (p.statics.burnWhenNoGehenna === true && gehennaCardsInPlayCount(this.state) === 0) ||
             (p.statics.burnUnlessBearerInfernal === true && !isInfernal(m)) ||
             (p.statics.burnUnlessBearerAnarch === true && m.sect !== "anarch") ||
             (p.statics.burnIfBearerInfernal === true && isInfernal(m)) ||
