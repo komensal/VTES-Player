@@ -74,13 +74,15 @@ export function policyFromName(name: string): PolicySpec {
     case "default":
       return { name: "default", make: (s) => new HeuristicAgent({ seed: s }) };
     case "balanced": {
-      // `balanced:rules` turns the owner's soft rules on (docs/value-search-bot-design.md §7); `rules2`
-      // adds the second batch (§9); `rules2only` is the second batch alone, for measuring it apart.
+      // The Balanced playstyle carries both soft-rule batches since §9.1 (owner 2026-12-24). `balanced:norules` is
+      // the old Balanced; `rules` the first batch alone (§7); `rules2only` the second alone (§9); `rules2` both,
+      // the same as plain `balanced`.
       const BAL: Record<string, { name: string; extra: { softRules?: number; softRules2?: number } }> = {
         "": { name: "Balanced", extra: {} },
-        rules: { name: "Balanced+rules", extra: { softRules: 1 } },
+        norules: { name: "Balanced (no rules)", extra: { softRules: 0, softRules2: 0 } },
+        rules: { name: "Balanced+rules", extra: { softRules: 1, softRules2: 0 } },
         rules2: { name: "Balanced+rules+rules2", extra: { softRules: 1, softRules2: 1 } },
-        rules2only: { name: "Balanced+rules2", extra: { softRules2: 1 } },
+        rules2only: { name: "Balanced+rules2", extra: { softRules: 0, softRules2: 1 } },
       };
       const pick = BAL[arg];
       if (!pick) throw new Error(`bad balanced option "${arg}"`);

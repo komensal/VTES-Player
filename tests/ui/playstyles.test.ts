@@ -60,8 +60,8 @@ describe("the styles themselves", () => {
     ]);
   });
 
-  it("leaves BALANCED as the tuned defaults, so this ships inert", () => {
-    expect(PLAYSTYLES.balanced).toEqual({});
+  it("leaves BALANCED as the tuned defaults plus the soft rules (§9.1), and nothing else", () => {
+    expect(PLAYSTYLES.balanced).toEqual({ softRules: 1, softRules2: 1 });
   });
 
   it("only ever overrides weights that exist", () => {

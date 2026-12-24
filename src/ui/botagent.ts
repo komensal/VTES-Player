@@ -143,8 +143,8 @@ export function botAgentFor(seat: string, opts: BotAgentOptions = {}): StyledAge
     if (styleAgent) return styled(styleAgent, style);
     const agent = new HeuristicAgent({
       seed: seatSeed(seat),
-      // `balanced` is `{}`, so this is the tuned default and the object is
-      // passed anyway — one path, not two. The trained style uses its saved
+      // `balanced` is the tuned default plus the soft rules; the object is
+      // passed for every style — one path, not two. The trained style uses its saved
       // profile when present and a conservative static fallback otherwise.
       weights,
     });
@@ -168,7 +168,7 @@ let learnedRegistry: ReturnType<typeof buildHandlerRegistry> | null = null;
 
 /**
  * The learned bot: value search over the champion value model (docs/value-search-bot-design.md §1), or null
- * while the model is missing or loading, and the seat then plays Balanced (the style's overlay is `{}`).
+ * while the model is missing or loading, and the seat then plays Balanced (the plain heuristic with the learned style's overlay).
  */
 export function learnedAgent(seat: string): Agent | null {
   const source = learnedModelSource();
@@ -177,7 +177,8 @@ export function learnedAgent(seat: string): Agent | null {
   if (loaded === null || loaded.source !== source) loaded = { source, model: parseValueModel(source) };
   learnedModel = loaded;
   learnedRegistry ??= buildHandlerRegistry();
-  return new SearchAgent({ registry: learnedRegistry, seed: seatSeed(seat), valueModel: loaded.model });
+  // `replies: "model"`: the simulated table blocks and strikes too (§8); +0.088 VP over the plain search (§9.1).
+  return new SearchAgent({ registry: learnedRegistry, seed: seatSeed(seat), valueModel: loaded.model, replies: "model" });
 }
 
 /**

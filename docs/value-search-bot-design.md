@@ -259,3 +259,16 @@ The rules make the policy bot stronger and the two batches add up in the same di
 batch alone is not proven on top of the first. Inside the search they change nothing: the search ranks
 moves by the value net, and a nudge on the policy score rarely moves its choice. The replies knob is the
 one search change that is proven. Nothing is switched on by default yet: that is the owner's call.
+
+### 9.2 Switched on (v0.15.34, owner 2026-12-24)
+
+The owner chose both (“Tak, włącz oba”):
+
+- **The Balanced playstyle** carries `{ softRules: 1, softRules2: 1 }`. `DEFAULT_WEIGHTS` keeps both at 0:
+  the defaults are the baseline every other style and every test position stands on (switching them there
+  moved twenty pinned test positions), and the other styles were not benched with the rules. Bench names:
+  `balanced` is now the in-game Balanced (both batches), `balanced:norules` the old one.
+- **The learned bot** (`learnedAgent` in `src/ui/botagent.ts`) searches with `replies: "model"`. The
+  `SearchAgent` default stays `pass`, so `value-search:<model>` still benches the plain search;
+  `value-search:<model>,replies=model` is the in-game learned bot. Its policy stays the defaults without
+  rules, as benched.

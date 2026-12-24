@@ -12,11 +12,12 @@
  *    `PolicySpec.make` is exactly "an agent from a seed". A style that
  *    cannot be benched is a style nobody can tell is working.
  *
- * **`balanced` is `{}` on purpose.** It is the tuned defaults, four
- * rounds of measurement deep (docs/richer-options-design.md §5–§8), and
- * keeping it empty means shipping this feature changes nothing for any
- * bot until a deck or a dropdown says otherwise — so the existing
- * baseline stays comparable.
+ * **`balanced` is the tuned defaults plus the soft rules.** The defaults
+ * are four rounds of measurement deep (docs/richer-options-design.md
+ * §5–§8) and stay the baseline every other style and every test position
+ * stands on; the only overlay Balanced carries is the two soft-rule
+ * batches, switched on after a 2000-deal bench proved them
+ * (docs/value-search-bot-design.md §9.1, owner 2026-12-24).
  */
 
 import { DEFAULT_WEIGHTS, type Weights } from "./heuristic.ts";
@@ -81,8 +82,8 @@ export function isPlaystyle(value: unknown): value is Playstyle {
  * (docs/ai-pool-preservation-design.md §4).
  */
 export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
-  /** The tuned defaults. The control, and the reason this ships inert. */
-  balanced: {},
+  /** The tuned defaults with both soft-rule batches on (§9.1: +0.075 VP over the defaults, 2000 deals). */
+  balanced: { softRules: 1, softRules2: 1 },
 
   /**
    * AGGRESSIVE: pressure over safety.
@@ -255,7 +256,8 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
     lowPoolCaution: 1,
   },
   /**
-   * Value search's own policy is Balanced, as benched; with no model the seat plays Balanced
+   * Value search's own policy is the tuned defaults without the soft rules, as benched (rules inside the search
+   * changed nothing, docs/value-search-bot-design.md §9.1); with no model the seat plays Balanced
    * (docs/value-search-bot-design.md §1). The survival trio is stated at the DEFAULT values: Balanced's, said
    * out loud, as every style must.
    */

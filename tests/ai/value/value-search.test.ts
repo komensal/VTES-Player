@@ -109,7 +109,7 @@ describe("the bench flag", () => {
   });
 
   it("with lookahead 0 benches as a dead heat against the policy, labelled as value search", async () => {
-    const s = benchSettings({ precons: ["Fifth Edition|Malkavian"], deals: 1, shardDeals: 1, challenger: `value-search:${FIXTURE},lookahead=0`, baseline: "balanced", maxTurns: 60, seats: 5 });
+    const s = benchSettings({ precons: ["Fifth Edition|Malkavian"], deals: 1, shardDeals: 1, challenger: `value-search:${FIXTURE},lookahead=0`, baseline: "balanced:norules", maxTurns: 60, seats: 5 });
     const r = await runBench(s, { workers: 0 });
     expect(r.overall.errors).toBe(0);
     expect(r.names[0]).toBe("search(value)");

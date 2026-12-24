@@ -57,9 +57,10 @@ const vampireOf = (view: PlayerView, seat: SeatId): MinionState =>
   view.seats.find((s) => s.id === seat)!.minions.find((m) => m.kind === "vampire" && !m.inTorpor)!;
 
 describe("the second batch (§9)", () => {
-  it("is off by default and in every playstyle", () => {
+  it("is off in the defaults and on only in the Balanced playstyle (§9.1)", () => {
     expect(DEFAULT_WEIGHTS.softRules2).toBe(0);
-    for (const w of Object.values(PLAYSTYLES)) expect(w.softRules2 ?? 0).toBe(0);
+    for (const [style, w] of Object.entries(PLAYSTYLES)) expect(w.softRules2 ?? 0, style).toBe(style === "balanced" ? 1 : 0);
+    expect(PLAYSTYLES.balanced.softRules).toBe(1);
   });
 
   it("reads each combat card's role from its definition", () => {
@@ -233,6 +234,7 @@ describe("the second batch (§9)", () => {
   it("is reachable from the bench names", () => {
     expect(policyFromName("balanced:rules2").name).toBe("Balanced+rules+rules2");
     expect(policyFromName("balanced:rules2only").name).toBe("Balanced+rules2");
+    expect(policyFromName("balanced:norules").name).toBe("Balanced (no rules)");
     expect(() => policyFromName("balanced:rules3")).toThrow();
   });
 });
