@@ -754,7 +754,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.716 100716 Fee Stake: Perth (Action)
 - [x] 3.717 100717 Fee Stake: Seattle (Action)
 - [x] 3.718 100718 Feline Saboteur (Action)
-- [ ] 3.719 100719 Felix "Fix" Hessian (Ally)
+- [x] 3.719 100719 Felix "Fix" Hessian (Ally)
 - [x] 3.720 100720 Femur of Toomler (Equipment)
 - [x] 3.721 100721 Feral Spirit (Master)
 - [x] 3.722 100722 Ferraille (Master)

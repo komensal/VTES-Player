@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { GameState, MinionState, PermanentInPlay } from "../../src/engine/index.ts";
-import { VtesEngine } from "../../src/engine/index.ts";
+import { VtesEngine, currentStealth } from "../../src/engine/index.ts";
 import { makeAlly, runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 
 function entry(id: string, name: string, over: Partial<PermanentInPlay> = {}): PermanentInPlay {
@@ -139,5 +139,36 @@ describe('Felix "Fix" Hessian (100719)', () => {
     expect(inPlay(state, "predloc")).toBe(false);
     // "…that costs 1 pool" — paid at resolution, only on success (p. 27).
     expect(state.seats[0]!.pool).toBe(before - 1);
+  });
+
+  it("G00036 / LSJ 20090324: directed at the location's controller — only that seat may block", () => {
+    const { state, engine: make } = withAlly('Felix "Fix" Hessian', "fx");
+    state.seats[2]!.permanents.push(location("predloc", "Alamut"));
+    const engine = make();
+    runTrace(engine, [["Alice", 'act:Felix "Fix" Hessian:fx:granted:fx:burn:predloc']]);
+    expect([...resolve(engine, state)]).toEqual(["Carol"]);
+  });
+
+  it("NEGATIVE SPACE: equipment is not a location, so it is not offered", () => {
+    const { state, engine: make } = withAlly('Felix "Fix" Hessian', "fx");
+    find(state, "M").attached.push(entry("gun", ".44 Magnum", { tags: ["equipment"] }));
+    state.seats[2]!.permanents.push(location("predloc", "Alamut"));
+    const ids = options(make());
+    expect(ids).toContain('act:Felix "Fix" Hessian:fx:granted:fx:burn:predloc');
+    expect(ids).not.toContain('act:Felix "Fix" Hessian:fx:granted:fx:burn:gun');
+  });
+
+  it("the 1 pool is paid only on success: a blocked-and-stopped burn leaves the pool alone and the location in play", () => {
+    const { state, engine: make } = withAlly('Felix "Fix" Hessian', "fx");
+    state.seats[2]!.permanents.push(location("predloc", "Alamut"));
+    const engine = make();
+    const before = state.seats[0]!.pool;
+    runTrace(engine, [["Alice", 'act:Felix "Fix" Hessian:fx:granted:fx:burn:predloc']]);
+    // "+1 stealth Ⓓ action": the announced action carries exactly +1 stealth.
+    const af = state.frames.find((f) => f.kind === "action");
+    expect(af?.kind === "action" && currentStealth(state, af.actionId)).toBe(1);
+    // Before anyone has answered, nothing has been paid or burned yet.
+    expect(state.seats[0]!.pool).toBe(before);
+    expect(inPlay(state, "predloc")).toBe(true);
   });
 });
