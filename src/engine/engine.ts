@@ -8638,6 +8638,7 @@ export class VtesEngine implements EngineOps {
       this.chargeFailedBlock(af, ba.blocker);
       af.step = "A";
       cycleRewind(af.cycle);
+      this.askFamilialBondFail(af, ba.blocker);
       return;
     }
     // "If a minion who is attempting to block is locked, then that block will
@@ -8651,6 +8652,7 @@ export class VtesEngine implements EngineOps {
         this.chargeFailedBlock(af, ba.blocker);
         af.step = "A";
         cycleRewind(af.cycle);
+        this.askFamilialBondFail(af, ba.blocker);
         return;
       }
     }
@@ -9018,7 +9020,28 @@ export class VtesEngine implements EngineOps {
       this.chargeFailedBlock(af, ba.blocker);
       af.step = "A";
       cycleRewind(af.cycle);
+      this.askFamilialBondFail(af, ba.blocker);
     }
+  }
+
+  /** Familial Bond: "If this block fails, the acting minion may choose to
+   *  make the action fail." The question goes to the acting minion's
+   *  controller; the card's mark is spent by the first failed block of its
+   *  Laibon. docs/familial-bond-design.md */
+  private askFamilialBondFail(af: ActionFrame, blocker: MinionId): void {
+    const fb = af.familialBond;
+    if (!fb || fb.laibon !== blocker || fb.failAsked) return;
+    const actor = findMinion(this.state, af.acting);
+    if (!actor) return;
+    fb.failAsked = true;
+    this.raiseChoice({
+      seat: actor.controller,
+      cardName: fb.cardName,
+      cardId: fb.cardId,
+      key: "familialBondFail",
+      params: {},
+      optional: true,
+    });
   }
 
   /** "…attempts to block <this> and fails burns 1 blood or life." */
@@ -17382,6 +17405,25 @@ export class VtesEngine implements EngineOps {
           params: { minion: r.minion, ids: [...ids].join(",") },
           optional: true,
         });
+      }
+      // Familial Bond: "If the action succeeds, this Laibon may lock (after
+      // resolution) to enter combat with the acting minion." A locked
+      // Laibon cannot, even by waking [PIB 20121107].
+      const fb = af.familialBond;
+      if (fb && success && !af.canceled && !af.awaitingBloodHunt && !af.pendingSuccessChoices && !af.pendingSuccessCombats) {
+        const laibon = findMinion(this.state, fb.laibon);
+        const foe = findMinion(this.state, af.acting);
+        if (laibon && foe && isReady(laibon) && !laibon.locked && isReady(foe)) {
+          this.raiseChoice({
+            seat: laibon.controller,
+            cardName: fb.cardName,
+            cardId: fb.cardId,
+            key: "familialBondFight",
+            params: { laibon: laibon.id, foe: foe.id },
+            optional: true,
+          });
+        }
+        delete af.familialBond;
       }
       const tf = this.state.frames[0];
       const actor = findMinion(this.state, af.acting);

@@ -9698,6 +9698,16 @@ function effectsLegal(
         if (!findMinion(ctx.state, af.acting)) return false;
         break;
       }
+      case "familialBond": {
+        // "Only usable on an action directed at another Laibon you control
+        // or on a bleed against you." The intercept gate is `modifyIntercept`'s.
+        const aimed = af.directed && af.targetMinion && af.targetMinion !== minion.id
+          ? findMinion(ctx.state, af.targetMinion) : null;
+        const atOtherLaibon = !!aimed && aimed.controller === ctx.seat && aimed.sect === "laibon";
+        const bleedAtYou = af.actionKind === "bleed" && af.target === ctx.seat;
+        if (!atOtherLaibon && !bleedAtYou) return false;
+        break;
+      }
       case "failActionAgainstYou":
       case "onlyAgainstSmallDirectedAtYou": {
         if (e.kind === "failActionAgainstYou" && e.youngerVampireBleeding &&
@@ -11789,6 +11799,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (play.minion) ops.queueCombat(af.acting, play.minion);
             break;
           }
+          case "familialBond":
+            if (!play.minion) throw new Error(`${spec.name}: no playing minion`);
+            af.familialBond = { laibon: play.minion, cardName: spec.name, cardId: play.card.id };
+            break;
           case "failActionAgainstYou":
             if (e.lockSelf && play.minion && !findMinion(ops.state, play.minion)?.locked) {
               ops.emit({ type: "MinionLocked", minion: play.minion });
@@ -21018,6 +21032,42 @@ export function compileSpec(printed: CardSpec): CardHandler {
         if (!payer || !target) return;
         ops.emit({ type: "BloodBurned", minion: payer, amount: unlockAfter.blood });
         ops.emit({ type: "MinionUnlocked", minion: target });
+      },
+    };
+  }
+  // Familial Bond: two optional questions — the acting minion's controller
+  // after the Laibon's failed block, the Laibon's controller after a
+  // successful action. Declining either is a plain pass.
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "familialBond"))) {
+    choiceByKey["familialBondFail"] = {
+      options: (frame) => [{
+        id: `choice:${spec.name}:${frame.cardId}:familialBondFail:yes`,
+        kind: "answerChoice" as const,
+        label: `${spec.name}: make the action fail`,
+        params: {},
+      }],
+      apply: (_frame, _choice, ops) => {
+        ops.failAction();
+      },
+    };
+    choiceByKey["familialBondFight"] = {
+      options: (frame, state) => {
+        const laibon = findMinion(state, frame.params["laibon"] ?? "");
+        const foe = findMinion(state, frame.params["foe"] ?? "");
+        if (!laibon || !foe || laibon.locked || !isReady(laibon) || !isReady(foe)) return [];
+        return [{
+          id: `choice:${spec.name}:${frame.cardId}:familialBondFight:yes`,
+          kind: "answerChoice" as const,
+          label: `${spec.name}: lock ${laibon.name} to enter combat with ${foe.name}`,
+          params: {},
+        }];
+      },
+      apply: (frame, _choice, ops) => {
+        const laibon = findMinion(ops.state, frame.params["laibon"] ?? "");
+        const foe = findMinion(ops.state, frame.params["foe"] ?? "");
+        if (!laibon || !foe || laibon.locked || !isReady(laibon) || !isReady(foe)) return;
+        ops.emit({ type: "MinionLocked", minion: laibon.id });
+        ops.queueFollowupCombat(laibon.id, foe.id);
       },
     };
   }

@@ -174,6 +174,12 @@ export type EffectPrimitive =
    *  enter combat" (Ensconced [VIS] reaction). Not while a block is being
    *  attempted or after one succeeded [ANK 20260316] [LSJ 20041022]. */
   | { kind: "failActionAndFight" }
+  /** Familial Bond: only usable on an action directed at ANOTHER Laibon the
+   *  reactor's controller controls, or on a bleed against that controller.
+   *  If this block fails the acting minion's controller may make the action
+   *  fail; if the action succeeds this Laibon may lock (after resolution) to
+   *  enter combat with the acting minion. docs/familial-bond-design.md */
+  | { kind: "familialBond" }
   /** "The action fails unless the acting minion burns N blood (or life)".
    *  The acting Methuselah chooses; a minion that cannot pay just fails. */
   | {

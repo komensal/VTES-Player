@@ -343,6 +343,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   longRangeCombat: "combat",
   failActionAgainstYou: "deny",
   failActionAndFight: "deny",
+  familialBond: "deny",
   onlyAgainstSmallDirectedAtYou: "board",
   actingLacks: "board",
   actingBurnsBlood: "damage",

@@ -41,7 +41,15 @@ describe("Laibon requirements in combat and action windows", () => {
         Object.assign(m, { sect, disciplines, blood: 8, capacity: 8 });
         state.seats[1]!.hand.push({ id: "card", name });
         const engine = new VtesEngine(state, testRegistry);
-        runTrace(engine, [["Alice", "hunt:V1"],
+        // Familial Bond is only usable on a bleed against you (or an action
+        // directed at another Laibon you control), so it gets a stealthy bleed.
+        if (name === "Familial Bond") {
+          state.seats[0]!.minions[0]!.attached.push({
+            card: { id: "cloak", name: "Double Deuce" }, locked: false, usedThisPhase: false,
+            statics: { stealth: 1 }, tags: [],
+          } as never);
+        }
+        runTrace(engine, [["Alice", name === "Familial Bond" ? "bleed:V1" : "hunt:V1"],
           ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
           ["Alice", "pass"], ["Bob", "block:M"], ["Alice", "pass"]]);
         const dp = engine.decision()!;

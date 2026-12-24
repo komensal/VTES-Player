@@ -4317,6 +4317,10 @@ export interface ActionFrame {
    *  announcement. "Before the combat begins, each chosen vampire must move
    *  1 blood to the acting vampire or this action is canceled." */
   circleTribute?: MinionId[];
+  /** Familial Bond: the Laibon whose block carries the card. If that block
+   *  fails the acting minion's controller may make the action fail; if the
+   *  action succeeds the Laibon may lock to fight the actor. */
+  familialBond?: { laibon: MinionId; cardName: string; cardId: CardInstanceId; failAsked?: boolean };
   /** "\<This vampire\> can burn N blood to unlock \<self | the acting
    *  ally\> after action resolution" (Paths in Two Worlds superior, Gifts
    *  From Hereafter superior) — unlike `unlockOnSuccess`, it is an OFFER

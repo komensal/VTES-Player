@@ -36561,8 +36561,13 @@ export const cardSpecs: CardSpec[] = [
     requiresVampire: true,
     bloodCost: 1,
     usable: [],
+    // "Requires a Laibon. Only usable on an action directed at another Laibon
+    // you control or on a bleed against you. +1 intercept. If this block
+    // fails, the acting minion may choose to make the action fail. If the
+    // action succeeds, this Laibon may lock (after resolution) to enter
+    // combat with the acting minion." docs/familial-bond-design.md
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "familialBond" }] }
     ],
   },
   {
