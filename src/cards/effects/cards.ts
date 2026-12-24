@@ -36789,14 +36789,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Game of Malkav [100800] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Game of Malkav [100800]: secret simultaneous numbers (docs/game-of-malkav-design.md)
     krcgId: 100800,
     name: "Game of Malkav",
     cardType: "master",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "secretPoolGame", othersMax: 5, casterMax: 6 }] }
     ],
   },
   {
@@ -44002,6 +44002,55 @@ function alastorTargets(state: GameState): MinionState[] {
     .filter((minion) => minion.kind === "vampire" && minion.sect === "camarilla" && isReady(minion) &&
       !minion.attached.some((entry) => entry.card.name === "Alastor"));
 }
+
+const gameOfMalkavBase = compileSpec(specByName("Game of Malkav"));
+const gameOfMalkav: CardHandler = {
+  ...gameOfMalkavBase,
+  choiceOptions(frame) {
+    if (frame.key !== "malkavPick") return [];
+    const max = Number(frame.params["max"] ?? "0");
+    const out: LegalOption[] = [];
+    for (let n = 1; n <= max; n++) {
+      out.push({
+        id: `choice:Game of Malkav:${frame.cardId}:malkavPick:${n}`,
+        kind: "answerChoice",
+        label: `Hold out ${n} counter${n === 1 ? "" : "s"}`,
+        params: { n: String(n) },
+      });
+    }
+    return out;
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "malkavPick") return;
+    const order = (frame.params["order"] ?? "").split(",").filter((s) => s !== "");
+    const picks = (frame.params["picks"] ?? "").split(",").filter((s) => s !== "");
+    picks.push(choice.params["n"] ?? "1");
+    if (picks.length < order.length) {
+      const next = order[picks.length]!;
+      ops.raiseChoice({
+        seat: next,
+        cardName: "Game of Malkav",
+        cardId: frame.cardId,
+        key: "malkavPick",
+        params: {
+          ...frame.params,
+          picks: picks.join(","),
+          max: frame.params[next === frame.params["caster"] ? "casterMax" : "othersMax"]!,
+        },
+      });
+      return;
+    }
+    // Reveal together: gain what you chose, unless ANOTHER Methuselah
+    // chose exactly 1 less, in which case burn it instead.
+    const chosen = order.map((seat, i) => ({ seat, n: Number(picks[i]) }));
+    for (const me of chosen) {
+      const beaten = chosen.some((o) => o.seat !== me.seat && o.n === me.n - 1);
+      ops.emit(beaten
+        ? { type: "PoolBurned", seat: me.seat, amount: me.n }
+        : { type: "PoolGained", seat: me.seat, amount: me.n });
+    }
+  },
+};
 
 const cheatTheFatesBase = compileSpec(specByName("Cheat the Fates"));
 const cheatTheFates: CardHandler = {
@@ -58728,6 +58777,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     akunanseKholo,
     alsArmyApparatus,
     cheatTheFates,
+    gameOfMalkav,
     amuletOfTemporalPerception,
     ambulance,
     blackHandEmissary,

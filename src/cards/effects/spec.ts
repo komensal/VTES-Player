@@ -3837,6 +3837,11 @@ export type EffectPrimitive =
   | { kind: "cryptPeek"; clan: string; blood: number }
   | { kind: "burnLibraryForPool"; count: number; pool: number }
   | { kind: "gainPool"; amount: number }
+  /** Game of Malkav: every Methuselah secretly picks a number (the others
+   *  1..othersMax, the caster 1..casterMax), revealed together; each gains
+   *  that much pool unless another Methuselah picked exactly one less, in
+   *  which case they burn it. The picks are chained choice frames. */
+  | { kind: "secretPoolGame"; othersMax: number; casterMax: number }
   /** The Blood Curse no longer bars this clan from diablerie for the game. */
   | { kind: "liftBloodCurseDiablerieBar"; clan: string }
   /** "Discard your hand and draw a new one" (Deal with the Devil) — the whole

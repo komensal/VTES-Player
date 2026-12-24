@@ -131,6 +131,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   refPerSeatCards: "poolGain",
   // Tranche 3 wave 7 — the one-shot masters.
   gainPool: "poolGain",
+  secretPoolGame: "poolGain",
   cryptPeek: "board",
   burnLibraryForPool: "poolGain",
   liftBloodCurseDiablerieBar: "board",

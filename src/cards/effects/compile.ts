@@ -14474,6 +14474,28 @@ function compileMasterCard(spec: CardSpec): CardHandler {
           case "gainPool":
             ops.emit({ type: "PoolGained", seat: play.seat, amount: e.amount });
             break;
+          case "secretPoolGame": {
+            // Pickers in table order after the caster, the caster last;
+            // each answer is chained into the next frame (cards.ts).
+            const live = ops.state.seats.filter((s) => !s.ousted).map((s) => s.id);
+            const at = live.indexOf(play.seat);
+            const order = live.slice(at + 1).concat(live.slice(0, at), [play.seat]);
+            ops.raiseChoice({
+              seat: order[0]!,
+              cardName: spec.name,
+              cardId: play.card.id,
+              key: "malkavPick",
+              params: {
+                order: order.join(","),
+                caster: play.seat,
+                picks: "",
+                max: String(order[0] === play.seat ? e.casterMax : e.othersMax),
+                othersMax: String(e.othersMax),
+                casterMax: String(e.casterMax),
+              },
+            });
+            break;
+          }
           case "searchLibraryGehennaEvent": {
             // "Search your library for a Gehenna event card … add it to
             // your hand" (Fortschritt Library) — a RESOLUTION choice, so

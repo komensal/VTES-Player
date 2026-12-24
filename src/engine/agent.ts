@@ -367,6 +367,13 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
   const known = new Set(state.knowledge?.[seat] ?? []);
   return {
     ...state,
+    // Game of Malkav's numbers are held out SECRETLY and revealed together:
+    // the picks already made ride in the open choice frame's params.
+    frames: state.frames.map((f) =>
+      f.kind === "choice" && f.cardName === "Game of Malkav" && f.params["picks"]
+        ? { ...f, params: { ...f.params, picks: f.params["picks"].split(",").map(() => "?").join(",") } }
+        : f,
+    ),
     // Mask private selections in the logs. Face-down-zone instance IDs
     // remain visible in the projection, a separate existing tracking issue.
     // The live state retains complete logs for replay.
@@ -381,7 +388,8 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
       cmd.seat !== seat &&
       (/^ability:Nehemiah \(G4\):.*:bury:/.test(cmd.option) ||
        /^choice:(?:Nehemiah \(G4\)|Heart of Nizchetus):.*:bury:/.test(cmd.option) ||
-       /^choice:Hourglass of the Mind:.*:top:/.test(cmd.option))
+       /^choice:Hourglass of the Mind:.*:top:/.test(cmd.option) ||
+       /^choice:Game of Malkav:.*:malkavPick:/.test(cmd.option))
         ? { ...cmd, option: "[hidden card selection]" }
         : cmd,
     ),
