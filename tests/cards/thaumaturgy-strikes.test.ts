@@ -150,7 +150,7 @@ describe("Drain Essence (100582) — steal, do not damage", () => {
     }
   });
 
-  it("takes only what is there, with no gate on the victim's blood", () => {
+  it("RTR 20010711: takes only what is there, with no gate on the victim's blood", () => {
     // "Can target a minion with less blood or life than the amount stolen"
     // [RTR 20010711] — so the superior is offered against a 1-blood victim
     // and simply takes the 1.

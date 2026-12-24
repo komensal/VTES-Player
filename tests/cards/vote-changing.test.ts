@@ -412,7 +412,7 @@ describe("Distant Friend — the burn", () => {
     expect(o).not.toContain("vote:W:against");
   });
 
-  it("is not offered when the chosen vampire is not ready, nor in an auto-passing referendum", () => {
+  it("PIB 20150105, LSJ 19980107: is not offered when the chosen vampire is not ready, nor in an auto-passing referendum", () => {
     const state = threeSeatGame();
     find(state, "W").title = "primogen";
     distantFriendInPlay(state, "W");

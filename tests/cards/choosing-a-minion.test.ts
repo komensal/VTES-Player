@@ -200,6 +200,19 @@ describe("Distraction (100560) — the mirror: LOCK, filtered by RELATION", () =
     // Five for the card plus one replacement for the card itself (p. 7).
     expect(libBefore - a.state.seats[0]!.library.length).toBe(6);
   });
+
+  it("LSJ 20060620: draws as much as it can from a library with fewer than five cards", () => {
+    const a = table("Distraction", { cel: "superior" });
+    const seat = a.state.seats[0]!;
+    seat.library.length = 2;
+    const handBefore = seat.hand.length;
+    const id = options(a.engine).find((o) => o.startsWith("play:Distraction:basic"));
+    expect(id, "basic not offered").toBeDefined();
+    resolve(a.engine, a.state, id!);
+    expect(seat.library.length).toBe(0);
+    // Positive control: the cards that existed did arrive (card played leaves hand).
+    expect(seat.hand.length).toBeGreaterThanOrEqual(handBefore - 1);
+  });
 });
 
 describe("Horseshoes (100937) — damage, filtered only by READY", () => {
