@@ -349,3 +349,30 @@ describe("Harvest Rites (100889) — the ATTACHED payout that could not fire", (
     expect(optionIds(engine).some((o) => o.startsWith("play:Harvest Rites:basic:SA"))).toBe(false);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Festivo dello Estinto — rulings RTR 20030519 and LSJ 20050720-2.
+// ---------------------------------------------------------------------------
+describe("Festivo dello Estinto (100723) — rulings", () => {
+  const aura = { scope: "global" as const, sect: "sabbat" as const, huntStealth: -1, huntFill: true };
+
+  it("RTR 20030519: the hunt bonus applies to a non-standard hunt action (Abactor) and comes from the bank", () => {
+    const run = (withFestivo: boolean) => {
+      const a = table();
+      Object.assign(a.sa, { capacity: 12, blood: 1 });
+      if (withFestivo) a.state.seats[0]!.permanents.push(entry("fe", "Festivo dello Estinto", { aura }));
+      a.state.seats[0]!.hand.push({ id: "ab", name: "Abactor" });
+      atPhase(a.state, "minion");
+      const engine = new VtesEngine(a.state, testRegistry);
+      const play = optionIds(engine).find((o) => o.startsWith("play:Abactor") && o.includes(":SA"));
+      expect(play, `not offered: ${optionIds(engine).join(" ")}`).toBeDefined();
+      engine.choose(play!);
+      passAll(engine, 30);
+      return a.sa.blood;
+    };
+    // Control: Abactor prints "+4 hunt" — 1 + 4 = 5, so 1 → 6.
+    expect(run(false)).toBe(6);
+    // With Festivo the same hunt action fills to capacity (12), not 1 + 5.
+    expect(run(true)).toBe(12);
+  });
+});
