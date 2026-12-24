@@ -110,7 +110,14 @@ Decision: owner 2026-12-07: the Imbued expansion is IN SCOPE — built under its
 Printed: "Choose a melee weapon this imbued has or spend 1 conviction to put this card on this imbued to represent a melee weapon that does strength damage each strike. This melee weapon inflicts +1 additional damage this action. If the opposing minion is (or becomes) immune to non-aggravated damage, he or she loses that immunity for handling damage from this weapon. Burn the melee weapon at the end of the action." Rulings TOM 19960225, LSJ 20060412, LSJ 20100211-2, LSJ 20060608. Spec (cards.ts ~l.35374) prints none of it and has no test; supported.json marks it true.
 Decision: moved here by the 2026-12-24 batch: needs imbued minions + conviction, built under the Imbued change.
 
+### 3.348 The Church of Vindicated Faith — imbued card, empty spec (found by the 2026-12-24 batch)
+Text: "Master: unique location. Requires a ready imbued. When an imbued successfully performs an action, lock this card to move 1 blood from the blood bank to an imbued in your uncontrolled region." Handler is an empty entry (poolCost 1, unique) and no test. Build with the imbued change.
+
 ## Decided — do next
+
+### Curmudgeon 3.482 — rebuild (found by the 2026-12-24 batch)
+Decision: do it — no owner decision needed (handler approximates the card).
+Text: "During your prey's unlock phase, you may choose a minion controlled by your prey. If that minion is blocked this turn, you may lock this card to move 1 blood from the blood bank to this vampire." Handler (cards.ts curmudgeon) asks in the unlock phase whether ANY prey minion was blocked since the last unlock (retrospective, no minion chosen). Rebuild: choose a minion at unlock, then offer the lock when THAT minion is blocked later that turn. Tests in tests/cards/curmudgeon.test.ts must be rewritten. No rulings exist.
 
 ### Stubs found by the 2026-12-23 section 3 batch (3.363 3.365 3.369 3.375 3.384; 3.369 done v0.16.17) — rebuild each whole
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one or two per batch).
