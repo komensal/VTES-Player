@@ -17082,6 +17082,32 @@ export class VtesEngine implements EngineOps {
       // reading it here put the card on the victim
       // (docs/action-attachments-design.md §9).
       const chosen = entry.bearerFromTarget ? af.card.params["target"] : undefined;
+      if (entry.bearerUncontrolled) {
+        // "…on a younger Laibon in your uncontrolled region" (Founders of
+        // the Ebony Kingdom). The vampire chosen at announcement may have
+        // left the region since; then the card does nothing.
+        const host = chosen
+          ? getSeat(this.state, af.actingSeat).uncontrolled.find((u) => u.card.id === chosen)
+          : undefined;
+        if (!host || !chosen) return false;
+        this.emit({
+          type: "PermanentEnteredPlay",
+          seat: af.actingSeat,
+          cardId: af.card.instance.id,
+          name: af.card.instance.name,
+          attachedTo: chosen,
+          statics: entry.statics,
+          tags: entry.tags,
+          controller: af.actingSeat,
+          uncontrolledSeat: af.actingSeat,
+        });
+        this.emit({ type: "UncontrolledChosen", cardId: af.card.instance.id, minion: chosen });
+        if (entry.bloodToBearer) {
+          this.emit({ type: "UncontrolledBloodAdded", seat: af.actingSeat, minion: chosen, amount: entry.bloodToBearer });
+        }
+        this.notifyEnterPlay(af.card.instance.id);
+        return true;
+      }
       const bearer = chosen && findMinion(this.state, chosen) ? chosen : af.acting;
       // Field Training: the target was legal at announcement; it must still
       // be a ready, non-titled vampire other than the actor now, or the

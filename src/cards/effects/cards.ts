@@ -30686,14 +30686,31 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Founders of the Ebony Kingdom [100780] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Founders of the Ebony Kingdom [100780] — "+1 stealth action. Put this
+    // card on a younger Laibon in your uncontrolled region and move 4 blood
+    // from the blood bank to that vampire. (This card remains in play.) A
+    // vampire may have only one. Burn this card if the vampire leaves the
+    // uncontrolled region." No rulings.
     krcgId: 100780,
     name: "Founders of the Ebony Kingdom",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "attachSelf",
+            target: "ownUncontrolled",
+            targetFilter: { kind: "vampire", sect: "laibon", youngerThanActor: true },
+            bloodFromBank: 4,
+            burnWhenLeavesUncontrolled: true,
+          },
+        ],
+      },
     ],
   },
   {

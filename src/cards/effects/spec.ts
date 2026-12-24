@@ -1145,7 +1145,14 @@ export type EffectPrimitive =
        *  restriction (Phantasmagoria); the card stays controlled by the
        *  player who played it (p. 16).
        *  docs/action-attachments-design.md §2 */
-      target?: "ownMinion" | "anyMinion";
+      target?: "ownMinion" | "anyMinion" | "ownUncontrolled";
+      /** "…and move N blood from the blood bank to that vampire"
+       *  (Founders of the Ebony Kingdom) — paid to the bearer in the
+       *  uncontrolled region as the card lands. */
+      bloodFromBank?: number;
+      /** "Burn this card if the vampire leaves the uncontrolled region"
+       *  (Founders of the Ebony Kingdom). */
+      burnWhenLeavesUncontrolled?: boolean;
       /** "Ⓓ Put this card on a YOUNGER READY VAMPIRE" (Kaymakli Barrier) —
        *  filters on the chosen target, which `target` alone does not: a
        *  bare "anyMinion" would offer allies and elders too.

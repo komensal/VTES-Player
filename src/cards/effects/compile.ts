@@ -3152,6 +3152,20 @@ function compileActionCard(spec: CardSpec): CardHandler {
           ) {
             continue;
           }
+          if (attach?.kind === "attachSelf" && attach.target === "ownUncontrolled") {
+            // "…on a younger Laibon in your uncontrolled region" (Founders of
+            // the Ebony Kingdom): the bearer is chosen at announcement, from
+            // the actor's own region; one copy per vampire.
+            const filter = attach.targetFilter;
+            for (const u of seat.uncontrolled) {
+              if (u.card.kind !== "vampire") continue;
+              if (filter?.sect !== undefined && u.card.sect !== filter.sect) continue;
+              if (filter?.youngerThanActor === true && capacityOf(u.card) >= capacityOf(m)) continue;
+              if (!attach.stacks && (u.card.attached ?? []).some((p) => p.tags.includes(spec.name))) continue;
+              push(mode, { target: u.card.id });
+            }
+            continue;
+          }
           if (attach?.kind === "attachSelf" && attach.target !== undefined) {
             // Target fixed at announcement (p. 25), one option each.
             // "…a minion you control" vs a bare "a minion" (Phantasmagoria).
@@ -5708,6 +5722,9 @@ function compileActionCard(spec: CardSpec): CardHandler {
       }
     },
   };
+  if (spec.modes.some((m) => m.effects.some((x) => x.kind === "attachSelf" && x.burnWhenLeavesUncontrolled))) {
+    handler.burnWhenLinkedUncontrolledLeaves = true;
+  }
   if (hasAttachSelf) {
     handler.attachOnSuccess = (modeLevel, playParams, actor) => {
       // Two printed versions at one level (Condemnation's [ser] lock and
@@ -5746,6 +5763,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
         lockBearer?: boolean;
         bearerReadyUntitledOther?: boolean;
         bearerBecomesAnarch?: boolean;
+        bearerUncontrolled?: boolean;
+        bloodToBearer?: number;
       } = { statics, tags: [spec.name, ...(eff.tags ?? [])] };
       if (eff.counters) r.counters = eff.counters;
       // Field Training: "+1 level of the chosen Discipline", chosen at play.
@@ -5784,6 +5803,10 @@ function compileActionCard(spec: CardSpec): CardHandler {
       // Only a card that names its own bearer reads `params.target` as
       // one; otherwise that param belongs to a different clause (§9).
       if (eff.target !== undefined || eff.onRushTarget === true) r.bearerFromTarget = true;
+      if (eff.target === "ownUncontrolled") {
+        r.bearerUncontrolled = true;
+        if (eff.bloodFromBank) r.bloodToBearer = eff.bloodFromBank;
+      }
       if (eff.chooseActor === true) r.chooseActor = true;
       return r;
     };

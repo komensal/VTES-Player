@@ -815,7 +815,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.777 100777 Fortune Teller Shop (Master)
 - [x] 3.778 100778 Foul Blood (Reaction)
 - [x] 3.779 100779 Foundation Exhibit (Master)
-- [ ] 3.780 100780 Founders of the Ebony Kingdom (Action)
+- [x] 3.780 100780 Founders of the Ebony Kingdom (Action)
 - [x] 3.781 100781 The Fourth Cycle (Event)
 - [x] 3.782 100782 Fourth Tradition: The Accounting (Action)
 - [ ] 3.783 100783 Fractura (Combat)

@@ -2159,6 +2159,11 @@ export interface CardHandler {
      *  (Tier of Souls' steal target).
      *  docs/action-attachments-design.md §9 */
     bearerFromTarget?: boolean;
+    /** Founders of the Ebony Kingdom: the bearer (`params.target`) is a
+     *  vampire in the acting Methuselah's UNCONTROLLED region. */
+    bearerUncontrolled?: boolean;
+    /** Blood moved from the blood bank to an uncontrolled bearer. */
+    bloodToBearer?: number;
     /** Field Training: the bearer must still be a ready, non-titled vampire
      *  other than the actor when the card resolves; otherwise it fizzles. */
     bearerReadyUntitledOther?: boolean;
