@@ -29802,25 +29802,69 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Dive into Madness [100562] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Dive into Madness [100562] — "+1 stealth action. [dem] This vampire
+    // gets superior Dementation [DEM] until the end of the turn and unlocks.
+    // [DEM] Put this card on this vampire. This vampire gets +1 bleed. Older
+    // vampires can burn this card as a Ⓓ action. A vampire can have no more
+    // than two Dive into Madness." The superior text does not say "as
+    // above", so the two modes are separate (docs/dive-and-divine-design.md).
+    // PIB 20130311: the [dem] mode is playable by a vampire with superior
+    // Dementation (it is the same card; superior includes basic).
     krcgId: 100562,
     name: "Dive into Madness",
     cardType: "action",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Dive into Madness"],
+      vulnerableTo: { who: { kind: "vampire", olderThanBearer: true } },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "dem", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "actorSuperiorUntilEndOfTurn", discipline: "dem" },
+        { kind: "actionUnlockSelf", when: "now" },
+      ] },
+      { level: "superior", discipline: "dem", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "attachSelf", bleed: 1, maxCopies: 2 },
+      ] },
     ],
   },
   {
-    // Divine Sign [100566] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Divine Sign [100566] — "+1 stealth action. [nec] Ⓓ Choose any minion,
+    // put this card on this acting minion, and unlock this acting minion.
+    // This minion gets +2 intercept against the chosen minion. The chosen
+    // minion can burn this card as a Ⓓ action. A minion can have only one
+    // Divine Sign. [NEC] As above, and if this minion blocks the chosen
+    // minion, their controller plays with an open hand during the resulting
+    // combat." docs/dive-and-divine-design.md
     krcgId: 100566,
     name: "Divine Sign",
     cardType: "action",
     bloodCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Divine Sign"],
+      vulnerableTo: { who: { chosenOnly: true } },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "nec", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "anyMinion", onActor: true, includeActor: true, directedIfOther: true,
+          unlockActor: true, onePerBearer: true, tags: ["Divine Sign"],
+          statics: { watchChosen: { intercept: 2 } } },
+      ] },
+      { level: "superior", discipline: "nec", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "anyMinion", onActor: true, includeActor: true, directedIfOther: true,
+          unlockActor: true, onePerBearer: true, tags: ["Divine Sign"],
+          statics: { watchChosen: { intercept: 2 }, openHandWhenBlockingChosen: true } },
+      ] },
     ],
   },
   {

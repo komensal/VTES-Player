@@ -958,6 +958,9 @@ export type EffectPrimitive =
        *  you control" (Anima Gathering): the card sits on the actor, and the
        *  minion chosen at announcement is its `chosenMinion`. */
       onActor?: boolean;
+      /** "Choose ANY minion" (Divine Sign): with `onActor`, the acting minion
+       *  itself is a legal choice too. */
+      includeActor?: boolean;
       /** "Ⓓ Put this card on a minion": the action is DIRECTED at the chosen
        *  minion (p. 25) without fighting it. */
       directed?: boolean;
@@ -1129,6 +1132,9 @@ export type EffectPrimitive =
        *  players' Enrages on the same vampire is an ordinary board.
        *  docs/bearer-rush-grants-design.md §6 */
       stacks?: boolean;
+      /** "A vampire can have no MORE THAN TWO Dive into Madness": the card
+       *  is not offered on a vampire already carrying this many copies. */
+      maxCopies?: number;
       /** Extra tags for the entry beside the card name — the printed
        *  VERSION, when a clause on the card in play belongs to one version
        *  only (Enrage's rush, `rushGrant.requiresTag`). */
@@ -1889,6 +1895,11 @@ export type EffectPrimitive =
    * docs/reading-the-outcome-design.md §4
    */
   | { kind: "unlockActorAtEndOfTurn" }
+  /** "This vampire gets superior <discipline> until the end of the turn"
+   *  (Dive into Madness basic): a grant at a level on the ACTING vampire,
+   *  stored on the minion (`superiorUntilEndOfTurn`) and cleared when the
+   *  turn ends. docs/dive-and-divine-design.md */
+  | { kind: "actorSuperiorUntilEndOfTurn"; discipline: string }
   /**
    * "Each other Methuselah discards N card(s) at random from his or her
    * hand" (Border Skirmish) — every non-ousted seat except the acting one,
@@ -7008,6 +7019,12 @@ export interface CardSpec {
         /** "THIS vampire can burn this card" (Haven Uncovered) — only the
          *  minion the card is attached to may. */
         bearerOnly?: boolean;
+        /** "OLDER vampires can burn this card" (Dive into Madness) — a
+         *  larger capacity than the minion the card sits on. */
+        olderThanBearer?: boolean;
+        /** "The CHOSEN minion can burn this card" (Divine Sign) — only the
+         *  minion named on the entry (`chosenMinion`). */
+        chosenOnly?: boolean;
         /** A printed sub-type on the minion's own card ("CHANGELING
          *  allies", Black Forest Base) — matched against the tags of the
          *  entries attached to it, which for an ally is its own card text.

@@ -3015,7 +3015,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           if (
             attach?.kind === "attachSelf" &&
             attach.target === undefined && !attach.stacks &&
-            m.attached.some((p) => p.tags.includes(spec.name))
+            m.attached.filter((p) => p.tags.includes(spec.name)).length >= (attach.maxCopies ?? 1)
           ) {
             continue;
           }
@@ -3105,7 +3105,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
             const filter = putTarget.targetFilter;
             for (const t of pool) {
               // "…and choose ANOTHER minion you control" (Anima Gathering).
-              if (putTarget.onActor && t.id === m.id) continue;
+              if (putTarget.onActor && !putTarget.includeActor && t.id === m.id) continue;
               if (filter?.kind !== undefined && t.kind !== filter.kind) continue;
               if (filter !== undefined && filter.inTorporToo !== true && !isReady(t)) continue;
               if (filter?.youngerThanActor === true && capacityOf(t) >= capacityOf(m)) continue;
@@ -3120,7 +3120,9 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (filter?.notActor && t.id === m.id) continue;
               if (putTarget.unlockedTargetsOnly && t.locked) continue;
               if (putTarget.requireLockedTarget && !t.locked) continue;
-              if (putTarget.onePerBearer && t.attached.some((p) => p.tags.includes(spec.name))) continue;
+              // "A minion can have only one Divine Sign": with `onActor` the
+              // bearer is the acting minion, not the one chosen.
+              if (putTarget.onePerBearer && (putTarget.onActor ? m : t).attached.some((p) => p.tags.includes(spec.name))) continue;
               if (untargetableBy(t, ctx.seat, m)) continue;
               push(mode, { target: t.id });
             }
@@ -4857,6 +4859,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
               // up to hand size at once (no "do not replace" on the card).
               ops.drawUpToHandSize(s.id);
             }
+            break;
+          }
+          case "actorSuperiorUntilEndOfTurn": {
+            // "This vampire gets superior <discipline> until the end of the
+            // turn" (Dive into Madness basic): on the acting vampire itself;
+            // the engine clears it as the turn ends.
+            const actorS = findMinion(ops.state, af.acting);
+            if (actorS) actorS.superiorUntilEndOfTurn = [...(actorS.superiorUntilEndOfTurn ?? []), e.discipline];
             break;
           }
           case "actionUnlockSelf": {
@@ -14877,6 +14887,7 @@ export function vulnerableGrant(
     m: MinionState,
     ownerSeat: SeatId,
     bearer: MinionId | null,
+    chosen?: MinionId,
   ): boolean => {
     const who = v?.who;
     if (!canAct(m)) return false;
@@ -14892,6 +14903,12 @@ export function vulnerableGrant(
     if (!who) return true;
     if (who.excludeBearer && m.id === bearer) return false;
     if (who.bearerOnly && m.id !== bearer) return false;
+    // "The CHOSEN minion can burn this card" (Divine Sign).
+    if (who.chosenOnly && m.id !== chosen) return false;
+    if (who.olderThanBearer) {
+      const b = bearer ? findMinion(state, bearer) : null;
+      if (!b || capacityOf(m) <= capacityOf(b)) return false;
+    }
     if (who.kind !== undefined && m.kind !== who.kind) return false;
     if (who.clan !== undefined && m.clan !== who.clan) return false;
     if (who.clanOrSect && m.clan !== who.clanOrSect.clan && m.sect !== who.clanOrSect.sect) return false;
@@ -14931,7 +14948,7 @@ export function vulnerableGrant(
         return [];
       }
       for (const m of acting.minions) {
-        if (!eligible(ctx.state, m, owner.seat, owner.minion)) continue;
+        if (!eligible(ctx.state, m, owner.seat, owner.minion, entry.chosenMinion)) continue;
         if (v.cost?.blood !== undefined && m.blood < v.cost.blood) continue;
         if (v.cost?.pool !== undefined && acting.pool < v.cost.pool) continue;
         if (

@@ -265,6 +265,7 @@ function ownDisciplines(m: MinionState, withBorrowed = true): Record<string, Dis
     ...(p.statics.disciplineGrant ? [p.statics.disciplineGrant] : []),
     ...(p.statics.disciplineGrants ?? []),
   ]);
+  for (const d of m.superiorUntilEndOfTurn ?? []) grants.push({ discipline: d, level: "superior" });
   const raises = attached.flatMap((p) => (p.statics.disciplineRaise ? [p.statics.disciplineRaise] : []));
   const borrows = withBorrowed ? borrowedDisciplinesOf(m) : [];
   if (boosts.length === 0 && grants.length === 0 && raises.length === 0 && borrows.length === 0) return m.disciplines;
@@ -905,6 +906,21 @@ export function openHandsFor(state: GameState, viewer: SeatId): SeatId[] {
     if (f.kind !== "combat") continue;
     for (const open of f.openHandSeats ?? []) {
       if (open !== viewer && !out.includes(open)) out.push(open);
+    }
+  }
+  // "If this minion blocks the chosen minion, their controller plays with an
+  // open hand during the resulting combat" (Divine Sign [NEC]): the BLOCKED
+  // (chosen) minion's controller, open to the table (rules-judge: whose hand
+  // SURE; table-wide rests on LSJ 20090713 Owl Companion, UNSURE).
+  for (const f of state.frames) {
+    if (f.kind !== "combat" || !f.fromBlock) continue;
+    const base = f.roleBase ?? f;
+    const blocker = findMinion(state, base.opposing);
+    const blocked = findMinion(state, base.acting);
+    if (!blocker || !blocked) continue;
+    if (blocker.attached.some((p) => p.statics.openHandWhenBlockingChosen && p.chosenMinion === blocked.id) &&
+        blocked.controller !== viewer && !out.includes(blocked.controller)) {
+      out.push(blocked.controller);
     }
   }
   for (const s of state.seats) {

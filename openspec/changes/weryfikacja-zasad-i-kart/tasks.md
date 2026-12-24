@@ -597,7 +597,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.559 100559 Distant Friend (Action)
 - [x] 3.560 100560 Distraction (Action)
 - [x] 3.561 100561 Dive Bomb (Action)
-- [ ] 3.562 100562 Dive into Madness (Action)
+- [x] 3.562 100562 Dive into Madness (Action)
 - [x] 3.563 100563 Diversion (Combat)
 - [x] 3.564 100564 Diversity (Political Action)
 - [x] 3.565 100565 Divine Image (Action Modifier)
@@ -4642,7 +4642,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7437.100557|Disputed Territory — verify ruling against engine: "If used to steal an equipment representing a location, it can be placed on any minion controlled by the new controller."
 - [x] 7438.100557|Disputed Territory — verify ruling against engine: "If used to "change" the control of a location or equipment representing a location to the same Methuselah, the location"
 - [x] 7439.100559|Distant Friend — verify ruling against engine: "Cannot be burned during a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
-- [ ] 7440.100562|Dive into Madness — verify ruling against engine: "'[dem] can be played by a vampire with superior Dementation [DEM]. [PIB 20130311]'" ([dem], [DEM], [PIB 20130311])
+- [x] 7440.100562|Dive into Madness — verify ruling against engine: "'[dem] can be played by a vampire with superior Dementation [DEM]. [PIB 20130311]'" ([dem], [DEM], [PIB 20130311])
 - [x] 7441.100563|Diversion — verify ruling against engine: "'[tha] can target a vampire with no blood. [RTR 20010711]'" ([tha], [RTR 20010711])
 - [ ] 7442.100565|Divine Image — verify ruling against engine: "'[SER] A limited bleed modifier can be played before or after. [LSJ 20100218] [RTR 20180511-2]'" ([SER], [LSJ 20100218], [RTR 20180511-2])
 - [x] 7443.100568|Dog Pack — verify ruling against engine: ""If put on a minion after an opponent as declared a \"strike: combat ends\" (eg. using {101342|Pack Alpha} or {101899|Summon\"

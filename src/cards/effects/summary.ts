@@ -53,6 +53,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   takeOverAction: "stealth",
   coinFlipUnblockable: "stealth",
   unlockActorAtEndOfTurn: "unlock",
+  actorSuperiorUntilEndOfTurn: "combat",
   othersDiscardRandom: "deny",
   removeTopOfTargetCrypt: "deny",
   burnActingSeatPool: "poolDrain",

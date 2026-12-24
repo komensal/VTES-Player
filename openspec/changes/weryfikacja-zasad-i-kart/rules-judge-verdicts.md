@@ -361,3 +361,10 @@ Question: "Reaction cards (and powers) that grant intercept for this action cost
 Verdict: "Powers" = the Imbued Power card type (reaction icon), not retainer/granted/static abilities (SURE). Surcharge is per card: a reaction that grants intercept (incl. one that grants a burn-for-intercept ability, e.g. Eyes of the Wild) costs +1 once when played. Retainer abilities, printed static intercept: no surcharge. Imbued powers parked with the Imbued change; the always-on Illuminate sub-case needs the owner then.
 Citations: card text 100544 (Golden Rule p. 16); rulebook Imbued appendix §3 (rulebook-online-2026-12-20.txt ~l.1456-1472).
 Test: tests/cards/library-verify-wave-427.test.ts — "a reaction played under Din really takes the extra blood"
+
+### v0.16.69 | 3.562 Dive into Madness
+judge: opus
+Question: "[dem] This vampire gets superior Dementation [DEM] until the end of the turn and unlocks. [DEM] Put this card on this vampire. This vampire gets +1 bleed…" — two separate modes, or does the superior include the basic text?
+Verdict: Two exclusive modes; the superior text does not say "As above" (SURE). PIB 20130311 only lets a superior vampire pick the [dem] mode.
+Citations: rulebook p. 6 (basic or superior, not both); PIB 20130311.
+Test: tests/cards/library-verify-wave-447.test.ts — "superior: card on the vampire, +1 bleed; max two copies" and "[dem] mode: needs Dementation…"

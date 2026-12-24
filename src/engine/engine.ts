@@ -5398,6 +5398,8 @@ export class VtesEngine implements EngineOps {
         m.cannotActThisTurn = false;
         delete m.nextActionStealth;
         m.mustHuntThisTurn = false;
+        // "…until the end of the turn" (Dive into Madness basic).
+        delete m.superiorUntilEndOfTurn;
       }
       // A created vampire can be banished while it still owes a hunt. Its
       // card stays a vampire in the uncontrolled region, but "this turn"

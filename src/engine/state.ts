@@ -625,6 +625,11 @@ export interface MinionState {
    *  where it behaves exactly like `PermanentStatics.disciplineBoost`.
    *  docs/burn-the-equipment-design.md §3 */
   disciplineBoostUntilUnlock?: string;
+  /** "This vampire gets SUPERIOR <discipline> until the end of the turn"
+   *  (Dive into Madness basic) — a grant at a level, the way an attached
+   *  `disciplineGrant` is, but with no card in play to hang it on. Cleared
+   *  at the end of every turn. docs/dive-and-divine-design.md */
+  superiorUntilEndOfTurn?: string[];
   /** Ids of attached EQUIPMENT entries this minion may not use right now
    *  (its combat side is barred from equipment — Drawing Out the Beast).
    *  DERIVED from the combat frame by `syncEquipmentBars` on every settle;
@@ -1554,6 +1559,10 @@ export interface PermanentStatics {
   /** "+N intercept against the chosen minion; blocking it, may burn this
    *  to cancel combat and unlock" (Canopic Jar). */
   watchChosen?: { intercept: number; burnChosen?: number };
+  /** "If this minion blocks the chosen minion, their controller plays with an
+   *  open hand during the resulting combat" (Divine Sign [NEC]) — derived on
+   *  read from the live combat frame, never stored. */
+  openHandWhenBlockingChosen?: boolean;
   /** Placed by its controller on an opposing minion, who burns 2 blood in
    *  each of that Methuselah's unlock phases (Shackles of Enkidu). */
   shackled?: boolean;
