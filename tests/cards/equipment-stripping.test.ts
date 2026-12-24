@@ -183,6 +183,29 @@ describe("destroying equipment", () => {
     expect(a.m.blood).toBe(before - 1);
   });
 
+  it("LSJ 19970225: Fractured Armament [pot] is not a damaging strike, [POT] is", () => {
+    const basic = inCombat("Fractured Armament", { pot: "basic" });
+    const b0 = basic.m.blood;
+    basic.engine.choose(atStrike(basic.engine).find((x) => x.startsWith("play:Fractured Armament:basic"))!);
+    playOut(basic.engine, basic.state);
+    expect(inPlay(basic.state, "gear1")).toBe(false);
+    expect(basic.m.blood).toBe(b0);
+    const sup = inCombat("Fractured Armament", { pot: "superior" });
+    const s0 = sup.m.blood;
+    sup.engine.choose(atStrike(sup.engine).find((x) => x.startsWith("play:Fractured Armament:superior"))!);
+    playOut(sup.engine, sup.state);
+    expect(sup.m.blood).toBe(s0 - 1);
+  });
+
+  it("RTR 19980928: Fractured Armament cannot be used if there is no equipment to destroy", () => {
+    const none = inCombat("Fractured Armament", { pot: "superior" }, null);
+    const ids = atStrike(none.engine);
+    expect(ids).toContain("strike:hand");
+    expect(ids.some((x) => x.startsWith("play:Fractured Armament"))).toBe(false);
+    const some = inCombat("Fractured Armament", { pot: "superior" });
+    expect(atStrike(some.engine).some((x) => x.startsWith("play:Fractured Armament"))).toBe(true);
+  });
+
   it("Shattering Blow's superior destroys and deals NO damage", () => {
     // The pair with the assertion above: same discipline, same basic, and the
     // superiors buy different things. Without this, a spec that copied
