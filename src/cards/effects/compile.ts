@@ -31076,6 +31076,20 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
           // is not an option.
           if (!c.unlocks.locked || c.unlocks.inTorpor) continue;
           if (c.payer.blood < payUnlock.blood) continue;
+          // "...and attempt to block" is only a legal play where the seat
+          // could start a block attempt: state A, seat eligible [ANK 20180623],
+          // decision not yet given up (p. 25), vampire not barred
+          // [LSJ 20010714-2]; the open blocker is never offered it
+          // [ANK 20181122-2] (it is unlocked anyway).
+          if (payUnlock.andBlock === true) {
+            const af = ctx.action;
+            if (
+              !af || af.step !== "A" ||
+              !blockEligibleSeats(ctx.state, af).includes(ctx.seat) ||
+              af.declinedBlocks.includes(ctx.seat) ||
+              !mayAttemptBlock(ctx.state, af, c.unlocks)
+            ) continue;
+          }
           out.push({
             id: `ability:${spec.name}:${entry.card.id}:payunlock:${c.unlocks.id}`,
             kind: "useAbility",

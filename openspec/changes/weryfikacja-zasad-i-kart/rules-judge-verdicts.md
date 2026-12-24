@@ -368,3 +368,10 @@ Question: "[dem] This vampire gets superior Dementation [DEM] until the end of t
 Verdict: Two exclusive modes; the superior text does not say "As above" (SURE). PIB 20130311 only lets a superior vampire pick the [dem] mode.
 Citations: rulebook p. 6 (basic or superior, not both); PIB 20130311.
 Test: tests/cards/library-verify-wave-447.test.ts — "superior: card on the vampire, +1 bleed; max two copies" and "[dem] mode: needs Dementation…"
+
+### v0.16.92 | 3.666 Eternal Vigilance (+ 3.628 Eluding the Arms of Morpheus)
+judge: opus
+Question: G00124 ANK 20181122-2 "Can be used by a vampire who is already attempting to block" — what does it mean for "burn 1 blood to unlock and attempt to block" / "this vampire unlocks and attempts to block"?
+Verdict: SURE. "Already attempting" is state B (open block attempt, blocker unlocked until success, p. 27); there "unlock" and "attempt" do nothing new, so the card is only legal where a block attempt can START: state A, seat eligible (ANK 20180623), seat has not declined (p. 25), vampire not barred (LSJ 20010714-2). Engine now gates the Eternal Vigilance payunlock offer accordingly; Eluding (locked only) can never be the open blocker.
+Citations: G00124 (ANK 20181122-2, LSJ 20010714-2, ANK 20180623); rulebook p. 25, p. 27.
+Test: tests/cards/library-verify-wave-471.test.ts — "not offered once the seat has declined to block", "not offered to a bearer already unlocked".

@@ -247,7 +247,11 @@ describe("Sleeping Mind and other block-unlock abilities", () => {
     w.attached.push({ card: { id: "ev", name: "Eternal Vigilance" }, locked: false,
       usedThisPhase: false, statics: {}, tags: ["Eternal Vigilance"] });
     engine.choose("pass");
-    expect(engine.decision()!.options.some(o => o.id === "ability:Eternal Vigilance:ev:payunlock:W")).toBe(!superior);
+    expect(engine.decision()!.options.some(o => o.id === "ability:Eternal Vigilance:ev:payunlock:W")).toBe(false);
+    // Basic: W is the vampire barred from THIS block ("cannot block this action"), and
+    // Eternal Vigilance cannot be used by a vampire who cannot attempt the block
+    // [LSJ 20010714-2, v0.16.92]; superior: unlocking is barred. Positive control:
+    // library-verify-wave-471 / 465 (the offer exists with no bar).
   });
 });
 
