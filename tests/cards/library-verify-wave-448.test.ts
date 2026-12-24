@@ -33,9 +33,9 @@ function game(v1: Partial<MinionState> = {}) {
 }
 
 /** Play Dual Form at superior with `actorId` and wait for the copy `cardId`. */
-function dualForm(g: { state: GameState; engine: VtesEngine }, actorId: string, cardId: string): void {
+function dualForm(g: { state: GameState; engine: VtesEngine }, actorId: string, cardId: string, amount = 0): void {
   g.state.seats[0]!.hand.push({ id: cardId, name: "Dual Form" });
-  const opt = ids(g.engine).find((o) => o.startsWith(`play:Dual Form:superior:${actorId}:`) && o.includes(cardId));
+  const opt = ids(g.engine).find((o) => o.startsWith(`play:Dual Form:superior:${actorId}:`) && o.endsWith(`:${amount}:${cardId}`));
   if (!opt) throw new Error(`Dual Form not offered: ${ids(g.engine).join(",")}`);
   runTrace(g.engine, [["Alice", opt]]);
   passUntil(g.engine, () => has(g.state, cardId) && !g.state.frames.some((f) => f.kind === "action" || f.kind === "cardPlay"));
@@ -186,5 +186,24 @@ describe("Dual Form (100592)", () => {
     expect(has(g.state, "df")).toBe(false);
     expect(find(g.state, "V1").dualGroup).toBeUndefined();
     expect(capacityOf(find(g.state, "V1"))).toBe(5);
+  });
+
+  it("\"You may move up to 2 blood\": 0, 1 or 2 is the controller's choice, capped by the actor's blood", () => {
+    const offered = (blood: number) => {
+      const g = game({ blood });
+      g.state.seats[0]!.hand.push({ id: "df", name: "Dual Form" });
+      return ids(g.engine).filter((o) => o.startsWith("play:Dual Form:superior:V1:")).map((o) => o.split(":").slice(-2, -1)[0]);
+    };
+    // the card costs 2 blood, paid before the move
+    expect(offered(5)).toEqual(["0", "1", "2"]);
+    expect(offered(3)).toEqual(["0", "1"]);
+    expect(offered(2)).toEqual(["0"]);
+    for (const n of [0, 1, 2]) {
+      const g = game({ blood: 5 });
+      dualForm(g, "V1", "df", n);
+      expect(find(g.state, "df").blood).toBe(n);
+      expect(find(g.state, "V1").blood).toBe(3 - n);
+      
+    }
   });
 });

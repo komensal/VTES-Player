@@ -44515,15 +44515,40 @@ const callTheGreatBeast: CardHandler = {
   },
 };
 
+const dualFormCompiled = compileSpec(specByName("Dual Form"));
 const dualForm: CardHandler = {
-  ...compileSpec(specByName("Dual Form")),
+  ...dualFormCompiled,
+  // "You may move up to 2 blood": the controller picks 0..2 when playing the
+  // superior mode, one option per amount the actor can move.
+  options(card, ctx) {
+    const base = dualFormCompiled.options?.(card, ctx) ?? [];
+    const out: LegalOption[] = [];
+    for (const o of base) {
+      if (o.kind !== "playCard") { out.push(o); continue; }
+      const actor = o.minion ? findMinion(ctx.state, o.minion) : null;
+      const suffix = `:${card.id}`;
+      if (o.mode !== "superior" || !actor || !o.id.endsWith(suffix)) { out.push(o); continue; }
+      // The card's blood cost is paid first; only what is left can move.
+      const left = actor.blood - (o.cost?.blood ?? 0);
+      for (let n = 0; n <= Math.max(0, Math.min(2, left)); n++) {
+        out.push({
+          ...o,
+          id: `${o.id.slice(0, -suffix.length)}:${n}${suffix}`,
+          label: `${o.label} (move ${n} blood)`,
+          params: { ...(o.params ?? {}), amount: String(n) },
+        });
+      }
+    }
+    return out;
+  },
   beforeVampireTokenEnteredPlay(af, ops) {
     if (af.card?.mode !== "superior") return false;
     const actor = findMinion(ops.state, af.acting);
     if (!actor) return false;
     // Permanent, applied before the copy is measured [LSJ 20050116].
     actor.permanentCapacityDelta = (actor.permanentCapacityDelta ?? 0) - 1;
-    const moved = Math.min(2, actor.blood);
+    const chosen = af.card?.params["amount"];
+    const moved = Math.min(2, actor.blood, chosen === undefined ? 2 : Number(chosen));
     if (moved > 0) ops.emit({ type: "BloodBurned", minion: actor.id, amount: moved });
     if (af.card) af.card.params["dualBlood"] = String(moved);
     return true;

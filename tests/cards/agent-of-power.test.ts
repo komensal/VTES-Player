@@ -100,7 +100,7 @@ describe("Agent of Power (100025)", () => {
     const actor = find(state, "V1");
     actor.disciplines = { pro: "superior" };
     state.seats[0]!.hand.push({ id: "df", name: "Dual Form" });
-    engine.choose("play:Dual Form:superior:V1:df");
+    engine.choose("play:Dual Form:superior:V1:0:df");
     expect(passUntil(engine, () => state.seats[0]!.minions.some((m) => m.id === "df"))).toBe(true);
     const copy = find(state, "df");
     expect(copy.locked).toBe(true);
