@@ -151,7 +151,7 @@ describe("Unnatural Disaster (102080) — burn a location", () => {
 });
 
 describe("the two opposite rulings", () => {
-  it("Effective Management is UNPLAYABLE on an empty crypt [RTR 20000501]", () => {
+  it("RTR 20000501 / LSJ 20070411-2: Effective Management is UNPLAYABLE on an empty crypt", () => {
     const state = masterPhase("Effective Management");
     expect(state.seats[0]!.crypt).toEqual([]);
     expect(options(state).some((o) => o.startsWith("play:Effective Management"))).toBe(false);

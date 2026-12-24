@@ -738,3 +738,5 @@ Rebuilt whole: jointBlockAttempt effect (partner picked before play, same sect/r
 Action modes (wraith ally combat / wraith retainer burn), reaction frame (minion, bearer's retainers, lone retainer), burn option read ready-only per ANK 20240610.
 
 ### 3.608 Echo of Harmonies — DONE v0.16.49 (wave-430): vampire-held store (MinionState.stored), afterReferendumResolved + retainCallingCard.
+
+### 3.493 Dark Influences — DONE v0.16.52 (wave-432): ruling-named tests (G00058 ids), Dodge held-replacement release, limited-bleed limit, stored-card cancel; 3 conditions break-checked.

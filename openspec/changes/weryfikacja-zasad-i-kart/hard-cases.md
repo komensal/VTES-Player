@@ -115,9 +115,6 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### Dark Influences 3.493 — test-only leftover (2026-12-24 batch)
-Decision: do it — no owner decision needed (spec matches the text and 4 tests exist in tests/cards/out-of-turn-cancels.test.ts; missing: tests named for the cancel-group rulings LSJ 20061207, LSJ 20061013, LSJ 20080630, ANK 20190104, LSJ 20030224, LSJ 20060106 with positive and negative assertions, and a break check of the cancel filter).
-
 ### Curmudgeon 3.482 — DONE v0.16.50 (docs/curmudgeon-design.md)
 
 ### Stubs found by the 2026-12-23 section 3 batch (3.363 3.365 3.369 3.375 3.384; 3.369 done v0.16.17) — rebuild each whole
