@@ -50,13 +50,16 @@ function driveToEnd(engine: VtesEngine, state: any, take?: string) {
 
 describe("Crimson Fury (100447)", () => {
   it("[ani] cancels the diablerie and the diablerist burns 1 blood", () => {
-    const { state, engine } = gameWithVictim({ victimBlood: 2, victimDisc: "basic" });
+    const { state, engine, v1 } = gameWithVictim({ victimBlood: 2, victimDisc: "basic" });
     state.seats[1]!.hand.push({ id: "cf", name: "Crimson Fury" });
     engine.choose("diablerize:V1:W");
     driveToEnd(engine, state, "Crimson Fury:basic");
     // Victim paid 1 blood (cost) + diablerist burned 1
     expect(state.eventLog.some((e: any) => e.type === "DiablerieCommitted")).toBe(false);
     expect(state.eventLog.filter((e: any) => e.type === "BloodBurned" && e.minion === "V1").length).toBe(1);
+    // "burns 1 blood": the AMOUNT, not just the event (V1 starts at 4)
+    expect(state.eventLog.find((e: any) => e.type === "BloodBurned" && e.minion === "V1")).toMatchObject({ amount: 1 });
+    expect(v1.blood).toBe(3);
     expect(state.eventLog.filter((e: any) => e.type === "BloodBurned" && e.minion === "W").length).toBe(1);
     // Both still in play (victim not burned, no blood hunt)
     expect(state.seats[1]!.minions.some((m: any) => m.id === "W")).toBe(true);

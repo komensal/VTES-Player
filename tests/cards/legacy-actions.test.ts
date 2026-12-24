@@ -118,6 +118,9 @@ describe("the pool payouts", () => {
     });
     resolve(engine, "Dark Mirror of the Mind");
     expect(state.seats[0]!.pool).toBe(12);
+    // "+1 stealth action": the printed stealth reaches the table
+    const stealth = state.eventLog.filter((e) => e.type === "StealthModified");
+    expect(stealth.some((e) => e.type === "StealthModified" && e.delta === 1)).toBe(true);
   });
 
   it("NEGATIVE SPACE: capacity 7 is not 'capacity 8 or more'", () => {
