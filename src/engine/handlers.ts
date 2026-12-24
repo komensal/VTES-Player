@@ -2400,6 +2400,8 @@ export interface CardHandler {
     blood?: number;
     /** Dual Form enters play locked. */
     locked?: boolean;
+    /** Dual Form: the acting vampire this token is paired with. */
+    dualWith?: string;
     strength?: number;
     bleed?: number;
     nonUnique?: boolean;

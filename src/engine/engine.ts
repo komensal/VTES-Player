@@ -2410,10 +2410,20 @@ export class VtesEngine implements EngineOps {
         // .md §2). Ready, unlocked and able to act — p. 22's "cannot act
         // the turn it is recruited" is an ALLY rule, and it has to be able
         // to act or "must hunt this turn" could not be satisfied.
+        // Dual Form: the actor and the copy share one group.
+        let dualGroup: string | undefined;
+        if (ev.dualWith) {
+          const partner = findMinion(this.state, ev.dualWith);
+          if (partner) {
+            dualGroup = partner.dualGroup ?? partner.id;
+            partner.dualGroup = dualGroup;
+          }
+        }
         getSeat(this.state, ev.seat).minions.push({
           id: ev.minion,
           name: ev.name,
           kind: "vampire",
+          ...(dualGroup ? { dualGroup } : {}),
           controller: ev.seat,
           owner: ev.seat, // p. 16 — ownership never moves
           // 0 blood by default; Abomination transfers up to 4 on arrival.
@@ -7925,6 +7935,17 @@ export class VtesEngine implements EngineOps {
       af.preReferendumCombat.actingLeftReady = true;
     }
     this.fbiAllyBurn(m, how);
+    // Dual Form: "If either minion leaves the ready region, the other is
+    // burned" — and with several copies, all the others [LSJ 20050117].
+    // The group is dissolved first, so the burning of the others cannot
+    // burn the leaver back or recurse.
+    if (m.dualGroup) {
+      const group = m.dualGroup;
+      const others = this.state.seats.flatMap((s) => s.minions)
+        .filter((x) => x.dualGroup === group && x.id !== m.id);
+      for (const x of [m, ...others]) delete x.dualGroup;
+      for (const x of others) this.burnMinion(x.id);
+    }
     const info = { minion, controller: m.controller, how };
     for (const { entry, owner } of this.allEntries()) {
       this.registry[entry.card.name]?.onLeaveReady?.(entry, owner, info, this);
@@ -16737,6 +16758,7 @@ export class VtesEngine implements EngineOps {
           ...(token.crypt ? { crypt: true } : {}),
           ...(token.blood !== undefined ? { blood: token.blood } : {}),
           ...(token.locked !== undefined ? { locked: token.locked } : {}),
+          ...(token.dualWith ? { dualWith: token.dualWith } : {}),
           ...(token.strength !== undefined ? { strength: token.strength } : {}),
           ...(token.bleed !== undefined ? { bleed: token.bleed } : {}),
           ...(token.nonUnique !== undefined ? { nonUnique: token.nonUnique } : {}),

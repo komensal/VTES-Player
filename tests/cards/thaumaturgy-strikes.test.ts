@@ -128,6 +128,26 @@ describe("Earth Swords (100602) — distinct discipline modes", () => {
   });
 });
 
+describe("Earth Swords (100602) — multi-discipline ruling", () => {
+  it("LSJ 20011204-3 / PIB 20130704 (G00086): when played it counts as requiring the discipline USED", () => {
+    for (const [disciplines, used, other] of [
+      [{ pot: "basic" }, "pot", "myt"],
+      [{ myt: "basic" }, "myt", "pot"],
+    ] as const) {
+      const a = inCombat("Earth Swords");
+      a.v1.disciplines = { ...disciplines };
+      const ids = walkTo(a.engine, "combat.chooseStrike");
+      // only the mode of the discipline the vampire HAS is offered
+      expect(ids.some((x) => x.startsWith(`play:Earth Swords:basic:V1:${used}:`))).toBe(true);
+      expect(ids.some((x) => x.startsWith(`play:Earth Swords:basic:V1:${other}:`))).toBe(false);
+      a.engine.choose(ids.find((x) => x.startsWith(`play:Earth Swords:basic:V1:${used}:`))!);
+      settle(a.engine);
+      const played = a.state.eventLog.find((e) => e.type === "CardPlayed" && e.name === "Earth Swords");
+      expect(played?.type === "CardPlayed" && played.discipline).toBe(used);
+    }
+  });
+});
+
 describe("Drain Essence (100582) — steal, do not damage", () => {
   it("moves 2 blood at basic and 4 at superior", () => {
     for (const [mode, amount] of [

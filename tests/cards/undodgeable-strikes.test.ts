@@ -201,6 +201,47 @@ describe("Earthshock (100604) — strength damage that REACHES", () => {
   });
 });
 
+describe("Earthshock (100604) — rulings", () => {
+  it("LSJ 20030902-2 / LSJ 20060808-1 (G00109): the opponent CAN dodge; the dodge just has no effect", () => {
+    // Bob really dodges (damageDealt throws if he never did) and the damage lands;
+    // positive control: the same strike with nobody dodging deals the same.
+    expect(damageDealt("Earthshock", "basic", { pot: "superior" }, false)).toBe(1);
+    expect(damageDealt("Earthshock", "basic", { pot: "superior" }, true)).toBe(1);
+    // and a dodge DOES stop an ordinary strike (negative control, Scorpion Sting basic)
+    expect(damageDealt("Scorpion Sting", "basic", { ani: "superior" }, true)).toBe(0);
+  });
+
+  it("LSJ 20060509: at long range it can target a RETAINER even if the employer has flight — but not the flying minion itself", () => {
+    function aimed(aim: boolean) {
+      const a = inCombat("Earthshock", { pot: "superior" }, {
+        foeGear: { name: "synthetic flight grant", tags: [], grantsFlight: true },
+      });
+      a.m.attached.push({
+        card: { id: "ret", name: "Test Retainer" }, locked: false, usedThisPhase: false,
+        statics: {}, tags: ["retainer"], life: 3,
+      } as unknown as MinionState["attached"][number]);
+      const cf = a.state.frames.find((f) => f.kind === "combat");
+      if (cf?.kind !== "combat") throw new Error("no combat frame");
+      cf.range = "long";
+      if (aim) cf.retainerAim = { acting: "ret" };
+      return a;
+    }
+    const withAim = aimed(true);
+    const ids = atStrike(withAim.engine);
+    const id = ids.find((x) => x.startsWith("play:Earthshock:superior"));
+    expect(id, `offered: ${ids.join(",")}`).toBeDefined();
+    const before = withAim.m.blood;
+    withAim.engine.choose(id!);
+    settle(withAim.engine);
+    playOut(withAim.engine, withAim.state, false);
+    const ret = withAim.m.attached.find((p) => p.card.id === "ret");
+    expect(withAim.m.blood).toBe(before); // the minion is untouched
+    expect(ret?.life).toBe(1); // strength 1 + 1 = 2 of 3 life
+    // negative: no aim at the retainer, the flying minion bars the card
+    expect(atStrike(aimed(false).engine).some((x) => x.startsWith("play:Earthshock"))).toBe(false);
+  });
+});
+
 describe("Projectile (101493) — 1R, or a ranged weapon instead", () => {
   it("deals its 1R through a dodge", () => {
     expect(damageDealt("Projectile", "basic", { cel: "superior" }, true)).toBe(1);

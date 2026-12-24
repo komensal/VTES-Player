@@ -572,6 +572,9 @@ export interface MinionState {
    *  Gargoyle): the clan this minion is a slave to, where the printed-name
    *  table in slaves.ts cannot say (the token carries the CARD's name). */
   slaveOf?: string;
+  /** Dual Form: every vampire of one chain of copies shares this id; when
+   *  one leaves the ready region the others burn [LSJ 20050117]. */
+  dualGroup?: string;
   /** "Take control of them UNTIL THE END OF YOUR TURN" (Puppet Master
    *  superior) — the seat control goes back to. Every other control
    *  change in the engine is permanent; this one reverts in `endTurn`,
@@ -3478,6 +3481,9 @@ export type GameEvent =
       blood?: number;
       /** Dual Form enters play locked. */
       locked?: boolean;
+      /** Dual Form: the acting vampire this token copies. Both join one
+       *  `dualGroup` (the actor's, else the actor's id). */
+      dualWith?: MinionId;
       /** Printed base strength; default 1. */
       strength?: number;
       /** Printed bleed; default 1 (Call the Great Beast: 3). */

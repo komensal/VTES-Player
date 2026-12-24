@@ -236,6 +236,21 @@ describe("Dread Gaze (100586) — a reaction that answers a REFERENDUM", () => {
     }
   });
 
+  it("PIB 20150105 / LSJ 19980107 (G00022): cannot be used in a referendum that is automatically passing", () => {
+    function run(autoPass: boolean) {
+      const state = threeSeatGame();
+      state.seats[0]!.hand.push({ id: "au1", name: "Anarchist Uprising" });
+      state.seats[1]!.minions.find((x) => x.id === "M")!.disciplines = { pre: "superior" };
+      state.seats[1]!.hand.push({ id: "dg1", name: "Dread Gaze" });
+      if (autoPass) (state as unknown as { autoPassNextReferendum?: boolean }).autoPassNextReferendum = true;
+      const engine = new VtesEngine(state, testRegistry);
+      runTrace(engine, [["Alice", "play:Anarchist Uprising"]]);
+      return everOffered(engine, "play:Dread Gaze", 30);
+    }
+    expect(run(false), "positive control: offered in an ordinary referendum").toBe(true);
+    expect(run(true)).toBe(false);
+  });
+
   it("NEGATIVE SPACE: not offered outside a referendum", () => {
     const a = setup(["Dread Gaze"], { pre: "superior" });
     toBlockNoStealth(a);

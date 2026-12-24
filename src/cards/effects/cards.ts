@@ -12794,8 +12794,10 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyVotes", amount: 2 }] },
-      { level: "superior", discipline: "pre", effects: [{ kind: "modifyVotes", amount: 4 }] },
+      // "Cannot be used during a referendum that is automatically passing"
+      // [PIB 20150105] [LSJ 19980107] (G00022).
+      { level: "basic", discipline: "pre", effects: [{ kind: "modifyVotes", amount: 2, notWhenAutoPassing: true }] },
+      { level: "superior", discipline: "pre", effects: [{ kind: "modifyVotes", amount: 4, notWhenAutoPassing: true }] },
     ],
   },
 
@@ -29961,7 +29963,6 @@ export const cardSpecs: CardSpec[] = [
     name: "Dual Form",
     cardType: "action",
     bloodCost: 2,
-    unique: true,
     usable: [],
     modes: [
       {
@@ -44532,6 +44533,7 @@ const dualForm: CardHandler = {
       disciplines: { ...disciplinesOf(actor) },
       blood: Number(af?.card?.params["dualBlood"] ?? "0"),
       locked: true,
+      dualWith: actor.id,
       nonUnique: true,
       tags: ["vampire", "dualForm"],
     };

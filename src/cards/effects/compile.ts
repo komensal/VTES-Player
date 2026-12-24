@@ -7126,7 +7126,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               mode.effects.some((x) => x.kind === "strikeHandBonus" && x.notVsFlight)
             ) {
               const foe = findMinion(ctx.state, side === "acting" ? cf.opposing : cf.acting);
-              if (foe && hasFlight(foe)) continue;
+              // "Can be used at long range to target a retainer, even if
+              // their employer has flight" [LSJ 20060509]: aimed at a
+              // retainer (Target Retainer), the foe's own flight is moot.
+              if (foe && hasFlight(foe) && cf.retainerAim?.[side] === undefined) continue;
             }
             // "Not usable first round of combat" (Growing Fury) — a gate on
             // the strike option itself.
