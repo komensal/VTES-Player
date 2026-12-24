@@ -8151,6 +8151,7 @@ export class VtesEngine implements EngineOps {
           // "Immune means damage is not inflicted, even if non-preventable"
           // [LSJ 20010627] — the same gate `pushPendingDamage` applies.
           if (this.immuneToDamage(victim, r.source, false)) break;
+          if (this.dealsNoCombatDamage(r.source)) break;
           // G00091: a damage-dealing effect, modifiable by other effects like
           // Dam the Heart's River [ANK 20170111] [PIB 20130319] — the victim
           // side's bonus the strike path applies in `pushPendingDamage`.
@@ -15125,6 +15126,11 @@ export class VtesEngine implements EngineOps {
       .some((k) => (k === "ally" ? fromAlly : retainer)));
   }
 
+  /** "Inflicts no damage in combat" (Ex Nihilo). */
+  private dealsNoCombatDamage(minion: MinionId): boolean {
+    return findMinion(this.state, minion)?.attached.some((p) => p.statics.dealsNoCombatDamage) === true;
+  }
+
   /** The victim's printed limits on damage: immunity, reduction and cap. */
   private limitDamage(
     minion: MinionId,
@@ -15135,12 +15141,21 @@ export class VtesEngine implements EngineOps {
     weapon = false,
   ): number {
     let out = amount;
+    // "If the owner treats aggravated damage as normal, he is immune to
+    // them too" [LSJ 20040120] (Ex Nihilo): for the immunity, aggravated
+    // damage the victim treats as normal IS non-aggravated.
+    const cfNow = this.state.frames.find((f) => f.kind === "combat");
+    const treatedAsNormal = aggravated && (
+      this.bearerTreatsAggAsNormal(minion) ||
+      (cfNow?.kind === "combat" &&
+        ((cfNow.aggravatedAsNormalRound ?? []).includes(minion) ||
+          ((cfNow as any).aggravatedAsNormalCombat ?? []).includes(minion))));
     for (const p of findMinion(this.state, minion)?.attached ?? []) {
       const s = p.statics;
       // Immunity to weapons is a statement about provenance, not prevention:
       // it still applies when that weapon's damage is non-preventable.
       if (s.immuneWeapons && weapon) return 0;
-      if (s.immuneNonAggravated && !aggravated) return 0;
+      if (s.immuneNonAggravated && (!aggravated || treatedAsNormal)) return 0;
       if (s.immuneMeleeWeapons && melee) return 0;
       if (s.damageReduction && (fromMinion || !s.damageReduction.fromMinion)) out -= s.damageReduction.amount;
       if (s.maxDamagePerEffect !== undefined) out = Math.min(out, s.maxDamagePerEffect);
@@ -22015,6 +22030,9 @@ export class VtesEngine implements EngineOps {
     const taken = pd.minion === cf.acting ? cf.damageTakenBonus?.acting : pd.minion === cf.opposing ? cf.damageTakenBonus?.opposing : 0;
     if (taken && pd.amount > 0) pd = { ...pd, amount: pd.amount + taken };
     if (this.immuneToDamage(pd.minion, pd.source, pd.fromRetainer === true)) return;
+    // "Inflicts no damage in combat" (Ex Nihilo): nothing this combatant
+    // deals lands. A retainer's damage is the retainer's, not theirs.
+    if (pd.source !== null && pd.fromRetainer !== true && this.dealsNoCombatDamage(pd.source)) return;
     // The opposing minion's own damage, prevented or not (Revelation of
     // Wrath): environmental and retainer damage does not count.
     if (pd.fromRetainer !== true && pd.source !== null && pd.amount > 0) {

@@ -1391,6 +1391,10 @@ export interface PermanentStatics {
   damageReduction?: { amount: number; fromMinion?: boolean };
   /** "He is immune to non-aggravated damage." */
   immuneNonAggravated?: boolean;
+  /** "This vampire inflicts no damage in combat" (Ex Nihilo): every packet
+   *  the bearer would inflict as a combatant (strikes, damage effects) is
+   *  dropped; environmental and retainer damage is not theirs. */
+  dealsNoCombatDamage?: boolean;
   /** "Not affected by damage from melee weapons." */
   immuneMeleeWeapons?: boolean;
   /** "Immune to damage from weapons" (Mictlantecuhtli), any range and

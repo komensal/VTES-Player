@@ -30254,7 +30254,22 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "nec",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnSelf", tags: ["Ex Nihilo"], statics: { stealth: 1, dealsNoCombatDamage: true, immuneNonAggravated: true, cannotGainBlood: true } },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "nec",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnSelf", tags: ["Ex Nihilo", "superior"], statics: { stealth: 1, dealsNoCombatDamage: true, immuneNonAggravated: true, cannotGainBlood: true } },
+        ],
+      },
     ],
   },
   {
@@ -47204,6 +47219,56 @@ const ablativeSkin: CardHandler = {
   },
 };
 
+/** Ex Nihilo (100669): "During your master phase, this vampire burns 1
+ *  blood or is burned" — the controller chooses [ANK 20220503] — and "You
+ *  can burn this card during your unlock phase" ([NEC]: during any
+ *  Methuselah's unlock phase). The static half (+1 stealth, no combat
+ *  damage, non-aggravated immunity, no blood gain) lives in the spec. */
+const exNihilo: CardHandler = {
+  ...compileSpec(specByName("Ex Nihilo")),
+  abilityAnySeat: true,
+  onMasterPhase(entry, owner, turnSeat, ops) {
+    const mine = entry.controller ?? owner.seat;
+    if (turnSeat !== mine || !owner.minion) return;
+    const host = findMinion(ops.state, owner.minion);
+    if (!host) return;
+    if (host.blood < 1) { ops.burnMinion(host.id); return; }
+    ops.raiseChoice({ seat: mine, cardName: "Ex Nihilo", cardId: entry.card.id, key: "exNihiloUpkeep", params: { host: host.id } });
+  },
+  choiceOptions(frame, state, registry) {
+    if (frame.key !== "exNihiloUpkeep") return [];
+    void registry;
+    const host = findMinion(state, frame.params["host"]!);
+    const out: LegalOption[] = [];
+    if (host && host.blood >= 1) {
+      out.push({ id: `choice:Ex Nihilo:${frame.cardId}:exNihiloUpkeep:blood`, kind: "answerChoice" as const,
+        label: `Ex Nihilo: ${host.name} burns 1 blood`, params: { do: "blood", host: host.id } });
+    }
+    out.push({ id: `choice:Ex Nihilo:${frame.cardId}:exNihiloUpkeep:burn`, kind: "answerChoice" as const,
+      label: `Ex Nihilo: burn ${host?.name ?? "this vampire"}`, params: { do: "burn", host: frame.params["host"]! } });
+    return out;
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "exNihiloUpkeep") return;
+    const host = findMinion(ops.state, choice.params["host"]!);
+    if (!host) return;
+    if (choice.params["do"] === "blood" && host.blood >= 1) ops.emit({ type: "BloodBurned", minion: host.id, amount: 1 });
+    else ops.burnMinion(host.id);
+  },
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.unlock") return [];
+    const mine = entry.controller ?? owner.seat;
+    if (ctx.seat !== mine) return [];
+    // Basic: your own unlock phase. [NEC]: any Methuselah's.
+    if (ctx.turnSeat !== mine && !entry.tags.includes("superior")) return [];
+    return [{ id: `ability:Ex Nihilo:${entry.card.id}:burn`, kind: "useAbility", source: entry.card.id,
+      label: "Ex Nihilo: burn this card", params: { act: "burn" } }];
+  },
+  useAbility(entry, _owner, choice, ops) {
+    if (choice.params["act"] === "burn") ops.burnPermanent(entry.card.id);
+  },
+};
+
 const operation419: CardHandler = {
   ...compileSpec(specByName("419 Operation")),
   abilityAnySeat: true,
@@ -58222,6 +58287,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     hostileTakeover,
     malkavianTimeAuction,
     operation419,
+    exNihilo,
     ablativeSkin,
     temptationOfGreaterPower,
     repoMan,

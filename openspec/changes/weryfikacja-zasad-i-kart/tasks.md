@@ -704,7 +704,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.666 100666 Eternal Vigilance (Action)
 - [x] 3.667 100667 The Eternals of Sirius (Master)
 - [x] 3.668 100668 Evil Eye (Combat/Reaction)
-- [ ] 3.669 100669 Ex Nihilo (Action)
+- [x] 3.669 100669 Ex Nihilo (Action)
 - [x] 3.670 100670 Excellent Thirst (Action Modifier)
 - [x] 3.671 100671 Exclusion Principle (Political Action)
 - [x] 3.672 100672 Excommunication (Political Action)
@@ -4727,8 +4727,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7522.100667|The Eternals of Sirius — verify ruling against engine: "Pay the cost at the same time you gain pool from it, you do not get ousted in between (ie. can be played when at 4 pool)."
 - [ ] 7523.100667|The Eternals of Sirius — verify ruling against engine: "You must be able to pay the cost to play it (ie. cannot be played when at 3 pool). [ANK 20210714-2]" ([ANK 20210714-2])
 - [ ] 7524.100668|Evil Eye — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
-- [ ] 7525.100669|Ex Nihilo — verify ruling against engine: "During the master phase, the controller chooses between paying the blood or burning the vampire. Reversal of previous"
-- [ ] 7526.100669|Ex Nihilo — verify ruling against engine: "If the owner treats aggravated damage as normal, he is immune to them too. [LSJ 20040120]" ([LSJ 20040120])
+- [x] 7525.100669|Ex Nihilo — verify ruling against engine: "During the master phase, the controller chooses between paying the blood or burning the vampire. Reversal of previous"
+- [x] 7526.100669|Ex Nihilo — verify ruling against engine: "If the owner treats aggravated damage as normal, he is immune to them too. [LSJ 20040120]" ([LSJ 20040120])
 - [x] 7527.100673|Exile — verify ruling against engine: ""[PRE] You may lock Orun cards the vampire has even if they're not Laibon. [ANK 20221208]"" ([PRE], [ANK 20221208])
 - [x] 7528.100676|Extremis Boon — verify ruling against engine: "The pool of the highest bidder goes to the target Methuselah. The loosers do not lose pool. [LSJ 20031121-1]" ([LSJ 20031121-1])
 - [x] 7529.100676|Extremis Boon — verify ruling against engine: "The starting bid must be enough to keep the target into play. [ANK 20190827]" ([ANK 20190827])
