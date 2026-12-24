@@ -30721,8 +30721,28 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 2,
     requiresSect: ["anarch"],
     usable: [],
+    // "+1 stealth action. Requires an anarch. Ⓓ Put this card on the acting
+    // anarch and choose a ready minion. If the anarch with this card is
+    // blocked, this card is burned. Then the blocking minion enters combat
+    // with the chosen minion instead of this anarch (or the action ends with
+    // no combat if that combat cannot occur)." docs/the-framing-design.md
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnTarget",
+            target: "anyMinion",
+            onActor: true,
+            directed: true,
+            targetFilter: { notActor: true },
+            tags: ["The Framing"],
+            statics: { redirectBlockToChosen: true },
+          },
+        ],
+      },
     ],
   },
   {

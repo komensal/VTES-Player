@@ -8959,6 +8959,20 @@ export class VtesEngine implements EngineOps {
       // is then nobody to fight: the action is blocked and over, and
       // pushing a combat would read a minion that is gone.
       if (!findMinion(this.state, af.acting) || !findMinion(this.state, ba.blocker) || (pseudo?.pseudoCardId && !this.findEntry(ba.blocker))) return;
+      // "If the anarch with this card is blocked, this card is burned. Then
+      // the blocking minion enters combat with the chosen minion instead of
+      // this anarch (or the action ends with no combat if that combat
+      // cannot occur)" (The Framing). docs/the-framing-design.md
+      const framing = findMinion(this.state, af.acting)?.attached.find((p) => p.statics.redirectBlockToChosen);
+      if (framing) {
+        const chosen = framing.chosenMinion !== undefined ? findMinion(this.state, framing.chosenMinion) : undefined;
+        this.burnPermanent(framing.card.id);
+        const blockerNow = findMinion(this.state, ba.blocker);
+        if (chosen && blockerNow && chosen.id !== blockerNow.id && !chosen.inTorpor) {
+          this.pushCombat(blockerNow.id, ba.blockerSeat, chosen.id, chosen.controller, null, false);
+        }
+        return;
+      }
       this.pushCombat(af.acting, af.actingSeat, ba.blocker, ba.blockerSeat, null, true);
       // "If this vampire blocks, it gets N maneuvers/presses" (Spirit's
       // Touch) — the blocker is the opposing side of this combat.

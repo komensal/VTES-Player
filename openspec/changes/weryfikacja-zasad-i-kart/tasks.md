@@ -821,7 +821,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.783 100783 Fractura (Combat)
 - [x] 3.784 100784 Fractured Armament (Combat)
 - [x] 3.785 100785 Fragment of the Book of Nod (Master)
-- [ ] 3.786 100786 The Framing (Action)
+- [x] 3.786 100786 The Framing (Action)
 - [x] 3.787 100787 Framing an Ancient Grudge (Master)
 - [x] 3.788 100788 Freak Drive (Action Modifier)
 - [ ] 3.789 100789 Free Fight (Combat)

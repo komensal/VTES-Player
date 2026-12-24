@@ -1242,6 +1242,10 @@ export interface PermanentStatics {
   /** "Burn this card if any ranged aggravated damage is inflicted on this
    *  vampire (even if prevented)" (Drink the Blood of Ahriman). */
   burnOnRangedAggravated?: boolean;
+  /** "If the anarch with this card is blocked, this card is burned. Then
+   *  the blocking minion enters combat with the chosen minion instead"
+   *  (The Framing) — read when the bearer's action is blocked. */
+  redirectBlockToChosen?: boolean;
   /** "Burn this card if this minion unlocks" (Anima Gathering). */
   burnWhenBearerUnlocks?: boolean;
   /** "During your unlock phase, you may choose not to unlock this minion as
