@@ -35834,8 +35834,8 @@ export const cardSpecs: CardSpec[] = [
     frenzy: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "abo", effects: [{ kind: "handStrikesAggravatedCombat" }] },
-      { level: "superior", discipline: "abo", effects: [{ kind: "handStrikesAggravatedCombat" }, { kind: "grantPress" }] },
+      { level: "basic", discipline: "abo", usable: ["onlyBeforeRange"], effects: [{ kind: "handStrikesAggravatedCombat" }] },
+      { level: "superior", discipline: "abo", usable: ["onlyBeforeRange"], effects: [{ kind: "handStrikesAggravatedCombat" }, { kind: "grantPress" }] },
       { level: "basic", discipline: "abo", variant: "reflex", effects: [{ kind: "cancelCombatCard", keywords: ["frenzy"], playedOnSelf: true, costIsStillPaid: true }] },
     ],
   },
