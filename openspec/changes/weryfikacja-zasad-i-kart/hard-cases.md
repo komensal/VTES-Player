@@ -123,6 +123,13 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Stubs found by the 2026-12-24 (16:30) section 3 batch (3.733 3.735 3.746) — rebuild each whole
+Decision: do it — no owner decision needed (specs print far less than the card; big builds). Raw text:
+- 3.733 Fire Dance — STUB (cards.ts ~30533: requiresTitle + +1 stealth only). "Requires a ready archbishop, priscus, cardinal or regent. +1 stealth action. Put this card on a Sabbat vampire. Once each combat, the vampire with this card may treat 1 aggravated damage inflicted on him or her as normal damage. A vampire may have only one Fire Dance." Ruling RTR 19970425 (target chosen at announcement). No tests.
+- 3.735 Fire on the Mountain — STUB (cards.ts ~36611: requirement + +1 stealth only). "+1 stealth action. Requires a ready Laibon. Ⓓ Diablerize a locked vampire in torpor. In the resulting blood hunt referendum, this vampire gets 2 additional votes." Rulings ANK 20210124, LSJ 20070411, LSJ 20090514 (G00078 locked target fizzles if unlocked; G00080 torpor target fizzles). No fizzle tests.
+- 3.746 Fleecing the Gaje — STUB/WRONG (cards.ts ~30559: unprinted +1 stealth, no move effect). "Ⓓ Move a retainer, an equipment or 1 blood from a younger vampire controlled by another Methuselah to this Ravnos." Raw clans: Ravnos. No tests.
+- Triaged MATCHES PRINT but not yet ticked (no break-check done): 3.731 The Final Nights, 3.734 Fire in the Blood, 3.738 Fists of Death, 3.748 Flesh Bond, 3.753 Focus the Blood, 3.736 Firebrand (torpor-burn now tested, wave-481; still needs referendum-success attach test and G00158 applicability: no terms, likely N/A).
+
 ### Leftovers of the 2026-12-24 (16:00) batch (v0.17.01)
 Decision: do it — no owner decision needed. Raw text:
 - 3.708 Fatuus Mastery — STUB (cards.ts ~30462: only +1 stealth). "+1 stealth action. [chi] Put this card on this vampire. During your unlock phase, add 1 counter to this card. This vampire can use these counters to pay some or all of the blood cost of cards they play requiring Chimerstry [chi]. [CHI] As above, and this card comes into play with 1 counter." Build: attach + unlock-phase counter + counters pay chi blood cost.

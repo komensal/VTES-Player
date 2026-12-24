@@ -787,7 +787,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.749 100749 Flesh of Marble (Combat)
 - [x] 3.750 100750 Fleshcraft (Combat)
 - [x] 3.751 100751 Flow Within the Mountain (Combat)
-- [ ] 3.752 100752 Flurry of Action (Action)
+- [x] 3.752 100752 Flurry of Action (Action)
 - [ ] 3.753 100753 Focus the Blood (Combat)
 - [x] 3.754 100754 Foldable Machine Gun (Equipment)
 - [x] 3.755 100755 Folderol (Reaction)
