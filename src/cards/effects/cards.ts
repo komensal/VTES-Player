@@ -20149,7 +20149,7 @@ export const cardSpecs: CardSpec[] = [
     modes: [
       { level: "basic", discipline: "for", effects: [{ kind: "prevent", base: 1, perBloodX: false, nonAggravated: true }] },
       { level: "basic", discipline: { all: ["for", "obf"] }, effects: [{ kind: "treatAggravatedAsNormal", scope: "combat" }] },
-      { level: "superior", discipline: { all: ["for", "obf"] }, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", statics: { treatsAggravatedAsNormalInCombat: true }, burnWhenBearerLeavesReady: true }] },
+      { level: "superior", discipline: { all: ["for", "obf"], basicOf: ["obf"] }, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "attachSelf", statics: { treatsAggravatedAsNormalInCombat: true }, burnWhenBearerLeavesReady: true }] },
     ],
   },
   {

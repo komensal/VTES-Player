@@ -4571,8 +4571,11 @@ export interface CardMode {
   level: DisciplineLevel;
   /** KRCG discipline abbreviation(s): a string or array = "any one of
    *  these" ("[cel] or [pre]"); `{ all: [...] }` = "requires all"
-   *  ("[pot][pre]", Iron Glare); null = no requirement. */
-  discipline: string | string[] | { all: string[] } | null;
+   *  ("[pot][pre]", Iron Glare); null = no requirement. `basicOf` names the
+   *  members printed in LOWER case on a superior mode ("[FOR][obf]"): the
+   *  icon's case sets the level each discipline needs, so those need only
+   *  the inferior level. */
+  discipline: string | string[] | { all: string[]; basicOf?: string[] } | null;
   /** Distinguishes multiple printed variants at the same level ("Maneuver
    *  or press") — becomes part of the option id. */
   variant?: string;

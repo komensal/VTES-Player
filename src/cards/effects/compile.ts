@@ -744,10 +744,15 @@ function superiorAsThough(m: MinionState, mode: CardMode, spec: CardSpec): boole
   // Tremere Convocation: basic Blood Sorcery counts as superior for combat cards.
   const convocation = m.convocation === true && COST_TYPES_BY_CARD_TYPE[spec.cardType].includes("combat");
   if (pact.length === 0 && !haven && !convocation) return false;
+  const lower = typeof mode.discipline === "object" && !Array.isArray(mode.discipline)
+    ? mode.discipline.basicOf ?? []
+    : [];
   const ok = (d: string) => !(m.cannotUseDisciplines ?? []).includes(d) &&
-    (pact.includes(d) || disciplinesOf(m)[d] === "superior" ||
-      (haven && disciplinesOf(m)[d] !== undefined) ||
-      (convocation && d === "tha" && disciplinesOf(m)[d] === "basic"));
+    (lower.includes(d)
+      ? disciplinesOf(m)[d] !== undefined
+      : pact.includes(d) || disciplinesOf(m)[d] === "superior" ||
+        (haven && disciplinesOf(m)[d] !== undefined) ||
+        (convocation && d === "tha" && disciplinesOf(m)[d] === "basic"));
   if (typeof mode.discipline === "object" && !Array.isArray(mode.discipline)) {
     return mode.discipline.all.every(ok);
   }
@@ -774,6 +779,8 @@ function disciplineOk(m: MinionState, mode: CardMode): boolean {
     if (inscriptionUse && d === "tha") return true;
     const lvl = disciplinesOf(m)[d];
     if (!lvl) return false;
+    const dd = mode.discipline;
+    if (dd && typeof dd === "object" && !Array.isArray(dd) && dd.basicOf?.includes(d)) return true;
     return mode.level === "basic" || lvl === "superior";
   };
   if (typeof mode.discipline === "object" && !Array.isArray(mode.discipline)) {
