@@ -862,7 +862,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.824 100824 Giant's Blood (Master)
 - [ ] 3.825 100825 Gift of Bellona (Action Modifier)
 - [ ] 3.826 100826 Gift of Experience (Master)
-- [ ] 3.827 100827 Gift of Proteus (Action)
+- [x] 3.827 100827 Gift of Proteus (Action)
 - [ ] 3.828 100828 Gift of Sleep (Action Modifier/Reaction)
 - [x] 3.829 100829 Giovanni Acceptance (Political Action)
 - [x] 3.830 100830 Giovanni Discrimination (Master)
@@ -4835,8 +4835,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7630.100823|Gianna di Canneto — verify ruling against engine: "'She cannot use her ability to inflict damage if a "Strike: combat ends" was used, or if combat ends due to first strike"
 - [x] 7631.100824|Giant's Blood — verify ruling against engine: "Cannot target an uncontrolled vampire. [LSJ 20061109]" ([LSJ 20061109])
 - [ ] 7632.100825|Gift of Bellona — verify ruling against engine: "'[val] Can be used when fetching a weapon from another minion, even if other equipments are also retrieved. [ANK 20170326]'" ([val], [ANK 20170326])
-- [ ] 7633.100827|Gift of Proteus — verify ruling against engine: "The number of cards to put on it is announced when the action is declared, they must be in hand before drawing the replacement"
-- [ ] 7634.100827|Gift of Proteus — verify ruling against engine: "At action resolution, the number of cards declared must be put on the card. If there are less cards available (eg. {100771|Form"
+- [x] 7633.100827|Gift of Proteus — verify ruling against engine: "The number of cards to put on it is announced when the action is declared, they must be in hand before drawing the replacement"
+- [x] 7634.100827|Gift of Proteus — verify ruling against engine: "At action resolution, the number of cards declared must be put on the card. If there are less cards available (eg. {100771|Form"
 - [x] 7635.100836|Glaser Rounds — verify ruling against engine: "Must wait until the second time a given gun is used in a given combat to play it. [RTR 19941109]" ([RTR 19941109])
 - [x] 7636.100836|Glaser Rounds — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [x] 7637.100839|Glutton — verify ruling against engine: "Can be used to unlock a ready Ishtarri with no blood. [LSJ 19970707]" ([LSJ 19970707])

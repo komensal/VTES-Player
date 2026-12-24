@@ -2,6 +2,12 @@
 
 Wave 62 (2026-09-17). Gift of Proteus (100827), Storage Annex (101877).
 
+**v0.17.27 — Gift of Proteus announces its number** [PIB 20150428]. The
+action is offered once per number (`storeCount`), and the Protean copies
+held then are fixed in `storeFrom`, so the replacement draw cannot be put
+on it. At resolution exactly that many go on (no "stop"), or all that are
+left if fewer. Spec flag: `store.fillOnEntry.announced`.
+
 A store is a pile of cards held **out of play** on a card in play —
 neither hand, nor library, nor in play (`PermanentInPlay.stored`,
 `docs/library-search-design.md` §5). The zone already existed. What this

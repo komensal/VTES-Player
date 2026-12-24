@@ -17614,7 +17614,7 @@ export const cardSpecs: CardSpec[] = [
       exclusiveKey: "Gift of Proteus",
       store: {
         faceUp: false,
-        fillOnEntry: { from: "hand", count: "all", requires: "pro" },
+        fillOnEntry: { from: "hand", count: "all", requires: "pro", announced: true },
         playableFrom: { bearer: true },
         burnWhenEmpty: true,
       },

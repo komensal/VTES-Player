@@ -89,19 +89,18 @@ describe("Gift of Proteus (100827)", () => {
 
   it("fills from hand with Protean cards only — one card at a time", () => {
     const { state, engine } = game();
-    runTrace(engine, [["Alice", "play:Gift of Proteus"], ...undirectedActionPasses]);
+    runTrace(engine, [["Alice", "play:Gift of Proteus:basic:V1:1"], ...undirectedActionPasses]);
 
     // The fill is asked AFTER the action resolves, and it is a real choice.
     const first = ids(engine);
     expect(first).toContain("choice:Gift of Proteus:g1:fillStore:hand:em");
     // Conditioning requires Dominate, not Protean.
     expect(first.some((i) => i.endsWith(":c1"))).toBe(false);
-    expect(first).toContain("choice:Gift of Proteus:g1:fillStore:none");
+    // One was announced, so there is no declining it [PIB 20150428].
+    expect(first).not.toContain("choice:Gift of Proteus:g1:fillStore:none");
 
     runTrace(engine, [["Alice", "choice:Gift of Proteus:g1:fillStore:hand:em"]]);
-    // "Any number": it asks again, and now only the decline is left.
-    expect(ids(engine)).toEqual(["choice:Gift of Proteus:g1:fillStore:none"]);
-    runTrace(engine, [["Alice", "choice:Gift of Proteus:g1:fillStore:none"]]);
+    expect(ids(engine).some((i) => i.includes("fillStore"))).toBe(false);
 
     const entry = find(state, "V1").attached.find((p) => p.card.id === "g1");
     expect(entry?.stored?.map((c) => c.id)).toEqual(["em"]);

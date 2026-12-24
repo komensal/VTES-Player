@@ -3744,6 +3744,23 @@ function compileActionCard(spec: CardSpec): CardHandler {
               }
               push(mode, { target: t });
             }
+          } else if (spec.permanent?.store?.fillOnEntry?.announced) {
+            // "The number of cards to put on it is announced when the action
+            // is declared, they must be in hand before drawing the
+            // replacement" [PIB 20150428]: one option per number, and the
+            // eligible copies are fixed now, so the replacement draw is not
+            // among them.
+            const need = spec.permanent.store.fillOnEntry.requires;
+            const eligible = seat.hand.filter(
+              (c) => c.id !== card.id && !c.crypt && (need === undefined || requiresDiscipline(ctx.registry, c, need)),
+            );
+            for (let n = 0; n <= eligible.length; n++) {
+              const before = options.length;
+              push(mode, { storeCount: String(n) });
+              for (const o of options.slice(before)) {
+                if (o.kind === "playCard" && o.params) o.params["storeFrom"] = eligible.map((c) => c.id).join(",");
+              }
+            }
           } else {
             push(mode, {});
           }
@@ -20714,12 +20731,26 @@ export function compileSpec(printed: CardSpec): CardHandler {
         // rather than a power set of it (§4).
         if (fill.from === "hand" || fill.from === "searchOrAsh") {
           if (fill.onlyWhenEquipped && ops.enterPlayEquipped !== true) return;
+          let params: Record<string, string> = { left: fill.count === "all" ? "all" : String(fill.count) };
+          if (fill.announced) {
+            // The declared number must be put on; fewer available at
+            // resolution means all of them [PIB 20150428].
+            const af = ops.action();
+            const declared = af?.card?.instance.id === entry.card.id ? af.card.params : {};
+            const from = (declared["storeFrom"] ?? "").split(",").filter(Boolean);
+            const hand = getSeat(ops.state, entry.controller ?? owner.seat).hand;
+            const available = from.filter((id) => hand.some((c) => c.id === id)).length;
+            params = {
+              left: String(Math.min(Number(declared["storeCount"] ?? "0"), available)),
+              only: from.join(","),
+            };
+          }
           ops.raiseChoice({
             seat: entry.controller ?? owner.seat,
             cardName: spec.name,
             cardId: entry.card.id,
             key: "fillStore",
-            params: { left: fill.count === "all" ? "all" : String(fill.count) },
+            params,
             optional: false,
           });
           return;
@@ -21037,6 +21068,9 @@ export function compileSpec(printed: CardSpec): CardHandler {
           for (const c of pile) {
             // "A LIBRARY card": a burnt vampire is not one.
             if (c.crypt) continue;
+            // An announced count picks only from the copies held when the
+            // action was declared, and stops at that number.
+            if (fill.announced && (frame.params["left"] === "0" || !(frame.params["only"] ?? "").split(",").includes(c.id))) continue;
             if (!searchMatches(c, registry, fill.cardTypes, fill.nonUniqueOnly)) continue;
             if (fill.requires !== undefined && !requiresDiscipline(registry, c, fill.requires)) {
               continue;
@@ -21059,7 +21093,8 @@ export function compileSpec(printed: CardSpec): CardHandler {
         // while nothing has been put on yet. An empty option list pops the
         // frame harmlessly, which is the empty-hand case.
         const first = (frame.params["left"] ?? "") === (fill.count === "all" ? "all" : String(fill.count));
-        if (!(fill.mandatory === true && first && out.length > 0)) {
+        // An announced count has no "stop early" [PIB 20150428].
+        if (!(fill.mandatory === true && first && out.length > 0) && !(fill.announced && out.length > 0)) {
           out.push({
             id: `choice:${spec.name}:${frame.cardId}:fillStore:none`,
             kind: "answerChoice" as const,
@@ -21092,7 +21127,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
               cardName: spec.name,
               cardId: frame.cardId,
               key: "fillStore",
-              params: { left: rest === "all" ? "all" : String(rest) },
+              params: {
+                left: rest === "all" ? "all" : String(rest),
+                ...(frame.params["only"] !== undefined ? { only: frame.params["only"] } : {}),
+              },
               optional: false,
             });
             return;

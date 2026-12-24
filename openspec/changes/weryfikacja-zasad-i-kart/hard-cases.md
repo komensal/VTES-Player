@@ -144,7 +144,7 @@ Decision: do it — no owner decision needed (specs print far less than the card
 - 3.840 Go Anarch (+ 7638/7639.100840) — DONE v0.17.26 (wave-502).
 - 3.846 Gramle — DONE v0.17.26 (wave-503: effect searchNamedCard, names announced, search inside the action so the delayed replacement cannot draw the target).
 - 3.838 Gleam of Red Eyes, 3.844 Goth Band (+7642/7643), 3.848 Grand Temple of Set — DONE v0.17.25 (wave-501 tests, break-checked).
-- 3.827 Gift of Proteus — GAP: spec fills with count "all", one card at a time; PIB 20150428 (7633/7634) says the number of cards is ANNOUNCED with the action (cards must be in hand before the replacement draw; fewer available at resolution -> put all of them). Needs an announced-count parameter; build, then name tests for 7633/7634 and G00095 (LSJ 20081126/20050118/20060106).
+- 3.827 Gift of Proteus (+ 7633/7634) — DONE v0.17.27 (wave-505: fillOnEntry.announced, storeCount/storeFrom fixed at announcement).
 - Verified as printed by card-checker, still need ruling-named, break-checked tests before ticking: 3.838 Gleam of Red Eyes (no rulings; positional-combat.test.ts:86-92,235), 3.827 Gift of Proteus (PIB 20150428 x2 announced number, G00095 LSJ 20081126/20050118/20060106 have no named tests), 3.844 Goth Band (RTR 19970306, RTR 19980707 unnamed), 3.848 Grand Temple of Set (no rulings; X-capacity rule and burn-as-action clause need negative tests).
 - 3.819 Ghoul Retainer — examined again: the weapon option needs a synthetic strike resolved through the `inflict` closure of `resolveStrikes` (engine.ts ~9993-10571); refactor it first, then build.
 
