@@ -57,6 +57,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   removeTopOfTargetCrypt: "deny",
   burnActingSeatPool: "poolDrain",
   damageActingMinion: "damage",
+  retainCallingCard: "board",
   drawOnBleedSuccess: "board",
   unlockOnBleedSuccess: "unlock",
   actionUnlockMinion: "unlock",

@@ -29745,15 +29745,23 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Echo of Harmonies [100608] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // "[pre] Only usable during the polling step of a political action. This
+    //  vampire gets +2 votes. [mel] As [pre] above, and usable by a ready
+    //  vampire other than the acting minion. [MEL] Only usable after
+    //  resolution of a political action. Usable by a ready vampire other than
+    //  the acting minion. Move the political action card used to call the
+    //  referendum from your ash heap to this vampire, face down and out of
+    //  play; this vampire can play it as if from your hand."
+    //  docs/echo-of-harmonies-design.md
     krcgId: 100608,
     name: "Echo of Harmonies",
     cardType: "actionModifier",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "mel", effects: [{ kind: "modifyStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "pre", effects: [{ kind: "modifyVotes", amount: 2, notWhenAutoPassing: true }] },
+      { level: "basic", discipline: "mel", usable: ["byAnyReadyVampire"], effects: [{ kind: "modifyVotes", amount: 2, notWhenAutoPassing: true }] },
+      { level: "superior", discipline: "mel", usable: ["afterReferendumResolved"], effects: [{ kind: "retainCallingCard" }] },
     ],
   },
   {

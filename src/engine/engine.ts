@@ -1887,6 +1887,16 @@ export class VtesEngine implements EngineOps {
         holder.storedFaceUp = ev.faceUp;
         break;
       }
+      case "CardStoredOnMinion": {
+        const seat = getSeat(this.state, ev.seat);
+        const i = (seat.ashHeap ?? []).findIndex((c) => c.id === ev.cardId);
+        // Not in the ash heap any more (a Delaying Tactics took it back):
+        // the effect is lost [LSJ 20050804].
+        const [taken] = i >= 0 ? seat.ashHeap!.splice(i, 1) : [];
+        const holder = findMinion(this.state, ev.minion);
+        if (holder && taken) (holder.stored ??= []).push(taken);
+        break;
+      }
       case "AshHeapCardToLibrary": {
         const seat = getSeat(this.state, ev.seat);
         const i = (seat.ashHeap ?? []).findIndex((c) => c.id === ev.cardId);
@@ -7772,6 +7782,11 @@ export class VtesEngine implements EngineOps {
       if (!this.registry[entry.card.name]?.storePlay) continue;
       if (owner.seat !== seat) continue;
       if ((entry.stored ?? []).some((c) => c.id === cardId)) return entry;
+    }
+    // A store held by a VAMPIRE (Echo of Harmonies): the pile itself, shaped
+    // like an entry with no card, which is all playCard reads of it.
+    for (const m of getSeat(this.state, seat).minions) {
+      if ((m.stored ?? []).some((c) => c.id === cardId)) return { stored: m.stored } as unknown as PermanentInPlay;
     }
     return null;
   }
@@ -19683,6 +19698,21 @@ export class VtesEngine implements EngineOps {
             const m = opt.minion === null ? null : findMinion(this.state, opt.minion);
             if (m?.clan !== sp.clan) continue;
           }
+          options.push(opt);
+        }
+      }
+    }
+    // "This vampire can play it as if from your hand" (Echo of Harmonies):
+    // a store held by a minion, playable by that minion alone.
+    // docs/echo-of-harmonies-design.md
+    for (const m of getSeat(this.state, seat).minions) {
+      for (const c of m.stored ?? []) {
+        const handler = this.registry[c.name];
+        if (!handler || barred.includes(c.name)) continue;
+        for (const opt of handler.options(c, ctx)) {
+          if (opt.kind !== "playCard" || opt.minion !== m.id) continue;
+          if (this.bannedInCombat(opt.minion, c.name)) continue;
+          if (handler.isReactionCard && this.reactionBarred(opt.minion)) continue;
           options.push(opt);
         }
       }

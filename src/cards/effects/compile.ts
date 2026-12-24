@@ -336,6 +336,7 @@ function rulesHold(
       case "bleedTargetIsPrey":
         if (af.actionKind !== "bleed" || af.target !== preyOf(ctx.state, af.actingSeat)) return false;
         break;
+      case "afterReferendumResolved":
       case "whenReferendumPasses":
         // Evaluated in the referendum-specific option branch below; inert
         // while an action-resolution window is being checked.
@@ -9712,6 +9713,17 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         if (isCaller && asModifier && ref.callingMinion) {
           const caller = findMinion(ctx.state, ref.callingMinion);
           if (caller) candidates = [caller];
+          // "…usable by a ready vampire other than the acting minion"
+          // (Echo of Harmonies [mel]): a mode that says so widens the field
+          // to the caller's other ready vampires, and is gated per mode below.
+          if (voteModes.some((mo) => mo.usable?.includes("byAnyReadyVampire"))) {
+            candidates = [
+              ...candidates,
+              ...getSeat(ctx.state, ctx.seat).minions.filter(
+                (m) => m.kind === "vampire" && isReady(m) && m.id !== ref.callingMinion,
+              ),
+            ];
+          }
         } else if (!isCaller && asReaction) {
           // "Usable by a locked vampire."
           const lockedToo = spec.usable.includes("alsoByLockedMinion") ||
@@ -9725,6 +9737,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           if (!meetsRequirements(m, spec)) continue;
           for (const mode of voteModes) {
             if (!canPlayMode(m, mode, spec)) continue;
+            // A mode without the "other ready vampire" clause is the
+            // calling vampire's alone (Echo of Harmonies [pre]).
+            if (isCaller && asModifier && m.id !== ref.callingMinion &&
+                !mode.usable?.includes("byAnyReadyVampire")) continue;
             if (!isCaller && m.locked && !canReact(m) &&
                 !(spec.usable.includes("alsoByLockedMinion") || mode.usable?.includes("alsoByLockedMinion"))) continue;
             if (m.blood < costOf(spec, ctx, m, mode).blood) continue;
@@ -9845,6 +9861,31 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           if (m.kind !== "vampire" || !canReact(m) || !meetsRequirements(m, spec)) continue;
           for (const mode of spec.modes) {
             if (!mode.usable?.includes("whenReferendumFails")) continue;
+            if (!canPlayMode(m, mode, spec)) continue;
+            if (m.blood < costOf(spec, ctx, m, mode).blood) continue;
+            out.push(makeOption(spec, card, m, mode, {}));
+          }
+        }
+        return out;
+      }
+      // "Only usable after resolution of a political action" (Echo of
+      // Harmonies superior): the referendum's after-resolution window,
+      // pass or fail. The calling CARD must still be in the playing
+      // Methuselah's ash heap [LSJ 20020911] [LSJ 20050804] — a blood hunt
+      // has none, a title card is held aside, a Delaying Tactics took it
+      // back. Any ready vampire of the caller, locked or not
+      // [LSJ 19980210]. docs/echo-of-harmonies-design.md
+      if (wantsRef("afterReferendumResolved")) {
+        if (ctx.window !== "referendum.afterResolution") return [];
+        const rf = ctx.referendum;
+        if (!rf || rf.step !== "afterResolution" || rf.variant !== "political" || rf.cancelled) return [];
+        if (ctx.seat !== rf.caller || !rf.cardInstanceId || rf.fromCardInPlay) return [];
+        if (!(getSeat(ctx.state, ctx.seat).ashHeap ?? []).some((c) => c.id === rf.cardInstanceId)) return [];
+        const out: LegalOption[] = [];
+        for (const m of getSeat(ctx.state, ctx.seat).minions) {
+          if (m.kind !== "vampire" || !isReady(m) || !meetsRequirements(m, spec)) continue;
+          for (const mode of spec.modes) {
+            if (!mode.usable?.includes("afterReferendumResolved")) continue;
             if (!canPlayMode(m, mode, spec)) continue;
             if (m.blood < costOf(spec, ctx, m, mode).blood) continue;
             out.push(makeOption(spec, card, m, mode, {}));
@@ -10644,6 +10685,15 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       if (mode.effects.some((e) => e.kind === "restrictVotes")) {
         for (const e of mode.effects) {
           if (e.kind === "restrictVotes") ops.restrictReferendumVotes(e.sect);
+        }
+        return;
+      }
+      // Echo of Harmonies superior: the calling card leaves the ash heap for
+      // this vampire. The option gate has just checked it is still there.
+      if (mode.usable?.includes("afterReferendumResolved")) {
+        const rfE = [...ops.state.frames].reverse().find((f) => f.kind === "referendum");
+        if (rfE?.kind === "referendum" && rfE.cardInstanceId && play.minion) {
+          ops.emit({ type: "CardStoredOnMinion", seat: play.seat, minion: play.minion, cardId: rfE.cardInstanceId, name: rfE.cardName });
         }
         return;
       }

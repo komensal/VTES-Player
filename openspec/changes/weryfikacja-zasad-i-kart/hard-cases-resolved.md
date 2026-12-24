@@ -736,3 +736,5 @@ Rebuilt whole: jointBlockAttempt effect (partner picked before play, same sect/r
 
 ### 3.417 100417 | Consume the Dead — DONE v0.16.39 (wave-422, docs/consume-the-dead-design.md)
 Action modes (wraith ally combat / wraith retainer burn), reaction frame (minion, bearer's retainers, lone retainer), burn option read ready-only per ANK 20240610.
+
+### 3.608 Echo of Harmonies — DONE v0.16.49 (wave-430): vampire-held store (MinionState.stored), afterReferendumResolved + retainCallingCard.

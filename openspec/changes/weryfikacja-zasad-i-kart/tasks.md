@@ -643,7 +643,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.605 100605 Eat the Rich (Political Action)
 - [x] 3.606 100606 Ebony Fox Hunt (Master)
 - [x] 3.607 100607 Eccentric Billionaire (Ally)
-- [ ] 3.608 100608 Echo of Harmonies (Action Modifier)
+- [x] 3.608 100608 Echo of Harmonies (Action Modifier)
 - [x] 3.609 100609 Ecoterrorists (Master)
 - [x] 3.610 100610 Ecstasy (Reaction)
 - [ ] 3.611 100611 Ecstatic Agony (Action)
@@ -4489,7 +4489,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7284.100334|Charming Lobby — verify ruling against engine: "The target Political Action card is announced when announcing the action. It must be in hand before replacing the Charming"
 - [ ] 7285.100334|Charming Lobby — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
 - [ ] 7286.100334|Charming Lobby — verify ruling against engine: "The next referendum (passing automatically) can be called by another Methuselah's vampire. [PIB 20110719]" ([PIB 20110719])
-- [ ] 7287.100334|Charming Lobby — verify ruling against engine: "Cannot be used on effects that allow to play a political action card "as if from hand" (eg. {100608|Echo of Harmonies})"
+- [x] 7287.100334|Charming Lobby — verify ruling against engine: "Cannot be used on effects that allow to play a political action card "as if from hand" (eg. {100608|Echo of Harmonies})"
 - [ ] 7288.100334|Charming Lobby — verify ruling against engine: "'If used on a political action card in hand, that card must be announced and in hand when Charming Lobby is played, before"
 - [ ] 7289.100334|Charming Lobby — verify ruling against engine: "If used on a political action card in hand, that card is considered "played" when the action reaches successful resolution"
 - [ ] 7290.100334|Charming Lobby — verify ruling against engine: "If used on a political action card in hand, that card cannot be canceled as it is played (eg. by {100545|Direct Intervention})."
@@ -4682,13 +4682,13 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7477.100601|Earth Meld — verify ruling against engine: "'[PRO] The vampire still unlocks if an effect continues the combat or begins a new combat. [RTR 20020501]'" ([PRO], [RTR 20020501])
 - [ ] 7478.100604|Earthshock — verify ruling against engine: "Can be used at long range to target a retainer, even if their employer has flight [FLIGHT]. [LSJ 20060509]" ([FLIGHT], [LSJ 20060509])
 - [ ] 7479.100607|Eccentric Billionaire — verify ruling against engine: "The "lock to reduce the cost" effect can be used when the action is announced or when the cost is paid. [LSJ 20090705]" ([LSJ 20090705])
-- [ ] 7480.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([mel], [MEL], [LSJ 19990425])
-- [ ] 7481.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Can be played by a locked vampire. [LSJ 19980210]'" ([mel], [MEL], [LSJ 19980210])
-- [ ] 7482.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([mel], [MEL], [ANK 20200515])
-- [ ] 7483.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] Cannot be used if no political action card was played or if it is not in the ash heap (eg. cannot retrieve a {101266|National" ([MEL])
-- [ ] 7484.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] The effect is lost if the political action card is not in the ash heap when it resolves (eg. if {100519|Delaying" ([MEL])
-- [ ] 7485.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] When the retained political action is played, requirements must be met, it provides 1 vote and can be canceled" ([MEL])
-- [ ] 7486.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] The retained political action cannot be played with {100334|Charming Lobby}. [ANK 20201029]'" ([MEL], [ANK 20201029])
+- [x] 7480.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([mel], [MEL], [LSJ 19990425])
+- [x] 7481.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Can be played by a locked vampire. [LSJ 19980210]'" ([mel], [MEL], [LSJ 19980210])
+- [x] 7482.100608|Echo of Harmonies — verify ruling against engine: "'[mel] [MEL] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([mel], [MEL], [ANK 20200515])
+- [x] 7483.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] Cannot be used if no political action card was played or if it is not in the ash heap (eg. cannot retrieve a {101266|National" ([MEL])
+- [x] 7484.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] The effect is lost if the political action card is not in the ash heap when it resolves (eg. if {100519|Delaying" ([MEL])
+- [x] 7485.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] When the retained political action is played, requirements must be met, it provides 1 vote and can be canceled" ([MEL])
+- [x] 7486.100608|Echo of Harmonies — verify ruling against engine: "'[MEL] The retained political action cannot be played with {100334|Charming Lobby}. [ANK 20201029]'" ([MEL], [ANK 20201029])
 - [ ] 7487.100610|Ecstasy — verify ruling against engine: "'[SER] The acting player decides the order of (and can play other) "after resolving the action" effects. [ANK 20180206]'" ([SER], [ANK 20180206])
 - [x] 7488.100615|Edged Illusion — verify ruling against engine: "'[CHI] If some minions cannot be targeted because of another effect, the action will simply have no effect on the things" ([CHI])
 - [x] 7489.100615|Edged Illusion — verify ruling against engine: "'[CHI] Targets each ready minion(s) of the chosen methuselah [LSJ 20071024]'" ([CHI], [LSJ 20071024])

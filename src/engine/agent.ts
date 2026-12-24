@@ -443,6 +443,7 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
         // redaction had never reached inside a minion before.
         minions: s.minions.map((m) => ({
           ...m,
+          ...(m.stored && !mine ? { stored: m.stored.map((c) => ({ ...c, name: FACE_DOWN })) } : {}),
           attached: m.attached.map((p) => maskStore(p, mine)),
         })),
         permanents: s.permanents.map((p) => maskStore(p, mine)),

@@ -345,6 +345,11 @@ export interface MinionState {
   treaty?: boolean;
   /** Veil of Darkness: the turn this vampire last played a Discipline card. */
   veilTurn?: number;
+  /** Cards held face down and out of play BY THIS VAMPIRE, which it "can
+   *  play as if from your hand" (Echo of Harmonies). Distinct from a
+   *  permanent's `stored`: the holder is a minion, not a card in play.
+   *  docs/echo-of-harmonies-design.md */
+  stored?: CardInstance[];
   /** Haven Affinity: this vampire blocked into the current combat. */
   havenSuperior?: boolean;
   /** The event-log index at which this vampire entered play (Toy Chest Test:
@@ -3039,6 +3044,9 @@ export type GameEvent =
       fromSeat?: SeatId;
       faceUp: boolean;
     }
+  /** A card moved from `seat`'s ash heap onto a VAMPIRE, face down and out
+   *  of play (Echo of Harmonies). docs/echo-of-harmonies-design.md */
+  | { type: "CardStoredOnMinion"; seat: SeatId; minion: MinionId; cardId: CardInstanceId; name: string }
   /** "…you can draw one of those cards instead" — a stored card taken
    *  into hand in place of a library draw. */
   | { type: "StoredCardDrawn"; seat: SeatId; holder: CardInstanceId; cardId: CardInstanceId }

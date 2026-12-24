@@ -1882,6 +1882,11 @@ export type EffectPrimitive =
  *  the vampire that performed the action, not the bleed's target.
  */
   | { kind: "damageActingMinion"; amount: number }
+  /** "Move the political action card used to call the referendum from your
+   *  ash heap to this vampire, face down and out of play; this vampire can
+   *  play it as if from your hand" (Echo of Harmonies, superior). Read off
+   *  the referendum frame. docs/echo-of-harmonies-design.md */
+  | { kind: "retainCallingCard" }
 /** "Reduce the acting minion's stealth to 0. (The acting minion can
    *  still increase their stealth.)" (Night Terrors) — an ordinary
    *  `StealthModified` of minus the current total, because
@@ -4357,6 +4362,11 @@ export type UsabilityRule =
    *  docs/referendum-outcomes-design.md §4.4 */
   | "whenReferendumFails"
   | "whenReferendumPasses"
+  /** "Only usable after resolution of a political action. Usable by a ready
+   *  vampire (acting or not) you control" (Echo of Harmonies superior) —
+   *  the referendum's after-resolution window, whatever its outcome.
+   *  docs/echo-of-harmonies-design.md */
+  | "afterReferendumResolved"
   /** "Only usable during a referendum BEFORE (any) votes and ballots are
    *  cast" — read by the polling branch through `referendumOpenToPlay`,
    *  which also refuses an automatic pass [PIB 20150105].
