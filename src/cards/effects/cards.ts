@@ -30080,14 +30080,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ecstatic Agony [100611] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Ecstatic Agony [100611]: "+1 stealth action. [aus] Put this card on this
+    // acting vampire. Each round of combat, this vampire gets +X strength,
+    // where X is the damage successfully inflicted on this vampire in the
+    // previous round of this combat. [AUS] As above, and once per combat this
+    // vampire may press to continue combat if any damage has been
+    // successfully inflicted on him or her in the current round."
     krcgId: 100611,
     name: "Ecstatic Agony",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "press", continueOnly: false }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Ecstatic Agony"], statics: { strengthFromPrevRoundDamage: true } }] },
+      { level: "superior", discipline: "aus", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Ecstatic Agony"], statics: { strengthFromPrevRoundDamage: true, pressOnDamagedOncePerCombat: true } }] },
     ],
   },
   {

@@ -1335,6 +1335,14 @@ export interface PermanentStatics {
   /** "Presses cost the attached minion N additional blood or life to use"
    *  (Decompose [THN]) — a cost: no press is offered the bearer cannot pay. */
   bearerPressCost?: number;
+  /** "Each round of combat, this vampire gets +X strength, where X is the
+   *  damage successfully inflicted on this vampire in the previous round
+   *  of this combat" (Ecstatic Agony). */
+  strengthFromPrevRoundDamage?: boolean;
+  /** "Once per combat, this vampire may press to continue combat if any
+   *  damage has been successfully inflicted on him or her in the current
+   *  round" (Ecstatic Agony [AUS]). */
+  pressOnDamagedOncePerCombat?: boolean;
   /** "…gains N blood after each successful directed action". */
   bloodAfterDirectedAction?: number;
   /** "Reaction cards the attached vampire plays while locked are canceled as they
@@ -5598,6 +5606,12 @@ export interface CombatFrame {
   foeDamageRound?: { acting: { total: number; aggravated: number }; opposing: { total: number; aggravated: number } };
   /** Damage applied to each side in rounds already finished. */
   damageEarlier?: { acting: number; opposing: number };
+  /** Damage applied to each side in the round that just ended (read by
+   *  `strengthFromPrevRoundDamage`). */
+  damagePrevRound?: { acting: number; opposing: number };
+  /** Once-per-combat "press to continue if damaged this round" uses still
+   *  unspent (`pressOnDamagedOncePerCombat`). */
+  damagePressLeft?: { acting: number; opposing: number };
   /** Kraken's Kiss: torpor at 4 more damage than `from`. */
   krakens?: { side: "acting" | "opposing"; from: number; steals: boolean }[];
   /** "Play a combat card from an ash heap as if from your hand": open until

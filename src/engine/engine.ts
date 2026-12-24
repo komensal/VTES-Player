@@ -6021,15 +6021,17 @@ export class VtesEngine implements EngineOps {
             }
             // Flesh of Marble asks "in a given round", so the tally of
             // what has landed starts over.
+            const endedRound = cf.damageTakenThisRound;
+            cf.damagePrevRound = { acting: endedRound.acting, opposing: endedRound.opposing };
             cf.damageTakenThisRound = { acting: 0, opposing: 0 };
             cf.environmentalDamageTakenThisRound = { acting: 0, opposing: 0 };
             delete cf.foeDamageRound;
             delete cf.retainerAim;
-            this.claimKrakens(cf);
             cf.damageEarlier = {
-              acting: (cf.damageEarlier?.acting ?? 0) + cf.damageTakenThisRound.acting,
-              opposing: (cf.damageEarlier?.opposing ?? 0) + cf.damageTakenThisRound.opposing,
+              acting: (cf.damageEarlier?.acting ?? 0) + endedRound.acting,
+              opposing: (cf.damageEarlier?.opposing ?? 0) + endedRound.opposing,
             };
+            this.claimKrakens(cf);
             for (const k of cf.krakens ?? []) {
               if (!k.steals) continue;
               cf.grantedStrikes ??= { acting: [], opposing: [] };
@@ -9181,6 +9183,10 @@ export class VtesEngine implements EngineOps {
         acting: continuePresses(acting),
         opposing: continuePresses(opposing),
       },
+      damagePressLeft: {
+        acting: getMinion(this.state, acting).attached.filter((p) => p.statics.pressOnDamagedOncePerCombat).length > 0 ? 1 : 0,
+        opposing: getMinion(this.state, opposing).attached.filter((p) => p.statics.pressOnDamagedOncePerCombat).length > 0 ? 1 : 0,
+      },
       mandatoryContinuePresses: {
         acting: getMinion(this.state, acting).attached.reduce((n, p) => n + (p.statics.mandatoryContinuePressPerCombat ?? 0), 0),
         opposing: getMinion(this.state, opposing).attached.reduce((n, p) => n + (p.statics.mandatoryContinuePressPerCombat ?? 0), 0),
@@ -11396,6 +11402,7 @@ export class VtesEngine implements EngineOps {
       additive +
       cf.strengthBonus[side] +
       cf.strengthBonusRound[side] +
+      (minion.attached.some((p) => p.statics.strengthFromPrevRoundDamage) ? cf.damagePrevRound?.[side] ?? 0 : 0) +
       (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
       (cf.strengthBonusPerRound ?? [])
         .filter((rider) => rider.side === side)
@@ -20122,7 +20129,10 @@ export class VtesEngine implements EngineOps {
         // the two options below (docs/weapon-riders-design.md §4).
         const mandatory = (cf.mandatoryContinuePresses?.[cf.awaiting] ?? 0) + (cf.mandatoryFirstRoundPresses?.[cf.awaiting] ?? 0);
         const continueOnly = (cf.pressesContinueOnly?.[cf.awaiting] ?? 0) +
-          (cf.pressesContinueRound?.[cf.awaiting] ?? 0);
+          (cf.pressesContinueRound?.[cf.awaiting] ?? 0) +
+          // Ecstatic Agony [AUS]: once per combat, continue-only, while
+          // damage has been inflicted on the bearer in the CURRENT round.
+          ((cf.damagePressLeft?.[cf.awaiting] ?? 0) > 0 && cf.damageTakenThisRound[cf.awaiting] > 0 ? 1 : 0);
         const paidPress = cf.paidContinuePresses?.[cf.awaiting][0];
         // Decompose [THN]: a press costs its user blood or life; none is
         // offered one that cannot pay.
@@ -21424,6 +21434,7 @@ export class VtesEngine implements EngineOps {
         else if (option.toContinue && top.mandatoryFirstRoundPresses && top.mandatoryFirstRoundPresses[side] > 0) top.mandatoryFirstRoundPresses[side] -= 1;
         else if (option.toContinue && top.mandatoryContinuePresses && top.mandatoryContinuePresses[side] > 0) top.mandatoryContinuePresses[side] -= 1;
         else if (option.toContinue && restricted && restricted[side] > 0) restricted[side] -= 1;
+        else if (option.toContinue && (top.damagePressLeft?.[side] ?? 0) > 0 && top.damageTakenThisRound[side] > 0) top.damagePressLeft![side] -= 1;
         else if (!option.toContinue && (top.pressesEndOnlyRound?.[side] ?? 0) > 0) top.pressesEndOnlyRound![side] -= 1;
         else if (!option.toContinue && endOnly && endOnly[side] > 0) endOnly[side] -= 1;
         else if (top.presses[side] > 0) top.presses[side] -= 1;

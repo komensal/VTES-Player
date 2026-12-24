@@ -646,7 +646,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.608 100608 Echo of Harmonies (Action Modifier)
 - [x] 3.609 100609 Ecoterrorists (Master)
 - [x] 3.610 100610 Ecstasy (Reaction)
-- [ ] 3.611 100611 Ecstatic Agony (Action)
+- [x] 3.611 100611 Ecstatic Agony (Action)
 - [ ] 3.612 100612 Edge Explosion (Event)
 - [x] 3.613 100613 Edge of the World (Action Modifier)
 - [x] 3.614 100614 Edge Vitiation (Action)
