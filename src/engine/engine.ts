@@ -8635,6 +8635,20 @@ export class VtesEngine implements EngineOps {
       cycleRewind(af.cycle);
       return;
     }
+    // "If a minion who is attempting to block is locked, then that block will
+    // fail, unless they woke earlier during the action" [LSJ 20010702]
+    // [RTR 19941006] [LSJ 19991025] [LSJ 20100527] (G00136; Elder Michaelis's
+    // Hold locks the reacting blocker). Not a bar: the block may be tried again.
+    if (!ba.preBlockTollsDone) {
+      const locked = findMinion(this.state, ba.blocker);
+      if (locked && locked.locked && !locked.awake) {
+        this.emit({ type: "BlockFailed", actionId: ba.actionId, blocker: ba.blocker });
+        this.chargeFailedBlock(af, ba.blocker);
+        af.step = "A";
+        cycleRewind(af.cycle);
+        return;
+      }
+    }
     // The blocker can leave play while the attempt is still open (burned
     // by a card played in the same window). There is then nobody blocking:
     // the attempt fails and the action carries on.

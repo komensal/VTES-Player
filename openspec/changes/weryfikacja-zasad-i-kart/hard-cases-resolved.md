@@ -740,3 +740,5 @@ Action modes (wraith ally combat / wraith retainer burn), reaction frame (minion
 ### 3.608 Echo of Harmonies — DONE v0.16.49 (wave-430): vampire-held store (MinionState.stored), afterReferendumResolved + retainCallingCard.
 
 ### 3.493 Dark Influences — DONE v0.16.52 (wave-432): ruling-named tests (G00058 ids), Dodge held-replacement release, limited-bleed limit, stored-card cancel; 3 conditions break-checked.
+
+### 3.621 Elder Michaelis's Hold — DONE v0.16.93 (wave-472): reaction twin of Chiram's Hold (overlay elderMichaelisHold); engine fix G00136 (locked attempting blocker fails the block, not a bar); Starshell wave-81 test corrected to the ruling.

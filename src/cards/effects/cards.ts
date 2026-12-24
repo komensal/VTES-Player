@@ -30112,12 +30112,14 @@ export const cardSpecs: CardSpec[] = [
   {
     // Elder Michaelis's Hold [100621] — fala 49 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100621,
+    // Printed: see the overlay `elderMichaelisHold` — the card is GIVEN to
+    // the acting minion's controller, so it is bespoke (docs/michaelis-hold-design.md).
     name: "Elder Michaelis's Hold",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "lockReactor" }] }
     ],
   },
   {
@@ -58260,6 +58262,71 @@ const chiramsHold = (base: CardHandler): CardHandler => {
   };
 };
 
+/**
+ * Elder Michaelis's Hold (100621) — "Lock this reacting vampire. Give this
+ * card to the controller of the acting minion and move an action modifier from
+ * that Methuselah's ash heap to this card. The chosen action modifier costs
+ * that Methuselah's vampires an additional blood. That Methuselah may burn this
+ * card by discarding a copy of the chosen action modifier card during his or
+ * her discard phase. A Methuselah can have only 1 Elder Michaelis's Hold."
+ * [LSJ 20021128: if it leaves play, the card on it is burned.]
+ * The action-modifier twin of Chiram's Hold; docs/michaelis-hold-design.md
+ */
+const elderMichaelisHold = (base: CardHandler): CardHandler => {
+  const name = "Elder Michaelis's Hold";
+  const modifierNames = (state: GameState, seat: SeatId, registry: HandlerRegistry) => {
+    const seen = new Map<string, CardInstance>();
+    for (const c of getSeat(state, seat).ashHeap ?? []) {
+      if (seen.has(c.name)) continue;
+      if ((registry[c.name]?.costTypes?.(null) ?? []).includes("actionModifier")) seen.set(c.name, c);
+    }
+    return [...seen.values()];
+  };
+  return {
+    ...base,
+    options(card, ctx) {
+      const af = ctx.action;
+      if (!af) return [];
+      const out: LegalOption[] = [];
+      for (const o of base.options(card, ctx)) {
+        if (o.kind !== "playCard" || !o.minion) continue;
+        const m = findMinion(ctx.state, o.minion);
+        const acting = findMinion(ctx.state, af.acting);
+        if (!m || m.kind !== "vampire" || !acting || acting.controller === ctx.seat) continue;
+        const target = getSeat(ctx.state, acting.controller);
+        if (target.ousted || target.permanents.some((p) => p.card.name === name)) continue;
+        for (const c of modifierNames(ctx.state, acting.controller, ctx.registry)) {
+          out.push({
+            ...o,
+            id: playOptionId(name, o.mode ?? null, m.id, c.id, card.id),
+            label: `${name} — ${m.name} → give to ${acting.controller}, hold ${c.name}`,
+            params: { chosen: c.id },
+          });
+        }
+      }
+      return out;
+    },
+    resolve(play, ops) {
+      const af = ops.state.frames.find((f) => f.kind === "action");
+      const acting = af?.kind === "action" ? findMinion(ops.state, af.acting) : undefined;
+      const chosenId = play.params["chosen"];
+      if (!acting || !chosenId) return;
+      if (play.minion) ops.emit({ type: "MinionLocked", minion: play.minion });
+      const victim = acting.controller;
+      const chosen = (getSeat(ops.state, victim).ashHeap ?? []).find((c) => c.id === chosenId);
+      if (!chosen) return;
+      ops.putPermanentInPlay({ card: play.card, seat: victim, attachTo: null, statics: {}, tags: [name], counters: 0 });
+      const entry = seatEntry(ops.state, play.card.id);
+      if (entry) entry.statics = { ...entry.statics, playCostMod: { amount: 1, pays: "blood", cardName: chosen.name, controllerOnly: true } };
+      ops.storeCard({ holder: play.card.id, from: "ashHeap", cardId: chosen.id, faceUp: true });
+    },
+    abilityOptions: (entry, owner, ctx) => chiramsHold(base).abilityOptions!(entry, owner, ctx).map((o) => ({
+      ...o, id: o.id.replace("Chiram's Hold", name), label: o.label.replace("Chiram's Hold", name),
+    })),
+    useAbility: (entry, owner, choice, ops) => chiramsHold(base).useAbility!(entry, owner, choice, ops),
+  };
+};
+
 const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]> = [
   ["Frenzy", frenzyMaster],
   ["Battle Frenzy", battleFrenzy],
@@ -58274,6 +58341,7 @@ const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]>
   ["Powerbase: Tshwane", powerbaseTshwane],
   ["Regarhagan's Hold", regarhagansHold],
   ["Chiram's Hold", chiramsHold],
+  ["Elder Michaelis's Hold", elderMichaelisHold],
   ["Subdued by the Blood", subduedByTheBlood],
   ["Betrayer", betrayer],
   ["Blessing of the Beast", blessingOfTheBeast],

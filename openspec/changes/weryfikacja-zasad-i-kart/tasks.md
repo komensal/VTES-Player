@@ -656,7 +656,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.618 100618 Elder Intervention (Reaction)
 - [x] 3.619 100619 Elder Kindred Network (Reaction)
 - [x] 3.620 100620 Elder Library (Master)
-- [ ] 3.621 100621 Elder Michaelis's Hold (Reaction)
+- [x] 3.621 100621 Elder Michaelis's Hold (Reaction)
 - [x] 3.622 100622 The Eldest Are Kholo (Action Modifier/Reaction)
 - [x] 3.623 100623 The Eldest Command Undeath (Political Action)
 - [x] 3.624 100624 Eldritch Glimmer (Combat)

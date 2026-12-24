@@ -125,7 +125,11 @@ describe("Starshell Grenade Launcher", () => {
     take(t, (o) => o === "block:W");
     take(t, (o) => o === "ability:Starshell Grenade Launcher:eq0:dazzle");
     expect(find(t.state, "W").locked).toBe(true);
-    expect(until(t, (o) => o === "strike:hand", 20)).toBe("strike:hand");
+    // LSJ 20010702 / RTR 19941006 / LSJ 19991025 / LSJ 20100527 (G00136, in
+    // this card's ruling groups): a minion who is attempting to block and is
+    // locked fails the block (unless they woke earlier in the action), so the
+    // bearer locking itself mid-attempt means no combat.
+    expect(until(t, (o) => o === "strike:hand", 20)).toBeUndefined();
   });
   it("is not offered when intercept already suffices", () => {
     const t = board([{ on: "W", name: "Starshell Grenade Launcher" }]);
