@@ -17855,6 +17855,17 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
         ) {
           continue;
         }
+        // "An anarch may have only 1 Firebrand": a successful referendum
+        // would put the card on the acting vampire, so uniqueness on that
+        // vampire is a term that cannot be met [LSJ 20100129] (G00158).
+        const exKeyOnActor = spec.permanent?.exclusiveKey;
+        if (
+          exKeyOnActor !== undefined &&
+          spec.modes.some((md) => md.effects.some((e) => e.kind === "refPutInPlay" && e.onActor === true)) &&
+          m.attached.some((p) => p.tags.includes(exKeyOnActor))
+        ) {
+          continue;
+        }
         const modes = spec.modes.length === 0
           ? [{ level: "basic" as const, discipline: null, effects: [] }]
           : spec.modes.filter((mode) => mode.discipline === null || canPlayMode(m, mode, spec));
