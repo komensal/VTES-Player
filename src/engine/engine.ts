@@ -13398,11 +13398,15 @@ export class VtesEngine implements EngineOps {
    *  controller's play area. `allEntries`, because a clause like this one
    *  is exactly as true of an attached card as of a location. */
   private unlockSurchargeFor(m: MinionState): number {
-    if (m.kind !== "vampire") return 0;
     let n = 0;
-    for (const { entry } of this.allEntries()) {
+    for (const { entry, owner } of this.allEntries()) {
       const s = entry.statics.clanUnlockSurcharge;
-      if (s && m.clan === s.clan) n += s.blood;
+      if (m.kind === "vampire" && s && m.clan === s.clan) n += s.blood;
+      // "The attached minion burns 1 additional blood to unlock" (Extortion).
+      // An ally cannot burn blood, so it cannot pay and stays locked
+      // (rules-judge SURE; LSJ 20011004, thread "2 card questions").
+      const b = entry.statics.bearerUnlockSurcharge;
+      if (b && owner.minion === m.id) n += m.kind === "vampire" ? b : Number.MAX_SAFE_INTEGER;
     }
     return n;
   }

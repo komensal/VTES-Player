@@ -487,6 +487,15 @@ export type EffectPrimitive =
    *  card on that vampire. You still control this card." Played in the first
    *  window of the combat the block produced, to the blocker. */
   | { kind: "attachToBlockedActor"; blockedSect: Sect; blockedUntitled: boolean }
+  /** Extortion [ser]: "Only usable by a vampire who has blocked, after block
+   *  resolution… Put this card on the acting minion." Played in
+   *  `action.afterResolution`, after all combats [G00006]; `statics` ride the
+   *  attached entry (a bearer's extra unlock blood). Lives in the blocker's
+   *  window, so the actor may have left play by then (nothing attaches). */
+  | { kind: "attachToBlockedActorAfter"; statics: PermanentStatics }
+  /** Extortion [SER]: "Put this card in play under the control of the acting
+   *  minion's controller" — a seat-level entry in THEIR play area. */
+  | { kind: "putInPlayForBlockedActorController" }
   /** "Put this card on the acting minion; you still control it. This minion
    *  gets -N bleed/stealth when bleeding you" (Aversion, Darksight);
    *  `onBlock`: only if this vampire then blocks. */
@@ -5368,13 +5377,20 @@ export interface CardSpec {
      *  card and is not the master phase.
      *  docs/ash-heap-resource-design.md §3 */
     ashToLibrary?: { to: "top" | "bottom"; window: "discard" | "master" };
+    /** "A Methuselah can burn the Edge to burn all <this card> they have"
+     *  (Extortion) — any Methuselah holding the Edge, on their own cards,
+     *  offered in every window of a turn (no printed timing). */
+    edgeBurnAll?: boolean;
     /** "<Some Methuselah> burns N pool during their unlock phase" — the
      *  standing tax this whole family is built around
      *  (docs/pool-drain-design.md §3). */
     unlockDrain?: {
       /** Whose unlock phase fires it: anyone's, the controller's prey, or
        *  "each of your PREDATOR AND PREY" (Arcanum Chapterhouse). */
-      whose: "any" | "prey" | "predatorOrPrey";
+      whose: "any" | "prey" | "predatorOrPrey" | "controller";
+      /** Only the SEAT-LEVEL entry drains (Extortion: the attached [ser]
+       *  entry of the same card does not). */
+      seatLevelOnly?: boolean;
       amount: number;
       /** Read the condition after every unlock window has closed, at the
        *  end of the phase (Anarch Revolt [LSJ 20080106]). */

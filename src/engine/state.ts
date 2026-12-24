@@ -1770,6 +1770,10 @@ export interface PermanentStatics {
    *  in one seat's play area. A vampire who cannot pay does not unlock.
    *  docs/transfer-currency-design.md §4 */
   clanUnlockSurcharge?: { clan: string; blood: number };
+  /** "The attached minion burns N additional blood to unlock during their
+   *  unlock phase" (Extortion [ser]) — the BEARER's price. Allies are not
+   *  charged (see `unlockSurchargeFor`). */
+  bearerUnlockSurcharge?: number;
   /** Applies to the bearer (equipment/retainers). */
   intercept?: number;
   /** Stealth/intercept that applies only during CERTAIN actions

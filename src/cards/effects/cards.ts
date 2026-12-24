@@ -36490,14 +36490,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Extortion [100675] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Extortion [100675] — "Only usable by a vampire who has blocked, after
+    // block resolution. Usable by a locked vampire. [ser] Put this card on the
+    // acting minion. The attached minion burns 1 additional blood to unlock
+    // during their unlock phase (allies cannot burn blood). A Methuselah can
+    // burn the Edge to burn all Extortion cards they have. [SER] Put this card
+    // in play under the control of the acting minion's controller. The
+    // controller of this card burns 1 pool during their unlock phase. They can
+    // burn the Edge to burn all Extortion cards they have." G00006: played
+    // after resolution, after all combats. docs/extortion-design.md
     krcgId: 100675,
     name: "Extortion",
     cardType: "reaction",
     bloodCost: 1,
     usable: [],
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Extortion"],
+      edgeBurnAll: true,
+      unlockDrain: { whose: "controller", seatLevelOnly: true, amount: 1 },
+    },
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "ser", usable: ["afterBlockResolution"], effects: [{ kind: "attachToBlockedActorAfter", statics: { bearerUnlockSurcharge: 1 } }] },
+      { level: "superior", discipline: "ser", usable: ["afterBlockResolution"], effects: [{ kind: "putInPlayForBlockedActorController" }] },
     ],
   },
   {

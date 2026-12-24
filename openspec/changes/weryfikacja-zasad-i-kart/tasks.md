@@ -710,7 +710,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.672 100672 Excommunication (Political Action)
 - [x] 3.673 100673 Exile (Action)
 - [ ] 3.674 100674 Expiate (Combat)
-- [ ] 3.675 100675 Extortion (Reaction)
+- [x] 3.675 100675 Extortion (Reaction)
 - [x] 3.676 100676 Extremis Boon (Master)
 - [x] 3.677 100677 Exuding Blood (Combat)
 - [x] 3.678 100678 Eye of Hazimel (Equipment)

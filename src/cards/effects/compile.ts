@@ -10040,6 +10040,23 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             return [makeOption(spec, card, blocker, postBlock, {})];
           }
         }
+        // "Only usable by a vampire who has blocked, after block resolution.
+        // Usable by a locked vampire." (Extortion) — played after resolution,
+        // after all combats [G00006]; the blocker may be locked (it usually is)
+        // or not, but it must be a ready vampire of the reacting Methuselah.
+        const afterModes = spec.modes.filter(m => m.usable?.includes("afterBlockResolution") &&
+          m.effects.some(e => e.kind === "attachToBlockedActorAfter" || e.kind === "putInPlayForBlockedActorController"));
+        if (afterModes.length > 0 && af?.blockedBy && af.queuedCombats.length === 0) {
+          const blocker = findMinion(ctx.state, af.blockedBy);
+          if (blocker && blocker.controller === ctx.seat && blocker.kind === "vampire" &&
+              isReady(blocker) && !af.noReactionsFrom.includes(blocker.id) &&
+              !af.played.some(p => p.minion === blocker.id && p.card === spec.name) &&
+              meetsRequirements(blocker, spec)) {
+            return afterModes
+              .filter((mo) => canPlayMode(blocker, mo, spec) && blocker.blood >= costOf(spec, ctx, blocker, mo).blood)
+              .map((mo) => makeOption(spec, card, blocker, mo, {}));
+          }
+        }
       }
       // Vote-granting cards live in the polling step (p. 28).
       if (ctx.window === "referendum.polling") {
@@ -11766,6 +11783,27 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             const cfa = ops.state.frames.find((f) => f.kind === "combat");
             const blocked = cfa?.kind === "combat" ? cfa.acting : af.acting;
             ops.attachToReactor(blocked, play.card.id, spec.name, play.seat, {});
+            break;
+          }
+          case "attachToBlockedActorAfter": {
+            // The acting minion of the blocked action; it may have left play.
+            const blocked = findMinion(ops.state, af.acting);
+            if (blocked) ops.attachToReactor(blocked.id, play.card.id, spec.name, play.seat, e.statics);
+            break;
+          }
+          case "putInPlayForBlockedActorController": {
+            const blocked = findMinion(ops.state, af.acting);
+            if (!blocked) break;
+            ops.emit({
+              type: "PermanentEnteredPlay",
+              seat: blocked.controller,
+              cardId: play.card.id,
+              name: spec.name,
+              attachedTo: null,
+              statics: spec.permanent?.statics ?? {},
+              tags: [...(spec.permanent?.tags ?? [spec.name])],
+              controller: blocked.controller,
+            });
             break;
           }
           case "opposingToTorpor": {
@@ -21031,6 +21069,8 @@ export function compileSpec(printed: CardSpec): CardHandler {
       state: GameState,
     ): number => {
       const controller = entry.controller ?? owner.seat;
+      // Extortion: the attached [ser] entry never drains, the [SER] one does.
+      if (d.seatLevelOnly && owner.minion !== null) return 0;
       const prey = preyOf(state, controller);
       // "Each of your PREDATOR AND PREY" (Arcanum Chapterhouse) — named, not
       // left to fall through: `whose !== "any"` used to mean "prey", and a
@@ -21038,7 +21078,8 @@ export function compileSpec(printed: CardSpec): CardHandler {
       // docs/stores-you-fill-design.md §4
       const whoseOk =
         d.whose === "any" ||
-        unlockingSeat === prey ||
+        (d.whose === "controller" && unlockingSeat === controller) ||
+        (d.whose !== "controller" && unlockingSeat === prey) ||
         (d.whose === "predatorOrPrey" && unlockingSeat === predatorOf(state, controller));
       const applies =
         whoseOk && drainConditionHolds(state, d.when, unlockingSeat, owner.minion);
@@ -21931,6 +21972,42 @@ export function compileSpec(printed: CardSpec): CardHandler {
       }
       ops.emit({ type: "PoolBurned", seat: seatId, amount: price });
       ops.burnPermanent(entry.card.id);
+    };
+  }
+  if (perm?.edgeBurnAll) {
+    // "A Methuselah can burn the Edge to burn all <this card> they have"
+    // (Extortion). Whoever holds the Edge and CONTROLS a copy — the copy may
+    // sit on another Methuselah's minion or in a seat's play area — in any
+    // window of a turn; one option per Methuselah (the lowest card id).
+    const mine = (state: GameState, who: SeatId): PermanentInPlay[] => {
+      const out: PermanentInPlay[] = [];
+      for (const s of state.seats) {
+        for (const p of s.permanents) if (p.card.name === spec.name && (p.controller ?? s.id) === who) out.push(p);
+        for (const m of s.minions) {
+          for (const p of m.attached) if (p.card.name === spec.name && (p.controller ?? s.id) === who) out.push(p);
+        }
+      }
+      return out.sort((a, b) => (a.card.id < b.card.id ? -1 : a.card.id > b.card.id ? 1 : 0));
+    };
+    handler.abilityAnySeat = true;
+    handler.abilityOptions = (entry, _owner, ctx) => {
+      if (!ctx.window.startsWith("turn.")) return [];
+      if (ctx.state.edge !== ctx.seat) return [];
+      const copies = mine(ctx.state, ctx.seat);
+      if (copies.length === 0 || copies[0]!.card.id !== entry.card.id) return [];
+      return [{
+        id: `ability:${spec.name}:${entry.card.id}:edgeBurnAll`,
+        kind: "useAbility",
+        label: `Burn the Edge to burn all ${spec.name} you control (${copies.length})`,
+        source: entry.card.id,
+        params: { seat: ctx.seat },
+      }];
+    };
+    handler.useAbility = (entry, _owner, choice, ops) => {
+      const seatId = (choice.params["seat"] ?? entry.controller ?? "") as SeatId;
+      if (ops.state.edge !== seatId) return;
+      ops.burnEdge(seatId);
+      for (const p of mine(ops.state, seatId)) ops.burnPermanent(p.card.id);
     };
   }
   if (perm?.masterPhaseBurn) {

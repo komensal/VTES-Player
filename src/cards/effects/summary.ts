@@ -103,6 +103,8 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   lockReactor: "deny",
   carBomb: "deny",
   attachToBlockedActor: "deny",
+  attachToBlockedActorAfter: "deny",
+  putInPlayForBlockedActorController: "deny",
   opposingToTorpor: "damage",
   failActionActorTorpor: "deny",
   actingNotSect: "deny",
