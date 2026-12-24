@@ -23153,15 +23153,32 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Eyes of Blades [100681] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Eyes of Blades [100681] — "Do not replace until your unlock phase.
+    // [aus][cel] Strike: dodge, and this vampire may prevent 1 damage from a
+    // retainer. [AUS][CEL] Only usable before range is determined. This
+    // round, this vampire cannot strike, and strikes and damage from
+    // retainers have no effect on this vampire and any non-retainer cards on
+    // him or her." Needs BOTH disciplines (a combo card). G00025 (replaced
+    // before unlocking), G00093 (LSJ 20001126, LSJ 19970814-2).
+    // docs/eyes-of-blades-design.md
     krcgId: 100681,
     name: "Eyes of Blades",
     cardType: "combat",
     bloodCost: 0,
+    delayedReplace: "unlock",
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "strikeDodge" }, { kind: "prevent", base: 1, perBloodX: false }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "strikeDodge" }, { kind: "prevent", base: 1, perBloodX: false }] }
+      {
+        level: "basic",
+        discipline: { all: ["aus", "cel"] },
+        effects: [{ kind: "strikeDodge", riders: { preventRetainer: 1 } }],
+      },
+      {
+        level: "superior",
+        discipline: { all: ["aus", "cel"] },
+        usable: ["onlyBeforeRange"],
+        effects: [{ kind: "cannotStrikeThisRound" }, { kind: "retainerImmuneRound" }],
+      },
     ],
   },
   {
@@ -23268,14 +23285,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Fast Reaction [100705] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Fast Reaction [100705] — "Only usable after a combat between a blocking
+    // minion you control other than this vampire and the acting minion. [aus]
+    // Lock this vampire. This vampire enters combat with the acting minion.
+    // The first round of this new combat, the acting minion cannot strike.
+    // [AUS] As above, with an optional press." docs/fast-reaction-design.md
     krcgId: 100705,
     name: "Fast Reaction",
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["afterResolutionByBlockerSeat"],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "aus", effects: [{ kind: "fastReaction" }] },
+      { level: "superior", discipline: "aus", effects: [{ kind: "fastReaction", press: true }] },
     ],
   },
   {

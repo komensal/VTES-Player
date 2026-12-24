@@ -322,6 +322,17 @@ function rulesHold(
         if (block < 0 || af.blockedBy === null || !log.slice(block).some((e) => e.type === "CombatEnded")) return false;
         break;
       }
+      case "afterResolutionByBlockerSeat": {
+        // "…after a combat between a blocking minion you control … and the
+        // acting minion": the block combat has been fought to its end.
+        if (af.step !== "afterResolution" || af.blockedBy === null) return false;
+        const log = ctx.state.eventLog;
+        const block = log.findIndex((e) => e.type === "BlockSucceeded" && e.actionId === af.actionId);
+        if (block < 0 || !log.slice(block).some((e) => e.type === "CombatEnded")) return false;
+        const blocker = findMinion(ctx.state, af.blockedBy);
+        if (!blocker || blocker.controller !== ctx.seat) return false;
+        break;
+      }
       case "blockerNotReady": {
         const blocker = af.blockedBy === null ? undefined : findMinion(ctx.state, af.blockedBy);
         if (blocker && isReady(blocker)) return false;
@@ -6301,6 +6312,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       case "barOpponentAdditionalStrikes":
       case "roundNonAggravatedShield":
       case "cannotStrikeThisRound":
+      case "retainerImmuneRound":
       case "roundDamage":
       case "autoPreventAfterFirst":
       case "frenzyShield":
@@ -8172,6 +8184,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             ops.chooseCardStrike(play, { dodge: true });
             if (mode.effects.some((effect) => effect.kind === "press")) ops.grantPress(play);
             for (let i = 0; i < (e.riders?.press ?? 0); i++) ops.grantPress(play);
+            if (e.riders?.preventRetainer) {
+              ops.grantPreventCredit(play, e.riders.preventRetainer, [...modeDisciplines(mode), "@retainer"]);
+            }
             for (let i = 0; i < (e.riders?.maneuver ?? 0); i++) {
               ops.grantManeuverCredit(play, e.riders?.maneuverOnlyToClose, modeDisciplines(mode));
             }
@@ -9271,6 +9286,9 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           case "cannotStrikeThisRound":
             ops.barSelfStrikeThisRound();
             break;
+          case "retainerImmuneRound":
+            ops.immuneToRetainersThisRound(play);
+            break;
           case "frenzyShield":
             ops.shieldFromFrenzy(play, e.cancelPrior === true);
             break;
@@ -9696,6 +9714,19 @@ function effectsLegal(
         if (ctx.blockAttempt || af.step !== "A") return false;
         if (!actionDirectedAtLocation(ctx.state, af)) return false;
         if (!findMinion(ctx.state, af.acting)) return false;
+        break;
+      }
+      case "fastReaction": {
+        // "…a blocking minion you control OTHER THAN THIS VAMPIRE and the
+        // acting minion"; not while another combat is already queued
+        // [RTR 20020501]. The acting minion must still exist and be ready.
+        if (af.blockedBy === minion.id) return false;
+        const actor = findMinion(ctx.state, af.acting);
+        if (!actor || !isReady(actor)) return false;
+        const queued = ctx.state.frames.some((f) =>
+          ((f.kind === "action" || f.kind === "turn") && !!f.pendingFollowupCombat) ||
+          (f.kind === "action" && f.queuedCombats.length > 0));
+        if (queued) return false;
         break;
       }
       case "familialBond": {
@@ -10455,7 +10486,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       // offered at all (docs/reading-the-outcome-design.md §2).
       const afterOnly =
         wantsAfter("afterResolutionByActor") || wantsAfter("afterResolutionByTarget") ||
-        wantsAfter("afterResolutionByCombatant");
+        wantsAfter("afterResolutionByCombatant") || wantsAfter("afterResolutionByBlockerSeat");
       if (ctx.window === "action.afterResolution") {
         // A wake is also legal here [LSJ 20091123]; non-wake modes still
         // need one of the explicit after-resolution clauses below.
@@ -10465,7 +10496,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           ctx.window === "action.effects" ||
           (hasWake && ctx.window === "card.asPlayed");
         if (!windowOk || spec.usable.includes("afterResolutionByActor") || spec.usable.includes("afterResolutionByTarget") ||
-            spec.usable.includes("afterResolutionByCombatant")) return [];
+            spec.usable.includes("afterResolutionByCombatant") || spec.usable.includes("afterResolutionByBlockerSeat")) return [];
       }
       if (!rulesHold(spec.usable, ctx, af)) return [];
       // "BURN THE EDGE to …" (Leverage) — you cannot burn what you do not
@@ -10610,7 +10641,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               seatControlsCopy(ctx.state, ctx.seat, spec.name)) continue;
           const modeAfter = spec.usable.includes("afterResolutionByActor") || spec.usable.includes("afterResolutionByTarget") ||
             spec.usable.includes("afterResolutionByCombatant") || (mode.usable?.includes("afterResolutionByCombatant") ?? false) ||
-            (mode.usable?.includes("afterResolutionByActor") ?? false) || (mode.usable?.includes("afterResolutionByTarget") ?? false);
+            (mode.usable?.includes("afterResolutionByActor") ?? false) || (mode.usable?.includes("afterResolutionByTarget") ?? false) ||
+            spec.usable.includes("afterResolutionByBlockerSeat");
           const modeWakes = mode.effects.some((effect) => effect.kind === "wake" || effect.kind === "wakeOther");
           if (ctx.window === "action.afterResolution") {
             if (!modeAfter && !modeWakes) continue;
@@ -11797,6 +11829,23 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             }
             ops.failAction();
             if (play.minion) ops.queueCombat(af.acting, play.minion);
+            break;
+          }
+          case "fastReaction": {
+            // "Lock this vampire. This vampire enters combat with the acting
+            // minion": the ACTING minion is the combat's acting side [rules-
+            // judge SURE]. The new combat makes a pending "continue as if
+            // unblocked" lost [LSJ 19980109, RTR 20020501].
+            if (!play.minion) throw new Error(`${spec.name}: no playing minion`);
+            if (!findMinion(ops.state, play.minion)?.locked) ops.emit({ type: "MinionLocked", minion: play.minion });
+            delete af.continueUnblocked;
+            delete af.reopenBlocks;
+            ops.queueFollowupCombat(af.acting, play.minion, {
+              maneuver: 0,
+              press: 0,
+              actingCannotStrikeFirstRound: true,
+              ...(e.press ? { opposingPress: 1 } : {}),
+            });
             break;
           }
           case "familialBond":

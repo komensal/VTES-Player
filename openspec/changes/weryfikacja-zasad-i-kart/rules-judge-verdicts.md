@@ -375,3 +375,10 @@ Question: G00124 ANK 20181122-2 "Can be used by a vampire who is already attempt
 Verdict: SURE. "Already attempting" is state B (open block attempt, blocker unlocked until success, p. 27); there "unlock" and "attempt" do nothing new, so the card is only legal where a block attempt can START: state A, seat eligible (ANK 20180623), seat has not declined (p. 25), vampire not barred (LSJ 20010714-2). Engine now gates the Eternal Vigilance payunlock offer accordingly; Eluding (locked only) can never be the open blocker.
 Citations: G00124 (ANK 20181122-2, LSJ 20010714-2, ANK 20180623); rulebook p. 25, p. 27.
 Test: tests/cards/library-verify-wave-471.test.ts — "not offered once the seat has declined to block", "not offered to a bearer already unlocked".
+
+### v0.17.00 | 3.705 Fast Reaction
+judge: opus
+Question: Window, meaning of "will be lost" (LSJ 19980109 / RTR 20020501) and acting side of Fast Reaction's new combat.
+Verdict: Played once the block combat has ended, before the action's "continue as if unblocked" flag is acted on; starting the new combat makes that continuation (and other end-combat-then-after-combat riders) lost, but not unlocks or "resolved later" effects. The ACTING minion is the acting side of the new combat; the reactor is the opposing side; round 1 the acting minion cannot strike (G00093). Not usable while another combat is queued. Confidence: SURE.
+Citations: RTR 20020501, LSJ 19980109, LSJ 20001126, LSJ 19970814-2; rulebook p. 29, p. 40.
+Test: tests/cards/library-verify-wave-478.test.ts — Fast Reaction tests named by ruling id.

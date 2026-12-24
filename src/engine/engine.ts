@@ -404,7 +404,8 @@ function usableRoundCredits(
 ): string[][] {
   const pool = cf.preventCreditsRound?.[side] ?? [];
   if (!pd) return pool;
-  return pool.filter((ds) => !preventionBarred(pd, ds));
+  // A "@retainer" point (Eyes of Blades) prevents only a retainer's damage.
+  return pool.filter((ds) => !preventionBarred(pd, ds) && (!ds.includes("@retainer") || pd.fromRetainer === true));
 }
 
 type RoleBase = NonNullable<CombatFrame["roleBase"]>;
@@ -6062,6 +6063,7 @@ export class VtesEngine implements EngineOps {
             cf.preventOpposingStrikeRound = { acting: false, opposing: false };
             cf.nonAggravatedShieldRound = { acting: null, opposing: null };
             cf.cannotStrikeRound = { acting: false, opposing: false };
+            cf.retainerImmuneRound = { acting: false, opposing: false };
             cf.maneuverCancelCharges = { acting: 0, opposing: 0 };
             delete cf.roundStrikeBar;
             cf.pressBarIfDamaged = [];
@@ -9344,6 +9346,13 @@ export class VtesEngine implements EngineOps {
         if (riders.noOpposingStrikeCardsFirstRound) {
           cf.noStrikeCardsFirstRound = { acting: false, opposing: true };
         }
+      }
+    }
+    if (riders?.actingCannotStrikeFirstRound || riders?.opposingPress) {
+      const cf = this.combatFrame();
+      if (cf) {
+        if (riders.actingCannotStrikeFirstRound) cf.cannotStrikeRound = { acting: true, opposing: false };
+        if (riders.opposingPress) cf.presses.opposing += riders.opposingPress;
       }
     }
     if (fromBlock && this.action()?.closeCombatIfBlocked) {
@@ -15926,6 +15935,15 @@ export class VtesEngine implements EngineOps {
     cf.nonAggravatedShieldRound[side] = { amount, used: 0 };
   }
 
+  /** "This round, … strikes and damage from retainers have no effect on this
+   *  vampire" (Eyes of Blades [AUS][CEL]). */
+  immuneToRetainersThisRound(play: CardPlayFrame): void {
+    const cf = this.requireCombat();
+    const side = this.sideOf(cf, play.minion);
+    cf.retainerImmuneRound ??= { acting: false, opposing: false };
+    cf.retainerImmuneRound[side] = true;
+  }
+
   /** "…this vampire … cannot strike this round." */
   barSelfStrikeThisRound(): void {
     const cf = this.requireCombat();
@@ -22147,6 +22165,9 @@ export class VtesEngine implements EngineOps {
     const taken = pd.minion === cf.acting ? cf.damageTakenBonus?.acting : pd.minion === cf.opposing ? cf.damageTakenBonus?.opposing : 0;
     if (taken && pd.amount > 0) pd = { ...pd, amount: pd.amount + taken };
     if (this.immuneToDamage(pd.minion, pd.source, pd.fromRetainer === true)) return;
+    // Eyes of Blades [AUS][CEL]: this round a retainer's damage has no effect.
+    if (pd.fromRetainer === true &&
+      cf.retainerImmuneRound?.[pd.minion === cf.acting ? "acting" : "opposing"]) return;
     // "Inflicts no damage in combat" (Ex Nihilo): nothing this combatant
     // deals lands. A retainer's damage is the retainer's, not theirs.
     if (pd.source !== null && pd.fromRetainer !== true && this.dealsNoCombatDamage(pd.source)) return;

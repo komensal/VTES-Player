@@ -716,7 +716,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.678 100678 Eye of Hazimel (Equipment)
 - [x] 3.679 100679 Eye of Unforgiving Heaven (Combat)
 - [x] 3.680 100680 Eyes of Argus (Reaction)
-- [ ] 3.681 100681 Eyes of Blades (Combat)
+- [x] 3.681 100681 Eyes of Blades (Combat)
 - [x] 3.682 100682 Eyes of Chaos (Action Modifier)
 - [x] 3.683 100683 Eyes of the Beast (Reaction)
 - [x] 3.684 100684 Eyes of the Dead (Reaction)
@@ -740,7 +740,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.702 100702 Far Fatuus (Combat)
 - [x] 3.703 100703 Far Mastery (Action)
 - [x] 3.704 100704 Fast Hands (Combat)
-- [ ] 3.705 100705 Fast Reaction (Reaction)
+- [x] 3.705 100705 Fast Reaction (Reaction)
 - [x] 3.706 100706 Fata Amria (Combat/Reaction)
 - [x] 3.707 100707 Fata Morgana (Action Modifier)
 - [ ] 3.708 100708 Fatuus Mastery (Action)
@@ -4753,8 +4753,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7548.100699|Familial Bond — verify ruling against engine: "A locked vampire cannot use the "lock to fight" effect, even if he uses a wake effect. [PIB 20121107]" ([PIB 20121107])
 - [x] 7549.100703|Far Mastery — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
 - [x] 7550.100704|Fast Hands — verify ruling against engine: "Cannot be used if there is no weapon to steal. [RTR 19980928]" ([RTR 19980928])
-- [ ] 7551.100705|Fast Reaction — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
-- [ ] 7552.100705|Fast Reaction — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
+- [x] 7551.100705|Fast Reaction — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
+- [x] 7552.100705|Fast Reaction — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7553.100706|Fata Amria — verify ruling against engine: "The target can burn it at unlock even if they're already unlocked, but cannot burn it if they do not unlock as normal"
 - [ ] 7554.100709|FBI Special Affairs Division — verify ruling against engine: "Does not trigger if the ally is saved by {101084|Left for Dead}. [PIB 20121028]" ([PIB 20121028])
 - [x] 7555.100709|FBI Special Affairs Division — verify ruling against engine: "Does not trigger if the ally is considered the acting minion during the combat (eg. {101264|Nar-Sheptha}). [ANK 20180913-2]" ([ANK 20180913-2])

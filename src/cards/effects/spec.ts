@@ -180,6 +180,12 @@ export type EffectPrimitive =
    *  fail; if the action succeeds this Laibon may lock (after resolution) to
    *  enter combat with the acting minion. docs/familial-bond-design.md */
   | { kind: "familialBond" }
+  /** "Lock this vampire. This vampire enters combat with the acting minion.
+   *  The first round of this new combat, the acting minion cannot strike.
+   *  [AUS] As above, with an optional press." (Fast Reaction) — played after
+   *  the block combat; the new combat makes a pending "continue as if
+   *  unblocked" lost [LSJ 19980109, RTR 20020501]. docs/fast-reaction-design.md */
+  | { kind: "fastReaction"; press?: boolean }
   /** "The action fails unless the acting minion burns N blood (or life)".
    *  The acting Methuselah chooses; a minion that cannot pay just fails. */
   | {
@@ -1524,7 +1530,15 @@ export type EffectPrimitive =
    *  docs/strike-sources-design.md §3 */
   | {
       kind: "strikeDodge";
-      riders?: { press?: number; maneuver?: number; maneuverOnlyToClose?: boolean };
+      riders?: {
+        press?: number;
+        maneuver?: number;
+        maneuverOnlyToClose?: boolean;
+        /** "…and this vampire may prevent N damage from a retainer"
+         *  (Eyes of Blades): round prevention credits that only a
+         *  retainer's damage packet can spend. */
+        preventRetainer?: number;
+      };
     }
   /** "Strike: N (R) (aggravated) damage" — a card weapon-like strike
    *  (Body Flare); optional maneuver/press riders (Aid from Bats). */
@@ -3315,6 +3329,11 @@ export type EffectPrimitive =
   | { kind: "roundNonAggravatedShield"; amount: number | null }
   /** "…this vampire cannot strike this round" (Bloodform [VIC]). */
   | { kind: "cannotStrikeThisRound" }
+  /** "This round, … strikes and damage from retainers have no effect on this
+   *  vampire and any non-retainer cards on him or her" (Eyes of Blades
+   *  [AUS][CEL]) — a round flag on the combatant; retainer damage packets
+   *  aimed at it are dropped. docs/eyes-of-blades-design.md */
+  | { kind: "retainerImmuneRound" }
   /** "…and if any of the damage was from the opposing minion's MELEE
    *  WEAPON, that weapon is destroyed" (Armor of Vitality [FOR]) — a rider
    *  on prevention, spent only if the melee weapon's damage was among what
@@ -4545,6 +4564,10 @@ export type UsabilityRule =
   | "ifActionBlocked"
   /** "Only usable after a combat resulting from a block" (Shadow Boxing). */
   | "afterBlockCombat"
+  /** The after-resolution window for the Methuselah who controls the minion
+   *  that blocked the action (Fast Reaction: "after a combat between a
+   *  blocking minion you control … and the acting minion"). */
+  | "afterResolutionByBlockerSeat"
   /** "Not usable if the blocking minion is ready" (Shadow Boxing). */
   | "blockerNotReady"
   /** "…of a successful DIRECTED action" (Shadow Cast). */

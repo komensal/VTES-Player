@@ -4833,6 +4833,11 @@ export interface RushRiders {
   /** "The first round of combat, the opposing minion cannot play any strike
    *  cards" (Coordinate Attacks). */
   noOpposingStrikeCardsFirstRound?: boolean;
+  /** "The first round of this new combat, the ACTING minion cannot strike"
+   *  (Fast Reaction) — a first-round bar on the acting side (G00093). */
+  actingCannotStrikeFirstRound?: boolean;
+  /** "…with an optional press" for the OPPOSING minion (Fast Reaction [AUS]). */
+  opposingPress?: number;
 }
 
 export type OutcomeCondition =
@@ -5977,6 +5982,9 @@ export interface CombatFrame {
    *  restriction on the defender, gated where strikes are OFFERED so it
    *  needs no second check at resolution. Keyed by the barred side. */
   cannotStrikeRound?: { acting: boolean; opposing: boolean };
+  /** "…strikes and damage from retainers have no effect on this vampire"
+   *  (Eyes of Blades [AUS][CEL]) — this round, keyed by the protected side. */
+  retainerImmuneRound?: { acting: boolean; opposing: boolean };
   /** "…may cancel a maneuver used by the opposing minion, once each round
    *  this combat" (Rigor Mortis [THN]) — a per-round charge, spent at the
    *  one place a maneuver is taken. */
