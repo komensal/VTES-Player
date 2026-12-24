@@ -29491,17 +29491,41 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Deep Cover Agent [100514] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Deep Cover Agent [100514] — "+1 stealth action. Requires a ready
+    // Seraph. Unique. Ⓓ Put this card on a younger ready vampire. You
+    // still control this card. During your unlock phase, you may look at
+    // this vampire's controller's hand. This vampire can burn this card as
+    // a Ⓓ action." Burn option only without a ready Seraph [ANK 20240610,
+    // LSJ 20091203, LSJ 20100203-2].
     krcgId: 100514,
     name: "Deep Cover Agent",
     requiresSeraph: true,
+    // A Seraph is a vampire trait: allies never qualify (black-hand-traits.test.ts).
     requiresVampire: true,
     cardType: "action",
     bloodCost: 0,
     unique: true,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["Deep Cover Agent"],
+      unlockPeekBearerHand: true,
+      vulnerableTo: { who: { bearerOnly: true }, unlessControllerReadySeraph: true },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "attachSelf",
+            target: "anyMinion",
+            targetFilter: { kind: "vampire", youngerThanActor: true },
+          },
+        ],
+      },
     ],
   },
   {

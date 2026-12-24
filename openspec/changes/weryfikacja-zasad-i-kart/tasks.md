@@ -549,7 +549,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.511 100511 Decapitate (Combat)
 - [ ] 3.512 100512 Decompose (Action)
 - [x] 3.513 100513 Deed the Heart's Desire (Action Modifier)
-- [ ] 3.514 100514 Deep Cover Agent (Action)
+- [x] 3.514 100514 Deep Cover Agent (Action)
 - [x] 3.515 100515 Deep Song (Action)
 - [x] 3.516 100516 Deer Rifle (Equipment)
 - [x] 3.517 100517 Defender of the Haven (Action)
@@ -4595,8 +4595,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7390.100510|Death Seeker — verify ruling against engine: "If used to cancel a strike, another strike is chosen. [RBK cancel-a-card] [LSJ 20100206]" ([RBK cancel-a-card], [LSJ 20100206])
 - [x] 7391.100510|Death Seeker — verify ruling against engine: "'Can be used to cancel a card played at the end of a round (eg. {100549|Disarm}) or "when combat would end" (eg. {101507|Psyche!}):"
 - [ ] 7392.100513|Deed the Heart's Desire — verify ruling against engine: "'[QUI] An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]'" ([QUI], [ANK 20231028])
-- [ ] 7393.100514|Deep Cover Agent — verify ruling against engine: "The burn option can be used if all your Seraphs are in torpor. [LSJ 20091203]" ([LSJ 20091203])
-- [ ] 7394.100514|Deep Cover Agent — verify ruling against engine: "The burn option can only be used if you do not control a ready Seraph (no matter the presence or absence of a valid target)."
+- [x] 7393.100514|Deep Cover Agent — verify ruling against engine: "The burn option can be used if all your Seraphs are in torpor. [LSJ 20091203]" ([LSJ 20091203])
+- [x] 7394.100514|Deep Cover Agent — verify ruling against engine: "The burn option can only be used if you do not control a ready Seraph (no matter the presence or absence of a valid target)."
 - [x] 7395.100515|Deep Song — verify ruling against engine: "'[ANI] The lock and enter combat effects are simultaneous. Both are lost if the action ends before that (eg. {101309|Obedience})." ([ANI])
 - [x] 7396.100515|Deep Song — verify ruling against engine: "'[ANI] If another effect changes the acting minion in combat later on, it takes precedence (eg. {101264|Nar-Sheptha})." ([ANI])
 - [ ] 7397.100516|Deer Rifle — verify ruling against engine: "The optional maneuvers cannot be used if the strike cannot be used (eg. {100916|Hidden Lurker}). [LSJ 20021028]" ([LSJ 20021028])

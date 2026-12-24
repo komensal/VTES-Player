@@ -6884,6 +6884,12 @@ export interface CardSpec {
       /** What happens when the last counter goes. */
       payoff: "returnUndeadAllyFromAshHeap";
     };
+    /** "During your unlock phase, you may look at this vampire's
+     *  controller's hand" (Deep Cover Agent): the CARD's controller sees
+     *  the hand of whoever controls the bearer; once per unlock phase,
+     *  offered only when the bearer's controller is another Methuselah
+     *  with cards in hand. */
+    unlockPeekBearerHand?: boolean;
     /** "They can burn N blood to burn this card" (Disarm) — the BEARER
      *  buying the card off. Not `vulnerableTo`, which costs a Ⓓ action
      *  and can be blocked: this costs only blood. Disarm has no timing
@@ -6930,6 +6936,11 @@ export interface CardSpec {
       };
       /** "as a +1 stealth Ⓓ action". */
       stealth?: number;
+      /** Deep Cover Agent's burn option: usable only while the card's
+       *  controller controls NO ready Seraph, "no matter the presence or
+       *  absence of a valid target" [ANK 20240610]; Seraphs in torpor do
+       *  not count [LSJ 20091203]. */
+      unlessControllerReadySeraph?: boolean;
       /** "…that costs 1 blood / 2 pool" (paid at resolution, p. 27). */
       cost?: { pool?: number; blood?: number };
       /** Per-actor stealth riders: "Tremere get +1 stealth during that

@@ -14729,6 +14729,16 @@ export function vulnerableGrant(
       const acting = getSeat(ctx.state, ctx.seat);
       const verb = vulnerableVerb(v.outcome, political);
       const options: LegalOption[] = [];
+      // Deep Cover Agent: the burn option exists only while the card's
+      // CONTROLLER (not the bearer's seat, which is what `owner.seat` is
+      // for a card on another Methuselah's vampire) has no READY Seraph
+      // [ANK 20240610, LSJ 20091203].
+      if (
+        v.unlessControllerReadySeraph &&
+        getSeat(ctx.state, entry.controller ?? owner.seat).minions.some((x) => isSeraph(x) && isReady(x))
+      ) {
+        return [];
+      }
       for (const m of acting.minions) {
         if (!eligible(ctx.state, m, owner.seat, owner.minion)) continue;
         if (v.cost?.blood !== undefined && m.blood < v.cost.blood) continue;
@@ -21186,6 +21196,54 @@ export function compileSpec(printed: CardSpec): CardHandler {
         }
         if (minion && findMinion(ops.state, minion)) ops.burnMinion(minion);
       },
+    };
+  }
+  if (perm?.unlockPeekBearerHand) {
+    // "During your unlock phase, you may look at this vampire's
+    // controller's hand" (Deep Cover Agent). The CARD's controller looks;
+    // the hand is the BEARER's controller's, and the clause does nothing
+    // when that is the card's own controller (their own hand is known).
+    // The card sits on ANOTHER Methuselah's vampire, so its controller's
+    // ability must be enumerated across seats (engine.ts abilityOptions).
+    handler.abilityAnySeat = true;
+    const peekTarget = (state: GameState, entry: PermanentInPlay, ownerSeat: SeatId, bearerId: MinionId | null): SeatId | null => {
+      if (bearerId === null) return null;
+      const b = findMinion(state, bearerId);
+      if (!b) return null;
+      const controller = entry.controller ?? ownerSeat;
+      if (b.controller === controller) return null;
+      return getSeat(state, b.controller).hand.length > 0 ? b.controller : null;
+    };
+    const priorOptions = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+      const controller = entry.controller ?? owner.seat;
+      if (ctx.window !== "turn.unlock" || ctx.seat !== controller) return out;
+      if (ctx.turnSeat !== controller) return out; // "during YOUR unlock phase"
+      if (entry.usedThisPhase) return out;
+      const target = peekTarget(ctx.state, entry, owner.seat, owner.minion);
+      if (target === null) return out;
+      out.push({
+        id: `ability:${spec.name}:${entry.card.id}:peek`,
+        kind: "useAbility",
+        label: `${spec.name}: look at ${target}'s hand`,
+        source: entry.card.id,
+        params: { do: "peek" },
+      });
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["do"] !== "peek") {
+        priorUse?.(entry, owner, choice, ops);
+        return;
+      }
+      entry.usedThisPhase = true;
+      const target = peekTarget(ops.state, entry, owner.seat, owner.minion);
+      if (target === null) return;
+      const controller = entry.controller ?? owner.seat;
+      const cards = getSeat(ops.state, target).hand.map((c) => c.id);
+      ops.emit({ type: "CardsRevealed", to: controller, cards });
     };
   }
   if (perm?.unlockCountdown) {
