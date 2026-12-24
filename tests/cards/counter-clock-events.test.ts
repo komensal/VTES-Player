@@ -177,4 +177,28 @@ describe("Fueled by Heart's Blood (100796)", () => {
     play("Dragonbound");
     expect(held?.counters).toBe(9);
   });
+
+  it("G00008 (LSJ 20080805): the replacement is held until a diablerie, and burning the event does not release it", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.hand.push({ id: "ev", name: "Fueled by Heart's Blood" });
+    const tf = state.frames.find((f) => f.kind === "turn")!;
+    if (tf.kind === "turn") {
+      tf.phase = "discard";
+      tf.discardActionsLeft = 1;
+    }
+    const handBefore = state.seats[0]!.hand.length;
+    const engine = new VtesEngine(state, testRegistry);
+    engine.choose(engine.decision()!.options.find((o) => o.id.includes("Fueled by Heart's Blood"))!.id);
+    for (let i = 0; i < 4; i++) {
+      const dp = engine.decision();
+      if (!dp || dp.window !== "card.asPlayed") break;
+      engine.choose("pass");
+    }
+    expect(state.seats[0]!.hand.length).toBe(handBefore - 1);
+    expect(state.drawWhenCondition).toEqual([{ seat: "Alice", until: "diablerie" }]);
+    // The event leaving play does not release the draw.
+    state.seats[0]!.permanents = state.seats[0]!.permanents.filter((p) => p.card.name !== "Fueled by Heart's Blood");
+    expect(state.drawWhenCondition).toEqual([{ seat: "Alice", until: "diablerie" }]);
+    expect(state.seats[0]!.hand.length).toBe(handBefore - 1);
+  });
 });

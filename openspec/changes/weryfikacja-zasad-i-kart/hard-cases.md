@@ -137,6 +137,14 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Stubs found by the 2026-12-24 (19:20) section 3 batch (v0.17.17) — rebuild each whole
+Decision: do it — no owner decision needed (specs print far less than the card).
+- 3.795 Frozen Object — WRONG (cards.ts ~30738: both modes carry prevent 2 + actionStealth 1 + putInPlayOnSelf; none printed). "+1 stealth action. A Methuselah can have only one Frozen Object. [ser] (D) Look at a Methuselah hand and discard all equipment cards from it. [tem] Put this card on this vampire. If this vampire blocks a directed action, you can burn this card to inflict 2 unpreventable environmental damage on the acting minion before block resolution. [TEM] Put this card in play. You can burn this card after a minion successfully bleeds you to inflict 2 unpreventable environmental damage on them." Rulings G00086, G00116.
+- 3.800 Game of Malkav — STUB (cards.ts ~36777: gainPool 1). Secret simultaneous numbers 1-5 (others) / 1-6 (caster), gain the chosen pool unless another Methuselah chose exactly 1 less, then burn it. No rulings.
+- 3.801 Games of Instinct — STUB (cards.ts ~30762: only +1 stealth). "Requires a ready Sabbat vampire. (D) Enter combat with an older vampire controlled by another Methuselah. At the end of that combat, if only one combatant is ready, that ready vampire gains blood equal to the opposing vampire capacity from the blood bank." LSJ 20100324: blood gain after combat ends, acting player orders after-combat effects.
+- 3.786 The Framing / 3.789 Free Fight: see entries above (still queued; Free Fight also ANK 20200420-1 direct ruling, not shown by rules:lookup: last opposing minion burns the blood).
+
+
 ### Stubs found by the 2026-12-24 (17:30) section 3 batch (v0.17.08) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card). Raw text:
 - 3.756 Follow the Alpha [rules-judge 2026-12-24 v0.17.09: it is an ACTION MODIFIER — only the acting Methuselah plays it, the other antitribu is on the acting side; window right after the ended combat like Fast Reaction; needs a ready unlocked antitribu other than the fought one, opposing still ready, no queued combat; new combat loses continue-as-if-unblocked. SURE. Acting side of the NEW combat UNSURE -> see Waiting.]

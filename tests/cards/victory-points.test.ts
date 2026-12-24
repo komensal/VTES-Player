@@ -245,7 +245,7 @@ describe("Gambit Accepted (100799)", () => {
     expect(seat(state, "Bob").victoryPoints).toBe(0);
   });
 
-  it("withdrawing counts too [RTR 20040501] — and the withdrawer keeps their own point", () => {
+  it("RTR 20040501: withdrawing counts too — and the withdrawer keeps their own point", () => {
     const state = threeSeatGame();
     inPlay(state, "Alice", entry("ga", "Gambit Accepted"));
     seat(state, "Alice").withdrawing = true;

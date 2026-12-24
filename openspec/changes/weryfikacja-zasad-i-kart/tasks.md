@@ -828,13 +828,13 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.790 100790 Free States Rant (Political Action)
 - [x] 3.791 100791 Frenzy (Master)
 - [x] 3.792 100792 Friend of Mine (Reaction)
-- [ ] 3.793 100793 From a Sinking Ship (Master)
+- [x] 3.793 100793 From a Sinking Ship (Master)
 - [x] 3.794 100794 Frontal Assault (Master)
 - [ ] 3.795 100795 Frozen Object (Action)
-- [ ] 3.796 100796 Fueled by Heart's Blood (Event)
+- [x] 3.796 100796 Fueled by Heart's Blood (Event)
 - [x] 3.797 100797 Funeral Wake (Reaction)
 - [x] 3.798 100798 Galaric's Legacy (Master)
-- [ ] 3.799 100799 Gambit Accepted (Master)
+- [x] 3.799 100799 Gambit Accepted (Master)
 - [ ] 3.800 100800 Game of Malkav (Master)
 - [ ] 3.801 100801 Games of Instinct (Action)
 - [x] 3.802 100802 Gang Tactics (Action Modifier)
@@ -4808,10 +4808,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7603.100790|Free States Rant — verify ruling against engine: "If there are insuffient targets to which to allocate all of the points allowed, then the card cannot be played. [LSJ 20010810]" ([LSJ 20010810])
 - [ ] 7604.100791|Frenzy — verify ruling against engine: "Only prevents the use of equipment after it is played - it will not cancel the effects of equipment used before it is"
 - [ ] 7605.100791|Frenzy — verify ruling against engine: "Can be played on a minion that cannot play or use presses (eg. Mukhtar Bey) and does provide the presses, the minion is"
-- [ ] 7606.100793|From a Sinking Ship — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
+- [x] 7606.100793|From a Sinking Ship — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
 - [x] 7607.100794|Frontal Assault — verify ruling against engine: "If you play more than one, you gain and loose pool for all of them (they stack). [LSJ 20061018]" ([LSJ 20061018])
 - [ ] 7608.100798|Galaric's Legacy — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
-- [ ] 7609.100799|Gambit Accepted — verify ruling against engine: "If the controller of a Gambit in play withdraws, his or her predator gets a VP from the Gambit (the Methuselah who withdraws"
+- [x] 7609.100799|Gambit Accepted — verify ruling against engine: "If the controller of a Gambit in play withdraws, his or her predator gets a VP from the Gambit (the Methuselah who withdraws"
 - [ ] 7610.100801|Games of Instinct — verify ruling against engine: "The gain blood effect is applied after combats ends, no combat card can be played afterwards. The acting player chooses"
 - [ ] 7611.100802|Gang Tactics — verify ruling against engine: "If blocked, no other effect can be used to reset the range, but other pre-range effects can be played. [RTR 19970630]" ([RTR 19970630])
 - [ ] 7612.100802|Gang Tactics — verify ruling against engine: "If another effect also sets the range, the first to resolve has priority (eg. {100103|Asanbonsam Ghoul} and {101276|Neutral"

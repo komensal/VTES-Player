@@ -203,6 +203,7 @@ describe("Malkavian Dementia (101150) — a ready Malkavian, a whole turn longer
 });
 
 describe("From a Sinking Ship (100793) — a theft, from a Methuselah who is sinking", () => {
+  // TOM 19960226-1: not applicable — the card only takes control of minions, and a minion in play has no play requirement the engine re-checks on a change of control; the spec offers no requirement gate on the target.
   it("offers only minions of a Methuselah on 3 or fewer pool", () => {
     const a = game("From a Sinking Ship");
     const ids = optionIds(a.engine).filter((o) => o.startsWith("play:From a Sinking Ship"));
