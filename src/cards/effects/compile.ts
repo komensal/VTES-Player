@@ -807,6 +807,12 @@ function ownCopiesInPlay(state: GameState, name: string, seat: SeatId): number {
   );
 }
 
+/** An effect that gives a minion intercept (Din of the Damned taxes these). */
+function grantsInterceptEffect(e: { kind: string }): boolean {
+  return e.kind === "modifyIntercept" || e.kind === "grantIntercept" ||
+    e.kind === "grantInterceptForDifferentDisciplines" || e.kind === "grantBurnForIntercept";
+}
+
 function costOf(
   spec: CardSpec,
   ctx: PlayContext,
@@ -840,6 +846,7 @@ function costOf(
       requiresClans: spec.requiresClan ?? [],
       tags: spec.permanent?.tags ?? [],
       ...(mode && modeProvidesManeuverOrPress(mode) ? { providesManeuverOrPress: true } : {}),
+      ...(mode && mode.effects.some(grantsInterceptEffect) ? { grantsIntercept: true } : {}),
     },
     minion,
     ctx.action,
@@ -9501,6 +9508,14 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             modeOf(spec, mode, variant).effects.some((e) => e.kind === "redirectBleed"),
         }
       : {}),
+    // "Reaction cards that grant intercept cost an additional blood or
+    // life" (Din of the Damned) — per MODE, off what the mode does.
+    ...(spec.modes.some((m) => m.effects.some(grantsInterceptEffect))
+      ? {
+          grantsIntercept: (mode: DisciplineLevel | null, variant?: string) =>
+            modeOf(spec, mode, variant).effects.some(grantsInterceptEffect),
+        }
+      : {}),
     // "Put this card into play; it represents an ally" (Blood Brother
     // Ambush) — a MODIFIER that becomes a minion, so it answers the same
     // stats question an ally card does. docs/no-combat-design.md §3
@@ -11126,6 +11141,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           }
           case "playCostMod":
             ops.addPlayCostMod(e.mod);
+            break;
+          case "barEquipmentIntercept":
+            ops.barEquipmentIntercept();
             break;
           case "delayReplaceFor":
             ops.delayReplaceFor(e.cardTypes);

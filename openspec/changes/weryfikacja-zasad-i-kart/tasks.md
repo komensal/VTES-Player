@@ -579,7 +579,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.541 100541 Día de los Muertos (Master)
 - [ ] 3.542 100542 Diabolic Lure (Reaction)
 - [x] 3.543 100543 The Diamond Thunderbolt (Master)
-- [ ] 3.544 100544 Din of the Damned (Action Modifier)
+- [x] 3.544 100544 Din of the Damned (Action Modifier)
 - [x] 3.545 100545 Direct Intervention (Master)
 - [x] 3.546 100546 Dirty Contract (Master)
 - [x] 3.547 100547 Dirty Little Secrets (Action Modifier)

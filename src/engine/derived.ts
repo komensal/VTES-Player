@@ -1456,6 +1456,8 @@ export function conditionalStatic(
   actionId: ActionId,
   minion: MinionState,
   field: "stealth" | "intercept" | "bleed" | "strength" | "votes",
+  /** Din of the Damned: equipment entries contribute nothing. */
+  skipEquipment = false,
 ): number {
   const announced = state.eventLog.find(
     (ev) => ev.type === "ActionAnnounced" && ev.actionId === actionId,
@@ -1467,6 +1469,8 @@ export function conditionalStatic(
     action?.kind === "action" ? { ...announced, target: action.target, directed: action.directed } : announced,
     minion,
     field,
+    false,
+    skipEquipment,
   );
 }
 
@@ -1485,9 +1489,11 @@ export function conditionalStaticFor(
   minion: MinionState,
   field: "stealth" | "intercept" | "bleed" | "strength" | "votes",
   fromBleedTarget = false,
+  skipEquipment = false,
 ): number {
   let total = 0;
   for (const p of minion.attached) {
+    if (skipEquipment && p.tags.includes("equipment")) continue;
     for (const c of p.statics.conditional ?? []) {
       if ((c.fromBleedTarget === true) !== fromBleedTarget) continue;
       if (c[field] === undefined) continue;
@@ -2000,12 +2006,18 @@ function uncappedIntercept(
   // went with it, and the event-log part below still holds.
   const holder = findMinion(state, minion);
   const watched = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+  // "Equipment cannot grant intercept this action" (Din of the Damned):
+  // an equipment entry's intercept statics read as nothing.
+  const noEq = watched?.kind === "action" && watched.noEquipmentIntercept === true;
+  const grants = (p: { tags: string[] }): boolean => !(noEq && p.tags.includes("equipment"));
   if (holder && watched?.kind === "action") {
     for (const p of findMinion(state, watched.acting)?.attached ?? []) {
+      if (!grants(p)) continue;
       if (p.statics.trackerOf === minion) intercept += 1;
       if (p.playedBy === minion) intercept += p.statics.interceptForPlayer ?? 0;
     }
     for (const p of holder.attached) {
+      if (!grants(p)) continue;
       if (p.statics.watchChosen && p.chosenMinion === watched.acting) intercept += p.statics.watchChosen.intercept;
     }
   }
@@ -2013,6 +2025,7 @@ function uncappedIntercept(
   // on ANOTHER minion and names this one.
   intercept += chosenBonus(state, minion, "chosenIntercept");
   for (const p of holder?.attached ?? []) {
+    if (!grants(p)) continue;
     intercept += p.statics.intercept ?? 0;
     if (p.statics.interceptDirected &&
         state.frames.some((f) => f.kind === "action" && f.actionId === actionId && f.directed)) {
@@ -2034,7 +2047,7 @@ function uncappedIntercept(
   // "…during bleed actions directed at you" (Guardian Angel) — unlike the
   // unconditional statics above, these need to know what the action IS,
   // which this function did not previously ask (§3).
-  if (holder) intercept += conditionalStatic(state, actionId, holder, "intercept");
+  if (holder) intercept += conditionalStatic(state, actionId, holder, "intercept", noEq);
   if (holder && holder.kind === "vampire") {
     const af = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
     const aimed = af?.kind === "action" && af.targetMinion ? findMinion(state, af.targetMinion) : null;
@@ -2347,6 +2360,8 @@ export interface PricedCard {
   /** "Minion cards that CHANGE THE TARGET OF A BLEED" (Narrow Minds) —
    *  what the card does, not what it is. docs/events-design.md §3 */
   redirectsBleed?: boolean;
+  /** Does the CHOSEN MODE grant intercept? (Din of the Damned.) */
+  grantsIntercept?: boolean;
   /** Does the CHOSEN MODE require a Discipline at the superior level?
    *  (The Slow Withering.) docs/gehenna-taxes-design.md §2 */
   requiresSuperior?: boolean;
@@ -2454,6 +2469,7 @@ export function playCostModApplies(mod: PlayCostMod, card: PricedCard): boolean 
   if (mod.cardTypes && !mod.cardTypes.some((t) => card.types.includes(t))) return false;
   if (mod.lockDiscount && !(card.types.includes("equipment") || (card.tags ?? []).includes("location"))) return false;
   if (mod.redirectsBleed && card.redirectsBleed !== true) return false;
+  if (mod.grantsIntercept && card.grantsIntercept !== true) return false;
   if (mod.anyDiscipline && card.requires.length === 0) return false;
   if (mod.providesManeuverOrPress && card.providesManeuverOrPress !== true) return false;
   // "Cards requiring 1 or more Disciplines AT THE SUPERIOR LEVEL" — the

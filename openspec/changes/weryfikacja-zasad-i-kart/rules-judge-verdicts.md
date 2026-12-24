@@ -354,3 +354,10 @@ Question: "Requires a ready titled Sabbat vampire." The caller of the referendum
 Verdict: Yes (SURE). "Ready" means in the ready region (not in torpor), not unlocked; only the acting minion plays action modifiers, and it is always locked once the action is announced. The engine already offers it.
 Citations: rulebook glossary "Ready minion" / "Ready Region" (lines 2661-2664), p. 13, p. 27 (lines 1558-1565), p. 7 (lines 464-470); RTR 19951110; PIB 20150105 / LSJ 19980107.
 Test: tests/cards/library-verify-wave-425.test.ts — "rules-judge (opus) SURE: 'ready' means not in torpor — the locked acting caller qualifies"
+
+### v0.16.46 | 3.544 Din of the Damned
+judge: opus
+Question: "Reaction cards (and powers) that grant intercept for this action cost an additional blood or life." What does "(and powers)" cover?
+Verdict: "Powers" = the Imbued Power card type (reaction icon), not retainer/granted/static abilities (SURE). Surcharge is per card: a reaction that grants intercept (incl. one that grants a burn-for-intercept ability, e.g. Eyes of the Wild) costs +1 once when played. Retainer abilities, printed static intercept: no surcharge. Imbued powers parked with the Imbued change; the always-on Illuminate sub-case needs the owner then.
+Citations: card text 100544 (Golden Rule p. 16); rulebook Imbued appendix §3 (rulebook-online-2026-12-20.txt ~l.1456-1472).
+Test: tests/cards/library-verify-wave-427.test.ts — "a reaction played under Din really takes the extra blood"

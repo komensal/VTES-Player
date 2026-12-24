@@ -342,6 +342,8 @@ export interface EngineOps {
   /** "The chosen minion cannot play reaction cards this action"
    *  (Unleashing the Bestial Soul). */
   barReactionsFrom(minion: MinionId): void;
+  /** Din of the Damned: equipment grants no intercept this action. */
+  barEquipmentIntercept(): void;
   addBlindSpot(acting: MinionId, minion: MinionId): void;
   addSuccessUnlock(minion: MinionId, cardName: string, cardId: CardInstanceId): void;
   consumeSuccessUnlock(cardId: CardInstanceId): void;
@@ -1790,6 +1792,9 @@ export interface CardHandler {
    *  Murmur of the False Will's modifier half does not.
    *  docs/events-design.md §3, docs/bleed-redirects-design.md §1 */
   redirectsBleed?(mode: DisciplineLevel | null, variant?: string): boolean;
+  /** This mode grants intercept (a modifier, a grant, a burn-for-intercept
+   *  grant) — what Din of the Damned's surcharge on reaction cards reads. */
+  grantsIntercept?(mode: DisciplineLevel | null, variant?: string): boolean;
   /** This card is played "when the action/bleed WOULD BE SUCCESSFUL" in this
    *  mode (Spying Mission superior) — the one kind of card still playable
    *  on a bleed after a Major Boon is played or burned on it

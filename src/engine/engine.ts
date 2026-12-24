@@ -13452,6 +13452,14 @@ export class VtesEngine implements EngineOps {
     if (!af.noReactionsFrom.includes(minion)) af.noReactionsFrom.push(minion);
   }
 
+  /** "Equipment and conviction cards cannot grant intercept this action"
+   *  (Din of the Damned). */
+  barEquipmentIntercept(): void {
+    const af = this.action();
+    if (!af) throw new Error("barEquipmentIntercept outside an action");
+    af.noEquipmentIntercept = true;
+  }
+
   /**
    * What a card costs to play right now (docs/play-cost-design.md §3) —
    * the printed cost put through every active modifier. Everything
@@ -13488,6 +13496,7 @@ export class VtesEngine implements EngineOps {
         requiresClans: handler.requiresClans?.() ?? [],
         tags: handler.permanentTags ?? [],
         ...(minionCardRedirects(handler, mode, variant) ? { redirectsBleed: true } : {}),
+        ...(handler.grantsIntercept?.(mode, variant) ? { grantsIntercept: true } : {}),
         ...(handler.providesManeuverOrPress?.(mode, variant) ? { providesManeuverOrPress: true } : {}),
         ...(handler.requiresSuperiorDiscipline?.(mode, variant)
           ? { requiresSuperior: true }
@@ -13522,6 +13531,7 @@ export class VtesEngine implements EngineOps {
       requiresClans: handler.requiresClans?.() ?? [],
       tags: handler.permanentTags ?? [],
       ...(minionCardRedirects(handler, mode, variant) ? { redirectsBleed: true } : {}),
+      ...(handler.grantsIntercept?.(mode, variant) ? { grantsIntercept: true } : {}),
       ...(handler.requiresSuperiorDiscipline?.(mode, variant) ? { requiresSuperior: true } : {}),
     };
     // "Once each turn, he can reduce the cost of a card he plays" (Nergal):

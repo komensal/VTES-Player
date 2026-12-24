@@ -35741,14 +35741,25 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Din of the Damned [100544] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // "Only usable on an undirected action as the action is announced.
+    //  Equipment and conviction cards cannot grant intercept this action (any
+    //  intercept they grant is lost). Reaction cards (and powers) that grant
+    //  intercept for this action cost an additional blood or life."
+    // docs/din-of-the-damned-design.md
     krcgId: 100544,
     name: "Din of the Damned",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["onlyUndirected", "onlyAsAnnounced"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "barEquipmentIntercept" },
+          { kind: "playCostMod", mod: { amount: 1, pays: "bloodOrLife", cardTypes: ["reaction"], grantsIntercept: true } },
+        ],
+      },
     ],
   },
   {

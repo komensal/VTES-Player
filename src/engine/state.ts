@@ -838,6 +838,10 @@ export interface PlayCostMod {
    *  `CardHandler.redirectsBleed`, because the printed clause names an
    *  effect and not a type or a name. docs/events-design.md §3 */
   redirectsBleed?: boolean;
+  /** "Reaction cards that grant intercept for this action cost an
+   *  additional blood or life" (Din of the Damned) — matched on what the
+   *  chosen MODE does, off `CardHandler.grantsIntercept`. */
+  grantsIntercept?: boolean;
   /** "Cards requiring 1 or more Disciplines AT THE SUPERIOR LEVEL cost +1
    *  blood" (The Slow Withering) — a property of the chosen MODE, not of
    *  the card, which is why it rides on `PricedCard.requiresSuperior`
@@ -4271,6 +4275,11 @@ export interface ActionFrame {
    *  enumeration; it does NOT stop them blocking — the card says
    *  reaction CARDS. */
   noReactionsFrom: MinionId[];
+  /** "Equipment and conviction cards cannot grant intercept this action
+   *  (any intercept they grant is lost)" (Din of the Damned). Read where
+   *  intercept is summed: equipment statics on a blocker, or on the acting
+   *  minion, add nothing. docs/din-of-the-damned-design.md */
+  noEquipmentIntercept?: boolean;
   /** If this action is blocked, each round of that combat is close (Storm Sewers). */
   closeCombatIfBlocked?: boolean;
   /** "If this vampire blocks, it gets N optional maneuvers/presses (and/or

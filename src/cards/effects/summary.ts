@@ -604,6 +604,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   offerBlockerCancel: null,
   blockerBurnsBloodOrLife: "deny",
   playCostMod: null,
+  barEquipmentIntercept: "deny",
   actionBurnAttachedCard: "deny",
 };
 

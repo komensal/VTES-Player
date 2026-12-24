@@ -1639,6 +1639,11 @@ export type EffectPrimitive =
    *  — a play-cost modifier scoped to this action.
    *  docs/play-cost-design.md §2 */
   | { kind: "playCostMod"; mod: PlayCostMod }
+  /** "Equipment and conviction cards cannot grant intercept this action
+   *  (any intercept they grant is lost)" (Din of the Damned). Sets the
+   *  action's `noEquipmentIntercept`, read where intercept is summed.
+   *  docs/din-of-the-damned-design.md */
+  | { kind: "barEquipmentIntercept" }
   /** "Those cards are not replaced until the end of the action" (Consign
    *  to Oblivion superior) — the dynamic form of the handler's static
    *  `delayedReplace: "afterAction"`. */
