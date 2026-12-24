@@ -20370,12 +20370,20 @@ export const cardSpecs: CardSpec[] = [
     // Denial of Aphrodite's Favor [100523] — fala 48 wierna (300) weryfikacja bez wydmuszek — poprawiono cardType/discipliny do zgodności z registry (fala 7)
     krcgId: 100523,
     name: "Denial of Aphrodite's Favor",
-    cardType: "modifierOrReaction",
+    cardType: "combatOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dom", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      // "[dom][for] Cancel an action card a younger vampire plays that
+      // requires Presence as it is played. No cost is paid. Do not lock the
+      // acting vampire; that vampire cannot attempt the same action again
+      // this turn."
+      { level: "basic", discipline: { all: ["dom", "for"] }, effects: [{ kind: "cancelPlayed", types: ["action"], disciplines: ["pre"], refund: true, byYounger: true, barRepeat: true }] },
+      // "[DOM][FOR] Cancel an action modifier or combat card a younger
+      // vampire plays that requires Presence as it is played. No cost is
+      // paid." — the modifier half and the combat half are two modes.
+      { level: "superior", variant: "modifier", discipline: { all: ["dom", "for"] }, effects: [{ kind: "cancelPlayed", types: ["modifier"], disciplines: ["pre"], refund: true, byYounger: true }] },
+      { level: "superior", variant: "combat", discipline: { all: ["dom", "for"] }, effects: [{ kind: "cancelCombatCard", requiresDisciplines: ["pre"], byYounger: true }] },
     ],
   },
   {
@@ -35909,8 +35917,9 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "dai", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", usable: ["bleedTargetsYou"], effects: [{ kind: "modifyBleed", amount: -1, limited: false }] },
+      { level: "basic", discipline: "dai", requiresInfernal: true, effects: [{ kind: "pactOnActing", counters: 4 }] },
+      { level: "superior", discipline: "dai", requiresInfernal: true, effects: [{ kind: "pactOnActing", counters: 4, controllerBurnsPool: 1 }] },
     ],
   },
   {

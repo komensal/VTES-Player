@@ -92,6 +92,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   lockIfNoBlock: "intercept",
   noLockIfBlocks: "intercept",
   cancelPlayed: "deny",
+  pactOnActing: "deny",
   damageActorAndRetainers: "damage",
   cancelResultingCombat: "combat",
   foeNoDodgeFirstRound: "combat",

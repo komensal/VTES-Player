@@ -7252,6 +7252,16 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               // "Only usable as the opposing minion plays a card that
               // requires a Discipline" (Botched Move).
               if (cc.needsDiscipline && pending.requiresDiscipline !== true) continue;
+              // "…a combat card a YOUNGER vampire plays that requires
+              // Presence" (Denial of Aphrodite's Favor superior).
+              if (cc.requiresDisciplines) {
+                const req = ctx.registry[pending.card.name]?.requiresDisciplines?.(pending.mode, pending.params["variant"]) ?? [];
+                if (!cc.requiresDisciplines.some((d) => req.includes(d))) continue;
+              }
+              if (cc.byYounger) {
+                const by = pending.minion ? findMinion(ctx.state, pending.minion) : null;
+                if (!by || by.kind !== "vampire" || !(capacityOf(by) < capacityOf(m))) continue;
+              }
               // "…cancel A GRAPPLE CARD as it is played" (Disengage) —
               // read off the frame's denormalized keywords, never the
               // other card's spec. A bespoke frenzy master carries no
@@ -9451,6 +9461,16 @@ function effectsLegal(
       case "actingNotSect":
         if (findMinion(ctx.state, af.acting)?.sect === e.sect) return false;
         break;
+      case "pactOnActing": {
+        // "Only usable if this vampire blocks, before block resolution":
+        // the reactor is the blocker whose attempt is still open and
+        // would succeed (the same gate as Mental Maze).
+        const ba = ctx.blockAttempt;
+        if (!ba || ba.blocker !== minion.id || ba.forceFail || ba.cancelled) return false;
+        if (currentIntercept(ctx.state, af.actionId, minion.id) < currentStealth(ctx.state, af.actionId)) return false;
+        if (!findMinion(ctx.state, af.acting)) return false;
+        break;
+      }
       case "failActionAgainstYou":
       case "onlyAgainstSmallDirectedAtYou": {
         if (e.kind === "failActionAgainstYou" && e.youngerVampireBleeding &&
@@ -9654,6 +9674,10 @@ function cancelOptions(spec: CardSpec, card: CardInstance, ctx: PlayContext): Le
       if (e.targetsSelf && af?.targetMinion !== m.id &&
           !(pending.asAction && pending.minion !== m.id && Object.values(pending.params).includes(m.id))) continue;
       if (e.needsDisciplineNot && !disciplineCancelFits(required, e.needsDisciplineNot)) continue;
+      if (e.byYounger) {
+        const by = pending.minion ? findMinion(ctx.state, pending.minion) : null;
+        if (!by || by.kind !== "vampire" || !(capacityOf(by) < capacityOf(m))) continue;
+      }
       if (e.lockAttached && !m.attached.some((p) => p.card.name === e.lockAttached && !p.locked)) continue;
       if (e.politicalOnly && !(af ? af.card && ctx.registry[af.card.instance.name]?.isPoliticalAction : ref?.callingMinion)) continue;
       if (e.blockerOnly && m.id !== (ctx.blockAttempt?.blocker ?? af?.blockedBy)) continue;
@@ -10900,6 +10924,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           const who = held?.kind === "cardPlay" && held.minion ? findMinion(ops.state, held.minion) : undefined;
           if (who && !who.locked) ops.emit({ type: "MinionLocked", minion: who.id });
         }
+        if (cancel.barRepeat) ops.barRepeatPendingAction();
         ops.cancelPendingCard(cancel.refund);
         return;
       }
@@ -11517,6 +11542,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (e.lockSelf && play.minion) ops.emit({ type: "MinionLocked", minion: play.minion });
             if (e.lockAttached) lockFirstAttached(ops, play.minion, e.lockAttached);
             if (e.lockActor && !findMinion(ops.state, af.acting)?.locked) ops.emit({ type: "MinionLocked", minion: af.acting });
+            if (e.barRepeat) ops.barRepeatPendingAction();
             ops.cancelPendingCard(e.refund);
             break;
           case "actingNotSect":
@@ -11543,6 +11569,23 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             const actor = findMinion(ops.state, af.acting);
             const burn = actor ? Math.min(actor.blood, e.amount) : 0;
             if (actor && burn > 0) ops.emit({ type: "BloodBurned", minion: actor.id, amount: burn });
+            break;
+          }
+          case "pactOnActing": {
+            const actor = findMinion(ops.state, af.acting);
+            if (!actor) break;
+            ops.addMinionCounters(actor.id, "pact", e.counters);
+            const held = findMinion(ops.state, actor.id)?.counters?.["pact"] ?? 0;
+            const limit = actor.kind === "ally" ? (actor.cost ?? 0) : capacityOf(actor);
+            if (held >= limit) {
+              ops.addMinionCounters(actor.id, "pact", -held);
+              ops.emit({ type: "MinionBecameInfernal", minion: actor.id });
+            }
+            if (e.controllerBurnsPool) {
+              const pool = getSeat(ops.state, actor.controller).pool;
+              const burn = Math.min(pool, e.controllerBurnsPool);
+              if (burn > 0) ops.emit({ type: "PoolBurned", seat: actor.controller, amount: burn });
+            }
             break;
           }
           case "failAction":

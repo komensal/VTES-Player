@@ -3318,6 +3318,8 @@ export type GameEvent =
   | { type: "MinionSectChanged"; minion: MinionId; sect: Sect; override?: "on" | "off" }
   /** "That vampire cannot act this turn." */
   | { type: "MinionBarredFromActing"; minion: MinionId }
+  /** "…burn those counters to make them infernal" (Diabolic Lure). */
+  | { type: "MinionBecameInfernal"; minion: MinionId }
   /** An uncontrolled vampire goes back to its crypt; its counters become
    *  pool (Kaymakli Nightmares). */
   | { type: "UncontrolledReturnedToCrypt"; seat: SeatId; minion: MinionId }

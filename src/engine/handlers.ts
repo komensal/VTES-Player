@@ -1017,6 +1017,10 @@ export interface EngineOps {
   /** "…cannot perform the same action again this turn" — for the acting
    *  minion, or for every minion of the acting Methuselah. */
   barRepeatAction(scope: "minion" | "seat"): void;
+  /** "That vampire cannot attempt the same action again this turn", said of
+   *  the action CARD still pending in the as-played window (Denial of
+   *  Aphrodite's Favor): bars the card's name for the minion playing it. */
+  barRepeatPendingAction(): void;
   /** "Minions who attempt to block this action and fail become locked
    *  before action resolution" (Faceless Night) — from now on, never
    *  retroactively (p. 48). */

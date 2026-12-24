@@ -1669,6 +1669,11 @@ export class VtesEngine implements EngineOps {
         }
         break;
       }
+      case "MinionBecameInfernal": {
+        const m = findMinion(this.state, ev.minion);
+        if (m) m.infernal = true;
+        break;
+      }
       case "MinionBarredFromActing": {
         const m = findMinion(this.state, ev.minion);
         if (m) m.cannotActThisTurn = true;
@@ -14500,6 +14505,13 @@ export class VtesEngine implements EngineOps {
     // Also clear combat-scoped queued follow-up combat.
     const cf = this.state.frames.find((f) => f.kind === "combat");
     if (cf?.kind === "combat") cf.queuedFollowupCombat = undefined as any;
+  }
+
+  barRepeatPendingAction(): void {
+    const top = this.top();
+    if (!top || top.kind !== "cardPlay" || !top.asAction || !top.minion) return;
+    const m = findMinion(this.state, top.minion);
+    if (m) (m.cannotRepeat ??= []).push(top.card.name);
   }
 
   /** "…cannot perform the same action again this turn." The key is the

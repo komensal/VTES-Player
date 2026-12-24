@@ -93,10 +93,10 @@ describe("Din of the Damned", () => {
     const priceOf = (engine: VtesEngine, state: GameState, name: string, mode: "basic" | "superior" = "basic") =>
       engine.priceOf(testRegistry[name]!, mode, undefined, w(state)).blood;
     const base = table({ mine: [], first: "hunt:V1" });
-    const lure = priceOf(base.engine, base.state, "Diabolic Lure");
+    const lure = priceOf(base.engine, base.state, "Spirit's Touch");
     const din = table({ mine: ["Din of the Damned"], first: "hunt:V1" });
     playDin(din.engine);
-    expect(priceOf(din.engine, din.state, "Diabolic Lure")).toBe(lure + 1);
+    expect(priceOf(din.engine, din.state, "Spirit's Touch")).toBe(lure + 1);
     // negative space: a reaction that does not grant intercept, and a combat card
     expect(priceOf(din.engine, din.state, "Delaying Tactics")).toBe(priceOf(base.engine, base.state, "Delaying Tactics"));
     expect(priceOf(din.engine, din.state, "Torn Signpost")).toBe(priceOf(base.engine, base.state, "Torn Signpost"));
@@ -115,13 +115,13 @@ describe("Din of the Damned", () => {
     expect(run([], true)).toBe(2);
   });
 
-  it("a reaction played under Din really takes the extra blood (Diabolic Lure: 0 -> 1)", () => {
+  it("a reaction played under Din really takes the extra blood (Spirit's Touch: 0 -> 1)", () => {
     const blockerBlood = (din: boolean) => {
-      const t = table({ mine: din ? ["Din of the Damned"] : [], theirs: ["Diabolic Lure"], wAttached: [], first: "hunt:V1" });
+      const t = table({ mine: din ? ["Din of the Damned"] : [], theirs: ["Spirit's Touch"], wAttached: [], first: "hunt:V1" });
       if (din) playDin(t.engine);
       expect(until(t.engine, "block:W")).toBe(true);
       runTrace(t.engine, [["Bob", "block:W"]]);
-      const lure = (): string | undefined => ids(t.engine).find((x) => x.startsWith("play:Diabolic Lure:"));
+      const lure = (): string | undefined => ids(t.engine).find((x) => x.startsWith("play:Spirit's Touch:"));
       for (let k = 0; k < 20 && !lure() && t.engine.decision(); k++) {
         const dp = t.engine.decision()!;
         runTrace(t.engine, [[dp.seat, dp.options.some((o) => o.id === "pass") ? "pass" : dp.options[0]!.id]]);

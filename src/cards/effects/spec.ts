@@ -226,6 +226,14 @@ export type EffectPrimitive =
       needsDisciplineNot?: string[];
       /** "…an action card targeting this vampire". */
       targetsSelf?: boolean;
+      /** "…a card a YOUNGER vampire plays" (Denial of Aphrodite's Favor):
+       *  the card's player is a vampire with a smaller capacity than the
+       *  reacting vampire. */
+      byYounger?: boolean;
+      /** "That vampire cannot attempt the same action again this turn"
+       *  (Denial of Aphrodite's Favor): bars the cancelled action card's
+       *  name for its acting minion. */
+      barRepeat?: boolean;
     }
   /** "This <vampire> inflicts N unpreventable damage on the acting minion and
    *  each retainer on the acting minion." */
@@ -242,6 +250,13 @@ export type EffectPrimitive =
   | { kind: "actingLacks"; discipline: string; superiorOnly?: boolean }
   /** "The acting vampire burns N blood." */
   | { kind: "actingBurnsBlood"; amount: number }
+  /** "Only usable if this vampire blocks, before block resolution. Put N pact
+   *  counters on the acting minion; if the number of pact counters equals or
+   *  exceeds their capacity or cost, burn those counters to make them
+   *  infernal." `controllerBurnsPool`: "…and the acting minion's controller
+   *  burns N pool" (Diabolic Lure [DAI]) — burnt whether or not they reach
+   *  capacity [LSJ 20100205-2, ANK 20221007]. */
+  | { kind: "pactOnActing"; counters: number; controllerBurnsPool?: number }
   /** "Vampires who do not follow the Path of \<x\> get −1 vote" (Absolute
    *  Tyranny superior) — a modifier on EVERY vampire's vote count for this
    *  referendum, not a bonus to the player. `exceptPath` names the Path
@@ -2868,6 +2883,13 @@ export type EffectPrimitive =
        *  Discipline" (Botched Move) — matched against
        *  `CardPlayFrame.requiresDiscipline`. */
       needsDiscipline?: boolean;
+      /** "…a combat card a younger vampire plays that requires Presence"
+       *  (Denial of Aphrodite's Favor superior): the played card must
+       *  require one of these Disciplines (as played, G00086)… */
+      requiresDisciplines?: string[];
+      /** …and be played by a vampire younger (smaller capacity) than the
+       *  reacting one. */
+      byYounger?: boolean;
       /** Botched Move: the played card's controller reveals the top
        *  `count` cards of their library (before drawing to replace). Only
        *  if another copy of the played card is revealed is it cancelled;

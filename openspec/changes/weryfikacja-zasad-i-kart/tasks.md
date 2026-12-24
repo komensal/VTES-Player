@@ -558,7 +558,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.520 100520 Delivery Truck (Equipment)
 - [x] 3.521 100521 Dementation (Master)
 - [x] 3.522 100522 Demonstration (Master)
-- [ ] 3.523 100523 Denial of Aphrodite's Favor (Combat/Reaction)
+- [x] 3.523 100523 Denial of Aphrodite's Favor (Combat/Reaction)
 - [x] 3.524 100524 Deny (Action Modifier/Combat)
 - [x] 3.525 100525 Deploy the Hand (Political Action)
 - [x] 3.526 100526 Depravity (Master)
@@ -577,7 +577,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.539 100539 Devil-Channel: Hands (Combat)
 - [x] 3.540 100540 Devil-Channel: Throat (Action Modifier)
 - [x] 3.541 100541 Día de los Muertos (Master)
-- [ ] 3.542 100542 Diabolic Lure (Reaction)
+- [x] 3.542 100542 Diabolic Lure (Reaction)
 - [x] 3.543 100543 The Diamond Thunderbolt (Master)
 - [x] 3.544 100544 Din of the Damned (Action Modifier)
 - [x] 3.545 100545 Direct Intervention (Master)
@@ -4624,7 +4624,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7419.100532|Detect Authority — verify ruling against engine: "'[ani] Not usable against actions targeting an equipment or retainer, they do not target the minion. [LSJ 20090324]'" ([ani], [LSJ 20090324])
 - [ ] 7420.100536|Deviki Prasanta — verify ruling against engine: "Cannot put a Discipline card on a vampire if it could normally not be put on him (eg. because he already has the superior"
 - [x] 7421.100541|Día de los Muertos — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
-- [ ] 7422.100542|Diabolic Lure — verify ruling against engine: "'[DAI] The opponent burns pool whether or not the pact counters reach capacity. [LSJ 20100205-2] [ANK 20221007]'" ([DAI], [LSJ 20100205-2], [ANK 20221007])
+- [x] 7422.100542|Diabolic Lure — verify ruling against engine: "'[DAI] The opponent burns pool whether or not the pact counters reach capacity. [LSJ 20100205-2] [ANK 20221007]'" ([DAI], [LSJ 20100205-2], [ANK 20221007])
 - [ ] 7423.100543|The Diamond Thunderbolt — verify ruling against engine: "If used to cancel a card that has a "Do Not Replace Until" clause on it, that clause is canceled as well and the card"
 - [ ] 7424.100543|The Diamond Thunderbolt — verify ruling against engine: "'If used to cancel the change of control of a {100430|Corruption} action, only the control change is prevented: the corruption"
 - [ ] 7425.100543|The Diamond Thunderbolt — verify ruling against engine: "The cost of the change of control effect is still paid. Any bids made are paid. Any counters burned are still burned."
