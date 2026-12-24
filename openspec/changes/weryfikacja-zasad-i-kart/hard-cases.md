@@ -123,13 +123,6 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### Stubs found by the 2026-12-24 (16:30) section 3 batch (3.733 3.735 3.746) — rebuild each whole
-Decision: do it — no owner decision needed (specs print far less than the card; big builds). Raw text:
-- 3.733 Fire Dance — STUB (cards.ts ~30533: requiresTitle + +1 stealth only). "Requires a ready archbishop, priscus, cardinal or regent. +1 stealth action. Put this card on a Sabbat vampire. Once each combat, the vampire with this card may treat 1 aggravated damage inflicted on him or her as normal damage. A vampire may have only one Fire Dance." Ruling RTR 19970425 (target chosen at announcement). No tests.
-- 3.735 Fire on the Mountain — STUB (cards.ts ~36611: requirement + +1 stealth only). "+1 stealth action. Requires a ready Laibon. Ⓓ Diablerize a locked vampire in torpor. In the resulting blood hunt referendum, this vampire gets 2 additional votes." Rulings ANK 20210124, LSJ 20070411, LSJ 20090514 (G00078 locked target fizzles if unlocked; G00080 torpor target fizzles). No fizzle tests.
-- 3.746 Fleecing the Gaje — STUB/WRONG (cards.ts ~30559: unprinted +1 stealth, no move effect). "Ⓓ Move a retainer, an equipment or 1 blood from a younger vampire controlled by another Methuselah to this Ravnos." Raw clans: Ravnos. No tests.
-- Triaged MATCHES PRINT but not yet ticked (no break-check done): 3.731 The Final Nights, 3.734 Fire in the Blood, 3.738 Fists of Death, 3.748 Flesh Bond, 3.753 Focus the Blood, 3.736 Firebrand (torpor-burn now tested, wave-481; still needs referendum-success attach test and G00158 applicability: no terms, likely N/A).
-
 ### Triage note 2026-12-24 (16:50) — no src change
 - 3.733 Fire Dance, 3.746 Fleecing the Gaje, 3.735 Fire on the Mountain re-confirmed STUBS (no tests); still queued above. Fire Dance ruling items 7566-7569.100733 open (rules:lookup shows only RTR 19970425; check the other three ids in tasks.md).
 - 3.731 Final Nights (tests legacy-political.test.ts:195-220), 3.748 Flesh Bond, 3.753 Focus the Blood: no mismatch seen; still need ruling-named + break-checked tests before tick.

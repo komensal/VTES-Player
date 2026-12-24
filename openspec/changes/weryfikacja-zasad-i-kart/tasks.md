@@ -768,9 +768,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.730 100730 Final Loosening (Reaction)
 - [ ] 3.731 100731 The Final Nights (Political Action)
 - [x] 3.732 100732 Finding the Path (Political Action)
-- [ ] 3.733 100733 Fire Dance (Action)
+- [x] 3.733 100733 Fire Dance (Action)
 - [ ] 3.734 100734 Fire in the Blood (Combat)
-- [ ] 3.735 100735 Fire on the Mountain (Action)
+- [x] 3.735 100735 Fire on the Mountain (Action)
 - [ ] 3.736 100736 Firebrand (Political Action)
 - [x] 3.737 100737 First Tradition: The Masquerade (Political Action)
 - [ ] 3.738 100738 Fists of Death (Combat)
@@ -781,7 +781,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.743 100743 Flaming Candle (Equipment)
 - [x] 3.744 100744 Flash (Combat)
 - [x] 3.745 100745 Flash Grenade (Equipment)
-- [ ] 3.746 100746 Fleecing the Gaje (Action)
+- [x] 3.746 100746 Fleecing the Gaje (Action)
 - [x] 3.747 100747 Fleetness (Action)
 - [ ] 3.748 100748 Flesh Bond (Combat)
 - [x] 3.749 100749 Flesh of Marble (Combat)
@@ -4768,10 +4768,10 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7563.100725|Field Training — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
 - [x] 7564.100725|Field Training — verify ruling against engine: "The acting vampire must have a superior discipline to choose from. [ANK 20180731-2]" ([ANK 20180731-2])
 - [ ] 7565.100728|Filchware's Pawn Shop — verify ruling against engine: "Cannot be used to replay a card that can be played only once in a game. [LSJ 20040518]" ([LSJ 20040518])
-- [ ] 7566.100733|Fire Dance — verify ruling against engine: "The target vampire is chosen when the action is announced. [RTR 19970425]" ([RTR 19970425])
-- [ ] 7567.100733|Fire Dance — verify ruling against engine: "The decision to skip the turn is made before the unlock phase. If the turn is not skipped, other unlock effects (eg. using"
-- [ ] 7568.100733|Fire Dance — verify ruling against engine: "One or the other condition must be met fully for it to be burned. It is not burned if the controller skips two turns and"
-- [ ] 7569.100733|Fire Dance — verify ruling against engine: "The burn pool effect is cumulative with other copies (if there are two of them, you burn 4 pool to play your turn), the"
+- [x] 7566.100733|Fire Dance — verify ruling against engine: "The target vampire is chosen when the action is announced. [RTR 19970425]" ([RTR 19970425])
+- [x] 7567.100733|Fire Dance — verify ruling against engine: "The decision to skip the turn is made before the unlock phase. If the turn is not skipped, other unlock effects (eg. using"
+- [x] 7568.100733|Fire Dance — verify ruling against engine: "One or the other condition must be met fully for it to be burned. It is not burned if the controller skips two turns and"
+- [x] 7569.100733|Fire Dance — verify ruling against engine: "The burn pool effect is cumulative with other copies (if there are two of them, you burn 4 pool to play your turn), the"
 - [x] 7570.100740|Flames of Insurrection — verify ruling against engine: "If two Anarchs are in combat and both go to torpor, both controllers can benefit from the effect. [ANK 20180627-2]" ([ANK 20180627-2])
 - [x] 7571.100743|Flaming Candle — verify ruling against engine: "Is not burned if another effect make the vampire burn 1 blood upon action declaration. [RTR 20020501]" ([RTR 20020501])
 - [x] 7572.100743|Flaming Candle — verify ruling against engine: "If it has been equipped or played already, an effect can still "put it into play" provided it is not an "equip" action"

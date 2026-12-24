@@ -2071,6 +2071,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionStealBlood" ||
       e.kind === "actionDiablerize" ||
       e.kind === "actionSteal" ||
+      e.kind === "actionMoveFromYounger" ||
       // Wave 87's family — each picks a minion at announcement.
       // docs/choosing-a-minion-design.md §2
       e.kind === "actionUnlockMinion" ||
@@ -2661,6 +2662,31 @@ function enumerateActionTargets(
     }
     return targets;
   }
+  if (e.kind === "actionMoveFromYounger") {
+    // "Move a retainer, an equipment or 1 blood from a YOUNGER vampire
+    // controlled by ANOTHER Methuselah to this vampire" (Fleecing the Gaje).
+    // A vampire target means 1 blood (it must have some); an attached card
+    // id means that retainer or equipment (an equipment only if the actor
+    // can be equipped).
+    if (!actor) return targets;
+    for (const s of state.seats) {
+      if (s.ousted || s.id === seatId) continue;
+      for (const m of s.minions) {
+        if (m.kind !== "vampire" || m.id === actor.id) continue;
+        if (capacityOf(m) >= capacityOf(actor)) continue;
+        if (untargetableBy(m, seatId, actor)) continue;
+        if (m.blood > 0) targets.push(m.id);
+        for (const p of m.attached) {
+          if (p.card.id === m.id) continue;
+          if (p.tags.includes("retainer")) targets.push(p.card.id);
+          else if (p.tags.includes("equipment") && !cannotBeEquipped(actor, "equipment")) {
+            targets.push(p.card.id);
+          }
+        }
+      }
+    }
+    return targets;
+  }
   if (e.kind === "actionBurnBloodOrDamage") {
     // "Burn blood on a VAMPIRE, or damage any ALLY or RETAINER" (Cryptic
     // Mission) — torpid vampires too; retainers are the attached cards with
@@ -2856,6 +2882,8 @@ function enumerateActionTargets(
         if (m.kind !== "vampire" || !m.inTorpor) continue;
         // "an OLDER vampire in torpor" (Stealing Years).
         if (e.olderOnly === true && capacityOf(m) <= actorCapacity) continue;
+        // "a LOCKED vampire in torpor" (Fire on the Mountain).
+        if (e.lockedOnly === true && !m.locked) continue;
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
       }
@@ -3135,6 +3163,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
               // "…ANOTHER ready NON-TITLED vampire" (Field Training).
               if (filter?.notActor === true && t.id === m.id) continue;
               if (filter?.untitledOnly === true && t.title !== null) continue;
+              // "…on a SABBAT vampire" (Fire Dance).
+              if (filter?.sect !== undefined && t.sect !== filter.sect) continue;
               // "…cannot be the target of other Methuselahs' actions".
               if (untargetableBy(t, ctx.seat, m)) continue;
               if (attach.chooseActorSuperior === true) {
@@ -3882,6 +3912,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = bearer?.id ?? target;
           params.noCombat = true;
         }
+        if (e.kind === "actionMoveFromYounger") {
+          // Directed at the younger vampire's controller (p. 25) — the vampire
+          // itself for blood, the bearer for a retainer or equipment.
+          const target = play.params["target"];
+          if (!target) throw new Error(`${spec.name}: no target`);
+          const bearer = ops.state.seats
+            .flatMap((s) => s.minions)
+            .find((x) => x.id === target || x.attached.some((p) => p.card.id === target && p.card.id !== x.id));
+          params.targetMinion = bearer?.id ?? target;
+          params.noCombat = true;
+        }
         if (e.kind === "actionBurnBloodOrDamage") {
           // Named for directedness (p. 25), never to fight. A retainer is
           // directed at its BEARER's controller; the retainer itself rides in
@@ -4190,6 +4231,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
             const prey = findMinion(ops.state, victimId);
             const eater = findMinion(ops.state, af.acting);
             if (!prey || !eater || !prey.inTorpor || !canCommitDiablerie(ops.state, eater)) break;
+            // G00078: a target unlocked by resolution fizzles.
+            if (e.lockedOnly === true && !prey.locked) break;
             // "…may gain one level of a Discipline THE VICTIM HAD": read now,
             // because after step 3 there is no victim to read.
             const victimDisciplines =
@@ -4880,6 +4923,37 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const victim = findMinion(ops.state, target);
           // Re-derived at resolution: still an ally in play.
           if (victim && victim.kind === "ally") ops.burnMinion(victim.id);
+          break;
+        }
+        case "actionMoveFromYounger": {
+          const target = af.card?.params["target"];
+          if (!target) break;
+          const actor = findMinion(ops.state, af.acting);
+          if (!actor || actor.kind !== "vampire") break;
+          const asMinion = findMinion(ops.state, target);
+          if (asMinion) {
+            // 1 blood MOVES: re-derive the source at resolution — it must
+            // still be a younger vampire of another Methuselah with blood
+            // [ANK 20210124 fizzle].
+            if (
+              asMinion.kind !== "vampire" ||
+              asMinion.controller === af.actingSeat ||
+              capacityOf(asMinion) >= capacityOf(actor) ||
+              asMinion.blood <= 0
+            ) break;
+            ops.emit({ type: "BloodBurned", minion: asMinion.id, amount: 1 });
+            ops.emit({ type: "BloodGained", minion: actor.id, amount: 1 });
+            break;
+          }
+          const host = ops.state.seats
+            .flatMap((s) => s.minions)
+            .find((m) => m.attached.some((p) => p.card.id === target && p.card.id !== m.id));
+          if (!host || host.kind !== "vampire") break;
+          if (host.controller === af.actingSeat || capacityOf(host) >= capacityOf(actor)) break;
+          const held = host.attached.find((p) => p.card.id === target);
+          if (!held) break;
+          if (held.tags.includes("equipment") && cannotBeEquipped(actor, "equipment")) break;
+          ops.moveAttachment(target, af.acting, af.actingSeat);
           break;
         }
         case "actionBurnBloodOrDamage": {

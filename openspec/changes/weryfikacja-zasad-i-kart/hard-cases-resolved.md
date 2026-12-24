@@ -742,3 +742,12 @@ Action modes (wraith ally combat / wraith retainer burn), reaction frame (minion
 ### 3.493 Dark Influences — DONE v0.16.52 (wave-432): ruling-named tests (G00058 ids), Dodge held-replacement release, limited-bleed limit, stored-card cancel; 3 conditions break-checked.
 
 ### 3.621 Elder Michaelis's Hold — DONE v0.16.93 (wave-472): reaction twin of Chiram's Hold (overlay elderMichaelisHold); engine fix G00136 (locked attempting blocker fails the block, not a bar); Starshell wave-81 test corrected to the ruling.
+
+### DONE v0.17.06 (wave-483) — Stubs found by the 2026-12-24 (16:30) section 3 batch (3.733 3.735 3.746) — rebuild each whole
+Decision: do it — no owner decision needed (specs print far less than the card; big builds). Raw text:
+- 3.733 Fire Dance — STUB (cards.ts ~30533: requiresTitle + +1 stealth only). "Requires a ready archbishop, priscus, cardinal or regent. +1 stealth action. Put this card on a Sabbat vampire. Once each combat, the vampire with this card may treat 1 aggravated damage inflicted on him or her as normal damage. A vampire may have only one Fire Dance." Ruling RTR 19970425 (target chosen at announcement). No tests.
+- 3.735 Fire on the Mountain — STUB (cards.ts ~36611: requirement + +1 stealth only). "+1 stealth action. Requires a ready Laibon. Ⓓ Diablerize a locked vampire in torpor. In the resulting blood hunt referendum, this vampire gets 2 additional votes." Rulings ANK 20210124, LSJ 20070411, LSJ 20090514 (G00078 locked target fizzles if unlocked; G00080 torpor target fizzles). No fizzle tests.
+- 3.746 Fleecing the Gaje — STUB/WRONG (cards.ts ~30559: unprinted +1 stealth, no move effect). "Ⓓ Move a retainer, an equipment or 1 blood from a younger vampire controlled by another Methuselah to this Ravnos." Raw clans: Ravnos. No tests.
+- Triaged MATCHES PRINT but not yet ticked (no break-check done): 3.731 The Final Nights, 3.734 Fire in the Blood, 3.738 Fists of Death, 3.748 Flesh Bond, 3.753 Focus the Blood, 3.736 Firebrand (torpor-burn now tested, wave-481; still needs referendum-success attach test and G00158 applicability: no terms, likely N/A).
+
+- Rebuilt in v0.17.06: Fire Dance (attachSelf + oneAggravatedAsNormalPerCombat), Fire on the Mountain (actionDiablerize lockedOnly), Fleecing the Gaje (new actionMoveFromYounger). Still unticked from the triaged list: 3.731, 3.734, 3.736, 3.738, 3.748, 3.753.

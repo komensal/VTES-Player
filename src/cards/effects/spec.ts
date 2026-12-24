@@ -1042,6 +1042,10 @@ export type EffectPrimitive =
       /** "an OLDER vampire in torpor" (Stealing Years) — greater capacity
        *  than the acting vampire. */
       olderOnly?: boolean;
+      /** "Diablerize a LOCKED vampire in torpor" (Fire on the Mountain): an
+       *  unlocked victim is not offered, and one unlocked by resolution
+       *  fizzles (cost paid, successful, no effect) [ANK 20210124, G00078]. */
+      lockedOnly?: boolean;
       /** "…and this vampire MAY GAIN ONE LEVEL of a Discipline the victim
        *  had" (Cloak of Blood): asked before the victim burns, because
        *  afterwards there is nothing to read. §3 */
@@ -1154,6 +1158,8 @@ export type EffectPrimitive =
         /** "…another ready NON-TITLED vampire" (Field Training): a vampire
          *  holding any title now is not a target. */
         untitledOnly?: boolean;
+        /** "…on a SABBAT vampire" (Fire Dance): the target's sect now. */
+        sect?: Sect;
         /** "…ANOTHER ready vampire": the acting vampire is not a target. */
         notActor?: boolean;
       };
@@ -3966,6 +3972,10 @@ export type EffectPrimitive =
    *  or retainer" (Cryptic Mission). Target chosen at announcement; the
    *  superior adds "the acting vampire gains N blood from the blood bank". */
   | { kind: "actionBurnBloodOrDamage"; amount: number; actorGainsBlood?: number }
+  /** "Ⓓ Move a retainer, an equipment or 1 blood from a younger vampire
+   *  controlled by another Methuselah to this vampire" (Fleecing the Gaje).
+   *  One target at announcement: the vampire (1 blood) or the attached card. */
+  | { kind: "actionMoveFromYounger" }
   /** "Ⓓ Burn a vampire whose capacity is N" (Barrenness [MAL]) — any
    *  Methuselah's, ready or in torpor ("a vampire", p. 44 "Target"). The
    *  capacity is the CURRENT one (`capacityOf`, which carries the Orun

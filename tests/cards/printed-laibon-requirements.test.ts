@@ -41,6 +41,8 @@ describe("printed Laibon requirements", () => {
     alice.hand.push({ id: "card", name });
     // The Secret Must Be Kept needs a legal term (LSJ 20100129): a retainer.
     state.seats[1]!.minions[0]!.attached.push({ card: { id: "r", name: "Mr. Winthrop" }, locked: false, usedThisPhase: false, tags: ["retainer"], statics: {} });
+    // Fire on the Mountain needs a LOCKED vampire in torpor to target.
+    state.seats[1]!.minions.push(makeMinion("prey", "Bob", { inTorpor: true, locked: true, capacity: 4 }));
     const options = new VtesEngine(state, testRegistry).decision()!.options;
     const plays = options.filter(o => o.kind === "playCard" && o.card === "card");
     expect(plays.some(o => o.kind === "playCard" && o.minion === "V1")).toBe(true);

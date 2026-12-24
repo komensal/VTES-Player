@@ -30553,7 +30553,25 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        // "+1 stealth action. Requires a ready archbishop, priscus, cardinal
+        // or regent. Put this card on a Sabbat vampire. Once each combat, the
+        // vampire with this card may treat 1 aggravated damage inflicted on
+        // him or her as normal damage. A vampire may have only one Fire
+        // Dance." The target is chosen at announcement [RTR 19970425].
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "attachSelf",
+            target: "anyMinion",
+            // "A Sabbat vampire", not "a ready" one (p. 44): torpid included.
+            targetFilter: { kind: "vampire", sect: "sabbat", inTorporToo: true },
+            statics: { oneAggravatedAsNormalPerCombat: true },
+          },
+        ],
+      },
     ],
   },
   {
@@ -30578,7 +30596,10 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "Ⓓ Move a retainer, an equipment or 1 blood from a younger vampire
+      // controlled by another Methuselah to this Ravnos." No stealth bonus is
+      // printed; the Ravnos clan icon is applied from the printed data.
+      { level: "basic", discipline: null, effects: [{ kind: "actionMoveFromYounger" }] }
     ],
   },
   {
@@ -36632,7 +36653,17 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        // "+1 stealth action. Requires a ready Laibon. Ⓓ Diablerize a locked
+        // vampire in torpor. In the resulting blood hunt referendum, this
+        // vampire gets 2 additional votes."
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionDiablerize", lockedOnly: true, bloodHuntVotes: { amount: 2, actor: true } },
+        ],
+      },
     ],
   },
   {
