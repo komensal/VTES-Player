@@ -377,7 +377,7 @@ export interface EngineOps {
     to: "self" | "opposing" | "anyInCombat" | "gunOnSelf",
     statics: PermanentStatics,
     tags: string[],
-    extra?: { counters?: number; bearerId?: MinionId },
+    extra?: { counters?: number; bearerId?: MinionId; againstSeat?: SeatId },
   ): MinionId | null;
   /** "Put this card in play and move up to N blood from the opposing
    *  vampire to this card" (Morbidity) — the store is the entry's

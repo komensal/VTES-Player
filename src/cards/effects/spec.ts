@@ -2013,6 +2013,9 @@ export type EffectPrimitive =
        *  action resolves, if it succeeded (Fever Pitch superior). The card
        *  is held on the action until then (`ActionFrame.heldAfterResolution`). */
       held?: boolean;
+      /** Record the controller of the vampire the actor burned in this
+       *  action on the entry (`againstSeat`) — Draught of the Soul. */
+      recordBurnedController?: boolean;
     }
   /** "Search your library for an equipment card and equip this vampire
    *  with it (shuffle afterward)" (Magic of the Smith). Resolved at
@@ -3132,7 +3135,15 @@ export type EffectPrimitive =
        *  An ammo card is one whose handler answers `ammoLoad`, so the
        *  filter cannot drift from what the ammo cards actually are. */
       storeAmmoFromHand?: boolean;
+      /** Record the controller of the vampire this minion burned this
+       *  combat on the entry (`againstSeat`), for a static that reads it
+       *  (Draught of the Soul's bleed against that Methuselah). */
+      recordBurnedController?: boolean;
     }
+  /** "This vampire gains N blood" in combat, at the end of the round in
+   *  which the burn happened (Draught of the Soul) — the combat twin of
+   *  `actionGainBlood`. */
+  | { kind: "selfGainBlood"; amount: number }
   /**
    * "Ammo. Only usable before resolution of a gun's strike … for the
    * remainder of this combat" — a card loaded into one gun
@@ -4330,6 +4341,10 @@ export type UsabilityRule =
    *  PREY, either in combat or as a directed action" (Predator's
    *  Transformation). */
   | "afterBurningPreyMinion"
+  /** "Only usable after this acting vampire burns another vampire"
+   *  (Draught of the Soul): a burn credited to the playing minion whose
+   *  victim was a VAMPIRE (an ally does not count). */
+  | "afterBurningVampire"
   /** "A minion can have only one skin" (Taking the Skin: Minion). */
   | "onlyIfNoSkin"
   | "oncePerUnlockPhase"

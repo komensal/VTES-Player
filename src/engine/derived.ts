@@ -547,6 +547,14 @@ function bleedOf(
       if (af.target === preyOf(state, p.controller ?? acting.controller)) bleed += n;
     }
   }
+  // "+1 bleed against the burned vampire's controller" (Draught of the Soul)
+  // — the Methuselah was recorded on the entry when the card went on.
+  if (af.actionKind === "bleed" && af.target !== null) {
+    for (const p of acting.attached) {
+      const n = p.statics.bleedAgainstRecordedSeat;
+      if (n && p.againstSeat === af.target) bleed += n;
+    }
+  }
   // "…+1 bleed against your prey for each vampire in torpor they control"
   // (Blessings of the Loa).
   if (af.actionKind === "bleed" && af.target !== null && af.target === preyOf(state, acting.controller)) {

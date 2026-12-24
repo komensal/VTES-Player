@@ -1235,6 +1235,13 @@ export interface PermanentStatics {
   noSuperiorCards?: boolean;
   /** "…can burn this card during their unlock phase instead of unlocking". */
   burnAtUnlockInstead?: boolean;
+  /** "During your unlock phase, this vampire burns 1 blood or this card is
+   *  burned" (Drink the Blood of Ahriman) — the controller chooses
+   *  [ANK 20220503]; a vampire with no blood to burn loses the card. */
+  unlockBloodOrBurnCard?: boolean;
+  /** "Burn this card if any ranged aggravated damage is inflicted on this
+   *  vampire (even if prevented)" (Drink the Blood of Ahriman). */
+  burnOnRangedAggravated?: boolean;
   /** "Burn this card if this minion unlocks" (Anima Gathering). */
   burnWhenBearerUnlocks?: boolean;
   /** "During your unlock phase, you may choose not to unlock this minion as
@@ -1807,6 +1814,10 @@ export interface PermanentStatics {
    *  direction of the `bleedAuraAgainst` question.
    *  docs/action-attachments-design.md §3 */
   bleedAgainstPrey?: number;
+  /** "+N bleed against the burned vampire's controller" (Draught of the
+   *  Soul): read in `currentBleed` against the Methuselah recorded on the
+   *  entry (`againstSeat`) when the card was put on the bearer. */
+  bleedAgainstRecordedSeat?: number;
   /** "If the attached minion is BLOCKED, they burn N blood or life before
    *  block resolution" (Phantasmagoria superior). Not `blockCosts` (paid
    *  by the blocker to attempt) and not `notBlockPenalties` (paid for
@@ -3919,6 +3930,8 @@ export interface BurnRecord {
   burner: MinionId;
   victim: MinionId;
   victimController: SeatId;
+  /** Vampire or ally — "burns another VAMPIRE" (Draught of the Soul). */
+  victimKind?: "vampire" | "ally";
 }
 
 export interface ActionFrame {

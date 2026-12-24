@@ -363,6 +363,7 @@ function rulesHold(
       case "oncePerActionByVampireAtSuperior":
       case "afterBurningMinion":
       case "afterBurningPreyMinion":
+      case "afterBurningVampire":
       case "onlyIfNoSkin":
       case "oncePerCombatAtSuperior":
       case "oncePerActionAtSuperior":
@@ -402,6 +403,7 @@ function burnRulesHold(
 ): boolean {
   for (const rule of rules ?? []) {
     if (rule === "afterBurningMinion" && !burns.some((b) => b.burner === m.id)) return false;
+    if (rule === "afterBurningVampire" && !burns.some((b) => b.burner === m.id && b.victimKind === "vampire")) return false;
     if (rule === "afterBurningPreyMinion") {
       const prey = preyOf(state, m.controller);
       if (!burns.some((b) => b.burner === m.id && b.victimController === prey)) return false;
@@ -6015,7 +6017,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
   // "Play when this vampire burns a minion": the end of the round, where a
   // burn that ended the combat is still readable. The action half of such
   // a card says `afterResolutionByActor` and stays a modifier mode.
-  if ((mode.usable?.includes("afterBurningMinion") || mode.usable?.includes("afterBurningPreyMinion")) &&
+  if ((mode.usable?.includes("afterBurningMinion") || mode.usable?.includes("afterBurningPreyMinion") || mode.usable?.includes("afterBurningVampire")) &&
       !mode.usable.includes("afterResolutionByActor")) return "combat.endOfRound";
   for (const e of mode.effects) {
     switch (e.kind) {
@@ -6191,6 +6193,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
         return "combat.beforeRange";
       // "Only usable at the END OF A ROUND of combat" (Taste of Vitae).
       case "gainOpposingBloodLost":
+      case "selfGainBlood":
       case "bloodBankToUncontrolled":
         return "combat.endOfRound";
       case "cancelDiablerie":
@@ -8068,6 +8071,14 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           case "gainOpposingBloodLost":
             ops.gainOpposingBloodLost(play);
             break;
+          case "selfGainBlood":
+            // "This vampire gains N blood" (Draught of the Soul), after
+            // the burn that made the card playable. Total lookup: the
+            // player may be playing it for a vampire that has since left.
+            if (play.minion && findMinion(ops.state, play.minion)) {
+              ops.emit({ type: "BloodGained", minion: play.minion, amount: e.amount });
+            }
+            break;
           case "twistingDamage":
             ops.addTwistingKnifeDamage(play, e.amount);
             if (e.press) ops.grantPress(play);
@@ -8685,6 +8696,15 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               ...(e.bloodOnCard ? { counters: e.bloodOnCard } : {}),
               ...(e.to === "anyInCombat" && play.params["target"]
                 ? { bearerId: play.params["target"] }
+                : {}),
+              ...(e.recordBurnedController
+                ? (() => {
+                    const cfB = [...ops.state.frames].reverse().find((f) => f.kind === "combat");
+                    const burned = cfB?.kind === "combat"
+                      ? [...(cfB.burns ?? [])].reverse().find((b) => b.burner === play.minion && b.victimKind === "vampire")
+                      : undefined;
+                    return burned ? { againstSeat: burned.victimController } : {};
+                  })()
                 : {}),
             });
             // "…and put an ammo card from your hand ON THIS CARD" — the
@@ -11859,6 +11879,15 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               // are fixed now, from the action that placed the card.
               ...(e.recordTarget && af3.target ? { againstSeat: af3.target } : {}),
               ...(e.recordTarget ? { againstSeats: actionTargetSeats(af3) } : {}),
+              // "…against the burned vampire's controller" (Draught of the
+              // Soul): the victim's controller, read from the action's burn
+              // record now that the card goes on.
+              ...(e.recordBurnedController
+                ? (() => {
+                    const burned = [...(af3.burns ?? [])].reverse().find((b) => b.burner === play.minion && b.victimKind === "vampire");
+                    return burned ? { againstSeat: burned.victimController, againstSeats: [burned.victimController] } : {};
+                  })()
+                : {}),
             });
             break;
           }
@@ -15584,6 +15613,43 @@ function addTracker(spec: CardSpec, handler: CardHandler): void {
   handler.useActionOption = (entry, owner, choice, ops) => {
     if (choice.params["act"] !== "trackerRush") { priorUse?.(entry, owner, choice, ops); return; }
     ops.announceEntryAction(entry, choice.minion, { targetMinion: choice.params["target"]!, requires: { clans: ["Salubri antitribu"] } });
+  };
+}
+
+/** Drink the Blood of Ahriman: "During your unlock phase, this Lasombra
+ *  burns 1 blood or this card is burned" — the controller chooses which
+ *  [ANK 20220503]. The question is raised by the unlock sweep. */
+function addBloodOrCardAtUnlock(spec: CardSpec, handler: CardHandler): void {
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "bloodOrCard") return priorChoices?.(frame, state, registry) ?? [];
+    const host = findMinion(state, frame.params["host"]!);
+    const out: LegalOption[] = [];
+    if (host && host.blood >= 1) {
+      out.push({
+        id: `choice:${spec.name}:${frame.cardId}:bloodOrCard:blood`,
+        kind: "answerChoice" as const,
+        label: `${spec.name}: ${host.name} burns 1 blood`,
+        params: { do: "blood", host: host.id },
+      });
+    }
+    out.push({
+      id: `choice:${spec.name}:${frame.cardId}:bloodOrCard:card`,
+      kind: "answerChoice" as const,
+      label: `${spec.name}: burn this card`,
+      params: { do: "card", host: frame.params["host"]! },
+    });
+    return out;
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "bloodOrCard") { priorApply?.(frame, choice, ops); return; }
+    const host = findMinion(ops.state, choice.params["host"]!);
+    if (choice.params["do"] === "blood" && host && host.blood >= 1) {
+      ops.emit({ type: "BloodBurned", minion: host.id, amount: 1 });
+      return;
+    }
+    ops.burnPermanent(frame.cardId!);
   };
 }
 
@@ -22060,6 +22126,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addOpponentAttachBehaviour(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "trackerMark"))) addTracker(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "attachToActorAfter"))) addBurnAtUnlock(spec, handler);
+  if (spec.modes.some((m) => m.effects.some((x) => x.kind === "putInPlayOnSelf" && x.statics?.unlockBloodOrBurnCard))) addBloodOrCardAtUnlock(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "putInPlayOnTarget" && x.statics?.mayStayLocked))) addStayLocked(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "strikeAttachToVictim" && x.statics?.creeping))) {
     addCreeping(spec, handler);

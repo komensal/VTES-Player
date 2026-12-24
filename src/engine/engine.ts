@@ -3830,12 +3830,12 @@ export class VtesEngine implements EngineOps {
     const cf = this.state.frames.find((f) => f.kind === "combat");
     if (cf?.kind === "combat") {
       const burner = cf.acting === victim.id ? cf.opposing : cf.opposing === victim.id ? cf.acting : null;
-      if (burner) (cf.burns ??= []).push({ burner, victim: victim.id, victimController: victim.controller });
+      if (burner) (cf.burns ??= []).push({ burner, victim: victim.id, victimController: victim.controller, victimKind: victim.kind as "vampire" | "ally" });
       return;
     }
     const af = this.action();
     if (af && af.directed && af.targetMinion === victim.id && af.acting !== victim.id) {
-      (af.burns ??= []).push({ burner: af.acting, victim: victim.id, victimController: victim.controller });
+      (af.burns ??= []).push({ burner: af.acting, victim: victim.id, victimController: victim.controller, victimKind: victim.kind as "vampire" | "ally" });
     }
   }
 
@@ -5031,6 +5031,13 @@ export class VtesEngine implements EngineOps {
           const swap = suppressed ? undefined : m.attached.find((p) => p.statics.burnAtUnlockInstead);
           if (swap) {
             this.raiseChoice({ seat: m.controller, cardName: swap.card.name, cardId: swap.card.id, key: "burnAtUnlock", params: { host: m.id } });
+          }
+          // "During your unlock phase, this vampire burns 1 blood or this
+          // card is burned" (Drink the Blood of Ahriman): asked whether or
+          // not the vampire unlocks; a vampire with no blood has no choice.
+          for (const p of [...m.attached.filter((x) => x.statics.unlockBloodOrBurnCard)]) {
+            if (m.blood < 1) this.burnPermanent(p.card.id);
+            else this.raiseChoice({ seat: m.controller, cardName: p.card.name, cardId: p.card.id, key: "bloodOrCard", params: { host: m.id } });
           }
           // "During your unlock phase, you may choose not to unlock this
           // minion as normal" (Anima Gathering): asked only of a locked
@@ -15279,7 +15286,7 @@ export class VtesEngine implements EngineOps {
     to: "self" | "opposing" | "anyInCombat" | "gunOnSelf",
     statics: PermanentStatics,
     tags: string[],
-    extra?: { counters?: number; bearerId?: MinionId },
+    extra?: { counters?: number; bearerId?: MinionId; againstSeat?: SeatId },
   ): MinionId | null {
     const cf = this.requireCombat();
     // "Put this card on A NOSFERATU IN COMBAT" names its own bearer, and
@@ -15307,6 +15314,7 @@ export class VtesEngine implements EngineOps {
       // p. 16: a card put on another Methuselah's minion still answers to
       // the player who played it.
       controller: play.seat,
+      ...(extra?.againstSeat ? { againstSeat: extra.againstSeat, againstSeats: [extra.againstSeat] } : {}),
     });
     // "Put this card AND 1 BLOOD on this Assamite": the blood MOVES off
     // the bearer, so it is a burn plus counters, not counters from air —
@@ -21908,6 +21916,14 @@ export class VtesEngine implements EngineOps {
     // keys are card names, not minion IDs.
     const minionName = findMinion(this.state, pd.minion)?.name;
     if (minionName) this.registry[minionName]?.onPendingDamage?.(pd.minion, pd, this);
+    // "Burn this card if any ranged aggravated damage is inflicted on this
+    // vampire (even if prevented)" (Drink the Blood of Ahriman) — read here,
+    // before any prevention.
+    if (pd.aggravated && pd.ranged === true) {
+      for (const p of [...(findMinion(this.state, pd.minion)?.attached ?? [])]) {
+        if (p.statics.burnOnRangedAggravated) this.burnPermanent(p.card.id);
+      }
+    }
     // "If the opposing minion inflicts any damage on this minion at long
     // range (even if it is prevented)" or ignored (Improvised
     // Flamethrower) [LSJ 20040802].

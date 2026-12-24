@@ -188,6 +188,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   bloodToUncontrolledKin: "bloodGain",
   combatBloodStore: "bloodGain",
   gainOpposingBloodLost: "bloodGain",
+  selfGainBlood: "bloodGain",
   refSectPayout: "bloodGain",
   uncontrolledSectBlood: "bloodGain",
   bankBloodSweep: "bloodGain",

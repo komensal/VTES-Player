@@ -624,7 +624,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.586 100586 Dread Gaze (Reaction)
 - [x] 3.587 100587 Dream World (Action)
 - [x] 3.588 100588 Dreams of the Sphinx (Master)
-- [ ] 3.589 100589 Drink the Blood of Ahriman (Action)
+- [x] 3.589 100589 Drink the Blood of Ahriman (Action)
 - [x] 3.590 100590 Drop Point Network (Master)
 - [x] 3.591 100591 Drum of Xipe Totec (Equipment)
 - [ ] 3.592 100592 Dual Form (Action)
@@ -4655,8 +4655,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7450.100580|Dragon's Breath Rounds — verify ruling against engine: "'Does not burn the gun if combat ends before the strike resolves (eg. {101654|Rötschreck} or if the opponent uses a "strike:"
 - [x] 7451.100580|Dragon's Breath Rounds — verify ruling against engine: "Does not make the gun base damage aggravated. [LSJ 20030419-2]" ([LSJ 20030419-2])
 - [x] 7452.100582|Drain Essence — verify ruling against engine: "Can target a minion with less blood or life than the amount stolen. [RTR 20010711]" ([RTR 20010711])
-- [ ] 7453.100584|Draught of the Soul — verify ruling against engine: "'[COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]'" ([COMBAT], [LSJ 20090922])
-- [ ] 7454.100584|Draught of the Soul — verify ruling against engine: ""[ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count\" ([ACTION MODIFIER])
+- [x] 7453.100584|Draught of the Soul — verify ruling against engine: "'[COMBAT] If a minion is burned in combat, his opponent his always considered to have burned him. [LSJ 20090922]'" ([COMBAT], [LSJ 20090922])
+- [x] 7454.100584|Draught of the Soul — verify ruling against engine: ""[ACTION MODIFIER] If the minion is burned because of a referendum or as a side-effect of the action, this does not count\" ([ACTION MODIFIER])
 - [ ] 7455.100584|Draught of the Soul — verify ruling against engine: "'[ACTION MODIFIER] If played on a diablerie, can be played before or after getting a Discipline card (if any), but must" ([ACTION MODIFIER])
 - [x] 7456.100585|Drawing Out the Beast — verify ruling against engine: "'[ANI] The additional damage done during the press step is environmental. [RTR 19970630]'" ([ANI], [RTR 19970630])
 - [x] 7457.100585|Drawing Out the Beast — verify ruling against engine: "Cannot be played against an ally. [PIB 20121028]" ([PIB 20121028])
@@ -4665,7 +4665,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7460.100588|Dreams of the Sphinx — verify ruling against engine: "Cards that are not replaced count against the hand size. [ANK 20180318]" ([ANK 20180318])
 - [x] 7461.100588|Dreams of the Sphinx — verify ruling against engine: "The hand size bonus (as well as other "at the end of the turn" effects) ends at the end of the discard phase, that is"
 - [x] 7462.100588|Dreams of the Sphinx — verify ruling against engine: "You cannot lock the card "in response to" another copy being played (in order to use it before it becomes contested)."
-- [ ] 7463.100589|Drink the Blood of Ahriman — verify ruling against engine: "During the unlock phase, the controller chooses between burning 1 blood or the card. Reversal of previous rulings. [ANK"
+- [x] 7463.100589|Drink the Blood of Ahriman — verify ruling against engine: "During the unlock phase, the controller chooses between burning 1 blood or the card. Reversal of previous rulings. [ANK"
 - [ ] 7464.100591|Drum of Xipe Totec — verify ruling against engine: "The minion cannot use the discipline nor the maneuver provided if some effect prevents him to use the equipment (eg. {100585|Drawing"
 - [x] 7465.100592|Dual Form — verify ruling against engine: ""[PRO] A vampire's capacity can never be reduced below one. [RTR 19990712]"" ([PRO], [RTR 19990712])
 - [x] 7466.100592|Dual Form — verify ruling against engine: "'[PRO] The disciplines are copied when the action resolves, including any additional disciplines (eg. {101703|Seal of" ([PRO])

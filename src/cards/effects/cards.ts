@@ -29923,15 +29923,77 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Draught of the Soul [100584] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Draught of the Soul [100584]
+    // "Only usable after this acting vampire burns another vampire.
+    //  [qui] This vampire gains 1 blood. [aus][qui] As [qui] above, and put
+    //  this card on this vampire. This vampire gets +1 intercept.
+    //  [AUS][QUI] As [aus][qui] above, and this vampire gets +1 bleed
+    //  against the burned vampire's controller."
+    // One card, two halves (docs/burn-a-minion-design.md): the action
+    // modifier is read after the directed action resolved, the combat card
+    // at the end of the round in which the burn happened.
     krcgId: 100584,
     name: "Draught of the Soul",
-    cardType: "actionModifier",
+    cardType: "modifierOrCombat",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "qui", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "modifyIntercept", amount: 1 }] }
+      // Action-modifier half.
+      {
+        level: "basic",
+        variant: "mod-qui",
+        discipline: "qui",
+        usable: ["afterResolutionByActor", "afterBurningVampire"],
+        effects: [{ kind: "actionGainBlood", amount: 1 }],
+      },
+      {
+        level: "basic",
+        variant: "mod-aus-qui",
+        discipline: { all: ["aus", "qui"] },
+        usable: ["afterResolutionByActor", "afterBurningVampire"],
+        effects: [
+          { kind: "actionGainBlood", amount: 1 },
+          { kind: "afterResolutionAttach", tags: ["draught"], statics: { intercept: 1 } },
+        ],
+      },
+      {
+        level: "superior",
+        variant: "mod-aus-qui",
+        discipline: { all: ["aus", "qui"] },
+        usable: ["afterResolutionByActor", "afterBurningVampire"],
+        effects: [
+          { kind: "actionGainBlood", amount: 1 },
+          { kind: "afterResolutionAttach", tags: ["draught"], statics: { intercept: 1, bleedAgainstRecordedSeat: 1 }, recordBurnedController: true },
+        ],
+      },
+      // Combat half.
+      {
+        level: "basic",
+        variant: "cmb-qui",
+        discipline: "qui",
+        usable: ["afterBurningVampire"],
+        effects: [{ kind: "selfGainBlood", amount: 1 }],
+      },
+      {
+        level: "basic",
+        variant: "cmb-aus-qui",
+        discipline: { all: ["aus", "qui"] },
+        usable: ["afterBurningVampire"],
+        effects: [
+          { kind: "selfGainBlood", amount: 1 },
+          { kind: "attachInCombat", to: "self", when: "endOfRound", tags: ["draught"], statics: { intercept: 1 } },
+        ],
+      },
+      {
+        level: "superior",
+        variant: "cmb-aus-qui",
+        discipline: { all: ["aus", "qui"] },
+        usable: ["afterBurningVampire"],
+        effects: [
+          { kind: "selfGainBlood", amount: 1 },
+          { kind: "attachInCombat", to: "self", when: "endOfRound", tags: ["draught"], statics: { intercept: 1, bleedAgainstRecordedSeat: 1 }, recordBurnedController: true },
+        ],
+      },
     ],
   },
   {
@@ -29947,14 +30009,37 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Drink the Blood of Ahriman [100589] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Drink the Blood of Ahriman [100589]
+    // "+1 stealth action. Put this card on this Lasombra. This Lasombra gets
+    //  +1 strength and cards requiring [obt] cost them 1 fewer blood. During
+    //  your unlock phase, this Lasombra burns 1 blood or this card is
+    //  burned. Burn this card if any ranged aggravated damage is inflicted
+    //  on this vampire (even if prevented)." ANK 20220503: the controller
+    //  chooses between the blood and the card.
     krcgId: 100589,
     name: "Drink the Blood of Ahriman",
     cardType: "action",
+    requiresClan: ["Lasombra"],
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "addStrength", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnSelf",
+            tags: ["Drink the Blood of Ahriman"],
+            statics: {
+              strength: 1,
+              playCostMod: { amount: -1, pays: "blood", minions: "bearer", requiresDiscipline: ["obt"] },
+              unlockBloodOrBurnCard: true,
+              burnOnRangedAggravated: true,
+            },
+          },
+        ],
+      },
     ],
   },
   {
