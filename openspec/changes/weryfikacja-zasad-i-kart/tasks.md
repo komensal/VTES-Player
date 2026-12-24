@@ -739,7 +739,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.701 100701 Fantasy World (Action)
 - [x] 3.702 100702 Far Fatuus (Combat)
 - [x] 3.703 100703 Far Mastery (Action)
-- [ ] 3.704 100704 Fast Hands (Combat)
+- [x] 3.704 100704 Fast Hands (Combat)
 - [ ] 3.705 100705 Fast Reaction (Reaction)
 - [x] 3.706 100706 Fata Amria (Combat/Reaction)
 - [x] 3.707 100707 Fata Morgana (Action Modifier)
@@ -4752,7 +4752,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7547.100699|Familial Bond — verify ruling against engine: "Cannot be played if intercept is not required (as per the rules, section 6.2.2). [ANK 20200329]" ([ANK 20200329])
 - [ ] 7548.100699|Familial Bond — verify ruling against engine: "A locked vampire cannot use the "lock to fight" effect, even if he uses a wake effect. [PIB 20121107]" ([PIB 20121107])
 - [x] 7549.100703|Far Mastery — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])
-- [ ] 7550.100704|Fast Hands — verify ruling against engine: "Cannot be used if there is no weapon to steal. [RTR 19980928]" ([RTR 19980928])
+- [x] 7550.100704|Fast Hands — verify ruling against engine: "Cannot be used if there is no weapon to steal. [RTR 19980928]" ([RTR 19980928])
 - [ ] 7551.100705|Fast Reaction — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
 - [ ] 7552.100705|Fast Reaction — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
 - [ ] 7553.100706|Fata Amria — verify ruling against engine: "The target can burn it at unlock even if they're already unlocked, but cannot burn it if they do not unlock as normal"

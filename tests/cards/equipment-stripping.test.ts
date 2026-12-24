@@ -414,7 +414,7 @@ describe("Fast Hands (100704) — STEALING, not destroying", () => {
     expect(heldBy(a.state, "gear1")).toBe("V1");
   });
 
-  it("takes a WEAPON only, not any equipment", () => {
+  it("RTR 19980928: no weapon to steal — takes a WEAPON only, not any equipment", () => {
     // The destroy cards take any equipment; "steal weapon" does not. A plain
     // piece of equipment leaves Fast Hands with nothing to take.
     const a = inCombat("Fast Hands", { cel: "superior" }, {
@@ -426,7 +426,7 @@ describe("Fast Hands (100704) — STEALING, not destroying", () => {
     expect(ids.some((x) => x.startsWith("play:Fast Hands"))).toBe(false);
   });
 
-  it("is not offered with nothing carried at all", () => {
+  it("RTR 19980928: cannot be used if there is no weapon to steal (nothing carried at all)", () => {
     const ids = atStrike(inCombat("Fast Hands", { cel: "superior" }, null).engine);
     expect(ids).toContain("strike:hand");
     expect(ids.some((x) => x.startsWith("play:Fast Hands"))).toBe(false);
