@@ -244,3 +244,34 @@ describe("the mirror pair", () => {
     expect(ghost.engine.decision()!.window).toBe("combat.range");
   });
 });
+
+describe("Dissolution (100558) — TOM 19960521 (G00096): the optional press lasts only the current round", () => {
+  it("TOM 19960521: the granted press is offered in its round and gone when a later round begins", () => {
+    const { state, engine } = armed("Dissolution", { pro: "superior" });
+    const id = offered(engine, "play:Dissolution:superior");
+    expect(id).not.toBeNull();
+    runTrace(engine, [
+      ["Alice", id!],
+      ["Alice", "pass"], ["Bob", "pass"], ["Carol", "pass"],
+    ]);
+    // Positive control: in round 1 the unspent press IS offered.
+    expect(offered(engine, "press:continue", 30)).toBe("press:continue");
+    const cf = state.frames.find((f) => f.kind === "combat") as unknown as {
+      round: number;
+      willContinue: boolean;
+      presses: { acting: number; opposing: number };
+    };
+    expect(cf.round).toBe(1);
+    expect(cf.presses.acting).toBe(1);
+    // Combat continues by another route (Bob's press, here forced); Alice
+    // leaves her press unspent and passes: round 2 starts.
+    cf.willContinue = true;
+    for (let i = 0; i < 12 && cf.round === 1; i++) {
+      const dp = engine.decision()!;
+      engine.choose((dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id);
+    }
+    expect(cf.round).toBe(2);
+    expect(cf.presses.acting).toBe(0);
+    expect(offered(engine, "press:continue", 30)).toBeNull();
+  });
+});

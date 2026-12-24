@@ -421,8 +421,21 @@ describe("Distant Friend — the burn", () => {
     find(state, "W").inTorpor = true;
     expect(ids(engine).some((id) => id.startsWith("ability:Distant Friend"))).toBe(false);
     expect(state.seats[0]!.permanents.some((p) => p.card.id === "df1")).toBe(true); // it stays
-    find(state, "W").inTorpor = false;
+  });
+
+  it("PIB 20150105: not offered in an auto-passing referendum (own fixture, positive control first)", () => {
+    const state = threeSeatGame();
+    find(state, "W").title = "primogen";
+    distantFriendInPlay(state, "W");
+    const engine = toPolling(state);
+    expect(engine.decision()!.seat).toBe("Alice");
+    expect(ids(engine)).toContain("ability:Distant Friend:df1:against");
     ref(state).autoPass = true;
+    // The engine itself closes an auto-passing referendum (engine.ts ~3297),
+    // so the polling window is gone before the card's own
+    // referendumOpenToPlay gate can be the reader: that gate is defence in
+    // depth (breaking it leaves this test green, by design).
+    expect(engine.decision()!.window).not.toBe("referendum.polling");
     expect(ids(engine).some((id) => id.startsWith("ability:Distant Friend"))).toBe(false);
   });
 

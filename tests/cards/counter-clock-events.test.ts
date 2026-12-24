@@ -80,6 +80,54 @@ describe("Dr. Marisa Fletcher, CDC (100577)", () => {
   });
 });
 
+describe("Dr. Marisa Fletcher, CDC (100577) — ruling and unlock-phase tests", () => {
+  function blocked(counters: number): GameState {
+    const state = threeSeatGame();
+    state.seats[1]!.permanents.push(entry("mf", "Dr. Marisa Fletcher, CDC", counters));
+    find(state, "W")!.attached.push(statics("eye", { intercept: 2 }));
+    const engine = new VtesEngine(state, testRegistry);
+    walk(engine, ["hunt:V1", "block:W"], () =>
+      state.eventLog.some((e) => e.type === "BlockSucceeded"),
+    );
+    return state;
+  }
+
+  it("G00105 ANK 20220116: the burn is applied on the block, before combat or any other card can be used", () => {
+    const state = blocked(6);
+    expect(find(state, "V1")).toBeUndefined();
+    expect(state.eventLog.some((e) => e.type === "CombatBegan")).toBe(false);
+    expect(state.frames.some((f) => f.kind === "combat")).toBe(false);
+    // Positive control: with a count of 5 the block stands and combat follows.
+    const kept = blocked(5);
+    expect(find(kept, "V1")).toBeDefined();
+    expect(kept.eventLog.some((e) => e.type === "BlockSucceeded")).toBe(true);
+  });
+
+  it("NEGATIVE SPACE: a vampire blocked while bleeding (not hunting) is not burned", () => {
+    const state = threeSeatGame();
+    state.seats[1]!.permanents.push(entry("mf", "Dr. Marisa Fletcher, CDC", 6));
+    const engine = new VtesEngine(state, testRegistry);
+    walk(engine, ["bleed:V1", "block:W"], () =>
+      state.eventLog.some((e) => e.type === "BlockSucceeded"),
+    );
+    expect(state.eventLog.some((e) => e.type === "BlockSucceeded")).toBe(true);
+    expect(find(state, "V1")).toBeDefined();
+    expect(state.seats[1]!.permanents.find((p) => p.card.id === "mf")!.counters).toBe(6);
+  });
+
+  it("adds two counters from the blood bank in its controller's unlock phase only", () => {
+    const state = threeSeatGame();
+    state.seats[1]!.permanents.push(entry("mf", "Dr. Marisa Fletcher, CDC", 0));
+    const engine = new VtesEngine(state, testRegistry);
+    const counters = () => state.seats[1]!.permanents.find((p) => p.card.id === "mf")!.counters ?? 0;
+    // Alice's turn first: nothing is added in Alice's unlock phase.
+    expect(counters()).toBe(0);
+    walk(engine, [], () => counters() > 0, 300);
+    expect(counters()).toBe(2);
+    expect(engine.decision()!.seat).toBe("Bob");
+  });
+});
+
 describe("FBI Special Affairs Division (100709)", () => {
   it("counts the burnt ally and damages the acting vampire after combat", () => {
     const state = threeSeatGame();
