@@ -1297,6 +1297,11 @@ export interface PermanentStatics {
   /** "He or she may burn this card by burning N blood during his or her
    *  unlock phase" (Blackmail). */
   bearerMayBurnForBlood?: number;
+  /** "Burn this card to reduce the attached minion's stealth to 0" (Draba):
+   *  the card's CONTROLLER may burn it any time before the bearer's action
+   *  resolves (LSJ 20020612); stealth already at 0 or below is left alone
+   *  (LSJ 20021211). */
+  burnToZeroStealth?: boolean;
   /** "…gets N optional additional strike (limited) each round". */
   additionalStrikeEachRound?: boolean;
   /** "The attached vampire can burn this card in combat to treat aggravated

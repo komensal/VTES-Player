@@ -2208,6 +2208,9 @@ export interface CardHandler {
     /** "Put this card on a READY LOCKED younger vampire" (Blood of Sandman [THA]):
      *  a bearer unlocked by resolution fizzles the action [ANK 20210124, G00078]. */
     requireLockedBearer?: boolean;
+    /** "…you still control this card" (Draba): the player who played it is
+     *  recorded as the entry's controller although the bearer is elsewhere. */
+    youControl?: boolean;
     /** "Put this card on an equipment" (Blood Tempering): the equipment's card
      *  id; the engine finds its bearer when the action resolves, and the action
      *  fizzles if the equipment has left play. */

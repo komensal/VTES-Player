@@ -29834,17 +29834,33 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Draba [100578] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Draba [100578] — Action/Reaction, cost 1 blood. "[chi] [ACTION] +1
+    // stealth action. Ⓓ Put this card on a ready minion; you still control
+    // this card. Burn this card to reduce the attached minion's stealth to 0.
+    // [CHI] [REACTION] Reduce the acting minion's stealth to 0." Rulings
+    // G00103 ANK 20200607, G00104 LSJ 20020612, G00162 LSJ 20021211 + RTR
+    // 20030519. docs/draba-design.md
     krcgId: 100578,
     name: "Draba",
-    cardType: "action",
+    cardType: "actionOrReaction",
     bloodCost: 1,
-    usable: [],
+    usable: ["evenIfNotNeeded"],
     modes: [
       {
         level: "basic",
+        variant: "action",
         discipline: "chi",
-        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "setStealthZero" }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Draba"] }]
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, onePerBearer: false, youControl: true, tags: ["Draba"],
+            targetFilter: {}, statics: { burnToZeroStealth: true } },
+        ],
+      },
+      {
+        level: "superior",
+        variant: "reaction",
+        discipline: "chi",
+        effects: [{ kind: "setStealthZero", leaveNegative: true }],
       },
     ],
   },

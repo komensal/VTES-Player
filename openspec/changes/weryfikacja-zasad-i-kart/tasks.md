@@ -613,7 +613,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.575 100575 Donate ()
 - [x] 3.576 100576 Donnybrook (Combat)
 - [x] 3.577 100577 Dr. Marisa Fletcher, CDC (Event)
-- [ ] 3.578 100578 Draba (Action/Reaction)
+- [x] 3.578 100578 Draba (Action/Reaction)
 - [x] 3.579 100579 Draeven Softfoot (Ally)
 - [x] 3.580 100580 Dragon's Breath Rounds (Combat)
 - [x] 3.581 100581 Dragonbound (Event)

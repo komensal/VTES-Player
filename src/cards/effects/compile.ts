@@ -794,6 +794,7 @@ const COST_TYPES_BY_CARD_TYPE: Record<CardSpec["cardType"], PlayCostCardType[]> 
   modifierOrCombat: ["actionModifier", "combat"],
   combatOrReaction: ["combat", "reaction"],
   actionOrCombat: ["action", "combat"],
+  actionOrReaction: ["action", "reaction"],
   combat: ["combat"],
   master: ["master"],
   equipment: ["equipment"],
@@ -5663,6 +5664,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         linkedMinion?: MinionId;
         lockBearer?: boolean;
         requireLockedBearer?: boolean;
+        youControl?: boolean;
         onEquipment?: string;
         onLocation?: string;
         unlockActor?: boolean;
@@ -5695,6 +5697,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
       if (eff.kind === "putInPlayOnTarget" && eff.linkActor && actor !== undefined) r.linkedMinion = actor;
       if (eff.kind === "putInPlayOnTarget" && eff.lockTarget) r.lockBearer = true;
       if (eff.kind === "putInPlayOnTarget" && eff.requireLockedTarget) r.requireLockedBearer = true;
+      if (eff.kind === "putInPlayOnTarget" && eff.youControl) r.youControl = true;
       if (eff.kind === "putInPlayOnTarget" && eff.unlockActor) r.unlockActor = true;
       // "Put this card on an equipment" (Blood Tempering): the equipment's id, and a
       // tag that ties this entry to it for every reader (damage, prevention, burn, move).
@@ -11654,7 +11657,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             // which is what the parenthetical asks for.
             // docs/blocker-riders-design.md §4
             const cur = currentStealth(ops.state, af.actionId);
-            if (cur !== 0) {
+            if (cur !== 0 && !(e.leaveNegative && cur < 0)) {
               ops.emit({
                 type: "StealthModified",
                 actionId: af.actionId,
@@ -18155,7 +18158,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // The printed type line, for cancel-as-played effects that name a type.
   // A dual-typed Action Modifier/Reaction really is a reaction card, so it
   // counts as one however this particular play is being made.
-  if (spec.cardType === "reaction" || spec.cardType === "modifierOrReaction") {
+  if (spec.cardType === "reaction" || spec.cardType === "modifierOrReaction" || spec.cardType === "actionOrReaction") {
     handler.isReactionCard = true;
   }
   if (spec.redrawFromAsh) addSelfRedraw(spec, handler);
@@ -27894,6 +27897,37 @@ function addAttachedRiders(spec: CardSpec, handler: CardHandler): void {
     };
   }
 
+  // Draba: "Burn this card to reduce the attached minion's stealth to 0."
+  // The CONTROLLER of the card burns it (the bearer may be anyone's minion),
+  // any time during the bearer's action before it resolves — a block attempt
+  // is not required [LSJ 20020612]. Stealth already at 0 or below is left
+  // unchanged, but the burn is still legal [LSJ 20021211]; later increases
+  // still land [RTR 20030519: a -X modifier on the action].
+  if (has("burnToZeroStealth")) {
+    const priorOptions = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+      const bearer = bearerOf(ctx.state, owner);
+      const af = ctx.action;
+      if (!entry.statics.burnToZeroStealth || !bearer || !af || ctx.combat || ctx.referendum) return out;
+      if (ctx.seat !== (entry.controller ?? owner.seat) || af.acting !== bearer.id) return out;
+      if (af.step !== "announce" && af.step !== "A" && af.step !== "B" && af.step !== "C") return out;
+      out.push({ id: `ability:${spec.name}:${entry.card.id}:zerostealth`, kind: "useAbility",
+        label: `${spec.name}: burn it to reduce ${bearer.name}'s stealth to 0`,
+        source: entry.card.id, params: { act: "zerostealth" } });
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "zerostealth") return priorUse?.(entry, owner, choice, ops);
+      const af = ops.action();
+      if (!af) return;
+      const cur = currentStealth(ops.state, af.actionId);
+      ops.burnPermanent(entry.card.id);
+      if (cur > 0) ops.emit({ type: "StealthModified", actionId: af.actionId, delta: -cur, source: spec.name });
+    };
+  }
+
   if (has("bearerMayBurnForBlood") || has("additionalStrikeEachRound") || has("burnInCombatForNormal")) {
     const priorOptions = handler.abilityOptions?.bind(handler);
     handler.abilityOptions = (entry, owner, ctx) => {
@@ -32549,6 +32583,39 @@ function compileActionOrCombat(spec: CardSpec): CardHandler {
 }
 
 /**
+ * Action/Reaction cards (Draba): a mode with `variant: "reaction"` is the
+ * reaction half (compiled as a reaction), every other mode is the action
+ * half. Each half's window gates its own options, so the merge only has to
+ * route resolution by the played mode.
+ */
+function compileActionOrReaction(spec: CardSpec): CardHandler {
+  const isReactionMode = (m: CardMode): boolean => m.variant === "reaction";
+  const reactionModes = spec.modes.filter(isReactionMode);
+  const actionModes = spec.modes.filter((m) => !isReactionMode(m));
+  const reaction = compileModifierOrReaction({ ...spec, cardType: "reaction", modes: reactionModes });
+  const action = compileActionCard({ ...spec, cardType: "action", modes: actionModes });
+  return {
+    ...reaction,
+    ...action,
+    options(card, ctx) {
+      return [
+        ...(actionModes.length > 0 ? (action.options?.(card, ctx) ?? []) : []),
+        // `reaction=1`: played as its REACTION it is no action — it pays as a
+        // reaction does and is filed when it resolves (same as Consume the
+        // Dead; docs/consume-the-dead-design.md).
+        ...(reactionModes.length > 0
+          ? (reaction.options?.(card, ctx) ?? []).map((o) => (o.kind === "playCard" ? { ...o, params: { ...o.params, reaction: "1" } } : o))
+          : []),
+      ];
+    },
+    resolve(play, ops) {
+      const mode = modeOf(spec, play.mode, play.params["variant"]);
+      (isReactionMode(mode) ? reaction : action).resolve(play, ops);
+    },
+  };
+}
+
+/**
  * A CRYPT card. It is never played — a vampire reaches the table by being
  * influenced out — so this handler has no `options` and no `resolve`. All
  * it has to answer is what the vampire's own card puts on them, and the
@@ -32589,6 +32656,7 @@ function compileCrypt(spec: CardSpec): CardHandler {
 function compileByType(spec: CardSpec): CardHandler {
   if (spec.cardType === "crypt") return compileCrypt(spec);
   if (spec.cardType === "actionOrCombat") return compileActionOrCombat(spec);
+  if (spec.cardType === "actionOrReaction") return compileActionOrReaction(spec);
   if (spec.cardType === "modifierOrCombat") return compileModifierOrCombat(spec);
   if (spec.cardType === "combatOrReaction") return compileModifierOrCombat(spec, "reaction");
   if (spec.cardType === "action") return compileActionCard(spec);

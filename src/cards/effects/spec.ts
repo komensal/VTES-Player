@@ -949,6 +949,9 @@ export type EffectPrimitive =
       /** "…and lock them" (Art's Traumatic Essence): the target is locked
        *  as the card arrives; a target locked by then fizzles. */
       lockTarget?: boolean;
+      /** "…you still control this card" (Draba): the card stays controlled by
+       *  the player who played it even on another Methuselah's minion (p. 16). */
+      youControl?: boolean;
       /** "Put this card on a ready UNLOCKED minion". */
       unlockedTargetsOnly?: boolean;
       /** "Put this card on THIS ACTING VAMPIRE and choose ANOTHER minion
@@ -1926,7 +1929,13 @@ export type EffectPrimitive =
    *  `currentStealth` is a fold: anything played afterwards still adds on
    *  top, which is exactly what the parenthetical asks for.
    *  docs/blocker-riders-design.md §4 */
-  | { kind: "setStealthZero" }
+  | {
+      kind: "setStealthZero";
+      /** "Can be played on a minion with zero or negative stealth, leaving
+       *  the stealth unchanged" (Draba, LSJ 20021211): a negative total is
+       *  NOT raised to 0. */
+      leaveNegative?: boolean;
+    }
   /** "This vampire gains 1 blood for each vote by which the referendum
    *  passed" (Voter Captivation). `toPool` is the superior half: "move up
    *  to N of those blood to your pool instead", chosen at play time, so
@@ -4587,6 +4596,9 @@ export interface CardSpec {
     /** Action/Combat (Touch of Valeren) — split by mode, each half handed
      *  to the compiler that owns its law. */
     | "actionOrCombat"
+    /** Action/Reaction (Draba) — a mode with `variant: "reaction"` is the
+     *  reaction half, every other mode the action half. */
+    | "actionOrReaction"
     | "action"
     | "combat"
     | "master"

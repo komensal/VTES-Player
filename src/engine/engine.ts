@@ -16807,6 +16807,7 @@ export class VtesEngine implements EngineOps {
         linkedMinion: entry.linkedMinion ?? entry.attachedTo ?? af.acting,
       };
       if (entry.toSeat !== undefined) ev.controller = entry.toSeat;
+      else if (entry.youControl) ev.controller = af.actingSeat;
       if (entry.counters !== undefined) ev.counters = entry.counters;
       // "Choose a vampire and put this card in play" (Distant Friend): the
       // vampire chosen at announcement, written down as the card arrives.
@@ -18651,7 +18652,11 @@ export class VtesEngine implements EngineOps {
       for (const m of s.minions) {
         for (const p of m.attached) {
           const h = this.registry[p.card.name];
-          if (foreign && !h?.abilityAnySeat) continue;
+          // "You still control this card" (Draba on another Methuselah's
+          // minion): the card's CONTROLLER reaches its abilities even
+          // though the bearer sits at another seat.
+          const heldByMe = (p.controller ?? s.id) === seat;
+          if (foreign && !heldByMe && !h?.abilityAnySeat) continue;
           if (asPlayed && !h?.abilityInAsPlayed) continue;
           // A card ON the barred minion that required the Discipline is a
           // card they would be using (Powder of Rigidity, §4).
