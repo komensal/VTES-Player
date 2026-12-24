@@ -6578,6 +6578,10 @@ export interface DiablerieSuccessFrame {
   /** Another card already prevents the referendum (for example Fueled by
    *  Heart's Blood). Preserved across the Rebirth window. */
   bloodHuntShielded: boolean;
+  /** The burn the diablerie just committed, credited to the diablerist —
+   *  what "after this acting vampire burns another vampire" reads
+   *  (Draught of the Soul, RTR 19991206). */
+  burns?: BurnRecord[];
   /** Set by Rebirth: no blood hunt may be called. */
   noBloodHunt?: boolean;
 }

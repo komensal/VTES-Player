@@ -10102,6 +10102,31 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       // docs/referendum-margin-design.md §2
       const wantsRef = (r: UsabilityRule): boolean =>
         spec.usable.includes(r) || spec.modes.some((mo) => mo.usable?.includes(r) ?? false);
+      // "If played on a diablerie, can be played before or after getting a
+      // Discipline card (if any), but must be played before the Blood Hunt"
+      // [RTR 19991206] (Draught of the Soul). The diablerie commits AFTER
+      // the action frame has popped, so the action-modifier half is offered
+      // in the diablerie's own window, to the diablerist's controller, read
+      // from the burn the frame recorded. A mode that is not "after burning
+      // a vampire" has nothing to do here.
+      if (ctx.window === "diablerie.afterSuccess") {
+        const df = ctx.state.frames.find((f) => f.kind === "diablerieSuccess");
+        if (df?.kind !== "diablerieSuccess") return [];
+        const dmodes = spec.modes.filter((mo) =>
+          (mo.usable?.includes("afterBurningVampire") ?? false) && (mo.usable?.includes("afterResolutionByActor") ?? false));
+        if (dmodes.length === 0) return [];
+        const diablerist = findMinion(ctx.state, df.diablerist);
+        if (!diablerist || diablerist.controller !== ctx.seat || diablerist.kind !== "vampire") return [];
+        if (!(df.burns ?? []).some((b) => b.burner === diablerist.id && b.victimKind === "vampire")) return [];
+        if (!meetsRequirements(diablerist, spec)) return [];
+        const dout: LegalOption[] = [];
+        for (const mode of dmodes) {
+          if (!canPlayMode(diablerist, mode, spec)) continue;
+          if (diablerist.blood < costOf(spec, ctx, diablerist, mode).blood) continue;
+          dout.push(makeOption(spec, card, diablerist, mode, {}));
+        }
+        return dout;
+      }
       // "Only usable when a referendum FAILS" (Political Backlash): the same
       // impulse, opened on a fail as well since wave 110, and this rule
       // checks its OWN outcome the way the pass rule below checks its own.
@@ -10944,6 +10969,32 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           if (e.kind === "restrictVotes") ops.restrictReferendumVotes(e.sect);
         }
         return;
+      }
+      // Draught of the Soul played on a diablerie (RTR 19991206): there is no
+      // action frame, the burn is on the diablerie window's own frame.
+      {
+        const dwf = ops.state.frames[ops.state.frames.length - 1];
+        if (dwf?.kind === "diablerieSuccess" && !ops.action() &&
+            mode.usable?.includes("afterBurningVampire") && mode.usable?.includes("afterResolutionByActor")) {
+          for (const e of mode.effects) {
+            if (e.kind === "actionGainBlood" && play.minion) {
+              ops.emit({ type: "BloodGained", minion: play.minion, amount: e.amount });
+            } else if (e.kind === "afterResolutionAttach" && play.minion) {
+              const burned = [...(dwf.burns ?? [])].reverse().find((b) => b.burner === play.minion && b.victimKind === "vampire");
+              ops.putPermanentInPlay({
+                card: play.card,
+                seat: play.seat,
+                attachTo: play.minion,
+                statics: e.statics ?? {},
+                tags: [spec.name, ...e.tags],
+                ...(e.recordBurnedController && burned
+                  ? { againstSeat: burned.victimController, againstSeats: [burned.victimController] }
+                  : {}),
+              });
+            }
+          }
+          return;
+        }
       }
       // Echo of Harmonies superior: the calling card leaves the ash heap for
       // this vampire. The option gate has just checked it is still there.

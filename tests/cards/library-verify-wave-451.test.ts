@@ -13,8 +13,7 @@
  *     burned by his opponent.
  *   RTR 19960124 / LSJ 20090922 / ANK 20181022 (action modifier): a burn by
  *     referendum or as a side-effect of the action does not count.
- *   RTR 19991206: on a diablerie, playable before the Blood Hunt — NOT
- *     built here (diablerie window; filed in hard-cases.md).
+ *   RTR 19991206: on a diablerie, playable before the Blood Hunt — wave 453.
  */
 import { describe, expect, it } from "vitest";
 import type { GameState, MinionState } from "../../src/engine/index.ts";
@@ -217,7 +216,5 @@ describe("Draught of the Soul — action-modifier half: a directed action burns 
     expect(everOffered(t, ANY)).toBe(false);
   });
 
-  it("RTR 19991206: not applicable — the diablerie window is not built (hard-cases.md)", () => {
-    expect(true).toBe(true);
-  });
+  // RTR 19991206: tested in library-verify-wave-453.test.ts (the diablerie window).
 });

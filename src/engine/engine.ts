@@ -102,6 +102,7 @@ import type { DecisionPoint, LegalOption, WindowId } from "./options.ts";
 import { freeTextAnswer, passOption } from "./options.ts";
 import type {
   ActionFrame,
+  BurnRecord,
   ForcedRepeat,
   ActionTemplate,
   ActionKind,
@@ -4472,6 +4473,12 @@ export class VtesEngine implements EngineOps {
     }
     // 3. The victim is burned; its cards and counters go with it.
     const victimCapacity = capacityOf(v);
+    const diablerieBurn: BurnRecord = {
+      burner: diablerist,
+      victim,
+      victimController: v.controller,
+      victimKind: v.kind as "vampire" | "ally",
+    };
     const victimBarsHunt = v.attached.some((p) => p.statics.noBloodHuntIfDiablerized);
     this.burnMinionNow(victim, true);
     // 4. "If the victim was older, the diablerist may gain a master
@@ -4506,7 +4513,12 @@ export class VtesEngine implements EngineOps {
       this.offerHandChoices((h, card, seat) => h.onDiablerieWindow?.(card, seat,
         { diablerist, victim, diablerCap: capacityOf(dm), victimCap: victimCapacity }, this.state));
     };
-    if (rebirthAvailable && dm) {
+    // Draught of the Soul's action-modifier half is playable on a diablerie
+    // before the Blood Hunt [RTR 19991206]: the same window, opened only
+    // when a copy is in hand AND the engine offers something in it.
+    const draughtInHand = fromSuccessfulAction && dm !== null && dm.kind === "vampire" &&
+      getSeat(this.state, dm.controller).hand.some((card) => card.name === "Draught of the Soul");
+    if ((rebirthAvailable || draughtInHand) && dm) {
       const offerSeat = dm.controller;
       this.state.frames.push({
         kind: "diablerieSuccess",
@@ -4515,9 +4527,14 @@ export class VtesEngine implements EngineOps {
         offerSeat,
         cycle: newCycle([offerSeat]),
         bloodHuntShielded: shielded,
+        burns: [diablerieBurn],
       });
-      diablerieWindow();
-      return;
+      if (!rebirthAvailable && this.handlerOptions(offerSeat, "diablerie.afterSuccess").length === 0) {
+        this.pop();
+      } else {
+        diablerieWindow();
+        return;
+      }
     }
     // The blood hunt: an automatic, immediate referendum (p. 35).
     if (!shielded) this.pushBloodHunt(diablerist);
