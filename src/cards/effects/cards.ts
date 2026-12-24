@@ -29770,7 +29770,12 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "[ser] Ⓓ Burn a titled vampire in torpor (this is not diablerie).
+      //  Each ready vampire of the same clan as the titled vampire burns 1
+      //  blood. [SER] As above, and the titled vampire's controller burns
+      //  1 pool." No stealth is printed (the old +1 was wrong).
+      { level: "basic", discipline: "ser", effects: [{ kind: "actionBurnTitledTorpid", clanBlood: 1 }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "actionBurnTitledTorpid", clanBlood: 1, controllerPool: 1 }] },
     ],
   },
   {
@@ -29781,7 +29786,11 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "flight", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "press", continueOnly: false }, { kind: "actionStealth", amount: 1 }] }
+      // "+1 stealth action. [FLIGHT] Ⓓ Enter combat with a minion. This
+      // acting minion gets 1 optional maneuver during the first round of
+      // that combat. If this action is blocked, the blocking minion gets 1
+      // optional press during the first round of the resulting combat."
+      { level: "basic", discipline: "flight", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionEnterCombat", targets: "minion", riders: { firstRoundManeuver: 1 } }, { kind: "actorCombatRider", foeFirstRoundPress: 1 }] }
     ],
   },
   {

@@ -2042,6 +2042,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "actionBurnBloodOrDamage" ||
       e.kind === "actionBurnHavenOrLock" ||
       e.kind === "actionBurnVampireWithCapacity" ||
+      e.kind === "actionBurnTitledTorpid" ||
       e.kind === "actionBurnAlly" ||
       e.kind === "actionBurnTaggedRetainer" ||
       e.kind === "burnRecentDiablerist" ||
@@ -2521,6 +2522,19 @@ function enumerateActionTargets(
       if (s.ousted) continue;
       for (const m of s.minions) {
         if (m.kind !== "vampire" || capacityOf(m) !== e.capacity) continue;
+        if (untargetableBy(m, seatId, actor)) continue;
+        targets.push(m.id);
+      }
+    }
+    return targets;
+  }
+  if (e.kind === "actionBurnTitledTorpid") {
+    // "Burn a titled vampire in torpor" — any Methuselah's (the actor's own
+    // included), titled and in torpor, read now and again at resolution.
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (m.kind !== "vampire" || !m.inTorpor || m.title === null) continue;
         if (untargetableBy(m, seatId, actor)) continue;
         targets.push(m.id);
       }
@@ -3480,6 +3494,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (r.setRange) riders.setRange = r.setRange;
         if (r.forcedHandStrike) riders.forcedHandStrike = r.forcedHandStrike;
         if (r.prevent) riders.prevent = (riders.prevent ?? 0) + r.prevent;
+        if (r.firstRoundManeuver) riders.firstRoundManeuver = (riders.firstRoundManeuver ?? 0) + r.firstRoundManeuver;
       };
       for (const e of mode.effects) {
         if (e.kind === "showHandAllButOne") {
@@ -3729,7 +3744,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = bearer?.id ?? target;
           params.noCombat = true;
         }
-        if (e.kind === "actionBurnVampireWithCapacity" || e.kind === "actionBurnAlly" || e.kind === "burnRecentDiablerist") {
+        if (e.kind === "actionBurnVampireWithCapacity" || e.kind === "actionBurnTitledTorpid" || e.kind === "actionBurnAlly" || e.kind === "burnRecentDiablerist") {
           const target = play.params["target"];
           if (!target) throw new Error(`${spec.name}: no target`);
           params.targetMinion = target;
@@ -3903,6 +3918,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           if (e.press) riders.press = e.press;
           if (e.handStrikesAggravated) riders.handStrikesAggravated = true;
           if (e.combatAggravated) riders.combatAggravated = true;
+          if (e.foeFirstRoundPress) riders.foeFirstRoundPress = e.foeFirstRoundPress;
           ops.grantActorCombatRider(riders);
         }
       }
@@ -4622,6 +4638,27 @@ function compileActionCard(spec: CardSpec): CardHandler {
           // Re-derived at resolution: the target was fixed at announcement
           // (p. 25) but its capacity may have changed since.
           if (victim && victim.kind === "vampire" && capacityOf(victim) === e.capacity) ops.burnMinion(victim.id);
+          break;
+        }
+        case "actionBurnTitledTorpid": {
+          const target = af.card?.params["target"] ?? af.targetMinion;
+          if (!target) break;
+          const victim = findMinion(ops.state, target);
+          // Rescued (or untitled) since announcement: the action fizzles.
+          if (!victim || victim.kind !== "vampire" || !victim.inTorpor || victim.title === null) break;
+          const clan = victim.clan;
+          const controller = victim.controller;
+          ops.burnMinion(victim.id);
+          for (const s of ops.state.seats) {
+            for (const m of [...s.minions]) {
+              if (m.kind !== "vampire" || !isReady(m) || m.clan !== clan || m.blood <= 0) continue;
+              ops.emit({ type: "BloodBurned", minion: m.id, amount: Math.min(e.clanBlood, m.blood) });
+            }
+          }
+          if (e.controllerPool) {
+            const pool = getSeat(ops.state, controller).pool;
+            if (pool > 0) ops.emit({ type: "PoolBurned", seat: controller, amount: Math.min(e.controllerPool, pool) });
+          }
           break;
         }
         case "burnRecentDiablerist": {
@@ -11832,7 +11869,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               foeNoCombatEnds?: boolean;
               foeNoManeuver?: boolean;
               firstRoundLong?: boolean;
+              foeFirstRoundPress?: number;
             } = {};
+            if (e.foeFirstRoundPress) riders.foeFirstRoundPress = e.foeFirstRoundPress;
             if (e.foeNoManeuver) riders.foeNoManeuver = true;
             if (e.firstRoundLong) riders.firstRoundLong = true;
             if (e.prevent) riders.prevent = e.prevent;

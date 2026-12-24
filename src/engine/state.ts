@@ -4381,6 +4381,8 @@ export interface ActionFrame {
     firstRoundLong?: boolean;
     combatEndsFirstRound?: boolean;
     foeNoCombatEnds?: boolean;
+    /** Dive Bomb: the blocking minion's optional presses in the first round. */
+    foeFirstRoundPress?: number;
     prevent: number;
     strength: number;
     /** Optional strength offered before range in round one (Show of Force). */

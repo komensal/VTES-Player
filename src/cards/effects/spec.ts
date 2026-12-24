@@ -371,6 +371,8 @@ export type EffectPrimitive =
       /** "…1 optional maneuver during the FIRST ROUND of the resulting
        *  combat" (Mind of the Wilds). */
       firstRoundManeuver?: number;
+      /** "If blocked, the BLOCKING minion gets N optional presses during the first round of the resulting combat" (Dive Bomb). */
+      foeFirstRoundPress?: number;
       /** "…can strike: combat ends during the first round" if blocked. */
       combatEndsFirstRound?: boolean;
       /** "…the opposing minion cannot maneuver during the resulting combat". */
@@ -1222,6 +1224,8 @@ export type EffectPrimitive =
         /** "This acting vampire's initial strike during that round is
          *  strike: hand strike at +N damage" (Charge of the Buffalo). */
         forcedHandStrike?: number;
+        /** "…1 optional maneuver during the FIRST ROUND of that combat" (Dive Bomb). */
+        firstRoundManeuver?: number;
       };
       /** "At the end of that combat, if <who is standing>, <payoff>"
        *  (Abuse of Power, Pillars Fall, Hunting the Beast).
@@ -3841,6 +3845,13 @@ export type EffectPrimitive =
    *  view and the minimum of 1 [ANK 20180719-1]), asked again at
    *  resolution so a vampire that grew since announcement survives. */
   | { kind: "actionBurnVampireWithCapacity"; capacity: number }
+  /** "Ⓓ Burn a TITLED vampire in torpor (this is not diablerie). Each ready
+   *  vampire of the same clan as the titled vampire burns N blood. [SER] …and
+   *  the titled vampire's controller burns N pool" (Dismemberment of Osiris).
+   *  Any Methuselah's vampire, chosen at announcement (p. 25); if it is no
+   *  longer in torpor when the action resolves the action fizzles [ANK
+   *  20210124, LSJ 20070411, LSJ 20090514]. */
+  | { kind: "actionBurnTitledTorpid"; clanBlood: number; controllerPool?: number }
   /** "Ⓓ Burn an ally" (Blood of Sandman [tha]) — any Methuselah's ally, chosen at
    *  announcement (p. 25), re-checked at resolution. */
   | { kind: "actionBurnAlly" }

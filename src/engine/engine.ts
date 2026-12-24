@@ -7353,6 +7353,7 @@ export class VtesEngine implements EngineOps {
               ? { noCombatEndsFirstRound: true }
               : {}),
             ...(params.rushRiders.setRange ? { setRange: params.rushRiders.setRange } : {}),
+            ...(params.rushRiders.firstRoundManeuver ? { firstRoundManeuver: params.rushRiders.firstRoundManeuver } : {}),
             ...(params.rushRiders.prevent ? { prevent: params.rushRiders.prevent } : {}),
             ...(params.rushRiders.forcedHandStrike !== undefined
               ? { forcedHandStrike: params.rushRiders.forcedHandStrike }
@@ -8888,6 +8889,13 @@ export class VtesEngine implements EngineOps {
             opposing: { maneuver: 0, press: 0, either: 0 },
           };
           cf.firstRoundCredits.acting.maneuver += own.firstRoundManeuver;
+        }
+        if (own.foeFirstRoundPress) {
+          cf.firstRoundCredits ??= {
+            acting: { maneuver: 0, press: 0, either: 0 },
+            opposing: { maneuver: 0, press: 0, either: 0 },
+          };
+          cf.firstRoundCredits.opposing.press += own.foeFirstRoundPress;
         }
         if (own.combatEndsFirstRound) cf.grantedCombatEnds.acting = true;
         if (own.foeNoManeuver) this.setNonFrenzyRestriction(cf, "opposing", "maneuver");
@@ -13952,6 +13960,7 @@ export class VtesEngine implements EngineOps {
     foeNoManeuver?: boolean;
     firstRoundLong?: boolean;
     foeNoCombatEnds?: boolean;
+    foeFirstRoundPress?: number;
   }): void {
     const af = this.action();
     if (!af) throw new Error("grantActorCombatRider outside an action");
@@ -13962,6 +13971,7 @@ export class VtesEngine implements EngineOps {
     if (riders.foeNoManeuver) cur.foeNoManeuver = true;
     if (riders.firstRoundLong) cur.firstRoundLong = true;
     if (riders.foeNoCombatEnds) cur.foeNoCombatEnds = true;
+    if (riders.foeFirstRoundPress) cur.foeFirstRoundPress = (cur.foeFirstRoundPress ?? 0) + riders.foeFirstRoundPress;
     cur.prevent += riders.prevent ?? 0;
     cur.strength += riders.strength ?? 0;
     cur.optionalStrength = (cur.optionalStrength ?? 0) + (riders.optionalStrength ?? 0);

@@ -939,6 +939,8 @@ export interface EngineOps {
     foeNoManeuver?: boolean;
     firstRoundLong?: boolean;
     foeNoCombatEnds?: boolean;
+    /** "…the BLOCKING minion gets N optional presses during the first round of the resulting combat" (Dive Bomb). */
+    foeFirstRoundPress?: number;
   }): void;
   /** "If a vampire is currently attempting to block, they can cancel their
    *  block attempt" (Dawn Operation) — offers the blocking seat a way out
@@ -1629,6 +1631,8 @@ export interface CardActionParams {
     forcedHandStrike?: number;
     /** "May prevent up to X damage during that combat" (Coagulated Entity). */
     prevent?: number;
+    /** "…an optional maneuver during the FIRST ROUND of that combat" (Dive Bomb). */
+    firstRoundManeuver?: number;
   };
   /** "At the end of that combat, if <who is standing>, <payoff>" — a
    *  rider installed on the rush's own combat (docs/rush-outcome-design.md
