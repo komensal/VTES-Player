@@ -1568,6 +1568,9 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
       if (announced.actionKind === "bleed") {
         for (const p of acting.attached) stealth += p.statics.bleedStealth ?? 0;
       }
+      if (announced.actionKind === "hunt") {
+        for (const p of acting.attached) stealth += p.statics.huntStealthBearer ?? 0;
+      }
       if (announced.actionKind === "bleed" && announced.target && acting.linkedSeats?.includes(announced.target)) stealth += 1;
       if (announced.actionKind === "rescue") {
         for (const p of acting.attached) stealth += p.statics.rescueStealth ?? 0;

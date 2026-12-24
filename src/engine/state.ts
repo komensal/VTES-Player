@@ -1134,6 +1134,9 @@ export interface PermanentStatics {
   /** "+N stealth when bleeding" on the BEARER's own bleed actions (Taking the
    *  Skin: Minion) — the per-minion sibling of the aura `bleedStealth`. */
   bleedStealth?: number;
+  /** "This Laibon gets +1 stealth when hunting" (Earth-Feeder) — the bearer's
+   *  own hunt actions, the hunt sibling of `bleedStealth`. */
+  huntStealthBearer?: number;
   /** "This vampire may bleed an additional time this turn" (Taking the Skin:
    *  Minion) — one extra bleed, spent on the entry (extraBleedSpent). */
   extraBleed?: boolean;
@@ -3816,7 +3819,10 @@ export interface TurnFrame {
   /** Seats whose controlled minions cannot attempt bleed actions this turn. */
   cannotBleedSeats?: SeatId[];
   /** Temporary bleed modifiers attached to minions until this turn ends. */
-  bleedBonuses?: Array<{ minion: MinionId; amount: number }>;
+  /** Minions that performed a card's special hunt action this turn [G00064
+   *  RBK: "a minion can only perform this special hunt once per turn"]. */
+  specialHuntsThisTurn?: MinionId[];
+  bleedBonuses?: Array<{ minion: MinionId; amount: number; untilBlocked?: SeatId }>;
   /** Seats owed a replacement draw once THIS turn is over ("do not replace
    *  until after the current turn", Sonar). Drained at the turn's end beside
    *  the hand-size expiry. docs/conditional-reactions-design.md §3 */

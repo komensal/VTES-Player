@@ -29940,9 +29940,10 @@ export const cardSpecs: CardSpec[] = [
     name: "Dream World",
     cardType: "action",
     bloodCost: 0,
-    usable: [],
+    usable: ["oncePerTurnAtSuperior"],
     modes: [
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "pre", effects: [{ kind: "actionBleed", bonus: 1 }] },
+      { level: "superior", discipline: "pre", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "teamBleedUntilBlocked", amount: 1 }] },
     ],
   },
   {
@@ -36088,9 +36089,14 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["laibon"],
     requiresVampire: true,
     bloodCost: 0,
+    huntAction: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [
+        { kind: "actionStealth", amount: 2 },
+        { kind: "actionHunt", amount: 1 },
+        { kind: "putInPlayOnSelf", tags: ["Earth-Feeder"], statics: { huntStealthBearer: 1 }, onePerBearer: true },
+      ] }
     ],
   },
   {

@@ -3979,6 +3979,10 @@ export type EffectPrimitive =
   /** Enticement: directed at prey, burn Edge on success to burn pool;
    *  the controller's minions cannot attempt bleeds for the rest of the turn. */
   | { kind: "actionBurnEdgeForPreyPool"; amount: number }
+  /** Dream World [PRE]: each minion the actor's controller controls gets
+   *  +amount bleed for the rest of the turn, or until a bleed action of that
+   *  Methuselah is blocked (the engine clears the `untilBlocked` bonuses). */
+  | { kind: "teamBleedUntilBlocked"; amount: number }
   /** "Ⓓ Burn a location" / "Ⓓ Burn an equipment" / "Ⓓ Steal a location" —
    *  an action card from hand that targets a CARD IN PLAY, chosen at
    *  announcement and directed at its controller (Conceal, Rewilding,

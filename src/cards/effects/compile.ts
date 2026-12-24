@@ -2956,6 +2956,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
          * (docs/play-cost-design.md §3).
          */
         const push = (mode: CardMode, params: Record<string, string>): void => {
+          // "Only one <card> can be played at superior each turn" (Dream
+          // World): per seat, superior mode only; recorded at announcement.
+          if (mode.level === "superior" &&
+              (spec.usable.includes("oncePerTurnAtSuperior") || (mode.usable?.includes("oncePerTurnAtSuperior") ?? false)) &&
+              (getSeat(ctx.state, ctx.seat).superiorPlaysThisTurn ?? []).includes(spec.name)) return;
           const splits = paymentSplits(
             ctx,
             m,
@@ -2971,6 +2976,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
             options.push(makeOption(spec, card, m, mode, { ...params, ...s.params }));
           }
         };
+        // "A minion can only perform this special hunt once per turn" [G00064].
+        if (spec.huntAction) {
+          const tf = ctx.state.frames.find((f) => f.kind === "turn");
+          if (tf?.kind === "turn" && (tf.specialHuntsThisTurn ?? []).includes(m.id)) continue;
+        }
         // Same named action card once per turn, even if they unlock (p. 20).
         if (m.playedSinceUnlock.includes(spec.name)) continue;
         // "…cannot perform the same action again this turn" (Change of
@@ -3481,6 +3491,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
         spec.multiDiscipline && play.minion
           ? combinedMode(spec, getMinion(ops.state, play.minion))
           : modeOf(spec, play.mode, play.params["variant"]);
+      if (spec.huntAction && play.minion) {
+        const tf = ops.state.frames.find((f) => f.kind === "turn");
+        if (tf?.kind === "turn") (tf.specialHuntsThisTurn ??= []).push(play.minion);
+      }
+      if (mode.level === "superior" &&
+          (spec.usable.includes("oncePerTurnAtSuperior") || (mode.usable?.includes("oncePerTurnAtSuperior") ?? false))) {
+        ops.recordSuperiorPlay(play.seat, spec.name);
+      }
       const params: CardActionParams = { actionKind: spec.huntAction ? "hunt" : "cardEffect" };
       // "During that combat" credits ACCUMULATE: a multi-Discipline card
       // hangs one off each Discipline (Make the Misere), and both
@@ -4814,6 +4832,16 @@ function compileActionCard(spec: CardSpec): CardHandler {
               }
               if (e.outcome === "steal") ops.changePermanentControl(id, af.actingSeat);
               else ops.burnPermanent(id);
+            }
+            break;
+          }
+          case "teamBleedUntilBlocked": {
+            // Dream World [PRE]: every minion the actor's controller controls
+            // NOW gets the bonus; it lapses when one of their bleeds is blocked.
+            const turn = ops.state.frames.find(f => f.kind === "turn");
+            if (turn?.kind !== "turn") break;
+            for (const m of getSeat(ops.state, af.actingSeat).minions) {
+              (turn.bleedBonuses ??= []).push({ minion: m.id, amount: e.amount, untilBlocked: af.actingSeat });
             }
             break;
           }

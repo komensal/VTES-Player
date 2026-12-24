@@ -8611,6 +8611,13 @@ export class VtesEngine implements EngineOps {
       // combat. The action is blocked; its cost is never paid.
       if (!ba.preBlockTollsDone) {
         this.emit({ type: "BlockSucceeded", actionId: ba.actionId, blocker: ba.blocker });
+        // Dream World: "until a bleed action is blocked" ends the team bonus.
+        if (af.actionKind === "bleed") {
+          const t = this.state.frames.find(f => f.kind === "turn");
+          if (t?.kind === "turn" && t.bleedBonuses) {
+            t.bleedBonuses = t.bleedBonuses.filter(b => b.untilBlocked !== af.actingSeat);
+          }
+        }
         for (const { entry, owner } of [...this.allEntries()]) {
           this.registry[entry.card.name]?.onBlockSucceeded?.(entry, owner, {
             actionId: ba.actionId, blocker: ba.blocker, acting: af.acting, actingSeat: af.actingSeat,
