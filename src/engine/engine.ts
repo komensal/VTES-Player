@@ -16963,7 +16963,7 @@ export class VtesEngine implements EngineOps {
       if (entry.onLocation !== undefined) {
         const loc = this.findEntry(entry.onLocation);
         if (!loc || !loc.tags.includes("location") ||
-            this.controllerOfEntry(entry.onLocation) !== af.actingSeat) return false;
+            (!entry.onLocationAny && this.controllerOfEntry(entry.onLocation) !== af.actingSeat)) return false;
       }
       // "…and lock them": a bearer already locked (or gone) by resolution
       // makes the action fizzle — successful, no effect [ANK 20210124].

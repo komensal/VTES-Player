@@ -30172,14 +30172,33 @@ export const cardSpecs: CardSpec[] = [
     // Ensconced [100648] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100648,
     name: "Ensconced",
-    cardType: "action",
+    // Action/Reaction. "[vis] [ACTION] +1 stealth action. Put this card on a
+    // location and unlock this vampire. While this vampire is ready, their
+    // controller can burn this card during an action directed at the
+    // attached location to have the action fail, and the acting minion and
+    // this vampire enter combat. [VIS] [REACTION] Only usable during an
+    // action directed at a location. This vampire unlocks, the action fails,
+    // and the acting minion and this vampire enter combat." The burn is the
+    // bespoke `ensconced` overlay. docs/ensconced-design.md
+    cardType: "actionOrReaction",
     bloodCost: 0,
-    usable: [],
+    permanent: { where: "seat", statics: {}, tags: ["Ensconced"] },
+    usable: ["evenIfNotNeeded"],
     modes: [
       {
         level: "basic",
+        variant: "action",
         discipline: "vis",
-        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }]
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "putInPlayOnTarget", target: "location", anyLocation: true, linkActor: true, unlockActor: true, tags: ["Ensconced"] },
+        ],
+      },
+      {
+        level: "superior",
+        variant: "reaction",
+        discipline: "vis",
+        effects: [{ kind: "failActionAndFight" }],
       },
     ],
   },
@@ -43583,6 +43602,47 @@ const consecrationRites: CardHandler = {
     if (!ops.action()) return;
     ops.burnPermanent(entry.card.id);
     ops.failAction();
+  },
+};
+
+/**
+ * Ensconced [100648] — "While this vampire is ready, their controller can
+ * burn this card during an action directed at the attached location to have
+ * the action fail, and the acting minion and this vampire enter combat."
+ * The vampire is the entry's `linkedMinion`; the location is the card id in
+ * its `onCard:<id>` tag. Same gates as Consecration Rites: not while a block
+ * is being attempted or after one succeeded [ANK 20260316] [LSJ 20041022].
+ * The combat is part of the failed action [LSJ 20070217]. The location's
+ * controller is not the card's controller: the card's controller decides.
+ * docs/ensconced-design.md
+ */
+const ensconced: CardHandler = {
+  ...compileSpec(specByName("Ensconced")),
+  abilityOptions(entry, owner, ctx) {
+    const af = ctx.action;
+    if (ctx.seat !== owner.seat || !af || ctx.blockAttempt ||
+        (ctx.window !== "action.announce" && ctx.window !== "action.effects")) return [];
+    if (af.step === "afterResolution" || af.step === "blocked") return [];
+    if (!af.directed || !af.targetPermanent) return [];
+    const location = entry.tags.find((t) => t.startsWith("onCard:"))?.slice(7);
+    if (location === undefined || af.targetPermanent !== location) return [];
+    const vampire = entry.linkedMinion ? findMinion(ctx.state, entry.linkedMinion) : null;
+    if (!vampire || !isReady(vampire)) return [];
+    if (!findMinion(ctx.state, af.acting)) return [];
+    return [{
+      id: `ability:Ensconced:${entry.card.id}:fail`,
+      kind: "useAbility",
+      label: "Ensconced: burn to fail the action and fight",
+      source: entry.card.id,
+      params: { do: "fail" },
+    }];
+  },
+  useAbility(entry, _owner, _choice, ops) {
+    const af = ops.action();
+    if (!af) return;
+    ops.burnPermanent(entry.card.id);
+    ops.failAction();
+    if (entry.linkedMinion) ops.queueCombat(af.acting, entry.linkedMinion);
   },
 };
 
@@ -58525,6 +58585,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     gangrelConspiracy,
     ahrimaneProtectorate,
     consecrationRites,
+    ensconced,
     akunanseKholo,
     alsArmyApparatus,
     cheatTheFates,

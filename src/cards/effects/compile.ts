@@ -124,6 +124,15 @@ import { slaveOfClan } from "./slaves.ts";
 // Shared helpers
 // ---------------------------------------------------------------------------
 
+/** "An action directed at a location" (Ensconced): the target permanent is a
+ *  location card, whoever controls it. */
+export function actionDirectedAtLocation(state: GameState, af: ActionFrame): boolean {
+  if (!af.directed || !af.targetPermanent) return false;
+  return state.seats.some((s) =>
+    s.permanents.some((p) => p.card.id === af.targetPermanent && p.tags.includes("location")) ||
+    s.minions.some((m) => m.attached.some((p) => p.card.id === af.targetPermanent && p.tags.includes("location"))));
+}
+
 /** Cardinal Sin: Insubordination — the opposing vampire of the latest ended
  *  combat of this action in which `me` fought: a READY vampire of the named
  *  sect, without a title when asked. Undefined when there is none. */
@@ -3149,7 +3158,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // "Put this card on a location you control" — one option per
             // location, fixed at announcement (p. 25). Locations sit at seat
             // level, or on a minion when printed as equipment (Living Manse).
-            const mine = (e: { controller?: SeatId | null }, home: SeatId) => (e.controller ?? home) === ctx.seat;
+            const mine = (e: { controller?: SeatId | null }, home: SeatId) =>
+              putTarget.anyLocation === true || (e.controller ?? home) === ctx.seat;
             for (const s of ctx.state.seats) {
               if (s.ousted) continue;
               for (const p of s.permanents) {
@@ -5847,6 +5857,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         youControl?: boolean;
         onEquipment?: string;
         onLocation?: string;
+        onLocationAny?: boolean;
         unlockActor?: boolean;
         toSeat?: SeatId;
       } = {
@@ -5872,6 +5883,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
       // seat-level card tied to the location by an `onCard:<id>` tag.
       if (eff.kind === "putInPlayOnTarget" && eff.target === "location" && chosen !== undefined) {
         r.onLocation = chosen;
+        if (eff.anyLocation) r.onLocationAny = true;
         r.tags = [...(eff.tags ?? [spec.name]), `onCard:${chosen}`];
       }
       if (eff.kind === "putInPlayOnTarget" && eff.linkActor && actor !== undefined) r.linkedMinion = actor;
@@ -9677,6 +9689,15 @@ function effectsLegal(
         if (!findMinion(ctx.state, af.acting)) return false;
         break;
       }
+      case "failActionAndFight": {
+        // Not while a block is being attempted or after one succeeded
+        // [ANK 20260316] [LSJ 20041022]; the acting minion must be able
+        // to fight this vampire.
+        if (ctx.blockAttempt || af.step !== "A") return false;
+        if (!actionDirectedAtLocation(ctx.state, af)) return false;
+        if (!findMinion(ctx.state, af.acting)) return false;
+        break;
+      }
       case "failActionAgainstYou":
       case "onlyAgainstSmallDirectedAtYou": {
         if (e.kind === "failActionAgainstYou" && e.youngerVampireBleeding &&
@@ -11757,6 +11778,17 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           case "payBlood":
             if (play.minion) ops.emit({ type: "BloodBurned", minion: play.minion, amount: e.amount });
             break;
+          case "failActionAndFight": {
+            // "This vampire unlocks, the action fails, and the acting
+            // minion and this vampire enter combat" — the combat is part of
+            // the failed action's resolution [LSJ 20070217].
+            if (play.minion && findMinion(ops.state, play.minion)?.locked) {
+              ops.emit({ type: "MinionUnlocked", minion: play.minion });
+            }
+            ops.failAction();
+            if (play.minion) ops.queueCombat(af.acting, play.minion);
+            break;
+          }
           case "failActionAgainstYou":
             if (e.lockSelf && play.minion && !findMinion(ops.state, play.minion)?.locked) {
               ops.emit({ type: "MinionLocked", minion: play.minion });

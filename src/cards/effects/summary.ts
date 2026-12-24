@@ -342,6 +342,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   combatCardDiscount: "combat",
   longRangeCombat: "combat",
   failActionAgainstYou: "deny",
+  failActionAndFight: "deny",
   onlyAgainstSmallDirectedAtYou: "board",
   actingLacks: "board",
   actingBurnsBlood: "damage",

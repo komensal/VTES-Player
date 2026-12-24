@@ -2229,6 +2229,9 @@ export interface CardHandler {
      *  location's card id; the action fizzles if it has left play or your
      *  control by resolution. */
     onLocation?: string;
+    /** "Put this card on a location" (Ensconced): any Methuselah's — the
+     *  control check at resolution is skipped. */
+    onLocationAny?: boolean;
     /** "…and unlock this vampire" — the acting vampire unlocks as the card arrives. */
     unlockActor?: boolean;
   } | null;

@@ -169,6 +169,11 @@ export type EffectPrimitive =
        *  next unlock phase." */
       actingSkipsUnlock?: boolean;
     }
+  /** "Only usable during an action directed at a location. This vampire
+   *  unlocks, the action fails, and the acting minion and this vampire
+   *  enter combat" (Ensconced [VIS] reaction). Not while a block is being
+   *  attempted or after one succeeded [ANK 20260316] [LSJ 20041022]. */
+  | { kind: "failActionAndFight" }
   /** "The action fails unless the acting minion burns N blood (or life)".
    *  The acting Methuselah chooses; a minion that cannot pay just fails. */
   | {
@@ -942,6 +947,9 @@ export type EffectPrimitive =
        *  in `params["target"]`. `anyMinion` offers any seat's minions;
        *  `otherMinion` only those of OTHER Methuselahs (Blood Clots). */
       target?: "ownMinion" | "anyMinion" | "otherMinion" | "equipment" | "location";
+      /** "Put this card on a location" (Ensconced) — ANY Methuselah's
+       *  location, not only one you control; with `target: "location"`. */
+      anyLocation?: boolean;
       /** "Put this card on a LOCATION YOU CONTROL" (Consecration Rites,
        *  `target: "location"`): the location's card id rides in
        *  `params["target"]`; the card sits at seat level tagged
