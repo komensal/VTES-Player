@@ -545,7 +545,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.507 100507 The Death of My Conscience (Combat)
 - [x] 3.508 100508 Death of the Drum (Combat)
 - [ ] 3.509 100509 Death Pact (Action)
-- [ ] 3.510 100510 Death Seeker (Combat)
+- [x] 3.510 100510 Death Seeker (Combat)
 - [x] 3.511 100511 Decapitate (Combat)
 - [ ] 3.512 100512 Decompose (Action)
 - [x] 3.513 100513 Deed the Heart's Desire (Action Modifier)
@@ -589,7 +589,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.551 100551 Discern ()
 - [x] 3.552 100552 Disciple of Lazarus (Action)
 - [x] 3.553 100553 Disease (Combat)
-- [ ] 3.554 100554 Disengage (Combat)
+- [x] 3.554 100554 Disengage (Combat)
 - [x] 3.555 100555 Disguised Weapon (Combat)
 - [ ] 3.556 100556 Dismemberment of Osiris (Action)
 - [x] 3.557 100557 Disputed Territory (Political Action)
@@ -871,7 +871,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.833 100833 Giuseppe, Gravedigger (Retainer)
 - [x] 3.834 100834 Glancing Blow (Combat)
 - [x] 3.835 100835 Glare of Lies (Reaction)
-- [ ] 3.836 100836 Glaser Rounds (Combat)
+- [x] 3.836 100836 Glaser Rounds (Combat)
 - [x] 3.837 100837 Glass Walker Pact (Master)
 - [ ] 3.838 100838 Gleam of Red Eyes (Combat)
 - [x] 3.839 100839 Glutton (Master)
@@ -4592,8 +4592,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7387.100501|Dawn Operation — verify ruling against engine: "Applies to environmental and retainer damage too. [PIB 20150603-1]" ([PIB 20150603-1])
 - [ ] 7388.100502|Day Operation — verify ruling against engine: "When played together with post-resolution, aggravated damage effects (e.g. {100759|Force of Will}), the acting Methuselah"
 - [ ] 7389.100503|Dead Hand — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
-- [ ] 7390.100510|Death Seeker — verify ruling against engine: "If used to cancel a strike, another strike is chosen. [RBK cancel-a-card] [LSJ 20100206]" ([RBK cancel-a-card], [LSJ 20100206])
-- [ ] 7391.100510|Death Seeker — verify ruling against engine: "'Can be used to cancel a card played at the end of a round (eg. {100549|Disarm}) or "when combat would end" (eg. {101507|Psyche!}):"
+- [x] 7390.100510|Death Seeker — verify ruling against engine: "If used to cancel a strike, another strike is chosen. [RBK cancel-a-card] [LSJ 20100206]" ([RBK cancel-a-card], [LSJ 20100206])
+- [x] 7391.100510|Death Seeker — verify ruling against engine: "'Can be used to cancel a card played at the end of a round (eg. {100549|Disarm}) or "when combat would end" (eg. {101507|Psyche!}):"
 - [ ] 7392.100513|Deed the Heart's Desire — verify ruling against engine: "'[QUI] An opponent can play a reaction to wake as the card is played, before its effects apply. [ANK 20231028]'" ([QUI], [ANK 20231028])
 - [ ] 7393.100514|Deep Cover Agent — verify ruling against engine: "The burn option can be used if all your Seraphs are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [ ] 7394.100514|Deep Cover Agent — verify ruling against engine: "The burn option can only be used if you do not control a ready Seraph (no matter the presence or absence of a valid target)."
@@ -4837,8 +4837,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7632.100825|Gift of Bellona — verify ruling against engine: "'[val] Can be used when fetching a weapon from another minion, even if other equipments are also retrieved. [ANK 20170326]'" ([val], [ANK 20170326])
 - [ ] 7633.100827|Gift of Proteus — verify ruling against engine: "The number of cards to put on it is announced when the action is declared, they must be in hand before drawing the replacement"
 - [ ] 7634.100827|Gift of Proteus — verify ruling against engine: "At action resolution, the number of cards declared must be put on the card. If there are less cards available (eg. {100771|Form"
-- [ ] 7635.100836|Glaser Rounds — verify ruling against engine: "Must wait until the second time a given gun is used in a given combat to play it. [RTR 19941109]" ([RTR 19941109])
-- [ ] 7636.100836|Glaser Rounds — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
+- [x] 7635.100836|Glaser Rounds — verify ruling against engine: "Must wait until the second time a given gun is used in a given combat to play it. [RTR 19941109]" ([RTR 19941109])
+- [x] 7636.100836|Glaser Rounds — verify ruling against engine: "Additional damage inherits all of the properties of the base damage. [TOM 19960225]" ([TOM 19960225])
 - [x] 7637.100839|Glutton — verify ruling against engine: "Can be used to unlock a ready Ishtarri with no blood. [LSJ 19970707]" ([LSJ 19970707])
 - [ ] 7638.100840|Go Anarch — verify ruling against engine: "Is not the default action, no blood is paid to become Anarch. [ANK 20181017]" ([ANK 20181017])
 - [ ] 7639.100840|Go Anarch — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
