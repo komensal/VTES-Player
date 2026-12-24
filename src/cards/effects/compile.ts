@@ -3308,7 +3308,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
               seenNames.add(c.name);
               push(mode, { ash: c.id });
             }
-          } else if (mode.effects.some((e) => e.kind === "actionStealPool" || e.kind === "actionDamageEachReady")) {
+          } else if (mode.effects.some((e) => e.kind === "actionStealPool" || e.kind === "actionDamageEachReady" || e.kind === "actionCullHand")) {
             // "…from another Methuselah": a SEAT target, one option each,
             // fixed at announcement like any other target (p. 25).
             for (const s of ctx.state.seats) {
@@ -3777,7 +3777,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           if (!seat) throw new Error(`${spec.name}: no target Methuselah`);
           params.targetSeat = seat;
         }
-        if (e.kind === "actionStealPool" || e.kind === "actionDamageEachReady") {
+        if (e.kind === "actionStealPool" || e.kind === "actionDamageEachReady" || e.kind === "actionCullHand") {
           const seat = play.params["seat"];
           if (!seat) throw new Error(`${spec.name}: no target Methuselah`);
           params.targetSeat = seat;
@@ -4810,6 +4810,28 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (took <= 0) break;
             ops.emit({ type: "PoolBurned", seat: victim, amount: took });
             ops.emit({ type: "PoolGained", seat: af.actingSeat, amount: took });
+            break;
+          }
+          case "actionCullHand": {
+            // "Look at another Methuselah's hand. That Methuselah discards all
+            // ally or retainer cards in it. The acting vampire gains 1 blood
+            // for each card discarded in this way." The look is recorded as
+            // an event to the actor; the hand is re-read now, not at
+            // announcement.
+            const victim = af.target;
+            if (victim === null) break;
+            const hand = getSeat(ops.state, victim).hand;
+            if (hand.length > 0) {
+              ops.emit({ type: "CardsRevealed", to: af.actingSeat, cards: hand.map((c) => c.id) });
+            }
+            const culled = hand.filter((c) => {
+              const h = ops.registry[c.name];
+              return h?.isAlly === true || h?.isRetainer === true;
+            });
+            for (const c of culled) ops.discardFromHand(victim, c.id, true);
+            if (culled.length > 0 && findMinion(ops.state, af.acting)) {
+              ops.emit({ type: "BloodGained", minion: af.acting, amount: culled.length });
+            }
             break;
           }
           case "stealMinionOnSuccess": {

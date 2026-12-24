@@ -3885,6 +3885,12 @@ export type EffectPrimitive =
    *  burns it and the acting Methuselah gains it, on success.
    *  docs/bleed-riders-sweep.md */
   | { kind: "actionStealPool"; amount: number }
+  /** "Ⓓ Look at another Methuselah's hand. That Methuselah discards all ally
+   *  or retainer cards in his or her hand. The acting vampire gains 1 blood
+   *  from the blood bank for each card discarded in this way" (Cull the
+   *  Herd). The target seat is fixed at announcement (p. 25); the look is a
+   *  CardsRevealed event to the actor. */
+  | { kind: "actionCullHand" }
   /** Enticement: directed at prey, burn Edge on success to burn pool;
    *  the controller's minions cannot attempt bleeds for the rest of the turn. */
   | { kind: "actionBurnEdgeForPreyPool"; amount: number }

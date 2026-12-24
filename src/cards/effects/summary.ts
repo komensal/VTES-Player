@@ -144,6 +144,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   lockAllMatching: "deny",
   distributePerVoteMargin: "poolGain",
   actionStealPool: "poolDrain",
+  actionCullHand: "board",
   actionBurnEdgeForPreyPool: "poolDrain",
   burnPoolVotedAgainst: "poolDrain",
   refAllocateBurn: "poolDrain",

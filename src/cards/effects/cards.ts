@@ -29370,14 +29370,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Cull the Herd [100479] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Cull the Herd [100479] — "+1 stealth action. Ⓓ Look at another
+    // Methuselah's hand. That Methuselah discards all ally or retainer cards
+    // in his or her hand. The acting vampire gains 1 blood from the blood
+    // bank for each card discarded in this way." No rulings.
     krcgId: 100479,
     name: "Cull the Herd",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionCullHand" }] }
     ],
   },
   {
@@ -29502,14 +29505,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Defender of the Haven [100517] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Defender of the Haven [100517] — "+1 stealth action. Put this card on a
+    // slave Gargoyle with a capacity above 4. This Gargoyle gets +2 intercept
+    // against directed actions. A Gargoyle can have only one Defender of the
+    // Haven." The clan requirement (Tremere or Tremere antitribu, ANK
+    // 20190203) is the registry's clan icon. Not "you control": any
+    // Methuselah's slave Gargoyle is a legal target.
     krcgId: 100517,
     name: "Defender of the Haven",
+    requiresClan: ["Tremere", "Tremere antitribu"],
     cardType: "action",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: { interceptDirected: 2 }, tags: ["Defender of the Haven"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "putInPlayOnTarget",
+            target: "anyMinion",
+            onePerBearer: true,
+            tags: ["Defender of the Haven"],
+            targetFilter: { kind: "vampire", clan: "Gargoyle", slaveOnly: true, minCapacity: 5 },
+          },
+        ],
+      },
     ],
   },
   {
