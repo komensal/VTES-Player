@@ -2047,6 +2047,7 @@ function targetRider(mode: CardMode): EffectPrimitive | null {
       e.kind === "burnRecentDiablerist" ||
       e.kind === "actionStealBloodOrLife" ||
       e.kind === "actionMarkRedList" ||
+      e.kind === "actionBarMinionBlockingClan" ||
       e.kind === "actionCorruptMinion" ||
       e.kind === "takeControlOfMinion" ||
       e.kind === "attachToOpponent" ||
@@ -2347,6 +2348,17 @@ function enumerateActionTargets(
     for (const m of getSeat(state, prey).minions) {
       if (untargetableBy(m, seatId, actor)) continue;
       targets.push(m.id);
+    }
+    return targets;
+  }
+  if (e.kind === "actionBarMinionBlockingClan") {
+    // "Choose any minion" — any seat's, ready or not, the actor included.
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (untargetableBy(m, seatId, actor)) continue;
+        targets.push(m.id);
+      }
     }
     return targets;
   }
@@ -3786,6 +3798,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = play.params["target"] ?? "";
           params.noCombat = true;
         }
+        if (e.kind === "actionBarMinionBlockingClan") {
+          // Ⓓ: directed at the chosen minion, never a fight.
+          params.targetMinion = play.params["target"] ?? "";
+          params.noCombat = true;
+        }
         if (e.kind === "actionMarkRedList") {
           // Named for directedness and the block restriction, not a combat.
           params.targetMinion = play.params["target"] ?? "";
@@ -4498,6 +4515,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 mustBleedOnLoan: e.mustBleedPrey === true,
               });
             }
+            break;
+          }
+          case "actionBarMinionBlockingClan": {
+            // The target was fixed at announcement; one that left play is
+            // simply not barred.
+            const who = af.targetMinion;
+            if (who && findMinion(ops.state, who)) ops.barMinionFromBlockingClan(who, e.clan);
             break;
           }
           case "actionMarkRedList": {

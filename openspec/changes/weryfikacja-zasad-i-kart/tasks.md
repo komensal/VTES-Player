@@ -566,7 +566,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.528 100528 Descent into Darkness (Action)
 - [x] 3.529 100529 Desert Eagle (Equipment)
 - [ ] 3.530 100530 Despiral (Action)
-- [ ] 3.531 100531 Destructive Secrets (Action)
+- [x] 3.531 100531 Destructive Secrets (Action)
 - [x] 3.532 100532 Detect Authority (Reaction)
 - [x] 3.533 100533 Detection (Master)
 - [ ] 3.534 100534 Determine (Reaction)

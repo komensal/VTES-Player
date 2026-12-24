@@ -345,6 +345,8 @@ export interface EngineOps {
   /** Din of the Damned: equipment grants no intercept this action. */
   barEquipmentIntercept(): void;
   addBlindSpot(acting: MinionId, minion: MinionId): void;
+  /** "The chosen minion cannot block <clan> until the end of the turn" (Destructive Secrets). */
+  barMinionFromBlockingClan(minion: MinionId, clan: string): void;
   addSuccessUnlock(minion: MinionId, cardName: string, cardId: CardInstanceId): void;
   consumeSuccessUnlock(cardId: CardInstanceId): void;
   skipNextUnlockOf(cardId: CardInstanceId): void;

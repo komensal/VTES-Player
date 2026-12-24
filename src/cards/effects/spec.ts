@@ -3850,6 +3850,12 @@ export type EffectPrimitive =
    *  is chosen at announcement by the paired `blockRestriction` (who
    *  "chosen", chosenScope "readyAllyOrYounger"); this marks it on success. */
   | { kind: "actionMarkRedList" }
+  /** Destructive Secrets' Ⓓ payoff: "Choose any minion; the chosen minion
+   *  cannot block <clan> until the end of the turn." The minion is chosen at
+   *  announcement (any seat's, any state); on success a turn-frame bar is
+   *  recorded: it refuses that minion's block attempts against every acting
+   *  vampire of `clan`. */
+  | { kind: "actionBarMinionBlockingClan"; clan: string }
   /** "Ⓓ Put 1 corruption counter on a minion controlled by your prey. If the
    *  number of your corruption counters on the minion equals or exceeds
    *  their capacity or cost, you can burn those counters to steal the

@@ -13478,6 +13478,12 @@ export class VtesEngine implements EngineOps {
       (!!m && coachBound(af, m));
   }
 
+  barMinionFromBlockingClan(minion: MinionId, clan: string): void {
+    const tf = this.state.frames.find((f) => f.kind === "turn");
+    if (tf?.kind !== "turn") return;
+    (tf.minionClanBlockBars ??= []).push({ minion, clan });
+  }
+
   addBlindSpot(acting: MinionId, minion: MinionId): void {
     const tf = this.state.frames[0];
     if (tf?.kind === "turn") (tf.blindSpots ??= []).push({ acting, minion });

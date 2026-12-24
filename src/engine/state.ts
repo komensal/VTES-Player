@@ -3812,6 +3812,9 @@ export interface TurnFrame {
   /** "While the first chosen vampire is acting this turn, the other chosen
    *  minion cannot block or play reaction cards" (Blind Spot). */
   blindSpots?: Array<{ acting: MinionId; minion: MinionId }>;
+  /** "The chosen minion cannot block <clan> until the end of the turn"
+   *  (Destructive Secrets). On the turn frame, so the next turn starts clean. */
+  minionClanBlockBars?: Array<{ minion: MinionId; clan: string }>;
   /** "Once this turn, when the chosen vampire performs a successful action,
    *  he or she may burn a blood to unlock" (Danse Macabre). */
   successUnlocks?: Array<{ minion: MinionId; cardName: string; cardId: CardInstanceId }>;

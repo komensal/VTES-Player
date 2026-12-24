@@ -2827,6 +2827,14 @@ export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionStat
   ) {
     return false;
   }
+  // "The chosen minion cannot block <clan> until the end of the turn"
+  // (Destructive Secrets) — read off the turn frame.
+  const clanBars = (state.frames.find((f) => f.kind === "turn") as
+    | { minionClanBlockBars?: Array<{ minion: MinionId; clan: string }> }
+    | undefined)?.minionClanBlockBars;
+  if (actor && actor.clan !== null && (clanBars ?? []).some((b) => b.minion === m.id && b.clan === actor.clan)) {
+    return false;
+  }
   // "Minions must burn 1 blood to attempt to block this action" — a minion
   // that cannot pay the toll cannot attempt at all (block-tax design).
   return blockTollFor(af, m, actor, state) !== null;
