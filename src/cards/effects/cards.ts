@@ -36369,14 +36369,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Excellent Thirst [100670] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Excellent Thirst [100670]: "Requires a Laibon with no blood. Only
+    // usable when this vampire is about to hunt successfully. This Laibon
+    // gets +2 hunt." Group G00004 (RTR 20030519, RTR 20180511).
     krcgId: 100670,
     name: "Excellent Thirst",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    requiresSect: ["laibon"],
+    requiresNoBlood: true,
+    usable: ["onlyDuringHunt"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "huntBonusSelf", amount: 2 }] }
     ],
   },
   {

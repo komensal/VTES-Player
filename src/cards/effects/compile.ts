@@ -528,6 +528,7 @@ function meetsOwnRequirements(m: MinionState, spec: CardSpec): boolean {
     return false;
   }
   if (spec.requiresReady && !isReady(m)) return false;
+  if (spec.requiresNoBlood && m.blood !== 0) return false;
   if (spec.requiresInfernal && !isInfernal(m)) return false;
   // An ally without a specified sect counts as independent WHEN PLAYING
   // CARDS AS A VAMPIRE [LSJ 20020503] [LSJ 20060126]. Their disciplines

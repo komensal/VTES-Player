@@ -7524,6 +7524,9 @@ export interface CardSpec {
    *  the card is removed from the game instead of staying in the ash heap. */
   removeFromGameWhenPlayed?: boolean;
   requiresSeraph?: boolean;
+  /** "Requires a Laibon with no blood" (Excellent Thirst): the playing
+   *  vampire holds 0 blood. */
+  requiresNoBlood?: boolean;
   /** "Requires a cardinal, regent or Inquisitor" (Auto-da-fé): either one of
    *  these titles, or a card in play on the minion carrying the tag. */
   requiresTitleOrTag?: { titles: VampireTitle[]; tag: string };

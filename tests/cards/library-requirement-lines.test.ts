@@ -14,7 +14,7 @@ const spec = (id: number) => cardSpecs.find((s) => s.krcgId === id)!;
 
 /** Not expressible yet; open in docs/verification-report.md. */
 const OPEN = new Set([
-  100116, 100257, 100343, 100349, 100377, 100423, 100670, 100674,
+  100116, 100257, 100343, 100349, 100377, 100423, 100674,
   101064, 101083, 101314, 101979,
 ]);
 
@@ -39,6 +39,7 @@ const CASES: Array<[number, Partial<MinionState>, Partial<MinionState>]> = [
   [102042, { title: "prince" }, { title: "prince", redList: true }],
   [102195, { title: "innerCircle" }, { title: "justicar" }],
   [101565, { redList: true }, {}],
+  [100670, { sect: "laibon", blood: 0 }, { sect: "laibon", blood: 1 }],
 ];
 
 describe("printed requirement lines", () => {

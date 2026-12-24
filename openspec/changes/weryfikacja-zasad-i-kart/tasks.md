@@ -705,7 +705,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.667 100667 The Eternals of Sirius (Master)
 - [x] 3.668 100668 Evil Eye (Combat/Reaction)
 - [ ] 3.669 100669 Ex Nihilo (Action)
-- [ ] 3.670 100670 Excellent Thirst (Action Modifier)
+- [x] 3.670 100670 Excellent Thirst (Action Modifier)
 - [ ] 3.671 100671 Exclusion Principle (Political Action)
 - [ ] 3.672 100672 Excommunication (Political Action)
 - [ ] 3.673 100673 Exile (Action)

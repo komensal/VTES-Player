@@ -123,6 +123,15 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Stubs found by the 2026-12-24 (11:40) section 3 batch (v0.16.85) — rebuild each whole
+Decision: do it — no owner decision needed (specs print far less than the card; big builds, one or two per batch). 3.670 Excellent Thirst DONE v0.16.85 (wave-463). Raw text:
+- 3.663 Esprit de Corps — spec only +strength/+1 stealth. "+1 stealth action. Unique. [pot][pre] Put this card in play and unlock this vampire. Minions you control get +1 strength. Burn this card during your unlock phase. [POT][PRE] As above, and you can burn this card to cancel an action card requiring [dem], [dom] or [pre] that would target you (or a card you control) as it is played." Cancel rulings G00058, G00061, G00155 (ANK 20260216 newest). Needs: seat permanent, unlock, +1 strength to own minions, unlock-phase burn, superior mode, cancel.
+- 3.665 The Eternal Mask — [SER] mode missing. "[ser] Bleed with +1 bleed. [SER] Put this card on this vampire and move a unique vampire from any ash heap to your ready region with any amount of blood from this acting vampire. The attached minion cannot perform actions, block, play reaction cards or cast votes or ballots. You can burn this card and the chosen vampire during any unlock phase." Rulings LSJ 20070928-1, LSJ 20040726, ANK 20191031, LSJ 20071206, LSJ 20090725, G00122 (LSJ 20010627, ANK 20180202, ANK 20200420-3). Also check the unprinted unique/limited on the spec.
+- 3.669 Ex Nihilo — spec only +1 stealth. "[nec] Put this card on this vampire. +1 stealth, inflicts no damage in combat, immune to non-aggravated damage, cannot gain blood (goes to the bank), master phase: burn 1 blood or be burned (controller chooses, ANK 20220503), burn the card in your unlock phase. [NEC] ... any Methuselah's unlock phase." Rulings LSJ 20040120, G00026, G00163 ANK 20221019-2.
+- 3.664 Esteem — spec matches; only a negative test for the "successful action" gate is missing (the-edge.test.ts has only the Edge-holder test). No rulings.
+- 3.666 Eternal Vigilance — has tests; check: no Sabbat check on the bearer ("this Sabbat vampire"), burn trigger is burnWhenBearerLeavesReady (printed: torpor only); rulings G00123 LSJ 20090514, G00124 ANK 20181122-2, LSJ 20010714-2, ANK 20180623 need named tests.
+- 3.655 Epiphany and 3.658 Erosion stay queued (see the 11:30 entry below); nothing done on them this batch.
+
 ### Stubs and gaps found by the 2026-12-24 (09:50) section 3 batch (3.611 3.614 3.621; 3.624 3.625 3.628 3.631 need work) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card; big builds, one or two per batch). Raw text:
 - 3.619 Elder Kindred Network — DONE v0.16.76 (wave-454): G00022 auto-pass test (no independent reader: the engine closes an auto-passing referendum itself; positive control toggles `autoPassNextReferendum`); `beforeVotesCast` gate break-checked via referendum-outcomes.test.ts.
