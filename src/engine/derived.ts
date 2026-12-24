@@ -1036,6 +1036,18 @@ export function costSourceAvailable(entry: PermanentInPlay): number {
   return src.flat ?? entry.counters ?? 0;
 }
 
+/** The cards on a minion whose counters may pay for a card requiring one of
+ *  these Disciplines (Fatuus Mastery, docs/fatuus-mastery-design.md). */
+export function counterFunds(
+  minion: MinionState,
+  requires: readonly string[],
+): Array<{ cardId: string; counters: number }> {
+  return minion.attached
+    .filter((e) => e.statics.countersPayRequiring !== undefined &&
+      requires.includes(e.statics.countersPayRequiring) && (e.counters ?? 0) > 0)
+    .map((e) => ({ cardId: e.card.id, counters: e.counters ?? 0 }));
+}
+
 export function huntAmountFor(state: GameState, minion: MinionState): number {
   // "A vampire with a disease counter cannot gain blood by hunting"
   // (Vampiric Disease, 102088).

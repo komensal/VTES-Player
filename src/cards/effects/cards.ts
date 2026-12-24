@@ -30492,14 +30492,31 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Fatuus Mastery [100708] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Fatuus Mastery [100708]: +1 stealth; put on the actor, +1 counter each
+    // unlock phase, counters pay the blood cost of [chi] cards it plays;
+    // superior enters with 1. docs/fatuus-mastery-design.md
     krcgId: 100708,
     name: "Fatuus Mastery",
     cardType: "action",
     bloodCost: 0,
     usable: [],
+    permanent: {
+      where: "bearer",
+      statics: { countersPayRequiring: "chi" },
+      tags: ["Fatuus Mastery"],
+      unlockCounter: { amount: 1 },
+    },
     modes: [
-      { level: "basic", discipline: "chi", effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "chi",
+        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Fatuus Mastery"] }],
+      },
+      {
+        level: "superior",
+        discipline: "chi",
+        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Fatuus Mastery"], counters: 1 }],
+      },
     ],
   },
   {

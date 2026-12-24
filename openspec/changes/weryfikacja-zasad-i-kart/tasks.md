@@ -743,7 +743,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.705 100705 Fast Reaction (Reaction)
 - [x] 3.706 100706 Fata Amria (Combat/Reaction)
 - [x] 3.707 100707 Fata Morgana (Action Modifier)
-- [ ] 3.708 100708 Fatuus Mastery (Action)
+- [x] 3.708 100708 Fatuus Mastery (Action)
 - [x] 3.709 100709 FBI Special Affairs Division (Event)
 - [x] 3.710 100710 Fear of Mekhet (Master)
 - [x] 3.711 100711 Fear of the Void Below (Combat)

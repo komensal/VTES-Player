@@ -13980,7 +13980,11 @@ export class VtesEngine implements EngineOps {
     if (!m) return;
     if (top.params["free"] === "1") return;
     const price = this.priceOf(this.handler(top.card.name), top.mode, top.params["variant"], m);
-    const blood = Math.min(m.blood, price.blood + Number(top.params["xBlood"] ?? "0"));
+    let due = price.blood + Number(top.params["xBlood"] ?? "0");
+    for (const want of parsePayFrom(top.params["payFrom"])) {
+      due -= this.spendBearerCounters(m.id, want.cardId, Math.min(want.blood, due));
+    }
+    const blood = Math.min(m.blood, due);
     if (blood > 0) this.emit({ type: "BloodBurned", minion: m.id, amount: blood });
     if (price.pool > 0) this.emit({ type: "PoolBurned", seat: top.seat, amount: price.pool });
   }
@@ -13999,6 +14003,7 @@ export class VtesEngine implements EngineOps {
       if (top.paid.blood > 0 && top.minion && !top.asAction) {
         this.emit({ type: "BloodGained", minion: top.minion, amount: top.paid.blood });
       }
+      for (const spent of top.paidFromCards ?? []) this.addCounters(spent.cardId, spent.blood);
     }
   }
 
@@ -17593,6 +17598,13 @@ export class VtesEngine implements EngineOps {
     const paid = { blood: 0, pool: 0 };
     for (const want of af.costFromCards ?? []) {
       const entry = this.findEntry(want.cardId);
+      // "This vampire can use these counters" (Fatuus Mastery): a card on
+      // the actor paying blood.
+      if (entry?.statics.countersPayRequiring !== undefined) {
+        const n = this.spendBearerCounters(af.acting, want.cardId, Math.min(want.blood, cost.blood - paid.blood));
+        paid.blood += n;
+        continue;
+      }
       if (!entry?.costSource) continue;
       if (entry.costSource.sect !== undefined) {
         const actor = findMinion(this.state, af.acting);
@@ -17622,6 +17634,16 @@ export class VtesEngine implements EngineOps {
       }
     }
     return paid;
+  }
+
+  /** Spend up to `want` counters from a card on this minion that pays for
+   *  its plays (docs/fatuus-mastery-design.md); returns what was spent. */
+  private spendBearerCounters(minion: MinionId, cardId: CardInstanceId, want: number): number {
+    const entry = findMinion(this.state, minion)?.attached.find((e) => e.card.id === cardId);
+    if (entry?.statics.countersPayRequiring === undefined) return 0;
+    const n = Math.max(0, Math.min(want, entry.counters ?? 0));
+    if (n > 0) this.addCounters(cardId, -n);
+    return n;
   }
 
   /**
@@ -20736,6 +20758,7 @@ export class VtesEngine implements EngineOps {
             if (o.kind === "playCard") {
               const h = this.registry[o.name];
               due = h ? this.priceOf(h, o.mode ?? null, o.params?.["variant"], striker, o.minion ?? cf[side], seat).blood : 0;
+              due -= parsePayFrom(o.params?.["payFrom"]).reduce((n, part) => n + part.blood, 0);
             } else {
               const targetsAttachedCard = o.kind === "chooseStrike" &&
                 (o.strike === "burnEquipment" || o.strike === "stealEquipment" || cf.retainerAim?.[side] !== undefined);
@@ -24020,11 +24043,25 @@ export class VtesEngine implements EngineOps {
     // here with the printed cost, not at resolution.
     // docs/vote-changing-design.md §2
     const xBlood = asAction && !handler.xBloodAtPlay ? 0 : Number(option.params["xBlood"] ?? "0");
-    if (price.blood + xBlood > 0 && option.minion) {
+    // Counters on the minion's own cards pay their announced share (Fatuus
+    // Mastery); what they cover never leaves the vampire, so it is also not
+    // part of what a cancel would refund as blood.
+    let dueBlood = price.blood + xBlood;
+    const fromCards: Array<{ cardId: CardInstanceId; blood: number }> = [];
+    if (!asAction && option.minion) {
+      for (const want of parsePayFrom(option.params["payFrom"])) {
+        const n = this.spendBearerCounters(option.minion, want.cardId, Math.min(want.blood, dueBlood));
+        if (n === 0) continue;
+        dueBlood -= n;
+        price.blood = Math.max(0, price.blood - n);
+        fromCards.push({ cardId: want.cardId, blood: n });
+      }
+    }
+    if (dueBlood > 0 && option.minion) {
       this.emit({
         type: "BloodBurned",
         minion: option.minion,
-        amount: price.blood + xBlood,
+        amount: dueBlood,
       });
     }
     // Masters pay pool when played; equipment (an action card) pays at
@@ -24234,6 +24271,7 @@ export class VtesEngine implements EngineOps {
         return p ? { payToCancel: p } : {};
       })(),
       paid: price,
+      ...(fromCards.length > 0 ? { paidFromCards: fromCards } : {}),
       // Denormalized once, here, so a cancel-as-played effect reading
       // "a card requiring Auspex" is a plain array read on the frame —
       // the same treatment `isMaster` gets.

@@ -69,6 +69,7 @@ import {
   capacityOf,
   isSterile,
   costSourceAvailable,
+  counterFunds,
   uncontrolledCanTakeCounters,
   CITY_TITLES,
   TITLE_SECT,
@@ -896,6 +897,8 @@ function costOf(
    *  modifiers keyed to the target rather than the payer (design §2). */
   target?: MinionId | null,
   bleedTarget?: SeatId,
+  /** The price before the counters the minion holds (Fatuus Mastery). */
+  beforeCounters = false,
 ): { blood: number; pool: number } {
   const types = [...COST_TYPES_BY_CARD_TYPE[spec.cardType]];
   if (mode && isStrikeMode(mode)) types.push("strike");
@@ -928,7 +931,53 @@ function costOf(
     target,
     ctx.seat,
   );
-  return { blood: price.blood + announceTax, pool: price.pool };
+  // What the minion must still find in BLOOD: counters on its own cards
+  // cover the rest (`splitWithCounters` enumerates how much of each).
+  const covered = !beforeCounters && minion && mode
+    ? counterFunds(minion, modeDisciplines(mode)).reduce((n, f) => n + f.counters, 0)
+    : 0;
+  return { blood: Math.max(0, price.blood + announceTax - covered), pool: price.pool };
+}
+
+/** "…can use these counters to pay SOME OR ALL of the blood cost of cards
+ *  they play requiring Chimerstry": one option per number of counters used,
+ *  and no plain option the minion could not pay from its own blood.
+ *  docs/fatuus-mastery-design.md */
+function splitWithCounters(spec: CardSpec, ctx: PlayContext, option: LegalOption): LegalOption[] {
+  if (option.kind !== "playCard" || !option.minion || option.params["free"] === "1") return [option];
+  const minion = findMinion(ctx.state, option.minion);
+  if (!minion || minion.attached.every((e) => e.statics.countersPayRequiring === undefined)) return [option];
+  const mode = modeOf(spec, option.mode ?? "basic", option.params["variant"]);
+  const funds = counterFunds(minion, modeDisciplines(mode));
+  if (funds.length === 0) return [option];
+  const earlier = option.params["payFrom"];
+  const others = (earlier?.split(",") ?? []).reduce((n, part) => n + Number(part.split("/")[1] ?? 0), 0);
+  const due = Math.max(0, costOf(spec, ctx, minion, mode, option.params["target"], option.params["seat"], true).blood +
+    Number(option.params["xBlood"] ?? "0") - others);
+  const held = funds.reduce((n, f) => n + f.counters, 0);
+  const out: LegalOption[] = [];
+  for (let used = 0; used <= Math.min(held, due); used++) {
+    if (due - used > minion.blood) continue;
+    if (used === 0) {
+      out.push(option);
+      continue;
+    }
+    let left = used;
+    const parts = earlier ? [earlier] : [];
+    for (const f of funds) {
+      const n = Math.min(left, f.counters);
+      if (n > 0) parts.push(`${f.cardId}/${n}/0`);
+      left -= n;
+    }
+    const cut = option.id.lastIndexOf(":");
+    out.push({
+      ...option,
+      id: `${option.id.slice(0, cut)}:counters${used}${option.id.slice(cut)}`,
+      label: `${option.label} (${used} from counters)`,
+      params: { ...option.params, payFrom: parts.join(",") },
+    });
+  }
+  return out;
 }
 
 function clanDelta(spec: CardSpec, minion: MinionState | null): number {
@@ -13243,7 +13292,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
   }
   const playable = handler.options.bind(handler);
   handler.options = (card, ctx) =>
-    ctx.action?.noMoreModifiers && ctx.seat === ctx.action.actingSeat ? [] : playable(card, ctx);
+    ctx.action?.noMoreModifiers && ctx.seat === ctx.action.actingSeat
+      ? []
+      : playable(card, ctx);
   // "Unlock ANOTHER READY Anarch" (CrimethInc. [qui]): one pick, made before
   // the play, from any Methuselah's locked ready vampires of that sect.
   const unlockOther = (mode: (typeof spec.modes)[number]) =>
@@ -23081,8 +23132,19 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addEquipmentAbilities(spec, handler);
   addDeclinedBleedBonus(spec, handler);
   addOptionCost(spec, handler);
+  addCounterSplits(spec, handler);
   addDisciplineBarScope(spec, handler);
   return handler;
+}
+
+/** Every card type: offer the minion's own counters as payment
+ *  (`splitWithCounters`). */
+function addCounterSplits(spec: CardSpec, handler: CardHandler): void {
+  const inner = handler.options;
+  if (!inner) return;
+  handler.options = function (card, ctx) {
+    return inner.call(this, card, ctx).flatMap((o) => splitWithCounters(spec, ctx, o));
+  };
 }
 
 /**

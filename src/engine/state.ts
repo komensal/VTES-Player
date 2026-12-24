@@ -1145,6 +1145,11 @@ export interface PermanentStatics {
   /** "This Laibon gets +1 stealth when hunting" (Earth-Feeder) — the bearer's
    *  own hunt actions, the hunt sibling of `bleedStealth`. */
   huntStealthBearer?: number;
+  /** "This vampire can use these counters to pay some or all of the blood
+   *  cost of cards they play requiring Chimerstry [chi]" (Fatuus Mastery):
+   *  the Discipline; the counters are this entry's own.
+   *  docs/fatuus-mastery-design.md */
+  countersPayRequiring?: string;
   /** "This vampire may bleed an additional time this turn" (Taking the Skin:
    *  Minion) — one extra bleed, spent on the entry (extraBleedSpent). */
   extraBleed?: boolean;
@@ -6762,6 +6767,9 @@ export interface CardPlayFrame {
    *  once-per-turn record are deferred to the action, and a cancel means
    *  the minion never locks and may replay the card (p. 16). */
   asAction: boolean;
+  /** Counters spent from cards on the minion instead of blood (Fatuus
+   *  Mastery): returned if a cancel says no cost is paid. */
+  paidFromCards?: Array<{ cardId: CardInstanceId; blood: number }>;
   /** Played off a card that says the played card is then removed from the
    *  game (Light Intensifying Goggles). */
   removeAfterPlay?: boolean;
