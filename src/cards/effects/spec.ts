@@ -1297,6 +1297,9 @@ export type EffectPrimitive =
       /** "Ⓓ Enter combat with a ready minion controlled by another
        *  Methuselah" (Big Game). */
       othersOnly?: boolean;
+      /** "…with an OLDER vampire" (Games of Instinct) — capacity above the
+       *  acting minion's. */
+      older?: boolean;
       /** Big Game: "If that minion is a Red List minion, this minion gets an
        *  optional maneuver or press in that combat and unlocks at the end of
        *  the action if he or she is still ready." Only a Red List target
@@ -1336,7 +1339,10 @@ export type EffectPrimitive =
           /** "…put this card on this acting vampire" — the played card
            *  becomes a permanent on the actor, with these statics. */
           | { kind: "attachToActor"; statics: PermanentStatics; tags?: string[] }
-          | { kind: "bloodToUncontrolled"; amount: number; clan?: string };
+          | { kind: "bloodToUncontrolled"; amount: number; clan?: string }
+          /** "…that ready vampire gains blood equal to the opposing
+           *  vampire's capacity from the blood bank" (Games of Instinct). */
+          | { kind: "readyGainsOpposingCapacity" };
       };
     }
   /** Coagulated Entity: "Choose X other ready Blood Brothers you control who

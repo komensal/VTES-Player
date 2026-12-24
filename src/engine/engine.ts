@@ -8395,6 +8395,23 @@ export class VtesEngine implements EngineOps {
         });
         return;
       }
+      case "readyGainsOpposingCapacity": {
+        // "If only one combatant is ready, that ready vampire gains blood
+        // equal to the opposing vampire's capacity" — applied after combat
+        // ends [LSJ 20100324]; BloodGained clamps at capacity (p. 21).
+        const winnerId = actorReady ? r.actor : otherReady ? other : null;
+        if (!winnerId) return;
+        const loser = findMinion(this.state, winnerId === r.actor ? other : r.actor);
+        // The burned combatant is gone: the capacity is read off the frame's
+        // capture when the minion is no longer found.
+        const cap = loser
+          ? capacityOf(loser)
+          : ((winnerId === r.actor) === (r.actor === cf.acting)
+              ? cf.combatantCapacities?.opposing
+              : cf.combatantCapacities?.acting);
+        if (cap && cap > 0) this.emit({ type: "BloodGained", minion: winnerId, amount: cap });
+        return;
+      }
       case "bloodToUncontrolled": {
         const seat = getSeat(this.state, r.seat);
         const targets = seat.uncontrolled.filter(
@@ -9210,6 +9227,10 @@ export class VtesEngine implements EngineOps {
       combatantKinds: {
         acting: getMinion(this.state, acting).kind,
         opposing: getMinion(this.state, opposing).kind,
+      },
+      combatantCapacities: {
+        acting: capacityOf(getMinion(this.state, acting)),
+        opposing: capacityOf(getMinion(this.state, opposing)),
       },
       fromBlock,
       // What the blocker carried when it BLOCKED (Sniper Rifle: "only if

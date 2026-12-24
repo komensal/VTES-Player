@@ -2131,6 +2131,7 @@ function enumerateRushTargets(
     | Extract<EffectPrimitive, { kind: "actionEnterCombat" }>
     | {
         targets: "minion" | "vampire"; lockedOnly?: boolean; othersOnly?: boolean; allyTag?: string;
+        older?: boolean;
         clans?: string[]; sect?: Sect; younger?: boolean; predatorOrPrey?: boolean;
         notClans?: string[]; notSect?: Sect; maxCapacity?: number; twiceCapacityOrAlly?: boolean;
         allyOrYounger?: boolean;
@@ -2150,6 +2151,8 @@ function enumerateRushTargets(
       if ("allyTag" in e && e.allyTag && !(m.kind === "ally" && minionHasTag(m, e.allyTag))) continue;
       // "…controlled by ANOTHER Methuselah" (Muddled Vampire Hunter).
       if ("othersOnly" in e && e.othersOnly && m.controller === actor.controller) continue;
+      // "…with an OLDER vampire" (Games of Instinct): capacity above the actor's.
+      if ("older" in e && e.older && capacityOf(m) <= capacityOf(actor)) continue;
       if ("clans" in e && e.clans && !(m.clan !== null && e.clans.includes(m.clan))) continue;
       if ("sect" in e && e.sect && m.sect !== e.sect) continue;
       if ("notClans" in e && e.notClans && m.clan !== null && e.notClans.includes(m.clan)) continue;

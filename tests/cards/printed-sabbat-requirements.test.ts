@@ -37,6 +37,8 @@ describe("printed Sabbat vampire requirements", () => {
     Object.assign(alice.minions[0]!, { sect: "sabbat", blood: 9 });
     alice.minions.push(makeMinion("wrong", "Alice", { sect: "camarilla", blood: 9 }));
     alice.hand.push({ id: "card", name });
+    // Games of Instinct needs an OLDER vampire of another Methuselah to enter combat with.
+    for (const m of state.seats[1]!.minions) Object.assign(m, { capacity: 9 });
     // Code of Milan Suspended also needs a legal term: someone holds the Edge.
     state.edge = "Bob";
     const options = new VtesEngine(state, testRegistry).decision()!.options.filter(o => o.kind === "playCard" && o.card === "card");

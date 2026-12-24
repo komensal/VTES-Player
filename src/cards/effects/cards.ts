@@ -30768,7 +30768,15 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "Requires a ready Sabbat vampire. Ⓓ Enter combat with an older
+      // vampire controlled by another Methuselah. At the end of that combat,
+      // if only one combatant is ready, that ready vampire gains blood equal
+      // to the opposing vampire capacity from the blood bank."
+      // [LSJ 20100324] applied after combat ends. No stealth is printed.
+      { level: "basic", discipline: null, effects: [{
+        kind: "actionEnterCombat", targets: "vampire", othersOnly: true, older: true,
+        outcome: { when: "oneCombatantReady", effect: { kind: "readyGainsOpposingCapacity" } },
+      }] }
     ],
   },
   {

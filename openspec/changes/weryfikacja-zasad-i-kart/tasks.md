@@ -836,7 +836,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.798 100798 Galaric's Legacy (Master)
 - [x] 3.799 100799 Gambit Accepted (Master)
 - [ ] 3.800 100800 Game of Malkav (Master)
-- [ ] 3.801 100801 Games of Instinct (Action)
+- [x] 3.801 100801 Games of Instinct (Action)
 - [x] 3.802 100802 Gang Tactics (Action Modifier)
 - [x] 3.803 100803 Gang Territory (Master)
 - [x] 3.804 100804 Gangrel Atavism (Master)

@@ -4876,6 +4876,9 @@ export type OutcomeEffect =
    *  when there is exactly one recipient, a ChoiceFrame when several
    *  (the Brujah Debate precedent). */
   | { kind: "bloodToUncontrolled"; amount: number; clan?: string }
+  /** "…that ready vampire gains blood equal to the opposing vampire
+   *  capacity from the blood bank" (Games of Instinct). */
+  | { kind: "readyGainsOpposingCapacity" }
   /** "…the \<sect\> vampire takes N ENVIRONMENTAL damage" (Yawp Court) —
    *  the actor takes it, and a null source is what "environmental" has
    *  meant since Daring the Dawn.
@@ -5344,6 +5347,9 @@ export interface CombatFrame {
    *  ally (illegal [PIB 20121028]). Optional for previously saved frames;
    *  every newly pushed combat records it. docs/taste-of-vitae-design.md */
   combatantKinds?: { acting: MinionKind; opposing: MinionKind };
+  /** The combatants' capacities when this combat began — a combatant burned
+   *  during the combat still had one (Games of Instinct). */
+  combatantCapacities?: { acting: number; opposing: number };
   /** True when this combat arose from a successful block (the `opposing`
    *  minion is the blocker) — Cats' Guidance / Forced Vigilance's "a vampire
    *  who has blocked" post-block-resolution window keys off this. */
