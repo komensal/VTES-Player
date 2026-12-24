@@ -2989,7 +2989,7 @@ export type EffectPrimitive =
   /** "This combat, this minion cannot cancel frenzy cards nor press to end". */
   | { kind: "barSelfFrenzyCancelAndEndPress" }
   /** "This vampire locks an Aye on them to unlock" (Devil-Channel: Feet). */
-  | { kind: "lockAttachedToUnlock"; name: string }
+  | { kind: "lockAttachedToUnlock"; name: string; count?: number }
   /** "This vampire treats all aggravated damage from the opposing minion's
    *  STRIKE as normal damage" (Adaptability basic) — the same idea as
    *  `treatAggravatedAsNormal` at one strike's scope instead of the round's,

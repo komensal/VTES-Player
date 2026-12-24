@@ -630,7 +630,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.592 100592 Dual Form (Action)
 - [x] 3.593 100593 Duma Rafiki (Retainer)
 - [x] 3.594 100594 Dummy Corporation (Master)
-- [ ] 3.595 100595 Dusk Work (Action Modifier)
+- [x] 3.595 100595 Dusk Work (Action Modifier)
 - [x] 3.596 100596 Dust to Dust (Combat)
 - [x] 3.597 100597 Dust Up (Combat)
 - [x] 3.598 100598 Eagle's Sight (Reaction)

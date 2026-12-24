@@ -65,7 +65,7 @@ describe("Aye and Orun partial implementation", () => {
   });
 
   const counts = [
-    [100595, "Dusk Work", "Aye"], [100924, "High Aye", "Aye"],
+    [100924, "High Aye", "Aye"],
     [100927, "High Orun", "Orun"], [101269, "Neebi", "Aye"],
     [101906, "Supernatural Resistance", "Orun"], [102073, "Unholy Radiance", "Orun"],
   ] as const;

@@ -708,6 +708,11 @@ function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
   if (mode.minCapacity !== undefined && (m.kind !== "vampire" || capacityOf(m) < mode.minCapacity)) return false;
   if (mode.requiresInfernal && (m.kind !== "vampire" || !isInfernal(m))) return false;
   if (mode.level === "superior" && mode.discipline !== null && m.attached.some((p) => p.statics.noSuperiorCards)) return false;
+  // "Lock three Aye on this Laibon to unlock him or her" (Dusk Work): the cost
+  // must be payable — that many UNLOCKED copies on the player.
+  const lockCost = mode.effects.find((x) => x.kind === "lockAttachedToUnlock");
+  if (lockCost?.kind === "lockAttachedToUnlock" &&
+      m.attached.filter((p) => p.card.name === lockCost.name && !p.locked).length < (lockCost.count ?? 1)) return false;
   return disciplineOk(m, mode) || superiorAsThough(m, mode, spec);
 }
 
@@ -7648,9 +7653,10 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             break;
           case "lockAttachedToUnlock": {
             const bearer = play.minion ? findMinion(ops.state, play.minion) : null;
-            const entry = bearer?.attached.find((p) => p.card.name === e.name && !p.locked);
-            if (bearer && entry) {
-              ops.lockPermanent(entry.card.id);
+            const entries = bearer?.attached.filter((p) => p.card.name === e.name && !p.locked) ?? [];
+            const need = e.count ?? 1;
+            if (bearer && entries.length >= need) {
+              for (const entry of entries.slice(0, need)) ops.lockPermanent(entry.card.id);
               ops.emit({ type: "MinionUnlocked", minion: bearer.id });
             }
             break;
@@ -11403,6 +11409,19 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             const af2 = ops.action();
             const actor = af2 ? findMinion(ops.state, af2.acting) : null;
             if (actor?.locked) ops.emit({ type: "MinionUnlocked", minion: actor.id });
+            break;
+          }
+          case "lockAttachedToUnlock": {
+            // "Lock three Aye on this Laibon to unlock him or her" (Dusk Work):
+            // the cost is paid by the player of the card, the actor unlocks.
+            const afL = ops.action();
+            const bearerL = afL ? findMinion(ops.state, afL.acting) : null;
+            const freeL = bearerL?.attached.filter((p) => p.card.name === e.name && !p.locked) ?? [];
+            const needL = e.count ?? 1;
+            if (bearerL && freeL.length >= needL) {
+              for (const entry of freeL.slice(0, needL)) ops.lockPermanent(entry.card.id);
+              if (bearerL.locked) ops.emit({ type: "MinionUnlocked", minion: bearerL.id });
+            }
             break;
           }
           case "unlockActorAtEndOfTurn": {
