@@ -23519,8 +23519,25 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "str", effects: [{ kind: "strikeDodge" }, { kind: "additionalStrike", count: 1, limited: true }, { kind: "addStrength", amount: 1 }] },
-      { level: "basic", discipline: "cel", effects: [{ kind: "strikeDodge" }, { kind: "additionalStrike", count: 1, limited: true }, { kind: "addStrength", amount: 1 }] }
+      // [cel] "X is 0. Strike: dodge." — the cost is 0, no X rides.
+      { level: "basic", discipline: "cel", effects: [{ kind: "strikeDodge" }] },
+      // [str] "This vampire gets X additional strikes (limited) each round.
+      // Those additional strikes can only be hand strikes." Cost: X blood.
+      {
+        level: "basic",
+        discipline: "str",
+        effects: [{ kind: "additionalStrike", count: 0, limited: true, handOnly: true, perCostX: {} }],
+      },
+      // [STR] "As [str] above, and this vampire gets +1 strength for the
+      // remainder of this combat." X may be 0: the strength is still gained.
+      {
+        level: "superior",
+        discipline: "str",
+        effects: [
+          { kind: "additionalStrike", count: 0, limited: true, handOnly: true, perCostX: { allowZero: true } },
+          { kind: "addStrength", amount: 1 },
+        ],
+      },
     ],
   },
   {

@@ -8156,6 +8156,15 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               }
               break;
             }
+            if (addl.perCostX) {
+              // "Cost: X blood. X additional strikes" (Fractura [str]) —
+              // X is the card's own cost, paid with it at play.
+              const maxX = m.blood - costOf(spec, ctx, m, mode).blood;
+              for (let x = addl.perCostX.allowZero ? 0 : 1; x <= maxX; x++) {
+                options.push(makeOption(spec, card, m, mode, { xBlood: String(x) }));
+              }
+              break;
+            }
             options.push(makeOption(spec, card, m, mode, {}));
             break;
           }
@@ -9072,10 +9081,13 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               }
               count = x;
             }
+            if (e.perCostX) count = Number(play.params["xBlood"] ?? "0");
             const combat = [...ops.state.frames].reverse().find((f) => f.kind === "combat");
             const reserveNow = combat?.kind === "combat" && combat.step !== "chooseStrike";
-            ops.grantAdditionalStrike(play, count, e.limited && reserveNow);
-            if (e.handOnly) ops.forceAdditionalStrike(play, "hand");
+            // An X of zero grants nothing, so it must not use up the
+            // round's one limited source either.
+            ops.grantAdditionalStrike(play, count, e.limited && reserveNow && count > 0);
+            if (e.handOnly && count > 0) ops.forceAdditionalStrike(play, "hand");
             // "…: burn weapon" — the extra strike is specified, offered
             // in the chooseStrike step the way a granted combat-ends
             // strike is (§4).

@@ -2797,6 +2797,13 @@ export type EffectPrimitive =
       handOnly?: boolean;
       limited: boolean;
       perBloodX?: boolean;
+      /** "Cost: X blood … this vampire gets X additional strikes"
+       *  (Fractura [str]). Unlike `perBloodX` (an effect that burns X
+       *  beyond the card's cost), X IS the card's cost: it rides in the
+       *  option as `xBlood`, the engine pays it with the play cost, and the
+       *  grant is that many strikes. X may be zero when the mode also
+       *  carries another effect ([STR]'s +1 strength). */
+      perCostX?: { allowZero?: boolean };
       /** "1 additional ranged strike: BURN WEAPON" (Voracious Vermin
        *  superior) — the extra strike is SPECIFIED, not free. Without
        *  this the sub-round would offer only a hand strike, because
