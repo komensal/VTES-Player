@@ -57,10 +57,13 @@ const vampireOf = (view: PlayerView, seat: SeatId): MinionState =>
   view.seats.find((s) => s.id === seat)!.minions.find((m) => m.kind === "vampire" && !m.inTorpor)!;
 
 describe("the second batch (§9)", () => {
-  it("is off in the defaults and on only in the Balanced playstyle (§9.1)", () => {
+  it("is off in the defaults and on in every heuristic playstyle (§9.1, §9.3)", () => {
     expect(DEFAULT_WEIGHTS.softRules2).toBe(0);
-    for (const [style, w] of Object.entries(PLAYSTYLES)) expect(w.softRules2 ?? 0, style).toBe(style === "balanced" ? 1 : 0);
-    expect(PLAYSTYLES.balanced.softRules).toBe(1);
+    const ruled = new Set(["balanced", "bruiser", "turtle", "politician", "stalker", "builder"]);
+    for (const [style, w] of Object.entries(PLAYSTYLES)) {
+      expect(w.softRules2 ?? 0, style).toBe(ruled.has(style) ? 1 : 0);
+      expect(w.softRules ?? 0, style).toBe(ruled.has(style) ? 1 : 0);
+    }
   });
 
   it("reads each combat card's role from its definition", () => {

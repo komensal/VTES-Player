@@ -95,6 +95,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * about pressing an advantage rather than about punching.
    */
   bruiser: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     bleedPrey: 16,
     bleedPerPoint: 3,
     blockBleed: 4,
@@ -121,6 +124,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * because a fed minion is one that can pay tolls and mend (p. 31).
    */
   turtle: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     blockBleed: 9,
     blockPerBleedPoint: 3,
     blockCardEffect: 5,
@@ -148,6 +154,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * competence it did not have (design doc §11.3).
    */
   politician: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     voteOwn: 4,
     voteAgainstOthers: 2.5,
     votePoolMe: 1.4,
@@ -180,6 +189,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * unlocked and alive than traded for a body.
    */
   stalker: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     bleedPrey: 18,
     bleedPerPoint: 3.5,
     effectValue: { ...DEFAULT_WEIGHTS.effectValue, stealth: 2.5, bleed: 4 },
@@ -216,6 +228,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * whether it helps before touching the default.
    */
   builder: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     playCard: 4,
     effectValue: { ...DEFAULT_WEIGHTS.effectValue, board: 3, bloodGain: 1 },
     // A board is worth having only if it survives, and the bodies are

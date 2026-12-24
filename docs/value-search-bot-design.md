@@ -272,3 +272,13 @@ The owner chose both (“Tak, włącz oba”):
   `SearchAgent` default stays `pass`, so `value-search:<model>` still benches the plain search;
   `value-search:<model>,replies=model` is the in-game learned bot. Its policy stays the defaults without
   rules, as benched.
+
+### 9.3 Every heuristic style (v0.15.36, owner 2026-12-24)
+
+Each style with both batches against the same style without them, 2000 deals: bruiser +0.084, turtle +0.052,
+politician +0.076, stalker +0.070, builder +0.042 VP, every one ahead past its ±0.030 margin. The owner had
+agreed to switch them on wherever they help (“Zgoda”), so all five carry `{ softRules: 1, softRules2: 1 }`
+before generation 6's self-play. `trained`, `ollama`, `neural`, `learned` and the defaults are unchanged.
+
+Learned bot (`value-search:gen-5,replies=model`, the in-game learned seat) against the new Balanced, 400
+deals: **+0.461 ±0.048 VP**, ahead on every precon (Malkavian +0.36, Brujah +0.67, Toreador +0.36).
