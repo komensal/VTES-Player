@@ -348,6 +348,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   failActionAndFight: "deny",
   familialBond: "deny",
   fastReaction: "deny",
+  followTheBlood: "deny",
   onlyAgainstSmallDirectedAtYou: "board",
   actingLacks: "board",
   actingBurnsBlood: "damage",

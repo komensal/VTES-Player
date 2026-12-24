@@ -23453,9 +23453,9 @@ export const cardSpecs: CardSpec[] = [
     requiresVampire: true,
     cardType: "reaction",
     bloodCost: 0,
-    usable: [],
+    usable: ["afterResolutionByOtherSeat", "onlyDuringHunt", "ifActionSucceeded"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }, { kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: null, effects: [{ kind: "followTheBlood" }] }
     ],
   },
   {

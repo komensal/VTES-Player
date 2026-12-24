@@ -346,6 +346,11 @@ function rulesHold(
         if (!blocker || blocker.controller !== ctx.seat) return false;
         break;
       }
+      case "afterResolutionByOtherSeat":
+        // "…after resolution" of an action another Methuselah took (Follow
+        // the Blood): the reactor's seat is not the acting seat.
+        if (af.step !== "afterResolution" || af.actingSeat === ctx.seat) return false;
+        break;
       case "blockerNotReady": {
         const blocker = af.blockedBy === null ? undefined : findMinion(ctx.state, af.blockedBy);
         if (blocker && isReady(blocker)) return false;
@@ -9852,6 +9857,18 @@ function effectsLegal(
         if (!findMinion(ctx.state, af.acting)) return false;
         break;
       }
+      case "followTheBlood": {
+        // "Only usable when a hunt action is successful, after resolution":
+        // the acting minion must still exist and be ready, and no combat may
+        // already be queued [RTR 20020501].
+        const actor = findMinion(ctx.state, af.acting);
+        if (!actor || !isReady(actor)) return false;
+        const queued = ctx.state.frames.some((f) =>
+          ((f.kind === "action" || f.kind === "turn") && !!f.pendingFollowupCombat) ||
+          (f.kind === "action" && f.queuedCombats.length > 0));
+        if (queued) return false;
+        break;
+      }
       case "fastReaction": {
         // "…a blocking minion you control OTHER THAN THIS VAMPIRE and the
         // acting minion"; not while another combat is already queued
@@ -10622,7 +10639,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       // offered at all (docs/reading-the-outcome-design.md §2).
       const afterOnly =
         wantsAfter("afterResolutionByActor") || wantsAfter("afterResolutionByTarget") ||
-        wantsAfter("afterResolutionByCombatant") || wantsAfter("afterResolutionByBlockerSeat");
+        wantsAfter("afterResolutionByCombatant") || wantsAfter("afterResolutionByBlockerSeat") ||
+        wantsAfter("afterResolutionByOtherSeat");
       if (ctx.window === "action.afterResolution") {
         // A wake is also legal here [LSJ 20091123]; non-wake modes still
         // need one of the explicit after-resolution clauses below.
@@ -10632,7 +10650,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           ctx.window === "action.effects" ||
           (hasWake && ctx.window === "card.asPlayed");
         if (!windowOk || spec.usable.includes("afterResolutionByActor") || spec.usable.includes("afterResolutionByTarget") ||
-            spec.usable.includes("afterResolutionByCombatant") || spec.usable.includes("afterResolutionByBlockerSeat")) return [];
+            spec.usable.includes("afterResolutionByCombatant") || spec.usable.includes("afterResolutionByBlockerSeat") ||
+            spec.usable.includes("afterResolutionByOtherSeat")) return [];
       }
       if (!rulesHold(spec.usable, ctx, af)) return [];
       // "BURN THE EDGE to …" (Leverage) — you cannot burn what you do not
@@ -10778,7 +10797,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           const modeAfter = spec.usable.includes("afterResolutionByActor") || spec.usable.includes("afterResolutionByTarget") ||
             spec.usable.includes("afterResolutionByCombatant") || (mode.usable?.includes("afterResolutionByCombatant") ?? false) ||
             (mode.usable?.includes("afterResolutionByActor") ?? false) || (mode.usable?.includes("afterResolutionByTarget") ?? false) ||
-            spec.usable.includes("afterResolutionByBlockerSeat");
+            spec.usable.includes("afterResolutionByBlockerSeat") || spec.usable.includes("afterResolutionByOtherSeat");
           const modeWakes = mode.effects.some((effect) => effect.kind === "wake" || effect.kind === "wakeOther");
           if (ctx.window === "action.afterResolution") {
             if (!modeAfter && !modeWakes) continue;
@@ -11982,6 +12001,16 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               actingCannotStrikeFirstRound: true,
               ...(e.press ? { opposingPress: 1 } : {}),
             });
+            break;
+          }
+          case "followTheBlood": {
+            // The ACTING hunter is the acting side, the reactor the opposing
+            // side [rules-judge SURE]; one optional maneuver-or-press credit.
+            if (!play.minion) throw new Error(`${spec.name}: no playing minion`);
+            if (!findMinion(ops.state, play.minion)?.locked) ops.emit({ type: "MinionLocked", minion: play.minion });
+            delete af.continueUnblocked;
+            delete af.reopenBlocks;
+            ops.queueFollowupCombat(af.acting, play.minion, { maneuver: 0, press: 0, opposingManeuverOrPress: 1 });
             break;
           }
           case "familialBond":

@@ -4838,6 +4838,9 @@ export interface RushRiders {
   actingCannotStrikeFirstRound?: boolean;
   /** "…with an optional press" for the OPPOSING minion (Fast Reaction [AUS]). */
   opposingPress?: number;
+  /** "…an optional maneuver or press in that combat" for the OPPOSING
+   *  minion — one credit usable as either (Follow the Blood). */
+  opposingManeuverOrPress?: number;
 }
 
 export type OutcomeCondition =

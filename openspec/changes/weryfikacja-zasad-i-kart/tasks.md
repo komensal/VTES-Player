@@ -792,7 +792,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.754 100754 Foldable Machine Gun (Equipment)
 - [x] 3.755 100755 Folderol (Reaction)
 - [ ] 3.756 100756 Follow the Alpha (Action Modifier)
-- [ ] 3.757 100757 Follow the Blood (Reaction)
+- [x] 3.757 100757 Follow the Blood (Reaction)
 - [ ] 3.758 100758 Force of Personality (Action Modifier/Combat)
 - [x] 3.759 100759 Force of Will (Action)
 - [x] 3.760 100760 Forced Awakening (Reaction)

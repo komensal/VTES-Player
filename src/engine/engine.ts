@@ -9348,9 +9348,12 @@ export class VtesEngine implements EngineOps {
         }
       }
     }
-    if (riders?.actingCannotStrikeFirstRound || riders?.opposingPress) {
+    if (riders?.actingCannotStrikeFirstRound || riders?.opposingPress || riders?.opposingManeuverOrPress) {
       const cf = this.combatFrame();
       if (cf) {
+        if (riders.opposingManeuverOrPress) {
+          (cf.eitherCredits ??= { acting: 0, opposing: 0 }).opposing += riders.opposingManeuverOrPress;
+        }
         if (riders.actingCannotStrikeFirstRound) cf.cannotStrikeRound = { acting: true, opposing: false };
         if (riders.opposingPress) cf.presses.opposing += riders.opposingPress;
       }

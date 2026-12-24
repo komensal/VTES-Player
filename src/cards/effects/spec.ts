@@ -186,6 +186,12 @@ export type EffectPrimitive =
    *  the block combat; the new combat makes a pending "continue as if
    *  unblocked" lost [LSJ 19980109, RTR 20020501]. docs/fast-reaction-design.md */
   | { kind: "fastReaction"; press?: boolean }
+  /** "Lock this Black Hand vampire. He or she enters combat with the acting
+   *  vampire. This reacting vampire gets an optional maneuver or press in
+   *  that combat." (Follow the Blood) — the ACTING vampire is the acting side
+   *  of the new combat, the reactor the opposing side [rules-judge SURE];
+   *  one credit usable as either. docs/follow-the-blood-design.md */
+  | { kind: "followTheBlood" }
   /** "The action fails unless the acting minion burns N blood (or life)".
    *  The acting Methuselah chooses; a minion that cannot pay just fails. */
   | {
@@ -4604,6 +4610,9 @@ export type UsabilityRule =
    *  that blocked the action (Fast Reaction: "after a combat between a
    *  blocking minion you control … and the acting minion"). */
   | "afterResolutionByBlockerSeat"
+  /** The after-resolution window for any Methuselah other than the acting
+   *  one (Follow the Blood: "after resolution" of another's hunt). */
+  | "afterResolutionByOtherSeat"
   /** "Not usable if the blocking minion is ready" (Shadow Boxing). */
   | "blockerNotReady"
   /** "Only usable when an action to equip a non-unique melee weapon from your
