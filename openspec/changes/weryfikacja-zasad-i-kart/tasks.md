@@ -547,7 +547,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.509 100509 Death Pact (Action)
 - [x] 3.510 100510 Death Seeker (Combat)
 - [x] 3.511 100511 Decapitate (Combat)
-- [ ] 3.512 100512 Decompose (Action)
+- [x] 3.512 100512 Decompose (Action)
 - [x] 3.513 100513 Deed the Heart's Desire (Action Modifier)
 - [x] 3.514 100514 Deep Cover Agent (Action)
 - [x] 3.515 100515 Deep Song (Action)

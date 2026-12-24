@@ -1298,6 +1298,12 @@ export interface PermanentStatics {
   /** "The attached vampire can burn this card in combat to treat aggravated
    *  damage as normal damage until the end of combat" (Chill of Oblivion). */
   burnInCombatForNormal?: boolean;
+  /** "The attached minion cannot use additional strikes" (Decompose) — the
+   *  bearer is barred in EVERY round of every combat [LSJ 20011214-5]. */
+  bearerNoAdditionalStrikes?: boolean;
+  /** "Presses cost the attached minion N additional blood or life to use"
+   *  (Decompose [THN]) — a cost: no press is offered the bearer cannot pay. */
+  bearerPressCost?: number;
   /** "…gains N blood after each successful directed action". */
   bloodAfterDirectedAction?: number;
   /** "Reaction cards the attached vampire plays while locked are canceled as they

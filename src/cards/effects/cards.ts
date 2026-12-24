@@ -29487,7 +29487,16 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "thn", effects: [{ kind: "additionalStrike", count: 1, limited: true }, { kind: "press", continueOnly: false }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "thn", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, tags: ["Decompose"], onePerBearer: false,
+          statics: { conditional: [{ stealth: -1, excludedActionKinds: ["hunt"] }], bearerNoAdditionalStrikes: true, bearerMayBurnForBlood: 2 } },
+      ] },
+      { level: "superior", discipline: "thn", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, tags: ["Decompose"], onePerBearer: false,
+          statics: { conditional: [{ stealth: -1, excludedActionKinds: ["hunt"] }], bearerNoAdditionalStrikes: true, bearerMayBurnForBlood: 2, bearerPressCost: 1 } },
+      ] },
     ],
   },
   {

@@ -5866,7 +5866,10 @@ export class VtesEngine implements EngineOps {
             // "…cannot use any additional strikes or presses THIS ROUND"
             // (Target Head). `moveDisciplines` is deliberately NOT here:
             // Target Leg says "this ACTION".
-            cf.noAdditionalStrikes = { acting: false, opposing: false };
+            cf.noAdditionalStrikes = {
+              acting: this.bearerBarsAdditionalStrikes(cf.acting),
+              opposing: this.bearerBarsAdditionalStrikes(cf.opposing),
+            };
             cf.pressBarRound = { acting: false, opposing: false };
             cf.bloodLostThisRound = { acting: 0, opposing: 0 };
             // "THIS ROUND, this vampire can strike…" (Hunger of Marduk) —
@@ -8283,6 +8286,17 @@ export class VtesEngine implements EngineOps {
     }
   }
 
+  /** Decompose: the bearer cannot use additional strikes, any round. */
+  private bearerBarsAdditionalStrikes(id: MinionId): boolean {
+    return (findMinion(this.state, id)?.attached ?? []).some((p) => p.statics.bearerNoAdditionalStrikes === true);
+  }
+
+  /** Decompose [THN]: blood or life every press costs its user. */
+  private bearerPressCostOf(cf: CombatFrame, side: "acting" | "opposing"): number {
+    const m = findMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
+    return (m?.attached ?? []).reduce((n, p) => n + (p.statics.bearerPressCost ?? 0), 0);
+  }
+
   /** Burns N blood (a vampire) or life (an ally) from a minion for each
    *  attached card carrying the named static. A minion with nothing left
    *  simply burns nothing [TOM 19951212-2]; an emptied ally burns at the
@@ -8998,6 +9012,11 @@ export class VtesEngine implements EngineOps {
       additionalStrikes: { acting: 0, opposing: 0 },
       forcedAdditionalStrike: { acting: null, opposing: null },
       usedLimitedAddl: { acting: false, opposing: false },
+      ...(this.bearerBarsAdditionalStrikes(acting) || this.bearerBarsAdditionalStrikes(opposing)
+        ? { noAdditionalStrikes: {
+            acting: this.bearerBarsAdditionalStrikes(acting),
+            opposing: this.bearerBarsAdditionalStrikes(opposing),
+          } } : {}),
       additionalStrikesGranted: false,
       strengthOverride: { acting: null, opposing: null },
       // "+N strength during that combat" (Make the Misere) lands in the
@@ -19895,10 +19914,14 @@ export class VtesEngine implements EngineOps {
         const continueOnly = (cf.pressesContinueOnly?.[cf.awaiting] ?? 0) +
           (cf.pressesContinueRound?.[cf.awaiting] ?? 0);
         const paidPress = cf.paidContinuePresses?.[cf.awaiting][0];
+        // Decompose [THN]: a press costs its user blood or life; none is
+        // offered one that cannot pay.
+        const pressTax = this.bearerPressCostOf(cf, cf.awaiting);
+        const canPayPress = getMinion(this.state, cf.awaiting === "acting" ? cf.acting : cf.opposing).blood >= pressTax;
         if (!gated && cf.step === "press" && !cf.willContinue && paidPress !== undefined &&
             canUseCombatPress(cf, cf.awaiting, true) &&
             !this.pressDirectionBarred(cf, cf.awaiting, true) &&
-            getMinion(this.state, cf.awaiting === "acting" ? cf.acting : cf.opposing).blood >= paidPress) {
+            getMinion(this.state, cf.awaiting === "acting" ? cf.acting : cf.opposing).blood >= paidPress + pressTax) {
           options.push({
             id: "press:paidContinue",
             kind: "usePress",
@@ -19911,6 +19934,7 @@ export class VtesEngine implements EngineOps {
         const endOnly = (cf.pressesEndOnly?.[cf.awaiting] ?? 0) + (cf.pressesEndOnlyRound?.[cf.awaiting] ?? 0);
         if (
           !gated &&
+          canPayPress &&
           cf.step === "press" &&
           canUseCombatPress(cf, cf.awaiting, !cf.willContinue) &&
           !this.pressDirectionBarred(cf, cf.awaiting, !cf.willContinue) &&
@@ -21197,6 +21221,10 @@ export class VtesEngine implements EngineOps {
         else if ((top.firstRoundCredits?.[side].either ?? 0) > 0) top.firstRoundCredits![side].either -= 1;
         else if (top.pressesCombat[side] <= 0 && (top.eitherCredits?.[side] ?? 0) > 0) top.eitherCredits![side] -= 1;
         else top.pressesCombat[side] -= 1;
+        {
+          const tax = this.bearerPressCostOf(top, side);
+          if (tax > 0) this.emit({ type: "BloodBurned", minion: side === "acting" ? top.acting : top.opposing, amount: tax });
+        }
         if (option.toContinue) {
           const presser = findMinion(this.state, side === "acting" ? top.acting : top.opposing);
           const other = findMinion(this.state, side === "acting" ? top.opposing : top.acting);
