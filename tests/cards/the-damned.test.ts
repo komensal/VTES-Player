@@ -35,7 +35,8 @@ function setup(withDamned: boolean): { state: GameState; engine: VtesEngine } {
       card: { id: "dm", name: "The Damned" },
       seat: "Alice",
       attachTo: "V1",
-      statics: { bleedSuccessBloodBurn: 1 },
+      // The statics come from the REAL spec, so a wrong amount there fails.
+      statics: { ...(testRegistry["The Damned"]?.permanentStatics ?? {}) },
       tags: ["The Damned"],
     });
   }
