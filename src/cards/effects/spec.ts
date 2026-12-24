@@ -2075,6 +2075,14 @@ export type EffectPrimitive =
       /** Record the controller of the vampire the actor burned in this
        *  action on the entry (`againstSeat`) — Draught of the Soul. */
       recordBurnedController?: boolean;
+      /** "Put this card on the weapon" (Forger's Hammer): the card goes on the
+       *  equipment the action just equipped (tagged `onCard:<weapon id>`), on
+       *  its current bearer, not on the acting vampire. */
+      onEquippedWeapon?: boolean;
+      /** "…the cost of this weapon is reduced by 1 blood or 1 pool"
+       *  (Forger's Hammer [POT]): refunds this much of the weapon's printed
+       *  cost — a pool cost first, else a blood cost. */
+      refundWeaponCost?: number;
     }
   /** "Search your library for an equipment card and equip this vampire
    *  with it (shuffle afterward)" (Magic of the Smith). Resolved at
@@ -4598,6 +4606,9 @@ export type UsabilityRule =
   | "afterResolutionByBlockerSeat"
   /** "Not usable if the blocking minion is ready" (Shadow Boxing). */
   | "blockerNotReady"
+  /** "Only usable when an action to equip a non-unique melee weapon from your
+   *  hand is successful" (Forger's Hammer) — with afterResolutionByActor. */
+  | "afterEquipNonUniqueMelee"
   /** "…of a successful DIRECTED action" (Shadow Cast). */
   | "ifActionDirected"
   /** "Only usable at the end of a successful action DIRECTED AT THE

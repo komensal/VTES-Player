@@ -23473,15 +23473,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Forger's Hammer [100767] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Forger's Hammer [100767] — "Only usable when an action to equip a non-unique
+    // melee weapon from your hand is successful. [pot] Put this card on the weapon.
+    // This weapon inflicts +1 damage each strike. [POT] As above, and the cost of
+    // this weapon is reduced by 1 blood or 1 pool." G00148 (Blood Tempering's bonus reader).
     krcgId: 100767,
     name: "Forger's Hammer",
     cardType: "actionModifier",
     bloodCost: 0,
     unique: true,
-    usable: [],
+    usable: ["afterResolutionByActor", "afterEquipNonUniqueMelee"],
     modes: [
-      { level: "basic", discipline: "pot", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "pot",
+        effects: [{ kind: "afterResolutionAttach", tags: ["Forger's Hammer"], onEquippedWeapon: true, statics: { equipmentMeleeDamageBonus: 1 } }],
+      },
+      {
+        level: "superior",
+        discipline: "pot",
+        effects: [{ kind: "afterResolutionAttach", tags: ["Forger's Hammer"], onEquippedWeapon: true, statics: { equipmentMeleeDamageBonus: 1 }, refundWeaponCost: 1 }],
+      },
     ],
   },
   {

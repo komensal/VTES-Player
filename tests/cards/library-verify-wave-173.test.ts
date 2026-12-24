@@ -186,12 +186,12 @@ describe("Blood Brother Ambush — strike and modifiers", () => {
     expect(hits.some((e) => e.type === "DamageInflicted" && e.amount === 2)).toBe(true);
   });
   it("no action modifier can be played afterwards; combat begins at once (LSJ 20010806-2)", () => {
-    const t = board({ card: "Blood Brother Ambush", aliceHand: ["Forger's Hammer"], bobHand: [] });
+    const t = board({ card: "Blood Brother Ambush", aliceHand: ["No Confidence"], bobHand: [] });
     let beforeOffered = false;
     let afterOffered = false;
     let played = false;
     drive(t, play("Blood Brother Ambush"), (seat, opts) => {
-      const cond = opts.some((o) => o.startsWith("play:Forger's Hammer"));
+      const cond = opts.some((o) => o.startsWith("play:No Confidence"));
       if (opts.some((o) => o.startsWith("play:Blood Brother Ambush"))) played = true;
       if (cond && !played) beforeOffered = true;
       if (cond && played && seat === "Alice" && opts.every((o) => !o.startsWith("play:Blood Brother Ambush"))) afterOffered = true;

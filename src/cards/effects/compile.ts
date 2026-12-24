@@ -277,6 +277,19 @@ function rulesHold(
       case "ifActionSucceeded":
         if (af.resolvedSuccess !== true) return false;
         break;
+      case "afterEquipNonUniqueMelee": {
+        // "…an action to equip a non-unique melee weapon from your hand is
+        // successful" (Forger's Hammer): the action's own card is the weapon
+        // (an equip from another minion or a library search has no `af.card`),
+        // it is in play now, tagged melee, and not unique.
+        if (af.step !== "afterResolution" || af.resolvedSuccess !== true || !af.card) return false;
+        if (!ctx.registry[af.card.instance.name]?.isEquipment) return false;
+        const weaponId = af.card.instance.id;
+        const weapon = ctx.state.seats.flatMap((s) => s.minions).flatMap((x) => x.attached)
+          .find((p) => p.card.id === weaponId);
+        if (!weapon || !weapon.tags.includes("melee") || weapon.tags.includes("unique")) return false;
+        break;
+      }
       case "ifGainedVictoryPointThisAction": {
         // "…you have gained a victory point during this action" (Edge of
         // the World): any VP the playing Methuselah gained since this
@@ -12317,12 +12330,33 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               });
               break;
             }
+            // "Put this card on the weapon" (Forger's Hammer): the equipment the
+            // action just equipped, on its current bearer, tied by `onCard:`.
+            let weaponHost: MinionId | undefined;
+            let weaponTag: string[] = [];
+            if (e.onEquippedWeapon) {
+              const weaponId = af3.card?.instance.id;
+              const host = ops.state.seats.flatMap((s) => s.minions)
+                .find((x) => x.attached.some((p) => p.card.id === weaponId));
+              if (!weaponId || !host) break;
+              weaponHost = host.id;
+              weaponTag = [`onCard:${weaponId}`];
+            }
+            if (e.refundWeaponCost && af3.card) {
+              // "…the cost of this weapon is reduced by 1 blood or 1 pool": the
+              // cost was paid at announcement, so the reduction is refunded.
+              const def = ops.registry[af3.card.instance.name];
+              const pool = def?.poolCost ?? 0;
+              const blood = def?.bloodCost ?? 0;
+              if (pool > 0) ops.emit({ type: "PoolGained", seat: af3.actingSeat, amount: Math.min(e.refundWeaponCost, pool) });
+              else if (blood > 0) ops.emit({ type: "BloodGained", minion: af3.acting, amount: Math.min(e.refundWeaponCost, blood) });
+            }
             ops.putPermanentInPlay({
               card: play.card,
               seat: play.seat,
-              attachTo: e.where === "controller" ? null : play.minion,
+              attachTo: weaponHost ?? (e.where === "controller" ? null : play.minion),
               statics: e.statics ?? {},
-              tags: [spec.name, ...e.tags],
+              tags: [spec.name, ...e.tags, ...weaponTag],
               // "…directed at the SAME Methuselah or same set of
               // Methuselahs": both the legacy singleton and the complete set
               // are fixed now, from the action that placed the card.
