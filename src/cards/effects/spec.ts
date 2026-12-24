@@ -2154,6 +2154,11 @@ export type EffectPrimitive =
    *  ([nec]); `lock: false` for [NEC] (Daemonic Possession). Chosen at
    *  announcement; undirected. docs/daemonic-possession-design.md */
   | { kind: "actionTakeBurnedMinion"; lock: boolean }
+  /** "Unlock this acting vampire and search your crypt, uncontrolled region,
+   *  or ash heap for his or her advanced version to move to him or her.
+   *  Shuffle your crypt afterward" (Epiphany): the advanced printing merges
+   *  onto the actor (no transfers, no pool), the crypt shuffles regardless. */
+  | { kind: "actionEpiphany" }
   /** "Put this card on this vampire, then put this vampire and any other
    *  cards and counters on them out of play (this card remains in play)"
    *  (Descent into Darkness); `unlock` is the [OBT] version — the vampire
@@ -7078,6 +7083,10 @@ export interface CardSpec {
       };
       /** "as a +1 stealth Ⓓ action". */
       stealth?: number;
+      /** Entries carrying this tag get NO stealth on the granted action
+       *  ("[QUI] … the action to burn this card does not get +1 stealth",
+       *  Erosion — the superior-mode tag). */
+      noStealthWithTag?: string;
       /** Deep Cover Agent's burn option: usable only while the card's
        *  controller controls NO ready Seraph, "no matter the presence or
        *  absence of a valid target" [ANK 20240610]; Seraphs in torpor do
@@ -7538,6 +7547,8 @@ export interface CardSpec {
    *  the card is removed from the game instead of staying in the ash heap. */
   removeFromGameWhenPlayed?: boolean;
   requiresSeraph?: boolean;
+  /** "Requires an unmerged base vampire" (Epiphany). */
+  requiresUnmergedBase?: boolean;
   /** "Requires a Laibon with no blood" (Excellent Thirst): the playing
    *  vampire holds 0 blood. */
   requiresNoBlood?: boolean;

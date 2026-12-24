@@ -30174,14 +30174,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Erosion [100658]
+    // Erosion [100658] — "+1 stealth action. [qui] Ⓓ Put this card on a
+    // minion controlled by another Methuselah. The attached minion gets a
+    // strength of 0 and cannot use melee weapons. They can burn this card as
+    // a +1 stealth action. [QUI] As above, but the action to burn this card
+    // does not get +1 stealth." LSJ 19971211-2: a base reset; modifiers
+    // apply after it. The burn has no Ⓓ, so it is undirected.
     krcgId: 100658,
     name: "Erosion",
     cardType: "action",
-    bloodCost: 1,
+    bloodCost: 1, // printed cost (raw blood_cost "1")
+    permanent: {
+      where: "bearer",
+      statics: { baseStrengthReset: 0, cannotUseMeleeWeapons: true },
+      tags: ["Erosion"],
+      vulnerableTo: { who: { bearerOnly: true }, outcome: "burn", undirected: true, stealth: 1, noStealthWithTag: "superior" },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "actionStealth", amount: 2 }] }
+      { level: "basic", discipline: "qui", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "otherMinion", directed: true, tags: ["Erosion"], onePerBearer: false,
+          statics: { baseStrengthReset: 0, cannotUseMeleeWeapons: true } },
+      ] },
+      { level: "superior", discipline: "qui", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "otherMinion", directed: true, tags: ["Erosion", "superior"], onePerBearer: false,
+          statics: { baseStrengthReset: 0, cannotUseMeleeWeapons: true } },
+      ] },
     ],
   },
   {
@@ -36404,9 +36424,10 @@ export const cardSpecs: CardSpec[] = [
     name: "Epiphany",
     cardType: "action",
     bloodCost: 0,
+    requiresUnmergedBase: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 2 }, { kind: "actionEpiphany" }] }
     ],
   },
   {

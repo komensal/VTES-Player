@@ -86,6 +86,7 @@ import {
   vampireCircle,
   cannotUseEquipmentEntry,
   cannotBeEquipped,
+  isAdvancedVampire,
   cardRequiresDiscipline,
   otherCopies,
   currentStealth,
@@ -520,6 +521,9 @@ function meetsOwnRequirements(m: MinionState, spec: CardSpec): boolean {
   if (spec.requiresNonSterile && isSterile(m)) return false;
   if (spec.requiresBlackHand && !isBlackHand(m)) return false;
   if (spec.requiresSeraph && !isSeraph(m)) return false;
+  // "Requires an unmerged base vampire" (Epiphany): a merge renames the
+  // vampire to its advanced printing, so a base name means unmerged.
+  if (spec.requiresUnmergedBase && (m.kind !== "vampire" || isAdvancedVampire(m))) return false;
   const either = spec.requiresTitleOrTag;
   if (
     either &&
@@ -5079,6 +5083,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
             const still = burnedMinionsOfOthersSinceLastTurn(ops.state, ops.registry, af.actingSeat).some((b) => b.card.id === ash && b.from === from);
             if (!still) break;
             ops.takeBurnedMinion({ seat: af.actingSeat, from, cardId: ash, lock: e.lock });
+            break;
+          }
+          case "actionEpiphany": {
+            if (findMinion(ops.state, af.acting)?.locked) ops.emit({ type: "MinionUnlocked", minion: af.acting });
+            ops.epiphanyMerge(af.actingSeat, af.acting);
             break;
           }
           case "actionEternalMask": {
@@ -15256,7 +15265,7 @@ export function vulnerableGrant(
             // prints no Ⓓ. The resolve is handed the entry either way.
             ...(v.undirected === true ? {} : { targetPermanent: entry.card.id }),
           };
-      const stealth = (v.stealth ?? 0) + stealthFor(actor);
+      const stealth = (v.noStealthWithTag && entry.tags.includes(v.noStealthWithTag) ? 0 : (v.stealth ?? 0)) + stealthFor(actor);
       if (stealth !== 0) args.stealth = stealth;
       if (v.cost) args.cost = v.cost;
       ops.announceEntryAction(entry, choice.minion, { ...args, ...grantRequirement(v.who) });

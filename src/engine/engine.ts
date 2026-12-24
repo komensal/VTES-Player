@@ -33,6 +33,7 @@ import {
   auraFillsHunt,
   bleedAnnounceTax,
   contestName,
+  isAdvancedVampire,
   contestRivalsOf,
   bleedSpent,
   cannotAttemptBleed,
@@ -297,10 +298,6 @@ const CONTEST = "contest";
  *  which follow-up combat resolves [PIB 20120225]. Engine-owned: the
  *  question arises at strike resolution, from neither card. */
 const BLISSFUL_ORDER = "blissfulOrder";
-
-function isAdvancedVampire(m: MinionState): boolean {
-  return m.kind === "vampire" && /\((?:g\s*\d+\s+adv|adv)\)\s*$/i.test(m.name);
-}
 
 function clanWhenControlled(m: MinionState): string | null {
   if (!m.clanChanges) return m.clan;
@@ -11396,6 +11393,8 @@ export class VtesEngine implements EngineOps {
     // [LSJ 20100813]. Keep those two layers separate: an override must not
     // erase attached, aura, conditional or opposing-minion bonuses.
     let base = minion.strength;
+    // Erosion: "gets a strength of 0" resets the base [LSJ 19971211-2].
+    for (const p of minion.attached) if (p.statics.baseStrengthReset !== undefined) base = p.statics.baseStrengthReset;
     if (minion.attached.some((p) => p.statics.strengthPerLife)) base += minion.blood;
     let additive = 0;
     for (const p of minion.attached) additive += p.statics.strength ?? 0;
@@ -13181,13 +13180,14 @@ export class VtesEngine implements EngineOps {
    *  with its opposite printing from the same seat's uncontrolled region.
    *  The uncontrolled card's counters and OTHER cards burn; its self-entry
    *  moves onto the controlled vampire so both cards' text remains available. */
-  private mergeVampire(seatId: SeatId, controlledId: MinionId, uncontrolledId: MinionId): void {
+  private mergeVampire(seatId: SeatId, controlledId: MinionId, uncontrolledId: MinionId, free = false): void {
     const controlled = findMinion(this.state, controlledId);
     const incoming = getSeat(this.state, seatId).uncontrolled.find((u) => u.card.id === uncontrolledId);
     if (!controlled || controlled.controller !== seatId || !incoming) return;
     if (contestName(controlled) !== contestName(incoming.card)) return;
     if (isAdvancedVampire(controlled) === isAdvancedVampire(incoming.card)) return;
-    this.emit({ type: "PoolBurned", seat: seatId, amount: 1 });
+    // The influence-phase merge costs 1 pool; Epiphany's move is free.
+    if (!free) this.emit({ type: "PoolBurned", seat: seatId, amount: 1 });
     for (const p of [...(incoming.card.attached ?? [])]) {
       // The crypt card itself is the one thing that MOVES to the controlled
       // vampire. Every other stacked card burns [LSJ 20030418/20030421].
@@ -13204,6 +13204,42 @@ export class VtesEngine implements EngineOps {
     }
     this.emit({ type: "VampireMerged", seat: seatId, controlled: controlledId, uncontrolled: uncontrolledId });
     this.notifyUncontrolledLeft(uncontrolledId);
+  }
+
+  /** Epiphany: "search your crypt, uncontrolled region, or ash heap for his
+   *  or her advanced version to move to him or her. Shuffle your crypt
+   *  afterward." The advanced printing merges onto the actor for free; the
+   *  crypt is shuffled whether or not anything was found. */
+  epiphanyMerge(seatId: SeatId, minionId: MinionId): boolean {
+    const seat = getSeat(this.state, seatId);
+    const actor = findMinion(this.state, minionId);
+    let merged = false;
+    if (actor && actor.kind === "vampire" && actor.controller === seatId && !isAdvancedVampire(actor)) {
+      const base = contestName(actor);
+      const matches = (m: MinionState): boolean =>
+        m.kind === "vampire" && isAdvancedVampire(m) && contestName(m) === base;
+      let target: MinionId | undefined = seat.uncontrolled.find((u) => matches(u.card))?.card.id;
+      if (!target) {
+        const c = seat.crypt.find(matches);
+        if (c) {
+          this.emit({ type: "CryptCardSummoned", seat: seatId, minion: c.id });
+          target = c.id;
+        }
+      }
+      if (!target) {
+        const a = (seat.ashHeap ?? []).find((c) => c.crypt === true && c.burntVampire !== undefined && matches(c.burntVampire));
+        if (a) {
+          this.emit({ type: "AshVampireSummoned", seat: seatId, cardId: a.id, from: seatId });
+          target = a.id;
+        }
+      }
+      if (target) {
+        this.mergeVampire(seatId, actor.id, target, true);
+        merged = true;
+      }
+    }
+    this.emit({ type: "CryptShuffled", seat: seatId });
+    return merged;
   }
 
   /**

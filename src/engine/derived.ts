@@ -1838,6 +1838,9 @@ export function cannotBeEquipped(m: MinionState, kind: "equipment" | "retainer")
 
 /** Restrictions on using equipment are not restrictions on possessing it. */
 export function cannotUseEquipmentEntry(m: MinionState, entry: PermanentInPlay, isEquipment: boolean): boolean {
+  // Erosion: a card ON the minion bars melee weapons (any weapon tagged melee).
+  if (entry.tags.includes("weapon") && entry.tags.includes("melee") &&
+      !m.attachmentsOutOfPlay && m.attached.some((p) => p.statics.cannotUseMeleeWeapons)) return true;
   const own = m.attached.find((p) => p.card.id === m.id)?.statics;
   return !!own && ((!!own.cannotBeEquipped && (isEquipment || entry.tags.includes("equipment"))) ||
     (!!own.cannotUseWeapons && entry.tags.includes("weapon")));
@@ -3191,4 +3194,9 @@ export function contestRivalsOf(
     }
   }
   return out;
+}
+
+/** A printed ADVANCED vampire ("(G2 ADV)" / "(ADV)" in the name). */
+export function isAdvancedVampire(m: MinionState): boolean {
+  return m.kind === "vampire" && /\((?:g\s*\d+\s+adv|adv)\)\s*$/i.test(m.name);
 }

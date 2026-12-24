@@ -1447,6 +1447,13 @@ export interface PermanentStatics {
   cannotBeEquipped?: { retainers?: boolean };
   /** May possess weapons but cannot activate or strike with them (Howler). */
   cannotUseWeapons?: boolean;
+  /** "The attached minion gets a strength of 0" (Erosion): resets BASE
+   *  strength to this number; every +X strength effect then adds to it, and
+   *  a later reset (Torn Signpost's combat override) wins [LSJ 19971211-2]. */
+  baseStrengthReset?: number;
+  /** "…cannot use melee weapons" (Erosion) — a card on the minion, so the
+   *  weapon entries are gated by `cannotUseEquipmentEntry`. */
+  cannotUseMeleeWeapons?: boolean;
   /** "This vampire cannot have or use any ranged weapons except the Ivory
    *  Bow" (Anachronism). Read where a weapon is offered to the bearer. */
   cannotHaveRangedWeapons?: boolean;
