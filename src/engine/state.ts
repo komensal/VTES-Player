@@ -694,6 +694,10 @@ export interface CardInstance {
    *  compares it with `lastTurnEndedAt`, the same clock `enteredPlayAt`
    *  uses. docs/compel-the-spirit-design.md */
   burnedAt?: number;
+  /** The Methuselah who CONTROLLED this minion (ally or vampire) as it burned
+   *  ("a minion that was controlled by another Methuselah", Daemonic
+   *  Possession). Set with `burnedAt`. docs/daemonic-possession-design.md */
+  burnedBy?: SeatId;
   /** A burnt vampire's CAPACITY, recorded as it goes to the ash heap.
    *
    *  The ash heap kept a name and nothing else, which is fine while every
@@ -3265,7 +3269,7 @@ export type GameEvent =
   | { type: "CryptCardSummoned"; seat: SeatId; minion: MinionId }
   /** A burnt vampire (`CardInstance.burntVampire`) leaves its owner's ash
    *  heap for the uncontrolled region — Summon History's ash-heap half. */
-  | { type: "AshVampireSummoned"; seat: SeatId; cardId: CardInstanceId }
+  | { type: "AshVampireSummoned"; seat: SeatId; cardId: CardInstanceId; from?: SeatId }
   /** "…you must shuffle it afterwards" (p. 14) — the crypt twin of
    *  `LibraryShuffled`, through the seeded RNG. */
   | { type: "CryptShuffled"; seat: SeatId }
@@ -3322,7 +3326,7 @@ export type GameEvent =
   /** A card moved into an ash heap (p. 16). Emitted alongside the event
    *  that caused it rather than folded into one, so the log still says
    *  WHY the card left where it was. docs/ash-heap-design.md §3 */
-  | { type: "CardToAshHeap"; seat: SeatId; cardId: CardInstanceId; name: string; fromPlay?: true }
+  | { type: "CardToAshHeap"; seat: SeatId; cardId: CardInstanceId; name: string; fromPlay?: true; controller?: SeatId }
   /** "Remove a card in an ash heap from the game" — it leaves the state
    *  entirely, because p. 16 says such a card cannot be retrieved or
    *  affected in any way. docs/ash-heap-design.md §4 */
@@ -3414,7 +3418,7 @@ export type GameEvent =
   /** `disciplines`: "plays cards requiring \<X\> as a vampire" (p. 11) —
    *  optional, so every existing fixture and saved log is untouched.
    *  docs/vozhd-allies-design.md §3 */
-  | { type: "AllyEnteredPlay"; seat: SeatId; minion: MinionId; cardId: CardInstanceId; name: string; life: number; strength: number; bleed: number; recruited: boolean; cost?: number; disciplines?: Record<string, DisciplineLevel>; playsAsCapacity?: number; nonUnique?: boolean }
+  | { type: "AllyEnteredPlay"; seat: SeatId; minion: MinionId; cardId: CardInstanceId; name: string; life: number; strength: number; bleed: number; recruited: boolean; cost?: number; disciplines?: Record<string, DisciplineLevel>; playsAsCapacity?: number; nonUnique?: boolean; owner?: SeatId }
   /** "Put this card in play. It becomes a 1-capacity vampire" (Waters of
    *  Duat, Childe of the Revolution) — a LIBRARY card that becomes a
    *  vampire minion, which is the ally machinery with `kind: "vampire"`.

@@ -2092,6 +2092,12 @@ export type EffectPrimitive =
    *  life; a retainer goes to the acting minion" ([NEC]) — Compel the
    *  Spirit. Chosen at announcement; undirected. docs/compel-the-spirit-design.md */
   | { kind: "actionRetrieveBurnedMinionCard"; toReady: boolean }
+  /** "Choose a minion that was controlled by another Methuselah who has been
+   *  burned since your last turn. Move the chosen minion from their owner's
+   *  ash heap to your ready region with 1 blood or life, and lock them"
+   *  ([nec]); `lock: false` for [NEC] (Daemonic Possession). Chosen at
+   *  announcement; undirected. docs/daemonic-possession-design.md */
+  | { kind: "actionTakeBurnedMinion"; lock: boolean }
   /** "Unlock a vampire" (Belonging Grants Protection) — unlock a chosen
    *  vampire (not necessarily the actor). §4 */
   | { kind: "unlockVampire" }

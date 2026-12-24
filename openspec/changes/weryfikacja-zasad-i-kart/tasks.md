@@ -521,7 +521,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.483 100483 Curse of Nitocris (Master)
 - [x] 3.484 100484 D'habi Revenant (Retainer)
 - [x] 3.485 100485 Dabbler (Master)
-- [ ] 3.486 100486 Daemonic Possession (Action)
+- [x] 3.486 100486 Daemonic Possession (Action)
 - [x] 3.487 100487 Dagger (Equipment)
 - [x] 3.488 100488 Dagon's Call (Combat)
 - [x] 3.489 100489 Dam the Heart's River (Combat)

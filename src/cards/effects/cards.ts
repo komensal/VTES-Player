@@ -29435,7 +29435,12 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "[nec] Choose a minion that was controlled by another Methuselah who
+      // has been burned since your last turn. Move the chosen minion from
+      // their owner's ash heap to your ready region with 1 blood or life, and
+      // lock them. [NEC] As above, but do not lock the chosen minion."
+      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionTakeBurnedMinion", lock: true }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionTakeBurnedMinion", lock: false }] }
     ],
   },
   {

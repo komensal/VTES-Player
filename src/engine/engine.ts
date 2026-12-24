@@ -1510,7 +1510,9 @@ export class VtesEngine implements EngineOps {
       }
       case "AshVampireSummoned": {
         const seat = getSeat(this.state, ev.seat);
-        const pile = seat.ashHeap ?? [];
+        // Daemonic Possession: the vampire leaves ANOTHER seat's ash heap
+        // (`from`) for the summoning seat's uncontrolled region.
+        const pile = getSeat(this.state, ev.from ?? ev.seat).ashHeap ?? [];
         const i = pile.findIndex((c) => c.id === ev.cardId);
         const snap = pile[i]?.burntVampire;
         if (i < 0 || !snap) throw new Error(`no burnt vampire ${ev.cardId}`);
@@ -1990,7 +1992,7 @@ export class VtesEngine implements EngineOps {
           if (tokenMinion?.kind === "vampire" && tokenMinion.crypt === true) {
             // Skip ash heap — MinionBurned handler files to crypt instead.
           } else {
-            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card, true);
+            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card, true, leaving.entry.controller ?? leaving.owner.seat);
           }
           // "If it leaves play, the card on it is burned" [LSJ 20021128,
           // group Cards holding cards] — a store does not outlive its
@@ -2161,7 +2163,7 @@ export class VtesEngine implements EngineOps {
           seat.ashHeap.push({
             id: ev.cardId,
             name: ev.name,
-            ...(ev.fromPlay === true ? { burnedAt: this.state.eventLog.length } : {}),
+            ...(ev.fromPlay === true ? { burnedAt: this.state.eventLog.length, ...(ev.controller !== undefined ? { burnedBy: ev.controller } : {}) } : {}),
           });
         }
         break;
@@ -2303,7 +2305,7 @@ export class VtesEngine implements EngineOps {
           name: ev.name,
           kind: "ally",
           controller: ev.seat,
-          owner: ev.seat, // p. 16 — ownership never moves
+          owner: ev.owner ?? ev.seat, // p. 16 — ownership never moves
           blood: ev.life,
           capacity: ev.life,
           // "…their capacity or cost" (Cave of Apples): an ally is measured
@@ -2408,6 +2410,8 @@ export class VtesEngine implements EngineOps {
               name: burnt.name,
               crypt: true,
               capacity: burnt.capacity,
+              burnedAt: this.state.eventLog.length,
+              burnedBy: burnt.controller,
               burntVampire: JSON.parse(JSON.stringify({ ...snapshot, attached: [] })) as MinionState,
             });
           }
@@ -22762,13 +22766,14 @@ export class VtesEngine implements EngineOps {
    * own spelling — the `minionActionsThisPhase` pattern.
    * docs/ash-heap-design.md §3
    */
-  private toAshHeap(seatId: SeatId, card: CardInstance, fromPlay = false): void {
+  private toAshHeap(seatId: SeatId, card: CardInstance, fromPlay = false, controller?: SeatId): void {
     this.emit({
       type: "CardToAshHeap",
       seat: seatId,
       cardId: card.id,
       name: card.name,
       ...(fromPlay ? { fromPlay: true as const } : {}),
+      ...(fromPlay && controller !== undefined ? { controller } : {}),
     });
   }
 
@@ -22814,7 +22819,7 @@ export class VtesEngine implements EngineOps {
    * not played as an action, so p. 22's "cannot act the turn it is
    * recruited" does not apply. docs/wraith-zombie-design.md §5
    */
-  returnAllyFromAshHeap(seatId: SeatId, cardId: CardInstanceId): void {
+  returnAllyFromAshHeap(seatId: SeatId, cardId: CardInstanceId, intoSeat: SeatId = seatId): void {
     const seat = getSeat(this.state, seatId);
     const card = (seat.ashHeap ?? []).find((c) => c.id === cardId);
     if (!card) return;
@@ -22830,7 +22835,8 @@ export class VtesEngine implements EngineOps {
     });
     this.emit({
       type: "AllyEnteredPlay",
-      seat: seatId,
+      seat: intoSeat,
+      ...(intoSeat !== seatId ? { owner: seatId } : {}),
       minion: card.id,
       cardId: card.id,
       name: card.name,
@@ -22844,7 +22850,7 @@ export class VtesEngine implements EngineOps {
     });
     this.emit({
       type: "PermanentEnteredPlay",
-      seat: seatId,
+      seat: intoSeat,
       cardId: card.id,
       name: card.name,
       attachedTo: card.id,
@@ -22852,6 +22858,37 @@ export class VtesEngine implements EngineOps {
       tags: ally.tags,
     });
     this.notifyEnterPlay(card.id);
+  }
+
+  /**
+   * Daemonic Possession: move a minion BURNED (`burnedAt`) out of ITS
+   * OWNER's ash heap (`from`) into `seat`'s ready region with 1 blood (a
+   * vampire) or 1 life (an ally), locked for [nec], unlocked for [NEC]. It is
+   * a MOVE, not a play: requirements and cost are ignored and the minion can
+   * act this turn [LSJ 20100204, LSJ 20040518-2, LSJ 20100302-1]; an ally
+   * enters as the inferior version (RBK recruit-ally). Returns false when
+   * nothing moved. docs/daemonic-possession-design.md
+   */
+  takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean }): boolean {
+    const heap = getSeat(this.state, args.from).ashHeap ?? [];
+    const card = heap.find((c) => c.id === args.cardId);
+    if (!card || card.burnedAt === undefined) return false;
+    if (card.crypt === true) {
+      if (!card.burntVampire) return false;
+      this.emit({ type: "AshVampireSummoned", seat: args.seat, cardId: card.id, from: args.from });
+      this.emit({ type: "VampireEnteredPlay", seat: args.seat, minion: card.id, blood: 1 });
+    } else {
+      const handler = this.registry[card.name];
+      if (handler?.isAlly !== true) return false;
+      this.returnAllyFromAshHeap(args.from, card.id, args.seat);
+      const ally = findMinion(this.state, card.id);
+      if (!ally || ally.controller !== args.seat) return false;
+      // "with 1 blood or life": the ally arrives with exactly 1 life (its
+      // starting life is at least 1, so only a burn is ever needed).
+      if (ally.blood > 1) this.emit({ type: "BloodBurned", minion: card.id, amount: ally.blood - 1 });
+    }
+    if (args.lock) this.emit({ type: "MinionLocked", minion: card.id });
+    return true;
   }
 
   /**

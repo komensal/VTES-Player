@@ -2131,6 +2131,45 @@ function burnedMinionCardsSinceLastTurn(
 }
 
 /**
+ * "A minion that was controlled by another Methuselah [and] has been burned
+ * since your last turn" (Daemonic Possession): the burnt vampires and allies
+ * in ANY seat's ash heap that left play after the end of this seat's last
+ * turn (same clock as Compel the Spirit, LSJ 20020429) while controlled by
+ * someone else. Same-name allies of one heap are interchangeable, so one per
+ * name; a unique minion the seat already controls cannot be moved (p. 17).
+ * docs/daemonic-possession-design.md
+ */
+function burnedMinionsOfOthersSinceLastTurn(
+  state: GameState,
+  registry: HandlerRegistry,
+  seatId: SeatId,
+): Array<{ card: CardInstance; from: SeatId }> {
+  const since = state.lastTurnEndedAt?.[seatId] ?? -1;
+  const out: Array<{ card: CardInstance; from: SeatId }> = [];
+  for (const heapSeat of state.seats) {
+    if (heapSeat.ousted) continue;
+    const names = new Set<string>();
+    for (const c of heapSeat.ashHeap ?? []) {
+      if (c.burnedAt === undefined || c.burnedAt < since) continue;
+      if (c.burnedBy === undefined || c.burnedBy === seatId) continue;
+      if (c.crypt === true) {
+        const v = c.burntVampire;
+        if (!v || v.kind !== "vampire") continue;
+        if (v.nonUnique !== true && getSeat(state, seatId).minions.some((m) => m.name === v.name)) continue;
+      } else {
+        const h = registry[c.name];
+        if (h?.isAlly !== true) continue;
+        if (names.has(c.name)) continue;
+        if (h.isUnique && seatControlsCopy(state, seatId, c.name)) continue;
+        names.add(c.name);
+      }
+      out.push({ card: c, from: heapSeat.id });
+    }
+  }
+  return out;
+}
+
+/**
  * The option params for "remove N cards in <an> ash heap from the game to
  * <payoff>" (Shroud of Decay superior, Psychophagia).
  *
@@ -3307,6 +3346,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (seenNames.has(c.name)) continue;
               seenNames.add(c.name);
               push(mode, { ash: c.id });
+            }
+          } else if (mode.effects.some((e) => e.kind === "actionTakeBurnedMinion")) {
+            // Daemonic Possession: the minion is chosen at announcement
+            // (p. 25); the action is UNDIRECTED (an ash heap is no minion) and
+            // is not offered with no such minion [ANK 20200420-3].
+            for (const b of burnedMinionsOfOthersSinceLastTurn(ctx.state, ctx.registry, ctx.seat)) {
+              push(mode, { ash: b.card.id, from: b.from });
             }
           } else if (mode.effects.some((e) => e.kind === "actionStealPool" || e.kind === "actionDamageEachReady" || e.kind === "actionCullHand")) {
             // "…from another Methuselah": a SEAT target, one option each,
@@ -4799,6 +4845,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
               to: e.toReady ? "ready" : "hand",
               bearer: af.acting,
             });
+            break;
+          }
+          case "actionTakeBurnedMinion": {
+            // Re-derive at resolution: the minion may have left the heap
+            // since announcement.
+            const ash = af.card?.params["ash"];
+            const from = af.card?.params["from"];
+            if (!ash || !from) break;
+            const still = burnedMinionsOfOthersSinceLastTurn(ops.state, ops.registry, af.actingSeat).some((b) => b.card.id === ash && b.from === from);
+            if (!still) break;
+            ops.takeBurnedMinion({ seat: af.actingSeat, from, cardId: ash, lock: e.lock });
             break;
           }
           case "actionStealPool": {

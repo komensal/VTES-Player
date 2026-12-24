@@ -1347,6 +1347,9 @@ export interface EngineOps {
    *  ash heap to the hand or the ready region (retainer onto `bearer`).
    *  Returns false when nothing moved. */
   retrieveBurnedMinionCard(args: { seat: SeatId; cardId: CardInstanceId; to: "hand" | "ready"; bearer?: MinionId }): boolean;
+  /** Daemonic Possession: move a burned minion out of ITS OWNER's ash heap
+   *  (`from`) into `seat`'s ready region with 1 blood/life; `lock` for [nec]. */
+  takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean }): boolean;
   exchangeHandWithAshHeap(seat: SeatId, handCard: CardInstanceId, ashCard: CardInstanceId): void;
   /** Lock a permanent (lock-to-use abilities). */
   lockPermanent(cardId: CardInstanceId): void;
