@@ -29474,14 +29474,50 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [{ kind: "successUnlockGrant", sect: "sabbat" }] }],
   },
   {
-    // Death Pact [100509] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Death Pact [100509] — "This card is an action card that becomes a
+    // retainer card. +1 stealth action. [nec] Ⓓ Put this card on a ready
+    // vampire. If that vampire is burned, put this card on the vampire who
+    // brought this card into play. This card then represents a wraith
+    // retainer with 2 life. Once each combat, the vampire with this retainer
+    // may treat one aggravated damage inflicted on him or her as normal.
+    // [NEC] As above, but the retainer has 3 life."
+    // docs/death-pact-design.md
     krcgId: 100509,
     name: "Death Pact",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "nec",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "attachSelf",
+            target: "anyMinion",
+            targetFilter: { kind: "vampire" },
+            chooseActor: true,
+            asRetainer: { life: 2, tags: ["wraith"] },
+            statics: { movesToBringerWhenBearerBurns: true, oneAggravatedAsNormalPerCombat: true },
+          },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "nec",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "attachSelf",
+            target: "anyMinion",
+            targetFilter: { kind: "vampire" },
+            chooseActor: true,
+            asRetainer: { life: 3, tags: ["wraith"] },
+            statics: { movesToBringerWhenBearerBurns: true, oneAggravatedAsNormalPerCombat: true },
+          },
+        ],
+      },
     ],
   },
   {

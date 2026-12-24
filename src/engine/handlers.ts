@@ -1127,6 +1127,8 @@ export interface EngineOps {
     /** When `attachTo` names an uncontrolled vampire, the region's seat.
      *  The entry lives in that card's own `attached` array. */
     uncontrolledSeat?: SeatId;
+    /** A retainer's life (Death Pact moving to the vampire who brought it). */
+    life?: number;
   }): void;
   /** Ask one Methuselah a question as part of this card's resolution
    *  (docs/choice-frames-design.md). Optional questions get a decline. */
@@ -2135,6 +2137,8 @@ export interface CardHandler {
     /** "This Assamite is chosen for this contract" — the acting vampire
      *  is recorded on the entry as `chosen`. */
     chooseActor?: boolean;
+    /** "…represents a wraith retainer with N life" (Death Pact). */
+    life?: number;
     /** "…to represent the unique Anarch title of Baron of Boston"
      *  (Fee Stake) — the title the bearer holds while the card is on
      *  them, and the CITY it contests on. docs/fee-stake-design.md §2 */

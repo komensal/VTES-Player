@@ -12296,6 +12296,8 @@ export class VtesEngine implements EngineOps {
     linkedMinion?: MinionId;
     /** Attach to a vampire in this seat's uncontrolled region. */
     uncontrolledSeat?: SeatId;
+    /** A retainer's life (Death Pact moving to the vampire who brought it). */
+    life?: number;
   }): void {
     // A BOON is a printed keyword, and "burn all boons" (Blood Trade) reads
     // the entry's tags — so every boon in play carries the tag, whichever
@@ -12313,6 +12315,7 @@ export class VtesEngine implements EngineOps {
       tags: isBoon && !args.tags.includes("boon") ? [...args.tags, "boon"] : args.tags,
     };
     if (args.counters !== undefined) ev.counters = args.counters;
+    if (args.life !== undefined) ev.life = args.life;
     if (args.aura !== undefined) ev.aura = args.aura;
     if (args.auras !== undefined) ev.auras = args.auras;
     if (args.costSource !== undefined) ev.costSource = args.costSource;
@@ -16758,6 +16761,7 @@ export class VtesEngine implements EngineOps {
         attachedTo: bearer,
         statics: entry.statics,
         tags: entry.tags,
+        ...(entry.life !== undefined ? { life: entry.life } : {}),
         // "You still control this card" (p. 16). Recorded ALWAYS, not just
         // when the bearer belongs to somebody else: without it
         // `controllerOfEntry` infers the controller from the bearer, which
@@ -22326,12 +22330,12 @@ export class VtesEngine implements EngineOps {
     }
   }
 
-  private applyResolvedDamage(pdIn: PendingDamage): void {
+  private applyResolvedDamage(pdIn: PendingDamage, reduced = false): void {
     // A minion can leave play before its damage resolves.
     const m = findMinion(this.state, pdIn.minion);
     if (!m) return;
     // A card on the victim may take some of each packet off (Nephandus).
-    const reduce = this.registry[m.name]?.incomingDamageReduction?.(m, pdIn, this.state, this) ?? 0;
+    const reduce = reduced ? 0 : (this.registry[m.name]?.incomingDamageReduction?.(m, pdIn, this.state, this) ?? 0);
     const pd: PendingDamage = reduce > 0 ? { ...pdIn, amount: Math.max(0, pdIn.amount - reduce) } : pdIn;
     if (pd.amount <= 0) return;
     if (m.kind === "ally") {
@@ -22369,6 +22373,24 @@ export class VtesEngine implements EngineOps {
       (cf?.kind === "combat" && (cf.aggravatedAsNormalRound ?? []).includes(pd.minion)) ||
       (cf?.kind === "combat" && (cf as any).aggravatedAsNormalCombat?.includes(pd.minion)) ||
       this.bearerTreatsAggAsNormal(pd.minion);
+    // "Once each combat, the vampire with this retainer may treat ONE
+    // aggravated damage inflicted on him or her as normal" (Death Pact).
+    // One POINT of the packet is mended as normal damage; the rest stays
+    // aggravated. Taken automatically: it can never be worse for the
+    // victim (a normal point is mended or wounds, an aggravated one wounds).
+    if (pd.aggravated && !asNormal && cf?.kind === "combat") {
+      const pact = m.attached.find(
+        (p) => p.statics.oneAggravatedAsNormalPerCombat && !cf.usedThisCombat.includes(p.card.id),
+      );
+      if (pact) {
+        this.markUsedThisCombat(pact.card.id);
+        this.applyResolvedDamage({ ...pd, amount: 1, aggravated: false }, true);
+        if (pd.amount > 1 && findMinion(this.state, pd.minion)) {
+          this.applyResolvedDamage({ ...pd, amount: pd.amount - 1 }, true);
+        }
+        return;
+      }
+    }
     if (pd.aggravated && !asNormal) {
       // Aggravated cannot be mended (p. 34). An already-wounded (in
       // torpor) vampire burns 1 blood per point to prevent destruction,

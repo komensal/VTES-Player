@@ -1136,6 +1136,10 @@ export type EffectPrimitive =
        *  is written to `entry.chosen`, which `rushGrant.who.scope:
        *  "chosen"` reads. */
       chooseActor?: boolean;
+      /** "This card then represents a wraith retainer with N life" (Death
+       *  Pact): the entry carries the `retainer` tag and N life, so every
+       *  retainer read (damage, burning, Mask Empathy) sees it. */
+      asRetainer?: { life: number; tags?: string[] };
       /** "Burn this card if this vampire is in torpor" (Heroic Might). */
       burnWhenBearerLeavesReady?: boolean;
       /** "Burn this card during your unlock phase" (Khabar: Glory). */

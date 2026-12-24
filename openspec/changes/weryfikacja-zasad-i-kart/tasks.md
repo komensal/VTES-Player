@@ -544,7 +544,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.506 100506 Deal with the Devil (Master)
 - [x] 3.507 100507 The Death of My Conscience (Combat)
 - [x] 3.508 100508 Death of the Drum (Combat)
-- [ ] 3.509 100509 Death Pact (Action)
+- [x] 3.509 100509 Death Pact (Action)
 - [x] 3.510 100510 Death Seeker (Combat)
 - [x] 3.511 100511 Decapitate (Combat)
 - [x] 3.512 100512 Decompose (Action)

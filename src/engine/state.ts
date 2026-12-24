@@ -1490,6 +1490,15 @@ export interface PermanentStatics {
   /** "If the employer is about to be burned, their controller can put this
    *  card on another minion" (Charnas). */
   movesWhenBearerBurns?: boolean;
+  /** "If that vampire is burned, put this card on the vampire who brought
+   *  this card into play" (Death Pact): the bringer is `entry.chosen`. */
+  movesToBringerWhenBearerBurns?: boolean;
+  /** "Once each combat, the vampire with this retainer may treat one
+   *  aggravated damage inflicted on him or her as normal" (Death Pact). */
+  oneAggravatedAsNormalPerCombat?: boolean;
+  /** The life the retainer this card represents started with — what it has
+   *  again when it moves (Death Pact: 2, or 3 at [NEC]). */
+  retainerStartingLife?: number;
   /** "The AKUNANSE with this equipment has an additional level …": the
    *  boost on this entry counts for that clan alone. */
   boostOnlyClan?: string;

@@ -5337,10 +5337,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
         locked?: boolean;
         bearerFromTarget?: boolean;
         chooseActor?: boolean;
+        life?: number;
         grantsTitle?: VampireTitle;
         grantsTitleCity?: string;
         burnsOthersWithTag?: string;
       } = { statics, tags: [spec.name, ...(eff.tags ?? [])] };
+      // "This card then represents a wraith retainer with N life" (Death Pact).
+      if (eff.asRetainer) {
+        r.life = eff.asRetainer.life;
+        statics.retainerStartingLife = eff.asRetainer.life;
+        r.tags = [...r.tags, "retainer", ...(eff.asRetainer.tags ?? [])];
+      }
       if (eff.locked) r.locked = true;
       if (eff.burnsOthersWithTag !== undefined) r.burnsOthersWithTag = eff.burnsOthersWithTag;
       // "…to represent the unique Anarch title of Baron of Boston" — the
@@ -27310,6 +27317,37 @@ function addCombatAttachBehaviour(spec: CardSpec, handler: CardHandler): void {
   const unlockBurn = victimAttach?.bearerUnlockBurn;
   const staticUnlock = effects.some((e) => e.kind === "strikeAttachToVictim" &&
     (e.statics?.bearerUnlockBurn || e.statics?.bearerUnlockEnvDamage));
+
+  // "If that vampire is burned, put this card on the vampire who brought
+  // this card into play" (Death Pact). The burn has already sent the card to
+  // the ash heap (p. 11); it comes back out onto the bringer, a fresh
+  // retainer with its full life. A bringer who is gone, or who is not a
+  // vampire, leaves the card burned.
+  const movesToBringer = effects.find(
+    (e) => e.kind === "attachSelf" && e.statics?.movesToBringerWhenBearerBurns,
+  ) as Extract<EffectPrimitive, { kind: "attachSelf" }> | undefined;
+  if (movesToBringer) {
+    const priorBurned = handler.onBearerBurned?.bind(handler);
+    handler.onBearerBurned = (entry, info, ops) => {
+      priorBurned?.(entry, info, ops);
+      const bringer = entry.chosen ? findMinion(ops.state, entry.chosen) : null;
+      if (!bringer || bringer.id === info.minion) return;
+      const seat = entry.controller ?? entry.owner ?? info.controller;
+      ops.emit({ type: "CardLeftZone", seat, cardId: entry.card.id, name: spec.name, zone: "ashHeap" });
+      ops.putPermanentInPlay({
+        card: { id: entry.card.id, name: spec.name },
+        seat: bringer.controller,
+        controller: seat,
+        attachTo: bringer.id,
+        statics: { ...entry.statics },
+        tags: [...entry.tags],
+        ...(entry.statics.retainerStartingLife !== undefined ? { life: entry.statics.retainerStartingLife } : {}),
+      });
+      const placed = ops.state.seats.flatMap((s) => s.minions).find((x) => x.id === bringer.id)
+        ?.attached.find((p) => p.card.id === entry.card.id);
+      if (placed && entry.chosen !== undefined) placed.chosen = entry.chosen;
+    };
+  }
 
   if (unlockBurn || staticUnlock) {
     // "During their unlock phase, the attached minion burns 1 blood or
