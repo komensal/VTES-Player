@@ -770,6 +770,14 @@ const POWERBASES: CardSpec[] = [
   },
 ];
 
+/** Fantasy World: the bearer cannot play cards or cast votes, does not unlock
+ *  as normal, may pay 1 blood or life in their unlock phase to burn the card,
+ *  and burns it on entering combat. */
+const FANTASY_WORLD_STATICS: PermanentStatics = {
+  cannotPlayAnyCard: true, cannotCastVotes: true, bearerDoesNotUnlock: true,
+  payToBurnAtUnlock: true, burnOnCombat: {},
+};
+
 export const cardSpecs: CardSpec[] = [
   // Spiritual Guidance and Reality Mirror: the printed requirements live
   // here; the behaviour is `ashCombatCard` below.
@@ -30374,18 +30382,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Fantasy World [100701] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Fantasy World [100701]. "[chi] Ⓓ Put this card on a ready minion and
+    // lock them. The attached minion cannot play cards or cast votes or
+    // ballots and does not unlock as normal. During their unlock phase, they
+    // can burn 1 life or 1 blood to burn this card. Burn this card if they
+    // enter combat. [CHI] As above, and this is a +1 stealth action."
+    // "Does not unlock as normal" is redundant with being infernal; an
+    // infernal minion can still be unlocked by paying pool [LSJ 20050114].
     krcgId: 100701,
     name: "Fantasy World",
     cardType: "action",
     bloodCost: 2,
+    permanent: { where: "bearer", statics: FANTASY_WORLD_STATICS, tags: ["Fantasy World"] },
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "chi",
-        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }]
-      },
+      { level: "basic", discipline: "chi", effects: [
+        { kind: "attachSelf", target: "anyMinion", targetFilter: {}, lockBearer: true, stacks: true, statics: FANTASY_WORLD_STATICS },
+      ] },
+      { level: "superior", discipline: "chi", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "attachSelf", target: "anyMinion", targetFilter: {}, lockBearer: true, stacks: true, statics: FANTASY_WORLD_STATICS },
+      ] },
     ],
   },
   {
@@ -49450,7 +49467,7 @@ const warGhoul: CardHandler = {
     }
     for (const m of seat.minions) {
       if (!canAct(m) || m.kind !== "vampire" || !meetsRequirements(m, specByName("War Ghoul"))) continue;
-      if (m.attached.some(p => (p.statics.cannotPlayCardTypes ?? []).includes("ally"))) continue;
+      if (m.attached.some(p => p.statics.cannotPlayAnyCard === true || (p.statics.cannotPlayCardTypes ?? []).includes("ally"))) continue;
       if (m.playedSinceUnlock.includes("War Ghoul")) continue;
       const cost = playCostFor(ctx.state, { name: "War Ghoul", bloodCost: 0, poolCost: 3,
         types: ["ally"], requires: [], requiresClans: ["Tzimisce"], tags: ["ghoul"] }, m, ctx.action, ctx.combat, null, ctx.seat);

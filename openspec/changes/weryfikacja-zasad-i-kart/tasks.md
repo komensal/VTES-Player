@@ -736,7 +736,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.698 100698 Fame (Master)
 - [ ] 3.699 100699 Familial Bond (Reaction)
 - [x] 3.700 100700 Fanfare for Elysium (Political Action)
-- [ ] 3.701 100701 Fantasy World (Action)
+- [x] 3.701 100701 Fantasy World (Action)
 - [x] 3.702 100702 Far Fatuus (Combat)
 - [x] 3.703 100703 Far Mastery (Action)
 - [ ] 3.704 100704 Fast Hands (Combat)

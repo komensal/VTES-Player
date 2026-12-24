@@ -2146,6 +2146,8 @@ export interface CardHandler {
     burnsOthersWithTag?: string;
     /** "…LOCKED" (Rutor's Hand). */
     locked?: boolean;
+    /** "…and lock them" (Fantasy World): the bearer is locked as it lands. */
+    lockBearer?: boolean;
     /** True when the card names its OWN bearer ("put this card on a
      *  minion you control"), so `params.target` is that bearer. False —
      *  the default — means "put this card on THIS vampire", and

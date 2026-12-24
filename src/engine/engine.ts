@@ -5052,6 +5052,11 @@ export class VtesEngine implements EngineOps {
           if (swap) {
             this.raiseChoice({ seat: m.controller, cardName: swap.card.name, cardId: swap.card.id, key: "burnAtUnlock", params: { host: m.id } });
           }
+          // "During their unlock phase, they can burn 1 life or 1 blood to burn
+          // this card" (Fantasy World): asked only of a bearer who can pay.
+          for (const p of [...m.attached.filter((x) => x.statics.payToBurnAtUnlock)]) {
+            if (m.blood >= 1) this.raiseChoice({ seat: m.controller, cardName: p.card.name, cardId: p.card.id, key: "payToBurn", params: { host: m.id } });
+          }
           // "During your unlock phase, this vampire burns 1 blood or this
           // card is burned" (Drink the Blood of Ahriman): asked whether or
           // not the vampire unlocks; a vampire with no blood has no choice.
@@ -17068,6 +17073,11 @@ export class VtesEngine implements EngineOps {
       // event already exists, so entry stays one shape.
       if (entry.locked) {
         this.emit({ type: "PermanentLocked", cardId: af.card.instance.id });
+      }
+      // "Put this card on a ready minion and lock them" (Fantasy World).
+      if (entry.lockBearer) {
+        const host = findMinion(this.state, bearer);
+        if (host && !host.locked) this.emit({ type: "MinionLocked", minion: bearer });
       }
       // "…to represent the unique Anarch title of Baron of Boston" (Fee
       // Stake) — the same `TitleGranted` the referendum path emits, with

@@ -1319,6 +1319,13 @@ export interface PermanentStatics {
   /** "Burn this card if this vampire enters combat" (Blithe Acceptance);
    *  with `payBlood`, the vampire may burn that much blood instead. */
   burnOnCombat?: { payBlood?: number };
+  /** "The attached minion cannot play cards" (Fantasy World) — every card a
+   *  minion plays, whatever its type. Read where `cannotPlayCardTypes` is. */
+  cannotPlayAnyCard?: boolean;
+  /** "During their unlock phase, they can burn 1 life or 1 blood to burn this
+   *  card" (Fantasy World) — asked of the bearer's controller in every unlock
+   *  phase; a bearer with nothing to burn is not asked. */
+  payToBurnAtUnlock?: boolean;
   /** "He or she may burn this card by burning N blood during his or her
    *  unlock phase" (Blackmail). */
   bearerMayBurnForBlood?: number;

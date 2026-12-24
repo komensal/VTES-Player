@@ -1136,6 +1136,9 @@ export type EffectPrimitive =
        *  acting vampire" (Derange): the actor's clan and sect are read when
        *  the card is played and fixed on the entry [LSJ 20070707]. */
       copyActorClanAndSect?: boolean;
+      /** "Put this card on a ready minion AND LOCK THEM" (Fantasy World): the
+       *  bearer is locked as the card lands. */
+      lockBearer?: boolean;
       /** The card prints no "a vampire can have only one" (Enrage), so a
        *  second copy may go on a vampire that already carries one — two
        *  players' Enrages on the same vampire is an ordinary board.

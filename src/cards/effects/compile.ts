@@ -729,7 +729,7 @@ function canPlayMode(m: MinionState, mode: CardMode, spec: CardSpec): boolean {
     if (list.length > 0 && modeDisciplines(mode).some((d) => list.includes(d))) return false;
   }
   if (
-    m.attached.some((p) => (p.statics.cannotPlayCardNames ?? []).includes(spec.name))
+    m.attached.some((p) => p.statics.cannotPlayAnyCard === true || (p.statics.cannotPlayCardNames ?? []).includes(spec.name))
   ) {
     return false;
   }
@@ -1093,7 +1093,7 @@ export function playFromHandChoices(
       // incoming card's printed type.
       if (
         bearer.attached.some((p) =>
-          (p.statics.cannotPlayCardTypes ?? []).some((t) => types.includes(t)),
+          p.statics.cannotPlayAnyCard === true || (p.statics.cannotPlayCardTypes ?? []).some((t) => types.includes(t)),
         )
       ) {
         continue;
@@ -1561,7 +1561,7 @@ function handOrLibraryPlayChoice(
     if ((eff.tags ?? []).some((t) => !tags.includes(t))) return undefined;
     if (h.isRetainer && cannotBeEquipped(bearer, "retainer")) return undefined;
     if (h.isUnique && seatControlsCopy(state, seatId, c.name)) return undefined;
-    if (bearer.attached.some((p) => (p.statics.cannotPlayCardTypes ?? []).some((t) => types.includes(t)))) return undefined;
+    if (bearer.attached.some((p) => p.statics.cannotPlayAnyCard === true || (p.statics.cannotPlayCardTypes ?? []).some((t) => types.includes(t)))) return undefined;
     const mode = (h.modesPlayableBy?.(bearer) ?? [])[0];
     if (mode === undefined) return undefined;
     const fullCost = playCostFor(
@@ -5590,6 +5590,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         grantsTitle?: VampireTitle;
         grantsTitleCity?: string;
         burnsOthersWithTag?: string;
+        lockBearer?: boolean;
       } = { statics, tags: [spec.name, ...(eff.tags ?? [])] };
       if (eff.counters) r.counters = eff.counters;
       // "The attached vampire is considered the same clan and sect as this
@@ -5606,6 +5607,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         r.tags = [...r.tags, "retainer", ...(eff.asRetainer.tags ?? [])];
       }
       if (eff.locked) r.locked = true;
+      if (eff.lockBearer) r.lockBearer = true;
       if (eff.burnsOthersWithTag !== undefined) r.burnsOthersWithTag = eff.burnsOthersWithTag;
       // "…to represent the unique Anarch title of Baron of Boston" — the
       // "title" tag is what the master path already sets, so a card in
@@ -15882,6 +15884,30 @@ function addBloodOrCardAtUnlock(spec: CardSpec, handler: CardHandler): void {
   };
 }
 
+/** Fantasy World: "During their unlock phase, they can burn 1 life or 1 blood
+ *  to burn this card." The bearer's controller chooses; declining keeps it. */
+function addPayToBurnAtUnlock(spec: CardSpec, handler: CardHandler): void {
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "payToBurn") return priorChoices?.(frame, state, registry) ?? [];
+    return ["pay", "keep"].map((d) => ({
+      id: `choice:${spec.name}:${frame.cardId}:payToBurn:${d}`,
+      kind: "answerChoice" as const,
+      label: d === "pay" ? `${spec.name}: burn 1 blood or life to burn it` : `${spec.name}: keep it`,
+      params: { do: d, host: frame.params["host"]! },
+    }));
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "payToBurn") { priorApply?.(frame, choice, ops); return; }
+    if (choice.params["do"] !== "pay") return;
+    const host = findMinion(ops.state, choice.params["host"]!);
+    if (!host || host.blood < 1) return;
+    ops.emit({ type: "BloodBurned", minion: host.id, amount: 1 });
+    ops.burnPermanent(frame.cardId!);
+  };
+}
+
 /** Fata Amria: the host's unlock-phase choice. */
 function addBurnAtUnlock(spec: CardSpec, handler: CardHandler): void {
   const priorChoices = handler.choiceOptions?.bind(handler);
@@ -16634,7 +16660,7 @@ function permanentActionOptions(
     // (docs/conditional-statics-design.md §4).
     if (
       m.attached.some((p) =>
-        (p.statics.cannotPlayCardTypes ?? []).some((t) => myTypes.includes(t)),
+        p.statics.cannotPlayAnyCard === true || (p.statics.cannotPlayCardTypes ?? []).some((t) => myTypes.includes(t)),
       )
     ) {
       continue;
@@ -22395,6 +22421,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "trackerMark"))) addTracker(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "attachToActorAfter"))) addBurnAtUnlock(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "putInPlayOnSelf" && x.statics?.unlockBloodOrBurnCard))) addBloodOrCardAtUnlock(spec, handler);
+  if (spec.modes.some((m) => m.effects.some((x) => x.kind === "attachSelf" && x.statics?.payToBurnAtUnlock))) addPayToBurnAtUnlock(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "putInPlayOnTarget" && x.statics?.mayStayLocked))) addStayLocked(spec, handler);
   if (spec.modes.some((m) => m.effects.some((x) => x.kind === "strikeAttachToVictim" && x.statics?.creeping))) {
     addCreeping(spec, handler);
@@ -28194,7 +28221,7 @@ function addDiscardPhaseUnlock(spec: CardSpec, handler: CardHandler): void {
 function addAttachedRiders(spec: CardSpec, handler: CardHandler): void {
   const all = spec.modes
     .flatMap((m) => m.effects)
-    .flatMap((e) => (e.kind === "putInPlayOnSelf" || e.kind === "putInPlayOnTarget") && e.statics ? [e.statics] : []);
+    .flatMap((e) => (e.kind === "putInPlayOnSelf" || e.kind === "putInPlayOnTarget" || e.kind === "attachSelf") && e.statics ? [e.statics] : []);
   if (all.length === 0) return;
   const has = (key: keyof PermanentStatics) => all.some((s) => s[key] !== undefined);
   const bearerOf = (state: GameState, owner: { minion: MinionId | null }) =>
