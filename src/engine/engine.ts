@@ -1785,6 +1785,7 @@ export class VtesEngine implements EngineOps {
         const cfNow = this.state.frames.find((f) => f.kind === "combat");
         if (cfNow?.kind === "combat") entry.attachedRound = cfNow.round;
         if (ev.life !== undefined) entry.life = ev.life;
+        if (ev.startingLife !== undefined) entry.startingLife = ev.startingLife;
         if (ev.counters !== undefined) entry.counters = ev.counters;
         if (ev.aura !== undefined) entry.aura = ev.aura;
         if (ev.auras !== undefined) entry.auras = ev.auras;
@@ -2020,7 +2021,7 @@ export class VtesEngine implements EngineOps {
           if (tokenMinion?.kind === "vampire" && tokenMinion.crypt === true) {
             // Skip ash heap — MinionBurned handler files to crypt instead.
           } else {
-            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card, true, leaving.entry.controller ?? leaving.owner.seat);
+            this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card, true, leaving.entry.controller ?? leaving.owner.seat, leaving.entry.startingLife);
           }
           // "If it leaves play, the card on it is burned" [LSJ 20021128,
           // group Cards holding cards] — a store does not outlive its
@@ -2253,6 +2254,7 @@ export class VtesEngine implements EngineOps {
             id: ev.cardId,
             name: ev.name,
             ...(ev.fromPlay === true ? { burnedAt: this.state.eventLog.length, ...(ev.controller !== undefined ? { burnedBy: ev.controller } : {}) } : {}),
+            ...(ev.startingLife !== undefined ? { startingLife: ev.startingLife } : {}),
           });
         }
         break;
@@ -17310,6 +17312,7 @@ export class VtesEngine implements EngineOps {
       };
       if (entry.life !== undefined) {
         ev.life = entry.life + startingLifeBonus(this.state, seat, entry.tags);
+        if (handler.isRetainer) ev.startingLife = entry.life;
       }
       this.emit(ev);
       // This function IS the equip pipeline: the arriving card was
@@ -23282,7 +23285,7 @@ export class VtesEngine implements EngineOps {
    * own spelling — the `minionActionsThisPhase` pattern.
    * docs/ash-heap-design.md §3
    */
-  private toAshHeap(seatId: SeatId, card: CardInstance, fromPlay = false, controller?: SeatId): void {
+  private toAshHeap(seatId: SeatId, card: CardInstance, fromPlay = false, controller?: SeatId, startingLife?: number): void {
     this.emit({
       type: "CardToAshHeap",
       seat: seatId,
@@ -23290,6 +23293,7 @@ export class VtesEngine implements EngineOps {
       name: card.name,
       ...(fromPlay ? { fromPlay: true as const } : {}),
       ...(fromPlay && controller !== undefined ? { controller } : {}),
+      ...(fromPlay && startingLife !== undefined ? { startingLife } : {}),
     });
   }
 

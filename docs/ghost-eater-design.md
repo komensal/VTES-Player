@@ -18,7 +18,7 @@ retainer."
   [ANK 20200420-3].
 - Resolution re-reads the heap; a chosen card that left fizzles. The blood is
   the hunt's (`payHunt`), so Masquerade Endangered can strip it.
-- Known limit: a retainer's X is its BASIC version's life; a multi-version
+- A retainer burned from play records the STARTING LIFE of the version played (`PermanentInPlay.startingLife` -> `CardInstance.startingLife`, v0.17.25); X reads it, falling back to basic. Two versions of one name are separate targets. (Old limit, now closed: a multi-version
   retainer burned as its superior version is read as basic (no record of the
   played version on the ash-heap card).
 - Tests: tests/cards/library-verify-wave-500.test.ts.

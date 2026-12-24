@@ -2259,12 +2259,15 @@ function ghostEaterTargets(
       }
       const h = registry[c.name];
       if (h?.isAlly !== true && h?.isRetainer !== true) continue;
-      if (names.has(c.name)) continue;
       const life = h.isAlly === true
         ? h.allyEntry?.("basic").life
-        : (h.permanentEntry?.("basic") ?? h.permanentEntry?.(null))?.life;
+        : (c.startingLife ?? (h.permanentEntry?.("basic") ?? h.permanentEntry?.(null))?.life);
       if (life === undefined) continue;
-      names.add(c.name);
+      // Retainers of one name burned as different versions are NOT
+      // interchangeable: X differs.
+      const key = `${c.name}:${life}`;
+      if (names.has(key)) continue;
+      names.add(key);
       out.push({ card: c, from: heapSeat.id, x: life });
     }
   }

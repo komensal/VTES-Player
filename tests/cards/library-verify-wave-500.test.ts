@@ -133,3 +133,47 @@ describe("Ghost-Eater (100816)", () => {
     expect(again).toEqual([]);
   });
 });
+
+describe("Ghost-Eater: the PLAYED version of a retainer sets X", () => {
+  it("a Shade played as its SUPERIOR version (3 life) burns; X is 3, not the basic 2", () => {
+    const state = threeSeatGame();
+    const e = new VtesEngine(state, testRegistry);
+    const sh: CardInstance = { id: "sh", name: "Shade" };
+    const ok = (e as unknown as { enterPermanent(a: object): boolean }).enterPermanent({
+      card: sh, handler: testRegistry["Shade"], mode: "superior", seat: "Alice", bearer: "V1", cost: 0,
+    });
+    expect(ok).toBe(true);
+    e.burnPermanent("sh", true);
+    const filed = (state.seats[0]!.ashHeap ?? []).find((c) => c.id === "sh");
+    expect(filed?.startingLife).toBe(3);
+    expect(filed?.burnedAt).toBeDefined();
+  });
+
+  it("a Shade burned as its BASIC version records 2 (positive control)", () => {
+    const state = threeSeatGame();
+    const e = new VtesEngine(state, testRegistry);
+    (e as unknown as { enterPermanent(a: object): boolean }).enterPermanent({
+      card: { id: "sh", name: "Shade" }, handler: testRegistry["Shade"], mode: "basic", seat: "Alice", bearer: "V1", cost: 0,
+    });
+    e.burnPermanent("sh", true);
+    expect((state.seats[0]!.ashHeap ?? []).find((c) => c.id === "sh")?.startingLife).toBe(2);
+  });
+
+  it("Ghost-Eater adds the recorded starting life (3); with no record it falls back to basic (2)", () => {
+    const sup = setup("Harbinger of Skulls", [{ ...card("s3", "Shade"), startingLife: 3 } as CardInstance]);
+    play(sup, (o) => o.includes("s3"));
+    expect(find(sup, "V1").blood).toBe(2 + 3);
+    const bas = setup("Harbinger of Skulls", [card("s2", "Shade")]);
+    play(bas, (o) => o.includes("s2"));
+    expect(find(bas, "V1").blood).toBe(2 + 2);
+  });
+
+  it("two Shades burned as different versions are two distinct targets; same version is one", () => {
+    const state = setup("Harbinger of Skulls", [
+      { ...card("s3", "Shade"), startingLife: 3 } as CardInstance, card("s2", "Shade"), card("s2b", "Shade"),
+    ]);
+    const e = new VtesEngine(state, testRegistry);
+    const shade = plays(e).filter((o) => /s[23]/.test(o));
+    expect(shade.length).toBe(2);
+  });
+});

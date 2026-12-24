@@ -710,6 +710,10 @@ export interface CardInstance {
    *  ("a minion that was controlled by another Methuselah", Daemonic
    *  Possession). Set with `burnedAt`. docs/daemonic-possession-design.md */
   burnedBy?: SeatId;
+  /** A burnt retainer's STARTING life of the version that was played (a
+   *  superior version may print more life than the basic one), recorded as
+   *  it goes to the ash heap. Ghost-Eater reads it. docs/ghost-eater-design.md */
+  startingLife?: number;
   /** A burnt vampire's CAPACITY, recorded as it goes to the ash heap.
    *
    *  The ash heap kept a name and nothing else, which is fine while every
@@ -2717,6 +2721,8 @@ export interface PermanentInPlay {
   /** Retainers only: life counters from the blood bank (p. 22). A retainer
    *  whose life reaches 0 is burned (p. 31–32). */
   life?: number;
+  /** Printed starting life of the version that entered play (retainers). */
+  startingLife?: number;
   /** Generic counters sitting on the card (Dreams of the Sphinx, Powerbase,
    *  the many bespoke counter cards). Distinct from `life`/blood — a plain
    *  tally the card's own rules accumulate and spend. */
@@ -3310,7 +3316,7 @@ export type GameEvent =
   /** Monocle of Clarity: the public question and its truthful yes/no answer. */
   | { type: "MonocleAnswered"; cardId: CardInstanceId; asker: SeatId; answerer: SeatId; question: string; answer: "yes" | "no" }
   // Influence phase (p. 35–36) and torpor transitions.
-  | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; againstSeats?: SeatId[]; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[]; uncontrolledSeat?: SeatId }
+  | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; startingLife?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; againstSeats?: SeatId[]; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[]; uncontrolledSeat?: SeatId }
   | { type: "CountersChanged"; cardId: CardInstanceId; delta: number }
   /** `removed`: the card leaves play WITHOUT reaching the ash heap —
    *  "removed from the game … cannot be retrieved or affected in any way"
@@ -3430,7 +3436,7 @@ export type GameEvent =
   /** A card moved into an ash heap (p. 16). Emitted alongside the event
    *  that caused it rather than folded into one, so the log still says
    *  WHY the card left where it was. docs/ash-heap-design.md §3 */
-  | { type: "CardToAshHeap"; seat: SeatId; cardId: CardInstanceId; name: string; fromPlay?: true; controller?: SeatId }
+  | { type: "CardToAshHeap"; seat: SeatId; cardId: CardInstanceId; name: string; fromPlay?: true; controller?: SeatId; startingLife?: number }
   /** "Remove a card in an ash heap from the game" — it leaves the state
    *  entirely, because p. 16 says such a card cannot be retrieved or
    *  affected in any way. docs/ash-heap-design.md §4 */

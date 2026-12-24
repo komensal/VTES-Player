@@ -851,7 +851,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.813 100813 Gear Up (Action)
 - [x] 3.814 100814 Gemini's Mirror (Combat)
 - [ ] 3.815 100815 Gestalt (Reaction)
-- [ ] 3.816 100816 Ghost-Eater (Action)
+- [x] 3.816 100816 Ghost-Eater (Action)
 - [x] 3.817 100817 Ghoul Escort (Retainer)
 - [x] 3.818 100818 Ghoul Messenger (Retainer)
 - [ ] 3.819 100819 Ghoul Retainer (Retainer)
