@@ -4115,7 +4115,10 @@ export type EffectPrimitive =
    *  from the blood bank for each card discarded in this way" (Cull the
    *  Herd). The target seat is fixed at announcement (p. 25); the look is a
    *  CardsRevealed event to the actor. */
-  | { kind: "actionCullHand" }
+  | { kind: "actionCullHand";
+      /** "…discards all EQUIPMENT cards from it" (Frozen Object): the hand
+       *  look and discard only — no blood is gained, the card prints none. */
+      equipment?: boolean }
   /** "Choose any Methuselah. The chosen Methuselah discards 1 card at random
    *  from his or her hand" (+ `burnLibrary` top cards, then replaces the
    *  discarded card — ANK 20180725). Any non-ousted Methuselah, the actor
@@ -4837,6 +4840,14 @@ export interface CardSpec {
    *  Cross-player contests are not modeled yet (see CLAUDE.md gaps). */
   /** A separate per-controller limit; unlike unique, does not cause contests. */
   onePerMethuselah?: boolean;
+  /** "If this vampire blocks a directed action, you can burn this card to
+   *  inflict N unpreventable environmental damage on the acting minion
+   *  before block resolution" (the card ON a vampire) and "You can burn this
+   *  card after a minion successfully bleeds you to inflict N unpreventable
+   *  environmental damage on them" (the card in play at the seat) — Frozen
+   *  Object. Which sentence applies is read off the entry: attached to a
+   *  vampire or not. docs/frozen-object-design.md */
+  burnForActorDamage?: { amount: number };
   unique?: boolean;
   /** "The blocking minion's controller can burn 1 pool to cancel this
    *  card as it is played" (True Love's Face) — pay-to-cancel, the gate

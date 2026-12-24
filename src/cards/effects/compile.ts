@@ -5287,10 +5287,11 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             const culled = hand.filter((c) => {
               const h = ops.registry[c.name];
+              if (e.equipment) return h?.isEquipment === true;
               return h?.isAlly === true || h?.isRetainer === true;
             });
             for (const c of culled) ops.discardFromHand(victim, c.id, true);
-            if (culled.length > 0 && findMinion(ops.state, af.acting)) {
+            if (!e.equipment && culled.length > 0 && findMinion(ops.state, af.acting)) {
               ops.emit({ type: "BloodGained", minion: af.acting, amount: culled.length });
             }
             break;
@@ -5988,9 +5989,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
       // [vis] on the actor): the play's params say which was played —
       // a chosen target means the put-on-target mode.
       const sameLevel = spec.modes.filter((m) => m.level === modeLevel);
-      const mode = sameLevel.length > 1
+      // A play that carries its printed variant ([tem] beside [ser], Frozen
+      // Object) names its mode outright.
+      const named = playParams?.["variant"] !== undefined
+        ? sameLevel.find((m) => m.variant === playParams["variant"])
+        : undefined;
+      const mode = named ?? (sameLevel.length > 1
         ? (sameLevel.find((m) => m.effects.some((e) => e.kind === "putInPlayOnTarget") === (playParams?.["target"] !== undefined)) ?? sameLevel[0]!)
-        : modeOf(spec, modeLevel, undefined);
+        : modeOf(spec, modeLevel, undefined));
       const eff =
         mode.effects.find(
           (e) =>
@@ -22849,6 +22855,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addAllyBurnRules(spec, handler);
   addRetainerAbilities(spec, handler);
   addContinueOtherBlocked(spec, handler);
+  addBurnForActorDamage(spec, handler);
   addEquipmentAbilities(spec, handler);
   addDeclinedBleedBonus(spec, handler);
   addOptionCost(spec, handler);
@@ -26629,6 +26636,62 @@ function addContinueOtherBlocked(spec: CardSpec, handler: CardHandler): void {
       ops.emit({ type: "MinionLocked", minion: ba.blocker });
     }
     ops.failBlockAttempt({ afterBlocked: true });
+  };
+}
+
+/**
+ * Frozen Object: "burn this card to inflict N unpreventable environmental
+ * damage on the acting minion" — on the vampire, when it blocks a directed
+ * action, before block resolution; at the seat, after a minion successfully
+ * bleeds you. docs/frozen-object-design.md
+ */
+function addBurnForActorDamage(spec: CardSpec, handler: CardHandler): void {
+  const clause = spec.burnForActorDamage;
+  if (!clause) return;
+  const prior = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const out: LegalOption[] = [...(prior?.(entry, owner, ctx) ?? [])];
+    const controller = entry.controller ?? owner.seat;
+    const af = ctx.action;
+    if (ctx.seat !== controller || !af || !findMinion(ctx.state, af.acting)) return out;
+    const label = `${spec.name}: burn to inflict ${clause.amount} unpreventable damage on the acting minion`;
+    const push = (act: string) => out.push({
+      id: `ability:${spec.name}:${entry.card.id}:${act}`, kind: "useAbility", label,
+      source: entry.card.id, params: { act },
+    });
+    if (owner.minion !== null) {
+      // On a vampire: "If THIS VAMPIRE blocks a directed action" — the
+      // attempt must be this vampire's and still standing.
+      const ba = ctx.blockAttempt;
+      const self = findMinion(ctx.state, owner.minion);
+      if (!ba || ba.blocker !== owner.minion || ba.forceFail || ba.cancelled || !af.directed) return out;
+      if (!self || self.kind !== "vampire") return out;
+      if (!actionCardContinuable(ctx.state, ctx.registry, af, "beforeBlockResolution")) return out;
+      push("burnBlock");
+    } else {
+      // At the seat: "after a minion SUCCESSFULLY BLEEDS YOU" — a bleed of
+      // at least 1 that succeeded (p. 21), aimed at the controller.
+      if (ctx.window !== "action.afterResolution" || af.actionKind !== "bleed") return out;
+      if (af.target !== controller || af.resolvedSuccess !== true || currentBleed(ctx.state, af) < 1) return out;
+      push("burnBleed");
+    }
+    return out;
+  };
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    const act = choice.params["act"];
+    if (act !== "burnBlock" && act !== "burnBleed") return priorUse?.(entry, owner, choice, ops);
+    const af = ops.action();
+    const target = af?.acting;
+    ops.burnPermanent(entry.card.id);
+    if (target && findMinion(ops.state, target)) ops.applyEnvironmentalDamage(target, clause.amount, false);
+    // "If an acting minion leaves the ready region before block resolution,
+    // the action ends immediately and the blocking minion is not locked"
+    // (G00116, RBK resolve-the-action): the pending attempt is cancelled.
+    if (act === "burnBlock" && target) {
+      const actor = findMinion(ops.state, target);
+      if (!actor || !isReady(actor) || actor.torporPending) ops.endAction();
+    }
   };
 }
 

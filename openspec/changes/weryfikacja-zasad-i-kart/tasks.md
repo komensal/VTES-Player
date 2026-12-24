@@ -830,7 +830,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.792 100792 Friend of Mine (Reaction)
 - [x] 3.793 100793 From a Sinking Ship (Master)
 - [x] 3.794 100794 Frontal Assault (Master)
-- [ ] 3.795 100795 Frozen Object (Action)
+- [x] 3.795 100795 Frozen Object (Action)
 - [x] 3.796 100796 Fueled by Heart's Blood (Event)
 - [x] 3.797 100797 Funeral Wake (Reaction)
 - [x] 3.798 100798 Galaric's Legacy (Master)

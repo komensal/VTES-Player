@@ -30741,9 +30741,16 @@ export const cardSpecs: CardSpec[] = [
     cardType: "action",
     bloodCost: 0,
     usable: [],
+    // "A Methuselah can have only one Frozen Object." docs/frozen-object-design.md
+    onePerMethuselah: true,
+    burnForActorDamage: { amount: 2 },
     modes: [
-      { level: "basic", discipline: "tem", effects: [{ kind: "prevent", base: 2, perBloodX: false }, { kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Frozen Object"] }] },
-      { level: "basic", discipline: "ser", effects: [{ kind: "prevent", base: 2, perBloodX: false }, { kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Frozen Object"] }] }
+      // "[ser] Ⓓ Look at a Methuselah hand and discard all equipment cards."
+      { level: "basic", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionCullHand", equipment: true }] },
+      // "[tem] Put this card on this vampire…"
+      { level: "basic", variant: "tem", discipline: "tem", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Frozen Object"] }] },
+      // "[TEM] Put this card in play…"
+      { level: "superior", discipline: "tem", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSuccess", tags: ["Frozen Object"] }] }
     ],
   },
   {
