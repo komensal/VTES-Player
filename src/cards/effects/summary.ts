@@ -374,6 +374,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   moveCardFromAshHeap: "board",
   actionRetrieveBurnedMinionCard: "board",
   actionTakeBurnedMinion: "board",
+  actionRemoveBurnedMinion: "bloodGain",
   actionEpiphany: "board",
   actionDescend: "board",
   actionEternalMask: "board",

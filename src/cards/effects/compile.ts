@@ -2233,6 +2233,45 @@ function burnedMinionsOfOthersSinceLastTurn(
 }
 
 /**
+ * Ghost-Eater: every vampire, ally or retainer in ANY ash heap (the actor's
+ * own included) that was burned from play since the end of the actor's last
+ * turn (same clock as Compel the Spirit, LSJ 20020429), with X — the
+ * vampire's capacity, or the ally's / retainer's starting life. Same-name
+ * allies and retainers of one heap are interchangeable: one per name.
+ * docs/ghost-eater-design.md
+ */
+function ghostEaterTargets(
+  state: GameState,
+  registry: HandlerRegistry,
+  seatId: SeatId,
+): Array<{ card: CardInstance; from: SeatId; x: number }> {
+  const since = state.lastTurnEndedAt?.[seatId] ?? -1;
+  const out: Array<{ card: CardInstance; from: SeatId; x: number }> = [];
+  for (const heapSeat of state.seats) {
+    const names = new Set<string>();
+    for (const c of heapSeat.ashHeap ?? []) {
+      if (c.burnedAt === undefined || c.burnedAt < since) continue;
+      if (c.crypt === true) {
+        const v = c.burntVampire;
+        if (!v || v.kind !== "vampire") continue;
+        out.push({ card: c, from: heapSeat.id, x: v.capacity });
+        continue;
+      }
+      const h = registry[c.name];
+      if (h?.isAlly !== true && h?.isRetainer !== true) continue;
+      if (names.has(c.name)) continue;
+      const life = h.isAlly === true
+        ? h.allyEntry?.("basic").life
+        : (h.permanentEntry?.("basic") ?? h.permanentEntry?.(null))?.life;
+      if (life === undefined) continue;
+      names.add(c.name);
+      out.push({ card: c, from: heapSeat.id, x: life });
+    }
+  }
+  return out;
+}
+
+/**
  * The Eternal Mask: every UNIQUE vampire card in ANY ash heap, however long
  * ago it burned. One the actor already controls a copy of is skipped (a
  * Methuselah cannot control two copies of a unique card, p. 16).
@@ -3579,6 +3618,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // is not offered with no such minion [ANK 20200420-3].
             for (const b of burnedMinionsOfOthersSinceLastTurn(ctx.state, ctx.registry, ctx.seat)) {
               push(mode, { ash: b.card.id, from: b.from });
+            }
+          } else if (mode.effects.some((e) => e.kind === "actionRemoveBurnedMinion")) {
+            // Ghost-Eater: the minion is chosen at announcement (p. 25); the
+            // action is UNDIRECTED [LSJ 20010627, ANK 20180202] and is not
+            // offered with no target in any heap [ANK 20200420-3].
+            for (const t of ghostEaterTargets(ctx.state, ctx.registry, ctx.seat)) {
+              push(mode, { ash: t.card.id, from: t.from });
             }
           } else if (mode.effects.some((e) => e.kind === "actionEternalMask")) {
             // The Eternal Mask [SER]: the vampire AND the amount of blood
@@ -5266,6 +5312,27 @@ function compileActionCard(spec: CardSpec): CardHandler {
             const still = burnedMinionsOfOthersSinceLastTurn(ops.state, ops.registry, af.actingSeat).some((b) => b.card.id === ash && b.from === from);
             if (!still) break;
             ops.takeBurnedMinion({ seat: af.actingSeat, from, cardId: ash, lock: e.lock });
+            break;
+          }
+          case "actionRemoveBurnedMinion": {
+            // Re-derive at resolution: the chosen minion may have left the
+            // heap (or been taken) since announcement — then nothing is
+            // removed and no blood is added [ANK 20210124 pattern].
+            const ash = af.card?.params["ash"];
+            const from = af.card?.params["from"];
+            if (!ash || !from) break;
+            const chosen = (getSeat(ops.state, from).ashHeap ?? []).find((c) => c.id === ash);
+            if (!chosen) break;
+            // One target per name is enumerated; a same-name sibling carries
+            // the same X, so match on identity for vampires, on name otherwise.
+            const t = ghostEaterTargets(ops.state, ops.registry, af.actingSeat)
+              .find((x) => x.from === from && (x.card.crypt === true ? x.card.id === ash : x.card.name === chosen.name));
+            if (!t) break;
+            ops.removeFromAshHeap(from, ash);
+            if (findMinion(ops.state, af.acting)) {
+              if (af.actionKind === "hunt") ops.payHunt(af, t.x);
+              else ops.emit({ type: "BloodGained", minion: af.acting, amount: t.x });
+            }
             break;
           }
           case "actionEpiphany": {

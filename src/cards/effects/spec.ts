@@ -2251,6 +2251,13 @@ export type EffectPrimitive =
    *  ([nec]); `lock: false` for [NEC] (Daemonic Possession). Chosen at
    *  announcement; undirected. docs/daemonic-possession-design.md */
   | { kind: "actionTakeBurnedMinion"; lock: boolean }
+  /** "Choose a minion or retainer in any ash heap who was burned from play
+   *  since your last turn. Remove it from the game to add X blood to this
+   *  vampire, X = the capacity of the chosen vampire or the starting life of
+   *  the chosen ally or retainer" (Ghost-Eater). Chosen at announcement,
+   *  UNDIRECTED, not offered with no target; the blood is the hunt's
+   *  (`payHunt`). docs/ghost-eater-design.md */
+  | { kind: "actionRemoveBurnedMinion" }
   /** "Unlock this acting vampire and search your crypt, uncontrolled region,
    *  or ash heap for his or her advanced version to move to him or her.
    *  Shuffle your crypt afterward" (Epiphany): the advanced printing merges

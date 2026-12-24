@@ -36827,10 +36827,12 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 100816,
     name: "Ghost-Eater",
     cardType: "action",
+    requiresClan: ["Harbinger of Skulls"],
     bloodCost: 0,
+    huntAction: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionRemoveBurnedMinion" }] }
     ],
   },
 
