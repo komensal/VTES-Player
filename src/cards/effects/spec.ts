@@ -2030,6 +2030,9 @@ export type EffectPrimitive =
    *  unlocks the acting minion with no blood cost, unlike
    *  unlockAfterResolution which requires blood payment. §4 */
   | { kind: "unlockActor" }
+  /** "You gain N pool. If this vampire is acting, it unlocks and gains enough
+   *  blood from the bank to reach full capacity" (Edge of the World). */
+  | { kind: "gainPoolRefillActing"; pool: number }
   /** "Unlock this vampire AFTER ACTION" (Instantaneous Transformation) —
    *  registers an unlock to happen after the current action completes,
    *  unlike unlockActor which happens immediately after resolution. §4 */
@@ -4189,6 +4192,13 @@ export type UsabilityRule =
    *  the same Methuselah can play those cards". Locked is fine.
    *  docs/other-vampire-modifiers-design.md */
   | "byOtherVampire"
+  /** "Usable by a ready <clan> you control, ACTING OR NOT" (Edge of the
+   *  World): the acting minion and every other ready vampire the acting
+   *  Methuselah controls. The clan itself is the card's `requiresClan`. */
+  | "byAnyReadyVampire"
+  /** "Only usable if you have gained a victory point during this action"
+   *  (Edge of the World) — read off the event log since the action began. */
+  | "ifGainedVictoryPointThisAction"
   /** As above, but "a ready UNLOCKED vampire" (Veil the Legions,
    *  Hedonism) — a vampire that has already acted this turn cannot. */
   | "byOtherUnlockedVampire"

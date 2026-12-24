@@ -266,6 +266,22 @@ function rulesHold(
       case "ifActionSucceeded":
         if (af.resolvedSuccess !== true) return false;
         break;
+      case "ifGainedVictoryPointThisAction": {
+        // "…you have gained a victory point during this action" (Edge of
+        // the World): any VP the playing Methuselah gained since this
+        // action was announced, from whatever source.
+        const log = ctx.state.eventLog;
+        let from = -1;
+        for (let i = log.length - 1; i >= 0; i--) {
+          const e = log[i]!;
+          if (e.type === "ActionAnnounced" && e.actionId === af.actionId) { from = i; break; }
+        }
+        if (from < 0) return false;
+        if (!log.slice(from).some((e) => e.type === "VictoryPointGained" && e.seat === ctx.seat)) return false;
+        break;
+      }
+      case "byAnyReadyVampire":
+        break;
       case "ifActionRequiresAnarch": {
         // "…an action REQUIRING AN ANARCH or MAKING THIS VAMPIRE Anarch"
         // (CrimethInc.): the announcing card's explicit sect requirement —
@@ -9991,7 +10007,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         // docs/other-vampire-modifiers-design.md
         const wantsOther = (r: UsabilityRule): boolean =>
           spec.usable.includes(r) || spec.modes.some((mo) => mo.usable?.includes(r) ?? false);
-        const anyReady = wantsOther("byOtherVampire");
+        const anyReady = wantsOther("byOtherVampire") || wantsOther("byAnyReadyVampire");
         const anyUnlocked = wantsOther("byOtherUnlockedVampire");
         const anyOtherMinion = wantsOther("byOtherUnlockedMinion");
         if (anyReady || anyUnlocked || anyOtherMinion) {
@@ -10136,7 +10152,13 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             const unlockedOtherMinion =
               spec.usable.includes("byOtherUnlockedMinion") ||
               (mode.usable?.includes("byOtherUnlockedMinion") ?? false);
-            if (readyOther || unlockedOther || unlockedOtherMinion) {
+            const anyReadyVamp =
+              spec.usable.includes("byAnyReadyVampire") ||
+              (mode.usable?.includes("byAnyReadyVampire") ?? false);
+            if (anyReadyVamp) {
+              // Acting or not, but READY (not in torpor) and a vampire.
+              if (m.kind !== "vampire" || !isReady(m)) continue;
+            } else if (readyOther || unlockedOther || unlockedOtherMinion) {
               if (m.id === af.acting) continue;
               if ((unlockedOther || unlockedOtherMinion) && m.locked) continue;
               if (!unlockedOtherMinion && m.kind !== "vampire") continue;
@@ -11443,6 +11465,19 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             const af2 = ops.action();
             const actor = af2 ? findMinion(ops.state, af2.acting) : null;
             if (actor?.locked) ops.emit({ type: "MinionUnlocked", minion: actor.id });
+            break;
+          }
+          case "gainPoolRefillActing": {
+            // Edge of the World: the pool goes to the player; only an ACTING
+            // playing vampire unlocks and refills from the bank.
+            ops.emit({ type: "PoolGained", seat: play.seat, amount: e.pool });
+            const afE = ops.action();
+            const who = play.minion ? findMinion(ops.state, play.minion) : null;
+            if (afE && who && who.id === afE.acting) {
+              if (who.locked) ops.emit({ type: "MinionUnlocked", minion: who.id });
+              const room = who.capacity - who.blood;
+              if (room > 0) ops.emit({ type: "BloodGained", minion: who.id, amount: room });
+            }
             break;
           }
           case "lockAttachedToUnlock": {

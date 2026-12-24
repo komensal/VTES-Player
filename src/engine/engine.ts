@@ -17654,6 +17654,17 @@ export class VtesEngine implements EngineOps {
     // taken for combat.damageResolution (docs/after-resolution-design.md §3).
     if (success) this.payDirectedTax(af);
     af.resolvedSuccess = success;
+    // A Methuselah the action just left without pool is ousted now, so the
+    // victory point it earns is "gained during this action" for the window
+    // below (Edge of the World). Only when no seat can play into the oust
+    // window (Life Boon): that window needs the turn frame to run it.
+    {
+      const victims = this.oustVictims();
+      if (victims.length > 0 &&
+          sequencingOrder(this.state, this.turnSeat(), []).every((s) => this.handlerOptions(s, "oust").length === 0)) {
+        this.oustBatch(victims);
+      }
+    }
     this.settleHeldAfterResolution(af, success);
     this.openActionAfterResolution(af, success, resumeEntered !== undefined);
   }

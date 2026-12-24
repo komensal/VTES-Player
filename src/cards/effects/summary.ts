@@ -487,6 +487,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   roundManeuver: "combat",
   barSelfFrenzyCancelAndEndPress: "combat",
   lockAttachedToUnlock: "unlock",
+  gainPoolRefillActing: "unlock",
   lockAttachedForBleed: "bleed",
   lockAttachedXAtResolution: "bloodGain",
   combatEnvDamage: "damage",

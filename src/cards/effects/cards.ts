@@ -35860,10 +35860,11 @@ export const cardSpecs: CardSpec[] = [
     krcgId: 100613,
     name: "Edge of the World",
     cardType: "actionModifier",
+    requiresClan: ["Guruhi"],
     bloodCost: 0,
-    usable: [],
+    usable: ["byAnyReadyVampire", "ifGainedVictoryPointThisAction", "oncePerAction", "afterResolutionByActor"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "gainPoolRefillActing", pool: 4 }] }
     ],
   },
   {
