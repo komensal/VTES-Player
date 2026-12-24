@@ -372,7 +372,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.334 100334 Charming Lobby (Action)
 - [x] 3.335 100335 Charnas the Imp (Retainer)
 - [x] 3.336 100336 Cheat the Fates (Action)
-- [ ] 3.337 100337 Cheval de Bataille (Action Modifier)
+- [x] 3.337 100337 Cheval de Bataille (Action Modifier)
 - [x] 3.338 100338 Childling Muse (Retainer)
 - [x] 3.339 100339 Children of Osiris (Master)
 - [x] 3.340 100340 Children of Stone (Action)
@@ -513,7 +513,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.475 100475 Cry Wolf (Ally)
 - [x] 3.476 100476 Crypt's Sons (Retainer)
 - [x] 3.477 100477 Cryptic Mission (Action)
-- [ ] 3.478 100478 Cryptic Rider (Action Modifier)
+- [x] 3.478 100478 Cryptic Rider (Action Modifier)
 - [ ] 3.479 100479 Cull the Herd (Action)
 - [x] 3.480 100480 Cultivated Blood Shortage (Master)
 - [x] 3.481 100481 Cunctator Motion (Political Action)
@@ -585,7 +585,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.547 100547 Dirty Little Secrets (Action Modifier)
 - [x] 3.548 100548 Dis Pater (Master)
 - [x] 3.549 100549 Disarm (Combat)
-- [ ] 3.550 100550 Disarming Presence (Action Modifier)
+- [x] 3.550 100550 Disarming Presence (Action Modifier)
 - [ ] 3.551 100551 Discern ()
 - [x] 3.552 100552 Disciple of Lazarus (Action)
 - [x] 3.553 100553 Disease (Combat)
@@ -4501,7 +4501,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7296.100334|Charming Lobby — verify ruling against engine: "Is a political action but not a "political action card" [POLITICAL ACTION] (eg. {200885|Luna Giovanni}'s ability cannot" ([POLITICAL ACTION])
 - [ ] 7297.100335|Charnas the Imp — verify ruling against engine: "Cannot be damaged by host, but does not stop host from using effects which would normally damage it. [RTR 19941109]" ([RTR 19941109])
 - [ ] 7298.100335|Charnas the Imp — verify ruling against engine: "'Is not burned if the controller of the vampire it is on is ousted: it is removed from the game. [ANK 20180408]'" ([ANK 20180408])
-- [ ] 7299.100337|Cheval de Bataille — verify ruling against engine: "May be played at any time during the voting process and, when votes are tallied, will cause the loss of blood to vampires"
+- [x] 7299.100337|Cheval de Bataille — verify ruling against engine: "May be played at any time during the voting process and, when votes are tallied, will cause the loss of blood to vampires"
 - [ ] 7300.100340|Children of Stone — verify ruling against engine: "'[tha] This is an equip action. [TOM 19960130]'" ([tha], [TOM 19960130])
 - [ ] 7301.100347|Church of the Order of St. Blaise — verify ruling against engine: "Can put counters on locations that use "blood" or "pool" counters. [PIB 20110712-1] [LSJ 20040518-2]" ([PIB 20110712-1], [LSJ 20040518-2])
 - [ ] 7302.100353|Clan Impersonation — verify ruling against engine: "Does not remove any slave status. [LSJ 20030511]" ([LSJ 20030511])
@@ -4569,8 +4569,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7364.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, the blocking minion is still locked. [LSJ 20080611] [ANK 20210131]" ([LSJ 20080611], [ANK 20210131])
 - [x] 7365.100476|Crypt's Sons — verify ruling against engine: "If used to cancel combat, reactions cards pertaining to that combat (eg. {101309|Obedience}) cannot be used afterwards."
 - [x] 7366.100477|Cryptic Mission — verify ruling against engine: "If used on an ally and it burns as a result, this counts as a Ⓓ action burning an ally (eg. Trophies, {101479|Predator's"
-- [ ] 7367.100478|Cryptic Rider — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
-- [ ] 7368.100478|Cryptic Rider — verify ruling against engine: "Can be used after a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
+- [x] 7367.100478|Cryptic Rider — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"
+- [x] 7368.100478|Cryptic Rider — verify ruling against engine: "Can be used after a referendum that is automatically passing. [PIB 20150105] [LSJ 19980107]" ([PIB 20150105], [LSJ 19980107])
 - [x] 7369.100483|Curse of Nitocris — verify ruling against engine: "Only moves when a Methuselah gets the Edge who does not already have the Edge. [LSJ 19971006]" ([LSJ 19971006])
 - [x] 7370.100485|Dabbler — verify ruling against engine: "Cannot be used if the action is canceled. [ANK 20220411]" ([ANK 20220411])
 - [x] 7371.100485|Dabbler — verify ruling against engine: "Takes into account all the cards played, even if they are canceled. [ANK 20220411]" ([ANK 20220411])
@@ -4634,8 +4634,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7429.100549|Disarm — verify ruling against engine: "Must be played after the presses are handled and can be played if the round ends prematurely. [RTR 20030519]" ([RTR 20030519])
 - [x] 7430.100549|Disarm — verify ruling against engine: "Environmental damages (eg. {100301|Carrion Crows}) do not count. [LSJ 20010812]" ([LSJ 20010812])
 - [x] 7431.100549|Disarm — verify ruling against engine: "Can be played before or after effects that are played at the end of the round or "when the combat would end" (eg. [AUS]" ([AUS])
-- [ ] 7432.100550|Disarming Presence — verify ruling against engine: "Locking is a side effect, not a cost. Locked vampires can still vote. [RTR 19941109]" ([RTR 19941109])
-- [ ] 7433.100550|Disarming Presence — verify ruling against engine: "Vampires are locked when they cast their votes. [RTR 19970425]" ([RTR 19970425])
+- [x] 7432.100550|Disarming Presence — verify ruling against engine: "Locking is a side effect, not a cost. Locked vampires can still vote. [RTR 19941109]" ([RTR 19941109])
+- [x] 7433.100550|Disarming Presence — verify ruling against engine: "Vampires are locked when they cast their votes. [RTR 19970425]" ([RTR 19970425])
 - [ ] 7434.100551|Discern — verify ruling against engine: "'[REACTION] Can be used only when reactions can be used (unlocked or with a wake effect). It does not count as playing" ([REACTION])
 - [ ] 7435.100555|Disguised Weapon — verify ruling against engine: "If used to equip and contest a unique weapon already in play, neither weapon is available for use during the combat. If"
 - [x] 7436.100557|Disputed Territory — verify ruling against engine: "Requirements do not apply when taking control of a card already in play. [TOM 19960226-1]" ([TOM 19960226-1])

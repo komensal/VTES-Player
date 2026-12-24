@@ -347,3 +347,10 @@ Question: "transfer equipment and/or move blood between any two ready Sabbat vam
 Verdict: Any amount (1 to all of the giver's blood), and blood and equipment together on one lock (SURE). Engine currently fixes 1 and shuts the other half after one; queued to rebuild in hard-cases.md.
 Citations: card text (Golden Rule p. 16); sibling Heidelberg Castle, Germany [ANK 20170804] (excess blood to bank); Spawning Pool / Blood Trade print "1".
 Test: not yet built — queued under "Decided — do next".
+
+### v0.16.44 | 3.337 Cheval de Bataille
+judge: opus
+Question: "Requires a ready titled Sabbat vampire." The caller of the referendum is locked while it is polled. Is the card still offered to that Methuselah?
+Verdict: Yes (SURE). "Ready" means in the ready region (not in torpor), not unlocked; only the acting minion plays action modifiers, and it is always locked once the action is announced. The engine already offers it.
+Citations: rulebook glossary "Ready minion" / "Ready Region" (lines 2661-2664), p. 13, p. 27 (lines 1558-1565), p. 7 (lines 464-470); RTR 19951110; PIB 20150105 / LSJ 19980107.
+Test: tests/cards/library-verify-wave-425.test.ts — "rules-judge (opus) SURE: 'ready' means not in torpor — the locked acting caller qualifies"
