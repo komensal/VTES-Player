@@ -2160,6 +2160,12 @@ export type EffectPrimitive =
    *  returns unlocked. Rides an `attachSelf` effect on the same mode.
    *  docs/descent-into-darkness-design.md */
   | { kind: "actionDescend"; unlock: boolean }
+  /** "Move a unique vampire from any ash heap to your ready region with any
+   *  amount of blood from this acting vampire" (The Eternal Mask [SER]).
+   *  Chosen at announcement (params `ash`, `from`, `blood`); undirected. Rides
+   *  an `attachSelf` effect on the same mode, which records the vampire as the
+   *  card's `chosenMinion`. docs/eternal-mask-design.md */
+  | { kind: "actionEternalMask" }
   /** "Unlock a vampire" (Belonging Grants Protection) — unlock a chosen
    *  vampire (not necessarily the actor). §4 */
   | { kind: "unlockVampire" }

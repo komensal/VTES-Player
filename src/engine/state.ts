@@ -2270,6 +2270,10 @@ export interface PermanentStatics {
    *  persistent form of `MinionState.expelledThisTurn`, which is one turn
    *  long. §4 */
   cannotCastVotes?: boolean;
+  /** The Eternal Mask: the card's `chosenMinion` is forgotten the moment
+   *  that vampire leaves play, so a vampire that was burned and later came
+   *  back is NOT the chosen one any more [LSJ 20040726, ANK 20191031]. */
+  chosenForgottenOnLeave?: boolean;
   /** "This vampire may not cast votes or ballots during a referendum to call
    *  a blood hunt on THIS VAMPIRE" (The Hunt Club) — the same bar as
    *  `cannotCastVotes`, live in exactly one referendum. Read where the

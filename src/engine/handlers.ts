@@ -1365,7 +1365,7 @@ export interface EngineOps {
   descendMinion(cardId: CardInstanceId, minionId: MinionId, unlock: boolean): void;
   descentGainBlood(cardId: CardInstanceId, amount: number): void;
   descentReturn(cardId: CardInstanceId): boolean;
-  takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean }): boolean;
+  takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean; blood?: number; anyBurnTime?: boolean }): boolean;
   exchangeHandWithAshHeap(seat: SeatId, handCard: CardInstanceId, ashCard: CardInstanceId): void;
   /** Lock a permanent (lock-to-use abilities). */
   lockPermanent(cardId: CardInstanceId): void;
@@ -2210,6 +2210,9 @@ export interface CardHandler {
     /** "Put this card on a READY LOCKED younger vampire" (Blood of Sandman [THA]):
      *  a bearer unlocked by resolution fizzles the action [ANK 20210124, G00078]. */
     requireLockedBearer?: boolean;
+    /** A seat-level action card's printed aura (Esprit de Corps: "Minions you
+     *  control get +1 strength"), written on the entry as it arrives. */
+    aura?: PermanentAura;
     /** "…you still control this card" (Draba): the player who played it is
      *  recorded as the entry's controller although the bearer is elsewhere. */
     youControl?: boolean;

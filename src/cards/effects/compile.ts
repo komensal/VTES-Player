@@ -31,6 +31,7 @@ import type {
   PendingDamage,
   SeatId,
   PermanentInPlay,
+  PermanentAura,
   PermanentStatics,
   PlayContext,
   PlayCostCardType,
@@ -2186,6 +2187,27 @@ function burnedMinionsOfOthersSinceLastTurn(
 }
 
 /**
+ * The Eternal Mask: every UNIQUE vampire card in ANY ash heap, however long
+ * ago it burned. One the actor already controls a copy of is skipped (a
+ * Methuselah cannot control two copies of a unique card, p. 16).
+ * docs/eternal-mask-design.md
+ */
+function uniqueAshVampires(state: GameState, seatId: SeatId): Array<{ card: CardInstance; from: SeatId }> {
+  const out: Array<{ card: CardInstance; from: SeatId }> = [];
+  for (const heapSeat of state.seats) {
+    if (heapSeat.ousted) continue;
+    for (const c of heapSeat.ashHeap ?? []) {
+      if (c.crypt !== true) continue;
+      const v = c.burntVampire;
+      if (!v || v.kind !== "vampire" || v.nonUnique === true) continue;
+      if (getSeat(state, seatId).minions.some((m) => m.name === v.name)) continue;
+      out.push({ card: c, from: heapSeat.id });
+    }
+  }
+  return out;
+}
+
+/**
  * The option params for "remove N cards in <an> ash heap from the game to
  * <payoff>" (Shroud of Decay superior, Psychophagia).
  *
@@ -3444,6 +3466,19 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // is not offered with no such minion [ANK 20200420-3].
             for (const b of burnedMinionsOfOthersSinceLastTurn(ctx.state, ctx.registry, ctx.seat)) {
               push(mode, { ash: b.card.id, from: b.from });
+            }
+          } else if (mode.effects.some((e) => e.kind === "actionEternalMask")) {
+            // The Eternal Mask [SER]: the vampire AND the amount of blood
+            // moved are chosen at announcement (p. 25); the action is
+            // UNDIRECTED [LSJ 20010627, ANK 20180202] and is not offered with
+            // no target in any heap [ANK 20200420-3]. "Any amount of blood
+            // from this acting vampire": 0 up to what the actor holds and
+            // what the arriving vampire can hold.
+            for (const b of uniqueAshVampires(ctx.state, ctx.seat)) {
+              const cap = b.card.burntVampire?.capacity ?? 0;
+              for (let n = 0; n <= Math.min(m.blood - (spec.bloodCost ?? 0), cap); n++) {
+                push(mode, { ash: b.card.id, from: b.from, blood: String(n) });
+              }
             }
           } else if (mode.effects.some((e) => e.kind === "actionStealPool" || e.kind === "actionDamageEachReady" || e.kind === "actionCullHand")) {
             // "…from another Methuselah": a SEAT target, one option each,
@@ -5046,6 +5081,22 @@ function compileActionCard(spec: CardSpec): CardHandler {
             ops.takeBurnedMinion({ seat: af.actingSeat, from, cardId: ash, lock: e.lock });
             break;
           }
+          case "actionEternalMask": {
+            // Re-derive at resolution: the vampire may have left the heap, and
+            // the actor may hold less blood than announced.
+            const ash = af.card?.params["ash"];
+            const from = af.card?.params["from"];
+            const want = Number(af.card?.params["blood"] ?? 0);
+            if (!ash || !from || !af.card) break;
+            const actor = findMinion(ops.state, af.acting);
+            if (!actor) break;
+            if (!uniqueAshVampires(ops.state, af.actingSeat).some((b) => b.card.id === ash && b.from === from)) break;
+            const give = Math.min(want, actor.blood);
+            if (give > 0) ops.emit({ type: "BloodBurned", minion: af.acting, amount: give });
+            if (!ops.takeBurnedMinion({ seat: af.actingSeat, from, cardId: ash, lock: false, blood: give, anyBurnTime: true })) break;
+            ops.emit({ type: "ChosenMinionSet", cardId: af.card.instance.id, minion: ash });
+            break;
+          }
           case "actionStealPool": {
             // "Ⓓ Steal N pool from another Methuselah" — it moves, so the
             // target burns exactly what the actor gains.
@@ -5781,6 +5832,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         linkedMinion?: MinionId;
         lockBearer?: boolean;
         requireLockedBearer?: boolean;
+        aura?: PermanentAura;
         youControl?: boolean;
         onEquipment?: string;
         onLocation?: string;
@@ -5814,6 +5866,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
       if (eff.kind === "putInPlayOnTarget" && eff.linkActor && actor !== undefined) r.linkedMinion = actor;
       if (eff.kind === "putInPlayOnTarget" && eff.lockTarget) r.lockBearer = true;
       if (eff.kind === "putInPlayOnTarget" && eff.requireLockedTarget) r.requireLockedBearer = true;
+      // A seat-level action card that prints an aura (Esprit de Corps).
+      if (eff.kind === "putInPlayOnSuccess" && spec.permanent?.where === "seat" && spec.permanent.aura) r.aura = spec.permanent.aura;
       if (eff.kind === "putInPlayOnTarget" && eff.youControl) r.youControl = true;
       if (eff.kind === "putInPlayOnTarget" && eff.unlockActor) r.unlockActor = true;
       // "Put this card on an equipment" (Blood Tempering): the equipment's id, and a

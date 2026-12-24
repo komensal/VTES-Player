@@ -2466,6 +2466,7 @@ export class VtesEngine implements EngineOps {
         break;
       }
       case "MinionBurned": {
+        this.forgetChosen(ev.minion);
         // "A burned vampire is put in their owner's ash heap" (p. 34).
         // Only VAMPIRES need doing here: an ally's card rides into play as
         // a self-attached entry, so `PermanentBurned` already files it.
@@ -2513,6 +2514,7 @@ export class VtesEngine implements EngineOps {
       // affected in any way" (p. 16).
       // docs/cross-table-masters-design.md §3
       case "MinionRemovedFromGame": {
+        this.forgetChosen(ev.minion);
         for (const seat of this.state.seats) {
           seat.minions = seat.minions.filter((m) => m.id !== ev.minion);
         }
@@ -7918,6 +7920,14 @@ export class VtesEngine implements EngineOps {
       if ((m.stored ?? []).some((c) => c.id === cardId)) return { stored: m.stored } as unknown as PermanentInPlay;
     }
     return null;
+  }
+
+  /** The Eternal Mask: a card whose `chosenMinion` is a vampire that has
+   *  left play no longer names anyone [LSJ 20040726, ANK 20191031]. */
+  private forgetChosen(minion: MinionId): void {
+    for (const { entry } of this.allEntries()) {
+      if (entry.statics.chosenForgottenOnLeave && entry.chosenMinion === minion) delete entry.chosenMinion;
+    }
   }
 
   /** Every card in play with the owner record its hooks expect: seat-level
@@ -16923,6 +16933,7 @@ export class VtesEngine implements EngineOps {
         // re-derived later, when the action frame is gone.
         linkedMinion: entry.linkedMinion ?? entry.attachedTo ?? af.acting,
       };
+      if (entry.aura !== undefined) ev.aura = entry.aura;
       if (entry.toSeat !== undefined) ev.controller = entry.toSeat;
       else if (entry.youControl) ev.controller = af.actingSeat;
       if (entry.counters !== undefined) ev.counters = entry.counters;
@@ -23165,14 +23176,14 @@ export class VtesEngine implements EngineOps {
     return true;
   }
 
-  takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean }): boolean {
+  takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean; blood?: number; anyBurnTime?: boolean }): boolean {
     const heap = getSeat(this.state, args.from).ashHeap ?? [];
     const card = heap.find((c) => c.id === args.cardId);
-    if (!card || card.burnedAt === undefined) return false;
+    if (!card || (card.burnedAt === undefined && args.anyBurnTime !== true)) return false;
     if (card.crypt === true) {
       if (!card.burntVampire) return false;
       this.emit({ type: "AshVampireSummoned", seat: args.seat, cardId: card.id, from: args.from });
-      this.emit({ type: "VampireEnteredPlay", seat: args.seat, minion: card.id, blood: 1 });
+      this.emit({ type: "VampireEnteredPlay", seat: args.seat, minion: card.id, blood: args.blood ?? 1 });
     } else {
       const handler = this.registry[card.name];
       if (handler?.isAlly !== true) return false;

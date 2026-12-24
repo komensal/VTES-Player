@@ -698,9 +698,9 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.660 100660 Esbat (Action)
 - [x] 3.661 100661 Escaped Mental Patient (Ally)
 - [x] 3.662 100662 Esgrima (Master)
-- [ ] 3.663 100663 Esprit de Corps (Action)
+- [x] 3.663 100663 Esprit de Corps (Action)
 - [x] 3.664 100664 Esteem (Action Modifier)
-- [ ] 3.665 100665 The Eternal Mask (Action)
+- [x] 3.665 100665 The Eternal Mask (Action)
 - [ ] 3.666 100666 Eternal Vigilance (Action)
 - [x] 3.667 100667 The Eternals of Sirius (Master)
 - [x] 3.668 100668 Evil Eye (Combat/Reaction)
@@ -4721,9 +4721,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7516.100661|Escaped Mental Patient — verify ruling against engine: "Does not burn at the end of combat if another effect let him make a hand strike at +1 damage. "If he does so" only applies"
 - [ ] 7517.100661|Escaped Mental Patient — verify ruling against engine: "'Does not burn at the end of combat if his strike does not resolve (eg. if his opponent uses a strike: combat ends or"
 - [ ] 7518.100661|Escaped Mental Patient — verify ruling against engine: "If his strike resolves, he cannot be saved from burning (with eg. {100907|Heaven's Gate} of {101084|Left for Dead}). [LSJ"
-- [ ] 7519.100665|The Eternal Mask — verify ruling against engine: "You cannot use the effect to burn the card and the vampire if the vampire is no longer in play to be burned. [LSJ 20070928-1]" ([LSJ 20070928-1])
-- [ ] 7520.100665|The Eternal Mask — verify ruling against engine: "You still cannot burn it if the vampire that was brought back was burned and later returned to play. [LSJ 20040726] [ANK" ([LSJ 20040726])
-- [ ] 7521.100665|The Eternal Mask — verify ruling against engine: "If The Eternal Mask is burned by something else than its own effect (including when the vampire it is on is burned), the"
+- [x] 7519.100665|The Eternal Mask — verify ruling against engine: "You cannot use the effect to burn the card and the vampire if the vampire is no longer in play to be burned. [LSJ 20070928-1]" ([LSJ 20070928-1])
+- [x] 7520.100665|The Eternal Mask — verify ruling against engine: "You still cannot burn it if the vampire that was brought back was burned and later returned to play. [LSJ 20040726] [ANK" ([LSJ 20040726])
+- [x] 7521.100665|The Eternal Mask — verify ruling against engine: "If The Eternal Mask is burned by something else than its own effect (including when the vampire it is on is burned), the"
 - [ ] 7522.100667|The Eternals of Sirius — verify ruling against engine: "Pay the cost at the same time you gain pool from it, you do not get ousted in between (ie. can be played when at 4 pool)."
 - [ ] 7523.100667|The Eternals of Sirius — verify ruling against engine: "You must be able to pay the cost to play it (ie. cannot be played when at 3 pool). [ANK 20210714-2]" ([ANK 20210714-2])
 - [ ] 7524.100668|Evil Eye — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])

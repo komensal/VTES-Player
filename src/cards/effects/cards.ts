@@ -30200,26 +30200,52 @@ export const cardSpecs: CardSpec[] = [
   {
     // Esprit de Corps [100663] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100663,
+    // "+1 stealth action. Unique. [pot][pre] Put this card in play and unlock
+    // this vampire. Minions you control get +1 strength. Burn this card during
+    // your unlock phase. [POT][PRE] As above, and you can burn this card to
+    // cancel an action card requiring [dem], [dom] or [pre] that would target
+    // you (or a card you control) as it is played." Both Disciplines are
+    // required (Blissful Agony precedent). docs/esprit-de-corps-design.md
     name: "Esprit de Corps",
     cardType: "action",
     bloodCost: 0,
     unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["Esprit de Corps"], aura: { scope: "controller", strength: 1 } },
     usable: [],
     modes: [
-      { level: "basic", discipline: "pot", effects: [{ kind: "addStrength", amount: 1 }, { kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "addStrength", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: { all: ["pot", "pre"] }, effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnSuccess", tags: ["Esprit de Corps"] },
+        { kind: "actionUnlockSelf", when: "now" },
+      ] },
+      { level: "superior", discipline: { all: ["pot", "pre"] }, effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnSuccess", tags: ["Esprit de Corps", "superior"] },
+        { kind: "actionUnlockSelf", when: "now" },
+      ] },
     ],
   },
   {
     // The Eternal Mask [100665] — fala 50 wierna (300) pełna zgodność bez wydmuszek
     krcgId: 100665,
+    // "+1 stealth action. [ser] Ⓓ Bleed with +1 bleed. [SER] Put this card on
+    // this vampire and move a unique vampire from any ash heap to your ready
+    // region with any amount of blood from this acting vampire. The attached
+    // minion cannot perform actions, block, play reaction cards or cast votes
+    // or ballots. You can burn this card and the chosen vampire during any
+    // unlock phase." Not printed unique. docs/eternal-mask-design.md
     name: "The Eternal Mask",
     cardType: "action",
     bloodCost: 1,
-    unique: true,
+    permanent: { where: "bearer", statics: {}, tags: ["The Eternal Mask"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "actionStealth", amount: 1 }] },
+      { level: "superior", discipline: "ser", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "attachSelf", statics: { cannotTakeActions: true, cannotBlock: true, cannotCastVotes: true, cannotPlayCardTypes: ["reaction"], chosenForgottenOnLeave: true }, tags: ["The Eternal Mask"] },
+        { kind: "actionEternalMask" },
+      ] },
     ],
   },
   {
@@ -47269,6 +47295,84 @@ const exNihilo: CardHandler = {
   },
 };
 
+/** Esprit de Corps (100663): "Burn this card during your unlock phase" and,
+ *  [POT][PRE], "you can burn this card to cancel an action card requiring
+ *  [dem], [dom] or [pre] that would target you (or a card you control) as it
+ *  is played". The +1 strength aura lives in the spec. An action cancelled as
+ *  played is not performed, so the minion may try it again [G00061]; the cost
+ *  of an action card is paid only after the window. */
+const espritDeCorps: CardHandler = {
+  ...compileSpec(specByName("Esprit de Corps")),
+  abilityInAsPlayed: true,
+  abilityOptions(entry, owner, ctx) {
+    const mine = entry.controller ?? owner.seat;
+    if (ctx.seat !== mine) return [];
+    const out: LegalOption[] = [];
+    if (ctx.window === "turn.unlock" && ctx.turnSeat === mine) {
+      out.push({ id: `ability:Esprit de Corps:${entry.card.id}:burn`, kind: "useAbility", source: entry.card.id,
+        label: "Esprit de Corps: burn this card", params: { act: "burn" } });
+    }
+    const play = ctx.pendingCard;
+    if (ctx.window === "card.asPlayed" && play?.asAction && entry.tags.includes("superior")) {
+      const needs = (ctx.registry[play.card.name]?.requiresDisciplines?.(play.mode, play.params["variant"]) ?? []);
+      // A bleed has no target param: it is aimed at the actor's prey.
+      let bleedsMe = false;
+      try {
+        bleedsMe = preyOf(ctx.state, play.seat) === mine &&
+          specByName(play.card.name).modes.some((m) =>
+            (m.level === play.mode || play.mode === null) &&
+            m.effects.some((x) => x.kind === "actionBleed" && x.anyMethuselah !== true));
+      } catch { bleedsMe = false; }
+      const targetsMe = bleedsMe || Object.values(play.params).some((v) => {
+        if (v === mine) return true;
+        const m = findMinion(ctx.state, v);
+        if (m) return m.controller === mine;
+        return ctx.state.seats.some((s) =>
+          s.permanents.some((p) => p.card.id === v && (p.controller ?? s.id) === mine) ||
+          s.minions.some((x) => x.attached.some((p) => p.card.id === v && (p.controller ?? x.controller) === mine)));
+      });
+      if (needs.some((d) => d === "dem" || d === "dom" || d === "pre") && targetsMe) {
+        out.push({ id: `ability:Esprit de Corps:${entry.card.id}:cancel`, kind: "useAbility", source: entry.card.id,
+          label: `Esprit de Corps: burn to cancel ${play.card.name}`, params: { act: "cancel" } });
+      }
+    }
+    return out;
+  },
+  useAbility(entry, _owner, choice, ops) {
+    const act = choice.params["act"];
+    if (act === "burn") ops.burnPermanent(entry.card.id);
+    else if (act === "cancel") {
+      ops.burnPermanent(entry.card.id);
+      ops.cancelPendingCard(true);
+    }
+  },
+};
+
+/** The Eternal Mask (100665): "You can burn this card and the chosen vampire
+ *  during any unlock phase." Offered only while the chosen vampire is still
+ *  the one the Mask brought back: a vampire burned and later returned is a new
+ *  incarnation [LSJ 20040726, ANK 20191031], and the engine forgets the
+ *  choice when the vampire leaves play. Burning the Mask by any other means
+ *  leaves the vampire alone [LSJ 20071206, LSJ 20090725]. */
+const eternalMask: CardHandler = {
+  ...compileSpec(specByName("The Eternal Mask")),
+  abilityAnySeat: true,
+  abilityOptions(entry, owner, ctx) {
+    if (ctx.window !== "turn.unlock") return [];
+    const mine = entry.controller ?? owner.seat;
+    if (ctx.seat !== mine || entry.chosenMinion === undefined) return [];
+    if (!findMinion(ctx.state, entry.chosenMinion)) return [];
+    return [{ id: `ability:The Eternal Mask:${entry.card.id}:burn`, kind: "useAbility", source: entry.card.id,
+      label: "The Eternal Mask: burn this card and the chosen vampire", params: { act: "burn" } }];
+  },
+  useAbility(entry, _owner, choice, ops) {
+    if (choice.params["act"] !== "burn") return;
+    const chosen = entry.chosenMinion;
+    ops.burnPermanent(entry.card.id);
+    if (chosen !== undefined && findMinion(ops.state, chosen)) ops.burnMinion(chosen);
+  },
+};
+
 const operation419: CardHandler = {
   ...compileSpec(specByName("419 Operation")),
   abilityAnySeat: true,
@@ -58288,6 +58392,8 @@ export function buildHandlerRegistry(): HandlerRegistry {
     malkavianTimeAuction,
     operation419,
     exNihilo,
+    eternalMask,
+    espritDeCorps,
     ablativeSkin,
     temptationOfGreaterPower,
     repoMan,
