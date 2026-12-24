@@ -2141,6 +2141,8 @@ export interface CardHandler {
     chooseActor?: boolean;
     /** "…represents a wraith retainer with N life" (Death Pact). */
     life?: number;
+    /** "…put N counters on this card" (Despiral). */
+    counters?: number;
     /** "…to represent the unique Anarch title of Baron of Boston"
      *  (Fee Stake) — the title the bearer holds while the card is on
      *  them, and the CITY it contests on. docs/fee-stake-design.md §2 */

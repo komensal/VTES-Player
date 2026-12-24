@@ -1140,6 +1140,9 @@ export type EffectPrimitive =
        *  Pact): the entry carries the `retainer` tag and N life, so every
        *  retainer read (damage, burning, Mask Empathy) sees it. */
       asRetainer?: { life: number; tags?: string[] };
+      /** "…and put N counters on this card" (Despiral): the entry lands with
+       *  N counters on it. */
+      counters?: number;
       /** "Burn this card if this vampire is in torpor" (Heroic Might). */
       burnWhenBearerLeavesReady?: boolean;
       /** "Burn this card during your unlock phase" (Khabar: Glory). */
@@ -6630,7 +6633,11 @@ export interface CardSpec {
         /** "…can draw N cards as an action (discard down afterward)" */
         | "drawCards"
         /** "…may move 1 blood to this card, no more than `cap`" */
-        | "storeBlood";
+        | "storeBlood"
+        /** "…can add a counter to this card as a +1 stealth action that costs
+         *  X blood", X the counters on this card now (Despiral). The price is
+         *  fixed at announcement and burned at resolution. */
+        | "addCounterForBlood";
       /** `storeBlood`: the most counters the card holds. */
       cap?: number;
       /** `addBlood`: any ready minion matching the filters, but not the

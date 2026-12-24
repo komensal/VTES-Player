@@ -5362,10 +5362,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
         bearerFromTarget?: boolean;
         chooseActor?: boolean;
         life?: number;
+        counters?: number;
         grantsTitle?: VampireTitle;
         grantsTitleCity?: string;
         burnsOthersWithTag?: string;
       } = { statics, tags: [spec.name, ...(eff.tags ?? [])] };
+      if (eff.counters) r.counters = eff.counters;
       // "This card then represents a wraith retainer with N life" (Death Pact).
       if (eff.asRetainer) {
         r.life = eff.asRetainer.life;
@@ -22849,6 +22851,24 @@ function addCryptAbilities(
       if (ga.poolCost !== undefined && getSeat(ctx.state, controller).pool < ga.poolCost) {
         return out;
       }
+      // "…a +1 stealth action that costs X blood", X the counters on THIS
+      // card (Despiral). Read off the entry, not found by name, so two
+      // copies on one vampire each price their own counters.
+      if (ga.do === "addCounterForBlood") {
+        const price = entry.counters ?? 0;
+        if (actor.blood >= price) {
+          out.push({
+            id: `act:${spec.name}:${entry.card.id}:granted:${actor.id}:counter`,
+            kind: "useEntryAction",
+            label: `${actor.name}: add a counter to ${spec.name} (${price} blood)`,
+            source: entry.card.id,
+            minion: actor.id,
+            actionKey: `granted:${gaIndex}`,
+            params: { act: "granted", grant: String(gaIndex), price: String(price) },
+          });
+        }
+        return out;
+      }
       for (const a of answers(ctx.state, controller, actor, ctx.registry)) {
         if (ga.do === "stealEdge" && a.params["holder"] === controller) continue;
         out.push({
@@ -22890,7 +22910,9 @@ function addCryptAbilities(
               },
             }
           : {}),
-        ...(ga.do === "burnUncontrolled" ? { cost: { blood: Number(params["price"] ?? "0") } } : {}),
+        ...(ga.do === "burnUncontrolled" || ga.do === "addCounterForBlood"
+          ? { cost: { blood: Number(params["price"] ?? "0") } }
+          : {}),
         ...(ga.do === "unlockMinion" && ga.ownTargetStealth && target &&
             findMinion(ops.state, target)?.controller === (entry.controller ?? owner.seat)
           ? { stealth: ga.ownTargetStealth } : {}),
@@ -23185,6 +23207,13 @@ function addCryptAbilities(
           if (!me || !own || me.blood < n || (own.counters ?? 0) + n > (ga.cap ?? Infinity)) return;
           ops.emit({ type: "BloodBurned", minion: me.id, amount: n });
           ops.addCounters(entry.card.id, n);
+          return;
+        }
+        case "addCounterForBlood": {
+          // The blood was paid as the action's cost; the card can have left
+          // play since announcement.
+          if (ops.controllerOfEntry(entry.card.id) === null) return;
+          ops.addCounters(entry.card.id, 1);
           return;
         }
         case "selfToUncontrolled": {

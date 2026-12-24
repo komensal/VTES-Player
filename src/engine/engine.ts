@@ -16768,6 +16768,7 @@ export class VtesEngine implements EngineOps {
         statics: entry.statics,
         tags: entry.tags,
         ...(entry.life !== undefined ? { life: entry.life } : {}),
+        ...(entry.counters ? { counters: entry.counters } : {}),
         // "You still control this card" (p. 16). Recorded ALWAYS, not just
         // when the bearer belongs to somebody else: without it
         // `controllerOfEntry` infers the controller from the bearer, which

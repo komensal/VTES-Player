@@ -29656,14 +29656,31 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Despiral [100530] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Despiral [100530]. "+1 stealth action. Put this card on this Ishtarri
+    // and put 1 counter on this card. This Ishtarri gets +X bleed, where X is
+    // the number of counters on this card. This Ishtarri can add a counter to
+    // this card as a +1 stealth action that costs X blood." Group G00138 (LSJ
+    // 20080604): the clan icon is a requirement on the action.
     krcgId: 100530,
     name: "Despiral",
     cardType: "action",
     bloodCost: 1,
+    permanent: {
+      where: "bearer",
+      statics: { bleedPerCounter: true },
+      tags: ["Despiral"],
+      grantedAction: { do: "addCounterForBlood", stealth: 1 },
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "attachSelf", counters: 1, stacks: true, statics: { bleedPerCounter: true } },
+        ],
+      },
     ],
   },
   {
