@@ -3512,6 +3512,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (s.ousted || s.id === ctx.seat) continue;
               push(mode, { seat: s.id });
             }
+          } else if (mode.effects.some((e) => e.kind === "actionDiscardRandomBurnLibrary")) {
+            // "Choose any Methuselah" (Feline Saboteur): the actor included,
+            // fixed at announcement (p. 25).
+            for (const s of ctx.state.seats) {
+              if (!s.ousted) push(mode, { seat: s.id });
+            }
           } else if (removeFromAsh) {
             // "Remove N cards in <whose> ash heap from the game to
             // <payoff>". The cards are chosen at announcement like any
@@ -3993,6 +3999,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
           const seat = play.params["seat"];
           if (!seat) throw new Error(`${spec.name}: no target Methuselah`);
           params.targetSeat = seat;
+        }
+        if (e.kind === "actionDiscardRandomBurnLibrary") {
+          const seat = play.params["seat"];
+          if (!seat) throw new Error(`${spec.name}: no target Methuselah`);
+          params.targetSeat = seat;
+          // Directed at the chosen Methuselah; choosing yourself is undirected.
+          if (seat === play.seat) params.targetNotDirecting = true;
         }
         if (e.kind === "actionOnPermanent") {
           if (e.all) {
@@ -5158,6 +5171,20 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (culled.length > 0 && findMinion(ops.state, af.acting)) {
               ops.emit({ type: "BloodGained", minion: af.acting, amount: culled.length });
             }
+            break;
+          }
+          case "actionDiscardRandomBurnLibrary": {
+            // ANK 20180725: discard, then burn the top cards, then replace.
+            const victim = af.target ?? af.actingSeat;
+            const hand = getSeat(ops.state, victim).hand;
+            const card = hand.length > 0 ? hand[ops.randomIndex(hand.length)] : undefined;
+            if (card) ops.discardFromHand(victim, card.id, false);
+            for (let i = 0; i < (e.burnLibrary ?? 0); i++) {
+              const top = getSeat(ops.state, victim).library[0];
+              if (!top) break;
+              ops.emit({ type: "LibraryTopBurned", seat: victim, cardId: top.id, name: top.name });
+            }
+            ops.drawUpToHandSize(victim);
             break;
           }
           case "stealMinionOnSuccess": {

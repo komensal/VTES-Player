@@ -4048,6 +4048,11 @@ export type EffectPrimitive =
    *  Herd). The target seat is fixed at announcement (p. 25); the look is a
    *  CardsRevealed event to the actor. */
   | { kind: "actionCullHand" }
+  /** "Choose any Methuselah. The chosen Methuselah discards 1 card at random
+   *  from his or her hand" (+ `burnLibrary` top cards, then replaces the
+   *  discarded card — ANK 20180725). Any non-ousted Methuselah, the actor
+   *  included; choosing yourself leaves the action undirected. */
+  | { kind: "actionDiscardRandomBurnLibrary"; burnLibrary?: number }
   /** Enticement: directed at prey, burn Edge on success to burn pool;
    *  the controller's minions cannot attempt bleeds for the rest of the turn. */
   | { kind: "actionBurnEdgeForPreyPool"; amount: number }

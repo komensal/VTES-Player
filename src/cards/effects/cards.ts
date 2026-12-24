@@ -36602,8 +36602,8 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: { all: ["ani", "obf"] }, effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "superior", discipline: { all: ["ani", "obf"] }, effects: [{ kind: "actionStealth", amount: 1 }] },
+      { level: "basic", discipline: { all: ["ani", "obf"] }, effects: [{ kind: "actionDiscardRandomBurnLibrary" }] },
+      { level: "superior", discipline: { all: ["ani", "obf"] }, effects: [{ kind: "actionDiscardRandomBurnLibrary", burnLibrary: 4 }] },
     ],
   },
   {

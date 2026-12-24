@@ -152,6 +152,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   distributePerVoteMargin: "poolGain",
   actionStealPool: "poolDrain",
   actionCullHand: "board",
+  actionDiscardRandomBurnLibrary: "board",
   actionBurnEdgeForPreyPool: "poolDrain",
   actionBurnPreyEdgeAndPool: "poolDrain",
   teamBleedUntilBlocked: "bleed",

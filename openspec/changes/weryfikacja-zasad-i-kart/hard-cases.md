@@ -123,6 +123,12 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Leftovers of the 2026-12-24 (16:00) batch (v0.17.01)
+Decision: do it — no owner decision needed. Raw text:
+- 3.708 Fatuus Mastery — STUB (cards.ts ~30462: only +1 stealth). "+1 stealth action. [chi] Put this card on this vampire. During your unlock phase, add 1 counter to this card. This vampire can use these counters to pay some or all of the blood cost of cards they play requiring Chimerstry [chi]. [CHI] As above, and this card comes into play with 1 counter." Build: attach + unlock-phase counter + counters pay chi blood cost.
+- 3.729 Fillip — younger gate now pinned (wave-479); STILL needs a test for "A vampire may play only one Fillip each turn" (oncePerTurnPerVampire) and a decision on `requiresReady: true` (not printed: "Usable by a locked vampire"). Not ticked.
+- 3.719 Felix "Fix" Hessian — spec matches print; add negative-space tests (non-location target not offered, pool 1 only on success) and check whether Giovanni clan requirement is printed. Not ticked.
+
 ### Stubs found by the 2026-12-24 (14:30) section 3 batch (3.648 3.681 3.699 3.701) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card; big builds, one or two per batch). Raw text:
 - 3.648 Ensconced — DONE v0.16.97 (wave-476, docs/ensconced-design.md: actionOrReaction, anyLocation attach, bespoke burn overlay, new failActionAndFight reaction; 7505/7506 ticked). Was (+ 7505.100648 LSJ 20070217, 7506.100648 LSJ 20070214-2) — STUB (cards.ts ~30165: only +1 stealth and unlockSelf). "[vis] [ACTION] +1 stealth action. Put this card on a location and unlock this vampire. While this vampire is ready, their controller can burn this card during an action directed at the attached location to have the action fail, and the acting minion and this vampire enter combat. [VIS] [REACTION] Only usable during an action directed at a location. This vampire unlocks, the action fails, and the acting minion and this vampire enter combat." Groups G00156/G00157 (ANK 20260316: not while a block is being attempted or has succeeded; LSJ 20070219). No tests.
