@@ -563,7 +563,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.525 100525 Deploy the Hand (Political Action)
 - [x] 3.526 100526 Depravity (Master)
 - [x] 3.527 100527 Derange (Action)
-- [ ] 3.528 100528 Descent into Darkness (Action)
+- [x] 3.528 100528 Descent into Darkness (Action)
 - [x] 3.529 100529 Desert Eagle (Equipment)
 - [x] 3.530 100530 Despiral (Action)
 - [x] 3.531 100531 Destructive Secrets (Action)
@@ -4614,13 +4614,13 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7409.100527|Derange — verify ruling against engine: "Only requires one clan or the other (Malkavian or Malkavian antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
 - [x] 7410.100527|Derange — verify ruling against engine: "If another effect also changes the clan or sect (eg. {100353|Clan Impersonation}, {101000|Into the Fire}), the most recent"
 - [x] 7411.100527|Derange — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if"
-- [ ] 7412.100528|Descent into Darkness — verify ruling against engine: "Breaks any temporary control effects, so the vampire is given, face down and out of play, to his current permanent controller,"
-- [ ] 7413.100528|Descent into Darkness — verify ruling against engine: "Damage inflicted after the action resolution (eg. {100492|Daring the Dawn}) are not applied. [LSJ 20040616]" ([LSJ 20040616])
-- [ ] 7414.100528|Descent into Darkness — verify ruling against engine: "If played by an ally, the ally can never come back. [LSJ 20060124]" ([LSJ 20060124])
-- [ ] 7415.100528|Descent into Darkness — verify ruling against engine: "All cards on the vampire come back unlocked. [LSJ 20060908]" ([LSJ 20060908])
-- [ ] 7416.100528|Descent into Darkness — verify ruling against engine: "The vampire will remember all effects that had been applied to him, just as contested vampires do. This includes gained"
-- [ ] 7417.100528|Descent into Darkness — verify ruling against engine: "Cards and effects targeting the vampire (eg. {101536|The Rack}) will resume if and when the vampire comes back into play."
-- [ ] 7418.100528|Descent into Darkness — verify ruling against engine: "If any card on the vampire was contested, it goes out of the contest until the vampire comes back. [LSJ 20080816]" ([LSJ 20080816])
+- [x] 7412.100528|Descent into Darkness — verify ruling against engine: "Breaks any temporary control effects, so the vampire is given, face down and out of play, to his current permanent controller,"
+- [x] 7413.100528|Descent into Darkness — verify ruling against engine: "Damage inflicted after the action resolution (eg. {100492|Daring the Dawn}) are not applied. [LSJ 20040616]" ([LSJ 20040616])
+- [x] 7414.100528|Descent into Darkness — verify ruling against engine: "If played by an ally, the ally can never come back. [LSJ 20060124]" ([LSJ 20060124])
+- [x] 7415.100528|Descent into Darkness — verify ruling against engine: "All cards on the vampire come back unlocked. [LSJ 20060908]" ([LSJ 20060908])
+- [x] 7416.100528|Descent into Darkness — verify ruling against engine: "The vampire will remember all effects that had been applied to him, just as contested vampires do. This includes gained"
+- [x] 7417.100528|Descent into Darkness — verify ruling against engine: "Cards and effects targeting the vampire (eg. {101536|The Rack}) will resume if and when the vampire comes back into play."
+- [x] 7418.100528|Descent into Darkness — verify ruling against engine: "If any card on the vampire was contested, it goes out of the contest until the vampire comes back. [LSJ 20080816]" ([LSJ 20080816])
 - [ ] 7419.100532|Detect Authority — verify ruling against engine: "'[ani] Not usable against actions targeting an equipment or retainer, they do not target the minion. [LSJ 20090324]'" ([ani], [LSJ 20090324])
 - [ ] 7420.100536|Deviki Prasanta — verify ruling against engine: "Cannot put a Discipline card on a vampire if it could normally not be put on him (eg. because he already has the superior"
 - [x] 7421.100541|Día de los Muertos — verify ruling against engine: "During the referendum that passes automatically, no "during a political action" and "during a referendum" effect can be"

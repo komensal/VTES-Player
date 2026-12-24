@@ -1353,6 +1353,10 @@ export interface EngineOps {
   retrieveBurnedMinionCard(args: { seat: SeatId; cardId: CardInstanceId; to: "hand" | "ready"; bearer?: MinionId }): boolean;
   /** Daemonic Possession: move a burned minion out of ITS OWNER's ash heap
    *  (`from`) into `seat`'s ready region with 1 blood/life; `lock` for [nec]. */
+  /** Descent into Darkness (docs/descent-into-darkness-design.md). */
+  descendMinion(cardId: CardInstanceId, minionId: MinionId, unlock: boolean): void;
+  descentGainBlood(cardId: CardInstanceId, amount: number): void;
+  descentReturn(cardId: CardInstanceId): boolean;
   takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean }): boolean;
   exchangeHandWithAshHeap(seat: SeatId, handCard: CardInstanceId, ashCard: CardInstanceId): void;
   /** Lock a permanent (lock-to-use abilities). */

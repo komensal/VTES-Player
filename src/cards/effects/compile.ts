@@ -4873,6 +4873,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
             });
             break;
           }
+          case "actionDescend": {
+            // The card landed on the acting minion in `enterPermanentFromAction`
+            // (attachSelf); now minion and card go out of play together.
+            if (!af.card) break;
+            ops.descendMinion(af.card.instance.id, af.acting, e.unlock);
+            break;
+          }
           case "actionTakeBurnedMinion": {
             // Re-derive at resolution: the minion may have left the heap
             // since announcement.

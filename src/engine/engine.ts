@@ -2028,6 +2028,67 @@ export class VtesEngine implements EngineOps {
         }
         break;
       }
+      // -- Descent into Darkness (docs/descent-into-darkness-design.md) -----
+      case "MinionDescended": {
+        // "Put this card on this vampire, then put this vampire and any
+        // other cards and counters on them out of play (breaking any
+        // temporary control effects; this card remains in play)." The
+        // vampire is held WHOLE on the card — out of play is taken at its
+        // word, as for a contested card — and the card is a minion card
+        // controlled by the vampire's PERMANENT controller [LSJ 20040526].
+        let m: MinionState | undefined;
+        let from: SeatState | undefined;
+        for (const s of this.state.seats) {
+          const found = s.minions.find((x) => x.id === ev.minion);
+          if (found) { m = found; from = s; break; }
+        }
+        if (!m || !from) break;
+        const idx = m.attached.findIndex((p) => p.card.id === ev.cardId);
+        if (idx < 0) break;
+        const [entry] = m.attached.splice(idx, 1);
+        from.minions = from.minions.filter((x) => x.id !== ev.minion);
+        delete m.controlRevertsTo;
+        delete m.controlRevertsAt;
+        delete m.controlRevertsAfterAction;
+        delete m.mustBleedOnLoan;
+        m.controller = ev.seat;
+        entry!.controller = ev.seat;
+        entry!.locked = false;
+        entry!.descended = { minion: m, unlock: ev.unlock };
+        getSeat(this.state, ev.seat).permanents.push(entry!);
+        const tf = this.state.frames[0];
+        if (tf?.kind === "turn" && tf.pendingUnlockEffects) {
+          const gone = new Set<string>(m.attached.map((p) => p.card.id));
+          tf.pendingUnlockEffects = tf.pendingUnlockEffects.filter((e) => !gone.has(e.cardId));
+        }
+        break;
+      }
+      case "DescendedBloodGained": {
+        const held = this.allEntries().find((e) => e.entry.card.id === ev.cardId)?.entry.descended;
+        if (!held) break;
+        const m = held.minion;
+        // The gain tops a vampire up to its capacity and no further (p. 21).
+        m.blood = m.kind === "ally" ? m.blood + ev.amount : Math.min(capacityOf(m), m.blood + ev.amount);
+        break;
+      }
+      case "MinionReturnedFromDescent": {
+        // "…return the vampire to play (in the same region as they were
+        // before), locked" / unlocked [OBT]. "All cards on the vampire come
+        // back unlocked" [LSJ 20060908].
+        const seat = getSeat(this.state, ev.seat);
+        const entry = seat.permanents.find((p) => p.card.id === ev.cardId);
+        const held = entry?.descended;
+        if (!entry || !held) break;
+        delete entry.descended;
+        const m = held.minion;
+        m.controller = ev.seat;
+        m.locked = ev.locked;
+        m.inTorpor = false;
+        delete m.inUncontrolledRegion;
+        for (const a of m.attached) a.locked = false;
+        seat.minions.push(m);
+        break;
+      }
       // -- contests (p. 17-18) ---------------------------------------------
       case "ContestBegan": {
         // "Turned face down and are OUT OF PLAY": the card leaves its
@@ -12611,6 +12672,16 @@ export class VtesEngine implements EngineOps {
 
   burnPermanent(cardId: string, unguarded = false, consumeDeclined = false): void {
     const entry = this.findPermanent(cardId);
+    // A Descent card burned by an effect other than its own return: "if it
+    // leaves play, the card on it is burned" — the held minion burns too.
+    if (entry.descended) {
+      const heldId = entry.descended.minion.id;
+      const seat = entry.controller ?? entry.descended.minion.controller;
+      this.emit({ type: "MinionReturnedFromDescent", cardId, seat, locked: true });
+      this.burnPermanent(cardId, unguarded, consumeDeclined);
+      this.burnMinion(heldId);
+      return;
+    }
     if (!unguarded && entry.tags.includes("location") && this.offerLocationGuard(entry)) return;
     if (this.bearerPaysFor(cardId, 1)) return;
     // Consume the Dead may remove a burning retainer instead.
@@ -22904,6 +22975,33 @@ export class VtesEngine implements EngineOps {
    * enters as the inferior version (RBK recruit-ally). Returns false when
    * nothing moved. docs/daemonic-possession-design.md
    */
+  /**
+   * Descent into Darkness: the minion carrying the card goes out of play, held
+   * on the card, "breaking any temporary control effects" — it is filed under
+   * its PERMANENT controller [LSJ 20040526; ANK 20200408-2 / RTR 20000501].
+   */
+  descendMinion(cardId: CardInstanceId, minionId: MinionId, unlock: boolean): void {
+    const m = findMinion(this.state, minionId);
+    if (!m || !m.attached.some((p) => p.card.id === cardId)) return;
+    this.emit({ type: "MinionDescended", cardId, minion: minionId, seat: m.controlRevertsTo ?? m.controller, unlock });
+  }
+
+  /** The vampire held on a Descent card gains blood (never past capacity). */
+  descentGainBlood(cardId: CardInstanceId, amount: number): void {
+    this.emit({ type: "DescendedBloodGained", cardId, amount });
+  }
+
+  /** Burn the Descent card and put the held minion back in its ready region. */
+  descentReturn(cardId: CardInstanceId): boolean {
+    const found = this.allEntries().find((e) => e.entry.card.id === cardId);
+    const held = found?.entry.descended;
+    if (!found || !held) return false;
+    const seat = found.owner.seat;
+    this.emit({ type: "MinionReturnedFromDescent", cardId, seat, locked: !held.unlock });
+    this.burnPermanent(cardId);
+    return true;
+  }
+
   takeBurnedMinion(args: { seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean }): boolean {
     const heap = getSeat(this.state, args.from).ashHeap ?? [];
     const card = heap.find((c) => c.id === args.cardId);

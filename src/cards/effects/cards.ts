@@ -29672,9 +29672,24 @@ export const cardSpecs: CardSpec[] = [
     name: "Descent into Darkness",
     cardType: "action",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["Descent into Darkness"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "obt", effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "[obt] Put this card on this vampire, then put this vampire and any
+      // other cards and counters on them out of play (breaking any temporary
+      // control effects; this card remains in play). … [OBT] As above, but the
+      // vampire is unlocked as they return to play." The influence-phase half
+      // is the `descentIntoDarkness` handler.
+      { level: "basic", discipline: "obt", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "attachSelf", statics: {}, tags: ["Descent into Darkness"] },
+        { kind: "actionDescend", unlock: false },
+      ] },
+      { level: "superior", discipline: "obt", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "attachSelf", statics: {}, tags: ["Descent into Darkness"] },
+        { kind: "actionDescend", unlock: true },
+      ] },
     ],
   },
   {
@@ -49992,6 +50007,49 @@ const derange: CardHandler = {
 };
 
 /**
+ * Descent into Darkness (100528) — the spec puts the card on the acting
+ * vampire and sends both out of play (the vampire held whole on the card,
+ * which stays in play as its permanent controller's card [LSJ 20040526]).
+ * Here: "During your influence phase, this vampire can gain 2 blood and you
+ * can choose to burn this card to return the vampire to play … locked" ([OBT]:
+ * unlocked), asked in the controller's influence phase as two optional
+ * questions — the gain first, then the return. An ally never comes back
+ * [LSJ 20060124]. docs/descent-into-darkness-design.md
+ */
+const descentBase = compileSpec(specByName("Descent into Darkness"));
+const descentIntoDarkness: CardHandler = {
+  ...descentBase,
+  onInfluencePhase(entry, owner, turnSeat, ops) {
+    const held = entry.descended;
+    const controller = entry.controller ?? owner.seat;
+    if (!held || held.minion.kind !== "vampire" || turnSeat !== controller) return;
+    // A stack: the last question raised is asked first.
+    for (const key of ["return", "gain"]) {
+      ops.raiseChoice({ seat: controller, cardName: "Descent into Darkness", cardId: entry.card.id, key, optional: true });
+    }
+  },
+  choiceOptions(frame, state, registry) {
+    if (frame.key !== "gain" && frame.key !== "return") return descentBase.choiceOptions?.(frame, state, registry) ?? [];
+    const held = state.seats.flatMap((s) => s.permanents).find((p) => p.card.id === frame.cardId)?.descended;
+    if (!held) return [];
+    return [{
+      id: `choice:Descent into Darkness:${frame.cardId}:${frame.key}:yes`,
+      kind: "answerChoice" as const,
+      label: frame.key === "gain"
+        ? `${held.minion.name}: gain 2 blood`
+        : `Burn Descent into Darkness: ${held.minion.name} returns ${held.unlock ? "unlocked" : "locked"}`,
+      params: { pick: "yes" },
+    }];
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "gain" && frame.key !== "return") return descentBase.applyChoice?.(frame, choice, ops);
+    if (choice.params["pick"] !== "yes") return;
+    if (frame.key === "gain") ops.descentGainBlood(frame.cardId, 2);
+    else ops.descentReturn(frame.cardId);
+  },
+};
+
+/**
  * Toreador Grand Ball (101989) — "choose two ready Toreador you control,
  * put this card in play, and lock one of the two. The locked Toreador does
  * not unlock as normal. The other Toreador's non-bleed actions cannot be
@@ -58011,6 +58069,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     aranthebes,
     toreadorGrandBall,
     derange,
+    descentIntoDarkness,
     brujahDebate,
     mobConnections,
     ashurTablets,

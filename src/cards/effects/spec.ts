@@ -2112,6 +2112,12 @@ export type EffectPrimitive =
    *  ([nec]); `lock: false` for [NEC] (Daemonic Possession). Chosen at
    *  announcement; undirected. docs/daemonic-possession-design.md */
   | { kind: "actionTakeBurnedMinion"; lock: boolean }
+  /** "Put this card on this vampire, then put this vampire and any other
+   *  cards and counters on them out of play (this card remains in play)"
+   *  (Descent into Darkness); `unlock` is the [OBT] version — the vampire
+   *  returns unlocked. Rides an `attachSelf` effect on the same mode.
+   *  docs/descent-into-darkness-design.md */
+  | { kind: "actionDescend"; unlock: boolean }
   /** "Unlock a vampire" (Belonging Grants Protection) — unlock a chosen
    *  vampire (not necessarily the actor). §4 */
   | { kind: "unlockVampire" }

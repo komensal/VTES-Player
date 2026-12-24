@@ -2560,6 +2560,12 @@ export interface PermanentInPlay {
   /** "During X, do Y" latch — one use per phase (p. 16); reset at unlock. */
   /** The action during which this weapon was put out of play (Dagger). */
   setAside?: string;
+  /** Descent into Darkness: the vampire (or ally) this card put OUT OF PLAY,
+   *  held whole — blood, counters and every card on it travel with it. The
+   *  card itself "remains in play" as a seat permanent of the minion's
+   *  permanent controller [LSJ 20040526]. `unlock` is the [OBT] version
+   *  (the vampire returns unlocked). docs/descent-into-darkness-design.md */
+  descended?: { minion: MinionState; unlock: boolean };
   usedThisPhase: boolean;
   /** This card does not unlock during its next unlock phase (House of Sorrow). */
   skipNextUnlock?: boolean;
@@ -3517,6 +3523,14 @@ export type GameEvent =
       from: SeatId;
       to: SeatId;
     }
+  /** Descent into Darkness: the minion on the card goes out of play, held on
+   *  the card, which becomes `seat`'s seat permanent (the minion's permanent
+   *  controller) [LSJ 20040526]. */
+  | { type: "MinionDescended"; cardId: CardInstanceId; minion: MinionId; seat: SeatId; unlock: boolean }
+  /** "This vampire can gain 2 blood" while out of play. */
+  | { type: "DescendedBloodGained"; cardId: CardInstanceId; amount: number }
+  /** The card is burned and the held vampire returns to the ready region. */
+  | { type: "MinionReturnedFromDescent"; cardId: CardInstanceId; seat: SeatId; locked: boolean }
   // Diablerie, rescue, and the blood hunt (docs/diablerie-design.md).
   | { type: "DiablerieCommitted"; diablerist: MinionId; victim: MinionId; victimClan?: string | null }
   | { type: "BloodHuntCalled"; diablerist: MinionId };
