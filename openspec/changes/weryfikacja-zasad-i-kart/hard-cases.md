@@ -123,6 +123,16 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Stubs found by the 2026-12-24 (17:30) section 3 batch (v0.17.08) — rebuild each whole
+Decision: do it — no owner decision needed (specs print far less than the card). Raw text:
+- 3.756 Follow the Alpha (+ 7580/7581.100756: LSJ 19980109, RTR 20020501) — STUB (cards.ts ~23438: only +1 stealth). "Only usable by a ready unlocked Gangrel antitribu when combat involving another Gangrel antitribu you control ends and the opposing minion is still ready. Lock this Gangrel antitribu. This Gangrel antitribu enters combat with the opposing minion. The first round of this new combat, the opposing minion cannot use maneuvers." Not usable if a combat is already queued (RTR 20020501).
+- 3.757 Follow the Blood — STUB (cards.ts ~23449: +1 intercept and a press). "Requires a Black Hand vampire. Only usable when a hunt action is successful, after resolution. Lock this Black Hand vampire. He or she enters combat with the acting vampire. This reacting vampire gets an optional maneuver or press in that combat." Group G00006 (played after resolution).
+- 3.764 Foresee — IMBUED (conviction) power, spec is a viz maneuver; goes to the Imbued change, not taken by batches.
+- 3.767 Forger's Hammer — STUB (cards.ts ~23476: +1 stealth). "Only usable when an action to equip a non-unique melee weapon from your hand is successful. [pot] Put this card on the weapon. This weapon inflicts +1 damage each strike. [POT] As above, and the cost of this weapon is reduced by 1 blood or 1 pool." G00148.
+- 3.758 Force of Personality + 7582/7583.100758 — spec modes match; open: "as the action is announced" timing (ANK 20190425, ANK 20181208) and "Non-zombie allies cannot block" (no zombie exclusion seen in blockRestriction). Needs tests + fix.
+- 3.753 Focus the Blood — burn-to-discount clause pinned in wave-485; still untested: "only one Focus the Blood each combat" limit and the beforeRange gate. Not ticked.
+- 3.736 Firebrand — torpor burn tested; vote and the 1-blood unlock exist in pay-to-unlock.test.ts:191; still needs "additional vote" and G00158 (illegal terms) assertions.
+
 ### Triage note 2026-12-24 (16:50) — no src change
 - 3.733 Fire Dance, 3.746 Fleecing the Gaje, 3.735 Fire on the Mountain re-confirmed STUBS (no tests); still queued above. Fire Dance ruling items 7566-7569.100733 open (rules:lookup shows only RTR 19970425; check the other three ids in tasks.md).
 - 3.731 Final Nights (tests legacy-political.test.ts:195-220), 3.748 Flesh Bond, 3.753 Focus the Blood: no mismatch seen; still need ruling-named + break-checked tests before tick.

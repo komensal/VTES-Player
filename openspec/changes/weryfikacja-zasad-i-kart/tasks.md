@@ -798,7 +798,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.760 100760 Forced Awakening (Reaction)
 - [x] 3.761 100761 Forced March (Action Modifier)
 - [x] 3.762 100762 Forced Vigilance (Reaction)
-- [ ] 3.763 100763 Forearm Block (Combat)
+- [x] 3.763 100763 Forearm Block (Combat)
 - [ ] 3.764 100764 Foresee ()
 - [x] 3.765 100765 Foreshadowing Destruction (Action Modifier)
 - [x] 3.766 100766 Forest of Shadows (Master)
