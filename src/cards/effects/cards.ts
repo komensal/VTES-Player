@@ -30916,17 +30916,25 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Go Anarch [100840] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // "+1 stealth action. Requires a ready non-titled, non-Anarch vampire.
+    //  Put this card on the acting vampire; they become Anarch and unlock. If
+    //  this vampire changes sects, burn this card." No blood is paid [ANK
+    //  20181017]; it is a change of the actual sect, and a temporary override
+    //  takes precedence, burning this card [LSJ 20100811].
     krcgId: 100840,
     name: "Go Anarch",
     cardType: "action",
     bloodCost: 0,
+    requiresVampire: true,
+    requiresNotSect: ["anarch"],
+    requiresUntitled: true,
+    permanent: { where: "bearer", statics: { burnUnlessBearerAnarch: true }, tags: [], convertBearer: { to: "anarch" } },
     usable: [],
     modes: [
       {
         level: "basic",
         discipline: null,
-        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }]
+        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSelf", tags: ["Go Anarch"] }, { kind: "unlockSelf" }]
       },
     ],
   },
@@ -36755,21 +36763,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Form of Corruption [100770] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // "[ser] Put this card in play. If your prey gets the Edge anew, you can
+    //  add 1 counter to this card. If the number of counters on this card
+    //  equals or exceeds the amount of blood on a vampire controlled by your
+    //  prey during your master phase, you can burn this card to steal that
+    //  vampire. A Methuselah can have only one Form of Corruption.
+    //  [SER] As above, and your prey burns 1 pool after you burn this card."
+    //  The counter and steal clauses are the bespoke `formOfCorruption`.
     krcgId: 100770,
     name: "Form of Corruption",
     cardType: "action",
     bloodCost: 0,
+    onePerMethuselah: true,
     usable: [],
     modes: [
-      {
-        level: "basic",
-        discipline: "ser",
-        effects: [
-          { kind: "actionStealth", amount: 1 },
-          { kind: "putInPlayOnSuccess", tags: ["Form of Corruption"] },
-        ],
-      },
+      { level: "basic", discipline: "ser", effects: [{ kind: "putInPlayOnSuccess", tags: ["Form of Corruption"] }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "putInPlayOnSuccess", tags: ["Form of Corruption", "SER"] }] },
     ],
   },
   {
@@ -36909,9 +36918,11 @@ export const cardSpecs: CardSpec[] = [
     cardType: "action",
     bloodCost: 0,
     poolCost: 1,
+    // "Do not replace until after this action" (G00020).
+    delayedReplace: "afterAction",
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "searchNamedCard" }] }
     ],
   },
   {
@@ -51212,6 +51223,55 @@ const saulotsHealingTouch: CardHandler = {
   },
 };
 
+/** Form of Corruption (100770): the Edge counters and the master-phase steal. */
+const formBase = compileSpec(specByName("Form of Corruption"));
+const formOfCorruption: CardHandler = {
+  ...formBase,
+  onEdgeGained(entry, owner, seat, ops) {
+    const me = entry.controller ?? owner.seat;
+    if (seat !== preyOf(ops.state, me)) return;
+    ops.raiseChoice({ seat: me, cardName: "Form of Corruption", cardId: entry.card.id,
+      key: "formCounter", optional: false });
+  },
+  choiceOptions(frame, state, registry) {
+    if (frame.key !== "formCounter") return formBase.choiceOptions?.(frame, state, registry) ?? [];
+    return (["yes", "no"] as const).map((a) => ({
+      id: `choice:Form of Corruption:${frame.cardId}:formCounter:${a}`,
+      kind: "answerChoice" as const,
+      label: a === "yes" ? "Add 1 counter to Form of Corruption" : "Add no counter",
+      params: { pick: a },
+    }));
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "formCounter") { formBase.applyChoice?.(frame, choice, ops); return; }
+    if (choice.params["pick"] === "yes") ops.addCounters(frame.cardId, 1);
+  },
+  abilityOptions(entry, owner, ctx) {
+    const me = entry.controller ?? owner.seat;
+    if (ctx.window !== "turn.master" || ctx.seat !== me || ctx.turnSeat !== me) return [];
+    const counters = entry.counters ?? 0;
+    return getSeat(ctx.state, preyOf(ctx.state, me)).minions
+      .filter((m) => m.kind === "vampire" && counters >= m.blood)
+      .map((m) => ({
+        id: `ability:Form of Corruption:${entry.card.id}:${m.id}`,
+        kind: "useAbility" as const,
+        label: `Form of Corruption: burn it to steal ${m.name}`,
+        source: entry.card.id,
+        params: { target: m.id },
+      }));
+  },
+  useAbility(entry, owner, choice, ops) {
+    const me = entry.controller ?? owner.seat;
+    const prey = preyOf(ops.state, me);
+    const target = choice.params["target"];
+    if (!target || !findMinion(ops.state, target)) return;
+    const superior = entry.tags.includes("SER");
+    ops.burnPermanent(entry.card.id);
+    ops.changeMinionControl(target, me);
+    if (superior) ops.emit({ type: "PoolBurned", seat: prey, amount: 1 });
+  },
+};
+
 const hourglassBase = compileSpec(specByName("Hourglass of the Mind"));
 const hourglass: CardHandler = {
   ...hourglassBase,
@@ -58744,6 +58804,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     charmingLobby,
     bujo,
     hourglass,
+    formOfCorruption,
     andreLeRoux,
     nergalAdvanced,
     theUnnamed,

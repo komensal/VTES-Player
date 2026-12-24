@@ -3258,6 +3258,22 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             continue;
           }
+          // "Choose a card in play or in any ash heap by name" (Gramle): the
+          // name is announced; only names your library or crypt can yield.
+          if (mode.effects.some((e) => e.kind === "searchNamedCard")) {
+            const mine = new Set([...seat.library.map((c) => c.name), ...seat.crypt.map((c) => c.name)]);
+            const seen = new Set<string>();
+            for (const s of ctx.state.seats) {
+              for (const c of s.ashHeap ?? []) seen.add(c.name);
+              for (const p of s.permanents) seen.add(p.card.name);
+              for (const x of s.minions) {
+                seen.add(x.name);
+                for (const p of x.attached) seen.add(p.card.name);
+              }
+            }
+            for (const named of [...seen].filter((n) => mine.has(n)).sort()) push(mode, { named });
+            continue;
+          }
           if (mode.effects.some((e) => e.kind === "putInPlayOnSelf" && e.onePerBearer) &&
               m.attached.some((p) => p.tags.includes(spec.name))) {
             continue;
@@ -4410,6 +4426,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
           case "searchCryptToUncontrolled": {
             ops.raiseChoice({ seat: af.actingSeat, cardName: spec.name, cardId: af.card?.instance.id ?? "",
               key: "cryptFind", params: { minion: af.acting, level: af.card?.mode ?? "basic", variant: af.card?.params["variant"] ?? "" }, optional: false });
+            break;
+          }
+          case "searchNamedCard": {
+            // The search finishes INSIDE the action, so the "after this
+            // action" replacement cannot draw the card being searched for.
+            ops.suspendActionForChoices();
+            ops.raiseChoice({ seat: af.actingSeat, cardName: spec.name, cardId: af.card?.instance.id ?? "",
+              key: "namedFind", params: { named: af.card?.params["named"] ?? "" }, optional: false });
             break;
           }
           case "unlockChosenMinions": {
@@ -21117,6 +21141,47 @@ export function compileSpec(printed: CardSpec): CardHandler {
           if (f.blood) ops.emit({ type: "UncontrolledBloodAdded", seat: frame.seat, minion: pick, amount: f.blood });
         }
         ops.emit({ type: "CryptShuffled", seat: frame.seat });
+      },
+    };
+  }
+  // Gramle: "Search your library or crypt for the chosen card, show it to all
+  // Methuselahs, and move it to your hand (discard afterward) or uncontrolled
+  // region." The name was announced with the action.
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "searchNamedCard"))) {
+    choiceByKey["namedFind"] = {
+      options: (frame, state) => {
+        const named = frame.params["named"] ?? "";
+        const seat = getSeat(state, frame.seat);
+        const out: LegalOption[] = [];
+        const lib = seat.library.find((c) => c.name === named);
+        if (lib) out.push({ id: `choice:${spec.name}:${frame.cardId}:namedFind:${lib.id}`, kind: "answerChoice",
+          label: `Take ${lib.name} from your library`, params: { pick: lib.id, from: "library" } });
+        for (const c of seat.crypt) {
+          if (c.name !== named) continue;
+          out.push({ id: `choice:${spec.name}:${frame.cardId}:namedFind:${c.id}`, kind: "answerChoice",
+            label: `Take ${c.name} from your crypt`, params: { pick: c.id, from: "crypt" } });
+        }
+        out.push({ id: `choice:${spec.name}:${frame.cardId}:namedFind:none`, kind: "answerChoice",
+          label: "Find nothing", params: { pick: "none", from: "none" } });
+        return out;
+      },
+      apply: (frame, choice, ops) => {
+        const pick = choice.params["pick"] ?? "none";
+        const from = choice.params["from"];
+        const seat = getSeat(ops.state, frame.seat);
+        if (from === "crypt" && seat.crypt.some((c) => c.id === pick)) {
+          for (const s of ops.state.seats) {
+            if (s.id !== frame.seat) ops.emit({ type: "CardsRevealed", to: s.id, cards: [pick] });
+          }
+          ops.emit({ type: "CryptCardSummoned", seat: frame.seat, minion: pick });
+          ops.emit({ type: "CryptShuffled", seat: frame.seat });
+          return;
+        }
+        const card = from === "library" ? seat.library.find((c) => c.id === pick) : undefined;
+        if (card) ops.emit({ type: "CardSearchedToHand", seat: frame.seat, cardId: card.id, name: card.name });
+        ops.shuffleLibrary(frame.seat);
+        if (!card) ops.emit({ type: "CryptShuffled", seat: frame.seat });
+        ops.discardDownToHandSize(frame.seat, spec.name, frame.cardId, false);
       },
     };
   }

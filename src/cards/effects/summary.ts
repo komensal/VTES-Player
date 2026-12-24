@@ -192,6 +192,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   addUncontrolledBlood: "bloodGain",
   uncontrolledSweep: "bloodGain",
   searchCryptToUncontrolled: "search",
+  searchNamedCard: "search",
   bloodOnBleedSuccess: "bloodGain",
   bloodPerVoteMargin: "bloodGain",
   bloodToUncontrolledKin: "bloodGain",

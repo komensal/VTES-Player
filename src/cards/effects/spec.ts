@@ -2603,6 +2603,10 @@ export type EffectPrimitive =
    *  (Summon History, superior). The ash heap half is NOT built: a burnt
    *  vampire there keeps only its capacity, not its clan or disciplines. */
   | { kind: "searchCryptForVampire" }
+  /** "Choose a card in play or in any ash heap by name. Search your library or
+   *  crypt for the chosen card … move it to your hand or uncontrolled region"
+   *  (Gramle). The name rides in `params["named"]`. */
+  | { kind: "searchNamedCard" }
   /** "Equip this vampire with a melee weapon FROM YOUR HAND" and its
    *  siblings — bring a permanent card into play outside its own
    *  equip/employ/recruit action (docs/play-from-hand-design.md). */
