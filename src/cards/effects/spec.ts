@@ -1096,7 +1096,14 @@ export type EffectPrimitive =
          *  an eligible target by default (p. 44, "Target"). Without it a
          *  filter means a READY target, which is Kaymakli Barrier's. */
         inTorporToo?: boolean;
+        /** "Cannot be put on a Malkavian or Malkavian antitribu" (Derange):
+         *  clans (exact registry names) barred as a bearer. */
+        notClans?: string[];
       };
+      /** "The attached vampire is considered the same clan and sect as this
+       *  acting vampire" (Derange): the actor's clan and sect are read when
+       *  the card is played and fixed on the entry [LSJ 20070707]. */
+      copyActorClanAndSect?: boolean;
       /** The card prints no "a vampire can have only one" (Enrage), so a
        *  second copy may go on a vampire that already carries one — two
        *  players' Enrages on the same vampire is an ordinary board.

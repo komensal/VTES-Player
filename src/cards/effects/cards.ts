@@ -29634,14 +29634,36 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Derange [100527] — fala 49 wierna (300) pełna zgodność bez wydmuszek
+    // Derange [100527]. "+1 stealth action. Ⓓ Put this card on a younger
+    // vampire. The attached vampire is considered the same clan and sect as
+    // this acting vampire. The attached vampire does not unlock as normal.
+    // During their unlock phase, they can burn 1 blood to unlock. The
+    // attached vampire can move this card to another vampire as a Ⓓ action.
+    // Cannot be put on a Malkavian or Malkavian antitribu."
+    // Clan and sect are read at play and fixed [LSJ 20070707]; the unlock
+    // choice and the move action are the `derange` handler's.
     krcgId: 100527,
     name: "Derange",
     cardType: "action",
     bloodCost: 0,
+    permanent: { where: "bearer", statics: { bearerDoesNotUnlock: true }, tags: ["Derange"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          {
+            kind: "attachSelf",
+            target: "anyMinion",
+            stacks: true,
+            targetFilter: { kind: "vampire", youngerThanActor: true, notClans: ["Malkavian", "Malkavian antitribu"] },
+            copyActorClanAndSect: true,
+            statics: { bearerDoesNotUnlock: true },
+          },
+        ],
+      },
     ],
   },
   {
@@ -49886,6 +49908,90 @@ const aranthebes: CardHandler = {
 };
 
 /**
+ * Derange (100527) — the spec puts the card on a younger non-Malkavian
+ * vampire, copies the actor's clan and sect, and bars the normal unlock.
+ * Here: "During their unlock phase, they can burn 1 blood to unlock" (the
+ * bearer's controller's phase, asked as an optional choice) and "The
+ * attached vampire can move this card to another vampire as a Ⓓ action"
+ * (granted to the bearer; the same barred clans apply — a card "cannot be
+ * put on a Malkavian" however it moves). The card stays its player's.
+ */
+const derangeBase = compileSpec(specByName("Derange"));
+const derangeBarred = (clan: string | null): boolean => clan === "Malkavian" || clan === "Malkavian antitribu";
+const derange: CardHandler = {
+  ...derangeBase,
+  actionOptions(entry, owner, ctx) {
+    const out: LegalOption[] = [...(derangeBase.actionOptions?.(entry, owner, ctx) ?? [])];
+    if (ctx.window !== "turn.minion" || owner.minion === null || ctx.seat !== owner.seat) return out;
+    const actor = findMinion(ctx.state, owner.minion);
+    if (!actor || !canAct(actor)) return out;
+    for (const s of ctx.state.seats) {
+      if (s.ousted) continue;
+      for (const target of s.minions) {
+        if (target.kind !== "vampire" || target.id === actor.id || !isReady(target)) continue;
+        if (derangeBarred(target.clan)) continue;
+        if (untargetableBy(target, ctx.seat, actor)) continue;
+        out.push({
+          id: `act:Derange:${entry.card.id}:${target.id}:${actor.id}`,
+          kind: "useEntryAction",
+          label: `${actor.name}: move Derange to ${target.name}`,
+          source: entry.card.id,
+          minion: actor.id,
+          params: { target: target.id },
+        });
+      }
+    }
+    return out;
+  },
+  useActionOption(entry, owner, choice, ops) {
+    const target = choice.params["target"];
+    if (!target || choice.minion === null) throw new Error("Derange: no move target or actor");
+    void owner;
+    ops.announceEntryAction(entry, choice.minion, { targetMinion: target, effect: { key: "move" } });
+  },
+  resolveGrantedAction(entry, af, ops) {
+    if (af.grantedEffect?.key !== "move" || !af.targetMinion) return;
+    const actor = findMinion(ops.state, af.acting);
+    const target = findMinion(ops.state, af.targetMinion);
+    if (!actor || !target || target.kind !== "vampire" || target.id === actor.id || derangeBarred(target.clan)) return;
+    if (!actor.attached.some((p) => p.card.id === entry.card.id)) return;
+    ops.moveAttachment(entry.card.id, target.id, entry.controller ?? entry.owner ?? af.actingSeat);
+  },
+  onAnyUnlock(entry, owner, unlockingSeat, ops) {
+    derangeBase.onAnyUnlock?.(entry, owner, unlockingSeat, ops);
+    const bearer = owner.minion === null ? null : findMinion(ops.state, owner.minion);
+    // "During THEIR unlock phase" — the bearer's controller's.
+    if (!bearer || bearer.controller !== unlockingSeat || !bearer.locked || !isReady(bearer) || bearer.blood < 1) return;
+    ops.raiseChoice({
+      seat: unlockingSeat,
+      cardName: "Derange",
+      cardId: entry.card.id,
+      key: "unlockPay",
+      params: { minion: bearer.id },
+      optional: true,
+    });
+  },
+  choiceOptions(frame, state, registry) {
+    if (frame.key !== "unlockPay") return derangeBase.choiceOptions?.(frame, state, registry) ?? [];
+    const m = findMinion(state, frame.params["minion"] ?? "");
+    if (!m || m.blood < 1) return [];
+    return [{
+      id: `choice:Derange:${frame.cardId}:unlockPay:pay`,
+      kind: "answerChoice" as const,
+      label: `${m.name}: burn 1 blood to unlock`,
+      params: { pick: "pay" },
+    }];
+  },
+  applyChoice(frame, choice, ops) {
+    if (frame.key !== "unlockPay") return derangeBase.applyChoice?.(frame, choice, ops);
+    const m = findMinion(ops.state, frame.params["minion"] ?? "");
+    if (!m || choice.params["pick"] !== "pay" || m.blood < 1) return;
+    ops.emit({ type: "BloodBurned", minion: m.id, amount: 1 });
+    if (m.locked) ops.emit({ type: "MinionUnlocked", minion: m.id });
+  },
+};
+
+/**
  * Toreador Grand Ball (101989) — "choose two ready Toreador you control,
  * put this card in play, and lock one of the two. The locked Toreador does
  * not unlock as normal. The other Toreador's non-bleed actions cannot be
@@ -57904,6 +58010,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     onTheQuiVive,
     aranthebes,
     toreadorGrandBall,
+    derange,
     brujahDebate,
     mobConnections,
     ashurTablets,

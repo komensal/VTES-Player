@@ -2227,6 +2227,12 @@ export class VtesEngine implements EngineOps {
           (bearer.clanChanges ??= [{ clan: bearer.clan }]).push({ clan: moved.chosen, source: moved.card.id });
           bearer.clan = moved.chosen;
         }
+        // A card that makes its bearer a clan (Derange) keeps that clan when
+        // it moves [LSJ 20070707].
+        if (moved.statics.becomesClan && bearer.kind === "vampire") {
+          (bearer.clanChanges ??= [{ clan: bearer.clan }]).push({ clan: moved.statics.becomesClan, source: moved.card.id });
+          bearer.clan = moved.statics.becomesClan;
+        }
         break;
       }
       case "PermanentDetached": {

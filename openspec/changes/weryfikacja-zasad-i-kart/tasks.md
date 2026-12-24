@@ -562,7 +562,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.524 100524 Deny (Action Modifier/Combat)
 - [x] 3.525 100525 Deploy the Hand (Political Action)
 - [x] 3.526 100526 Depravity (Master)
-- [ ] 3.527 100527 Derange (Action)
+- [x] 3.527 100527 Derange (Action)
 - [ ] 3.528 100528 Descent into Darkness (Action)
 - [x] 3.529 100529 Desert Eagle (Equipment)
 - [x] 3.530 100530 Despiral (Action)
@@ -4608,12 +4608,12 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7403.100519|Delaying Tactics — verify ruling against engine: "It retrieves the political action card before it is burned (eg. if it was played from {100656|The Erciyes Fragments},"
 - [x] 7404.100519|Delaying Tactics — verify ruling against engine: "The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]" ([LSJ 20010209])
 - [x] 7405.100519|Delaying Tactics — verify ruling against engine: "If played on a referendum provided by a card in play (eg. {100055|Anarch Revolt}), does not prevent referendums provided"
-- [ ] 7406.100527|Derange — verify ruling against engine: "The clan and sect assigned to Derange is set when the card is played and does not change when it is moved. [LSJ 20070707]" ([LSJ 20070707])
-- [ ] 7407.100527|Derange — verify ruling against engine: "If the target changes clan or sect to a clan or sect inappropriate for their title, they lose its benefit until their"
-- [ ] 7408.100527|Derange — verify ruling against engine: "When removed, the vampire goes back to its underlying clan and sect. [RTR 20201130] [ANK 20200415]" ([RTR 20201130], [ANK 20200415])
-- [ ] 7409.100527|Derange — verify ruling against engine: "Only requires one clan or the other (Malkavian or Malkavian antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
-- [ ] 7410.100527|Derange — verify ruling against engine: "If another effect also changes the clan or sect (eg. {100353|Clan Impersonation}, {101000|Into the Fire}), the most recent"
-- [ ] 7411.100527|Derange — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if"
+- [x] 7406.100527|Derange — verify ruling against engine: "The clan and sect assigned to Derange is set when the card is played and does not change when it is moved. [LSJ 20070707]" ([LSJ 20070707])
+- [x] 7407.100527|Derange — verify ruling against engine: "If the target changes clan or sect to a clan or sect inappropriate for their title, they lose its benefit until their"
+- [x] 7408.100527|Derange — verify ruling against engine: "When removed, the vampire goes back to its underlying clan and sect. [RTR 20201130] [ANK 20200415]" ([RTR 20201130], [ANK 20200415])
+- [x] 7409.100527|Derange — verify ruling against engine: "Only requires one clan or the other (Malkavian or Malkavian antitribu) to be played. [ANK 20190203]" ([ANK 20190203])
+- [x] 7410.100527|Derange — verify ruling against engine: "If another effect also changes the clan or sect (eg. {100353|Clan Impersonation}, {101000|Into the Fire}), the most recent"
+- [x] 7411.100527|Derange — verify ruling against engine: "Is a temporary effect that overrides the underlying sect. The most recent override takes precedence. It stays active if"
 - [ ] 7412.100528|Descent into Darkness — verify ruling against engine: "Breaks any temporary control effects, so the vampire is given, face down and out of play, to his current permanent controller,"
 - [ ] 7413.100528|Descent into Darkness — verify ruling against engine: "Damage inflicted after the action resolution (eg. {100492|Daring the Dawn}) are not applied. [LSJ 20040616]" ([LSJ 20040616])
 - [ ] 7414.100528|Descent into Darkness — verify ruling against engine: "If played by an ally, the ally can never come back. [LSJ 20060124]" ([LSJ 20060124])

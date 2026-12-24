@@ -3028,6 +3028,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (filter?.notTitles !== undefined && t.title !== null && filter.notTitles.includes(t.title)) {
                 continue;
               }
+              // "Cannot be put on a Malkavian or Malkavian antitribu" (Derange).
+              if (filter?.notClans !== undefined && t.clan !== null && filter.notClans.includes(t.clan)) continue;
               // "…cannot be the target of other Methuselahs' actions".
               if (untargetableBy(t, ctx.seat, m)) continue;
               push(mode, { target: t.id });
@@ -5368,6 +5370,13 @@ function compileActionCard(spec: CardSpec): CardHandler {
         burnsOthersWithTag?: string;
       } = { statics, tags: [spec.name, ...(eff.tags ?? [])] };
       if (eff.counters) r.counters = eff.counters;
+      // "The attached vampire is considered the same clan and sect as this
+      // acting vampire" (Derange): read now and fixed on the entry
+      // [LSJ 20070707]; moving the card keeps them.
+      if (eff.copyActorClanAndSect && actor && actor.kind === "vampire") {
+        if (actor.clan) statics.becomesClan = actor.clan;
+        if (actor.sect) statics.sectOverride = actor.sect;
+      }
       // "This card then represents a wraith retainer with N life" (Death Pact).
       if (eff.asRetainer) {
         r.life = eff.asRetainer.life;
