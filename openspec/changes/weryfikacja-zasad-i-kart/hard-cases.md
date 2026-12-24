@@ -115,9 +115,7 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
-### Curmudgeon 3.482 — rebuild (found by the 2026-12-24 batch)
-Decision: do it — no owner decision needed (handler approximates the card).
-Text: "During your prey's unlock phase, you may choose a minion controlled by your prey. If that minion is blocked this turn, you may lock this card to move 1 blood from the blood bank to this vampire." Handler (cards.ts curmudgeon) asks in the unlock phase whether ANY prey minion was blocked since the last unlock (retrospective, no minion chosen). Rebuild: choose a minion at unlock, then offer the lock when THAT minion is blocked later that turn. Tests in tests/cards/curmudgeon.test.ts must be rewritten. No rulings exist.
+### Curmudgeon 3.482 — DONE v0.16.50 (docs/curmudgeon-design.md)
 
 ### Stubs found by the 2026-12-23 section 3 batch (3.363 3.365 3.369 3.375 3.384; 3.369 done v0.16.17) — rebuild each whole
 Decision: do it — no owner decision needed (each handler in `src/cards/effects/cards.ts` prints far less than the card; big builds, one or two per batch).

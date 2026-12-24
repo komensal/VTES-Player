@@ -445,9 +445,6 @@ export interface MinionState {
   /** "None of your other minions attempted any actions this turn" (Loner).
    *  Set when an action is announced by this minion; reset at its turn start. */
   attemptedActionThisTurn?: boolean;
-  /** The minion's action was blocked since its controller's last unlock phase
-   *  (Curmudgeon's "blocked this turn"). */
-  blockedSinceUnlock?: boolean;
   /** "…successfully performed an action this turn" (Loner). */
   successfulActionThisTurn?: boolean;
   /** One political action per vampire per turn (p. 24). */
@@ -3388,6 +3385,10 @@ export type GameEvent =
    *  names that vampire, and the choice is recorded rather than re-derived
    *  (docs/uncontrolled-graduation-design.md §2). */
   | { type: "UncontrolledChosen"; cardId: CardInstanceId; minion: MinionId }
+  /** A card in play records (or, with null, clears) the minion it chose
+   *  during a phase (Curmudgeon: "During your prey's unlock phase, you may
+   *  choose a minion controlled by your prey"). */
+  | { type: "ChosenMinionSet"; cardId: CardInstanceId; minion: MinionId | null }
   /** "Transfer equipment between any two ready Sabbat vampires you control"
    *  (Communal Haven: Cathedral) — the card in play MOVES, keeping its
    *  counters and lock state: it is the same card on a different minion.

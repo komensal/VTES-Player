@@ -2256,6 +2256,14 @@ export class VtesEngine implements EngineOps {
         // From the blood bank — no pool change (Govern/Enchant superior).
         findUncontrolled(this.state, ev.seat, ev.minion).counters += ev.amount;
         break;
+      case "ChosenMinionSet": {
+        const found = this.allEntries().find((e) => e.entry.card.id === ev.cardId);
+        if (found) {
+          if (ev.minion === null) delete found.entry.chosenMinion;
+          else found.entry.chosenMinion = ev.minion;
+        }
+        break;
+      }
       case "UncontrolledChosen": {
         const found = this.allEntries().find((e) => e.entry.card.id === ev.cardId);
         if (found) found.entry.linkedUncontrolled = ev.minion;
@@ -4977,7 +4985,6 @@ export class VtesEngine implements EngineOps {
           m.mandatoryBleedThisTurn = false;
           m.calledPoliticalThisTurn = false;
           m.attemptedActionThisTurn = false;
-          m.blockedSinceUnlock = false;
           m.successfulActionThisTurn = false;
           m.huntedThisPhase = false;
           m.usedHuntingGroundThisTurn = false;
@@ -8490,12 +8497,16 @@ export class VtesEngine implements EngineOps {
       // combat. The action is blocked; its cost is never paid.
       if (!ba.preBlockTollsDone) {
         this.emit({ type: "BlockSucceeded", actionId: ba.actionId, blocker: ba.blocker });
+        for (const { entry, owner } of [...this.allEntries()]) {
+          this.registry[entry.card.name]?.onBlockSucceeded?.(entry, owner, {
+            actionId: ba.actionId, blocker: ba.blocker, acting: af.acting, actingSeat: af.actingSeat,
+          }, this);
+        }
         // "If the attached minion is BLOCKED, they burn 1 blood or life
         // BEFORE block resolution" (Phantasmagoria superior) — ahead of the
         // two consequences p. 25 names, which is exactly where the card
         // puts it (docs/action-attachments-design.md §6).
         const actor = findMinion(this.state, af.acting);
-        if (actor) actor.blockedSinceUnlock = true;
         const blockingMinion = findMinion(this.state, ba.blocker);
         if (actor && blockingMinion) {
           const older = blockingMinion.kind === "vampire" && capacityOf(blockingMinion) > capacityOf(actor);

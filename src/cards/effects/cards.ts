@@ -53076,27 +53076,45 @@ const trophyRetainers: CardHandler = {
 };
 
 const CURMUDGEON_LOCK = "curmudgeonLock";
+const CURMUDGEON_PICK = "curmudgeonPick";
 
 /**
- * Curmudgeon (100482): during the PREY's unlock phase, if a minion the prey
- * controls was blocked this turn, the controller may lock the card to move 1
- * blood from the bank to the bearer.
+ * Curmudgeon (100482): "During your prey's unlock phase, you may choose a
+ * minion controlled by your prey. If that minion is blocked this turn, you
+ * may lock this card to move 1 blood from the blood bank to this vampire."
  *
- * Read: "blocked this turn" = the minion's action was blocked since its
- * controller's last unlock phase (`blockedSinceUnlock`, set at BlockSucceeded,
- * cleared in the unlock sweep). The rulings snapshot has no entry for this
- * card, so the reading is an interpretation (recorded in the audit).
+ * Two steps. (1) In the prey's unlock phase the controller may pick one of
+ * the prey's minions; the pick is written on the entry (`chosenMinion`, event
+ * ChosenMinionSet) and cleared at the next prey unlock phase. (2) When a
+ * block succeeds against THAT minion's action during the prey's turn, the
+ * controller may lock the card. The rulings snapshot has no entry for this
+ * card, so "blocked" = its action was blocked is an interpretation.
  */
 const curmudgeon: CardHandler = {
   ...compileSpec(specByName("Curmudgeon")),
   onAnyUnlock(entry, owner, unlockingSeat, ops) {
-    if (owner.minion === null || entry.locked) return;
+    if (owner.minion === null) return;
     const bearer = findMinion(ops.state, owner.minion);
     if (!bearer || unlockingSeat !== preyOf(ops.state, bearer.controller)) return;
-    const blocked = ops.state.seats
-      .flatMap((s) => s.minions)
-      .find((m) => m.controller === unlockingSeat && m.blockedSinceUnlock);
-    if (!blocked) return;
+    // The previous turn's pick ends with that turn.
+    if (entry.chosenMinion !== undefined) ops.emit({ type: "ChosenMinionSet", cardId: entry.card.id, minion: null });
+    if (entry.locked) return;
+    if (!ops.state.seats.some((s) => s.minions.some((m) => m.controller === unlockingSeat))) return;
+    ops.raiseChoice({
+      seat: bearer.controller,
+      cardName: "Curmudgeon",
+      cardId: entry.card.id,
+      key: CURMUDGEON_PICK,
+      params: { minion: bearer.id, prey: unlockingSeat },
+      optional: true,
+    });
+  },
+  onBlockSucceeded(entry, owner, info, ops) {
+    if (owner.minion === null || entry.locked || entry.chosenMinion !== info.acting) return;
+    // The pick is always one of the prey's minions and is cleared at the next
+    // prey unlock phase, so a match is "blocked this turn" by construction.
+    const bearer = findMinion(ops.state, owner.minion);
+    if (!bearer) return;
     ops.raiseChoice({
       seat: bearer.controller,
       cardName: "Curmudgeon",
@@ -53107,6 +53125,18 @@ const curmudgeon: CardHandler = {
     });
   },
   choiceOptions(frame, state) {
+    if (frame.key === CURMUDGEON_PICK) {
+      const prey = frame.params["prey"];
+      return state.seats
+        .flatMap((s) => s.minions)
+        .filter((m) => m.controller === prey)
+        .map((m) => ({
+          id: `choice:Curmudgeon:${frame.cardId}:${CURMUDGEON_PICK}:${m.id}`,
+          kind: "answerChoice" as const,
+          label: `Curmudgeon: choose ${m.name}`,
+          params: { minion: m.id },
+        }));
+    }
     if (frame.key !== CURMUDGEON_LOCK) return [];
     const bearer = frame.params["minion"] ? findMinion(state, frame.params["minion"]) : undefined;
     if (!bearer) return [];
@@ -53119,7 +53149,12 @@ const curmudgeon: CardHandler = {
       },
     ];
   },
-  applyChoice(frame, _choice, ops) {
+  applyChoice(frame, choice, ops) {
+    if (frame.key === CURMUDGEON_PICK) {
+      const m = choice.params["minion"];
+      if (m && findMinion(ops.state, m)) ops.emit({ type: "ChosenMinionSet", cardId: frame.cardId, minion: m });
+      return;
+    }
     if (frame.key !== CURMUDGEON_LOCK) return;
     const bearer = frame.params["minion"];
     if (!bearer || !findMinion(ops.state, bearer)) return;

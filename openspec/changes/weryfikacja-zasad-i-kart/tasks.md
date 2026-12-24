@@ -517,7 +517,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.479 100479 Cull the Herd (Action)
 - [x] 3.480 100480 Cultivated Blood Shortage (Master)
 - [x] 3.481 100481 Cunctator Motion (Political Action)
-- [ ] 3.482 100482 Curmudgeon (Master)
+- [x] 3.482 100482 Curmudgeon (Master)
 - [x] 3.483 100483 Curse of Nitocris (Master)
 - [x] 3.484 100484 D'habi Revenant (Retainer)
 - [x] 3.485 100485 Dabbler (Master)

@@ -2622,6 +2622,15 @@ export interface CardHandler {
     info: { actionId: ActionId; blocker: MinionId; acting: MinionId; actingSeat: SeatId },
     ops: EngineOps,
   ): void;
+  /** A block SUCCEEDED: the acting minion's action is blocked (Curmudgeon:
+   *  "If that minion is blocked this turn"). Fires right after the
+   *  BlockSucceeded event; a choice raised here is answered before combat. */
+  onBlockSucceeded?(
+    entry: PermanentInPlay,
+    owner: { seat: SeatId; minion: MinionId | null },
+    info: { actionId: ActionId; blocker: MinionId; acting: MinionId; actingSeat: SeatId },
+    ops: EngineOps,
+  ): void;
   /** Automatic card text triggered by a successful hunt — the mirror of
    *  onBleedSuccess ("You can lock this card after an Anarch successfully
    *  hunts to add 1 blood to that Anarch", The Anarch Free Press). Fired
