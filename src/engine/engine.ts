@@ -5066,6 +5066,7 @@ export class VtesEngine implements EngineOps {
           // "…until YOUR next unlock phase" — this sweep IS that phase,
           // and it expires whether or not the minion actually unlocks.
           delete m.disciplineBoostUntilUnlock;
+          delete m.strengthUntilUnlock;
           delete m.cardSurcharge;
           // "…can burn this card during their unlock phase instead of
           // unlocking as normal"; not when they would not unlock anyway.
@@ -11517,6 +11518,7 @@ export class VtesEngine implements EngineOps {
     // "Brujah get +1 strength in combat with him" (Kevin Jackson) — a
     // bonus granted by the OTHER combatant, read off the live frame.
     additive += opposingGrantedStrength(this.state, minion);
+    additive += minion.strengthUntilUnlock ?? 0;
     return (
       (cf.strengthOverride[side] ?? base) +
       additive +

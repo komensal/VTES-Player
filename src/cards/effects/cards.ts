@@ -30830,7 +30830,10 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Gear Up [100813] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Gear Up [100813] — rebuilt whole (v0.17.23). Three exclusive modes, each
+    // "+1 stealth action" and the Anarch unlocks; [nec] moves a named ash heap
+    // card to hand [LSJ 20010627], [pre] +1 stealth until end of turn, [vic]
+    // +1 strength until the controller's unlock phase.
     krcgId: 100813,
     name: "Gear Up",
     cardType: "action",
@@ -30838,9 +30841,9 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["anarch"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "addStrength", amount: 1 }, { kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "addStrength", amount: 1 }, { kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }] },
-      { level: "basic", discipline: "vic", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "addStrength", amount: 1 }, { kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }, { kind: "actionRetrieveAshHeapCard" }] },
+      { level: "basic", discipline: "pre", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }, { kind: "actorTurnStealth", amount: 1 }] },
+      { level: "basic", discipline: "vic", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }, { kind: "actorStrengthUntilUnlock", amount: 1 }] }
     ],
   },
   {

@@ -2347,6 +2347,18 @@ export type EffectPrimitive =
    *  card in your ash heap" (Clio's Kiss [tem]). Both cards are named at
    *  announcement [LSJ 20000222] [LSJ 20011023]; undirected. */
   | { kind: "actionExchangeAshHeapNonUniqueNonMaster" }
+  /** "Move a card from your ash heap to your hand" (Gear Up [nec]). The card
+   *  is named when the action is announced [LSJ 20010627]; undirected.
+   *  Library cards only (a hand holds no crypt card). Not offered with an
+   *  empty ash heap. */
+  | { kind: "actionRetrieveAshHeapCard" }
+  /** "This Anarch gets +N stealth until the end of the turn" (Gear Up [pre]):
+   *  the acting minion's `turnStealth`, read by each of its actions. */
+  | { kind: "actorTurnStealth"; amount: number }
+  /** "This Anarch gets +N strength until your unlock phase" (Gear Up [vic]):
+   *  `MinionState.strengthUntilUnlock`, read by combat strength and cleared in
+   *  the controller's unlock sweep. */
+  | { kind: "actorStrengthUntilUnlock"; amount: number }
   /** "Ⓓ Choose a Methuselah who is contesting a vampire with you. That
    *  Methuselah yields their copy. If no other Methuselah is contesting the
    *  vampire, turn the vampire face up (unlocked)" (Clio's Kiss [TEM]). */

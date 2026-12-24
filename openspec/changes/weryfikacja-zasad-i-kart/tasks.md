@@ -848,11 +848,11 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.810 100810 Garrote (Equipment)
 - [x] 3.811 100811 Gas-Powered Chainsaw (Equipment)
 - [ ] 3.812 100812 Gather (Action)
-- [ ] 3.813 100813 Gear Up (Action)
+- [x] 3.813 100813 Gear Up (Action)
 - [x] 3.814 100814 Gemini's Mirror (Combat)
 - [ ] 3.815 100815 Gestalt (Reaction)
 - [ ] 3.816 100816 Ghost-Eater (Action)
-- [ ] 3.817 100817 Ghoul Escort (Retainer)
+- [x] 3.817 100817 Ghoul Escort (Retainer)
 - [x] 3.818 100818 Ghoul Messenger (Retainer)
 - [ ] 3.819 100819 Ghoul Retainer (Retainer)
 - [ ] 3.820 100820 Ghouled (Action Modifier)
@@ -4822,9 +4822,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7617.100810|Garrote — verify ruling against engine: "The ability to burn an opponent going to torpor is not part of the strike. It can be used if the opponent dodges the strike"
 - [ ] 7618.100812|Gather — verify ruling against engine: "Only usable to move the target vampire from your uncontrolled region to your ready region. It cannot rescue a vampire"
 - [ ] 7619.100812|Gather — verify ruling against engine: "Can be used (if unlocked) during any Methuselah's influence phase. [ANK 20240118]" ([ANK 20240118])
-- [ ] 7620.100813|Gear Up — verify ruling against engine: "'[nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]'" ([nec], [LSJ 20010627])
+- [x] 7620.100813|Gear Up — verify ruling against engine: "'[nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]'" ([nec], [LSJ 20010627])
 - [ ] 7621.100814|Gemini's Mirror — verify ruling against engine: "Does not protect the minion's equipment, retainers, or any other cards on him. Just him and his blood. [LSJ 20031118]" ([LSJ 20031118])
-- [ ] 7622.100817|Ghoul Escort — verify ruling against engine: "Cannot be used if blocked when leaving torpor, as no combat would happen. [ANK 20181122-1]" ([ANK 20181122-1])
+- [x] 7622.100817|Ghoul Escort — verify ruling against engine: "Cannot be used if blocked when leaving torpor, as no combat would happen. [ANK 20181122-1]" ([ANK 20181122-1])
 - [ ] 7623.100819|Ghoul Retainer — verify ruling against engine: "The 1 Damage is not inflicted at long range. [ANK 20210929]" ([ANK 20210929])
 - [ ] 7624.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul is not the bearer of the weapon, the employer is (eg. using {100810|Garrote} does not allow the bearer to burn"
 - [ ] 7625.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul uses weapon as if making the strike, including all side-effects (eg. {102208|Zip Gun}'s damage, {102169|Weighted"

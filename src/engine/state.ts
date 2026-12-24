@@ -628,6 +628,10 @@ export interface MinionState {
    *  where it behaves exactly like `PermanentStatics.disciplineBoost`.
    *  docs/burn-the-equipment-design.md §3 */
   disciplineBoostUntilUnlock?: string;
+  /** "…gets +N strength until your unlock phase" (Gear Up [vic]): added to
+   *  this minion's strength in every combat, cleared in the controller's
+   *  unlock sweep beside `disciplineBoostUntilUnlock`. */
+  strengthUntilUnlock?: number;
   /** "This vampire gets SUPERIOR <discipline> until the end of the turn"
    *  (Dive into Madness basic) — a grant at a level, the way an attached
    *  `disciplineGrant` is, but with no card in play to hang it on. Cleared

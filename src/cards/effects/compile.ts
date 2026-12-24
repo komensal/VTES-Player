@@ -3550,6 +3550,16 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 push(mode, { hand: c.id, ash: a.id });
               }
             }
+          } else if (mode.effects.some((e) => e.kind === "actionRetrieveAshHeapCard")) {
+            // "Move a card from your ash heap to your hand" (Gear Up [nec]):
+            // the card is named at announcement [LSJ 20010627]; undirected.
+            // Same-name cards are interchangeable: one option per name.
+            const seenAsh = new Set<string>();
+            for (const c of seat.ashHeap ?? []) {
+              if (c.crypt || seenAsh.has(c.name)) continue;
+              seenAsh.add(c.name);
+              push(mode, { ash: c.id });
+            }
           } else if (mode.effects.some((e) => e.kind === "actionRetrieveBurnedMinionCard")) {
             // "Move an ally or retainer that has been burned from play since
             // your last turn from your ash heap…": the card is named when the
@@ -5206,6 +5216,23 @@ function compileActionCard(spec: CardSpec): CardHandler {
             const ash = af.card?.params["ash"];
             if (!hand || !ash) break;
             ops.exchangeHandWithAshHeap(af.actingSeat, hand, ash);
+            break;
+          }
+          case "actionRetrieveAshHeapCard": {
+            // Re-derive at resolution: the card may have left the heap.
+            const ash = af.card?.params["ash"];
+            if (!ash) break;
+            if (!(getSeat(ops.state, af.actingSeat).ashHeap ?? []).some((c) => c.id === ash && !c.crypt)) break;
+            ops.takeFromAshHeap(af.actingSeat, ash);
+            break;
+          }
+          case "actorTurnStealth": {
+            if (findMinion(ops.state, af.acting)) ops.emit({ type: "TurnStealthGained", minion: af.acting, amount: e.amount, source: spec.name });
+            break;
+          }
+          case "actorStrengthUntilUnlock": {
+            const actorU = findMinion(ops.state, af.acting);
+            if (actorU) actorU.strengthUntilUnlock = (actorU.strengthUntilUnlock ?? 0) + e.amount;
             break;
           }
           case "actionRetrieveBurnedMinionCard": {
