@@ -243,6 +243,7 @@ describe("Sleeping Mind and other block-unlock abilities", () => {
   it.each([true, false])("%s superior: Eternal Vigilance cannot buy an unlock", (superior) => {
     const { state, engine } = setup(superior);
     const w = state.seats[1]!.minions.find(m => m.id === "W")!;
+    w.sect = "sabbat"; // "this Sabbat vampire": the offer needs a Sabbat bearer (wave 465)
     w.attached.push({ card: { id: "ev", name: "Eternal Vigilance" }, locked: false,
       usedThisPhase: false, statics: {}, tags: ["Eternal Vigilance"] });
     engine.choose("pass");

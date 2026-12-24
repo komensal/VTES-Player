@@ -14372,7 +14372,7 @@ export const cardSpecs: CardSpec[] = [
       where: "bearer",
       statics: {},
       tags: ["Eternal Vigilance"],
-      payToUnlock: { blood: 1, window: "action", who: "bearer", andBlock: true },
+      payToUnlock: { blood: 1, window: "action", who: "bearer", andBlock: true, bearerSect: "sabbat" },
     },
     usable: [],
     modes: [

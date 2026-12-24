@@ -459,7 +459,7 @@ describe("Extremis Boon — the table bids to keep you in", () => {
     return { state, engine };
   }
 
-  it("the high bidder pays the victim, the losers pay nothing, and the card stays", () => {
+  it("LSJ 20031121-1: the high bidder pays the victim, the losers pay nothing, and the card stays", () => {
     const { state, engine } = carolGoingOut();
     runTrace(engine, [["Carol", "play:Extremis Boon"]]);
     while (engine.decision()?.window === "card.asPlayed") idle(engine);
@@ -481,7 +481,7 @@ describe("Extremis Boon — the table bids to keep you in", () => {
     expect(boon?.boonCreditor).toBe("Bob");
   });
 
-  it("the opening bid must keep the victim in [ANK 20190827]", () => {
+  it("ANK 20190827: the opening bid must keep the victim in", () => {
     const { engine } = carolGoingOut(-2);
     runTrace(engine, [["Carol", "play:Extremis Boon"]]);
     while (engine.decision()?.window === "card.asPlayed") idle(engine);

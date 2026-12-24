@@ -30935,7 +30935,10 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
         // younger anarch.
         const candidates: Array<{ unlocks: MinionState; payer: MinionState }> = [];
         if (who === "bearer") {
-          if (bearer && bearer.controller === ctx.seat) {
+          if (
+            bearer && bearer.controller === ctx.seat &&
+            (payUnlock.bearerSect === undefined || bearer.sect === payUnlock.bearerSect)
+          ) {
             candidates.push({ unlocks: bearer, payer: bearer });
           }
         } else if ("clan" in who) {

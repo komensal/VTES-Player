@@ -5566,6 +5566,9 @@ export interface CardSpec {
         | { sect: Sect; youngerThanBearer?: boolean };
       /** "…to unlock AND ATTEMPT TO BLOCK" (Eternal Vigilance). */
       andBlock?: boolean;
+      /** "During an action, THIS SABBAT vampire can burn 1 blood…"
+       *  (Eternal Vigilance): the bearer must be of this sect for the offer. */
+      bearerSect?: Sect;
     };
     /**
      * The UNCONTROLLED REGION as something a card in play works on
