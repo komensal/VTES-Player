@@ -17530,7 +17530,11 @@ export class VtesEngine implements EngineOps {
               this.emit({ type: "EdgeBurned", seat: this.state.edge });
             }
           } else {
-            this.emit({ type: "EdgeTaken", seat: af.actingSeat });
+            // Edge Vitiation [SER]: the bled Methuselah takes it instead when
+            // the bleeder is their predator.
+            const redirect = af.target !== null && preyOf(this.state, af.actingSeat) === af.target &&
+              getSeat(this.state, af.target).permanents.some((p) => p.statics.edgeToBledSeat === true);
+            this.emit({ type: "EdgeTaken", seat: redirect ? af.target! : af.actingSeat });
           }
           // The acting Methuselah may decline, or choose which controlled
           // minion of the final bleed target pays the two counters. The

@@ -150,6 +150,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   actionStealPool: "poolDrain",
   actionCullHand: "board",
   actionBurnEdgeForPreyPool: "poolDrain",
+  actionBurnPreyEdgeAndPool: "poolDrain",
   teamBleedUntilBlocked: "bleed",
   burnPoolVotedAgainst: "poolDrain",
   refAllocateBurn: "poolDrain",

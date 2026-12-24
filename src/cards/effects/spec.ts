@@ -3990,6 +3990,10 @@ export type EffectPrimitive =
   /** Enticement: directed at prey, burn Edge on success to burn pool;
    *  the controller's minions cannot attempt bleeds for the rest of the turn. */
   | { kind: "actionBurnEdgeForPreyPool"; amount: number }
+  /** "Ⓓ Only usable if your prey has the Edge. Your prey burns N pool and
+   *  burns the Edge" (Edge Vitiation [ser]) — directed at the prey's
+   *  Methuselah; the two burns are independent verbs of the resolution. */
+  | { kind: "actionBurnPreyEdgeAndPool"; amount: number }
   /** Dream World [PRE]: each minion the actor's controller controls gets
    *  +amount bleed for the rest of the turn, or until a bleed action of that
    *  Methuselah is blocked (the engine clears the `untilBlocked` bonuses). */
@@ -4388,6 +4392,10 @@ export type UsabilityRule =
    *  with no blood is mandatory (p. 21) and does not count; everything else
    *  does. docs/avoiding-the-block-design.md §2 */
   | "onlyIfNoActionsYet"
+  /** "Only usable if your prey has the Edge" (Edge Vitiation [ser]) — read
+   *  when the mode is offered, so a mode of the same card without it (the
+   *  [SER] put-in-play half) is still available. */
+  | "onlyIfPreyHasEdge"
   /** "Only usable if this vampire has MORE BLOOD than the opposing vampire"
    *  (Mercy for the Weak) — strictly more, and only against a vampire: an
    *  ally's life is not blood for this comparison.

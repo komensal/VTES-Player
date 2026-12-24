@@ -1297,6 +1297,10 @@ export interface PermanentStatics {
   /** "If you would burn more than N pool to a bleed, burn N instead" — a
    *  ceiling on pool burned, not on the bleed (Protected Resources). */
   bleedBurnCap?: number;
+  /** "If your predator would get the Edge for successfully bleeding you,
+   *  instead you get the Edge" (Edge Vitiation [SER]) — on a seat card: its
+   *  controller takes the Edge when their predator's bleed would. */
+  edgeToBledSeat?: boolean;
   /** On a seat card (Blessings of the Loa). */
   preyTorporBleed?: { clan: string; minCapacity: number };
   /** "<This> gets +1 strength for each life it has." */

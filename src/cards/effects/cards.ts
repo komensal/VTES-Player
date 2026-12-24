@@ -36197,14 +36197,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Edge Vitiation [100614] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // "+1 stealth action. [ser] Ⓓ Only usable if your prey has the Edge. Your
+    //  prey burns 1 pool and burns the Edge. [SER] Put this card in play. If
+    //  your predator would get the Edge for successfully bleeding you,
+    //  instead you get the Edge. Any minion can burn this card as a Ⓓ
+    //  action." No rulings. The [SER] half is undirected (no Ⓓ printed).
     krcgId: 100614,
     name: "Edge Vitiation",
     cardType: "action",
     bloodCost: 0,
+    permanent: {
+      where: "seat",
+      statics: { edgeToBledSeat: true },
+      tags: ["Edge Vitiation"],
+      vulnerableTo: {},
+    },
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "ser",
+        usable: ["onlyIfPreyHasEdge"],
+        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBurnPreyEdgeAndPool", amount: 1 }],
+      },
+      {
+        level: "superior",
+        discipline: "ser",
+        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSuccess" }],
+      },
     ],
   },
   {

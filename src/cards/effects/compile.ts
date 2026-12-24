@@ -341,6 +341,9 @@ function rulesHold(
         // Evaluated in the referendum-specific option branch below; inert
         // while an action-resolution window is being checked.
         break;
+      case "onlyIfPreyHasEdge":
+        // Read where the mode is offered (the action-card option loop).
+        break;
       case "onlyIfNoActionsYet": {
         // "Not usable if any NON-MANDATORY actions have been performed this
         // turn" (Uncontrolled Impulse). THIS action is already counted — it has
@@ -3005,6 +3008,8 @@ function compileActionCard(spec: CardSpec): CardHandler {
             spec.requiresCryptForSect.includes(m.sect) && seat.crypt.length === 0) continue;
         for (const mode of modesFor(spec, m)) {
           if (!canPlayMode(m, mode, spec)) continue;
+          // "Only usable if your prey has the Edge" (Edge Vitiation [ser]).
+          if (mode.usable?.includes("onlyIfPreyHasEdge") && ctx.state.edge !== preyOf(ctx.state, ctx.seat)) continue;
           const bleeds = mode.effects.some((e) => e.kind === "actionBleed");
           // [LSJ 20050622] Spirit Marionette requires a selectable ready
           // minion of the prey, even though the bleed itself targets a seat.
@@ -3876,7 +3881,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           // them (p. 25).
           if (!e.directed) params.targetNotDirecting = true;
         }
-        if (e.kind === "actionBurnEdgeForPreyPool") {
+        if (e.kind === "actionBurnEdgeForPreyPool" || e.kind === "actionBurnPreyEdgeAndPool") {
           params.targetSeat = preyOf(ops.state, play.seat);
         }
         if (e.kind === "actionSelfDamageRegardless") {
@@ -4852,6 +4857,15 @@ function compileActionCard(spec: CardSpec): CardHandler {
             for (const m of getSeat(ops.state, af.actingSeat).minions) {
               (turn.bleedBonuses ??= []).push({ minion: m.id, amount: e.amount, untilBlocked: af.actingSeat });
             }
+            break;
+          }
+          case "actionBurnPreyEdgeAndPool": {
+            // "Your prey burns N pool and burns the Edge": two independent
+            // verbs. The pool burns even if the Edge moved before resolution;
+            // the Edge is burned only if the prey still holds it.
+            if (af.target === null) break;
+            ops.emit({ type: "PoolBurned", seat: af.target, amount: e.amount });
+            if (ops.state.edge === af.target) ops.burnEdge(af.target);
             break;
           }
           case "actionBurnEdgeForPreyPool": {
