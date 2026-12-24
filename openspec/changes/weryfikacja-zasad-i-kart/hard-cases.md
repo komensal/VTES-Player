@@ -130,6 +130,12 @@ Decision: do it — no owner decision needed (specs print far less than the card
 - 3.746 Fleecing the Gaje — STUB/WRONG (cards.ts ~30559: unprinted +1 stealth, no move effect). "Ⓓ Move a retainer, an equipment or 1 blood from a younger vampire controlled by another Methuselah to this Ravnos." Raw clans: Ravnos. No tests.
 - Triaged MATCHES PRINT but not yet ticked (no break-check done): 3.731 The Final Nights, 3.734 Fire in the Blood, 3.738 Fists of Death, 3.748 Flesh Bond, 3.753 Focus the Blood, 3.736 Firebrand (torpor-burn now tested, wave-481; still needs referendum-success attach test and G00158 applicability: no terms, likely N/A).
 
+### Triage note 2026-12-24 (16:50) — no src change
+- 3.733 Fire Dance, 3.746 Fleecing the Gaje, 3.735 Fire on the Mountain re-confirmed STUBS (no tests); still queued above. Fire Dance ruling items 7566-7569.100733 open (rules:lookup shows only RTR 19970425; check the other three ids in tasks.md).
+- 3.731 Final Nights (tests legacy-political.test.ts:195-220), 3.748 Flesh Bond, 3.753 Focus the Blood: no mismatch seen; still need ruling-named + break-checked tests before tick.
+- 3.734 Fire in the Blood, 3.738 Fists of Death: spec has usable [] — confirm the "before range" gate is enforced elsewhere (strength-before-range.test.ts) and break-check.
+- 3.736 Firebrand: spec burns when bearer leaves ready (print: torpor only) — check for a divergence.
+
 ### Leftovers of the 2026-12-24 (16:00) batch (v0.17.01)
 Decision: do it — no owner decision needed. Raw text:
 - 3.708 Fatuus Mastery — STUB (cards.ts ~30462: only +1 stealth). "+1 stealth action. [chi] Put this card on this vampire. During your unlock phase, add 1 counter to this card. This vampire can use these counters to pay some or all of the blood cost of cards they play requiring Chimerstry [chi]. [CHI] As above, and this card comes into play with 1 counter." Build: attach + unlock-phase counter + counters pay chi blood cost.
