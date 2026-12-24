@@ -150,3 +150,11 @@ because it asserted the destination's counters rather than just that the
 bearer was gone. **An amount that appears twice is read once, into a
 local.** The sibling of the "options are enumerated before the actor locks"
 lesson, one layer down: a value read after a mutation is a different value.
+
+## Any influence phase (Gather, ANK 20240118, v0.17.29)
+
+`graduateChosen.anyPhase` makes the ability usable in every Methuselah's
+influence phase. When the turn's seat ends its phase, `applyTurnPass` sets
+`influenceOwnDone` and asks each other seat (clockwise) that holds such an
+ability before the phase closes. Only options tagged `anyPhase` are shown
+to them, so no other influence-phase ability becomes usable out of turn.

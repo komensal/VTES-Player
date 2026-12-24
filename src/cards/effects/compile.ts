@@ -10204,7 +10204,26 @@ function effectsLegal(
         // "Only usable if this minion is blocked, BEFORE BLOCK
         // RESOLUTION" — so there must be an attempt still open. Delaying
         // Tactics ends a referendum instead and has no attempt.
-        if (e.beforeCombatWithYoungerActor) {
+        if (e.beforeCombatWithAlly) {
+          const actor = findMinion(ctx.state, af.acting);
+          if (!actor) return false;
+          const ba = ctx.blockAttempt;
+          const iAct = minion.id === af.acting;
+          if (ba) {
+            const blocker = findMinion(ctx.state, ba.blocker);
+            if (ba.forceFail || ba.cancelled || !blocker ||
+                currentIntercept(ctx.state, af.actionId, ba.blocker) < currentStealth(ctx.state, af.actionId)) return false;
+            const other = iAct ? blocker : actor;
+            if ((!iAct && ba.blocker !== minion.id) || other.kind !== "ally") return false;
+          } else {
+            const target = af.targetMinion ? findMinion(ctx.state, af.targetMinion) : null;
+            if (af.step !== "C" || af.actionKind !== "cardEffect" || !target ||
+                af.noCombatOnSuccess || (af.grantedEffect && af.grantedEffect.key !== "enterCombat") ||
+                (af.rushRequiresLockedTarget && !target.locked) || !isReady(actor) || !isReady(target)) return false;
+            if (!iAct && target.id !== minion.id) return false;
+            if ((iAct ? target : actor).kind !== "ally") return false;
+          }
+        } else if (e.beforeCombatWithYoungerActor) {
           const actor = findMinion(ctx.state, af.acting);
           if (!actor || actor.kind !== "vampire" || minion.kind !== "vampire" || capacityOf(actor) >= capacityOf(minion)) return false;
           const ba = ctx.blockAttempt;
@@ -10866,21 +10885,28 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
       if (ctx.window === "action.preCombat") {
         const pending = af.pendingFollowupCombat;
         if (!pending || af.acting !== pending.acting) return [];
-        if (ctx.seat === af.actingSeat) return [];
         if (spec.cardType !== "reaction" && spec.cardType !== "modifierOrReaction") return [];
         const actor = findMinion(ctx.state, pending.acting);
         const defender = findMinion(ctx.state, pending.opposing);
-        if (!actor || !defender || actor.kind !== "vampire" || defender.kind !== "vampire") return [];
-        if (defender.controller !== ctx.seat) return [];
-        if (!isReady(defender) || defender.locked) return [];
-        if (capacityOf(actor) >= capacityOf(defender)) return [];
+        if (!actor || !defender) return [];
+        const acting = ctx.seat === af.actingSeat;
+        const mine = acting ? actor : defender;
+        const other = acting ? defender : actor;
+        if (mine.controller !== ctx.seat || mine.kind !== "vampire") return [];
+        if (!isReady(mine) || (!acting && mine.locked)) return [];
         const preOptions: LegalOption[] = [];
         for (const mode of spec.modes) {
-          if (!mode.effects.some((e) => e.kind === "endAction" && e.beforeCombatWithYoungerActor)) continue;
-          if (!meetsRequirements(defender, spec) || !canPlayMode(defender, mode, spec)) continue;
-          if (af.played.some((p) => p.minion === defender.id && p.card === spec.name)) continue;
-          if (defender.blood < costOf(spec, ctx, defender, mode).blood) continue;
-          preOptions.push(makeOption(spec, card, defender, mode, {}));
+          const fits = mode.effects.some((e) => e.kind === "endAction" &&
+            ((e.beforeCombatWithAlly && other.kind === "ally") ||
+              (e.beforeCombatWithYoungerActor && !acting && actor.kind === "vampire" &&
+                capacityOf(actor) < capacityOf(mine))));
+          if (!fits) continue;
+          // A dual-typed card: the acting side plays its modifier mode.
+          if (spec.cardType === "modifierOrReaction" && ((mode.role ?? "reaction") === "modifier") !== acting) continue;
+          if (!meetsRequirements(mine, spec) || !canPlayMode(mine, mode, spec)) continue;
+          if (af.played.some((p) => p.minion === mine.id && p.card === spec.name)) continue;
+          if (mine.blood < costOf(spec, ctx, mine, mode).blood) continue;
+          preOptions.push(makeOption(spec, card, mine, mode, {}));
         }
         return preOptions;
       }
@@ -12457,6 +12483,14 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               if (e.lockSelf && play.minion) {
                 const self = findMinion(ops.state, play.minion);
                 if (self && !self.locked) ops.emit({ type: "MinionLocked", minion: self.id });
+              }
+              if (e.beforeCombatWithAlly) {
+                const queued = af.pendingFollowupCombat;
+                const iAct = play.minion === af.acting;
+                const allyId = !iAct ? af.acting
+                  : queued?.opposing ?? blockerId ?? af.targetMinion;
+                const ally = allyId ? findMinion(ops.state, allyId) : null;
+                if (ally?.kind === "ally" && !ally.locked) ops.emit({ type: "MinionLocked", minion: ally.id });
               }
             }
             if (e.damageBoth) {
@@ -19049,7 +19083,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   const handler = compileByType(spec);
   // "Can be played by an unlocked older vampire to avoid a new combat
   // queued after a preceding combat" (Obedience, LSJ 19991025).
-  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "endAction" && e.beforeCombatWithYoungerActor))) {
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "endAction" && (e.beforeCombatWithYoungerActor || e.beforeCombatWithAlly)))) {
     handler.hasEndActionBeforeCombatWithYoungerActor = () => true;
     handler.endActionBeforeCombatWithYoungerActorLevels = () =>
       spec.modes
@@ -32100,7 +32134,8 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
     }
     if (ctx.seat !== controller) return out;
     // The uncontrolled region (docs/uncontrolled-graduation-design.md).
-    if (unc && ctx.window === "turn.influence" && ctx.turnSeat === controller) {
+    const ownInfluence = ctx.turnSeat === controller;
+    if (unc && ctx.window === "turn.influence" && (ownInfluence || unc.graduateChosen?.anyPhase === true)) {
       const seat = getSeat(ctx.state, controller);
       const grad = unc.graduateChosen;
       const chosen = entry.linkedUncontrolled;
@@ -32121,7 +32156,11 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
             kind: "useAbility",
             label: `${spec.name}: move ${chosen} to your ready region${poolBurn ? ` (burn ${poolBurn} pool)` : ""}`,
             source: entry.card.id,
-            params: { act: "graduate", target: chosen, poolBurn: String(poolBurn) },
+            params: {
+              act: "graduate", target: chosen, poolBurn: String(poolBurn),
+              // The only abilities a non-turn seat is offered in the phase.
+              ...(grad.anyPhase ? { anyPhase: "1" } : {}),
+            },
           });
         }
       }
@@ -32130,7 +32169,7 @@ function addLocationAbilities(spec: CardSpec, handler: CardHandler): void {
       // your uncontrolled region" (Social Ladder) — the bearer is the price.
       const spend = unc.spendBearer;
       const bearer = owner.minion === null ? null : findMinion(ctx.state, owner.minion);
-      if (spend && bearer) {
+      if (spend && bearer && ownInfluence) {
         for (const u of seat.uncontrolled) {
           if (spend.olderOnly === true && capacityOf(u.card) <= capacityOf(bearer)) continue;
           out.push({

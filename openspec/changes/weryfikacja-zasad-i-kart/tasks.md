@@ -847,7 +847,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.809 100809 Garibaldi-Meucci Museum (Master)
 - [x] 3.810 100810 Garrote (Equipment)
 - [x] 3.811 100811 Gas-Powered Chainsaw (Equipment)
-- [ ] 3.812 100812 Gather (Action)
+- [x] 3.812 100812 Gather (Action)
 - [x] 3.813 100813 Gear Up (Action)
 - [x] 3.814 100814 Gemini's Mirror (Combat)
 - [ ] 3.815 100815 Gestalt (Reaction)
@@ -863,7 +863,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.825 100825 Gift of Bellona (Action Modifier)
 - [ ] 3.826 100826 Gift of Experience (Master)
 - [x] 3.827 100827 Gift of Proteus (Action)
-- [ ] 3.828 100828 Gift of Sleep (Action Modifier/Reaction)
+- [x] 3.828 100828 Gift of Sleep (Action Modifier/Reaction)
 - [x] 3.829 100829 Giovanni Acceptance (Political Action)
 - [x] 3.830 100830 Giovanni Discrimination (Master)
 - [x] 3.831 100831 Gird Minions (Master)
@@ -4820,8 +4820,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7615.100809|Garibaldi-Meucci Museum — verify ruling against engine: "When ending combat, cards that are played at the end of round/combat can still be played (eg. {101945|Taste of Vitae},"
 - [x] 7616.100809|Garibaldi-Meucci Museum — verify ruling against engine: "Can only retrieve cards whose requirements explicitly include Anarch (e.g. {101567|Reckless Agitation}) or Baron (e.g."
 - [ ] 7617.100810|Garrote — verify ruling against engine: "The ability to burn an opponent going to torpor is not part of the strike. It can be used if the opponent dodges the strike"
-- [ ] 7618.100812|Gather — verify ruling against engine: "Only usable to move the target vampire from your uncontrolled region to your ready region. It cannot rescue a vampire"
-- [ ] 7619.100812|Gather — verify ruling against engine: "Can be used (if unlocked) during any Methuselah's influence phase. [ANK 20240118]" ([ANK 20240118])
+- [x] 7618.100812|Gather — verify ruling against engine: "Only usable to move the target vampire from your uncontrolled region to your ready region. It cannot rescue a vampire"
+- [x] 7619.100812|Gather — verify ruling against engine: "Can be used (if unlocked) during any Methuselah's influence phase. [ANK 20240118]" ([ANK 20240118])
 - [x] 7620.100813|Gear Up — verify ruling against engine: "'[nec] The card to retrieve must be announced when declaring the action. [LSJ 20010627]'" ([nec], [LSJ 20010627])
 - [ ] 7621.100814|Gemini's Mirror — verify ruling against engine: "Does not protect the minion's equipment, retainers, or any other cards on him. Just him and his blood. [LSJ 20031118]" ([LSJ 20031118])
 - [x] 7622.100817|Ghoul Escort — verify ruling against engine: "Cannot be used if blocked when leaving torpor, as no combat would happen. [ANK 20181122-1]" ([ANK 20181122-1])

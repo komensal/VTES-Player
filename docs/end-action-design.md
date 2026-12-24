@@ -187,3 +187,11 @@ combats, and the old choice hook is removed.
 - p. 47 — the Change of Target ruling quoted in §2.
 - p. 48 — the Faceless Night ruling quoted in §2.
 - p. 49 — the Mirror Walk ruling quoted in §2.
+
+## About to enter combat with an ally (Gift of Sleep, v0.17.29)
+
+`endAction.beforeCombatWithAlly` is played by either combatant: in a block
+attempt that would succeed, in state C of a successful rush, or in the
+pre-combat window of a queued combat (now also opened for the ACTING
+vampire when the opposing minion is an ally). The ally is locked by the
+card; a blocking vampire is not locked, because the attempt is cancelled.

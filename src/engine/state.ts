@@ -3879,6 +3879,11 @@ export interface TurnFrame {
   /** Other seats that passed their "during any Methuselah's unlock phase"
    *  abilities (Homunculus) — asked after the turn's seat, clockwise. */
   unlockOthersDone: SeatId[];
+  /** The turn's seat has ended its influence phase and other Methuselahs
+   *  are being asked for their "during the influence phase" abilities
+   *  (Gather); `influenceOthersDone` lists those who declined. */
+  influenceOwnDone?: boolean;
+  influenceOthersDone?: SeatId[];
   /** Seats that have taken their one burn-option discard this unlock
    *  phase (p. 17: "limited to one such discard each unlock phase").
    *  Optional so older saves and fixtures load. docs/burn-option-design.md */

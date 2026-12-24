@@ -1927,6 +1927,10 @@ export type EffectPrimitive =
       anyTime?: boolean;
       /** Reacting vampire is about to enter combat with a younger acting vampire. */
       beforeCombatWithYoungerActor?: boolean;
+      /** "Only usable if this vampire is about to enter combat with an
+       *  ally. Lock that ally and end the action" (Gift of Sleep): the
+       *  player is the acting or the defending vampire. */
+      beforeCombatWithAlly?: boolean;
       /** "Only usable if this vampire blocks an ally or younger vampire,
        *  before block resolution" (Mental Maze, Voice of Madness): played
        *  by the minion whose attempt is about to succeed. */
@@ -5780,7 +5784,12 @@ export interface CardSpec {
        *  vampire from your uncontrolled region to your ready region, with
        *  any counters he or she has, unless that vampire would contest a
        *  vampire in play" (Gather). */
-      graduateChosen?: { lock?: boolean; notIfContest?: boolean };
+      graduateChosen?: {
+        lock?: boolean;
+        notIfContest?: boolean;
+        /** Usable in ANY Methuselah's influence phase (Gather, ANK 20240118). */
+        anyPhase?: boolean;
+      };
       /** "For each blood counter you transfer to the chosen vampire during
        *  your influence phase, move one counter from the blood bank to this
        *  card" (Tomb) — the card matches the transfer, one for one. */

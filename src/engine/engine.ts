@@ -5355,6 +5355,22 @@ export class VtesEngine implements EngineOps {
     return null;
   }
 
+  /** What a NON-turn seat may do in this influence phase (Gather). */
+  private anyInfluenceOptions(seat: SeatId): LegalOption[] {
+    return this.abilityOptionsFor(seat, "turn.influence").filter(
+      (o) => o.kind === "useAbility" && o.params["anyPhase"] === "1",
+    );
+  }
+
+  private nextInfluenceAbilitySeat(tf: TurnFrame): SeatId | null {
+    for (const seatId of sequencingOrder(this.state, tf.seat, [])) {
+      if (seatId === tf.seat) continue;
+      if (tf.influenceOthersDone?.includes(seatId)) continue;
+      if (this.anyInfluenceOptions(seatId).length > 0) return seatId;
+    }
+    return null;
+  }
+
   /** The standing seats with no pool — the ones about to be ousted. */
   private oustVictims(): SeatId[] {
     return this.state.seats.filter((s) => !s.ousted && (s.pool <= 0 || s.doomed === true)).map((s) => s.id);
@@ -14276,22 +14292,24 @@ export class VtesEngine implements EngineOps {
     // slave or another minion who took the actor's place.
     if (!af || af.acting !== actingId) return false;
     if (!actor || !blocker || !isReady(actor) || !isReady(blocker)) return false;
-    if (actor.kind !== "vampire" || blocker.kind !== "vampire") return false;
     if (blocker.controller !== blockerSeat) return false;
-    // LSJ 19991025: an UNLOCKED older vampire; Obedience requires the
-    // reacting vampire to be older than the acting vampire.
-    if (blocker.locked) return false;
-    if (capacityOf(blocker) <= capacityOf(actor)) return false;
-    const options = this.handlerOptions(blockerSeat, "action.preCombat").filter(
+    // A vampire about to enter combat with an ally may be on either side
+    // (Gift of Sleep); otherwise only the defender answers: LSJ 19991025,
+    // an UNLOCKED older vampire (Obedience).
+    let seat = blockerSeat;
+    if (actor.kind === "vampire" && blocker.kind === "ally") seat = actor.controller;
+    else if (blocker.kind !== "vampire" || blocker.locked) return false;
+    else if (actor.kind === "vampire" && capacityOf(blocker) <= capacityOf(actor)) return false;
+    const options = this.handlerOptions(seat, "action.preCombat").filter(
       (o) => o.kind === "playCard",
     );
     if (options.length === 0) return false;
     this.state.frames.push({
       kind: "preCombat",
-      seat: blockerSeat,
+      seat,
       acting: actingId,
       opposing: opposingId,
-      cycle: newCycle([blockerSeat]),
+      cycle: newCycle([seat]),
     });
     return true;
   }
@@ -18877,13 +18895,21 @@ export class VtesEngine implements EngineOps {
         if (head !== undefined) return this.dp(head, "turn.minion", this.networkOptions(tf, head));
         return this.dp(tf.seat, "turn.minion", this.minionPhaseOptions(tf));
       }
-      case "influence":
+      case "influence": {
+        const other = tf.influenceOwnDone ? this.nextInfluenceAbilitySeat(tf) : null;
+        if (other !== null) {
+          return this.dp(other, "turn.influence", [
+            ...this.anyInfluenceOptions(other),
+            passOption("Decline"),
+          ]);
+        }
         return this.dp(tf.seat, "turn.influence", [
           ...this.influenceOptions(tf),
           // Out-of-turn masters played "during your influence phase".
           ...this.handlerOptions(tf.seat, "turn.influence"),
           ...this.abilityOptionsFor(tf.seat, "turn.influence"),
         ]);
+      }
       case "discard": {
         const options: LegalOption[] = [passOption("End discard phase")];
         // "You receive by default one discard phase action… Discard phase
@@ -21872,6 +21898,16 @@ export class VtesEngine implements EngineOps {
       case "minion":
         throw new Error("minion phase uses endMinionPhase, not pass");
       case "influence": {
+        // The other Methuselahs are asked before the phase closes.
+        if (tf.influenceOwnDone) {
+          const answering = this.nextInfluenceAbilitySeat(tf);
+          if (answering !== null) (tf.influenceOthersDone ??= []).push(answering);
+        } else {
+          tf.influenceOwnDone = true;
+        }
+        if (this.nextInfluenceAbilitySeat(tf) !== null) return;
+        delete tf.influenceOwnDone;
+        delete tf.influenceOthersDone;
         // "AT THE END OF your influence phase, …" (Tomb of Rameses III) —
         // fired before `tf.phase` moves, because the clause asks about the
         // phase that is closing. The `onMinionPhaseEnd` treatment.

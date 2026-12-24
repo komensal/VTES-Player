@@ -147,6 +147,59 @@ describe("Gather (100812)", () => {
     ).toBe(false);
   });
 
+  /** Bob's influence phase, with Alice's Gather pointing at `chosen`. */
+  function duringBobs(over: Partial<PermanentInPlay> = {}, chosen = "U1") {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { clan: "Gangrel", capacity: 5 });
+    uncontrolled(state, "Alice", "U1", { clan: "Gangrel", capacity: 4 }, 4);
+    seatOf(state, "Alice").permanents.push(
+      inPlay("g", "Gather", "Alice", { linkedUncontrolled: chosen, ...over }),
+    );
+    influencePhase(state, "Bob", 0);
+    return { state, engine: new VtesEngine(state, testRegistry) };
+  }
+  const phase = (s: GameState): string => (s.frames[0] as { phase: string }).phase;
+
+  it("ANK 20240118: usable during another Methuselah's influence phase", () => {
+    const { state, engine } = duringBobs();
+    // Bob ends; Alice is asked before the phase closes.
+    expect(engine.decision()!.seat).toBe("Bob");
+    expect(optionIds(engine).some((i) => i.includes("graduate"))).toBe(false);
+    engine.choose("pass");
+    expect(engine.decision()!.seat).toBe("Alice");
+    expect(phase(state)).toBe("influence");
+    expect(optionIds(engine).sort()).toEqual(["ability:Gather:g:graduate:U1", "pass"]);
+    engine.choose("ability:Gather:g:graduate:U1");
+    expect(find(state, "U1").controller).toBe("Alice");
+    expect(find(state, "U1").blood).toBe(4);
+  });
+
+  it("ANK 20240118: declining closes Bob's phase; a LOCKED Gather asks nobody", () => {
+    const declined = duringBobs();
+    declined.engine.choose("pass");
+    declined.engine.choose("pass");
+    expect(phase(declined.state)).not.toBe("influence");
+
+    const locked = duringBobs({ locked: true });
+    locked.engine.choose("pass");
+    expect(phase(locked.state)).not.toBe("influence");
+  });
+
+  it("LSJ 20030520-1: moves only from the uncontrolled region, never from torpor", () => {
+    const state = threeSeatGame();
+    Object.assign(find(state, "V1"), { clan: "Gangrel", capacity: 5 });
+    seatOf(state, "Alice").minions.push(
+      makeMinion("U1", "Alice", { clan: "Gangrel", capacity: 4, inTorpor: true }),
+    );
+    seatOf(state, "Alice").permanents.push(
+      inPlay("g", "Gather", "Alice", { linkedUncontrolled: "U1" }),
+    );
+    influencePhase(state, "Alice", 0);
+    expect(
+      optionIds(new VtesEngine(state, testRegistry)).some((i) => i.includes("graduate")),
+    ).toBe(false);
+  });
+
   it("any vampire can burn it as a directed action costing 1 pool", () => {
     const state = threeSeatGame();
     seatOf(state, "Alice").permanents.push(inPlay("g", "Gather", "Alice"));

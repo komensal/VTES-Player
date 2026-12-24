@@ -14660,7 +14660,7 @@ export const cardSpecs: CardSpec[] = [
       tags: ["Gather", "location"],
       uncontrolled: {
         chooseOnEntry: { clan: "Gangrel", youngerOnly: true },
-        graduateChosen: { lock: true, notIfContest: true },
+        graduateChosen: { lock: true, notIfContest: true, anyPhase: true },
       },
       vulnerableTo: { cost: { pool: 1 } },
     },
@@ -30876,15 +30876,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Gift of Sleep [100828] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // "[obf] [ACTION MODIFIER] +1 stealth. [obe] [ACTION MODIFIER]
+    //  [REACTION] Only usable if this vampire is about to enter combat with
+    //  an ally. Lock that ally and end the action. (Do not lock this vampire
+    //  if they are blocking.) [OBE] [ACTION MODIFIER] +1 stealth."
     krcgId: 100828,
     name: "Gift of Sleep",
     cardType: "modifierOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "obe", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "endAction" }] },
-      { level: "basic", discipline: "obf", effects: [{ kind: "modifyStealth", amount: 1 }, { kind: "endAction" }] }
+      { level: "basic", discipline: "obf", role: "modifier", effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", discipline: "obe", role: "modifier", variant: "obe", effects: [{ kind: "endAction", beforeCombatWithAlly: true }] },
+      { level: "basic", discipline: "obe", role: "reaction", variant: "obeReact", effects: [{ kind: "endAction", beforeCombatWithAlly: true }] },
+      { level: "superior", discipline: "obe", role: "modifier", effects: [{ kind: "modifyStealth", amount: 1 }] }
     ],
   },
   {
