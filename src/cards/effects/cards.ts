@@ -53977,7 +53977,8 @@ const emissary: CardHandler = {
     const caller = beforeVotesCaller(ctx);
     if (!caller) return [];
     const seat = getSeat(ctx.state, ctx.seat);
-    if (!seat.minions.some((m) => m.kind === "vampire" && isReady(m) && m.title === "baron")) {
+    // "Requires a ready baron" also requires an Anarch [LSJ 20080603].
+    if (!seat.minions.some((m) => m.kind === "vampire" && isReady(m) && m.title === "baron" && m.sect === "anarch")) {
       return [];
     }
     return seat.minions
