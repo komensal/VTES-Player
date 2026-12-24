@@ -36384,14 +36384,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Exile [100673] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Exile [100673]: "+1 stealth action. [pre] Ⓓ Lock an ally or younger
+    // vampire and unlock this acting vampire. [PRE] Ⓓ Lock X Orun on this
+    // vampire to send a vampire or imbued with capacity or cost 2X or less
+    // to his or her owner's uncontrolled region." ANK 20221208: the Orun
+    // need not be a Laibon's. Cost 2 blood (raw).
     krcgId: 100673,
     name: "Exile",
     cardType: "action",
     bloodCost: 2,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pre", effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: "pre",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionLockMinion", scope: "youngerOrAlly", directed: true },
+          { kind: "unlockSelf" },
+        ],
+      },
+      {
+        level: "superior",
+        discipline: "pre",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionExileByOrun", name: "Orun", directed: true },
+        ],
+      },
     ],
   },
   {

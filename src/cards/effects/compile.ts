@@ -2477,6 +2477,22 @@ function enumerateActionTargets(
     }
     return targets;
   }
+  if (e.kind === "actionLockMinion" && e.scope === "youngerOrAlly") {
+    // "Lock an ally or younger vampire" (Exile) — any Methuselah's ready
+    // ally, or a ready vampire younger than the acting one. A locked one
+    // is still a legal target (the acting vampire unlocks regardless).
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (!isReady(m) || m.id === actor.id) continue;
+        if (m.kind === "vampire" && capacityOf(m) >= capacityOf(actor)) continue;
+        if (m.kind !== "vampire" && m.kind !== "ally") continue;
+        if (untargetableBy(m, seatId, actor)) continue;
+        targets.push(m.id);
+      }
+    }
+    return targets;
+  }
   if (e.kind === "actionLockMinion") {
     // "…controlled by your PREDATOR or PREY" — not your own, and not a
     // grand-prey's in a bigger game.
@@ -3201,6 +3217,25 @@ function compileActionCard(spec: CardSpec): CardHandler {
             }
             continue;
           }
+          const exile = mode.effects.find((e) => e.kind === "actionExileByOrun") as
+            | Extract<EffectPrimitive, { kind: "actionExileByOrun" }>
+            | undefined;
+          if (exile) {
+            // "Lock X Orun … send a vampire with capacity 2X or less": one
+            // option per (X, target) — X >= 1 free Orun on the vampire.
+            const free = m.attached.filter((p) => p.card.name === exile.name && !p.locked).length;
+            for (let x = 1; x <= free; x++) {
+              for (const s of ctx.state.seats) {
+                if (s.ousted) continue;
+                for (const t of s.minions) {
+                  if (t.kind !== "vampire" || capacityOf(t) > 2 * x) continue;
+                  if (untargetableBy(t, ctx.seat, m)) continue;
+                  push(mode, { target: t.id, lockX: String(x) });
+                }
+              }
+            }
+            continue;
+          }
           const audience = mode.effects.find((e) => e.kind === "lockChosenEnemyMinions") as
             | Extract<EffectPrimitive, { kind: "lockChosenEnemyMinions" }>
             | undefined;
@@ -3864,6 +3899,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         if (
           e.kind === "actionUnlockMinion" ||
           e.kind === "actionLockMinion" ||
+          e.kind === "actionExileByOrun" ||
           e.kind === "actionDamageMinion"
         ) {
           // Wave 87's find: `targetRider` OFFERING a target is not the same as
@@ -4605,6 +4641,21 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 optional: true,
               });
             }
+            break;
+          }
+          case "actionExileByOrun": {
+            // "Lock X Orun on this vampire to send a vampire … with capacity
+            // 2X or less to his or her owner's uncontrolled region." The
+            // locks are the cost of the effect: no free Orun, no move.
+            const actor = findMinion(ops.state, af.acting);
+            const who = af.targetMinion;
+            const victim = who ? findMinion(ops.state, who) : null;
+            const x = Number(af.card?.params["lockX"] ?? "0");
+            const free = actor?.attached.filter((p) => p.card.name === e.name && !p.locked) ?? [];
+            if (!actor || !victim || victim.kind !== "vampire" || x < 1 || free.length < x) break;
+            if (capacityOf(victim) > 2 * x) break;
+            for (const p of free.slice(0, x)) ops.emit({ type: "PermanentLocked", cardId: p.card.id });
+            ops.emit({ type: "MovedToUncontrolled", seat: victim.controller, minion: victim.id });
             break;
           }
           case "actionLockMinion": {

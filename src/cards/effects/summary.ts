@@ -63,6 +63,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   unlockOnBleedSuccess: "unlock",
   actionUnlockMinion: "unlock",
   actionLockMinion: "deny",
+  actionExileByOrun: "deny",
   actionMarkRedList: "deny",
   actionBarMinionBlockingClan: "deny",
   actionCorruptMinion: "deny",

@@ -708,7 +708,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.670 100670 Excellent Thirst (Action Modifier)
 - [x] 3.671 100671 Exclusion Principle (Political Action)
 - [x] 3.672 100672 Excommunication (Political Action)
-- [ ] 3.673 100673 Exile (Action)
+- [x] 3.673 100673 Exile (Action)
 - [ ] 3.674 100674 Expiate (Combat)
 - [ ] 3.675 100675 Extortion (Reaction)
 - [x] 3.676 100676 Extremis Boon (Master)
@@ -4729,7 +4729,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7524.100668|Evil Eye — verify ruling against engine: "The burn option can be used if all your vampires with [mal] are in torpor. [LSJ 20091203]" ([mal], [LSJ 20091203])
 - [ ] 7525.100669|Ex Nihilo — verify ruling against engine: "During the master phase, the controller chooses between paying the blood or burning the vampire. Reversal of previous"
 - [ ] 7526.100669|Ex Nihilo — verify ruling against engine: "If the owner treats aggravated damage as normal, he is immune to them too. [LSJ 20040120]" ([LSJ 20040120])
-- [ ] 7527.100673|Exile — verify ruling against engine: ""[PRE] You may lock Orun cards the vampire has even if they're not Laibon. [ANK 20221208]"" ([PRE], [ANK 20221208])
+- [x] 7527.100673|Exile — verify ruling against engine: ""[PRE] You may lock Orun cards the vampire has even if they're not Laibon. [ANK 20221208]"" ([PRE], [ANK 20221208])
 - [x] 7528.100676|Extremis Boon — verify ruling against engine: "The pool of the highest bidder goes to the target Methuselah. The loosers do not lose pool. [LSJ 20031121-1]" ([LSJ 20031121-1])
 - [x] 7529.100676|Extremis Boon — verify ruling against engine: "The starting bid must be enough to keep the target into play. [ANK 20190827]" ([ANK 20190827])
 - [ ] 7530.100683|Eyes of the Beast — verify ruling against engine: "'[PRO] The maneuver is only available during the action in which Eyes of the Beast was played. [ANK 20191108]'" ([PRO], [ANK 20191108])

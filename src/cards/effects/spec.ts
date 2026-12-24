@@ -3860,7 +3860,12 @@ export type EffectPrimitive =
   | { kind: "unlockSelf"; bloodCost?: number }
   /** "Ⓓ Lock a minion controlled by your predator or prey" (Distraction
    *  superior) — the mirror, with a RELATION filter rather than an age one. §3 */
-  | { kind: "actionLockMinion"; scope: "predatorOrPrey"; directed: boolean }
+  | { kind: "actionLockMinion"; scope: "predatorOrPrey" | "youngerOrAlly"; directed: boolean }
+  /** "Lock X Orun on this vampire to send a vampire or imbued with capacity
+   *  or cost 2X or less to his or her owner's uncontrolled region" (Exile
+   *  [PRE]). X and the target are fixed at announcement (p. 25); the Orun
+   *  are locked, and the vampire sent, when the action resolves. */
+  | { kind: "actionExileByOrun"; name: string; directed: boolean }
   /** "Lock a ready minion" (Blackmail, Brick Laying, Condemnation, Haqim's
    *  Law: Judgment) — the target is fixed at announcement. §3 */
   | {
