@@ -94,8 +94,12 @@ export function policyFromName(name: string): PolicySpec {
     case "tactician":
       return { name: "tactician", make: (s): Agent => new SafeAgent(new IntentTactician({ seed: s, registry, gate: false })) };
     case "style": {
-      if (!isPlaystyle(arg)) throw new Error(`unknown playstyle "${arg}"`);
-      return { name: arg, make: (s) => new SafeAgent(new HeuristicAgent({ seed: s, weights: PLAYSTYLES[arg as Playstyle] })) };
+      // `style:<name>,rules2`: the style with both soft-rule batches on (docs/value-search-bot-design.md §9).
+      const [styleName, opt] = arg.split(",");
+      if (!isPlaystyle(styleName!)) throw new Error(`unknown playstyle "${styleName}"`);
+      if (opt !== undefined && opt !== "rules2") throw new Error(`bad style option "${opt}"`);
+      const weights = { ...PLAYSTYLES[styleName as Playstyle], ...(opt ? { softRules: 1, softRules2: 1 } : {}) };
+      return { name: opt ? `${styleName}+rules2` : styleName!, make: (s) => new SafeAgent(new HeuristicAgent({ seed: s, weights })) };
     }
     case "intent": {
       const raw = INTENT_PRESETS[arg];

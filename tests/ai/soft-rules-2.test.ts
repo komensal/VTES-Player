@@ -235,6 +235,8 @@ describe("the second batch (§9)", () => {
     expect(policyFromName("balanced:rules2").name).toBe("Balanced+rules+rules2");
     expect(policyFromName("balanced:rules2only").name).toBe("Balanced+rules2");
     expect(policyFromName("balanced:norules").name).toBe("Balanced (no rules)");
+    expect(policyFromName("style:bruiser,rules2").name).toBe("bruiser+rules2");
+    expect(() => policyFromName("style:bruiser,nonsense")).toThrow();
     expect(() => policyFromName("balanced:rules3")).toThrow();
   });
 });
