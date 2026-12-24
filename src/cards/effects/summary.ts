@@ -108,6 +108,8 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   putInPlayForBlockedActorController: "deny",
   opposingToTorpor: "damage",
   failActionActorTorpor: "deny",
+  failActionDamageActingAlly: "deny",
+  replaceActorBloodGain: "bloodGain",
   actingNotSect: "deny",
   stealFromActorOnFail: "votes",
   attachToReactor: "intercept",

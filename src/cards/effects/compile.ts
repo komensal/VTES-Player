@@ -9873,6 +9873,29 @@ function effectsLegal(
         if (actor?.kind !== "vampire" || actor.clan !== e.actorClan) return false;
         break;
       }
+      case "failActionDamageActingAlly": {
+        // "Only usable if an ally is acting", as announced: not while a
+        // block is being attempted or after one succeeded [ANK 20260316]
+        // [LSJ 20041022].
+        if (ctx.blockAttempt || af.step !== "A") return false;
+        if (findMinion(ctx.state, af.acting)?.kind !== "ally") return false;
+        if (e.lockSelf && minion.locked) return false;
+        break;
+      }
+      case "replaceActorBloodGain": {
+        // "Only usable if the acting vampire would gain 1 or more blood":
+        // a hunt that pays blood, or an action card that prints a gain.
+        if (ctx.blockAttempt || af.step !== "A" || af.bloodGainSwap) return false;
+        const actor = findMinion(ctx.state, af.acting);
+        if (actor?.kind !== "vampire") return false;
+        const printsGain = !!af.card &&
+          ctx.registry[af.card.instance.name]?.actingGainsBlood?.(af.card.mode, af.card.params["variant"]) === true;
+        const huntGains = af.actionKind === "hunt" && !af.huntGainsNoBlood &&
+          (actor.counters?.["disease"] ?? 0) === 0 && actor.blood < capacityOf(actor);
+        if (!printsGain && !huntGains) return false;
+        if (printsGain && !huntGains && actor.blood >= capacityOf(actor)) return false;
+        break;
+      }
       // Offered by `cancelOptions` alone.
       case "cancelPlayed":
         return false;
@@ -12138,6 +12161,19 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             ops.sendToTorpor(actor);
             break;
           }
+          case "failActionDamageActingAlly": {
+            const ally = af.acting;
+            if (e.lockSelf && play.minion && !findMinion(ops.state, play.minion)?.locked) {
+              ops.emit({ type: "MinionLocked", minion: play.minion });
+            }
+            ops.failAction();
+            ops.applyEnvironmentalDamage(ally, e.damage, false, play.minion ?? undefined);
+            break;
+          }
+          case "replaceActorBloodGain":
+            if (!play.minion) throw new Error(`${spec.name}: no reacting minion`);
+            af.bloodGainSwap = { reactor: play.minion, each: e.each, paid: false, busy: false };
+            break;
           case "cancelPlayed":
             if (e.lockSelf && play.minion) ops.emit({ type: "MinionLocked", minion: play.minion });
             if (e.lockAttached) lockFirstAttached(ops, play.minion, e.lockAttached);
@@ -18800,6 +18836,9 @@ export function compileSpec(printed: CardSpec): CardHandler {
         .filter((m) => m.effects.some((e) => e.kind === "endAction" && e.beforeCombatWithYoungerActor))
         .map((m) => m.level);
   }
+  handler.actingGainsBlood = (mode, variant) =>
+    spec.modes.length > 0 &&
+    modeOf(spec, mode, variant).effects.some((e) => e.kind === "actionGainBlood" || e.kind === "actionHunt");
   handler.onlyAsActionAnnounced = (mode, variant) =>
     spec.usable.includes("onlyAsAnnounced") ||
     (spec.modes.length > 0 && (modeOf(spec, mode, variant).usable?.includes("onlyAsAnnounced") ?? false));

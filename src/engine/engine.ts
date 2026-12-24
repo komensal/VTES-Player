@@ -951,6 +951,26 @@ export class VtesEngine implements EngineOps {
     if (ev.type === "BloodGained" && this.state.frames.some((f) =>
       (f.kind === "referendum" && f.noBloodGainFor === ev.minion) ||
       (f.kind === "action" && f.acting === ev.minion && f.card?.instance.name === "The Eldest Command Undeath"))) return;
+    // Final Loosening [aus]: "instead, the acting vampire and this reacting
+    // Anarch each gain 1 blood" — every blood the acting minion would gain
+    // from the action is replaced, by ONE exchange.
+    if (ev.type === "BloodGained" && ev.amount > 0) {
+      const swapFrame = this.state.frames.find((f) =>
+        f.kind === "action" && f.acting === ev.minion && f.bloodGainSwap && !f.bloodGainSwap.busy);
+      if (swapFrame?.kind === "action" && swapFrame.bloodGainSwap) {
+        const swap = swapFrame.bloodGainSwap;
+        swap.busy = true;
+        if (!swap.paid) {
+          swap.paid = true;
+          this.emit({ type: "BloodGained", minion: ev.minion, amount: swap.each });
+          if (findMinion(this.state, swap.reactor)) {
+            this.emit({ type: "BloodGained", minion: swap.reactor, amount: swap.each });
+          }
+        }
+        swap.busy = false;
+        return;
+      }
+    }
     // "Do not replace until <condition>" comes due BEFORE the event is
     // applied: "until your prey is ousted" has to read the seating ring
     // as it was when the oust happened.

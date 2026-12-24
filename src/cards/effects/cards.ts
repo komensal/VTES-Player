@@ -23337,9 +23337,9 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["anarch"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "aus", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "dem", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "for", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "aus", variant: "aus", effects: [{ kind: "replaceActorBloodGain", each: 1 }] },
+      { level: "basic", discipline: "dem", variant: "dem", effects: [{ kind: "modifyVotes", amount: 4, notWhenAutoPassing: true }] },
+      { level: "basic", discipline: "for", variant: "for", effects: [{ kind: "failActionDamageActingAlly", damage: 1, lockSelf: true }] },
     ],
   },
   {

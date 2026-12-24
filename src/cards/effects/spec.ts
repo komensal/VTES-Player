@@ -220,6 +220,14 @@ export type EffectPrimitive =
   /** "Only usable if a <clan> is hunting. The action fails and the acting
    *  vampire goes to torpor." */
   | { kind: "failActionActorTorpor"; actorClan: string; actionKind: "hunt" }
+  /** "Only usable if an ally is acting. The action fails and the ally takes
+   *  N environmental damage. Lock this <sect>." As announced only
+   *  [ANK 20260316] [LSJ 20041022]. */
+  | { kind: "failActionDamageActingAlly"; damage: number; lockSelf?: boolean }
+  /** "Only usable if the acting vampire would gain 1 or more blood.
+   *  Instead, the acting vampire and this reacting minion each gain N
+   *  blood." */
+  | { kind: "replaceActorBloodGain"; each: number }
   /** "Only usable when a non-<sect> minion is acting." */
   | { kind: "actingNotSect"; sect: Sect }
   /** "If the acting vampire is <sect> and the referendum fails, move up to N

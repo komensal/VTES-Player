@@ -4361,6 +4361,12 @@ export interface ActionFrame {
    *  Endangered) — and a hunt that gains no blood is not successful
    *  [LSJ 20050720-2], so nothing keyed to success fires either. §2 */
   huntGainsNoBlood?: boolean;
+  /** "Instead, the acting vampire and this reacting minion each gain N
+   *  blood" (Final Loosening [aus]): every blood the acting minion would
+   *  gain from this action is replaced by one gain of `each` for the actor
+   *  and one for the reactor. `paid` — the replacement was made; `busy` —
+   *  guards the replacement's own events. */
+  bloodGainSwap?: { reactor: MinionId; each: number; paid: boolean; busy: boolean };
   /** Written by `payHunt`: the hunt GAINED blood, which is what "successfully
    *  hunts" means [LSJ 20050720-2] — a different question from
    *  `resolvedSuccess`, which a hunt that steals nothing still answers yes

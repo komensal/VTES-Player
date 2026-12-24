@@ -765,7 +765,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.727 100727 Fifth Tradition: Hospitality (Action)
 - [x] 3.728 100728 Filchware's Pawn Shop (Master)
 - [x] 3.729 100729 Fillip (Reaction)
-- [ ] 3.730 100730 Final Loosening (Reaction)
+- [x] 3.730 100730 Final Loosening (Reaction)
 - [x] 3.731 100731 The Final Nights (Political Action)
 - [x] 3.732 100732 Finding the Path (Political Action)
 - [x] 3.733 100733 Fire Dance (Action)

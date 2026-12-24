@@ -1742,6 +1742,9 @@ export interface CardHandler {
   isActionCard?: boolean;
   /** Whether this particular play is restricted to the action announcement. */
   onlyAsActionAnnounced?(mode: DisciplineLevel | null, variant?: string): boolean;
+  /** This action card's mode has the acting minion gain blood on success
+   *  ("would gain 1 or more blood" — Final Loosening [aus]). */
+  actingGainsBlood?(mode: DisciplineLevel | null, variant?: string): boolean;
   /** The card prints "HUNT action" (Psychophagia): it announces a hunt, so
    *  a vampire who must hunt may play it and Restricted Vitae's bar reaches
    *  it. docs/hunt-success-design.md §1 */
