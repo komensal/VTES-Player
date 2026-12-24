@@ -137,6 +137,15 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Stubs found by the 2026-12-24 (night) section 3 triage (3.826 3.828 3.840 3.846) — rebuild each whole
+Decision: do it — no owner decision needed (specs print far less than the card; each is a separate build).
+- 3.826 Gift of Experience — STUB (cards.ts ~36869: empty effects). "Master. Choose an unlocked vampire you control. Lock that vampire. Search your crypt for an advancement card of that vampire (or the base vampire if an advancement is chosen) and put that card under or over the chosen vampire, as appropriate." No rulings. Needs advancement machinery.
+- 3.828 Gift of Sleep — WRONG (cards.ts ~30862: both modes have modifyStealth 1 + endAction; no [OBE] superior). Print: [obf] action modifier +1 stealth; [obe] action modifier/reaction: only when this vampire is about to enter combat with an ally, lock that ally and end the action (not locking a blocker); [OBE] +1 stealth. Rulings RTR 20180719, ANK 20200207 (action ends unsuccessfully at once, nothing more playable), G00086, G00166.
+- 3.840 Go Anarch — STUB (cards.ts ~30919: actionStealth + unlockSelf only). Print: "+1 stealth action. Requires a ready non-titled, non-Anarch vampire. Put this card on the acting vampire; they become Anarch and unlock. If this vampire changes sects, burn this card." Rulings ANK 20181017 (not the default action, no blood paid), LSJ 20100811 (a temporary sect override takes precedence, then the card burns). No tests.
+- 3.846 Gramle — STUB (cards.ts ~36906: actionStealth only). Print: "+1 stealth action. Do not replace until after this action. Choose a card in play or in any ash heap by name. Search your library or crypt for the chosen card, show it, and move it to your hand (discard afterward) or uncontrolled region." Group G00020 (LSJ 20001120, LSJ 20101021).
+- Verified as printed by card-checker, still need ruling-named, break-checked tests before ticking: 3.838 Gleam of Red Eyes (no rulings; positional-combat.test.ts:86-92,235), 3.827 Gift of Proteus (PIB 20150428 x2 announced number, G00095 LSJ 20081126/20050118/20060106 have no named tests), 3.844 Goth Band (RTR 19970306, RTR 19980707 unnamed), 3.848 Grand Temple of Set (no rulings; X-capacity rule and burn-as-action clause need negative tests).
+- 3.819 Ghoul Retainer — examined again: the weapon option needs a synthetic strike resolved through the `inflict` closure of `resolveStrikes` (engine.ts ~9993-10571); refactor it first, then build.
+
 ### Stubs found by the 2026-12-24 (evening) section 3 batch (3.812-3.825) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card; each is a separate build).
 - 3.813 Gear Up — DONE v0.17.23 (wave-498: actionRetrieveAshHeapCard, actorTurnStealth, actorStrengthUntilUnlock + MinionState.strengthUntilUnlock; library cards only for [nec]).
