@@ -1151,7 +1151,20 @@ export type EffectPrimitive =
         /** "Cannot be put on a Malkavian or Malkavian antitribu" (Derange):
          *  clans (exact registry names) barred as a bearer. */
         notClans?: string[];
+        /** "…another ready NON-TITLED vampire" (Field Training): a vampire
+         *  holding any title now is not a target. */
+        untitledOnly?: boolean;
+        /** "…ANOTHER ready vampire": the acting vampire is not a target. */
+        notActor?: boolean;
       };
+      /** "…choose a Discipline THEY HAVE AT SUPERIOR … the attached vampire
+       *  gets +1 level of the chosen Discipline" (Field Training): one
+       *  option per superior Discipline of the acting vampire (param
+       *  `discipline`); none, no option [ANK 20180731-2]. */
+      chooseActorSuperior?: boolean;
+      /** "The attached vampire is considered Anarch" (Field Training): an
+       *  ACTUAL sect change, not a temporary override [LSJ 20100811]. */
+      bearerBecomesAnarch?: boolean;
       /** "The attached vampire is considered the same clan and sect as this
        *  acting vampire" (Derange): the actor's clan and sect are read when
        *  the card is played and fixed on the entry [LSJ 20070707]. */

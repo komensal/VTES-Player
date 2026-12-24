@@ -30502,7 +30502,23 @@ export const cardSpecs: CardSpec[] = [
       {
         level: "basic",
         discipline: null,
-        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }]
+        // "Unlock this vampire, choose a Discipline they have at superior, and
+        // put this card on another ready non-titled vampire you control. The
+        // attached vampire is considered Anarch and gets +1 level of the
+        // chosen Discipline. If the attached vampire changes sect, burn this
+        // card. A vampire can have only one Field Training."
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "unlockSelf" },
+          {
+            kind: "attachSelf",
+            target: "ownMinion",
+            targetFilter: { kind: "vampire", untitledOnly: true, notActor: true },
+            chooseActorSuperior: true,
+            bearerBecomesAnarch: true,
+            statics: { burnUnlessBearerAnarch: true },
+          },
+        ]
       },
     ],
   },

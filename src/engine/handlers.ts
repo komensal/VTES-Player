@@ -2157,6 +2157,11 @@ export interface CardHandler {
      *  (Tier of Souls' steal target).
      *  docs/action-attachments-design.md §9 */
     bearerFromTarget?: boolean;
+    /** Field Training: the bearer must still be a ready, non-titled vampire
+     *  other than the actor when the card resolves; otherwise it fizzles. */
+    bearerReadyUntitledOther?: boolean;
+    /** Field Training: the bearer becomes Anarch (an actual sect change). */
+    bearerBecomesAnarch?: boolean;
     /** "This Assamite is chosen for this contract" — the acting vampire
      *  is recorded on the entry as `chosen`. */
     chooseActor?: boolean;

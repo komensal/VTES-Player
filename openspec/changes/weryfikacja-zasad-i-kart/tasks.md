@@ -760,7 +760,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.722 100722 Ferraille (Master)
 - [x] 3.723 100723 Festivo dello Estinto (Master)
 - [x] 3.724 100724 Fetish Club Hunting Ground (Master)
-- [ ] 3.725 100725 Field Training (Action)
+- [x] 3.725 100725 Field Training (Action)
 - [x] 3.726 100726 Fiendish Tongue (Action)
 - [x] 3.727 100727 Fifth Tradition: Hospitality (Action)
 - [x] 3.728 100728 Filchware's Pawn Shop (Master)
@@ -4765,8 +4765,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7560.100722|Ferraille — verify ruling against engine: "Do not vote if the cost ousts you. [LSJ 20081105]" ([LSJ 20081105])
 - [x] 7561.100723|Festivo dello Estinto — verify ruling against engine: "The hunt bonus applies to non-standard hunt actions, it comes from the blood bank not from the target of the hunt [RTR"
 - [x] 7562.100723|Festivo dello Estinto — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
-- [ ] 7563.100725|Field Training — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
-- [ ] 7564.100725|Field Training — verify ruling against engine: "The acting vampire must have a superior discipline to choose from. [ANK 20180731-2]" ([ANK 20180731-2])
+- [x] 7563.100725|Field Training — verify ruling against engine: "Is a change of the actual sect. A temporary effect overriding the sect has precedence and if it does, this card burns"
+- [x] 7564.100725|Field Training — verify ruling against engine: "The acting vampire must have a superior discipline to choose from. [ANK 20180731-2]" ([ANK 20180731-2])
 - [ ] 7565.100728|Filchware's Pawn Shop — verify ruling against engine: "Cannot be used to replay a card that can be played only once in a game. [LSJ 20040518]" ([LSJ 20040518])
 - [ ] 7566.100733|Fire Dance — verify ruling against engine: "The target vampire is chosen when the action is announced. [RTR 19970425]" ([RTR 19970425])
 - [ ] 7567.100733|Fire Dance — verify ruling against engine: "The decision to skip the turn is made before the unlock phase. If the turn is not skipped, other unlock effects (eg. using"

@@ -17079,6 +17079,13 @@ export class VtesEngine implements EngineOps {
       // (docs/action-attachments-design.md §9).
       const chosen = entry.bearerFromTarget ? af.card.params["target"] : undefined;
       const bearer = chosen && findMinion(this.state, chosen) ? chosen : af.acting;
+      // Field Training: the target was legal at announcement; it must still
+      // be a ready, non-titled vampire other than the actor now, or the
+      // card does nothing ("a target offered is not a target delivered").
+      if (entry.bearerReadyUntitledOther) {
+        const host = findMinion(this.state, bearer);
+        if (!host || host.id === af.acting || host.kind !== "vampire" || !isReady(host) || host.title !== null) return false;
+      }
       // "Burn all other condemnation cards on this minion" — the older
       // cards go before the new one lands, so it is never among them.
       if (entry.burnsOthersWithTag !== undefined) {
@@ -17104,6 +17111,15 @@ export class VtesEngine implements EngineOps {
         // Phantasmagoria lands on another Methuselah's minion.
         controller: af.actingSeat,
       });
+      // "The attached vampire is considered Anarch" (Field Training): an
+      // ACTUAL sect change [LSJ 20100811]. A temporary override that wins
+      // keeps the sect off anarch, and the card's burn clause then fires.
+      if (entry.bearerBecomesAnarch) {
+        const host = findMinion(this.state, bearer);
+        if (host?.kind === "vampire" && host.sect !== "anarch") {
+          this.emit({ type: "MinionSectChanged", minion: bearer, sect: "anarch" });
+        }
+      }
       // "This Assamite is chosen for this contract" (Clandestine Contract):
       // the acting vampire is remembered after the card lands.
       if (entry.chooseActor) {

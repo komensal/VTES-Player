@@ -3132,8 +3132,21 @@ function compileActionCard(spec: CardSpec): CardHandler {
               }
               // "Cannot be put on a Malkavian or Malkavian antitribu" (Derange).
               if (filter?.notClans !== undefined && t.clan !== null && filter.notClans.includes(t.clan)) continue;
+              // "…ANOTHER ready NON-TITLED vampire" (Field Training).
+              if (filter?.notActor === true && t.id === m.id) continue;
+              if (filter?.untitledOnly === true && t.title !== null) continue;
               // "…cannot be the target of other Methuselahs' actions".
               if (untargetableBy(t, ctx.seat, m)) continue;
+              if (attach.chooseActorSuperior === true) {
+                // "…choose a Discipline THEY have at superior" — one option
+                // per such Discipline; a vampire with none cannot play it
+                // [ANK 20180731-2].
+                const own = disciplinesOf(m);
+                for (const d of Object.keys(own).filter((k) => own[k] === "superior").sort()) {
+                  push(mode, { target: t.id, discipline: d });
+                }
+                continue;
+              }
               push(mode, { target: t.id });
             }
             continue;
@@ -5639,8 +5652,17 @@ function compileActionCard(spec: CardSpec): CardHandler {
         grantsTitleCity?: string;
         burnsOthersWithTag?: string;
         lockBearer?: boolean;
+        bearerReadyUntitledOther?: boolean;
+        bearerBecomesAnarch?: boolean;
       } = { statics, tags: [spec.name, ...(eff.tags ?? [])] };
       if (eff.counters) r.counters = eff.counters;
+      // Field Training: "+1 level of the chosen Discipline", chosen at play.
+      if (eff.chooseActorSuperior === true) {
+        const d = playParams?.["discipline"];
+        if (d) statics.disciplineBoost = d;
+        r.bearerReadyUntitledOther = true;
+      }
+      if (eff.bearerBecomesAnarch === true) r.bearerBecomesAnarch = true;
       // "The attached vampire is considered the same clan and sect as this
       // acting vampire" (Derange): read now and fixed on the entry
       // [LSJ 20070707]; moving the card keeps them.
