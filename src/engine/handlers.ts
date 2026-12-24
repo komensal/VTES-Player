@@ -1076,6 +1076,8 @@ export interface EngineOps {
    *  window (p. 31). The one place after-resolution damage is applied, so
    *  a card answering a pay-to-opt-out question lands it the same way the
    *  engine would have (docs/ledger-closeout.md §10). */
+  /** Run `fn` so every Dual Form copy it sends to torpor goes together [LSJ 20050805]. */
+  torporTogether(fn: () => void): void;
   applyEnvironmentalDamage(
     minion: MinionId,
     amount: number,

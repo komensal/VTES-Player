@@ -206,4 +206,54 @@ describe("Dual Form (100592)", () => {
       
     }
   });
+
+  it("LSJ 20050805: Dual Forms going to torpor at the same time — the controller chooses which one to keep, the rest burn", () => {
+    for (const keep of ["V1", "df1", "df2"]) {
+      const g = game();
+      dualForm(g, "V1", "df1");
+      Object.assign(find(g.state, "V1"), { locked: false, playedSinceUnlock: [] });
+      find(g.state, "V1").blood = 4;
+      dualForm(g, "V1", "df2");
+      for (const id of ["V1", "df1", "df2"]) find(g.state, id).blood = 0;
+      g.engine.torporTogether(() => {
+        for (const id of ["V1", "df1", "df2"]) g.engine.applyEnvironmentalDamage(id, 1, false);
+      });
+      const d = g.engine.decision();
+      expect(d?.seat).toBe("Alice");
+      const offers = d!.options.map((o) => o.id).filter((o) => o.includes(":dualKeep:"));
+      expect(offers.map((o) => o.split(":").pop()).sort()).toEqual(["V1", "df1", "df2"]);
+      // nothing has arrived or burned before the answer
+      expect(["V1", "df1", "df2"].every((id) => has(g.state, id) && !find(g.state, id).inTorpor)).toBe(true);
+      runTrace(g.engine, [["Alice", offers.find((o) => o.endsWith(":" + keep))!]]);
+      for (const id of ["V1", "df1", "df2"]) {
+        expect(has(g.state, id), `${id} after keeping ${keep}`).toBe(id === keep);
+      }
+      expect(find(g.state, keep).inTorpor).toBe(true);
+    }
+  });
+
+  it("LSJ 20050805: positive control — only one copy going to torpor needs no choice; the other burns at once", () => {
+    const g = game();
+    dualForm(g, "V1", "df");
+    find(g.state, "V1").blood = 0;
+    find(g.state, "df").blood = 0;
+    g.engine.torporTogether(() => g.engine.applyEnvironmentalDamage("V1", 1, false));
+    expect(g.engine.decision()?.options.some((o) => o.id.includes(":dualKeep:"))).toBe(false);
+    expect(find(g.state, "V1").inTorpor).toBe(true);
+    expect(has(g.state, "df")).toBe(false);
+  });
+
+  it("LSJ 20050805: negative space — an unrelated vampire hit together with a pair is not part of the choice and keeps going", () => {
+    const g = game();
+    dualForm(g, "V1", "df");
+    const other = g.state.seats.flatMap((x) => x.minions).find((m) => m.id !== "V1" && m.id !== "df")!;
+    for (const m of [find(g.state, "V1"), find(g.state, "df"), other]) m.blood = 0;
+    g.engine.torporTogether(() => {
+      for (const id of ["V1", "df", other.id]) g.engine.applyEnvironmentalDamage(id, 1, false);
+    });
+    const offers = g.engine.decision()!.options.map((o) => o.id).filter((o) => o.includes(":dualKeep:"));
+    expect(offers.map((o) => o.split(":").pop()).sort()).toEqual(["V1", "df"]);
+    runTrace(g.engine, [["Alice", offers[0]!]]);
+    expect(find(g.state, other.id).inTorpor).toBe(true);
+  });
 });

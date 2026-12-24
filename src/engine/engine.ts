@@ -283,6 +283,8 @@ function actionTollFor(m: MinionState, kind: "hunt" | "enterCombat" | "other"): 
  */
 const AIM_SET_RANGE = "aimSetRange";
 const AIM_BURN_WEAPON = "aimBurnWeapon";
+/** Dual Form: several copies going to torpor together — the controller keeps one [LSJ 20050805]. */
+const DUAL_KEEP = "dualKeep";
 /** Paying for, or yielding, a contest during your unlock phase (p. 17-18).
  *  Engine-owned for the same reason again: it is a rule of the game, and
  *  a contest can be over a card whose handler knows nothing about it — or
@@ -543,6 +545,7 @@ export class VtesEngine implements EngineOps {
    *  `ops` reads the same flag without a signature change. */
   enterPlayEquipped = false;
   private deferChoices = false;
+  private torporBatch = false;
   private deferredChoices: Array<Parameters<VtesEngine["raiseChoice"]>[0]> = [];
 
   // -- frame helpers --------------------------------------------------------
@@ -15356,6 +15359,16 @@ export class VtesEngine implements EngineOps {
    * the hooks an arrival fires. Otherwise this is exactly what the three
    * sites did. docs/boons-design.md §4
    */
+  torporTogether(fn: () => void): void {
+    this.torporBatch = true;
+    try {
+      fn();
+    } finally {
+      this.torporBatch = false;
+    }
+    this.openTorporWindow();
+  }
+
   private vampireToTorpor(id: MinionId, by: MinionId | null = null): void {
     const m = findMinion(this.state, id);
     if (!m || m.inTorpor || m.torporPending) return;
@@ -15367,7 +15380,7 @@ export class VtesEngine implements EngineOps {
         if (this.registry[p.card.name]?.onOpposingGoingTorpor?.(p, { seat: foe!.controller, minion: foe!.id }, id, this)) return;
       }
     }
-    if (this.torporWindowWanted(m)) {
+    if ((this.torporBatch && m.dualGroup) || this.torporWindowWanted(m)) {
       this.emit({
         type: "TorporPending",
         minion: id,
@@ -15441,6 +15454,9 @@ export class VtesEngine implements EngineOps {
   private openTorporWindow(): boolean {
     if (this.combatFrame()) return false;
     if (this.state.frames.some((f) => f.kind === "torpor")) return false;
+    // A Dual Form keep-one question is open (or queued): the answer resumes the arrival.
+    if (this.state.frames.some((f) => f.kind === "choice" && f.key === DUAL_KEEP) ||
+      this.deferredChoices.some((c) => c.key === DUAL_KEEP)) return false;
     if (!this.state.seats.some((s) => s.minions.some((m) => m.torporPending))) return false;
     const order = sequencingOrder(this.state, this.turnSeat(), []).filter(
       (s) => this.handlerOptions(s, "torpor").length > 0,
@@ -15475,6 +15491,21 @@ export class VtesEngine implements EngineOps {
    *  it, the combat-leave hooks (Dead Pool) after, against the opponent it
    *  left when it went. */
   private sendPendingToTorpor(): void {
+    // Dual Form [LSJ 20050805]: when more than one of a group goes to torpor
+    // at the same time, the controller chooses which one they keep; the rest
+    // burn. Ask before anyone arrives; the answer resumes this method.
+    const grouped = new Map<string, MinionState[]>();
+    for (const m of this.state.seats.flatMap((s) => s.minions)) {
+      if (!m.torporPending || !m.dualGroup) continue;
+      grouped.set(m.dualGroup, [...(grouped.get(m.dualGroup) ?? []), m]);
+    }
+    for (const [group, members] of grouped) {
+      if (members.length < 2) continue;
+      const dup = (a: { key: string; cardId: string }) => a.key === DUAL_KEEP && a.cardId === group;
+      if (this.state.frames.some((f) => f.kind === "choice" && dup(f)) || this.deferredChoices.some(dup)) return;
+      this.raiseChoice({ seat: members[0]!.controller, cardName: "Dual Form", cardId: group, key: DUAL_KEEP });
+      return;
+    }
     for (const m of this.state.seats.flatMap((s) => s.minions)) {
       const pending = m.torporPending;
       if (!pending || !findMinion(this.state, m.id)) continue;
@@ -24209,6 +24240,16 @@ export class VtesEngine implements EngineOps {
           cardName: p.card.name,
         }));
     }
+    if (frame.key === DUAL_KEEP) {
+      return this.state.seats.flatMap((x) => x.minions)
+        .filter((m) => m.torporPending && m.dualGroup === frame.cardId)
+        .map((m) => ({
+          id: `choice:${frame.cardName}:${frame.cardId}:${DUAL_KEEP}:${m.id}`,
+          kind: "answerChoice" as const,
+          label: `Dual Form: keep ${m.name} (it goes to torpor); the other copies burn`,
+          params: { minion: m.id },
+        }));
+    }
     if (frame.key === CONTEST) {
       const what = frame.params["what"];
       const id = frame.params["id"] ?? "";
@@ -24484,6 +24525,15 @@ export class VtesEngine implements EngineOps {
       // The weapon can have gone in the meantime (the same strike burned
       // it, its bearer left play) — a derived read must be total.
       if (card && this.findEntry(card)) this.burnPermanent(card);
+      return;
+    }
+    if (frame.key === DUAL_KEEP) {
+      const keep = option.params["minion"];
+      const all = this.state.seats.flatMap((x) => x.minions).filter((m) => m.dualGroup === frame.cardId);
+      // Dissolve the group first, so the burns neither cascade nor recurse.
+      for (const m of all) delete m.dualGroup;
+      for (const m of all) if (m.id !== keep) this.burnMinion(m.id);
+      this.sendPendingToTorpor();
       return;
     }
     if (frame.key === CONTEST) {
