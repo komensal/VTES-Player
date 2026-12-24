@@ -16855,6 +16855,12 @@ export class VtesEngine implements EngineOps {
     // remaining clauses, and failing those the card burns as normal.
     const inPlayEntry = handler.putsInPlayOnSuccess?.(af.card.mode, af.card.params, af.acting) ?? null;
     if (inPlayEntry) {
+      // "Remove X from the game to put this card on…": the removal could not be
+      // paid (the card left the heap) — fizzle, cost paid [ANK 20210124].
+      const ashHeapSeat = af.card.params["heap"];
+      const ashCardId = af.card.params["card"];
+      if (ashHeapSeat !== undefined && ashCardId !== undefined &&
+          !(this.state.seats.find((s) => s.id === ashHeapSeat)?.ashHeap ?? []).some((c) => c.id === ashCardId)) return false;
       // "Put this card in play with N counters" (Under Siege) — a seat-level
       // permanent, not attached, not burned.
       const entry = inPlayEntry;

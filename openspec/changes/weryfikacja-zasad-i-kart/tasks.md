@@ -672,7 +672,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.634 100634 Emerald Legionnaire (Ally)
 - [x] 3.635 100635 Emergency Powers (Action)
 - [ ] 3.636 100636 Emergency Preparations (Master)
-- [ ] 3.637 100637 Emergency Rations (Action)
+- [x] 3.637 100637 Emergency Rations (Action)
 - [ ] 3.638 100638 Emissary (Action Modifier)
 - [x] 3.639 100639 Empowering the Puppet King (Action Modifier)
 - [x] 3.640 100640 Enchant Kindred (Action)

@@ -28071,6 +28071,7 @@ function addAttachedRiders(spec: CardSpec, handler: CardHandler): void {
       const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
       const bearer = bearerOf(ctx.state, owner);
       if (bearer && bearer.controller === ctx.seat && entry.statics.burnAtUnlockToFill &&
+          (!entry.statics.fillNeedsReadyBearer || isReady(bearer)) &&
           ctx.window === "turn.unlock" && ctx.turnSeat === ctx.seat) {
         out.push({ id: `ability:${spec.name}:${entry.card.id}:fill`, kind: "useAbility",
           label: `${spec.name}: burn it to fill ${bearer.name}`, source: entry.card.id, params: { act: "fill" } });

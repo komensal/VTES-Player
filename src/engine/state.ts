@@ -1310,6 +1310,9 @@ export interface PermanentStatics {
   /** "During your unlock phase, burn this card to have this vampire gain
    *  enough blood to reach full capacity" (Concert Tour). */
   burnAtUnlockToFill?: boolean;
+  /** "…restore this READY <clan> to full capacity" (Emergency Rations): the
+   *  burn is not offered while the bearer is in torpor. */
+  fillNeedsReadyBearer?: boolean;
   /** "The vampire with this card cannot block this acting vampire" (Blood
    *  Bond, Blackmail) — the acting vampire is the entry's `linkedMinion`. */
   cannotBlockLinked?: boolean;

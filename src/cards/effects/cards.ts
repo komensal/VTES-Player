@@ -36314,8 +36314,22 @@ export const cardSpecs: CardSpec[] = [
     cardType: "action",
     bloodCost: 0,
     usable: [],
+    // "+1 stealth action. Remove a mortal (ally or retainer) in any
+    //  Methuselah's ash heap from the game to put this card on the acting
+    //  Nagaraja. During your unlock phase you may burn this card to restore
+    //  this ready Nagaraja to full capacity with blood from the blood bank. A
+    //  vampire may have only one Emergency Rations." Undirected [LSJ 20010627].
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      {
+        level: "basic",
+        discipline: null,
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionRemoveFromAshHeap", whose: "any", count: 1, cardTypes: ["ally", "retainer"] },
+          { kind: "putInPlayOnSelf", tags: ["Emergency Rations"], actorClan: "Nagaraja", onePerBearer: true,
+            statics: { burnAtUnlockToFill: true, fillNeedsReadyBearer: true } },
+        ],
+      }
     ],
   },
   {
