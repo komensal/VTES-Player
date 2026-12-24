@@ -2848,6 +2848,7 @@ export function mayAttemptBlock(state: GameState, af: ActionFrame, m: MinionStat
     return !b.names || b.names.includes(m.name.replace(/\s*\(G[^)]*\)$/i, ""));
   }))) return false;
   if (noAllies && m.kind === "ally") return false;
+  if (br.noNonZombieAllies && m.kind === "ally" && !minionHasTag(m, "zombie")) return false;
   if (br.noVampires && m.kind === "vampire") return false;
   if (br.noTitled && m.kind === "vampire" && m.title !== null) return false;
   if (br.noUntitled && (m.kind !== "vampire" || m.title === null)) return false;

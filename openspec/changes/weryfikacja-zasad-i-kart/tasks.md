@@ -793,7 +793,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.755 100755 Folderol (Reaction)
 - [ ] 3.756 100756 Follow the Alpha (Action Modifier)
 - [x] 3.757 100757 Follow the Blood (Reaction)
-- [ ] 3.758 100758 Force of Personality (Action Modifier/Combat)
+- [x] 3.758 100758 Force of Personality (Action Modifier/Combat)
 - [x] 3.759 100759 Force of Will (Action)
 - [x] 3.760 100760 Forced Awakening (Reaction)
 - [x] 3.761 100761 Forced March (Action Modifier)
@@ -813,7 +813,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.775 100775 Fortschritt Library (Master)
 - [ ] 3.776 100776 Fortune Teller (Retainer)
 - [x] 3.777 100777 Fortune Teller Shop (Master)
-- [ ] 3.778 100778 Foul Blood (Reaction)
+- [x] 3.778 100778 Foul Blood (Reaction)
 - [x] 3.779 100779 Foundation Exhibit (Master)
 - [ ] 3.780 100780 Founders of the Ebony Kingdom (Action)
 - [x] 3.781 100781 The Fourth Cycle (Event)
@@ -4784,8 +4784,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7579.100750|Fleshcraft — verify ruling against engine: "The rest of the effect applies if the damage is prevented, it does not if it is dodged. [LSJ 19990106-2]" ([LSJ 19990106-2])
 - [ ] 7580.100756|Follow the Alpha — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
 - [ ] 7581.100756|Follow the Alpha — verify ruling against engine: "Cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
-- [ ] 7582.100758|Force of Personality — verify ruling against engine: "'[PRE] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing" ([PRE], [ACTION MODIFIER])
-- [ ] 7583.100758|Force of Personality — verify ruling against engine: "'[PRE] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([PRE], [ACTION MODIFIER], [ANK 20181208])
+- [x] 7582.100758|Force of Personality — verify ruling against engine: "'[PRE] [ACTION MODIFIER] Cards and effects that are played "as the action is announced" must be played before playing" ([PRE], [ACTION MODIFIER])
+- [x] 7583.100758|Force of Personality — verify ruling against engine: "'[PRE] [ACTION MODIFIER] Replace the action card (if any) before playing it. [ANK 20181208]'" ([PRE], [ACTION MODIFIER], [ANK 20181208])
 - [ ] 7584.100759|Force of Will — verify ruling against engine: "The damage is applied if the action reaches resolution, even if it ends before combat (eg. {101223|Mirror Walk}, {100323|Change"
 - [ ] 7585.100759|Force of Will — verify ruling against engine: "The damage is not applied if the action is canceled before resolution (eg. {101935|Tangle Atropos' Hand}, {101062|The"
 - [ ] 7586.100759|Force of Will — verify ruling against engine: "'{101179|Mask of a Thousand Faces} cannot be used to take over, since it requires an unlocked vampire and the action requires"
@@ -4798,7 +4798,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7593.100765|Foreshadowing Destruction — verify ruling against engine: "'[DOM] Can be played against a target with 10 or more pool and does not count against the limit in this case: it will" ([DOM])
 - [x] 7594.100765|Foreshadowing Destruction — verify ruling against engine: "'[DOM] If the bleed bonus is lost during the action (eg. {100518|Deflection} to another target), it does not count against" ([DOM])
 - [ ] 7595.100766|Forest of Shadows — verify ruling against engine: "May be used anytime it is unlocked, even if it has been used previously during the same action (it must be unlocked by"
-- [ ] 7596.100778|Foul Blood — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
+- [x] 7596.100778|Foul Blood — verify ruling against engine: "A hunt is not successful if no blood is gained, even if the hunt action is still successful. [LSJ 20050720-2]" ([LSJ 20050720-2])
 - [ ] 7597.100784|Fractured Armament — verify ruling against engine: "Cannot be used if there is no equipment to destroy. [RTR 19980928]" ([RTR 19980928])
 - [ ] 7598.100784|Fractured Armament — verify ruling against engine: "'[pot] Is not a damaging strike. [LSJ 19970225]'" ([pot], [LSJ 19970225])
 - [ ] 7599.100784|Fractured Armament — verify ruling against engine: "'[POT] Is a damaging strike. [LSJ 19970225]'" ([POT], [LSJ 19970225])

@@ -774,6 +774,9 @@ export type EffectPrimitive =
   | { kind: "closeIfBlocked" }
   /** "This <vampire> gains N additional blood if this hunt is successful." */
   | { kind: "huntBonusSelf"; amount: number }
+  /** "The acting vampire gets -N hunt and, after action resolution, takes M
+   *  unpreventable environmental damage" (Foul Blood). */
+  | { kind: "huntSabotage"; amount: number; damage: number }
   /** "Burn N pool." */
   | { kind: "payPool"; amount: number }
   /** "For each pool bled from the target, burn one card from the top of
@@ -808,7 +811,7 @@ export type EffectPrimitive =
       kind: "blockRestriction";
       /** "all" is "this action is UNBLOCKABLE" (Mantle of the Moon) — the
        *  union of the allies and vampires bars, not a new kind of state. */
-      who: "allies" | "vampires" | "titled" | "untitled" | "chosen" | "all" | "alliesAndYounger";
+      who: "allies" | "nonZombieAllies" | "vampires" | "titled" | "untitled" | "chosen" | "all" | "alliesAndYounger";
       /** Red List's pick: "a ready ally or a ready younger vampire" — any
        *  seat, ready only. */
       chosenScope?: "younger" | "locked" | "any" | "readyAllyOrYounger" | "smallOrAlly" | "ally" | "allyOrYounger" | "titledOrYounger";

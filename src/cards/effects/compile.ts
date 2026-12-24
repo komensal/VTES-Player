@@ -9784,6 +9784,12 @@ function effectsLegal(
       case "huntBonusSelf":
         if (af.actionKind !== "hunt") return false;
         break;
+      case "huntSabotage":
+        // "Only usable if a vampire would successfully hunt" [LSJ 20050720-2]:
+        // a hunt that gains no blood is not a successful hunt.
+        if (af.actionKind !== "hunt" || af.huntGainsNoBlood || af.step === "afterResolution") return false;
+        if ((findMinion(ctx.state, af.acting)?.counters?.["disease"] ?? 0) > 0) return false;
+        break;
       case "attemptingBlockerBurns":
         if (!ctx.blockAttempt) return false;
         break;
@@ -11946,6 +11952,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             break;
           case "huntBonusSelf":
             if (play.minion) ops.addHuntBonusBlood(play.minion, e.amount);
+            break;
+          case "huntSabotage":
+            ops.addHuntModifier(-e.amount);
+            ops.damageAfterAction(af.acting, e.damage, false);
             break;
           case "attemptingBlockerBurns": {
             const id = ops.attemptingBlocker();

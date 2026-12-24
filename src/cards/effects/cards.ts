@@ -19901,7 +19901,7 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [
       { level: "basic", discipline: "pre", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
-      { level: "superior", discipline: "pre", effects: [{ kind: "blockCost", amount: 1, payWith: "blood", kinds: ["vampire"] }, { kind: "blockRestriction", who: "allies" }] },
+      { level: "superior", discipline: "pre", usable: ["onlyAsAnnounced"], effects: [{ kind: "blockCost", amount: 1, payWith: "blood", kinds: ["vampire"] }, { kind: "blockRestriction", who: "nonZombieAllies" }] },
     ],
   },
   {
@@ -23497,14 +23497,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Foul Blood [100778] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Foul Blood [100778]: "Only usable if a vampire would successfully
+    // hunt. [qui] The acting vampire gets -1 hunt and, after action
+    // resolution, takes 1 unpreventable environmental damage. Lock this
+    // reacting vampire. [QUI] As above, but do not lock this reacting vampire."
     krcgId: 100778,
     name: "Foul Blood",
     cardType: "reaction",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyDuringHunt"],
     modes: [
-      { level: "basic", discipline: "qui", effects: [{ kind: "prevent", base: 2, perBloodX: false }] }
+      { level: "basic", discipline: "qui", effects: [{ kind: "huntSabotage", amount: 1, damage: 1 }, { kind: "lockReactor" }] },
+      { level: "superior", discipline: "qui", effects: [{ kind: "huntSabotage", amount: 1, damage: 1 }] },
     ],
   },
   {

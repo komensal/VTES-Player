@@ -883,7 +883,7 @@ export interface EngineOps {
   /** "X cannot block this action" — allies/vampires/titled outright, or a
    *  chosen vampire by id (Seduction, Visions of Gehenna; p. 26). */
   restrictBlocking(
-    who: "allies" | "vampires" | "titled" | "untitled" | "chosen" | "all",
+    who: "allies" | "nonZombieAllies" | "vampires" | "titled" | "untitled" | "chosen" | "all",
     chosen?: MinionId,
   ): void;
   /** "Minions [without X] must burn 1 blood [or life] to attempt to block
@@ -1415,6 +1415,8 @@ export interface EngineOps {
    *  the two hunt locations are one wave: same blood, different moment of
    *  commitment. docs/hunt-payouts-design.md §2 */
   addHuntBonusBlood(minion: MinionId, amount: number): void;
+  /** Adds to the action's own hunt modifier (negative for "-1 hunt"). */
+  addHuntModifier(amount: number): void;
   /** "Cancel that blood hunt" (Absolution of the Diabolist) — called from the
    *  after-resolution impulse of a passed blood hunt, the one moment a vampire
    *  is "about to be burned" by one. docs/blood-hunt-answers-design.md §2 */

@@ -15072,7 +15072,7 @@ export class VtesEngine implements EngineOps {
 
   /** "X cannot block this action" (Seduction, Visions of Gehenna). */
   restrictBlocking(
-    who: "allies" | "vampires" | "titled" | "untitled" | "chosen" | "all",
+    who: "allies" | "nonZombieAllies" | "vampires" | "titled" | "untitled" | "chosen" | "all",
     chosen?: MinionId,
   ): void {
     const af = this.action();
@@ -15087,6 +15087,7 @@ export class VtesEngine implements EngineOps {
     else if (who === "vampires") af.blockRestrictions.noVampires = true;
     else if (who === "titled") af.blockRestrictions.noTitled = true;
     else if (who === "untitled") af.blockRestrictions.noUntitled = true;
+    else if (who === "nonZombieAllies") af.blockRestrictions.noNonZombieAllies = true;
     else if (chosen) af.blockRestrictions.cannotBlock.push(chosen);
   }
 
@@ -17396,6 +17397,12 @@ export class VtesEngine implements EngineOps {
 
   /** "…the anarch gains an additional blood" if the announced hunt succeeds
    *  (Hospital Food). docs/hunt-payouts-design.md §2 */
+  addHuntModifier(amount: number): void {
+    const af = this.action();
+    if (!af) return;
+    af.huntBonus = (af.huntBonus ?? 0) + amount;
+  }
+
   addHuntBonusBlood(minion: MinionId, amount: number): void {
     const af = this.action();
     if (!af) return;

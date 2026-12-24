@@ -520,6 +520,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   corruptVoter: "votes",
   banCorruptedVoters: "votes",
   huntBonusSelf: "stealth",
+  huntSabotage: "damage",
   payPool: "poolDrain",
   burnLibraryPerBleed: "poolDrain",
   attemptingBlockerBurns: "damage",

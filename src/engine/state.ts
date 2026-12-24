@@ -4628,6 +4628,8 @@ export interface ActionFrame {
     /** "Minions without titles cannot block this action" (Anarch Secession):
      *  an ally has no title, so it is barred too. */
     noUntitled?: boolean;
+    /** "Non-zombie allies cannot block this action" (Force of Personality). */
+    noNonZombieAllies?: boolean;
     cannotBlock: MinionId[];
     /** Methuselahs whose minions can no longer attempt to block. */
     barredSeats?: SeatId[];

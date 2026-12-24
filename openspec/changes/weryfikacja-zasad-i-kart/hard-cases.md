@@ -143,6 +143,9 @@ Decision: do it — no owner decision needed (specs print far less than the card
 - 3.753 Focus the Blood — burn-to-discount clause pinned in wave-485; still untested: "only one Focus the Blood each combat" limit and the beforeRange gate. Not ticked.
 - 3.736 Firebrand — torpor burn tested; vote and the 1-blood unlock exist in pay-to-unlock.test.ts:191; still needs "additional vote" and G00158 (illegal terms) assertions.
 
+### 3.770 100770 | Form of Corruption — STUB (found by the 2026-12-24 18:30 batch, v0.17.11)
+Decision: do it — no owner decision needed (needs a counter mechanic on a seat permanent; spec is only +1 stealth + putInPlayOnSuccess, text prints no stealth). Text: "[ser] Put this card in play. If your prey gets the Edge anew, you can add 1 counter to this card. If the number of counters on this card equals or exceeds the amount of blood on a vampire controlled by your prey during your master phase, you can burn this card to steal that vampire. A Methuselah can have only one Form of Corruption. [SER] As above, and your prey burns 1 pool after you burn this card." Missing: unprinted +1 stealth (remove), Edge-anew trigger counter, master-phase steal-by-burn (counters >= blood), [SER] mode with prey pool burn, one-per-Methuselah. No rulings.
+
 ### Triage note 2026-12-24 (16:50) — no src change
 - 3.733 Fire Dance, 3.746 Fleecing the Gaje, 3.735 Fire on the Mountain re-confirmed STUBS (no tests); still queued above. Fire Dance ruling items 7566-7569.100733 open (rules:lookup shows only RTR 19970425; check the other three ids in tasks.md).
 - 3.731 Final Nights (tests legacy-political.test.ts:195-220), 3.748 Flesh Bond, 3.753 Focus the Blood: no mismatch seen; still need ruling-named + break-checked tests before tick.
