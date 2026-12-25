@@ -36932,14 +36932,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Gift of Experience [100826] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // Gift of Experience [100826]: "Master. Choose an unlocked vampire you
+    // control. Lock that vampire. Search your crypt for an advancement card
+    // of that vampire (or the base vampire if an advancement is chosen) and
+    // put that card under or over the chosen vampire, as appropriate."
     krcgId: 100826,
     name: "Gift of Experience",
     cardType: "master",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [] }
+      { level: "basic", discipline: null, effects: [{ kind: "lockAndAdvanceOwnVampire" }] }
     ],
   },
   {

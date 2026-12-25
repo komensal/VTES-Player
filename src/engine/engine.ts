@@ -1629,6 +1629,7 @@ export class VtesEngine implements EngineOps {
           }
         }
         controlled.attached.push(...incomingSelf);
+        controlled.merged = true;
         delete controlled.inUncontrolledRegion;
         delete controlled.attachmentsOutOfPlay;
         // Counters on the controlled vampire remain, subject to the merged
@@ -13339,7 +13340,7 @@ export class VtesEngine implements EngineOps {
   private mergeVampire(seatId: SeatId, controlledId: MinionId, uncontrolledId: MinionId, free = false): void {
     const controlled = findMinion(this.state, controlledId);
     const incoming = getSeat(this.state, seatId).uncontrolled.find((u) => u.card.id === uncontrolledId);
-    if (!controlled || controlled.controller !== seatId || !incoming) return;
+    if (!controlled || controlled.controller !== seatId || !incoming || controlled.merged) return;
     if (contestName(controlled) !== contestName(incoming.card)) return;
     if (isAdvancedVampire(controlled) === isAdvancedVampire(incoming.card)) return;
     // The influence-phase merge costs 1 pool; Epiphany's move is free.
@@ -13391,6 +13392,28 @@ export class VtesEngine implements EngineOps {
       }
       if (target) {
         this.mergeVampire(seatId, actor.id, target, true);
+        merged = true;
+      }
+    }
+    this.emit({ type: "CryptShuffled", seat: seatId });
+    return merged;
+  }
+
+  /** Gift of Experience: "Search your crypt for an advancement card of that
+   *  vampire (or the base vampire if an advancement is chosen) and put that
+   *  card under or over the chosen vampire." A search may find nothing and
+   *  the crypt is shuffled either way (rulebook, "Search").
+   *  docs/gift-of-experience-design.md */
+  advanceFromCrypt(seatId: SeatId, minionId: MinionId): boolean {
+    const actor = findMinion(this.state, minionId);
+    let merged = false;
+    if (actor && actor.kind === "vampire" && actor.controller === seatId && !actor.merged) {
+      const found = getSeat(this.state, seatId).crypt.find((m) =>
+        m.kind === "vampire" && contestName(m) === contestName(actor) &&
+        isAdvancedVampire(m) !== isAdvancedVampire(actor));
+      if (found) {
+        this.emit({ type: "CryptCardSummoned", seat: seatId, minion: found.id });
+        this.mergeVampire(seatId, actor.id, found.id, true);
         merged = true;
       }
     }
@@ -19292,7 +19315,7 @@ export class VtesEngine implements EngineOps {
       for (const u of seat.uncontrolled) {
         for (const controlled of seat.minions) {
           if (controlled.kind !== "vampire" || contestName(controlled) !== contestName(u.card)) continue;
-          if (isAdvancedVampire(controlled) === isAdvancedVampire(u.card)) continue;
+          if (controlled.merged || isAdvancedVampire(controlled) === isAdvancedVampire(u.card)) continue;
           options.push({
             id: `inf:merge:${controlled.id}:${u.card.id}`,
             kind: "mergeVampire",

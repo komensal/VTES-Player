@@ -699,6 +699,9 @@ export interface MinionState {
   /** Banishment: cards stacked here are OUT OF PLAY until the vampire
    *  returns, unlike Brainwash/Cadet's ordinary uncontrolled attachments. */
   attachmentsOutOfPlay?: boolean;
+  /** Advanced rules (p. 38): base and advanced are one card "until the
+   *  vampire is burned" — it never merges a second time. */
+  merged?: boolean;
 }
 
 export interface CardInstance {

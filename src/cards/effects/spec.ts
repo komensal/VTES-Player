@@ -2512,10 +2512,10 @@ export type EffectPrimitive =
   | { kind: "lockClanBurnCryptTop"; clan: string; title: VampireTitle; pool: number }
   /** "Copy clan and sect" (The Becoming) — copy clan and sect. §4 */
   | { kind: "copyClanSect" }
-  /** "Search crypt for advancement card" (Gift of Experience) — search crypt. §4 */
-  | { kind: "searchCryptAdvancementCard" }
-  /** "Lock own vampire" (Gift of Experience) — lock own vampire. §4 */
-  | { kind: "lockOwnVampire" }
+  /** "Choose an unlocked vampire you control. Lock that vampire. Search your
+   *  crypt for an advancement card of that vampire…" (Gift of Experience).
+   *  A master-card effect; params.target is the vampire. */
+  | { kind: "lockAndAdvanceOwnVampire" }
   /** "Hand size bonus" (Gift of Bellona) — hand size bonus. §4 */
   /** "Unlock after equip" (Gift of Bellona) — unlock after equip. §4 */
   | { kind: "unlockAfterEquip" }

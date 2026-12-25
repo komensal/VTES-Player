@@ -1377,6 +1377,9 @@ export interface EngineOps {
   /** Epiphany: merge the acting vampire's advanced version from the crypt,
    *  uncontrolled region or ash heap onto it; shuffle the crypt. */
   epiphanyMerge(seat: SeatId, minion: MinionId): boolean;
+  /** Gift of Experience: merge the opposite printing from the crypt onto a
+   *  controlled vampire; shuffle the crypt. */
+  advanceFromCrypt(seat: SeatId, minion: MinionId): boolean;
   takeBurnedMinion(args:{ seat: SeatId; from: SeatId; cardId: CardInstanceId; lock: boolean; blood?: number; anyBurnTime?: boolean }): boolean;
   exchangeHandWithAshHeap(seat: SeatId, handCard: CardInstanceId, ashCard: CardInstanceId): void;
   /** Lock a permanent (lock-to-use abilities). */

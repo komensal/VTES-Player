@@ -140,6 +140,19 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Found by the 2026-12-25 (07:40) section 3 batch (3.825, 3.892-3.927) — rebuild / finish each whole
+Decision: do it — no owner decision needed (specs print less than the card; separate builds).
+- 3.825 Gift of Bellona — still STUB (see the entry below): needs a weapon-equip-success window, hand size carried into the block combat, and for [VAL] a pre-combat equip from a blocked action with a first-round weapon ban (G00131 x5).
+- 3.892 Hatchling — STUB (+1 stealth only): non-sterile Gargoyle, put into play as a 1-capacity [vis] Gargoyle token, once-a-game flight; LSJ 20100221 (not unique).
+- 3.893 Haunt — PARTIAL: target must be a location you control; [NEC] Ⓓ burn-a-location mode missing; one Haunt per location; G00156/G00157, LSJ 20090324.
+- 3.894 The Haunting — PARTIAL: +1 stealth belongs to [DEM] only (spec puts it on [dem], no superior mode); check blood-or-life drain and the burn action.
+- 3.896 Haven Hunting — STUB (+1 stealth, anarch gate): card in play, burn after combat to start another; LSJ 19980109, RTR 20020501.
+- 3.910 Hell-for-Leather — PARTIAL: [obt] is a plain maneuver (print: ready anarch, opposing not ready, controller burns 2 pool); [cel]/[obt] are basic in the raw text, spec marks them superior; one per Discipline per combat.
+- 3.916 Hidden Lurker — STUB (a press only): like Fast Reaction for the acting side; LSJ 19990425, LSJ 20100604-1, G00093.
+- 3.917 Hidden Pathways — STUB (actionStealth 2 only).
+- 3.924 High Aye (+ 7714.100924 LSJ 20060426) — PARTIAL: +2 stealth if undirected, discard up to two after a successful action.
+- 3.927 High Orun — STUB (unprinted +1 intercept): discipline cards cost 1 less blood and +1 hand size for the action; LSJ 20091002, ANK 20240610.
+
 ### Stubs found by the 2026-12-25 (03:00) section 3 batch (3.874 3.878 3.899) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card). 3.820 Ghouled (entry below) re-confirmed STUB.
 - 3.874 Guruhi Kholo — DONE v0.17.33 (wave-512; shared laibonKholoHandler, also 3.1011 Ishtarri Kholo and 3.1332 Osebo Kholo). Was: STUB (only +1 intercept). "Only usable during a referendum. Usable by a locked vampire. Title. Put this card on this Laibon Guruhi to represent the unique Laibon title of Guruhi Kholo (worth 2 votes). Not usable if there are any older ready untitled Laibon Guruhi. Whenever this vampire is not a ready Laibon Guruhi or there is an older ready untitled Laibon Guruhi, move this card to (one of) the oldest ready untitled Laibon Guruhi (if any)." Ruling G00022.
@@ -156,7 +169,7 @@ Decision: do it — no owner decision needed (specs print far less than the card
 
 ### Stubs found by the 2026-12-24 (night) section 3 triage (3.826 3.828 3.840 3.846) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card; each is a separate build).
-- 3.826 Gift of Experience — STUB (cards.ts ~36869: empty effects). "Master. Choose an unlocked vampire you control. Lock that vampire. Search your crypt for an advancement card of that vampire (or the base vampire if an advancement is chosen) and put that card under or over the chosen vampire, as appropriate." No rulings. Needs advancement machinery.
+- 3.826 Gift of Experience — DONE v0.17.34 (wave-514, docs/gift-of-experience-design.md).
 - 3.828 Gift of Sleep — DONE v0.17.29 (wave-507: endAction.beforeCombatWithAlly, modifier/reaction/superior modes). Was: WRONG (cards.ts ~30862: both modes have modifyStealth 1 + endAction; no [OBE] superior). Print: [obf] action modifier +1 stealth; [obe] action modifier/reaction: only when this vampire is about to enter combat with an ally, lock that ally and end the action (not locking a blocker); [OBE] +1 stealth. Rulings RTR 20180719, ANK 20200207 (action ends unsuccessfully at once, nothing more playable), G00086, G00166.
 - 3.840 Go Anarch (+ 7638/7639.100840) — DONE v0.17.26 (wave-502).
 - 3.846 Gramle — DONE v0.17.26 (wave-503: effect searchNamedCard, names announced, search inside the action so the delayed replacement cannot draw the target).

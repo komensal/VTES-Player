@@ -13322,25 +13322,6 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             // Copy clan and sect from actor
             break;
           }
-          case "searchCryptAdvancementCard": {
-            // Search crypt for advancement card - raises choice
-            ops.raiseChoice({
-              seat: af.actingSeat,
-              cardName: spec.name,
-              cardId: af.card?.instance.id ?? "",
-              key: "searchCryptAdvancementCard",
-              params: { minion: af.acting },
-              optional: false,
-            });
-            break;
-          }
-          case "lockOwnVampire": {
-            // Lock own vampire
-            if (play.minion) {
-              ops.emit({ type: "MinionLocked", minion: play.minion });
-            }
-            break;
-          }
           case "unlockAfterEquip": {
             // Unlock after equip - registered for later
             break;
@@ -14595,6 +14576,15 @@ function compileMasterCard(spec: CardSpec): CardHandler {
             // the card unplayable rather than a wasted master phase.
             if (seat.crypt.length === 0) return [];
             break;
+          case "lockAndAdvanceOwnVampire":
+            // "an unlocked vampire you control" — torpid ones count; a
+            // merged vampire has no second advancement (p. 38). The search
+            // itself may fail, so the crypt is not consulted here.
+            for (const m of seat.minions) {
+              if (m.kind !== "vampire" || m.locked || m.merged) continue;
+              options.push(makeMasterOption(spec, card, { target: m.id }, `Advance ${m.name}`));
+            }
+            return options;
           case "moveOwnVampireBloodToPool":
             for (const m of seat.minions) {
               if (m.kind !== "vampire") continue;
@@ -15113,6 +15103,16 @@ function compileMasterCard(spec: CardSpec): CardHandler {
             // blood, not a separate one (§3).
             ops.emit({ type: "BloodBurned", minion: from, amount: x });
             ops.emit({ type: "UncontrolledBloodAdded", seat: play.seat, minion: to, amount: x });
+            break;
+          }
+          case "lockAndAdvanceOwnVampire": {
+            // Re-checked at resolution: a vampire that was locked or left
+            // play since the announcement cannot be chosen any more.
+            const t = play.params["target"];
+            const m = t ? findMinion(ops.state, t) : undefined;
+            if (!m || m.locked || m.controller !== play.seat) break;
+            ops.emit({ type: "MinionLocked", minion: m.id });
+            ops.advanceFromCrypt(play.seat, m.id);
             break;
           }
           case "moveOwnVampireBloodToPool": {
