@@ -4188,7 +4188,15 @@ export type EffectPrimitive =
        *  INCLUSIVE, like the referendum primitives' `maxCapacity`.
        *  docs/taking-by-force-design.md §3 */
       maxCost?: number;
+      /** "Ⓓ Burn an equipment. Not usable on melee weapons" (Gremlins). */
+      notMelee?: boolean;
     }
+  /** "Choose X ready Blood Brothers you control who belong to the same circle
+   *  as this reacting vampire (including this vampire). Each chosen vampire
+   *  must burn a blood, or this card has no effect. +X intercept" (Gestalt).
+   *  `shareDisciplines`: the superior — play cards as if having all of their
+   *  Disciplines for the remainder of the action. */
+  | { kind: "gestalt"; shareDisciplines?: boolean }
   /** "Burn a card on an ally or younger vampire in your ready region"
    *  (Cleansing Ritual [obe]). The attached card is fixed at announcement;
    *  the minion's own self-entry is not a card ON that minion. Superior also

@@ -209,7 +209,9 @@ export function disciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
  *  play-as-a-vampire permission used by requirement checks; stripping that
  *  record leaves real Disciplines granted by other cards in place. */
 export function actualDisciplinesOf(m: MinionState): Record<string, DisciplineLevel> {
-  return underTreaty(m, ownDisciplines(m.kind === "ally" ? { ...m, disciplines: {} } : m, false));
+  const own: MinionState = { ...(m.kind === "ally" ? { ...m, disciplines: {} } : m) };
+  delete own.asIfDisciplinesThisAction;
+  return underTreaty(m, ownDisciplines(own, false));
 }
 
 /** Disciplines the minion has or may play cards as if it had, WITHOUT the
@@ -266,6 +268,9 @@ function ownDisciplines(m: MinionState, withBorrowed = true): Record<string, Dis
     ...(p.statics.disciplineGrants ?? []),
   ]);
   for (const d of m.superiorUntilEndOfTurn ?? []) grants.push({ discipline: d, level: "superior" });
+  for (const [discipline, level] of Object.entries(m.asIfDisciplinesThisAction ?? {})) {
+    grants.push({ discipline, level });
+  }
   const raises = attached.flatMap((p) => (p.statics.disciplineRaise ? [p.statics.disciplineRaise] : []));
   const borrows = withBorrowed ? borrowedDisciplinesOf(m) : [];
   if (boosts.length === 0 && grants.length === 0 && raises.length === 0 && borrows.length === 0) return m.disciplines;

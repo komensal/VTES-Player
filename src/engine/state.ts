@@ -637,6 +637,11 @@ export interface MinionState {
    *  `disciplineGrant` is, but with no card in play to hang it on. Cleared
    *  at the end of every turn. docs/dive-and-divine-design.md */
   superiorUntilEndOfTurn?: string[];
+  /** "May play cards as if he or she possessed all of the chosen Blood
+   *  Brothers' Disciplines for the remainder of the action" (Gestalt [SAN]).
+   *  Not real Disciplines (`actualDisciplinesOf` leaves them out); cleared
+   *  when the action resolves. */
+  asIfDisciplinesThisAction?: Record<string, DisciplineLevel>;
   /** Ids of attached EQUIPMENT entries this minion may not use right now
    *  (its combat side is barred from equipment — Drawing Out the Beast).
    *  DERIVED from the combat frame by `syncEquipmentBars` on every settle;

@@ -85,6 +85,7 @@ import {
   hasFlight,
   minionHasTag,
   vampireCircle,
+  actualDisciplinesOf,
   cannotUseEquipmentEntry,
   cannotBeEquipped,
   isAdvancedVampire,
@@ -884,7 +885,7 @@ function ownCopiesInPlay(state: GameState, name: string, seat: SeatId): number {
 
 /** An effect that gives a minion intercept (Din of the Damned taxes these). */
 function grantsInterceptEffect(e: { kind: string }): boolean {
-  return e.kind === "modifyIntercept" || e.kind === "grantIntercept" ||
+  return e.kind === "modifyIntercept" || e.kind === "grantIntercept" || e.kind === "gestalt" ||
     e.kind === "grantInterceptForDifferentDisciplines" || e.kind === "grantBurnForIntercept";
 }
 
@@ -3103,11 +3104,20 @@ function enumeratePermanentTargets(
           if (matches(p) && cheapEnough(p.card.name)) out.push(p.card.id);
         }
       }
-    } else {
+    }
+  }
+  if (e.what === "equipment") {
+    // "Directed against the Methuselah controlling the equipment, not the
+    // minion it's on" [LSJ 20090324], so whose card it is decides, wherever
+    // it sits.
+    for (const s of state.seats) {
+      if (s.ousted) continue;
       for (const m of s.minions) {
         for (const p of m.attached) {
+          if (!e.own && (p.controller ?? s.id) === seatId) continue;
           // "While the bearer is ready, this equipment cannot be moved or stolen."
           if (p.statics.untouchableWhileBearerReady === true && !m.locked) continue;
+          if (e.notMelee && p.tags.includes("melee")) continue;
           if (p.tags.includes("equipment")) out.push(p.card.id);
         }
       }
@@ -9872,9 +9882,11 @@ function effectsLegal(
         if (getSeat(ctx.state, af.target).crypt.length === 0) return false;
         break;
       }
+      case "gestalt":
       case "modifyIntercept": {
         // Intercept only "when needed", and only by the blocking minion
         // itself (p. 26).
+        if (e.kind === "gestalt" && minion.blood < 1) return false;
         const ba = ctx.blockAttempt;
         if (!ba || ba.blocker !== minion.id) return false;
         if (
@@ -11975,6 +11987,35 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             }
             break;
           }
+          case "gestalt": {
+            // "Each chosen vampire must burn a blood, or this card has no
+            // effect": all of them are re-checked before anyone burns.
+            if (!play.minion) throw new Error(`${spec.name}: no playing minion`);
+            const reactor = findMinion(ops.state, play.minion);
+            if (!reactor) break;
+            const picked = (play.params["chosen"] ?? "").split(",").filter(Boolean);
+            const brothers = circleBrothers(ops.state, reactor).filter((b) => picked.includes(b.id));
+            const group = [reactor, ...brothers];
+            if (brothers.length !== picked.length || group.some((m) => !isReady(m) || m.blood < 1)) break;
+            for (const m of group) ops.emit({ type: "BloodBurned", minion: m.id, amount: 1 });
+            ops.emit({
+              type: "InterceptModified",
+              actionId: af.actionId,
+              minion: reactor.id,
+              delta: group.length,
+              source: spec.name,
+            });
+            if (e.shareDisciplines) {
+              const shared: Record<string, DisciplineLevel> = {};
+              for (const b of brothers) {
+                for (const [d, level] of Object.entries(actualDisciplinesOf(b))) {
+                  if (shared[d] !== "superior") shared[d] = level;
+                }
+              }
+              reactor.asIfDisciplinesThisAction = shared;
+            }
+            break;
+          }
           case "modifyIntercept": {
             if (!play.minion) throw new Error(`${spec.name}: no playing minion`);
             ops.emit({
@@ -13357,6 +13398,20 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
     handler.applyChoice = (frame, choice, ops) => {
       if (frame.key !== "coterieBlocker") { priorApply?.(frame, choice, ops); return; }
       ops.chooseJointBlocker(choice.params["blocker"]!);
+    };
+  }
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "gestalt"))) {
+    // "Choose X … (including this vampire)": the reacting vampire is always
+    // one; the others are picked one at a time before the play, any number.
+    // A brother with no blood cannot burn one, so is never offered.
+    handler.prePlayPicks = (option, state) => {
+      const actor = option.minion ? findMinion(state, option.minion) : null;
+      if (!actor || option.params["chosenDone"] === "1") return null;
+      const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
+      const left = circleBrothers(state, actor)
+        .filter((b) => b.blood >= 1 && !picked.includes(b.id))
+        .map((b) => b.id);
+      return { remaining: left.length, optional: true, candidates: left };
     };
   }
   if (spec.modes.some((m) => unlockOther(m) !== undefined)) {
@@ -15128,14 +15183,12 @@ function compileMasterCard(spec: CardSpec): CardHandler {
         const ready = getSeat(ctx.state, owner.seat)
           .minions.filter((m) => m.kind === "vampire" && isReady(m))
           .sort((a, b) => capacityOf(b) - capacityOf(a));
-        if (ready.length === 0) return [];
-        const second = capacityOf(ready[Math.min(1, ready.length - 1)]!);
+        // "You need two ready vampires to gain blood" [PIB 20130221].
+        if (ready.length < 2) return [];
+        const second = capacityOf(ready[1]!);
         const must = ready.filter((m) => capacityOf(m) > second);
         const tied = ready.filter((m) => capacityOf(m) === second);
-        const pairs =
-          ready.length === 1
-            ? [[ready[0]!]]
-            : combinations(tied, 2 - must.length).map((rest) => [...must, ...rest]);
+        const pairs = combinations(tied, 2 - must.length).map((rest) => [...must, ...rest]);
         for (const pair of pairs) {
           if (!pair.some(canFeed)) continue;
           const ids = pair.map((m) => m.id);

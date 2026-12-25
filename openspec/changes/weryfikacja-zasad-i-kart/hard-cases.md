@@ -140,6 +140,14 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Stubs found by the 2026-12-25 (00:30) section 3 batch (3.849 3.851 3.854 3.861) — rebuild / finish each
+Decision: do it — no owner decision needed (specs print far less than the card, or ruling tests are many).
+- 3.849 The Grandest Trick — STUB (only modifyStealth 1). "Only usable when an action is announced. Vampires cannot block this minion. This acting vampire is treated as a mortal ally for the duration of the action (cannot spend or burn blood, cannot use Disciplines, will burn if reduced to 0 life, etc.). This vampire's blood represents his or her life. Only usable on an action that doesn't cost blood or require a vampire, clan or Discipline." Cost 2 blood, Kiasyd. Rulings LSJ 20011214-1, LSJ 20070301, LSJ 20100527, G00052.
+- 3.851 Grasp the Ghostly — STUB (only +1 stealth, unprinted unique). "+1 stealth action. [nec] Move a non-unique non-location equipment card from another Methuselah's ash heap to this minion and put 3 pathos counters on that equipment. During your unlock phase, burn 1 pathos counter; remove the equipment from the game if it has none. [NEC] As above, but the equipment can be unique." Rulings LSJ 20060209, G00110, G00122.
+- 3.854 Greater Curse — STUB (both modes +1 stealth). "+1 stealth action. [dai] Ⓓ Bleed and gain 1 pool. [mal] Ⓓ Put this card on an ally or a younger vampire. Bleed actions and combat cards cost this minion an additional blood or life. A minion can have only one Greater Curse. [MAL] As [mal], but the vampire need not be younger." Cost 1 blood. G00086.
+- 3.861 Groundfighting (100861) — spec looks right; only one strike-choice test (cancel-in-combat.test.ts). Missing named tests: LSJ 20050221 x5, LSJ 20050224-2 (Thoughts Betrayed / Shape Mastery), G00058/G00065/G00097/G00155, maneuver/press modes, anarch gate, do-not-replace.
+- 3.815 Gestalt — DONE v0.17.30 (wave-508). 3.789 Free Fight stays queued (skipped again: combatant swap needs its own batch).
+
 ### Stubs found by the 2026-12-24 (night) section 3 triage (3.826 3.828 3.840 3.846) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card; each is a separate build).
 - 3.826 Gift of Experience — STUB (cards.ts ~36869: empty effects). "Master. Choose an unlocked vampire you control. Lock that vampire. Search your crypt for an advancement card of that vampire (or the base vampire if an advancement is chosen) and put that card under or over the chosen vampire, as appropriate." No rulings. Needs advancement machinery.

@@ -23629,14 +23629,20 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Gestalt [100815] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Gestalt [100815]: "Choose X ready Blood Brothers you control who belong
+    // to the same circle as this reacting vampire (including this vampire).
+    // Each chosen vampire must burn a blood, or this card has no effect.
+    // [san] +X intercept. [SAN] +X intercept, and this vampire may play cards
+    // as if he or she possessed all of the chosen Blood Brothers' Disciplines
+    // for the remainder of the action."
     krcgId: 100815,
     name: "Gestalt",
     cardType: "reaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "san", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "san", effects: [{ kind: "gestalt" }] },
+      { level: "superior", discipline: "san", effects: [{ kind: "gestalt", shareDisciplines: true }] },
     ],
   },
   {
@@ -30995,16 +31001,32 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Gremlins [100856] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Gremlins [100856]: "[dom] Ⓓ Bleed with +1 bleed. [myt] +1 stealth
+    // action. Ⓓ Burn an equipment. Not usable on melee weapons. [MYT] +1
+    // stealth action. Ⓓ Bleed with +1 bleed." Directed at the equipment's
+    // controller [LSJ 20090324].
     krcgId: 100856,
     name: "Gremlins",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "myt", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "dom", effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
-      { level: "superior", discipline: "myt", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "modifyBleed", amount: 1, limited: true }] }
+      {
+        level: "basic",
+        discipline: "myt",
+        variant: "myt",
+        effects: [
+          { kind: "actionStealth", amount: 1 },
+          { kind: "actionOnPermanent", what: "equipment", outcome: "burn", notMelee: true },
+        ],
+      },
+      { level: "basic", discipline: "dom", variant: "dom", effects: [{ kind: "actionBleed", bonus: 1 }] },
+      {
+        level: "superior",
+        discipline: "myt",
+        variant: "myt",
+        effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionBleed", bonus: 1 }],
+      },
     ],
   },
   {

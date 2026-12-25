@@ -91,6 +91,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   modifyAllIntercept: "intercept",
   modifyFilteredIntercept: "intercept",
   modifyIntercept: "intercept",
+  gestalt: "intercept",
   grantBurnForIntercept: "intercept",
   lockIfNoBlock: "intercept",
   noLockIfBlocks: "intercept",

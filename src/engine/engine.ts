@@ -18129,6 +18129,10 @@ export class VtesEngine implements EngineOps {
       this.burnActionCard(af);
     }
     this.emit({ type: "ActionResolved", actionId: af.actionId, success });
+    // "…for the remainder of the action" (Gestalt [SAN]).
+    for (const seat of this.state.seats) {
+      for (const m of seat.minions) delete m.asIfDisciplinesThisAction;
+    }
     // Enkil Cog: the one action the lock paid for has been taken. An action
     // canceled AFTER it was announced (Tangle Atropos' Hand) is spent too; one
     // canceled AS IT IS PLAYED never reaches here, so the effect stays
