@@ -29,19 +29,16 @@ describe("the promotion precon set (task 4.3)", () => {
   const cfg = JSON.parse(readFileSync(path.join(REPO_ROOT, "config", "promotion-precons.json"), "utf-8")) as { precons: string[] };
   const styles = (JSON.parse(readFileSync(path.join(REPO_ROOT, "config", "deck-playstyles.json"), "utf-8")) as { styles: Record<string, string> }).styles;
 
-  it("names three precons that exist and can be played", () => {
-    expect(cfg.precons).toHaveLength(3);
-    const playable = new Set(supportedPrecons().filter((p) => p.playable).map((p) => `${p.set}|${p.name}`));
-    for (const key of cfg.precons) expect(playable.has(key), key).toBe(true);
+  it("is every playable precon, the pool self-play deals from (since generation 7)", () => {
+    const playable = supportedPrecons().filter((p) => p.playable).map((p) => `${p.set}|${p.name}`);
+    expect([...cfg.precons].sort()).toEqual([...playable].sort());
+    expect(new Set(cfg.precons).size).toBe(cfg.precons.length);
   });
 
-  it("covers three archetypes: bleed or stealth, combat, and politics or wall", () => {
-    const kinds = cfg.precons.map((k) => styles[k]);
-    expect(kinds.every((k) => k !== undefined)).toBe(true);
-    expect(new Set(kinds).size).toBe(3);
-    expect(kinds.filter((k) => k === "stalker")).toHaveLength(1);
-    expect(kinds.filter((k) => k === "bruiser")).toHaveLength(1);
-    expect(kinds.filter((k) => k === "politician" || k === "turtle")).toHaveLength(1);
+  it("covers every archetype, and keeps enough deals", () => {
+    const kinds = new Set(cfg.precons.map((k) => styles[k]));
+    expect(cfg.precons.every((k) => styles[k] !== undefined)).toBe(true);
+    for (const k of ["stalker", "bruiser", "politician"]) expect(kinds.has(k), k).toBe(true);
     expect(promotionSet().minDeals).toBeGreaterThanOrEqual(100);
   });
 });
