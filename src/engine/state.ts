@@ -3032,6 +3032,12 @@ export type GameEvent =
    *  action rider) — recorded so the screen can say where a +2 came from.
    *  Informational: nothing reads it to decide anything. */
   | { type: "CombatStrengthChanged"; minion: MinionId; delta: number; source: string }
+  /** A card IN PLAY (equipment, ally, master, a vampire's card) used its
+   *  ability. Emitted just before the effects it causes, so the screen can
+   *  show who used what and what followed. Informational only. */
+  | { type: "AbilityUsed"; cardId: CardInstanceId; name: string; seat: SeatId; minion: MinionId | null }
+  /** The built-in maneuver (p. 29), as opposed to a maneuver CARD. */
+  | { type: "ManeuverUsed"; seat: SeatId; minion: MinionId }
   | { type: "DamagePrevented"; minion: MinionId; amount: number; retainer?: CardInstanceId }
   | { type: "PressUsed"; seat: SeatId; toContinue: boolean }
   | { type: "PressGranted"; minion: MinionId }

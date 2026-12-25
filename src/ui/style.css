@@ -658,6 +658,16 @@ button.opt.declareBlock.wouldfail { border-color: var(--line); color: var(--dim)
   display: inline-block; color: var(--dim);
 }
 
+/* The little cross that closes an open menu without choosing anything. */
+.playmenu .pclose {
+  position: absolute; top: -10px; right: -10px; z-index: 2;
+  width: 22px; height: 22px; padding: 0; line-height: 1;
+  border-radius: 50%; border: 1px solid var(--accent);
+  background: var(--panel2); color: var(--ink);
+  font-size: 12px; cursor: pointer;
+}
+.playmenu .pclose:hover { background: var(--accent); color: #000; }
+
 /* Drag and drop: only legal targets light up. */
 .dragging .minion, .dragging .mat { transition: box-shadow .1s ease; }
 .droptarget {
@@ -2048,6 +2058,10 @@ button.keybind.capturing { color: var(--gold); border-color: var(--gold); }
 .aicon { display: inline-block; margin-right: 2px; }
 .aicon.big { font-size: 30px; line-height: 1; margin: 0 6px; align-self: center; }
 .played.actionchip { border-color: var(--gold); }
+/* Taller but narrower, like the cards beside it: "by" and the target each
+   take their own line instead of one long row. */
+.played.actionchip .playinfo { max-width: 150px; }
+.played.actionchip .playinfo > .dim { display: block; }
 .ceffect {
   display: inline-block; margin: 2px 4px 0 0; padding: 0 7px; border-radius: 9px;
   font-size: 12px; font-weight: 700; color: #1b1b1b; background: #7fe3a0;

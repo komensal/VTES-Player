@@ -221,6 +221,13 @@ export function narrate(ev: GameEvent, state: GameState): LogLine | null {
         text: ev.toContinue ? `${ev.seat} presses to continue combat.` : `${ev.seat} cancels the press.`,
         weight: "normal",
       };
+    case "AbilityUsed":
+      return {
+        text: `${ev.minion ? M(ev.minion) : ev.seat} uses ${ev.name}.`,
+        weight: "normal",
+      };
+    case "ManeuverUsed":
+      return { text: `${M(ev.minion)} maneuvers.`, weight: "normal" };
     case "CombatStrengthChanged":
       return {
         text: `${m(ev.minion)}: ${ev.delta > 0 ? "+" : ""}${ev.delta} strength (${ev.source}).`,

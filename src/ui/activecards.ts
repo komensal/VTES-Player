@@ -31,7 +31,21 @@ export interface ActiveCard {
   cancelled: boolean;
   /** What it did to the fight that the engine recorded, short: "+2 STR". */
   effects: string[];
+  /** A card played from the hand, a card in play USED (equipment, ally,
+   *  master), or one of the built-in fight moves. */
+  kind: "card" | "ability" | "maneuver" | "press";
 }
+
+/** Effects that belong to the use right before them. A strength change is
+ *  credited by name below, so it is not repeated here. */
+const ATTACH_TO_LAST = new Set<string>([
+  "DamagePrevented",
+  "DamageMended",
+  "BloodBurned",
+  "BloodGained",
+  "CountersChanged",
+  "RangeSet",
+]);
 
 /** The action being played (or just played): what it is and what it did. */
 export interface ActiveAction {
@@ -150,7 +164,36 @@ export function activeCards(state: GameState): ActiveCard[] {
         target: ev.target ?? null,
         cancelled: false,
         effects: [],
+        kind: "card",
       });
+    }
+    // A card in play used, or a built-in move: its own entry, and whatever
+    // follows it (prevention, blood burned, the range moving) is shown ON it
+    // — the owner's "Opikun prevented damage" with no card to point at.
+    if (ev.type === "AbilityUsed") {
+      played.push({
+        cardId: `${ev.cardId}#${i}`, name: ev.name, seat: ev.seat, minion: ev.minion,
+        mode: null, discipline: null, target: null, cancelled: false, effects: [], kind: "ability",
+      });
+    }
+    if (ev.type === "ManeuverUsed") {
+      played.push({
+        cardId: `maneuver#${i}`, name: "Maneuver", seat: ev.seat, minion: ev.minion,
+        mode: null, discipline: null, target: null, cancelled: false, effects: [], kind: "maneuver",
+      });
+    }
+    if (ev.type === "PressUsed") {
+      played.push({
+        cardId: `press#${i}`, name: ev.toContinue ? "Press to continue" : "Press to end", seat: ev.seat,
+        minion: null, mode: null, discipline: null, target: null, cancelled: false, effects: [], kind: "press",
+      });
+    }
+    if (ATTACH_TO_LAST.has(ev.type)) {
+      const last = played[played.length - 1];
+      if (last && last.kind !== "card") {
+        const line = narrate(ev, state);
+        if (line) last.effects.push(line.text.replace(/\.$/, ""));
+      }
     }
     // A strength change is credited to the latest card of that name.
     if (ev.type === "CombatStrengthChanged") {

@@ -1358,6 +1358,13 @@ export class DebugApp {
         this.paint();
       });
     }
+    for (const btn of Array.from(this.root.querySelectorAll<HTMLElement>("[data-menu-close]"))) {
+      btn.addEventListener("click", () => {
+        this.selectedCard = null;
+        this.playNarrow = {};
+        this.paint();
+      });
+    }
     for (const btn of Array.from(this.root.querySelectorAll<HTMLElement>("[data-narrow-reset]"))) {
       btn.addEventListener("click", () => {
         this.playNarrow = {};

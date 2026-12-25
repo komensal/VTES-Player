@@ -19764,7 +19764,10 @@ export class VtesEngine implements EngineOps {
             }
           }
         }
+        this.emit({ type: "AbilityUsed", cardId: entry.card.id, name: entry.card.name, seat: owner.seat, minion: owner.minion });
+        const strengthBefore = this.strengthsNow();
         handler.useAbility(entry, owner, option, this);
+        this.recordStrengthChange(strengthBefore, entry.card.name);
         // "If at any point any Methuselah uses a card or effect, the
         // acting Methuselah again gets the impulse back" (p. 8) — for
         // windows driven by the impulse cycle. The combat alternation
@@ -20292,6 +20295,11 @@ export class VtesEngine implements EngineOps {
         } else {
           top.maneuverCredits[side] -= 1;
         }
+        this.emit({
+          type: "ManeuverUsed",
+          seat: side === "acting" ? top.actingSeat : top.opposingSeat,
+          minion: side === "acting" ? top.acting : top.opposing,
+        });
         if (!top.rangeLocked) top.range = top.range === "close" ? "long" : "close";
         top.awaiting = side === "acting" ? "opposing" : "acting";
         top.declines = 0;

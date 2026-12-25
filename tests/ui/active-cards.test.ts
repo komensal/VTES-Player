@@ -423,3 +423,48 @@ describe("seats and actions you can tell apart (owner request, 2026-12-22)", () 
     expect(activeCards(state).find((c) => c.name === "Immortal Grapple")?.effects).toEqual(["+2 STR (V1)"]);
   });
 });
+
+describe("abilities, maneuvers and presses stay on the strip (owner request, 2026-12-23)", () => {
+  it("shows a card in play being USED, with what followed it, on its own entry", () => {
+    const { state } = inCombat();
+    state.eventLog.push(
+      { type: "AbilityUsed", cardId: "opikun", name: "Opikun", seat: "Bob", minion: "M" } as never,
+      { type: "BloodBurned", minion: "M", amount: 1 } as never,
+      { type: "DamagePrevented", minion: "M", amount: 2 } as never,
+    );
+    const item = activeCards(state).find((c) => c.name === "Opikun");
+    expect(item).toMatchObject({ kind: "ability", seat: "Bob", minion: "M" });
+    expect(item?.effects.some((e) => e.includes("burns 1 blood"))).toBe(true);
+    expect(item?.effects.some((e) => e.includes("prevents 2 damage"))).toBe(true);
+    const html = screen(state);
+    expect(html).toContain("Opikun");
+    expect(html).toContain(`<span class="pmode">ability</span>`);
+  });
+
+  it("does not hang a later effect on a card played from the hand", () => {
+    const { state } = inCombat();
+    state.eventLog.push(
+      { type: "CardPlayed", cardId: "c9", name: "Conditioning", seat: "Alice", minion: "V1", mode: "basic" } as never,
+      { type: "DamagePrevented", minion: "M", amount: 2 } as never,
+    );
+    expect(activeCards(state).find((c) => c.name === "Conditioning")?.effects).toEqual([]);
+  });
+
+  it("shows a maneuver and a press as their own entries, each time they happen", () => {
+    const { state } = inCombat();
+    state.eventLog.push(
+      { type: "ManeuverUsed", seat: "Bob", minion: "M" } as never,
+      { type: "RangeSet", range: "long" } as never,
+      { type: "ManeuverUsed", seat: "Alice", minion: "V1" } as never,
+      { type: "RangeSet", range: "close" } as never,
+      { type: "PressUsed", seat: "Alice", toContinue: true } as never,
+    );
+    const items = activeCards(state);
+    expect(items.filter((c) => c.kind === "maneuver").length).toBe(2);
+    expect(items.filter((c) => c.kind === "press").length).toBe(1);
+    // Each maneuver keeps ITS range change.
+    const maneuvers = items.filter((c) => c.kind === "maneuver");
+    expect(maneuvers[0]!.effects).toEqual(["Range is now long"]);
+    expect(maneuvers[1]!.effects).toEqual(["Range is now close"]);
+  });
+});

@@ -930,7 +930,8 @@ function activeCardsStrip(state: GameState): string {
         <span class="aicon big">${actionIcon(act.kind)}</span>
         <span class="playinfo">
           <b>${esc(act.cardName ?? act.kind.replace(/([a-z])([A-Z])/g, "$1 $2"))}</b>
-          <span class="dim">by ${ownedHtml(state, act.acting)}${act.target ? ` → ${badgeSeats(state, esc(act.target))}` : ""}</span>
+          <span class="dim">by ${ownedHtml(state, act.acting)}</span>
+          ${act.target ? `<span class="dim">→ ${badgeSeats(state, esc(act.target))}</span>` : ""}
           ${act.effects.map((e) => `<span class="ceffect">${esc(e)}</span>`).join("")}
         </span>
       </span>`
@@ -944,9 +945,13 @@ function activeCardsStrip(state: GameState): string {
             : "";
           const aimed = c.target ? `<span class="dim">→ ${esc(owned(state, c.target))}</span>` : "";
           return `<span class="played ${c.cancelled ? "cancelled" : ""}" data-seat="${esc(c.seat)}">
-            <span class="cardslot mini">${cardImage(c.name, "playing-scan")}</span>
+            ${
+              c.kind === "maneuver" || c.kind === "press"
+                ? `<span class="aicon big">${c.kind === "maneuver" ? "↔️" : "⏩"}</span>`
+                : `<span class="cardslot mini">${cardImage(c.name, "playing-scan")}</span>`
+            }
             <span class="playinfo">
-              <b>${esc(c.name)}</b>${level}
+              <b>${esc(c.name)}</b>${level}${c.kind === "ability" ? `<span class="pmode">ability</span>` : ""}
               <span class="dim">${c.cancelled ? "cancelled · " : ""}by ${by}</span>${aimed}
               ${c.effects.map((e) => `<span class="ceffect">${esc(e)}</span>`).join("")}
             </span>
@@ -2028,6 +2033,11 @@ function axisLabel(axis: string, value: string, state: GameState): string {
   return resolveId(state, value);
 }
 
+/** The way out of an open menu without choosing anything. It carries
+ *  `data-menu-close` and neither `opt` nor `data-opt`, so no handler can
+ *  take it for a move — closing is view state, it submits nothing. */
+const CLOSE_MENU = `<button class="pclose" data-menu-close="1" title="Close without choosing" aria-label="Close menu">✕</button>`;
+
 function playMenu(
   plays: LegalOption[],
   state: GameState,
@@ -2085,7 +2095,7 @@ function playMenu(
       const v = axisValue(o, axis)!;
       byValue.set(v, (byValue.get(v) ?? 0) + 1);
     }
-    return `<div class="playmenu ${grow} stepped">${peekItem}${trail}
+    return `<div class="playmenu ${grow} stepped">${CLOSE_MENU}${peekItem}${trail}
       <div class="pstep">${esc(AXIS_QUESTION[axis] ?? axis)}</div>
       ${[...byValue.entries()]
         .map(
@@ -2100,7 +2110,7 @@ function playMenu(
     </div>`;
   }
 
-  return `<div class="playmenu ${grow}">${peekItem}${trail}${remaining
+  return `<div class="playmenu ${grow}">${CLOSE_MENU}${peekItem}${trail}${remaining
     .map((o) => {
       const p = describePlay(o, state);
       return `<button class="opt ${o.kind}" data-opt="${esc(o.id)}" title="${esc(o.id)}">
