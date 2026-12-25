@@ -23573,14 +23573,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Free Fight [100789] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Free Fight [100789]: "Only usable before range is determined. [san]
+    // Lock this Blood Brother and any number of ready unlocked members you
+    // control of this circle. Once each round before range is determined, or
+    // whenever your combatant leaves the ready region, you may choose one of
+    // these ready Blood Brothers to become the combatant instead (and combat
+    // continues). [SAN] As above, and each of these Blood Brothers gets an
+    // optional press this combat." docs/free-fight-design.md
     krcgId: 100789,
     name: "Free Fight",
     cardType: "combat",
     bloodCost: 0,
+    requiresClan: ["Blood Brother"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "san", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "san", usable: ["onlyBeforeRange"], effects: [{ kind: "tagTeam" }] },
+      { level: "superior", discipline: "san", usable: ["onlyBeforeRange"], effects: [{ kind: "tagTeam", press: true }] },
     ],
   },
   {

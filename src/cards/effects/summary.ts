@@ -316,6 +316,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   roundCloseManeuver: "combat",
   rushRiders: "combat",
   circleTribute: "combat",
+  tagTeam: "combat",
   giveWithAshAction: "deny",
   setStrength: "combat",
   startNewRound: "combat",

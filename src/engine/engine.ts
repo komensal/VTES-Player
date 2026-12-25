@@ -8564,6 +8564,16 @@ export class VtesEngine implements EngineOps {
     const cf = this.combatFrame();
     if (cf) (cf.leftReady ??= []).push({ minion, by });
     this.fireCombatLeave(minion, other, by);
+    // "…or whenever your combatant leaves the ready region" (Free Fight).
+    for (const team of cf?.tagTeams ?? []) {
+      if (!team.members.includes(minion)) continue;
+      const spare = team.members.some((id) => {
+        const m = findMinion(this.state, id);
+        return id !== minion && !!m && isReady(m);
+      });
+      if (!spare) continue;
+      this.raiseChoice({ seat: team.seat, cardName: team.cardName, cardId: team.cardId, key: "tagTeam", params: { leaving: minion } });
+    }
   }
 
   /** The other combatant, if `minion` is fighting right now. */
@@ -9167,10 +9177,13 @@ export class VtesEngine implements EngineOps {
     outcome: AfterCombatRider | null = null,
     /** The actor of the successful rush that entered this combat. */
     rushBy: MinionId | null = null,
+    /** Only build the frame, for a swapped-in combatant's opening values:
+     *  no combat begins and nothing fires (Free Fight). */
+    seedOnly = false,
   ): void {
     // "…cannot enter combat this turn" (Heaven's Gate).
-    if ([acting, opposing].some((id) => findMinion(this.state, id)?.gatedThisTurn)) return;
-    this.emit({ type: "CombatBegan", acting, opposing });
+    if (!seedOnly && [acting, opposing].some((id) => findMinion(this.state, id)?.gatedThisTurn)) return;
+    if (!seedOnly) this.emit({ type: "CombatBegan", acting, opposing });
     const firstRoundMandatory = (minionId: MinionId): number => {
       const bearer = getMinion(this.state, minionId);
       return bearer.attached.reduce((n, p) => {
@@ -9410,6 +9423,7 @@ export class VtesEngine implements EngineOps {
       endedPrematurely: false,
       cycle: newCycle(sequencingOrder(this.state, actingSeat, [opposingSeat])),
     });
+    if (seedOnly) return;
     this.applyCombatGrants(this.state.frames[this.state.frames.length - 1] as CombatFrame, fromBlock);
     this.offerGuard(acting, opposing, opposingSeat);
     if (fromBlock) {
@@ -9582,6 +9596,122 @@ export class VtesEngine implements EngineOps {
     };
   }
 
+  // -- Free Fight (docs/free-fight-design.md) --------------------------------
+
+  startTagTeam(play: CardPlayFrame, members: MinionId[], press: boolean): void {
+    const cf = this.requireCombat();
+    const self = members[0]!;
+    for (const id of members) {
+      const m = findMinion(this.state, id);
+      if (m && !m.locked) this.emit({ type: "MinionLocked", minion: id });
+    }
+    if (press) cf.pressesCombat[cf.acting === self ? "acting" : "opposing"] += 1;
+    (cf.tagTeams ??= []).push({
+      cardId: play.card.id,
+      cardName: play.card.name,
+      seat: play.seat,
+      members,
+      press: press ? members.slice(1) : [],
+    });
+  }
+
+  swapCombatant(cardId: CardInstanceId, next: MinionId): void {
+    const cf = this.requireCombat();
+    const team = cf.tagTeams?.find((t) => t.cardId === cardId);
+    const incoming = findMinion(this.state, next);
+    if (!team || !incoming || !isReady(incoming) || !team.members.includes(next)) return;
+    const side = this.tagTeamSide(cf, team);
+    if (side === null || cf[side] === next) return;
+    const outgoing = cf[side];
+    // Work in the base roles; the next settle derives any override again.
+    this.liftCombatRoleOverride(cf);
+    this.replaceCombatant(cf, outgoing === cf.acting ? "acting" : "opposing", next);
+  }
+
+  /** Which side of the combat one of this team is fighting on. */
+  private tagTeamSide(cf: CombatFrame, team: { seat: SeatId; members: MinionId[] }): "acting" | "opposing" | null {
+    if (cf.actingSeat === team.seat && team.members.includes(cf.acting)) return "acting";
+    if (cf.opposingSeat === team.seat && team.members.includes(cf.opposing)) return "opposing";
+    return null;
+  }
+
+  /** What belongs to the combatant leaves with them (and returns with them);
+   *  what belongs to the combat, or to the other side, stays. */
+  private replaceCombatant(cf: CombatFrame, side: "acting" | "opposing", next: MinionId): void {
+    const outgoing = cf[side];
+    this.pushCombat(
+      side === "acting" ? next : cf.acting, cf.actingSeat,
+      side === "opposing" ? next : cf.opposing, cf.opposingSeat,
+      null, false, null, null, true,
+    );
+    const seed = this.state.frames.pop() as CombatFrame;
+    const a = cf as unknown as Record<string, unknown>;
+    const b = seed as unknown as Record<string, unknown>;
+    const back = cf.tagStash?.[next];
+    const stash: Record<string, unknown> = {};
+    const paired = (v: unknown): v is Record<string, unknown> =>
+      typeof v === "object" && v !== null && ("acting" in v || "opposing" in v);
+    const blank = (v: unknown): unknown =>
+      typeof v === "number" ? 0
+        : typeof v === "boolean" ? false
+          : Array.isArray(v) ? []
+            : typeof v === "object" && v !== null
+              ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blank(x)]))
+              : null;
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (key === "roleBase" || key === "queuedFollowupCombat" || key === "tagStash") continue;
+      const mine = a[key];
+      const theirs = b[key];
+      if (!paired(mine) && !paired(theirs)) continue;
+      const old = paired(mine) ? mine[side] : undefined;
+      if (old !== undefined) stash[key] = old;
+      const value = back && key in back ? back[key]
+        : paired(theirs) && theirs[side] !== undefined ? theirs[side]
+          : blank(old);
+      const other = otherCombatSide(side);
+      a[key] = {
+        ...(paired(mine) ? mine : { [other]: blank((theirs as Record<string, unknown>)[other]) }),
+        [side]: value,
+      };
+    }
+    (cf.tagStash ??= {})[outgoing] = stash;
+    delete cf.tagStash[next];
+    cf[side] = next;
+    cf.roleBase = {
+      acting: cf.acting, actingSeat: cf.actingSeat, opposing: cf.opposing, opposingSeat: cf.opposingSeat,
+    };
+    this.emit({ type: "CombatantReplaced", from: outgoing, to: next });
+    // A first entry: the printed combat-start abilities of the new fighter.
+    if (!back) this.applyCombatGrants(cf, false, side);
+    for (const team of cf.tagTeams ?? []) {
+      if (!team.press.includes(next)) continue;
+      team.press = team.press.filter((id) => id !== next);
+      cf.pressesCombat[side] += 1;
+    }
+  }
+
+  private tagTeamOptions(cf: CombatFrame, seat: SeatId): LegalOption[] {
+    if (cf.step !== "beforeRange") return [];
+    const out: LegalOption[] = [];
+    for (const team of cf.tagTeams ?? []) {
+      if (team.seat !== seat || team.swappedRound === cf.round) continue;
+      const side = this.tagTeamSide(cf, team);
+      if (side === null) continue;
+      for (const id of team.members) {
+        const m = findMinion(this.state, id);
+        if (id === cf[side] || !m || !isReady(m)) continue;
+        out.push({
+          id: `ability:${team.cardName}:${team.cardId}:${id}`,
+          kind: "useAbility",
+          label: `${team.cardName}: ${m.name} takes over`,
+          source: `tagTeam:${team.cardId}`,
+          params: { to: id },
+        });
+      }
+    }
+    return out;
+  }
+
   /** NSA Trio: only the first block combat between vampires each turn. */
   private noteBlockCombat(cf: CombatFrame, fromBlock: boolean): void {
     const tf = this.state.frames[0];
@@ -9594,9 +9724,9 @@ export class VtesEngine implements EngineOps {
   }
 
   /** The printed combat-start credits and blood of vampire abilities. */
-  private applyCombatGrants(cf: CombatFrame, fromBlock: boolean): void {
-    this.noteBlockCombat(cf, fromBlock);
-    for (const side of ["acting", "opposing"] as const) {
+  private applyCombatGrants(cf: CombatFrame, fromBlock: boolean, only?: "acting" | "opposing"): void {
+    if (!only) this.noteBlockCombat(cf, fromBlock);
+    for (const side of only ? [only] : (["acting", "opposing"] as const)) {
       const other = side === "acting" ? "opposing" : "acting";
       const bearer = getMinion(this.state, cf[side]);
       const foe = getMinion(this.state, cf[other]);
@@ -20461,6 +20591,7 @@ export class VtesEngine implements EngineOps {
           passOption(),
           ...this.unlockForBloodOptions(cf, seat),
           ...this.optionalStrengthOptions(cf, seat),
+          ...this.tagTeamOptions(cf, seat),
           ...this.handlerOptions(seat, window),
           ...this.abilityOptionsFor(seat, window),
         ]);
@@ -21193,6 +21324,16 @@ export class VtesEngine implements EngineOps {
           if (amount <= 0) throw new Error("stale actor strength rider");
           top.strengthBonus.acting += amount;
           top.optionalStrengthFirstRound = 0;
+          cycleRewind(top.cycle);
+          return;
+        }
+        if (option.source.startsWith("tagTeam:")) {
+          if (top.kind !== "combat" || top.step !== "beforeRange") throw new Error("swap outside before range");
+          const cardId = option.source.slice("tagTeam:".length);
+          const team = top.tagTeams?.find((t) => t.cardId === cardId);
+          if (!team || team.swappedRound === top.round) throw new Error("stale swap");
+          team.swappedRound = top.round;
+          this.swapCombatant(cardId, option.params["to"]!);
           cycleRewind(top.cycle);
           return;
         }

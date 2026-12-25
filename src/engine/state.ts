@@ -3300,6 +3300,7 @@ export type GameEvent =
    *  Terror, Where the Veil Thins, Unthinkable Humiliation). */
   | { type: "BlockCostImposed"; actionId: ActionId; amount: number; source: string }
   | { type: "CombatBegan"; acting: MinionId; opposing: MinionId }
+  | { type: "CombatantReplaced"; from: MinionId; to: MinionId }
   | { type: "RangeSet"; range: Range }
   | { type: "StrikeChosen"; minion: MinionId; strike: string }
   | { type: "StrengthSet"; minion: MinionId; value: number }
@@ -6149,6 +6150,20 @@ export interface CombatFrame {
    *  "only one X each round/combat" limits (p. 32). */
   playedThisRound: string[];
   playedThisCombat: string[];
+  /** Free Fight: the locked Brothers who may take each other's place.
+   *  docs/free-fight-design.md */
+  tagTeams?: Array<{
+    cardId: CardInstanceId;
+    cardName: string;
+    seat: SeatId;
+    members: MinionId[];
+    /** [SAN]: members still owed their optional press. */
+    press: MinionId[];
+    /** The round whose once-each-round swap has been used. */
+    swappedRound?: number;
+  }>;
+  /** What stays with a combatant who was swapped out, by minion. */
+  tagStash?: Record<MinionId, Record<string, unknown>>;
   /** Every combat card played in this combat, with WHO played it and in
    *  WHICH ROUND — the only record that survives the round reset, and so
    *  the only one able to answer "not usable if this minion played a

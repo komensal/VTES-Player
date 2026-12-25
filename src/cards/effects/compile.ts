@@ -9473,6 +9473,15 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           case "conquerTheBeast":
             ops.conquerTheBeast(play, e.counters, e.mandatoryPress);
             break;
+          case "tagTeam": {
+            const m = play.minion ? findMinion(ops.state, play.minion) : null;
+            if (!m) break;
+            const picked = (play.params["chosen"] ?? "").split(",").filter(Boolean);
+            const brothers = circleBrothers(ops.state, m)
+              .filter((b) => !b.locked && picked.includes(b.id)).map((b) => b.id);
+            ops.startTagTeam(play, [m.id, ...brothers], e.press === true);
+            break;
+          }
           case "press":
             ops.applyPressCard(play, play.params["press"] !== "cancel");
             break;
@@ -9784,8 +9793,45 @@ function compileCombatCard(spec: CardSpec): CardHandler {
   // Walking Stick needed a bespoke handler for a strike that is nothing
   // but `spec.weapon` (docs/armed-mid-combat-design.md §1).
   addWeaponAbilities(spec, handler);
+  if (spec.modes.some((m) => m.effects.some((e) => e.kind === "tagTeam"))) addTagTeam(spec, handler);
   // (`delayedReplace` is wired centrally in compileSpec — see there.)
   return handler;
+}
+
+/** Free Fight: the Brothers are picked before the card is played, and the
+ *  choice asked when a combatant of theirs leaves the ready region.
+ *  docs/free-fight-design.md */
+function addTagTeam(spec: CardSpec, handler: CardHandler): void {
+  handler.prePlayPicks = (option, state) => {
+    const actor = option.minion ? findMinion(state, option.minion) : null;
+    if (!actor || option.params["chosenDone"] === "1") return null;
+    const picked = (option.params["chosen"] ?? "").split(",").filter(Boolean);
+    const left = circleBrothers(state, actor).filter((b) => !b.locked && !picked.includes(b.id)).map((b) => b.id);
+    // "Any number": the picker may stop at any point, none included.
+    return { remaining: left.length, optional: true, candidates: left };
+  };
+  handler.choiceOptions = (frame, state) => {
+    if (frame.key !== "tagTeam") return [];
+    const cf = state.frames.find((f) => f.kind === "combat") as CombatFrame | undefined;
+    const team = cf?.tagTeams?.find((t) => t.cardId === frame.cardId);
+    const leaving = frame.params?.["leaving"];
+    const ids = cf && team && (cf.acting === leaving || cf.opposing === leaving)
+      ? team.members.filter((id) => {
+          const m = findMinion(state, id);
+          return id !== leaving && !!m && isReady(m);
+        })
+      : [];
+    return [
+      ...ids.map((id) => ({
+        id: `choice:${spec.name}:${frame.cardId}:tagTeam:${id}`, kind: "answerChoice" as const,
+        label: `${spec.name}: ${findMinion(state, id)!.name} takes over`, params: { to: id },
+      })),
+      { id: `choice:${spec.name}:${frame.cardId}:tagTeam:no`, kind: "answerChoice" as const, label: `${spec.name}: nobody takes over`, params: { to: "" } },
+    ];
+  };
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key === "tagTeam" && choice.params["to"]) ops.swapCombatant(frame.cardId!, choice.params["to"]);
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -1374,6 +1374,12 @@ export type EffectPrimitive =
    *  the action is canceled. `preventUpToX` ([SAN]): it may prevent up to X
    *  damage during that combat. Sits beside `actionEnterCombat`. */
   | { kind: "circleTribute"; preventUpToX?: boolean }
+  /** Free Fight: "Lock this Blood Brother and any number of ready unlocked
+   *  members you control of this circle"; once each round before range, or
+   *  when your combatant leaves the ready region, one of them may become
+   *  the combatant instead. `press` ([SAN]): each of them gets an optional
+   *  press this combat. docs/free-fight-design.md */
+  | { kind: "tagTeam"; press?: boolean }
   /** "Ⓓ Give this card to another Methuselah and move an action card from
    *  that Methuselah's ash heap to this card" (Cold Amber's Hold): the
    *  Methuselah (`params.to`) and the ash-heap action card (`params.pick`)

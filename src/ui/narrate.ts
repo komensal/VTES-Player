@@ -173,6 +173,8 @@ export function narrate(ev: GameEvent, state: GameState): LogLine | null {
     // -- combat ------------------------------------------------------------
     case "CombatBegan":
       return { text: `Combat: ${m(ev.acting)} vs ${m(ev.opposing)}.`, weight: "major" };
+    case "CombatantReplaced":
+      return { text: `${m(ev.to)} takes ${m(ev.from)}'s place in combat.`, weight: "major" };
     case "RangeSet":
       return { text: `Range is now ${ev.range}.`, weight: "minor" };
     case "StrikeChosen":

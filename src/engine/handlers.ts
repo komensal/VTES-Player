@@ -821,6 +821,10 @@ export interface EngineOps {
   changeMinionControl(minion: MinionId, to: SeatId): void;
   /** Replace the defender of the combat just entered (Ohoyo Hopoksia). */
   swapDefender(guard: MinionId): void;
+  /** Free Fight: lock the Brothers and let them trade places this combat. */
+  startTagTeam(play: CardPlayFrame, members: MinionId[], press: boolean): void;
+  /** Free Fight: `next` becomes the combatant in its Brother's place. */
+  swapCombatant(cardId: CardInstanceId, next: MinionId): void;
   /** "Take control of them UNTIL THE END OF YOUR TURN" (Puppet Master
    *  superior) — `changeMinionControl` plus the return address, honoured
    *  in `endTurn`. docs/taking-actions-design.md §3 */

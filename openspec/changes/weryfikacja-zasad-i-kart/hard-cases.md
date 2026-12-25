@@ -82,6 +82,11 @@ Question: "Ⓓ Give this card to another Methuselah and move an action card from
 Checked: rules-judge (opus) 2026-12-23: UNSURE on both; SURE on the rest (any vampire, overflow allowed 3+4=7, tax on vampires only, blood paid at success). Built and tested (tests/cards/library-verify-wave-404.test.ts, docs/cold-ambers-hold-design.md) with the suggested answers: Q1 = not offered; Q3 = directed at the controller for foreign vampires, undirected for the controller's own. To close: confirm or reject, then tick 3.375.
 Decision: —
 
+### 3.789 100789 | Free Fight — built (v0.17.35), two points open
+Question: "Once each round before range is determined, or whenever your combatant leaves the ready region, you may choose one of these ready Blood Brothers to become the combatant instead (and combat continues)." (Q1) Do effects the OPPOSING side already applied to the replaced vampire stay with that vampire, or pass to the newcomer? (Q2) If the acting vampire is swapped out, is the newcomer the acting minion of the ACTION (resolution, cost, continuing, after-action effects), or only the acting side's combatant?
+Checked: rules-judge (opus) 2026-12-25: SURE on locked combatant may play it, zero Brothers legal, same round continues, whole-combat effects stay, own effects stay with each vampire, [SAN] press for every Brother; UNSURE on both questions (LSJ 2005-10-06 only says "Just go by card text" for Q1; nothing on Q2). Built and tested (tests/cards/library-verify-wave-516.test.ts, docs/free-fight-design.md) with the suggested answers: Q1 = stay with the replaced vampire; Q2 = the original stays the acting minion of the action. To close: confirm or reject, then tick 3.789.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be
@@ -195,7 +200,7 @@ Decision: do it — no owner decision needed (specs print far less than the card
 - 3.800 Game of Malkav — DONE v0.17.21 (wave-496, docs/game-of-malkav-design.md: effect secretPoolGame, chained malkavPick frames, picks masked in redactFor). Was STUB (gainPool 1). Secret simultaneous numbers 1-5 (others) / 1-6 (caster), gain the chosen pool unless another Methuselah chose exactly 1 less, then burn it. No rulings.
 - 3.801 Games of Instinct — DONE v0.17.19 (wave-494: actionEnterCombat.older + outcome readyGainsOpposingCapacity + CombatFrame.combatantCapacities; 3 conditions break-checked).
 - 3.786 The Framing — DONE v0.17.22 (wave-497, docs/the-framing-design.md: putInPlayOnTarget onActor + static redirectBlockToChosen; blocker fights the chosen minion on a LATER blocked action, no combat if chosen is blocker/torpid/gone).
-- 3.789 Free Fight: see entry above (still queued; Free Fight also ANK 20200420-1 direct ruling, not shown by rules:lookup: last opposing minion burns the blood).
+- 3.789 Free Fight — BUILT v0.17.35, moved to Waiting. (ANK 20200420-1 named here earlier is a ruling on Amelia, not on Free Fight.)
 
 
 ### Stubs found by the 2026-12-24 (17:30) section 3 batch (v0.17.08) — rebuild each whole
