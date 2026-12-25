@@ -452,10 +452,12 @@ export class LlmClient {
       model, messages,
       // No temperature, on any try: at 0 the same question runs into the same endless reasoning
       // again (5 of 5 tries on one move, 2026-12-14; 5 of 5 ended normally without it). The
-      // reasoning effort is not sent either, so a failure never lowers it.
+      // reasoning effort is not sent either, so a failure never lowers it — unless
+      // VTES_LLM_REASONING_EFFORT=high asks for the highest (it can only raise it, never lower it).
       // Streamed only to keep cut answers: an unstreamed one has sent nothing when it is cut.
       ...(this.recordCut ? { stream: true, stream_options: { include_usage: true } } : { stream: false }),
       ...(order.length > 0 ? { provider: { order: [...order.slice(first), ...order.slice(0, first)] } } : {}),
+      ...(process.env.VTES_LLM_REASONING_EFFORT === "high" ? { reasoning_effort: "high" } : {}),
       max_tokens: request.maxTokens ?? engine.maxTokens,
       ...(useSchema ? { response_format: { type: "json_schema", json_schema: { name: request.schema.name, strict: true, schema: request.schema.schema } } } : {}),
     };
