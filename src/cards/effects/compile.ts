@@ -2197,6 +2197,9 @@ function enumerateRushTargets(
       if (untargetableBy(m, actor.controller, actor)) continue;
       if (e.targets === "vampire" && m.kind !== "vampire") continue;
       if (e.lockedOnly && !m.locked) continue;
+      // Harass: "a vampire who has 3 or fewer blood or … a locked minion".
+      if ("lockedOrMaxBlood" in e && e.lockedOrMaxBlood !== undefined && !m.locked &&
+          !(m.kind === "vampire" && m.blood <= e.lockedOrMaxBlood)) continue;
       // "…with a WRAITH ally" (Consume the Dead): an ally of that sub-type.
       if ("allyTag" in e && e.allyTag && !(m.kind === "ally" && minionHasTag(m, e.allyTag))) continue;
       // "…controlled by ANOTHER Methuselah" (Muddled Vampire Hunter).
@@ -2631,9 +2634,15 @@ function enumerateActionTargets(
     return targets;
   }
   if (e.kind === "rescueFromTorpor") {
-    // "Rescue a vampire from torpor" — your own torpid vampires only.
-    for (const m of seat.minions) {
-      if (m.kind === "vampire" && m.inTorpor) targets.push(m.id);
+    // "Rescue a vampire from torpor" (p. 23: any vampire in torpor; another
+    // Methuselah's makes the action directed at them).
+    for (const s of state.seats) {
+      if (s.ousted) continue;
+      for (const m of s.minions) {
+        if (m.kind !== "vampire" || !m.inTorpor || m.id === actor.id) continue;
+        if (untargetableBy(m, actor.controller, actor)) continue;
+        targets.push(m.id);
+      }
     }
     return targets;
   }
@@ -3856,6 +3865,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
         anyRider = true;
         if (r.maneuver) riders.maneuver = (riders.maneuver ?? 0) + r.maneuver;
         if (r.press) riders.press = (riders.press ?? 0) + r.press;
+        if (r.continuePress) riders.continuePress = (riders.continuePress ?? 0) + r.continuePress;
         if (r.strength) riders.strength = (riders.strength ?? 0) + r.strength;
         if (r.noCombatEndsFirstRound) riders.noCombatEndsFirstRound = true;
         if (r.setRange) riders.setRange = r.setRange;
@@ -3982,6 +3992,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
           // "…with a LOCKED minion" is a gate at announcement AND at
           // resolution; the target can unlock in between.
           if (e.lockedOnly) params.requiresLockedTarget = true;
+          if (e.lockedOrMaxBlood !== undefined) params.lockedOrMaxBlood = e.lockedOrMaxBlood;
           // "…and LOCK a vampire" (Deep Song superior) — on success, and
           // consistent with the inversion below: an acting minion is
           // normally locked at announcement (p. 25).
@@ -4172,6 +4183,12 @@ function compileActionCard(spec: CardSpec): CardHandler {
           params.targetMinion = targets[0]!;
           params.targetSeat = findMinion(ops.state, targets[0]!)?.controller ?? play.seat;
           params.noCombat = true;
+        }
+        if (e.kind === "rescueFromTorpor") {
+          // Directed only when the torpid vampire is another Methuselah's
+          // (p. 23); a block then means combat as normal.
+          const owner = findMinion(ops.state, play.params["target"] ?? "")?.controller;
+          if (owner !== undefined && owner !== play.seat) params.targetSeat = owner;
         }
         if (e.kind === "putInPlayOnTarget" && e.directedIfOther) {
           const target = play.params["target"];
@@ -31257,8 +31274,17 @@ function addAttachedCardBehaviour(spec: CardSpec, handler: CardHandler): void {
       if (hb.oncePerTurn && entry.usedThisTurn === true) return;
       const hunter = findMinion(ops.state, info.actingMinion);
       if (!hunter) return;
+      // A steal hunt's bonus comes from its target, not the bank
+      // [RTR 20030519] [RTR 20180511], capped at what the target has left.
+      let amount = hb.amount;
+      if (info.victim !== undefined) {
+        const victim = findMinion(ops.state, info.victim);
+        amount = victim ? Math.min(amount, victim.blood) : 0;
+        if (amount <= 0) return;
+        ops.emit({ type: "BloodBurned", minion: info.victim, amount });
+      }
       if (hb.oncePerTurn) entry.usedThisTurn = true;
-      ops.emit({ type: "BloodGained", minion: hunter.id, amount: hb.amount });
+      ops.emit({ type: "BloodGained", minion: hunter.id, amount });
     };
   }
   if (eff?.poolWhenPreyOusted) {

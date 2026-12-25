@@ -4128,6 +4128,9 @@ export interface ActionFrame {
    *  moments, and without this the rush would fight a minion the card
    *  could never have named. */
   rushRequiresLockedTarget?: boolean;
+  /** Harass: the target must be locked OR a vampire with at most this much
+   *  blood, re-read at resolution [LSJ 20070411] [LSJ 20090514]. */
+  rushMaxBloodUnlessLocked?: number;
   /** How the action turned out, recorded as it resolves so a card played
    *  in the after-resolution window can gate on "only usable if the
    *  action was successful" / "…was blocked" after the fact. */
@@ -4853,6 +4856,8 @@ export type AfterCombatRider = (
 export interface RushRiders {
   maneuver: number;
   press: number;
+  /** A press usable only to continue combat (Harass). */
+  continuePress?: number;
   /** "+1 strength during that combat" (Make the Misere `[pot]`). */
   strength?: number;
   /** "The opposing minion cannot strike: combat ends during the first

@@ -39,7 +39,7 @@ describe("Hackerspace (100876)", () => {
     expect(testRegistry.Hackerspace!.isUnique).not.toBe(true);
   });
 
-  it("counts Convert's entry before its effect and a separate conversion, even after save/load", () => {
+  it("ANK 20210410: counts Convert's entry before its effect and a separate conversion, even after save/load", () => {
     const state = threeSeatGame();
     state.seats[0]!.minions[0]!.sect = "camarilla";
     state.seats[0]!.minions[0]!.title = null;

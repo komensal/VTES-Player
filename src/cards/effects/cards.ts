@@ -31169,22 +31169,27 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Harass [100886] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Harass [100886]: "Ⓓ Enter combat with a vampire who has 3 or fewer
+    // blood or with a locked minion. This acting minion gets 1 optional
+    // press, only usable to continue combat, during that combat."
     krcgId: 100886,
     name: "Harass",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: null, effects: [{ kind: "actionEnterCombat", targets: "minion", lockedOrMaxBlood: 3, riders: { continuePress: 1 } }] }
     ],
   },
   {
-    // Harmony [100888] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Harmony [100888]: "+1 stealth action. Ⓓ Your prey burns 3 pool for
+    // each card named /Choir/ you control. Burn all those cards."
+    // Bespoke overlay `harmony` below.
     krcgId: 100888,
     name: "Harmony",
     cardType: "action",
     bloodCost: 0,
+    requiresClan: ["Daughter of Cacophony"],
     usable: [],
     modes: [
       { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
@@ -31268,14 +31273,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Heart of Darkness [100902] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Heart of Darkness [100902]: "[ser] Put this card on this vampire.
+    // This vampire treats aggravated damage as normal damage. Any minion can
+    // burn this card as a Ⓓ action. [SER] As above, and this vampire can
+    // prevent 1 damage each combat." No stealth is printed.
     krcgId: 100902,
     name: "Heart of Darkness",
     cardType: "action",
     bloodCost: 2,
+    permanent: { where: "bearer", statics: {}, tags: ["Heart of Darkness"], preventSelfEachCombat: { amount: 1, gated: true }, vulnerableTo: {} },
     usable: [],
     modes: [
-      { level: "basic", discipline: "ser", effects: [{ kind: "prevent", base: 1, perBloodX: false }] }
+      { level: "basic", discipline: "ser", effects: [{ kind: "attachSelf", tags: ["Heart of Darkness"], statics: { treatsAggravatedAsNormalInCombat: true } }] },
+      { level: "superior", discipline: "ser", effects: [{ kind: "attachSelf", tags: ["Heart of Darkness"], statics: { treatsAggravatedAsNormalInCombat: true, grantsPrevent: true } }] },
     ],
   },
   {
@@ -56777,6 +56787,33 @@ const choir = (base: CardHandler): CardHandler => {
   };
 };
 
+/** Harmony: "+1 stealth action. Ⓓ Your prey burns 3 pool for each card
+ *  named /Choir/ you control. Burn all those cards." Not offered with no
+ *  Choir, like the Choir's own [MEL] half. */
+const harmony = (base: CardHandler): CardHandler => {
+  // Every Choir the seat CONTROLS, wherever it sits (seat or minion).
+  const choirs = (state: GameState, seat: SeatId) =>
+    state.seats.flatMap((s) => [
+      ...s.permanents.map((p) => ({ p, holder: s.id })),
+      ...s.minions.flatMap((m) => m.attached.map((p) => ({ p, holder: m.controller }))),
+    ]).filter(({ p, holder }) => p.card.name === "Choir" && (p.controller ?? holder) === seat).map(({ p }) => p);
+  return {
+    ...base,
+    options(card, ctx) {
+      return choirs(ctx.state, ctx.seat).length > 0 ? base.options(card, ctx) : [];
+    },
+    resolve(play, ops) {
+      // Directed at the prey, who alone may block.
+      ops.announceCardAction(play, { actionKind: "cardEffect", inherentStealth: 1, targetSeat: preyOf(ops.state, play.seat) });
+    },
+    resolveCardAction(af, ops) {
+      const sung = choirs(ops.state, af.actingSeat);
+      if (sung.length > 0) ops.emit({ type: "PoolBurned", seat: preyOf(ops.state, af.actingSeat), amount: 3 * sung.length });
+      for (const p of sung) ops.burnPermanent(p.card.id);
+    },
+  };
+};
+
 /** "Out-of-turn. Only usable during your influence phase. Not usable if you
  *  played a Hanging Fermata during your last turn." */
 const hangingFermata = (base: CardHandler): CardHandler => ({
@@ -58783,6 +58820,7 @@ const TABLE_MASTER_OVERLAYS: Array<[string, (base: CardHandler) => CardHandler]>
   ["Choir", choir],
   ["Cracking the Wall", crackingTheWall],
   ["Hanging Fermata", hangingFermata],
+  ["Harmony", harmony],
   ["Last Stand", lastStand],
   ["Leadership Vacuum", leadershipVacuum],
   ["Malkavian Game", malkavianGame],

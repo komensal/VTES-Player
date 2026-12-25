@@ -140,6 +140,12 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 
 ## Decided — do next
 
+### Stubs found by the 2026-12-25 (03:00) section 3 batch (3.874 3.878 3.899) — rebuild each whole
+Decision: do it — no owner decision needed (specs print far less than the card). 3.820 Ghouled (entry below) re-confirmed STUB.
+- 3.874 Guruhi Kholo — STUB (only +1 intercept). "Only usable during a referendum. Usable by a locked vampire. Title. Put this card on this Laibon Guruhi to represent the unique Laibon title of Guruhi Kholo (worth 2 votes). Not usable if there are any older ready untitled Laibon Guruhi. Whenever this vampire is not a ready Laibon Guruhi or there is an older ready untitled Laibon Guruhi, move this card to (one of) the oldest ready untitled Laibon Guruhi (if any)." Ruling G00022.
+- 3.878 Hall of Hades' Court — STUB (both modes +1 intercept). "Only usable during the polling step. [dom] requires capacity 5+, this vampire gets +2 votes. [tem] cancel a reaction card as it is played by a younger vampire without [tem], cost not paid. [TEM] Multiplier, ready unlocked vampire other than the acting one: the acting vampire's votes are doubled when tallying; one multiplier per vampire per action." Cost 1 blood. Rulings G00022, G00058, G00062, G00086.
+- 3.899 Hay Ride — STUB (+1 stealth). "Only usable after action resolution. [san] Choose a Blood Brother of the same circle; as your next action they can play the action card used for this action from your ash heap as if from your hand. [SAN] and it costs 1 fewer blood." Cost 1 blood. Rulings RTR 19980623, LSJ 20081126, G00003.
+
 ### Stubs found by the 2026-12-25 (00:30) section 3 batch (3.849 3.851 3.854 3.861) — rebuild / finish each
 Decision: do it — no owner decision needed (specs print far less than the card, or ruling tests are many).
 - 3.849 The Grandest Trick — STUB (only modifyStealth 1). "Only usable when an action is announced. Vampires cannot block this minion. This acting vampire is treated as a mortal ally for the duration of the action (cannot spend or burn blood, cannot use Disciplines, will burn if reduced to 0 life, etc.). This vampire's blood represents his or her life. Only usable on an action that doesn't cost blood or require a vampire, clan or Discipline." Cost 2 blood, Kiasyd. Rulings LSJ 20011214-1, LSJ 20070301, LSJ 20100527, G00052.

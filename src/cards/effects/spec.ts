@@ -1294,6 +1294,10 @@ export type EffectPrimitive =
       targets: "minion" | "vampire";
       /** Fleetness superior: "a locked minion". */
       lockedOnly?: boolean;
+      /** "…with a vampire who has N or fewer blood or with a locked minion"
+       *  (Harass). Re-read at resolution: a target that no longer qualifies
+       *  makes the action fizzle [LSJ 20070411] [LSJ 20090514]. */
+      lockedOrMaxBlood?: number;
       /** "Enter combat with a WRAITH ally" (Consume the Dead): only an ally
        *  carrying this printed sub-type is a target. */
       allyTag?: string;
@@ -1318,6 +1322,8 @@ export type EffectPrimitive =
       riders?: {
         maneuver?: number;
         press?: number;
+        /** "1 optional press, only usable to continue combat" (Harass). */
+        continuePress?: number;
         /** "+1 strength during that combat" (Make the Misere `[pot]`). */
         strength?: number;
         /** "The opposing minion cannot strike: combat ends during the
@@ -2577,8 +2583,9 @@ export type EffectPrimitive =
    *  ally's starting life. */
   | { kind: "addLifeAlly"; amount: number; upTo?: boolean }
   /** "Rescue a vampire from torpor. The rescued vampire gains N blood"
-   *  (Healing Touch [OBE]) — your own torpid vampire, chosen at
-   *  announcement; no rescue blood is owed beyond the card's own cost. */
+   *  (Healing Touch [OBE]) — any torpid vampire (p. 23), chosen at
+   *  announcement; directed if another Methuselah's; no rescue blood is
+   *  owed beyond the card's own cost [ANK 20181017]. */
   | { kind: "rescueFromTorpor"; bloodGain?: number }
   /** "Block attempt fails if ally or younger" (Heart's Desire) — block attempt fails if ally or younger. §4 */
   | { kind: "blockAttemptFailsIfAllyYounger" }

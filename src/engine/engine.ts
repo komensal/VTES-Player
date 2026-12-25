@@ -264,6 +264,16 @@ function entersCombat(a: {
   );
 }
 
+/** Whether a rush target still is what the card named: "a locked minion"
+ *  (Ambush), or "a vampire with 3 or fewer blood or a locked minion"
+ *  (Harass). Re-read at resolution [LSJ 20070411] [LSJ 20090514]. */
+function rushTargetStillQualifies(af: ActionFrame, target: MinionState | null | undefined): boolean {
+  if (af.rushRequiresLockedTarget && target?.locked !== true) return false;
+  if (af.rushMaxBloodUnlessLocked !== undefined && target?.locked !== true &&
+      !(target?.kind === "vampire" && target.blood <= af.rushMaxBloodUnlessLocked)) return false;
+  return true;
+}
+
 /** What an action costs its actor to ATTEMPT under "must burn 2 blood to
  *  attempt any action except hunts and actions to enter combat" (Enrage
  *  superior) — summed over the bearer's cards, so two copies charge 4. */
@@ -7447,11 +7457,13 @@ export class VtesEngine implements EngineOps {
             ...(params.rushRiders.setRange ? { setRange: params.rushRiders.setRange } : {}),
             ...(params.rushRiders.firstRoundManeuver ? { firstRoundManeuver: params.rushRiders.firstRoundManeuver } : {}),
             ...(params.rushRiders.prevent ? { prevent: params.rushRiders.prevent } : {}),
+            ...(params.rushRiders.continuePress ? { continuePress: params.rushRiders.continuePress } : {}),
             ...(params.rushRiders.forcedHandStrike !== undefined
               ? { forcedHandStrike: params.rushRiders.forcedHandStrike }
               : {}),
           }
         : null,
+      ...(params.lockedOrMaxBlood !== undefined ? { rushMaxBloodUnlessLocked: params.lockedOrMaxBlood } : {}),
       // "At the end of that combat, …" — fixed at announcement (p. 25)
       // like every other action detail (docs/rush-outcome-design.md §2).
       combatOutcome: params.combatOutcome ?? null,
@@ -9307,7 +9319,7 @@ export class VtesEngine implements EngineOps {
         opposing: combatPresses(opposing),
       },
       pressesContinueOnly: {
-        acting: continuePresses(acting),
+        acting: continuePresses(acting) + (riders?.continuePress ?? 0),
         opposing: continuePresses(opposing),
       },
       damagePressLeft: {
@@ -13161,7 +13173,11 @@ export class VtesEngine implements EngineOps {
     // only, one line below a sibling that reads both, so an ATTACHED hunt
     // trigger (Harvest Rites, and every crypt ability) never fired.
     // docs/hunt-payouts-design.md §5
-    const huntInfo = { actingMinion: af.acting, actingSeat: af.actingSeat };
+    const huntInfo = {
+      actingMinion: af.acting,
+      actingSeat: af.actingSeat,
+      ...(af.targetMinion ? { victim: af.targetMinion } : {}),
+    };
     for (const { entry, owner } of this.allEntries()) {
       this.registry[entry.card.name]?.onHuntSuccess?.(entry, owner, huntInfo, this);
     }
@@ -17694,7 +17710,7 @@ export class VtesEngine implements EngineOps {
     const actor = findMinion(this.state, af.acting);
     const target = findMinion(this.state, af.targetMinion);
     // A locked-only target is re-read at resolution, not just announcement.
-    const lockedOk = !af.rushRequiresLockedTarget || target?.locked === true;
+    const lockedOk = rushTargetStillQualifies(af, target);
     const sourceOk = !af.equipmentSource || !!actor?.attached.some((p) => p.card.id === af.equipmentSource);
     // Coagulated Entity: "Before the combat begins, each chosen vampire must
     // move 1 blood to the acting vampire or this action is canceled." A
@@ -18546,7 +18562,7 @@ export class VtesEngine implements EngineOps {
       // cost is paid and the action counts as successful, but no combat
       // occurs [Ambush ruling]. Fleetness superior has the same clause
       // and had the same gap.
-      const lockedOk = !af.rushRequiresLockedTarget || target?.locked === true;
+      const lockedOk = rushTargetStillQualifies(af, target);
       const sourceOk = !af.equipmentSource || !!actor?.attached.some((p) => p.card.id === af.equipmentSource);
       if (actor && isReady(actor) && target && isReady(target) && lockedOk && sourceOk) {
         // "The target vampire is considered the ACTING MINION during that

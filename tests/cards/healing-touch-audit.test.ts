@@ -76,16 +76,16 @@ describe("Healing Touch (100901)", () => {
     expect(find(state, "A1").blood).toBe(2);
   });
 
-  it("[OBE] rescues the actor's own torpid vampire and gives it 1 blood", () => {
+  it("[OBE] rescues a torpid vampire (any Methuselah's, p. 23) and gives it 1 blood", () => {
     const { state, engine } = game("obe", "superior");
     state.seats[0]!.minions.push(makeMinion("V4", "Alice", { blood: 0, inTorpor: true }));
     state.seats[1]!.minions.push(makeMinion("FOREIGN", "Bob", { blood: 0, inTorpor: true }));
 
     const ids = engine.decision()!.options.map((o) => o.id);
     expect(ids).toContain("play:Healing Touch:superior:V1:obe:V4:ht");
-    // Only the actor's own torpid vampire is a card target; the generic
-    // rescue/diablerize actions are a different matter entirely.
-    expect(ids.filter((i) => i.startsWith("play:Healing Touch")).some((i) => i.includes(":FOREIGN:"))).toBe(false);
+    // "Rescue a vampire from torpor" names no controller: another
+    // Methuselah's is a legal (directed) target too.
+    expect(ids).toContain("play:Healing Touch:superior:V1:obe:FOREIGN:ht");
 
     resolveUnblocked(engine, "play:Healing Touch:superior:V1:obe:V4:ht");
     expect(find(state, "V4").inTorpor).toBe(false);

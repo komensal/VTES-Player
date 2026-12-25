@@ -1649,7 +1649,11 @@ export interface CardActionParams {
     prevent?: number;
     /** "…an optional maneuver during the FIRST ROUND of that combat" (Dive Bomb). */
     firstRoundManeuver?: number;
+    /** A press usable only to continue combat (Harass). */
+    continuePress?: number;
   };
+  /** "…a vampire with N or fewer blood or a locked minion" (Harass). */
+  lockedOrMaxBlood?: number;
   /** "At the end of that combat, if <who is standing>, <payoff>" — a
    *  rider installed on the rush's own combat (docs/rush-outcome-design.md
    *  §2). Fixed at announcement like every other action detail (p. 25). */
@@ -2703,7 +2707,9 @@ export interface CardHandler {
   onHuntSuccess?(
     entry: PermanentInPlay,
     owner: { seat: SeatId; minion: MinionId | null },
-    info: { actingMinion: MinionId; actingSeat: SeatId },
+    /** `victim`: the minion a steal hunt takes its blood from — a hunt
+     *  bonus comes from there too [RTR 20030519] [RTR 20180511]. */
+    info: { actingMinion: MinionId; actingSeat: SeatId; victim?: MinionId },
     ops: EngineOps,
   ): void;
   /** A combatant left the ready region (torpor/burned) during combat (Dead
