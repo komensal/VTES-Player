@@ -24,6 +24,7 @@ import {
 import { estimateWords, formatDuration, formatTrialReport, trialReport } from "../src/ui/model-trial-report.ts";
 import { TRIAL_DEADLINE_MS, TRIAL_PARALLEL, parseStore, type TrialStorage } from "../src/ui/model-trial-store.ts";
 import { nodeLlm } from "./llm/transport.ts";
+import type { Agent } from "../src/engine/agent.ts";
 
 export const DEFAULT_TRIAL_SEED = 4242;
 export const DEFAULT_TRIAL_DEALS = 100;
@@ -35,6 +36,8 @@ export interface TrialCliIo {
   /** The provider. Left out, it is read from `.env.local` and the shell; a test hands in a stub. */
   llm?: { transport: LlmTransport; rpm: number | null; /** A test's stub that needs to see the game it serves. */ factory?: (ctx: TrialGameContext) => LlmTransport } | null | undefined;
   signal?: AbortSignal;
+  /** The four other seats (default plain Balanced): see `TrialDeps.opponent`. */
+  opponent?: (seed: number) => Agent;
 }
 
 interface Options {
@@ -177,6 +180,7 @@ export async function trialMain(argv: string[], io: TrialCliIo): Promise<number>
         // One client behind every game: pacing per model and per key holds across them.
         transport: factory,
         storage, signal: controller.signal,
+        ...(io.opponent ? { opponent: io.opponent } : {}),
         onEvent: (e) => {
           if (e.type === "game" && e.model === "Balanced") {
             if (++balancedDone % 10 === 0 || balancedDone === e.total) io.out(`Balanced reference: ${balancedDone} of ${e.total} games done.`);

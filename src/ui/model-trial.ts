@@ -199,6 +199,11 @@ export interface TrialDeps {
   onEvent?: (event: TrialEvent) => void;
   /** Test hook: the live state of every game as it starts. */
   onGameStart?: (info: { model: string | null; deal: number; state: GameState }) => void;
+  /**
+   * The four other seats, by seed. Default: plain Balanced behind the safety layer. A trial against other
+   * opponents (our learned bots, scripts/agent-trial.mts) keeps its results in a folder of its own.
+   */
+  opponent?: (seed: number) => Agent;
 }
 
 export interface TrialRunResult {
@@ -358,7 +363,7 @@ async function playOnce(input: PlayInput): Promise<Once> {
   trialSeat = seatAgent;
 
   const agents: Record<SeatId, Agent> = {};
-  for (const s of TRAINING_SEATS) agents[s] = s === seat ? seatAgent : new SafeAgent(new HeuristicAgent({ seed: deal.seed ^ seatSeed(s) }));
+  for (const s of TRAINING_SEATS) agents[s] = s === seat ? seatAgent : deps.opponent ? deps.opponent(deal.seed ^ seatSeed(s)) : new SafeAgent(new HeuristicAgent({ seed: deal.seed ^ seatSeed(s) }));
 
   const observer = new BlunderObserver({ registry: TRAINING_REGISTRY });
   const result = await runGameAsync(deal.seed, state, agents, TRAINING_REGISTRY, 20000, observer, { seed: deal.seed, setup: null }, input.signal);
