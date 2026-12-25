@@ -3687,6 +3687,22 @@ function compileActionCard(spec: CardSpec): CardHandler {
               seenAsh.add(c.name);
               push(mode, { ash: c.id });
             }
+          } else if (mode.effects.some((e) => e.kind === "actionTakeAshHeapEquipment")) {
+            const take = mode.effects.find((e) => e.kind === "actionTakeAshHeapEquipment") as Extract<EffectPrimitive, { kind: "actionTakeAshHeapEquipment" }>;
+            if (cannotBeEquipped(m, "equipment")) continue;
+            const seenEquip = new Set<string>();
+            for (const s of ctx.state.seats) {
+              if (s.id === ctx.seat) continue;
+              for (const c of s.ashHeap ?? []) {
+                const h = ctx.registry[c.name];
+                const key = `${s.id}:${c.name}`;
+                if (c.crypt || seenEquip.has(key) || !h?.isEquipment) continue;
+                if ((h.permanentTags ?? []).includes("location")) continue;
+                if (h.isUnique && !take.unique) continue;
+                seenEquip.add(key);
+                push(mode, { heap: s.id, ash: c.id });
+              }
+            }
           } else if (mode.effects.some((e) => e.kind === "actionRetrieveBurnedMinionCard")) {
             // "Move an ally or retainer that has been burned from play since
             // your last turn from your ash heap…": the card is named when the
@@ -5391,6 +5407,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (!ash) break;
             if (!(getSeat(ops.state, af.actingSeat).ashHeap ?? []).some((c) => c.id === ash && !c.crypt)) break;
             ops.takeFromAshHeap(af.actingSeat, ash);
+            break;
+          }
+          case "actionTakeAshHeapEquipment": {
+            const heap = af.card?.params["heap"];
+            const ash = af.card?.params["ash"];
+            if (heap && ash) {
+              ops.equipFromForeignAshHeap({ fromSeat: heap, cardId: ash, seat: af.actingSeat, bearer: af.acting, pathos: e.pathos });
+            }
             break;
           }
           case "actorTurnStealth": {
@@ -10391,16 +10415,25 @@ function cancelOptions(spec: CardSpec, card: CardInstance, ctx: PlayContext): Le
   const out: LegalOption[] = [];
   for (const m of getSeat(ctx.state, ctx.seat).minions) {
     const other = spec.modes.some((x) => x.effects.some((y) => y.kind === "cancelPlayed" && y.byOther));
-    if (!isReady(m) || (mine ? (other ? m.id === af?.acting || m.locked : m.id !== af?.acting) : !canReact(m)) || !meetsRequirements(m, spec)) continue;
+    // During polling the action frame is gone; the calling vampire is the
+    // acting one.
+    const actingId = af?.acting ?? ref?.callingMinion;
+    if (!isReady(m) || (mine ? (other ? m.id === actingId || m.locked : m.id !== actingId) : !canReact(m)) || !meetsRequirements(m, spec)) continue;
     if (af && (af.noReactionsFrom.includes(m.id) || af.played.some((p) => p.minion === m.id && p.card === spec.name))) continue;
     for (const mode of spec.modes) {
       const e = mode.effects.find((x) => x.kind === "cancelPlayed") as Extract<EffectPrimitive, { kind: "cancelPlayed" }> | undefined;
       if (!e || !canPlayMode(m, mode, spec) || (af && !rulesHold(mode.usable, ctx, af)) || (!af && !e.politicalOnly && !pending.asAction)) continue;
+      if (e.pollingOnly && !(!af && ref && ref.step === "polling" && referendumOpenToPlay(ref))) continue;
+      if (e.playerLacks) {
+        const by = pending.minion ? findMinion(ctx.state, pending.minion) : null;
+        if (!by || (by.kind === "vampire" && by.disciplines[e.playerLacks] !== undefined)) continue;
+      }
       if (mine) {
         if (!e.types.includes("reaction") || !isReaction) continue;
         const by = pending.minion ? findMinion(ctx.state, pending.minion) : null;
         if (e.byMinion === "smallOrAlly" && !(by && (by.kind === "ally" || capacityOf(by) <= 6))) continue;
-      } else if (!((e.types.includes("modifier") && isModifier) || (e.types.includes("action") && pending.asAction))) continue;
+      } else if (!((e.types.includes("modifier") && isModifier) || (e.types.includes("action") && pending.asAction) ||
+          (e.anySeat && e.types.includes("reaction") && isReaction && pending.seat !== ctx.seat))) continue;
       if (e.disciplines && !e.disciplines.some((d) => required.includes(d))) continue;
       if (e.targetsSelf && af?.targetMinion !== m.id &&
           !(pending.asAction && pending.minion !== m.id && Object.values(pending.params).includes(m.id))) continue;
@@ -10626,6 +10659,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             ) &&
             !(!referendumOpenToPlay(ref) && mode.effects.some((e) =>
               (e.kind === "modifyVotes" || e.kind === "modifyAllVotes") && e.notWhenAutoPassing)) &&
+            !(!referendumOpenToPlay(ref) && mode.effects.some((e) => e.kind === "doubleCallerVotes")) &&
             // Business Pressure: "during the polling step of a POLITICAL
             // ACTION" (not a blood hunt), and never in an automatically
             // passing referendum [PIB 20150105] [LSJ 19980107].
@@ -10681,6 +10715,10 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             if (!isCaller && m.locked && !canReact(m) &&
                 !(spec.usable.includes("alsoByLockedMinion") || mode.usable?.includes("alsoByLockedMinion"))) continue;
             if (m.blood < costOf(spec, ctx, m, mode).blood) continue;
+            // "Only usable by a ready unlocked vampire other than the acting
+            // vampire … only one multiplier per vampire each action."
+            if (mode.effects.some((e) => e.kind === "doubleCallerVotes") &&
+                (m.id === ref.callingMinion || m.locked || ref.doubledVotes !== undefined)) continue;
             // "Gains votes against": not for a vampire voting in favor
             // [LSJ 20031115].
             if (mode.effects.some((e) => e.kind === "modifyVotes" && e.direction === "against") &&
@@ -11639,6 +11677,11 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
         if (mode.effects.some((e) => e.kind === "modifyVotes" && e.direction === "against")) {
           ops.changeVotes(play.minion, false, true);
         }
+        return;
+      }
+      if (mode.effects.some((e) => e.kind === "doubleCallerVotes")) {
+        const rfd = ops.state.frames.find((f) => f.kind === "referendum");
+        if (rfd?.kind === "referendum" && rfd.callingMinion) ops.doubleReferendumVotes(rfd.callingMinion);
         return;
       }
       // Polling-step "vampires who do not follow the Path of X get −1
@@ -17829,6 +17872,7 @@ export function parseAlloc(s: string): Array<[string, number]> {
  */
 const POLLING_ONLY_EFFECTS: ReadonlySet<EffectPrimitive["kind"]> = new Set([
   "modifyVotes",
+  "doubleCallerVotes",
   "stealFromActorOnFail",
   "modifyAllVotes",
   "bloodByAgreement",
@@ -17867,6 +17911,7 @@ const NEEDS_CALLING_VAMPIRE: ReadonlySet<EffectPrimitive["kind"]> = new Set([
   "burnPoolVotedForOnPass",
   "mirrorPoolLossToCaller",
   "attachFromAshHeapOnPass",
+  "doubleCallerVotes",
 ]);
 
 /** Business Pressure: ask the next Methuselah (table order, rotating) who

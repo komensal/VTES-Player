@@ -149,6 +149,9 @@ export type VampireTitle =
   | "magaji"
   | "imperator"
   | "akunanseKholo"
+  | "guruhiKholo"
+  | "ishtarriKholo"
+  | "oseboKholo"
   // Rise of the Nephtali: a unique Independent title worth 4 votes.
   | "liaison"
   // Personal titles are not sect-bound or contestable. The number is the
@@ -190,6 +193,9 @@ export const TITLE_SECT: Partial<Record<VampireTitle, Sect>> = {
   // Laibon title (p. 42): magaji is held only by Laibon.
   magaji: "laibon",
   akunanseKholo: "laibon",
+  guruhiKholo: "laibon",
+  ishtarriKholo: "laibon",
+  oseboKholo: "laibon",
   imperator: "camarilla",
   liaison: "independent",
 };
@@ -325,6 +331,9 @@ export const TITLE_VOTES: Record<VampireTitle, number> = {
   magaji: 2,
   imperator: 3,
   akunanseKholo: 2,
+  guruhiKholo: 2,
+  ishtarriKholo: 2,
+  oseboKholo: 2,
   liaison: 4,
 };
 
@@ -2800,6 +2809,11 @@ export interface PermanentInPlay {
    *  (p. 25) and written down as the card arrives.
    *  docs/bearer-rush-grants-design.md §3 */
   chosenMinions?: MinionId[];
+  /** "Put N pathos counters on that equipment. During your unlock phase,
+   *  burn 1 pathos counter … Remove the equipment from the game if it has
+   *  no pathos counters" (Grasp the Ghostly). `seat` is whose unlock phase
+   *  burns them; it rides with the entry if the equipment changes bearer. */
+  pathos?: { seat: SeatId; counters: number };
   /** Face up (public) or face down — the owner may look at them at any
    *  time, nobody else may (Shilmulo Tarot). Masked in `redactFor`. */
   storedFaceUp?: boolean;
@@ -3332,7 +3346,7 @@ export type GameEvent =
   /** Monocle of Clarity: the public question and its truthful yes/no answer. */
   | { type: "MonocleAnswered"; cardId: CardInstanceId; asker: SeatId; answerer: SeatId; question: string; answer: "yes" | "no" }
   // Influence phase (p. 35–36) and torpor transitions.
-  | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; startingLife?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; againstSeats?: SeatId[]; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[]; uncontrolledSeat?: SeatId }
+  | { type: "PermanentEnteredPlay"; seat: SeatId; cardId: CardInstanceId; name: string; attachedTo: MinionId | null; statics: PermanentStatics; tags: string[]; life?: number; startingLife?: number; counters?: number; aura?: PermanentAura; auras?: PermanentAura[]; costSource?: PermanentCostSource; counterSink?: PermanentCounterSink; controller?: SeatId; preventsUnlock?: MinionId; unblockable?: { minion: MinionId; exceptBleed?: boolean }; againstSeat?: SeatId; againstSeats?: SeatId[]; linkedMinion?: MinionId; chosenMinion?: MinionId; chosenMinions?: MinionId[]; uncontrolledSeat?: SeatId; owner?: SeatId; pathos?: { seat: SeatId; counters: number } }
   | { type: "CountersChanged"; cardId: CardInstanceId; delta: number }
   /** `removed`: the card leaves play WITHOUT reaching the ash heap —
    *  "removed from the game … cannot be retrieved or affected in any way"
@@ -6453,6 +6467,9 @@ export interface ReferendumFrame {
   }>;
   /** Unexpected Coalition: bonus votes that are struck if the clan splits. */
   coalitions?: Array<{ leader: MinionId; clan: string; amount: number; since: number }>;
+  /** Hall of Hades' Court multiplier: this vampire's cast votes count twice
+   *  at the tally. Set once per referendum (one multiplier per vampire). */
+  doubledVotes?: MinionId;
   /** Velvet Tongue [SER]. */
   banCorrupted?: boolean;
   /** "…once results are tallied" (Scorn of Adonis) — effects that outlive

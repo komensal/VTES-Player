@@ -1910,6 +1910,12 @@ export function titleContestKey(m: MinionState): string | null {
       return "imperator";
     case "akunanseKholo":
       return "akunanseKholo";
+    case "guruhiKholo":
+      return "guruhiKholo";
+    case "ishtarriKholo":
+      return "ishtarriKholo";
+    case "oseboKholo":
+      return "oseboKholo";
     case "liaison":
       return "liaison";
     default:

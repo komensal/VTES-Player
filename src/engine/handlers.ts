@@ -857,6 +857,8 @@ export interface EngineOps {
    *  docs/path-cards-design.md §4 */
   modifyAllReferendumVotes(amount: number, exceptPath?: string, notSect?: Sect, only?: { clan?: string; sect?: Sect }): void;
   addVoteCoalition(leader: MinionId, clan: string, amount: number): void;
+  /** "The acting vampire's votes are doubled when tallying results". */
+  doubleReferendumVotes(minion: MinionId): void;
   banCorruptedVoters(): void;
   /** "Burn 1 of your corruption counters from a blocking minion to have
    *  their block attempt fail" (Enchanting Gaze). */
@@ -1360,6 +1362,8 @@ export interface EngineOps {
   /** Move a card OUT of an ash heap and into a hand (Garibaldi-Meucci
    *  Museum's exchange). */
   takeFromAshHeap(seat: SeatId, cardId: CardInstanceId): void;
+  /** Grasp the Ghostly: see VtesEngine.equipFromForeignAshHeap. */
+  equipFromForeignAshHeap(args: { fromSeat: SeatId; cardId: CardInstanceId; seat: SeatId; bearer: MinionId; pathos: number }): boolean;
   /** Compel the Spirit: move an ally/retainer burned from play out of the
    *  ash heap to the hand or the ready region (retainer onto `bearer`).
    *  Returns false when nothing moved. */

@@ -778,6 +778,33 @@ const FANTASY_WORLD_STATICS: PermanentStatics = {
   payToBurnAtUnlock: true, burnOnCombat: {},
 };
 
+/** The four Laibon Kholo titles print one sentence per clan: a
+ *  referendum-only unique title card that lives on the oldest ready untitled
+ *  Laibon of that clan (behaviour in `laibonKholoHandler`). */
+function laibonKholoSpec(
+  krcgId: number,
+  name: string,
+  clan: string,
+  title: VampireTitle,
+): CardSpec {
+  return {
+    krcgId,
+    name,
+    cardType: "modifierOrReaction",
+    bloodCost: 0,
+    unique: true,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["title"],
+      attach: { scope: "own", kind: "vampire", clan, sect: "laibon" },
+      grantsTitle: title,
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  };
+}
+
 export const cardSpecs: CardSpec[] = [
   // Spiritual Guidance and Reality Mirror: the printed requirements live
   // here; the behaviour is `ashCombatCard` below.
@@ -27523,26 +27550,7 @@ export const cardSpecs: CardSpec[] = [
       },
     ],
   },
-  {
-    // Akunanse Kholo [100034] — a referendum-only unique Laibon title
-    // attachment that moves to the oldest ready untitled Akunanse.
-    krcgId: 100034,
-    name: "Akunanse Kholo",
-    cardType: "modifierOrReaction",
-    bloodCost: 0,
-    unique: true,
-    permanent: {
-      where: "bearer",
-      statics: {},
-      tags: ["title"],
-      attach: { scope: "own", kind: "vampire", clan: "Akunanse", sect: "laibon" },
-      grantsTitle: "akunanseKholo",
-    },
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [] }
-    ],
-  },
+  laibonKholoSpec(100034, "Akunanse Kholo", "Akunanse", "akunanseKholo"),
   {
     // Anarch Secession [100057] — "+1 stealth action. Requires a ready,
     // non-anarch, titled vampire. This vampire becomes Anarch. If he or she
@@ -31073,18 +31081,7 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
-  {
-    // Guruhi Kholo [100874] — fala 50 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 100874,
-    name: "Guruhi Kholo",
-    cardType: "modifierOrReaction",
-    bloodCost: 0,
-    unique: true,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
-  },
+  laibonKholoSpec(100874, "Guruhi Kholo", "Guruhi", "guruhiKholo"),
   {
     // Hackerspace: its initial counters and entry/sect triggers are in the
     // overlay below; the cost source is persisted with the location.
@@ -31101,15 +31098,19 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Hall of Hades' Court [100878] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Hall of Hades' Court [100878] — "Only usable during the polling step of
+    // a political action." [dom] (modifier, capacity 5+) +2 votes; [tem] cancel
+    // a reaction of a younger vampire without Temporis; [TEM] multiplier: a
+    // ready unlocked vampire other than the acting one doubles its votes.
     krcgId: 100878,
     name: "Hall of Hades' Court",
     cardType: "modifierOrReaction",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "tem", effects: [{ kind: "modifyIntercept", amount: 1 }] },
-      { level: "basic", discipline: "dom", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: "dom", variant: "votes", role: "modifier", minCapacity: 5, effects: [{ kind: "modifyVotes", amount: 2, notWhenAutoPassing: true }] },
+      { level: "basic", discipline: "tem", variant: "cancel", effects: [{ kind: "cancelPlayed", types: ["reaction"], refund: true, politicalOnly: true, pollingOnly: true, byYounger: true, playerLacks: "tem", anySeat: true }] },
+      { level: "superior", discipline: "tem", variant: "multiplier", usable: ["byAnyReadyVampire"], effects: [{ kind: "doubleCallerVotes" }] },
     ],
   },
   {
@@ -31611,18 +31612,7 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [{ kind: "refPutInPlay" }] }],
   },
-  {
-    // Ishtarri Kholo [101011] — fala 50 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 101011,
-    name: "Ishtarri Kholo",
-    cardType: "modifierOrReaction",
-    bloodCost: 0,
-    unique: true,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
-  },
+  laibonKholoSpec(101011, "Ishtarri Kholo", "Ishtarri", "ishtarriKholo"),
   {
     // On your Ishtarri: an optional maneuver or press each combat. One per minion.
     krcgId: 101012,
@@ -32636,18 +32626,7 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
-  {
-    // Osebo Kholo [101332] — fala 51 wierna (300) pełna zgodność bez wydmuszek
-    krcgId: 101332,
-    name: "Osebo Kholo",
-    cardType: "modifierOrReaction",
-    bloodCost: 0,
-    unique: true,
-    usable: [],
-    modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
-    ],
-  },
+  laibonKholoSpec(101332, "Osebo Kholo", "Osebo", "oseboKholo"),
   {
     // Ossian.
     krcgId: 101333,
@@ -37009,10 +36988,10 @@ export const cardSpecs: CardSpec[] = [
     name: "Grasp the Ghostly",
     cardType: "action",
     bloodCost: 0,
-    unique: true,
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionTakeAshHeapEquipment", unique: false, pathos: 3 }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionTakeAshHeapEquipment", unique: true, pathos: 3 }] }
     ],
   },
   {
@@ -43979,66 +43958,74 @@ const ahrimaneProtectorate: CardHandler = {
   },
 };
 
-function readyUntitledAkunanse(state: GameState): MinionState[] {
+function readyUntitledLaibon(state: GameState, clan: string): MinionState[] {
   return state.seats.filter((seat) => !seat.ousted).flatMap((seat) => seat.minions)
-    .filter((m) => m.kind === "vampire" && m.clan === "Akunanse" && m.sect === "laibon" &&
+    .filter((m) => m.kind === "vampire" && m.clan === clan && m.sect === "laibon" &&
       isReady(m) && m.title === null && m.titleContest === undefined);
 }
 
-const akunanseKholo: CardHandler = {
-  ...compileSpec(specByName("Akunanse Kholo")),
-  options(card, ctx) {
-    if (ctx.window !== "referendum.polling" || !ctx.referendum ||
-        !referendumOpenToPlay(ctx.referendum)) return [];
-    return getSeat(ctx.state, ctx.seat).minions.filter((candidate) => {
-      if (candidate.kind !== "vampire" || candidate.clan !== "Akunanse" || candidate.sect !== "laibon") return false;
-      if (candidate.attached.some((entry) => entry.card.name === this.name)) return false;
-      // Locked vampires are explicitly usable. Only an OLDER ready
-      // untitled Akunanse prevents this candidate from claiming the title.
-      return !readyUntitledAkunanse(ctx.state).some((other) =>
-        other.id !== candidate.id && capacityOf(other) > capacityOf(candidate));
-    }).map((candidate) => ({
-      id: playOptionId(this.name, "basic", candidate.id, card.id),
-      kind: "playCard" as const,
-      label: `${candidate.name}: Akunanse Kholo (2 votes)`,
-      card: card.id,
-      name: this.name,
-      minion: candidate.id,
-      mode: "basic" as const,
-      params: { target: candidate.id },
-    }));
-  },
-  resolve(play, ops) {
-    const target = play.params["target"];
-    if (!target) throw new Error("Akunanse Kholo: no bearer");
-    ops.putPermanentInPlay({
-      card: play.card,
-      seat: play.seat,
-      controller: play.seat,
-      attachTo: target,
-      statics: {},
-      tags: ["title"],
-    });
-    ops.emit({ type: "TitleGranted", minion: target, title: "akunanseKholo" });
-  },
-  onStateCheck(entry, owner, ops) {
-    const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
-    const candidates = readyUntitledAkunanse(ops.state)
-      .sort((a, b) => capacityOf(b) - capacityOf(a) || a.id.localeCompare(b.id));
-    const invalid = !bearer || bearer.kind !== "vampire" || bearer.clan !== "Akunanse" ||
-      bearer.sect !== "laibon" || !isReady(bearer);
-    const older = bearer !== null && candidates.some((candidate) =>
-      candidate.id !== bearer.id && capacityOf(candidate) > capacityOf(bearer));
-    if (!invalid && !older) return false;
-    const destination = candidates.find((candidate) => candidate.id !== bearer?.id);
-    // "…(if any)": with no legal recipient the text moves nothing.
-    if (!destination) return false;
-    if (bearer) ops.emit({ type: "TitleLost", minion: bearer.id });
-    ops.moveAttachment(entry.card.id, destination.id, entry.controller ?? owner.seat);
-    ops.emit({ type: "TitleGranted", minion: destination.id, title: "akunanseKholo" });
-    return true;
-  },
-};
+function laibonKholoHandler(name: string, clan: string, title: VampireTitle): CardHandler {
+  return {
+    ...compileSpec(specByName(name)),
+    options(card, ctx) {
+      if (ctx.window !== "referendum.polling" || !ctx.referendum ||
+          !referendumOpenToPlay(ctx.referendum)) return [];
+      return getSeat(ctx.state, ctx.seat).minions.filter((candidate) => {
+        if (candidate.kind !== "vampire" || candidate.clan !== clan || candidate.sect !== "laibon") return false;
+        // "Usable by a locked vampire" — locked is fine, torpor is not.
+        if (!isReady(candidate)) return false;
+        if (candidate.attached.some((entry) => entry.card.name === name)) return false;
+        // "Not usable if there are any older ready untitled Laibon <clan>."
+        return !readyUntitledLaibon(ctx.state, clan).some((other) =>
+          other.id !== candidate.id && capacityOf(other) > capacityOf(candidate));
+      }).map((candidate) => ({
+        id: playOptionId(name, "basic", candidate.id, card.id),
+        kind: "playCard" as const,
+        label: `${candidate.name}: ${name} (2 votes)`,
+        card: card.id,
+        name,
+        minion: candidate.id,
+        mode: "basic" as const,
+        params: { target: candidate.id },
+      }));
+    },
+    resolve(play, ops) {
+      const target = play.params["target"];
+      if (!target) throw new Error(`${name}: no bearer`);
+      ops.putPermanentInPlay({
+        card: play.card,
+        seat: play.seat,
+        controller: play.seat,
+        attachTo: target,
+        statics: {},
+        tags: ["title"],
+      });
+      ops.emit({ type: "TitleGranted", minion: target, title });
+    },
+    onStateCheck(entry, owner, ops) {
+      const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+      const candidates = readyUntitledLaibon(ops.state, clan)
+        .sort((a, b) => capacityOf(b) - capacityOf(a) || a.id.localeCompare(b.id));
+      const invalid = !bearer || bearer.kind !== "vampire" || bearer.clan !== clan ||
+        bearer.sect !== "laibon" || !isReady(bearer);
+      const older = bearer !== null && candidates.some((candidate) =>
+        candidate.id !== bearer.id && capacityOf(candidate) > capacityOf(bearer));
+      if (!invalid && !older) return false;
+      const destination = candidates.find((candidate) => candidate.id !== bearer?.id);
+      // "…(if any)": with no legal recipient the text moves nothing.
+      if (!destination) return false;
+      if (bearer) ops.emit({ type: "TitleLost", minion: bearer.id });
+      ops.moveAttachment(entry.card.id, destination.id, entry.controller ?? owner.seat);
+      ops.emit({ type: "TitleGranted", minion: destination.id, title });
+      return true;
+    },
+  };
+}
+
+const akunanseKholo = laibonKholoHandler("Akunanse Kholo", "Akunanse", "akunanseKholo");
+const guruhiKholo = laibonKholoHandler("Guruhi Kholo", "Guruhi", "guruhiKholo");
+const ishtarriKholo = laibonKholoHandler("Ishtarri Kholo", "Ishtarri", "ishtarriKholo");
+const oseboKholo = laibonKholoHandler("Osebo Kholo", "Osebo", "oseboKholo");
 
 const alsArmyApparatus: CardHandler = {
   ...compileSpec(specByName("Al's Army Apparatus")),
@@ -58967,6 +58954,9 @@ export function buildHandlerRegistry(): HandlerRegistry {
     consecrationRites,
     ensconced,
     akunanseKholo,
+    guruhiKholo,
+    ishtarriKholo,
+    oseboKholo,
     alsArmyApparatus,
     cheatTheFates,
     gameOfMalkav,

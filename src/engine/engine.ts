@@ -1811,7 +1811,9 @@ export class VtesEngine implements EngineOps {
         // p. 16: a master is controlled by the Methuselah who played it,
         // even on another Methuselah's minion.
         if (ev.controller !== undefined) entry.controller = ev.controller;
-        entry.owner = ev.controller ?? ev.seat;
+        // A card moved out of another Methuselah's pile keeps them as owner.
+        entry.owner = ev.owner ?? ev.controller ?? ev.seat;
+        if (ev.pathos !== undefined) entry.pathos = { ...ev.pathos };
         if (ev.uncontrolledSeat !== undefined && ev.attachedTo !== null) {
           const host = findUncontrolled(this.state, ev.uncontrolledSeat, ev.attachedTo).card;
           (host.attached ??= []).push(entry);
@@ -5219,6 +5221,7 @@ export class VtesEngine implements EngineOps {
             this,
           );
         }
+        this.burnPathosCounters(seat.id);
         // "During each (other) Methuselah's unlock phase, …" — every card in
         // play sees the unlocking seat (Constant Revolution, Smiling Jack).
         // ATTACHED cards too: this scanned only seat-level permanents until
@@ -6274,7 +6277,14 @@ export class VtesEngine implements EngineOps {
         findMinion(this.state, vote.minion)?.title === rf.ignoreForTitle) {
       return 0;
     }
-    return vote.count;
+    return vote.count * this.voteMultiplier(rf, vote.minion);
+  }
+
+  /** "The acting vampire's votes are doubled when tallying results" (Hall
+   *  of Hades' Court multiplier) — either direction, that vampire's casts
+   *  only. */
+  private voteMultiplier(rf: ReferendumFrame, minion: MinionId | undefined): number {
+    return minion !== undefined && rf.doubledVotes === minion ? 2 : 1;
   }
 
   private resolveReferendum(rf: ReferendumFrame): void {
@@ -6300,7 +6310,7 @@ export class VtesEngine implements EngineOps {
         // (LSJ 20081105, Ferraille).
         if (getSeat(this.state, v.seat).ousted) continue;
         if (v.inFavor) f += this.votesInFavor(rf, v);
-        else a += v.count;
+        else a += v.count * this.voteMultiplier(rf, v.minion);
       }
       // "Blood hunt referendums get an additional N votes AGAINST the
       // referendum" (Urban Jungle). Counted in the tally rather than cast
@@ -6816,7 +6826,7 @@ export class VtesEngine implements EngineOps {
     for (const v of rf.votes) {
       if (getSeat(this.state, v.seat).ousted) continue;
       if (v.inFavor) votesFor += this.votesInFavor(rf, v);
-      else votesAgainst += v.count;
+      else votesAgainst += v.count * this.voteMultiplier(rf, v.minion);
     }
     let couldSupport = 0;
     let couldOppose = 0;
@@ -6828,8 +6838,9 @@ export class VtesEngine implements EngineOps {
       for (const o of this.pollingOptions(rf, s.id)) {
         if (o.kind !== "castVote") continue;
         const seen = bySource.get(o.source) ?? { for: 0, against: 0 };
-        if (o.inFavor) seen.for = Math.max(seen.for, o.count);
-        else seen.against = Math.max(seen.against, o.count);
+        const count = o.count * this.voteMultiplier(rf, o.minion);
+        if (o.inFavor) seen.for = Math.max(seen.for, count);
+        else seen.against = Math.max(seen.against, count);
         bySource.set(o.source, seen);
       }
       for (const seen of bySource.values()) {
@@ -15076,6 +15087,12 @@ export class VtesEngine implements EngineOps {
   /** "Vampires who do not follow the Path of \<x\> get −1 vote" (Absolute
    *  Tyranny superior) — every vampire's count for this referendum, not a
    *  grant to one player. docs/path-cards-design.md §4 */
+  doubleReferendumVotes(minion: MinionId): void {
+    const rf = this.referendumFrame();
+    if (!rf) throw new Error("doubleReferendumVotes outside a referendum");
+    rf.doubledVotes = minion;
+  }
+
   addVoteCoalition(leader: MinionId, clan: string, amount: number): void {
     const rf = this.referendumFrame();
     if (!rf) throw new Error("addVoteCoalition outside a referendum");
@@ -17338,6 +17355,8 @@ export class VtesEngine implements EngineOps {
     bearer: MinionId;
     cost: number;
     extraTags?: string[];
+    owner?: SeatId;
+    pathos?: { seat: SeatId; counters: number };
   }): boolean {
     const { card, handler, mode, seat, bearer } = args;
     if (handler.isEquipment || handler.isRetainer || handler.isPowerCard) {
@@ -17355,6 +17374,8 @@ export class VtesEngine implements EngineOps {
         attachedTo: bearer,
         statics: entry.statics,
         tags: [...entry.tags, ...(args.extraTags ?? [])],
+        ...(args.owner !== undefined ? { owner: args.owner } : {}),
+        ...(args.pathos !== undefined ? { pathos: args.pathos } : {}),
       };
       if (entry.life !== undefined) {
         ev.life = entry.life + startingLifeBonus(this.state, seat, entry.tags);
@@ -23386,6 +23407,35 @@ export class VtesEngine implements EngineOps {
       ...(fromPlay && controller !== undefined ? { controller } : {}),
       ...(fromPlay && startingLife !== undefined ? { startingLife } : {}),
     });
+  }
+
+  /**
+   * Grasp the Ghostly: move an equipment card from another Methuselah's ash
+   * heap onto `bearer`, requirements and cost ignored [LSJ 20100204], with
+   * pathos counters. Re-derived here: a card gone from the heap, or a bearer
+   * gone, moves nothing. The owner stays the owner (p. 16).
+   */
+  equipFromForeignAshHeap(args: { fromSeat: SeatId; cardId: CardInstanceId; seat: SeatId; bearer: MinionId; pathos: number }): boolean {
+    const card = (getSeat(this.state, args.fromSeat).ashHeap ?? []).find((c) => c.id === args.cardId);
+    const handler = card ? this.registry[card.name] : undefined;
+    if (!card || !handler || handler.isEquipment !== true || !findMinion(this.state, args.bearer)) return false;
+    this.emit({ type: "CardLeftZone", seat: args.fromSeat, cardId: card.id, name: card.name, zone: "ashHeap" });
+    return this.enterPermanent({
+      card, handler, mode: "basic", seat: args.seat, bearer: args.bearer, cost: 0,
+      owner: args.fromSeat, pathos: { seat: args.seat, counters: args.pathos },
+    });
+  }
+
+  /** "During your unlock phase, burn 1 pathos counter … Remove the equipment
+   *  from the game if it has no pathos counters." */
+  private burnPathosCounters(seat: SeatId): void {
+    for (const { entry } of [...this.allEntries()]) {
+      if (entry.pathos?.seat !== seat) continue;
+      entry.pathos.counters -= 1;
+      if (entry.pathos.counters <= 0) {
+        this.emit({ type: "PermanentBurned", cardId: entry.card.id, name: entry.card.name, removed: true });
+      }
+    }
   }
 
   /**

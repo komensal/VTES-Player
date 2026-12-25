@@ -296,6 +296,10 @@ describe("a card requiring a title requires that title's sect (pp. 39–40)", ()
       // Printed on the card (100034): "Put this card on this Laibon
       // Akunanse to represent the unique Laibon title of Akunanse Kholo".
       akunanseKholo: "laibon",
+      // The same sentence for the other clans (100874, 101011, 101332).
+      guruhiKholo: "laibon",
+      ishtarriKholo: "laibon",
+      oseboKholo: "laibon",
       // Printed on Imperator (100960): "the unique Camarilla title of
       // Imperator".
       imperator: "camarilla",

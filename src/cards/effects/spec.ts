@@ -265,7 +265,19 @@ export type EffectPrimitive =
        *  (Denial of Aphrodite's Favor): bars the cancelled action card's
        *  name for its acting minion. */
       barRepeat?: boolean;
+      /** "Only usable during the polling step": offered only while a
+       *  political action's referendum is polling (Hall of Hades' Court). */
+      pollingOnly?: boolean;
+      /** "…a younger vampire WITHOUT Temporis": the card's player must lack
+       *  this Discipline. */
+      playerLacks?: string;
+      /** A reaction side of the card may cancel another Methuselah's
+       *  reaction too, not only the acting side. */
+      anySeat?: boolean;
     }
+  /** "Multiplier. … The acting vampire's votes are doubled when tallying
+   *  results." One per referendum (Hall of Hades' Court [TEM]). */
+  | { kind: "doubleCallerVotes" }
   /** "This <vampire> inflicts N unpreventable damage on the acting minion and
    *  each retainer on the acting minion." */
   | { kind: "damageActorAndRetainers"; amount: number }
@@ -2372,6 +2384,12 @@ export type EffectPrimitive =
    *  Library cards only (a hand holds no crypt card). Not offered with an
    *  empty ash heap. */
   | { kind: "actionRetrieveAshHeapCard" }
+  /** "Move a non-unique non-location equipment card from another
+   *  Methuselah's ash heap to this minion and put N pathos counters on it"
+   *  (Grasp the Ghostly; `unique` is its superior "can be unique"). Named at
+   *  announcement, undirected [LSJ 20010627], not offered with no target
+   *  [ANK 20200420-3]. */
+  | { kind: "actionTakeAshHeapEquipment"; unique: boolean; pathos: number }
   /** "This Anarch gets +N stealth until the end of the turn" (Gear Up [pre]):
    *  the acting minion's `turnStealth`, read by each of its actions. */
   | { kind: "actorTurnStealth"; amount: number }
