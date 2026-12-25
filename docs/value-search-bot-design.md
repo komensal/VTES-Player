@@ -282,3 +282,24 @@ before generation 6's self-play. `trained`, `ollama`, `neural`, `learned` and th
 
 Learned bot (`value-search:gen-5,replies=model`, the in-game learned seat) against the new Balanced, 400
 deals: **+0.461 ±0.048 VP**, ahead on every precon (Malkavian +0.36, Brujah +0.67, Toreador +0.36).
+
+## 10. The slow teacher: a deeper horizon (v0.15.37)
+
+The search valued a candidate as soon as the action in flight resolved (`settle`, §8). That sees one action's
+consequences, never the reply. `SearchOptions.horizon` plays each candidate further out before valuing it:
+
+- `action` (default, unchanged): until the action in flight resolves.
+- `turn`: on to the end of the turn in progress.
+- `round`: on until this seat's next turn begins.
+
+Past `action` the playout runs on a WORLD from `belief.ts` (the other seats' face-down cards guessed from what
+this seat may know, exactly as the reactive planner does), so no hidden card is read. This seat's decisions are
+made by its own policy from its redacted view; every other seat's by a plain Balanced policy reading the world.
+`rolloutLimit` (default 800 engine decisions) caps a playout; `rolloutsCut` counts the ones it stopped.
+
+Bench names: `value-search:<model>,horizon=turn|round[,options=K]` (`options` caps the candidates searched, since
+a round playout is hundreds of engine decisions per candidate).
+
+Purpose: a TEACHER, not a player. If `horizon=round` clearly beats the normal search over 100+ deals, its
+choices (or its values) label existing self-play positions overnight and the value net is distilled from them
+(point 4 of the plan). If it does not beat the normal search, distillation is not worth the compute.

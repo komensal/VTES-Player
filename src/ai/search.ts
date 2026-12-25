@@ -32,13 +32,14 @@
  */
 
 import type { Agent, PlayerView } from "../engine/agent.ts";
-import { redactFor, viewFor } from "../engine/agent.ts";
+import { redactFor, viewFor, viewFromMasked } from "../engine/agent.ts";
 import { VtesEngine } from "../engine/engine.ts";
 import type { HandlerRegistry } from "../engine/handlers.ts";
 import type { DecisionPoint, LegalOption } from "../engine/options.ts";
 import type { GameState, SeatId } from "../engine/state.ts";
 import { HeuristicAgent, type Weights } from "./heuristic.ts";
 import { predatorOf, preyOf } from "./seats.ts";
+import { sampleWorld } from "./value/belief.ts";
 import type { ValueModel } from "./value/model.ts";
 
 /** How a position is judged. Every term is something a player can see. */
@@ -137,7 +138,22 @@ export interface SearchOptions {
    * with the masked state. Modelled opponents' votes never use it (they use a plain Balanced policy).
    */
   policy?: HeuristicAgent;
+  /**
+   * How far each candidate is played out before it is valued (the "slow teacher", docs/value-search-bot-design.md
+   * §10). `action` (default): until the action in flight resolves (`settle`). `turn`: on to the end of the turn
+   * in progress. `round`: on until this seat's next turn begins. Past `action` the game is played on a WORLD from
+   * `belief.ts` (the other seats' hands and libraries guessed from what this seat may know); this seat's own
+   * decisions are made by its policy and every other seat's by a plain Balanced policy reading that world.
+   */
+  horizon?: SearchHorizon;
+  /** Engine decisions a `turn` or `round` playout may spend per candidate. Default `ROLLOUT_LIMIT`. */
+  rolloutLimit?: number;
 }
+
+/** How far a candidate is played out before it is valued (see `SearchOptions.horizon`). */
+export type SearchHorizon = "action" | "turn" | "round";
+/** Default engine decisions per `turn`/`round` playout. */
+export const ROLLOUT_LIMIT = 800;
 
 /** Search values are on the heuristic's scale: one expected VP is worth this much. */
 export const VALUE_SCALE = 100;
@@ -155,6 +171,11 @@ export class SearchAgent implements Agent {
   private readonly forcePass: ((dp: DecisionPoint, masked: GameState) => boolean) | undefined;
   private readonly samples: number;
   private readonly replies: "pass" | "model";
+  private readonly horizon: SearchHorizon;
+  private readonly rolloutLimit: number;
+  /** Engine decisions played past `settle` by `turn`/`round` playouts, and playouts that hit `rolloutLimit`. */
+  public rolloutDecisions = 0;
+  public rolloutsCut = 0;
   /** Counted, not logged: a simulation that throws is a fact about the
    *  engine worth reporting, and silently falling back would hide it. */
   public simulationFailures = 0;
@@ -183,6 +204,8 @@ export class SearchAgent implements Agent {
     this.forcePass = opts.forcePass;
     this.samples = Math.max(1, Math.floor(opts.samples ?? 1));
     this.replies = opts.replies ?? "pass";
+    this.horizon = opts.horizon ?? "action";
+    this.rolloutLimit = Math.max(1, Math.floor(opts.rolloutLimit ?? ROLLOUT_LIMIT));
     this.rng = (opts.seed ?? 1) >>> 0;
     const balanced = new HeuristicAgent({
       seed: opts.seed ?? 1,
@@ -223,7 +246,10 @@ export class SearchAgent implements Agent {
     // judged against the same deck, or the comparison measures the
     // shuffle instead of the move.
     // With `samples` > 1 (§8), K decks, the same K for every candidate, and the gains averaged.
-    const worlds = Array.from({ length: this.samples }, () => this.determinize(masked, dp.seat));
+    // A deeper horizon plays other seats' turns, so their face-down cards are guessed too (belief.ts).
+    const worlds = Array.from({ length: this.samples }, () =>
+      this.horizon === "action" ? this.determinize(masked, dp.seat) : sampleWorld(masked, dp.seat, Math.floor(this.random() * 0x7fffffff)).state,
+    );
     const befores = worlds.map((world) => this.evaluate(world, dp.seat));
     /** Policy opinion plus the lookahead. A move that could not be
      *  simulated keeps its policy score and loses the lookahead term
@@ -336,8 +362,10 @@ export class SearchAgent implements Agent {
       // The masked state must be offering the same decision, or we would
       // be searching a different game than the one being played.
       if (!seen || seen.seq !== dp.seq || !seen.options.some((x) => x.id === o.id)) return null;
+      const start = turnOf(sim.state);
       sim.choose(o.id);
       this.settle(sim, dp.seat);
+      if (this.horizon !== "action") this.playOut(sim, dp.seat, start);
       return this.evaluate(sim.state, dp.seat);
     } catch {
       this.simulationFailures++;
@@ -391,6 +419,34 @@ export class SearchAgent implements Agent {
       if (choice === null) return;
       sim.choose(choice);
     }
+  }
+
+  /**
+   * The slow teacher's playout (docs/value-search-bot-design.md §10): after `settle`, play the simulated game on
+   * to the end of the turn that was in progress (`turn`) or until this seat's next turn begins (`round`).
+   *
+   * Every seat plays: this seat by its own policy, from its own redacted view; every other seat by a plain
+   * Balanced policy reading the WORLD, whose face-down cards `belief.ts` guessed. That is a model of the table,
+   * not a look at it: the world was built from `masked`, so nothing in it is more than this seat may know or
+   * guess. Stops at the end of the game or after `rolloutLimit` decisions (counted in `rolloutsCut`).
+   */
+  private playOut(sim: VtesEngine, me: SeatId, start: { seat: SeatId; turn: number } | null): void {
+    const startTurn = start?.turn ?? 0;
+    for (let i = 0; i < this.rolloutLimit; i++) {
+      const dp = sim.decision();
+      if (!dp) return;
+      const now = turnOf(sim.state);
+      if (now && now.turn > startTurn && (this.horizon === "turn" || now.seat === me)) return;
+      let id: string;
+      if (dp.options.length === 1) id = dp.options[0]!.id;
+      else if (dp.seat === me) {
+        const m = redactFor(sim.state, me);
+        id = (this.policy as Agent).decide(dp, dp.options, viewFromMasked(sim.state, m, me), m);
+      } else id = (this.opponentPolicy as Agent).decide(dp, dp.options, viewFor(sim.state, dp.seat));
+      sim.choose(dp.options.some((o) => o.id === id) ? id : dp.options[0]!.id);
+      this.rolloutDecisions++;
+    }
+    this.rolloutsCut++;
   }
 
   /**
@@ -502,4 +558,10 @@ export class SearchAgent implements Agent {
     }
     return v;
   }
+}
+
+/** The turn in progress: its seat and number (the outermost turn frame), or null between turns. */
+function turnOf(state: GameState): { seat: SeatId; turn: number } | null {
+  for (const f of state.frames) if (f.kind === "turn") return { seat: f.seat, turn: f.turnNumber };
+  return null;
 }
