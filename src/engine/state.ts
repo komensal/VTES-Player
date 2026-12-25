@@ -642,6 +642,9 @@ export interface MinionState {
    *  Not real Disciplines (`actualDisciplinesOf` leaves them out); cleared
    *  when the action resolves. */
   asIfDisciplinesThisAction?: Record<string, DisciplineLevel>;
+  /** Card names this minion "cannot play again this action" (Shape
+   *  Mastery); cleared when the action resolves. */
+  barredNamesThisAction?: string[];
   /** Ids of attached EQUIPMENT entries this minion may not use right now
    *  (its combat side is barred from equipment — Drawing Out the Beast).
    *  DERIVED from the combat frame by `syncEquipmentBars` on every settle;
@@ -2106,6 +2109,9 @@ export interface PermanentStatics {
    *  blood costs)" (Condemnation: Betrayed) — read through
    *  `bleedAnnounceTax`, so every bleed announcement and gate sees it. */
   bleedActionBloodTax?: number;
+  /** "Bleed actions … cost this minion an additional blood or life"
+   *  (Greater Curse): like the above, but an ally pays in life. */
+  bleedActionBloodOrLifeTax?: number;
   /** "…and the attached minion's controller burns the top card of their
    *  library during their unlock phase" (Condemnation: Betrayed [DAI]). */
   unlockBurnLibrary?: number;

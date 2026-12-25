@@ -1159,7 +1159,7 @@ export function bleedAnnounceTax(m: MinionState, target: SeatId | null): number 
   // ally has no blood to pay it with, so it is a bar.
   const flat = m.attached.reduce((n, p) => n + (p.statics.bleedActionBloodTax ?? 0), 0);
   if (flat > 0 && m.kind === "ally") return Infinity;
-  return flat + m.attached.reduce(
+  return flat + m.attached.reduce((n, p) => n + (p.statics.bleedActionBloodOrLifeTax ?? 0), 0) + m.attached.reduce(
     (n, p) =>
       p.controller === target ? n + (p.statics.bleedAgainstControllerBloodTax ?? 0) : n,
     0,

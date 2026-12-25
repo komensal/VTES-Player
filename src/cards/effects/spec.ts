@@ -1035,6 +1035,9 @@ export type EffectPrimitive =
         slaveOnly?: boolean;
         notActor?: boolean;
         youngerThanActor?: boolean;
+        /** "…on AN ALLY OR a younger vampire" (Greater Curse): a vampire
+         *  must be younger; an ally always qualifies. */
+        allyOrYoungerThanActor?: boolean;
         /** "…on a vampire who is not a prince, a justicar or an Inner
          *  Circle member" (Blood Hunt) — the current title. */
         notTitles?: VampireTitle[];
@@ -3062,6 +3065,9 @@ export type EffectPrimitive =
        *  damage and every revealed copy is burned [RTR 19970630].
        *  docs/botched-move-design.md */
       revealCopy?: { count: number; damage: number };
+      /** "The opposing minion cannot play that card again this action"
+       *  (Shape Mastery). */
+      barReplay?: boolean;
     }
   /** "If the OPPOSING minion's strike successfully inflicts any damage on
    *  this minion this round, the opposing minion gets an optional press"

@@ -19930,14 +19930,19 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Shape Mastery [101754] — fala 48 wierna (300) weryfikacja bez wydmuszek — poprawiono cardType/discipliny do zgodności z registry (fala 7)
+    // Shape Mastery [101754]: "[pro][COMBAT] Cancel a combat card requiring
+    // Obtenebration [obt], Protean [pro] or Vicissitude [vic] as it is
+    // played, and its cost is not paid. The opposing minion cannot play that
+    // card again this action. [PRO][REACTION] As above, but cancel an action
+    // modifier card requiring any of those Disciplines."
     krcgId: 101754,
     name: "Shape Mastery",
-    cardType: "modifierOrReaction",
+    cardType: "combatOrReaction",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", variant: "combat", discipline: "pro", effects: [{ kind: "cancelCombatCard", requiresDisciplines: ["obt", "pro", "vic"], barReplay: true }] },
+      { level: "superior", variant: "modifier", discipline: "pro", effects: [{ kind: "cancelPlayed", types: ["modifier"], disciplines: ["obt", "pro", "vic"], refund: true }] },
     ],
   },
   {
@@ -30989,15 +30994,34 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Greater Curse [100854] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Greater Curse [100854]: "+1 stealth action. [dai] Ⓓ Bleed and gain 1
+    // pool. [mal] Ⓓ Put this card on an ally or a younger vampire. Bleed
+    // actions and combat cards cost this minion an additional blood or life.
+    // A minion can have only one Greater Curse. [MAL] As [mal] above, but the
+    // vampire need not be younger."
     krcgId: 100854,
     name: "Greater Curse",
     cardType: "action",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: ["Greater Curse"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "mal", effects: [{ kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "dai", effects: [{ kind: "actionStealth", amount: 1 }] }
+      { level: "basic", variant: "mal", discipline: "mal", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, onePerBearer: true, tags: ["Greater Curse"],
+          targetFilter: { allyOrYoungerThanActor: true, inTorporToo: true },
+          statics: { bleedActionBloodOrLifeTax: 1, playCostMod: { minions: "bearer", cardTypes: ["combat"], pays: "bloodOrLife", amount: 1 } } },
+      ] },
+      { level: "superior", variant: "mal", discipline: "mal", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "putInPlayOnTarget", target: "anyMinion", directedIfOther: true, onePerBearer: true, tags: ["Greater Curse"],
+          statics: { bleedActionBloodOrLifeTax: 1, playCostMod: { minions: "bearer", cardTypes: ["combat"], pays: "bloodOrLife", amount: 1 } } },
+      ] },
+      { level: "basic", variant: "dai", discipline: "dai", effects: [
+        { kind: "actionStealth", amount: 1 },
+        { kind: "actionBleed", bonus: 0 },
+        { kind: "actionGainPool", amount: 1 },
+      ] },
     ],
   },
   {

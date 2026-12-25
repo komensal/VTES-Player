@@ -144,3 +144,18 @@ this time rather than in the test body.
 Fuzz: all three dealt in beside Immortal Grapple (the pool's only grapple
 card, and the only thing Disengage's cancel half can name). Sixty seeds
 green; Backstep offered 13 times, Groundfighting 9, Disengage 2.
+
+## §6 Shape Mastery and the bar on replaying (wave 509)
+
+Shape Mastery was a plain +1 intercept stub. Built as printed: a combat
+cancel (no cost paid) plus a superior reaction cancel of a modifier.
+
+"The opposing minion cannot play that card again this action" is
+`MinionState.barredNamesThisAction`, filtered in the one hand-play
+enumerator and cleared when the action resolves.
+
+[LSJ 20050224-2] makes Groundfighting answer Shape Mastery only when it is
+cancelling a strike, so `restrictsStrikeChoice` is also set at push for a
+`barReplay` cancel played on an `isStrike` frame. Superior Thoughts
+Betrayed (`barOpposingStrikeCards`) now classifies as a strike bar; it did
+not before.

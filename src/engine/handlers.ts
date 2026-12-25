@@ -1023,6 +1023,9 @@ export interface EngineOps {
    *  the action CARD still pending in the as-played window (Denial of
    *  Aphrodite's Favor): bars the card's name for the minion playing it. */
   barRepeatPendingAction(): void;
+  /** "…cannot play that card again this action" (Shape Mastery), said of the
+   *  card still pending in the as-played window. */
+  barPendingCardName(): void;
   /** "Minions who attempt to block this action and fail become locked
    *  before action resolution" (Faceless Night) — from now on, never
    *  retroactively (p. 48). */
@@ -1946,6 +1949,9 @@ export interface CardHandler {
      *  considered ranged weapons" [LSJ 20060825] (Anachronism). */
     providesRanged?: boolean;
   };
+  /** Whether this mode's cancel bars the cancelled card's replay (Shape
+   *  Mastery). */
+  cancelBarsReplay?(mode: DisciplineLevel | null): boolean;
   /** Does this MODE restrict the opposing minion's CHOICE OF STRIKES?
    *  Answered centrally in `compileSpec` and stamped onto
    *  `CardPlayFrame.restrictsStrikeChoice` at push, so Groundfighting

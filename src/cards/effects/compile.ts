@@ -3392,6 +3392,7 @@ function compileActionCard(spec: CardSpec): CardHandler {
               if (filter?.kind !== undefined && t.kind !== filter.kind) continue;
               if (filter !== undefined && filter.inTorporToo !== true && !isReady(t)) continue;
               if (filter?.youngerThanActor === true && capacityOf(t) >= capacityOf(m)) continue;
+              if (filter?.allyOrYoungerThanActor === true && t.kind === "vampire" && capacityOf(t) >= capacityOf(m)) continue;
               if (filter?.notTitles !== undefined && t.title !== null && filter.notTitles.includes(t.title)) continue;
               if (filter?.sect !== undefined && t.sect !== filter.sect) continue;
               if (filter?.notSect !== undefined && t.sect === filter.notSect) continue;
@@ -8681,6 +8682,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               for (const c of copies) ops.emit({ type: "LibraryTopBurned", seat: pend.seat, cardId: c.id, name: c.name });
               break;
             }
+            if (e.barReplay) ops.barPendingCardName();
             ops.cancelPendingCard(!e.costIsStillPaid);
             break;
           case "pressToStrikerIfDamaged":
@@ -19404,12 +19406,22 @@ export function compileSpec(printed: CardSpec): CardHandler {
     // Named rather than a boolean, because the two bars are cancellable
     // under different conditions (§3): the equipment one restricts
     // nothing for a minion holding no weapon.
-    if (effects.some((e) => e.kind === "handStrikesOnly")) return "strikes";
+    // Thoughts Betrayed [DOM]: "cannot play any strike cards"
+    // [LSJ 20050224-2].
+    if (effects.some((e) => e.kind === "handStrikesOnly" || e.kind === "barOpposingStrikeCards")) {
+      return "strikes";
+    }
     if (effects.some((e) => e.kind === "restrictOpponent" && e.equipment === true)) {
       return "equipment";
     }
     return null;
   };
+  // "The opposing minion cannot play that card again this action" (Shape
+  // Mastery): cancelling a STRIKE card that way restricts the choice of
+  // strikes too [LSJ 20050224-2].
+  handler.cancelBarsReplay = (mode) =>
+    spec.modes.length > 0 &&
+    modeOf(spec, mode, undefined).effects.some((e) => e.kind === "cancelCombatCard" && e.barReplay === true);
   // What this card becomes once in play. Two type compilers set these;
   // every other card that carries a `permanent` block — a political
   // action that attaches itself (Archon), an action that puts itself in

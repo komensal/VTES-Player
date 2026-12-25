@@ -14766,6 +14766,13 @@ export class VtesEngine implements EngineOps {
     if (m) (m.cannotRepeat ??= []).push(top.card.name);
   }
 
+  barPendingCardName(): void {
+    const top = this.top();
+    if (!top || top.kind !== "cardPlay" || !top.minion) return;
+    const m = findMinion(this.state, top.minion);
+    if (m) (m.barredNamesThisAction ??= []).push(top.card.name);
+  }
+
   /** "…cannot perform the same action again this turn." The key is the
    *  card's name for a card-announced action, the ActionKind otherwise
    *  (docs/end-action-design.md §4). */
@@ -18131,7 +18138,10 @@ export class VtesEngine implements EngineOps {
     this.emit({ type: "ActionResolved", actionId: af.actionId, success });
     // "…for the remainder of the action" (Gestalt [SAN]).
     for (const seat of this.state.seats) {
-      for (const m of seat.minions) delete m.asIfDisciplinesThisAction;
+      for (const m of seat.minions) {
+        delete m.asIfDisciplinesThisAction;
+        delete m.barredNamesThisAction;
+      }
     }
     // Enkil Cog: the one action the lock paid for has been taken. An action
     // canceled AFTER it was announced (Tangle Atropos' Hand) is spent too; one
@@ -20147,6 +20157,8 @@ export class VtesEngine implements EngineOps {
       for (const opt of handler.options(card, ctx)) {
         if (opt.kind === "playCard" && this.bannedInCombat(opt.minion, card.name)) continue;
         if (opt.kind === "playCard" && this.barredByDisciplineWard(opt, handler)) continue;
+        if (opt.kind === "playCard" && opt.minion &&
+            findMinion(this.state, opt.minion)?.barredNamesThisAction?.includes(card.name)) continue;
         // LSJ 20100129 / ANK 20191228: a political action whose terms cannot
         // be met cannot be played (asked of the final handler, so a bespoke
         // override is always the one consulted).
@@ -24281,7 +24293,9 @@ export class VtesEngine implements EngineOps {
       // OF STRIKES" (Groundfighting) — per-MODE for the same reason
       // `isStrike` is. docs/cancel-in-combat-design.md §3
       ...(() => {
-        const bar = this.handler(card.name).restrictsStrikeChoice?.(option.mode);
+        const bar = this.handler(card.name).restrictsStrikeChoice?.(option.mode) ??
+          (beneath?.kind === "cardPlay" && beneath.isStrike && handler.cancelBarsReplay?.(option.mode)
+            ? "strikes" : null);
         return bar ? { restrictsStrikeChoice: bar } : {};
       })(),
       // Printed keywords ("Grapple.", "Aim.") — Sword of the Archangel
