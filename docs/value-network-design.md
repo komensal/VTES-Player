@@ -523,6 +523,33 @@ counts as no generator; λ outside 0..1 is refused before anything runs; the cop
 `v` is written at full precision and only when finite; a test trains the trainer from before v3 and the new one at
 λ = 1 on the same shard and checks they agree within 1e-5 (and that λ = 0.7 does not).
 
+## 13. The league mix (v0.15.42, generation 8)
+
+**Why.** Generations 6 and 7 stopped improving (+0.023 and −0.010 VP against the champion). The self-play had two
+kinds of table only: five generator planners (70 %) or five heuristic bots (30 %). The bot the UI plays,
+value search ("Learned"), never sat at a self-play table, and strong and weak bots never met at one table. Replaying
+Helium's games (`reports/value/helium-vs-gen7-decisions.md`) put gen-7's gap outside combat: card economy,
+development against bleeding, discards.
+
+**What.** `generation --league` (frozen in the generation's state; a resume must ask for it again): with
+probability `league.share` (0.8) a table is a LEAGUE table, where every seat draws its own kind from
+`config/value-mix.json` `league.bots`: `search` (value search with the generator, `replies=model`, 40 %),
+`planner` (the generator planner, 20 %), `search-old` (value search with one of `league.oldModels`, gen-3/4/5,
+picked by the seat's seed, 20 %), and the generation 0 kinds (20 %). The other 20 % of tables are drawn as before.
+5 % exploration applies to every seat, as on the planner tables. A run without `--league` draws exactly the
+tables it always drew (`tests/ai/value/league-mix.test.ts`).
+
+**Not changed.** Training, the replay buffer, the generator's estimate on every sample, and the promotion exam
+(planner against the champion planner). Because the UI bot is value search, generation 8 is also benched as value
+search against value search with gen-6 and on the LLM exam (§13.3).
+
+### 13.3 The LLM exam
+
+`scripts/value/llm-exam.mts` replays an LLM's model-trial games from the stored answers and asks a bot the same
+question at each of the model's decisions: agreement overall, outside combat, and by window group. 3,300 decisions
+today (Helium against Balanced and against gen-7). A yardstick only: agreement is not strength (the pass margin,
+`docs/value-search-bot-design.md` §11, would raise it and loses 0.33 VP).
+
 ## Deviations
 
 - The planner's model is fetched from `models/value/champion.json` relative to the site root: served by the dev

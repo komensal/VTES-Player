@@ -26,7 +26,9 @@ import type { ValueModel } from "../../src/ai/value/model.ts";
 import type { Agent } from "../../src/engine/agent.ts";
 import type { HandlerRegistry } from "../../src/engine/handlers.ts";
 import { loadModelFile } from "./model-file.ts";
-import { DeckPool } from "./tables.ts";
+import { DeckPool, OLD_SEARCH_KIND, SEARCH_KIND } from "./tables.ts";
+import { SearchAgent } from "../../src/ai/search.ts";
+import { SafeAgent } from "../../src/ai/safe-agent.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WORKER = path.join(here, "selfplay-worker.mts");
@@ -82,6 +84,18 @@ export function makeEnv(settings: RunSettings): ShardEnv {
     const model = loadModelFile(settings.plannerModel);
     env.planner = selfplayPlanner(registry, model, settings.plannerOpponents ?? "passive");
   }
+  // The league (docs/value-network-design.md §13): value search with the generator (the "Learned" bot), and value
+  // search with one of the older models, picked by the seat's seed.
+  if (settings.league) {
+    if (!settings.plannerModel) throw new Error("a league run needs the generator (plannerModel)");
+    const generatorModel = loadModelFile(settings.plannerModel);
+    const old = settings.league.oldModels.map((f) => loadModelFile(f));
+    if (old.length === 0) throw new Error("a league run needs at least one older model");
+    env.league = {
+      [SEARCH_KIND]: (seed) => leagueSearch(registry, generatorModel, seed),
+      [OLD_SEARCH_KIND]: (seed) => leagueSearch(registry, old[(seed >>> 0) % old.length]!, seed),
+    };
+  }
   // Every kept sample carries the generator's estimate (siec-wartosci-v3, D3), heuristic tables too.
   if (settings.generator) {
     const generator = loadModelFile(settings.generator.file);
@@ -92,6 +106,11 @@ export function makeEnv(settings: RunSettings): ShardEnv {
     env.estimate = (enc) => generator.evaluateEncoded(enc).vp;
   }
   return env;
+}
+
+/** A league value-search seat: the bot the UI calls "Learned" (src/ui/botagent.ts), behind the safety layer. */
+export function leagueSearch(registry: HandlerRegistry, model: ValueModel, seed: number): Agent {
+  return new SafeAgent(new SearchAgent({ registry, seed, valueModel: model, replies: "model" }));
 }
 
 /** The planner's reduced self-play budget: simulated decisions per plan, and library orders (the bench and the table use 1,500 and 2). */

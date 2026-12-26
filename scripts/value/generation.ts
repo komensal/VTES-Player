@@ -97,6 +97,8 @@ export interface GenerationOptions {
    */
   replayWindow?: number;
   noReplay?: boolean;
+  /** Self-play with the league mix (docs/value-network-design.md §13; config/value-mix.json `league`). Needs a generator. */
+  league?: boolean;
   /** Train with the fixed card traits (siec-wartosci-v2, V4). Default true. */
   traits?: boolean;
   /** The sequential promotion bench (siec-wartosci-v3, D2): look size and maximum, in deals (default 200 and 1,000). */
@@ -143,6 +145,8 @@ interface FrozenOptions {
   lookDeals?: number;
   maxDeals?: number;
   lambda?: number;
+  /** The league mix (§13); absent: the planner/generation 0 mix as before. */
+  league?: { share: number; oldModels: string[] };
 }
 
 /** The generator a generation plays with: the frozen copy in its folder (siec-wartosci-v3, D1). */
@@ -448,7 +452,16 @@ function freeze(o: GenerationOptions, p: Paths, plannerFile: string | null): Fro
     searchBench: o.searchBench ?? o.generation === 1,
     ...looks,
     lambda: o.lambda ?? DEFAULT_LAMBDA,
+    ...(o.league ? { league: leagueOf(mix, plannerFile !== null || o.generation >= 2) } : {}),
   };
+}
+
+/** The frozen league of a run that asks for one (§13): the share and the older models from the mix config. */
+function leagueOf(mix: ReturnType<typeof loadMixConfig>, hasGenerator: boolean): { share: number; oldModels: string[] } {
+  if (!hasGenerator) throw new Error("--league needs a generator (generation 2 or later)");
+  if (!mix.league) throw new Error("--league: config/value-mix.json has no league section");
+  for (const f of mix.league.oldModels) loadModelFile(f); // refused here, before hours of self-play
+  return { share: mix.league.share, oldModels: [...mix.league.oldModels] };
 }
 
 export async function runGeneration(o: GenerationOptions): Promise<GenerationResult> {
@@ -480,6 +493,9 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     for (const k of ["games", "epochs", "deals", "shardSize", "seed", "maxTurns", "benchMaxTurns", "lookDeals", "maxDeals", "lambda"] as const) {
       if (had[k] === undefined && (k === "lookDeals" || k === "maxDeals" || k === "lambda")) continue; // a state from before v3
       if (had[k] !== want[k]) throw new Error(`generation ${o.generation} was started with ${k} = ${String(had[k])} and is now asked for ${String(want[k])}; use the same settings to resume, or --restart to start it again`);
+    }
+    if (JSON.stringify(had.league ?? null) !== JSON.stringify(want.league ?? null)) {
+      throw new Error(`generation ${o.generation} was started ${had.league ? "with" : "without"} --league; use the same settings to resume, or --restart to start it again`);
     }
     // The generator copy must be the one this generation started with (siec-wartosci-v3, D1).
     if (state.generator) {
@@ -554,7 +570,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     const resumed = existsSync(p.selfplay);
     if (bad && !resumed) return stopWith(bad, "Not enough disk space for this generation, so nothing was started.");
     live.step = "selfplay";
-    live.message = `The bots are playing ${opts.games.toLocaleString("en-US")} games against each other (${opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% of the tables are generator planners` : "heuristic bots with different styles"}).`;
+    live.message = `The bots are playing ${opts.games.toLocaleString("en-US")} games against each other (${opts.league ? `${Math.round(opts.league.share * 100)}% league tables: every seat its own bot, value search included` : opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% of the tables are generator planners` : "heuristic bots with different styles"}).`;
     emit();
     const settings = newSettings({
       runSeed: opts.seed,
@@ -569,6 +585,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       ...(opts.plannerShare > 0 ? { plannerOpponents: "reactive" as const } : {}),
       // Every kept sample carries the generator's estimate (siec-wartosci-v3, D3).
       ...(state.generator && opts.plannerModel ? { generator: { generation: state.generator.generation, sha1: state.generator.sha1, file: opts.plannerModel } } : {}),
+      ...(opts.league ? { league: opts.league } : {}),
     });
     const summary = await steps.selfplay({
       dir: p.selfplay,
@@ -813,7 +830,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
   const settingsRows: Array<[string, string]> = [
     ["games of self-play", `${opts.games.toLocaleString("en-US")} (shards of ${opts.shardSize}, run seed ${opts.seed}${opts.maxTurns !== null ? `, turn cap ${opts.maxTurns}` : ""})`],
     ["generator", state.generator ? `generation ${state.generator.generation ?? "?"} (SHA1 ${state.generator.sha1.slice(0, 12)}), frozen as ${state.generator.file}` : state.generator === null ? "none yet (heuristic tables only)" : "the champion (generation benched before siec-wartosci-v3)"],
-    ["table mix", opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% generator planners (reduced budget, reacting opponents), ${Math.round((1 - opts.plannerShare) * 100)}% generation 0 heuristic tables` : "generation 0: five different decks and bot styles per table, with 5% exploration"],
+    ["table mix", opts.league ? `${Math.round(opts.league.share * 100)}% league tables (every seat its own bot: value search with the generator, the generator planner, value search with ${opts.league.oldModels.join(", ")}, heuristic styles); the rest as before` : opts.plannerShare > 0 ? `${Math.round(opts.plannerShare * 100)}% generator planners (reduced budget, reacting opponents), ${Math.round((1 - opts.plannerShare) * 100)}% generation 0 heuristic tables` : "generation 0: five different decks and bot styles per table, with 5% exploration"],
     ["training rounds", String(opts.epochs)],
     ["trained on", [path.relative(root, p.selfplay).replace(/\\/g, "/"), ...(state.trainData ?? []), ...(o.alsoTrainOn ?? [])].join(", ")],
     ["bench", seqLooks !== null

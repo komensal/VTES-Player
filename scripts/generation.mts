@@ -25,6 +25,7 @@
  *   --max-deals N      ... up to N deals (default 1000; a whole multiple of --look-deals, at most 5 looks)
  *   --lambda L         TD(λ) training targets, 0..1 (default 0.7; 1 = the final result)
  *   --floor-gb N       free space that is never used (default 3)    --budget-gb N   data budget (default 4)
+ *   --league           self-play with the league mix (config/value-mix.json; docs/value-network-design.md §13)
  *   --restart          forget this generation's saved progress and start it again
  */
 
@@ -82,6 +83,7 @@ async function main(): Promise<number> {
     seed: num("seed", generation),
     shardSize: num("shard", 250),
     ...(flag("max-turns") !== null ? { maxTurns: num("max-turns", 120) } : {}),
+    ...(argv.includes("--league") ? { league: true } : {}),
     ...(argv.includes("--search") ? { searchBench: true } : argv.includes("--no-search") ? { searchBench: false } : {}),
     alsoTrainOn: all("also-train-on"),
     ...(flag("replay-window") !== null ? { replayWindow: num("replay-window", 0) } : {}),

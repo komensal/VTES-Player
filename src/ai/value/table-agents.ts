@@ -113,6 +113,9 @@ export interface BotSpec {
   exploration?: number;
   /** Builds the champion planner for the later-generation mix. */
   planner?: (seed: number) => Agent;
+  /** Builders of further kinds by name (the league mix, docs/value-network-design.md §13): each returns a bot
+   *  already behind the safety layer. */
+  factories?: Record<string, (seed: number) => Agent>;
 }
 
 /** The kind is one `makeBot` can build. */
@@ -123,7 +126,9 @@ export function isTableKind(kind: string, withPlanner = false): boolean {
 /** A bot behind the safety layer, with exploration on top when asked. */
 export function makeBot(spec: BotSpec): Agent {
   let inner: Agent;
-  if (spec.kind === INTENT_KIND) inner = new SafeAgent(new RandomIntentTactician({ seed: spec.seed }));
+  const factory = spec.factories?.[spec.kind];
+  if (factory) inner = factory(spec.seed);
+  else if (spec.kind === INTENT_KIND) inner = new SafeAgent(new RandomIntentTactician({ seed: spec.seed }));
   else if (spec.kind === PLANNER_KIND) {
     if (!spec.planner) throw new Error("the planner kind needs a planner factory");
     inner = spec.planner(spec.seed);

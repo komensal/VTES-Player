@@ -33,6 +33,13 @@ export interface MixConfig {
   bytesPerGameEstimate: number;
   generation0: TableMix;
   later: { championPlanner: number; generation0: number };
+  /**
+   * THE LEAGUE MIX (docs/value-network-design.md §13), used only by a run that asks for it (`--league`): with
+   * probability `share` a table is a league table, where EVERY SEAT draws its own bot kind from `bots` (value
+   * search with the generator, the generator planner, value search with an older model, the heuristic styles),
+   * so strong and weak bots meet at one table. Otherwise the table is drawn as before.
+   */
+  league?: { share: number; oldModels: string[]; bots: Record<string, number> };
 }
 
 export function loadMixConfig(file = path.join(REPO_ROOT, "config", "value-mix.json")): MixConfig {
@@ -81,8 +88,8 @@ export interface TableRecipe {
   index: number;
   /** The game's own seed (deal, first seat, seating). */
   seed: number;
-  /** "generation0" or "planner": which mix drew this table. */
-  mix: "generation0" | "planner";
+  /** "generation0", "planner" or "league": which mix drew this table. */
+  mix: "generation0" | "planner" | "league";
   /** One deck key per seat, in seat order. */
   decks: string[];
   /** One bot kind per seat. */
@@ -109,13 +116,30 @@ function pickDecks(rng: Rng, pool: DeckPool, mix: TableMix, n: number): string[]
 export interface TableOptions {
   /** Generation 2+: the share of champion-planner tables. 0 (the default) is generation 0 only. */
   plannerShare?: number;
+  /** The league share (§13); absent or 0: no league tables, and the draw is exactly what it was before. */
+  leagueShare?: number;
 }
+
+/** The kinds a league table adds to the generation 0 ones (§13). */
+export const SEARCH_KIND = "search";
+export const OLD_SEARCH_KIND = "search-old";
 
 /** The table of game `index` of a run. Depends only on its arguments. */
 export function makeTable(runSeed: number, index: number, config: MixConfig, pool: DeckPool, opts: TableOptions = {}): TableRecipe {
   const rng = new Rng(hashSeed(runSeed, index, 0x7ab1e));
   const seed = hashSeed(runSeed, index);
   const mix = config.generation0;
+  // A league table draws first, from the same stream; a run without a league never takes this branch, so its
+  // tables are the ones it always had.
+  if ((opts.leagueShare ?? 0) > 0 && rng.next() < (opts.leagueShare ?? 0)) {
+    const bots = config.league?.bots;
+    if (!bots) throw new Error("a league share was asked for but the mix config has no league");
+    const decks = pickDecks(rng, pool, mix, config.seats);
+    const names = Object.keys(bots);
+    const weights = names.map((n) => bots[n]!);
+    const kinds = decks.map(() => names[rng.weighted(weights)]!);
+    return { index, seed, mix: "league", decks, kinds, exploration: mix.exploration, maxTurns: mix.maxTurns };
+  }
   const planner = (opts.plannerShare ?? 0) > 0 && rng.next() < (opts.plannerShare ?? 0);
   const decks = pickDecks(rng, pool, mix, config.seats);
   const names = Object.keys(mix.bots);
@@ -133,11 +157,11 @@ export function setupOf(recipe: TableRecipe, pool: DeckPool): GameSetup {
   };
 }
 
-export function agentsOf(recipe: TableRecipe, planner?: (seed: number) => Agent): Record<SeatId, Agent> {
+export function agentsOf(recipe: TableRecipe, planner?: (seed: number) => Agent, factories?: Record<string, (seed: number) => Agent>): Record<SeatId, Agent> {
   const out: Record<SeatId, Agent> = {};
   recipe.kinds.forEach((kind, i) => {
-    if (!isTableKind(kind, planner !== undefined)) throw new Error(`unknown bot kind "${kind}"`);
-    out[SEAT_IDS[i]!] = makeBot({ kind, seed: hashSeed(recipe.seed, i, 0xa6e47), exploration: recipe.exploration, ...(planner ? { planner } : {}) });
+    if (!factories?.[kind] && !isTableKind(kind, planner !== undefined)) throw new Error(`unknown bot kind "${kind}"`);
+    out[SEAT_IDS[i]!] = makeBot({ kind, seed: hashSeed(recipe.seed, i, 0xa6e47), exploration: recipe.exploration, ...(planner ? { planner } : {}), ...(factories ? { factories } : {}) });
   });
   return out;
 }

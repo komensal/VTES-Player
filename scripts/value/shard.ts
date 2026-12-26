@@ -54,6 +54,9 @@ export interface RunSettings {
    * Absent in runs written before v3, and when there is no model yet (generation 1).
    */
   generator?: { generation: number | null; sha1: string; file: string };
+  /** The league (docs/value-network-design.md §13): its table share and the older models of `search-old` seats
+   *  (files as `plannerModel` names them). Absent in runs without one; the seats' weights are in `mixConfig.league`. */
+  league?: { share: number; oldModels: string[] };
 }
 
 export interface ShardMeta {
@@ -101,6 +104,8 @@ export interface ShardEnv {
   registry: HandlerRegistry;
   /** Builds the champion planner of a later-generation table. */
   planner?: (seed: number) => Agent;
+  /** Builders of the league's other kinds (§13). */
+  league?: Record<string, (seed: number) => Agent>;
   /** The generator's VP estimate of a kept sample (siec-wartosci-v3, D3); absent without a generator. */
   estimate?: (enc: EncodedPosition) => number;
   /** Test hook: replaces the agents of a game. */
@@ -139,8 +144,8 @@ export function playShard(settings: RunSettings, shard: number, env: ShardEnv): 
   const bump = (m: Record<string, number>, k: string): void => void (m[k] = (m[k] ?? 0) + 1);
   env.vocab.resetUnknown();
   for (let i = first; i < first + count; i++) {
-    const recipe = makeTable(settings.runSeed, i, settings.mixConfig, env.pool, { plannerShare: settings.plannerShare });
-    const agents = env.agentsFor?.(recipe) ?? agentsOf(recipe, env.planner);
+    const recipe = makeTable(settings.runSeed, i, settings.mixConfig, env.pool, { plannerShare: settings.plannerShare, ...(settings.league ? { leagueShare: settings.league.share } : {}) });
+    const agents = env.agentsFor?.(recipe) ?? agentsOf(recipe, env.planner, env.league);
     const played = playValueGame({
       index: i,
       seed: recipe.seed,
@@ -190,6 +195,7 @@ export function newSettings(opts: {
   plannerOpponents?: "passive" | "reactive";
   maxTurns?: number;
   generator?: { generation: number | null; sha1: string; file: string };
+  league?: { share: number; oldModels: string[] };
 }): RunSettings {
   const mixConfig = structuredClone(opts.mixConfig);
   if (opts.maxTurns !== undefined) mixConfig.generation0.maxTurns = opts.maxTurns;
@@ -207,5 +213,6 @@ export function newSettings(opts: {
     mixConfig,
     vocabulary: opts.vocabulary,
     ...(opts.generator !== undefined ? { generator: opts.generator } : {}),
+    ...(opts.league !== undefined ? { league: opts.league } : {}),
   };
 }
