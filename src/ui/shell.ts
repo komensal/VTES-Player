@@ -27,6 +27,7 @@ import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
 import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
 import { llmUsageTable } from "./llm-usage-view.ts";
 import { ModelTrialPanel } from "./model-trial-panel.ts";
+import { PLAY_TRIAL_DEALS, PLAY_TRIAL_SEED, trialDealDeck, trialDealGame, trialTableDeal } from "./model-trial.ts";
 import type { CatalogCard, CatalogFile } from "../cards/catalog.ts";
 import { disciplineName, loadCatalog } from "../cards/catalog.ts";
 import type { CardQuery, CardView, Facets, SearchScope, SortDir, SortKey } from "./cardsearch.ts";
@@ -772,7 +773,31 @@ export class Shell {
           it can be handed over with a bug report and replayed exactly.
         </p>
         ${this.saveError ? `<p class="err">${esc(this.saveError)}</p>` : ""}
+        ${this.trialDealsRow()}
       </div>`;
+  }
+
+  /**
+   * PLAY A MODEL-TRIAL DEAL YOURSELF: the ten deals the language models and our bots were measured on
+   * (rotating tables, seed 7), the same decks, seating and shuffles, you in the seat under test and the
+   * Learned bot in the other four. The game log in logs/ is then comparable deal by deal.
+   */
+  private trialDealsRow(): string {
+    const options = Array.from({ length: PLAY_TRIAL_DEALS }, (_, i) => {
+      const deck = trialDealDeck(trialTableDeal(PLAY_TRIAL_SEED, i));
+      return `<option value="${i}">Deal ${i + 1}: you play ${esc(deck.name)} (${esc(deck.set)})</option>`;
+    }).join("");
+    return `
+        <div class="sethead">Trial deals</div>
+        <p class="note">
+          The ten deals the bots and the language models were tested on: the same
+          table, seating and shuffle, you in the tested seat, the <b>Learned</b> bot
+          in the other four.
+        </p>
+        <div class="row">
+          <select id="trial-deal">${options}</select>
+          <button id="trial-deal-play">Play this deal</button>
+        </div>`;
   }
 
   /**
@@ -4010,6 +4035,11 @@ Library:
     this.on("#carddb-pick", () => carddb(pickCardFolder));
     this.on("#carddb-reconnect", () => carddb(reconnectCardFolder));
     this.on("#carddb-krcg", () => carddb(useKrcg));
+    this.on("#trial-deal-play", () => {
+      const pick = this.root.querySelector<HTMLSelectElement>("#trial-deal");
+      const index = Number(pick?.value ?? "0");
+      void this.loadSavedGame(trialDealGame(PLAY_TRIAL_SEED, Number.isInteger(index) ? index : 0));
+    });
     this.on("#save-file", () => {
       const input = document.createElement("input");
       input.type = "file";

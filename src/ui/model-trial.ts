@@ -40,7 +40,8 @@ import { HeuristicAgent } from "../ai/heuristic.ts";
 import { LLM_ERROR_TEXT, llmFailure, type LlmChatRequest, type LlmTransport } from "../ai/llm-types.ts";
 import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
 import { SafeAgent, drainSafetyNotices } from "../ai/safe-agent.ts";
-import { buildGame } from "./decks.ts";
+import { buildGame, type GameSetup } from "./decks.ts";
+import type { SavedGame } from "./history.ts";
 import { preconDeck, supportedPrecons } from "./deckimport.ts";
 import { seatSeed } from "./settings.ts";
 import { TRAINING_MAX_TURNS, TRAINING_REGISTRY, TRAINING_SEATS } from "./training-games.ts";
@@ -138,14 +139,48 @@ export function trialTablesVersion(): string {
   return `tables-${(h >>> 0).toString(16)}`;
 }
 
-/** The starting state of a deal: full decks, turn one, the seating and shuffles from its seed. */
-export function trialDealState(deal: TrialDeal): GameState {
+/** The setup of a deal: its five precons in `TRAINING_SEATS` order, its seed, the trial's turn cap. */
+export function trialDealSetup(deal: TrialDeal): GameSetup {
   const decks = deal.precons.map((p, i) => {
     const deck = preconDeck(p.set, p.name, TRAINING_SEATS[i]!);
     if (!deck) throw new Error(`The precon ${p.name} is unavailable.`);
     return deck;
   });
-  return buildGame({ decks, seed: deal.seed, maxTurns: TRAINING_MAX_TURNS, randomSeating: true });
+  return { decks, seed: deal.seed, maxTurns: TRAINING_MAX_TURNS, randomSeating: true };
+}
+
+/** The starting state of a deal: full decks, turn one, the seating and shuffles from its seed. */
+export function trialDealState(deal: TrialDeal): GameState {
+  return buildGame(trialDealSetup(deal));
+}
+
+// ---- playing a trial deal yourself ---------------------------------------------
+
+/** The trial the owner can replay by hand (Profile > Saved games): the rotating tables, seed 7, 2 tables. */
+export const PLAY_TRIAL_SEED = 7;
+export const PLAY_TRIAL_DEALS = 2 * TABLE_DEALS;
+
+/** What the player of deal `index` sits with: the precon in the seat under test. */
+export function trialDealDeck(deal: TrialDeal): { set: string; name: string } {
+  return deal.precons[TRAINING_SEATS.indexOf(deal.seat)]!;
+}
+
+/**
+ * Deal `index` of the rotating tables as a game that has not started, for a HUMAN in the seat under test:
+ * the same decks, seating and shuffles the models played (`trialDealState`), the four other seats bots with the
+ * Learned style (value search, `models/value/search.json`). Loaded the way a save is, so nothing new is needed
+ * to seat the bots.
+ */
+export function trialDealGame(seed: number, index: number): SavedGame {
+  const deal = trialTableDeal(seed, index);
+  const bots = TRAINING_SEATS.filter((s) => s !== deal.seat);
+  return {
+    version: 1,
+    setup: trialDealSetup(deal),
+    commands: [],
+    botSeats: [...bots],
+    botPlaystyles: Object.fromEntries(bots.map((s) => [s, "learned"])),
+  };
 }
 
 // ---- configuration, dependencies, events -----------------------------------
