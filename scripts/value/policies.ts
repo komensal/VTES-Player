@@ -125,6 +125,8 @@ export function policyFromName(name: string): PolicySpec {
       // §10, the slow teacher: `horizon=turn|round` plays each candidate further out; `options=K` caps candidates.
       let horizon: "action" | "turn" | "round" = "action";
       let maxOptions: number | null = null;
+      // §11: `pass=N` passes unless the best candidate beats pass by more than N score units (100 = one VP).
+      let passMargin = 0;
       for (const o of opts) {
         const [k, v] = o.split("=");
         if (k === "politics" && v === "policy") defer.add("referendum");
@@ -137,6 +139,7 @@ export function policyFromName(name: string): PolicySpec {
         else if (k === "replies" && (v === "model" || v === "pass")) replies = v;
         else if (k === "horizon" && (v === "action" || v === "turn" || v === "round")) horizon = v;
         else if (k === "options" && v !== undefined && Number.isInteger(Number(v)) && Number(v) >= 2) maxOptions = Number(v);
+        else if (k === "pass" && v !== undefined && Number.isFinite(Number(v)) && Number(v) > 0) passMargin = Number(v);
         else throw new Error(`bad value-search option "${o}"`);
       }
       const model = modelOf(file!);
@@ -146,11 +149,11 @@ export function policyFromName(name: string): PolicySpec {
       const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
       // `idle` (§6): in another seat's action that is not aimed at this seat and that it cannot block, pass.
       const forcePass = defer.has("idle") ? idleInAction : undefined;
-      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : [])];
+      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : [])];
       const name = tags.length > 0 ? `search(value, ${tags.join(", ")})` : "search(value)";
       // `rules2` (§9) is the second batch on top of the first.
       const policyWeights = rules2 ? { softRules: 1, softRules2: 1 } : rules ? { softRules: 1 } : null;
-      const extra = { ...(policyWeights ? { policyWeights } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}), ...(horizon !== "action" ? { horizon } : {}), ...(maxOptions !== null ? { maxOptions } : {}) };
+      const extra = { ...(policyWeights ? { policyWeights } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}), ...(horizon !== "action" ? { horizon } : {}), ...(maxOptions !== null ? { maxOptions } : {}), ...(passMargin > 0 ? { passMargin } : {}) };
       return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...extra, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
     }
     case "planner": {

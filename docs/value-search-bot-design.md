@@ -303,3 +303,18 @@ a round playout is hundreds of engine decisions per candidate).
 Purpose: a TEACHER, not a player. If `horizon=round` clearly beats the normal search over 100+ deals, its
 choices (or its values) label existing self-play positions overnight and the value net is distilled from them
 (point 4 of the plan). If it does not beat the normal search, distillation is not worth the compute.
+
+## 11. The pass margin (v0.15.41, 2026-12-26)
+
+Replaying Helium's 7 games against gen-7 (`reports/value/helium-vs-gen7-decisions.md`): gen-7 agrees with Helium
+at 42 % of 1,628 decisions; where pass is offered Helium passes 60 %, gen-7 26 %; gen-7 would have played a wake
+card 412 times where Helium passed (the §6 pattern again). `passMargin` (`value-search:<model>,pass=N`) passes
+unless the best candidate beats pass by more than N score units (100 = one expected VP); default off.
+
+### 11.1 Result: passing more loses badly
+
+`pass=10` vs plain gen-7 search (`replies=model` both), promotion set (28 precons), 200 deals: **−0.325 VP
+±0.043**; 0.167 VP per seat against 0.491, worse or level on every precon. A margin applied wherever pass is
+offered also throws away stealth, combat cards, blocks and masters, whose values sit close to pass at the
+one-action horizon (§1: the search sees costs before benefits). Together with §6.1 (`defer=idle`: −0.002) this
+settles it: Helium's passing is not something a blunt rule can copy. The option stays as a diagnostic.

@@ -148,6 +148,13 @@ export interface SearchOptions {
   horizon?: SearchHorizon;
   /** Engine decisions a `turn` or `round` playout may spend per candidate. Default `ROLLOUT_LIMIT`. */
   rolloutLimit?: number;
+  /**
+   * PASS MARGIN (docs/value-search-bot-design.md §11): when pass is offered, the search passes unless its best
+   * candidate beats pass by more than this, in score units (`VALUE_SCALE` = one expected VP). A free card that
+   * changes nothing on the board (a wake after the action resolved) values about the same as passing, and noise
+   * then decided; Helium passed where gen-7 played 412 such cards in 7 games. Default 0: off, the plain argmax.
+   */
+  passMargin?: number;
 }
 
 /** How far a candidate is played out before it is valued (see `SearchOptions.horizon`). */
@@ -173,6 +180,9 @@ export class SearchAgent implements Agent {
   private readonly replies: "pass" | "model";
   private readonly horizon: SearchHorizon;
   private readonly rolloutLimit: number;
+  private readonly passMargin: number;
+  /** Decisions where the pass margin turned the search's choice into a pass. */
+  public passMarginTaken = 0;
   /** Engine decisions played past `settle` by `turn`/`round` playouts, and playouts that hit `rolloutLimit`. */
   public rolloutDecisions = 0;
   public rolloutsCut = 0;
@@ -206,6 +216,7 @@ export class SearchAgent implements Agent {
     this.replies = opts.replies ?? "pass";
     this.horizon = opts.horizon ?? "action";
     this.rolloutLimit = Math.max(1, Math.floor(opts.rolloutLimit ?? ROLLOUT_LIMIT));
+    this.passMargin = Math.max(0, opts.passMargin ?? 0);
     this.rng = (opts.seed ?? 1) >>> 0;
     const balanced = new HeuristicAgent({
       seed: opts.seed ?? 1,
@@ -273,15 +284,28 @@ export class SearchAgent implements Agent {
     // would break them by candidate order — and then `lookahead: 0` is
     // not the policy, which is the control every measurement here rests
     // on. Its own test caught exactly that.
+    const totals = new Map<string, number>();
     let bestId = fallback;
     const seed = scored.find((x) => x.o.id === fallback);
     let best = seed ? total(seed.o, seed.policy) : -Infinity;
+    if (seed) totals.set(seed.o.id, best);
     for (const { o, policy } of scored) {
       if (o.id === fallback) continue;
       const t = total(o, policy);
+      totals.set(o.id, t);
       if (t > best) {
         best = t;
         bestId = o.id;
+      }
+    }
+    if (this.passMargin > 0) {
+      const pass = options.find((o) => o.kind === "pass");
+      if (pass && pass.id !== bestId) {
+        const passTotal = totals.get(pass.id) ?? total(pass, this.policy.score(pass, dp, view));
+        if (best - passTotal <= this.passMargin) {
+          this.passMarginTaken++;
+          return pass.id;
+        }
       }
     }
     return bestId;
