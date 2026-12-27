@@ -110,6 +110,30 @@ export type PlayEffectTag =
   | "board"
   | "search";
 
+/**
+ * What a combat card's mode does IN THE FIGHT, by category (docs/value-search-bot-design.md §9). The
+ * generic `combat` tag says only "this is for a fight"; an agent deciding whether a fight card is worth
+ * spending needs to know whether it ends the combat, dodges, manoeuvres, presses, prevents, and so on.
+ * Derived from the spec vocabulary, like `PlayEffect`; empty (and left off the option) for a card with
+ * none of these.
+ */
+export type CombatRole =
+  | "combatEnds"
+  | "dodge"
+  | "strike"
+  | "aggravated"
+  | "steal"
+  | "maneuver"
+  | "press"
+  | "additionalStrike"
+  | "prevent"
+  | "strength"
+  | "handStrikesOnly"
+  | "bloodGain"
+  /** Not a fight role: a reaction that unlocks a minion so it can block (Second Tradition: Domain at
+   *  superior). Carried here so the agent can hold it for a block that can happen. */
+  | "unlockToBlock";
+
 /** One family of effect, with its size when it has one. An ABSENT amount
  *  means the effect is not counted in units (a cancel, a wake) — it does
  *  NOT mean zero, and a reader that defaults it to zero will price every
@@ -166,7 +190,15 @@ export type LegalOption =
    *  offered only when the library is exhausted and the hand is short. */
   | { id: string; kind: "announceWithdrawal"; label: string }
   | { id: string; kind: "gainEdgePool"; label: string }
-  | { id: string; kind: "discard"; label: string; card: CardInstanceId }
+  | {
+      id: string;
+      kind: "discard";
+      label: string;
+      card: CardInstanceId;
+      /** False when no minion this seat controls, nor any vampire in its uncontrolled region, can play
+       *  any mode of the card — a dead card (docs/value-search-bot-design.md §9). Absent on old fixtures. */
+      usable?: boolean;
+    }
   /** The burn option icon (p. 17): discard a hand card whose requirements
    *  no minion you control meets, during ANY Methuselah's unlock phase,
    *  and replace it — once per Methuselah per unlock phase.
@@ -196,6 +228,14 @@ export type LegalOption =
        *  content is outside the summary vocabulary — which is a real
        *  answer, not a missing one. */
       effects?: PlayEffect[];
+      /** What this mode does in a fight, by category — present only when non-empty
+       *  (docs/value-search-bot-design.md §9). */
+      combat?: CombatRole[];
+      /** An action TO ENTER COMBAT ("Ⓓ Enter combat with a minion") — the same fact `useEntryAction`
+       *  carries, said by the handler (`entersCombat`) per MODE: Deep Song's basic bleeds and its superior
+       *  rushes. Present only when true. An agent needs it to tell a fight from a gift: both target a rival's
+       *  minion, and only one of them hurts (docs/ai-rush-design.md §2). */
+      entersCombat?: true;
     }
   /** Open a card-owned ChoiceFrame from a delayed combat-card effect. */
   | {

@@ -119,7 +119,7 @@ import type {
 } from "./spec.ts";
 import { blockPair, isBlackHand,isInfernal, isSeraph, preventionBarred, vampirePath } from "../../engine/state.ts";
 import { isEquipActionCard, reducedPrice, contestName, contestRivalsOf, blockerFits, combatEndsBarred, foeMatches, strikeBarredThisRound, unlockSuppressed, vampireMayVote } from "../../engine/derived.ts";
-import { summariseMode } from "./summary.ts";
+import { combatRolesOf, summariseMode } from "./summary.ts";
 import { slaveOfClan } from "./slaves.ts";
 
 // ---------------------------------------------------------------------------
@@ -19389,6 +19389,9 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // inferior only adds stealth must not report the same summary for both.
   handler.playEffects = (mode, variant) =>
     summariseMode(spec, spec.modes.length === 0 ? [] : modeOf(spec, mode, variant).effects);
+  // The same, split by what it does in a fight (docs/value-search-bot-design.md §9).
+  handler.combatRoles = (mode, variant) =>
+    spec.modes.length === 0 ? [] : combatRolesOf(modeOf(spec, mode, variant).effects);
   // A mode that cancels the card it is played against (Anticipation's
   // superior, Death Seeker, Disengage) — per MODE, since Anticipation's
   // basic does not. docs/out-of-turn-cancels-design.md §4

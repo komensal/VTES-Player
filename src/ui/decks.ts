@@ -420,6 +420,13 @@ export interface GameSetup {
    * `buildTable` sets it.
    */
   randomSeating?: boolean;
+  /**
+   * Table rule: every seat's deck list is public (see
+   * `GameState.openDecklists`). OPT-IN, so a setup that does not set it —
+   * every existing save, snapshot and log — deals and replays exactly as
+   * before. Set by the lobby switch.
+   */
+  openDecklists?: boolean;
 }
 
 /**
@@ -568,5 +575,8 @@ export function buildGame(setup: GameSetup): GameState {
     decisionSeq: 0,
     rngState: rng.rngState,
     maxTurns: setup.maxTurns,
+    // Absent, not false, when off: the state of a game dealt without the
+    // rule must be identical to one dealt before the rule existed.
+    ...(setup.openDecklists ? { openDecklists: true } : {}),
   };
 }

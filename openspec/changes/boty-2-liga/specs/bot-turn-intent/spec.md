@@ -65,8 +65,8 @@ every lower one.
 
 #### Scenario: Influence target below the pool floor
 - **GIVEN** an intent with influence target V and a pool floor of 6
-- **WHEN** the bot has 7 pool and transferring 2 pool to V is offered
-- **THEN** the transfer is not chosen
+- **WHEN** the bot has 6 pool and a transfer to V is offered (one transfer costs one pool, which would leave 5)
+- **THEN** the transfer is not chosen, and with 7 pool, which would leave 6, it is not penalised
 
 ### Requirement: Reserve minions stay unlocked to block
 A minion listed as reserve SHALL NOT be chosen to take an action during its
@@ -107,8 +107,14 @@ blocking a bleed below the policy's minimum bleed.
 ### Requirement: Cards to avoid are not played; cards to hold are kept for later
 A card listed under avoid SHALL NOT be played while the intent is in force,
 unless playing it is needed to prevent the bot's own oust or the burning of
-its own minion. A card listed under hold SHALL be disfavoured, but MAY be
-played when it is clearly the best option.
+its own minion. A card listed under hold SHALL be disfavoured on the bot's own
+actions, but MAY be played when it is clearly the best option. Against another
+seat's action, combat or referendum it SHALL NOT be disfavoured.
+
+#### Scenario: A reaction card saved for the predator
+- **GIVEN** the intent holds a reaction card
+- **WHEN** the predator bleeds the bot and the card is playable
+- **THEN** the tactician scores the card as it would without the intent
 
 #### Scenario: A combat card saved for later
 - **WHEN** the intent avoids card X and X is playable but not needed for survival

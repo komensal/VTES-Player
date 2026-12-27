@@ -118,15 +118,46 @@ Balanced SHALL NOT finish such a game under the model's name.
 - **WHEN** the provider stops answering in the middle of deal 4
 - **THEN** that game is not scored, and the report counts the failure
 
+A trial's request SHALL be patient: it waits out an overloaded provider, a
+server error, a missing model and a dropped connection, retrying until its own
+deadline (default 600 seconds, settable on the command line and in the lab,
+without changing the deadline of play). The retries SHALL be counted in the
+report as the provider's unreliability, not as the model's play.
+
+A game in which the model needs more than 400 choices SHALL be stopped and
+counted as not finished by the model, with the reason in the report; it SHALL
+NOT be scored.
+
+#### Scenario: A request that waits out an overload
+- **WHEN** the provider answers "overloaded" twice and then answers
+- **THEN** the game goes on, the report shows two retries and no failed request
+
+#### Scenario: A game that never ends
+- **WHEN** a game passes 400 choices of the model's seat
+- **THEN** the game is stopped, counted as not finished by the model and left out of the victory point result
+
 ### Requirement: A trial can be stopped, resumed and extended
 Finished games SHALL be stored as they end. The owner SHALL be able to
 cancel a trial, resume it after a reload at the first missing game, and add
-deals to a finished trial without replaying the earlier ones.
+deals to a finished trial without replaying the earlier ones. The answers of
+a game that did not finish SHALL be kept as well, and a resume SHALL replay
+them without asking the model again before asking for the first missing one.
+If a stored answer is no longer one of the offered options, the stored part
+SHALL be dropped and the game started over.
 
 #### Scenario: Resuming after a rate limit
 - **GIVEN** a trial stopped after 14 finished games
 - **WHEN** the owner resumes it
 - **THEN** it continues with the missing games, and the 14 are kept
+
+#### Scenario: Resuming a game cut in the middle
+- **GIVEN** a game stopped after 30 of the model's answers
+- **WHEN** the owner resumes the trial
+- **THEN** the 30 are replayed without a request, and the model is asked from the 31st choice
+
+#### Scenario: A stored answer that no longer fits
+- **WHEN** a stored answer is not among the options offered at its choice
+- **THEN** the stored answers of that game are dropped and the game is played from its start
 
 #### Scenario: Adding deals for the finalists
 - **WHEN** the owner extends a 100-deal trial to 200 deals for one model

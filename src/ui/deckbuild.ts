@@ -96,8 +96,13 @@ export const LIBRARY_TYPE_ORDER = [
  * which type the data happened to list first.
  */
 export function sectionOf(card: CatalogCard): string {
-  for (const t of LIBRARY_TYPE_ORDER) if (card.types.includes(t)) return t;
-  return card.types[0] ?? "Other";
+  return sectionOfTypes(card.types);
+}
+
+/** `sectionOf` for a bare type list, for callers with no catalogue card. */
+export function sectionOfTypes(types: readonly string[]): string {
+  for (const t of LIBRARY_TYPE_ORDER) if (types.includes(t)) return t;
+  return types[0] ?? "Other";
 }
 
 // ---------------------------------------------------------------------------

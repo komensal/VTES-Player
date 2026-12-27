@@ -6,9 +6,20 @@
  */
 
 import type { DecisionPoint, LegalOption } from "./options.ts";
-import type { ActionKind, CardInstance, CardInstanceId, CombatStep, GameState, MinionId, MinionState, PermanentInPlay, Range, SeatId } from "./state.ts";
-import { currentBleed, currentIntercept, currentStealth, openHandsFor } from "./derived.ts";
+import type { ActionKind, CardInstance, CardInstanceId, CombatStep, GameState, MinionId, MinionState, PermanentInPlay, Range, SeatId, Strike } from "./state.ts";
+import { combatStrikeStrength, currentBleed, currentIntercept, currentStealth, openHandsFor } from "./derived.ts";
 import { resolvePerSeat } from "./state.ts";
+
+/** One announced strike, as the table sees it (docs/value-search-bot-design.md §9). */
+export interface StrikeView {
+  combatEnds: boolean;
+  dodge: boolean;
+  damage: number;
+  ranged: boolean;
+  aggravated: boolean;
+  stealBlood: number;
+  declined: boolean;
+}
 
 export interface PlayerView {
   you: SeatId;
@@ -52,7 +63,9 @@ export interface PlayerView {
     ashHeap: CardInstance[];
     /**
      * The deck this Methuselah brought, one entry per copy — present ONLY
-     * for the viewer's own seat, because deck lists are private in VTES.
+     * for the viewer's own seat, because deck lists are private in VTES —
+     * unless the table plays with the open-decklists rule
+     * (`GameState.openDecklists`), when every seat carries its list.
      *
      * Owner ruling, 2026-09-06: the AI should know what is in its own
      * deck. That is what a player knows, having built it, and it is the
@@ -139,6 +152,11 @@ export interface PlayerView {
     intercept: Record<MinionId, number>;
     /** Set once a block has succeeded. */
     blockedBy: MinionId | null;
+    /** Where the action stands (A: blocks may still be declared; C: every seat has passed; p. 27). Public:
+     *  every seat watched the blockers decline. */
+    step?: string;
+    /** The seats that have declined to block, as everyone at the table saw them pass (p. 27 A.3). */
+    declinedBlocks?: SeatId[];
   };
   /**
    * The combat in progress, if there is one.
@@ -172,6 +190,18 @@ export interface PlayerView {
     opponent: MinionId | null;
     /** True when this combat came from a successful block. */
     fromBlock: boolean;
+    /** Each combatant's strength as a hand strike reads it this round (`combatStrikeStrength`, the engine's
+     *  own number). Face up: the cards that set it were played face up. */
+    strength?: { acting: number; opposing: number };
+    /** The strikes announced in the current pair, null where none is chosen yet. Strikes are chosen in
+     *  turn, the acting minion first (p. 30), so the opposing minion sees the acting minion's choice
+     *  before making its own. `damage` is the strike's damage as it stands (a hand strike: strength plus
+     *  its bonus). docs/value-search-bot-design.md §9 */
+    strikes?: { acting: StrikeView | null; opposing: StrikeView | null };
+    /** Damage awaiting prevention and mending (p. 31), acting minion's first. */
+    pendingDamage?: Array<{ minion: MinionId; amount: number; aggravated: boolean; fromStrike: boolean }>;
+    /** Blood each combatant has lost to damage this round (what Taste of Vitae reads). */
+    bloodLost?: { acting: number; opposing: number };
   };
   /**
    * The referendum in progress, if there is one.
@@ -359,6 +389,56 @@ function faceDownMinion(m: MinionState): MinionState {
  * information yet, so nothing is wrong today — but it must be built before
  * phase 6 ships, not after.
  */
+/**
+ * The canonical order of the sorted redactions (`ownPiles`, the open crypt
+ * list). One shared collator: the same order as `a.localeCompare(b)` (both use
+ * the default locale and options), without building the comparison per call —
+ * the sorts run on every decision of every seat (openspec siec-wartosci-v2, V1).
+ */
+const CANONICAL = new Intl.Collator();
+const canonical = (a: string, b: string): number => CANONICAL.compare(a, b);
+
+/**
+ * THE MASKED LOGS, BUILT ONCE. Both logs only grow during a game, and masking
+ * an entry depends on the entry and the viewer alone, so the masked prefix of
+ * a log for a seat is the same at every later decision. Recomputing it made
+ * `redactFor` O(log length) per decision and O(N²) per game. The cache is keyed
+ * by the log array itself (a replay or a clone is a different array) and
+ * re-derived when the array shrank or the last entry it saw is no longer in
+ * its place. A COPY is returned, so no caller can write into the cache.
+ */
+interface MaskedPrefix<T> {
+  len: number;
+  last: T | undefined;
+  out: T[];
+}
+const eventMasks = new WeakMap<object, Map<SeatId, MaskedPrefix<GameState["eventLog"][number]>>>();
+const commandMasks = new WeakMap<object, Map<SeatId, MaskedPrefix<GameState["commandLog"][number]>>>();
+
+function maskedLog<T>(log: T[], seat: SeatId, cache: WeakMap<object, Map<SeatId, MaskedPrefix<T>>>, mask: (entry: T) => T): T[] {
+  let bySeat = cache.get(log);
+  if (!bySeat) {
+    bySeat = new Map();
+    cache.set(log, bySeat);
+  }
+  let c = bySeat.get(seat);
+  if (!c || c.len > log.length || (c.len > 0 && log[c.len - 1] !== c.last)) {
+    c = { len: 0, last: undefined, out: [] };
+    bySeat.set(seat, c);
+  }
+  for (let i = c.len; i < log.length; i++) c.out.push(mask(log[i]!));
+  c.len = log.length;
+  c.last = log[log.length - 1];
+  return c.out.slice();
+}
+
+const HIDDEN_SELECTIONS = [
+  /^ability:Nehemiah \(G4\):.*:bury:/,
+  /^choice:(?:Nehemiah \(G4\)|Heart of Nizchetus):.*:bury:/,
+  /^choice:Hourglass of the Mind:.*:top:/,
+  /^choice:Game of Malkav:.*:malkavPick:/,
+];
+
 export function redactFor(state: GameState, seat: SeatId): GameState {
   // "While the employer is in combat, the opposing minion's controller
   // plays with an OPEN HAND" (Owl Companion) — derived from the live
@@ -377,19 +457,15 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
     // Mask private selections in the logs. Face-down-zone instance IDs
     // remain visible in the projection, a separate existing tracking issue.
     // The live state retains complete logs for replay.
-    eventLog: state.eventLog.map((ev) =>
+    eventLog: maskedLog(state.eventLog, seat, eventMasks, (ev) =>
       ev.type === "CardBuried" && ev.seat !== seat
         ? { ...ev, cardId: "", name: FACE_DOWN }
         : ev.type === "CardPlacedOnLibraryTop" && ev.seat !== seat
           ? { ...ev, cardId: "" }
           : ev,
     ),
-    commandLog: state.commandLog.map((cmd) =>
-      cmd.seat !== seat &&
-      (/^ability:Nehemiah \(G4\):.*:bury:/.test(cmd.option) ||
-       /^choice:(?:Nehemiah \(G4\)|Heart of Nizchetus):.*:bury:/.test(cmd.option) ||
-       /^choice:Hourglass of the Mind:.*:top:/.test(cmd.option) ||
-       /^choice:Game of Malkav:.*:malkavPick:/.test(cmd.option))
+    commandLog: maskedLog(state.commandLog, seat, commandMasks, (cmd) =>
+      cmd.seat !== seat && HIDDEN_SELECTIONS.some((re) => re.test(cmd.option))
         ? { ...cmd, option: "[hidden card selection]" }
         : cmd,
     ),
@@ -421,7 +497,29 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
         // Note this does not weaken the line above. The library stays
         // face down for everyone including its owner (p. 14), so what the
         // owner gains is the COMPOSITION and never the order.
-        ...(mine && deckList ? { deckList } : {}),
+        //
+        // TABLE RULE `openDecklists`: with it on, EVERY seat's list is
+        // kept for every viewer, as at a tournament that publishes them.
+        // Still composition only — `library` and `crypt` above stay face
+        // down, hands stay masked, and a list names no card instance, so
+        // it says nothing about order or which vampire is face down.
+        //
+        // THE CRYPT HALF IS SORTED when the rule is on. The real list is
+        // written in dealt order — the first four names are this seat's
+        // face-down uncontrolled region and the rest is its draw order —
+        // so publishing it as it stands would name the hidden vampires.
+        // Sorting here, like `ownPiles`, is the redaction itself.
+        ...((mine || state.openDecklists === true) && deckList
+          ? {
+              deckList:
+                state.openDecklists === true
+                  ? {
+                      ...deckList,
+                      crypt: [...deckList.crypt].sort(canonical),
+                    }
+                  : deckList,
+            }
+          : {}),
         // …and what is STILL in them, sorted. Same ruling, one step on:
         // the composition of your own piles is yours to know, the order
         // is not, and sorting HERE is what makes that true on the wire
@@ -429,8 +527,8 @@ export function redactFor(state: GameState, seat: SeatId): GameState {
         ...(mine
           ? {
               ownPiles: {
-                library: s.library.map((c) => c.name).sort((a, b) => a.localeCompare(b)),
-                crypt: s.crypt.map((c) => c.name).sort((a, b) => a.localeCompare(b)),
+                library: s.library.map((c) => c.name).sort(canonical),
+                crypt: s.crypt.map((c) => c.name).sort(canonical),
               },
             }
           : {}),
@@ -476,11 +574,30 @@ function maskStore(p: PermanentInPlay, mine: boolean): PermanentInPlay {
  * would be a second chance to leak.
  */
 export function viewFor(state: GameState, seat: SeatId): PlayerView {
-  const redacted = redactFor(state, seat);
+  return viewFromMasked(state, redactFor(state, seat), seat);
+}
+
+/** The innermost open frame of a kind, scanning from the top without copying the stack. */
+function innermostFrame<K extends GameState["frames"][number]["kind"]>(state: GameState, kind: K): Extract<GameState["frames"][number], { kind: K }> | undefined {
+  for (let i = state.frames.length - 1; i >= 0; i--) {
+    const f = state.frames[i]!;
+    if (f.kind === kind) return f as Extract<GameState["frames"][number], { kind: K }>;
+  }
+  return undefined;
+}
+
+/**
+ * The view built from a masked state the caller already holds — which MUST be
+ * `redactFor(state, seat)` for the same `state` and `seat`. The game loops need
+ * both the view and the masked state at every decision; building the view from
+ * the one masked state they pass on, instead of redacting twice, halves the
+ * projection's cost without a second set of rules (openspec siec-wartosci-v2, V1).
+ */
+export function viewFromMasked(state: GameState, redacted: GameState, seat: SeatId): PlayerView {
   // The innermost action, and the numbers that decide a block. Read off
   // the REAL state rather than the redacted copy: these are derived sums
   // over the event log, and every term in them was played face up.
-  const af = [...state.frames].reverse().find((f) => f.kind === "action");
+  const af = innermostFrame(state, "action");
   const action =
     af && af.kind === "action"
       ? {
@@ -504,11 +621,13 @@ export function viewFor(state: GameState, seat: SeatId): PlayerView {
             ]),
           ),
           blockedBy: af.blockedBy,
+          ...(af.step !== undefined ? { step: af.step } : {}),
+          ...(af.declinedBlocks ? { declinedBlocks: [...af.declinedBlocks] } : {}),
         }
       : null;
   // The combat in progress, same treatment and the same argument: every
   // field is face up at a real table, so none of it is a leak.
-  const cf = [...state.frames].reverse().find((f) => f.kind === "combat");
+  const cf = innermostFrame(state, "combat");
   const combat =
     cf && cf.kind === "combat"
       ? {
@@ -531,13 +650,25 @@ export function viewFor(state: GameState, seat: SeatId): PlayerView {
           opponent:
             cf.actingSeat === seat ? cf.opposing : cf.opposingSeat === seat ? cf.acting : null,
           fromBlock: cf.fromBlock,
+          strength: { acting: combatStrikeStrength(state, cf, "acting"), opposing: combatStrikeStrength(state, cf, "opposing") },
+          strikes: {
+            acting: strikeView(cf.strikes?.acting ?? null, combatStrikeStrength(state, cf, "acting")),
+            opposing: strikeView(cf.strikes?.opposing ?? null, combatStrikeStrength(state, cf, "opposing")),
+          },
+          pendingDamage: (cf.pendingDamage ?? []).map((d) => ({
+            minion: d.minion,
+            amount: d.amount,
+            aggravated: d.aggravated,
+            fromStrike: d.fromStrike === true,
+          })),
+          bloodLost: { acting: cf.bloodLostThisRound?.acting ?? 0, opposing: cf.bloodLostThisRound?.opposing ?? 0 },
         }
       : null;
   // The referendum, same treatment and the same argument: a card
   // announced face up, terms declared aloud, and a tally the table has
   // been counting. Innermost first, like the two above — a referendum can
   // sit under another frame, and the one being voted on is the live one.
-  const rf = [...state.frames].reverse().find((f) => f.kind === "referendum");
+  const rf = innermostFrame(state, "referendum");
   const referendum =
     rf && rf.kind === "referendum"
       ? {
@@ -640,12 +771,53 @@ export interface Agent {
     view: PlayerView,
     masked?: GameState,
   ): string;
-  /** Optional remote decision; synchronous agents remain unchanged. */
-  decideAsync?(dp: DecisionPoint, options: LegalOption[], view: PlayerView, signal: AbortSignal): Promise<string>;
+  /**
+   * Optional remote decision; synchronous agents remain unchanged.
+   * `masked` is the same object `decide` gets, on every path that asks
+   * (docs/ai-safety-guards-design.md §3); optional so old agents compile.
+   */
+  decideAsync?:
+    | ((
+        dp: DecisionPoint,
+        options: LegalOption[],
+        view: PlayerView,
+        signal: AbortSignal,
+        masked?: GameState,
+      ) => Promise<string>)
+    | undefined;
+  /**
+   * The agent wants `decideAsync` even for a single option (an LLM bot
+   * that answers every decision). An explicit flag, so the table never
+   * guesses it from which telemetry fields an agent happens to carry.
+   */
+  readonly asyncAlways?: boolean;
+  /**
+   * The agent draws no randomness and keeps no state when it is offered a
+   * single option, and answers with that option — so a game loop may take it
+   * without building the view and the masked state at all. Absent means the
+   * agent wants every decision (a tactician that tracks the round, a
+   * strategist that watches for re-plan triggers). openspec siec-wartosci-v2, V1.
+   */
+  readonly singleOptionPure?: boolean;
+  /**
+   * Forget everything remembered from the game as it was. Called on every
+   * path that replaces the engine under the agent (undo, rewind to an
+   * action's start, restart, load): a bot must not act on an abandoned
+   * future.
+   */
+  reset?(): void;
 }
 
 /** Always passes when possible; otherwise takes the first option. Useful
  *  as a filler seat and for termination checks. */
+/**
+ * The only option, when the agent may be skipped for it (`singleOptionPure`),
+ * else null. The game loops call this before building any projection.
+ */
+export function forcedChoice(agent: Agent, options: readonly LegalOption[]): string | null {
+  return options.length === 1 && agent.singleOptionPure === true ? options[0]!.id : null;
+}
+
 export class PassAgent implements Agent {
   decide(_dp: DecisionPoint, options: LegalOption[], _view: PlayerView): string {
     const pass = options.find((o) => o.kind === "pass");
@@ -654,4 +826,19 @@ export class PassAgent implements Agent {
     if (!first) throw new Error("no options offered");
     return first.id;
   }
+}
+
+/** One announced strike as the table sees it; null when none is chosen. */
+export function strikeView(st: Strike | null, strength: number): StrikeView | null {
+  if (!st) return null;
+  const hand = st.source === "hand" || st.handStrike === true;
+  return {
+    combatEnds: st.combatEnds,
+    dodge: st.dodge,
+    damage: st.damage ?? (hand ? strength + st.handBonus : 0),
+    ranged: st.ranged,
+    aggravated: st.aggravated,
+    stealBlood: st.stealBlood ?? 0,
+    declined: st.declined === true,
+  };
 }

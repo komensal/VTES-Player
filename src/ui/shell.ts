@@ -14,11 +14,20 @@
  * the table, which owns the game from then on.
  */
 
-import { PLAYSTYLES_LIST, PLAYSTYLE_LABELS, isPlaystyle } from "../ai/playstyles.ts";
+import { PLAYSTYLES_LIST, PLAYSTYLE_LABELS, isPlaystyle, isWholeBotStyle } from "../ai/playstyles.ts";
 import { createInitialMlModel, isMlModel, type MlModel } from "../ai/ml-agent.ts";
 import { MlWorkerPool } from "./ml-worker-pool.ts";
 import type { ComparedBot, ComparisonConfig, ComparisonPair } from "./bot-comparison.ts";
 import { botAgentFor, playstyleOf } from "./botagent.ts";
+import { HEURISTIC_TACTICIAN, NO_ENGINES, NO_STRATEGIST, cleanSeatEngines, describeSeat, isEngineName, type SeatEngines } from "../ai/seat-engines.ts";
+import { engineLabel, engineLabels, engineList, refreshEngines, seatBot, seatEnginesOf } from "./engines.ts";
+import { PLANNER_ENGINE, PLANNER_LABEL, plannerUnavailable } from "./planner-engine.ts";
+import { llmBridgeAvailable, llmBridgeStatus, llmBridgeTest, type LlmOverrides } from "../ai/llm-browser-transport.ts";
+import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
+import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
+import { llmUsageTable } from "./llm-usage-view.ts";
+import { ModelTrialPanel } from "./model-trial-panel.ts";
+import { PLAY_TRIAL_DEALS, PLAY_TRIAL_SEED, trialDealDeck, trialDealGame, trialTableDeal } from "./model-trial.ts";
 import type { CatalogCard, CatalogFile } from "../cards/catalog.ts";
 import { disciplineName, loadCatalog } from "../cards/catalog.ts";
 import type { CardQuery, CardView, Facets, SearchScope, SortDir, SortKey } from "./cardsearch.ts";
@@ -103,6 +112,7 @@ import {
   saveDeck,
 } from "./decklibrary.ts";
 import { DevServerSink, GameLog } from "./gamelog.ts";
+import { downloadProfile } from "./profile-file.ts";
 import type { GameResult } from "./results.ts";
 import {
   clearResults,
@@ -231,6 +241,10 @@ export class Shell {
   private cardDbError = "";
   private botNameError = "";
   private ollamaStatus = "";
+  /** The cloud provider line of the settings panel; null until the bridge has been asked. */
+  private llmProviderLine: string | null = null;
+  /** The last connection test, as markup built from our own sentences. */
+  private llmTestMarkup = "";
   /** Which seat's deck panel is open on the new-game screen. */
   private editingDeck: number | null = null;
 
@@ -261,6 +275,11 @@ export class Shell {
   private compareRunConfig: ComparisonConfig | null = null;
   private compareMessage = "";
   private compareConfig: { a: ComparedBot; b: ComparedBot; deals: number; seed: number } = { a: "ollama", b: "balanced", deals: 1, seed: 4242 };
+  /** The "Model trial" panel (openspec boty-2-liga, task 4.9): it keeps its own state and results. */
+  private trialPanel = new ModelTrialPanel({
+    repaint: () => { if (this.screen === "trainer") this.paint(); },
+    busy: () => this.compareRunning || this.mlRunning || this.trainerRunning,
+  });
 
   // --- the deck builder -----------------------------------------------------
   /**
@@ -417,13 +436,18 @@ export class Shell {
    */
   private newTable(name: string): TableConfig {
     const settings = loadSettings();
-    return defaultTable(name, (i) => botNameFor(settings, i));
+    // The open-decklists switch starts where the last game left it.
+    return {
+      ...defaultTable(name, (i) => botNameFor(settings, i)),
+      ...(settings.openDecklists ? { openDecklists: true } : {}),
+    };
   }
 
   private go(screen: Screen): void {
     if (this.screen === "trainer" && screen !== "trainer" && this.trainerRunning) {
       this.trainerCancelRequested = true;
     }
+    if (this.screen === "trainer" && screen !== "trainer") this.trialPanel.leave();
     if (this.screen === "trainer" && screen !== "trainer" && this.compareRunning) {
       this.compareRunId++;
       this.compareWorker?.terminate(); this.compareWorker = null;
@@ -749,7 +773,31 @@ export class Shell {
           it can be handed over with a bug report and replayed exactly.
         </p>
         ${this.saveError ? `<p class="err">${esc(this.saveError)}</p>` : ""}
+        ${this.trialDealsRow()}
       </div>`;
+  }
+
+  /**
+   * PLAY A MODEL-TRIAL DEAL YOURSELF: the ten deals the language models and our bots were measured on
+   * (rotating tables, seed 7), the same decks, seating and shuffles, you in the seat under test and the
+   * Learned bot in the other four. The game log in logs/ is then comparable deal by deal.
+   */
+  private trialDealsRow(): string {
+    const options = Array.from({ length: PLAY_TRIAL_DEALS }, (_, i) => {
+      const deck = trialDealDeck(trialTableDeal(PLAY_TRIAL_SEED, i));
+      return `<option value="${i}">Deal ${i + 1}: you play ${esc(deck.name)} (${esc(deck.set)})</option>`;
+    }).join("");
+    return `
+        <div class="sethead">Trial deals</div>
+        <p class="note">
+          The ten deals the bots and the language models were tested on: the same
+          table, seating and shuffle, you in the tested seat, the <b>Learned</b> bot
+          in the other four.
+        </p>
+        <div class="row">
+          <select id="trial-deal">${options}</select>
+          <button id="trial-deal-play">Play this deal</button>
+        </div>`;
   }
 
   /**
@@ -854,6 +902,7 @@ export class Shell {
         <label class="field"><span>Local Ollama model</span><input id="ollama-model" value="${esc(settings.ollamaModel ?? "qwen3:8b")}" maxlength="120" /></label>
         <button id="ollama-test">Test Ollama connection</button> <span id="ollama-status" class="note">${esc(this.ollamaStatus)}</span>
         <p class="note dim">Install and run Ollama locally with this model. Local Vite server required; model is shared but each bot sees only its own cards. Unavailable Ollama falls back to Balanced.</p>
+        ${this.llmProviderMarkup(settings)}
         <p class="note dim">${settings.trainedMlModel ? "A trained neural model is available locally." : "No neural model is saved yet; the Neural network option uses the safe Balanced fallback until you train one in AI Training Lab."}</p>
         <div class="row">
           <button id="botnames-save" class="primary">Save names</button>
@@ -1868,6 +1917,7 @@ Library:
           <button id="trainer-run" class="primary"${this.trainerRunning || this.mlRunning || this.compareRunning ? " disabled" : ""}>${this.trainerRunning ? "Training…" : "Run training"}</button>
           <button id="trainer-new-seed"${disabled}>Roll new seed</button>
           <button id="trainer-cancel"${this.trainerRunning ? "" : " disabled"}>Cancel</button>
+          <button id="trainer-download"${saved ? "" : " disabled"}>Download profile JSON</button>
           <button id="trainer-clear" class="danger"${saved && !this.trainerRunning && !this.mlRunning ? "" : " disabled"}>Clear saved profile</button>
           <span class="note">${this.trainerReport ? `${this.trainerReport.completedGames}/${this.trainerReport.totalGames} games completed` : ""}</span>
         </div>
@@ -1879,6 +1929,7 @@ Library:
       </div>
       ${this.mlLabMarkup()}
       ${this.comparisonMarkup()}
+      ${this.trialPanel.markup()}
       ${results}
     </div>`;
   }
@@ -1911,6 +1962,7 @@ Library:
         <button id="ml-trainer-run" class="primary"${disabled}>${this.mlRunning ? "Training neural agent…" : model ? "Continue neural training" : "Train neural agent"}</button>
         <button id="ml-trainer-new-seed"${disabled}>Roll new seed</button>
         <button id="ml-trainer-cancel"${this.mlRunning ? "" : " disabled"}>Cancel</button>
+        <button id="ml-trainer-download"${model ? "" : " disabled"}>Download profile JSON</button>
         <button id="ml-trainer-clear" class="danger"${model && !this.mlRunning ? "" : " disabled"}>Forget ML model</button>
       </div>
       ${progress}${rows}
@@ -1923,7 +1975,7 @@ Library:
   private comparisonMarkup(): string {
     const c = this.compareConfig;
     const disabled = this.compareRunning || this.mlRunning || this.trainerRunning ? " disabled" : "";
-    const options: Array<[ComparedBot, string]> = [["ollama", "Ollama LLM (card guidance)"], ["ollama-unguided", "Ollama LLM (without card guidance)"], ["balanced", "Balanced"], ["neural", "Saved neural model"], ["trained", "Saved trained heuristic"]];
+    const options: Array<[ComparedBot, string]> = [["ollama", "Ollama LLM (card guidance)"], ["ollama-unguided", "Ollama LLM (without card guidance)"], ["direct", "Cloud LLM, every choice (needs a provider)"], ["balanced", "Balanced"], ["neural", "Saved neural model"], ["trained", "Saved trained heuristic"]];
     const select = (selected: ComparedBot) => options.map(([value, label]) => `<option value="${value}"${selected === value ? " selected" : ""}>${label}</option>`).join("");
     const rows = this.comparePairs.length ? (["a", "b"] as const).map((key) => {
       const games = this.comparePairs.map((pair) => pair[key]);
@@ -1936,6 +1988,8 @@ Library:
       const maxTokens = counts.length ? Math.max(...counts) : "—";
       return `<tr><td>${esc(options.find(([id]) => id === c[key])?.[1] ?? c[key])}</td><td>${games.length}</td><td>${mean.toFixed(2)}</td><td>${wins}</td><td>${decisions ? (ms / decisions / 1000).toFixed(2) : "—"}</td><td>${calls}</td><td>${maxTokens}</td></tr>`;
     }).join("") : "";
+    // The cloud-model counters of every game, summed per bot kind, role and model.
+    const llmUsage = this.comparePairs.reduce<LlmUsageSnapshot>((sum, pair) => mergeUsage(mergeUsage(sum, pair.a.llmUsage), pair.b.llmUsage), []);
     const delta = this.comparePairs.length ? this.comparePairs.reduce((sum, p) => sum + p.a.vp - p.b.vp, 0) / this.comparePairs.length : null;
     return `<div class="supported trainer-compare"><div class="sethead">Bot comparison</div>
       <p class="note">Each deal is played at all five seats by both bots against the same opponents and initial decks. One matched pair is two games. LLM games can be slow. Neural evaluation uses greedy decisions, without training exploration.</p>
@@ -1946,7 +2000,7 @@ Library:
         <label class="field"><span>Seed</span><input id="compare-seed" type="number" value="${c.seed}"${disabled} /></label>
       </div><div class="row"><button id="compare-run" class="primary"${disabled}>Run comparison</button><button id="compare-resume"${!disabled && this.compareRunConfig && this.comparePairs.length < this.compareRunConfig.deals * 5 ? "" : " disabled"}>Resume previous comparison</button><button id="compare-cancel"${this.compareRunning ? "" : " disabled"}>Cancel</button></div>
       <p class="note">${this.comparePairs.length * 2}/${c.deals * 10} games completed in matched pairs. ${this.compareRunConfig?.deckLabel ? `Deck: ${esc(this.compareRunConfig.deckLabel)}. ` : ""}${esc(this.compareMessage)}</p>
-      ${rows ? `<table class="lbtable"><thead><tr><th>Bot</th><th>Games</th><th>Mean VP</th><th>Wins</th><th>Seconds / decision</th><th>LLM requests</th><th>Max prompt tokens reported</th></tr></thead><tbody>${rows}</tbody></table><p class="note">A − B: ${delta! >= 0 ? "+" : ""}${delta!.toFixed(2)} VP. Small samples are noisy; changing seed tests new deals.</p>` : ""}
+      ${rows ? `<table class="lbtable"><thead><tr><th>Bot</th><th>Games</th><th>Mean VP</th><th>Wins</th><th>Seconds / decision</th><th>LLM requests</th><th>Max prompt tokens reported</th></tr></thead><tbody>${rows}</tbody></table><p class="note">A − B: ${delta! >= 0 ? "+" : ""}${delta!.toFixed(2)} VP. Small samples are noisy; changing seed tests new deals.</p>${llmUsage.length ? `<div class="sethead">Cloud LLM usage</div>${llmUsageTable(llmUsage)}` : ""}` : ""}
       <p class="note dim">Compare guided and unguided Ollama to measure the card advice; both use the same model and context selection. Token counts are reported by Ollama and do not prove the prompt was not truncated. LLM fallback games are not counted. Resume retains completed pairs in this page until a new comparison or reload. Comparison uses the local Vite/Ollama bridge on this computer, not the cloud preview.</p>
     </div>`;
   }
@@ -1960,7 +2014,7 @@ Library:
       this.compareConfig = { a: config.a, b: config.b, deals: config.deals, seed: config.seed };
     } else {
       const read = (id: string) => this.root.querySelector<HTMLInputElement | HTMLSelectElement>(id)?.value ?? "";
-      const valid = (value: string): value is ComparedBot => ["balanced", "trained", "neural", "ollama", "ollama-unguided"].includes(value);
+      const valid = (value: string): value is ComparedBot => ["balanced", "trained", "neural", "ollama", "ollama-unguided", "direct"].includes(value);
       const a = read("#compare-a"), b = read("#compare-b");
       if (!valid(a) || !valid(b)) return;
       const deals = Number(read("#compare-deals")), seed = Number(read("#compare-seed"));
@@ -1970,7 +2024,7 @@ Library:
       this.compareConfig = { a, b, deals: Number.isFinite(deals) ? Math.max(1, Math.min(100, Math.floor(deals))) : 1, seed: Number.isFinite(seed) ? Math.floor(seed) | 0 : 4242 };
       const selection = this.selectedLabDeck();
       if (!selection) return;
-      config = { ...this.compareConfig, model: settings.ollamaModel ?? "qwen3:8b", neural: settings.trainedMlModel ?? null, trained: settings.trainedBotWeights ?? null,
+      config = { ...this.compareConfig, model: settings.ollamaModel ?? "qwen3:8b", ...(settings.llmModelStrategist ? { llmModel: settings.llmModelStrategist } : {}), neural: settings.trainedMlModel ?? null, trained: settings.trainedBotWeights ?? null,
         deckLabel: selection.label, ...(selection.deck ? { candidateDeck: selection.deck } : {}) };
       this.comparePairs = [];
       this.compareRunConfig = config;
@@ -1981,6 +2035,12 @@ Library:
       const status = await this.checkOllama(config.model);
       if (!this.compareRunning || this.compareRunId !== runId) return;
       if (!status.startsWith("Connected:")) { this.compareMessage = status; this.compareRunning = false; this.paint(); return; }
+    }
+    if ([config.a, config.b].includes("direct")) {
+      // Ask the bridge, not the provider: a comparison with no provider configured would only fail on its first request.
+      const status = await llmBridgeStatus(config.llmModel ? { strategist: config.llmModel } : {});
+      if (!this.compareRunning || this.compareRunId !== runId) return;
+      if (!status?.configured) { this.compareMessage = status ? "No cloud provider is configured (see the settings)." : "Cloud language-model bots are not available in this build."; this.compareRunning = false; this.paint(); return; }
     }
     try {
       const worker = new Worker(new URL("./bot-comparison-worker.ts", import.meta.url), { type: "module" });
@@ -2274,6 +2334,7 @@ Library:
         -->
         <div class="lobbycols">
           <div class="lobbymain">
+            ${guest ? "" : this.allBotsControls()}
             <div class="seatgrid">
               ${boxes.join("")}
               ${
@@ -2295,7 +2356,9 @@ Library:
                 : `<p class="ok">Ready — ${(guest ? guest.seats.length : this.table.seats.length)} seats.</p>`
             }
             ${this.spectators > 0 ? `<p class="note">${this.spectators} watching.</p>` : ""}
+            ${guest ? "" : this.botEngineNote()}
             ${this.seatingNote()}
+            ${guest ? "" : this.decklistSwitch()}
           </div>
           <aside class="lobbychat">${this.chatPanel()}</aside>
         </div>
@@ -2375,6 +2438,83 @@ Library:
     </p>`;
   }
 
+  /**
+   * The open-decklists table rule (openspec boty-2-liga, open-decklists).
+   * Opt-in, host-only, remembered between games in settings.
+   */
+  private decklistSwitch(): string {
+    return `<label class="note" id="ng-open-decklists-row" style="display:flex;gap:8px;align-items:flex-start">
+      <input id="ng-open-decklists" type="checkbox"${this.table.openDecklists ? " checked" : ""} />
+      <span><b>Open decklists</b> — every seat's crypt and library list is public
+      at the table, to people and bots alike, as at a tournament that publishes
+      decklists. Hands, library order and face-down vampires stay hidden.</span>
+    </label>`;
+  }
+
+  /**
+   * The strategist and tactician selects of one bot seat (tasks 7.12, 7.12c).
+   * The strategist is None or an engine; the tactician is a heuristic
+   * playstyle or an engine. The model entries are the engines the local game
+   * server says it has: none in a static build or without a provider, and
+   * `botEngineNote` says why.
+   */
+  private botEngineControls(seat: SeatConfig, i: number): string {
+    const engines = seatEnginesOf(this.table, seat.name.trim(), loadSettings());
+    const list = engineList();
+    const found = list.state === "ready" ? list.engines.filter((e) => isEngineName(e.name)) : [];
+    const planned = engines.strategist !== NO_STRATEGIST;
+    const strategist = [
+      `<option value="${NO_STRATEGIST}"${engines.strategist === NO_STRATEGIST ? " selected" : ""}>None</option>`,
+      ...found.map((e) => `<option value="${esc(e.name)}"${engines.strategist === e.name ? " selected" : ""}>${esc(engineLabel(e))}</option>`),
+      this.plannerOption(engines.strategist === PLANNER_ENGINE),
+    ].join("");
+    // A strategist plans for a weight-set tactician: the neural and Ollama bots play only on their own.
+    const styles = PLAYSTYLES_LIST.filter((style) => !planned || !isWholeBotStyle(style));
+    const tactician = [
+      `<option value="default"${!isEngineName(engines.tactician) && !isPlaystyle(seat.botStyle) ? " selected" : ""}>Use Settings / deck default</option>`,
+      ...styles.map((style) => `<option value="${style}"${!isEngineName(engines.tactician) && seat.botStyle === style ? " selected" : ""}>${esc(PLAYSTYLE_LABELS[style])}</option>`),
+      ...found.map((e) => `<option value="engine:${esc(e.name)}"${engines.tactician === e.name ? " selected" : ""}>${esc(engineLabel(e))} - every move</option>`),
+    ].join("");
+    return `<label class="field"><span>Strategist</span><select class="seatstrategist" data-i="${i}">${strategist}</select></label>
+        <label class="field"><span>Tactician</span><select class="seatstyle" data-i="${i}">${tactician}</select></label>`;
+  }
+
+  /** The planner's entry in a strategist list: always there, disabled with its reason when there is no trained model. */
+  private plannerOption(selected: boolean): string {
+    const why = plannerUnavailable();
+    return `<option value="${PLANNER_ENGINE}"${selected ? " selected" : ""}${why && !selected ? " disabled" : ""}>${esc(why ? `${PLANNER_LABEL} - ${why}` : PLANNER_LABEL)}</option>`;
+  }
+
+  /** One sentence under the seats about the model engines, or "" when they are on offer. */
+  private botEngineNote(): string {
+    const list = engineList();
+    if (list.state === "ready") return "";
+    return `<p class="note dim" id="ng-engine-note">${esc(list.state === "loading" ? "Checking which language-model engines are available…" : list.why)}</p>`;
+  }
+
+  /** "Set all bots" selects: one strategist and one tactician for every bot seat. */
+  private allBotsControls(): string {
+    const list = engineList();
+    if (this.table.seats.every((s) => s.kind !== "ai")) return "";
+    const found = list.state === "ready" ? list.engines.filter((e) => isEngineName(e.name)) : [];
+    const strategist = [
+      `<option value="">Strategist for every bot…</option>`,
+      `<option value="${NO_STRATEGIST}">None</option>`,
+      ...found.map((e) => `<option value="${esc(e.name)}">${esc(engineLabel(e))}</option>`),
+      this.plannerOption(false),
+    ].join("");
+    const tactician = [
+      `<option value="">Tactician for every bot…</option>`,
+      `<option value="default">Use Settings / deck default</option>`,
+      ...PLAYSTYLES_LIST.map((style) => `<option value="${style}">${esc(PLAYSTYLE_LABELS[style])}</option>`),
+      ...found.map((e) => `<option value="engine:${esc(e.name)}">${esc(engineLabel(e))} - every move</option>`),
+    ].join("");
+    return `<div class="row allbots"><span class="note">All bots</span>
+        <select id="allbots-strategist" aria-label="Strategist for every bot">${strategist}</select>
+        <select id="allbots-tactician" aria-label="Tactician for every bot">${tactician}</select>
+      </div>`;
+  }
+
   /** One box on the host's (or a private table's) grid. */
   private seatBox(seat: SeatConfig, i: number, precons: PreconSummary[]): string {
     // THE FIRST BOX IS ALWAYS THE HOST. They cannot hand their own seat to
@@ -2414,10 +2554,7 @@ Library:
                    <option value="open" ${seat.kind === "open" ? "selected" : ""}>Open (online)</option>
                  </select>`
         }
-        ${seat.kind === "ai" ? `<label class="field"><span>Bot style</span><select class="seatstyle" data-i="${i}">
-          <option value="default" ${!isPlaystyle(seat.botStyle) ? "selected" : ""}>Use Settings / deck default</option>
-          ${PLAYSTYLES_LIST.map((style) => `<option value="${style}" ${seat.botStyle === style ? "selected" : ""}>${esc(PLAYSTYLE_LABELS[style])}</option>`).join("")}
-        </select></label>` : ""}
+        ${seat.kind === "ai" ? this.botEngineControls(seat, i) : ""}
         ${
           // The host owns their own deck and the bots'. A seat a person
           // joined on is not the host's to change.
@@ -2879,6 +3016,18 @@ Library:
     });
     this.on(".trainer-save", (el) => this.saveTrainedCandidate(el.dataset["candidate"] ?? ""));
     this.on("#trainer-clear", () => this.clearTrainedCandidate());
+    this.on("#trainer-download", () => {
+      this.trainerMessage = downloadProfile("trained")
+        ? "Profile downloaded: use it with npm run bots:report -- --kinds balanced,trained --trained <file>"
+        : "No trained profile is saved yet.";
+      this.paint();
+    });
+    this.on("#ml-trainer-download", () => {
+      this.mlMessage = downloadProfile("neural")
+        ? "Profile downloaded: use it with npm run bots:report -- --kinds balanced,neural --neural <file>"
+        : "No neural model is saved yet.";
+      this.paint();
+    });
     this.on("#ml-trainer-run", () => void this.startMlTraining());
     this.on("#ml-trainer-cancel", () => {
       this.mlCancelRequested = true;
@@ -2903,6 +3052,7 @@ Library:
       this.compareMessage = "Stopped. Only fully matched pairs are included.";
       this.paint();
     });
+    this.trialPanel.wire(this.root);
     this.wireHelp();
     this.on("#lb-back, #pback, #join-back, #db-back", () => this.go("menu"));
     // --- looking at a saved deck (owner request, 2026-09-22) ---
@@ -3838,7 +3988,7 @@ Library:
         this.paint();
         return;
       }
-      this.loadSavedGame(slot.game);
+      void this.loadSavedGame(slot.game);
     });
 
     this.on(".savekeep", () => {
@@ -3885,6 +4035,11 @@ Library:
     this.on("#carddb-pick", () => carddb(pickCardFolder));
     this.on("#carddb-reconnect", () => carddb(reconnectCardFolder));
     this.on("#carddb-krcg", () => carddb(useKrcg));
+    this.on("#trial-deal-play", () => {
+      const pick = this.root.querySelector<HTMLSelectElement>("#trial-deal");
+      const index = Number(pick?.value ?? "0");
+      void this.loadSavedGame(trialDealGame(PLAY_TRIAL_SEED, Number.isInteger(index) ? index : 0));
+    });
     this.on("#save-file", () => {
       const input = document.createElement("input");
       input.type = "file";
@@ -3903,6 +4058,78 @@ Library:
     });
   }
 
+  /**
+   * Cloud language-model settings (openspec boty-2-liga, task 4.4): whether a
+   * provider is configured, a model name per role, and a connection test. The
+   * provider, its address and its key are set in `.env.local` and are not
+   * shown or stored here; only model NAMES are. In a static build there is no
+   * bridge, so the section says so and its controls are off.
+   */
+  private llmProviderMarkup(settings: ReturnType<typeof loadSettings>): string {
+    const available = llmBridgeAvailable();
+    const line = available ? (this.llmProviderLine ?? "Checking the provider…") : "Cloud language-model bots are not available in this build: they need the local game server (Play VTES.bat).";
+    const off = available ? "" : " disabled";
+    return `<div class="sethead">Cloud language model (optional)</div>
+        <p class="note" id="llm-provider-line">${esc(line)}</p>
+        <label class="field"><span>Strategist model</span><input id="llm-model-strategist" value="${esc(settings.llmModelStrategist ?? "")}" placeholder="from .env.local" maxlength="120"${off} /></label>
+        <label class="field"><span>Playbook model</span><input id="llm-model-playbook" value="${esc(settings.llmModelPlaybook ?? "")}" placeholder="from .env.local" maxlength="120"${off} /></label>
+        <button id="llm-test"${off}>Test provider connection</button> <span id="llm-test-output" class="note">${this.llmTestMarkup}</span>
+        <p class="note dim">The provider's address and key are set in .env.local on this computer and never reach the browser. A blank model uses the one named there. A cloud provider receives the bot's own view of the table, including its hand. Names are saved with "Save names".</p>`;
+  }
+
+  /** The model names typed in the settings panel, or why they are not usable. */
+  private readLlmModels(): { overrides: LlmOverrides; problem: string | null } {
+    const overrides: LlmOverrides = {};
+    for (const [role, id] of [["strategist", "#llm-model-strategist"], ["playbook", "#llm-model-playbook"]] as const) {
+      const value = this.root.querySelector<HTMLInputElement>(id)?.value.trim() ?? "";
+      if (value === "") continue;
+      if (!LLM_MODEL_NAME.test(value)) return { overrides, problem: `Invalid ${role} model name.` };
+      overrides[role] = value;
+    }
+    return { overrides, problem: null };
+  }
+
+  /** One role of a connection test, in our own words. */
+  private llmRoleLine(label: string, role: { model: string; state: "available" | "unavailable" | "unknown" } | null): string {
+    if (!role) return `${label}: not checked.`;
+    const verdict = role.state === "available" ? "available" : role.state === "unavailable" ? "unavailable (the provider does not offer it)" : "could not be checked";
+    return `${label}: ${role.model} — ${verdict}.`;
+  }
+
+  private async checkLlm(): Promise<void> {
+    const { overrides, problem } = this.readLlmModels();
+    const show = (lines: string[]): void => {
+      this.llmTestMarkup = lines.map(esc).join("<br>");
+      const out = this.root.querySelector<HTMLElement>("#llm-test-output");
+      if (out) out.innerHTML = this.llmTestMarkup;
+    };
+    if (problem) { show([problem]); return; }
+    show(["Testing the provider…"]);
+    const result = await llmBridgeTest(overrides);
+    if (!result) { show(["The local game server did not answer the test."]); return; }
+    if (!result.configured) { show(["No provider is configured. Set it up in .env.local."]); return; }
+    const named = result.engines.filter((e) => e.name !== "default");
+    show([
+      result.reachable ? "The provider answered." : (result.message ?? "The provider did not answer."),
+      ...(result.roles.strategist || result.roles.playbook ? [this.llmRoleLine("Strategist", result.roles.strategist), this.llmRoleLine("Playbook", result.roles.playbook)] : []),
+      ...named.map((e) => `${e.label}: ${e.model} — ${e.reachable ? (e.state === "available" ? "available" : e.state === "unavailable" ? "unavailable (the provider does not offer it)" : "could not be checked") : (e.message ?? "the provider did not answer")}.`),
+    ]);
+  }
+
+  /** Ask the bridge who is configured, once, and put it on the provider line. */
+  private loadLlmProviderLine(): void {
+    if (!llmBridgeAvailable() || this.llmProviderLine !== null || !this.root.querySelector("#llm-provider-line")) return;
+    this.llmProviderLine = "Checking the provider…";
+    const settings = loadSettings();
+    void llmBridgeStatus({ ...(settings.llmModelStrategist ? { strategist: settings.llmModelStrategist } : {}), ...(settings.llmModelPlaybook ? { playbook: settings.llmModelPlaybook } : {}) }).then((status) => {
+      this.llmProviderLine = !status ? "The local game server did not answer."
+        : !status.configured ? `No provider is configured. Set it up in .env.local.${status.problems.length ? ` ${status.problems.join(" ")}` : ""}`
+        : `${status.host ? `Provider configured: ${status.host}${status.hasKey ? "" : " (no API key)"}. Strategist model: ${status.roles.strategist ?? "none"}. Playbook model: ${status.roles.playbook ?? "none"}.${status.fallbackModels.length ? ` Backup models: ${status.fallbackModels.length}.` : ""}` : "No default provider is set."}${status.engines.some((e) => e.name !== "default") ? ` Engines: ${status.engines.filter((e) => e.name !== "default").map((e) => `${e.label} (${e.model}${e.paid ? ", paid" : ""})`).join("; ")}.` : ""}${status.problems.length ? ` Problems: ${status.problems.join(" ")}` : ""}`;
+      const el = this.root.querySelector<HTMLElement>("#llm-provider-line");
+      if (el) el.textContent = this.llmProviderLine;
+    });
+  }
+
   private async checkOllama(model: string): Promise<string> {
     try {
       const response = await fetch("/__vtes_ollama/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model }), signal: AbortSignal.timeout(10_000) });
@@ -3913,6 +4140,8 @@ Library:
   }
 
   private wireBotNames(): void {
+    this.loadLlmProviderLine();
+    this.on("#llm-test", () => void this.checkLlm());
     this.on("#ollama-test", () => {
       const model = this.root.querySelector<HTMLInputElement>("#ollama-model")?.value.trim() || "qwen3:8b";
       this.ollamaStatus = "Checking Ollama…";
@@ -3955,6 +4184,14 @@ Library:
       const model = this.root.querySelector<HTMLInputElement>("#ollama-model")?.value.trim() || "qwen3:8b";
       if (!/^[a-zA-Z0-9_.:/-]{1,120}$/.test(model)) { this.botNameError = "Invalid Ollama model name."; this.paint(); return; }
       settings.ollamaModel = model;
+      // The cloud model names are inputs of the same panel; a blank one is "use .env.local".
+      if (llmBridgeAvailable()) {
+        const llm = this.readLlmModels();
+        if (llm.problem) { this.botNameError = llm.problem; this.paint(); return; }
+        settings.llmModelStrategist = llm.overrides.strategist ?? "";
+        settings.llmModelPlaybook = llm.overrides.playbook ?? "";
+        this.llmProviderLine = null; // ask again: the roles' models may have changed
+      }
       // The row saves as a ROW. Two save buttons in one panel would be a
       // worse UI than one that saves what is in front of you.
       settings.botPlaystyles = Array.from(
@@ -3983,6 +4220,7 @@ Library:
       // Reset means the whole row, styles included — back to Default,
       // which is "play to suit the deck".
       settings.botPlaystyles = [];
+      settings.botEngines = [];
       saveSettings(settings);
       this.botNameError = "";
       if (!this.lobbyHost && !this.lobbyPeer) {
@@ -4005,7 +4243,7 @@ Library:
    * and left describing the lobby's table a loaded game would show the
    * wrong names on every mat and hand the local player the wrong seat.
    */
-  private loadSavedGame(game: SavedGame): void {
+  private async loadSavedGame(game: SavedGame): Promise<void> {
     const bots = botSeatsFor(game, this.profile?.name ?? null);
     // THE GUESS IS SAID OUT LOUD. A save from before `botSeats` existed —
     // an older file, or the slot adopted from the single-slot key — does
@@ -4025,6 +4263,9 @@ Library:
       );
       if (!ok) return;
     }
+    // Which engines the table can serve is asked of the local game server
+    // before the bots are seated, but only when a save needs it.
+    if (bots.seats.some((seat) => game.botEngines?.[seat] !== undefined)) await refreshEngines();
     const botSet = new Set(bots.seats);
     const seatNames = game.setup.decks.map((d) => d.seat);
     this.table = {
@@ -4040,11 +4281,15 @@ Library:
       seed: game.setup.seed,
       maxTurns: game.setup.maxTurns,
       privateGame: true,
+      ...(game.setup.openDecklists ? { openDecklists: true } : {}),
     };
     const transport = new LocalTransport({
       setup: game.setup,
       commands: game.commands,
       log: new GameLog(new DevServerSink(), game.setup),
+      // The header names every bot, and the bots are seated just below.
+      deferLog: true,
+      newLog: (s) => new GameLog(new DevServerSink(), s),
       onResult: (r) => {
         this.pendingResult = r;
       },
@@ -4060,9 +4305,13 @@ Library:
       // The save records how each bot was PLAYING; without it the seat
       // falls back to balanced, which is what an older save means.
       const saved = game.botPlaystyles?.[seat];
-      transport.setAgent(
+      // And with WHAT: a save from before engines, or of a plain bot, has none and loads as the plain bot.
+      // An engine this machine no longer has turns its layer off, with a line in the log.
+      seatBot(
+        transport,
         seat,
-        botAgentFor(seat, playstyleOf({ playstyle: saved }) ? { playstyle: playstyleOf({ playstyle: saved })! } : {}),
+        playstyleOf({ playstyle: saved }) ? { playstyle: playstyleOf({ playstyle: saved })! } : {},
+        cleanSeatEngines(game.botEngines?.[seat]),
       );
     }
     this.saveError = "";
@@ -4096,14 +4345,60 @@ Library:
       });
     }
 
+    // The model engines come from the local game server. Asked once, without
+    // holding the screen back: it repaints when the answer is in.
+    if (this.screen === "newgame" && engineList().state === "loading") {
+      void refreshEngines().then(() => { if (this.screen === "newgame") this.paint(); });
+    }
+    // Strategist and tactician, per bot seat. A choice is REMEMBERED in settings
+    // for that bot (by its place among the bots, like the names).
+    const setEngines = (seat: SeatConfig, change: (e: SeatEngines) => void): void => {
+      const settings = loadSettings();
+      const engines = seatEnginesOf(this.table, seat.name.trim(), settings);
+      change(engines);
+      // A strategist plans for a weight-set playstyle; the neural and Ollama bots cannot carry a plan.
+      if (engines.strategist !== NO_STRATEGIST && isPlaystyle(seat.botStyle) && isWholeBotStyle(seat.botStyle)) delete seat.botStyle;
+      seat.engines = engines;
+      const ordinal = botSeats(this.table).indexOf(seat.name.trim()) + 1;
+      if (ordinal > 0) {
+        while (settings.botEngines.length < ordinal) settings.botEngines.push({ ...NO_ENGINES });
+        settings.botEngines[ordinal - 1] = { ...engines };
+        saveSettings(settings);
+      }
+    };
+    const chooseTactician = (seat: SeatConfig, value: string): void => setEngines(seat, (e) => {
+      if (value.startsWith("engine:")) e.tactician = cleanSeatEngines({ tactician: value.slice("engine:".length) }).tactician;
+      else {
+        e.tactician = HEURISTIC_TACTICIAN;
+        if (isPlaystyle(value)) seat.botStyle = value; else delete seat.botStyle;
+      }
+    });
     for (const el of Array.from(this.root.querySelectorAll<HTMLSelectElement>(".seatstyle"))) {
       el.addEventListener("change", () => {
         const seat = this.table.seats[seatAt(el)];
-        if (seat) { if (isPlaystyle(el.value)) seat.botStyle = el.value; else delete seat.botStyle; }
+        if (seat) chooseTactician(seat, el.value);
         this.lobbyHost?.update(this.table);
         this.paint();
       });
     }
+    for (const el of Array.from(this.root.querySelectorAll<HTMLSelectElement>(".seatstrategist"))) {
+      el.addEventListener("change", () => {
+        const seat = this.table.seats[seatAt(el)];
+        if (seat) setEngines(seat, (e) => { e.strategist = cleanSeatEngines({ strategist: el.value }).strategist; });
+        this.paint();
+      });
+    }
+    // One choice for every bot seat at once.
+    this.root.querySelector<HTMLSelectElement>("#allbots-strategist")?.addEventListener("change", (ev) => {
+      const value = (ev.target as HTMLSelectElement).value;
+      if (value !== "") for (const seat of this.table.seats) if (seat.kind === "ai") setEngines(seat, (e) => { e.strategist = cleanSeatEngines({ strategist: value }).strategist; });
+      this.paint();
+    });
+    this.root.querySelector<HTMLSelectElement>("#allbots-tactician")?.addEventListener("change", (ev) => {
+      const value = (ev.target as HTMLSelectElement).value;
+      if (value !== "") for (const seat of this.table.seats) if (seat.kind === "ai") chooseTactician(seat, value);
+      this.paint();
+    });
 
     this.on(".deckbtn", (el) => {
       const i = seatAt(el);
@@ -4205,6 +4500,17 @@ Library:
       this.paint();
     });
 
+    // The open-decklists switch: a table rule, remembered for the next game.
+    const openLists = this.root.querySelector<HTMLInputElement>("#ng-open-decklists");
+    openLists?.addEventListener("change", () => {
+      if (openLists.checked) this.table.openDecklists = true;
+      else delete this.table.openDecklists;
+      const settings = loadSettings();
+      settings.openDecklists = openLists.checked;
+      saveSettings(settings);
+      this.lobbyHost?.update(this.table);
+    });
+
     // The + box.
     this.on("#seat-add", () => {
       if (this.table.seats.length >= MAX_SEATS) return;
@@ -4243,7 +4549,8 @@ Library:
       this.paint();
     });
 
-    this.on("#start", () => this.start());
+    // A seat may want an engine, and the answer about engines may still be on its way: wait for it, never guess.
+    this.on("#start", () => { void refreshEngines().then(() => this.start()); });
   }
 
   /**
@@ -4283,6 +4590,9 @@ Library:
     const transport = new LocalTransport({
       setup: build.setup,
       log: new GameLog(new DevServerSink(), build.setup),
+      // The header names every bot, and the bots are seated just below.
+      deferLog: true,
+      newLog: (s) => new GameLog(new DevServerSink(), s),
       // HELD, NOT RECORDED. The row is computed here because this is the
       // only side that sees a game bots finish; whether it counts is the
       // player's answer to the end-of-game prompt (owner request).
@@ -4309,17 +4619,14 @@ Library:
     });
     const settings = loadSettings();
     botSeats(this.table).forEach((seat, i) => {
-      transport.setAgent(
-        seat,
-        botAgentFor(seat, {
-          settings,
-          ...(isPlaystyle(this.table.seats.find((s) => s.name === seat)?.botStyle)
-            ? { playstyle: this.table.seats.find((s) => s.name === seat)!.botStyle as (typeof PLAYSTYLES_LIST)[number] } : {}),
-          // 1-based and positional, matching the "Bot 1…5" boxes.
-          botIndex: i + 1,
-          deck: this.table.seats.find((s) => s.name === seat)?.deck ?? null,
-        }),
-      );
+      seatBot(transport, seat, {
+        settings,
+        ...(isPlaystyle(this.table.seats.find((s) => s.name === seat)?.botStyle)
+          ? { playstyle: this.table.seats.find((s) => s.name === seat)!.botStyle as (typeof PLAYSTYLES_LIST)[number] } : {}),
+        // 1-based and positional, matching the "Bot 1…5" boxes.
+        botIndex: i + 1,
+        deck: this.table.seats.find((s) => s.name === seat)?.deck ?? null,
+      }, seatEnginesOf(this.table, seat, settings));
     });
     this.toTable(transport);
   }
@@ -4648,6 +4955,16 @@ Library:
     const botNames = this.tableTransport?.botNames?.() ?? {};
     const label = (seat: string): { label?: string } =>
       botNames[seat] ? { label: botNames[seat] } : {};
+    // What each bot plays with. Only the host's own transport runs bots, so only it can say.
+    const plays = (this.tableTransport as { seatEngines?: () => Record<string, { engines: SeatEngines; style: string | null }> } | null)?.seatEngines?.() ?? {};
+    const labels = engineLabels();
+    const engine = (seat: string): { engine?: string; engineControl?: boolean } => {
+      const p = plays[seat];
+      if (!p) return {};
+      const style = isPlaystyle(p.style) ? PLAYSTYLE_LABELS[p.style] : "Balanced";
+      // The control to change a bot's engines is the host's: only its transport runs the bots.
+      return { engine: describeSeat(p.engines, style, labels), engineControl: true };
+    };
 
     // A GUEST'S ROSTER is what the lobby last told them — their own
     // `table` describes a table they are not at, and looking there gave
@@ -4659,6 +4976,7 @@ Library:
           avatar: s.avatar ?? null,
           bot: s.kind === "ai" || botNames[s.name] !== undefined,
           ...label(s.name),
+          ...engine(s.name),
         };
       }
       return faces;
@@ -4669,6 +4987,7 @@ Library:
         avatar: s.kind === "you" ? (this.profile?.avatar ?? null) : (s.avatar ?? null),
         bot: s.kind === "ai" || botNames[s.name] !== undefined,
         ...label(s.name),
+        ...engine(s.name),
       };
     }
     return faces;

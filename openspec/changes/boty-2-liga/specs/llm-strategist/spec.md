@@ -128,9 +128,21 @@ off, chances for an opponent's hidden cards SHALL be reported as unknown.
 - **WHEN** the open-decklists rule is off
 - **THEN** the outlook reports the opponents' hidden-card chances as unknown and still gives the strategist's own figures
 
+### Requirement: The tactician is Balanced or a model
+The tactician's engine SHALL be Balanced by default. The player MAY choose a
+configured model for it instead. A model as tactician SHALL be asked at every
+decision with more than one legal option, SHALL receive the intent in force,
+and SHALL make no consultations.
+
+#### Scenario: A model as tactician
+- **GIVEN** an intent is in force and the tactician's engine is a model
+- **WHEN** the seat may play a reaction or pass
+- **THEN** that model is asked, and its request holds the intent
+
 ### Requirement: Between plans and consultations, no LLM request is made
-Every decision while an intent is in force SHALL be made by the tactician
-without an LLM request, unless it is a consultation under the rules above.
+With Balanced as the tactician, every decision while an intent is in force
+SHALL be made by the tactician without an LLM request, unless it is a
+consultation under the rules above.
 
 #### Scenario: The minion phase after planning
 - **WHEN** the strategist has planned and its minion phase offers twenty decisions, none of them unsure
@@ -165,21 +177,35 @@ requests.
 
 ### Requirement: The strategist's reasons are shown in the game log
 The reason line of each adopted intent and of each consultation answer SHALL
-appear in the game log as the bot's own line, attributed to its seat.
+appear in the game log as the bot's own line, attributed to its seat. A
+reason that names a card in the bot's hand or a face-down vampire SHALL be
+replaced at the table by a line that says only that a plan was made.
+
+#### Scenario: A reason that names a face-down vampire
+- **WHEN** the reason names a vampire in the bot's uncontrolled region
+- **THEN** the table reads only that the strategist made a plan, and the log file keeps the whole plan
 
 #### Scenario: A plan is adopted
 - **WHEN** the strategist adopts an intent with the reason "predator has three untapped vampires, hold Ruth back"
 - **THEN** the game log shows that line for the strategist's seat
 
 ### Requirement: Failure falls back to the tactician
-When a planning or consultation request fails, the strategist SHALL play on
-with the tactician alone: without an intent after a failed plan, or with the
-tactician's pick after a failed consultation. Failures include a timeout, an
-invalid answer or a provider error. The log SHALL carry a notice, and the
-game MUST NOT stall beyond the request timeout.
+When a planning or consultation request fails for good, the strategist SHALL
+play on with the tactician alone: without an intent after a failed plan, or
+with the tactician's pick after a failed consultation. Failures include a
+timeout, an invalid answer or a provider error. The log SHALL carry a notice.
 
-#### Scenario: The provider times out
-- **WHEN** the planning request at the start of the turn times out
+With a player at the table, a request has failed for good only when the
+player answers the engine offer (`bot-engine-panel`) with Balanced. With
+nobody at the table it has when its tries and its deadline are used up, and
+the game MUST NOT stall beyond that deadline.
+
+#### Scenario: The provider times out in an unattended game
+- **WHEN** the planning request at the start of the turn uses up its deadline in a bot comparison
+- **THEN** the turn proceeds with the tactician alone, and the log says why
+
+#### Scenario: The provider fails at the owner's table
+- **WHEN** planning fails three times and the player chooses Balanced for the strategist
 - **THEN** the turn proceeds with the tactician alone, and the log says why
 
 ### Requirement: Rewinds reset the strategist

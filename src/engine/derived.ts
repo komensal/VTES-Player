@@ -897,10 +897,10 @@ export function combatStrikeStrength(state: GameState, cf: CombatFrame, side: "a
   additive += opposingGrantedStrength(state, minion);
   additive += minion.strengthUntilUnlock ?? 0;
   return (
-    (cf.strengthOverride[side] ?? base) +
+    (cf.strengthOverride?.[side] ?? base) +
     additive +
-    cf.strengthBonus[side] +
-    cf.strengthBonusRound[side] +
+    (cf.strengthBonus?.[side] ?? 0) +
+    (cf.strengthBonusRound?.[side] ?? 0) +
     (minion.attached.some((p) => p.statics.strengthFromPrevRoundDamage) ? cf.damagePrevRound?.[side] ?? 0 : 0) +
     (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
     (cf.strengthBonusPerRound ?? [])

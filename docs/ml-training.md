@@ -1,5 +1,23 @@
 # Local neural-agent training
 
+> **Value network pipeline (current).** The PPO policy below is superseded by the value
+> network learned from bot self-play (`docs/value-network-design.md`). The commands:
+>
+> ```
+> npm run selfplay -- --games 1000 --workers 8 --run test     # shards in data/value/test
+> $env:VTES_PYTHON = "C:\Python315\python.exe"               # CUDA PyTorch (CPU also works)
+> & $env:VTES_PYTHON scripts/train_value.py train --data data/value/test --out data/value/test.json --epochs 3
+> ```
+>
+> Check CUDA first with the one-liner below; it prints the torch version and the GPU name.
+> Training reads shards, trains, and writes a `vtes-value-v1` model file that the engine
+> loads in plain TypeScript. The whole loop (self-play, training, export check, bench,
+> report, promotion) is one command, `npm run generation`, or double-click
+> `Train VTES bots.bat`; progress is in `reports/value/live.html` (reloads itself) and the
+> report in `reports/value/gen-N.md`. If Python or PyTorch is missing the run stops before
+> it starts and says what to install: Python 3.10+ from python.org, then PyTorch from
+> pytorch.org (the CUDA build for an NVIDIA card). Details: `docs/value-network-design.md` section 10.
+
 AI Training Lab now has two distinct paths:
 
 - **Heuristic tuning** evolves the existing hand-authored weights in the browser.

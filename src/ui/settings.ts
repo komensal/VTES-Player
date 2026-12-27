@@ -13,6 +13,9 @@
 
 import { isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import type { Weights } from "../ai/heuristic.ts";
+import { enforceSafetySigns } from "../ai/safety.ts";
+import { LLM_MODEL_NAME } from "../ai/llm-types.ts";
+import { cleanSeatEngines, NO_ENGINES, type SeatEngines } from "../ai/seat-engines.ts";
 import { isMlModel, type MlModel } from "../ai/ml-agent.ts";
 import { cleanKeybinds, DEFAULT_KEYBINDS, type KeyAction } from "./keybinds.ts";
 import { nameProblem } from "./profile.ts";
@@ -63,6 +66,12 @@ export interface UiSettings {
   /** Debug: reveal every seat's hidden cards. */
   omniscient: boolean;
   /**
+   * The lobby's "open decklists" switch, remembered between games. OFF by
+   * default: the table rule is opt-in. A preference about the tables made
+   * on this machine; the rule itself is recorded in each game's setup.
+   */
+  openDecklists: boolean;
+  /**
    * What a new table calls its bot seats, in order.
    *
    * A PREFERENCE, not a profile field: it is about the tables made on this
@@ -93,8 +102,23 @@ export interface UiSettings {
    * so the host's settings decide, and nothing here crosses the wire.
    */
   botPlaystyles: string[];
+  /**
+   * What bot seat N plays with besides its playstyle: a strategist (none or
+   * an engine) and a tactician (the playstyle or an engine). Positional like
+   * `botPlaystyles`; a missing entry is the plain bot, so a new install and a
+   * stored blob from before this setting both give today's bots. Only engine
+   * NAMES are stored; the provider, its address and its key are the bridge's.
+   */
+  botEngines: SeatEngines[];
   /** Locally installed Ollama model tag; not an external URL. */
   ollamaModel?: string;
+  /**
+   * Model-name overrides for the cloud language-model roles (openspec
+   * boty-2-liga). Empty means "the model named in .env.local". Only a NAME is
+   * stored here: the provider, its address and its key live on the server side.
+   */
+  llmModelStrategist?: string;
+  llmModelPlaybook?: string;
   /** Best custom policy saved from the local AI Training Lab. */
   trainedBotWeights?: Partial<Weights> | null;
   /** Locally trained PyTorch network, exported to browser inference weights. */
@@ -208,6 +232,7 @@ export const DEFAULT_SETTINGS: UiSettings = {
   // card text at that size, and this is text you read rather than glance at.
   cardTextPx: 15,
   omniscient: false,
+  openDecklists: false,
   // Empty rather than ["Bot 1", …]: an unset name and a name that happens
   // to read "Bot 1" should behave the same, and `botNameFor` is the one
   // place that knows what unset looks like.
@@ -215,7 +240,10 @@ export const DEFAULT_SETTINGS: UiSettings = {
   // Empty rather than five "default" strings, for the reason above it: an
   // unset entry and a chosen "Default" must behave identically.
   botPlaystyles: [],
+  botEngines: [],
   ollamaModel: "qwen3:8b",
+  llmModelStrategist: "",
+  llmModelPlaybook: "",
   trainedBotWeights: null,
   trainedMlModel: null,
   keybinds: { ...DEFAULT_KEYBINDS },
@@ -245,6 +273,11 @@ export function seatSeed(seat: string): number {
  * list is positional, so removing a blank third entry would silently
  * promote the fourth name to the third bot.
  */
+/** A saved model-name override: a valid name, or "" for "use the configured model". */
+function cleanLlmModel(value: unknown): string {
+  return typeof value === "string" && LLM_MODEL_NAME.test(value.trim()) ? value.trim() : "";
+}
+
 function cleanBotNames(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -270,6 +303,17 @@ function cleanBotPlaystyles(value: unknown): string[] {
     .map((s) => (isPlaystyle(s) ? s : PLAYSTYLE_DEFAULT));
 }
 
+/** A stored engines list, made safe: a pair per bot seat, anything odd becoming "off". */
+function cleanBotEngines(value: unknown): SeatEngines[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_BOT_NAMES).map((e) => cleanSeatEngines(e));
+}
+
+/** The engines for bot seat `index` (1-based): the saved pair, or the plain bot. */
+export function botEnginesFor(settings: UiSettings, index: number): SeatEngines {
+  return settings.botEngines[index - 1] ? { ...settings.botEngines[index - 1]! } : { ...NO_ENGINES };
+}
+
 const TRAINED_WEIGHT_KEYS = [
   "bleedPrey", "bleedPerPoint", "bleedNonPrey", "huntWhenEmpty", "hunt",
   "influenceTransfer", "influenceProgress", "influenceOut", "rescue", "diablerize",
@@ -278,7 +322,7 @@ const TRAINED_WEIGHT_KEYS = [
   "voteBurnMyMinion", "voteBurnTheirMinion",
 ] as const satisfies readonly (keyof Omit<Weights, "effectValue">)[];
 
-function cleanTrainedWeights(value: unknown): Partial<Weights> | null {
+export function cleanTrainedWeights(value: unknown): Partial<Weights> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const input = value as Record<string, unknown>;
   const out: Partial<Weights> = {};
@@ -286,10 +330,12 @@ function cleanTrainedWeights(value: unknown): Partial<Weights> | null {
     const n = input[key];
     if (typeof n === "number" && Number.isFinite(n)) out[key] = Math.max(-100, Math.min(100, n));
   }
-  return Object.keys(out).length ? out : null;
+  // A profile saved before the sign rule may carry a weight that rewards
+  // self-harm; it is put back on its sign before any bot sees it.
+  return Object.keys(out).length ? enforceSafetySigns(out) : null;
 }
 
-function cleanTrainedMlModel(value: unknown): MlModel | null {
+export function cleanTrainedMlModel(value: unknown): MlModel | null {
   if (!isMlModel(value)) return null;
   const input = value as MlModel;
   const cleanArray = (values: number[]): number[] => values.map((n) =>
@@ -339,7 +385,7 @@ export function loadSettings(): UiSettings {
     const raw = localStorage.getItem(KEY);
     // The spread would share DEFAULT_SETTINGS' own objects and arrays with
     // every caller, so each mutable field is replaced with a fresh one.
-    if (!raw) return { ...DEFAULT_SETTINGS, autoPass: {}, aiSeats: {}, botNames: [], botPlaystyles: [], keybinds: { ...DEFAULT_KEYBINDS } };
+    if (!raw) return { ...DEFAULT_SETTINGS, autoPass: {}, aiSeats: {}, botNames: [], botPlaystyles: [], botEngines: [], keybinds: { ...DEFAULT_KEYBINDS } };
     const parsed = JSON.parse(raw) as Partial<UiSettings>;
     return {
       autoPass:
@@ -367,15 +413,19 @@ export function loadSettings(): UiSettings {
           ? Math.min(32, Math.max(9, Math.round(parsed.cardTextPx)))
           : DEFAULT_SETTINGS.cardTextPx,
       omniscient: parsed.omniscient === true,
+      openDecklists: parsed.openDecklists === true,
       botNames: cleanBotNames(parsed.botNames),
       botPlaystyles: cleanBotPlaystyles(parsed.botPlaystyles),
+      botEngines: cleanBotEngines(parsed.botEngines),
       ollamaModel: typeof parsed.ollamaModel === "string" && /^[a-zA-Z0-9_.:/-]{1,120}$/.test(parsed.ollamaModel) ? parsed.ollamaModel : "qwen3:8b",
+      llmModelStrategist: cleanLlmModel(parsed.llmModelStrategist),
+      llmModelPlaybook: cleanLlmModel(parsed.llmModelPlaybook),
       trainedBotWeights: cleanTrainedWeights(parsed.trainedBotWeights),
       trainedMlModel: cleanTrainedMlModel(parsed.trainedMlModel),
       keybinds: cleanKeybinds(parsed.keybinds),
     };
   } catch {
-    return { ...DEFAULT_SETTINGS, autoPass: {}, aiSeats: {}, botNames: [], botPlaystyles: [], keybinds: { ...DEFAULT_KEYBINDS } };
+    return { ...DEFAULT_SETTINGS, autoPass: {}, aiSeats: {}, botNames: [], botPlaystyles: [], botEngines: [], keybinds: { ...DEFAULT_KEYBINDS } };
   }
 }
 

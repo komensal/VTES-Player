@@ -50,11 +50,60 @@ need no key SHALL also be accepted. The base URL SHALL use http or https.
 - **WHEN** the base URL points at a local server and no key is configured
 - **THEN** requests are sent without an authorization header
 
+### Requirement: Several engines can be configured
+The configuration SHALL allow a list of named engines beside the default
+model. Each SHALL have its own base URL, model, optional key and optional
+mark "paid". An engine's key SHALL be sent only to that engine's base URL.
+The browser SHALL receive the names, the models and the paid marks, never a
+key or an address holding one.
+
+#### Scenario: Two providers
+- **GIVEN** one engine at provider A and another at provider B, each with its own key
+- **WHEN** a seat changes from the first engine to the second
+- **THEN** the next request goes to B with B's key, and A's key is not in it
+
+#### Scenario: One engine is set up wrongly
+- **WHEN** one engine in the list lacks its model name
+- **THEN** that engine is left out with a problem message that names it, and the others work
+
+### Requirement: Claude can be an engine through the owner's own login
+The owner SHALL be able to switch on Claude engines (Sonnet, Haiku) that ask
+the Claude Code program installed and signed in on the owner's machine. They
+SHALL be off by default and SHALL be unavailable in a game with players on
+other machines. The program SHALL NOT read, store or ask for the login. Claude
+Code SHALL run without tools, outside the project folder, and receive only
+what any other engine would be sent.
+
+#### Scenario: Switched on
+- **GIVEN** Claude Code is installed and signed in, and the owner has switched Claude engines on
+- **WHEN** a bot with such an engine has to decide
+- **THEN** Claude Code is asked, and the answer is checked like any other engine's
+
+#### Scenario: Not signed in, or the plan's limit is used up
+- **WHEN** Claude Code refuses because nobody is signed in or the limit is used up
+- **THEN** the engine offer appears at once and says which of the two it is
+
+#### Scenario: Players on other machines
+- **WHEN** the owner hosts a game for players on other machines
+- **THEN** Claude engines that use the owner's login are not in the list
+
+### Requirement: Requests leave the temperature to the provider
+Requests SHALL NOT fix the temperature at 0, on the first try or on a repeat:
+at 0 a reasoning model can repeat the same endless reasoning every time. The
+client SHALL leave the temperature to the provider's default and SHALL NOT
+lower the reasoning effort because of a failure.
+
+#### Scenario: A first request
+- **WHEN** a bot asks a model for a choice
+- **THEN** the request holds no temperature of 0 and no lowered reasoning effort
+
 ### Requirement: Each LLM role has its own model
 The configuration SHALL name one default model and SHALL allow a separate
-model for each LLM role: `strategist` (round planning and consultations) and
+model for each LLM role: `strategist` (round planning and consultations),
+`tactician` (the single decisions of a seat whose tactician is a model) and
 `playbook` (deck drafting and reviews). Every request SHALL name its role and
-use that role's model, or the default model when the role has none.
+use the engine chosen for its seat in the game, else that role's model, else
+the default model.
 
 #### Scenario: Different models per role
 - **GIVEN** the playbook role is set to model P and the strategist role to model S
@@ -155,6 +204,35 @@ block the game indefinitely.
 #### Scenario: A provider that does not answer
 - **WHEN** no answer arrives before the timeout
 - **THEN** the request fails, and the calling bot falls back
+
+### Requirement: A cut-off answer is asked again
+When an answer is cut off at the token limit, or one try lasts longer than a
+configured time, the client SHALL ask the same question again a bounded
+number of times, inside the request's overall deadline. When the owner has
+listed the companies behind a routing provider, the repeats after the first
+SHALL start from the next company on the list. The number of cut-off answers
+SHALL appear in the usage counts and in the trial report.
+
+The owner MAY name a local folder where cut-off answers are kept. A kept
+answer MUST NOT hold the API key, and with no folder named nothing is kept.
+
+#### Scenario: A model reasons until its token limit
+- **WHEN** an answer ends at the token limit without a choice
+- **THEN** the same question is sent again at the same reasoning effort, and one cut-off answer is counted
+
+#### Scenario: A try that hangs
+- **GIVEN** one try may last 180 seconds and the request 600 seconds
+- **WHEN** the first try brings no answer in 180 seconds
+- **THEN** it is stopped and the question is asked again
+
+#### Scenario: Every try is cut off
+- **WHEN** the last allowed repeat is cut off as well
+- **THEN** the request fails, and the calling bot falls back or the trial game is set aside
+
+#### Scenario: Keeping cut-off answers
+- **GIVEN** a folder for cut-off answers is configured
+- **WHEN** an answer is cut off
+- **THEN** what had arrived is written there with the question, and the key is not in the file
 
 ### Requirement: Request pacing respects provider limits
 The bridge SHALL pace requests per model and MAY also cap them per provider

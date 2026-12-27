@@ -29,7 +29,8 @@ import { currentIntercept, currentStealth, predatorOf, preyOf } from "../engine/
 // writes it (`allocToParams` beside it), so the picker below cannot drift
 // from the option ids the engine enumerates.
 import { parseAlloc } from "../cards/effects/compile.ts";
-import { cardNamePattern, cardText, imageFor } from "./cardinfo.ts";
+import { cardNamePattern, cardText, cryptSummaryOf, imageFor, libraryTypesOf } from "./cardinfo.ts";
+import { LIBRARY_TYPE_ORDER, sectionOfTypes } from "./deckbuild.ts";
 import { chatLines, MAX_CHAT_TEXT } from "./chat.ts";
 import { minionName, narrate, owned } from "./narrate.ts";
 import {
@@ -53,6 +54,7 @@ import type { MinionRole } from "./activecards.ts";
 import type { RuleSection } from "./rules.ts";
 import { CREDITS, RULE_SECTIONS, searchRules } from "./rules.ts";
 import type { LogNotice } from "./transport.ts";
+import { chooserHtml, offerHtml, statusHtml, type ChooserView, type OfferView, type StatusView } from "./engine-panel-view.ts";
 import { AI_SPEEDS, CARD_TEXT_SIZES, PASS_TIMEOUTS } from "./settings.ts";
 import { controlsPanel, DEFAULT_KEYBINDS, type KeyAction } from "./keybinds.ts";
 
@@ -75,6 +77,14 @@ export interface SeatFace {
    * of it — so a seat a bot took over is relabelled here and nowhere else.
    */
   label?: string;
+  /**
+   * What this bot plays with, for example "Muse Ember + Balanced": the
+   * strategist's engine, then the tactician's engine or style. Display
+   * only, and only where this client runs the bots (the host's screen).
+   */
+  engine?: string;
+  /** The host may change this bot's engines from its mat (the same choice as the offer's). Host only. */
+  engineControl?: boolean;
 }
 
 function seatThumb(state: GameState, seat: string, face: SeatFace | undefined): string {
@@ -554,6 +564,8 @@ function seatMat(
       <header>
         ${seatThumb(state, seat.id, face)}
         <span class="seatname">${esc(face?.label ?? seatAlias(seat.id))}</span>
+        ${face?.engine ? `<span class="botengine dim" title="what this bot plays with: strategist, then tactician">${esc(face.engine)}</span>` : ""}
+        ${face?.engine && face.engineControl ? `<button class="engbtn" data-engines-seat="${esc(seat.id)}" title="Change the strategist or the tactician of this bot">Engines</button>` : ""}
         ${
           // Who they bleed and who bleeds them, small and unbolded beside
           // the name. Read through `preyOf`/`predatorOf` rather than the
@@ -630,6 +642,16 @@ function seatMat(
                <span class="pile library" title="library draw pile">LIBRARY ${seat.library.length}</span>`
         }
         <span class="pile hand" title="cards in hand">HAND ${seat.hand.length}</span>
+        ${
+          // TABLE RULE open decklists: every seat's list is public, so every
+          // seat's mat carries the control. Drawn only with the rule on and the list
+          // actually in this view — the rule is decided by `redactFor`, and
+          // this follows what it handed over rather than re-deciding it.
+          state.openDecklists === true && seat.deckList
+            ? `<button class="pile decklist opens" data-decklist="${esc(seat.id)}"
+                       title="${esc(seat.id)}'s deck list — public at this table. Click to look">DECK LIST</button>`
+            : ""
+        }
         ${
           // The ash heap "can be examined by any Methuselah at any time"
           // (p. 16) — the one fully public zone in the game — so EVERY
@@ -1402,6 +1424,7 @@ function decisionBar(
   onTable: Set<LegalOption>,
   waitingFor: string | null,
   passClockMs: number | null | undefined,
+  botStatus: StatusView | null = null,
 ): string {
   // SOMEBODY ELSE IS BEING ASKED, and this client may not answer for them.
   //
@@ -1434,6 +1457,7 @@ function decisionBar(
   // An AI's move is being held back so it can be watched. The decision on
   // the table is THEIRS, so its options must not appear as buttons — a
   // human at the same screen would be answering for the computer.
+  if (thinking && botStatus) return statusHtml(botStatus);
   if (thinking) {
     return `
       <div class="decision thinking" id="decision">
@@ -1846,6 +1870,80 @@ function storePanel(state: GameState, openId: string | null): string {
               <span class="gcname">${esc(c.name)}</span></div>`,
           )
           .join("")}</div>
+      </section>
+    </div>`;
+}
+
+/**
+ * A seat's PUBLISHED deck list — the open-decklists table rule.
+ *
+ * What the deck STARTED with, grouped by card type with copy counts. It is
+ * `seat.deckList`, which the engine never decrements, so the panel does not
+ * shrink as cards are drawn — a list that shrank would tell the table what
+ * is still in a hidden library. `redactFor` only hands a seat's list to a
+ * viewer when the rule is on (or it is the viewer's own), so a seat with no
+ * list simply opens nothing here.
+ */
+function decklistPanel(state: GameState, seatId: string | null): string {
+  if (!seatId) return "";
+  const seat = state.seats.find((s) => s.id === seatId);
+  const list = seat?.deckList;
+  if (!seat || !list) return "";
+  const tally = (names: readonly string[]): Map<string, number> => {
+    const m = new Map<string, number>();
+    for (const n of names) m.set(n, (m.get(n) ?? 0) + 1);
+    return m;
+  };
+  const row = (name: string, n: number, extra = ""): string =>
+    `<div class="deckrow">
+       <span class="dqty">${n}×</span>
+       <span class="cardref" data-zoom="${esc(imageFor(name) ?? "")}"
+             data-name="${esc(name)}">${esc(name)}</span>${extra}
+     </div>`;
+  // Crypt: biggest vampires first, as a published list reads.
+  const crypt = [...tally(list.crypt).entries()]
+    .map(([name, n]) => ({ name, n, info: cryptSummaryOf(name) }))
+    .sort((a, b) => (b.info?.capacity ?? 0) - (a.info?.capacity ?? 0) || a.name.localeCompare(b.name));
+  // Library: the conventional section order, alphabetical inside a section.
+  const sections = new Map<string, Array<[string, number]>>();
+  for (const [name, n] of tally(list.library)) {
+    const section = sectionOfTypes(libraryTypesOf(name) ?? []);
+    const rows = sections.get(section) ?? [];
+    rows.push([name, n]);
+    sections.set(section, rows);
+  }
+  const order = [...LIBRARY_TYPE_ORDER, ...[...sections.keys()].filter((k) => !LIBRARY_TYPE_ORDER.includes(k)).sort()];
+  const librarySections = order
+    .filter((t) => sections.has(t))
+    .map((t) => {
+      const rows = sections.get(t)!.sort((a, b) => a[0].localeCompare(b[0]));
+      const total = rows.reduce((sum, [, n]) => sum + n, 0);
+      return `<h4 class="decksec-head">${esc(t)} (${total})</h4>
+        <div class="decklist">${rows.map(([name, n]) => row(name, n)).join("")}</div>`;
+    })
+    .join("");
+  return `
+    <div class="scrim" id="decklist-scrim"></div>
+    <div class="settings ashheap" id="decklistview" role="dialog" aria-label="Deck list">
+      <header>
+        <h3>${esc(seat.id)}'s deck list — ${list.crypt.length} crypt, ${list.library.length} library</h3>
+        <button id="decklist-close" title="Close (Esc)">✕</button>
+      </header>
+      <section>
+        <p class="setnote">
+          This table plays with <b>open decklists</b>: every deck's list is
+          public. It is what the deck <b>started</b> with, so it does not
+          change as cards are drawn or played — hands, library order and face-down
+          vampires are still hidden.
+        </p>
+        <h4 class="decksec-head">Crypt (${list.crypt.length})</h4>
+        <div class="decklist">${crypt
+          .map((c) =>
+            row(c.name, c.n, c.info ? ` <span class="dim">cap ${c.info.capacity} · ${esc(c.info.clan)}</span>` : ""),
+          )
+          .join("")}</div>
+        <h4 class="decksec-head">Library (${list.library.length})</h4>
+        ${librarySections}
       </section>
     </div>`;
 }
@@ -2558,6 +2656,9 @@ export interface RenderInput {
   /** "<seat>:crypt" or "<seat>:library" while your own deck list is open.
    *  Optional so the existing render tests keep their fixtures. */
   deckOpen?: string | null;
+  /** Whose published deck list is open (open-decklists table rule), if any.
+   *  View state: looking is not a move and never reaches the command log. */
+  decklistOpen?: string | null;
   /** The card in play whose SET-ASIDE cards are open, if any. View state:
    *  looking at them is not a move and never reaches the command log. */
   storeOpen?: string | null;
@@ -2597,6 +2698,16 @@ export interface RenderInput {
   /** Which half-of-the-choice context is selected, when the card asks
    *  one. Null means the first. */
   allocContext?: string | null;
+  /**
+   * While a model decides for a bot: the seat, the engine, the state and the time
+   * (docs/ai-strategist-design.md §9). Host only; absent for a bot with no model and
+   * for a guest, who sees the plain "is deciding…".
+   */
+  botStatus?: StatusView | null;
+  /** A model failed for good: the game is stopped and the player is offered another engine. Host only. */
+  botOffer?: OfferView | null;
+  /** The engine choice opened from a bot's mat. Host only. */
+  engineChooser?: ChooserView | null;
 }
 
 export function render(input: RenderInput): string {
@@ -2720,7 +2831,8 @@ export function render(input: RenderInput): string {
             input.localSeat,
             input.playNarrow ?? {},
           )}
-          ${decisionBar(dp, input.thinking, onTable, input.waitingFor, input.passClockMs)}
+          ${input.engineChooser ? chooserHtml(input.engineChooser) : ""}
+          ${input.botOffer ? offerHtml(input.botOffer) : decisionBar(dp, input.thinking, onTable, input.waitingFor, input.passClockMs, input.botStatus ?? null)}
         </div>
       </div>
       <aside class="side">
@@ -2749,6 +2861,7 @@ export function render(input: RenderInput): string {
     ${helpPanel(input)}
     ${ashPanel(state, input.ashOpen)}
     ${deckPanel(state, input.deckOpen ?? null)}
+    ${decklistPanel(state, input.decklistOpen ?? null)}
     ${storePanel(state, input.storeOpen ?? null)}
     ${contestedPanel(state, input.contestedOpen ?? null)}
     ${

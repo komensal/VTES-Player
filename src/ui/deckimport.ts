@@ -26,6 +26,7 @@ import type { CardDef, CardRegistry, CryptCardDef, PreconDeck } from "../cards/t
 import { importCryptCard } from "./cardinfo.ts";
 import type { DeckList } from "./decks.ts";
 import { cryptGroupProblem, MAX_LIBRARY, MIN_CRYPT, MIN_LIBRARY } from "./decks.ts";
+export { HOUSE_DECKS_SET, isHouseDeck } from "../cards/house-decks.ts";
 
 const reg = registry as unknown as CardRegistry;
 
@@ -607,6 +608,9 @@ const PRECON_STYLE: Record<string, string> = {
     "Relentless rush combat — hunts down opposing minions in combat and clears the way to bleed.",
   "2024-03-09 — Weenie Animalism (Oceania NC, Auckland — Rush/Bleed)":
     "Low-capacity Animalism swarm — cheap vampires that bleed early and fight with animal combat.",
+  // House decks (src/cards/house-decks.ts, docs/house-decks.md).
+  "Wild Hunt — Gangrel torpor rush":
+    "Gangrel rush — enters combat, sends vampires to torpor with aggravated claws, then bleeds the empty table.",
 };
 
 /** The play-style line for a precon, or null if there is none written. */

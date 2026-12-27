@@ -11,6 +11,7 @@ import type { Agent, PlayerView } from "../engine/agent.ts";
 import type { DecisionPoint, LegalOption, WindowId } from "../engine/options.ts";
 import { TITLE_VOTES, type MinionState, type SeatId } from "../engine/state.ts";
 import { HeuristicAgent } from "./heuristic.ts";
+import { guardedOptions } from "./safety.ts";
 import { predatorOf, preyOf, relationTo } from "./seats.ts";
 
 export const ML_FEATURE_SIZE = 96;
@@ -297,18 +298,18 @@ export class MlAgent implements Agent {
       const z = Number.isFinite(s) ? (s - mean) / sd : -4;
       return encodeMlOption(o, dp, view, z);
     });
-    const ownBloodHuntTarget = view.referendum?.variant === "bloodHunt" && view.referendum.bloodHuntTarget
-      ? minionById(view, view.referendum.bloodHuntTarget)?.seat === view.you
-      : false;
-    const hasVoteAlternative = options.some((option) =>
-      !(option.kind === "castVote" && option.inFavor === true),
+    // The shared safety predicate (own-vampire diablerie, a FOR vote that
+    // burns or ousts our own seat, a pool cost that ousts us): learned
+    // weights cannot undo it while any alternative exists.
+    const guarded = guardedOptions(dp, options, view);
+    const hasUnguarded = guarded.size < options.length;
+    const hasNonGuardedOption = expertScores.some(
+      (score, i) => score > -500 && !(hasUnguarded && guarded.has(options[i]!.id)),
     );
-    const hasNonGuardedOption = expertScores.some((score) => score > -500);
     const allowed = options.map((option, i) => {
-      // Preserve hard safety rules (including own-vampire diablerie and
-      // self-oust guards), and never vote FOR a hunt on our own minion when
-      // the referendum offers any alternative. Learned weights cannot undo it.
-      if (ownBloodHuntTarget && hasVoteAlternative && option.kind === "castVote" && option.inFavor) return false;
+      if (hasUnguarded && guarded.has(option.id)) return false;
+      // The heuristic's wider cliffs (the pool floor, boons, gifts) are a
+      // style, not a rule, and still bind the learned policy as before.
       if (hasNonGuardedOption && expertScores[i]! <= -500) return false;
       return true;
     });

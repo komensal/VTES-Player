@@ -337,6 +337,29 @@ describe("Fame (100698)", () => {
     expect(unlockPhase(state, "Alice")["Alice"]).toBe(1);
   });
 
+  it("a drain whose card left play before it resolved is neither offered nor holds the phase open (siec-wartosci-v2, V5)", () => {
+    // Self-play: Week of Nightmares burned Fame's bearer during the unlock phase, after the drain was
+    // recorded and before it was resolved; the drain stayed offered and could only throw.
+    const state = famed();
+    find(state, "M").inTorpor = true;
+    const tf = state.frames[0]!;
+    if (tf.kind !== "turn") throw new Error("no turn frame");
+    Object.assign(tf, { seat: "Bob", phase: "unlock", unlockDone: false, unlockAbilitiesDone: false });
+    const engine = new VtesEngine(state, testRegistry);
+    const before = engine.decision()!;
+    // Positive control: the drain is owed, and it is mandatory (no pass while it is).
+    expect(before.options.map((o) => o.id)).toContain("unlockEffect:fa:unlockDrain");
+    expect(before.options.some((o) => o.id === "pass")).toBe(false);
+    const pool = seatOf(state, "Bob").pool;
+    engine.burnMinion("M");
+    expect(seatOf(state, "Alice").ashHeap?.some((c) => c.id === "fa") ?? seatOf(state, "Bob").ashHeap?.some((c) => c.id === "fa")).toBe(true);
+    const after = engine.decision()!;
+    expect(after.options.some((o) => o.id.startsWith("unlockEffect:"))).toBe(false);
+    expect(after.options.some((o) => o.id === "pass")).toBe(true);
+    engine.choose("pass");
+    expect(seatOf(state, "Bob").pool).toBe(pool);
+  });
+
   it("charges the bearer's controller 3 pool when they go to torpor", () => {
     const state = famed();
     const pool = seatOf(state, "Bob").pool;

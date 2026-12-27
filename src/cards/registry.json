@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-25T07:38:59.949Z",
+ "fetchedAt": "2026-12-27T15:36:51.138Z",
  "pool": [
   "Fifth Edition",
   "Fifth Edition (Anarch)",
@@ -103120,6 +103120,184 @@
     {
      "id": 102230,
      "copies": 4
+    }
+   ]
+  },
+  {
+   "set": "🐺 House Decks",
+   "name": "Wild Hunt — Gangrel torpor rush",
+   "cards": [
+    {
+     "id": 100159,
+     "copies": 2
+    },
+    {
+     "id": 100199,
+     "copies": 2
+    },
+    {
+     "id": 100237,
+     "copies": 2
+    },
+    {
+     "id": 100247,
+     "copies": 2
+    },
+    {
+     "id": 100266,
+     "copies": 5
+    },
+    {
+     "id": 100301,
+     "copies": 2
+    },
+    {
+     "id": 100356,
+     "copies": 3
+    },
+    {
+     "id": 100515,
+     "copies": 2
+    },
+    {
+     "id": 100558,
+     "copies": 2
+    },
+    {
+     "id": 100772,
+     "copies": 2
+    },
+    {
+     "id": 100788,
+     "copies": 5
+    },
+    {
+     "id": 100807,
+     "copies": 1
+    },
+    {
+     "id": 100886,
+     "copies": 2
+    },
+    {
+     "id": 100918,
+     "copies": 3
+    },
+    {
+     "id": 100973,
+     "copies": 2
+    },
+    {
+     "id": 100984,
+     "copies": 1
+    },
+    {
+     "id": 100995,
+     "copies": 2
+    },
+    {
+     "id": 101547,
+     "copies": 2
+    },
+    {
+     "id": 101550,
+     "copies": 2
+    },
+    {
+     "id": 101649,
+     "copies": 4
+    },
+    {
+     "id": 101693,
+     "copies": 4
+    },
+    {
+     "id": 101741,
+     "copies": 2
+    },
+    {
+     "id": 101905,
+     "copies": 2
+    },
+    {
+     "id": 101945,
+     "copies": 2
+    },
+    {
+     "id": 101947,
+     "copies": 5
+    },
+    {
+     "id": 102113,
+     "copies": 2
+    },
+    {
+     "id": 102190,
+     "copies": 6
+    },
+    {
+     "id": 102191,
+     "copies": 3
+    },
+    {
+     "id": 102212,
+     "copies": 1
+    },
+    {
+     "id": 102222,
+     "copies": 2
+    },
+    {
+     "id": 102225,
+     "copies": 4
+    },
+    {
+     "id": 200081,
+     "copies": 1
+    },
+    {
+     "id": 200142,
+     "copies": 1
+    },
+    {
+     "id": 200841,
+     "copies": 1
+    },
+    {
+     "id": 200956,
+     "copies": 1
+    },
+    {
+     "id": 201168,
+     "copies": 1
+    },
+    {
+     "id": 201336,
+     "copies": 1
+    },
+    {
+     "id": 201521,
+     "copies": 1
+    },
+    {
+     "id": 201601,
+     "copies": 1
+    },
+    {
+     "id": 201602,
+     "copies": 1
+    },
+    {
+     "id": 201651,
+     "copies": 1
+    },
+    {
+     "id": 201659,
+     "copies": 1
+    },
+    {
+     "id": 201660,
+     "copies": 1
     }
    ]
   }

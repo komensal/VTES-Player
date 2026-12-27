@@ -19,8 +19,12 @@
 import { formatMatch, runMatch, type PolicySpec } from "../src/ai/bench.ts";
 import { DEFAULT_SEARCH_WEIGHTS, SearchAgent, type SearchWeights } from "../src/ai/search.ts";
 import { DEFAULT_WEIGHTS, HeuristicAgent, type Weights } from "../src/ai/heuristic.ts";
+import { SafeAgent } from "../src/ai/safe-agent.ts";
+import { validateIntent, type Intent } from "../src/ai/intent.ts";
+import { IntentTactician } from "../src/ai/intent-tactician.ts";
 import { PLAYSTYLES, PLAYSTYLES_LIST, isPlaystyle, type Playstyle } from "../src/ai/playstyles.ts";
 import { buildHandlerRegistry } from "../src/cards/effects/cards.ts";
+import { runValueBench, wantsValueBench } from "./value/bench-cli.ts";
 import { preconDeck, supportedPrecons } from "../src/ui/deckimport.ts";
 import { buildGame, validateDecks } from "../src/ui/decks.ts";
 
@@ -92,6 +96,25 @@ function parseSearchWeights(spec: string): Partial<SearchWeights> {
   return out;
 }
 
+/** Hand-written standing intents for the bench: none can name a minion or a card
+ *  (they differ in every deal), so they are postures, a pool floor and a block policy. */
+const INTENT_PRESETS: Record<string, Intent> = {
+  build: { posture: "build", poolFloor: 6, reason: "bench preset" },
+  defend: { posture: "defend", poolFloor: 4, blockPolicy: { from: "predator" }, reason: "bench preset" },
+  pressure: { posture: "pressure", reason: "bench preset" },
+  race: { posture: "race", reason: "bench preset" },
+};
+
+/** `--intent defend` or `--intent '{"posture":"race"}'`, validated like a model's answer. */
+function parseIntent(spec: string): Intent {
+  const raw: unknown = spec.trim().startsWith("{") ? JSON.parse(spec) : INTENT_PRESETS[spec];
+  if (raw === undefined) throw new Error(`unknown intent preset "${spec}"; known: ${Object.keys(INTENT_PRESETS).join(", ")}`);
+  const { intent, dropped } = validateIntent(raw);
+  if (!intent) throw new Error("the intent is not an object");
+  if (dropped.length > 0) console.error(`intent: ${dropped.join("; ")}`);
+  return intent;
+}
+
 function main(): void {
   const deals = num("deals", 40);
   const seed = num("seed", 1);
@@ -153,7 +176,36 @@ function main(): void {
       process.exit(1);
     }
   }
-  const challenger: PolicySpec = styleSpec
+  // `--safe` puts the challenger behind the shared safety layer. With no
+  // other flag it is the SAFETY CONTROL: SafeAgent(heuristic) against the
+  // bare heuristic must come out a dead heat, 0.000
+  // (docs/ai-safety-guards-design.md §5). The lookahead agent is always
+  // wrapped, because nothing else makes it obey the same rules.
+  const safeFlag = process.argv.includes("--safe");
+  // `--tactician` seats the intent tactician (behind the safety layer) with no
+  // intent and the gate off: the EMPTY-INTENT CONTROL, which must come out
+  // 0.000 against the bare heuristic (openspec boty-2-liga, task 5.5).
+  // `--gate` switches the "changes nothing" gate on; `--intent defend` adopts a
+  // hand-written standing intent every turn. `--against-tactician` seats the
+  // gate-off tactician as the baseline, so `--gate --against-tactician` is the
+  // gate's own effect (task 5.6).
+  const intentSpec = str("intent");
+  const gateFlag = process.argv.includes("--gate");
+  const tacticianFlag = process.argv.includes("--tactician") || gateFlag || intentSpec !== null;
+  const againstTactician = process.argv.includes("--against-tactician");
+  const intent = intentSpec !== null ? parseIntent(intentSpec) : undefined;
+  const registry = buildHandlerRegistry();
+  const tacticians: IntentTactician[] = [];
+  const rawChallenger: PolicySpec = tacticianFlag
+    ? {
+        name: `tactician${gateFlag ? "+gate" : ""}${intentSpec ? `+intent(${intentSpec})` : ""}`,
+        make: (s) => {
+          const t = new IntentTactician({ seed: s, registry, gate: gateFlag, ...(intent ? { standingIntent: intent } : {}) });
+          tacticians.push(t);
+          return t;
+        },
+      }
+    : styleSpec
     ? {
         name: styleSpec,
         make: (s) => new HeuristicAgent({ seed: s, weights: PLAYSTYLES[styleSpec as Playstyle] }),
@@ -175,7 +227,20 @@ function main(): void {
           make: (s) => new HeuristicAgent({ seed: s, weights: parseWeights(weightSpec) }),
         }
       : { name: "current default", make: (s) => new HeuristicAgent({ seed: s }) };
-  const baseline: PolicySpec = againstStyleSpec
+  const challenger: PolicySpec =
+    safeFlag || searchSpec || tacticianFlag
+      ? { name: `${rawChallenger.name} (safe)`, make: (s) => new SafeAgent(rawChallenger.make(s)) }
+      : rawChallenger;
+  const baseline: PolicySpec = againstTactician
+    ? {
+        name: "tactician (gate off)",
+        make: (s) => {
+          const t = new IntentTactician({ seed: s, registry, gate: false });
+          tacticians.push(t);
+          return new SafeAgent(t);
+        },
+      }
+    : againstStyleSpec
     ? {
         name: againstStyleSpec,
         make: (s) =>
@@ -198,7 +263,10 @@ function main(): void {
       (searchSpec ? `\nchallenger: SEARCH agent (${searchSpec})` : "") +
       (weightSpec ? `\nchallenger weights: ${weightSpec}` : "") +
       (againstSpec ? `\nagainst:    ${againstSpec}` : "") +
-      (weightSpec || againstSpec || searchSpec || styleSpec || againstStyleSpec
+      (safeFlag ? `\nchallenger: behind the safety layer (SafeAgent)` : "") +
+      (tacticianFlag ? `\nchallenger: intent tactician, gate ${gateFlag ? "ON" : "off"}${intentSpec ? `, standing intent ${intentSpec}` : ", no intent"}` : "") +
+      (againstTactician ? `\nbaseline: intent tactician, gate off, no intent` : "") +
+      (weightSpec || againstSpec || searchSpec || styleSpec || againstStyleSpec || safeFlag || tacticianFlag || againstTactician
         ? ""
         : `\nCONTROL RUN: both sides are the default policy`),
   );
@@ -209,7 +277,7 @@ function main(): void {
     seats,
     deals,
     seed,
-    registry: buildHandlerRegistry(),
+    registry,
     buildState: (s) => buildGame({ decks: deckList, seed: s, maxTurns }),
   });
   const secs = (Date.now() - started) / 1000;
@@ -218,10 +286,30 @@ function main(): void {
   console.log(formatMatch(summary, seats));
   console.log();
   console.log(`${secs.toFixed(1)}s  (${(summary.games / secs).toFixed(1)} games/sec)`);
+  if (gateFlag) {
+    // What the gate cost, from the tacticians that had it on.
+    const on = tacticians.filter((t) => t.gateEnabled);
+    const sum = (f: (t: IntentTactician) => number): number => on.reduce((a, t) => a + f(t), 0);
+    const asked = sum((t) => t.gateStats.asked);
+    const looked = sum((t) => t.gateStats.decisions);
+    const ms = sum((t) => t.gateStats.ms);
+    console.log(
+      `gate: ${asked} decisions asked, ${looked} with a playable card looked at (${sum((t) => t.gateStats.plays)} plays), ` +
+        `${sum((t) => t.gateStats.passes)} out-of-turn passes, ${sum((t) => t.gateStats.nothing)} plays scored below pass, ` +
+        `${sum((t) => t.gateStats.unknown)} plays unknown\n` +
+        `gate cost: ${ms.toFixed(0)} ms in all = ${(ms / Math.max(1, asked)).toFixed(3)} ms per decision asked, ` +
+        `${(ms / Math.max(1, looked)).toFixed(2)} ms per decision looked at, ` +
+        `${(ms / Math.max(1, on.length)).toFixed(0)} ms per seat per game (${on.length} seat-games) ` +
+        `(${((ms / 1000 / secs) * 100).toFixed(1)}% of the run)`,
+    );
+  }
 
   // An erroring run is a failing run, the same rule `simulate` follows:
   // the harness exists to find those, not to average over them.
   if (summary.errors > 0) process.exit(1);
 }
 
-main();
+// The value-network flags (--precons, --workers, --promotion, --challenger, --vs, --planner, --baseline,
+// --detect) are handled by scripts/value/bench-cli.ts; everything above is the classic mirror bench.
+if (wantsValueBench(process.argv.slice(2))) process.exit(await runValueBench(process.argv.slice(2)));
+else main();

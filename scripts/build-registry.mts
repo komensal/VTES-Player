@@ -37,6 +37,8 @@ const SETS_CONFIG = path.join(process.cwd(), "config", "v5-sets.json");
 const CRYPT_GROUPS_CONFIG = path.join(process.cwd(), "config", "crypt-groups.json");
 const SUPPORTED_CONFIG = path.join(process.cwd(), "config", "supported.json");
 const TOURNAMENT_DECKS = path.join(process.cwd(), "config", "tournament-decks.json");
+/** Decks built for this platform (owner request 2026-12-27), listed in a category of their own. */
+const HOUSE_DECKS = path.join(process.cwd(), "config", "house-decks.json");
 const OUT_REGISTRY =path.join(process.cwd(), "src", "cards", "registry.json");
 const OUT_REPORT = path.join(process.cwd(), "data", "registry-report.txt");
 
@@ -311,6 +313,7 @@ async function main() {
     precons: [
       ...collectPrecons(inPool, poolSets),
       ...(await readJson<PreconDeck[]>(TOURNAMENT_DECKS)),
+      ...(await readJson<PreconDeck[]>(HOUSE_DECKS)),
     ],
   };
   for (const def of defs) {

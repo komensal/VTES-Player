@@ -55769,7 +55769,14 @@ function backfillCentralQueries(h: CardHandler): void {
         if (o.kind !== "playCard") return o;
         const cost = o.cost ?? { blood: h.bloodCost ?? 0, pool: h.poolCost ?? 0 };
         const effects = o.effects ?? h.playEffects?.(o.mode, o.params["variant"]) ?? [];
-        return { ...o, cost, effects };
+        // What it does in a fight, by category — only when there is something to say, so an option
+        // that has none is unchanged (docs/value-search-bot-design.md §9).
+        const combat = o.combat ?? h.combatRoles?.(o.mode, o.params["variant"]) ?? [];
+        // An action to enter combat, per mode (docs/ai-rush-design.md §2) — only when true, so every other
+        // option is unchanged.
+        const rush = o.entersCombat ?? (h.entersCombat?.(o.mode) === true ? (true as const) : undefined);
+        const base = combat.length > 0 ? { ...o, cost, effects, combat } : { ...o, cost, effects };
+        return rush ? { ...base, entersCombat: rush } : base;
       });
   }
   if (!h.requiresSects) h.requiresSects = () => [];
@@ -55998,16 +56005,12 @@ const charmingLobby: CardHandler = {
     ops.registry[frame.cardName]?.applyReferendumFailed?.(frame, ops);
     burnCharmingLobbyCard(frame, ops);
   },
-  applyReferendumCanceled(frame, ops) {
-    if (frame.cardName === "Charming Lobby" || !frame.cardInstanceId || frame.fromCardInPlay) return;
-    // The action was cancelled: the nested card was announced but never
-    // played, so it returns instead of going to the ash heap [ANK 20201029-2].
-    ops.emit({
-      type: "CardReturnedToHand",
-      cardId: frame.cardInstanceId,
-      name: frame.cardName,
-      seat: frame.caller,
-    });
+  applyReferendumCanceled() {
+    // "If Delaying Tactics is used, the chosen political action card (if
+    // any) goes back into its owner's hand" [ANK 20201029-2]. The engine's
+    // cancelReferendum already hands it back (the referendum's card IS the
+    // chosen card); a second return here put it in the hand twice
+    // (openspec siec-wartosci-v2, V5).
   },
 };
 

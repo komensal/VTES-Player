@@ -1,0 +1,39 @@
+{
+  "_comment": "The precon set a new model is judged on before it replaces the champion (openspec siec-wartosci, D9, task 4.3). Since generation 7 (2026-12-25, owner decision): every playable precon, the tournament winners included, the same pool self-play deals from, so a generation is judged on the breadth it is trained on. Generations 1-6 were judged on the three precons in 'previous'. Keys are '<set>|<name>'. Change it only deliberately: it is what makes two generations comparable.",
+  "precons": [
+    "Fifth Edition|Hecata",
+    "Fifth Edition|Lasombra",
+    "Fifth Edition|Malkavian",
+    "Fifth Edition|Nosferatu",
+    "Fifth Edition|Toreador",
+    "Fifth Edition|Tremere",
+    "Fifth Edition|Ventrue",
+    "Fifth Edition (Anarch)|Banu Haqim",
+    "Fifth Edition (Anarch)|Brujah",
+    "Fifth Edition (Anarch)|Gangrel",
+    "Fifth Edition (Anarch)|Ministry",
+    "Fifth Edition (Companion)|Ravnos",
+    "Fifth Edition (Companion)|Salubri",
+    "Fifth Edition (Companion)|Tzimisce",
+    "Sabbat V5|Path of Caine",
+    "Sabbat V5|Path of Cathari",
+    "Sabbat V5|Path of Death",
+    "Sabbat V5|Path of Power and the Inner Voice",
+    "🏆 Tournament Winners 2025|2025-10-19 — Shalmath Toolbox (EC Day 2, Aarhus — Nerijus Mikalajūnas, 50p)",
+    "🏆 Tournament Winners 2025|2025-06-21 — Gangrel Death Star (NAC 2025, Columbus — Martin Weinmayer, 62p, Wall)",
+    "🏆 Tournament Winners 2024|2024-06-22 — Govern Resistance (NAC 2024, Columbus — Bill Troxel, 54p, Tzimisce Toolbox)",
+    "🏆 Tournament Winners 2024|2024-11-16 — Gangrel Swarm v3 (Slovak NC, Bratislava — Jakub Rypar, 22p, Wall/Swarm)",
+    "🏆 Tournament Winners 2024|2024-02-10 — Malkavian 95 Bleed (Mexico NC — Melissa Avilés, 10p, Stealth & Bleed)",
+    "🏆 Tournament Winners 2024|2024-07-21 — Usurper High Council (Helsinki, Martin Weinmayer, 22p, Vote)",
+    "🏆 Tournament Winners 2026|2026-06-27 — Lasombra Potato Groove (Spanish NC, Leganés — Miquel Jorge, 158p, Vote/Bleed)",
+    "🏆 Tournament Winners 2024|2024-06-21 — The Unnamed Six Demon Bag (Origins Friday 2, Columbus — Darby Keeney, 44p, Baali Bleed)",
+    "🏆 Tournament Winners 2023|2023-10-15 — Tupdog Brick Wall (EC 2023 Finalist — Rush Wall)",
+    "🏆 Tournament Winners 2024|2024-03-09 — Weenie Animalism (Oceania NC, Auckland — Rush/Bleed)"
+  ],
+  "previous": [
+    "Fifth Edition|Malkavian",
+    "Fifth Edition (Anarch)|Brujah",
+    "Fifth Edition|Toreador"
+  ],
+  "minDeals": 100
+}

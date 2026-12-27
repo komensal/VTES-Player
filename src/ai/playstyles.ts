@@ -12,11 +12,12 @@
  *    `PolicySpec.make` is exactly "an agent from a seed". A style that
  *    cannot be benched is a style nobody can tell is working.
  *
- * **`balanced` is `{}` on purpose.** It is the tuned defaults, four
- * rounds of measurement deep (docs/richer-options-design.md §5–§8), and
- * keeping it empty means shipping this feature changes nothing for any
- * bot until a deck or a dropdown says otherwise — so the existing
- * baseline stays comparable.
+ * **`balanced` is the tuned defaults plus the soft rules.** The defaults
+ * are four rounds of measurement deep (docs/richer-options-design.md
+ * §5–§8) and stay the baseline every other style and every test position
+ * stands on; the only overlay Balanced carries is the two soft-rule
+ * batches, switched on after a 2000-deal bench proved them
+ * (docs/value-search-bot-design.md §9.1, owner 2026-12-24).
  */
 
 import { DEFAULT_WEIGHTS, type Weights } from "./heuristic.ts";
@@ -31,6 +32,7 @@ export const PLAYSTYLES_LIST = [
   "trained",
   "neural",
   "ollama",
+  "learned",
 ] as const;
 export type Playstyle = (typeof PLAYSTYLES_LIST)[number];
 
@@ -46,7 +48,16 @@ export const PLAYSTYLE_LABELS: Record<Playstyle, string> = {
   trained: "Trained (AI Lab)",
   neural: "Neural network (PyTorch)",
   ollama: "Ollama (local LLM)",
+  learned: "Learned (value search)",
 };
+
+/**
+ * The styles that are a whole bot of their own, not a weight set for the heuristic tactician: a strategist
+ * cannot plan for them, so a two-layer seat does not offer them (docs/value-search-bot-design.md §1).
+ */
+export function isWholeBotStyle(style: Playstyle): boolean {
+  return style === "neural" || style === "ollama" || style === "learned";
+}
 
 export function isPlaystyle(value: unknown): value is Playstyle {
   return typeof value === "string" && (PLAYSTYLES_LIST as readonly string[]).includes(value);
@@ -71,8 +82,8 @@ export function isPlaystyle(value: unknown): value is Playstyle {
  * (docs/ai-pool-preservation-design.md §4).
  */
 export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
-  /** The tuned defaults. The control, and the reason this ships inert. */
-  balanced: {},
+  /** The tuned defaults with both soft-rule batches on (§9.1: +0.075 VP over the defaults, 2000 deals). */
+  balanced: { softRules: 1, softRules2: 1 },
 
   /**
    * AGGRESSIVE: pressure over safety.
@@ -84,6 +95,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * about pressing an advantage rather than about punching.
    */
   bruiser: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     bleedPrey: 16,
     bleedPerPoint: 3,
     blockBleed: 4,
@@ -110,6 +124,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * because a fed minion is one that can pay tolls and mend (p. 31).
    */
   turtle: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     blockBleed: 9,
     blockPerBleedPoint: 3,
     blockCardEffect: 5,
@@ -137,6 +154,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * competence it did not have (design doc §11.3).
    */
   politician: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     voteOwn: 4,
     voteAgainstOthers: 2.5,
     votePoolMe: 1.4,
@@ -169,6 +189,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * unlocked and alive than traded for a body.
    */
   stalker: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     bleedPrey: 18,
     bleedPerPoint: 3.5,
     effectValue: { ...DEFAULT_WEIGHTS.effectValue, stealth: 2.5, bleed: 4 },
@@ -205,6 +228,9 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
    * whether it helps before touching the default.
    */
   builder: {
+    // Both soft-rule batches (docs/value-search-bot-design.md §9.3: proven for every heuristic style).
+    softRules: 1,
+    softRules2: 1,
     playCard: 4,
     effectValue: { ...DEFAULT_WEIGHTS.effectValue, board: 3, bloodGain: 1 },
     // A board is worth having only if it survives, and the bodies are
@@ -243,5 +269,16 @@ export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
     poolFloor: 3,
     lowPoolThreshold: 9,
     lowPoolCaution: 1,
+  },
+  /**
+   * Value search's own policy is the tuned defaults without the soft rules, as benched (rules inside the search
+   * changed nothing, docs/value-search-bot-design.md §9.1); with no model the seat plays Balanced
+   * (docs/value-search-bot-design.md §1). The survival trio is stated at the DEFAULT values: Balanced's, said
+   * out loud, as every style must.
+   */
+  learned: {
+    poolFloor: DEFAULT_WEIGHTS.poolFloor,
+    lowPoolThreshold: DEFAULT_WEIGHTS.lowPoolThreshold,
+    lowPoolCaution: DEFAULT_WEIGHTS.lowPoolCaution,
   },
 };

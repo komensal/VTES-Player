@@ -104,6 +104,50 @@ describe("the search agent", () => {
     expect(checked).toBeGreaterThan(40);
   });
 
+  it("plays the policy's choice, unsearched, in a window left to the policy, and searches the rest (§4 diagnostics)", () => {
+    // With EVERY window left to the policy it is the policy, decision for decision, at full lookahead.
+    const engine = game(9);
+    const all = new SearchAgent({ registry, seed: 4, policyWindow: () => true });
+    const policy = new HeuristicAgent({ seed: 4 });
+    let checked = 0;
+    for (let i = 0; i < 300; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      const view = viewFor(engine.state, dp.seat);
+      const a = all.decide(dp, dp.options, view, redactFor(engine.state, dp.seat));
+      const b = policy.decide(dp, dp.options, view);
+      expect(a).toBe(b);
+      if (dp.options.length > 1) checked++;
+      engine.choose(b);
+    }
+    expect(checked).toBeGreaterThan(40);
+    expect(all.simulationsRun).toBe(0);
+    // A window that never matches leaves the search searching (negative control).
+    const none = new SearchAgent({ registry, seed: 4, policyWindow: () => false, keepPolicyChoice: () => false });
+    const e2 = game(9);
+    for (let i = 0; i < 300 && none.simulationsRun === 0; i++) {
+      const dp = e2.decision();
+      if (!dp) break;
+      e2.choose(none.decide(dp, dp.options, viewFor(e2.state, dp.seat), redactFor(e2.state, dp.seat)));
+    }
+    expect(none.simulationsRun).toBeGreaterThan(0);
+  });
+
+  it("keeps the policy's choice when it satisfies keepPolicyChoice, without searching that decision", () => {
+    const engine = game(9);
+    const keep = new SearchAgent({ registry, seed: 4, keepPolicyChoice: () => true });
+    const policy = new HeuristicAgent({ seed: 4 });
+    for (let i = 0; i < 200; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      const view = viewFor(engine.state, dp.seat);
+      const a = keep.decide(dp, dp.options, view, redactFor(engine.state, dp.seat));
+      expect(a).toBe(policy.decide(dp, dp.options, view));
+      engine.choose(a);
+    }
+    expect(keep.simulationsRun).toBe(0);
+  });
+
   it("fills its OWN library from its deck list, and nobody else's", () => {
     // Owner ruling, 2026-09-06: the AI knows what is in its own deck. A
     // simulated draw should therefore produce a card it might really

@@ -250,3 +250,145 @@ describe("the AI sees only what a player at the table can see", () => {
     expect(leaks(ownLeak, hidden).length).toBeGreaterThan(0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// The open-decklists table rule (openspec boty-2-liga, task 7.1)
+// ---------------------------------------------------------------------------
+
+/** The ids of the seats whose deck list is present in a view or masked state. */
+function seatsWithLists(v: { seats: Array<{ id: string; deckList?: unknown }> }): string[] {
+  return v.seats.filter((s) => s.deckList !== undefined).map((s) => s.id);
+}
+
+const byName = (a: string, b: string): number => a.localeCompare(b);
+
+/**
+ * What is wrong with the lists in this view, as sentences. With the rule on
+ * every seat must carry its list: the library as the same multiset, the crypt
+ * SORTED — a list in dealt order would name the face-down vampires.
+ */
+function listProblems(
+  v: { seats: Array<{ id: string; deckList?: { crypt: string[]; library: string[] } }> },
+  state: GameState,
+): string[] {
+  const bad: string[] = [];
+  for (const real of state.seats) {
+    const seen = v.seats.find((s) => s.id === real.id)?.deckList;
+    if (!seen) {
+      bad.push(`${real.id}: no list`);
+      continue;
+    }
+    const want = real.deckList!;
+    if ([...seen.library].sort(byName).join("|") !== [...want.library].sort(byName).join("|")) {
+      bad.push(`${real.id}: library is not the deck's composition`);
+    }
+    if (seen.crypt.join("|") !== [...want.crypt].sort(byName).join("|")) {
+      bad.push(`${real.id}: crypt is not the sorted composition`);
+    }
+  }
+  return bad;
+}
+
+/** Play a dealt game, checking every view AND masked state handed out. */
+function walkRule(open: boolean, seed: number, maxDecisions = 3000): number {
+  const engine = new VtesEngine(
+    buildGame({ decks, seed, maxTurns: 40, ...(open ? { openDecklists: true } : {}) }),
+    registry,
+  );
+  const agents: Record<SeatId, HeuristicAgent> = {};
+  for (const s of SEATS) agents[s] = new HeuristicAgent({ seed: seed + s.charCodeAt(0) });
+  let n = 0;
+  for (; n < maxDecisions; n++) {
+    const dp = engine.decision();
+    if (!dp) break;
+    const view = viewFor(engine.state, dp.seat);
+    const masked = redactFor(engine.state, dp.seat);
+    const hidden = hiddenFrom(engine.state, dp.seat);
+    // Hands, library order and face-down crypt cards are hidden either way.
+    expect(leaks(view, hidden), `view ${dp.seat} @ ${dp.window}`).toEqual([]);
+    expect(leaks(masked, hidden), `masked ${dp.seat} @ ${dp.window}`).toEqual([]);
+    for (const v of [view, masked]) {
+      if (open) {
+        expect(listProblems(v, engine.state), `${dp.seat} @ ${dp.window}`).toEqual([]);
+      } else {
+        expect(seatsWithLists(v), `${dp.seat} @ ${dp.window}`).toEqual([dp.seat]);
+      }
+    }
+    engine.choose(agents[dp.seat]!.decide(dp, dp.options, view));
+  }
+  return n;
+}
+
+describe("open decklists: the table rule in the information projection", () => {
+  it("with the rule ON, every view holds every list and still no hand, order or face-down vampire", () => {
+    expect(walkRule(true, 11)).toBeGreaterThan(200);
+    expect(walkRule(true, 23)).toBeGreaterThan(200);
+  });
+
+  it("with the rule OFF, no view holds another seat's list", () => {
+    expect(walkRule(false, 11)).toBeGreaterThan(200);
+    expect(walkRule(false, 23)).toBeGreaterThan(200);
+  });
+
+  it("keeps the key genuinely absent for other seats when off, and present when on", () => {
+    const off = redactFor(new VtesEngine(buildGame({ decks, seed: 5, maxTurns: 40 }), registry).state, "A");
+    for (const s of off.seats.filter((x) => x.id !== "A")) {
+      expect(Object.prototype.hasOwnProperty.call(s, "deckList")).toBe(false);
+    }
+    const on = redactFor(
+      new VtesEngine(buildGame({ decks, seed: 5, maxTurns: 40, openDecklists: true }), registry).state,
+      "A",
+    );
+    for (const s of on.seats) expect(Object.prototype.hasOwnProperty.call(s, "deckList")).toBe(true);
+  });
+
+  it("an open list is composition: it carries no card instance, so none can be hidden", () => {
+    const state = new VtesEngine(buildGame({ decks, seed: 5, maxTurns: 40, openDecklists: true }), registry).state;
+    const seen = new Map<string, Set<string>>();
+    namedCards(
+      redactFor(state, "A").seats.map((s) => s.deckList),
+      seen,
+    );
+    expect(seen.size).toBe(0);
+  });
+
+  describe("positive controls: the detectors can see what they are for", () => {
+    const stateOn = new VtesEngine(buildGame({ decks, seed: 11, maxTurns: 40, openDecklists: true }), registry).state;
+    const stateOff = new VtesEngine(buildGame({ decks, seed: 11, maxTurns: 40 }), registry).state;
+
+    it("catches a hand card leaked with the rule ON", () => {
+      const viewer = stateOn.seats[0]!.id;
+      const hidden = hiddenFrom(stateOn, viewer);
+      const clean = viewFor(stateOn, viewer);
+      expect(leaks(clean, hidden)).toEqual([]);
+      expect(listProblems(clean, stateOn)).toEqual([]);
+      const prey = stateOn.seats.find((s) => s.id !== viewer)!;
+      expect(leaks({ ...clean, lookahead: { hand: prey.hand } }, hidden).length).toBeGreaterThan(0);
+    });
+
+    it("catches a deck list leaked with the rule OFF", () => {
+      const viewer = stateOff.seats[0]!.id;
+      const clean = redactFor(stateOff, viewer);
+      expect(seatsWithLists(clean)).toEqual([viewer]);
+      // The shape of the leak: another seat's real list put back in the view.
+      const other = stateOff.seats.find((s) => s.id !== viewer)!;
+      const leaked = {
+        ...clean,
+        seats: clean.seats.map((s) => (s.id === other.id ? { ...s, deckList: other.deckList } : s)),
+      };
+      expect(seatsWithLists(leaked).sort()).toEqual([viewer, other.id].sort());
+      expect(seatsWithLists(leaked)).not.toEqual([viewer]);
+    });
+
+    it("catches a crypt list published in dealt order, which would name the face-down vampires", () => {
+      const viewer = stateOn.seats[0]!.id;
+      const real = stateOn.seats.find((s) => s.id !== viewer)!;
+      // The raw list is in dealt order: its first names ARE the uncontrolled region.
+      const sorted = [...real.deckList!.crypt].sort(byName);
+      expect(real.deckList!.crypt.join("|")).not.toBe(sorted.join("|"));
+      const rawView = { seats: stateOn.seats.map((s) => ({ id: s.id, ...(s.deckList ? { deckList: s.deckList } : {}) })) };
+      expect(listProblems(rawView, stateOn).length).toBeGreaterThan(0);
+      expect(listProblems(redactFor(stateOn, viewer), stateOn)).toEqual([]);
+    });
+  });
+});

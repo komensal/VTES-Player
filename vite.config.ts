@@ -3,8 +3,10 @@ import { spawn } from "node:child_process";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { ollamaBridge } from "./scripts/ollama-bridge.ts";
+import { llmBridge } from "./scripts/llm/bridge.ts";
+import { llmEnvFrom } from "./scripts/llm/env.ts";
 
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 
@@ -149,16 +151,23 @@ function mlTrainingPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ command, mode }) => ({
   // GitHub Pages serves from /<repo>/ — adjust base when the repo name is set.
   base: "./",
   // The Arena preview is proxied through a generated e2b.app hostname.
   server: { host: "0.0.0.0", allowedHosts: true },
-  plugins: [gameLogPlugin(), mlTrainingPlugin(), ollamaBridge()],
+  plugins: [
+    gameLogPlugin(), mlTrainingPlugin(), ollamaBridge(),
+    // The provider key is read ONLY for the dev server, from `.env.local`
+    // (no `VITE_` prefix, so it never reaches the bundle), and handed to the
+    // bridge. Vite does not put that file into `process.env` while the config
+    // runs, hence `loadEnv` (docs/llm-provider-setup.md).
+    llmBridge({ env: command === "serve" ? llmEnvFrom(loadEnv(mode, repoRoot, "")) : {} }),
+  ],
   // Comparison workers dynamically load card text for LLM prompts.
   worker: { format: "es" },
   build: {
     target: "es2022",
     sourcemap: true,
   },
-});
+}));

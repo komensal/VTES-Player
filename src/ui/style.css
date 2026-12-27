@@ -119,6 +119,32 @@ body {
 .passclock.urgent { color: var(--blood); border-color: var(--blood); }
 .decision.thinking .passclock { margin-left: 8px; }
 
+/* A model is deciding for a bot: the seat, the engine, the state and a clock
+   that ticks as one text node (no repaint). Same look as the plain "is
+   deciding" bar; only the words differ. */
+.botclock {
+  margin-left: auto; color: var(--gold);
+  background: var(--panel2); border: 1px solid var(--line);
+  padding: 1px 7px; border-radius: 3px; font-size: 12px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* A model kept failing: the game is stopped and the player chooses. Louder
+   than the thinking bar on purpose; nothing moves until it is answered. */
+.decision.engoffer { border-left: 4px solid var(--blood); padding-left: 10px; }
+.engoffer .dhead { flex-wrap: wrap; }
+.engscope { border: 0; padding: 0; margin: 4px 0; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+.englist { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.engpaid { color: var(--gold); font-size: 10px; text-transform: uppercase; }
+.engfailed { color: var(--blood); font-size: 10px; }
+.engchooser { padding: 6px 12px 8px; border-top: 1px solid var(--line); background: var(--panel2); }
+.engchooser .dhead { flex-wrap: wrap; align-items: center; }
+.engtab.on { border-color: var(--gold); color: var(--gold); }
+.engbtn {
+  font-size: 10px; margin-left: 6px; padding: 0 6px; cursor: pointer;
+  background: var(--panel2); color: var(--dim); border: 1px solid var(--line); border-radius: 3px;
+}
+
 .ogroup { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
 .olabel {
   min-width: 110px; text-align: right; color: var(--dim);
@@ -1009,6 +1035,10 @@ button.pile.opens {
   color: var(--dim);
 }
 button.pile.opens:hover { border-color: var(--gold); color: var(--gold); }
+/* The published deck list (open-decklists rule): set apart and readable, so
+   the control is plainly there on every seat. */
+.pile.decklist { background: #2f3a57; color: #dbe4ff; font-weight: 600; }
+.decksec-head { margin: 10px 0 4px; color: var(--gold); font-size: 12px; letter-spacing: .04em; }
 
 /* Leaving the game. Set apart from the other header buttons, and confirmed
    before it does anything. */
@@ -1169,6 +1199,8 @@ button.pile.opens:hover { border-color: var(--gold); color: var(--gold); }
 /* Who sits either side (p. 15). Small and unbolded: orientation, not
    identity. */
 .rel { font-size: 10px; color: var(--dim); font-weight: 400; }
+.botengine { font-size: 10px; font-weight: 400; margin-left: 4px; }
+.allbots { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
 .sbkind { font-size: 11px; color: var(--dim); }
 .seatbox .deckbtn { text-align: left; }
 

@@ -29,7 +29,7 @@
  * furniture is an afternoon.
  */
 
-import type { PlayEffect, PlayEffectTag } from "../../engine/options.ts";
+import type { CombatRole, PlayEffect, PlayEffectTag } from "../../engine/options.ts";
 import type { PermanentStatics } from "../../engine/state.ts";
 import type { CardSpec, EffectPrimitive } from "./spec.ts";
 
@@ -814,4 +814,38 @@ export function summariseMode(spec: CardSpec, effects: readonly EffectPrimitive[
     add(byTag, e.tag, e.amount);
   }
   return finish(byTag);
+}
+
+/**
+ * What one mode does IN A FIGHT, by category (docs/value-search-bot-design.md §9) — the split the owner
+ * asked for (2026-12-23): combat ends, dodge, strike, manoeuvre, press, additional strike, prevention,
+ * strength, grapple. Read from the spec's effect KINDS, never the card text, the same way the tags above
+ * are; a kind outside these patterns contributes nothing, which leaves the card scored as before.
+ */
+export function combatRolesOf(effects: readonly EffectPrimitive[]): CombatRole[] {
+  const roles = new Set<CombatRole>();
+  for (const e of effects) {
+    const k: string = e.kind;
+    const strikeKind = k.startsWith("strike") && !/Undodgeable|WeaponCost/.test(k);
+    if (strikeKind && k.includes("CombatEnds")) roles.add("combatEnds");
+    else if (strikeKind && k.includes("Dodge")) roles.add("dodge");
+    else if (strikeKind) roles.add("strike");
+    if (/StealBlood|grantStealBlood/.test(k) && !k.startsWith("action")) roles.add("steal");
+    if (/[mM]aneuver/.test(k) && !/^(cancel|bar)/.test(k)) roles.add("maneuver");
+    if (k === "press" || k === "grantPress" || k === "endOnlyPressCredit" || k === "grantOptionalManeuverOrPress") {
+      roles.add("press");
+    }
+    if (/dditionalStrike/.test(k) && !k.startsWith("bar")) roles.add("additionalStrike");
+    if ((k.startsWith("prevent") && k !== "preventVoting" && k !== "preventUnlockDuringAction") || /Shield$/.test(k)) {
+      roles.add("prevent");
+    }
+    if (/^(set|add|initialStrike|burnHandFor)Strength$/.test(k) || k === "handStrikeDamageBonus") roles.add("strength");
+    if (k === "handStrikesOnly" || k === "nextRoundGrapple") roles.add("handStrikesOnly");
+    if (k === "gainOpposingBloodLost") roles.add("bloodGain");
+    if (k === "unlockAndAttemptBlock") roles.add("unlockToBlock");
+    if ((e as { aggravated?: unknown }).aggravated === true || /^(handStrikesAggravated|aggravateNext)/.test(k)) {
+      roles.add("aggravated");
+    }
+  }
+  return [...roles];
 }

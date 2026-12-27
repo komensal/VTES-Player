@@ -61,19 +61,64 @@ export class GameLog {
   private commands = 0;
   private events = 0;
   private closed = false;
+  private headerWritten = false;
+  private bots: Record<string, string> | null = null;
+  private engines: Record<string, string> | null = null;
 
+  /**
+   * The header is written at the FIRST `observe` (or note, error or finish),
+   * not here: it names every seat's bot kind, and only the transport knows
+   * that once the bots are seated (`setBots`). A log is one game: its setup
+   * and its bots are fixed in the header, and a different game gets a new
+   * log (docs/ai-blunder-detection-design.md §6).
+   */
   constructor(
     private readonly sink: LogSink,
-    setup: GameSetup,
-    now = new Date(),
-  ) {
+    private readonly setup: GameSetup,
+    private readonly now = new Date(),
+  ) {}
+
+  /**
+   * Who plays each seat, as the game begins: `human`, or a bot kind
+   * (`balanced`, `ollama`, …). Only effective before the header is written;
+   * a log with no such line reads as `unknown` kinds (older logs).
+   */
+  setBots(bots: Record<string, string>): void {
+    if (!this.headerWritten) this.bots = { ...bots };
+  }
+
+  /**
+   * What the bots that use a model play with, `seat -> strategist/tactician`
+   * (task 7.12c). Only effective before the header is written, and only
+   * written when there is something to say, so a log of plain bots reads as
+   * it always did. The replay parser skips the line.
+   */
+  setEngines(engines: Record<string, string>): void {
+    if (!this.headerWritten && Object.keys(engines).length > 0) this.engines = { ...engines };
+  }
+
+  /** Has the header gone out yet? */
+  get started(): boolean {
+    return this.headerWritten;
+  }
+
+  private ensureHeader(): void {
+    if (this.headerWritten) return;
+    this.headerWritten = true;
+    const setup = this.setup;
     this.write(
       [
         "VTES playthrough log",
-        `started   ${now.toISOString()}`,
+        `started   ${this.now.toISOString()}`,
         `seed      ${setup.seed}`,
         `maxTurns  ${setup.maxTurns ?? "none"}`,
         `seats     ${setup.decks.map((d) => d.seat).join(", ")}`,
+        ...(this.bots
+          ? [`bots      ${setup.decks.map((d) => `${d.seat}=${this.bots![d.seat] ?? "human"}`).join(", ")}`]
+          : []),
+        ...(this.engines
+          ? [`engines   ${setup.decks.filter((d) => this.engines![d.seat] !== undefined).map((d) => `${d.seat}=${this.engines![d.seat]}`).join(", ")}`]
+          : []),
         "",
         "The setup below plus the option ids in the DECISION lines are a",
         "complete replay of this game — see docs/game-log-design.md.",
@@ -92,6 +137,11 @@ export class GameLog {
    * not on being called once per change.
    */
   observe(state: GameState): void {
+    this.ensureHeader();
+    // A game over is not the end of the log when it is taken back: an undo
+    // after GAME OVER is a rewind of the same game, and play goes on from
+    // there under the same header.
+    if (this.closed && state.commandLog.length < this.commands) this.closed = false;
     if (this.closed) return;
 
     // An UNDO replays a shorter command log into a fresh engine, so both
@@ -132,13 +182,25 @@ export class GameLog {
         : detail === undefined
           ? ""
           : `\n${String(detail)}`;
+    this.ensureHeader();
     this.write(`\n!! ERROR  ${what}${extra}\n\n`);
   }
 
   /** A note that is neither a decision nor an error — a seat handed to an
    *  AI, a game loaded, the pace changed. */
   note(text: string): void {
+    this.ensureHeader();
     this.write(`\n-- ${text}\n`);
+  }
+
+  /**
+   * A comment line for whoever reads the log afterwards, such as the JSON of
+   * a plan: it starts with `;` and the replay parser ignores it. It can never
+   * look like a decision (`#`) or an option (`>`).
+   */
+  comment(text: string): void {
+    this.ensureHeader();
+    this.write(`        ; ${text.replace(/[\r\n]+/g, " ")}\n`);
   }
 
   /** Final tally. Further observations are ignored, so a stray repaint

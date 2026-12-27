@@ -1,0 +1,269 @@
+/**
+ * THE ENCODER of the value network (openspec siec-wartosci, D3 and D12;
+ * docs/value-network-design.md §2).
+ *
+ * A position as ONE SEAT sees it, as numbers: five seat-relative slots, eight
+ * zones per slot, an entity per card with its learned identity (a vocabulary
+ * index) and a few small integers, and scalars.
+ *
+ * THE INFORMATION BOUNDARY IS THE WHOLE POINT. `encodePosition` takes
+ * `redactFor(state, seat)` — the object a remote player is sent — and nothing
+ * else. It reads from it:
+ *  - every face-up card (minions, permanents, attached cards, the ash heap),
+ *  - the seat's OWN hand, uncontrolled region and deck list,
+ *  - counts and numbers that are public (pool, VP, hand and library sizes).
+ * It never reads another seat's `deckList` (even with the open-decklists rule
+ * on: that rule is a table courtesy, and a network that used it would not work
+ * where lists are hidden), another seat's library or crypt, or any order a
+ * face-down pile might still carry. What the masking blanked arrives as the
+ * empty name and becomes `HIDDEN`; no card is special-cased by name.
+ *
+ * Pure: no engine run, no registry import, no randomness. The same masked
+ * state and vocabulary always give the same numbers, and the numbers do not
+ * depend on any order the state happened to keep (entities are sorted).
+ */
+
+import { capacityOf } from "../../engine/derived.ts";
+import type { CardInstance, GameState, MinionState, PermanentInPlay, SeatId, SeatState } from "../../engine/state.ts";
+import { PAD, type CardVocabulary } from "./vocabulary.ts";
+
+/** Bump when the layout or the meaning of any number changes. A model file names the one it was trained for. */
+export const ENCODING_VERSION = 1;
+
+export const SLOTS = 5;
+/** Slot order: self, prey, grand-prey, grand-predator, predator. */
+export const SLOT_NAMES = ["self", "prey", "grand-prey", "grand-predator", "predator"] as const;
+
+export const ZONES = 8;
+export const ZONE = {
+  ready: 0,
+  torpor: 1,
+  permanents: 2,
+  ashHeap: 3,
+  uncontrolled: 4,
+  hand: 5,
+  library: 6,
+  crypt: 7,
+} as const;
+export const GROUPS = SLOTS * ZONES;
+
+/** Attached cards an entity can carry (the rest are counted in a feature). */
+export const ATTACHED = 6;
+/** Small integers per entity; their meaning depends on the zone (docs §2.2). */
+export const FEATS = 6;
+/** `group, card, att x ATTACHED, feat x FEATS`. */
+export const ENTITY_WIDTH = 2 + ATTACHED + FEATS;
+
+export const SLOT_SCALARS = 12;
+export const GLOBAL_SCALARS = 3;
+export const SCALARS = SLOTS * SLOT_SCALARS + GLOBAL_SCALARS;
+
+/** An encoded position: flat integers/numbers, ready to store and to feed the network. */
+export interface EncodedPosition {
+  version: number;
+  /** `SCALARS` numbers: five slots of `SLOT_SCALARS`, then the global ones. */
+  scalars: number[];
+  /** `ENTITY_WIDTH` numbers per entity, sorted canonically. */
+  entities: number[];
+}
+
+/** The live seats in table order (an ousted seat is out of the ring before it is walked). */
+function standing(state: GameState): SeatState[] {
+  return state.seats.filter((s) => !s.ousted);
+}
+
+/**
+ * Which seat sits in each of the five slots, as seen from `me`: self, prey,
+ * grand-prey, grand-predator, predator (null for an empty slot). Filled in the
+ * priority prey, predator, grand-prey, grand-predator, one slot per seat, so
+ * small tables fill the near relations first.
+ */
+export function slotSeats(state: GameState, me: SeatId): Array<SeatState | null> {
+  const self = state.seats.find((s) => s.id === me) ?? null;
+  const ring = standing(state);
+  const out: Array<SeatState | null> = [self, null, null, null, null];
+  const at = ring.findIndex((s) => s.id === me);
+  if (at < 0) return out;
+  const n = ring.length;
+  const placed = new Set<SeatId>([me]);
+  const put = (slot: number, offset: number): void => {
+    const s = ring[(((at + offset) % n) + n) % n];
+    if (!s || placed.has(s.id)) return;
+    placed.add(s.id);
+    out[slot] = s;
+  };
+  put(1, 1);
+  put(4, -1);
+  put(2, 2);
+  put(3, -2);
+  return out;
+}
+
+function turnFrame(state: GameState): { seat: SeatId; turn: number } | null {
+  for (const f of state.frames) if (f.kind === "turn") return { seat: f.seat, turn: f.turnNumber };
+  return null;
+}
+
+const clampInt = (n: number, hi: number): number => Math.max(0, Math.min(hi, Math.round(n)));
+
+class Builder {
+  readonly rows: number[][] = [];
+  constructor(readonly vocab: CardVocabulary) {}
+
+  add(group: number, card: number, att: number[], feats: number[]): void {
+    const a = att.slice(0, ATTACHED).sort((x, y) => x - y);
+    while (a.length < ATTACHED) a.push(PAD);
+    const f = feats.slice(0, FEATS);
+    while (f.length < FEATS) f.push(0);
+    this.rows.push([group, card, ...a, ...f]);
+  }
+
+  /** One entity per distinct card with its copy count in feature 0. */
+  addCounted(group: number, names: Iterable<string>): void {
+    const counts = new Map<number, number>();
+    for (const name of names) {
+      const i = this.vocab.index(name);
+      counts.set(i, (counts.get(i) ?? 0) + 1);
+    }
+    for (const [card, n] of counts) this.add(group, card, [], [clampInt(n, 99)]);
+  }
+
+  /** The rows in canonical order, flattened. */
+  flat(): number[] {
+    this.rows.sort((p, q) => {
+      for (let i = 0; i < ENTITY_WIDTH; i++) if (p[i] !== q[i]) return p[i]! - q[i]!;
+      return 0;
+    });
+    return this.rows.flat();
+  }
+}
+
+function attachedIndices(vocab: CardVocabulary, attached: readonly PermanentInPlay[]): number[] {
+  return attached.map((p) => vocab.index(p.card.name));
+}
+
+function minionFeats(m: MinionState): number[] {
+  return [
+    clampInt(m.blood, 99),
+    clampInt(capacityOf(m), 99),
+    m.locked ? 1 : 0,
+    clampInt(m.bleedAmount, 20),
+    clampInt(m.strength, 20),
+    clampInt(m.attached.length, 20),
+  ];
+}
+
+/** The own seat's remaining library: the deck list minus what the owner can see has left it (as `SearchAgent.determinize` counts). */
+function remainingLibrary(s: SeatState): string[] {
+  const dl = s.deckList;
+  if (!dl) return [];
+  const left = new Map<string, number>();
+  for (const name of dl.library) left.set(name, (left.get(name) ?? 0) + 1);
+  const spend = (name: string): void => {
+    const n = left.get(name);
+    if (n === undefined || name === "") return;
+    if (n <= 1) left.delete(name);
+    else left.set(name, n - 1);
+  };
+  for (const c of s.hand) spend(c.name);
+  for (const c of s.ashHeap ?? []) if (c.crypt !== true) spend(c.name);
+  for (const p of s.permanents) spend(p.card.name);
+  for (const m of s.minions) for (const p of m.attached) spend(p.card.name);
+  const out: string[] = [];
+  for (const [name, n] of left) for (let i = 0; i < n; i++) out.push(name);
+  return out;
+}
+
+/** The own seat's remaining crypt: the deck list minus every vampire the owner can see out of it. */
+function remainingCrypt(s: SeatState): string[] {
+  const dl = s.deckList;
+  if (!dl) return [];
+  const left = new Map<string, number>();
+  for (const name of dl.crypt) left.set(name, (left.get(name) ?? 0) + 1);
+  const spend = (name: string): void => {
+    const n = left.get(name);
+    if (n === undefined || name === "") return;
+    if (n <= 1) left.delete(name);
+    else left.set(name, n - 1);
+  };
+  for (const m of s.minions) spend(m.name);
+  for (const u of s.uncontrolled) spend(u.card.name);
+  for (const c of s.ashHeap ?? []) if (c.crypt === true) spend(c.name);
+  const out: string[] = [];
+  for (const [name, n] of left) for (let i = 0; i < n; i++) out.push(name);
+  return out;
+}
+
+function handNames(hand: readonly CardInstance[]): string[] {
+  // A card the masking blanked is not an entity: another seat's hand is a count.
+  return hand.filter((c) => c.name !== "").map((c) => c.name);
+}
+
+function encodeSeat(b: Builder, slot: number, s: SeatState, isSelf: boolean): void {
+  const g = (zone: number): number => slot * ZONES + zone;
+  const vocab = b.vocab;
+  for (const m of s.minions) {
+    b.add(m.inTorpor ? g(ZONE.torpor) : g(ZONE.ready), vocab.index(m.name), attachedIndices(vocab, m.attached), minionFeats(m));
+  }
+  for (const p of s.permanents) {
+    b.add(g(ZONE.permanents), vocab.index(p.card.name), [], [p.locked ? 1 : 0, clampInt(p.counters ?? 0, 99), clampInt(p.stored?.length ?? 0, 20)]);
+  }
+  b.addCounted(g(ZONE.ashHeap), (s.ashHeap ?? []).map((c) => c.name));
+  for (const u of s.uncontrolled) {
+    const visible = u.card.name !== "";
+    b.add(g(ZONE.uncontrolled), vocab.index(u.card.name), [], [clampInt(u.counters, 99), visible ? clampInt(u.card.capacity, 99) : 0, visible ? 1 : 0]);
+  }
+  b.addCounted(g(ZONE.hand), handNames(s.hand));
+  if (isSelf) {
+    // Composition only, never order: the library and the crypt are face down to their owner too.
+    b.addCounted(g(ZONE.library), remainingLibrary(s));
+    b.addCounted(g(ZONE.crypt), remainingCrypt(s));
+  }
+}
+
+function slotScalars(state: GameState, s: SeatState | null, turn: { seat: SeatId } | null): number[] {
+  if (!s) return new Array<number>(SLOT_SCALARS).fill(0);
+  let capacity = 0;
+  let minions = 0;
+  for (const m of s.minions) {
+    minions++;
+    if (!m.inTorpor) capacity += capacityOf(m);
+  }
+  let counters = 0;
+  for (const u of s.uncontrolled) counters += u.counters;
+  return [
+    1,
+    s.ousted ? 1 : 0,
+    s.pool,
+    s.victoryPoints,
+    s.hand.length,
+    s.library.length,
+    s.crypt.length,
+    minions,
+    capacity,
+    counters,
+    state.edge === s.id ? 1 : 0,
+    turn?.seat === s.id ? 1 : 0,
+  ];
+}
+
+/**
+ * Encode the position `masked` (= `redactFor(state, seat)`) as `seat` sees it.
+ * `vocab` turns card names into indices and counts the names it does not know.
+ */
+export function encodePosition(masked: GameState, seat: SeatId, vocab: CardVocabulary): EncodedPosition {
+  const slots = slotSeats(masked, seat);
+  const turn = turnFrame(masked);
+  const b = new Builder(vocab);
+  slots.forEach((s, i) => {
+    if (s) encodeSeat(b, i, s, i === 0);
+  });
+  const scalars: number[] = [];
+  for (const s of slots) scalars.push(...slotScalars(masked, s, turn));
+  scalars.push(
+    turn?.turn ?? 0,
+    masked.maxTurns != null && turn ? Math.max(0, masked.maxTurns - turn.turn) : 99,
+    standing(masked).length,
+  );
+  return { version: ENCODING_VERSION, scalars, entities: b.flat() };
+}

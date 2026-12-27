@@ -2032,8 +2032,14 @@ export class VtesEngine implements EngineOps {
           const tokenMinion = this.state.seats
             .flatMap((s) => s.minions)
             .find((m) => m.id === ev.cardId);
-          if (tokenMinion?.kind === "vampire" && tokenMinion.crypt === true) {
-            // Skip ash heap — MinionBurned handler files to crypt instead.
+          if (tokenMinion?.kind === "vampire" && tokenMinion.actionCard !== true) {
+            // A VAMPIRE's own card text rides on it as a self-attached entry
+            // (cryptSelfEntry); the card itself is filed by MinionBurned (a
+            // token to the crypt, any other vampire to the ash heap with its
+            // snapshot). Filing it here as well put one vampire in the ash
+            // heap twice (openspec siec-wartosci-v2, V5). An action-created
+            // vampire (Abomination) is the exception: its entry IS the card
+            // that goes to the ash heap, and MinionBurned files nothing.
           } else {
             this.toAshHeap(leaving.entry.owner ?? leaving.owner.seat, leaving.entry.card, true, leaving.entry.controller ?? leaving.owner.seat, leaving.entry.startingLife);
           }
@@ -3110,7 +3116,13 @@ export class VtesEngine implements EngineOps {
       // [LSJ 20010803-1] [RTR 20180719].
       const ended = top.kind === "blockAttempt" && top.cancelled &&
         this.action()?.step === "blocked";
-      if (top.kind === "blockAttempt" && (ended || cycleQuiescent(top.cycle))) {
+      // An attempt whose blocker has LEFT PLAY (an ally burned by the cost of
+      // its own block) has nobody blocking: resolveBlockAttempt fails it, and
+      // it ends now rather than keep a window open for cards that act on "the
+      // blocking minion" (Hedonism), which is not there to lock or fight
+      // (openspec siec-wartosci-v2, V5).
+      const blockerGone = top.kind === "blockAttempt" && !findMinion(this.state, top.blocker);
+      if (top.kind === "blockAttempt" && (ended || blockerGone || cycleQuiescent(top.cycle))) {
         this.resolveBlockAttempt(top);
         continue;
       }
@@ -11726,7 +11738,8 @@ export class VtesEngine implements EngineOps {
     );
   }
 
-  /** A combatant's strength as a hand strike reads it this round. */
+  /** A combatant's strength as a hand strike reads it this round — one place, shared with the
+   *  player view (`combatStrength` in derived.ts). */
   private strikeStrength(cf: CombatFrame, side: "acting" | "opposing"): number {
     // One place, shared with the screen (derived.ts), so the number shown is
     // the number the strike is dealt with.
@@ -15094,7 +15107,10 @@ export class VtesEngine implements EngineOps {
     if (!ba) return;
     const blocker = ba.blocker;
     this.failBlockAttempt();
-    this.emit({ type: "MinionLocked", minion: interposer });
+    if (findMinion(this.state, interposer)) this.emit({ type: "MinionLocked", minion: interposer });
+    // Chosen in one window, resolved in another: the blocker is re-read, and
+    // one that has left play is neither locked nor fought.
+    if (!findMinion(this.state, blocker)) return;
     if (!leaveBlockerUnlocked && !findMinion(this.state, blocker)?.locked) {
       this.emit({ type: "MinionLocked", minion: blocker });
     }
@@ -19109,7 +19125,7 @@ export class VtesEngine implements EngineOps {
           options.push(...ownAbilities);
           // Mandatory effects may be ordered with optional ones, but the
           // acting Methuselah cannot pass while one remains [LSJ 20110121].
-          if ((tf.pendingUnlockEffects?.length ?? 0) === 0) {
+          if (this.livePendingUnlockEffects(tf).length === 0) {
             options.push(passOption("End unlock phase"));
           }
           return this.dp(tf.seat, "turn.unlock", options);
@@ -19168,7 +19184,8 @@ export class VtesEngine implements EngineOps {
           (tf.discardActionsLeft ?? 1) > 0 &&
           (discardTax === 0 || getSeat(this.state, tf.seat).pool > discardTax)
         ) {
-          for (const card of getSeat(this.state, tf.seat).hand) {
+          const discarder = getSeat(this.state, tf.seat);
+          for (const card of discarder.hand) {
             options.push({
               id: `discard:${card.id}`,
               kind: "discard",
@@ -19177,6 +19194,7 @@ export class VtesEngine implements EngineOps {
                   ? `Discard ${card.name} (${discardTax} pool)`
                   : `Discard ${card.name}`,
               card: card.id,
+              usable: this.usableBySeat(discarder, card.name),
             });
           }
         }
@@ -19218,11 +19236,28 @@ export class VtesEngine implements EngineOps {
    * that asks, so the turn seat and the other seats cannot drift.
    * docs/burn-option-design.md
    */
+  /**
+   * The automatic unlock effects still owed: the descriptors recorded when
+   * the phase began, less those whose card has left play since (Fame burned
+   * with its bearer by Week of Nightmares). A card out of play does nothing,
+   * so its effect is neither offered nor a reason the phase cannot end;
+   * leaving it in offered an option that could only throw (openspec
+   * siec-wartosci-v2, V5). Derived on every read, like the rest of the
+   * frame's live state.
+   */
+  private livePendingUnlockEffects(tf: TurnFrame): NonNullable<TurnFrame["pendingUnlockEffects"]> {
+    const pending = tf.pendingUnlockEffects ?? [];
+    if (pending.length === 0) return pending;
+    const inPlay = new Set<string>();
+    for (const { entry } of this.allEntries()) inPlay.add(entry.card.id);
+    return pending.filter((effect) => inPlay.has(effect.cardId));
+  }
+
   private unlockWindowOptions(seat: SeatId): LegalOption[] {
     const tf = this.state.frames[0];
     const pending = tf?.kind === "turn" && tf.phase === "unlock" &&
       tf.seat === seat && !tf.unlockAbilitiesDone
-      ? tf.pendingUnlockEffects ?? []
+      ? this.livePendingUnlockEffects(tf)
       : [];
     const out: LegalOption[] = pending.map((effect) => ({
       id: `unlockEffect:${effect.cardId}:${effect.key}`,
@@ -19410,6 +19445,18 @@ export class VtesEngine implements EngineOps {
    * card cannot be played by anybody, so counting it would make every
    * candidate look equally good — empty for the wrong reason.
    */
+  /**
+   * Could any minion this seat controls, or any vampire in its uncontrolled region, play some mode of the
+   * card? The same requirement test `playableFromHand` asks, turned around: false marks a DEAD card for a
+   * discard decision (docs/value-search-bot-design.md §9). A card with no requirement test is usable.
+   */
+  private usableBySeat(seat: SeatState, name: string): boolean {
+    const h = this.registry[name];
+    if (!h?.modesPlayableBy) return true;
+    const minions: MinionState[] = [...seat.minions, ...seat.uncontrolled.map((u) => u.card)];
+    return minions.some((m) => m !== undefined && m !== null && h.modesPlayableBy!(m).length > 0);
+  }
+
   private playableFromHand(seat: SeatState, vampire: MinionState): number {
     let n = 0;
     for (const c of seat.hand) {
@@ -20955,6 +21002,15 @@ export class VtesEngine implements EngineOps {
                 params: { amount: String(g.amount ?? 1) },
               });
             }
+          }
+          // Two grants of the same strike (Hunger of Marduk played twice)
+          // are ONE choice: an option id names one option. The other grant
+          // stays, and is offered again at the next strike.
+          const strikeIds = new Set<string>();
+          for (let i = 0; i < options.length; i++) {
+            const o = options[i]!;
+            if (o.kind === "chooseStrike" && strikeIds.has(o.id)) options.splice(i--, 1);
+            else strikeIds.add(o.id);
           }
         // "Once each combat, this vampire can strike: put 1 corruption counter
         // on the opposing minion" (Contagion [DAI]) — a strike granted by a

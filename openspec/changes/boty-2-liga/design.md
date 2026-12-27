@@ -288,7 +288,9 @@ chat-completions protocol to the configured base URL.
   server listens on every interface.
 - **Configuration** comes from `.env.local`: `VTES_LLM_BASE_URL`,
   `VTES_LLM_MODEL` (the default model), `VTES_LLM_API_KEY`, `VTES_LLM_RPM`,
-  `VTES_LLM_RPM_TOTAL` (optional, per base URL), `VTES_LLM_TIMEOUT_MS`.
+  `VTES_LLM_RPM_TOTAL` (optional, per base URL), `VTES_LLM_TIMEOUT_MS`, and
+  for cut-off answers `VTES_LLM_TRY_TIMEOUT_MS`, `VTES_LLM_MAX_TOKENS`,
+  `VTES_LLM_PROVIDER_ORDER` and `VTES_LLM_CUT_DIR`.
   **There is no `VITE_` prefix, so Vite never exposes these to the client
   bundle.** Vite does not put `.env.local` into `process.env` while the
   config runs, so `vite.config.ts` calls `loadEnv(mode, cwd, "")` and hands
@@ -341,6 +343,18 @@ chat-completions protocol to the configured base URL.
   remembers this per `(baseURL, model)` and falls back to a "JSON only"
   instruction plus local validation and retry. Reasoning output
   (`reasoning_content`, `<think>…</think>`) is stripped before parsing.
+- **Cut-off answers are asked again.** Muse Ember 1.1 now and then reasons
+  without end and names no move. One such move was recorded on 2026-12-14:
+  its summaries reach "pass" after a few steps and then turn to text that has
+  nothing to do with the game. At temperature 0 it ran to the token limit in
+  5 of 5 tries. At another temperature (5 tries), a lower reasoning effort (5)
+  or without the JSON format (1) every try answered "pass" in 9-61 s. So an
+  answer cut at the token limit, or at `VTES_LLM_TRY_TIMEOUT_MS`, is asked
+  again at most three times inside the deadline, at the same reasoning effort
+  but with no temperature in the request. On OpenRouter the second repeat
+  starts from the next company in `VTES_LLM_PROVIDER_ORDER`.
+  With `VTES_LLM_CUT_DIR` set the client asks for a stream, because an
+  unstreamed answer has sent nothing when it is cut, and keeps the cut ones.
 - **Pacing.** A client-side token bucket per `(baseURL, model)` runs at
   `VTES_LLM_RPM` (default 30, under the free NVIDIA tier's ~40 per model), and
   an optional bucket per base URL runs at `VTES_LLM_RPM_TOTAL` for providers
@@ -354,10 +368,31 @@ chat-completions protocol to the configured base URL.
 code then covers OpenRouter, Groq, LM Studio and Ollama, and model names
 churn.
 
-*Alternative:* a separate provider and key per role (for example the
-playbook model through a paid API). Deferred: one key is simpler for the
-owner to set up, and per-role providers can be added later without changing
-the roles.
+- **The temperature is left to the provider** (owner, 2026-12-14). The
+  measurement above is why. No request sends a temperature since task 4.10b (v0.15.01).
+- **Engines.** An engine is a name, a base URL, a model, an optional key and
+  an optional "paid" mark: `VTES_LLM_ENGINES=muse,nemotron`, then
+  `VTES_LLM_ENGINE_MUSE_BASE_URL`, `…_MODEL`, `…_API_KEY` and `…_PAID` for
+  each. The variables above stay as the engine `default`, so today's
+  `.env.local` keeps working. A request carries the engine's name and never
+  its address; the server side looks the rest up. Pacing, cooldowns and the
+  schema downgrade are already keyed by base URL and model. This replaces the
+  earlier decision to have one provider and key for everything: a replacement
+  engine is of little use at the provider that has just failed.
+- **Claude through the owner's login** (owner, 2026-12-14). The server side
+  starts the installed `claude -p` with the question on its input, no tools
+  and an empty working folder, as the trial of 2026-12-13 did with a test
+  script. It is a second kind of engine beside the HTTP one, switched on with
+  `VTES_LLM_CLAUDE=sonnet,haiku`, absent by default.
+  - *Terms.* Anthropic's page on Claude Code (read 2026-12-14) lets a person
+    sign in to the unmodified program with their own subscription, forbids
+    routing other people's requests through it, and tells developers of
+    products to use API keys. It does not settle a private program on one's
+    own machine. So the engine stays local, opt-in, and out of games with
+    players on other machines.
+  - *Limit.* Sonnet deciding everything for one seat used 20-40% of the
+    5-hour window of a Pro plan per game, so it suits the strategist role, not
+    four tacticians. The engine list says so.
 
 ### D7b. Models are validated by played games, not by puzzles
 
@@ -413,7 +448,33 @@ first validation is a trial of whole games (owner's idea, 2026-12-13).
   a rate limit, a reload or a cancel, and resumes at the next missing game.
   A game with a failed request is set aside and replayed on resume, never
   scored. Before a run the panel shows the estimated requests and time from
-  one pilot game.
+  one pilot game (measured requests, mean answer time, games at once, and
+  the requests-per-minute limit; the longer of the two bounds is shown).
+- **Resume by replay.** The trial's transport records the option id of
+  every answer, and the store keeps them for a game that did not finish
+  (failed, cancelled, or running, saved every few answers). A resume plays
+  the game again from its seed: the stored ids are returned without a request
+  (their usage stands from the first run), and the first missing choice is
+  the first request. If a stored id is not among the options offered, the
+  stored part is dropped and the game restarts. Answers are exact only
+  because the engine is deterministic from the seed.
+- **Patient requests and a trial's own limits.** A request of a trial carries
+  its own deadline (`timeoutMs`, default 600 s, a setting of the command and
+  of the panel; play keeps `VTES_LLM_TIMEOUT_MS`) and `patient: true`: an
+  overloaded provider, a server error, a 404 and a dropped connection are
+  retried with a backoff capped at 30 s until the deadline, and the retries
+  are counted. The answer budget is `DEFAULT_MAX_TOKENS = 24000`, since
+  reasoning models spend much of it before the answer. A game over 400
+  of the model's choices is stopped, counted as not finished by the model
+  and not scored. Results never depend on the number of games at once: after
+  an early stop, games from deal 11 on of the stopped model are discarded.
+- **One pacing for all parallel games.** Games of a model run 4 at a time
+  (settable), all through one provider client, so pacing per model and per
+  key holds across them; in the browser the bridge does the pacing. The
+  trial core takes its storage and its transport as parameters, so the lab
+  (browser storage, in a worker) and the command (an atomically written JSON
+  file in `trials/`, which is git-ignored) play the same tables from the
+  same code.
 
 *Alternative:* puzzles as the gate. Kept only as extra evidence: they are
 fast, but they depend on answers the owner can confirm.
@@ -446,7 +507,7 @@ but the precedence order is fixed.
 | 2 | `reserve` | −50 on `takeAction` by that minion | it is the only unguarded option left |
 | 2 | `avoid` | −50 on `playCard` of that name | the safety layer flags the own oust or an own burn as imminent |
 | 3 | `poolFloor` | −30 on an influence transfer leaving pool below the floor | no other influence option and the transfer is the only way forward |
-| 4 | `hold` | −8 on `playCard` of that name | the play ousts the prey or saves an own minion |
+| 4 | `hold` | −8 on `playCard` of that name | the play ousts the prey or saves an own minion, or another seat is acting |
 | 4 | actors | +6 when the minion takes its preferred action kind, +2 for any action by it | the minion is in reserve (resolved at validation) |
 | 4 | `pressureTarget` | +4 on options whose target seat is the pressure target | no option names a target seat |
 | 4 | `influenceTarget` | +5 on `transferToVampire` for that crypt card | the floor (3) blocks it |
@@ -686,7 +747,45 @@ Fixture tests pin each figure. The outlook is part of the boundary test.
 turn-start plan already decides actors and reserve, so a consultation is for
 what the plan did not settle or what changed since.
 
+### D19. The game panel shows the engine's state and offers another one
+
+Today the panel says only "<seat> is deciding…" (`src/ui/render.ts`), and a
+failed request plays Balanced for that decision with a notice. Measured on
+2026-12-14 with a model on every seat: half the answers came within 16 s, one
+in ten took over 68 s, the longest good one 227 s. A player must be able to
+tell waiting from failure.
+
+- **Status.** The client reports state changes (slot wait, sent, busy
+  provider, failed try with its code and number) through a callback. The
+  bridge already writes a space every few seconds while a model thinks, which
+  JSON ignores, so it can send those changes as lines before the answer. The
+  text of each state is ours; no provider text, option, card or reasoning
+  goes into it, because the kind of choice alone can betray a hand.
+- **Who counts the tries.** The client still repeats a request on its own,
+  and tells the table when the third try has failed. The offer then replaces
+  the fallback. A busy provider is waited for; a minute of refusals counts as
+  one try, so three quick refusals do not raise the offer.
+- **The offer** belongs to `LocalTransport`, which holds the pending
+  decision. The same decision is asked again of the engine chosen. The choice
+  applies to one seat or to every bot seat on the same engine, so that four
+  bots on a dead endpoint mean one question, not four.
+- **Two layers.** A seat keeps `{ strategist, tactician }`, each an engine
+  name or `balanced`. A model as tactician is the direct bot of task 4.6 with
+  the intent added to its request. It costs far more: about 155 requests a
+  seat per game, measured over ten games, against a few per round for a
+  strategist.
+- **Saves and logs.** The engine names go into the save and each change into
+  the log as a comment line. Keys and addresses go into neither.
+- **Unattended games** have no table to ask, so they keep the fallback or set
+  the game aside (D7b).
+
+*Alternative:* change the engine without asking. Rejected: the owner wants
+the choice, and a paid engine must never start by itself.
+
 ## Risks / Trade-offs
+
+- **[A model on every seat is slow]** → the panel shows progress, Balanced is
+  the default tactician, and the strategist asks a few times per round.
 
 - **[LLM quality unknown]** → Stage 1 is a gate: if the model trial
   eliminates every candidate, stop before stage 3 and report to the owner. Stages 0a, 0b and 2 still stand on

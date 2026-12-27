@@ -17,7 +17,7 @@
  * starts, hidden information.
  */
 
-import { botAgentFor } from "../ui/botagent.ts";
+import { seatBot, seatEnginesOf } from "../ui/engines.ts";
 import { isPlaystyle } from "../ai/playstyles.ts";
 import { addChat } from "../ui/chat.ts";
 import { DevServerSink, GameLog } from "../ui/gamelog.ts";
@@ -415,6 +415,9 @@ export class LobbyHost {
     const transport = new LocalTransport({
       setup: build.setup,
       log: new GameLog(new DevServerSink(), build.setup),
+      // The header names every bot, and the bots are seated just below.
+      deferLog: true,
+      newLog: (s) => new GameLog(new DevServerSink(), s),
       // The HOST computes the result: it is the only side that sees the
       // game end, since a peer is simply told the final state. What is
       // done with it is the caller's — see `onResult`.
@@ -438,12 +441,13 @@ export class LobbyHost {
       ),
     });
     const botSettings = loadSettings();
+    // The bots run HERE, on the host: a guest's browser never builds an agent and so is never asked to call an engine.
     botSeats(this.table).forEach((seat, index) => {
       const config = this.table.seats.find((s) => s.name === seat);
-      transport.setAgent(seat, botAgentFor(seat, {
+      seatBot(transport, seat, {
         settings: botSettings, botIndex: index + 1, deck: config?.deck ?? null,
         ...(isPlaystyle(config?.botStyle) ? { playstyle: config.botStyle } : {}),
-      }));
+      }, seatEnginesOf(this.table, seat, botSettings));
     });
     // The seats a PERSON is sitting in as the game is dealt. Only these
     // can be reclaimed later; a seat that was a bot from the start stays

@@ -5,7 +5,7 @@
  * the card's as-played window closes uncanceled.
  */
 
-import type { FreeTextPrompt, WindowId, LegalOption, PlayEffect } from "./options.ts";
+import type { CombatRole, FreeTextPrompt, WindowId, LegalOption, PlayEffect } from "./options.ts";
 import type {
   ActionFrame,
   ActionId,
@@ -2108,6 +2108,8 @@ export interface CardHandler {
    *  cannot answer a question whose answer differs by mode (the Wall of
    *  Filth bug, docs/combat-attachments-design.md §3). */
   playEffects?(mode: DisciplineLevel | null, variant?: string): PlayEffect[];
+  /** What this mode does in a fight, by category (docs/value-search-bot-design.md §9). */
+  combatRoles?(mode: DisciplineLevel | null, variant?: string): CombatRole[];
   /** Clans this card's "Requires a …" line names, if any — the clan
    *  sibling of `requiresDisciplines`, added centrally by `compileSpec`
    *  from `spec.requiresClan` for the same reason: a hand-rolled handler
