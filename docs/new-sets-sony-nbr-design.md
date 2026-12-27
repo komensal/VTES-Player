@@ -1,12 +1,11 @@
 # Secrets of New York + Brazil (SoNY / NBr) — design and ledger
 
-Two V5 precon bundles added to the pool: **SoNY** (Secrets of New York, 32
+Two V5 card products (NOT decks — sold as cards; `NOT_DECK_SETS` in `build-registry.mts` keeps them out of the precon list) added to the pool: **SoNY** (Secrets of New York, 32
 cards) and **NBr** (the Brazilian product, 31 cards — its official English
 name is unconfirmed; the set name `"Fifth Edition (Brazil)"` is ours). 63 new
 cards: 37 vampires, 26 library cards. Set names in `config/v5-sets.json`:
 `Fifth Edition (Secrets of New York)`, `Fifth Edition (Brazil)` (same pattern
-as `Fifth Edition (Anarch)`). They are precon bundles of KRCG set `V5`, not
-standalone sets.
+as `Fifth Edition (Anarch)`). They are bundles of KRCG set `V5`.
 
 ## 1. Data pipeline (the finding)
 

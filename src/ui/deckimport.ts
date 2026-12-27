@@ -577,9 +577,6 @@ const PRECON_STYLE: Record<string, string> = {
   Ravnos: "Trickery and swings of fortune: cheap effects, stolen resources, and a fast unpredictable bleed.",
   Salubri: "Healing and defence — survives the fights it is dragged into, then wins on attrition.",
   Tzimisce: "Fleshcraft and monsters: enormous combat vampires and allies that grind a table down.",
-  // --- Secrets of New York / Brazil ---
-  SoNY: "Primogen politics: titled Camarilla crypt, referendums that force rivals to abstain, and a stealth bleed behind them.",
-  NBr: "Brazilian combat: Celerity and Potence strikes, Death magic against retainers, and rushes that grind blockers down.",
   // --- Sabbat V5 (the four Paths) ---
   "Path of Caine": "Sabbat scholars: blood magic, rituals and a patient bleed while the table fights.",
   "Path of Cathari": "Indulgence and pressure — corruption counters, stealth, and a bleed that grows.",
