@@ -4112,6 +4112,10 @@ export interface ActionFrame {
    *  Target Leg's maneuver/press restriction), keyed by the affected
    *  minion. Kept here so a later combat of the same action gets them. */
   combatEffects?: Record<MinionId, { strengthPenalty?: number; moveDisciplines?: string[] }>;
+  /** "…if that Nosferatu blocks, you get +1 hand size during the resulting
+   *  combat" (Destilaria Estrela da Paraíba): granted when the block turns
+   *  into combat, lapsing with the combat frame. */
+  combatHandBonus?: Array<{ seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }>;
   /** A pre-referendum ambush makes the referendum conditional on the
    *  acting vampire remaining in the ready region throughout the combat.
    *  Keep the interruption even if the vampire subsequently returns. */

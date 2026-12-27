@@ -9901,7 +9901,17 @@ export class VtesEngine implements EngineOps {
   }
 
   /** Carry "…this action" combat effects into a further combat of it. */
+  addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }): void {
+    const af = this.action();
+    if (af) af.combatHandBonus = [...(af.combatHandBonus ?? []), args];
+  }
+
   private applyActionCombatEffects(cf: CombatFrame): void {
+    const bonuses = this.action()?.combatHandBonus;
+    if (bonuses) {
+      for (const b of bonuses) this.addHandSizeBonus({ ...b, scope: "combat" });
+      delete this.action()!.combatHandBonus;
+    }
     const effects = this.action()?.combatEffects;
     if (!effects) return;
     for (const side of ["acting", "opposing"] as const) {

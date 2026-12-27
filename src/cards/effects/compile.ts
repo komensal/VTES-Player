@@ -23513,6 +23513,8 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addWave43(spec, handler);
   addWave44(spec, handler);
   addWave45(spec, handler);
+  addWave46(spec, handler);
+  addWave47(spec, handler);
   if (spec.poolCostPerAshCopy) handler.poolCostFor = (state, seat) => ashCopies(state, seat, spec.name);
   addLocationAbilities(spec, handler);
   addAttachedRiders(spec, handler);
@@ -29822,7 +29824,7 @@ function addSeatTriggers(spec: CardSpec, handler: CardHandler): void {
           if (!announced.cardDisciplines?.includes(after.requiresDiscipline)) return out;
           out.push({ id: `ability:${spec.name}:${entry.card.id}:afterPool`, kind: "useAbility",
             label: `${spec.name}: lock to gain ${after.gainPool} pool`, source: entry.card.id, params: { act: "afterPool" } });
-        } else {
+        } else if ("directedAtYou" in after) {
           const mine = announced.target === controller || (announced.targetPermanent != null &&
             getSeat(ctx.state, controller).permanents.some((e) => e.card.id === announced.targetPermanent));
           if (!mine || af.actingSeat === controller || !findMinion(ctx.state, af.acting)) return out;
@@ -31026,6 +31028,200 @@ function addWave43(spec: CardSpec, handler: CardHandler): void {
       ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: to, delta: p.censusTaker!.intercept, source: spec.name });
     } else if (act === "cVotes") ops.grantVotes({ minion: to }, p.censusTaker!.votes);
   };
+}
+
+/** Palavra Sagrada and Lambreta (SoNY/NBr). */
+function addWave46(spec: CardSpec, handler: CardHandler): void {
+  const p = spec.permanent;
+  if (!p || (!p.clanLockPatron && !p.lockBlockerPenalty)) return;
+  const holderOf = (state: GameState, entry: PermanentInPlay, fallback: SeatId): SeatId =>
+    entry.controller ?? state.seats.find((s) => s.permanents.some((x) => x.card.id === entry.card.id))?.id ?? fallback;
+  const priorOptions = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+    const af = ctx.action;
+    if (!af || ctx.window !== "action.effects") return out;
+    const bearer = owner.minion === null ? null : findMinion(ctx.state, owner.minion);
+    const controller = bearer ? bearer.controller : holderOf(ctx.state, entry, owner.seat);
+    if (ctx.seat !== controller) return out;
+    const ba = ctx.blockAttempt;
+    const pat = p.clanLockPatron;
+    if (pat) {
+      const mine = getSeat(ctx.state, controller).minions;
+      const patrons = mine.filter((m) => m.kind === "vampire" && m.clan === pat.clan && isReady(m) && !m.locked);
+      const add = (key: string, label: string, patron: MinionState, to: string) =>
+        out.push({ id: `ability:${spec.name}:${entry.card.id}:${key}:${patron.id}`, kind: "useAbility",
+          label: `${spec.name}: lock ${patron.name} — ${label}`, source: entry.card.id,
+          params: { act: key, patron: patron.id, to } });
+      const actor = findMinion(ctx.state, af.acting);
+      if (actor && actor.kind === "vampire" && actor.controller === controller && stealthIsNeeded(ctx, af.actionId)) {
+        for (const c of patrons) if (c.id !== actor.id) add("pStealth", `${actor.name} gets +${pat.amount} stealth`, c, actor.id);
+      }
+      const blocker = ba ? findMinion(ctx.state, ba.blocker) : undefined;
+      if (ba && blocker && blocker.kind === "vampire" && blocker.controller === controller &&
+          currentStealth(ctx.state, af.actionId) > currentIntercept(ctx.state, af.actionId, ba.blocker)) {
+        for (const c of patrons) if (c.id !== blocker.id) add("pIntercept", `${blocker.name} gets +${pat.amount} intercept`, c, blocker.id);
+      }
+    }
+    if (p.lockBlockerPenalty && bearer && !entry.locked && af.acting === bearer.id && ba) {
+      out.push({ id: `ability:${spec.name}:${entry.card.id}:blockerPenalty`, kind: "useAbility",
+        label: `${spec.name}: lock to give the blocking minion -${p.lockBlockerPenalty} intercept`,
+        source: entry.card.id, params: { act: "blockerPenalty", to: ba.blocker } });
+    }
+    return out;
+  };
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    const act = choice.params["act"] ?? "";
+    if (!["pStealth", "pIntercept", "blockerPenalty"].includes(act)) return priorUse?.(entry, owner, choice, ops);
+    const af = ops.action();
+    if (!af) throw new Error(`${spec.name}: no action`);
+    const to = choice.params["to"] ?? "";
+    if (act === "blockerPenalty") {
+      ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
+      ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: to, delta: -p.lockBlockerPenalty!, source: spec.name });
+      return;
+    }
+    ops.emit({ type: "MinionLocked", minion: choice.params["patron"]! });
+    if (act === "pStealth") ops.emit({ type: "StealthModified", actionId: af.actionId, delta: p.clanLockPatron!.amount, source: spec.name });
+    else ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: to, delta: p.clanLockPatron!.amount, source: spec.name });
+  };
+}
+
+/** The Art Hole, Academia de Campeões, Double Spiral, Convento da Penha,
+ *  Destilaria Estrela da Paraíba (SoNY/NBr locations). */
+function addWave47(spec: CardSpec, handler: CardHandler): void {
+  const p = spec.permanent;
+  if (!p) return;
+  const art = p.lockAfterSuccess && "unlockPrimogen" in p.lockAfterSuccess;
+  if (!art && !p.lockAshToBottom && !p.lockDiscardCard && !p.politicalStealthFee && !p.directedIntercept) return;
+  const holderOf = (state: GameState, entry: PermanentInPlay, fallback: SeatId): SeatId =>
+    entry.controller ?? state.seats.find((s) => s.permanents.some((x) => x.card.id === entry.card.id))?.id ?? fallback;
+  if (p.politicalStealthFee) handler.abilityAnySeat = true;
+  const ashPicks = (state: GameState, seat: SeatId, registry: HandlerRegistry) => {
+    const a = p.lockAshToBottom;
+    if (!a) return [];
+    return (getSeat(state, seat).ashHeap ?? []).filter((c) =>
+      searchMatches(c, registry, a.cardTypes as PlayCostCardType[], false) && requiresDiscipline(registry, c, a.discipline));
+  };
+
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    const opt = (id: string, label: string): LegalOption => ({
+      id: `choice:${spec.name}:${frame.cardId}:${frame.key}:${id}`, kind: "answerChoice", label, params: { pick: id } });
+    if (frame.key === "ashBottom" && p.lockAshToBottom) {
+      return [...ashPicks(state, frame.seat, registry).map((c) => opt(c.id, `Move ${c.name} to the bottom of your library`)),
+        opt("stop", "Stop")];
+    }
+    if (frame.key === "lockDiscard" && p.lockDiscardCard) {
+      return getSeat(state, frame.seat).hand.map((c) => opt(c.id, `Discard ${c.name}`));
+    }
+    return priorChoices?.(frame, state, registry) ?? [];
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    const pick = choice.params["pick"] ?? "stop";
+    if (frame.key === "ashBottom" && p.lockAshToBottom) {
+      if (pick === "stop") return;
+      ops.ashHeapToLibraryBottom(frame.seat, pick);
+      const left = Number(frame.params["left"]) - 1;
+      if (left > 0 && ashPicks(ops.state, frame.seat, ops.registry).length > 0) {
+        ops.raiseChoice({ seat: frame.seat, cardName: spec.name, cardId: frame.cardId, key: "ashBottom", params: { left: String(left) }, optional: false });
+      }
+      return;
+    }
+    if (frame.key === "lockDiscard" && p.lockDiscardCard) {
+      ops.discardFromHand(frame.seat, pick, false);
+      return;
+    }
+    return priorApply?.(frame, choice, ops);
+  };
+
+  const priorOptions = handler.abilityOptions?.bind(handler);
+  handler.abilityOptions = (entry, owner, ctx) => {
+    const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+    if (entry.locked) return out;
+    const controller = holderOf(ctx.state, entry, owner.seat);
+    const add = (key: string, label: string, params: Record<string, string> = {}) =>
+      out.push({ id: `ability:${spec.name}:${entry.card.id}:${key}`, kind: "useAbility",
+        label: `${spec.name}: ${label}`, source: entry.card.id, params: { act: key, ...params } });
+    const af = ctx.action;
+    if (art && af && ctx.seat === controller && ctx.window === "action.afterResolution" && af.resolvedSuccess === true) {
+      const actor = findMinion(ctx.state, af.acting);
+      if (actor && actor.controller === controller && actor.kind === "vampire" && actor.title === "primogen" && actor.locked) {
+        add("artUnlock", `lock to unlock ${actor.name}`, { to: actor.id });
+      }
+    }
+    if (p.lockAshToBottom && ctx.seat === controller && ctx.turnSeat === controller && ctx.window === "turn.discard" &&
+        ashPicks(ctx.state, controller, ctx.registry).length > 0) {
+      add("ashBottom", `lock to move up to ${p.lockAshToBottom.max} cards from your ash heap to the bottom of your library`);
+    }
+    if (p.lockDiscardCard && ctx.seat === controller && ctx.turnSeat === controller && ctx.window.startsWith("turn.") &&
+        getSeat(ctx.state, controller).hand.length > 0) {
+      add("lockDiscard", "lock to discard a card");
+    }
+    const pol = p.politicalStealthFee;
+    if (pol && af?.political && ctx.window === "action.effects" && stealthIsNeeded(ctx, af.actionId)) {
+      const actor = findMinion(ctx.state, af.acting);
+      if (actor && actor.kind === "vampire" && actor.controller === ctx.seat) {
+        if (ctx.seat === controller) add("polStealth", `lock to give ${actor.name} +${pol.amount} stealth`);
+        else if (getSeat(ctx.state, ctx.seat).pool >= pol.fee) {
+          add("polStealth", `lock and give ${controller} ${pol.fee} pool: ${actor.name} gets +${pol.amount} stealth`, { pay: String(pol.fee) });
+        }
+      }
+    }
+    const di = p.directedIntercept;
+    const ba = ctx.blockAttempt;
+    if (di && af && ba && ctx.seat === controller && ctx.window === "action.effects") {
+      const announced = ctx.state.eventLog.find((e) => e.type === "ActionAnnounced" && e.actionId === af.actionId);
+      const directed = announced?.type === "ActionAnnounced" && (announced.target === controller ||
+        (announced.targetPermanent != null && getSeat(ctx.state, controller).permanents.some((e) => e.card.id === announced.targetPermanent)));
+      const blocker = findMinion(ctx.state, ba.blocker);
+      if (directed && blocker && blocker.controller === controller && blocker.clan === di.clan &&
+          currentStealth(ctx.state, af.actionId) > currentIntercept(ctx.state, af.actionId, ba.blocker)) {
+        add("dirIntercept", `lock to give ${blocker.name} +${di.amount} intercept`, { to: blocker.id });
+      }
+    }
+    return out;
+  };
+  const priorUse = handler.useAbility?.bind(handler);
+  handler.useAbility = (entry, owner, choice, ops) => {
+    const act = choice.params["act"] ?? "";
+    if (!["artUnlock", "ashBottom", "lockDiscard", "polStealth", "dirIntercept"].includes(act)) return priorUse?.(entry, owner, choice, ops);
+    const controller = holderOf(ops.state, entry, owner.seat);
+    ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
+    const ask = (key: string, params: Record<string, string>) =>
+      ops.raiseChoice({ seat: controller, cardName: spec.name, cardId: entry.card.id, key, params, optional: false });
+    if (act === "artUnlock") ops.emit({ type: "MinionUnlocked", minion: choice.params["to"]! });
+    else if (act === "ashBottom") ask("ashBottom", { left: String(p.lockAshToBottom!.max) });
+    else if (act === "lockDiscard") ask("lockDiscard", {});
+    else if (act === "polStealth") {
+      const af = ops.action();
+      if (!af) throw new Error(`${spec.name}: no action`);
+      const pay = Number(choice.params["pay"] ?? "0");
+      if (pay > 0) {
+        const payer = findMinion(ops.state, af.acting)!.controller;
+        ops.emit({ type: "PoolBurned", seat: payer, amount: pay });
+        ops.emit({ type: "PoolGained", seat: controller, amount: pay });
+      }
+      ops.emit({ type: "StealthModified", actionId: af.actionId, delta: p.politicalStealthFee!.amount, source: spec.name });
+    } else {
+      const af = ops.action();
+      if (!af) throw new Error(`${spec.name}: no action`);
+      ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: choice.params["to"]!, delta: p.directedIntercept!.amount, source: spec.name });
+    }
+  };
+  if (p.directedIntercept) {
+    const prior = handler.onBlockSucceeded?.bind(handler);
+    handler.onBlockSucceeded = (entry, owner, info, ops) => {
+      prior?.(entry, owner, info, ops);
+      const boosted = ops.state.eventLog.some((e) => e.type === "InterceptModified" && e.actionId === info.actionId &&
+        e.source === spec.name && e.minion === info.blocker);
+      if (!boosted) return;
+      ops.addActionCombatHandBonus({ seat: holderOf(ops.state, entry, owner.seat), amount: p.directedIntercept!.handSize,
+        cardName: spec.name, cardId: entry.card.id });
+    };
+  }
 }
 
 /** Chanjelin Ward, Secret Passage, Talons of the Dead and Storm Sewers. */

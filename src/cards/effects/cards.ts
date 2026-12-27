@@ -40004,7 +40004,93 @@ export const cardSpecs: CardSpec[] = [
       { level: "basic", variant: "wake", discipline: null, usable: ["byLockedMinion"], effects: [{ kind: "unlockAndAttemptBlock" }] },
     ],
   },
-
+  {
+    // "Unique location. During an action, you can lock a ready Caitiff you
+    //  control to give another vampire you control +1 stealth or +1 intercept."
+    krcgId: 102387,
+    name: "Palavra Sagrada, Rio de Janeiro",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], clanLockPatron: { clan: "Caitiff", amount: 1 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Vehicle. If the bearer is acting, you can lock this vehicle to give a
+    //  blocking minion -1 intercept for the current action. A minion can have
+    //  only one vehicle."
+    krcgId: 102384,
+    name: "Lambreta",
+    cardType: "equipment",
+    bloodCost: 0,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["vehicle"], exclusiveKey: "vehicle", lockBlockerPenalty: 1 },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. Requires a ready primogen. After a primogen you control performs a successful action, you can lock this location to unlock that primogen. Titled Camarilla vampires can steal this location as a Ⓓ action."
+    krcgId: 102369,
+    name: "The Art Hole, New York",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    requiresControlledTitle: ["primogen"],
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockAfterSuccess: { unlockPrimogen: true }, vulnerableTo: { who: { kind: "vampire", sect: "camarilla", titled: true }, outcome: "steal" } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. During your discard phase, you can lock this location to move up to two combat cards requiring Potence from your ash heap to the bottom of your library in any order."
+    krcgId: 102368,
+    name: "Academia de Campeões, São Paulo",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockAshToBottom: { cardTypes: ["combat"], discipline: "pot", max: 2 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. You can lock this location to discard a card. During your influence phase, you can lock this location to get +1 transfer. Vampires can steal this location as a Ⓓ action."
+    krcgId: 102378,
+    name: "Double Spiral Corporation",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockDiscardCard: true, transferAbilities: { gain: { transfers: 1, lock: true } }, vulnerableTo: { who: { kind: "vampire" }, outcome: "steal" } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. During a political action, any Methuselah can lock this location to give an acting vampire they control +1 stealth; other Methuselahs must give you 1 pool to use this effect."
+    krcgId: 102375,
+    name: "Convento da Penha, Vila Velha",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], politicalStealthFee: { amount: 1, fee: 1 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. During an action directed at you (or a card you control), you can lock this location to give a Nosferatu you control +1 intercept; if that Nosferatu blocks, you get +1 hand size during the resulting combat."
+    krcgId: 102377,
+    name: "Destilaria Estrela da Paraíba",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], directedIntercept: { clan: "Nosferatu", amount: 1, handSize: 1 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
 ];
 
 /**
@@ -63644,6 +63730,13 @@ export const implementedIds: number[] = [
   102388,
   102390,
   102391,
+  102387,
+  102384,
+  102369,
+  102368,
+  102378,
+  102375,
+  102377,
   201787,
   201788,
   201789,

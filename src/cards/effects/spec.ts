@@ -5294,6 +5294,13 @@ export interface CardSpec {
      *  vampire +N bleed or +M votes, or another Black Hand vampire +K
      *  intercept" (Census Taker). */
     censusTaker?: { sect: Sect; bleed: number; votes: number; intercept: number };
+    /** "During an action, you can lock a ready <clan> you control to give
+     *  another vampire you control +N stealth or +N intercept" (Palavra
+     *  Sagrada): the lock is paid by the <clan> vampire, not the location. */
+    clanLockPatron?: { clan: string; amount: number };
+    /** "If the bearer is acting, you can lock this vehicle to give a blocking
+     *  minion -N intercept for the current action" (Lambreta). */
+    lockBlockerPenalty?: number;
     /** "May lock this card to prevent 1 combat damage or gain a blood. This
      *  card doesn't unlock as normal; burn a blood to unlock it in your
      *  unlock phase" (Corporal Reservoir). */
@@ -5469,7 +5476,25 @@ export interface CardSpec {
      *  Temple). */
     lockAfterSuccess?:
       | { requiresDiscipline: string; gainPool: number }
-      | { directedAtYou: true; damage: number };
+      | { directedAtYou: true; damage: number }
+      /** "After a primogen you control performs a successful action, you can
+       *  lock this location to unlock that primogen" (The Art Hole). */
+      | { unlockPrimogen: true };
+    /** "During your discard phase, you can lock this location to move up to
+     *  N <type> cards requiring <discipline> from your ash heap to the
+     *  bottom of your library in any order" (Academia de Campeões). */
+    lockAshToBottom?: { cardTypes: string[]; discipline: string; max: number };
+    /** "You can lock this location to discard a card" (Double Spiral). */
+    lockDiscardCard?: boolean;
+    /** "During a political action, any Methuselah can lock this location to
+     *  give an acting vampire they control +N stealth; other Methuselahs
+     *  must give you M pool" (Convento da Penha). */
+    politicalStealthFee?: { amount: number; fee: number };
+    /** "During an action directed at you (or a card you control), you can
+     *  lock this location to give a <clan> you control +N intercept; if that
+     *  minion blocks, you get +M hand size during the resulting combat"
+     *  (Destilaria Estrela da Paraíba). */
+    directedIntercept?: { clan: string; amount: number; handSize: number };
     /** "You may draw a card each time you successfully bleed your prey.
      *  Discard to your hand size afterward" (The Secret Library of
      *  Alexandria). */

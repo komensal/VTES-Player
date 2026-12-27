@@ -1457,6 +1457,9 @@ export interface EngineOps {
      *  opens, earlier than the frame that holds it. */
     until?: "discardPhase";
   }): void;
+  /** Destilaria: a hand-size bonus that starts with the combat this action's
+   *  block produces (recorded on the action frame). */
+  addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }): void;
   /** "That minion's initial strike this round gets FIRST STRIKE"
    *  (Haymaker) — a round-scoped grant, cleared with the round's other
    *  riders. docs/first-strike-design.md §1 */
