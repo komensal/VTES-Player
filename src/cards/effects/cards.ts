@@ -39796,7 +39796,58 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
-
+  // --- Secrets of New York / Brazil (docs/new-sets-sony-nbr-design.md): library cards ---
+  {
+    // "Grapple. [pot] Strike: hand strike at +2 damage. [POT] As above, and at
+    //  the end of the round, if the range is close and this vampire has
+    //  successfully inflicted more damage than the opposing minion, put this card
+    //  on the opposing minion. The attached minion gets -2 strength. They can
+    //  burn 2 blood or 1 life to burn this card."
+    krcgId: 102373,
+    name: "Chave de Braço",
+    cardType: "combat",
+    bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [], bearerCanBurn: { blood: 2, orLife: 1 } },
+    usable: [],
+    modes: [
+      { level: "basic", discipline: "pot", effects: [{ kind: "strikeHandBonus", bonus: 2 }] },
+      { level: "superior", discipline: "pot", effects: [{ kind: "strikeAttachToVictim", handBonus: 2, atRoundEndIfMoreDamage: true, statics: { strength: -2 } }] },
+    ],
+  },
+  {
+    // "[cel][pot] Strike: dodge or strike: hand strike at +1 damage.
+    //  [CEL][POT] Strike: dodge, with 1 additional strike: hand strike at +2
+    //  damage (limited)."
+    krcgId: 102385,
+    name: "Meia Lua",
+    cardType: "combat",
+    bloodCost: 0,
+    usable: [],
+    modes: [
+      { level: "basic", variant: "dodge", discipline: { all: ["cel", "pot"] }, effects: [{ kind: "strikeDodge" }] },
+      { level: "basic", variant: "hand", discipline: { all: ["cel", "pot"] }, effects: [{ kind: "strikeHandBonus", bonus: 1 }] },
+      {
+        level: "superior",
+        discipline: { all: ["cel", "pot"] },
+        effects: [{ kind: "strikeDodge" }, { kind: "additionalStrike", count: 1, limited: true, handOnly: true, handBonus: 2 }],
+      },
+    ],
+  },
+  {
+    // "[obl] or [tha] Strike: 2R damage on the opposing minion and 1R damage on
+    //  all retainers on the opposing minion. [OBL] or [THA] … 3R … 2R …"
+    krcgId: 102381,
+    name: "Hálito Negro",
+    cardType: "combat",
+    bloodCost: 1,
+    usable: [],
+    modes: [
+      { level: "basic", variant: "obl", discipline: "obl", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, retainerDamage: 1 }] },
+      { level: "basic", variant: "tha", discipline: "tha", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, retainerDamage: 1 }] },
+      { level: "superior", variant: "obl", discipline: "obl", effects: [{ kind: "strikeDamage", amount: 3, ranged: true, aggravated: false, retainerDamage: 2 }] },
+      { level: "superior", variant: "tha", discipline: "tha", effects: [{ kind: "strikeDamage", amount: 3, ranged: true, aggravated: false, retainerDamage: 2 }] },
+    ],
+  },
 ];
 
 /**

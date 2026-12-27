@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-27T17:46:13.946Z",
+ "fetchedAt": "2026-12-27T17:57:20.324Z",
  "pool": [
   "Fifth Edition",
   "Fifth Edition (Anarch)",
@@ -55839,7 +55839,7 @@
      "Fifth Edition (Brazil)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "102374": {
    "card": {
@@ -56017,7 +56017,7 @@
     ],
     "path": "Death and the Soul"
    },
-   "supported": false
+   "supported": true
   },
   "102382": {
    "card": {
@@ -56108,7 +56108,7 @@
      "Fifth Edition (Brazil)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "102386": {
    "card": {

@@ -9043,6 +9043,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                     ...(e.sharedDamage ? { sharedDamage: { amount: e.amount, striker: e.sharedDamage.striker } } : {}),
                   }),
               aggravated: e.aggravated,
+              ...(e.retainerDamage ? { retainerDamage: e.retainerDamage } : {}),
               ...(mode.effects.some((effect) => effect.kind === "burnInsteadOfTorpor")
                 ? { burnInsteadOfTorpor: true }
                 : {}),
@@ -9237,6 +9238,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               ...(play.params["weapon"] ? { useWeapon: play.params["weapon"] } : {}),
               attachToVictim: {
                 ...(e.onePerBearer ? { onePerBearer: true } : {}),
+                ...(e.atRoundEndIfMoreDamage ? { atRoundEnd: true } : {}),
                 ...(e.burnIfTags ? { burnIfTags: e.burnIfTags } : {}),
                 ...(e.counters !== undefined ? { counters: e.counters } : {}),
                 ...(e.counterSink !== undefined ? { counterSink: e.counterSink } : {}),
@@ -9378,6 +9380,7 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // round's one limited source either.
             ops.grantAdditionalStrike(play, count, e.limited && reserveNow && count > 0);
             if (e.handOnly && count > 0) ops.forceAdditionalStrike(play, "hand");
+            if (e.handOnly && e.handBonus && count > 0) ops.addForcedAdditionalHandBonus(play, e.handBonus);
             // "…: burn weapon" — the extra strike is specified, offered
             // in the chooseStrike step the way a granted combat-ends
             // strike is (§4).
@@ -21014,7 +21017,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         // "…with any number of cards requiring Protean from your hand."
         // One card at a time, so the option list is linear in the hand
         // rather than a power set of it (§4).
-        if (fill.from === "hand" || fill.from === "searchOrAsh") {
+        if (fill.from === "hand" || fill.from === "searchOrAsh" || fill.from === "handOrAsh") {
           if (fill.onlyWhenEquipped && ops.enterPlayEquipped !== true) return;
           let params: Record<string, string> = { left: fill.count === "all" ? "all" : String(fill.count) };
           if (fill.announced) {
@@ -21346,7 +21349,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         if (!fill) return [];
         const seat = getSeat(state, frame.seat);
         // The zone is IN THE OPTION ID and in the apply.
-        const zones: Array<"hand" | "library" | "ashHeap"> = fill.from === "searchOrAsh" ? ["library", "ashHeap"] : ["hand"];
+        const zones: Array<"hand" | "library" | "ashHeap"> = fill.from === "searchOrAsh" ? ["library", "ashHeap"] : fill.from === "handOrAsh" ? ["hand", "ashHeap"] : ["hand"];
         const out: LegalOption[] = [];
         for (const zone of zones) {
           const pile = zone === "hand" ? seat.hand : zone === "library" ? seat.library : (seat.ashHeap ?? []);
@@ -29332,11 +29335,14 @@ function addCombatAttachBehaviour(spec: CardSpec, handler: CardHandler): void {
       // Disarm prints no timing restriction; Slaughtering the Herd does:
       // "during their minion phase". Never widen that to the whole game.
       if ((!buyOff.duringMinionPhase || inBearersMinionPhase) &&
-          bearer.kind === "vampire" && bearer.blood >= buyOff.blood) {
+          ((bearer.kind === "vampire" && bearer.blood >= buyOff.blood) ||
+           (bearer.kind === "ally" && buyOff.orLife !== undefined && bearer.blood >= buyOff.orLife))) {
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:buyoff`,
           kind: "useAbility",
-          label: `${bearer.name}: burn ${buyOff.blood} blood to burn ${spec.name}`,
+          label: bearer.kind === "ally"
+            ? `${bearer.name}: burn ${buyOff.orLife} life to burn ${spec.name}`
+            : `${bearer.name}: burn ${buyOff.blood} blood to burn ${spec.name}`,
           source: entry.card.id,
           params: { act: "bearerBurn", bearer: bearer.id },
         });
@@ -29401,7 +29407,8 @@ function addCombatAttachBehaviour(spec: CardSpec, handler: CardHandler): void {
     if (act === "bearerBurn" && buyOff) {
       const on = choice.params["bearer"];
       if (!on) throw new Error(`${spec.name}: no bearer`);
-      ops.emit({ type: "BloodBurned", minion: on, amount: buyOff.blood });
+      const onM = findMinion(ops.state, on);
+      ops.emit({ type: "BloodBurned", minion: on, amount: onM?.kind === "ally" ? (buyOff.orLife ?? buyOff.blood) : buyOff.blood });
       ops.burnPermanent(entry.card.id);
       return;
     }

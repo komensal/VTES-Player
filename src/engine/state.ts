@@ -1436,6 +1436,8 @@ export interface PermanentStatics {
   /** Blood moved from the blood bank to the bearer as the card enters play. */
   bloodOnEnter?: number;
   strengthPerLife?: boolean;
+  /** "+1 bleed for each life above N it has" (Cãoera). */
+  bleedPerLifeAbove?: number;
   /** "Each strike or damaging effect made against him inflicts 1 less
    *  damage"; `fromMinion` limits it to the opposing minion's. */
   damageReduction?: { amount: number; fromMinion?: boolean };
@@ -5125,6 +5127,9 @@ export interface Strike {
   /** Body of Sun: the same aggravated damage lands on the striker (unless
    *  `striker` is false) and on every retainer of both combatants. */
   sharedDamage?: { amount: number; striker: boolean };
+  /** Hálito Negro: damage on every retainer of the OPPOSING minion, unless
+   *  that minion dodged. */
+  retainerDamage?: number;
   pressOnUndodged?: boolean;
   parry?: number;
   moveToVictim?: boolean;
@@ -5219,6 +5224,8 @@ export interface Strike {
     tags?: string[];
     onePerBearer?: boolean;
     burnIfTags?: string[];
+    /** Chave de Braço: attach at the END of the round, if close and more damage was inflicted. */
+    atRoundEnd?: boolean;
   };
   /** "Strike: burn one Master Discipline card" (Weakness). */
   burnDiscipline?: boolean;
@@ -5522,6 +5529,10 @@ export interface CombatFrame {
    *  choice (Treasured Samadji's "can strike: dodge"). This one REPLACES
    *  the choice (docs/ledger-closeout.md §3). */
   forcedAdditionalStrike: { acting: StrikeKind | null; opposing: StrikeKind | null };
+  /** "…1 additional strike: hand strike AT +N DAMAGE" (Meia Lua superior) — the
+   *  bonus belongs to the forced extra hand strike alone, so it is not a
+   *  round-wide `handStrikeDamageBonus`. Spent with the strike it came with. */
+  forcedAdditionalHandBonus?: { acting: number; opposing: number };
   /** "A minion cannot use more than one card or effect to gain additional
    *  strikes per round" (p. 32) — the "(limited)" source is spent. */
   usedLimitedAddl: { acting: boolean; opposing: boolean };
@@ -5800,6 +5811,12 @@ export interface CombatFrame {
   /** Baal's Bloody Talons: weapons whose strikes are aggravated (+`bonus`
    *  each strike) THIS ROUND, burned at the end of it. */
   talons?: { weapon: CardInstanceId; bonus: number; round: number }[];
+  /** Chave de Braço: cards waiting to be put on the opposing minion when the round ends. */
+  roundEndAttach?: Array<{
+    cardId: CardInstanceId; name: string; controller: SeatId;
+    striker: "acting" | "opposing"; victim: MinionId;
+    statics?: PermanentStatics; tags?: string[];
+  }>;
   /** Basilisk's Touch [myt]: armed for `round`; `done` once it has fired. */
   /** Bestial Vengeance: the chosen retainer deals `damage` every round. */
   retainerBlows?: { minion: MinionId; retainer: CardInstanceId; damage: number }[];

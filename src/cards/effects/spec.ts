@@ -1661,6 +1661,8 @@ export type EffectPrimitive =
        *  long-range amount (ranged). `ranged` stays true so the strike is
        *  legal at both ranges. docs/body-of-sun-design.md */
       longRangeAmount?: number;
+      /** "…and N R damage on all retainers on the opposing minion" (Hálito Negro). */
+      retainerDamage?: number;
       /** "The same amount of damage is inflicted on this striking minion and
        *  on all retainers employed by either combatant" (Body of Sun).
        *  `striker: false` is the [PRO] level: the striker takes none. */
@@ -2690,6 +2692,11 @@ export type EffectPrimitive =
       /** "During their unlock phase, the attached minion burns 1 blood or
        *  life" — blood for a vampire, life for an ally (p. 22). */
       bearerUnlockBurn?: number;
+      /** "…and AT THE END OF THE ROUND, if the range is close and this vampire has
+       *  successfully inflicted more damage than the opposing minion, put this
+       *  card on the opposing minion" (Chave de Braço superior) — the attach is
+       *  judged when the round ends, not when the strike resolves. */
+      atRoundEndIfMoreDamage?: boolean;
     }
   /** "Put this card in play and move up to N blood from the opposing
    *  vampire to this card. After combat ends, move all the blood from
@@ -2902,6 +2909,9 @@ export type EffectPrimitive =
        *  "can strike: dodge", it says the additional strike IS a dodge.
        *  docs/ledger-closeout.md §3 */
       forcedDodge?: boolean;
+      /** With `handOnly`: "…additional strike: hand strike AT +N DAMAGE" (Meia Lua
+       *  superior) — the bonus is on that extra strike alone. */
+      handBonus?: number;
     }
   /** "This combat, the opposing minion cannot maneuver / press / use
    *  equipment" (Terror Frenzy) — set on the opposing side, before range. */
@@ -5507,7 +5517,7 @@ export interface CardSpec {
          *  (Gift of Proteus, Storage Annex). The hand fill is asked ONE
          *  CARD AT A TIME rather than as a subset: a subset choice over a
          *  hand is a power set of it (docs/store-plays-design.md §4). */
-        from: "search" | "libraryTop" | "hand" | "searchOrAsh";
+        from: "search" | "libraryTop" | "hand" | "searchOrAsh" | "handOrAsh";
         /** Filled only when the card enters play EQUIPPED (on a minion). A
          *  card merely put into play, not equipped, takes nothing — Shilmulo
          *  Tarot: LSJ 20090506 (the Alastor example). */
@@ -7331,7 +7341,7 @@ export interface CardSpec {
      *  restriction; `duringMinionPhase` adds Slaughtering the Herd's
      *  explicit "during their minion phase" limit.
      *  docs/combat-attachments-design.md §5 */
-    bearerCanBurn?: { blood: number; duringMinionPhase?: boolean };
+    bearerCanBurn?: { blood: number; duringMinionPhase?: boolean; orLife?: number };
     /** "Minions can burn this card as a Ⓓ action" and its variants — the
      *  counter-play clause on ~25 cards (docs/granted-actions-design.md
      *  §4.5). Any Methuselah's minions may take it; it is directed at this

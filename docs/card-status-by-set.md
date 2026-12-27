@@ -146,17 +146,17 @@ or wrong (see `docs/verification-report.md` and
 | 2025 CC Promo (2025)                         |     2 |     2 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | ★ Sabbat V5 (2025)                           |   146 |   146 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | 2025 European GP Promo (2025)                |     1 |     1 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
-| ★ Fifth Edition (Brazil) (2026)              |    31 |    18 |  **58%** |              13 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
+| ★ Fifth Edition (Brazil) (2026)              |    31 |    21 |  **68%** |              10 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | ★ Fifth Edition (Secrets of New York) (2026) |    32 |    18 |  **56%** |              14 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | Print on Demand                              |   943 |   943 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
-| **All unique cards**                         |  4212 |  4165 |  **99%** |              27 |      100% |    0 |    0 |    0 |       0 |        0 |     20 |
+| **All unique cards**                         |  4212 |  4168 |  **99%** |              24 |      100% |    0 |    0 |    0 |       0 |        0 |     20 |
 
 ## Totals
 
 |                                            |    Cards |    % |
 | ------------------------------------------ | -------: | ---: |
-| Built                                      |     4165 |  99% |
-| Whole, no build (V5 crypt)                 |       27 |   1% |
+| Built                                      |     4168 |  99% |
+| Whole, no build (V5 crypt)                 |       24 |   1% |
 | Planned T1 (library, no discipline)        |        0 |   0% |
 | Planned T2 (library, pool disciplines)     |        0 |   0% |
 | Planned T3 (library, legacy discipline)    |        0 |   0% |
@@ -194,7 +194,7 @@ half decks, sold in pairs, and not a defect in the pool.
 | Brujah                                                                                               | Fifth Edition (Anarch)              |    12 |      77 |      **100%** | yes                 | —                                   |
 | Gangrel                                                                                              | Fifth Edition (Anarch)              |    12 |      77 |      **100%** | yes                 | —                                   |
 | Ministry                                                                                             | Fifth Edition (Anarch)              |    12 |      77 |      **100%** | yes                 | —                                   |
-| NBr                                                                                                  | Fifth Edition (Brazil)              |    32 |      22 |       **59%** | no                  | library 22 < 60; 13 not implemented |
+| NBr                                                                                                  | Fifth Edition (Brazil)              |    32 |      22 |       **78%** | no                  | library 22 < 60; 10 not implemented |
 | Ravnos                                                                                               | Fifth Edition (Companion)           |    12 |      77 |      **100%** | yes                 | —                                   |
 | Salubri                                                                                              | Fifth Edition (Companion)           |    12 |      77 |      **100%** | yes                 | —                                   |
 | Tzimisce                                                                                             | Fifth Edition (Companion)           |    12 |      77 |      **100%** | yes                 | —                                   |

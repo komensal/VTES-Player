@@ -5954,6 +5954,7 @@ export class VtesEngine implements EngineOps {
             }
             delete cf.talons;
           }
+          this.resolveRoundEndAttach(cf);
           delete cf.basilisk;
           delete cf.acid;
           if (cf.deferredTorpor?.some((d) => d.threeCardlessRounds)) {
@@ -10358,9 +10359,15 @@ export class VtesEngine implements EngineOps {
       // (Touch of Oblivion) — close range only, and not damage, so
       // prevention has nothing to bite on.
       if (strike.attachToVictim) {
-        if (cf.range !== "close") return;
         const a = strike.attachToVictim;
-        const held = a.onePerBearer && findMinion(this.state, victim)?.attached.some((p) => p.card.name === a.name);
+        if (cf.range !== "close" && !a.atRoundEnd) return;
+        if (a.atRoundEnd) {
+          // Judged when the round ends (close range, more damage inflicted).
+          (cf.roundEndAttach ??= []).push({ cardId: a.cardId, name: a.name, controller: a.controller,
+            striker: from, victim, ...(a.statics ? { statics: a.statics } : {}),
+            tags: [a.name, ...(a.tags ?? [])] });
+        }
+        const held = a.atRoundEnd || (a.onePerBearer && findMinion(this.state, victim)?.attached.some((p) => p.card.name === a.name));
         if (!held) this.putPermanentInPlay({
           card: { id: a.cardId, name: a.name },
           seat: getMinion(this.state, victim).controller,
@@ -10545,6 +10552,9 @@ export class VtesEngine implements EngineOps {
         // bonus rides the round, not the Strike, because the card forces
         // the strike rather than declaring one.
         if (strike.source === "hand") amount += cf.forcedHandStrike?.[from] ?? 0;
+        if (strike.source === "hand" && cf.strikeRound === "additional" && cf.forcedAdditionalStrike[from] === "hand") {
+          amount += cf.forcedAdditionalHandBonus?.[from] ?? 0;
+        }
       }
       // "+N damage with melee weapons / with guns" (a vampire's own text).
       if (amount > 0 && strike.source === "weapon" && strike.weaponCard !== undefined) {
@@ -10842,6 +10852,7 @@ export class VtesEngine implements EngineOps {
       const s = from === "acting" ? sa : so;
       if (s?.sunSweep && resolves(from)) this.sweepDemons(cf, from, s);
       if (s?.sharedDamage && resolves(from)) this.shareStrikeDamage(cf, from, s);
+      if (s?.retainerDamage && resolves(from)) this.damageFoeRetainers(cf, from, s);
     }
     if (phase !== "first" && cf.strikeRound === "normal") this.siphonDarkness(cf);
     if (phase !== "first" && cf.strikeRound === "normal") {
@@ -11020,8 +11031,8 @@ export class VtesEngine implements EngineOps {
       // A forced strike belongs to the additional strike it came with, so
       // it is spent alongside it: a second extra strike from another
       // source is a free choice again (Wind Dance superior).
-      if (sa && cf.additionalStrikes.acting === 0) cf.forcedAdditionalStrike.acting = null;
-      if (so && cf.additionalStrikes.opposing === 0) cf.forcedAdditionalStrike.opposing = null;
+      if (sa && cf.additionalStrikes.acting === 0) { cf.forcedAdditionalStrike.acting = null; if (cf.forcedAdditionalHandBonus) cf.forcedAdditionalHandBonus.acting = 0; }
+      if (so && cf.additionalStrikes.opposing === 0) { cf.forcedAdditionalStrike.opposing = null; if (cf.forcedAdditionalHandBonus) cf.forcedAdditionalHandBonus.opposing = 0; }
       if (cf.optionalAdditionalStrike) {
         if (sa && cf.additionalStrikes.acting === 0) cf.optionalAdditionalStrike.acting = false;
         if (so && cf.additionalStrikes.opposing === 0) cf.optionalAdditionalStrike.opposing = false;
@@ -11181,6 +11192,46 @@ export class VtesEngine implements EngineOps {
         if (p.card.id === bearer!.id || !p.tags.includes("retainer") || p.life === undefined) continue;
         this.burnRetainerLife(p.card.id, Math.min(p.life, shared.amount));
       }
+    }
+  }
+
+  /** Chave de Braço: at the end of the round, if the range is close and the striker
+   *  inflicted more damage than the opposing minion, the card goes on that minion. */
+  private resolveRoundEndAttach(cf: CombatFrame): void {
+    const queue = cf.roundEndAttach;
+    if (!queue?.length) return;
+    delete cf.roundEndAttach;
+    for (const r of queue) {
+      const other = r.striker === "acting" ? "opposing" : "acting";
+      const env = cf.environmentalDamageTakenThisRound;
+      const inflicted = cf.damageTakenThisRound[other] - (env?.[other] ?? 0);
+      const suffered = cf.damageTakenThisRound[r.striker] - (env?.[r.striker] ?? 0);
+      const victim = findMinion(this.state, r.victim);
+      const striker = findMinion(this.state, cf[r.striker]);
+      if (cf.range !== "close" || inflicted <= suffered || !victim || !striker || victim.attached.some((p) => p.card.id === r.cardId)) {
+        this.toAshHeap(r.controller, { id: r.cardId, name: r.name });
+        continue;
+      }
+      this.putPermanentInPlay({
+        card: { id: r.cardId, name: r.name },
+        seat: victim.controller,
+        attachTo: victim.id,
+        statics: r.statics ?? {},
+        tags: r.tags ?? [r.name],
+        controller: r.controller,
+      });
+    }
+  }
+
+  /** Hálito Negro: "…and N R damage on all retainers on the opposing minion".
+   *  Retainers sit on the minion, so a dodge by that minion spares them. */
+  private damageFoeRetainers(cf: CombatFrame, from: "acting" | "opposing", strike: Strike): void {
+    const dodged = cf.strikes[from === "acting" ? "opposing" : "acting"]?.dodge === true && !strike.undodgeable;
+    if (dodged) return;
+    const foe = findMinion(this.state, cf[from === "acting" ? "opposing" : "acting"]);
+    for (const p of [...(foe?.attached ?? [])]) {
+      if (p.card.id === foe!.id || !p.tags.includes("retainer") || p.life === undefined) continue;
+      this.burnRetainerLife(p.card.id, Math.min(p.life, strike.retainerDamage ?? 0));
     }
   }
 
@@ -11575,6 +11626,7 @@ export class VtesEngine implements EngineOps {
       aggravated: strike.aggravated ?? false,
       ...(strike.sunSweep ? { sunSweep: true } : {}),
       ...(strike.sharedDamage ? { sharedDamage: strike.sharedDamage } : {}),
+      ...(strike.retainerDamage ? { retainerDamage: strike.retainerDamage } : {}),
       ...(strike.burnInsteadOfTorpor ? { burnInsteadOfTorpor: true } : {}),
       ...(strike.onDamage ? { onDamage: { ...strike.onDamage } } : {}),
       ...(strike.extraNormalDamage ? { extraNormalDamage: strike.extraNormalDamage } : {}),
@@ -11630,6 +11682,7 @@ export class VtesEngine implements EngineOps {
               name: play.card.name,
               controller: play.seat,
               ...(strike.attachToVictim.onePerBearer ? { onePerBearer: true } : {}),
+              ...(strike.attachToVictim.atRoundEnd ? { atRoundEnd: true } : {}),
               ...(strike.attachToVictim.burnIfTags ? { burnIfTags: strike.attachToVictim.burnIfTags } : {}),
               ...(strike.attachToVictim.counters !== undefined
                 ? { counters: strike.attachToVictim.counters }
@@ -11693,6 +11746,11 @@ export class VtesEngine implements EngineOps {
   /** "1 additional strike: dodge" (Wind Dance superior) — the additional
    *  sub-round's strike is FORCED. Where `grantStrikeTo` adds an option,
    *  this removes the others (docs/ledger-closeout.md §3). */
+  addForcedAdditionalHandBonus(play: CardPlayFrame, amount: number): void {
+    const cf = this.requireCombat();
+    (cf.forcedAdditionalHandBonus ??= { acting: 0, opposing: 0 })[this.sideOf(cf, play.minion)] += amount;
+  }
+
   forceAdditionalStrike(play: CardPlayFrame, kind: StrikeKind): void {
     const cf = this.requireCombat();
     cf.forcedAdditionalStrike[this.sideOf(cf, play.minion)] = kind;

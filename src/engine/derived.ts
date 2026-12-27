@@ -503,6 +503,7 @@ function bleedOf(
   for (const p of acting.attached) {
     if (noEquipment && p.tags.includes("equipment")) continue;
     bleed += p.statics.bleed ?? 0;
+    if (p.statics.bleedPerLifeAbove !== undefined) bleed += Math.max(0, acting.blood - p.statics.bleedPerLifeAbove);
     if (p.statics.bleedPerCounter) bleed += p.counters ?? 0;
   }
   // "…this striking vampire gets +1 bleed when bleeding this minion's
