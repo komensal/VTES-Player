@@ -43,6 +43,15 @@ blocked every batch for six hours).
 3. **While you work, refresh the heartbeat** after each major step (facts
    gathered, each card fixed, before and after the checks):
    `bash CH/batch-lock.sh beat`. A live batch must never look dead.
+   **Never put `beat` inside a loop or a background job** (no
+   `until …; do sleep; beat; done`). A wait loop that never sees its exit
+   condition then keeps the lock alive with nobody working: one did, from
+   2026-12-23 to 12-27, and blocked every batch for four days. To wait for
+   a background command, wait for its completion notice, then beat once.
+   Any wait loop you do write must have a fixed iteration cap. The script
+   also enforces this: a lock older than 180 minutes in total is stale
+   however fresh its heartbeat, and `beat` on such a lock refuses
+   (`expired`) — if you see `expired`, stop, change nothing more, and report.
 4. **Always release the lock at the end** (step 6), also when the batch
    fails: `bash CH/batch-lock.sh release`.
 5. **Disk space:** right after TOOK run `df -h /c | tail -1`. If less than
