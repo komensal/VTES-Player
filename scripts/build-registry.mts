@@ -245,7 +245,7 @@ function widenedLibrary(
  * is skipped; one with no `copies` is skipped too, since a deck list with
  * no count is not a deck list.
  */
-const NOT_DECK_SETS = new Set(["Fifth Edition (Secrets of New York)", "Fifth Edition (Brazil)"]);
+const NOT_DECK_SETS = new Set(["Fifth Edition (Secrets of New York)", "Fifth Edition (Noites Brasileiras)"]);
 function collectPrecons(cards: RawKrcgCard[], poolSets: string[]): PreconDeck[] {
   const byKey = new Map<string, PreconDeck>();
   for (const card of cards) {

@@ -14,7 +14,7 @@
  * as precon bundles; they get their own set names here, like the existing
  * "Fifth Edition (Anarch)":
  *   SoNY → "Fifth Edition (Secrets of New York)"
- *   NBr  → "Fifth Edition (Brazil)"
+ *   NBr  → "Fifth Edition (Noites Brasileiras)"
  *
  * Run: npm run cards:graft   (after `npm run cards:fetch`)
  */
@@ -26,7 +26,7 @@ const NEW = path.join(process.cwd(), "data", "vtes-raw-v2.json");
 
 const BUNDLE_SET: Record<string, string> = {
   SoNY: "Fifth Edition (Secrets of New York)",
-  NBr: "Fifth Edition (Brazil)",
+  NBr: "Fifth Edition (Noites Brasileiras)",
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

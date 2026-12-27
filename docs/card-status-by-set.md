@@ -146,7 +146,7 @@ or wrong (see `docs/verification-report.md` and
 | 2025 CC Promo (2025)                         |     2 |     2 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | ★ Sabbat V5 (2025)                           |   146 |   146 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | 2025 European GP Promo (2025)                |     1 |     1 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
-| ★ Fifth Edition (Brazil) (2026)              |    31 |    31 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
+| ★ Fifth Edition (Noites Brasileiras) (2026)  |    31 |    31 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | ★ Fifth Edition (Secrets of New York) (2026) |    32 |    32 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | Print on Demand                              |   943 |   943 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | **All unique cards**                         |  4212 |  4192 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |     20 |

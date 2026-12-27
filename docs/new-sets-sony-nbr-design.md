@@ -1,10 +1,10 @@
-# Secrets of New York + Brazil (SoNY / NBr) — design and ledger
+# Secrets of New York + Noites Brasileiras (SoNY / NBr) — design and ledger
 
 Two V5 card products (NOT decks — sold as cards; `NOT_DECK_SETS` in `build-registry.mts` keeps them out of the precon list) added to the pool: **SoNY** (Secrets of New York, 32
-cards) and **NBr** (the Brazilian product, 31 cards — its official English
-name is unconfirmed; the set name `"Fifth Edition (Brazil)"` is ours). 63 new
+cards) and **NBr** (the Brazilian product, 31 cards — official name *Noites Brasileiras*, per the VEKN card-lists page
+updated 2026-11-01). 63 new
 cards: 37 vampires, 26 library cards. Set names in `config/v5-sets.json`:
-`Fifth Edition (Secrets of New York)`, `Fifth Edition (Brazil)` (same pattern
+`Fifth Edition (Secrets of New York)`, `Fifth Edition (Noites Brasileiras)` (same pattern
 as `Fifth Edition (Anarch)`). They are bundles of KRCG set `V5`.
 
 ## 1. Data pipeline (the finding)
@@ -97,8 +97,8 @@ the pool. New mechanics, each behind the same spec/handler interface:
   `forceAbstain` target list offers.
 * Bar Último Trago is offered in the first before-range window, so equipment
   effects resolved before that window (none exist) would not be barred.
-* Pool costs and the NBr set name are unverified: the raw snapshot carries no
-  cost fields for these cards.
+* Costs checked against KRCG v2 (2026-12-27): `cost: null` means the card
+  has no cost (e.g. Bar Último Trago); every printed cost is carried.
 
 ## 5. Findings in the existing code
 
