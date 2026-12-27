@@ -53243,7 +53243,11 @@ function backfillCentralQueries(h: CardHandler): void {
         // What it does in a fight, by category — only when there is something to say, so an option
         // that has none is unchanged (docs/value-search-bot-design.md §9).
         const combat = o.combat ?? h.combatRoles?.(o.mode, o.params["variant"]) ?? [];
-        return combat.length > 0 ? { ...o, cost, effects, combat } : { ...o, cost, effects };
+        // An action to enter combat, per mode (docs/ai-rush-design.md §2) — only when true, so every other
+        // option is unchanged.
+        const rush = o.entersCombat ?? (h.entersCombat?.(o.mode) === true ? (true as const) : undefined);
+        const base = combat.length > 0 ? { ...o, cost, effects, combat } : { ...o, cost, effects };
+        return rush ? { ...base, entersCombat: rush } : base;
       });
   }
   if (!h.requiresSects) h.requiresSects = () => [];

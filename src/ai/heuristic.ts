@@ -457,6 +457,28 @@ export interface Weights {
    *  owner 2026-12-23 (docs/value-search-bot-design.md §9; docs/strategy-rules-candidates.md): 0 off,
    *  1 on. A separate switch so the first eight can be measured alone. */
   softRules2: number;
+  /**
+   * PRICING A FIGHT (docs/ai-rush-design.md). 1 on, 0 off — and **0 is exactly the old policy**, where an
+   * enter-combat action at a rival's minion was refused as a gift (`selfOustGuard`) and every other one
+   * scored a flat `playCard`. Measured on 2026-12-27: no bot ever rushed (0 of 134 legal offers).
+   */
+  rush: number;
+  /** Sending an opposing vampire to torpor, or burning an ally, in the fight a rush starts. */
+  rushTorpor: number;
+  /** …plus this per point of the victim's capacity: a bigger vampire is more pool spent and more threat. */
+  rushPerCapacity: number;
+  /** …plus this when aggravated damage burns the vampire outright (p. 33): no rescue, no return. */
+  rushBurn: number;
+  /** The chance a strike that would take the victim down does, given the combat cards nobody can see
+   *  (a dodge, a combat ends, a prevention). Also the chance their hand strike lands on us. */
+  rushLand: number;
+  /** Per point of blood a strike makes the victim burn to mend (p. 32), when it cannot take it down. */
+  rushBloodDamage: number;
+  /** Whose minion the victim is, as a share: the prey's (it blocks our bleeds), the predator's (it bleeds
+   *  us), or a cross-table seat's. */
+  rushRelationPrey: number;
+  rushRelationPredator: number;
+  rushRelationCross: number;
 }
 
 export const DEFAULT_WEIGHTS: Weights = {
@@ -587,6 +609,22 @@ export const DEFAULT_WEIGHTS: Weights = {
   softRules: 0,
   ruleNudge: 3,
   softRules2: 0,
+  // docs/ai-rush-design.md §6.2. MEASURED, not reasoned: at 14 (a sure torpor of a 5-capacity vampire
+  // beating a 1-bleed) the Gangrel precon lost 0.333 ±0.190 VP to Deep Song rushes displacing bleeds, and
+  // Wild Hunt gained nothing. At 8 a torpor of a mid-size vampire is worth a little less than a 1-bleed
+  // (0.7 × 13 + 2 = 11.1 against 12), so the bot rushes a big target, a burn, or when it has no better
+  // action: Gangrel −0.017 ±0.061, Wild Hunt +0.067 ±0.100 with 118 rushes. Shipped code (§6.4–6.5): six
+  // rush decks pooled −0.021 ±0.058 VP with 447 rushes where the old policy took 1; the promotion bench's
+  // gap +0.002 (no difference proven). Behaviour, not strength.
+  rush: 1,
+  rushTorpor: 8,
+  rushPerCapacity: 1,
+  rushBurn: 6,
+  rushLand: 0.7,
+  rushBloodDamage: 0.5,
+  rushRelationPrey: 1,
+  rushRelationPredator: 1,
+  rushRelationCross: 0.5,
 };
 
 /** A seeded, reproducible stream. The same shape the engine's RNG uses. */
@@ -816,10 +854,25 @@ export class HeuristicAgent implements Agent {
         }
         return w.playCard;
 
-      case "useEntryAction":
+      case "useEntryAction": {
+        // A GRANTED RUSH (Red List hunt, a rush grant on a card in play) is priced by its fight, like a
+        // rush card (docs/ai-rush-design.md §3). At `rush: 0` it is the flat price below, as it was.
+        const target = o.params["target"];
+        if (w.rush !== 0 && o.entersCombat && target !== undefined) {
+          const holder = findMinion(view, target);
+          const actor = findMinion(view, o.minion)?.m;
+          if (holder && actor) {
+            const blood = o.cost?.blood ?? 0;
+            const v = this.rushValue(view, me, actor, holder, blood);
+            if (v === null) return w.pass - 1;
+            if (actor.blood - blood <= 0) return w.selfOustGuard;
+            return w.playCard - blood * 0.5 + (o.cost?.pool ?? 0) * w.poolCost + w.rush * v;
+          }
+        }
         // An ability of a card already in play costs nothing to try and
         // is usually why the card is there.
         return w.playCard;
+      }
 
       case "useManeuver":
         return this.scoreManeuver(o, view);
@@ -1842,19 +1895,28 @@ export class HeuristicAgent implements Agent {
     // (a corruption counter, a lock, a burn) and is a gift otherwise. So
     // an option that targets a minion this seat does not control has to
     // carry at least one effect that hurts, or it is not considered.
+    //
+    // EXCEPT A FIGHT. An action to enter combat also targets a rival's minion and carries no hostile tag
+    // (Bum's Rush summarises to `combat`), and was refused here as a gift — so no bot ever rushed. The
+    // engine says which plays are rushes; those are priced by the fight instead (docs/ai-rush-design.md).
     const onTarget = o.params["target"];
-    if (onTarget) {
-      const holder = findMinion(view, onTarget);
-      if (holder && holder.seat !== me) {
-        const hostile = (o.effects ?? []).some(
-          (e) =>
-            e.tag === "deny" ||
-            e.tag === "damage" ||
-            e.tag === "poolDrain" ||
-            e.tag === "steal",
-        );
-        if (!hostile) return w.selfOustGuard;
-      }
+    const holder = onTarget ? findMinion(view, onTarget) : null;
+    const rushActor = w.rush !== 0 && o.entersCombat && o.minion !== null ? findMinion(view, o.minion)?.m : undefined;
+    let fight = 0;
+    if (holder && rushActor) {
+      const v = this.rushValue(view, me, rushActor, holder, cost.blood);
+      // Fighting your own minion is never this policy's plan.
+      if (v === null) return w.pass - 1;
+      fight = w.rush * v;
+    } else if (holder && holder.seat !== me) {
+      const hostile = (o.effects ?? []).some(
+        (e) =>
+          e.tag === "deny" ||
+          e.tag === "damage" ||
+          e.tag === "poolDrain" ||
+          e.tag === "steal",
+      );
+      if (!hostile) return w.selfOustGuard;
     }
 
     // THE GRADIENT, above the cliff. A point of pool is dearer the less
@@ -1876,6 +1938,7 @@ export class HeuristicAgent implements Agent {
     // preferred the cheapest card in hand, which is the opposite of how
     // the game is played.
     score += this.effectValue(o.effects);
+    score += fight;
     // Prefer using cards during our own actions over speculative ones.
     if (windowIsOurAction(dp.window)) score += 1;
     if (w.softRules !== 0) score += w.softRules * this.playRules(o, dp, view, me);
@@ -2282,6 +2345,72 @@ export class HeuristicAgent implements Agent {
     let total = 0;
     for (const e of effects ?? []) total += (this.w.effectValue[e.tag] ?? 0) * (e.amount ?? 1);
     return total;
+  }
+
+  /**
+   * WHAT THE FIGHT A RUSH STARTS IS WORTH (docs/ai-rush-design.md §3), or null for a fight with one's own
+   * minion.
+   *
+   * One round at close range, by the rulebook's arithmetic: normal damage beyond a vampire's blood leaves it
+   * wounded and in torpor (p. 32 — STRICTLY beyond: mending with the last blood leaves it empty, not torpid);
+   * any landed aggravated damage does, and aggravated beyond its blood burns it (p. 33); an ally burns at 0
+   * life (p. 33). A press buys a second round of normal damage (p. 33).
+   *
+   * Read from the view only. My side: the actor's strength and blood, and what MY OWN hand lets this actor
+   * bring, by fight role from the public card definitions. Their side: strength, blood, capacity and whose
+   * minion it is. Their hand is never guessed — `rushLand` is the discount for what it might hold.
+   */
+  private rushValue(
+    view: PlayerView,
+    me: SeatId,
+    actor: MinionState,
+    target: { m: MinionState; seat: SeatId },
+    bloodCost: number,
+  ): number | null {
+    const w = this.w;
+    const rel = relationTo(view, me, target.seat);
+    if (rel === "me") return null;
+    const relation = rel === "prey" ? w.rushRelationPrey : rel === "predator" ? w.rushRelationPredator : w.rushRelationCross;
+    let boost = false;
+    let aggravated = false;
+    let aggravatedLater = false;
+    let secondBlow = false;
+    let shield = false;
+    for (const c of ownHand(view)) {
+      if (!mayPlayByDiscipline(actor, c.name)) continue;
+      // The opening round counts only what is usable in it: Walk of Flame is "not usable during the first
+      // round" and torpors nobody before a press (§6.3).
+      const now = cardCombatRoles(c.name, "firstRound");
+      const ever = cardCombatRoles(c.name);
+      // One strike a round, so one +1 however many such cards are held.
+      if (now.has("strike") || now.has("strength")) boost = true;
+      if (now.has("aggravated")) aggravated = true;
+      if (ever.has("aggravated")) aggravatedLater = true;
+      if (ever.has("press") || ever.has("additionalStrike")) secondBlow = true;
+      if (now.has("prevent") || now.has("dodge")) shield = true;
+    }
+    const foe = target.m;
+    const vampire = foe.kind === "vampire";
+    const myHit = Math.max(0, power(actor) + (boost ? 1 : 0));
+    const theirHit = Math.max(0, power(foe));
+    const myBlood = actor.blood - bloodCost;
+    const iGoDown = theirHit > 0 && (actor.kind === "vampire" ? theirHit > myBlood : theirHit >= myBlood);
+    const downNow = myHit > 0 && (vampire ? aggravated || myHit > foe.blood : myHit >= foe.blood);
+    const downLater =
+      !downNow && secondBlow && !iGoDown && myHit > 0 &&
+      (vampire ? aggravatedLater || 2 * myHit > foe.blood : 2 * myHit >= foe.blood);
+    const burned = vampire && aggravated && myHit - 1 > foe.blood;
+    const worth = (m: MinionState): number => w.rushTorpor + w.rushPerCapacity * Math.max(0, m.capacity);
+    const gain = downNow
+      ? w.rushLand * (worth(foe) + (burned ? w.rushBurn : 0)) * relation
+      : downLater
+        ? w.rushLand * w.rushLand * worth(foe) * relation
+        // Nothing goes down: the blood it burns to mend, which is fuel rather than a minion.
+        : w.rushLand * Math.min(myHit, foe.blood) * w.rushBloodDamage * relation;
+    const lose = iGoDown
+      ? w.rushLand * worth(actor)
+      : w.rushLand * Math.min(theirHit, Math.max(0, myBlood)) * w.rushBloodDamage;
+    return gain - (shield ? lose / 2 : lose);
   }
 }
 

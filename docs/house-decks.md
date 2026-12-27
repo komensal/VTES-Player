@@ -81,3 +81,15 @@ The first version held Abuse of Power ×2 and Pillars Fall ×2. Both carry a **P
 They are replaced by Deep Song ×2 and Big Game ×2. The measurement above was taken with the first version.
 The engine did offer both cards to these vampires: it records the icon (`requiresPaths()`) but does not
 enforce it as a play requirement. That is an engine defect, tracked separately.
+
+### Re-measured on the fixed list, and with rush pricing (2026-12-27, v0.15.46)
+
+Same instrument (`scripts/deck-eval.mts`, 120 paired deals, seed 2027, the other four seats on the old
+policy). On the `0ae6942` list with the OLD heuristic, Wild Hunt scores **0.283 ±0.154 VP** (Gangrel precon
+1.608, Weenie Animalism 0.508 on the same deals) — inside the first list's margin.
+
+The heuristic now prices an enter-combat action by its fight (`docs/ai-rush-design.md`). The bots play the
+deck as a rush deck — 146 rushes in 120 games, 77 targets to torpor — but it **scores no better**
+(−0.058 ±0.149 VP against the old heuristic on the same deals): a torpor does not turn into victory points
+for this policy. Two of its cards are also stub specs on this branch (Taunt the Caged Beast, Harass —
+`docs/ai-rush-design.md` §1.1), so the measured deck is weaker than the printed one.

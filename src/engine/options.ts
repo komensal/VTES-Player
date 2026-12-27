@@ -227,6 +227,11 @@ export type LegalOption =
       /** What this mode does in a fight, by category — present only when non-empty
        *  (docs/value-search-bot-design.md §9). */
       combat?: CombatRole[];
+      /** An action TO ENTER COMBAT ("Ⓓ Enter combat with a minion") — the same fact `useEntryAction`
+       *  carries, said by the handler (`entersCombat`) per MODE: Deep Song's basic bleeds and its superior
+       *  rushes. Present only when true. An agent needs it to tell a fight from a gift: both target a rival's
+       *  minion, and only one of them hurts (docs/ai-rush-design.md §2). */
+      entersCombat?: true;
     }
   /** Open a card-owned ChoiceFrame from a delayed combat-card effect. */
   | {

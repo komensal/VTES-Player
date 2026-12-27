@@ -42,7 +42,9 @@ function gameAt(seed: number, n: number): VtesEngine {
   const engine = newGame(seed);
   const agents: Record<string, HeuristicAgent> = {};
   cfg.decks.forEach((d, i) => {
-    agents[d.seat] = new HeuristicAgent({ seed: i + 1 });
+    // Recorded before rushes were priced (docs/ai-rush-design.md): replayed with that policy, or a bot that
+    // rushes plays a different game and the recorded position is not there.
+    agents[d.seat] = new HeuristicAgent({ seed: i + 1, weights: { rush: 0 } });
   });
   for (let i = 0; i < n; i++) {
     const dp = engine.decision()!;

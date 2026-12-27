@@ -38,7 +38,9 @@ function gameAt(seed: number, n: number): { engine: VtesEngine; agents: Record<s
   const engine = new VtesEngine(buildGame({ decks: cfg.decks, seed, maxTurns: 40 }), registry);
   const agents: Record<string, HeuristicAgent> = {};
   cfg.decks.forEach((d, i) => {
-    agents[d.seat] = new HeuristicAgent({ seed: i + 1 });
+    // The fixture positions were recorded before rushes were priced (docs/ai-rush-design.md); a bot that
+    // rushes plays a different game, so the replay keeps the policy it was recorded with. Still real games.
+    agents[d.seat] = new HeuristicAgent({ seed: i + 1, weights: { rush: 0 } });
   });
   for (let i = 0; i < n; i++) {
     const dp = engine.decision()!;

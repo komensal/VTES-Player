@@ -56,17 +56,31 @@ let rolesByName: Map<string, ReadonlySet<CombatRole>> | null = null;
  * from the card DEFINITIONS, which are public — every player knows what a card in their hand does. A
  * hand-rolled card with no spec reports none.
  */
-export function cardCombatRoles(name: string): ReadonlySet<CombatRole> {
-  if (!rolesByName) {
+export function cardCombatRoles(name: string, when: "any" | "firstRound" = "any"): ReadonlySet<CombatRole> {
+  if (!rolesByName || !firstRoundRolesByName) {
     rolesByName = new Map();
+    firstRoundRolesByName = new Map();
     for (const spec of cardSpecs) {
       const roles = new Set<CombatRole>();
-      for (const mode of spec.modes) for (const r of combatRolesOf(mode.effects)) roles.add(r);
+      const firstRound = new Set<CombatRole>();
+      const laterOnly = (spec.usable ?? []).includes("onlyAfterFirstRound");
+      for (const mode of spec.modes) {
+        for (const r of combatRolesOf(mode.effects)) roles.add(r);
+        if (laterOnly || (mode.usable ?? []).includes("onlyAfterFirstRound")) continue;
+        const now = mode.effects.filter((e) => !("notFirstRound" in e && e.notFirstRound === true));
+        for (const r of combatRolesOf(now)) firstRound.add(r);
+      }
       if (roles.size > 0) rolesByName.set(spec.name, roles);
+      if (firstRound.size > 0) firstRoundRolesByName.set(spec.name, firstRound);
     }
   }
-  return rolesByName.get(name) ?? new Set();
+  return (when === "firstRound" ? firstRoundRolesByName : rolesByName).get(name) ?? new Set();
 }
+
+/** The same, only the modes usable in a combat's FIRST round ("Not usable during the first round": Walk of
+ *  Flame; a hand-strike bonus marked `notFirstRound`). A rush's opening round cannot count on the rest
+ *  (docs/ai-rush-design.md §6.3). */
+let firstRoundRolesByName: Map<string, ReadonlySet<CombatRole>> | null = null;
 
 /** The viewer's hand, or [] when the view hides it. */
 export function ownHand(view: PlayerView): readonly { id: string; name: string }[] {

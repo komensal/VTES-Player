@@ -77,8 +77,10 @@ export function policyFromName(name: string): PolicySpec {
       // The Balanced playstyle carries both soft-rule batches since §9.1 (owner 2026-12-24). `balanced:norules` is
       // the old Balanced; `rules` the first batch alone (§7); `rules2only` the second alone (§9); `rules2` both,
       // the same as plain `balanced`.
-      const BAL: Record<string, { name: string; extra: { softRules?: number; softRules2?: number } }> = {
+      // `norush` is Balanced as it was before enter-combat actions were priced (docs/ai-rush-design.md §6).
+      const BAL: Record<string, { name: string; extra: { softRules?: number; softRules2?: number; rush?: number } }> = {
         "": { name: "Balanced", extra: {} },
+        norush: { name: "Balanced (no rush pricing)", extra: { rush: 0 } },
         norules: { name: "Balanced (no rules)", extra: { softRules: 0, softRules2: 0 } },
         rules: { name: "Balanced+rules", extra: { softRules: 1, softRules2: 0 } },
         rules2: { name: "Balanced+rules+rules2", extra: { softRules: 1, softRules2: 1 } },
