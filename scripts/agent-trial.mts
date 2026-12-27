@@ -76,7 +76,7 @@ function render(seq: number, request: LlmChatRequest, ids: string[]): string {
     "",
     "## Your options (answer with the number)",
     "",
-    ...ids.map((id, i) => `${i + 1}. ${id}`),
+    ...ids.map((id, i) => `${i + 1}. ${id}${request.labels?.[id] ? `  —  ${request.labels[id]}` : ""}`),
     "",
   ];
   return lines.join("\n");
