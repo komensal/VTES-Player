@@ -142,7 +142,7 @@ aggravated hand strikes), Wynn ×2 (primogen, enters combat with predator or pre
 St. Claire (primogen), Quinton McDonnell (primogen), Badger, Katarina ×2 (Prince of Glasgow), Ingrid
 Rossler ×2 (Prince of Geneva, +2 transfers), Stanislava (Inner Circle, +2 bleed).
 
-**Library (74).**
+**Library (77).**
 
 | Role | Cards |
 |---|---|
@@ -153,6 +153,7 @@ Rossler ×2 (Prince of Geneva, +2 transfers), Stanislava (Inner Circle, +2 bleed
 | Survive (9) | Hidden Strength ×3, Rolling with the Punches ×3, Indomitability ×2, Superior Mettle |
 | Block (8) | Sense the Savage Way ×4 (capacity 7+), Second Tradition: Domain ×2, Eyes of the Wild ×2 |
 | Actions (5) | Bum's Rush ×2, Freak Drive ×3 |
+| Against combat ends (3) | Dog Pack ×3 (retainer: minions in combat with its employer cannot strike: combat ends; ANK 20190412). Added at the owner's request after asking how the decks fare against stealth bleed with combat ends: a block still stops the bleed, but without Dog Pack the Potence never lands. It protects only the vampire that employs it, so it is not in Garou Pact, whose fighters are allies. |
 | Masters (9) | Information Highway, Blood Doll ×2, Vessel, Gangrel Revel, Ennoia's Theater, Dreams of the Sphinx, Sudden Reversal ×2 |
 
 **Why it wins:** a justicar, two princes, four primogen and the Palace mean most referendums pass, and

@@ -130,7 +130,7 @@ const NEW_DECKS: Array<{
     plan: ["Aid from Bats", "Carrion Crows", "Terror Frenzy", "Murder of Crows", "Deep Song", "Army of Rats"],
   },
   {
-    name: "Council of Elders — Camarilla Gangrel votes and Potence", crypt: 12, library: 74, groups: [1, 2], style: "politician",
+    name: "Council of Elders — Camarilla Gangrel votes and Potence", crypt: 12, library: 77, groups: [1, 2], style: "politician",
     needs: [
       ["Parity Shift", (c) => titled(c, /\b(Prince|Justicar)\b/)],
       ["Archon", (c) => titled(c, /\b(Prince|Justicar)\b/)],
@@ -143,7 +143,7 @@ const NEW_DECKS: Array<{
       ["Praxis Seizure: Chicago", (c) => titled(c, /\bCamarilla\b/)],
       ["Sense the Savage Way", (c) => c.capacity >= 7],
     ],
-    plan: ["Kine Resources Contested", "Parity Shift", "Political Stranglehold", "Undead Strength", "Torn Signpost", "Sense the Savage Way"],
+    plan: ["Kine Resources Contested", "Parity Shift", "Political Stranglehold", "Undead Strength", "Torn Signpost", "Sense the Savage Way", "Dog Pack"],
   },
   {
     name: "Garou Pact — Gangrel and werewolf allies", crypt: 12, library: 69, groups: [4, 5], style: "builder",
