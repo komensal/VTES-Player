@@ -2347,6 +2347,9 @@ export interface CardHandler {
    *  honoured by the political-action compiler alone and a master carrying it
    *  could be played twice. docs/hand-churn-design.md §4 */
   oncePerGameName?: string;
+  /** "Each Methuselah can play only one X in a game" (Porto de Santos): the
+   *  same query, but only the playing seat's own plays count. */
+  oncePerGamePerSeatName?: string;
   /** A card that names a minion to attempt the same action: which of the
    *  player's minions qualify, over and above "could take it". */
   repeatCandidate?(m: MinionState): boolean;

@@ -3530,6 +3530,11 @@ export type EffectPrimitive =
        *  seat, not the caller — the sentence names the chosen one as the
        *  beneficiary. docs/referendum-terms-design.md §2 */
       beneficiary?: { gainPool: number };
+      /** "…and choose one of those Methuselahs. Successful referendum means
+       *  you look at the chosen Methuselah's hand and discard up to one
+       *  card of your choice from it" (Information Exchange): the chosen
+       *  Methuselah is one that was allocated a point. */
+      chooseAmongAllocated?: { discardUpTo: number };
     }
   /** "Each ready \<sect\> gains N blood and each Methuselah controlling
    *  a \<sect\> gains M pool" (Anarch Salon) — a payout with NO terms.
@@ -6413,6 +6418,10 @@ export interface CardSpec {
       /** "May lock to reduce the cost of an equipment or location you or
        *  your minions play by 1 pool. Only one per card". */
       lockToDiscount?: boolean;
+      /** "Once each turn, if <this vampire> is ready, you can discard 1 card
+       *  at random to reduce the cost of a location or equipment card you
+       *  play by 1 pool" (Kali). No lock: the price is the random discard. */
+      discardForDiscount?: boolean;
       /** "Once each combat, can burn a life during the press step to get a
        *  press and set the range in the next round". */
       pressAndSetRange?: boolean;
@@ -6430,6 +6439,12 @@ export interface CardSpec {
       /** "This ally can prevent 1 damage each round of combat"
        *  (Gravesend) — War Ghoul's ability, as data. */
       preventPerRound?: number;
+      /** "This ally can prevent N damage each COMBAT" (Ron Zertnert). */
+      preventPerCombat?: number;
+      /** "If another minion you control is in combat, this ally can lock
+       *  during the press step to inflict N unpreventable damage on the
+       *  opposing minion" (Ron Zertnert). */
+      pressSnipe?: { damage: number };
       /** "Once each combat, this ally can discard a card requiring
        *  Protean to prevent 2 damage" (Szczecin): the cost is a card in
        *  hand that requires one of these Disciplines. */
@@ -8045,6 +8060,13 @@ export interface CardSpec {
    *  nothing to forget to serialize.
    *  docs/table-pool-swings-design.md §4 */
   oncePerGameByName?: boolean;
+  /** "Each Methuselah can play only one X in a game" (Porto de Santos). */
+  oncePerGamePerSeat?: boolean;
+  /** "Each Methuselah looks at up to N cards from the top of their crypt and
+   *  moves one of those cards to their uncontrolled region and the others to
+   *  the bottom of their crypt" (Porto de Santos). Resolved after the
+   *  card's own effects, one choice per Methuselah in turn order. */
+  cryptTopSplit?: { look: number };
   /**
    * "IN THIS REFERENDUM, …" — what a political action's own referendum does to
    * who votes and how much, applied as the referendum opens. One declaration

@@ -40091,6 +40091,40 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
+  {
+    // "Unique mortal with 2 life. 1 strength, 1 bleed. Government. Ron can prevent 1 damage each combat. He can strike: 1R damage. If another minion you control is in combat, he can lock during the press step to inflict 1 unpreventable damage on the opposing minion."
+    krcgId: 102389,
+    name: "Ron Zertnert, S.A.D. Agent",
+    unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 2,
+    ally: { life: 2, strength: 1, bleed: 1, subtype: "mortal", strike: { damage: 1, ranged: true } },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { preventPerCombat: 1, pressSnipe: { damage: 1 } }, tags: ["mortal"] },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Each Methuselah can play only one Porto de Santos in a game. Gain 1 pool. Each Methuselah looks at up to 3 cards from the top of their crypt and moves one of those cards to their uncontrolled region and the others to the bottom of their crypt."
+    krcgId: 102366,
+    name: "Porto de Santos",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    oncePerGamePerSeat: true,
+    cryptTopSplit: { look: 3 },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }],
+  },
+  {
+    // "Allocate 3 points among one or more Methuselahs and choose one of those Methuselahs. Successful referendum means you look at the chosen Methuselah's hand and discard up to one card of your choice from it, and for each point allocated, each Methuselah burns 1 pool."
+    krcgId: 102383,
+    name: "Information Exchange",
+    cardType: "politicalAction",
+    bloodCost: 0,
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "refAllocateBurn", points: 3, minTargets: 1, chooseAmongAllocated: { discardUpTo: 1 } }] }],
+  },
 ];
 
 /**
@@ -42458,6 +42492,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201791, "Caçador de Raposas (G7)", {}),
     flatCrypt(201806, "Luíza (G6)", {}),
     flatCrypt(201807, "Marcela (G6)", {}),
+    // Kali (G6): "Once each turn, if Kali is ready, you can discard 1 card at random to reduce the cost of a location card or equipment card you play by 1 pool."
+    cryptPerm(201803, "Kali (G6)", { allyAbilities: { discardForDiscount: true } }),
     condCrypt(201805, "Luana do Lago (G7)", [{ handSize: 1, activeInTorpor: true }]),
     flatCrypt(201814, "Rey, o Mentor (G6)", { strength: 1 }),
     flatCrypt(201817, "Tereza Rossi (G6)", { strength: 1 }),
@@ -63737,6 +63773,10 @@ export const implementedIds: number[] = [
   102378,
   102375,
   102377,
+  102389,
+  102366,
+  102383,
+  201803,
   201787,
   201788,
   201789,

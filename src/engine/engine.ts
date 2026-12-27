@@ -20517,6 +20517,14 @@ export class VtesEngine implements EngineOps {
       ) {
         continue;
       }
+      if (
+        handler.oncePerGamePerSeatName !== undefined &&
+        this.state.eventLog.some(
+          (ev) => ev.type === "CardPlayed" && ev.name === handler.oncePerGamePerSeatName && ev.seat === seat,
+        )
+      ) {
+        continue;
+      }
       // "…cannot use cards requiring Protean" (Powder of Rigidity) — on the
       // minion the option names, so a card the same seat plays with another
       // minion is untouched. docs/equip-unlocks-design.md §4

@@ -18454,6 +18454,22 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
       });
     },
 
+    ...(primitive?.kind === "refAllocateBurn" && primitive.chooseAmongAllocated ? {
+      choiceOptions(frame: { key: string; cardId: string; seat: SeatId; params: Record<string, string> }, state: GameState) {
+        if (frame.key !== "infoExchange") return [];
+        const target = frame.params["target"] as SeatId;
+        const opt = (id: string, label: string): LegalOption => ({
+          id: `choice:${spec.name}:${frame.cardId}:infoExchange:${id}`, kind: "answerChoice", label, params: { pick: id } });
+        return [...getSeat(state, target).hand.map((c) => opt(c.id, `Discard ${c.name} from ${target}'s hand`)),
+          opt("none", "Discard nothing")];
+      },
+      applyChoice(frame: { key: string; seat: SeatId; params: Record<string, string> }, choice: { params: Record<string, string> }, ops: EngineOps) {
+        if (frame.key !== "infoExchange") return;
+        const pick = choice.params["pick"];
+        if (pick && pick !== "none") ops.discardFromHand(frame.params["target"] as SeatId, pick, false);
+      },
+    } : {}),
+
     referendumTerms(frame, state) {
       if (!primitive) return [];
       const standing = state.seats.filter((s) => !s.ousted).map((s) => s.id);
@@ -18476,6 +18492,20 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
                 id: `terms:${chosen}:${s}`,
                 kind: "chooseTerms",
                 label: `${chosen} gains; allocate ${s}`,
+                params: { chosen, alloc: s },
+              });
+            }
+          }
+          return options;
+        }
+        if (primitive.chooseAmongAllocated) {
+          for (const alloc of enumerateAllocations(targets, points, primitive.minTargets)) {
+            const s = allocToParams(alloc);
+            for (const chosen of Object.keys(alloc)) {
+              options.push({
+                id: `terms:${chosen}:${s}`,
+                kind: "chooseTerms",
+                label: `Allocate ${s}; look at ${chosen}'s hand`,
                 params: { chosen, alloc: s },
               });
             }
@@ -18717,6 +18747,12 @@ function compilePoliticalAction(spec: CardSpec): CardHandler {
           }
           // "…and the chosen Methuselah gains 1 pool" (§2).
           const chosen = frame.terms["chosen"];
+          if (primitive.chooseAmongAllocated && chosen && getSeat(ops.state, chosen).hand.length > 0) {
+            // The caller LOOKS at the hand (the options name every card, to
+            // the caller only) and may discard up to one.
+            ops.raiseChoice({ seat: frame.caller, cardName: spec.name, cardId: frame.cardInstanceId ?? "ix",
+              key: "infoExchange", params: { target: chosen }, optional: false });
+          }
           if (primitive.beneficiary && chosen) {
             ops.emit({
               type: "PoolGained",
@@ -19558,6 +19594,8 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // enumerator, so it holds for every card TYPE rather than for the one type
   // whose compiler happened to check it (docs/hand-churn-design.md §4).
   if (spec.oncePerGameByName) handler.oncePerGameName = spec.name;
+  if (spec.oncePerGamePerSeat) handler.oncePerGamePerSeatName = spec.name;
+  if (spec.cryptTopSplit) addCryptTopSplit(spec, handler);
   // "A vampire can play only 1 X each turn" (Street Cred) — stamped at
   // play time into `playedSinceUnlock`, which the combat enumerator also
   // reads, so the limit survives the combat frame being popped.
@@ -28354,6 +28392,15 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
           params: { do: "prevent" },
         });
       }
+      if (ab?.preventPerCombat && mine && !cf.usedThisCombat.includes(entry.card.id)) {
+        out.push({
+          id: `ability:${spec.name}:${entry.card.id}:preventCombat`,
+          kind: "useAbility",
+          label: `${spec.name}: prevent ${ab.preventPerCombat} damage (once this combat)`,
+          source: entry.card.id,
+          params: { do: "preventCombat" },
+        });
+      }
       // "Once each COMBAT, discard a card requiring Protean to prevent 2."
       const byDiscard = ab?.preventByDiscard;
       if (byDiscard && mine && !cf.usedThisCombat.includes(entry.card.id)) {
@@ -28520,7 +28567,8 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       }
     }
 
-    if (ab?.lockToDiscount && ctx.seat === owner.seat && !me.locked && isReady(me)) {
+    if ((ab?.lockToDiscount && !me.locked || ab?.discardForDiscount && !entry.usedThisTurn &&
+        getSeat(ctx.state, owner.seat).hand.length > 0) && ctx.seat === owner.seat && isReady(me)) {
       const priced = (name: string, mode: string | null) => {
         const h = ctx.registry?.[name];
         const types = h?.costTypes?.(mode as never) ?? [];
@@ -28530,15 +28578,16 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       const turn = ctx.state.frames[0];
       let open = false;
       if (ctx.window === "action.announce" && af?.card && findMinion(ctx.state, af.acting)?.controller === owner.seat) {
-        open = priced(af.card.instance.name, null) && !af.playCostMods.some((m) => m.lockDiscount);
+        open = priced(af.card.instance.name, null) && (ab.discardForDiscount || !af.playCostMods.some((m) => m.lockDiscount));
       } else if (ctx.window === "turn.master" && turn?.kind === "turn" && turn.seat === owner.seat) {
         const seat = getSeat(ctx.state, owner.seat);
         open = seat.hand.some((c) => priced(c.name, null)) &&
-          !(seat.playCostMods ?? []).some((m) => m.lockDiscount && m.untilTurn === turn.turnNumber);
+          (ab.discardForDiscount || !(seat.playCostMods ?? []).some((m) => m.lockDiscount && m.untilTurn === turn.turnNumber));
       }
       if (open) {
         out.push({ id: `ability:${spec.name}:${entry.card.id}:discount`, kind: "useAbility",
-          label: `${spec.name}: lock to reduce the next equipment or location by 1 pool`, source: entry.card.id,
+          label: ab.discardForDiscount ? `${spec.name}: discard a card at random to reduce the next equipment or location by 1 pool`
+            : `${spec.name}: lock to reduce the next equipment or location by 1 pool`, source: entry.card.id,
           params: { do: "discount" } });
       }
     }
@@ -28602,6 +28651,18 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
             label: `${spec.name}: lock to inflict ${support.damage} unpreventable damage on ${foe.name}`,
             source: entry.card.id, params: { do: "snipe", target: foe.id } });
         }
+      }
+    }
+
+    const psn = ab?.pressSnipe;
+    if (psn && cf && ctx.seat === owner.seat && !me.locked && ctx.window === "combat.press" &&
+        cf.acting !== me.id && cf.opposing !== me.id) {
+      const mine = [cf.acting, cf.opposing].find((id) => findMinion(ctx.state, id)?.controller === owner.seat);
+      const foe = mine ? findMinion(ctx.state, mine === cf.acting ? cf.opposing : cf.acting) : undefined;
+      if (foe) {
+        out.push({ id: `ability:${spec.name}:${entry.card.id}:snipe`, kind: "useAbility",
+          label: `${spec.name}: lock to inflict ${psn.damage} unpreventable damage on ${foe.name}`,
+          source: entry.card.id, params: { do: "snipe", target: foe.id } });
       }
     }
 
@@ -28799,8 +28860,13 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       return;
     }
     if (what === "discount") {
-      const mod = { amount: -1, pays: "pool" as const, once: true, lockDiscount: true };
-      ops.emit({ type: "MinionLocked", minion: me });
+      const kali = !!spec.permanent?.allyAbilities?.discardForDiscount;
+      const mod = kali ? { amount: -1, pays: "pool" as const, once: true }
+        : { amount: -1, pays: "pool" as const, once: true, lockDiscount: true };
+      if (kali) {
+        ops.discardOwnRandom(owner.seat, 1, false);
+        entry.usedThisTurn = true;
+      } else ops.emit({ type: "MinionLocked", minion: me });
       const turn = ops.state.frames[0];
       if (ops.action()) ops.addPlayCostMod(mod);
       else if (turn?.kind === "turn") ops.addSeatPlayCostMod(owner.seat, { ...mod, untilTurn: turn.turnNumber });
@@ -28833,7 +28899,8 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
     }
     if (what === "snipe") {
       ops.emit({ type: "MinionLocked", minion: me });
-      ops.applyEnvironmentalDamage(choice.params["target"]!, spec.permanent!.allyAbilities!.combatSupport!.damage, false, me);
+      const sn = spec.permanent!.allyAbilities!;
+      ops.applyEnvironmentalDamage(choice.params["target"]!, (sn.combatSupport ?? sn.pressSnipe)!.damage, false, me);
       return;
     }
     if (what === "lockIntercept" || what === "lockManeuver") {
@@ -28869,6 +28936,9 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
         return;
       case "prevent":
         ops.preventDamageAbility(me, entry.card.id, ab!.preventPerRound!, "round");
+        return;
+      case "preventCombat":
+        ops.preventDamageAbility(me, entry.card.id, ab!.preventPerCombat!, "combat");
         return;
       case "preventdiscard":
         ops.discardFromHand(owner.seat, choice.params["card"]!, true);
@@ -31085,6 +31155,40 @@ function addWave46(spec: CardSpec, handler: CardHandler): void {
     ops.emit({ type: "MinionLocked", minion: choice.params["patron"]! });
     if (act === "pStealth") ops.emit({ type: "StealthModified", actionId: af.actionId, delta: p.clanLockPatron!.amount, source: spec.name });
     else ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: to, delta: p.clanLockPatron!.amount, source: spec.name });
+  };
+}
+
+/** Porto de Santos: every Methuselah splits the top of their crypt. */
+function addCryptTopSplit(spec: CardSpec, handler: CardHandler): void {
+  const look = spec.cryptTopSplit!.look;
+  const priorResolve = handler.resolve.bind(handler);
+  handler.resolve = (play, ops) => {
+    priorResolve(play, ops);
+    const order = ops.state.seats.map((s) => s.id);
+    const start = Math.max(0, order.indexOf(play.seat));
+    const turnOrder = [...order.slice(start), ...order.slice(0, start)]
+      .filter((id) => !getSeat(ops.state, id).ousted && getSeat(ops.state, id).crypt.length > 0);
+    // Choice frames are a stack: raise the LAST seat first so the playing
+    // Methuselah answers first.
+    for (const seat of [...turnOrder].reverse()) {
+      ops.raiseChoice({ seat, cardName: spec.name, cardId: play.card.id, key: "cryptSplit", params: {}, optional: false });
+    }
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "cryptSplit") return priorChoices?.(frame, state, registry) ?? [];
+    return getSeat(state, frame.seat).crypt.slice(0, look).map((c) => ({
+      id: `choice:${spec.name}:${frame.cardId}:cryptSplit:${c.id}`, kind: "answerChoice" as const,
+      label: `Move ${c.name} to your uncontrolled region (the others go to the bottom of your crypt)`, params: { pick: c.id } }));
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "cryptSplit") return priorApply?.(frame, choice, ops);
+    const pick = choice.params["pick"];
+    const seen = getSeat(ops.state, frame.seat).crypt.slice(0, look).map((c) => c.id);
+    if (!pick || !seen.includes(pick)) return;
+    ops.emit({ type: "CryptCardSummoned", seat: frame.seat, minion: pick });
+    for (const id of seen) if (id !== pick) ops.emit({ type: "CryptCardBuried", seat: frame.seat, minion: id });
   };
 }
 
