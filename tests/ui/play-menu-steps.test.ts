@@ -221,4 +221,17 @@ describe("the menu on screen", () => {
       expect(html).toContain(`data-opt="${o.id}"`);
     }
   });
+
+  it("every open menu has a cross that closes it without choosing", () => {
+    // The player who opens a card and changes their mind needs a way out
+    // — stepped or flat. The cross carries data-menu-close and no
+    // data-opt, so it cannot be taken for a move.
+    const { card, seat } = handCard();
+    const stepped = screen({ plays: vesselPlays(card), card, seat });
+    const flat = screen({ plays: DOLLS.map((bd) => play(card, "v1", bd)), card, seat });
+    for (const html of [stepped, flat]) {
+      expect(html).toContain('data-menu-close="1"');
+      expect(html).not.toMatch(/data-menu-close[^>]*data-opt/);
+    }
+  });
 });

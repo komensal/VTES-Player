@@ -18,6 +18,7 @@ import {
   maneuverBarredByStatics,
   auraBonus,
   mayAttemptBlock,
+  combatStrikeStrength,
   conditionalStaticNoAction,
   opposingGrantedStrength,
   uncontrolledCanTakeCounters,
@@ -7135,6 +7136,60 @@ export class VtesEngine implements EngineOps {
     return false;
   }
 
+  /** Both combatants' strike strength right now, or null outside a combat. */
+  private strengthsNow(): { cf: CombatFrame; acting: number; opposing: number } | null {
+    const cf = this.combatFrame();
+    if (!cf) return null;
+    return {
+      cf,
+      acting: combatStrikeStrength(this.state, cf, "acting"),
+      opposing: combatStrikeStrength(this.state, cf, "opposing"),
+    };
+  }
+
+  /** The strength the acting minion is OWED in the combat an action may
+   *  still cause — set by a modifier before any combat exists (Adhocracy,
+   *  Invigorate), and applied when the combat is pushed. Null outside an
+   *  action, or once a combat is running (then `strengthsNow` reads it). */
+  private pendingRiderStrength(): { acting: MinionId; amount: number } | null {
+    if (this.combatFrame()) return null;
+    const af = this.state.frames.find((f) => f.kind === "action");
+    if (!af || af.kind !== "action") return null;
+    const amount =
+      af.actorCombatRider.strength +
+      (af.combatStrengthRiders ?? [])
+        .filter((r) => r.minion === af.acting)
+        .reduce((sum, r) => sum + r.amount, 0);
+    return { acting: af.acting, amount };
+  }
+
+  private recordRiderStrengthChange(before: { acting: MinionId; amount: number } | null, source: string): void {
+    if (!before) return;
+    const after = this.pendingRiderStrength();
+    if (!after) return;
+    const delta = after.amount - before.amount;
+    if (delta !== 0) this.emit({ type: "CombatStrengthChanged", minion: before.acting, delta, source });
+  }
+
+  /** Say, in the log, how much `source` moved either combatant's strength
+   *  since `before` was read. A pure read-and-record: no state changes. */
+  private recordStrengthChange(
+    before: { cf: CombatFrame; acting: number; opposing: number } | null,
+    source: string,
+  ): void {
+    if (!before) return;
+    const cf = before.cf;
+    // The combat can have ended, or a combatant left play, during the
+    // resolution; then there is nothing left to compare.
+    if (!this.state.frames.includes(cf)) return;
+    for (const side of ["acting", "opposing"] as const) {
+      const id = side === "acting" ? cf.acting : cf.opposing;
+      if (!findMinion(this.state, id)) continue;
+      const delta = combatStrikeStrength(this.state, cf, side) - before[side];
+      if (delta !== 0) this.emit({ type: "CombatStrengthChanged", minion: id, delta, source });
+    }
+  }
+
   private resolveCardPlay(cp: CardPlayFrame): void {
     // Pop before resolving: an action card's resolve() pushes the new
     // ActionFrame, which must land on top of the enclosing frame.
@@ -7150,11 +7205,15 @@ export class VtesEngine implements EngineOps {
       const outer = this.resolvingPlay;
       const resolutionEventsStart = this.state.eventLog.length;
       this.resolvingPlay = cp;
+      const strengthBefore = this.strengthsNow();
+      const riderBefore = this.pendingRiderStrength();
       try {
         this.withOrunView(cp.seat, cp.card.name, () => handler.resolve(cp, this));
       } finally {
         this.resolvingPlay = outer;
       }
+      this.recordStrengthChange(strengthBefore, cp.card.name);
+      this.recordRiderStrengthChange(riderBefore, cp.card.name);
       this.emit({ type: "CardResolved", cardId: cp.card.id, name: cp.card.name });
       // "A card is played by … placing it from the hand in the ash heap
       // UPON RESOLUTION" (p. 8) — but only if it did not go INTO PLAY
@@ -11669,39 +11728,9 @@ export class VtesEngine implements EngineOps {
 
   /** A combatant's strength as a hand strike reads it this round. */
   private strikeStrength(cf: CombatFrame, side: "acting" | "opposing"): number {
-    const minion = getMinion(this.state, side === "acting" ? cf.acting : cf.opposing);
-    // Torn Signpost sets BASE strength (it can reduce Rock Cat's 3 to 2
-    // [PIB 20130303]); every separate +X strength effect then adds to it
-    // [LSJ 20100813]. Keep those two layers separate: an override must not
-    // erase attached, aura, conditional or opposing-minion bonuses.
-    let base = minion.strength;
-    // Erosion: "gets a strength of 0" resets the base [LSJ 19971211-2].
-    for (const p of minion.attached) if (p.statics.baseStrengthReset !== undefined) base = p.statics.baseStrengthReset;
-    if (minion.attached.some((p) => p.statics.strengthPerLife)) base += minion.blood;
-    let additive = 0;
-    for (const p of minion.attached) additive += p.statics.strength ?? 0;
-    // Cards in play that radiate strength onto a clan (Gangrel Revel).
-    additive += auraBonus(this.state, minion, "strength");
-    // "While you have the Edge, Anxo gets +1 strength" — a crypt card's
-    // conditional static. Read with NO action: a combat can outlive the
-    // action that started it (a rush pushes it after the frame pops),
-    // so only board conditions are meaningful here.
-    additive += conditionalStaticNoAction(this.state, minion, "strength");
-    // "Brujah get +1 strength in combat with him" (Kevin Jackson) — a
-    // bonus granted by the OTHER combatant, read off the live frame.
-    additive += opposingGrantedStrength(this.state, minion);
-    additive += minion.strengthUntilUnlock ?? 0;
-    return (
-      (cf.strengthOverride[side] ?? base) +
-      additive +
-      cf.strengthBonus[side] +
-      cf.strengthBonusRound[side] +
-      (minion.attached.some((p) => p.statics.strengthFromPrevRoundDamage) ? cf.damagePrevRound?.[side] ?? 0 : 0) +
-      (cf.strikeRound === "normal" ? cf.strengthBonusInitial?.[side] ?? 0 : 0) +
-      (cf.strengthBonusPerRound ?? [])
-        .filter((rider) => rider.side === side)
-        .reduce((sum, rider) => sum + rider.amount * Math.max(0, cf.round - rider.startRound + 1), 0)
-    );
+    // One place, shared with the screen (derived.ts), so the number shown is
+    // the number the strike is dealt with.
+    return combatStrikeStrength(this.state, cf, side);
   }
 
   /**
@@ -21347,8 +21376,14 @@ export class VtesEngine implements EngineOps {
           }
           const amount = top.optionalStrengthFirstRound ?? 0;
           if (amount <= 0) throw new Error("stale actor strength rider");
+          const before = this.strengthsNow();
           top.strengthBonus.acting += amount;
           top.optionalStrengthFirstRound = 0;
+          const rider = this.state.frames.find((f) => f.kind === "action");
+          this.recordStrengthChange(
+            before,
+            (rider && rider.kind === "action" ? rider.card?.instance.name : undefined) ?? "the action",
+          );
           cycleRewind(top.cycle);
           return;
         }
@@ -21397,7 +21432,10 @@ export class VtesEngine implements EngineOps {
             }
           }
         }
+        this.emit({ type: "AbilityUsed", cardId: entry.card.id, name: entry.card.name, seat: owner.seat, minion: owner.minion });
+        const strengthBefore = this.strengthsNow();
         handler.useAbility(entry, owner, option, this);
+        this.recordStrengthChange(strengthBefore, entry.card.name);
         // "If at any point any Methuselah uses a card or effect, the
         // acting Methuselah again gets the impulse back" (p. 8) — for
         // windows driven by the impulse cycle. The combat alternation
@@ -21940,6 +21978,11 @@ export class VtesEngine implements EngineOps {
         } else {
           top.maneuverCredits[side] -= 1;
         }
+        this.emit({
+          type: "ManeuverUsed",
+          seat: side === "acting" ? top.actingSeat : top.opposingSeat,
+          minion: side === "acting" ? top.acting : top.opposing,
+        });
         if (!top.rangeLocked) top.range = top.range === "close" ? "long" : "close";
         top.awaiting = side === "acting" ? "opposing" : "acting";
         top.declines = 0;

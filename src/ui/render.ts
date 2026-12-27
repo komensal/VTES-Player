@@ -23,7 +23,7 @@ import type {
   VampireTitle,
 } from "../engine/index.ts";
 import type { DecisionPoint, LegalOption } from "../engine/index.ts";
-import { isFaceDown, resolvePerSeat, vampirePath } from "../engine/index.ts";
+import { combatStrikeStrength, isFaceDown, resolvePerSeat, vampirePath } from "../engine/index.ts";
 import { currentIntercept, currentStealth, predatorOf, preyOf } from "../engine/index.ts";
 // The one reader of the `seat=N,seat=N` allocation format is the one that
 // writes it (`allocToParams` beside it), so the picker below cannot drift
@@ -32,6 +32,24 @@ import { parseAlloc } from "../cards/effects/compile.ts";
 import { cardNamePattern, cardText, imageFor } from "./cardinfo.ts";
 import { chatLines, MAX_CHAT_TEXT } from "./chat.ts";
 import { minionName, narrate, owned } from "./narrate.ts";
+import {
+  actionIcon,
+  badgeSeats,
+  seatAlias,
+  seatEmblem,
+  seatLabelHtml,
+  strikeIcon,
+} from "./seatmark.ts";
+import {
+  actionStepLabel,
+  activeAction,
+  activeCards,
+  activeEffects,
+  combatStepLabel,
+  minionRoles,
+  scope,
+} from "./activecards.ts";
+import type { MinionRole } from "./activecards.ts";
 import type { RuleSection } from "./rules.ts";
 import { CREDITS, RULE_SECTIONS, searchRules } from "./rules.ts";
 import type { LogNotice } from "./transport.ts";
@@ -59,13 +77,21 @@ export interface SeatFace {
   label?: string;
 }
 
-function seatThumb(seat: string, face: SeatFace | undefined): string {
-  const initial = esc((seat.trim()[0] ?? "?").toUpperCase());
+function seatThumb(state: GameState, seat: string, face: SeatFace | undefined): string {
+  const e = seatEmblem(state, seat);
   const cls = face?.bot ? "seatface bot" : "seatface";
+  const ring = `style="--sc:${e.color}"`;
   if (face?.avatar) {
-    return `<span class="${cls}"><img src="${esc(face.avatar)}" alt="" /></span>`;
+    return `<span class="${cls}" ${ring}><img src="${esc(face.avatar)}" alt="" /></span>`;
   }
-  return `<span class="${cls}">${face?.bot ? "🤖" : initial}</span>`;
+  // Every seat gets its OWN emblem and colour (the same one that precedes
+  // its name wherever the name appears), instead of a robot or an initial.
+  return `<span class="${cls}" ${ring}>${e.glyph}</span>`;
+}
+
+/** A minion with its owner, as HTML: the owner's emblem and display name. */
+function ownedHtml(state: GameState, id: string | null | undefined): string {
+  return badgeSeats(state, esc(owned(state, id)));
 }
 
 const esc = (s: string): string =>
@@ -391,7 +417,19 @@ export function titleLabel(title: VampireTitle): string {
  * named counters, and a 90° turn for locked, the way a locked card really
  * sits on the table.
  */
-function minionTile(m: MinionState, highlight: boolean, ctx: TableCtx | null): string {
+const ROLE_LABEL: Record<MinionRole, string> = {
+  acting: "ACTING",
+  blocking: "BLOCKING",
+  target: "TARGET",
+  opposing: "FIGHTING",
+};
+
+function minionTile(
+  m: MinionState,
+  highlight: boolean,
+  ctx: TableCtx | null,
+  role: MinionRole | null = null,
+): string {
   const mark = tableActionMarks(m.id, ctx);
   const badges = [
     m.inTorpor ? `<span class="badge torpor">torpor</span>` : "",
@@ -412,9 +450,10 @@ function minionTile(m: MinionState, highlight: boolean, ctx: TableCtx | null): s
         .join("")
     : "";
   return `
-    <div class="minion ${m.kind} ${m.inTorpor ? "in-torpor" : ""} ${highlight ? "acting" : ""} ${mark.cls}"
+    <div class="minion ${m.kind} ${m.inTorpor ? "in-torpor" : ""} ${highlight ? "acting" : ""} ${role ? `role-${role}` : ""} ${mark.cls}"
          data-minion="${esc(m.id)}" data-tcard="${esc(m.id)}">
       <div class="cardslot">
+        ${role ? `<span class="rolebadge ${role}">${ROLE_LABEL[role]}</span>` : ""}
         ${cardImage(m.name, "minion-scan", m.locked)}
         <div class="blood-overlay">${pips(m.blood)}</div>
         ${m.kind === "vampire" ? `<div class="cap-overlay">${m.capacity}</div>` : ""}
@@ -503,6 +542,9 @@ function seatMat(
   const torpor = seat.minions.filter((m) => m.inTorpor);
   const acting = state.frames.find((f) => f.kind === "action");
   const actingId = acting && acting.kind === "action" ? acting.acting : null;
+  // Who is acting, blocking or being aimed at right now — worn on the
+  // card itself, the way a player points at a vampire across a table.
+  const roles = minionRoles(state);
 
   const zone = (label: string, body: string): string =>
     `<div class="zone"><div class="zlabel">${label}</div><div class="zbody">${body}</div></div>`;
@@ -510,8 +552,8 @@ function seatMat(
   return `
     <section class="mat ${seat.ousted ? "ousted" : ""} ${dp?.seat === seat.id ? "deciding" : ""}" data-seat="${esc(seat.id)}">
       <header>
-        ${seatThumb(seat.id, face)}
-        <span class="seatname">${esc(face?.label ?? seat.id)}</span>
+        ${seatThumb(state, seat.id, face)}
+        <span class="seatname">${esc(face?.label ?? seatAlias(seat.id))}</span>
         ${
           // Who they bleed and who bleeds them, small and unbolded beside
           // the name. Read through `preyOf`/`predatorOf` rather than the
@@ -537,8 +579,8 @@ function seatMat(
         }
       </header>
 
-      ${zone("READY", ready.length ? ready.map((m) => minionTile(m, m.id === actingId, ctx)).join("") : `<span class="dim">empty</span>`)}
-      ${zone("TORPOR", torpor.length ? torpor.map((m) => minionTile(m, false, ctx)).join("") : `<span class="dim">empty</span>`)}
+      ${zone("READY", ready.length ? ready.map((m) => minionTile(m, m.id === actingId, ctx, roles.get(m.id) ?? null)).join("") : `<span class="dim">empty</span>`)}
+      ${zone("TORPOR", torpor.length ? torpor.map((m) => minionTile(m, false, ctx, roles.get(m.id) ?? null)).join("") : `<span class="dim">empty</span>`)}
       ${zone(
         "UNCONTROLLED",
         seat.uncontrolled.length
@@ -643,13 +685,13 @@ function actionStrip(state: GameState): string {
   const cards = plays
     .map((f) => {
       if (f.kind !== "cardPlay") return "";
-      const by = f.minion ? owned(state, f.minion) : f.seat;
+      const by = f.minion ? ownedHtml(state, f.minion) : seatLabelHtml(state, f.seat);
       return `<span class="playing">
         <span class="cardslot mini">${cardImage(f.card.name, "playing-scan")}</span>
         <span class="playinfo">
           <b>${esc(f.card.name)}</b>
           ${f.mode ? `<span class="pmode">${esc(f.mode)}</span>` : ""}
-          <span class="dim">played by ${esc(by)}</span>
+          <span class="dim">played by ${by}</span>
         </span>
       </span>`;
     })
@@ -669,9 +711,10 @@ function actionStrip(state: GameState): string {
     action = `
       <span class="actinfo">
         <span class="clabel">ACTION</span>
+        <span class="aicon" title="${esc(af.actionKind)}">${actionIcon(af.actionKind)}</span>
         <span>${esc(af.actionKind)}</span>
-        ${af.target ? `<span>at <b>${esc(af.target)}</b></span>` : `<span class="dim">undirected</span>`}
-        <span class="dim">step ${esc(af.step)}</span>
+        ${af.target ? `<span>at <b>${badgeSeats(state, esc(af.target))}</b></span>` : `<span class="dim">undirected</span>`}
+        <span class="dim" title="engine step: ${esc(af.step)}">${esc(actionStepLabel(af.step))}</span>
       </span>
       <span class="actminions">
         <span class="am acting" title="the acting minion">
@@ -682,7 +725,7 @@ function actionStrip(state: GameState): string {
           .map(
             (b) => `<span class="am ${b.intercept >= stealth ? "canblock" : ""}"
                           title="intercept against this action">
-              ${esc(owned(state, b.m.id))}
+              ${ownedHtml(state, b.m.id)}
               <b class="num">int ${b.intercept}</b>
             </span>`,
           )
@@ -816,33 +859,121 @@ function combatStrip(state: GameState): string {
   if (!cf || cf.kind !== "combat") return "";
   const find = (id: string): MinionState | undefined =>
     state.seats.flatMap((s) => s.minions).find((m) => m.id === id);
-  const side = (id: string, label: string): string => {
+  const strikeOf = (s: { name: string | null; source: string } | null): string =>
+    s ? esc(s.name ?? s.source) : "—";
+  // Each fighter on their own side, large enough to read: the scan, whose
+  // it is, the strength they are fighting with and the blood they have
+  // left, and the strike they have chosen.
+  const side = (id: string, role: "acting" | "opposing"): string => {
     const m = find(id);
-    if (!m) return `<span class="dim">${label}: gone</span>`;
-    return `<span class="combatant">
+    if (!m) return `<span class="combatant dim">gone</span>`;
+    const strike = cf.strikes[role];
+    return `<span class="combatant ${role}">
       <span class="cardslot mini">
         ${cardImage(m.name, "combat-scan", m.locked)}
         <div class="blood-overlay">${pips(m.blood)}</div>
       </span>
-      <b>${esc(m.name)}</b>
+      <span class="cinfo">
+        <b>${esc(m.name)}</b>
+        <span class="dim">${ownedHtml(state, m.id)}</span>
+        <span class="cstats">
+          <span class="stat str" title="strength now (printed ${m.strength}) — what a hand strike is dealt with">STR <b>${combatStrikeStrength(state, cf, role)}</b></span>
+          <span class="stat blood" title="blood left">BLOOD <b>${m.blood}</b></span>
+        </span>
+        <span class="cstrike" title="strike chosen">${strike ? `strike: <b>${strikeIcon(strike.name ?? strike.source)} ${strikeOf(strike)}</b>` : `<span class="dim">no strike yet</span>`}</span>
+      </span>
     </span>`;
   };
-  const strikeOf = (s: { name: string | null; source: string } | null): string =>
-    s ? esc(s.name ?? s.source) : "—";
+  const who = (id: string): string => {
+    const m = find(id);
+    return m ? esc(m.name) : esc(id);
+  };
   const pending = cf.pendingDamage.length
     ? cf.pendingDamage
-        .map((d) => `${esc(d.minion)} ${d.amount}${d.aggravated ? " agg" : ""}`)
+        .map((d) => `${who(d.minion)} −${d.amount}${d.aggravated ? " agg" : ""}`)
         .join(", ")
     : "none";
   return `
     <div class="combat">
       <span class="clabel">COMBAT</span>
-      <span>round ${cf.round}</span>
-      <span>${esc(cf.range)} range</span>
-      <span>${esc(cf.step)}</span>
-      <span class="vs">${side(cf.acting, "acting")} <b>⚔</b> ${side(cf.opposing, "opposing")}</span>
-      <span>strikes: ${strikeOf(cf.strikes.acting)} / ${strikeOf(cf.strikes.opposing)}</span>
-      <span>pending damage: ${pending}</span>
+      <span class="cmeta">
+        <b>round ${cf.round}</b>
+        <span>${esc(cf.range)} range</span>
+        <span class="dim" title="engine step: ${esc(cf.step)}">${esc(combatStepLabel(cf.step))}</span>
+      </span>
+      <span class="vs">${side(cf.acting, "acting")} <b class="swords">⚔</b> ${side(cf.opposing, "opposing")}</span>
+      <span class="cpending">damage about to land: <b>${pending}</b></span>
+    </div>`;
+}
+
+/**
+ * THE ACTIVE-CARDS ROW: every card played into the action or the fight in
+ * progress, face up, staying until it is over — the cards a table would
+ * leave in the middle. Which minion played it and at what level is written
+ * under each. Only drawn while an action or a combat is on the stack.
+ * (src/ui/activecards.ts reads the event log; nothing here is stored.)
+ */
+function activeCardsStrip(state: GameState): string {
+  const sc = scope(state);
+  if (!sc) return "";
+  // A card still on the stack is drawn by the play strip already.
+  const onStack = new Set(
+    state.frames.flatMap((f) => (f.kind === "cardPlay" ? [f.card.id] : [])),
+  );
+  const cards = activeCards(state).filter((c) => !onStack.has(c.cardId));
+  // The ACTION is the first thing in play, with its own icon: a bleed or a
+  // hunt has no card, and an action card's own rider (Show of Force's +2)
+  // is credited here rather than to nobody.
+  const act = activeAction(state);
+  const actionChip = act
+    ? `<span class="played actionchip">
+        <span class="aicon big">${actionIcon(act.kind)}</span>
+        <span class="playinfo">
+          <b>${esc(act.cardName ?? act.kind.replace(/([a-z])([A-Z])/g, "$1 $2"))}</b>
+          <span class="dim">by ${ownedHtml(state, act.acting)}</span>
+          ${act.target ? `<span class="dim">→ ${badgeSeats(state, esc(act.target))}</span>` : ""}
+          ${act.effects.map((e) => `<span class="ceffect">${esc(e)}</span>`).join("")}
+        </span>
+      </span>`
+    : "";
+  const body = cards.length
+    ? actionChip + cards
+        .map((c) => {
+          const by = c.minion ? ownedHtml(state, c.minion) : seatLabelHtml(state, c.seat);
+          const level = c.mode
+            ? `<span class="pmode">${esc(c.mode)}${c.discipline ? ` [${esc(c.discipline)}]` : ""}</span>`
+            : "";
+          const aimed = c.target ? `<span class="dim">→ ${esc(owned(state, c.target))}</span>` : "";
+          return `<span class="played ${c.cancelled ? "cancelled" : ""}" data-seat="${esc(c.seat)}">
+            ${
+              c.kind === "maneuver" || c.kind === "press"
+                ? `<span class="aicon big">${c.kind === "maneuver" ? "↔️" : "⏩"}</span>`
+                : `<span class="cardslot mini">${cardImage(c.name, "playing-scan")}</span>`
+            }
+            <span class="playinfo">
+              <b>${esc(c.name)}</b>${level}${c.kind === "ability" ? `<span class="pmode">ability</span>` : ""}
+              <span class="dim">${c.cancelled ? "cancelled · " : ""}by ${by}</span>${aimed}
+              ${c.effects.map((e) => `<span class="ceffect">${esc(e)}</span>`).join("")}
+            </span>
+          </span>`;
+        })
+        .join("")
+    : actionChip + `<span class="dim">${sc.live ? "no cards played into this yet" : "no cards were played into it"}</span>`;
+  // What happened in it, in order: damage, prevention, blood burned,
+  // counters spent. These used to be findable only by scrolling the log.
+  const effects = activeEffects(state);
+  const effectRow = effects.length
+    ? `<span class="effects">${effects
+        .map((t) => `<span class="effect">${esc(t)}</span>`)
+        .join("")}</span>`
+    : "";
+  // Over, but still on screen until the next action or the next turn.
+  const label = sc.live ? "IN PLAY" : "LAST ACTION";
+  return `
+    <div class="activestrip${sc.live ? "" : " done"}">
+      <span class="clabel">${label}</span>
+      <span class="actcards">${body}</span>
+      ${effectRow}
     </div>`;
 }
 
@@ -862,7 +993,7 @@ function combatStrip(state: GameState): string {
  * taller than the floor, and clipping it would be worse than the jump.
  */
 function stage(state: GameState): string {
-  const body = `${actionStrip(state)}${voteStrip(state)}${combatStrip(state)}`;
+  const body = `${actionStrip(state)}${voteStrip(state)}${combatStrip(state)}${activeCardsStrip(state)}`;
   return `
     <div class="stage">
       ${
@@ -913,13 +1044,120 @@ function eventLine(ev: GameEvent, state: GameState, raw: boolean): string {
   // line, and the same `data-zoom` hook the table uses opens the
   // magnifier on hover.
   let image = "";
-  if (ev.type === "CardPlayed") {
-    const src = imageFor(ev.name);
-    if (src) {
-      image = ` <img class="evimg" src="${esc(src)}" alt="" data-zoom="${esc(src)}" data-name="${esc(ev.name)}" />`;
-    }
+  // A card played shows its own scan. An ACTION shows the card it is done
+  // with: the action card when there is one, otherwise the acting vampire
+  // (a plain hunt or bleed has no card of its own — the vampire is the
+  // thing to point at, as at a real table).
+  const scanOf = (name: string | null | undefined): string => {
+    const src = name ? imageFor(name) : undefined;
+    return src
+      ? ` <img class="evimg" src="${esc(src)}" alt="" data-zoom="${esc(src)}" data-name="${esc(name ?? "")}" />`
+      : "";
+  };
+  if (ev.type === "CardPlayed") image = scanOf(ev.name);
+  else if (ev.type === "ActionAnnounced") {
+    image = scanOf(ev.cardName ?? minionName(state, ev.acting));
   }
-  return `<div class="ev ${line.weight}">${linkifyCards(line.text)}${image}${tag}</div>`;
+  return `<div class="ev ${line.weight}${ev.type === "ActionAnnounced" ? " actionline" : ""}">${badgeSeats(state, linkifyCards(line.text))}${image}${tag}</div>`;
+}
+
+/**
+ * The three things the log can show, picked from the little menu over it.
+ * STANDARD is what a player reads to follow the game; DETAIL is the
+ * bookkeeping around it (locks, draws, counters, pool moved); DEBUG adds
+ * the engine's own event names and the frame stack. They are independent
+ * boxes, not a ladder, so "debug only" is a legitimate thing to ask for.
+ */
+export interface LogLevels {
+  standard: boolean;
+  detail: boolean;
+  debug: boolean;
+}
+export const DEFAULT_LOG_LEVELS: LogLevels = { standard: true, detail: false, debug: false };
+
+/** Which box a line belongs to: routine bookkeeping is detail, the rest is
+ *  what happened. */
+function levelOf(weight: string): "standard" | "detail" {
+  return weight === "minor" ? "detail" : "standard";
+}
+
+/**
+ * The log as HTML, grouped by turn. A turn starts at its TurnBegan event,
+ * which is the heading; everything until the next one sits under it.
+ * Notices (a seat changing hands) are always shown — they are not events.
+ */
+function logHtml(
+  state: GameState,
+  notices: ReadonlyArray<{ afterEvent: number; text: string }>,
+  levels: LogLevels,
+  textFilter: string,
+): string {
+  const noticeAt = new Map<number, string[]>();
+  for (const n of notices) noticeAt.set(n.afterEvent, [...(noticeAt.get(n.afterEvent) ?? []), n.text]);
+  type Entry = { turn: string | null; html: string };
+  const entries: Entry[] = [];
+  const addNotices = (at: number): void => {
+    for (const t of noticeAt.get(at) ?? []) {
+      entries.push({ turn: null, html: `<div class="ev notice">${esc(t)}</div>` });
+    }
+  };
+  addNotices(0);
+  state.eventLog.forEach((ev, i) => {
+    if (ev.type === "TurnBegan") {
+      // Heading: always shown, so the grouping survives every filter.
+      entries.push({ turn: `Turn ${ev.turnNumber} · ${ev.seat}`, html: "" });
+    } else {
+      const line = narrate(ev, state);
+      if (line && levels[levelOf(line.weight)]) {
+        const html = eventLine(ev, state, levels.debug);
+        if (html) entries.push({ turn: null, html });
+      }
+    }
+    addNotices(i + 1);
+  });
+  // The 400-line window counts lines, not headings.
+  const body = entries.filter((e) => e.turn !== null || e.html !== "");
+  const windowed = body.slice(-400);
+  const needle = textFilter.toLowerCase();
+  const out: string[] = [];
+  let pending: string | null = null;
+  for (const e of windowed) {
+    if (e.turn !== null) {
+      pending = e.turn;
+      continue;
+    }
+    if (needle && !e.html.toLowerCase().includes(needle)) continue;
+    if (pending !== null) {
+      out.push(`<div class="turnhead">${esc(pending)}</div>`);
+      pending = null;
+    }
+    out.push(e.html);
+  }
+  // A turn that has just begun and has no lines yet still gets its heading.
+  if (pending !== null && !needle) out.push(`<div class="turnhead">${esc(pending)}</div>`);
+  return out.join("");
+}
+
+/** The little "what do you want to see" menu on the log's header. */
+function logMenu(levels: LogLevels, open: boolean): string {
+  const box = (key: keyof LogLevels, label: string, hint: string): string => `
+    <label class="logopt" title="${esc(hint)}">
+      <input type="checkbox" data-loglevel="${key}" ${levels[key] ? "checked" : ""} />
+      <span><b>${label}</b><span class="dim"> — ${esc(hint)}</span></span>
+    </label>`;
+  return `
+    <span class="logmenu">
+      <button type="button" id="logmenu-btn" class="logmenu-btn" aria-expanded="${open}" title="Choose what the log shows">Show ▾</button>
+      ${
+        open
+          ? `<div class="logmenu-pop">
+              ${box("standard", "Standard", "what happened")}
+              ${box("detail", "Details", "locks, draws, counters")}
+              ${box("debug", "Debug", "engine names + frame stack")}
+            </div>`
+          : ""
+      }
+    </span>`;
 }
 
 /**
@@ -1795,6 +2033,11 @@ function axisLabel(axis: string, value: string, state: GameState): string {
   return resolveId(state, value);
 }
 
+/** The way out of an open menu without choosing anything. It carries
+ *  `data-menu-close` and neither `opt` nor `data-opt`, so no handler can
+ *  take it for a move — closing is view state, it submits nothing. */
+const CLOSE_MENU = `<button class="pclose" data-menu-close="1" title="Close without choosing" aria-label="Close menu">✕</button>`;
+
 function playMenu(
   plays: LegalOption[],
   state: GameState,
@@ -1852,7 +2095,7 @@ function playMenu(
       const v = axisValue(o, axis)!;
       byValue.set(v, (byValue.get(v) ?? 0) + 1);
     }
-    return `<div class="playmenu ${grow} stepped">${peekItem}${trail}
+    return `<div class="playmenu ${grow} stepped">${CLOSE_MENU}${peekItem}${trail}
       <div class="pstep">${esc(AXIS_QUESTION[axis] ?? axis)}</div>
       ${[...byValue.entries()]
         .map(
@@ -1867,7 +2110,7 @@ function playMenu(
     </div>`;
   }
 
-  return `<div class="playmenu ${grow}">${peekItem}${trail}${remaining
+  return `<div class="playmenu ${grow}">${CLOSE_MENU}${peekItem}${trail}${remaining
     .map((o) => {
       const p = describePlay(o, state);
       return `<button class="opt ${o.kind}" data-opt="${esc(o.id)}" title="${esc(o.id)}">
@@ -2213,6 +2456,10 @@ export interface RenderInput {
   dp: DecisionPoint | null;
   /** Substring filter for the event log. */
   eventFilter: string;
+  /** Which kinds of line the log shows (standard when absent). */
+  logLevels?: LogLevels;
+  /** Whether the "Show" menu over the log is dropped down. */
+  logMenuOpen?: boolean;
   canUndo: boolean;
   /** False for a client that may not rewind (a peer, phase 6) — the whole
    *  history control group is hidden rather than shown disabled. */
@@ -2385,30 +2632,8 @@ export function render(input: RenderInput): string {
   //
   // The window is applied AFTER interleaving, so a notice cannot be
   // dropped by the 400-event trim while the events around it survive.
-  const noticeAt = new Map<number, string[]>();
-  for (const n of input.notices) {
-    noticeAt.set(n.afterEvent, [...(noticeAt.get(n.afterEvent) ?? []), n.text]);
-  }
-  const noticeLines = (afterEvent: number): string =>
-    (noticeAt.get(afterEvent) ?? [])
-      .map((t) => `<div class="ev notice">${esc(t)}</div>`)
-      .join("");
-  const lines: string[] = [];
-  // Anything written before the first event still belongs at the top.
-  lines.push(noticeLines(0));
-  state.eventLog.forEach((ev, i) => {
-    lines.push(eventLine(ev, state, input.omniscient));
-    lines.push(noticeLines(i + 1));
-  });
-  const events = lines
-    .filter((line) => line !== "")
-    .slice(-400)
-    .filter((line) =>
-      input.eventFilter
-        ? line.toLowerCase().includes(input.eventFilter.toLowerCase())
-        : true,
-    )
-    .join("");
+  const logLevels = input.logLevels ?? DEFAULT_LOG_LEVELS;
+  const events = logHtml(state, input.notices, logLevels, input.eventFilter);
 
   // Layout, top to bottom: a slim header, the table, then YOUR half of the
   // screen — your hand with the action bar directly beneath it, so the
@@ -2499,14 +2724,20 @@ export function render(input: RenderInput): string {
         </div>
       </div>
       <aside class="side">
-        <div class="panel" ${input.omniscient ? "" : "hidden"}>
+        ${
+          // The engine's frame stack is for whoever is debugging, not for
+          // whoever is playing: it appears only when Debug is ticked.
+          logLevels.debug
+            ? `<div class="panel">
           <h3>Frame stack <span class="dim">(debug)</span></h3>
           <div class="frames">
             ${state.frames.map((f) => `<div class="frame">${frameLine(f)}</div>`).join("")}
           </div>
-        </div>
+        </div>`
+            : ""
+        }
         <div class="panel log">
-          <h3>Game log <input id="evfilter" placeholder="filter…" value="${esc(input.eventFilter)}" /></h3>
+          <h3>Game log ${logMenu(logLevels, input.logMenuOpen ?? false)} <input id="evfilter" placeholder="filter…" value="${esc(input.eventFilter)}" /></h3>
           <!-- Events and notices are interleaved above, in order. -->
           <div class="events" id="events">${events}</div>
         </div>

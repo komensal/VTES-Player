@@ -90,12 +90,15 @@ describe("who is in each seat", () => {
     expect(html).toContain("seatface bot");
   });
 
-  it("falls back to an initial for a player with no picture", () => {
+  it("gives a player with no picture their own emblem, not a shared robot or a bare initial", () => {
     const t = new LocalTransport({ setup });
     const html = screen(t, {
       seatFaces: { [seats[0]!]: { avatar: null, bot: false } },
     });
-    expect(html).toContain(`>${seats[0]![0]!.toUpperCase()}</span>`);
+    // The first seat's emblem, in its own colour — the same badge that
+    // precedes the name wherever it is written out.
+    expect(html).toMatch(/class="seatface" style="--sc:#e5484d">🦇<\/span>/);
+    expect(html).not.toContain("🤖");
   });
 });
 
