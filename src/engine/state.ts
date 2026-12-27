@@ -4116,6 +4116,11 @@ export interface ActionFrame {
    *  combat" (Destilaria Estrela da Paraíba): granted when the block turns
    *  into combat, lapsing with the combat frame. */
   combatHandBonus?: Array<{ seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }>;
+  /** "If that action is blocked, instead of resolving the block, <this
+   *  minion> enters combat with and locks the blocking minion" (Iara): the
+   *  block still succeeds and locks the blocker, but the combat is between
+   *  the redirecting minion and the blocker, and the actor stays out. */
+  blockRedirectTo?: MinionId;
   /** A pre-referendum ambush makes the referendum conditional on the
    *  acting vampire remaining in the ready region throughout the combat.
    *  Keep the interruption even if the vampire subsequently returns. */

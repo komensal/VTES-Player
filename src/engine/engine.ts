@@ -9107,6 +9107,16 @@ export class VtesEngine implements EngineOps {
         }
         return;
       }
+      if (af.blockRedirectTo) {
+        // Iara: the block resolves into HER combat with the blocker, not the
+        // actor's. If she cannot fight, the action is blocked with no combat.
+        const redirect = findMinion(this.state, af.blockRedirectTo);
+        const blockerNow = findMinion(this.state, ba.blocker);
+        if (redirect && blockerNow && redirect.id !== blockerNow.id && !redirect.inTorpor) {
+          this.pushCombat(redirect.id, redirect.controller, blockerNow.id, ba.blockerSeat, null, false);
+        }
+        return;
+      }
       this.pushCombat(af.acting, af.actingSeat, ba.blocker, ba.blockerSeat, null, true);
       // "If this vampire blocks, it gets N maneuvers/presses" (Spirit's
       // Touch) — the blocker is the opposing side of this combat.
@@ -9901,6 +9911,11 @@ export class VtesEngine implements EngineOps {
   }
 
   /** Carry "…this action" combat effects into a further combat of it. */
+  setBlockRedirect(minion: MinionId): void {
+    const af = this.action();
+    if (af) af.blockRedirectTo = minion;
+  }
+
   addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }): void {
     const af = this.action();
     if (af) af.combatHandBonus = [...(af.combatHandBonus ?? []), args];

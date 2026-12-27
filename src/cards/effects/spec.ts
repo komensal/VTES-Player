@@ -6445,6 +6445,18 @@ export interface CardSpec {
        *  during the press step to inflict N unpreventable damage on the
        *  opposing minion" (Ron Zertnert). */
       pressSnipe?: { damage: number };
+      /** "During an action performed by a minion you control, you can lock
+       *  this ally to give a blocking minion -N intercept; if that action is
+       *  blocked, instead of resolving the block, this ally enters combat
+       *  with and locks the blocking minion" (Iara). */
+      lockRedirectBlock?: { intercept: number };
+      /** "Once each combat, can strike: dodge or strike: stun the opposing
+       *  minion" (Father Anthony) — `dodgeOncePerCombat` plus the stun. */
+      strikeDodgeOrStun?: boolean;
+      /** "After a minion successfully bleeds you (for 1 or more), you can
+       *  shuffle this ally into your library to inflict N damage on the
+       *  acting minion" (Mulher de Branco). */
+      shuffleForBleedDamage?: { damage: number };
       /** "Once each combat, this ally can discard a card requiring
        *  Protean to prevent 2 damage" (Szczecin): the cost is a card in
        *  hand that requires one of these Disciplines. */
@@ -7555,6 +7567,10 @@ export interface CardSpec {
     unlockBurnLife?: number;
     enterPlayAshCost?: {
       cardTypes: PlayCostCardType[];
+      /** "…unless you remove THREE cards in your ash heap from the game"
+       *  (Mulher de Branco): how many, and of any kind. */
+      count?: number;
+      anyCard?: boolean;
       /** "…remove an ally OR VAMPIRE in your ash heap from the game"
        *  (Rotting Behemoth). A burnt vampire's card has no handler, so it
        *  answers no printed type and has to be admitted explicitly

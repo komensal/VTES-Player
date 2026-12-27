@@ -22710,6 +22710,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
       (getSeat(state, seat).ashHeap ?? []).filter((c) => {
         // "…an ally OR VAMPIRE": a burnt vampire's card carries no handler
         // and so answers no printed type — it is admitted by the flag.
+        if (ashCost.anyCard) return true;
         if (c.crypt) return ashCost.includeCrypt === true;
         return (registry[c.name]?.costTypes?.(null, undefined) ?? []).some((t) =>
           ashCost.cardTypes.includes(t),
@@ -22719,7 +22720,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
     handler.onEnterPlay = (entry, owner, ops) => {
       priorEnter?.(entry, owner, ops);
       if (owner.minion === null) return;
-      if (candidates(ops.state, owner.seat, ops.registry).length === 0) {
+      if (candidates(ops.state, owner.seat, ops.registry).length < (ashCost.count ?? 1)) {
         // Nothing to pay with: the "unless" cannot be satisfied.
         ops.burnMinion(owner.minion);
         return;
@@ -22729,7 +22730,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
         cardName: spec.name,
         cardId: entry.card.id,
         key: "ashCost",
-        params: { minion: owner.minion },
+        params: { minion: owner.minion, left: String(ashCost.count ?? 1) },
         // NOT optional: declining an optional frame never calls
         // applyChoice, and the ally would then quietly survive unpaid.
         // "Let it burn" is an ordinary answer instead.
@@ -22744,18 +22745,24 @@ export function compileSpec(printed: CardSpec): CardHandler {
           label: `Remove ${c.name} from the game to keep ${spec.name}`,
           params: { card: c.id },
         })),
-        {
+        // Once paying has begun there is no backing out.
+        ...(Number(frame.params["left"] ?? "1") === (ashCost.count ?? 1) ? [{
           id: `choice:${spec.name}:${frame.cardId}:ashCost:none`,
           kind: "answerChoice" as const,
           label: `Let ${spec.name} burn`,
           params: { card: "none" },
-        },
+        }] : []),
       ],
       apply: (frame, choice, ops) => {
         const card = choice.params["card"];
         const minion = frame.params["minion"];
         if (card && card !== "none") {
           ops.removeFromAshHeap(frame.seat, card);
+          const left = Number(frame.params["left"] ?? "1") - 1;
+          if (left > 0) {
+            ops.raiseChoice({ seat: frame.seat, cardName: spec.name, cardId: frame.cardId, key: "ashCost",
+              params: { minion: frame.params["minion"] ?? "", left: String(left) }, optional: false });
+          }
           return;
         }
         if (minion && findMinion(ops.state, minion)) ops.burnMinion(minion);
@@ -23553,6 +23560,7 @@ export function compileSpec(printed: CardSpec): CardHandler {
   addWave45(spec, handler);
   addWave46(spec, handler);
   addWave47(spec, handler);
+  addBleedShuffleAlly(spec, handler);
   if (spec.poolCostPerAshCopy) handler.poolCostFor = (state, seat) => ashCopies(state, seat, spec.name);
   addLocationAbilities(spec, handler);
   addAttachedRiders(spec, handler);
@@ -28666,6 +28674,18 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       }
     }
 
+    const lrb = ab?.lockRedirectBlock;
+    if (lrb && ctx.seat === owner.seat && !me.locked && isReady(me) && ctx.action && ctx.blockAttempt &&
+        ctx.window === "action.effects" && !ctx.action.blockRedirectTo) {
+      const actor = findMinion(ctx.state, ctx.action.acting);
+      const blocker = findMinion(ctx.state, ctx.blockAttempt.blocker);
+      if (actor?.controller === owner.seat && blocker && blocker.id !== me.id) {
+        out.push({ id: `ability:${spec.name}:${entry.card.id}:redirect`, kind: "useAbility",
+          label: `${spec.name}: lock to give ${blocker.name} -${lrb.intercept} intercept (if blocked, ${spec.name} fights them instead)`,
+          source: entry.card.id, params: { do: "redirect", target: blocker.id } });
+      }
+    }
+
     const lfm = ab?.lockForManeuver;
     if (lfm && ctx.seat === owner.seat && !me.locked && cf &&
         (ctx.window === "combat.beforeRange" || ctx.window === "combat.range")) {
@@ -28678,11 +28698,15 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       }
     }
 
-    if (ab?.dodgeOncePerCombat && cf && side && ctx.window === "combat.chooseStrike" && ctx.seat === owner.seat &&
+    if ((ab?.dodgeOncePerCombat || ab?.strikeDodgeOrStun) && cf && side && ctx.window === "combat.chooseStrike" && ctx.seat === owner.seat &&
         !cf.cannotStrikeRound?.[side] && !cf.usedThisCombat.includes(entry.card.id) && cf.strikes[side] === null &&
         (cf.strikes.acting === null ? "acting" : "opposing") === side) {
       out.push({ id: `ability:${spec.name}:${entry.card.id}:dodge`, kind: "useAbility",
         label: `${spec.name}: strike (dodge, once this combat)`, source: entry.card.id, params: { do: "dodge" } });
+      if (ab.strikeDodgeOrStun) {
+        out.push({ id: `ability:${spec.name}:${entry.card.id}:stunStrike`, kind: "useAbility",
+          label: `${spec.name}: strike (stun the opposing minion, once this combat)`, source: entry.card.id, params: { do: "stunStrike" } });
+      }
     }
 
     const lpf = ab?.lockToPunishFailure;
@@ -28914,6 +28938,14 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       }
       return;
     }
+    if (what === "stunStrike") {
+      // A strike that deals no damage; the stun lands after combat unless the
+      // opposing minion dodges [LSJ 20070124].
+      ops.chooseAbilityDamageStrike(me, spec.name, 0, true, false);
+      ops.addAfterCombatRider({ lostIfFollowupCombat: false, kind: "stun", source: me, closeRangeOnly: false });
+      ops.markUsedThisCombat(entry.card.id);
+      return;
+    }
     if (what === "dodge") {
       ops.chooseAbilityDodgeStrike(me, spec.name);
       ops.markUsedThisCombat(entry.card.id);
@@ -28937,6 +28969,14 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       case "prevent":
         ops.preventDamageAbility(me, entry.card.id, ab!.preventPerRound!, "round");
         return;
+      case "redirect": {
+        const af = ops.action();
+        if (!af) return;
+        ops.emit({ type: "MinionLocked", minion: me });
+        ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: choice.params["target"]!, delta: -ab!.lockRedirectBlock!.intercept, source: spec.name });
+        ops.setBlockRedirect(me);
+        return;
+      }
       case "preventCombat":
         ops.preventDamageAbility(me, entry.card.id, ab!.preventPerCombat!, "combat");
         return;
@@ -31155,6 +31195,42 @@ function addWave46(spec: CardSpec, handler: CardHandler): void {
     ops.emit({ type: "MinionLocked", minion: choice.params["patron"]! });
     if (act === "pStealth") ops.emit({ type: "StealthModified", actionId: af.actionId, delta: p.clanLockPatron!.amount, source: spec.name });
     else ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: to, delta: p.clanLockPatron!.amount, source: spec.name });
+  };
+}
+
+/** Mulher de Branco: "After a minion successfully bleeds you (for 1 or more),
+ *  you can shuffle this ally into your library to inflict 2 damage on the
+ *  acting minion." */
+function addBleedShuffleAlly(spec: CardSpec, handler: CardHandler): void {
+  const sh = spec.permanent?.allyAbilities?.shuffleForBleedDamage;
+  if (!sh) return;
+  const prior = handler.onBleedSuccess?.bind(handler);
+  handler.onBleedSuccess = (entry, owner, info, ops) => {
+    prior?.(entry, owner, info, ops);
+    if (owner.minion === null || info.target !== owner.seat || info.amount < 1) return;
+    if (!findMinion(ops.state, owner.minion) || !findMinion(ops.state, info.actingMinion)) return;
+    ops.raiseChoice({ seat: owner.seat, cardName: spec.name, cardId: entry.card.id, key: "bleedShuffle",
+      params: { me: owner.minion, acting: info.actingMinion }, optional: true });
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "bleedShuffle") return priorChoices?.(frame, state, registry) ?? [];
+    const acting = findMinion(state, frame.params["acting"] ?? "");
+    if (!acting || !findMinion(state, frame.params["me"] ?? "")) return [];
+    return [{ id: `choice:${spec.name}:${frame.cardId}:bleedShuffle:yes`, kind: "answerChoice" as const,
+      label: `Shuffle ${spec.name} into your library to inflict ${sh.damage} damage on ${acting.name}`, params: { pick: "yes" } }];
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "bleedShuffle") return priorApply?.(frame, choice, ops);
+    const me = frame.params["me"] ?? "";
+    const acting = frame.params["acting"] ?? "";
+    if (!findMinion(ops.state, me)) return;
+    // Out of play, into the library (not the ash heap): the entry first, then
+    // the minion body, with no burn in between.
+    ops.shuffleIntoLibrary(frame.cardId);
+    ops.emit({ type: "MinionRemovedFromGame", minion: me });
+    if (findMinion(ops.state, acting)) ops.applyEnvironmentalDamage(acting, sh.damage, false);
   };
 }
 

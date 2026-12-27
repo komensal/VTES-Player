@@ -40125,6 +40125,50 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [{ kind: "refAllocateBurn", points: 3, minTargets: 1, chooseAmongAllocated: { discardUpTo: 1 } }] }],
   },
+  {
+    // "Unique changeling with 3 life. 1 strength, 1 bleed. During an action performed by a minion you control, you can lock Iara to give a blocking minion -1 intercept; if that action is blocked, instead of resolving the block, Iara enters combat with and locks the blocking minion."
+    krcgId: 102382,
+    name: "Iara",
+    unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 2,
+    ally: { life: 3, strength: 1, bleed: 1 },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { lockRedirectBlock: { intercept: 1 } }, tags: ["changeling"] },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique wraith with 1 life. 0 strength, 0 bleed. Burn this ally unless you remove three cards in your ash heap from the game. After a minion successfully bleeds you (for 1 or more), you can shuffle this ally into your library to inflict 2 damage on the acting minion."
+    krcgId: 102386,
+    name: "Mulher de Branco",
+    unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 0,
+    ally: { life: 1, strength: 0, bleed: 0, subtype: "wraith", enterPlayAshCost: { cardTypes: [], anyCard: true, count: 3 } },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { shuffleForBleedDamage: { damage: 2 } }, tags: ["wraith"] },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique mortal with 2 life. 1 strength, 0 bleed. While Father Anthony is in combat with a vampire, cards requiring 1 or more Disciplines cost that vampire +1 blood. Once each combat, Father Anthony can strike: dodge or strike: stun the opposing minion."
+    krcgId: 102380,
+    name: "Father Anthony",
+    unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 1,
+    ally: { life: 2, strength: 1, bleed: 0, subtype: "mortal" },
+    permanent: {
+      where: "bearer",
+      statics: { playCostMods: [{ amount: 1, pays: "blood", anyDiscipline: true, opposingBearer: {} }] },
+      allyAbilities: { strikeDodgeOrStun: true },
+      tags: ["mortal"],
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
 ];
 
 /**
@@ -63776,6 +63820,9 @@ export const implementedIds: number[] = [
   102389,
   102366,
   102383,
+  102382,
+  102386,
+  102380,
   201803,
   201787,
   201788,
