@@ -5258,6 +5258,9 @@ export interface CardSpec {
     sectPoliticsCounters?: { sect: Sect };
     /** "Lock to look at and reorder the top N cards of your library". */
     lockReorderLibrary?: number;
+    /** St. Patrick's Cathedral: usable only "during your unlock phase", and the reordered cards may then all go to the bottom of the library in the same order. */
+    reorderUnlockOnly?: boolean;
+    reorderThenBottom?: boolean;
     /** "Put this card in play and move 2X blood from the blood bank to this
      *  card", X pool being the cost; with no counters it burns at once. */
     paidXStore?: { perX: number };
@@ -6676,6 +6679,8 @@ export interface CardSpec {
       clan?: string;
       /** "Not usable to move a blood to a <who> with no blood." */
       requiresBlood?: boolean;
+      /** "a ready vampire you control WITH NO BLOOD can gain 1 blood" (Circulatory System Outlet). */
+      onlyEmpty?: boolean;
       /** "a ready BLACK HAND vampire you control" (Weeping Stone). */
       blackHand?: boolean;
       /** The same unlock-phase gift on a card that is NOT a hunting ground,

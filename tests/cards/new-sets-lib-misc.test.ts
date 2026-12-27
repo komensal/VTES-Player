@@ -171,3 +171,65 @@ describe("Aaron Fletcher — equipment stored face down, equipped by any minion 
     expect(engine.decision()!.options.some((o) => o.id.includes(":fillStore:"))).toBe(false);
   });
 });
+
+describe("Circulatory System Outlet — hunting ground for empty vampires; stealable", () => {
+  const N = "Circulatory System Outlet";
+  const inPlay = (s: GameState, blood: number) => {
+    s.seats[0]!.permanents.push({ card: { id: "cso", name: N }, controller: "Alice", owner: "Alice", locked: false, usedThisPhase: false, statics: {}, tags: ["location", "huntingGround"] });
+    Object.assign(s.seats[0]!.minions[0]!, { blood, capacity: 6 });
+    const t = s.frames[0]!; if (t.kind === "turn") { t.phase = "unlock"; t.unlockDone = false; t.unlockAbilitiesDone = false; }
+  };
+  const offers = (blood: number) => {
+    const state = threeSeatGame();
+    inPlay(state, blood);
+    const engine = new VtesEngine(state, testRegistry);
+    return engine.decision()!.options.filter((o) => o.id.startsWith(`ability:${N}`));
+  };
+  it("offers blood only to a vampire with NO blood", () => {
+    expect(offers(0).length).toBeGreaterThan(0);
+    expect(offers(1)).toHaveLength(0);
+    expect(offers(3)).toHaveLength(0);
+  });
+  it("gives the empty vampire 1 blood", () => {
+    const state = threeSeatGame();
+    inPlay(state, 0);
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", engine.decision()!.options.find((o) => o.id.startsWith(`ability:${N}`))!.id]]);
+    expect(state.seats[0]!.minions[0]!.blood).toBe(1);
+  });
+});
+
+describe("St. Patrick's Cathedral — reorder the top 3 in the unlock phase, optionally to the bottom", () => {
+  const N = "St. Patrick's Cathedral, New York";
+  function setup(phase: "unlock" | "master") {
+    const state = threeSeatGame();
+    state.seats[0]!.library = ["a", "b", "c", "d", "e"].map((id) => ({ id, name: "Conditioning" }));
+    state.seats[0]!.permanents.push({ card: { id: "stp", name: N }, controller: "Alice", owner: "Alice", locked: false, usedThisPhase: false, statics: {}, tags: ["location"] });
+    const t = state.frames[0]!;
+    if (t.kind === "turn") { t.phase = phase; if (phase === "unlock") { t.unlockDone = false; t.unlockAbilitiesDone = false; } }
+    return { state, engine: new VtesEngine(state, testRegistry) };
+  }
+  const order = (s: GameState) => s.seats[0]!.library.map((c) => c.id).join("");
+  it("is offered during the unlock phase and not in the master phase", () => {
+    const u = setup("unlock");
+    expect(u.engine.decision()!.options.some((o) => o.id.startsWith(`ability:${N}`))).toBe(true);
+    const m = setup("master");
+    expect(m.engine.decision()!.options.some((o) => o.id.startsWith(`ability:${N}`))).toBe(false);
+  });
+  it("reorders the top 3 and can keep them on top", () => {
+    const { state, engine } = setup("unlock");
+    runTrace(engine, [["Alice", engine.decision()!.options.find((o) => o.id.startsWith(`ability:${N}`))!.id]]);
+    const pick = (c: string) => runTrace(engine, [["Alice", engine.decision()!.options.find((o) => o.id.endsWith(`:${c}`))!.id]]);
+    pick("c"); pick("a");
+    runTrace(engine, [["Alice", engine.decision()!.options.find((o) => o.id.endsWith(":keep"))!.id]]);
+    expect(order(state)).toBe("cabde");
+  });
+  it("can then move those 3 to the bottom in the same order", () => {
+    const { state, engine } = setup("unlock");
+    runTrace(engine, [["Alice", engine.decision()!.options.find((o) => o.id.startsWith(`ability:${N}`))!.id]]);
+    const pick = (c: string) => runTrace(engine, [["Alice", engine.decision()!.options.find((o) => o.id.endsWith(`:${c}`))!.id]]);
+    pick("c"); pick("a");
+    runTrace(engine, [["Alice", engine.decision()!.options.find((o) => o.id.endsWith(":bottom"))!.id]]);
+    expect(order(state)).toBe("decab");
+  });
+});

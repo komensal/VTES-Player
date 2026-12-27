@@ -15274,7 +15274,7 @@ function compileMasterCard(spec: CardSpec): CardHandler {
     /** Can this vampire take blood from a hunting ground now? The per-vampire
      *  limit and the futile-option rule, shared by every branch below. */
     const canFeed = (m: MinionState): boolean =>
-      m.kind === "vampire" && isReady(m) && !m.usedHuntingGroundThisTurn && canGainBlood(m);
+      m.kind === "vampire" && isReady(m) && !m.usedHuntingGroundThisTurn && canGainBlood(m) && (hg.onlyEmpty !== true || m.blood === 0);
     if (hg.rentForPool !== undefined) handler.abilityAnySeat = true;
     /** Who HOLDS this location — read off the table, because `useAbility`'s
      *  `owner.seat` is the DECIDING seat for a seat permanent (§3). */
@@ -15353,6 +15353,7 @@ function compileMasterCard(spec: CardSpec): CardHandler {
         if (!canGainBlood(m)) continue;
         if (hg.clan !== undefined && m.clan !== hg.clan) continue;
         if (hg.requiresBlood && m.blood < 1) continue;
+        if (hg.onlyEmpty && m.blood > 0) continue;
         if (hg.sect !== undefined && m.sect !== hg.sect) continue;
         if (hg.title === "any" && m.title === null) continue;
         if (hg.title === "city" && (m.title === null || !CITY_TITLES.includes(m.title))) {
@@ -31309,6 +31310,9 @@ function addWave38(spec: CardSpec, handler: CardHandler): void {
       if (p?.ashForBleed && frame.key === "ashBleed") {
         return (seat.ashHeap ?? []).map((c) => opt(c.id, `Remove ${c.name}`, { pick: c.id }));
       }
+      if (p?.lockReorderLibrary !== undefined && frame.key === "codexBottom") {
+        return [opt("bottom", "Move them to the bottom of the library (same order)", { pick: "bottom" }), opt("keep", "Leave them on top", { pick: "keep" })];
+      }
       if (p?.lockReorderLibrary !== undefined && frame.key === "codexOrder") {
         const placed = Number(frame.params["placed"] ?? "0");
         const n = Math.min(p.lockReorderLibrary, seat.library.length);
@@ -31349,6 +31353,15 @@ function addWave38(spec: CardSpec, handler: CardHandler): void {
         ops.moveLibraryCardTo(frame.seat, pick, placed);
         const n = Math.min(p.lockReorderLibrary, getSeat(ops.state, frame.seat).library.length);
         if (placed + 1 < n - 1) again("codexOrder", { placed: String(placed + 1) });
+        else if (p.reorderThenBottom) again("codexBottom", {});
+        return;
+      }
+      if (p?.lockReorderLibrary !== undefined && frame.key === "codexBottom") {
+        if (pick === "bottom") {
+          const lib = getSeat(ops.state, frame.seat).library;
+          const top = lib.slice(0, Math.min(p.lockReorderLibrary, lib.length)).map((c) => c.id);
+          for (const id of top) ops.moveLibraryCardTo(frame.seat, id, lib.length - 1);
+        }
         return;
       }
       return priorApply?.(frame, choice, ops);
@@ -31412,7 +31425,7 @@ function addWave38(spec: CardSpec, handler: CardHandler): void {
     }
     const ownPhases = ["turn.unlock", "turn.master", "turn.minion", "turn.influence", "turn.discard"];
     if (p.lockReorderLibrary !== undefined && !entry.locked && ctx.turnSeat === controller &&
-        ownPhases.includes(ctx.window) && getSeat(ctx.state, controller).library.length > 1) {
+        (p.reorderUnlockOnly ? ctx.window === "turn.unlock" : ownPhases.includes(ctx.window)) && getSeat(ctx.state, controller).library.length > 1) {
       add("reorder", `lock to reorder the top ${p.lockReorderLibrary} of your library`, { act: "reorder" });
     }
     return out;

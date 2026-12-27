@@ -39933,6 +39933,48 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
+  {
+    // "Unique location. Hunting ground. During your unlock phase, a ready
+    //  vampire you control with no blood can gain 1 blood. A vampire can gain
+    //  blood from only one hunting ground each turn. Vampires can steal this
+    //  location as a Ⓓ action."
+    krcgId: 102374,
+    name: "Circulatory System Outlet",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    unique: true,
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: ["location", "huntingGround"],
+      huntingGround: { amount: 1, onlyEmpty: true },
+      vulnerableTo: { who: { kind: "vampire" }, outcome: "steal" },
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. During your unlock phase, you can lock this location
+    //  to look at and reorder the top 3 cards of your library. You can then
+    //  move them to the bottom of your library (in the same order)."
+    krcgId: 102390,
+    name: "St. Patrick's Cathedral, New York",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: ["location"],
+      lockReorderLibrary: 3,
+      reorderUnlockOnly: true,
+      reorderThenBottom: true,
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
 ];
 
 /**
