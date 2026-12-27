@@ -1,39 +1,39 @@
-V5 pool registry — built 2026-12-27T15:36:51.138Z
-Sets: Fifth Edition, Fifth Edition (Anarch), Fifth Edition (Companion), Sabbat V5, New Blood, New Blood II, New Blood III
+V5 pool registry — built 2026-12-27T17:24:43.379Z
+Sets: Fifth Edition, Fifth Edition (Anarch), Fifth Edition (Companion), Sabbat V5, New Blood, New Blood II, New Blood III, Fifth Edition (Secrets of New York), Fifth Edition (Brazil)
 
-Unique cards:   4129
-  Crypt:        1765
-  Library:      2364
-Supported:      4129 / 4129
-Precon decks:   43
+Unique cards:   4192
+  Crypt:        1802
+  Library:      2390
+Supported:      4144 / 4192
+Precon decks:   45
 
 Library by type:
-  Master             525
+  Master             536
   Action             469
-  Combat             410
-  Action Modifier    268
-  Reaction           202
-  Political Action   177
-  Equipment          164
-  Ally               119
+  Combat             413
+  Action Modifier    270
+  Reaction           203
+  Political Action   178
+  Equipment          166
+  Ally               125
   Retainer           54
   Event              40
   Power              14
   Conviction         3
 
 Crypt by clan:
-  Toreador           96
-  Gangrel            95
-  Ventrue            94
-  Brujah             94
-  Tremere            91
-  Nosferatu          91
-  Malkavian          86
-  Banu Haqim         83
-  Ministry           81
-  Ravnos             78
-  Lasombra           69
-  Tzimisce           67
+  Ventrue            99
+  Toreador           99
+  Brujah             98
+  Gangrel            96
+  Nosferatu          95
+  Tremere            92
+  Malkavian          91
+  Banu Haqim         85
+  Ministry           83
+  Ravnos             79
+  Lasombra           71
+  Tzimisce           70
   Giovanni           62
   Gangrel antitribu  58
   Toreador antitribu 45
@@ -42,15 +42,15 @@ Crypt by clan:
   Tremere antitribu  43
   Brujah antitribu   43
   Malkavian antitribu 43
-  Caitiff            36
+  Caitiff            38
   Blood Brother      24
+  Salubri            23
   Gargoyle           23
-  Salubri            22
   Samedi             22
   Pander             22
   Harbinger of Skulls 21
+  Hecata             19
   Salubri antitribu  19
-  Hecata             18
   Baali              18
   Osebo              16
   Ishtarri           16

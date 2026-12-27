@@ -21361,7 +21361,7 @@ export class VtesEngine implements EngineOps {
         for (const p of getSeat(this.state, tf.seat).permanents) {
           bonus += p.statics.transfers ?? 0;
         }
-        tf.transfersLeft = Math.min(tf.turnNumber, 4) + bonus;
+        tf.transfersLeft = Math.min(tf.turnNumber, 4) + bonus + (tf.bonusTransfers ?? 0);
         // "During your influence phase, …" (Frontal Assault) — every card
         // in play sees the phase begin (docs/granted-rush-design.md §6).
         for (const { entry, owner } of this.allEntries()) {

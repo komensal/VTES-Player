@@ -537,8 +537,9 @@ export function meetsRequirements(m: MinionState, spec: CardSpec, strict = false
 }
 
 function meetsOwnRequirements(m: MinionState, spec: CardSpec): boolean {
+  const playsAsTitle = m.attached.some((p) => p.statics.playsAsTitle?.some((t) => spec.requiresTitle?.includes(t)));
   if (spec.requiresTitle && (m.title === null || !spec.requiresTitle.includes(m.title)) &&
-      !(m.title === "imperator" && spec.name === "Blood Hunt")) {
+      !playsAsTitle && !(m.title === "imperator" && spec.name === "Blood Hunt")) {
     return false;
   }
   if (spec.requiresTitle && !spec.requiresTitle.includes("magaji") &&
@@ -24927,6 +24928,7 @@ function addCryptAbilities(
           if (!af || rf || ctx.combat || af.step === "blocked" || af.step === "afterResolution" ||
               (ctx.window !== "action.announce" && ctx.window !== "action.effects")) return;
           if (b.per === "action" && af.usedInPlayAbilities.includes(key)) return;
+          if (b.bleedActionOnly && af.actionKind !== "bleed") return;
           const acting = findMinion(ctx.state, af.acting);
           if (!acting) return;
           if (b.gain === "stealth" && !(af.acting === bearer.id && stealthIsNeeded(ctx, af.actionId))) return;
@@ -25079,6 +25081,7 @@ function addCryptAbilities(
       if (bearer && bearer.controller === ctx.seat && ctx.window === "combat.damageResolution" &&
           cf && damage && damage.minion === bearer.id && !damage.unpreventable && !damage.preventOnlyBy &&
           !(preventSelf.nonAggravatedOnly && damage.aggravated) &&
+          !(preventSelf.aggravatedOnly && !damage.aggravated) &&
           !(preventSelf.opposingStrikeOnly && !opposingStrikeDamage(cf, damage)) &&
           (cf.acting === bearer.id || cf.opposing === bearer.id) &&
           !(preventSelf.perRound ? cf.usedThisRound : cf.usedThisCombat).includes(entry.card.id)) {
@@ -25659,6 +25662,28 @@ function addCryptAbilities(
 
   // "If the referendum of a political action called by <this vampire> is
   // canceled or fails, he goes to torpor after resolution" (Cedrick).
+  if (perm?.stunOnReferendumFail) {
+    const priorLost = handler.onReferendumLost?.bind(handler);
+    handler.onReferendumLost = (entry, owner, info, ops) => {
+      priorLost?.(entry, owner, info, ops);
+      if (info.how !== "failed" || owner.minion === null || info.callingMinion !== owner.minion) return;
+      if (!findMinion(ops.state, owner.minion)) return;
+      ops.stun(owner.minion);
+    };
+  }
+
+  if (perm?.bleedTransfer) {
+    const priorResolved = handler.onActionResolved?.bind(handler);
+    handler.onActionResolved = (entry, owner, info, ops) => {
+      priorResolved?.(entry, owner, info, ops);
+      const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+      const tf = ops.state.frames[0];
+      if (!bearer || tf?.kind !== "turn" || tf.seat !== bearer.controller) return;
+      if (info.acting !== bearer.id || !info.success || info.actionKind !== "bleed") return;
+      tf.bonusTransfers = (tf.bonusTransfers ?? 0) + perm.bleedTransfer!;
+    };
+  }
+
   if (perm?.torporOnReferendumLoss) {
     const priorLost = handler.onReferendumLost?.bind(handler);
     handler.onReferendumLost = (entry, owner, info, ops) => {

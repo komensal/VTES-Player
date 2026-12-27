@@ -42156,6 +42156,27 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201705, "Nikolaus Vermeulen (G6)", { phaseActs: [{ window: "influence", inTorporToo: true, burnEdge: true, do: { kind: "toUncontrolled", from: "bank", clans: ["Nosferatu"] } }] }),
     cryptPerm(201706, "Silvian Popescu (G7)", { phaseActs: [{ window: "unlock", inTorporToo: true, do: { kind: "moveBlood", from: { title: "prince", inTorporToo: true }, to: "self" } }] }),
 
+    // --- Secrets of New York / Brazil (docs/new-sets-sony-nbr-design.md) ---
+    // Wave 1: flat traits, per-combat credits and the aggravated prevent.
+    // Marcela, Caçador de Raposas and Luíza print only a sect/title clause.
+    // Printed without "while ready" — like Khin Aye, it works in torpor too.
+    condCrypt(201805, "Luana do Lago (G7)", [{ handSize: 1, activeInTorpor: true }]),
+    flatCrypt(201814, "Rey, o Mentor (G6)", { strength: 1 }),
+    flatCrypt(201817, "Tereza Rossi (G6)", { strength: 1 }),
+    flatCrypt(201808, "Maria Quitéria (G6)", { combatGrants: [{ gain: "additionalStrike" }] }),
+    cryptPerm(201818, "Tharmas (G6)", { combatPaid: [{ gain: "maneuver", blood: 1, per: "combat" }] }),
+    cryptPerm(201810, "O Encourado (G7)", { preventSelfEachCombat: { amount: 1, perRound: true, aggravatedOnly: true } }),
+    // Wave 2: paid boosts, bleed and referendum riders, title impersonation.
+    flatCrypt(201787, "Addison Payne (G6)", { playsAsTitle: ["prince"] }),
+    cryptPerm(201790, "Bruxa Branca (G7)", { boosts: [{ blood: 0, gain: "intercept", amount: 1, per: "turn" }] }),
+    cryptPerm(201800, "Hope (G7)", { boosts: [
+      { blood: 1, gain: "stealth", amount: 1, bleedActionOnly: true },
+      { blood: 1, gain: "bleed", amount: 1 },
+    ] }),
+    cryptPerm(201801, "Julia Sowinski (G6)", { bleedTransfer: 1 }),
+    cryptPerm(201799, "Hellene Panhard (G7)", { stunOnReferendumFail: true }),
+    flatCrypt(201809, "Mel, a Guerreira Vibrante (G6)", { cannotBlockActors: { titles: [...CITY_TITLES] } }),
+
 ];
 
 /** A crypt card whose whole ability is unconditional statics. */

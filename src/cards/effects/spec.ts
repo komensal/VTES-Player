@@ -6192,6 +6192,8 @@ export interface CardSpec {
       perExtra?: boolean;
       /** Votes in a political action's referendum only. */
       politicalOnly?: boolean;
+      /** "During a bleed action, …" (Hope): offered only in a bleed action. */
+      bleedActionOnly?: boolean;
     }>;
     /** "During the polling step of a political action / any referendum,
      *  <this> can burn N blood to …". Once per referendum [ANK 20220705]. */
@@ -6290,7 +6292,9 @@ export interface CardSpec {
       /** "If used to prevent damage from a hand strike made by a vampire
        *  with capacity N or less, that vampire burns M blood." */
       handStrikeBurn?: { maxCapacity: number; blood: number };
-      amount: number; nonAggravatedOnly?: boolean; opposingStrikeOnly?: boolean };
+      amount: number; nonAggravatedOnly?: boolean;
+      /** "…can prevent 1 AGGRAVATED damage" (O Encourado). */
+      aggravatedOnly?: boolean; opposingStrikeOnly?: boolean };
     /** Burn blood for bleed during an action; recipients and limits are
      * explicitly described because several vampires can assist others.
      * Usable while locked or in torpor: none of these texts says "ready"
@@ -7149,6 +7153,15 @@ export interface CardSpec {
      *  keeps apart on purpose — a cancelled referendum never resolves at
      *  all. docs/crypt-wave-6.md §3 */
     torporOnReferendumLoss?: boolean;
+    /** "After a referendum called by \<this vampire\> fails, stun them"
+     *  (Hellene Panhard). FAILS only: a cancelled referendum is not a
+     *  failure, and the engine keeps the two apart. */
+    stunOnReferendumFail?: boolean;
+    /** "If \<this vampire\> successfully bleeds, you get +N transfer this
+     *  turn" (Julia Sowinski). The influence phase follows the minion
+     *  phase, so the credit is banked on the turn frame and added when the
+     *  transfers are granted. */
+    bleedTransfer?: number;
     /** "If \<this vampire\> is ready during YOUR unlock phase, your prey
      *  chooses a ready minion they control; the chosen minion takes N
      *  unpreventable damage" (Aemilius). The choice belongs to the PREY,

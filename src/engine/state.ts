@@ -1585,6 +1585,11 @@ export interface PermanentStatics {
    *  "all" = Mata Hari (any clan/sect requirement, every time); "once" =
    *  Vidal Jarbeaux (clan, sect or non-infernal trait, each once a game). */
   impersonatesRequirements?: "all" | "once";
+  /** "<This vampire> can play cards requiring a prince as if he were a
+   *  prince" (Addison Payne). Read by `meetsOwnRequirements` for a card's
+   *  own `requiresTitle` clause — the playing vampire's title only; a card
+   *  that needs a prince the CONTROLLER controls is not about the vampire. */
+  playsAsTitle?: VampireTitle[];
   /** "Red List." printed on a card in play. */
   printedRedList?: boolean;
   /** "If a minion controlled by your prey would be burned, instead remove it
@@ -3938,6 +3943,9 @@ export interface TurnFrame {
   /** Transfers remaining; granted at the start of the influence phase —
    *  1/2/3 on the game's first three turns, then 4 (p. 35). */
   transfersLeft: number;
+  /** Transfers banked earlier this turn for the influence phase ("If Julia
+   *  successfully bleeds, you get +1 transfer this turn"). */
+  bonusTransfers?: number;
   /** Master phase actions remaining (default 1, minus out-of-turn debt). */
   masterActionsLeft: number;
   /** A master card was played from hand this master phase (Winchester Mansion). */

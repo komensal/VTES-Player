@@ -6,14 +6,17 @@
  *   https://static.krcg.org/data/vtes.json
  *
  * Run: npm run cards:fetch
- * Then: npm run cards:sets      (to see set keys and pick the V5 pool)
+ * KRCG's schema changed (docs/new-sets-sony-nbr.md): this writes the NEW-schema
+ * snapshot to data/vtes-raw-v2.json; `npm run cards:graft` merges the new
+ * cards into the legacy-shaped data/vtes-raw.json the pipeline reads.
+ * Then: npm run cards:sets
  * Then: npm run cards:registry  (to build src/cards/registry.json)
  */
 import { writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 
 const URL = "https://static.krcg.org/data/vtes.json";
-const OUT = path.join(process.cwd(), "data", "vtes-raw.json");
+const OUT = path.join(process.cwd(), "data", "vtes-raw-v2.json");
 
 async function main() {
   console.log(`Fetching ${URL} ...`);

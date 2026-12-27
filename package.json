@@ -1,7 +1,7 @@
 {
   "name": "vtes-platform",
   "private": true,
-  "version": "0.17.38",
+  "version": "0.17.39",
   "type": "module",
   "description": "VTES online platform with AI players (V5 card pool). Non-commercial Dark Pack fan project.",
   "scripts": {
@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "cards:fetch": "tsx scripts/fetch-cards.mts",
+    "cards:graft": "tsx scripts/graft-krcg-v2.mts",
     "cards:sets": "tsx scripts/list-sets.mts",
     "cards:registry": "tsx scripts/build-registry.mts && tsx scripts/build-catalog.mts",
     "simulate": "tsx scripts/simulate.mts",
