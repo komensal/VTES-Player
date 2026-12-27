@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-27T17:24:43.379Z",
+ "fetchedAt": "2026-12-27T17:36:03.793Z",
  "pool": [
   "Fifth Edition",
   "Fifth Edition (Anarch)",
@@ -97838,7 +97838,7 @@
     ],
     "path": "Caine"
    },
-   "supported": false
+   "supported": true
   },
   "201790": {
    "card": {
@@ -97902,7 +97902,7 @@
      "Fifth Edition (Brazil)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201793": {
    "card": {
@@ -97925,7 +97925,7 @@
      "Fifth Edition (Secrets of New York)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201794": {
    "card": {
@@ -97945,7 +97945,7 @@
      "Fifth Edition (Brazil)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201795": {
    "card": {
@@ -97969,7 +97969,7 @@
      "Fifth Edition (Brazil)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201796": {
    "card": {
@@ -97992,7 +97992,7 @@
      "Fifth Edition (Brazil)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201797": {
    "card": {
@@ -98016,7 +98016,7 @@
      "Fifth Edition (Secrets of New York)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201798": {
    "card": {
@@ -98039,7 +98039,7 @@
      "Fifth Edition (Secrets of New York)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201799": {
    "card": {
@@ -98334,7 +98334,7 @@
     ],
     "path": "Cathari"
    },
-   "supported": false
+   "supported": true
   },
   "201812": {
    "card": {
@@ -98356,7 +98356,7 @@
      "Fifth Edition (Secrets of New York)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201813": {
    "card": {
@@ -98423,7 +98423,7 @@
      "Fifth Edition (Secrets of New York)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201816": {
    "card": {
@@ -98536,7 +98536,7 @@
      "Fifth Edition (Secrets of New York)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201821": {
    "card": {
@@ -98558,7 +98558,7 @@
      "Fifth Edition (Brazil)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201822": {
    "card": {
@@ -98581,7 +98581,7 @@
      "Fifth Edition (Secrets of New York)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "201823": {
    "card": {

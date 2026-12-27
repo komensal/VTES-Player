@@ -6425,11 +6425,19 @@ function addCombatAftermath(
       const act = poll.do;
       const add = (key: string, label: string, params: Record<string, string>) => out.push({
         id: `ability:${spec.name}:${entry.card.id}:poll:${key}`,
-        kind: "useAbility", label: `${spec.name}: burn ${poll.blood} blood — ${label}`,
+        kind: "useAbility", label: `${spec.name}: ${poll.blood > 0 ? `burn ${poll.blood} blood — ` : ""}${label}`,
         source: entry.card.id, params: { act: "poll", ...params },
       });
       if (act.kind === "votesToEach") {
         add("votes", `each ready ${act.clan} you control gets +1 vote`, {});
+        return out;
+      }
+      if (act.kind === "cryptTopOlder") {
+        // A vote bought after the vampire has cast has nowhere to go.
+        if (getSeat(ctx.state, bearer.controller).crypt.length > 0 && vampireMayVote(rf, bearer) &&
+            !rf.usedSources.includes(bearer.id)) {
+          add("crypt", "reveal the top card of your crypt and move it to the bottom", {});
+        }
         return out;
       }
       for (const seat of ctx.state.seats) {
@@ -6454,6 +6462,15 @@ function addCombatAftermath(
       const act = poll.do;
       if (act.kind === "abstain") {
         ops.forceAbstain(choice.params["target"]!);
+        return;
+      }
+      if (act.kind === "cryptTopOlder") {
+        const top = getSeat(ops.state, bearer.controller).crypt[0];
+        if (!top) return;
+        // "Reveal" is to the whole table.
+        for (const s of ops.state.seats) ops.emit({ type: "CardsRevealed", to: s.id, cards: [top.id] });
+        ops.buryInCrypt(bearer.controller, top.id);
+        if (top.kind === "vampire" && capacityOf(top) > capacityOf(bearer)) ops.grantVotes({ minion: bearer.id }, 1);
         return;
       }
       for (const m of getSeat(ops.state, bearer.controller).minions) {
@@ -24915,6 +24932,9 @@ function addCryptAbilities(
       const rf = ctx.referendum;
       boosts.forEach((b, i) => {
         if (bearer.blood < b.blood) return;
+        // Who receives an intercept boost: the bearer, or — "give another
+        // Camarilla vampire you control +1 intercept" (Gianni) — the blocker.
+        let recipientId: string = bearer.id;
         const key = `${entry.card.id}:boost${i}`;
         if (b.per === "turn" && entry.usedThisTurn) return;
         if (b.gain === "votes") {
@@ -24932,8 +24952,16 @@ function addCryptAbilities(
           const acting = findMinion(ctx.state, af.acting);
           if (!acting) return;
           if (b.gain === "stealth" && !(af.acting === bearer.id && stealthIsNeeded(ctx, af.actionId))) return;
-          if (b.gain === "intercept" && !(ctx.blockAttempt?.blocker === bearer.id &&
-              currentIntercept(ctx.state, af.actionId, bearer.id) < currentStealth(ctx.state, af.actionId))) return;
+          if (b.gain === "intercept") {
+            const blocker = ctx.blockAttempt ? findMinion(ctx.state, ctx.blockAttempt.blocker) : null;
+            if (!blocker) return;
+            if (b.forOther) {
+              if (blocker.id === bearer.id || blocker.controller !== bearer.controller || blocker.kind !== "vampire" ||
+                  (b.forOther.sect !== undefined && blocker.sect !== b.forOther.sect)) return;
+            } else if (blocker.id !== bearer.id) return;
+            if (!(currentIntercept(ctx.state, af.actionId, blocker.id) < currentStealth(ctx.state, af.actionId))) return;
+            recipientId = blocker.id;
+          }
           if (b.gain === "bleed" && !(af.actionKind === "bleed" && af.acting === bearer.id)) return;
           if (b.gain === "reduceBleed") {
             if (!(af.actionKind === "bleed" && af.target === ctx.seat && currentBleed(ctx.state, af) > 0)) return;
@@ -24952,7 +24980,7 @@ function addCryptAbilities(
             kind: "useAbility",
             label: `${spec.name}: burn ${price} blood — ${what}${b.bleedPenalty ? ` and -${b.bleedPenalty} bleed` : ""}`,
             source: entry.card.id,
-            params: { act: "boost", index: String(i), size: String(size) },
+            params: { act: "boost", index: String(i), size: String(size), recipient: recipientId },
           });
         }
       });
@@ -24977,7 +25005,7 @@ function addCryptAbilities(
       if (!af) return;
       if (b.gain === "stealth") ops.emit({ type: "StealthModified", actionId: af.actionId, delta: size, source: spec.name });
       if (b.gain === "intercept") {
-        ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: owner.minion, delta: size, source: spec.name });
+        ops.emit({ type: "InterceptModified", actionId: af.actionId, minion: choice.params["recipient"] ?? owner.minion, delta: size, source: spec.name });
       }
       if (b.gain === "bleed" || b.gain === "reduceBleed") {
         ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: b.gain === "bleed" ? size : -size,
@@ -25222,6 +25250,7 @@ function addCryptAbilities(
       for (const m of getSeat(ctx.state, ctx.seat).minions) {
         if (rushedBy.clans && (m.clan === null || !rushedBy.clans.includes(m.clan))) continue;
         if (rushedBy.sect && (m.kind !== "vampire" || m.sect !== rushedBy.sect)) continue;
+        if (rushedBy.titled && (m.kind !== "vampire" || m.title === null)) continue;
         if (!canAct(m) || m.id === target.id) continue;
         if (untargetableBy(target, ctx.seat, m)) continue;
         if (entry.grantedActionUses?.some((u) => u.minion === m.id && u.key === "enterCombat")) continue;
@@ -25669,6 +25698,36 @@ function addCryptAbilities(
       if (info.how !== "failed" || owner.minion === null || info.callingMinion !== owner.minion) return;
       if (!findMinion(ops.state, owner.minion)) return;
       ops.stun(owner.minion);
+    };
+  }
+
+  if (perm?.corruptAfterDirected) {
+    const priorResolved = handler.onActionResolved?.bind(handler);
+    handler.onActionResolved = (entry, owner, info, ops) => {
+      priorResolved?.(entry, owner, info, ops);
+      const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+      if (!bearer || info.acting !== bearer.id || !info.success || entry.usedThisTurn) return;
+      const af = ops.action();
+      if (!af || !af.directed || af.target === null) return;
+      if (!getSeat(ops.state, af.target).minions.length) return;
+      ops.raiseChoice({ seat: bearer.controller, cardName: spec.name, cardId: entry.card.id,
+        key: "corruptAfterDirected", params: { me: bearer.id, target: af.target }, optional: true });
+    };
+    choiceByKey["corruptAfterDirected"] = {
+      options: (frame, state) => getSeat(state, frame.params!["target"] as SeatId).minions.map((m) => ({
+        id: `choice:${spec.name}:${frame.cardId}:corruptAfterDirected:${m.id}`,
+        kind: "answerChoice" as const,
+        label: `${spec.name}: put 1 corruption counter on ${m.name}`,
+        params: { minion: m.id },
+      })),
+      apply: (frame, choice, ops) => {
+        const me = findMinion(ops.state, frame.params!["me"]!);
+        const entry = me?.attached.find((p) => p.card.id === frame.cardId);
+        const victim = findMinion(ops.state, choice.params["minion"]!);
+        if (!me || !entry || entry.usedThisTurn || !victim) return;
+        entry.usedThisTurn = true;
+        ops.addCorruption(victim.id, me.controller, 1);
+      },
     };
   }
 
@@ -26248,6 +26307,8 @@ function addCryptAbilities(
       const controller = entry.controller ?? owner.seat;
       const bearer = owner.minion === null ? null : findMinion(ctx.state, owner.minion);
       if (!bearer || ctx.seat !== controller) return out;
+      // "…if Eduardo is ready" — a trade whose text names readiness.
+      if (perm?.requiresReady && !isReady(bearer)) return out;
       if (sale.oncePerTurn && entry.usedThisTurn) return out;
       if (sale.oncePerCombat && ctx.combat?.usedThisCombat.includes(entry.card.id)) return out;
       if (sale.oncePerAction && (ctx.action?.usedInPlayAbilities ?? []).includes(entry.card.id)) return out;

@@ -6884,6 +6884,12 @@ export class VtesEngine implements EngineOps {
         if (!toll || (toll.youngerOnly && capacityOf(voter) >= capacityOf(caller))) return n;
         return n + toll.blood;
       }, 0) ?? 0;
+    // "Samira cannot cast votes or ballots against referendums called by a
+    // prince": a bar on the voter keyed to the CALLER's title, so it is read
+    // where the frame and the caller are both in hand.
+    const againstBarred = (voter: MinionState): boolean =>
+      caller !== null && caller.title !== null &&
+      voter.attached.some((p) => p.statics.noVotesAgainstCallerTitles?.includes(caller.title!) === true);
     /** `voter` is the vampire casting, when the source is one — a toll is
      *  paid in BLOOD, so only a minion can pay it, and a card or Edge vote
      *  is untolled by construction. Once the voter has cast, its votes are
@@ -6899,6 +6905,7 @@ export class VtesEngine implements EngineOps {
       const group = voter ? this.voteGroup(rf, voter.id) : null;
       for (const inFavor of [true, false]) {
         if (group && group.inFavor !== null && group.inFavor !== inFavor) continue;
+        if (!inFavor && voter && againstBarred(voter)) continue;
         const already = group ? group.castFrom(source) : 0;
         const n = count + (inFavor ? (bonus?.for ?? 0) : (bonus?.against ?? 0)) - already;
         if (n <= 0) continue;
@@ -6962,6 +6969,7 @@ export class VtesEngine implements EngineOps {
             : 0);
         for (const inFavor of [true, false]) {
           if (direction !== null && direction !== inFavor) continue;
+          if (!inFavor && againstBarred(m)) continue;
           const toll = 1 + (inFavor ? 0 : againstToll(m));
           if (m.blood < toll) continue;
           options.push({
@@ -9834,6 +9842,15 @@ export class VtesEngine implements EngineOps {
           cf.firstRoundCredits[side].maneuver += 1;
         }
         if (p.statics.blockCombatBarsFoeEquipment && fromBlock) this.setNonFrenzyRestriction(cf, other, "equipment");
+        const csd = p.statics.combatStartDiscard;
+        if (csd && (!csd.onlyBlockingOlder ||
+            (fromBlock && side === "opposing" && foe.kind === "vampire" && capacityOf(foe) > capacityOf(bearer)))) {
+          for (let n = 0; n < csd.count; n++) {
+            const hand = getSeat(this.state, bearer.controller).hand;
+            const card = hand[this.randomIndex(hand.length)];
+            if (card) this.discardFromHand(bearer.controller, card.id, true);
+          }
+        }
         if (p.statics.combatStartGain) {
           this.emit({ type: "BloodGained", minion: bearer.id, amount: p.statics.combatStartGain });
         }
@@ -23223,6 +23240,20 @@ export class VtesEngine implements EngineOps {
         if (a.round !== cf.round || a.minion !== pd.minion) continue;
         if (!findMinion(this.state, pd.source)) continue;
         this.pushPendingDamage(cf, { minion: pd.source, amount: pd.amount, source: null, aggravated: a.aggravated });
+      }
+    }
+    // Elie Sansaricq: damage the bearer's own strike actually landed on the
+    // opposing minion — the same chokepoint as Blood of Acid above, since a
+    // fully prevented packet never reaches here. Once each combat.
+    if (side && pd.source !== null && pd.source !== pd.minion && pd.amount > 0 && !pd.fromRetainer) {
+      const src = findMinion(this.state, pd.source);
+      if (src && findMinion(this.state, pd.minion)) {
+        for (const p of src.attached) {
+          const key = `${p.card.id}:corruptOnDamage`;
+          if (!p.statics.corruptOnDamageInflicted || cf.usedThisCombat.includes(key)) continue;
+          cf.usedThisCombat.push(key);
+          this.addCorruption(pd.minion, src.controller, 1);
+        }
       }
     }
     // A VAMPIRE: an ally emptied by damage is now burned on the spot too,

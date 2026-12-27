@@ -1016,6 +1016,9 @@ export interface ConditionalStatic {
   /** "…during actions directed at their controller" (Abbot, Guardian
    *  Angel) — read against the minion this static sits on. */
   directedAtController?: boolean;
+  /** "…actions directed at a card you control" (Durok): a minion or permanent
+   *  its controller controls is the target; the Methuselah himself is not. */
+  directedAtControlledCard?: boolean;
   /** A [MERGED] clause: holds only while the bearer is a merged vampire
    *  (Advanced rules p. 38; Ferox ADV). docs/ash-heap-abilities-design.md §3 */
   whileMerged?: boolean;
@@ -1959,7 +1962,12 @@ export interface PermanentStatics {
    *  referendums he or she calls" (Aura of Invincibility) — `amount` per
    *  counter on the entry, read at the count, so a counter added later
    *  counts at once. docs/referendum-outcomes-design.md §4.6 */
-  votesWhenCalling?: { amount: number; bearerClan?: string[]; perCounter?: boolean };
+  votesWhenCalling?: { amount: number; bearerClan?: string[]; perCounter?: boolean;
+    /** "+1 vote for each OTHER <title> you control" (Carter Vanderweyden). */
+    perOtherControlled?: VampireTitle };
+  /** "<This vampire> cannot cast votes or ballots against referendums called
+   *  by a <title>" (Samira) — read where the polling options are built. */
+  noVotesAgainstCallerTitles?: VampireTitle[];
   /** "Rescuing a non-Tremere vampire from torpor costs this Salubri -N
    *  blood, and if the action is successful the rescued vampire gains M
    *  blood" (Saulot's Healing Touch) — an action-cost modifier carried by
@@ -2170,6 +2178,16 @@ export interface PermanentStatics {
   afterCombatFoeBurn?: number;
   /** "After X enters combat, they can gain N blood". */
   combatStartGain?: number;
+  /** "Once each combat, after <this> successfully inflicts any damage on the
+   *  opposing minion, put 1 corruption counter on that minion" (Elie
+   *  Sansaricq) — the counter belongs to the bearer's controller. */
+  corruptOnDamageInflicted?: boolean;
+  /** "After <this> enters combat, discard 1 card at random" (Caique) — the
+   *  bearer's controller discards from their own hand as the combat opens.
+   *  `onlyBlockingOlder`: "If Padraic blocks an older vampire, discard 1
+   *  card at random before range is determined" — only as the blocker of a
+   *  vampire of greater capacity. */
+  combatStartDiscard?: { count: number; onlyBlockingOlder?: boolean };
   /** "The vampire with this card treats aggravated damage done in combat as normal damage. Burn this card if the vampire goes to torpor" (Elemental Stoicism [FOR][obf]) — persistent until torpor burns it. Checked at damage resolution alongside round/combat treatAgg. */
   treatsAggravatedAsNormalInCombat?: boolean;
   /** "+1 capacity" (the Discipline master cards) — read through

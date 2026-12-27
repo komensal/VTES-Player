@@ -6194,12 +6194,20 @@ export interface CardSpec {
       politicalOnly?: boolean;
       /** "During a bleed action, …" (Hope): offered only in a bleed action. */
       bleedActionOnly?: boolean;
+      /** "…to give ANOTHER <sect> vampire you control +1 intercept" (Gianni):
+       *  the blocking vampire receives it, not the bearer. */
+      forOther?: { sect?: Sect };
     }>;
     /** "During the polling step of a political action / any referendum,
      *  <this> can burn N blood to …". Once per referendum [ANK 20220705]. */
     pollingAbility?: {
       blood: number;
-      do: { kind: "abstain"; who: "acting" | "nonActing" | "any" } | { kind: "votesToEach"; clan: string };
+      do:
+        | { kind: "abstain"; who: "acting" | "nonActing" | "any" }
+        | { kind: "votesToEach"; clan: string }
+        /** "Reveal the top card of your crypt, then move it to the bottom; if it
+         *  is an older vampire, <this> gets +1 vote" (Tubarão). */
+        | { kind: "cryptTopOlder" };
       politicalOnly?: boolean;
       /** Usable while in torpor [ANK 20180307-2]. */
       anyState?: boolean;
@@ -6258,6 +6266,8 @@ export interface CardSpec {
       /** "Any Sabbat vampire …" (Cardinal Sin: Failure of Mission). */
       sect?: Sect;
       stealth?: number;
+      /** "Titled vampires can enter combat with him as a Ⓓ action" (Torque). */
+      titled?: boolean;
       /** Who may NOT rush: default the bearer's controller; "card" = the
        *  controller of the card itself (the bearer's own controller may). */
       excludes?: "bearerController" | "cardController";
@@ -7162,6 +7172,11 @@ export interface CardSpec {
      *  phase, so the credit is banked on the turn frame and added when the
      *  transfers are granted. */
     bleedTransfer?: number;
+    /** "Once each turn, after <this vampire> performs a successful directed
+     *  action, they can put 1 corruption counter on a minion controlled by
+     *  the target Methuselah" (O Grande Arquiteto). The minion is the
+     *  bearer's controller's choice, so it is a ChoiceFrame. */
+    corruptAfterDirected?: boolean;
     /** "If \<this vampire\> is ready during YOUR unlock phase, your prey
      *  chooses a ready minion they control; the chosen minion takes N
      *  unpreventable damage" (Aemilius). The choice belongs to the PREY,

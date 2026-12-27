@@ -42176,6 +42176,24 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201801, "Julia Sowinski (G6)", { bleedTransfer: 1 }),
     cryptPerm(201799, "Hellene Panhard (G7)", { stunOnReferendumFail: true }),
     flatCrypt(201809, "Mel, a Guerreira Vibrante (G6)", { cannotBlockActors: { titles: [...CITY_TITLES] } }),
+    // Wave 3: rushes, combat-start discards, a card-target intercept, a surcharge.
+    rushCrypt(201789, "Aríete (G6)", { targets: "vampire", notSect: "sabbat" }),
+    rushCrypt(201822, "Valerie Duval (G7)", { targets: "vampire", younger: true, notSect: "camarilla" }),
+    cryptPerm(201820, "Torque (G7)", { rushedBy: { titled: true }, statics: { combatGrants: [{ gain: "additionalStrike" }] } }),
+    flatCrypt(201792, "Caique (G7)", { combatStartDiscard: { count: 1 } }),
+    flatCrypt(201812, "Padraic Conroy (G7)", { combatStartDiscard: { count: 1, onlyBlockingOlder: true } }),
+    flatCrypt(201794, "Dorinha, a Confusa (G7)", { playCostMod: { amount: 1, pays: "blood", cardTypes: ["action"], minions: "bearer" } }),
+    condCrypt(201795, "Durok (G6)", [{ intercept: 1, directedAtControlledCard: true }]),
+    // Wave 4: votes and the polling step.
+    flatCrypt(201793, "Carter Vanderweyden (G6)", { votesWhenCalling: { amount: 1, perOtherControlled: "primogen" } }),
+    cryptPerm(201796, "Eduardo, o Oráculo Mascarado (G7)", { requiresReady: true, discardFor: { random: true, when: "polling", grant: "votes", amount: 2 } }),
+    flatCrypt(201815, "Samira (G7)", { noVotesAgainstCallerTitles: ["prince"] }),
+    cryptPerm(201821, "Tubarão (G7)", { pollingAbility: { blood: 0, do: { kind: "cryptTopOlder" } } }),
+    flatCrypt(201797, "Elie Sansaricq (G6)", { corruptOnDamageInflicted: true }),
+    cryptPerm(201811, "O Grande Arquiteto (G7)", { corruptAfterDirected: true }),
+    cryptPerm(201798, "Gianni D'Angelo (G7)", {
+      boosts: [{ blood: 1, gain: "intercept", amount: 1, per: "turn", forOther: { sect: "camarilla" } }],
+    }),
 
 ];
 
