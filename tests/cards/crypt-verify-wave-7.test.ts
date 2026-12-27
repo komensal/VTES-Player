@@ -310,3 +310,55 @@ describe("combat statics", () => {
     }
   });
 });
+
+// "During a referendum, <X> can burn 1 blood to get +1 vote" — "The ability
+// can be used while locked, only once per referendum" [ANK 20220705,
+// group G00040]. Bela: "may burn X blood to get X additional votes".
+describe("bought votes: once per referendum (G00040)", () => {
+  function pollBoost(name: string, tweak: (s: GameState) => void = () => {}) {
+    const state = table((s) => {
+      v1(s).title = "prince";
+      s.seats[0]!.hand.push({ id: "au1", name: "Anarchist Uprising" });
+      Object.assign(give(w(s), name), { blood: 4, capacity: 6 });
+      tweak(s);
+    });
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "play:Anarchist Uprising"]]);
+    const rf = () => state.frames.find((f) => f.kind === "referendum") as ReferendumFrame | undefined;
+    for (let i = 0; i < 60; i++) {
+      const dp = engine.decision()!;
+      if (rf() && dp.seat === "Bob" && dp.window === "referendum.polling") return { state, engine, rf: rf()! };
+      runTrace(engine, [[dp.seat, quiet(dp.options).id]]);
+    }
+    throw new Error("Bob never polled");
+  }
+  const boosts = (engine: VtesEngine, name: string) =>
+    engine.decision()!.options.filter((o) => o.id.startsWith(`ability:${name}:W:boost:`)).map((o) => o.id);
+
+  it.each(["Stefano Giovanni (G2)", "Sundown (G3)"])("%s buys 1 vote, once — even while locked", (name) => {
+    const { state, engine, rf } = pollBoost(name, (s) => { w(s).locked = true; });
+    const ids = boosts(engine, name);
+    expect(ids).toEqual([`ability:${name}:W:boost:0:1`]);
+    runTrace(engine, [["Bob", ids[0]!]]);
+    expect(w(state).blood).toBe(3);
+    expect(rf.minionVoteGrants?.["W"]?.any).toBe(1);
+    // Same referendum: no second purchase.
+    expect(boosts(engine, name)).toHaveLength(0);
+  });
+
+  it("Bela burns X blood for X votes, once per referendum", () => {
+    const name = "Bela Kardoza (G4)";
+    const { state, engine, rf } = pollBoost(name);
+    const ids = boosts(engine, name);
+    expect(ids).toEqual([1, 2, 3, 4].map((x) => `ability:${name}:W:boost:0:${x}`));
+    runTrace(engine, [["Bob", `ability:${name}:W:boost:0:3`]]);
+    expect(w(state).blood).toBe(1);
+    expect(rf.minionVoteGrants?.["W"]?.any).toBe(3);
+    expect(boosts(engine, name)).toHaveLength(0);
+  });
+
+  it("Bela with no blood is offered nothing", () => {
+    const { engine } = pollBoost("Bela Kardoza (G4)", (s) => { w(s).blood = 0; });
+    expect(boosts(engine, "Bela Kardoza (G4)")).toHaveLength(0);
+  });
+});

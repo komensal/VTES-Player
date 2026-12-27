@@ -16474,10 +16474,20 @@ export class VtesEngine implements EngineOps {
    *  docs/equip-unlocks-design.md §4 */
   private bannedInCombat(minion: MinionId | null, cardName: string): boolean {
     if (minion === null) return false;
-    const bans = this.combatFrame()?.disciplineBans ?? [];
-    return bans.some(
+    const cf = this.combatFrame();
+    const bans = cf?.disciplineBans ?? [];
+    if (bans.some(
       (b) => b.minion === minion && cardRequiresDiscipline(this.registry, cardName, b.disciplines),
-    );
+    )) return true;
+    // "Minions opposing <X> in combat cannot play cards that require …"
+    // (Ferox ADV): a static on the OTHER combatant, derived on every read.
+    if (!cf || (cf.acting !== minion && cf.opposing !== minion)) return false;
+    const foe = findMinion(this.state, cf.acting === minion ? cf.opposing : cf.acting);
+    if (!foe) return false;
+    return foe.attached.some((p) => {
+      const banned = p.statics.opposingCombatDisciplineBan;
+      return banned !== undefined && banned.length > 0 && cardRequiresDiscipline(this.registry, cardName, banned);
+    });
   }
 
   grantManeuverCreditTo(minion: MinionId, amount = 1): void {
@@ -20503,6 +20513,12 @@ export class VtesEngine implements EngineOps {
       options.push(...ashCombatOptions(ctx, ash.source, ash.minion, ash.anyDiscipline === true)
         .filter((o) => o.kind === "playCard" && !barred.includes(o.name) && !this.bannedInCombat(o.minion, o.name)));
     }
+    // Abilities printed to work from the ash heap (Qufur am-Heru).
+    // docs/ash-heap-abilities-design.md
+    for (const card of getSeat(this.state, seat).ashHeap ?? []) {
+      const h = this.registry[card.name];
+      if (h?.ashHeapOptions) options.push(...h.ashHeapOptions(card, seat, ctx));
+    }
     const disciplineBar = this.action()?.barDisciplines === true;
     if (!disciplineBar) return options;
     return options.filter((option) => {
@@ -21229,6 +21245,15 @@ export class VtesEngine implements EngineOps {
           this.registry[entry.card.name]?.onMinionPhaseEnd?.(entry, owner, tf.seat, this);
         }
         tf.phase = "influence";
+        {
+          // "During your next influence phase" (Qufur am-Heru) needs to know
+          // where each influence phase began. docs/ash-heap-abilities-design.md
+          const began = this.state.influenceBeganAt?.[tf.seat] ?? [];
+          this.state.influenceBeganAt = {
+            ...(this.state.influenceBeganAt ?? {}),
+            [tf.seat]: [...began.slice(-1), this.state.eventLog.length],
+          };
+        }
         for (const s of this.state.seats) {
           const held = s.heldMinionDraws ?? 0;
           if (held === 0) continue;
@@ -21350,6 +21375,13 @@ export class VtesEngine implements EngineOps {
           return;
         }
         const dpSeat = this.currentSeatOfTop();
+        if (option.params["fromAshHeap"] === "1") {
+          const card = (getSeat(this.state, dpSeat).ashHeap ?? []).find((c) => c.id === option.source);
+          const h = card ? this.registry[card.name] : undefined;
+          if (!card || !h?.useFromAshHeap) throw new Error(`stale ash-heap ability: ${option.source}`);
+          h.useFromAshHeap(card, dpSeat, option, this);
+          return;
+        }
         const entry = this.findPermanent(option.source);
         const handler = this.handler(entry.card.name);
         if (!handler.useAbility) throw new Error(`${entry.card.name} has no ability`);

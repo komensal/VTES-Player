@@ -360,3 +360,72 @@ describe("the rest of the wave", () => {
     expect(actorOf(state).locked).toBe(false);
   });
 });
+
+// "The ability can be used when in torpor" [LSJ 20011022, group G00027].
+describe("phase abilities that work from torpor (G00027)", () => {
+  const torpid = (s: GameState) => { actorOf(s).inTorpor = true; };
+  const cases: Array<[string, TurnPhase, (s: GameState) => void]> = [
+    ["Gunther, Beast Lord (G1)", "discard", (s) => { actorOf(s).locked = true; }],
+    ["Matthew Romans (G4)", "unlock", () => {}],
+    ["Sabine Lafitte (G1)", "unlock", (s) => { friend(s, "F", { clan: "Tremere" }); }],
+    ["Silvian Popescu (G7)", "unlock", (s) => { friend(s, "F", { title: "prince" }); }],
+    ["Angela Preston (G2)", "influence", (s) => { bobOf(s).locked = true; }],
+    ["Nikolaus Vermeulen (G6)", "influence", (s) => {
+      s.edge = "Alice";
+      s.seats[0]!.uncontrolled.push({ card: makeMinion("U", "Alice", { clan: "Nosferatu" }), counters: 0 });
+    }],
+    ["Sri Sansa (G6)", "unlock", (s) => {
+      const a = friend(s, "A", { kind: "ally", clan: null, blood: 1, capacity: 3 });
+      a.attached.push({ card: { id: "A", name: "A" }, controller: "Alice", owner: "Alice", locked: false, usedThisPhase: false, statics: {}, tags: ["mortal"] });
+    }],
+  ];
+  it.each(cases)("%s is offered its ability while in torpor", (name, phase, setup) => {
+    const t = at(name, phase, (s) => { setup(s); torpid(s); });
+    expect(t.ids.length).toBeGreaterThan(0);
+    t.use(t.ids[0]);
+    expect(t.again()).toHaveLength(0);
+  });
+
+  it("negative control: a phase ability outside G00027 still needs a ready vampire", () => {
+    // Pherydima unlocks in the discard phase like Gunther, but is not named
+    // by the ruling group.
+    const ready = at("Pherydima (G4)", "discard", (s) => { actorOf(s).locked = true; s.edge = "Alice"; });
+    expect(ready.ids.length).toBeGreaterThan(0);
+    const t = at("Pherydima (G4)", "discard", (s) => { actorOf(s).locked = true; s.edge = "Alice"; torpid(s); });
+    expect(t.ids).toHaveLength(0);
+  });
+});
+
+// "another VAMPIRE" / "a ready VAMPIRE" admit no allies; "a minion you
+// control" names the bearer too.
+describe("phase-ability selectors: vampire vs minion, self included", () => {
+  const ally = (s: GameState, id: string, extra: Partial<MinionState> = {}) =>
+    friend(s, id, { kind: "ally", clan: null, blood: 1, capacity: 3, ...extra });
+
+  it("Angela unlocks another vampire, never an ally", () => {
+    const t = at("Angela Preston (G2)", "influence", (s) => { ally(s, "A", { locked: true }); bobOf(s).locked = true; });
+    expect(t.ids.some((i) => i.endsWith(":W"))).toBe(true);
+    expect(t.ids.some((i) => i.endsWith(":A"))).toBe(false);
+  });
+
+  it("Miriam gives blood to any ready vampire (another Methuselah's too), never an ally", () => {
+    const t = at("Miriam Benyona (G2)", "unlock", (s) => { ally(s, "A"); });
+    expect(t.ids.some((i) => i.endsWith(":A"))).toBe(false);
+    const toBob = t.ids.find((i) => i.endsWith(":V1:W"));
+    expect(toBob).toBeDefined();
+    t.use(toBob);
+    expect(bobOf(t.state).blood).toBe(4);
+    expect(actorOf(t.state).blood).toBe(3);
+  });
+
+  it("William can unlock himself — he is a minion you control", () => {
+    const t = at("William Thorbecke (G5)", "discard", (s) => { actorOf(s).locked = true; });
+    const self = t.ids.find((i) => i.endsWith(":V1"));
+    expect(self).toBeDefined();
+    t.use(self);
+    expect(actorOf(t.state).locked).toBe(false);
+    expect(actorOf(t.state).blood).toBe(2);
+    // An ally he controls is a minion too.
+    expect(at("William Thorbecke (G5)", "discard", (s) => { ally(s, "A", { locked: true }); }).ids.some((i) => i.endsWith(":A"))).toBe(true);
+  });
+});

@@ -24916,7 +24916,10 @@ function addCryptAbilities(
         if (b.gain === "votes") {
           if (ctx.window !== "referendum.polling" || !rf || !vampireMayVote(rf, bearer) ||
               (b.politicalOnly && rf.variant !== "political") ||
-              rf.usedSources.includes(bearer.id)) return;
+              // Once his votes are cast a bought vote has nowhere to go;
+              // and the ability is "only once per referendum"
+              // [ANK 20220705, ruling group G00040].
+              rf.usedSources.includes(bearer.id) || rf.usedSources.includes(`boost:${key}`)) return;
         } else {
           if (!af || rf || ctx.combat || af.step === "blocked" || af.step === "afterResolution" ||
               (ctx.window !== "action.announce" && ctx.window !== "action.effects")) return;
@@ -24961,6 +24964,8 @@ function addCryptAbilities(
       if (b.per === "action") ops.markInPlayAbilityUsed(`${entry.card.id}:boost${i}`);
       ops.emit({ type: "BloodBurned", minion: owner.minion, amount: b.perExtra ? size + b.blood : b.blood });
       if (b.gain === "votes") {
+        const rf = ops.state.frames.find((f) => f.kind === "referendum");
+        if (rf?.kind === "referendum") rf.usedSources.push(`boost:${entry.card.id}:boost${i}`);
         ops.grantVotes({ minion: owner.minion }, size);
         return;
       }
@@ -25249,9 +25254,12 @@ function addCryptAbilities(
       if (!bearer || ctx.seat !== (entry.controller ?? owner.seat)) return out;
 
       // "Once each ROUND of combat … make the damage from their hand
-      // strikes aggravated that round" (Crossbreaker). Before strikes,
-      // because that is when the flag has to be set to matter.
-      if (aggro && cf && ctx.window === "combat.beforeStrikes") {
+      // strikes aggravated that round" (Crossbreaker). Before strikes are
+      // chosen, or after both are chosen and before they resolve: "must be
+      // used before strike resolution and damage prevention … Can be
+      // played after both strikes have been chosen" [RTR 19960112, G00112].
+      // The flag is read when the damage lands, so either window works.
+      if (aggro && cf && (ctx.window === "combat.beforeStrikes" || ctx.window === "combat.beforeResolution")) {
         const side = cf.acting === bearer.id ? "acting" : cf.opposing === bearer.id ? "opposing" : null;
         if (side && bearer.blood >= aggro.blood && !cf.handStrikesAggravated[side] &&
             !(aggro.perCombat && cf.usedThisCombat.includes(`${entry.card.id}:aggravated`))) {
@@ -31589,8 +31597,8 @@ function addPhaseActs(
       if (of === "prey" && s.id !== preyOf(state, controller)) continue;
       if (of === "others" && s.id === controller) continue;
       for (const m of s.minions) {
-        if (m.id === bearer.id || (!sel.inTorporToo && !isReady(m))) continue;
-        if (sel.allyTags ? !(m.kind === "ally" && minionHasTag(m, ...sel.allyTags)) : m.kind !== "vampire" && !!(sel.clans || sel.sect || sel.title || sel.titled || sel.age || sel.circle || sel.notSects)) continue;
+        if ((m.id === bearer.id && !sel.includeSelf) || (!sel.inTorporToo && !isReady(m))) continue;
+        if (sel.allyTags ? !(m.kind === "ally" && minionHasTag(m, ...sel.allyTags)) : m.kind !== "vampire" && !!(sel.vampire || sel.clans || sel.sect || sel.title || sel.titled || sel.age || sel.circle || sel.notSects)) continue;
         if (sel.clans && !(m.clan && sel.clans.includes(m.clan))) continue;
         if (sel.sect && m.sect !== sel.sect) continue;
         if (sel.notSects && m.sect && sel.notSects.includes(m.sect)) continue;
@@ -31693,7 +31701,7 @@ function addPhaseActs(
       acts.forEach((act, i) => {
         if (ctx.window !== `turn.${act.window}`) return;
         if (entry.actLatch?.[i] === `${tf.turnNumber}:${act.window}`) return;
-        if (act.torpor ? !bearer.inTorpor : !isReady(bearer)) return;
+        if (act.torpor ? !bearer.inTorpor : act.inTorporToo ? !(isReady(bearer) || bearer.inTorpor) : !isReady(bearer)) return;
         if (bearer.blood < (act.bloodCost ?? 0)) return;
         if (act.poolCost !== undefined && seat.pool <= act.poolCost) return;
         if ((act.burnEdge || act.needs === "edge") && ctx.state.edge !== controller) return;

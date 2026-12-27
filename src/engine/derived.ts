@@ -1316,6 +1316,7 @@ function conditionHolds(
     c.builtInOnly !== undefined;
   if (c.bearerSect !== undefined && (bearer.kind !== "vampire" || bearer.sect !== c.bearerSect)) return false;
   if (c.bearerClan !== undefined && bearer.clan !== c.bearerClan) return false;
+  if (c.whileMerged === true && bearer.merged !== true) return false;
   if (needsAction && !announced) return false;
   if (announced) {
     const targetedSeats = actionTargetSeats(announced);

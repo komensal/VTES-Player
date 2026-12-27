@@ -81,7 +81,7 @@ attempts failed to fix. Never read `registry.json`, `catalog.json` or
   (`node scripts/card-status-by-set.cjs > docs/card-status-by-set.md`);
   regenerate with every card wave, never hand-edit.
 - **Green baseline:** re-derive by running `npm test`; last recorded
-  7806 tests (+3 todo), with `typecheck`, `vite build`, `simulate` clean.
+  13605 tests (+3 todo) in `tests/` (2026-12-27), with `typecheck`, `vite build`, `simulate` clean.
 - Only runtime dependency: `peerjs`.
 
 **Queue:** (1) Publish — only the banner left (re-save ~2200px **WebP**,

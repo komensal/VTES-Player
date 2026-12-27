@@ -29,6 +29,11 @@ type Opt = DecisionPoint["options"][number];
 
 const CRYPT_IDS: Record<string, number> = {
   "Crossbreaker (G6)": 201745,
+  "Bajazet al-Nasir (G2)": 200162,
+  "Janey Pickman (G4)": 200673,
+  "Jean Lisle (G6)": 200685,
+  "Mary the Black (G2)": 200948,
+  "Lady Vadislava (G5)": 201516,
   'Grażyna "Butcher" Olesińska (G6)': 201755,
   'Hekla "Bonecrusher" Jónasdóttir (G6)': 201756,
   "Kalyani, Agent of Doom (G6)": 201759,
@@ -1145,4 +1150,52 @@ describe("Fever Pitch (102321)", () => {
     const dp3 = driveToBlock(hunt.engine, hunt.state, "hunt");
     expect(dp3.options.some((o) => o.id === "ability:Fever Pitch:fp:failblock")).toBe(false);
   });
+});
+
+// ---------------------------------------------------------------------------
+// The shared `aggravatedForBlood` window (Crossbreaker, Bajazet al-Nasir,
+// Janey Pickman, Jean Lisle, Mary the Black, Lady Vadislava): "Can be played
+// after both strikes have been chosen" [RTR 19960112, G00112].
+// ---------------------------------------------------------------------------
+
+describe("aggravatedForBlood after both strikes are chosen [RTR 19960112]", () => {
+  for (const name of [
+    "Crossbreaker (G6)", "Bajazet al-Nasir (G2)", "Janey Pickman (G4)",
+    "Jean Lisle (G6)", "Mary the Black (G2)", "Lady Vadislava (G5)",
+  ]) {
+    it(`${name}: offered before resolution, and the hand strike lands aggravated`, () => {
+      const g = blockedBleed((s) => {
+        giveCrypt(find(s, "V1"), name);
+        Object.assign(find(s, "V1"), { blood: 4, strength: 1 });
+        Object.assign(find(s, "M"), { blood: 3, capacity: 5, strength: 1 });
+      });
+      // Decline it before strikes, then both choose a hand strike.
+      let dp = advance(g.engine, (d) => d.window === "combat.beforeStrikes" && d.seat === "Alice");
+      expect(dp.options.some((o) => o.id.endsWith(":aggravated"))).toBe(true);
+      for (let i = 0; i < 40; i++) {
+        dp = g.engine.decision()!;
+        if (dp.window === "combat.beforeResolution" && dp.seat === "Alice") break;
+        const pick = dp.options.find((o) => o.id === "strike:hand") ?? dp.options.find((o) => o.id === "pass");
+        if (!pick) throw new Error(`stuck at ${dp.window}: ${dp.options.map((o) => o.id).join(",")}`);
+        g.engine.choose(pick.id);
+      }
+      expect(dp.window).toBe("combat.beforeResolution");
+      const cf = combatOf(g.state)!;
+      expect(cf.strikes.acting).not.toBeNull();
+      expect(cf.strikes.opposing).not.toBeNull();
+      const id = dp.options.find((o) => o.id.endsWith(":aggravated"))?.id;
+      expect(id).toBe(`ability:${name}:V1:aggravated`);
+      g.engine.choose(id!);
+      expect(find(g.state, "V1").blood).toBe(3);
+      for (let i = 0; i < 60 && combatOf(g.state); i++) {
+        const d = g.engine.decision()!;
+        const pick = d.options.find((o) => o.id === "press:end") ?? d.options.find((o) => o.id === "pass") ??
+          d.options.find((o) => o.id === "strike:hand");
+        if (!pick) break;
+        g.engine.choose(pick.id);
+      }
+      const mDmg = g.state.eventLog.find((e) => e.type === "DamageInflicted" && e.minion === "M");
+      expect(mDmg).toMatchObject({ amount: 1, aggravated: true });
+    });
+  }
 });

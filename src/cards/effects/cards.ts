@@ -41023,7 +41023,7 @@ export const cryptSpecs: CardSpec[] = [
         cryptPerm(200086, "Andrew Stuart (G4)", { requiresReady: true }), // fala 46 wierna (300) cryptPerm
         flatCrypt(200087, "Andy (G4)", { combatGrants: [{ gain: "press", toFoe: true, foe: { older: true } }] }),
         cryptPerm(200090, "Angela Decker (G2)", { burnedInCombat: { ownerPool: -2 } }),
-        cryptPerm(200091, "Angela Preston (G2)", { phaseActs: [{ window: "influence", lockSelf: true, do: { kind: "unlock", who: { of: "any" } } }], statics: { ownBlockToll: { amount: 1, olderOnly: true } } }),
+        cryptPerm(200091, "Angela Preston (G2)", { phaseActs: [{ window: "influence", inTorporToo: true, lockSelf: true, do: { kind: "unlock", who: { of: "any", vampire: true } } }], statics: { ownBlockToll: { amount: 1, olderOnly: true } } }),
         cryptPerm(200092, "Angelica, The Canonicus (G2)", { discardFor: { cardTypes: ["master"], when: "anyAction", grant: "intercept", amount: 1 } }),
         flatCrypt(200093, "Angelique (G6)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["nec"], controllerOnly: true, payerClan: "Harbinger of Skulls", whileBearerReady: true } }),
         flatCrypt(200094, "Angelo (G3)", {}), // fala 46 wierna (300) dobrane vanilla
@@ -41102,7 +41102,9 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200183, "Beckett (G3)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200184, "Beckett (G3 ADV)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
       flatCrypt(200186, "Bela (G5)", { stealth: -1 }), // fala 47 wierna (300) vanilla
-      cryptPerm(200187, "Bela Kardoza (G4)", { boosts: [{ blood: 1, gain: "votes", amount: 1 }] }),
+      // "During a referendum, Bela may burn X blood to get X additional
+      // votes" — once per referendum [ANK 20220705, G00040].
+      cryptPerm(200187, "Bela Kardoza (G4)", { boosts: [{ blood: 0, perExtra: true, gain: "votes", amount: 1 }] }),
       cryptPerm(200189, "Benedict Giovanni, Agent (G4)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200190, "Benjamin Rose (G5)", { stealth: 1, handSize: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
     flatCrypt(200191, "Bernard, the Scourge (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500) // fala 48 wierna (300) weryfikacja
@@ -41291,7 +41293,13 @@ export const cryptSpecs: CardSpec[] = [
       cryptPerm(200462, "Feo Ramos (G3)", {}), // fala 46 wierna (300) cryptPerm
       rushCrypt(200463, "Fergus Alexander (G5)", { targets: "vampire", lockedOnly: true, sect: "sabbat" }),
       rushCrypt(200464, "Ferox, The Rock Lord (G2)", { targets: "minion", othersOnly: true, clans: ["Nosferatu"] }, { cannotDiablerie: true, blockToll: { amount: 1, payWith: "blood", kinds: ["vampire"], youngerOnly: true } }),
-    cryptPerm(200465, "Ferox, The Rock Lord (G2 ADV)", {}), // fala 46 wierna (300) cryptPerm Gehenna
+    // "Minions opposing Ferox in combat cannot play cards that require
+    //  Necromancy [nec] or Blood Sorcery [tha]. He cannot commit diablerie.
+    //  Flight [FLIGHT]. [MERGED] Ferox gets +1 intercept when attempting to
+    //  block directed actions." Flight is read off the text at deck load.
+    condCrypt(200465, "Ferox, The Rock Lord (G2 ADV)",
+      [{ intercept: 1, actionDirected: true, whileMerged: true }],
+      { cannotDiablerie: true, opposingCombatDisciplineBan: ["nec", "tha"] }),
       cryptPerm(200466, "Fida'i (G2)", {}), // fala 46 wierna (300) cryptPerm
     flatCrypt(200467, "Fidus, The Shrunken Beast (G2)", { conditional: [{ stealth: 1, actionDirected: false }], strength: -1 }), // fala 46 wierna (300) statics
       flatCrypt(200469, "Flavia, Avenging Angel (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -41349,7 +41357,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200542, "Gualtiero Ghiberti (G4)", { stealth: 1 }), // fala 46 wierna (300) statics
     condCrypt(200545, "Guillaume Giovanni (G4)", [{ stealth: 1, actionCardTypes: ["ally", "retainer"] }], { handSizePerLocation: 1 }),
       flatCrypt(200546, "Guillermo Arsuaga (G4)", { playCostMods: [{ amount: -1, pays: "bloodOrPool", tags: ["haven"], minions: "bearer" }, { amount: -1, pays: "bloodOrPool", tags: ["haven"], onTarget: true, minions: "others" }] }),
-      cryptPerm(200548, "Gunther, Beast Lord (G1)", { phaseActs: [{ window: "discard", bloodCost: 1, do: { kind: "unlock", who: "self" } }] }),
+      cryptPerm(200548, "Gunther, Beast Lord (G1)", { phaseActs: [{ window: "discard", inTorporToo: true, bloodCost: 1, do: { kind: "unlock", who: "self" } }] }),
       rushCrypt(200549, "Gustaphe Brunnelle (G4)", { targets: "minion", predatorOrPrey: true }),
     cryptPerm(200550, "Gustav Breidenstein (G4)", { statics: { bleed: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
     flatCrypt(200551, "Gustav Mallenhous (G2)", { bleed: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -41667,7 +41675,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200959, "Mateusz Kazimirski, Biker of Blood (G6)", { stealth: 1 }), // wierna fala 31 (500)
     cryptPerm(200960, "Matteus, Flesh Sculptor (G2)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(200961, "Matthew (G6)", {}), // fala 47 wierna (300) cryptPerm
-    cryptPerm(200962, "Matthew Romans (G4)", { phaseActs: [{ window: "unlock", bloodCost: 1, do: { kind: "lock", who: { of: "prey", age: "younger", notSects: ["independent", "anarch"] } } }] }),
+    cryptPerm(200962, "Matthew Romans (G4)", { phaseActs: [{ window: "unlock", inTorporToo: true, bloodCost: 1, do: { kind: "lock", who: { of: "prey", age: "younger", notSects: ["independent", "anarch"] } } }] }),
     flatCrypt(200963, "Matthias (G2)", { intercept: 1 }), // wierna fala 31 (500)
     flatCrypt(200964, "Maureen, Dark Priestess (G4)", {}), // wierna fala 31 (500): przejrzane
     cryptPerm(200966, "Maxwell (G3)", { requiresReady: true }), // fala 47 wierna (300) cryptPerm Gehenna/statics
@@ -41693,7 +41701,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200991, "Mimir (G5)", { bleed: 1, mastersCannotTargetByOthers: true }), // "Other Methuselahs cannot play master cards targeting Mimir" — barred centrally in engine hand enumeration
     cryptPerm(200992, "Mina Grotius (G3)", { bleedForBlood: { blood: 1, amount: 1 } }), // wierna fala 31 (500)
     flatCrypt(200993, "Miranda Sanova (G1)", { blockerInterceptMods: [{ amount: -1, clans: ["Brujah"] }] }),
-    cryptPerm(200995, "Miriam Benyona (G2)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: {} } }], statics: { rescueDiscount: { amount: 1 } } }),
+    cryptPerm(200995, "Miriam Benyona (G2)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { of: "any", vampire: true } } }], statics: { rescueDiscount: { amount: 1 } } }),
     cryptPerm(200999, "Mistress Fanchon (G4)", { statics: { bleed: 2 }, searchToHand: { cardTypes: ["action", "actionModifier", "reaction", "combat", "equipment", "retainer", "ally", "politicalAction"], stealth: 1 } }), // wierna fala 31 (500)
     flatCrypt(201000, "Mitchell, The Headhunter (G2)", { rescueSurcharge: 1 }),
     flatCrypt(201001, "Mithras (G3)", { bleed: 2, strength: 1, votes: 2 }), // fala 47 wierna (300) statics
@@ -41815,7 +41823,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201139, "Queen Anne (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Tremere"]}}}], bleed: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     cryptPerm(201140, "Quentin (G2)", { pollingAbility: { blood: 1, do: { kind: "abstain", who: "any" }, politicalOnly: true } }),
     cryptPerm(201142, "Quentin King III (G3 ADV)", {}), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    cryptPerm(201143, "Qufur am-Heru (G2)", {}), // fala 47 wierna (300) cryptPerm
+    cryptPerm(201143, "Qufur am-Heru (G2)", {}), // ability: bespoke `qufurAmHeru` (ash-heap return)
     flatCrypt(201144, "Quincy, The Trapper (G3)", { stealth: 1 }), // fala 32 wierna (421)
     flatCrypt(201145, "Quinton McDonnell (G1)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201146, "Quira, The Bitch Queen (G2)", { bleed: 1 }), // fala 32 wierna (421)
@@ -41869,7 +41877,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201214, "Ruxandra (G5)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201215, "Ryder (G4)", { statics: { conditional: [{intercept: 1, actionDirected: true}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(201216, "Ryszard (G4)", { cannotBlockActors: { titled: true } }),
-    cryptPerm(201217, "Sabine Lafitte (G1)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { clans: ["Tremere"], inTorporToo: true } } }] }),
+    cryptPerm(201217, "Sabine Lafitte (G1)", { phaseActs: [{ window: "unlock", inTorporToo: true, do: { kind: "moveBlood", from: "self", to: { clans: ["Tremere"], inTorporToo: true } } }] }),
     flatCrypt(201220, "Sahana (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201223, "Sajid al Misbah (G5)", { playCostMod: { amount: -1, pays: "blood", requiresDiscipline: ["qui"], minions: "bearer" }, cannotBlockActors: { older: true } }),
     flatCrypt(201225, "Salinger (G2)", { bleed: 1 }), // fala 32 wierna (421)
@@ -42063,7 +42071,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201467, "White Lily (G4)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201468, "Wilhelm Waldburg (G2)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201469, "William Biltmore (G3)", { bleed: 1, stealth: 1 }), // fala 32 wierna (421)
-    cryptPerm(201470, "William Thorbecke (G5)", { phaseActs: [{ window: "discard", bloodCost: 2, do: { kind: "unlock", who: {} } }] }),
+    cryptPerm(201470, "William Thorbecke (G5)", { phaseActs: [{ window: "discard", bloodCost: 2, do: { kind: "unlock", who: { includeSelf: true } } }] }),
     flatCrypt(201471, "Winterlich (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201472, "Wise Frog (G6)", { firstStrikeVsYounger: true }),
     flatCrypt(201473, "Wolf Valentine (G2)", { combatGrants: [{ gain: "continuePress", foe: { clans: ["Tremere"] } }] }),
@@ -42132,7 +42140,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201649, "Richard de Worde (G6)", {}), // fala 32 wierna (421): przejrzane
     flatCrypt(201650, "Rose Abawi (G6)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201651, "Rowena (G6)", {}), // fala 32 wierna (421): przejrzane
-    cryptPerm(201652, "Sri Sansa (G6)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "self", to: { allyTags: ["mortal", "mage"] }, either: true } }] }),
+    cryptPerm(201652, "Sri Sansa (G6)", { phaseActs: [{ window: "unlock", inTorporToo: true, do: { kind: "moveBlood", from: "self", to: { allyTags: ["mortal", "mage"] }, either: true } }] }),
     flatCrypt(201653, "Valerius (G6)", { bleed: 1 }), // fala 32 wierna (421)
     flatCrypt(201654, "Tegyrius, Vizier (G6)", { strength: 1 }), // fala 32 wierna (421)
     flatCrypt(201693, "Annabelle Triabell (G6)", { stealth: 1 }), // fala 32 wierna (421)
@@ -42145,8 +42153,8 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201702, "Marcos Belegrad (G7)", {}), // fala 32 wierna (421): przejrzane
     cryptPerm(201703, "Modius (G7)", { discardFor: { cardTypes: ["master"], when: "polling", grant: "votes", amount: 1 } }),
     flatCrypt(201704, "Molly MacDonald (G7)", { bleed: 1, strength: 1 }), // fala 32 wierna (421)
-    cryptPerm(201705, "Nikolaus Vermeulen (G6)", { phaseActs: [{ window: "influence", burnEdge: true, do: { kind: "toUncontrolled", from: "bank", clans: ["Nosferatu"] } }] }),
-    cryptPerm(201706, "Silvian Popescu (G7)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: { title: "prince", inTorporToo: true }, to: "self" } }] }),
+    cryptPerm(201705, "Nikolaus Vermeulen (G6)", { phaseActs: [{ window: "influence", inTorporToo: true, burnEdge: true, do: { kind: "toUncontrolled", from: "bank", clans: ["Nosferatu"] } }] }),
+    cryptPerm(201706, "Silvian Popescu (G7)", { phaseActs: [{ window: "unlock", inTorporToo: true, do: { kind: "moveBlood", from: { title: "prince", inTorporToo: true }, to: "self" } }] }),
 
 ];
 
@@ -51813,6 +51821,32 @@ const silas: CardHandler = {
   },
 };
 
+/** Qufur am-Heru: "If Qufur is burned from play, you can move him from your
+ *  ash heap to your uncontrolled region during your next influence phase."
+ *  "You" is the Methuselah who controlled him as he burned, and only when
+ *  he went to that Methuselah's OWN ash heap; the offer lives for exactly
+ *  one influence phase, the first of yours to begin after the burn.
+ *  docs/ash-heap-abilities-design.md */
+const qufurAmHeru: CardHandler = {
+  ...compileSpec(cryptSpecs.find(s => s.name === "Qufur am-Heru (G2)")!),
+  ashHeapOptions(card, seat, ctx) {
+    if (ctx.window !== "turn.influence" || ctx.turnSeat !== seat) return [];
+    if (card.crypt !== true || !card.burntVampire || card.burnedAt === undefined || card.burnedBy !== seat) return [];
+    const began = ctx.state.influenceBeganAt?.[seat] ?? [];
+    const current = began[began.length - 1];
+    const previous = began.length > 1 ? began[0]! : -1;
+    // `burnedAt` is the log length just AFTER the burn event; a phase start
+    // is the log length as it opens. Equal means the burn came first.
+    if (current === undefined || card.burnedAt > current || card.burnedAt <= previous) return [];
+    return [{ id: `ability:Qufur am-Heru (G2):${card.id}:return`, kind: "useAbility",
+      label: "Move Qufur am-Heru from your ash heap to your uncontrolled region",
+      source: card.id, params: { fromAshHeap: "1" } }];
+  },
+  useFromAshHeap(card, seat, _choice, ops) {
+    ops.emit({ type: "AshVampireSummoned", seat, cardId: card.id });
+  },
+};
+
 /** Donald: the caller is recorded independently of whether the caller remains in play. */
 const donaldCargill: CardHandler = {
   ...compileSpec(cryptSpecs.find(s => s.name === "Donald Cargill (G5)")!),
@@ -59043,6 +59077,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     camaraderie,
     cedric,
     donaldCargill,
+    qufurAmHeru,
     alabastrom,
     nuSelfUnlock,
     ibnSelfUnlock,

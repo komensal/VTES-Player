@@ -1016,6 +1016,9 @@ export interface ConditionalStatic {
   /** "…during actions directed at their controller" (Abbot, Guardian
    *  Angel) — read against the minion this static sits on. */
   directedAtController?: boolean;
+  /** A [MERGED] clause: holds only while the bearer is a merged vampire
+   *  (Advanced rules p. 38; Ferox ADV). docs/ash-heap-abilities-design.md §3 */
+  whileMerged?: boolean;
   /** "The BEARER WITH AUSPEX [aus] gets +1 intercept" (Bowl of
    *  Convergence) — the first condition that is about the bearer rather
    *  than about the action. Read through `disciplinesOf`, never the
@@ -1880,6 +1883,11 @@ export interface PermanentStatics {
   cannotActPolitical?: boolean;
   /** The bearer cannot commit diablerie (Alastor). */
   cannotDiablerie?: boolean;
+  /** "Minions opposing <bearer> in combat cannot play cards that require
+   *  Necromancy [nec] or Blood Sorcery [tha]" (Ferox ADV) — read live by
+   *  `bannedInCombat`, the one reader of combat card bans.
+   *  docs/ash-heap-abilities-design.md §3 */
+  opposingCombatDisciplineBan?: string[];
   /** Burn this equipment if the continued action is blocked again (Ambulance). */
   burnIfActionBlockedAgain?: boolean;
   /** Pathos counters are burned during the controller's unlock phase;
@@ -6985,6 +6993,14 @@ export interface GameState {
    *  (Toy Chest Test) reads these. */
   openTurnSeat?: SeatId;
   lastTurnEndedAt?: Partial<Record<SeatId, number>>;
+  /** The event-log index at which each seat's two latest influence phases
+   *  BEGAN, oldest first ([previous, current]). "During your NEXT influence
+   *  phase" after an event at index i (Qufur am-Heru) is the one whose
+   *  start is the first at or above i: previous < i <= current (a
+   *  `burnedAt` is the log length just after its event, so a tie means
+   *  the event came before the phase opened).
+   *  docs/ash-heap-abilities-design.md */
+  influenceBeganAt?: Partial<Record<SeatId, number[]>>;
   /** The next event-log index when each seat's last minion phase ended.
    *  Chameleon accepts an actual entry at or after this boundary: "entered
    *  play since your last minion phase". docs/chameleon-design.md §3 */

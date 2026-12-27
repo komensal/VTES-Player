@@ -4306,6 +4306,13 @@ export interface PhaseSel {
   circle?: string;
   /** "any controlled …", not "any ready …". */
   inTorporToo?: boolean;
+  /** "… a vampire": no allies, even with no other filter (Angela Preston,
+   *  Miriam Benyona). Without it and without a vampire-only filter
+   *  (clan, sect, title, age, circle) the clause reads "a minion". */
+  vampire?: boolean;
+  /** "… a minion you control" names the bearer too (William Thorbecke);
+   *  by default the bearer is excluded ("another …"). */
+  includeSelf?: boolean;
 }
 
 export type PhaseDo =
@@ -4335,6 +4342,9 @@ export interface PhaseAct {
   window: "unlock" | "master" | "influence" | "discard";
   /** The bearer must be ready unless this says it must be in torpor. */
   torpor?: boolean;
+  /** Ready OR in torpor: "The ability can be used when in torpor"
+   *  [LSJ 20011022, ruling group G00027] — the cards that group names. */
+  inTorporToo?: boolean;
   bloodCost?: number;
   poolCost?: number;
   burnEdge?: boolean;

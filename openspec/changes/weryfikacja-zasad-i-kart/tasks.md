@@ -3125,7 +3125,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6497.200462 Feo Ramos (G3) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6498.200463 Fergus Alexander (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6499.200464 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6500.200465 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6500.200465 Ferox, The Rock Lord (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6501.200466 Fida'i (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6502.200467 Fidus, The Shrunken Beast (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6503.201616 Fiorenza Savona (G6) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed

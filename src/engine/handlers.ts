@@ -2912,6 +2912,17 @@ export interface CardHandler {
     owner: { seat: SeatId; minion: MinionId | null },
     ops: EngineOps,
   ): void;
+  /** An ability printed on a card that works while the card is in its
+   *  owner's ASH HEAP ("If Qufur is burned from play, you can move him from
+   *  your ash heap to your uncontrolled region during your next influence
+   *  phase"). Asked for every card in the deciding seat's ash heap, in every
+   *  window; offers `useAbility` options whose `params.fromAshHeap` is "1"
+   *  and whose `source` is the ash-heap card's id.
+   *  docs/ash-heap-abilities-design.md */
+  ashHeapOptions?(card: CardInstance, seat: SeatId, ctx: PlayContext): LegalOption[];
+  /** Applies an option `ashHeapOptions` offered. `card` is still in `seat`'s
+   *  ash heap. */
+  useFromAshHeap?(card: CardInstance, seat: SeatId, choice: LegalOption, ops: EngineOps): void;
   /** "AT THE END OF your influence phase, …" (Tomb of Rameses III) — the
    *  fifth sibling, and the second that fires as a phase CLOSES.
    *  docs/uncontrolled-graduation-design.md §4 */
