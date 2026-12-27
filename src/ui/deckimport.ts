@@ -611,6 +611,12 @@ const PRECON_STYLE: Record<string, string> = {
   // House decks (src/cards/house-decks.ts, docs/house-decks.md).
   "Wild Hunt — Gangrel torpor rush":
     "Gangrel rush — enters combat, sends vampires to torpor with aggravated claws, then bleeds the empty table.",
+  "Pack of Crows — Gangrel ranged Animalism":
+    "Small Anarch Gangrel swarm — bleeds with Deep Song and fights only at long range with bats and crows.",
+  "Council of Elders — Camarilla Gangrel votes and Potence":
+    "Camarilla Gangrel elders — wins the vote to drain pool, blocks with big vampires and punishes with Potence.",
+  "Garou Pact — Gangrel and werewolf allies":
+    "Gangrel with werewolf allies — Renegade Garou rush twice a turn under Art Morgan and bleed with Jacob Fermor.",
 };
 
 /** The play-style line for a precon, or null if there is none written. */

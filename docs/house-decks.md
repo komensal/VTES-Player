@@ -93,3 +93,97 @@ deck as a rush deck — 146 rushes in 120 games, 77 targets to torpor — but it
 (−0.058 ±0.149 VP against the old heuristic on the same deals): a torpor does not turn into victory points
 for this policy. Two of its cards are also stub specs on this branch (Taunt the Caged Beast, Harass —
 `docs/ai-rush-design.md` §1.1), so the measured deck is weaker than the printed one.
+
+Taunt the Caged Beast was rebuilt from its stub in v0.17.41 (verification batch, `library-verify-wave-517`).
+
+## Three more Gangrel decks, three different plans (2026-12-27)
+
+The owner's critique of Wild Hunt: its combat could rest on Animalism alone at long range with small
+vampires; it mixes Camarilla and Anarch with no sect plan and so has nothing to do with bleeds; and if
+Potence matters, many Gangrel carry it. Each deck below answers one of those, and each is a different way
+to win, not a variant of the rush. All three pass the same checks as Wild Hunt, plus one more: every
+printed "Requires ..." in the library is met by the crypt, and the list of such cards is complete
+(`tests/ui/house-decks.test.ts`). Not measured with bots: house decks stay out of every bot run.
+
+### Pack of Crows — Gangrel ranged Animalism (G5-G6, stalker)
+
+**Idea:** small Anarch Gangrel that never fight at close range. Aid from Bats strikes 1R with a maneuver,
+Terror Frenzy forbids the opponent to maneuver to close range, Carrion Crows and Murder of Crows add 1R
+each round, Voracious Vermin dodges whatever reaches them. A big vampire that blocks or is rushed keeps
+losing blood at long range and cannot hit back.
+
+**Crypt (12, average capacity 4.6, all Animalism):** Kuyén ×2 (Anarch baron: animals cost her 1 less),
+Crow ×2 (superior Animalism), Kamile Paukstys ×2 (+1 bleed), Nathan Turner, Hanna Nokelainen, Dario
+Ziggler, Mickey Wheeler, Lillian, Malcolm. Nine are Anarchs; Lillian and Malcolm are Independent and
+cannot play Monkey Wrench or Deep Ecology.
+
+**Library (75).**
+
+| Role | Cards |
+|---|---|
+| Ranged combat (24) | Aid from Bats ×7, Carrion Crows ×4, Terror Frenzy ×4, Voracious Vermin ×3, Canine Horde ×2, Song of Serenity ×2, Pack Alpha ×2 |
+| Animals (11) | Murder of Crows ×4, Raven Spy ×3, Owl Companion ×2 (retainers), Underbridge Stray ×2 (ally: a press or an unlock) |
+| Bleed (19) | Deep Song ×6 (+1 bleed), Tier of Souls ×4, Monkey Wrench ×4, Army of Rats ×2 (prey burns 1 pool every unlock), Earth Control ×3 (stealth) |
+| Defence (9) | Deep Ecology ×3, Instinctive Reaction ×2, Cats' Guidance ×2, Rat's Warning ×2 |
+| Masters (12) | Anarch Revolt ×2, Carfax Abbey, Anarch Railroad, Club Illusion, Information Highway, Blood Doll ×2, Vessel ×2, Villein ×2 |
+
+**Why it wins:** many cheap minions bleeding with +1 (Deep Song, Kamile, Monkey Wrench), Army of Rats and
+Anarch Revolt draining pool without an action, and a combat no blocker wants to enter.
+
+### Council of Elders — Camarilla Gangrel votes and Potence (G1-G2, politician)
+
+**Idea:** one sect, all titled where possible, and pool damage from the vote instead of the bleed. The
+Gangrel elders of groups 1-2 are Camarilla princes, primogen, a justicar and an Inner Circle member, and
+seven of the twelve have Potence. They take the table's pool with referendums and punish anyone who
+comes for them in combat.
+
+**Crypt (12, average capacity 9):** Angus the Unruled (Gangrel Justicar, +1 strength), Basilia (primogen,
+aggravated hand strikes), Wynn ×2 (primogen, enters combat with predator or prey at +1 stealth), Gitane
+St. Claire (primogen), Quinton McDonnell (primogen), Badger, Katarina ×2 (Prince of Glasgow), Ingrid
+Rossler ×2 (Prince of Geneva, +2 transfers), Stanislava (Inner Circle, +2 bleed).
+
+**Library (74).**
+
+| Role | Cards |
+|---|---|
+| Votes (17) | Kine Resources Contested ×4, Parity Shift ×4, Conservative Agitation ×3, Archon ×2 (a +1 stealth rush for a Camarilla vampire), Political Stranglehold (3 pool per vampire of capacity 8+), Might of the Camarilla, Imperator, Praxis Seizure: Chicago |
+| Vote support (6) | Closed Session ×2, Will of the Council ×2, Of Noble Blood, Elysium: The Palace of Versailles |
+| Blood (4) | Fifth Tradition: Hospitality ×3, Zoo Hunting Ground |
+| Potence and claws (16) | Undead Strength ×4, Torn Signpost ×3, Immortal Grapple ×3, Fists of Death ×2, Thrown Sewer Lid ×2, Wolf Claws ×2 |
+| Survive (9) | Hidden Strength ×3, Rolling with the Punches ×3, Indomitability ×2, Superior Mettle |
+| Block (8) | Sense the Savage Way ×4 (capacity 7+), Second Tradition: Domain ×2, Eyes of the Wild ×2 |
+| Actions (5) | Bum's Rush ×2, Freak Drive ×3 |
+| Masters (9) | Information Highway, Blood Doll ×2, Vessel, Gangrel Revel, Ennoia's Theater, Dreams of the Sphinx, Sudden Reversal ×2 |
+
+**Why it wins:** a justicar, two princes, four primogen and the Palace mean most referendums pass, and
+Kine Resources Contested and Conservative Agitation are pool damage that no intercept stops. The big
+vampires block with Sense the Savage Way and hit back with Potence. Weakness: slow to start (average
+capacity 9); Ingrid's transfers and Fifth Tradition are there for that.
+
+### Garou Pact — Gangrel and werewolf allies (G4-G5, builder)
+
+**Idea:** the Gangrel do not fight; their werewolves do. Renegade Garou enters combat at +1 stealth with
+an extra strike and heals itself, and Art Morgan unlocks a werewolf every minion phase, so one Garou can
+attack twice a turn. Jacob Fermor gives every werewolf +1 bleed, so the same allies also bleed. Inyanga
+recruits the Gangrel allies for 1 pool less.
+
+**Crypt (12):** Art Morgan ×3 (the engine of the deck), Inyanga ×2, Jacob Fermor ×2, Rosa Hernández
+(+1 stealth employing retainers), Randall (prevents damage to another minion in combat: the allies),
+Ariadne (+1 hunt), André the Manipulator (+2 hand size), Ryder.
+
+**Library (69).**
+
+| Role | Cards |
+|---|---|
+| Werewolves and allies (13) | Renegade Garou ×8, Werewolf Pack, Double Deuce (+1 stealth bleeder), Ossian (rush any vampire), Samuel Haight, Gypsies |
+| Retainers (7) | Wolf Companion ×2, Raven Spy ×2, Murder of Crows ×2, Owl Companion |
+| Actions (15) | Freak Drive ×5, Deep Song ×4, Earth Control ×3, Thing ×3 (blood for a Gangrel in the uncontrolled region) |
+| Block (8) | Sense the Savage Way ×3, Instinctive Reaction ×2, Eyes of the Wild ×2, Rat's Warning |
+| Vampire combat (11) | Hidden Strength ×3, Rolling with the Punches ×2, Wolf Claws ×3, Aid from Bats ×3 |
+| Votes (2) | Kine Resources Contested ×2 |
+| Pool and masters (13) | Blood Doll ×3, Vessel ×2, Villein ×2, Zoo Hunting Ground, Information Highway, Ecoterrorists, Dreams of the Sphinx, Sudden Reversal ×2 |
+
+**Why it wins:** the fighting is done by allies paid in pool, so a lost fight burns a replaceable card,
+not a vampire's blood or a vampire sent to torpor; with Art Morgan the table faces two rushes a turn
+and, with Jacob, bleeding werewolves. Blood Doll, Vessel and Villein turn the vampires' blood into the pool the allies cost.
+Weakness: pool-hungry — recruit when Inyanga can, and keep Art Morgan safe.

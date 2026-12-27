@@ -176,5 +176,507 @@
     "copies": 1
    }
   ]
+ },
+ {
+  "set": "🐺 House Decks",
+  "name": "Pack of Crows — Gangrel ranged Animalism",
+  "cards": [
+   {
+    "id": 100029,
+    "copies": 7
+   },
+   {
+    "id": 100054,
+    "copies": 1
+   },
+   {
+    "id": 100055,
+    "copies": 2
+   },
+   {
+    "id": 100093,
+    "copies": 2
+   },
+   {
+    "id": 100199,
+    "copies": 2
+   },
+   {
+    "id": 100290,
+    "copies": 2
+   },
+   {
+    "id": 100297,
+    "copies": 1
+   },
+   {
+    "id": 100301,
+    "copies": 4
+   },
+   {
+    "id": 100308,
+    "copies": 2
+   },
+   {
+    "id": 100366,
+    "copies": 1
+   },
+   {
+    "id": 100515,
+    "copies": 6
+   },
+   {
+    "id": 100600,
+    "copies": 3
+   },
+   {
+    "id": 100984,
+    "copies": 1
+   },
+   {
+    "id": 100995,
+    "copies": 2
+   },
+   {
+    "id": 101239,
+    "copies": 4
+   },
+   {
+    "id": 101254,
+    "copies": 4
+   },
+   {
+    "id": 101340,
+    "copies": 2
+   },
+   {
+    "id": 101342,
+    "copies": 2
+   },
+   {
+    "id": 101547,
+    "copies": 2
+   },
+   {
+    "id": 101550,
+    "copies": 3
+   },
+   {
+    "id": 101827,
+    "copies": 2
+   },
+   {
+    "id": 101960,
+    "copies": 4
+   },
+   {
+    "id": 101984,
+    "copies": 4
+   },
+   {
+    "id": 102065,
+    "copies": 2
+   },
+   {
+    "id": 102113,
+    "copies": 2
+   },
+   {
+    "id": 102121,
+    "copies": 2
+   },
+   {
+    "id": 102219,
+    "copies": 3
+   },
+   {
+    "id": 102266,
+    "copies": 3
+   },
+   {
+    "id": 200303,
+    "copies": 2
+   },
+   {
+    "id": 200836,
+    "copies": 1
+   },
+   {
+    "id": 200902,
+    "copies": 1
+   },
+   {
+    "id": 201574,
+    "copies": 2
+   },
+   {
+    "id": 201583,
+    "copies": 1
+   },
+   {
+    "id": 201590,
+    "copies": 1
+   },
+   {
+    "id": 201597,
+    "copies": 2
+   },
+   {
+    "id": 201606,
+    "copies": 1
+   },
+   {
+    "id": 201644,
+    "copies": 1
+   }
+  ]
+ },
+ {
+  "set": "🐺 House Decks",
+  "name": "Council of Elders — Camarilla Gangrel votes and Potence",
+  "cards": [
+   {
+    "id": 100084,
+    "copies": 2
+   },
+   {
+    "id": 100199,
+    "copies": 2
+   },
+   {
+    "id": 100266,
+    "copies": 2
+   },
+   {
+    "id": 100364,
+    "copies": 2
+   },
+   {
+    "id": 100414,
+    "copies": 3
+   },
+   {
+    "id": 100588,
+    "copies": 1
+   },
+   {
+    "id": 100632,
+    "copies": 1
+   },
+   {
+    "id": 100646,
+    "copies": 1
+   },
+   {
+    "id": 100727,
+    "copies": 3
+   },
+   {
+    "id": 100738,
+    "copies": 2
+   },
+   {
+    "id": 100788,
+    "copies": 3
+   },
+   {
+    "id": 100807,
+    "copies": 1
+   },
+   {
+    "id": 100918,
+    "copies": 3
+   },
+   {
+    "id": 100959,
+    "copies": 3
+   },
+   {
+    "id": 100960,
+    "copies": 1
+   },
+   {
+    "id": 100973,
+    "copies": 2
+   },
+   {
+    "id": 100984,
+    "copies": 1
+   },
+   {
+    "id": 101056,
+    "copies": 4
+   },
+   {
+    "id": 101208,
+    "copies": 1
+   },
+   {
+    "id": 101315,
+    "copies": 1
+   },
+   {
+    "id": 101353,
+    "copies": 4
+   },
+   {
+    "id": 101417,
+    "copies": 1
+   },
+   {
+    "id": 101455,
+    "copies": 1
+   },
+   {
+    "id": 101649,
+    "copies": 3
+   },
+   {
+    "id": 101706,
+    "copies": 2
+   },
+   {
+    "id": 101717,
+    "copies": 4
+   },
+   {
+    "id": 101896,
+    "copies": 2
+   },
+   {
+    "id": 101905,
+    "copies": 1
+   },
+   {
+    "id": 101983,
+    "copies": 2
+   },
+   {
+    "id": 101993,
+    "copies": 3
+   },
+   {
+    "id": 102061,
+    "copies": 4
+   },
+   {
+    "id": 102113,
+    "copies": 1
+   },
+   {
+    "id": 102182,
+    "copies": 2
+   },
+   {
+    "id": 102190,
+    "copies": 2
+   },
+   {
+    "id": 102212,
+    "copies": 1
+   },
+   {
+    "id": 102222,
+    "copies": 2
+   },
+   {
+    "id": 200095,
+    "copies": 1
+   },
+   {
+    "id": 200159,
+    "copies": 1
+   },
+   {
+    "id": 200174,
+    "copies": 1
+   },
+   {
+    "id": 200523,
+    "copies": 1
+   },
+   {
+    "id": 200634,
+    "copies": 2
+   },
+   {
+    "id": 200761,
+    "copies": 2
+   },
+   {
+    "id": 201145,
+    "copies": 1
+   },
+   {
+    "id": 201312,
+    "copies": 1
+   },
+   {
+    "id": 201476,
+    "copies": 2
+   }
+  ]
+ },
+ {
+  "set": "🐺 House Decks",
+  "name": "Garou Pact — Gangrel and werewolf allies",
+  "cards": [
+   {
+    "id": 100029,
+    "copies": 3
+   },
+   {
+    "id": 100199,
+    "copies": 3
+   },
+   {
+    "id": 100515,
+    "copies": 4
+   },
+   {
+    "id": 100588,
+    "copies": 1
+   },
+   {
+    "id": 100600,
+    "copies": 3
+   },
+   {
+    "id": 100609,
+    "copies": 1
+   },
+   {
+    "id": 100788,
+    "copies": 5
+   },
+   {
+    "id": 100875,
+    "copies": 1
+   },
+   {
+    "id": 100918,
+    "copies": 3
+   },
+   {
+    "id": 100984,
+    "copies": 1
+   },
+   {
+    "id": 100995,
+    "copies": 2
+   },
+   {
+    "id": 101056,
+    "copies": 2
+   },
+   {
+    "id": 101254,
+    "copies": 2
+   },
+   {
+    "id": 101333,
+    "copies": 1
+   },
+   {
+    "id": 101340,
+    "copies": 1
+   },
+   {
+    "id": 101547,
+    "copies": 1
+   },
+   {
+    "id": 101550,
+    "copies": 2
+   },
+   {
+    "id": 101602,
+    "copies": 8
+   },
+   {
+    "id": 101649,
+    "copies": 2
+   },
+   {
+    "id": 101675,
+    "copies": 1
+   },
+   {
+    "id": 101717,
+    "copies": 3
+   },
+   {
+    "id": 101896,
+    "copies": 2
+   },
+   {
+    "id": 101972,
+    "copies": 3
+   },
+   {
+    "id": 102113,
+    "copies": 2
+   },
+   {
+    "id": 102121,
+    "copies": 2
+   },
+   {
+    "id": 102174,
+    "copies": 1
+   },
+   {
+    "id": 102190,
+    "copies": 3
+   },
+   {
+    "id": 102191,
+    "copies": 2
+   },
+   {
+    "id": 102212,
+    "copies": 1
+   },
+   {
+    "id": 102220,
+    "copies": 1
+   },
+   {
+    "id": 102222,
+    "copies": 2
+   },
+   {
+    "id": 200081,
+    "copies": 1
+   },
+   {
+    "id": 200131,
+    "copies": 1
+   },
+   {
+    "id": 200142,
+    "copies": 3
+   },
+   {
+    "id": 200638,
+    "copies": 2
+   },
+   {
+    "id": 200663,
+    "copies": 2
+   },
+   {
+    "id": 201160,
+    "copies": 1
+   },
+   {
+    "id": 201203,
+    "copies": 1
+   },
+   {
+    "id": 201215,
+    "copies": 1
+   }
+  ]
  }
 ]

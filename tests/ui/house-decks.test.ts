@@ -107,3 +107,102 @@ describe("Wild Hunt — Gangrel torpor rush", () => {
     }
   });
 });
+
+/**
+ * Three more Gangrel decks, each a different plan (docs/house-decks.md, owner request 2026-12-27):
+ * small Anarchs fighting at long range, Camarilla elders with votes and Potence, and werewolf allies.
+ * `needs` are the card-text requirements ("Requires ...") the crypt must meet, and `plan` the cards
+ * the deck's plan rests on.
+ */
+interface Crypt extends Card { capacity: number; cardText: string }
+const titled = (c: Crypt, t: RegExp) => t.test(c.cardText.split(":")[0]!);
+const NEW_DECKS: Array<{
+  name: string; crypt: number; library: number; groups: number[]; style: string;
+  needs: Array<[string, (c: Crypt) => boolean]>; plan: string[];
+}> = [
+  {
+    name: "Pack of Crows — Gangrel ranged Animalism", crypt: 12, library: 75, groups: [5, 6], style: "stalker",
+    needs: [
+      ["Monkey Wrench", (c) => titled(c, /\bAnarch\b/)],
+      ["Deep Ecology", (c) => titled(c, /\bAnarch\b/)],
+      ["Carfax Abbey", (c) => titled(c, /\bAnarch\b/)],
+    ],
+    plan: ["Aid from Bats", "Carrion Crows", "Terror Frenzy", "Murder of Crows", "Deep Song", "Army of Rats"],
+  },
+  {
+    name: "Council of Elders — Camarilla Gangrel votes and Potence", crypt: 12, library: 74, groups: [1, 2], style: "politician",
+    needs: [
+      ["Parity Shift", (c) => titled(c, /\b(Prince|Justicar)\b/)],
+      ["Archon", (c) => titled(c, /\b(Prince|Justicar)\b/)],
+      ["Fifth Tradition: Hospitality", (c) => titled(c, /\b(Prince|Justicar)\b/)],
+      ["Second Tradition: Domain", (c) => titled(c, /\b(Prince|Justicar)\b/)],
+      ["Closed Session", (c) => titled(c, /\b(Prince|Justicar|Inner Circle)\b/)],
+      ["Might of the Camarilla", (c) => titled(c, /\b(Justicar|Inner Circle)\b/)],
+      ["Will of the Council", (c) => titled(c, /\bprimogen\b/)],
+      ["Of Noble Blood", (c) => titled(c, /\bprimogen\b/)],
+      ["Praxis Seizure: Chicago", (c) => titled(c, /\bCamarilla\b/)],
+      ["Sense the Savage Way", (c) => c.capacity >= 7],
+    ],
+    plan: ["Kine Resources Contested", "Parity Shift", "Political Stranglehold", "Undead Strength", "Torn Signpost", "Sense the Savage Way"],
+  },
+  {
+    name: "Garou Pact — Gangrel and werewolf allies", crypt: 12, library: 69, groups: [4, 5], style: "builder",
+    needs: [["Sense the Savage Way", (c) => c.capacity >= 7]],
+    plan: ["Renegade Garou", "Werewolf Pack", "Double Deuce", "Ossian"],
+  },
+];
+
+for (const spec of NEW_DECKS) {
+  describe(spec.name, () => {
+    const deck = house.find((p) => p.name === spec.name)!;
+    const entries = () => deck.cards.map(({ id, copies }) => ({ ...reg.entries[String(id)]!, copies }));
+    const crypt = () => entries().filter((e) => e.card.kind === "crypt").map((e) => ({ ...e, card: e.card as Crypt }));
+    const library = () => entries().filter((e) => e.card.kind === "library");
+
+    it("is a legal, playable deck of supported Gangrel cards in two consecutive groups", () => {
+      expect(deck).toBeDefined();
+      expect(crypt().reduce((n, e) => n + e.copies, 0)).toBe(spec.crypt);
+      expect(library().reduce((n, e) => n + e.copies, 0)).toBe(spec.library);
+      expect(deck.cards.every(({ id }) => reg.entries[String(id)]?.supported)).toBe(true);
+      expect(new Set(crypt().map((e) => e.card.clan))).toEqual(new Set(["Gangrel"]));
+      expect([...new Set(crypt().map((e) => e.card.group))].sort()).toEqual(spec.groups);
+      expect(supportedPrecons().find((p) => p.set === HOUSE_DECKS_SET && p.name === spec.name)?.playable).toBe(true);
+      expect(preconDeck(HOUSE_DECKS_SET, spec.name, "A")).not.toBeNull();
+    });
+
+    it("holds no card its crypt cannot play: disciplines, clan, Path icon", () => {
+      const has = (disc: string) => crypt().some((e) => Object.keys(e.card.disciplines).some((d) => d.toLowerCase() === disc));
+      const dead = library().filter((e) => {
+        const c = e.card as Card & { path?: string };
+        const clans = c.clans ?? [];
+        return !(c.disciplines as string[]).every(has) || (clans.length > 0 && !clans.includes("Gangrel")) || c.path !== undefined;
+      });
+      expect(dead.map((e) => e.card.name)).toEqual([]);
+    });
+
+    it("meets every printed 'Requires ...' of its library from the crypt, and the list of them is complete", () => {
+      const required = library().filter((e) => /Requires /.test(e.card.cardText)).map((e) => e.card.name).sort();
+      expect(required).toEqual(spec.needs.map(([n]) => n).sort());
+      for (const [name, meets] of spec.needs) expect(crypt().some((e) => meets(e.card)), name).toBe(true);
+    });
+
+    it("carries the cards its plan rests on, and plays its own style", async () => {
+      const names = new Set(library().map((e) => e.card.name));
+      for (const n of spec.plan) expect(names.has(n), n).toBe(true);
+      const styles = (await import("../../config/deck-playstyles.json")).default.styles as Record<string, string>;
+      expect(styles[`${HOUSE_DECKS_SET}|${spec.name}`]).toBe(spec.style);
+    });
+  });
+}
+
+describe("the 'Requires ...' check reads titles from the crypt card", () => {
+  it("finds Camarilla titles and sects, and refuses a vampire without them (negative control)", () => {
+    const v = (name: string) => Object.values(reg.entries).find((e) => e.card.name === name)!.card as Crypt;
+    expect(titled(v("Katarina (G2)"), /\b(Prince|Justicar)\b/)).toBe(true);
+    expect(titled(v("Angus the Unruled (G1)"), /\b(Prince|Justicar)\b/)).toBe(true);
+    expect(titled(v("Basilia (G1)"), /\bprimogen\b/)).toBe(true);
+    expect(titled(v("Kuyén (G6)"), /\bAnarch\b/)).toBe(true);
+    expect(titled(v("Badger (G1)"), /\b(Prince|Justicar)\b/)).toBe(false);
+    expect(titled(v("Lillian (G5)"), /\bAnarch\b/)).toBe(false);
+  });
+});
