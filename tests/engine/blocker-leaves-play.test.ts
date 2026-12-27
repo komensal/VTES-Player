@@ -11,7 +11,8 @@ import type { GameState, PermanentInPlay } from "../../src/engine/index.ts";
 import { VtesEngine } from "../../src/engine/index.ts";
 import { makeAlly, makeMinion, testRegistry, threeSeatGame } from "./fixtures.ts";
 
-/** Alice's V1 bleeds Bob, carrying a 1 blood-or-life block toll; V2 can play Hedonism; Bob's ally blocks. */
+/** Alice's V1 bleeds Bob, carrying a 1 blood-or-life block toll; V2 can play Hedonism (a Sabbat vampire on
+ *  the Path of Cathari: Hedonism carries that Path icon); Bob's ally blocks. */
 function bleedGame(allyLife: number): { state: GameState; engine: VtesEngine } {
   const state = threeSeatGame();
   const alice = state.seats.find((s) => s.id === "Alice")!;
@@ -20,7 +21,7 @@ function bleedGame(allyLife: number): { state: GameState; engine: VtesEngine } {
     statics: { blockToll: { amount: 1, payWith: "bloodOrLife" } }, tags: [],
   };
   alice.minions[0]!.attached.push(toll);
-  alice.minions.push(makeMinion("V2", "Alice", { disciplines: { for: "basic" }, blood: 3 }));
+  alice.minions.push(makeMinion("V2", "Alice", { disciplines: { for: "basic" }, blood: 3, sect: "sabbat", path: "Cathari" }));
   alice.hand.push({ id: "hed", name: "Hedonism" });
   const bob = state.seats.find((s) => s.id === "Bob")!;
   bob.minions = [makeAlly("al", "Bob", allyLife, { name: "Gargoyle Slave", owner: "Bob" })];

@@ -101,11 +101,11 @@ describe("the empty-intent control", () => {
 });
 
 describe("the gate on real positions", () => {
-  // Seed 3, 286 commands in: Bob may play Forced Vigilance out of turn, with a
-  // vampire that is already unlocked. Seed 13, 211: Alice's own Aire of
-  // Elation, which changes nothing in her own action.
-  const OUT_OF_TURN = { seed: 3, at: 286 };
-  const IN_TURN = { seed: 13, at: 211 };
+  // Seed 3, 293 commands in: Bob may play Forced Vigilance out of turn, with a
+  // vampire that is already unlocked. Seed 13, 317: Alice's own Aire of
+  // Elation in her own bleed (the test makes it inert).
+  const OUT_OF_TURN = { seed: 3, at: 293 };
+  const IN_TURN = { seed: 13, at: 317 };
 
   // The heuristic passes in this position on its own (the card's price is more
   // than it is worth to it), so the weight that rewards playing a card is
@@ -163,19 +163,31 @@ describe("the gate on real positions", () => {
     expect(strategist(quiet.t, quiet)).toBe("pass");
     expect(requests).toBe(0);
     // A position where a card matters does ask.
-    const busy = at({ seed: 4, at: 633 });
+    const busy = at({ seed: 4, at: 620 });
     strategist(busy.t, busy);
     expect(requests).toBe(1);
   });
 
   it("does not play a modifier that changes nothing in the bot's own action", () => {
-    const off = at(IN_TURN, { gate: false, fed: true });
+    // In this position Aire of Elation is a real +1 bleed (the control below
+    // says so); an Aire that resolves to nothing is the card the gate must
+    // keep the bot from. The position stays a real one: only the card's
+    // effect is taken away, the way pointless-card.ts does for Forced
+    // Vigilance. (The recorded position where the printed Aire happened to
+    // change nothing moved away when the card line's fixes changed the game.)
+    const handler = registry["Aire of Elation"]!;
+    const inert: CardHandler = Object.assign(Object.create(Object.getPrototypeOf(handler)) as CardHandler, handler, {
+      resolve() {},
+    });
+    const reg: HandlerRegistry = { ...registry, "Aire of Elation": inert };
+    const off = at(IN_TURN, { gate: false, fed: true, reg });
     const card = plays(off.dp).find((p) => p.name === "Aire of Elation")!;
     expect(card).toBeDefined();
-    // The control: the heuristic plays it.
+    // The control: the heuristic plays it, and the printed card is a change.
     expect(new HeuristicAgent({ seed: 7, weights: KEEN }).decide(off.dp, off.dp.options, off.view)).toBe(card.id);
-    expect(judgePlay(off.masked, off.dp, card, registry)).toBe("nothing");
-    const on = at(IN_TURN, { fed: true });
+    expect(judgePlay(off.masked, off.dp, card, registry)).toBe("changed");
+    expect(judgePlay(off.masked, off.dp, card, reg)).toBe("nothing");
+    const on = at(IN_TURN, { fed: true, reg });
     const answer = on.t.decide(on.dp, on.dp.options, on.view, on.masked);
     expect(answer).not.toBe(card.id);
     expect(on.dp.options.find((o) => o.id === answer)!.kind).toBe("pass");
@@ -207,13 +219,14 @@ describe("the gate on real positions", () => {
   });
 
   it("never throws away a card the one-ply comparison cannot weigh (stealth and its kind)", () => {
-    // Seed 4, 633: Seduction (a vampire cannot block this action), in an
+    // Seed 4, 620: Seduction (a vampire cannot block this action), in an
     // action nobody would have blocked: the all-pass settle cannot see it.
-    const p = at({ seed: 4, at: 633 });
+    const p = at({ seed: 4, at: 620 });
     const seduction = plays(p.dp).find((c) => c.name === "Seduction")!;
     expect(seduction).toBeDefined();
     expect(judgePlay(p.masked, p.dp, seduction, registry)).not.toBe("nothing");
-    const off = new IntentTactician({ seed: 7 });
+    // The control has the same weights and the gate off: only the gate may differ.
+    const off = new IntentTactician({ seed: 7, weights: KEEN, registry, gate: false });
     expect(p.t.score(seduction, p.dp, p.view)).toBe(off.score(seduction, p.dp, p.view));
     p.t.decide(p.dp, p.dp.options, p.view, p.masked);
     expect(p.t.score(seduction, p.dp, p.view)).toBe(off.score(seduction, p.dp, p.view));

@@ -86,8 +86,8 @@ function stepAt(seed: number, n: number): { rec: DecisionRecord; events: GameEve
   return { rec, events: engine.state.eventLog.slice(from), engine };
 }
 
-// Seed 3 at 286: Bob plays Forced Vigilance with an unlocked vampire.
-const FIXTURE = { seed: 3, at: 286 };
+// Seed 3 at 293: Bob plays Forced Vigilance with an unlocked vampire.
+const FIXTURE = { seed: 3, at: 293 };
 
 describe("comparePlayWithPass on real positions", () => {
   it("calls Forced Vigilance on an already unlocked vampire no different from passing", () => {
@@ -103,7 +103,7 @@ describe("comparePlayWithPass on real positions", () => {
     // Seed 4: Alice plays Seduction (a vampire cannot block this action) in
     // an action where nobody would have blocked anyway. The far horizon sees
     // nothing, the near one sees the restriction, so it is NOT the same.
-    const { rec } = stepAt(4, 633);
+    const { rec } = stepAt(4, 620);
     const played = rec.options.find((o) => o.id === rec.chosen)!;
     expect(played.kind === "playCard" && played.name).toBe("Seduction");
     const r = comparePlayWithPass(rec.masked, rec.dp, played as Extract<LegalOption, { kind: "playCard" }>, registry);
