@@ -240,6 +240,11 @@ function rulesHold(
         if (!tags.includes("wraith") && !tags.includes("zombie")) return false;
         break;
       }
+      case "actingIsCamarilla": {
+        const acting = findMinion(ctx.state, af.acting);
+        if (!acting || acting.kind !== "vampire" || acting.sect !== "camarilla") return false;
+        break;
+      }
       case "actingIsUndeadAlly": {
         const acting = findMinion(ctx.state, af.acting);
         if (!acting || !isUndeadAlly(acting)) return false;

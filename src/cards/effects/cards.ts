@@ -39974,7 +39974,37 @@ export const cardSpecs: CardSpec[] = [
     },
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
+  },  {
+    // "Requires a ready primogen. Only one Backroom Deal can be played each
+    //  action. [ACTION MODIFIER] +1 stealth. [ACTION MODIFIER] Only usable by a
+    //  ready primogen other than the acting Camarilla vampire. The acting
+    //  Camarilla vampire gets +1 stealth."
+    krcgId: 102370,
+    name: "Backroom Deal",
+    cardType: "actionModifier",
+    bloodCost: 0,
+    requiresTitle: ["primogen"],
+    usable: ["oncePerAction"],
+    modes: [
+      { level: "basic", variant: "self", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", variant: "other", discipline: null, usable: ["byOtherVampire", "actingIsCamarilla"], effects: [{ kind: "modifyStealth", amount: 1 }] },
+    ],
   },
+  {
+    // "Requires a primogen. [REACTION] +1 intercept. [REACTION] Only usable by a
+    //  locked primogen. This primogen unlocks and attempts to block."
+    krcgId: 102379,
+    name: "Emboldened Councilor",
+    cardType: "reaction",
+    bloodCost: 0,
+    requiresTitle: ["primogen"],
+    usable: [],
+    modes: [
+      { level: "basic", variant: "intercept", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", variant: "wake", discipline: null, usable: ["byLockedMinion"], effects: [{ kind: "unlockAndAttemptBlock" }] },
+    ],
+  },
+
 ];
 
 /**
@@ -42338,6 +42368,10 @@ export const cryptSpecs: CardSpec[] = [
     // Wave 1: flat traits, per-combat credits and the aggravated prevent.
     // Marcela, Caçador de Raposas and Luíza print only a sect/title clause.
     // Printed without "while ready" — like Khin Aye, it works in torpor too.
+    // Printed text is only the sect and title: nothing to implement, but the handler must exist.
+    flatCrypt(201791, "Caçador de Raposas (G7)", {}),
+    flatCrypt(201806, "Luíza (G6)", {}),
+    flatCrypt(201807, "Marcela (G6)", {}),
     condCrypt(201805, "Luana do Lago (G7)", [{ handSize: 1, activeInTorpor: true }]),
     flatCrypt(201814, "Rey, o Mentor (G6)", { strength: 1 }),
     flatCrypt(201817, "Tereza Rossi (G6)", { strength: 1 }),
@@ -63600,5 +63634,52 @@ export const implementedIds: number[] = [
   201783,
   201784,
   201785,
-  201786
+  201786,
+  102367,
+  102372,
+  102373,
+  102374,
+  102381,
+  102385,
+  102388,
+  102390,
+  102391,
+  201787,
+  201788,
+  201789,
+  201790,
+  201791,
+  201792,
+  201793,
+  201794,
+  201795,
+  201796,
+  201797,
+  201798,
+  201799,
+  201800,
+  201801,
+  201802,
+  201804,
+  201805,
+  201806,
+  201807,
+  201808,
+  201809,
+  201810,
+  201811,
+  201812,
+  201813,
+  201814,
+  201815,
+  201816,
+  201817,
+  201818,
+  201819,
+  201820,
+  201821,
+  201822,
+  201823,
+  102370,
+  102379
 ];

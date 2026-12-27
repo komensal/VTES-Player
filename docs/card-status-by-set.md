@@ -147,16 +147,16 @@ or wrong (see `docs/verification-report.md` and
 | ★ Sabbat V5 (2025)                           |   146 |   146 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | 2025 European GP Promo (2025)                |     1 |     1 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | ★ Fifth Edition (Brazil) (2026)              |    31 |    22 |  **71%** |               9 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
-| ★ Fifth Edition (Secrets of New York) (2026) |    32 |    23 |  **72%** |               9 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
+| ★ Fifth Edition (Secrets of New York) (2026) |    32 |    25 |  **78%** |               7 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | Print on Demand                              |   943 |   943 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
-| **All unique cards**                         |  4212 |  4174 |  **99%** |              18 |      100% |    0 |    0 |    0 |       0 |        0 |     20 |
+| **All unique cards**                         |  4212 |  4176 |  **99%** |              16 |      100% |    0 |    0 |    0 |       0 |        0 |     20 |
 
 ## Totals
 
 |                                            |    Cards |    % |
 | ------------------------------------------ | -------: | ---: |
-| Built                                      |     4174 |  99% |
-| Whole, no build (V5 crypt)                 |       18 |   0% |
+| Built                                      |     4176 |  99% |
+| Whole, no build (V5 crypt)                 |       16 |   0% |
 | Planned T1 (library, no discipline)        |        0 |   0% |
 | Planned T2 (library, pool disciplines)     |        0 |   0% |
 | Planned T3 (library, legacy discipline)    |        0 |   0% |
@@ -198,7 +198,7 @@ half decks, sold in pairs, and not a defect in the pool.
 | Ravnos                                                                                               | Fifth Edition (Companion)           |    12 |      77 |      **100%** | yes                 | —                                  |
 | Salubri                                                                                              | Fifth Edition (Companion)           |    12 |      77 |      **100%** | yes                 | —                                  |
 | Tzimisce                                                                                             | Fifth Edition (Companion)           |    12 |      77 |      **100%** | yes                 | —                                  |
-| SoNY                                                                                                 | Fifth Edition (Secrets of New York) |    29 |      25 |       **65%** | no                  | library 25 < 60; 8 not implemented |
+| SoNY                                                                                                 | Fifth Edition (Secrets of New York) |    29 |      25 |       **80%** | no                  | library 25 < 60; 6 not implemented |
 | Malkavian                                                                                            | New Blood                           |     6 |      49 |      **100%** | no                  | crypt 6 < 12; library 49 < 60      |
 | Nosferatu                                                                                            | New Blood                           |     6 |      49 |      **100%** | no                  | crypt 6 < 12; library 49 < 60      |
 | Toreador                                                                                             | New Blood                           |     6 |      49 |      **100%** | no                  | crypt 6 < 12; library 49 < 60      |

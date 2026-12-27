@@ -4530,6 +4530,8 @@ export type UsabilityRule =
    *  (Gifts From Hereafter) — a condition on the acting minion, on top of
    *  whichever `byOther…` rule says who may play it. */
   | "actingIsUndeadAlly"
+  /** "…other than the acting CAMARILLA vampire" (Backroom Deal): the acting minion must be a Camarilla vampire. */
+  | "actingIsCamarilla"
   | "byLockedMinion"
   /** "USABLE by a locked vampire" (Fillip) — locked is ALLOWED, where
    *  `byLockedMinion` is "ONLY usable by a locked vampire" and excludes an

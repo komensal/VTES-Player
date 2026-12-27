@@ -233,3 +233,77 @@ describe("St. Patrick's Cathedral — reorder the top 3 in the unlock phase, opt
     expect(order(state)).toBe("decab");
   });
 });
+
+describe("Backroom Deal / Emboldened Councilor — primogen cards", () => {
+  /** Alice bleeds Bob with V1; V2 is a second Alice vampire. */
+  function bleed(card: string, tweak: (v1: MinionState, v2: MinionState, s: GameState) => void) {
+    const state = threeSeatGame();
+    state.seats[0]!.hand = [{ id: "c1", name: card }];
+    const v1 = state.seats[0]!.minions[0]!;
+    Object.assign(v1, { sect: "camarilla", blood: 5, capacity: 6, title: null });
+    const v2 = { ...v1, id: "V2", name: "V2", attached: [], title: null, locked: false } as MinionState;
+    state.seats[0]!.minions.push(v2);
+    tweak(v1, v2, state);
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "bleed:V1"]]);
+    const seen: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      for (const o of dp.options) if (o.id.startsWith(`play:${card}`)) seen.push(`${dp.seat}:${o.id}`);
+      const blk = dp.seat === "Bob" ? dp.options.find((o) => o.id.startsWith("block:")) : undefined;
+      runTrace(engine, [[dp.seat, (blk ?? dp.options.find((o) => o.id === "pass") ?? dp.options[0]!).id]]);
+    }
+    return [...new Set(seen)];
+  }
+  it("Backroom Deal: nobody offers it without a primogen", () => {
+    expect(bleed("Backroom Deal", () => {})).toEqual([]);
+  });
+  it("Backroom Deal: a primogen acting vampire may add +1 stealth to its own action", () => {
+    const seen = bleed("Backroom Deal", (v1) => { v1.title = "primogen"; });
+    expect(seen.some((o) => o.includes(":V1:") && o.includes("self"))).toBe(true);
+    expect(seen.some((o) => o.includes("other"))).toBe(false); // V1 is the acting vampire: not "other"
+  });
+  it("Backroom Deal: another ready primogen helps an acting CAMARILLA vampire — not a Sabbat one", () => {
+    const camarilla = bleed("Backroom Deal", (_v1, v2) => { v2.title = "primogen"; });
+    expect(camarilla.some((o) => o.includes(":V2:") && o.includes("other"))).toBe(true);
+    const sabbat = bleed("Backroom Deal", (v1, v2) => { v1.sect = "sabbat"; v2.title = "primogen"; });
+    expect(sabbat.some((o) => o.includes("other"))).toBe(false);
+  });
+});
+
+describe("Emboldened Councilor — reaction requiring a primogen", () => {
+  const N = "Emboldened Councilor";
+  /** Alice bleeds Bob; Bob holds the card. `stealth` makes intercept needed (p. 26). */
+  function seen(tweak: (w: MinionState) => void, stealth = 0) {
+    const state = threeSeatGame();
+    const v1 = state.seats[0]!.minions[0]!;
+    Object.assign(v1, { blood: 5, capacity: 6 });
+    if (stealth > 0) v1.attached.push({ card: { id: "stl", name: "Stealth Mark" }, locked: false, usedThisPhase: false, statics: { stealth }, tags: [] });
+    state.seats[1]!.hand = [{ id: "ec", name: N }];
+    tweak(state.seats[1]!.minions[0]!);
+    const engine = new VtesEngine(state, testRegistry);
+    runTrace(engine, [["Alice", "bleed:V1"]]);
+    const out = new Set<string>();
+    for (let i = 0; i < 14; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      for (const o of dp.options) if (o.id.startsWith(`play:${N}`)) out.add(o.id);
+      runTrace(engine, [[dp.seat, dp.options.find((o) => o.id === "pass")?.id ?? dp.options[0]!.id]]);
+    }
+    return [...out];
+  }
+  it("is not offered unless the reacting vampire is a primogen", () => {
+    expect(seen(() => {}, 1)).toEqual([]);
+    expect(seen((w) => { w.locked = true; })).toEqual([]);
+  });
+  it("an unlocked primogen never gets the wake mode (it is for a locked primogen)", () => {
+    const ids = seen((w) => { w.title = "primogen"; }, 1);
+    expect(ids.some((i) => i.includes(":wake:"))).toBe(false);
+  });
+  it("a locked primogen unlocks and attempts to block (wake mode only)", () => {
+    const ids = seen((w) => { w.title = "primogen"; w.locked = true; });
+    expect(ids.some((i) => i.includes(":wake:"))).toBe(true);
+    expect(ids.some((i) => i.includes(":intercept:"))).toBe(false);
+  });
+});
