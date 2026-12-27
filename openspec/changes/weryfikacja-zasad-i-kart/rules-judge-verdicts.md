@@ -382,3 +382,17 @@ Question: Window, meaning of "will be lost" (LSJ 19980109 / RTR 20020501) and ac
 Verdict: Played once the block combat has ended, before the action's "continue as if unblocked" flag is acted on; starting the new combat makes that continuation (and other end-combat-then-after-combat riders) lost, but not unlocks or "resolved later" effects. The ACTING minion is the acting side of the new combat; the reactor is the opposing side; round 1 the acting minion cannot strike (G00093). Not usable while another combat is queued. Confidence: SURE.
 Citations: RTR 20020501, LSJ 19980109, LSJ 20001126, LSJ 19970814-2; rulebook p. 29, p. 40.
 Test: tests/cards/library-verify-wave-478.test.ts — Fast Reaction tests named by ruling id.
+
+### v0.17.41 | 3.2069 Unholy Penance
+judge: opus
+Question: "[PRE] Strike: combat ends. [PRE] As above, and put this card on the opposing minion (ranged). The striking vampire gets +1 bleed against this minion's controller." When is the card attached, and whose +1 bleed is it?
+Verdict: Confidence: SURE. The +1 bleed is a lasting static of the attached card (not limited), for the specific striking vampire against the Methuselah controlling the bearer, read at bleed time. The card attaches only after combat ends; not if combat continues or a new combat begins. The foe need only be in play, not ready. "(ranged)" marks the strike as ranged; combat-ends works at any range.
+Citations: RTR 19970630; G00071 (RTR 20020501, LSJ 19980109).
+Test: tests/cards/library-verify-wave-517.test.ts — "Unholy Penance (102072)" block.
+
+### v0.17.41 | 3.910 Hell-for-Leather (levels and limit only; [obt] timing is in hard-cases.md)
+judge: opus
+Question: "Only one Hell-for-Leather can be played at a given Discipline each combat." Whose copies count, and at what level are the three modes?
+Verdict: Confidence: SURE. The limit is table-wide (either combatant), one per Discipline per combat; all three modes are basic.
+Citations: card text; G00086 (LSJ 20011204-3, PIB 20130704).
+Test: tests/cards/library-verify-wave-517.test.ts — "only one Hell-for-Leather per Discipline each combat, counting BOTH combatants".

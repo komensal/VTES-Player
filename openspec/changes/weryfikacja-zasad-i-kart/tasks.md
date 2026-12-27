@@ -1196,7 +1196,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1158 101158 Malkavian Time Auction (Master)
 - [ ] 3.1159 101159 Malleable Visage (Action Modifier)
 - [ ] 3.1160 101160 Manstopper Rounds (Combat)
-- [ ] 3.1161 101161 Mantle of the Bestial Majesty (Action)
+- [x] 3.1161 101161 Mantle of the Bestial Majesty (Action)
 - [ ] 3.1162 101162 Mantle of the Moon (Action Modifier)
 - [x] 3.1163 101163 Mapatano Utando (Master)
 - [x] 3.1164 101164 Marijava Ghoul (Retainer)
@@ -1291,7 +1291,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1253 101253 Mundane (Master)
 - [x] 3.1254 101254 Murder of Crows (Retainer)
 - [ ] 3.1255 101255 Muricia's Call (Action)
-- [ ] 3.1256 101256 Murmur of the False Will (Action Modifier/Reaction)
+- [x] 3.1256 101256 Murmur of the False Will (Action Modifier/Reaction)
 - [ ] 3.1257 101257 Muse of Flame (Action)
 - [ ] 3.1258 101258 Mustajib (Action)
 - [x] 3.1259 101259 My Enemy's Enemy (Reaction)
@@ -1700,7 +1700,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1662 101662 The Rumor Mill, Tabloid Newspaper (Master)
 - [x] 3.1663 101663 Rumors of Gehenna (Political Action)
 - [x] 3.1664 101664 Rutor's Hand (Action)
-- [ ] 3.1665 101665 Saatet-ta (Ally)
+- [x] 3.1665 101665 Saatet-ta (Ally)
 - [x] 3.1666 101666 Sabbat Inquisitor (Political Action)
 - [ ] 3.1667 101667 Sabbat Priest (Political Action)
 - [x] 3.1668 101668 Sabbat Threat (Political Action)
@@ -1825,7 +1825,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1787 101787 Sires Command, Childer Inherit (Action)
 - [ ] 3.1788 101788 Sixth Tradition: Destruction (Action)
 - [ ] 3.1789 101789 Skaald (Action)
-- [ ] 3.1790 101790 Skin of Night (Combat)
+- [x] 3.1790 101790 Skin of Night (Combat)
 - [ ] 3.1791 101791 Skin of Rock (Combat)
 - [ ] 3.1792 101792 Skin of Steel (Combat)
 - [x] 3.1793 101793 Skin of the Adder (Combat)
@@ -1979,7 +1979,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1941 101944 Taste of Death (Combat)
 - [x] 3.1942 101945 Taste of Vitae (Combat)
 - [ ] 3.1943 101946 Tattoo Signal (Action)
-- [ ] 3.1944 101947 Taunt the Caged Beast (Action)
+- [x] 3.1944 101947 Taunt the Caged Beast (Action)
 - [x] 3.1945 101948 Telepathic Counter (Reaction)
 - [x] 3.1946 101949 Telepathic Misdirection (Reaction)
 - [x] 3.1947 101950 Telepathic Tracking (Combat)
@@ -2104,7 +2104,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.2066 102069 Undying Thirst (Reaction)
 - [x] 3.2067 102070 Unexpected Coalition (Action Modifier/Reaction)
 - [ ] 3.2068 102071 Unflinching Persistence (Combat)
-- [ ] 3.2069 102072 Unholy Penance (Combat)
+- [x] 3.2069 102072 Unholy Penance (Combat)
 - [x] 3.2070 102073 Unholy Radiance (Action Modifier/Reaction)
 - [ ] 3.2071 102074 Unity (Master)
 - [x] 3.2072 102075 University Hunting Ground (Master)
@@ -3625,7 +3625,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6997.200953 Maskini (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6998.200954 Massassi (G4) (Osebo) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6999.200955 Mata Hari (G4) (Ravnos) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7000.200956 Matasuntha (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7000.200956 Matasuntha (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7001.200957 Matata (G3) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7002.200958 Mateusz Gryzbowsky (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7003.200959 Mateusz Kazimirski, Biker of Blood (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3653,7 +3653,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7025.200981 Michael diCarlo (G4) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7026.200982 Michael Luther (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7027.200983 Michaela (G5) (Salubri antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7028.201644 Mickey Wheeler (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7028.201644 Mickey Wheeler (G6) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7029.200984 Mictlantecuhtli (G5) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7030.200985 Midget (G3) (Malkavian antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7031.200986 Miguel Cordovera (G5) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3881,7 +3881,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7253.201200 Roland Loussarian (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7254.201201 Roman Alexander (G1) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7255.201202 Roreca Quaid (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7256.201203 Rosa Hernández (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7256.201203 Rosa Hernández (G4) (Gangrel) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7257.201204 Rosa Martínez (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7258.201205 Rose, The (G3) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7259.201650 Rose Abawi (G6) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5663,7 +5663,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8458.101945|Taste of Vitae — verify ruling against engine: "Can be played if the opponent was burned. [LSJ 20031201-2]" ([LSJ 20031201-2])
 - [ ] 8459.101946|Tattoo Signal — verify ruling against engine: "The burn option can be used if all your Seraph are in torpor. [LSJ 20091203]" ([LSJ 20091203])
 - [ ] 8460.101946|Tattoo Signal — verify ruling against engine: "You cannot use the burn option if you have a ready Seraph, even if they already have a Tattoo Signal. [LSJ 20070410]" ([LSJ 20070410])
-- [ ] 8461.101947|Taunt the Caged Beast — verify ruling against engine: "'[ANI] The prey goes first in the combat (for declaring maneuvers, strikes, presses). [LSJ 20070319]'" ([ANI], [LSJ 20070319])
+- [x] 8461.101947|Taunt the Caged Beast — verify ruling against engine: "'[ANI] The prey goes first in the combat (for declaring maneuvers, strikes, presses). [LSJ 20070319]'" ([ANI], [LSJ 20070319])
 - [x] 8462.101948|Telepathic Counter — verify ruling against engine: "Must be played before the bleed can be considered successful (eg. before [OBF] {101857|Spying Mission}), but can be played" ([OBF])
 - [x] 8463.101951|Telepathic Vote Counting — verify ruling against engine: "May be played before, during, or after votes and ballots have been cast. [LSJ 19980130]" ([LSJ 19980130])
 - [x] 8464.101951|Telepathic Vote Counting — verify ruling against engine: "'[aus] The results are not tallied (eg. {101692|Scorn of Adonis} or {100251|Bribes} have no effect). [LSJ 20010209]'" ([aus], [LSJ 20010209])
@@ -5727,7 +5727,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8522.102067|Undue Influence — verify ruling against engine: "Cannot be played with no vampire in the uncontrolled region. [LSJ 20060623]" ([LSJ 20060623])
 - [ ] 8523.102069|Undying Thirst — verify ruling against engine: "If the vampire is empty, he must either hunt or diablerize, this is a mandatory action. [LSJ 20081213-2]" ([LSJ 20081213-2])
 - [ ] 8524.102069|Undying Thirst — verify ruling against engine: "Has no effect on a vampire that cannot commit diablerie (eg. because of {100943|Humanitas}). [LSJ 20050324-2]" ([LSJ 20050324-2])
-- [ ] 8525.102072|Unholy Penance — verify ruling against engine: "'[PRE] The additional effect takes place after the end of combat. [RTR 19970630]'" ([PRE], [RTR 19970630])
+- [x] 8525.102072|Unholy Penance — verify ruling against engine: "'[PRE] The additional effect takes place after the end of combat. [RTR 19970630]'" ([PRE], [RTR 19970630])
 - [ ] 8526.102074|Unity — verify ruling against engine: "You can cut however you want (eg. count cards, cut only one or two). [LSJ 20060413]" ([LSJ 20060413])
 - [x] 8527.102076|Unleash Hell's Fury — verify ruling against engine: "If the action is blocked, no other effect can be used (e.g. {100476|Crypt's Sons}, {100323|Change of Target}) before burning"
 - [x] 8528.102076|Unleash Hell's Fury — verify ruling against engine: "If the block is successful, the aggravated damage is inflicted and the card burned even if the action is ended (e.g. {101223|Mirror"

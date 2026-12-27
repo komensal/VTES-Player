@@ -1770,6 +1770,9 @@ export type EffectPrimitive =
       opposingBurns?: number;
       /** "…put this card on this vampire", burnable for +1 stealth. */
       attachSelf?: boolean;
+      /** "…put this card on the opposing minion" (Unholy Penance), with
+       *  these statics; the striker is recorded as `playedBy`. */
+      attachToOpposing?: { statics: PermanentStatics };
       /** "…if this vampire was blocked, they can burn N blood to continue
        *  the action as if unblocked, with +M stealth." */
       continueAction?: {
@@ -2403,6 +2406,22 @@ export type EffectPrimitive =
    *  `MinionState.strengthUntilUnlock`, read by combat strength and cleared in
    *  the controller's unlock sweep. */
   | { kind: "actorStrengthUntilUnlock"; amount: number }
+  /** "Until his or her next unlock phase, damage from this vampire's hand
+   *  strikes is aggravated" (Mantle of the Bestial Majesty):
+   *  `MinionState.handStrikesAggravatedUntilUnlock`, read by
+   *  `strikeIsAggravated` and cleared in the controller's unlock sweep. */
+  | { kind: "actorHandStrikesAggravatedUntilUnlock" }
+  /** "The opposing minion's controller burns N pool" (Hell-for-Leather
+   *  [obt]) — a combat card effect, resolved in the End of Round window. */
+  | { kind: "opposingControllerBurnsPool"; amount: number }
+  /** "Choose a ready vampire controlled by your predator and another
+   *  controlled by your prey. The chosen vampires enter combat. If only one
+   *  is ready at the end of that combat, he or she gains N blood" (Taunt the
+   *  Caged Beast [ANI]). Both picks are fixed at announcement
+   *  (`params.pred`, `params.prey`); the combat is queued on success with the
+   *  PREY's vampire as the acting side [LSJ 20070319]. Not offered when the
+   *  predator and the prey are the same Methuselah. */
+  | { kind: "actionPitPredatorAgainstPrey"; gainBlood: number }
   /** "Ⓓ Choose a Methuselah who is contesting a vampire with you. That
    *  Methuselah yields their copy. If no other Methuselah is contesting the
    *  vampire, turn the vampire face up (unlocked)" (Clio's Kiss [TEM]). */
@@ -4802,7 +4821,15 @@ export type UsabilityRule =
   /** "Not usable by a vampire being burned or going to torpor" (Disarm).
    *  End of Round runs even when a combatant has just left the ready
    *  region (p. 32), so this case really arises. */
-  | "byStillReadyCombatant";
+  | "byStillReadyCombatant"
+  /** "Only usable if this Anarch is ready and the opposing minion is not"
+   *  (Hell-for-Leather [obt]): read at End of Round, the one combat window
+   *  that still opens after a combatant has left the ready region. */
+  | "onlyIfOpposingNotReady"
+  /** "Only one <card> can be played at a given Discipline each combat"
+   *  (Hell-for-Leather): table-wide, by either combatant, one per mode
+   *  `variant`. */
+  | "oncePerCombatPerVariant";
 
 export interface CardMode {
   /** "[cel] Requires a vampire with capacity 5 or more." */
@@ -6325,6 +6352,9 @@ export interface CardSpec {
     /** "After a minion in combat with \<this vampire\> leaves the ready
      *  region, their controller burns N pool" (Egidia Arrú). */
     combatLeaveDrain?: number;
+    /** "After a minion in combat with \<this vampire\> leaves the ready
+     *  region, you can gain N pool" (Matasuntha). */
+    combatLeaveGain?: number;
     /** "If \<this vampire\> is unlocked during your discard phase, lock
      *  them" (Roy) — a real drawback, and the price of his strength. */
     lockAtDiscardPhase?: boolean;

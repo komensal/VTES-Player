@@ -3574,6 +3574,23 @@ function compileActionCard(spec: CardSpec): CardHandler {
                 push(mode, { target: t });
               }
             }
+          } else if (mode.effects.some((e) => e.kind === "actionPitPredatorAgainstPrey")) {
+            // Taunt the Caged Beast [ANI]: "Choose a ready vampire controlled
+            // by your predator and another controlled by your prey (not usable
+            // when only one other Methuselah is in the game)". Both picks are
+            // fixed at announcement (p. 25). Choosing is targeting, so a
+            // vampire the actor's Methuselah cannot target is not offered.
+            const predSeat = predatorOf(ctx.state, ctx.seat);
+            const preySeat = preyOf(ctx.state, ctx.seat);
+            if (predSeat !== preySeat && predSeat !== ctx.seat && preySeat !== ctx.seat) {
+              const ready = (sid: SeatId): string[] =>
+                getSeat(ctx.state, sid).minions
+                  .filter((v) => v.kind === "vampire" && isReady(v) && !untargetableBy(v, ctx.seat, m))
+                  .map((v) => v.id);
+              for (const pred of ready(predSeat)) {
+                for (const prey of ready(preySeat)) push(mode, { pred, prey });
+              }
+            }
           } else if (mode.effects.some((e) => e.kind === "showHandAllButOne")) {
             // Celestial Harmony's Methuselah target is fixed at announcement
             // (p. 25), never picked by a resolution-time seat menu. Superior
@@ -5426,6 +5443,30 @@ function compileActionCard(spec: CardSpec): CardHandler {
             if (actorU) actorU.strengthUntilUnlock = (actorU.strengthUntilUnlock ?? 0) + e.amount;
             break;
           }
+          case "actionPitPredatorAgainstPrey": {
+            // Re-derive at resolution: both must still be ready vampires
+            // (a combat with a minion in torpor cannot happen, p. 30). The
+            // PREY's vampire is the acting side and so goes first
+            // [LSJ 20070319].
+            const predV = findMinion(ops.state, af.card?.params["pred"] ?? "");
+            const preyV = findMinion(ops.state, af.card?.params["prey"] ?? "");
+            if (!predV || !preyV || !isReady(predV) || !isReady(preyV)) break;
+            ops.queueCombat(preyV.id, predV.id, {
+              kind: "outcome",
+              actor: preyV.id,
+              seat: af.actingSeat,
+              cardId: af.card?.instance.id ?? "",
+              name: spec.name,
+              when: "oneCombatantReady",
+              effect: { kind: "readyGainsBlood", amount: e.gainBlood },
+            });
+            break;
+          }
+          case "actorHandStrikesAggravatedUntilUnlock": {
+            const actorH = findMinion(ops.state, af.acting);
+            if (actorH) actorH.handStrikesAggravatedUntilUnlock = true;
+            break;
+          }
           case "actionRetrieveBurnedMinionCard": {
             // Re-derive at resolution: the card may have left the ash heap
             // since announcement (another retrieval, a removal).
@@ -6823,6 +6864,7 @@ function combatWindowFor(mode: CardMode): WindowId | null {
       // "[CEL] Queue a combat with the opposing minion" (Psyche! superior).
       case "queueCombat":
       case "coordinateAttacks":
+      case "opposingControllerBurnsPool":
         return "combat.endOfRound";
       // "Only usable AS THIS MINION CHOOSES A STRIKE" (Target Vitals, §3).
       case "aimRider":
@@ -7352,6 +7394,16 @@ function compileCombatCard(spec: CardSpec): CardHandler {
           (cf.playedHistory ?? []).some(
             h => h.minion === m.id && h.name === spec.name && h.mode === mode.level &&
               h.variant === mode.variant,
+          )
+        ) {
+          continue;
+        }
+        // "Only one Hell-for-Leather can be played at a given Discipline
+        // each combat" — table-wide (either combatant), per mode variant.
+        if (
+          mode.usable?.includes("oncePerCombatPerVariant") &&
+          (cf.playedHistory ?? []).some(
+            h => h.name === spec.name && h.variant === mode.variant,
           )
         ) {
           continue;
@@ -8164,6 +8216,13 @@ function compileCombatCard(spec: CardSpec): CardHandler {
             // or going to torpor." (Disarm — §4.)
             if (mode.usable?.includes("onlyAtCloseRange") && cf.range !== "close") continue;
             if (mode.usable?.includes("byStillReadyCombatant") && !isReady(m)) continue;
+            // "Only usable if this Anarch is ready and the opposing minion
+            // is not" (Hell-for-Leather [obt]).
+            if (mode.usable?.includes("onlyIfOpposingNotReady")) {
+              const foeSide = side === "acting" ? "opposing" : "acting";
+              const foeM = findMinion(ctx.state, cf[foeSide]);
+              if (!isReady(m) || (foeM && isReady(foeM))) continue;
+            }
             // Taste of Vitae cannot be played against an ally [PIB 20121028],
             // but remains legal when the opposing VAMPIRE was burned
             // [LSJ 20031201-2]. Read the kind captured at combat start after
@@ -8884,6 +8943,17 @@ function compileCombatCard(spec: CardSpec): CardHandler {
                 closeRangeOnly: e.stun.closeRangeOnly,
               });
             }
+            if (e.attachToOpposing) {
+              ops.addAfterCombatRider({
+                lostIfFollowupCombat,
+                kind: "attachOpposing",
+                minion: play.minion,
+                seat: play.seat,
+                cardId: play.card.id,
+                name: play.card.name,
+                statics: e.attachToOpposing.statics,
+              });
+            }
             if (e.attachSelf) {
               ops.addAfterCombatRider({
                 lostIfFollowupCombat,
@@ -9498,6 +9568,17 @@ function compileCombatCard(spec: CardSpec): CardHandler {
               const foe = cfNow ? (cfNow.acting === combatant ? cfNow.opposing : cfNow.acting) : null;
               if (foe) ops.queueCoordinateAttacks(play.minion, foe, e.maneuver === true);
             }
+            break;
+          }
+          case "opposingControllerBurnsPool": {
+            // The foe's controller, read off the minion if it is still
+            // there, else off the frame (a burned combatant had one).
+            const cfx = ops.state.frames.find((f) => f.kind === "combat");
+            if (cfx?.kind !== "combat" || !play.minion) break;
+            const mineIsActing = cfx.acting === play.minion;
+            const foeId = mineIsActing ? cfx.opposing : cfx.acting;
+            const foeSeat = findMinion(ops.state, foeId)?.controller ?? (mineIsActing ? cfx.opposingSeat : cfx.actingSeat);
+            if (!getSeat(ops.state, foeSeat).ousted) ops.emit({ type: "PoolBurned", seat: foeSeat, amount: e.amount });
             break;
           }
           case "queueCombat": {
@@ -24817,6 +24898,42 @@ function addCryptAbilities(
         (cf?.kind === "combat" ? (cf.acting === info.leaver ? cf.actingSeat : cf.opposingSeat) : undefined);
       if (seat === undefined) return;
       ops.emit({ type: "PoolBurned", seat, amount: leaveDrain });
+    };
+  }
+
+  // "After a minion in combat with <this vampire> leaves the ready
+  // region, you can gain N pool" (Matasuntha). Optional ("you can"), so a
+  // choice frame for the CONTROLLER of the card, not of the leaver.
+  const leaveGain = perm?.combatLeaveGain;
+  if (leaveGain !== undefined) {
+    const priorLeave = handler.onCombatLeave?.bind(handler);
+    handler.onCombatLeave = (entry, owner, info, ops) => {
+      priorLeave?.(entry, owner, info, ops);
+      if (info.other !== owner.minion) return;
+      ops.raiseChoice({
+        seat: entry.controller ?? owner.seat,
+        cardName: spec.name,
+        cardId: entry.card.id,
+        key: "combatLeaveGain",
+        optional: true,
+      });
+    };
+    const priorChoices = handler.choiceOptions?.bind(handler);
+    handler.choiceOptions = (frame, state, registry) => {
+      if (frame.key !== "combatLeaveGain") return priorChoices?.(frame, state, registry) ?? [];
+      return [
+        {
+          id: `choice:${spec.name}:${frame.cardId}:combatLeaveGain:yes`,
+          kind: "answerChoice" as const,
+          label: `${spec.name}: gain ${leaveGain} pool`,
+          params: {},
+        },
+      ];
+    };
+    const priorApply = handler.applyChoice?.bind(handler);
+    handler.applyChoice = (frame, choice, ops) => {
+      if (frame.key !== "combatLeaveGain") return priorApply?.(frame, choice, ops);
+      ops.emit({ type: "PoolGained", seat: frame.seat, amount: leaveGain });
     };
   }
 

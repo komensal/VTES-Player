@@ -641,6 +641,10 @@ export interface MinionState {
    *  this minion's strength in every combat, cleared in the controller's
    *  unlock sweep beside `disciplineBoostUntilUnlock`. */
   strengthUntilUnlock?: number;
+  /** "…until his or her next unlock phase, damage from this vampire's hand
+   *  strikes is aggravated" (Mantle of the Bestial Majesty): read by
+   *  `strikeIsAggravated`, cleared in the unlock sweep. */
+  handStrikesAggravatedUntilUnlock?: boolean;
   /** "This vampire gets SUPERIOR <discipline> until the end of the turn"
    *  (Dive into Madness basic) — a grant at a level, the way an attached
    *  `disciplineGrant` is, but with no card in play to hang it on. Cleared
@@ -1119,6 +1123,10 @@ export interface ConditionalStatic {
 }
 
 export interface PermanentStatics {
+  /** "The striking vampire gets +N bleed against this minion's controller"
+   *  (Unholy Penance): the vampire recorded in the entry's `playedBy` gets
+   *  +N bleed when bleeding the Methuselah who controls the bearer. */
+  bleedForPlayedBy?: number;
   /** Inscription: which printed version entered play, so the stored card's
    *  matching Blood Sorcery ability is the one the bearer may use. */
   inscriptionLevel?: "basic" | "superior";
@@ -4825,6 +4833,10 @@ export type AfterCombatRider = (
   | { kind: "burnBlood"; source: MinionId; amount: number }
   /** "…put this card on this vampire" (Pass Through Shadow). */
   | { kind: "attachSelf"; minion: MinionId; seat: SeatId; cardId: CardInstanceId; name: string }
+  /** "…put this card on the opposing minion" after combat ends (Unholy
+   *  Penance); `minion` is the striker, who is recorded as `playedBy`. A
+   *  minion can have only one card of this name. */
+  | { kind: "attachOpposing"; minion: MinionId; seat: SeatId; cardId: CardInstanceId; name: string; statics: PermanentStatics }
   /** "…if this vampire was blocked, they can burn N blood to continue the
    *  action as if unblocked, with +M stealth" (Form of Mist). */
   | {
@@ -4955,6 +4967,10 @@ export type OutcomeEffect =
   /** "…that ready vampire gains blood equal to the opposing vampire
    *  capacity from the blood bank" (Games of Instinct). */
   | { kind: "readyGainsOpposingCapacity" }
+  /** "If only one is ready at the end of that combat, he or she gains N
+   *  blood" (Taunt the Caged Beast [ANI]) — the ready survivor, either
+   *  side. */
+  | { kind: "readyGainsBlood"; amount: number }
   /** "…the \<sect\> vampire takes N ENVIRONMENTAL damage" (Yawp Court) —
    *  the actor takes it, and a null source is what "environmental" has
    *  meant since Daring the Dawn.

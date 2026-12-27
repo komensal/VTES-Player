@@ -19932,15 +19932,30 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Unholy Penance [pre] — Combat, pre, 1 blood
+    // Unholy Penance [102072] — rebuilt (v0.17.41). "[pre] Strike: combat
+    // ends. [PRE] As above, and put this card on the opposing minion
+    // (ranged). The striking vampire gets +1 bleed against this minion's
+    // controller. This minion may burn this card as a +1 stealth action. A
+    // minion can have only one Unholy Penance." The attach happens AFTER
+    // combat ends [RTR 19970630] and not if combat continues [RTR 20020501];
+    // the bonus is a static of the attached card, for the vampire that
+    // struck (rules-judge SURE, rules-judge-verdicts.md).
     krcgId: 102072,
     name: "Unholy Penance",
     cardType: "combat",
     bloodCost: 1,
+    permanent: { where: "bearer", statics: {}, tags: [], vulnerableTo: { who: { bearerOnly: true }, stealth: 1 } },
     usable: [],
     modes: [
-      { level: "basic", discipline: "pre", effects: [{ kind: "strikeCombatEnds", unlockSelf: true }] },
-      { level: "superior", discipline: "pre", effects: [{ kind: "strikeCombatEnds", unlockSelf: true }] },
+      { level: "basic", discipline: "pre", effects: [{ kind: "strikeCombatEnds", unlockSelf: false }] },
+      {
+        level: "superior",
+        discipline: "pre",
+        effects: [
+          { kind: "strikeCombatEnds", unlockSelf: false },
+          { kind: "afterCombatEnds", attachToOpposing: { statics: { bleedForPlayedBy: 1 } } },
+        ],
+      },
     ],
   },
   {
@@ -20243,7 +20258,16 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Hell-for-Leather [ani]/[cel]/[obt] — Combat, ani/cel/obt
+    // Hell-for-Leather [100910] — rebuilt (v0.17.41). "Requires an Anarch.
+    // Only one Hell-for-Leather can be played at a given Discipline each
+    // combat. [ani] Strike: dodge, with 1 additional strike (limited). [cel]
+    // Additional strike that does not count against the limit. [obt] Only
+    // usable if this Anarch is ready and the opposing minion is not. The
+    // opposing minion's controller burns 2 pool." All three disciplines are
+    // lowercase, so every mode is BASIC; the limit is table-wide, one per
+    // Discipline (rules-judge, G00086). [obt] is read at End of Round, the
+    // one window that opens after a combatant has left the ready region
+    // (rules-judge UNSURE on the window: hard-cases.md).
     krcgId: 100910,
     name: "Hell-for-Leather",
     cardType: "combat",
@@ -20251,9 +20275,9 @@ export const cardSpecs: CardSpec[] = [
     requiresSect: ["anarch"],
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "strikeDodge" }, { kind: "additionalStrike", count: 1, limited: true }] },
-      { level: "superior", discipline: "cel", effects: [{ kind: "additionalStrike", count: 1, limited: false }] },
-      { level: "superior", discipline: "obt", effects: [{ kind: "maneuver" }] },
+      { level: "basic", variant: "ani", discipline: "ani", usable: ["oncePerCombatPerVariant"], effects: [{ kind: "strikeDodge" }, { kind: "additionalStrike", count: 1, limited: true }] },
+      { level: "basic", variant: "cel", discipline: "cel", usable: ["oncePerCombatPerVariant"], effects: [{ kind: "additionalStrike", count: 1, limited: false }] },
+      { level: "basic", variant: "obt", discipline: "obt", usable: ["oncePerCombatPerVariant", "onlyIfOpposingNotReady"], effects: [{ kind: "opposingControllerBurnsPool", amount: 2 }] },
     ],
   },
   {
@@ -32107,14 +32131,19 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Mantle of the Bestial Majesty [101161] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Mantle of the Bestial Majesty [101161] — rebuilt (v0.17.41). "[pro] +1
+    // stealth action. The acting vampire unlocks. Until his or her next
+    // unlock phase, damage from this vampire's hand strikes is aggravated.
+    // [PRO] As above, and this vampire gets +1 strength until his or her next
+    // unlock phase." Blood cost 1.
     krcgId: 101161,
     name: "Mantle of the Bestial Majesty",
     cardType: "action",
     bloodCost: 1,
     usable: [],
     modes: [
-      { level: "basic", discipline: "pro", effects: [{ kind: "addStrength", amount: 1 }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "pro", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }, { kind: "actorHandStrikesAggravatedUntilUnlock" }] },
+      { level: "superior", discipline: "pro", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "unlockSelf" }, { kind: "actorHandStrikesAggravatedUntilUnlock" }, { kind: "actorStrengthUntilUnlock", amount: 1 }] }
     ],
   },
   {
@@ -34691,14 +34720,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Taunt the Caged Beast [101947] — fala 52 wierna (147) ostatnie stare <45 bez wydmuszek
+    // Taunt the Caged Beast [101947] — rebuilt (v0.17.41).
+    // "[ani] Ⓓ Enter combat with any vampire, with an optional maneuver in
+    //  that combat. [ANI] Choose a ready vampire controlled by your predator
+    //  and another controlled by your prey (not usable when only one other
+    //  Methuselah is in the game). The chosen vampires enter combat. If only
+    //  one is ready at the end of that combat, he or she gains 4 blood."
+    // [ANI] The prey goes first in the combat [LSJ 20070319]: the prey's
+    // vampire is the acting side of the queued combat.
     krcgId: 101947,
     name: "Taunt the Caged Beast",
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "ani", effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: "ani", effects: [{ kind: "actionEnterCombat", targets: "vampire", riders: { maneuver: 1 } }] },
+      { level: "superior", discipline: "ani", effects: [{ kind: "actionPitPredatorAgainstPrey", gainBlood: 4 }] },
     ],
   },
   {
@@ -41669,7 +41706,9 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200953, "Maskini (G4)", { failureBurn: 1 }),
     rushCrypt(200954, "Massassi (G4)", { targets: "vampire", othersOnly: true, maneuver: 1 }, {}),
     flatCrypt(200955, "Mata Hari (G4)", { impersonatesRequirements: "all" }), // wierna fala 31 (500): przejrzane
-    flatCrypt(200956, "Matasuntha (G5)", { strength: 2 }), // wierna fala 31 (500): przejrzane
+    // "After a minion in combat with Matasuntha leaves the ready region,
+    // you can gain 1 pool. +2 strength."
+    cryptPerm(200956, "Matasuntha (G5)", { statics: { strength: 2 }, combatLeaveGain: 1 }),
     flatCrypt(200957, "Matata (G3)", { strength: 1, pressPerCombat: 1 }), // wierna fala 31 (500)
     flatCrypt(200958, "Mateusz Gryzbowsky (G3)", { strength: 2 }), // wierna fala 31 (500): przejrzane
     flatCrypt(200959, "Mateusz Kazimirski, Biker of Blood (G6)", { stealth: 1 }), // wierna fala 31 (500)

@@ -1,6 +1,6 @@
 # Card status by set
 
-> **Generated 2026-12-25 from `data/vtes-raw.json` and `src/cards/registry.json`** by
+> **Generated 2026-12-27 from `data/vtes-raw.json` and `src/cards/registry.json`** by
 > the script in this doc's footer. Re-run it rather than editing the numbers.
 > A card printed in several sets is counted in each of them; the totals row
 > counts unique cards.
@@ -169,7 +169,7 @@ planned buckets, except the Imbued. No date is attached to a bucket — waves la
 
 ## Precon decks
 
-The 42 preconstructed decks the registry derives from the KRCG
+The 43 preconstructed decks the registry derives from the KRCG
 snapshot. **Implemented %** counts CARD COPIES whose card is in the pool and
 built. **Playable as printed** is the deck importer's own verdict: a crypt of
 12+, a library of 60–90, one crypt group or two
@@ -223,9 +223,10 @@ half decks, sold in pairs, and not a defect in the pool.
 | 2024-06-21 — The Unnamed Six Demon Bag (Origins Friday 2, Columbus — Darby Keeney, 44p, Baali Bleed) | 🏆 Tournament Winners 2024 |    12 |      71 |      **100%** | yes                 | —                             |
 | 2023-10-15 — Tupdog Brick Wall (EC 2023 Finalist — Rush Wall)                                        | 🏆 Tournament Winners 2023 |    12 |      77 |      **100%** | yes                 | —                             |
 | 2024-03-09 — Weenie Animalism (Oceania NC, Auckland — Rush/Bleed)                                    | 🏆 Tournament Winners 2024 |    12 |      60 |      **100%** | yes                 | —                             |
+| Wild Hunt — Gangrel torpor rush                                                                      | 🐺 House Decks             |    12 |      81 |      **100%** | yes                 | —                             |
 
-**28 of 42 playable as printed**, and **42 of
-42 at 100% implemented**. Every card in every precon is a V5 card, so this
+**29 of 43 playable as printed**, and **43 of
+43 at 100% implemented**. Every card in every precon is a V5 card, so this
 table moves only if the V5 pool does — the library waves of §6 widen the pool
 AROUND these decks, not inside them.
 

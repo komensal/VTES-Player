@@ -5095,6 +5095,7 @@ export class VtesEngine implements EngineOps {
           // and it expires whether or not the minion actually unlocks.
           delete m.disciplineBoostUntilUnlock;
           delete m.strengthUntilUnlock;
+          delete m.handStrikesAggravatedUntilUnlock;
           delete m.cardSurcharge;
           // "…can burn this card during their unlock phase instead of
           // unlocking as normal"; not when they would not unlock anyway.
@@ -8382,6 +8383,27 @@ export class VtesEngine implements EngineOps {
           });
           break;
         }
+        case "attachOpposing": {
+          // "…put this card on the opposing minion" — after combat ends
+          // [RTR 19970630]; the opposing minion need only still be in play.
+          // "A minion can have only one Unholy Penance": a second copy
+          // simply stays in the ash heap.
+          const foeId = r.minion === cf.acting ? cf.opposing : cf.acting;
+          const foe = findMinion(this.state, foeId);
+          if (!foe || foe.attached.some((p) => p.card.name === r.name)) break;
+          this.putPermanentInPlay({
+            card: { id: r.cardId, name: r.name },
+            seat: foe.controller,
+            attachTo: foe.id,
+            statics: r.statics,
+            tags: [r.name],
+            // p. 16: the card answers to the Methuselah who played it.
+            controller: r.seat,
+          });
+          const laid = this.findEntry(r.cardId);
+          if (laid) laid.playedBy = r.minion;
+          break;
+        }
         case "outcome": {
           this.applyOutcomeRider(cf, r);
           break;
@@ -8524,6 +8546,14 @@ export class VtesEngine implements EngineOps {
               ? cf.combatantCapacities?.opposing
               : cf.combatantCapacities?.acting);
         if (cap && cap > 0) this.emit({ type: "BloodGained", minion: winnerId, amount: cap });
+        return;
+      }
+      case "readyGainsBlood": {
+        // "If only one is ready at the end of that combat, he or she gains
+        // N blood" — the ready one, whichever side; BloodGained clamps at
+        // capacity (p. 21).
+        const winnerId = actorReady ? r.actor : otherReady ? other : null;
+        if (winnerId) this.emit({ type: "BloodGained", minion: winnerId, amount: e.amount });
         return;
       }
       case "bloodToUncontrolled": {
@@ -11772,6 +11802,7 @@ export class VtesEngine implements EngineOps {
     // docs/aggravated-damage-design.md §2, undodgeable-strikes §2
     if (strike.damage === null && !strike.ranged && !strike.asRangedCopy &&
         (cf.handStrikesAggravated[from] || cf.handStrikesAggravatedCombat?.[from] ||
+          striker?.handStrikesAggravatedUntilUnlock === true ||
           striker?.attached.some((p) => p.statics.handStrikesAlwaysAggravated))) return true;
     const melee = strike.source === "weapon" && strike.weaponCard !== undefined &&
       this.findEntry(strike.weaponCard)?.tags.includes("melee") === true;

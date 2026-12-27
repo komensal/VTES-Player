@@ -608,6 +608,11 @@ function bleedOf(
   if (actionKind === "bleed" && target !== null) {
     for (const bearer of getSeat(state, target).minions) {
       bleed += conditionalStaticFor(state, announced, bearer, "bleed", true);
+      // "The striking vampire gets +1 bleed against this minion's
+      // controller" (Unholy Penance).
+      for (const p of bearer.attached) {
+        if (p.statics.bleedForPlayedBy && p.playedBy === acting.id) bleed += p.statics.bleedForPlayedBy;
+      }
     }
   }
   // Only a real action has modifiers played on it.
