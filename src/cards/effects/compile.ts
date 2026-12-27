@@ -17549,6 +17549,11 @@ function sharedBloodTargets(state: GameState, seat: SeatId, actor: MinionId, sec
   );
 }
 
+/** Locations a Methuselah controls: their own cards and any on a minion. */
+function countLocations(s: { permanents: PermanentInPlay[]; minions: MinionState[] }): number {
+  return [...s.permanents, ...s.minions.flatMap((m) => m.attached)].filter((p) => p.tags.includes("location")).length;
+}
+
 function grantedTargetFits(
   ga: NonNullable<NonNullable<CardSpec["permanent"]>["grantedAction"]>,
   actor: MinionState,
@@ -17562,6 +17567,7 @@ function grantedTargetFits(
   if (ga.capacityBelow !== undefined && capacityOf(m) >= ga.capacityBelow) return false;
   if (ga.torporOnly && !m.inTorpor) return false;
   if (ga.targetSect !== undefined && m.sect !== ga.targetSect) return false;
+  if (ga.targetTitled && (m.kind !== "vampire" || !m.title)) return false;
   if (ga.targetNotSect !== undefined && (m.kind !== "vampire" || m.sect === ga.targetNotSect)) return false;
   return !(ga.targetClans && !(m.clan !== null && ga.targetClans.includes(m.clan)));
 }
@@ -22731,6 +22737,145 @@ export function compileSpec(printed: CardSpec): CardHandler {
       ops.emit({ type: "CardsRevealed", to: controller, cards });
     };
   }
+  if (perm?.equipAtUnlock) {
+    const eq = perm.equipAtUnlock;
+    const priorOptions = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+      const controller = entry.controller ?? owner.seat;
+      if (ctx.window !== "turn.unlock" || ctx.seat !== controller || ctx.turnSeat !== controller) return out;
+      if (entry.usedThisPhase || (eq.oncePerGame && entry.usedThisGame)) return out;
+      const me = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+      if (!me || me.kind !== "vampire" || !isReady(me)) return out;
+      for (const c of playFromHandChoices(ctx, eq.filter, me)) {
+        out.push({
+          id: `ability:${spec.name}:${entry.card.id}:equip:${c.params["from"]}:${c.params["fmode"] ?? "-"}`,
+          kind: "useAbility",
+          label: `${spec.name}: equip ${c.label}`,
+          source: entry.card.id,
+          params: { do: "equip", ...c.params },
+        });
+      }
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["do"] !== "equip") return priorUse?.(entry, owner, choice, ops);
+      entry.usedThisPhase = true;
+      if (eq.oncePerGame) entry.usedThisGame = true;
+      applyPlayFromHand(ops, eq.filter, entry.controller ?? owner.seat, owner.minion, choice.params);
+    };
+  }
+  /** The Disciplines a card in hand requires, over every mode — a card being
+   *  discarded has no chosen mode. */
+  const requiredDisciplines = (reg: Record<string, CardHandler>, name: string): Set<string> => {
+    const h = reg[name];
+    return new Set([
+      ...(h?.requiresDisciplines?.(null) ?? []),
+      ...(h?.requiresDisciplines?.("basic") ?? []),
+      ...(h?.requiresDisciplines?.("superior") ?? []),
+    ]);
+  };
+  if (perm?.discardToUnlock) {
+    const du = perm.discardToUnlock;
+    const priorResolved = handler.onActionResolved?.bind(handler);
+    handler.onActionResolved = (entry, owner, info, ops) => {
+      priorResolved?.(entry, owner, info, ops);
+      const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+      if (!bearer || info.acting !== bearer.id || !info.success || entry.usedThisTurn || !bearer.locked) return;
+      const hand = getSeat(ops.state, bearer.controller).hand;
+      if (!hand.some((c) => requiredDisciplines(ops.registry, c.name).has(du.discipline))) return;
+      ops.raiseChoice({ seat: bearer.controller, cardName: spec.name, cardId: entry.card.id,
+        key: "discardToUnlock", params: { me: bearer.id }, optional: true });
+    };
+    choiceByKey["discardToUnlock"] = {
+      options: (frame, state, registry) => {
+        const me = findMinion(state, frame.params!["me"]!);
+        if (!me) return [];
+        return getSeat(state, me.controller).hand
+          .filter((c) => requiredDisciplines(registry, c.name).has(du.discipline))
+          .map((c) => ({
+            id: `choice:${spec.name}:${frame.cardId}:discardToUnlock:${c.id}`,
+            kind: "answerChoice" as const,
+            label: `${spec.name}: discard ${c.name} to unlock`,
+            params: { card: c.id },
+          }));
+      },
+      apply: (frame, choice, ops) => {
+        const me = findMinion(ops.state, frame.params!["me"]!);
+        const entry = me?.attached.find((p) => p.card.id === frame.cardId);
+        const card = me ? getSeat(ops.state, me.controller).hand.find((c) => c.id === choice.params["card"]) : undefined;
+        if (!me || !entry || entry.usedThisTurn || !card) return;
+        entry.usedThisTurn = true;
+        ops.discardFromHand(me.controller, card.id, true);
+        if (me.locked) ops.emit({ type: "MinionUnlocked", minion: me.id });
+      },
+    };
+  }
+  if (perm?.discardToReduceBleed) {
+    const dr = perm.discardToReduceBleed;
+    const priorOptions = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+      const me = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+      const af = ctx.action;
+      if (!me || !af || !isReady(me) || ctx.seat !== me.controller) return out;
+      if (ctx.window !== "action.announce" && ctx.window !== "action.effects") return out;
+      if (ctx.combat || af.step === "blocked" || af.step === "afterResolution") return out;
+      if (af.actionKind !== "bleed" || af.target !== me.controller || currentBleed(ctx.state, af) <= 0) return out;
+      if (af.usedInPlayAbilities.includes(`${entry.card.id}:discardReduce`)) return out;
+      for (const c of getSeat(ctx.state, me.controller).hand) {
+        if (requiredDisciplines(ctx.registry, c.name).size === 0) continue;
+        out.push({
+          id: `ability:${spec.name}:${entry.card.id}:discardReduce:${c.id}`,
+          kind: "useAbility",
+          label: `${spec.name}: discard ${c.name} to reduce the bleed by ${dr.amount}`,
+          source: entry.card.id,
+          params: { do: "discardReduce", card: c.id },
+        });
+      }
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["do"] !== "discardReduce") return priorUse?.(entry, owner, choice, ops);
+      const af = ops.action();
+      const seat = entry.controller ?? owner.seat;
+      const card = getSeat(ops.state, seat).hand.find((c) => c.id === choice.params["card"]);
+      if (!af || !card) return;
+      ops.markInPlayAbilityUsed(`${entry.card.id}:discardReduce`);
+      ops.discardFromHand(seat, card.id, true);
+      ops.emit({ type: "BleedAmountModified", actionId: af.actionId, delta: -dr.amount, source: spec.name, limited: false });
+    };
+  }
+  if (perm?.lockToEndOthersCombat) {
+    const priorOptions = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorOptions?.(entry, owner, ctx) ?? [])];
+      const me = owner.minion ? findMinion(ctx.state, owner.minion) : null;
+      const cf = ctx.combat;
+      if (!me || !cf || ctx.window !== "combat.beforeRange" || ctx.seat !== me.controller) return out;
+      if (!isReady(me) || me.locked) return out;
+      const a = findMinion(ctx.state, cf.acting);
+      const b = findMinion(ctx.state, cf.opposing);
+      if (!a || !b || a.kind !== "vampire" || b.kind !== "vampire") return out;
+      if (a.controller === me.controller || b.controller === me.controller) return out;
+      out.push({
+        id: `ability:${spec.name}:${entry.card.id}:endcombat`,
+        kind: "useAbility",
+        label: `${spec.name}: lock to end the combat`,
+        source: entry.card.id,
+        params: { do: "endcombat" },
+      });
+      return out;
+    };
+    const priorUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["do"] !== "endcombat") return priorUse?.(entry, owner, choice, ops);
+      if (owner.minion) ops.emit({ type: "MinionLocked", minion: owner.minion });
+      ops.endCombatFromOutside();
+    };
+  }
   if (perm?.unlockCountdown) {
     const uc = perm.unlockCountdown;
     const priorOptions = handler.abilityOptions?.bind(handler);
@@ -24115,11 +24260,16 @@ function addCryptAbilities(
                   params: { card: p.card.id }, targetPermanent: p.card.id });
               }
             } else if (ga.what === "location") {
+              // "If a Methuselah controls more locations than you do …
+              // steal one of those locations" (Vritra): the Methuselah must
+              // out-count the actor's controller.
+              if (ga.moreLocationsThanYou &&
+                  countLocations(s) <= countLocations(getSeat(state, seat))) continue;
               for (const p of [...s.permanents, ...s.minions.flatMap((m) => m.attached)]) {
                 if (!p.tags.includes("location")) continue;
                 out.push({
                   key: `burn:${p.card.id}`,
-                  label: `burn ${p.card.name} (${s.id})`,
+                  label: `${ga.stealLocation ? "steal" : "burn"} ${p.card.name} (${s.id})`,
                   params: { card: p.card.id },
                   targetPermanent: p.card.id,
                 });
@@ -24686,7 +24836,8 @@ function addCryptAbilities(
           // vanished target is not a failed action, it is an action with
           // nothing left to do.
           if (!cardId || ops.controllerOfEntry(cardId) === null) return;
-          ops.burnPermanent(cardId);
+          if (ga.stealLocation) ops.changePermanentControl(cardId, seat);
+          else ops.burnPermanent(cardId);
           return;
         }
         case "ashExchange": {
@@ -25698,6 +25849,45 @@ function addCryptAbilities(
       if (info.how !== "failed" || owner.minion === null || info.callingMinion !== owner.minion) return;
       if (!findMinion(ops.state, owner.minion)) return;
       ops.stun(owner.minion);
+    };
+  }
+
+  if (perm?.lockOnDirected) {
+    const ld = perm.lockOnDirected;
+    const priorAnnounced = handler.onActionAnnounced?.bind(handler);
+    handler.onActionAnnounced = (entry, owner, info, ops) => {
+      priorAnnounced?.(entry, owner, info, ops);
+      const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+      if (!bearer || info.minion !== bearer.id || !info.directed || info.target === null) return;
+      if (entry.usedThisTurn || bearer.blood < ld.blood) return;
+      const any = getSeat(ops.state, info.target).minions.some(
+        (m) => m.kind === "vampire" && !m.locked && (!ld.younger || capacityOf(m) < capacityOf(bearer)));
+      if (!any) return;
+      ops.raiseChoice({ seat: bearer.controller, cardName: spec.name, cardId: entry.card.id,
+        key: "lockOnDirected", params: { me: bearer.id, target: info.target }, optional: true });
+    };
+    choiceByKey["lockOnDirected"] = {
+      options: (frame, state) => {
+        const me = findMinion(state, frame.params!["me"]!);
+        if (!me) return [];
+        return getSeat(state, frame.params!["target"] as SeatId).minions
+          .filter((m) => m.kind === "vampire" && !m.locked && (!ld.younger || capacityOf(m) < capacityOf(me)))
+          .map((m) => ({
+            id: `choice:${spec.name}:${frame.cardId}:lockOnDirected:${m.id}`,
+            kind: "answerChoice" as const,
+            label: `${spec.name}: burn ${ld.blood} blood to lock ${m.name}`,
+            params: { minion: m.id },
+          }));
+      },
+      apply: (frame, choice, ops) => {
+        const me = findMinion(ops.state, frame.params!["me"]!);
+        const entry = me?.attached.find((p) => p.card.id === frame.cardId);
+        const victim = findMinion(ops.state, choice.params["minion"]!);
+        if (!me || !entry || entry.usedThisTurn || !victim || me.blood < ld.blood) return;
+        entry.usedThisTurn = true;
+        ops.emit({ type: "BloodBurned", minion: me.id, amount: ld.blood });
+        if (!victim.locked) ops.emit({ type: "MinionLocked", minion: victim.id });
+      },
     };
   }
 

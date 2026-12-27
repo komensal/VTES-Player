@@ -146,17 +146,17 @@ or wrong (see `docs/verification-report.md` and
 | 2025 CC Promo (2025)                         |     2 |     2 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | ★ Sabbat V5 (2025)                           |   146 |   146 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | 2025 European GP Promo (2025)                |     1 |     1 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
-| ★ Fifth Edition (Brazil) (2026)              |    31 |    17 |  **55%** |              14 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
-| ★ Fifth Edition (Secrets of New York) (2026) |    32 |    12 |  **38%** |              20 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
+| ★ Fifth Edition (Brazil) (2026)              |    31 |    18 |  **58%** |              13 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
+| ★ Fifth Edition (Secrets of New York) (2026) |    32 |    18 |  **56%** |              14 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
 | Print on Demand                              |   943 |   943 | **100%** |               0 |      100% |    0 |    0 |    0 |       0 |        0 |      0 |
-| **All unique cards**                         |  4212 |  4158 |  **99%** |              34 |      100% |    0 |    0 |    0 |       0 |        0 |     20 |
+| **All unique cards**                         |  4212 |  4165 |  **99%** |              27 |      100% |    0 |    0 |    0 |       0 |        0 |     20 |
 
 ## Totals
 
 |                                            |    Cards |    % |
 | ------------------------------------------ | -------: | ---: |
-| Built                                      |     4158 |  99% |
-| Whole, no build (V5 crypt)                 |       34 |   1% |
+| Built                                      |     4165 |  99% |
+| Whole, no build (V5 crypt)                 |       27 |   1% |
 | Planned T1 (library, no discipline)        |        0 |   0% |
 | Planned T2 (library, pool disciplines)     |        0 |   0% |
 | Planned T3 (library, legacy discipline)    |        0 |   0% |

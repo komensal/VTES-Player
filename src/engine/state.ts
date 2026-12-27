@@ -2734,6 +2734,8 @@ export interface PermanentInPlay {
    *  declining an optional offer does not spend the turn's use. Optional:
    *  undefined reads as false, leaving existing fixtures untouched. */
   usedThisTurn?: boolean;
+  /** "Once each game …" latch (Qadir al-Asmai). Never cleared. */
+  usedThisGame?: boolean;
   /** Absimiliard's Army: turnNumber of this seat's one ghoul creation per
    *  unlock phase. Each Methuselah has an independent allowance. */
   absimiliardUses?: Partial<Record<SeatId, number>>;

@@ -7020,6 +7020,13 @@ export interface CardSpec {
       selfOnly?: boolean;
       /** `addBlood`: any Methuselah's ready minion. */
       anyReady?: boolean;
+      /** `burnPermanent` (location): TAKE control instead of burning it. */
+      stealLocation?: boolean;
+      /** `burnPermanent` (location): only from a Methuselah who controls
+       *  more locations than the actor's controller (Vritra). */
+      moreLocationsThanYou?: boolean;
+      /** `lockMinion` etc.: "a titled vampire" (Thomas Arturo). */
+      targetTitled?: boolean;
       /** `unlockMinion`: "a ready non-Camarilla vampire". */
       targetNotSect?: Sect;
       /** `burnBlood`: allies' life as well as vampires' blood. */
@@ -7288,6 +7295,24 @@ export interface CardSpec {
      *  phase. If this card has no counters, burn it and \<payoff\>"
      *  (Split the Veil) — a timer that pays out when it runs down.
      *  docs/wraith-zombie-design.md §5 */
+    /** "Once each game, during your unlock phase, <bearer> can equip with a
+     *  weapon card from your hand" (Qadir al-Asmai) — an ability of the bearer,
+     *  not an action; requirements and cost as normal. */
+    equipAtUnlock?: { filter: PlayFromHandFilter; oncePerGame?: boolean };
+    /** "If <bearer> is ready, he can lock before range is determined to end a
+     *  combat involving two vampires controlled by other Methuselahs"
+     *  (Sydnelson). */
+    lockToEndOthersCombat?: boolean;
+    /** "Once each turn, <bearer> can burn N blood as <he> announces a directed
+     *  action to lock a younger vampire controlled by the target Methuselah"
+     *  (Katherine Wiese). An optional choice raised at announcement. */
+    lockOnDirected?: { blood: number; younger?: boolean };
+    /** "Once each turn, after <bearer> performs a successful action, <she> can
+     *  discard a card requiring <Discipline> to unlock" (Aisling Sturbridge). */
+    discardToUnlock?: { discipline: string };
+    /** "Once each action, if <bearer> is ready, <he> can discard a card requiring
+     *  1 or more Disciplines to reduce a bleed against you by N" (Kaiser). */
+    discardToReduceBleed?: { amount: number };
     unlockCountdown?: {
       /** How many copies may be ticked in one unlock phase. */
       maxCardsPerPhase: number;

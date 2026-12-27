@@ -42191,6 +42191,13 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(201821, "Tubarão (G7)", { pollingAbility: { blood: 0, do: { kind: "cryptTopOlder" } } }),
     flatCrypt(201797, "Elie Sansaricq (G6)", { corruptOnDamageInflicted: true }),
     cryptPerm(201811, "O Grande Arquiteto (G7)", { corruptAfterDirected: true }),
+    cryptPerm(201813, "Qadir al-Asmai (G7)", { equipAtUnlock: { oncePerGame: true, filter: { types: ["equipment"], tags: ["weapon"] } } }),
+    cryptPerm(201788, "Aisling Sturbridge (G6)", { discardToUnlock: { discipline: "tha" } }),
+    cryptPerm(201802, "Kaiser (G6)", { discardToReduceBleed: { amount: 1 } }),
+    cryptPerm(201804, "Katherine Wiese (G7)", { statics: { bleed: 1 }, lockOnDirected: { blood: 2, younger: true } }),
+    cryptPerm(201816, "Sydnelson (G7)", { lockToEndOthersCombat: true }),
+    cryptPerm(201819, "Thomas Arturo (G6)", { grantedAction: { do: "lockMinion", targetTitled: true, bloodCost: 1, stealth: 1, directed: true } }),
+    cryptPerm(201823, "Vritra (G6)", { statics: { strength: 1 }, grantedAction: { do: "burnPermanent", what: "location", stealLocation: true, moreLocationsThanYou: true, bloodCost: 1, directed: true } }),
     cryptPerm(201798, "Gianni D'Angelo (G7)", {
       boosts: [{ blood: 1, gain: "intercept", amount: 1, per: "turn", forOther: { sect: "camarilla" } }],
     }),
