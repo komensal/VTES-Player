@@ -152,7 +152,7 @@ Decision: do it — no owner decision needed (specs print less than the card; se
 - 3.893 Haunt — PARTIAL: target must be a location you control; [NEC] Ⓓ burn-a-location mode missing; one Haunt per location; G00156/G00157, LSJ 20090324.
 - 3.894 The Haunting — PARTIAL: +1 stealth belongs to [DEM] only (spec puts it on [dem], no superior mode); check blood-or-life drain and the burn action.
 - 3.896 Haven Hunting — STUB (+1 stealth, anarch gate): card in play, burn after combat to start another; LSJ 19980109, RTR 20020501.
-- 3.910 Hell-for-Leather — PARTIAL: [obt] is a plain maneuver (print: ready anarch, opposing not ready, controller burns 2 pool); [cel]/[obt] are basic in the raw text, spec marks them superior; one per Discipline per combat.
+- 3.910 Hell-for-Leather — DONE v0.17.41, decided v0.17.44 (owner). Was: PARTIAL: [obt] is a plain maneuver (print: ready anarch, opposing not ready, controller burns 2 pool); [cel]/[obt] are basic in the raw text, spec marks them superior; one per Discipline per combat.
 - 3.916 Hidden Lurker — STUB (a press only): like Fast Reaction for the acting side; LSJ 19990425, LSJ 20100604-1, G00093.
 - 3.917 Hidden Pathways — STUB (actionStealth 2 only).
 - 3.924 High Aye (+ 7714.100924 LSJ 20060426) — PARTIAL: +2 stealth if undirected, discard up to two after a successful action.
@@ -201,7 +201,6 @@ Decision: do it — no owner decision needed (specs print far less than the card
 - 3.801 Games of Instinct — DONE v0.17.19 (wave-494: actionEnterCombat.older + outcome readyGainsOpposingCapacity + CombatFrame.combatantCapacities; 3 conditions break-checked).
 - 3.786 The Framing — DONE v0.17.22 (wave-497, docs/the-framing-design.md: putInPlayOnTarget onActor + static redirectBlockToChosen; blocker fights the chosen minion on a LATER blocked action, no combat if chosen is blocker/torpid/gone).
 - 3.789 Free Fight — BUILT v0.17.35, moved to Waiting. (ANK 20200420-1 named here earlier is a ruling on Amelia, not on Free Fight.)
-
 
 ### Stubs found by the 2026-12-24 (17:30) section 3 batch (v0.17.08) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card). Raw text:
@@ -369,7 +368,3 @@ Decision: do it — no owner decision needed (specs print far less than the card
 - 3.786 The Framing — STUB (cards.ts ~30683: +1 stealth, anarch requirement only). "+1 stealth action. Requires an anarch. Ⓓ Put this card on the acting anarch and choose a ready minion. If the anarch with this card is blocked, this card is burned. Then the blocking minion enters combat with the chosen minion instead of this anarch (or the action ends with no combat if that combat cannot occur)." No rulings.
 - 3.789 Free Fight — WRONG (cards.ts ~23527: only a basic [san] press). "Only usable before range is determined. [san] Lock this Blood Brother and any number of ready unlocked members you control of this circle. Once each round before range is determined, or whenever your combatant leaves the ready region, you may choose one of these ready Blood Brothers to become the combatant instead (and combat continues). [SAN] As above, and each of these Blood Brothers gets an optional press this combat." Rulings G00003 (LSJ 20020609), G00096 (TOM 19960521).
 
-### 3.910 100910 | Hell-for-Leather [obt] — when may it be played?
-Question: "[obt] Only usable if this Anarch is ready and the opposing minion is not. The opposing minion's controller burns 2 pool." Hell-for-Leather is a combat card; in which combat window may the [obt] mode be played (the opposing minion has to have left the ready region first)?
-Checked: rules-judge (opus) 2026-12-27: all three modes are BASIC; one per Discipline per combat, table-wide (SURE). [obt] timing UNSURE; suggested answer: End of Round only, both readiness conditions checked at play. Built that way (v0.17.41: `onlyIfOpposingNotReady`, window combat.endOfRound); tests tests/cards/library-verify-wave-517.test.ts (Hell-for-Leather block, break-checked). To close: confirm the window, then tick 3.910 and ruling line 7697.100910.
-Decision: —

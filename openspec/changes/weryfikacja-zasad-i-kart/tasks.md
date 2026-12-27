@@ -945,7 +945,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.907 100907 Heaven's Gate (Combat)
 - [x] 3.908 100908 Heidelberg Castle, Germany (Master)
 - [x] 3.909 100909 Helicopter (Equipment)
-- [ ] 3.910 100910 Hell-for-Leather (Combat)
+- [x] 3.910 100910 Hell-for-Leather (Combat)
 - [x] 3.911 100911 Hellhound (Ally)
 - [x] 3.912 100912 Herald of Topheth (Ally)
 - [x] 3.913 100913 Heroic Might (Action)
@@ -4899,7 +4899,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7694.100908|Heidelberg Castle, Germany — verify ruling against engine: "Can be used between two actions during another Methuselah's turn. [ANK 20210608]" ([ANK 20210608])
 - [ ] 7695.100909|Helicopter — verify ruling against engine: "If directly put (and not equipped) on the vampire, it is not locked (eg. using {100038|Alastor}). [LSJ 20090415] [LSJ" ([LSJ 20090415])
 - [ ] 7696.100909|Helicopter — verify ruling against engine: "It comes locked if it is equipped, even in an non-standard fashion (eg. {101143|Magic of the Smith}). [LSJ 20100119]" ([LSJ 20100119])
-- [ ] 7697.100910|Hell-for-Leather — verify ruling against engine: "'[cel] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]'" ([cel], [LSJ 20001206], [ANK 20211124])
+- [x] 7697.100910|Hell-for-Leather — verify ruling against engine: "'[cel] A limited additional strike can be played before or after. [LSJ 20001206] [ANK 20211124]'" ([cel], [LSJ 20001206], [ANK 20211124])
 - [ ] 7698.100912|Herald of Topheth — verify ruling against engine: "Can use {100334|Charming Lobby} to call a referendum "as a vampire". [RTR 20020501]" ([RTR 20020501])
 - [x] 7699.100913|Heroic Might — verify ruling against engine: "The strikes it provides are Potence [pot] strikes (eg. they benefit from {100971|Increased Strength}). [LSJ 20081120-2]" ([pot], [LSJ 20081120-2])
 - [ ] 7700.100916|Hidden Lurker — verify ruling against engine: "Effects that end combat and then do something else after combat (include continuing the action as if unblocked) will be"
