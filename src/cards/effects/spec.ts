@@ -751,6 +751,11 @@ export type EffectPrimitive =
    *  referendum burns N pool" (Treachery) — after the effects
    *  [LSJ 20090115-2]. */
   | { kind: "burnCallerAfterEffects"; amount: number }
+  /** "After action resolution, if the referendum was successful, you can draw
+   *  N card(s)" (Deadly Secrets superior) — paid to the player of the card,
+   *  after the effects, and only on a pass (only a pass opens the
+   *  aftermath). Drawn automatically: drawing is never a cost. */
+  | { kind: "drawAfterEffects"; count: number }
   /** "…any other Methuselahs who cast votes or ballots in favor of the
    *  referendum burn N pool when the votes are tallied" (Treachery
    *  superior) — at the TALLY, before the effects [RTR 20010710], and only
@@ -1661,6 +1666,8 @@ export type EffectPrimitive =
        *  long-range amount (ranged). `ranged` stays true so the strike is
        *  legal at both ranges. docs/body-of-sun-design.md */
       longRangeAmount?: number;
+      /** "…and N R damage on all retainers on the opposing minion" (Hálito Negro). */
+      retainerDamage?: number;
       /** "The same amount of damage is inflicted on this striking minion and
        *  on all retainers employed by either combatant" (Body of Sun).
        *  `striker: false` is the [PRO] level: the striker takes none. */
@@ -2709,6 +2716,11 @@ export type EffectPrimitive =
       /** "During their unlock phase, the attached minion burns 1 blood or
        *  life" — blood for a vampire, life for an ally (p. 22). */
       bearerUnlockBurn?: number;
+      /** "…and AT THE END OF THE ROUND, if the range is close and this vampire has
+       *  successfully inflicted more damage than the opposing minion, put this
+       *  card on the opposing minion" (Chave de Braço superior) — the attach is
+       *  judged when the round ends, not when the strike resolves. */
+      atRoundEndIfMoreDamage?: boolean;
     }
   /** "Put this card in play and move up to N blood from the opposing
    *  vampire to this card. After combat ends, move all the blood from
@@ -2921,6 +2933,9 @@ export type EffectPrimitive =
        *  "can strike: dodge", it says the additional strike IS a dodge.
        *  docs/ledger-closeout.md §3 */
       forcedDodge?: boolean;
+      /** With `handOnly`: "…additional strike: hand strike AT +N DAMAGE" (Meia Lua
+       *  superior) — the bonus is on that extra strike alone. */
+      handBonus?: number;
     }
   /** "This combat, the opposing minion cannot maneuver / press / use
    *  equipment" (Terror Frenzy) — set on the opposing side, before range. */
@@ -3539,6 +3554,11 @@ export type EffectPrimitive =
        *  seat, not the caller — the sentence names the chosen one as the
        *  beneficiary. docs/referendum-terms-design.md §2 */
       beneficiary?: { gainPool: number };
+      /** "…and choose one of those Methuselahs. Successful referendum means
+       *  you look at the chosen Methuselah's hand and discard up to one
+       *  card of your choice from it" (Information Exchange): the chosen
+       *  Methuselah is one that was allocated a point. */
+      chooseAmongAllocated?: { discardUpTo: number };
     }
   /** "Each ready \<sect\> gains N blood and each Methuselah controlling
    *  a \<sect\> gains M pool" (Anarch Salon) — a payout with NO terms.
@@ -4539,6 +4559,8 @@ export type UsabilityRule =
    *  (Gifts From Hereafter) — a condition on the acting minion, on top of
    *  whichever `byOther…` rule says who may play it. */
   | "actingIsUndeadAlly"
+  /** "…other than the acting CAMARILLA vampire" (Backroom Deal): the acting minion must be a Camarilla vampire. */
+  | "actingIsCamarilla"
   | "byLockedMinion"
   /** "USABLE by a locked vampire" (Fillip) — locked is ALLOWED, where
    *  `byLockedMinion` is "ONLY usable by a locked vampire" and excludes an
@@ -5275,6 +5297,9 @@ export interface CardSpec {
     sectPoliticsCounters?: { sect: Sect };
     /** "Lock to look at and reorder the top N cards of your library". */
     lockReorderLibrary?: number;
+    /** St. Patrick's Cathedral: usable only "during your unlock phase", and the reordered cards may then all go to the bottom of the library in the same order. */
+    reorderUnlockOnly?: boolean;
+    reorderThenBottom?: boolean;
     /** "Put this card in play and move 2X blood from the blood bank to this
      *  card", X pool being the cost; with no counters it burns at once. */
     paidXStore?: { perX: number };
@@ -5306,6 +5331,13 @@ export interface CardSpec {
      *  vampire +N bleed or +M votes, or another Black Hand vampire +K
      *  intercept" (Census Taker). */
     censusTaker?: { sect: Sect; bleed: number; votes: number; intercept: number };
+    /** "During an action, you can lock a ready <clan> you control to give
+     *  another vampire you control +N stealth or +N intercept" (Palavra
+     *  Sagrada): the lock is paid by the <clan> vampire, not the location. */
+    clanLockPatron?: { clan: string; amount: number };
+    /** "If the bearer is acting, you can lock this vehicle to give a blocking
+     *  minion -N intercept for the current action" (Lambreta). */
+    lockBlockerPenalty?: number;
     /** "May lock this card to prevent 1 combat damage or gain a blood. This
      *  card doesn't unlock as normal; burn a blood to unlock it in your
      *  unlock phase" (Corporal Reservoir). */
@@ -5481,7 +5513,31 @@ export interface CardSpec {
      *  Temple). */
     lockAfterSuccess?:
       | { requiresDiscipline: string; gainPool: number }
-      | { directedAtYou: true; damage: number };
+      | { directedAtYou: true; damage: number }
+      /** "After a primogen you control performs a successful action, you can
+       *  lock this location to unlock that primogen" (The Art Hole). */
+      | { unlockPrimogen: true };
+    /** "During your discard phase, you can lock this location to move up to
+     *  N <type> cards requiring <discipline> from your ash heap to the
+     *  bottom of your library in any order" (Academia de Campeões). */
+    lockAshToBottom?: { cardTypes: string[]; discipline: string; max: number };
+    /** "You can lock this location to discard a card" (Double Spiral). */
+    lockDiscardCard?: boolean;
+    /** "During a political action, any Methuselah can lock this location to
+     *  give an acting vampire they control +N stealth; other Methuselahs
+     *  must give you M pool" (Convento da Penha). */
+    politicalStealthFee?: { amount: number; fee: number };
+    /** "During an action directed at you (or a card you control), you can
+     *  lock this location to give a <clan> you control +N intercept; if that
+     *  minion blocks, you get +M hand size during the resulting combat"
+     *  (Destilaria Estrela da Paraíba). */
+    directedIntercept?: { clan: string; amount: number; handSize: number };
+    /** "You can lock this location if a minion you control successfully
+     *  blocks; during the resulting combat, neither combatant can use
+     *  equipment and during the first round both combatants take N ranged
+     *  environmental damage during normal strike resolution" (Bar Último
+     *  Trago). */
+    blockBrawl?: { damage: number };
     /** "You may draw a card each time you successfully bleed your prey.
      *  Discard to your hand size afterward" (The Secret Library of
      *  Alexandria). */
@@ -5501,6 +5557,8 @@ export interface CardSpec {
     /** "During your unlock phase, choose one of these Disciplines. Until your
      *  next unlock phase, the <clan> bearer has an additional level of it." */
     unlockDisciplineChoice?: { clan: string; options: string[] };
+    /** "Choose Animalism, Obfuscate or Presence. This Ravnos gets +1 level of the chosen Discipline" — asked once, as the card enters play (Vial of Zapathasura's Vitae). */
+    enterDisciplineChoice?: string[];
     /** "The vampire with this retainer may move it to another ready vampire as
      *  a +1 stealth action" (Ghoul Messenger). */
     messenger?: boolean;
@@ -5534,7 +5592,7 @@ export interface CardSpec {
          *  (Gift of Proteus, Storage Annex). The hand fill is asked ONE
          *  CARD AT A TIME rather than as a subset: a subset choice over a
          *  hand is a power set of it (docs/store-plays-design.md §4). */
-        from: "search" | "libraryTop" | "hand" | "searchOrAsh";
+        from: "search" | "libraryTop" | "hand" | "searchOrAsh" | "handOrAsh";
         /** Filled only when the card enters play EQUIPPED (on a minion). A
          *  card merely put into play, not equipped, takes nothing — Shilmulo
          *  Tarot: LSJ 20090506 (the Alastor example). */
@@ -6219,12 +6277,22 @@ export interface CardSpec {
       perExtra?: boolean;
       /** Votes in a political action's referendum only. */
       politicalOnly?: boolean;
+      /** "During a bleed action, …" (Hope): offered only in a bleed action. */
+      bleedActionOnly?: boolean;
+      /** "…to give ANOTHER <sect> vampire you control +1 intercept" (Gianni):
+       *  the blocking vampire receives it, not the bearer. */
+      forOther?: { sect?: Sect };
     }>;
     /** "During the polling step of a political action / any referendum,
      *  <this> can burn N blood to …". Once per referendum [ANK 20220705]. */
     pollingAbility?: {
       blood: number;
-      do: { kind: "abstain"; who: "acting" | "nonActing" | "any" } | { kind: "votesToEach"; clan: string };
+      do:
+        | { kind: "abstain"; who: "acting" | "nonActing" | "any" }
+        | { kind: "votesToEach"; clan: string }
+        /** "Reveal the top card of your crypt, then move it to the bottom; if it
+         *  is an older vampire, <this> gets +1 vote" (Tubarão). */
+        | { kind: "cryptTopOlder" };
       politicalOnly?: boolean;
       /** Usable while in torpor [ANK 20180307-2]. */
       anyState?: boolean;
@@ -6283,6 +6351,8 @@ export interface CardSpec {
       /** "Any Sabbat vampire …" (Cardinal Sin: Failure of Mission). */
       sect?: Sect;
       stealth?: number;
+      /** "Titled vampires can enter combat with him as a Ⓓ action" (Torque). */
+      titled?: boolean;
       /** Who may NOT rush: default the bearer's controller; "card" = the
        *  controller of the card itself (the bearer's own controller may). */
       excludes?: "bearerController" | "cardController";
@@ -6317,7 +6387,9 @@ export interface CardSpec {
       /** "If used to prevent damage from a hand strike made by a vampire
        *  with capacity N or less, that vampire burns M blood." */
       handStrikeBurn?: { maxCapacity: number; blood: number };
-      amount: number; nonAggravatedOnly?: boolean; opposingStrikeOnly?: boolean };
+      amount: number; nonAggravatedOnly?: boolean;
+      /** "…can prevent 1 AGGRAVATED damage" (O Encourado). */
+      aggravatedOnly?: boolean; opposingStrikeOnly?: boolean };
     /** Burn blood for bleed during an action; recipients and limits are
      * explicitly described because several vampires can assist others.
      * Usable while locked or in torpor: none of these texts says "ready"
@@ -6387,6 +6459,10 @@ export interface CardSpec {
       /** "May lock to reduce the cost of an equipment or location you or
        *  your minions play by 1 pool. Only one per card". */
       lockToDiscount?: boolean;
+      /** "Once each turn, if <this vampire> is ready, you can discard 1 card
+       *  at random to reduce the cost of a location or equipment card you
+       *  play by 1 pool" (Kali). No lock: the price is the random discard. */
+      discardForDiscount?: boolean;
       /** "Once each combat, can burn a life during the press step to get a
        *  press and set the range in the next round". */
       pressAndSetRange?: boolean;
@@ -6404,6 +6480,24 @@ export interface CardSpec {
       /** "This ally can prevent 1 damage each round of combat"
        *  (Gravesend) — War Ghoul's ability, as data. */
       preventPerRound?: number;
+      /** "This ally can prevent N damage each COMBAT" (Ron Zertnert). */
+      preventPerCombat?: number;
+      /** "If another minion you control is in combat, this ally can lock
+       *  during the press step to inflict N unpreventable damage on the
+       *  opposing minion" (Ron Zertnert). */
+      pressSnipe?: { damage: number };
+      /** "During an action performed by a minion you control, you can lock
+       *  this ally to give a blocking minion -N intercept; if that action is
+       *  blocked, instead of resolving the block, this ally enters combat
+       *  with and locks the blocking minion" (Iara). */
+      lockRedirectBlock?: { intercept: number };
+      /** "Once each combat, can strike: dodge or strike: stun the opposing
+       *  minion" (Father Anthony) — `dodgeOncePerCombat` plus the stun. */
+      strikeDodgeOrStun?: boolean;
+      /** "After a minion successfully bleeds you (for 1 or more), you can
+       *  shuffle this ally into your library to inflict N damage on the
+       *  acting minion" (Mulher de Branco). */
+      shuffleForBleedDamage?: { damage: number };
       /** "Once each combat, this ally can discard a card requiring
        *  Protean to prevent 2 damage" (Szczecin): the cost is a card in
        *  hand that requires one of these Disciplines. */
@@ -6680,6 +6774,8 @@ export interface CardSpec {
       clan?: string;
       /** "Not usable to move a blood to a <who> with no blood." */
       requiresBlood?: boolean;
+      /** "a ready vampire you control WITH NO BLOOD can gain 1 blood" (Circulatory System Outlet). */
+      onlyEmpty?: boolean;
       /** "a ready BLACK HAND vampire you control" (Weeping Stone). */
       blackHand?: boolean;
       /** The same unlock-phase gift on a card that is NOT a hunting ground,
@@ -7036,10 +7132,19 @@ export interface CardSpec {
       selfOnly?: boolean;
       /** `addBlood`: any Methuselah's ready minion. */
       anyReady?: boolean;
+      /** `burnPermanent` (location): TAKE control instead of burning it. */
+      stealLocation?: boolean;
+      /** `burnPermanent` (location): only from a Methuselah who controls
+       *  more locations than the actor's controller (Vritra). */
+      moreLocationsThanYou?: boolean;
+      /** `lockMinion` etc.: "a titled vampire" (Thomas Arturo). */
+      targetTitled?: boolean;
       /** `unlockMinion`: "a ready non-Camarilla vampire". */
       targetNotSect?: Sect;
       /** `burnBlood`: allies' life as well as vampires' blood. */
       anyMinion?: boolean;
+      /** `burnBlood` + `anyMinion`: only minions of OTHER Methuselahs (Cãoera). */
+      otherSeatsOnly?: boolean;
       /** `burnBlood`: the target may have no blood (Gregory Winter,
        *  RTR 20010711 "can use his action on a vampire with no blood"). */
       emptyTargetOk?: boolean;
@@ -7179,6 +7284,20 @@ export interface CardSpec {
      *  keeps apart on purpose — a cancelled referendum never resolves at
      *  all. docs/crypt-wave-6.md §3 */
     torporOnReferendumLoss?: boolean;
+    /** "After a referendum called by \<this vampire\> fails, stun them"
+     *  (Hellene Panhard). FAILS only: a cancelled referendum is not a
+     *  failure, and the engine keeps the two apart. */
+    stunOnReferendumFail?: boolean;
+    /** "If \<this vampire\> successfully bleeds, you get +N transfer this
+     *  turn" (Julia Sowinski). The influence phase follows the minion
+     *  phase, so the credit is banked on the turn frame and added when the
+     *  transfers are granted. */
+    bleedTransfer?: number;
+    /** "Once each turn, after <this vampire> performs a successful directed
+     *  action, they can put 1 corruption counter on a minion controlled by
+     *  the target Methuselah" (O Grande Arquiteto). The minion is the
+     *  bearer's controller's choice, so it is a ChoiceFrame. */
+    corruptAfterDirected?: boolean;
     /** "If \<this vampire\> is ready during YOUR unlock phase, your prey
      *  chooses a ready minion they control; the chosen minion takes N
      *  unpreventable damage" (Aemilius). The choice belongs to the PREY,
@@ -7290,6 +7409,24 @@ export interface CardSpec {
      *  phase. If this card has no counters, burn it and \<payoff\>"
      *  (Split the Veil) — a timer that pays out when it runs down.
      *  docs/wraith-zombie-design.md §5 */
+    /** "Once each game, during your unlock phase, <bearer> can equip with a
+     *  weapon card from your hand" (Qadir al-Asmai) — an ability of the bearer,
+     *  not an action; requirements and cost as normal. */
+    equipAtUnlock?: { filter: PlayFromHandFilter; oncePerGame?: boolean };
+    /** "If <bearer> is ready, he can lock before range is determined to end a
+     *  combat involving two vampires controlled by other Methuselahs"
+     *  (Sydnelson). */
+    lockToEndOthersCombat?: boolean;
+    /** "Once each turn, <bearer> can burn N blood as <he> announces a directed
+     *  action to lock a younger vampire controlled by the target Methuselah"
+     *  (Katherine Wiese). An optional choice raised at announcement. */
+    lockOnDirected?: { blood: number; younger?: boolean };
+    /** "Once each turn, after <bearer> performs a successful action, <she> can
+     *  discard a card requiring <Discipline> to unlock" (Aisling Sturbridge). */
+    discardToUnlock?: { discipline: string };
+    /** "Once each action, if <bearer> is ready, <he> can discard a card requiring
+     *  1 or more Disciplines to reduce a bleed against you by N" (Kaiser). */
+    discardToReduceBleed?: { amount: number };
     unlockCountdown?: {
       /** How many copies may be ticked in one unlock phase. */
       maxCardsPerPhase: number;
@@ -7308,7 +7445,7 @@ export interface CardSpec {
      *  restriction; `duringMinionPhase` adds Slaughtering the Herd's
      *  explicit "during their minion phase" limit.
      *  docs/combat-attachments-design.md §5 */
-    bearerCanBurn?: { blood: number; duringMinionPhase?: boolean };
+    bearerCanBurn?: { blood: number; duringMinionPhase?: boolean; orLife?: number };
     /** "Minions can burn this card as a Ⓓ action" and its variants — the
      *  counter-play clause on ~25 cards (docs/granted-actions-design.md
      *  §4.5). Any Methuselah's minions may take it; it is directed at this
@@ -7471,6 +7608,10 @@ export interface CardSpec {
     unlockBurnLife?: number;
     enterPlayAshCost?: {
       cardTypes: PlayCostCardType[];
+      /** "…unless you remove THREE cards in your ash heap from the game"
+       *  (Mulher de Branco): how many, and of any kind. */
+      count?: number;
+      anyCard?: boolean;
       /** "…remove an ally OR VAMPIRE in your ash heap from the game"
        *  (Rotting Behemoth). A burnt vampire's card has no handler, so it
        *  answers no printed type and has to be admitted explicitly
@@ -7976,6 +8117,13 @@ export interface CardSpec {
    *  nothing to forget to serialize.
    *  docs/table-pool-swings-design.md §4 */
   oncePerGameByName?: boolean;
+  /** "Each Methuselah can play only one X in a game" (Porto de Santos). */
+  oncePerGamePerSeat?: boolean;
+  /** "Each Methuselah looks at up to N cards from the top of their crypt and
+   *  moves one of those cards to their uncontrolled region and the others to
+   *  the bottom of their crypt" (Porto de Santos). Resolved after the
+   *  card's own effects, one choice per Methuselah in turn order. */
+  cryptTopSplit?: { look: number };
   /**
    * "IN THIS REFERENDUM, …" — what a political action's own referendum does to
    * who votes and how much, applied as the referendum opens. One declaration

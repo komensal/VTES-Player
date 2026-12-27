@@ -330,6 +330,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   burnCallerOnFail: "poolDrain",
   payVotedForOnly: "poolGain",
   burnCallerAfterEffects: "poolDrain",
+  drawAfterEffects: "board",
   burnPoolVotedForOnPass: "poolDrain",
   mirrorPoolLossToCaller: "poolDrain",
   attachFromAshHeapOnPass: "votes",

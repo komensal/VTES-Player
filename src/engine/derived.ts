@@ -503,6 +503,7 @@ function bleedOf(
   for (const p of acting.attached) {
     if (noEquipment && p.tags.includes("equipment")) continue;
     bleed += p.statics.bleed ?? 0;
+    if (p.statics.bleedPerLifeAbove !== undefined) bleed += Math.max(0, acting.blood - p.statics.bleedPerLifeAbove);
     if (p.statics.bleedPerCounter) bleed += p.counters ?? 0;
   }
   // "…this striking vampire gets +1 bleed when bleeding this minion's
@@ -1352,6 +1353,7 @@ function conditionHolds(
     c.targetReady !== undefined ||
     c.actionCardTypes !== undefined ||
     c.directedAtController !== undefined ||
+    c.directedAtControlledCard !== undefined ||
     c.targetSeat !== undefined ||
     c.actionDirected !== undefined ||
     c.actingMinion !== undefined ||
@@ -1414,9 +1416,9 @@ function conditionHolds(
     // controlled by that Methuselah, not only at the Methuselah itself
     // [LSJ 20061222]. Read current control for minion/permanent targets.
     if (c.targetSeat !== undefined && !(announced.directed && targetedSeats.includes(c.targetSeat))) return false;
-    if (c.directedAtController) {
-      if (!announced.directed) return false;
-      const seatTarget = targetedSeats.includes(bearer.controller);
+    // A CARD the bearer's controller controls is the target (a minion, or a
+    // permanent on the table or on a minion) — never the Methuselah.
+    const targetsControlledCard = (): boolean => {
       const minionTarget = announced.targetMinion !== undefined && announced.targetMinion !== null &&
         findMinion(state, announced.targetMinion)?.controller === bearer.controller;
       let permanentTarget = false;
@@ -1434,7 +1436,16 @@ function conditionHolds(
           }
         }
       }
-      if (!seatTarget && !minionTarget && !permanentTarget) return false;
+      return minionTarget || permanentTarget;
+    };
+    if (c.directedAtController) {
+      if (!announced.directed) return false;
+      if (!targetedSeats.includes(bearer.controller) && !targetsControlledCard()) return false;
+    }
+    // "…directed at a card you control" (Durok): the Methuselah himself is
+    // not a card, so a bleed against you does not count.
+    if (c.directedAtControlledCard) {
+      if (!announced.directed || !targetsControlledCard()) return false;
     }
     // "…during directed / undirected actions": only whether the action
     // names a seat, not which one.
@@ -3064,7 +3075,10 @@ export function vampireVotes(
           if (c.bearerClan && (m.clan === null || !c.bearerClan.includes(m.clan))) return n;
           // "…an additional vote FOR EACH COUNTER on this card" (Aura of
           // Invincibility), read now, so a counter added since counts.
-          return n + c.amount * (c.perCounter ? (p.counters ?? 0) : 1);
+          const others = c.perOtherControlled
+            ? getSeat(state, m.controller).minions.filter((x) => x.id !== m.id && x.kind === "vampire" && x.title === c.perOtherControlled).length
+            : 1;
+          return n + c.amount * (c.perCounter ? (p.counters ?? 0) : others);
         }, 0)
       : 0;
   // "In the resulting blood hunt referendum, this vampire gets an

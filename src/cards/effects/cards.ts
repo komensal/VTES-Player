@@ -39833,7 +39833,404 @@ export const cardSpecs: CardSpec[] = [
     usable: [],
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
-
+  // --- Secrets of New York / Brazil (docs/new-sets-sony-nbr-design.md): library cards ---
+  {
+    // "Grapple. [pot] Strike: hand strike at +2 damage. [POT] As above, and at
+    //  the end of the round, if the range is close and this vampire has
+    //  successfully inflicted more damage than the opposing minion, put this card
+    //  on the opposing minion. The attached minion gets -2 strength. They can
+    //  burn 2 blood or 1 life to burn this card."
+    krcgId: 102373,
+    name: "Chave de Braço",
+    cardType: "combat",
+    bloodCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: [], bearerCanBurn: { blood: 2, orLife: 1 } },
+    usable: [],
+    modes: [
+      { level: "basic", discipline: "pot", effects: [{ kind: "strikeHandBonus", bonus: 2 }] },
+      { level: "superior", discipline: "pot", effects: [{ kind: "strikeAttachToVictim", handBonus: 2, atRoundEndIfMoreDamage: true, statics: { strength: -2 } }] },
+    ],
+  },
+  {
+    // "[cel][pot] Strike: dodge or strike: hand strike at +1 damage.
+    //  [CEL][POT] Strike: dodge, with 1 additional strike: hand strike at +2
+    //  damage (limited)."
+    krcgId: 102385,
+    name: "Meia Lua",
+    cardType: "combat",
+    bloodCost: 0,
+    usable: [],
+    modes: [
+      { level: "basic", variant: "dodge", discipline: { all: ["cel", "pot"] }, effects: [{ kind: "strikeDodge" }] },
+      { level: "basic", variant: "hand", discipline: { all: ["cel", "pot"] }, effects: [{ kind: "strikeHandBonus", bonus: 1 }] },
+      {
+        level: "superior",
+        discipline: { all: ["cel", "pot"] },
+        effects: [{ kind: "strikeDodge" }, { kind: "additionalStrike", count: 1, limited: true, handOnly: true, handBonus: 2 }],
+      },
+    ],
+  },
+  {
+    // "[obl] or [tha] Strike: 2R damage on the opposing minion and 1R damage on
+    //  all retainers on the opposing minion. [OBL] or [THA] … 3R … 2R …"
+    krcgId: 102381,
+    name: "Hálito Negro",
+    cardType: "combat",
+    bloodCost: 1,
+    usable: [],
+    modes: [
+      { level: "basic", variant: "obl", discipline: "obl", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, retainerDamage: 1 }] },
+      { level: "basic", variant: "tha", discipline: "tha", effects: [{ kind: "strikeDamage", amount: 2, ranged: true, aggravated: false, retainerDamage: 1 }] },
+      { level: "superior", variant: "obl", discipline: "obl", effects: [{ kind: "strikeDamage", amount: 3, ranged: true, aggravated: false, retainerDamage: 2 }] },
+      { level: "superior", variant: "tha", discipline: "tha", effects: [{ kind: "strikeDamage", amount: 3, ranged: true, aggravated: false, retainerDamage: 2 }] },
+    ],
+  },
+  {
+    // "Unique animal with 2 life. 2 strength, 0 bleed. Steals 1 blood or life
+    //  from a minion controlled by ANOTHER Methuselah as a +1 stealth Ⓓ action.
+    //  +1 bleed for each life above 2. 1 optional maneuver each combat."
+    krcgId: 102372,
+    name: "Cãoera",
+    unique: true,
+    cardType: "ally",
+    ally: { life: 2, strength: 2, bleed: 0 },
+    bloodCost: 0,
+    poolCost: 2,
+    permanent: {
+      where: "bearer",
+      statics: { maneuverPerCombat: 1, bleedPerLifeAbove: 2 },
+      tags: ["animal"],
+      grantedAction: { do: "burnBlood", amount: 1, steal: true, stealth: 1, directed: true, anyMinion: true, otherSeatsOnly: true },
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Title. Add 1 blood to a non-titled non-Caitiff Camarilla vampire with
+    //  capacity 4 or more you control and put this card on them to represent
+    //  the Camarilla title of primogen."
+    krcgId: 102388,
+    name: "Respected Representative",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: { bloodOnEnter: 1 },
+      tags: ["title", "Respected Representative"],
+      attach: { scope: "own", kind: "vampire", sect: "camarilla", untitled: true, notClans: ["Caitiff"], minCapacity: 4 },
+      grantsTitle: "primogen",
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique. Choose Animalism, Obfuscate or Presence. This Ravnos gets +1
+    //  strength and +1 level of the chosen Discipline. This equipment cannot
+    //  be moved or stolen. If this equipment is burned, send this vampire to
+    //  torpor."
+    krcgId: 102391,
+    name: "Vial of Zapathasura's Vitae",
+    unique: true,
+    cardType: "equipment",
+    requiresClan: ["Ravnos"],
+    bloodCost: 0,
+    poolCost: 1,
+    permanent: {
+      where: "bearer",
+      statics: { strength: 1, unmovable: true, torporBearerWhenBurned: true },
+      tags: ["equipment"],
+      enterDisciplineChoice: ["ani", "obf", "pre"],
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique mortal with 1 life. 1 strength, 1 bleed. Put up to three
+    //  equipment cards from your hand and/or ash heap on Aaron, face down and
+    //  out of play. Minions you control can equip with one of those cards
+    //  (face up) as a +1 stealth equip action."
+    krcgId: 102367,
+    name: "Aaron Fletcher, Silent Investor",
+    unique: true,
+    cardType: "ally",
+    ally: { life: 1, strength: 1, bleed: 1 },
+    bloodCost: 0,
+    poolCost: 2,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["mortal"],
+      store: {
+        faceUp: false,
+        fillOnEntry: { from: "handOrAsh", count: 3, cardTypes: ["equipment"] },
+        playableFrom: {},
+      },
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. Hunting ground. During your unlock phase, a ready
+    //  vampire you control with no blood can gain 1 blood. A vampire can gain
+    //  blood from only one hunting ground each turn. Vampires can steal this
+    //  location as a Ⓓ action."
+    krcgId: 102374,
+    name: "Circulatory System Outlet",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    unique: true,
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: ["location", "huntingGround"],
+      huntingGround: { amount: 1, onlyEmpty: true },
+      vulnerableTo: { who: { kind: "vampire" }, outcome: "steal" },
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. During your unlock phase, you can lock this location
+    //  to look at and reorder the top 3 cards of your library. You can then
+    //  move them to the bottom of your library (in the same order)."
+    krcgId: 102390,
+    name: "St. Patrick's Cathedral, New York",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    permanent: {
+      where: "seat",
+      statics: {},
+      tags: ["location"],
+      lockReorderLibrary: 3,
+      reorderUnlockOnly: true,
+      reorderThenBottom: true,
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },  {
+    // "Requires a ready primogen. Only one Backroom Deal can be played each
+    //  action. [ACTION MODIFIER] +1 stealth. [ACTION MODIFIER] Only usable by a
+    //  ready primogen other than the acting Camarilla vampire. The acting
+    //  Camarilla vampire gets +1 stealth."
+    krcgId: 102370,
+    name: "Backroom Deal",
+    cardType: "actionModifier",
+    bloodCost: 0,
+    requiresTitle: ["primogen"],
+    usable: ["oncePerAction"],
+    modes: [
+      { level: "basic", variant: "self", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] },
+      { level: "basic", variant: "other", discipline: null, usable: ["byOtherVampire", "actingIsCamarilla"], effects: [{ kind: "modifyStealth", amount: 1 }] },
+    ],
+  },
+  {
+    // "Requires a primogen. [REACTION] +1 intercept. [REACTION] Only usable by a
+    //  locked primogen. This primogen unlocks and attempts to block."
+    krcgId: 102379,
+    name: "Emboldened Councilor",
+    cardType: "reaction",
+    bloodCost: 0,
+    requiresTitle: ["primogen"],
+    usable: [],
+    modes: [
+      { level: "basic", variant: "intercept", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] },
+      { level: "basic", variant: "wake", discipline: null, usable: ["byLockedMinion"], effects: [{ kind: "unlockAndAttemptBlock" }] },
+    ],
+  },
+  {
+    // "Unique location. During an action, you can lock a ready Caitiff you
+    //  control to give another vampire you control +1 stealth or +1 intercept."
+    krcgId: 102387,
+    name: "Palavra Sagrada, Rio de Janeiro",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], clanLockPatron: { clan: "Caitiff", amount: 1 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Vehicle. If the bearer is acting, you can lock this vehicle to give a
+    //  blocking minion -1 intercept for the current action. A minion can have
+    //  only one vehicle."
+    krcgId: 102384,
+    name: "Lambreta",
+    cardType: "equipment",
+    bloodCost: 0,
+    poolCost: 0,
+    permanent: { where: "bearer", statics: {}, tags: ["vehicle"], exclusiveKey: "vehicle", lockBlockerPenalty: 1 },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. Requires a ready primogen. After a primogen you control performs a successful action, you can lock this location to unlock that primogen. Titled Camarilla vampires can steal this location as a Ⓓ action."
+    krcgId: 102369,
+    name: "The Art Hole, New York",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    requiresControlledTitle: ["primogen"],
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockAfterSuccess: { unlockPrimogen: true }, vulnerableTo: { who: { kind: "vampire", sect: "camarilla", titled: true }, outcome: "steal" } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. During your discard phase, you can lock this location to move up to two combat cards requiring Potence from your ash heap to the bottom of your library in any order."
+    krcgId: 102368,
+    name: "Academia de Campeões, São Paulo",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockAshToBottom: { cardTypes: ["combat"], discipline: "pot", max: 2 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. You can lock this location to discard a card. During your influence phase, you can lock this location to get +1 transfer. Vampires can steal this location as a Ⓓ action."
+    krcgId: 102378,
+    name: "Double Spiral Corporation",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], lockDiscardCard: true, transferAbilities: { gain: { transfers: 1, lock: true } }, vulnerableTo: { who: { kind: "vampire" }, outcome: "steal" } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. During a political action, any Methuselah can lock this location to give an acting vampire they control +1 stealth; other Methuselahs must give you 1 pool to use this effect."
+    krcgId: 102375,
+    name: "Convento da Penha, Vila Velha",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], politicalStealthFee: { amount: 1, fee: 1 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique location. During an action directed at you (or a card you control), you can lock this location to give a Nosferatu you control +1 intercept; if that Nosferatu blocks, you get +1 hand size during the resulting combat."
+    krcgId: 102377,
+    name: "Destilaria Estrela da Paraíba",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 1,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], directedIntercept: { clan: "Nosferatu", amount: 1, handSize: 1 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "[obf] Only usable during a bleed action. +1 bleed (limited). [OBF] Only usable during the polling step of a political action. Force another vampire to abstain. After action resolution, if the referendum was successful, you can draw 1 card."
+    krcgId: 102376,
+    name: "Deadly Secrets",
+    cardType: "actionModifier",
+    bloodCost: 0,
+    requiresClan: ["Nosferatu"],
+    usable: [],
+    modes: [
+      { level: "basic", discipline: "obf", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "forceAbstain", notWhenAutoPassing: true }, { kind: "drawAfterEffects", count: 1 }] },
+    ],
+  },
+  {
+    // "Unique location. You can lock this location if a minion you control successfully blocks; during the resulting combat, neither combatant can use equipment and during the first round of that combat, both combatants take 1R environmental damage during normal strike resolution."
+    krcgId: 102371,
+    name: "Bar Último Trago, Campina Grande",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], blockBrawl: { damage: 1 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique mortal with 2 life. 1 strength, 1 bleed. Government. Ron can prevent 1 damage each combat. He can strike: 1R damage. If another minion you control is in combat, he can lock during the press step to inflict 1 unpreventable damage on the opposing minion."
+    krcgId: 102389,
+    name: "Ron Zertnert, S.A.D. Agent",
+    unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 2,
+    ally: { life: 2, strength: 1, bleed: 1, subtype: "mortal", strike: { damage: 1, ranged: true } },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { preventPerCombat: 1, pressSnipe: { damage: 1 } }, tags: ["mortal"] },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Each Methuselah can play only one Porto de Santos in a game. Gain 1 pool. Each Methuselah looks at up to 3 cards from the top of their crypt and moves one of those cards to their uncontrolled region and the others to the bottom of their crypt."
+    krcgId: 102366,
+    name: "Porto de Santos",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    oncePerGamePerSeat: true,
+    cryptTopSplit: { look: 3 },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "gainPool", amount: 1 }] }],
+  },
+  {
+    // "Allocate 3 points among one or more Methuselahs and choose one of those Methuselahs. Successful referendum means you look at the chosen Methuselah's hand and discard up to one card of your choice from it, and for each point allocated, each Methuselah burns 1 pool."
+    krcgId: 102383,
+    name: "Information Exchange",
+    cardType: "politicalAction",
+    bloodCost: 0,
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [{ kind: "refAllocateBurn", points: 3, minTargets: 1, chooseAmongAllocated: { discardUpTo: 1 } }] }],
+  },
+  {
+    // "Unique changeling with 3 life. 1 strength, 1 bleed. During an action performed by a minion you control, you can lock Iara to give a blocking minion -1 intercept; if that action is blocked, instead of resolving the block, Iara enters combat with and locks the blocking minion."
+    krcgId: 102382,
+    name: "Iara",
+    unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 2,
+    ally: { life: 3, strength: 1, bleed: 1 },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { lockRedirectBlock: { intercept: 1 } }, tags: ["changeling"] },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique wraith with 1 life. 0 strength, 0 bleed. Burn this ally unless you remove three cards in your ash heap from the game. After a minion successfully bleeds you (for 1 or more), you can shuffle this ally into your library to inflict 2 damage on the acting minion."
+    krcgId: 102386,
+    name: "Mulher de Branco",
+    unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 0,
+    ally: { life: 1, strength: 0, bleed: 0, subtype: "wraith", enterPlayAshCost: { cardTypes: [], anyCard: true, count: 3 } },
+    permanent: { where: "bearer", statics: {}, allyAbilities: { shuffleForBleedDamage: { damage: 2 } }, tags: ["wraith"] },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique mortal with 2 life. 1 strength, 0 bleed. While Father Anthony is in combat with a vampire, cards requiring 1 or more Disciplines cost that vampire +1 blood. Once each combat, Father Anthony can strike: dodge or strike: stun the opposing minion."
+    krcgId: 102380,
+    name: "Father Anthony",
+    unique: true,
+    cardType: "ally",
+    bloodCost: 0,
+    poolCost: 1,
+    ally: { life: 2, strength: 1, bleed: 0, subtype: "mortal" },
+    permanent: {
+      where: "bearer",
+      statics: { playCostMods: [{ amount: 1, pays: "blood", anyDiscipline: true, opposingBearer: {} }] },
+      allyAbilities: { strikeDodgeOrStun: true },
+      tags: ["mortal"],
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
 ];
 
 /**
@@ -42194,6 +42591,58 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201704, "Molly MacDonald (G7)", { bleed: 1, strength: 1 }), // fala 32 wierna (421)
     cryptPerm(201705, "Nikolaus Vermeulen (G6)", { phaseActs: [{ window: "influence", inTorporToo: true, burnEdge: true, do: { kind: "toUncontrolled", from: "bank", clans: ["Nosferatu"] } }] }),
     cryptPerm(201706, "Silvian Popescu (G7)", { phaseActs: [{ window: "unlock", inTorporToo: true, do: { kind: "moveBlood", from: { title: "prince", inTorporToo: true }, to: "self" } }] }),
+
+    // --- Secrets of New York / Brazil (docs/new-sets-sony-nbr-design.md) ---
+    // Wave 1: flat traits, per-combat credits and the aggravated prevent.
+    // Marcela, Caçador de Raposas and Luíza print only a sect/title clause.
+    // Printed without "while ready" — like Khin Aye, it works in torpor too.
+    // Printed text is only the sect and title: nothing to implement, but the handler must exist.
+    flatCrypt(201791, "Caçador de Raposas (G7)", {}),
+    flatCrypt(201806, "Luíza (G6)", {}),
+    flatCrypt(201807, "Marcela (G6)", {}),
+    // Kali (G6): "Once each turn, if Kali is ready, you can discard 1 card at random to reduce the cost of a location card or equipment card you play by 1 pool."
+    cryptPerm(201803, "Kali (G6)", { allyAbilities: { discardForDiscount: true } }),
+    condCrypt(201805, "Luana do Lago (G7)", [{ handSize: 1, activeInTorpor: true }]),
+    flatCrypt(201814, "Rey, o Mentor (G6)", { strength: 1 }),
+    flatCrypt(201817, "Tereza Rossi (G6)", { strength: 1 }),
+    flatCrypt(201808, "Maria Quitéria (G6)", { combatGrants: [{ gain: "additionalStrike" }] }),
+    cryptPerm(201818, "Tharmas (G6)", { combatPaid: [{ gain: "maneuver", blood: 1, per: "combat" }] }),
+    cryptPerm(201810, "O Encourado (G7)", { preventSelfEachCombat: { amount: 1, perRound: true, aggravatedOnly: true } }),
+    // Wave 2: paid boosts, bleed and referendum riders, title impersonation.
+    flatCrypt(201787, "Addison Payne (G6)", { playsAsTitle: ["prince"] }),
+    cryptPerm(201790, "Bruxa Branca (G7)", { boosts: [{ blood: 0, gain: "intercept", amount: 1, per: "turn" }] }),
+    cryptPerm(201800, "Hope (G7)", { boosts: [
+      { blood: 1, gain: "stealth", amount: 1, bleedActionOnly: true },
+      { blood: 1, gain: "bleed", amount: 1 },
+    ] }),
+    cryptPerm(201801, "Julia Sowinski (G6)", { bleedTransfer: 1 }),
+    cryptPerm(201799, "Hellene Panhard (G7)", { stunOnReferendumFail: true }),
+    flatCrypt(201809, "Mel, a Guerreira Vibrante (G6)", { cannotBlockActors: { titles: [...CITY_TITLES] } }),
+    // Wave 3: rushes, combat-start discards, a card-target intercept, a surcharge.
+    rushCrypt(201789, "Aríete (G6)", { targets: "vampire", notSect: "sabbat" }),
+    rushCrypt(201822, "Valerie Duval (G7)", { targets: "vampire", younger: true, notSect: "camarilla" }),
+    cryptPerm(201820, "Torque (G7)", { rushedBy: { titled: true }, statics: { combatGrants: [{ gain: "additionalStrike" }] } }),
+    flatCrypt(201792, "Caique (G7)", { combatStartDiscard: { count: 1 } }),
+    flatCrypt(201812, "Padraic Conroy (G7)", { combatStartDiscard: { count: 1, onlyBlockingOlder: true } }),
+    flatCrypt(201794, "Dorinha, a Confusa (G7)", { playCostMod: { amount: 1, pays: "blood", cardTypes: ["action"], minions: "bearer" } }),
+    condCrypt(201795, "Durok (G6)", [{ intercept: 1, directedAtControlledCard: true }]),
+    // Wave 4: votes and the polling step.
+    flatCrypt(201793, "Carter Vanderweyden (G6)", { votesWhenCalling: { amount: 1, perOtherControlled: "primogen" } }),
+    cryptPerm(201796, "Eduardo, o Oráculo Mascarado (G7)", { requiresReady: true, discardFor: { random: true, when: "polling", grant: "votes", amount: 2 } }),
+    flatCrypt(201815, "Samira (G7)", { noVotesAgainstCallerTitles: ["prince"] }),
+    cryptPerm(201821, "Tubarão (G7)", { pollingAbility: { blood: 0, do: { kind: "cryptTopOlder" } } }),
+    flatCrypt(201797, "Elie Sansaricq (G6)", { corruptOnDamageInflicted: true }),
+    cryptPerm(201811, "O Grande Arquiteto (G7)", { corruptAfterDirected: true }),
+    cryptPerm(201813, "Qadir al-Asmai (G7)", { equipAtUnlock: { oncePerGame: true, filter: { types: ["equipment"], tags: ["weapon"] } } }),
+    cryptPerm(201788, "Aisling Sturbridge (G6)", { discardToUnlock: { discipline: "tha" } }),
+    cryptPerm(201802, "Kaiser (G6)", { discardToReduceBleed: { amount: 1 } }),
+    cryptPerm(201804, "Katherine Wiese (G7)", { statics: { bleed: 1 }, lockOnDirected: { blood: 2, younger: true } }),
+    cryptPerm(201816, "Sydnelson (G7)", { lockToEndOthersCombat: true }),
+    cryptPerm(201819, "Thomas Arturo (G6)", { grantedAction: { do: "lockMinion", targetTitled: true, bloodCost: 1, stealth: 1, directed: true } }),
+    cryptPerm(201823, "Vritra (G6)", { statics: { strength: 1 }, grantedAction: { do: "burnPermanent", what: "location", stealLocation: true, moreLocationsThanYou: true, bloodCost: 1, directed: true } }),
+    cryptPerm(201798, "Gianni D'Angelo (G7)", {
+      boosts: [{ blood: 1, gain: "intercept", amount: 1, per: "turn", forOther: { sect: "camarilla" } }],
+    }),
 
 ];
 
@@ -63415,5 +63864,68 @@ export const implementedIds: number[] = [
   201783,
   201784,
   201785,
-  201786
+  201786,
+  102367,
+  102372,
+  102373,
+  102374,
+  102381,
+  102385,
+  102388,
+  102390,
+  102391,
+  102387,
+  102384,
+  102369,
+  102368,
+  102378,
+  102375,
+  102377,
+  102389,
+  102366,
+  102383,
+  102382,
+  102386,
+  102380,
+  102371,
+  102376,
+  201803,
+  201787,
+  201788,
+  201789,
+  201790,
+  201791,
+  201792,
+  201793,
+  201794,
+  201795,
+  201796,
+  201797,
+  201798,
+  201799,
+  201800,
+  201801,
+  201802,
+  201804,
+  201805,
+  201806,
+  201807,
+  201808,
+  201809,
+  201810,
+  201811,
+  201812,
+  201813,
+  201814,
+  201815,
+  201816,
+  201817,
+  201818,
+  201819,
+  201820,
+  201821,
+  201822,
+  201823,
+  102370,
+  102379
 ];

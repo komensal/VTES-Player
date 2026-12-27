@@ -1402,6 +1402,19 @@ function fourSeatGame(seed: number): GameState {
     "Akhenaten, The Sun Pharaoh",
     "Kherebutu",
     "Tutu the Doubly Evil One",
+    // Secrets of New York / Brazil library cards (docs/new-sets-sony-nbr-design.md):
+    // retainer damage, a round-end attach, a forced additional strike, a
+    // title card, a stat-boosting equipment that sends its bearer to torpor,
+    // a store on an ally, an empty-vampire hunting ground and a reorder.
+    "Chave de Braço",
+    "Meia Lua",
+    "Hálito Negro",
+    "Cãoera",
+    "Respected Representative",
+    "Vial of Zapathasura's Vitae",
+    "Aaron Fletcher, Silent Investor",
+    "Circulatory System Outlet",
+    "St. Patrick's Cathedral, New York",
   ];
   const seats = ["A", "B", "C", "D"].map((id, i) => {
     const cards: CardInstance[] = [];

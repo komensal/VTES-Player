@@ -509,6 +509,9 @@ export interface EngineOps {
    *  sub-round's strike is forced to this kind, not merely offered.
    *  docs/ledger-closeout.md §3 */
   forceAdditionalStrike(play: CardPlayFrame, kind: StrikeKind): void;
+  /** "…additional strike: hand strike at +N damage" (Meia Lua): the bonus on
+   *  the forced extra hand strike only. */
+  addForcedAdditionalHandBonus(play: CardPlayFrame, amount: number): void;
   /** A specified strike granted to a combatant by a card IN PLAY — "once
    *  each combat, this Ravnos can strike: dodge" (Treasured Samadji).
    *  Spent when taken. docs/weapon-riders-design.md §1 */
@@ -1454,6 +1457,14 @@ export interface EngineOps {
      *  opens, earlier than the frame that holds it. */
     until?: "discardPhase";
   }): void;
+  /** Destilaria: a hand-size bonus that starts with the combat this action's
+   *  block produces (recorded on the action frame). */
+  addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }): void;
+  /** Iara: if the current action is blocked, this minion fights the blocker. */
+  setBlockRedirect(minion: MinionId): void;
+  /** Bar Último Trago: the combat this block produces bars equipment and
+   *  damages both combatants in round one. */
+  setBarCombat(damage: number): void;
   /** "That minion's initial strike this round gets FIRST STRIKE"
    *  (Haymaker) — a round-scoped grant, cleared with the round's other
    *  riders. docs/first-strike-design.md §1 */
@@ -1533,6 +1544,8 @@ export interface EngineOps {
 export interface CardStrikeParams {
   sunSweep?: boolean;
   sharedDamage?: { amount: number; striker: boolean };
+  /** "…and N R damage on all retainers on the opposing minion" (Hálito Negro). */
+  retainerDamage?: number;
   burnDiscipline?: boolean;
   /** A dodge that is also a hand strike. */
   alsoHand?: boolean;
@@ -1552,6 +1565,8 @@ export interface CardStrikeParams {
   handStrike?: boolean;
   /** "Strike: put this card on the opposing minion with N counters". */
   attachToVictim?: {
+    /** Chave de Braço: judged at the end of the round. */
+    atRoundEnd?: boolean;
     onePerBearer?: boolean;
     burnIfTags?: string[];
     counters?: number;
@@ -2337,6 +2352,9 @@ export interface CardHandler {
    *  honoured by the political-action compiler alone and a master carrying it
    *  could be played twice. docs/hand-churn-design.md §4 */
   oncePerGameName?: string;
+  /** "Each Methuselah can play only one X in a game" (Porto de Santos): the
+   *  same query, but only the playing seat's own plays count. */
+  oncePerGamePerSeatName?: string;
   /** A card that names a minion to attempt the same action: which of the
    *  player's minions qualify, over and above "could take it". */
   repeatCandidate?(m: MinionState): boolean;

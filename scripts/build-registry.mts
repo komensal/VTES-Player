@@ -245,11 +245,15 @@ function widenedLibrary(
  * is skipped; one with no `copies` is skipped too, since a deck list with
  * no count is not a deck list.
  */
+const NOT_DECK_SETS = new Set(["Fifth Edition (Secrets of New York)", "Fifth Edition (Brazil)"]);
 function collectPrecons(cards: RawKrcgCard[], poolSets: string[]): PreconDeck[] {
   const byKey = new Map<string, PreconDeck>();
   for (const card of cards) {
     for (const [set, printings] of Object.entries(card.sets ?? {})) {
       if (!poolSets.includes(set)) continue;
+      // SoNY and NBr are card products (sold as cards), not decks: their printings carry a
+      // bundle code but no deck list.
+      if (NOT_DECK_SETS.has(set)) continue;
       for (const printing of printings as Array<{ precon?: string; copies?: number }>) {
         const name = printing.precon;
         const copies = printing.copies;

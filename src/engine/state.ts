@@ -1020,6 +1020,9 @@ export interface ConditionalStatic {
   /** "…during actions directed at their controller" (Abbot, Guardian
    *  Angel) — read against the minion this static sits on. */
   directedAtController?: boolean;
+  /** "…actions directed at a card you control" (Durok): a minion or permanent
+   *  its controller controls is the target; the Methuselah himself is not. */
+  directedAtControlledCard?: boolean;
   /** A [MERGED] clause: holds only while the bearer is a merged vampire
    *  (Advanced rules p. 38; Ferox ADV). docs/ash-heap-abilities-design.md §3 */
   whileMerged?: boolean;
@@ -1441,6 +1444,8 @@ export interface PermanentStatics {
   /** Blood moved from the blood bank to the bearer as the card enters play. */
   bloodOnEnter?: number;
   strengthPerLife?: boolean;
+  /** "+1 bleed for each life above N it has" (Cãoera). */
+  bleedPerLifeAbove?: number;
   /** "Each strike or damaging effect made against him inflicts 1 less
    *  damage"; `fromMinion` limits it to the opposing minion's. */
   damageReduction?: { amount: number; fromMinion?: boolean };
@@ -1593,6 +1598,11 @@ export interface PermanentStatics {
    *  "all" = Mata Hari (any clan/sect requirement, every time); "once" =
    *  Vidal Jarbeaux (clan, sect or non-infernal trait, each once a game). */
   impersonatesRequirements?: "all" | "once";
+  /** "<This vampire> can play cards requiring a prince as if he were a
+   *  prince" (Addison Payne). Read by `meetsOwnRequirements` for a card's
+   *  own `requiresTitle` clause — the playing vampire's title only; a card
+   *  that needs a prince the CONTROLLER controls is not about the vampire. */
+  playsAsTitle?: VampireTitle[];
   /** "Red List." printed on a card in play. */
   printedRedList?: boolean;
   /** "If a minion controlled by your prey would be burned, instead remove it
@@ -1675,6 +1685,10 @@ export interface PermanentStatics {
   /** "If this location is burned, this minion takes N unpreventable
    *  environmental damage". */
   damageBearerWhenBurned?: number;
+  /** "This equipment cannot be moved or stolen" (Vial of Zapathasura's Vitae). */
+  unmovable?: boolean;
+  /** "If this equipment is burned, send this vampire to torpor". */
+  torporBearerWhenBurned?: boolean;
   /** "A vampire stealing life from this minion takes 1 damage for each
    *  point stolen". */
   stealBloodBites?: boolean;
@@ -1962,7 +1976,12 @@ export interface PermanentStatics {
    *  referendums he or she calls" (Aura of Invincibility) — `amount` per
    *  counter on the entry, read at the count, so a counter added later
    *  counts at once. docs/referendum-outcomes-design.md §4.6 */
-  votesWhenCalling?: { amount: number; bearerClan?: string[]; perCounter?: boolean };
+  votesWhenCalling?: { amount: number; bearerClan?: string[]; perCounter?: boolean;
+    /** "+1 vote for each OTHER <title> you control" (Carter Vanderweyden). */
+    perOtherControlled?: VampireTitle };
+  /** "<This vampire> cannot cast votes or ballots against referendums called
+   *  by a <title>" (Samira) — read where the polling options are built. */
+  noVotesAgainstCallerTitles?: VampireTitle[];
   /** "Rescuing a non-Tremere vampire from torpor costs this Salubri -N
    *  blood, and if the action is successful the rescued vampire gains M
    *  blood" (Saulot's Healing Touch) — an action-cost modifier carried by
@@ -2173,6 +2192,16 @@ export interface PermanentStatics {
   afterCombatFoeBurn?: number;
   /** "After X enters combat, they can gain N blood". */
   combatStartGain?: number;
+  /** "Once each combat, after <this> successfully inflicts any damage on the
+   *  opposing minion, put 1 corruption counter on that minion" (Elie
+   *  Sansaricq) — the counter belongs to the bearer's controller. */
+  corruptOnDamageInflicted?: boolean;
+  /** "After <this> enters combat, discard 1 card at random" (Caique) — the
+   *  bearer's controller discards from their own hand as the combat opens.
+   *  `onlyBlockingOlder`: "If Padraic blocks an older vampire, discard 1
+   *  card at random before range is determined" — only as the blocker of a
+   *  vampire of greater capacity. */
+  combatStartDiscard?: { count: number; onlyBlockingOlder?: boolean };
   /** "The vampire with this card treats aggravated damage done in combat as normal damage. Burn this card if the vampire goes to torpor" (Elemental Stoicism [FOR][obf]) — persistent until torpor burns it. Checked at damage resolution alongside round/combat treatAgg. */
   treatsAggravatedAsNormalInCombat?: boolean;
   /** "+1 capacity" (the Discipline master cards) — read through
@@ -2719,6 +2748,8 @@ export interface PermanentInPlay {
    *  declining an optional offer does not spend the turn's use. Optional:
    *  undefined reads as false, leaving existing fixtures untouched. */
   usedThisTurn?: boolean;
+  /** "Once each game …" latch (Qadir al-Asmai). Never cleared. */
+  usedThisGame?: boolean;
   /** Absimiliard's Army: turnNumber of this seat's one ghoul creation per
    *  unlock phase. Each Methuselah has an independent allowance. */
   absimiliardUses?: Partial<Record<SeatId, number>>;
@@ -3946,6 +3977,9 @@ export interface TurnFrame {
   /** Transfers remaining; granted at the start of the influence phase —
    *  1/2/3 on the game's first three turns, then 4 (p. 35). */
   transfersLeft: number;
+  /** Transfers banked earlier this turn for the influence phase ("If Julia
+   *  successfully bleeds, you get +1 transfer this turn"). */
+  bonusTransfers?: number;
   /** Master phase actions remaining (default 1, minus out-of-turn debt). */
   masterActionsLeft: number;
   /** A master card was played from hand this master phase (Winchester Mansion). */
@@ -4086,6 +4120,16 @@ export interface ActionFrame {
    *  Target Leg's maneuver/press restriction), keyed by the affected
    *  minion. Kept here so a later combat of the same action gets them. */
   combatEffects?: Record<MinionId, { strengthPenalty?: number; moveDisciplines?: string[] }>;
+  /** "…if that Nosferatu blocks, you get +1 hand size during the resulting
+   *  combat" (Destilaria Estrela da Paraíba): granted when the block turns
+   *  into combat, lapsing with the combat frame. */
+  combatHandBonus?: Array<{ seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }>;
+  /** "If that action is blocked, instead of resolving the block, <this
+   *  minion> enters combat with and locks the blocking minion" (Iara): the
+   *  block still succeeds and locks the blocker, but the combat is between
+   *  the redirecting minion and the blocker, and the actor stays out. */
+  blockRedirectTo?: MinionId;
+
   /** A pre-referendum ambush makes the referendum conditional on the
    *  acting vampire remaining in the ready region throughout the combat.
    *  Keep the interruption even if the vampire subsequently returns. */
@@ -5113,6 +5157,9 @@ export interface Strike {
   /** Body of Sun: the same aggravated damage lands on the striker (unless
    *  `striker` is false) and on every retainer of both combatants. */
   sharedDamage?: { amount: number; striker: boolean };
+  /** Hálito Negro: damage on every retainer of the OPPOSING minion, unless
+   *  that minion dodged. */
+  retainerDamage?: number;
   pressOnUndodged?: boolean;
   parry?: number;
   moveToVictim?: boolean;
@@ -5207,6 +5254,8 @@ export interface Strike {
     tags?: string[];
     onePerBearer?: boolean;
     burnIfTags?: string[];
+    /** Chave de Braço: attach at the END of the round, if close and more damage was inflicted. */
+    atRoundEnd?: boolean;
   };
   /** "Strike: burn one Master Discipline card" (Weakness). */
   burnDiscipline?: boolean;
@@ -5510,6 +5559,10 @@ export interface CombatFrame {
    *  choice (Treasured Samadji's "can strike: dodge"). This one REPLACES
    *  the choice (docs/ledger-closeout.md §3). */
   forcedAdditionalStrike: { acting: StrikeKind | null; opposing: StrikeKind | null };
+  /** "…1 additional strike: hand strike AT +N DAMAGE" (Meia Lua superior) — the
+   *  bonus belongs to the forced extra hand strike alone, so it is not a
+   *  round-wide `handStrikeDamageBonus`. Spent with the strike it came with. */
+  forcedAdditionalHandBonus?: { acting: number; opposing: number };
   /** "A minion cannot use more than one card or effect to gain additional
    *  strikes per round" (p. 32) — the "(limited)" source is spent. */
   usedLimitedAddl: { acting: boolean; opposing: boolean };
@@ -5788,6 +5841,12 @@ export interface CombatFrame {
   /** Baal's Bloody Talons: weapons whose strikes are aggravated (+`bonus`
    *  each strike) THIS ROUND, burned at the end of it. */
   talons?: { weapon: CardInstanceId; bonus: number; round: number }[];
+  /** Chave de Braço: cards waiting to be put on the opposing minion when the round ends. */
+  roundEndAttach?: Array<{
+    cardId: CardInstanceId; name: string; controller: SeatId;
+    striker: "acting" | "opposing"; victim: MinionId;
+    statics?: PermanentStatics; tags?: string[];
+  }>;
   /** Basilisk's Touch [myt]: armed for `round`; `done` once it has fired. */
   /** Bestial Vengeance: the chosen retainer deals `damage` every round. */
   retainerBlows?: { minion: MinionId; retainer: CardInstanceId; damage: number }[];
@@ -6354,6 +6413,8 @@ export type ReferendumAfterEffect =
    *  are applied, including any oust and pool gained from it"
    *  [LSJ 20090115-2]. */
   | { kind: "burnCallerPool"; amount: number }
+  /** Deadly Secrets: the card's player draws after the effects, on a pass. */
+  | { kind: "drawCards"; seat: SeatId; count: number }
   /** "If … the effect of the referendum causes you to lose pool, the
    *  controller of the acting vampire loses the same amount" (Poison Pill).
    *  `seat` is the "you". */

@@ -401,16 +401,16 @@ describe("Paths of Enlightenment — Sabbat-only benefits across sect changes", 
 });
 
 // ===========================================================================
-// 3. All 37 Path-icon library cards central query & modesPlayableBy sweep
+// 3. All 38 Path-icon library cards central query & modesPlayableBy sweep
 // ===========================================================================
-describe("All 37 V5 Sabbat printed Path-icon library cards", () => {
+describe("All 38 V5 Sabbat printed Path-icon library cards", () => {
   const pathCards = (rawCards as Array<{ id: number; name: string; types: string[]; path?: string }>).filter(
     (c) => Boolean(c.path) && !c.types.includes("Vampire") && !c.types.includes("Imbued"),
   );
   const specById = new Map(cardSpecs.map((s) => [s.krcgId, s]));
 
-  it("finds all 37 Path-icon library cards and exposes requiresPaths() on every handler", () => {
-    expect(pathCards).toHaveLength(37);
+  it("finds all 38 Path-icon library cards and exposes requiresPaths() on every handler", () => {
+    expect(pathCards).toHaveLength(38);
     for (const c of pathCards) {
       const h = testRegistry[c.name];
       expect(h, `missing handler for ${c.name}`).toBeDefined();
@@ -418,9 +418,9 @@ describe("All 37 V5 Sabbat printed Path-icon library cards", () => {
     }
   });
 
-  it("enforces Path + Sabbat + vampire in modesPlayableBy on all 32 minion Path-icon cards (waived by ignoreRequirements)", () => {
+  it("enforces Path + Sabbat + vampire in modesPlayableBy on all 33 minion Path-icon cards (waived by ignoreRequirements)", () => {
     const minionCards = pathCards.filter((c) => !c.types.includes("Master"));
-    expect(minionCards).toHaveLength(32);
+    expect(minionCards).toHaveLength(33);
     for (const c of minionCards) {
       const spec = specById.get(c.id)!;
       const h = testRegistry[c.name]!;
