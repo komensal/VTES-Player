@@ -4,6 +4,10 @@
   "name": "Wild Hunt — Gangrel torpor rush",
   "cards": [
    {
+    "id": 100159,
+    "copies": 2
+   },
+   {
     "id": 100199,
     "copies": 2
    },
@@ -26,6 +30,10 @@
    {
     "id": 100356,
     "copies": 3
+   },
+   {
+    "id": 100515,
+    "copies": 2
    },
    {
     "id": 100558,
@@ -118,14 +126,6 @@
    {
     "id": 102225,
     "copies": 4
-   },
-   {
-    "id": 102309,
-    "copies": 2
-   },
-   {
-    "id": 102333,
-    "copies": 2
    },
    {
     "id": 200081,

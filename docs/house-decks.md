@@ -12,7 +12,8 @@ Decks built for this platform, not printed and not published elsewhere. Owner re
   built on published decks; adding a house deck must not change a run's tables or a model's prior.
   Pinned by `tests/ui/house-decks.test.ts`.
 - **Rule:** supported cards only, legal (12+ crypt, 60-90 library, two consecutive groups), every library
-  card playable by the crypt. The test checks all three.
+  card playable by the crypt: its disciplines, its clan and its **Path icon** (KRCG `path_requirement`;
+  only Sabbat vampires follow a Path, VEKN rulebook "Paths of Enlightenment"). The test checks all of it.
 
 ## Wild Hunt — Gangrel torpor rush
 
@@ -32,7 +33,7 @@ damage to another of your ready vampires.
 
 | Role | Cards |
 |---|---|
-| Enter combat (16) | Taunt the Caged Beast ×5, Bum's Rush ×5, Pillars Fall ×2, Abuse of Power ×2, Harass ×2 |
+| Enter combat (16) | Taunt the Caged Beast ×5, Bum's Rush ×5, Big Game ×2, Deep Song ×2 ([ani] is a +1 bleed, [ANI] the rush), Harass ×2 |
 | Torpor and burn (11) | Wolf Claws ×6, Claws of the Dead ×3, Bone Spur ×2 — hand damage becomes aggravated |
 | Damage and strength (15) | Scorpion Sting ×4, Form of the Wolf ×4, Shadow of the Wolf ×2, Carrion Crows ×2, Wolf Companion ×3 (retainer) |
 | Range and presses (4) | Form of the Ghost ×2, Dissolution ×2 (plus the superior presses on Wolf Claws, Form of the Wolf, Indomitability, Hidden Strength) |
@@ -71,3 +72,12 @@ the fight they start, and always lose to a bleed. Value search is seeded from th
 top 24, so it never looks at a rush. (Taunt's [ani] mode is also summarised as `stealth 1`, which it does
 not print.) This is an AI defect, not a deck one; the same cause holds back Weenie Animalism and the
 Gangrel precon's Deep Song (65 offers, 0 plays).
+
+### Correction (2026-12-27): two Path of Caine cards
+
+The first version held Abuse of Power ×2 and Pillars Fall ×2. Both carry a **Path of Caine** icon
+(KRCG `path_requirement: ["Caine"]`, beside `clan_requirement`), and only Sabbat vampires follow a Path
+(VEKN rulebook, "Paths of Enlightenment"), so no vampire in this crypt can play them. The owner caught it.
+They are replaced by Deep Song ×2 and Big Game ×2. The measurement above was taken with the first version.
+The engine did offer both cards to these vampires: it records the icon (`requiresPaths()`) but does not
+enforce it as a play requirement. That is an engine defect, tracked separately.

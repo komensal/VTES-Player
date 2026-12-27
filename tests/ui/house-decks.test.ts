@@ -77,6 +77,20 @@ describe("Wild Hunt — Gangrel torpor rush", () => {
     expect(dead.map((e) => e.card.name)).toEqual([]);
   });
 
+  it("holds no card whose Path icon its crypt cannot meet (only Sabbat vampires follow a Path)", () => {
+    // KRCG records the icon as `path_requirement` beside `clan_requirement`; the registry keeps it as `path`.
+    // Positive control: the two Path of Caine rushes the first version wrongly held do carry it.
+    const pathOf = (name: string) => (Object.values(reg.entries).find((e) => e.card.name === name)!.card as Card & { path?: string }).path;
+    expect(pathOf("Abuse of Power")).toBe("Caine");
+    expect(pathOf("Pillars Fall")).toBe("Caine");
+    const paths = new Set(crypt.map((e) => (e.card as Card & { path?: string }).path).filter(Boolean));
+    const unmet = library.filter((e) => {
+      const p = (e.card as Card & { path?: string }).path;
+      return p !== undefined && !paths.has(p);
+    });
+    expect(unmet.map((e) => e.card.name)).toEqual([]);
+  });
+
   it("wins by torpor, not by combat ends (owner request): no library card ends combat", () => {
     // "Strike: combat ends" or a sentence that IS "Combat ends." - not Bravo's "when the combat ends".
     const ENDS = /strike: combat ends|(^|[.\]]\s*)combat ends\b/i;
