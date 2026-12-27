@@ -852,6 +852,7 @@ export class VtesEngine implements EngineOps {
     // (Eye of Hazimel): nothing changes its control while its bearer is ready.
     const bearer = this.state.seats.flatMap((s) => s.minions).find((m) => m.attached.some((p) => p.card.id === cardId));
     if (bearer && !bearer.locked && bearer.attached.some((p) => p.card.id === cardId && p.statics.untouchableWhileBearerReady === true)) return;
+    if (bearer?.attached.some((p) => p.card.id === cardId && p.statics.unmovable === true)) return;
     // The same p. 17 rule as for a stolen minion: a forced self-contest
     // burns the incoming copy rather than starting one.
     const moving = this.findEntry(cardId);
@@ -13175,7 +13176,7 @@ export class VtesEngine implements EngineOps {
     // Consume the Dead may remove a burning retainer instead.
     if (!consumeDeclined && this.offerConsumeForRetainer(entry)) return;
     const hurts = entry.statics.damageBearerWhenBurned;
-    const holder = hurts ? this.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry)) : undefined;
+    const holder = (hurts || entry.statics.torporBearerWhenBurned) ? this.state.seats.flatMap((s) => s.minions).find((m) => m.attached.includes(entry)) : undefined;
     // A title exists only while the card representing it is in play
     // (docs/granted-rush-design.md §7).
     this.registry[entry.card.name]?.onLeavePlay?.(
@@ -13195,6 +13196,9 @@ export class VtesEngine implements EngineOps {
     if (worth) this.noteBurnBy(null);
     this.releaseDrawForLeavingCard(cardId);
     if (hurts && holder) this.applyEnvironmentalDamage(holder.id, hurts, false);
+    if (entry.statics.torporBearerWhenBurned) {
+      if (holder && holder.kind === "vampire" && !holder.inTorpor && findMinion(this.state, holder.id)) this.sendToTorpor(holder.id);
+    }
   }
 
   /**
@@ -13521,6 +13525,7 @@ export class VtesEngine implements EngineOps {
   moveAttachment(cardId: string, to: MinionId, controller?: SeatId): void {
     const bearer = getMinion(this.state, to);
     const moved = this.findEntry(cardId);
+    if (moved?.statics.unmovable === true) return;
     if (moved && this.registry[moved.card.name]?.weaponSoulCounters && (moved.counters ?? 0) > 0) {
       this.removeCounters(cardId, moved.counters!);
     }

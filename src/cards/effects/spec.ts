@@ -5484,6 +5484,8 @@ export interface CardSpec {
     /** "During your unlock phase, choose one of these Disciplines. Until your
      *  next unlock phase, the <clan> bearer has an additional level of it." */
     unlockDisciplineChoice?: { clan: string; options: string[] };
+    /** "Choose Animalism, Obfuscate or Presence. This Ravnos gets +1 level of the chosen Discipline" — asked once, as the card enters play (Vial of Zapathasura's Vitae). */
+    enterDisciplineChoice?: string[];
     /** "The vampire with this retainer may move it to another ready vampire as
      *  a +1 stealth action" (Ghoul Messenger). */
     messenger?: boolean;
@@ -7041,6 +7043,8 @@ export interface CardSpec {
       targetNotSect?: Sect;
       /** `burnBlood`: allies' life as well as vampires' blood. */
       anyMinion?: boolean;
+      /** `burnBlood` + `anyMinion`: only minions of OTHER Methuselahs (Cãoera). */
+      otherSeatsOnly?: boolean;
       /** `burnBlood`: the target may have no blood (Gregory Winter,
        *  RTR 20010711 "can use his action on a vampire with no blood"). */
       emptyTargetOk?: boolean;

@@ -14808,6 +14808,10 @@ function compileMasterCard(spec: CardSpec): CardHandler {
         if (spec.permanent.grantsTitle && target) {
           ops.emit({ type: "TitleGranted", minion: target, title: spec.permanent.grantsTitle });
         }
+        // "Add 1 blood to a … vampire and put this card on them" (Respected Representative).
+        if ((spec.permanent.statics?.bloodOnEnter ?? 0) > 0 && target) {
+          ops.emit({ type: "BloodGained", minion: target, amount: spec.permanent.statics!.bloodOnEnter! });
+        }
         // "Move N blood from that vampire to your pool" (Villein) — the
         // amount was chosen as the card was played.
         if (spec.permanent.bloodToPool && target) {
@@ -16438,6 +16442,7 @@ function compileEquipment(spec: CardSpec): CardHandler {
   if (spec.permanent?.messenger) addMessenger(spec, handler);
   if (spec.permanent?.imp) addImp(spec, handler);
   if (spec.permanent?.unlockDisciplineChoice) addUnlockDisciplineChoice(spec, handler);
+  if (spec.permanent?.enterDisciplineChoice) addEnterDisciplineChoice(spec, handler);
   if (spec.permanent?.anarchTargetTax) addAnarchTargetTax(handler);
   return handler;
 }
@@ -16496,6 +16501,27 @@ function addCoachFuel(spec: CardSpec, handler: CardHandler): void {
     if (choice.params["do"] !== "fuel") { priorUse?.(entry, owner, choice, ops); return; }
     ops.emit({ type: "CountersChanged", cardId: entry.card.id, delta: -1 });
     ops.emit({ type: "StealthModified", actionId: ops.action()!.actionId, delta: 1, source: spec.name });
+  };
+}
+
+/** Vial of Zapathasura's Vitae: the chosen Discipline, fixed as the card enters play. */
+function addEnterDisciplineChoice(spec: CardSpec, handler: CardHandler): void {
+  const opts = spec.permanent!.enterDisciplineChoice!;
+  const priorEnter = handler.onEnterPlay?.bind(handler);
+  handler.onEnterPlay = (entry, owner, ops) => {
+    priorEnter?.(entry, owner, ops);
+    ops.raiseChoice({ seat: entry.controller ?? owner.seat, cardName: spec.name, cardId: entry.card.id, key: "enterDiscipline", params: {}, optional: false });
+  };
+  const priorChoices = handler.choiceOptions?.bind(handler);
+  handler.choiceOptions = (frame, state, registry) => {
+    if (frame.key !== "enterDiscipline") return priorChoices?.(frame, state, registry) ?? [];
+    return opts.map((d) => ({ id: `choice:${spec.name}:${frame.cardId}:enterDiscipline:${d}`, kind: "answerChoice" as const, label: `${spec.name}: +1 level of ${d}`, params: { discipline: d } }));
+  };
+  const priorApply = handler.applyChoice?.bind(handler);
+  handler.applyChoice = (frame, choice, ops) => {
+    if (frame.key !== "enterDiscipline") { priorApply?.(frame, choice, ops); return; }
+    const entry = ops.state.seats.flatMap((s) => s.minions.flatMap((m) => m.attached)).find((p) => p.card.id === frame.cardId);
+    if (entry) entry.statics = { ...entry.statics, disciplineBoost: choice.params["discipline"]! };
   };
 }
 
@@ -23949,7 +23975,7 @@ function addCryptAbilities(
               // "…from a vampire IN TORPOR" (Tutu).
               if (ga.fromTorporOnly && !m.inTorpor) continue;
               for (const p of m.attached) {
-                if (!p.tags.includes("equipment")) continue;
+                if (!p.tags.includes("equipment") || p.statics.unmovable) continue;
                 if (ga.excludeTags?.some((t) => p.tags.includes(t))) continue;
                 out.push({
                   key: `equip:${p.card.id}`,
@@ -24136,7 +24162,7 @@ function addCryptAbilities(
             for (const m of s.minions) {
               if (!m.inTorpor) continue;
               for (const p of m.attached) {
-                if (!p.tags.includes("equipment")) continue;
+                if (!p.tags.includes("equipment") || p.statics.unmovable) continue;
                 for (const to of getSeat(state, seat).minions) {
                   if (to.id === m.id || !isReady(to) || cannotBeEquipped(to, "equipment")) continue;
                   out.push({ key: `mv:${p.card.id}:${to.id}`, label: `move ${p.card.name} from ${m.name} to ${to.name}`,
@@ -24176,7 +24202,7 @@ function addCryptAbilities(
           for (const s of state.seats) {
             // "From a minion": your own too, and one with no blood
             // [ANK 20180917] [RTR 20010711].
-            if (s.ousted || (s.id === seat && !ga.anyMinion)) continue;
+            if (s.ousted || (s.id === seat && (!ga.anyMinion || ga.otherSeatsOnly))) continue;
             for (const m of s.minions) {
               if (ga.anyMinion ? m.id === actor.id || !isReady(m)
                 : m.kind !== "vampire" || (ga.torporOnly ? !m.inTorpor : !isReady(m)) || (m.blood <= 0 && !ga.emptyTargetOk)) continue;

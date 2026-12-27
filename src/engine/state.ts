@@ -1677,6 +1677,10 @@ export interface PermanentStatics {
   /** "If this location is burned, this minion takes N unpreventable
    *  environmental damage". */
   damageBearerWhenBurned?: number;
+  /** "This equipment cannot be moved or stolen" (Vial of Zapathasura's Vitae). */
+  unmovable?: boolean;
+  /** "If this equipment is burned, send this vampire to torpor". */
+  torporBearerWhenBurned?: boolean;
   /** "A vampire stealing life from this minion takes 1 damage for each
    *  point stolen". */
   stealBloodBites?: boolean;

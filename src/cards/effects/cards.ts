@@ -39848,6 +39848,91 @@ export const cardSpecs: CardSpec[] = [
       { level: "superior", variant: "tha", discipline: "tha", effects: [{ kind: "strikeDamage", amount: 3, ranged: true, aggravated: false, retainerDamage: 2 }] },
     ],
   },
+  {
+    // "Unique animal with 2 life. 2 strength, 0 bleed. Steals 1 blood or life
+    //  from a minion controlled by ANOTHER Methuselah as a +1 stealth Ⓓ action.
+    //  +1 bleed for each life above 2. 1 optional maneuver each combat."
+    krcgId: 102372,
+    name: "Cãoera",
+    unique: true,
+    cardType: "ally",
+    ally: { life: 2, strength: 2, bleed: 0 },
+    bloodCost: 0,
+    poolCost: 2,
+    permanent: {
+      where: "bearer",
+      statics: { maneuverPerCombat: 1, bleedPerLifeAbove: 2 },
+      tags: ["animal"],
+      grantedAction: { do: "burnBlood", amount: 1, steal: true, stealth: 1, directed: true, anyMinion: true, otherSeatsOnly: true },
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Title. Add 1 blood to a non-titled non-Caitiff Camarilla vampire with
+    //  capacity 4 or more you control and put this card on them to represent
+    //  the Camarilla title of primogen."
+    krcgId: 102388,
+    name: "Respected Representative",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    permanent: {
+      where: "bearer",
+      statics: { bloodOnEnter: 1 },
+      tags: ["title", "Respected Representative"],
+      attach: { scope: "own", kind: "vampire", sect: "camarilla", untitled: true, notClans: ["Caitiff"], minCapacity: 4 },
+      grantsTitle: "primogen",
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique. Choose Animalism, Obfuscate or Presence. This Ravnos gets +1
+    //  strength and +1 level of the chosen Discipline. This equipment cannot
+    //  be moved or stolen. If this equipment is burned, send this vampire to
+    //  torpor."
+    krcgId: 102391,
+    name: "Vial of Zapathasura's Vitae",
+    unique: true,
+    cardType: "equipment",
+    requiresClan: ["Ravnos"],
+    bloodCost: 0,
+    poolCost: 1,
+    permanent: {
+      where: "bearer",
+      statics: { strength: 1, unmovable: true, torporBearerWhenBurned: true },
+      tags: ["equipment"],
+      enterDisciplineChoice: ["ani", "obf", "pre"],
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
+    // "Unique mortal with 1 life. 1 strength, 1 bleed. Put up to three
+    //  equipment cards from your hand and/or ash heap on Aaron, face down and
+    //  out of play. Minions you control can equip with one of those cards
+    //  (face up) as a +1 stealth equip action."
+    krcgId: 102367,
+    name: "Aaron Fletcher, Silent Investor",
+    unique: true,
+    cardType: "ally",
+    ally: { life: 1, strength: 1, bleed: 1 },
+    bloodCost: 0,
+    poolCost: 2,
+    permanent: {
+      where: "bearer",
+      statics: {},
+      tags: ["mortal"],
+      store: {
+        faceUp: false,
+        fillOnEntry: { from: "handOrAsh", count: 3, cardTypes: ["equipment"] },
+        playableFrom: {},
+      },
+    },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
 ];
 
 /**

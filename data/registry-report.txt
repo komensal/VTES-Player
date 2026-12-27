@@ -1,10 +1,10 @@
-V5 pool registry — built 2026-12-27T17:57:20.324Z
+V5 pool registry — built 2026-12-27T18:05:30.570Z
 Sets: Fifth Edition, Fifth Edition (Anarch), Fifth Edition (Companion), Sabbat V5, New Blood, New Blood II, New Blood III, Fifth Edition (Secrets of New York), Fifth Edition (Brazil)
 
 Unique cards:   4192
   Crypt:        1802
   Library:      2390
-Supported:      4168 / 4192
+Supported:      4172 / 4192
 Precon decks:   45
 
 Library by type:
