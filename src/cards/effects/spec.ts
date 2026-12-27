@@ -751,6 +751,11 @@ export type EffectPrimitive =
    *  referendum burns N pool" (Treachery) — after the effects
    *  [LSJ 20090115-2]. */
   | { kind: "burnCallerAfterEffects"; amount: number }
+  /** "After action resolution, if the referendum was successful, you can draw
+   *  N card(s)" (Deadly Secrets superior) — paid to the player of the card,
+   *  after the effects, and only on a pass (only a pass opens the
+   *  aftermath). Drawn automatically: drawing is never a cost. */
+  | { kind: "drawAfterEffects"; count: number }
   /** "…any other Methuselahs who cast votes or ballots in favor of the
    *  referendum burn N pool when the votes are tallied" (Treachery
    *  superior) — at the TALLY, before the effects [RTR 20010710], and only
@@ -5500,6 +5505,12 @@ export interface CardSpec {
      *  minion blocks, you get +M hand size during the resulting combat"
      *  (Destilaria Estrela da Paraíba). */
     directedIntercept?: { clan: string; amount: number; handSize: number };
+    /** "You can lock this location if a minion you control successfully
+     *  blocks; during the resulting combat, neither combatant can use
+     *  equipment and during the first round both combatants take N ranged
+     *  environmental damage during normal strike resolution" (Bar Último
+     *  Trago). */
+    blockBrawl?: { damage: number };
     /** "You may draw a card each time you successfully bleed your prey.
      *  Discard to your hand size afterward" (The Secret Library of
      *  Alexandria). */

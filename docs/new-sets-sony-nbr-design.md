@@ -63,44 +63,43 @@ Library:
 * `lockReorderLibrary` + `reorderUnlockOnly` + `reorderThenBottom`
   (St. Patrick's Cathedral).
 
-## 3. Not implemented — and why (they stay out of the playable pool)
+## 3. Later waves (all 63 cards are now implemented)
 
-Every one is a card of its own (no half cards, CLAUDE.md "No partial cards").
+Every remaining card was built in v0.17.45–0.17.50; nothing is left out of
+the pool. New mechanics, each behind the same spec/handler interface:
 
-* **Kali (201803)** — "Once each turn, if Kali is ready, you can discard 1
-  card at random to reduce the cost of a location card or equipment card you
-  play by 1 pool." Needs an optional, paid discount across two play paths
-  (a master location pays pool at play; minion equipment pays at action
-  resolution through `paymentSplits`/`costFromCards`).
-* **Allies with several bespoke clauses**: Father Anthony (cards requiring a
-  discipline cost that vampire +1 blood while in combat; "strike: dodge or
-  strike: stun"), Iara (lock to give −1 intercept, then enter combat with
-  and lock the blocker instead of the block), Ron Zertnert (prevent 1 each
-  combat; press-step lock for 1 unpreventable damage), Mulher de Branco
-  (burn unless 3 ash-heap cards are removed; shuffle into library after a
-  bleed to deal 2).
-* **Locations**: Academia de Campeões (two Potence combat cards from the ash
-  heap to the bottom of the library in any order), The Art Hole (unlock a
-  primogen after a successful action; titled Camarilla vampires steal it),
-  Bar Último Trago (mutual environmental damage and no equipment in a
-  blocked combat), Convento da Penha (any Methuselah may lock it for +1
-  stealth in a political action; others pay the controller 1 pool),
-  Destilaria Estrela da Paraíba, Double Spiral Corporation (lock to discard,
-  +1 transfer, stealable), Palavra Sagrada (lock a Caitiff for stealth or
-  intercept to another vampire).
-* **Porto de Santos** — every Methuselah looks at up to 3 crypt cards and
-  moves one to its uncontrolled region, the others to the bottom.
-* **Deadly Secrets** — the [OBF] mode forces a vampire to abstain AND, "after
-  action resolution, if the referendum was successful, you can draw 1 card":
-  a rider that must wait for the referendum outcome after the action frame
-  is gone. No existing primitive carries it.
-* **Information Exchange** (allocate 3 points and look at a hand), Lambreta
-  (a vehicle that gives −1 intercept to the blocker).
+* Locations: `clanLockPatron` (Palavra Sagrada), `lockAfterSuccess.unlockPrimogen`
+  (The Art Hole), `lockAshToBottom` (Academia), `lockDiscardCard` +
+  `transferAbilities.gain` (Double Spiral), `politicalStealthFee` (Convento),
+  `directedIntercept` (Destilaria), `blockBrawl` (Bar Último Trago: an
+  ability offered in the first `combat.beforeRange` window of a block combat;
+  `ops.setBarCombat` bars equipment both ways and pushes a one-shot round-one
+  1R rider), `cryptTopSplit` + `oncePerGamePerSeat` (Porto de Santos).
+* Allies: `discardForDiscount` (Kali), `preventPerCombat` + `pressSnipe` (Ron),
+  `lockRedirectBlock` (Iara: `blockRedirectTo` on the action frame, the redirected
+  minion fights the blocker), `shuffleForBleedDamage` + `enterPlayAshCost`
+  with `count`/`anyCard` (Mulher de Branco), `strikeDodgeOrStun` + an
+  opposing-bearer `anyDiscipline` cost mod (Father Anthony).
+* Equipment/political: `lockBlockerPenalty` (Lambreta),
+  `refAllocateBurn.chooseAmongAllocated` (Information Exchange),
+  `drawAfterEffects` (Deadly Secrets: a referendum after-effect, so it only
+  runs on a pass — only a pass opens the aftermath).
 
 ## 4. Known deviations
 
 * Julia's banked transfer: the bonus transfer is added to the turn frame and
   is only usable in the influence phase of the same turn.
+* Double Spiral's discard is offered only in own-turn `turn.*` windows.
+* Academia de Campeões: the cards are picked one at a time; pick order is
+  the placement order.
+* Ron Zertnert's "inflict damage" uses environmental damage (not a strike).
+* Deadly Secrets: the "you can draw 1 card" is drawn automatically (drawing
+  is never a cost), and "another vampire" is any vampire the engine's
+  `forceAbstain` target list offers.
+* Bar Último Trago is offered in the first before-range window, so equipment
+  effects resolved before that window (none exist) would not be barred.
+* Pool costs and the NBr set name are unverified: the raw snapshot carries no
+  cost fields for these cards.
 
 ## 5. Findings in the existing code
 

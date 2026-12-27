@@ -6643,6 +6643,9 @@ export class VtesEngine implements EngineOps {
   ): void {
     const caller = getSeat(this.state, am.caller);
     switch (r.kind) {
+      case "drawCards":
+        if (!getSeat(this.state, r.seat).ousted) this.drawCards(r.seat, r.count);
+        return;
       case "burnCallerPool":
         if (!caller.ousted) this.emit({ type: "PoolBurned", seat: am.caller, amount: r.amount });
         return;
@@ -9911,6 +9914,14 @@ export class VtesEngine implements EngineOps {
   }
 
   /** Carry "…this action" combat effects into a further combat of it. */
+  setBarCombat(damage: number): void {
+    const cf = this.requireCombat();
+    this.setNonFrenzyRestriction(cf, "acting", "equipment");
+    this.setNonFrenzyRestriction(cf, "opposing", "equipment");
+    // Round one only: "once" so it is spent after its first resolution.
+    cf.roundDamage.push({ from: "acting", targets: "both", amount: damage, ranged: true, when: "strikeResolution", once: true, startRound: cf.round });
+  }
+
   setBlockRedirect(minion: MinionId): void {
     const af = this.action();
     if (af) af.blockRedirectTo = minion;
@@ -9922,6 +9933,7 @@ export class VtesEngine implements EngineOps {
   }
 
   private applyActionCombatEffects(cf: CombatFrame): void {
+
     const bonuses = this.action()?.combatHandBonus;
     if (bonuses) {
       for (const b of bonuses) this.addHandSizeBonus({ ...b, scope: "combat" });

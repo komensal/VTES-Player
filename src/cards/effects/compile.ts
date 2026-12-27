@@ -11567,6 +11567,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             e.kind === "bloodForVotes" ||
             e.kind === "taxVotesAgainst" ||
             e.kind === "burnCallerAfterEffects" ||
+            e.kind === "drawAfterEffects" ||
             e.kind === "burnPoolVotedForOnPass" ||
             e.kind === "mirrorPoolLossToCaller" ||
             e.kind === "attachFromAshHeapOnPass",
@@ -11680,6 +11681,8 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             // AFTER the effects, choices and all (Treachery).
             // docs/referendum-outcomes-design.md §4.1
             ops.addAfterEffect({ kind: "burnCallerPool", amount: e.amount });
+          } else if (e.kind === "drawAfterEffects") {
+            ops.addAfterEffect({ kind: "drawCards", seat: play.seat, count: e.count });
           } else if (e.kind === "mirrorPoolLossToCaller") {
             // "…causes YOU to lose pool" — the player of the card.
             ops.addAfterEffect({ kind: "mirrorPoolLoss", seat: play.seat });
@@ -17999,6 +18002,7 @@ const POLLING_ONLY_EFFECTS: ReadonlySet<EffectPrimitive["kind"]> = new Set([
   "taxVotesAgainst",
   // Wave 110: riders that act after the tally or after the whole effect.
   "burnCallerAfterEffects",
+  "drawAfterEffects",
   "burnPoolVotedForOnPass",
   "mirrorPoolLossToCaller",
   "attachFromAshHeapOnPass",
@@ -31274,7 +31278,7 @@ function addWave47(spec: CardSpec, handler: CardHandler): void {
   const p = spec.permanent;
   if (!p) return;
   const art = p.lockAfterSuccess && "unlockPrimogen" in p.lockAfterSuccess;
-  if (!art && !p.lockAshToBottom && !p.lockDiscardCard && !p.politicalStealthFee && !p.directedIntercept) return;
+  if (!art && !p.lockAshToBottom && !p.lockDiscardCard && !p.politicalStealthFee && !p.directedIntercept && !p.blockBrawl) return;
   const holderOf = (state: GameState, entry: PermanentInPlay, fallback: SeatId): SeatId =>
     entry.controller ?? state.seats.find((s) => s.permanents.some((x) => x.card.id === entry.card.id))?.id ?? fallback;
   if (p.politicalStealthFee) handler.abilityAnySeat = true;
@@ -31340,6 +31344,13 @@ function addWave47(spec: CardSpec, handler: CardHandler): void {
         getSeat(ctx.state, controller).hand.length > 0) {
       add("lockDiscard", "lock to discard a card");
     }
+    // Bar Último Trago: offered in the first before-range window of the combat
+    // a successful block produced, to the blocker's controller.
+    const cb = ctx.combat;
+    if (p.blockBrawl && cb && cb.fromBlock && cb.round === 1 && ctx.window === "combat.beforeRange" && ctx.seat === controller) {
+      const blocker = findMinion(ctx.state, cb.opposing);
+      if (blocker && blocker.controller === controller) add("barBrawl", "lock to bar equipment this combat and deal 1R to both combatants in round one");
+    }
     const pol = p.politicalStealthFee;
     if (pol && af?.political && ctx.window === "action.effects" && stealthIsNeeded(ctx, af.actionId)) {
       const actor = findMinion(ctx.state, af.acting);
@@ -31367,12 +31378,13 @@ function addWave47(spec: CardSpec, handler: CardHandler): void {
   const priorUse = handler.useAbility?.bind(handler);
   handler.useAbility = (entry, owner, choice, ops) => {
     const act = choice.params["act"] ?? "";
-    if (!["artUnlock", "ashBottom", "lockDiscard", "polStealth", "dirIntercept"].includes(act)) return priorUse?.(entry, owner, choice, ops);
+    if (!["artUnlock", "ashBottom", "lockDiscard", "polStealth", "dirIntercept", "barBrawl"].includes(act)) return priorUse?.(entry, owner, choice, ops);
     const controller = holderOf(ops.state, entry, owner.seat);
     ops.emit({ type: "PermanentLocked", cardId: entry.card.id });
     const ask = (key: string, params: Record<string, string>) =>
       ops.raiseChoice({ seat: controller, cardName: spec.name, cardId: entry.card.id, key, params, optional: false });
-    if (act === "artUnlock") ops.emit({ type: "MinionUnlocked", minion: choice.params["to"]! });
+    if (act === "barBrawl") ops.setBarCombat(p.blockBrawl!.damage);
+    else if (act === "artUnlock") ops.emit({ type: "MinionUnlocked", minion: choice.params["to"]! });
     else if (act === "ashBottom") ask("ashBottom", { left: String(p.lockAshToBottom!.max) });
     else if (act === "lockDiscard") ask("lockDiscard", {});
     else if (act === "polStealth") {

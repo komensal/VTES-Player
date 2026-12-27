@@ -1462,6 +1462,9 @@ export interface EngineOps {
   addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }): void;
   /** Iara: if the current action is blocked, this minion fights the blocker. */
   setBlockRedirect(minion: MinionId): void;
+  /** Bar Último Trago: the combat this block produces bars equipment and
+   *  damages both combatants in round one. */
+  setBarCombat(damage: number): void;
   /** "That minion's initial strike this round gets FIRST STRIKE"
    *  (Haymaker) — a round-scoped grant, cleared with the round's other
    *  riders. docs/first-strike-design.md §1 */

@@ -4121,6 +4121,7 @@ export interface ActionFrame {
    *  block still succeeds and locks the blocker, but the combat is between
    *  the redirecting minion and the blocker, and the actor stays out. */
   blockRedirectTo?: MinionId;
+
   /** A pre-referendum ambush makes the referendum conditional on the
    *  acting vampire remaining in the ready region throughout the combat.
    *  Keep the interruption even if the vampire subsequently returns. */
@@ -6396,6 +6397,8 @@ export type ReferendumAfterEffect =
    *  are applied, including any oust and pool gained from it"
    *  [LSJ 20090115-2]. */
   | { kind: "burnCallerPool"; amount: number }
+  /** Deadly Secrets: the card's player draws after the effects, on a pass. */
+  | { kind: "drawCards"; seat: SeatId; count: number }
   /** "If … the effect of the referendum causes you to lose pool, the
    *  controller of the acting vampire loses the same amount" (Poison Pill).
    *  `seat` is the "you". */

@@ -55,7 +55,7 @@ describe("the default table", () => {
     // labelled as such — so a table with one has to deal. What must not
     // travel with the exemption is the rest of the table: a pasted deck
     // six cards short is still six cards short.
-    const half = supportedPrecons().find((p) => p.halfDeck)!;
+    const half = supportedPrecons().find((p) => p.halfDeck && /New Blood/.test(p.set))!;
     const config = table();
     config.seats[1]!.deck = { kind: "precon", set: half.set, name: half.name };
     const build = buildTable(config);

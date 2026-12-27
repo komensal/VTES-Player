@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-27T20:18:07.604Z",
+ "fetchedAt": "2026-12-27T20:36:54.666Z",
  "pool": [
   "Fifth Edition",
   "Fifth Edition (Anarch)",
@@ -55793,7 +55793,7 @@
      "Fifth Edition (Brazil)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "102372": {
    "card": {
@@ -55906,7 +55906,7 @@
      "Fifth Edition (Secrets of New York)"
     ]
    },
-   "supported": false
+   "supported": true
   },
   "102377": {
    "card": {

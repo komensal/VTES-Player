@@ -40092,6 +40092,31 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
+    // "[obf] Only usable during a bleed action. +1 bleed (limited). [OBF] Only usable during the polling step of a political action. Force another vampire to abstain. After action resolution, if the referendum was successful, you can draw 1 card."
+    krcgId: 102376,
+    name: "Deadly Secrets",
+    cardType: "actionModifier",
+    bloodCost: 0,
+    requiresClan: ["Nosferatu"],
+    usable: [],
+    modes: [
+      { level: "basic", discipline: "obf", usable: ["onlyDuringBleed"], effects: [{ kind: "modifyBleed", amount: 1, limited: true }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "forceAbstain", notWhenAutoPassing: true }, { kind: "drawAfterEffects", count: 1 }] },
+    ],
+  },
+  {
+    // "Unique location. You can lock this location if a minion you control successfully blocks; during the resulting combat, neither combatant can use equipment and during the first round of that combat, both combatants take 1R environmental damage during normal strike resolution."
+    krcgId: 102371,
+    name: "Bar Último Trago, Campina Grande",
+    cardType: "master",
+    bloodCost: 0,
+    poolCost: 0,
+    unique: true,
+    permanent: { where: "seat", statics: {}, tags: ["location"], blockBrawl: { damage: 1 } },
+    usable: [],
+    modes: [{ level: "basic", discipline: null, effects: [] }],
+  },
+  {
     // "Unique mortal with 2 life. 1 strength, 1 bleed. Government. Ron can prevent 1 damage each combat. He can strike: 1R damage. If another minion you control is in combat, he can lock during the press step to inflict 1 unpreventable damage on the opposing minion."
     krcgId: 102389,
     name: "Ron Zertnert, S.A.D. Agent",
@@ -63823,6 +63848,8 @@ export const implementedIds: number[] = [
   102382,
   102386,
   102380,
+  102371,
+  102376,
   201803,
   201787,
   201788,

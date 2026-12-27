@@ -252,7 +252,9 @@ describe("what this client can play", () => {
     expect(playable.length).toBeGreaterThan(0);
     for (const p of all.filter((p) => !p.playable)) {
       expect(p.problems.length).toBeGreaterThan(0);
-      expect(p.set).toMatch(/New Blood/);
+      // The two later product bundles (SoNY, NBr) list every card of the product as one
+      // deck, so they are labelled half decks too.
+      expect(p.set).toMatch(/New Blood|Secrets of New York|Brazil/);
     }
     // The library is fully implemented, so nothing is held back for that.
     for (const p of all) expect(p.unsupported).toEqual([]);
@@ -269,7 +271,7 @@ describe("what this client can play", () => {
       // true — that is what tells the chooser which label to hang on it.
       expect(p.playable).toBe(false);
       expect(p.unsupported).toEqual([]);
-      expect(p.cryptCount).toBeLessThan(12);
+      expect(p.cryptCount).toBeLessThan(/New Blood/.test(p.set) ? 12 : 40);
       // Every problem it has is about SIZE. A deck held back for an
       // unimplemented card, or for a crypt-group clash, is not a half
       // deck and must not be offered as one.
@@ -282,7 +284,7 @@ describe("what this client can play", () => {
   });
 
   it("deals a half deck only when its seat is named as one", () => {
-    const halfDeck = supportedPrecons().find((p) => p.halfDeck)!;
+    const halfDeck = supportedPrecons().find((p) => p.halfDeck && /New Blood/.test(p.set))!;
     const decks = ["Alice", "Bob", "Carol"].map((seat) =>
       seat === "Alice"
         ? preconDeck(halfDeck.set, halfDeck.name, seat)!
@@ -303,7 +305,7 @@ describe("what this client can play", () => {
   });
 
   it("still holds a half deck to every rule that is NOT about size", () => {
-    const halfDeck = supportedPrecons().find((p) => p.halfDeck)!;
+    const halfDeck = supportedPrecons().find((p) => p.halfDeck && /New Blood/.test(p.set))!;
     const deck = preconDeck(halfDeck.set, halfDeck.name, "Alice")!;
     // An unimplemented card and an over-size library are refused whether
     // or not the seat is exempt: the exemption is the two MINIMUMS.
