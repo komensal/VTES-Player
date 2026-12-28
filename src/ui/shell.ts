@@ -146,6 +146,8 @@ import {
   botSeats,
   buildTable,
   defaultTable,
+  hotseatSeats,
+  isHotseatTable,
   isOnlineTable,
   seatDeckHash,
   uniqueSeatName,
@@ -179,7 +181,7 @@ import {
 import { controlsPanel, wireControls, type KeyAction } from "./keybinds.ts";
 import type { SaveSlot } from "./savedgames.ts";
 import {
-  botSeatsFor,
+  seatsFor,
   deleteSave,
   findSave,
   keepAuto,
@@ -2320,9 +2322,15 @@ Library:
           The rulebook is written for <b>${RECOMMENDED_SEATS.join(" or ")} players</b>
           (p. 1); ${MIN_SEATS} to ${MAX_SEATS} will play.
         </p>
-        ${online ? this.roomBar(code) : `<p class="note">
+        ${online ? this.roomBar(code) : isHotseatTable(this.table) ? `<p class="note">
+          <b>Hot seat:</b> the players marked <b>Player (this screen)</b>
+          share this screen. Before each of their decisions the table hides
+          and asks for the screen to be passed, so nobody sees another
+          player's hand.
+        </p>` : `<p class="note">
           Nobody is joining over the network yet. Set a seat to
-          <b>Open (online)</b> and a room code appears here.
+          <b>Open (online)</b> and a room code appears here, or to
+          <b>Player (this screen)</b> to play hot seat.
         </p>`}
         ${this.error ? `<p class="err">${esc(this.error)}</p>` : ""}
 
@@ -2552,7 +2560,19 @@ Library:
               ? `<div class="sbkind">Player (joined)</div>`
               : `<select class="seatkind" data-i="${i}">
                    <option value="ai" ${seat.kind === "ai" ? "selected" : ""}>Bot</option>
-                   <option value="open" ${seat.kind === "open" ? "selected" : ""}>Open (online)</option>
+                   ${
+                     // HOT SEAT AND ONLINE DO NOT MIX (docs/hotseat-design.md
+                     // §1): each is offered only while the other is absent,
+                     // so `buildTable`'s refusal is a backstop, not the UI.
+                     this.lobbyHost === null && !isOnlineTable(this.table)
+                       ? `<option value="local" ${seat.kind === "local" ? "selected" : ""}>Player (this screen)</option>`
+                       : ""
+                   }
+                   ${
+                     isHotseatTable(this.table)
+                       ? ""
+                       : `<option value="open" ${seat.kind === "open" ? "selected" : ""}>Open (online)</option>`
+                   }
                  </select>`
         }
         ${seat.kind === "ai" ? this.botEngineControls(seat, i) : ""}
@@ -4245,7 +4265,8 @@ Library:
    * wrong names on every mat and hand the local player the wrong seat.
    */
   private async loadSavedGame(game: SavedGame): Promise<void> {
-    const bots = botSeatsFor(game, this.profile?.name ?? null);
+    const who = seatsFor(game, this.profile?.name ?? null);
+    const bots = { seats: who.bots, assumed: who.assumed };
     // THE GUESS IS SAID OUT LOUD. A save from before `botSeats` existed —
     // an older file, or the slot adopted from the single-slot key — does
     // not record who the bots were, and `botSeatsFor` assumes every seat
@@ -4269,10 +4290,17 @@ Library:
     if (bots.seats.some((seat) => game.botEngines?.[seat] !== undefined)) await refreshEngines();
     const botSet = new Set(bots.seats);
     const seatNames = game.setup.decks.map((d) => d.seat);
+    // A HOT-SEAT SAVE comes back as a hot-seat table: its first human is
+    // "you", the others are "local", and nobody is handed to a bot
+    // (docs/hotseat-design.md §4). Every other save has an empty list and
+    // takes the path it always did.
+    const shared = new Set(who.hotseat);
+    const kindOf = (name: string): SeatConfig["kind"] =>
+      botSet.has(name) ? "ai" : shared.has(name) && name !== who.hotseat[0] ? "local" : "you";
     this.table = {
       seats: seatNames.map((name) => ({
         name,
-        kind: botSet.has(name) ? ("ai" as const) : ("you" as const),
+        kind: kindOf(name),
         // The save holds RESOLVED deck lists, not the precon or the pasted
         // text they came from, so there is no source to name. Null rather
         // than a guessed label: the leaderboard's deck column would rather
@@ -4766,6 +4794,12 @@ Library:
     if (session) this.hostSession = session;
     const me = this.profile?.name ?? "You";
     const mine = this.profile?.chatColor ?? null;
+    // HOT SEAT: the authority is told who shares the screen BEFORE the
+    // table is drawn, so the very first paint is already the hand-over
+    // rather than somebody's hand (docs/hotseat-design.md §2). Both ways
+    // in — a fresh deal and a loaded save — pass through here.
+    const shared = this.lobbyPeer || this.lobbyHost ? [] : hotseatSeats(this.table);
+    if (transport instanceof LocalTransport && shared.length > 0) transport.setHotseat(shared);
     new DebugApp(this.root, transport, {
       // A FUNCTION, not a snapshot: a kicked player's seat gains its
       // "Bot" label mid-game, and a value read once when the table opened
@@ -4998,12 +5032,13 @@ Library:
    * The one seat the person at this client holds, or null.
    *
    * Null is HOTSEAT — several humans at one screen — where there is no
-   * single "you" and the table must follow whoever is being asked. Every
-   * game the shell starts has exactly one local player, so this is
-   * normally a name.
+   * single "you" and the table must follow whoever holds the screen
+   * (docs/hotseat-design.md). Any other game the shell starts has exactly
+   * one local player, so this is then a name.
    */
   private mySeat(): string | null {
     if (this.lobbyPeer) return this.lobbyPeer.state?.you ?? null;
+    if (!this.lobbyHost && isHotseatTable(this.table)) return null;
     const seats = this.lobbyHost?.seats ?? this.table.seats;
     return seats.find((s) => s.kind === "you")?.name ?? null;
   }

@@ -46,8 +46,13 @@ export function deckLabel(deck: DeckSource, anonymous = "pasted deck list"): str
  * "remote" needs no special handling anywhere else: a seat held by a
  * distant human behaves like one held by the local human, and only `open`
  * (nobody yet) and `ai` (a bot to attach) are asked about.
+ *
+ * "local" is ANOTHER PERSON AT THIS SCREEN — the hot seat
+ * (docs/hotseat-design.md). The host's own seat stays "you"; a table with
+ * any "local" seat is a hot-seat table, and `hotseatSeats` lists its
+ * humans.
  */
-export type SeatKind = "you" | "ai" | "open" | "remote";
+export type SeatKind = "you" | "ai" | "open" | "remote" | "local";
 
 export interface SeatConfig {
   /** The name on the mat. Unique within the table — that is as far as
@@ -264,6 +269,16 @@ export function buildTable(config: TableConfig): TableBuild {
     });
   }
 
+  // HOT SEAT AND ONLINE DO NOT MIX (docs/hotseat-design.md §1). A shared
+  // screen follows whoever is being asked, and a remote seat being asked
+  // would put that player's hand on the host's screen.
+  if (isHotseatTable(config) && isOnlineTable(config)) {
+    problems.push({
+      seat: null,
+      problem: "players sharing this screen cannot be mixed with online seats",
+    });
+  }
+
   const decks: DeckList[] = [];
   for (const seat of config.seats) {
     // An OPEN seat's deck arrives with the player who takes it, so it is
@@ -312,6 +327,26 @@ export function buildTable(config: TableConfig): TableBuild {
 /** Which seats an AI should play, for the transport to be told. */
 export function botSeats(config: TableConfig): string[] {
   return config.seats.filter((s) => s.kind === "ai").map((s) => s.name.trim());
+}
+
+/** Does anybody besides the host share this screen? */
+export function isHotseatTable(config: TableConfig): boolean {
+  return config.seats.some((s) => s.kind === "local");
+}
+
+/**
+ * The humans of a hot-seat table — the host's own seat first, then every
+ * "local" seat in table order — or `[]` when this is not one.
+ *
+ * ONE PLACE for the question (docs/hotseat-design.md §1): the transport is
+ * told this list, the save records it, and `mySeat` returns null exactly
+ * when it is non-empty.
+ */
+export function hotseatSeats(config: TableConfig): string[] {
+  if (!isHotseatTable(config)) return [];
+  const you = config.seats.filter((s) => s.kind === "you");
+  const local = config.seats.filter((s) => s.kind === "local");
+  return [...you, ...local].map((s) => s.name.trim());
 }
 
 /**

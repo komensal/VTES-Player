@@ -53,6 +53,7 @@ import {
 } from "./keybinds.ts";
 import type { GameTransport } from "./transport.ts";
 import { LocalTransport } from "./transport.ts";
+import { handOverScreen } from "./hotseat.ts";
 
 /**
  * Who is at this table, as far as the SCREEN is concerned.
@@ -667,6 +668,22 @@ export class DebugApp {
   }
 
   private repaint(): void {
+    // HOT SEAT: the screen is being passed. Draw the curtain and NOTHING
+    // of the table — not even under an overlay (docs/hotseat-design.md §3).
+    // View state belonging to the previous person (an open card menu, a
+    // dialog) is dropped, so the next one does not inherit it.
+    const handOver = this.transport instanceof LocalTransport ? this.transport.handOverTo() : null;
+    if (handOver !== null) {
+      this.selectedCard = null;
+      this.playNarrow = {};
+      this.settingsOpen = false;
+      this.root.innerHTML = handOverScreen(handOver, this.table.faces?.()[handOver]);
+      const t = this.transport as LocalTransport;
+      this.root.querySelector<HTMLButtonElement>("#handover-reveal")?.addEventListener("click", () => {
+        t.revealHandOver();
+      });
+      return;
+    }
     const typing = document.activeElement?.id === "freetext";
     // Read the scroll positions BEFORE the markup that holds them is
     // thrown away — see `saveScroll`.
@@ -724,7 +741,7 @@ export class DebugApp {
       passClockMs: this.transport.passClockMs?.() ?? null,
       cardTextPx: this.settings.cardTextPx,
       seatFaces: this.table.faces?.() ?? {},
-      localSeat: this.table.localSeat ?? null,
+      localSeat: this.viewerSeat(),
       ashOpen: this.ashOpen,
       deckOpen: this.deckOpen,
       decklistOpen: this.decklistOpen,
@@ -1247,11 +1264,23 @@ export class DebugApp {
     }
   }
 
+  /**
+   * The seat whose eyes the table is drawn through: this client's one
+   * player, or on a HOT-SEAT table the person currently holding the screen
+   * (docs/hotseat-design.md §3) — so the hand strip, the seat rotation and
+   * "(you)" are theirs while they have it, as at a solo table. Null only
+   * for the old debug hotseat, which follows whoever is asked.
+   */
+  private viewerSeat(): string | null {
+    if (this.table.localSeat) return this.table.localSeat;
+    return this.transport instanceof LocalTransport ? this.transport.screenSeat : null;
+  }
+
   /** Whose hand the strip is showing — this client's player when there is
    *  one, otherwise whoever is being asked (hotseat). Must agree with
    *  `handStrip`, or a sort would be recorded against the wrong seat. */
   private handSeat(): string | null {
-    return this.table.localSeat ?? this.transport.decision()?.seat ?? null;
+    return this.viewerSeat() ?? this.transport.decision()?.seat ?? null;
   }
 
   /** The hand as it is currently ON SCREEN — the engine's hand put through

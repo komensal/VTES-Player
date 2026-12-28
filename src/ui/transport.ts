@@ -241,6 +241,15 @@ export class LocalTransport implements GameTransport {
    * rest — it never reaches the command log.
    */
   private localSeat: SeatId | null = null;
+  /**
+   * HOT SEAT (docs/hotseat-design.md §2): the humans sharing this screen,
+   * or null when this is not a hot-seat table. Set, the view follows the
+   * seat that HAS THE SCREEN rather than whoever is asked, and a decision
+   * for a different one of these seats waits behind a hand-over.
+   */
+  private hotseat: ReadonlySet<SeatId> | null = null;
+  /** The hot-seat human who currently has the screen, if any. */
+  private screenHolder: SeatId | null = null;
   /** Where a finished game is reported, for the leaderboard. Injected, so
    *  the transport does not reach into browser storage — the fuzz, the
    *  batch harness and every test run without one. */
@@ -518,6 +527,17 @@ export class LocalTransport implements GameTransport {
     if (this.localSeat !== null) return redactFor(this.engine.state, this.localSeat);
     const dp = this.engine.decision();
     if (!dp) return this.engine.state;
+    // HOT SEAT: the screen shows the person who HOLDS it, and while it is
+    // waiting to be passed it shows nobody — never the seat being handed
+    // to (they have not taken it yet) and never a bot. `humanSeat` is not
+    // used here: it is set when a decision is RAISED, which in hot seat
+    // is before the hand-over (docs/hotseat-design.md §2).
+    // `!= null`, not `!== null`: a few tests build this class without its
+    // constructor, and then the field is undefined.
+    if (this.hotseat != null) {
+      const eyes = this.handOverTo() !== null ? NO_SEAT : (this.screenHolder ?? NO_SEAT);
+      return redactFor(this.engine.state, eyes);
+    }
     if (!this.isThinking) return redactFor(this.engine.state, dp.seat);
     return redactFor(this.engine.state, this.humanSeat ?? NO_SEAT);
   }
@@ -530,11 +550,69 @@ export class LocalTransport implements GameTransport {
    */
   setLocalSeat(seat: SeatId | null): void {
     this.localSeat = seat;
+    // One named seat here is not a shared screen. Null leaves a hot-seat
+    // table as it is: null is also what the table says when it has no
+    // single "you", which is exactly the hot-seat case.
+    if (seat !== null) {
+      this.hotseat = null;
+      this.screenHolder = null;
+    }
     this.emit();
   }
 
   get localSeatId(): SeatId | null {
     return this.localSeat;
+  }
+
+  /**
+   * Make this a HOT-SEAT table: these humans share the screen
+   * (docs/hotseat-design.md §2). Null or an empty list turns it off.
+   *
+   * Exclusive with `setLocalSeat` — a shared screen has no single "you" —
+   * so this clears the local seat. Nobody holds the screen afterwards, so
+   * the first human decision is a hand-over too.
+   */
+  setHotseat(seats: readonly SeatId[] | null): void {
+    this.hotseat = seats && seats.length > 0 ? new Set(seats) : null;
+    if (this.hotseat !== null) this.localSeat = null;
+    this.screenHolder = null;
+    this.syncPassClock();
+    this.emit();
+  }
+
+  /** The hot-seat humans, or null when this is not a hot-seat table. */
+  get hotseatSeats(): SeatId[] | null {
+    return this.hotseat == null ? null : [...this.hotseat];
+  }
+
+  /** The hot-seat human whose eyes the table is drawn through, if any. */
+  get screenSeat(): SeatId | null {
+    return this.hotseat == null ? null : this.screenHolder;
+  }
+
+  /**
+   * The seat the screen must be PASSED TO before anything is shown, or
+   * null. Only on a hot-seat table, only for a decision a hot-seat human
+   * is asked while no bot move is on the timer, and only when that human
+   * is not the one already holding the screen.
+   */
+  handOverTo(): SeatId | null {
+    if (this.hotseat == null || this.isThinking) return null;
+    const dp = this.engine.decision();
+    if (!dp || !this.hotseat.has(dp.seat) || this.agents[dp.seat]) return null;
+    return dp.seat === this.screenHolder ? null : dp.seat;
+  }
+
+  /**
+   * The person the screen was passed to has it now. Their pass clock (if
+   * the table runs one) starts here, not when the decision was raised.
+   */
+  revealHandOver(): void {
+    const to = this.handOverTo();
+    if (to === null) return;
+    this.screenHolder = to;
+    this.syncPassClock();
+    this.emit();
   }
 
   /**
@@ -777,6 +855,10 @@ export class LocalTransport implements GameTransport {
 
   async choose(optionId: string): Promise<void> {
     if (this.stopped) throw new Error("This table has been closed.");
+    // Behind a hot-seat curtain nobody may answer: the person being asked
+    // has not been handed the screen (docs/hotseat-design.md §2).
+    const handOver = this.handOverTo();
+    if (handOver !== null) throw new Error(`Pass the screen to ${handOver} first.`);
     // Async by contract, synchronous in fact: a local authority answers
     // immediately, a remote one will not.
     try {
@@ -871,6 +953,9 @@ export class LocalTransport implements GameTransport {
               .map(([seat, agent]) => [seat, enginesOf(agent)] as const)
               .filter(([, e]) => !isPlainBot(e)),
           ),
+          // And WHO SHARED THE SCREEN, so a loaded hot-seat game is a
+          // hot-seat game again (docs/hotseat-design.md §4).
+          this.hotseatSeats ?? undefined,
         ),
     load: async (save: SavedGame) => {
       // ONE GAME, ONE LOG. A save of a different game must not write its
@@ -1178,6 +1263,9 @@ export class LocalTransport implements GameTransport {
     if (this.pump !== null) return false;
     if (this.agents[dp.seat] !== undefined) return false;
     if (turnSeatOf(this.engine.state) === dp.seat) return false;
+    // 5. HOT SEAT: nobody is timed out on a decision they have not been
+    // SHOWN. The clock starts when the screen is taken (`revealHandOver`).
+    if (this.handOverTo() !== null) return false;
     return dp.options.some((o) => o.kind === "pass");
   }
 

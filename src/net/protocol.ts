@@ -260,8 +260,11 @@ export interface ByeMsg {
 export interface LobbySeat {
   name: string;
   /** "remote" is a seat another player has taken; "you" is the host's own.
-   *  A recipient tells their own seat apart by `mine`, not by this. */
-  kind: "you" | "ai" | "open" | "remote";
+   *  A recipient tells their own seat apart by `mine`, not by this.
+   *  "local" is a person at the host's screen (hot seat); such a table
+   *  cannot be started online (docs/hotseat-design.md §1), but it can be
+   *  on screen while the host edits it. */
+  kind: "you" | "ai" | "open" | "remote" | "local";
   /** Whose it is, from the recipient's point of view. */
   mine: boolean;
   /** A label such as "Brujah — Fifth Edition (Anarch)", or null. */
