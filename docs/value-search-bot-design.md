@@ -330,3 +330,49 @@ unless the best candidate beats pass by more than N score units (100 = one expec
 offered also throws away stealth, combat cards, blocks and masters, whose values sit close to pass at the
 one-action horizon (§1: the search sees costs before benefits). Together with §6.1 (`defer=idle`: −0.002) this
 settles it: Helium's passing is not something a blunt rule can copy. The option stays as a diagnostic.
+
+## 12. Where the bot loses: the loss review (2026-12-28)
+
+`scripts/value/loss-review.mts` plays promotion-set deals with the live bot (`models/value/search.json` = gen-8,
+`replies=model`) in every seat and records every decision, every event, the blunder detectors' hits, and at each
+turn start the network's estimate of every standing seat's final VP from that seat's own masked view.
+`scripts/value/loss-review-report.mts` reads them. Run: 120 deals, seed 20261228, all 28 promotion precons,
+0 errors; report in `reports/value/loss-review/report.md` (not committed).
+
+### 12.1 The network rates being ousted ABOVE being alive at low pool (a bug)
+
+Probe on a dealt table (gen-8, seat A): pool 30 → 1.49 VP; pool 5 → −0.01; pool 1 → −0.03; pool 0 not yet ousted
+→ −0.01; **ousted → +0.44 VP**. An ousted seat's value is exactly its VP — it can never change — but the network
+was never trained on ousted positions, so it answers out of distribution, and `SearchAgent.evaluate` asks it.
+At 1–2 pool every option that ousts the seat therefore looks better than staying in:
+
+- "Pay 1 pool to keep contesting" at 1 pool: paid 37 times, yielded 4. 41 seats ousted themselves this way.
+- Others of the same kind: Blood Doll moving the last pool onto a vampire, "Burn 1 pool to steal…", Dreams of
+  the Sphinx, Smiling Jack's burn — about 14 more.
+- So about 55 of the 408 ousts (13%) were the seat's own choice of a move that ousted it.
+
+Fix (pending — not made while the gen-9 promotion bench runs, so its workers keep loading the same code): in
+`SearchAgent.evaluate`, a seat that is ousted is worth `VALUE_SCALE × its VP`, without asking the network; then a
+promotion bench of the fixed search against plain gen-8 search. Separately, worth checking: the self-play
+collector writes no ousted samples, so any other reader of the model on an ousted seat has the same hole.
+
+### 12.2 Other findings
+
+- **Whose turn moves the estimate** (sum per seat over the game): own +0.10, predator's +0.46, prey's −0.60,
+  others' −0.11. Losers fall most in their PREY's turn (−0.68) and their own (−0.47). A seat's estimate rises
+  while its predator acts and falls while its prey acts — the pattern of a turn-order bias in the network (being
+  next to act is worth about half a VP to it) more than of anything the seat does. Harmless for comparing moves
+  inside one turn; a lead for the network's calibration, not a playing fault.
+- **Ousts**: in the last two rounds before an oust the pool went 69% to the predator's bleeds, 20% to the seat's
+  own costs and choices (12.1), 10% to other seats' bleeds.
+- **Bleeds**: 4,024 announced, 81% landed, 1.6 pool per landed bleed. The target had a block on offer in only
+  27%; when it had one it tried in 73% and 79% of those blocks held. 296 bleeds went through with a block on
+  offer (7%) — not a large leak.
+- **Own turns**: losing a minion to torpor/burn costs −0.36 on average, a blocked own action −0.12, combat as
+  the acting minion −0.11; calling a referendum +0.25 (only 118 times in 5,779 turns). 42% of own turns take no
+  action, but only 191 of those had an action on offer: the rest had no minion able to act.
+- **Contests are a mirror-table artefact**: 1,481 contests in 120 games (12 a game), 733 pool paid to keep them —
+  9% of all pool burned. Real tables rarely see this; mirror benches overweight contest play.
+- **Time-outs**: 28 of 120 games (23%) reach the 60-turn cap with no winner, mostly wall and swarm precons
+  (Malkavian 95, Weenie Animalism, Path of Caine, Gangrel Swarm, Banu Haqim).
+- Blunder detectors: 10 `card-without-effect`, nothing else.
