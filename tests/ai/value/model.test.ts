@@ -180,3 +180,20 @@ function modelWith(file: ModelFile, n: number): Record<string, string> {
 }
 
 afterAll(() => undefined);
+
+describe("ousted=net, the bench control for §12.1", () => {
+  it("asks the network about an ousted seat only when told to, on its own instance", async () => {
+    const { policyFromName } = await import("../../../scripts/value/policies.ts");
+    const file = path.join(REPO_ROOT, "tests", "fixtures", "value", "model.json");
+    expect(policyFromName(`value-search:${file},ousted=net`).name).toContain("ousted=net");
+    expect(policyFromName(`value-search:${file}`).name).not.toContain("ousted=net");
+    const m = ValueModel.parse(modelJson(), cards);
+    const s = structuredClone(gamePositions(17, [300])[0]!);
+    const a = s.seats.find((x) => x.id === "A")!;
+    a.ousted = true;
+    a.victoryPoints = 1;
+    expect(m.evaluate(redactFor(s, "A"), "A")).toEqual({ vp: 1, ousted: 1 });
+    m.oustedFromNetwork = true;
+    expect(m.evaluate(redactFor(s, "A"), "A").ousted).toBeLessThan(1);
+  });
+});

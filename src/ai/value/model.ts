@@ -65,6 +65,8 @@ export class ValueModel {
   readonly vocab: CardVocabulary;
   /** Positions evaluated, for the counters the report reads. */
   evaluations = 0;
+  /** Diagnostic only (bench `ousted=net`): ask the network about an ousted seat, as before §12.1. */
+  oustedFromNetwork = false;
 
   private readonly D: number;
   private readonly P: number;
@@ -154,7 +156,7 @@ export class ValueModel {
     // +0.44 VP for one — above a live seat at 1 pool — so the search paid its
     // last pool to keep a contest and ousted itself (docs/value-search-bot-design.md §12.1).
     const me = masked.seats.find((s) => s.id === seat);
-    if (me?.ousted) return { vp: me.victoryPoints, ousted: 1 };
+    if (me?.ousted && !this.oustedFromNetwork) return { vp: me.victoryPoints, ousted: 1 };
     return this.evaluateEncoded(encodePosition(masked, seat, this.vocab));
   }
 
