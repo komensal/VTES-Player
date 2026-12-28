@@ -49525,7 +49525,9 @@ const societyOfLeopold: CardHandler = {
   poolCost: 0,
   isMasterCard: true,
   isUnique: true,
-  playEffects: () => [{ tag: "board" }],
+  // `damage`: the bearer burns 1 blood or is burned every unlock — a play that hurts its holder, so an agent
+  // puts it on a rival, never on its own vampire (owner report, 2026-12-28: 12 of 12 on its own).
+  playEffects: () => [{ tag: "board" }, { tag: "damage" }],
   options(card, ctx) {
     if (ctx.window !== "turn.master") return [];
     const out: LegalOption[] = [];

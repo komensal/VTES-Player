@@ -1927,6 +1927,13 @@ export class HeuristicAgent implements Agent {
           e.tag === "steal",
       );
       if (!hostile) return w.selfOustGuard;
+    } else if (holder && holder.seat === me && o.kind === "playCard" && o.minion === null) {
+      // THE MIRROR: a master put on MY minion that only hurts its holder (Fame's pool burns, Society of
+      // Leopold's blood) is a gift to the table. Hurts and helps nothing: refused (owner report, 2026-12-28).
+      const tags = new Set((o.effects ?? []).map((e) => e.tag));
+      const hurts = tags.has("poolDrain") || tags.has("damage");
+      const helps = ["poolGain", "bloodGain", "bleed", "stealth", "intercept", "votes", "prevent", "search", "combat", "unlock", "wake"].some((t) => tags.has(t as never));
+      if (hurts && !helps) return w.selfOustGuard;
     }
 
     // THE GRADIENT, above the cliff. A point of pool is dearer the less
