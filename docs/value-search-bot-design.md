@@ -304,6 +304,18 @@ Purpose: a TEACHER, not a player. If `horizon=round` clearly beats the normal se
 choices (or its values) label existing self-play positions overnight and the value net is distilled from them
 (point 4 of the plan). If it does not beat the normal search, distillation is not worth the compute.
 
+### 10.1 Result (2026-12-28): the teacher is worse
+
+`value-search:gen-8,replies=model,horizon=round,options=4` (3 seats) vs `value-search:gen-8,replies=model`
+(2 seats), promotion set (28 precons), 200 deals, 1,000 games, 0 errors, 4,852 s on 14 workers
+(`reports/value/horizon/round-vs-gen8.log`): **the normal search is ahead by 0.118 VP ±0.085** (per-deal margin
+±0.090); 0.856 VP per seat against 0.974, ousted in 76 % of its seats against 69 %. Ahead on 2 precons (Usurper
+High Council, Six Demon Bag), behind on 6 (Brujah −1.01, Path of Power −0.76).
+
+So distilling this horizon is not worth the compute. Not separated: whether the loss comes from `options=4`
+(the 4 candidates the one-action search ranks highest, so a move it ranks badly is never played out) or from the
+playout itself (the other seats played by Balanced on a guessed world). Cost: about 30 s of one worker per game.
+
 ## 11. The pass margin (v0.15.41, 2026-12-26)
 
 Replaying Helium's 7 games against gen-7 (`reports/value/helium-vs-gen7-decisions.md`): gen-7 agrees with Helium
