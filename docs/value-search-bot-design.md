@@ -376,3 +376,38 @@ collector writes no ousted samples, so any other reader of the model on an ouste
 - **Time-outs**: 28 of 120 games (23%) reach the 60-turn cap with no winner, mostly wall and swarm precons
   (Malkavian 95, Weenie Animalism, Path of Caine, Gangrel Swarm, Banu Haqim).
 - Blunder detectors: 10 `card-without-effect`, nothing else.
+
+## 13. Common-sense probes (2026-12-28)
+
+`scripts/value/sanity-probes.mts` snapshots positions from seeded heuristic games (decisions 250, 700, 1300,
+2000), changes ONE thing whose direction is not in doubt, and asks the model about each standing seat before
+and after, through `redactFor`. gen-8 (`models/value/search.json`), 40 games, 85 positions, margin 0.02 VP:
+
+| probe | expected | cases | wrong way | mean change | worst wrong |
+|---|---|---|---|---|---|
+| own pool +4 | up | 400 | 3% | +0.41 | −0.12 |
+| own pool −3 | down | 329 | 2% | −0.29 | +0.11 |
+| own pool 1 instead of 6+ | down | 295 | 4% | −1.00 | +0.12 |
+| own VP +1 | up | 400 | 1% | +0.64 | −0.24 |
+| own biggest vampire removed | down | 293 | 2% | −0.59 | +0.06 |
+| own vampire +2 blood | up | 97 | 0% | +0.12 | – |
+| own vampire to torpor | down | 293 | 3% | −0.33 | +0.13 |
+| own hand one card fewer | down | 400 | 18% | −0.05 | +0.17 |
+| prey at 1 pool instead of 6+ | up | 295 | 1% | +1.62 | −0.28 |
+| predator pool +6 | down | 400 | 38% | −0.01 | +1.85 |
+| a rival +1 VP (own VP unaffected) | flat (±0.1) | 400 | 33% | 0.00 | ±0.89 |
+| predator's biggest vampire removed | up | 293 | 10% | +0.29 | −0.31 |
+
+Reading:
+
+- **Its own position it reads well**: pool, VP, vampires, blood, torpor all move the right way in 96–100% of
+  cases. The hand is weak (18% wrong) but small.
+- **Other seats it reads badly**: a rival's VP — which cannot change the seat's own final VP — moves the answer
+  by more than 0.1 in a third of cases and by up to 0.9; the predator's pool comes out "good for me" as often as
+  "bad", once by +1.85. Opponents are where the network is unreliable, which is the open problem the roadmap
+  names (opponent modelling), now measured.
+- **A banked VP is worth +0.64; a prey at 1 pool +1.62.** A certain VP is worth less to it than a likely oust
+  (VP + 6 pool, where 4 pool is +0.41). A lead, not yet a proven fault: it would make the bot keep a prey low
+  rather than finish it, which fits the 23% of review games that stall to the turn cap (§12.2).
+- Holes like §12.1 sit where self-play never goes; these probes stay inside dealt-game positions, so they show
+  calibration, not out-of-distribution answers.
