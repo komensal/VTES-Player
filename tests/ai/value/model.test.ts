@@ -197,3 +197,34 @@ describe("ousted=net, the bench control for §12.1", () => {
     expect(m.evaluate(redactFor(s, "A"), "A").ousted).toBeLessThan(1);
   });
 });
+
+describe("a table model (sizes.heads 6, docs/deep-search-design.md stage C)", () => {
+  const tableFile = read<ModelFile>("table-model.json");
+  const tableExpected = read<Array<{ vp: number; oust: number; table: number[] }>>("table-expected.json");
+
+  it("answers every slot exactly as the Python network does", () => {
+    const m = ValueModel.parse(tableFile, cards);
+    expect(m.heads).toBe(6);
+    let worst = 0;
+    spec.positions.forEach((p, i) => {
+      const out = m.evaluateEncoded(p);
+      expect(out.table).toHaveLength(4);
+      worst = Math.max(worst, Math.abs(out.vp - tableExpected[i]!.vp), ...out.table!.map((v, h) => Math.abs(v - tableExpected[i]!.table[h]!)));
+    });
+    expect(worst).toBeLessThan(1e-4);
+    // The four slots are four different answers, not one copied.
+    expect(new Set(tableExpected[0]!.table.map((v) => v.toFixed(4))).size).toBe(4);
+  });
+
+  it("an old two-output model gives no table (negative control)", () => {
+    const m = ValueModel.parse(read<ModelFile>("model.json"), cards);
+    expect(m.heads).toBe(2);
+    expect(m.evaluateEncoded(spec.positions[0]!).table).toBeUndefined();
+  });
+
+  it("refuses a model with an unknown number of outputs", () => {
+    const bad = structuredClone(tableFile);
+    bad.sizes.heads = 4;
+    expect(() => ValueModel.parse(bad, cards)).toThrow(/4 outputs/);
+  });
+});

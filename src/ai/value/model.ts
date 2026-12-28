@@ -38,6 +38,12 @@ export interface ValueOutput {
   vp: number;
   /** Probability that the seat ends ousted. */
   ousted: number;
+  /**
+   * A table model only (`sizes.heads` 6, docs/deep-search-design.md stage C): the expected final VP of the
+   * seat in each other slot — prey, grand-prey, grand-predator, predator (encode.ts SLOT_NAMES[1..4]).
+   * An empty slot's number means nothing; read it with `slotSeats`.
+   */
+  table?: [number, number, number, number];
 }
 
 export interface ModelFile {
@@ -45,7 +51,8 @@ export interface ModelFile {
   encoding: number;
   createdAt: string;
   vocabulary: number[];
-  sizes: { embed: number; pool: number; hidden: number[] };
+  /** `heads`: 2 (own VP, oust logit) when absent; 6 adds the other slots' VP (a table model). */
+  sizes: { embed: number; pool: number; hidden: number[]; heads?: number };
   normalisation: { feat: number[][]; scalarMean: number[]; scalarStd: number[]; poolDiv: number; vpScale: number };
   weights: Record<string, string>;
   training: Record<string, unknown>;
@@ -77,6 +84,8 @@ export class ValueModel {
   private readonly layers: Array<{ w: Float32Array; b: Float32Array; inDim: number; outDim: number }>;
   private readonly headW: Float32Array;
   private readonly headB: Float32Array;
+  /** 2, or 6 for a table model. */
+  readonly heads: number;
   private readonly featScale: Float64Array;
   private readonly scMean: Float64Array;
   private readonly scStd: Float64Array;
@@ -108,8 +117,11 @@ export class ValueModel {
       this.layers.push({ w: decode(need(`w${i + 1}`), outDim * inDim, `w${i + 1}`), b: decode(need(`b${i + 1}`), outDim, `b${i + 1}`), inDim, outDim });
       inDim = outDim;
     });
-    this.headW = decode(need("head_w"), 2 * inDim, "head_w");
-    this.headB = decode(need("head_b"), 2, "head_b");
+    const heads = file.sizes.heads ?? 2;
+    if (heads !== 2 && heads !== 6) throw new ModelRefused(`the model has ${heads} outputs; 2 or 6 are known`);
+    this.heads = heads;
+    this.headW = decode(need("head_w"), heads * inDim, "head_w");
+    this.headB = decode(need("head_b"), heads, "head_b");
     const n = file.normalisation;
     if (n.feat.length !== ZONES || n.feat.some((r) => r.length !== FEATS)) throw new ModelRefused("the feature scales do not have the shape zones x features");
     if (n.scalarMean.length !== SCALARS || n.scalarStd.length !== SCALARS) throw new ModelRefused(`the scalar normalisation is not ${SCALARS} numbers long`);
@@ -211,7 +223,18 @@ export class ValueModel {
       vp += this.headW[i]! * vec[i]!;
       logit += this.headW[last + i]! * vec[i]!;
     }
-    return { vp: vp * this.vpScale, ousted: 1 / (1 + Math.exp(-logit)) };
+    const out: ValueOutput = { vp: vp * this.vpScale, ousted: 1 / (1 + Math.exp(-logit)) };
+    if (this.heads === 6) {
+      const t: [number, number, number, number] = [0, 0, 0, 0];
+      for (let h = 0; h < 4; h++) {
+        let acc = this.headB[2 + h]!;
+        const base = (2 + h) * last;
+        for (let i = 0; i < last; i++) acc += this.headW[base + i]! * vec[i]!;
+        t[h] = acc * this.vpScale;
+      }
+      out.table = t;
+    }
+    return out;
   }
 }
 
