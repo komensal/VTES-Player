@@ -326,5 +326,33 @@ export function botSeatsFor(
 ): { seats: string[]; assumed: boolean } {
   if (game.botSeats) return { seats: [...game.botSeats], assumed: false };
   const all = game.setup.decks.map((d) => d.seat);
+  // A HOT-SEAT save names its humans, so the bots are everyone else — a
+  // fact, not a guess (docs/hotseat-design.md §4).
+  if (game.hotseatSeats) {
+    const humans = new Set(game.hotseatSeats);
+    return { seats: all.filter((s) => !humans.has(s)), assumed: false };
+  }
   return { seats: all.filter((s) => s !== yourName), assumed: true };
+}
+
+/**
+ * Who sits where when this save is loaded: the bots (`botSeatsFor`), the
+ * humans, and — for a hot-seat game — the humans who share the screen.
+ *
+ * `hotseat` is empty for every save but a hot-seat one, so the caller's
+ * existing one-player path is unchanged. A seat named both a bot and a
+ * hot-seat human (a damaged file) is a BOT: the recorded bot list is the
+ * older, more trusted field, and leaving a seat with nobody driving it is
+ * the failure the field exists to prevent.
+ */
+export function seatsFor(
+  game: SavedGame,
+  yourName: string | null,
+): { bots: string[]; humans: string[]; hotseat: string[]; assumed: boolean } {
+  const { seats: bots, assumed } = botSeatsFor(game, yourName);
+  const botSet = new Set(bots);
+  const humans = game.setup.decks.map((d) => d.seat).filter((s) => !botSet.has(s));
+  const humanSet = new Set(humans);
+  const hotseat = (game.hotseatSeats ?? []).filter((s) => humanSet.has(s));
+  return { bots, humans, hotseat: hotseat.length > 1 ? hotseat : [], assumed };
 }

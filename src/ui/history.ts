@@ -65,6 +65,13 @@ export interface SavedGame {
    * `commands`), the field fixes what the bot does from here (task 7.12c).
    */
   botEngines?: Record<string, SeatEngines>;
+  /**
+   * The humans who SHARED THE SCREEN, when this was a hot-seat game
+   * (docs/hotseat-design.md §4). Same reasoning as `botSeats`: replay is
+   * untouched, the field is what lets a load seat people rather than
+   * bots. Absent on every other save, and on saves from before it.
+   */
+  hotseatSeats?: string[];
 }
 
 /** Replay `commands` (or a prefix of them) into a brand new engine. */
@@ -111,12 +118,14 @@ export function toSave(
   botSeats?: string[],
   botPlaystyles?: Record<string, string>,
   botEngines?: Record<string, SeatEngines>,
+  hotseatSeats?: string[],
 ): SavedGame {
   return {
     version: 1,
     setup,
     commands,
     ...(botSeats ? { botSeats } : {}),
+    ...(hotseatSeats && hotseatSeats.length > 0 ? { hotseatSeats } : {}),
     // Omitted entirely when empty, so a table of humans writes the same
     // save it always did.
     ...(botPlaystyles && Object.keys(botPlaystyles).length > 0 ? { botPlaystyles } : {}),
@@ -148,6 +157,10 @@ export function isSavedGame(value: unknown): value is SavedGame {
   if (s.botSeats !== undefined) {
     if (!Array.isArray(s.botSeats)) return false;
     if (!s.botSeats.every((b) => typeof b === "string")) return false;
+  }
+  if (s.hotseatSeats !== undefined) {
+    if (!Array.isArray(s.hotseatSeats)) return false;
+    if (!s.hotseatSeats.every((h) => typeof h === "string")) return false;
   }
   if (s.botPlaystyles !== undefined) {
     // A save file is untrusted input — it is the one that arrives

@@ -78,6 +78,11 @@ it is somebody else's turn (turnSeatOf(state) !== dp.seat)
 PASS IS ALREADY LEGAL      (some option has kind "pass")
 ```
 
+**A fifth on a hot-seat table** (0.17.68, `docs/hotseat-design.md` §0):
+the clock does not run while the screen is waiting to be handed over —
+nobody is timed out on a decision they have not been shown. It starts
+when that person takes the screen.
+
 **The window is deliberately not part of the test.** The request
 describes the window as *"a choice to play card from their hand or
 pass"*, which is the reaction-and-block window, and that is by far the
