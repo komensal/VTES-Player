@@ -415,6 +415,16 @@ export function replayFolders(root: string, generation: number, window: number |
   return { folders, skipped };
 }
 
+/**
+ * The card vocabulary a run indexes its samples by (docs/value-network-design.md §2.4.1): the frozen
+ * generator's when there is one, else the whole registry's. Holding the generator's keeps the earlier
+ * generations' self-play readable after cards join the pool; a card added since goes through UNKNOWN.
+ */
+export function runVocabulary(generatorFile: string | null): number[] {
+  if (generatorFile) return [...loadModelFile(generatorFile).vocab.ids];
+  return registryCardList().map((c) => c.id);
+}
+
 /** The default file of games left out of training (siec-wartosci-v2, V0). */
 export function excludedGamesFile(root: string): string {
   return path.join(root, "data", "value", "excluded-games.json");
@@ -518,7 +528,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     }
     state = { version: 1, generation: o.generation, startedAt: stamp(), options: freeze(o, p, generator ? p.generatorCopy : null), step: "selfplay", benches: [], generator };
     if (o.generation >= 2 && o.noReplay !== true) {
-      const replay = replayFolders(root, o.generation, o.replayWindow ?? null, registryCardList().map((c) => c.id));
+      const replay = replayFolders(root, o.generation, o.replayWindow ?? null, runVocabulary(generator ? p.generatorCopy : null));
       state.trainData = replay.folders;
       for (const why of replay.skipped) log(`replay buffer: left out ${why}`);
       log(`replay buffer: ${replay.folders.length ? replay.folders.join(", ") : "no earlier self-play folder"}`);
@@ -577,7 +587,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       games: opts.games,
       shardSize: opts.shardSize,
       mixConfig: mix,
-      vocabulary: registryCardList().map((c) => c.id),
+      vocabulary: runVocabulary(state.generator ? path.resolve(root, state.generator.file) : null),
       ...(opts.maxTurns !== null ? { maxTurns: opts.maxTurns } : {}),
       plannerShare: opts.plannerShare,
       plannerModel: opts.plannerModel,

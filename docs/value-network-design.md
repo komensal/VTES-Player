@@ -80,6 +80,19 @@ are unique). A card is never special-cased by name: what masking left is what th
 encoder sees. A card outside the model's vocabulary (a token vampire, a card added
 after training) goes through `UNKNOWN`, and the vocabulary counts each such use.
 
+#### 2.4.1 A run holds the generator's vocabulary (v0.17.55)
+
+A generation's self-play indexes its samples by the FROZEN GENERATOR's vocabulary
+(`runVocabulary` in `scripts/value/generation.ts`), not by the registry's. Before, it
+took the registry's, so adding Secrets of New York and Noites Brasileiras (63 cards,
+4129 → 4192) made every earlier self-play folder "a different card vocabulary" and
+the generator itself unusable for the run: generation 9 would have trained on its
+own 20,000 games instead of 237,000. With the generator's vocabulary the earlier
+folders stay readable and the 63 new cards go through `UNKNOWN`, as any card added
+after training does; none of them is in a precon, so self-play barely meets them.
+Growing the vocabulary on purpose (new ids appended, old indices kept) is a separate
+change. Generation 1 (no generator) still takes the registry's.
+
 ## 3. Samples (D2) and labels (D4)
 
 About 25 turn-boundary samples per game, uniform over the game: every turn

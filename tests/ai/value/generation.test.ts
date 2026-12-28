@@ -14,7 +14,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { GameRecord, MatchSummary } from "../../../src/ai/bench.ts";
 import { registryCardList } from "../../../src/ai/value/registry-vocab.ts";
-import { currentGenerator, DEFAULT_LAMBDA, excludedGamesFile, replayFolders, runGeneration, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
+import { currentGenerator, DEFAULT_LAMBDA, excludedGamesFile, replayFolders, runGeneration, runVocabulary, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
 import { benchWords, markFailed, readLive, renderLive, type LiveStatus } from "../../../scripts/value/live.ts";
 import type { BenchResult, BenchSettings } from "../../../scripts/value/bench-run.ts";
 import type { RunSummary } from "../../../scripts/value/selfplay-run.ts";
@@ -482,7 +482,8 @@ describe("the live progress page (7.6)", () => {
 });
 
 describe("the replay buffer (openspec siec-wartosci-v2, V2)", () => {
-  const vocabulary = registryCardList().map((c) => c.id);
+  // The generator these runs freeze is the fixture model, and a run indexes by the generator's vocabulary (§2.4.1).
+  const vocabulary = (JSON.parse(readFileSync(FIXTURE_MODEL, "utf-8")) as { vocabulary: number[] }).vocabulary;
   /** A finished self-play folder of generation `g`: its settings and one complete shard. */
   function fakeRun(root: string, g: number, over: { encoding?: number; vocabulary?: number[]; shard?: boolean } = {}): string {
     const dir = path.join(root, "data", "value", `gen-${g}`, "selfplay");
@@ -522,6 +523,17 @@ describe("the replay buffer (openspec siec-wartosci-v2, V2)", () => {
     expect(replayFolders(root, 5, 1, vocabulary).folders).toEqual(["data/value/gen-1/selfplay"]);
     // Positive control: nothing earlier, nothing listed.
     expect(replayFolders(root, 0, null, vocabulary)).toEqual({ folders: [], skipped: [] });
+  });
+
+  it("a run holds the generator's card vocabulary, not the registry's, so cards added since do not cut off the earlier self-play (§2.4.1)", () => {
+    const file = path.join(REPO_ROOT, "tests", "fixtures", "value", "model.json");
+    const modelIds = (JSON.parse(readFileSync(file, "utf-8")) as { vocabulary: number[] }).vocabulary;
+    const registryIds = registryCardList().map((c) => c.id);
+    // The fixture must differ from the registry, or this proves nothing.
+    expect(modelIds.length === registryIds.length && modelIds.every((id, i) => id === registryIds[i])).toBe(false);
+    expect(runVocabulary(file)).toEqual(modelIds);
+    // Positive control: no generator, the whole registry.
+    expect(runVocabulary(null)).toEqual(registryIds);
   });
 
   it("generation 2 trains on generation 1's self-play too, freezes the list in its state, and names it in the report", async () => {
