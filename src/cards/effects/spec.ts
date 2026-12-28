@@ -1812,6 +1812,12 @@ export type EffectPrimitive =
    *  action's `noEquipmentIntercept`, read where intercept is summed.
    *  docs/din-of-the-damned-design.md */
   | { kind: "barEquipmentIntercept" }
+  /** "If this action is successful, put this card on that ally and add 1
+   *  additional life to the ally from the blood bank. This ally is considered
+   *  a ghoul and not a mortal. Once each combat, this ally can play a strike
+   *  card that requires basic Potence [pot] as a vampire" (Ghouled).
+   *  docs/ghouled-design.md */
+  | { kind: "ghoulRecruitedAlly" }
   /** "Those cards are not replaced until the end of the action" (Consign
    *  to Oblivion superior) — the dynamic form of the handler's static
    *  `delayedReplace: "afterAction"`. */
@@ -4510,6 +4516,8 @@ export type UsabilityRule =
   | "onlyDuringEquip"
   /** "Only usable during an action to recruit or employ a wraith." */
   | "onlyDuringWraithAcquire"
+  /** "…the action to recruit a mortal ally" (Ghouled). */
+  | "onlyMortalAllyRecruit"
   | "onlyDuringHunt"
   | "notDuringBleed"
   | "notDuringPolitical"

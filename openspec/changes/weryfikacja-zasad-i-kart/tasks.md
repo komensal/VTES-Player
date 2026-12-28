@@ -855,7 +855,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.817 100817 Ghoul Escort (Retainer)
 - [x] 3.818 100818 Ghoul Messenger (Retainer)
 - [ ] 3.819 100819 Ghoul Retainer (Retainer)
-- [ ] 3.820 100820 Ghouled (Action Modifier)
+- [x] 3.820 100820 Ghouled (Action Modifier)
 - [x] 3.821 100821 Ghouled Street Thug (Ally)
 - [x] 3.822 100822 The Ghouls of Plaza Morería (Ally)
 - [x] 3.823 100823 Gianna di Canneto (Ally)
@@ -4829,8 +4829,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7624.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul is not the bearer of the weapon, the employer is (eg. using {100810|Garrote} does not allow the bearer to burn"
 - [ ] 7625.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul uses weapon as if making the strike, including all side-effects (eg. {102208|Zip Gun}'s damage, {102169|Weighted"
 - [ ] 7626.100819|Ghoul Retainer — verify ruling against engine: "The Ghoul cannot play ammo cards (not even with a {101142|Magazine}), although it can benefit from ammo cards played by"
-- [ ] 7627.100820|Ghouled — verify ruling against engine: "The ally is recruited as a mortal and changed to a ghoul afterwards (eg. {101904|Sunset Strip, Hollywood} can be used"
-- [ ] 7628.100820|Ghouled — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the action succeeds, it has no effect. [ANK 20220805]" ([ANK 20220805])
+- [x] 7627.100820|Ghouled — verify ruling against engine: "The ally is recruited as a mortal and changed to a ghoul afterwards (eg. {101904|Sunset Strip, Hollywood} can be used"
+- [x] 7628.100820|Ghouled — verify ruling against engine: "Goes to the ash heap when played, if it has been removed when the action succeeds, it has no effect. [ANK 20220805]" ([ANK 20220805])
 - [ ] 7629.100823|Gianna di Canneto — verify ruling against engine: "She can use her ability to burn an equipment an opponent has commited to use as a strike (eg. by using the maneuver of"
 - [ ] 7630.100823|Gianna di Canneto — verify ruling against engine: "'She cannot use her ability to inflict damage if a "Strike: combat ends" was used, or if combat ends due to first strike"
 - [x] 7631.100824|Giant's Blood — verify ruling against engine: "Cannot target an uncontrolled vampire. [LSJ 20061109]" ([LSJ 20061109])

@@ -17860,6 +17860,42 @@ export class VtesEngine implements EngineOps {
     af.heldAfterResolution = [...(af.heldAfterResolution ?? []), entry];
   }
 
+  /** A borrowed level this minion has from Ghouled and from nothing else. */
+  private onlyGhoulBorrows(m: MinionState, discipline: string): boolean {
+    return m.attached.some((p) => p.statics.ghoulStrikeDiscipline === discipline) &&
+      !m.attached.some((p) => p.statics.borrowedCombatDiscipline === discipline);
+  }
+
+  ghoulOnSuccess(card: CardInstance, seat: SeatId): void {
+    const af = this.action();
+    if (!af) return;
+    af.ghoulOnSuccess = [...(af.ghoulOnSuccess ?? []), { card, seat }];
+  }
+
+  /** The Ghouled card went to the ash heap when played; if the recruit
+   *  succeeds and it is still there, it moves onto the new ally. Removed in
+   *  between, it does nothing [ANK 20220805]. The ally's starting life stays
+   *  the mortal amount [LSJ 20030520-2]. */
+  private settleGhouled(af: ActionFrame, success: boolean): void {
+    const waiting = af.ghoulOnSuccess ?? [];
+    delete af.ghoulOnSuccess;
+    const ally = af.card ? findMinion(this.state, af.card.instance.id) : null;
+    if (!success || !ally) return;
+    for (const g of waiting) {
+      if (!(getSeat(this.state, g.seat).ashHeap ?? []).some((c) => c.id === g.card.id)) continue;
+      this.emit({ type: "CardLeftZone", seat: g.seat, cardId: g.card.id, name: g.card.name, zone: "ashHeap" });
+      this.putPermanentInPlay({
+        card: g.card,
+        seat: ally.controller,
+        attachTo: ally.id,
+        statics: { makesGhoul: true, ghoulStrikeDiscipline: "pot" },
+        tags: [g.card.name],
+        controller: g.seat,
+      });
+      this.emit({ type: "BloodGained", minion: ally.id, amount: 1 });
+    }
+  }
+
   /** The held card goes onto the acting vampire once the action has
    *  resolved, if the bleed succeeded for 1 or more and the vampire does not
    *  already hold one with the same exclusive tag; otherwise it is filed in
@@ -18641,6 +18677,7 @@ export class VtesEngine implements EngineOps {
       }
     }
     this.settleHeldAfterResolution(af, success);
+    this.settleGhouled(af, success);
     this.openActionAfterResolution(af, success, resumeEntered !== undefined);
   }
 
@@ -20623,6 +20660,10 @@ export class VtesEngine implements EngineOps {
             const missing = (handler.requiresDisciplines?.(opt.mode, opt.params["variant"]) ?? [])
               .filter((d) => real[d] === undefined);
             if (missing.length > 0 && (!handler.isCombatCard || missing.length > 1)) continue;
+            // Ghouled: the borrow is for one STRIKE card each combat.
+            if (missing.length > 0 && this.onlyGhoulBorrows(borrower, missing[0]!) &&
+                (!handler.isStrikeCard?.(opt.mode, opt.params["variant"]) ||
+                  ctx.combat?.usedThisCombat.includes(`ghoulStrike:${borrower.id}`))) continue;
           }
         }
         // "…cannot use cards requiring <discipline> during the resulting combat".
@@ -24531,6 +24572,15 @@ export class VtesEngine implements EngineOps {
             ? { addlCount: addlInfo.count, addlLimited: addlInfo.limited }
             : {}),
         });
+        // Ghouled's once-each-combat strike is spent by the play itself,
+        // cancelled or not.
+        const player = findMinion(this.state, option.minion);
+        const real = player ? unborrowedDisciplinesOf(player) : {};
+        const missing = (handler.requiresDisciplines?.(option.mode, option.params["variant"]) ?? [])
+          .filter((d) => real[d] === undefined);
+        if (player && missing.length > 0 && this.onlyGhoulBorrows(player, missing[0]!)) {
+          cf.usedThisCombat.push(`ghoulStrike:${player.id}`);
+        }
       }
     }
     // "A vampire can play only 1 Street Cred each turn" — combat's

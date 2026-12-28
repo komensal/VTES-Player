@@ -1369,6 +1369,8 @@ function fourSeatGame(seed: number): GameState {
     "Rafastio Ghoul",
     "Procurer",
     "Muddled Vampire Hunter",
+    // Offered only on a mortal recruit (verify wave 518).
+    "Ghouled",
     // Plain allies II (tranche 1 wave 46). Thadius Zho's Ⓓ action burns
     // blood from another seat's vampire and the ECTU Operative's burns a
     // vampire in TORPOR — both targets fixed at announcement and readable

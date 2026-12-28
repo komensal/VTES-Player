@@ -344,6 +344,8 @@ export interface EngineOps {
   barReactionsFrom(minion: MinionId): void;
   /** Din of the Damned: equipment grants no intercept this action. */
   barEquipmentIntercept(): void;
+  /** Ghouled: put this card on the ally being recruited if the action succeeds. */
+  ghoulOnSuccess(card: CardInstance, seat: SeatId): void;
   addBlindSpot(acting: MinionId, minion: MinionId): void;
   /** "The chosen minion cannot block <clan> until the end of the turn" (Destructive Secrets). */
   barMinionFromBlockingClan(minion: MinionId, clan: string): void;

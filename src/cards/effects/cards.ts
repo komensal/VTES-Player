@@ -23722,14 +23722,14 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Ghouled [100820] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Ghouled [100820] — docs/ghouled-design.md
     krcgId: 100820,
     name: "Ghouled",
     cardType: "actionModifier",
     bloodCost: 1,
-    usable: [],
+    usable: ["onlyAsAnnounced", "onlyMortalAllyRecruit"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [{ kind: "ghoulRecruitedAlly" }] }
     ],
   },
   {

@@ -2324,6 +2324,12 @@ export interface PermanentStatics {
    *  a multi-discipline card at most [LSJ 20011217], never superior
    *  [ANK 20180111]. */
   borrowedCombatDiscipline?: string;
+  /** "This ally is considered a ghoul and not a mortal" (Ghouled). */
+  makesGhoul?: boolean;
+  /** "Once each combat, this ally can play a strike card that requires basic
+   *  <Discipline> as a vampire" (Ghouled): a borrowed basic level, strike
+   *  cards only, one per combat. docs/ghouled-design.md */
+  ghoulStrikeDiscipline?: string;
   /** "Each CHOSEN minion gets an optional press each combat" (Bloodlust) —
    *  a seat-level card naming its minions in `chosenMinions`, summed when
    *  a combat begins beside `pressPerCombat`. */
@@ -4711,6 +4717,8 @@ export interface ActionFrame {
    *  the bleed is successful" (Fever Pitch superior). The card was played
    *  as the bleed modifier and is HELD here until the action resolves; it
    *  is put on the vampire then, or filed in the ash heap otherwise. */
+  /** Ghouled cards waiting for the recruit action to succeed. */
+  ghoulOnSuccess?: Array<{ card: CardInstance; seat: SeatId }>;
   heldAfterResolution?: Array<{
     card: CardInstance;
     minion: MinionId;

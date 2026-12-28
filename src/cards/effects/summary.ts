@@ -645,6 +645,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   blockerBurnsBloodOrLife: "deny",
   playCostMod: null,
   barEquipmentIntercept: "deny",
+  ghoulRecruitedAlly: "board",
   actionBurnAttachedCard: "deny",
 };
 

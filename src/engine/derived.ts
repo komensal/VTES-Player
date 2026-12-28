@@ -226,8 +226,9 @@ export function unborrowedDisciplinesOf(m: MinionState): Record<string, Discipli
 export function borrowedDisciplinesOf(m: MinionState): string[] {
   const barred = m.barredEquipment;
   return m.attached
-    .filter((p) => p.statics.borrowedCombatDiscipline !== undefined && !(barred?.includes(p.card.id)))
-    .map((p) => p.statics.borrowedCombatDiscipline!);
+    .filter((p) => !barred?.includes(p.card.id))
+    .flatMap((p) => [p.statics.borrowedCombatDiscipline, p.statics.ghoulStrikeDiscipline]
+      .filter((d): d is string => d !== undefined));
 }
 
 /** "Each Follower of Set is considered to have a level of Blood Sorcery
@@ -1854,7 +1855,10 @@ export function stunned(m: MinionState): boolean {
  * own. docs/wraith-zombie-design.md §1
  */
 export function minionTags(m: MinionState): string[] {
-  return m.attached.find((e) => e.card.id === m.id)?.tags ?? [];
+  const tags = m.attached.find((e) => e.card.id === m.id)?.tags ?? [];
+  // "This ally is considered a ghoul and not a mortal" (Ghouled).
+  if (!m.attached.some((p) => p.statics.makesGhoul)) return tags;
+  return [...tags.filter((t) => t !== "mortal" && t !== "ghoul"), "ghoul"];
 }
 
 /** Diablerie requires a ready vampire. Tajdid lifts only the Blood Curse's

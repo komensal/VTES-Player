@@ -176,6 +176,11 @@ function rulesHold(
         if (!def?.permanentTags?.includes("wraith")) return false;
         break;
       }
+      case "onlyMortalAllyRecruit": {
+        const def = af.card ? ctx.registry[af.card.instance.name] : undefined;
+        if (!def?.allyEntry?.(af.card!.mode ?? "basic").tags.includes("mortal")) return false;
+        break;
+      }
       case "onlyDuringEquip":
         // An equip action is the equipment card played, the basic
         // equip-from-another-minion action (announced with its cards), or a
@@ -12459,6 +12464,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             break;
           case "barEquipmentIntercept":
             ops.barEquipmentIntercept();
+            break;
+          case "ghoulRecruitedAlly":
+            ops.ghoulOnSuccess(play.card, play.seat);
             break;
           case "delayReplaceFor":
             ops.delayReplaceFor(e.cardTypes);
