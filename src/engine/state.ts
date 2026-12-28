@@ -1195,6 +1195,9 @@ export interface PermanentStatics {
   masterActionsFor?: string[];
   /** The Meddling of Semsith: no replacement during any minion phase. */
   noReplaceMinionPhaseFor?: string[];
+  /** Hidden Pathways: the controller's minions get this much stealth on
+   *  non-bleed actions directed at the controller's prey. */
+  preyDirectedStealth?: number;
   /** National Guard Support: "minions get -1 stealth on directed actions". */
   directedStealthAll?: number;
   /** Legacy of Pander: each non-titled vampire of the clan gets votes;
@@ -4717,6 +4720,11 @@ export interface ActionFrame {
    *  the bleed is successful" (Fever Pitch superior). The card was played
    *  as the bleed modifier and is HELD here until the action resolves; it
    *  is put on the vampire then, or filed in the ash heap otherwise. */
+  /** High Aye: asked after resolution if the action succeeded. */
+  discardOnSuccess?: Array<{ seat: SeatId; count: number; cardName: string; cardId: CardInstanceId }>;
+  /** "Hand size is one larger for the remainder of this action" (High Orun);
+   *  discarded down when the action frame pops. */
+  handSizeBonus?: HandSizeGrant[];
   /** Ghouled cards waiting for the recruit action to succeed. */
   ghoulOnSuccess?: Array<{ card: CardInstance; seat: SeatId }>;
   heldAfterResolution?: Array<{
@@ -4986,6 +4994,10 @@ export interface RushRiders {
   actingCannotStrikeFirstRound?: boolean;
   /** "…with an optional press" for the OPPOSING minion (Fast Reaction [AUS]). */
   opposingPress?: number;
+  /** Hidden Lurker: "the blocking minion cannot strike" in the first round,
+   *  and "[OBF] with an optional press" for the minion that entered combat. */
+  opposingCannotStrikeFirstRound?: boolean;
+  actingPress?: number;
   /** "…an optional maneuver or press in that combat" for the OPPOSING
    *  minion — one credit usable as either (Follow the Blood). */
   opposingManeuverOrPress?: number;

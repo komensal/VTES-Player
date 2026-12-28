@@ -92,6 +92,11 @@ Question: "[san] Choose a Blood Brother of the same circle as this Blood Brother
 Checked: rules-judge (opus) 2026-12-28: UNSURE on the carry-over only; suggested YES, it carries over until you take your next action (no turn limit in the text), and lapses if the chosen vampire or the action card leaves. SURE on the rest: the acting Blood Brother may choose itself; the permission lapses when you take any other action first; "this card costs 1 fewer" is Hay Ride itself (superior costs 0). Rulings RTR 19980623, LSJ 20081126, G00003. Spec is still a stub (+1 stealth). To close: answer, then move to "Decided — do next" with Decision: build.
 Decision: —
 
+### 3.916 100916 | Hidden Lurker — built v0.17.57 (wave-519), one point open: who is the acting side of the NEW combat?
+Question: "[obf] Lock this vampire. This vampire enters combat with the blocking minion." Neither combatant is the action's acting minion (same point as Follow the Alpha 3.756 above). Built: the Lurker vampire (who enters combat) is the acting side, as in Coordinate Attacks.
+Checked: rulings 7700-7703 tested and break-checked in tests/cards/library-verify-wave-519.test.ts. To close: confirm (answer together with 3.756), then tick 3.916 and 7700-7703.
+Decision: —
+
 ## Imbued expansion — parked for its own change
 
 Owner decision 2026-12-07: Imbued (and conviction) are IN SCOPE and must be
@@ -154,14 +159,14 @@ Text: "Master: unique location. Requires a ready imbued. When an imbued successf
 Decision: do it — no owner decision needed (specs print less than the card; separate builds).
 - 3.825 Gift of Bellona — still STUB (see the entry below): needs a weapon-equip-success window, hand size carried into the block combat, and for [VAL] a pre-combat equip from a blocked action with a first-round weapon ban (G00131 x5).
 - 3.892 Hatchling — STUB (+1 stealth only): non-sterile Gargoyle, put into play as a 1-capacity [vis] Gargoyle token, once-a-game flight; LSJ 20100221 (not unique).
-- 3.893 Haunt — PARTIAL: target must be a location you control; [NEC] Ⓓ burn-a-location mode missing; one Haunt per location; G00156/G00157, LSJ 20090324.
+- 3.893 Haunt — DONE v0.17.57 (wave-520).
 - 3.894 The Haunting — PARTIAL: +1 stealth belongs to [DEM] only (spec puts it on [dem], no superior mode); check blood-or-life drain and the burn action.
 - 3.896 Haven Hunting — STUB (+1 stealth, anarch gate): card in play, burn after combat to start another; LSJ 19980109, RTR 20020501.
 - 3.910 Hell-for-Leather — DONE v0.17.41, decided v0.17.44 (owner). Was: PARTIAL: [obt] is a plain maneuver (print: ready anarch, opposing not ready, controller burns 2 pool); [cel]/[obt] are basic in the raw text, spec marks them superior; one per Discipline per combat.
-- 3.916 Hidden Lurker — STUB (a press only): like Fast Reaction for the acting side; LSJ 19990425, LSJ 20100604-1, G00093.
-- 3.917 Hidden Pathways — STUB (actionStealth 2 only).
-- 3.924 High Aye (+ 7714.100924 LSJ 20060426) — PARTIAL: +2 stealth if undirected, discard up to two after a successful action.
-- 3.927 High Orun — STUB (unprinted +1 intercept): discipline cards cost 1 less blood and +1 hand size for the action; LSJ 20091002, ANK 20240610.
+- 3.916 Hidden Lurker — BUILT v0.17.57, moved to Waiting (acting side of the new combat).
+- 3.917 Hidden Pathways — DONE v0.17.57 (wave-520).
+- 3.924 High Aye (+ 7714.100924) — DONE v0.17.57 (wave-519).
+- 3.927 High Orun — DONE v0.17.57 (wave-519).
 
 ### Stubs found by the 2026-12-25 (03:00) section 3 batch (3.874 3.878 3.899) — rebuild each whole
 Decision: do it — no owner decision needed (specs print far less than the card). 3.820 Ghouled (entry below) re-confirmed STUB.

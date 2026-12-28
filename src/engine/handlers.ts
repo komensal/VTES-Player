@@ -1452,13 +1452,14 @@ export interface EngineOps {
   addHandSizeBonus(args: {
     seat: SeatId;
     amount: number;
-    scope: "turn" | "combat";
+    scope: "turn" | "combat" | "action";
     cardName: string;
     cardId: CardInstanceId;
     /** "…until your next DISCARD PHASE" (Fotini) — lifts as that phase
      *  opens, earlier than the frame that holds it. */
     until?: "discardPhase";
   }): void;
+  discardOnSuccess(args: { seat: SeatId; count: number; cardName: string; cardId: CardInstanceId }): void;
   /** Destilaria: a hand-size bonus that starts with the combat this action's
    *  block produces (recorded on the action frame). */
   addActionCombatHandBonus(args: { seat: SeatId; amount: number; cardName: string; cardId: CardInstanceId }): void;

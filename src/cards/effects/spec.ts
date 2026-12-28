@@ -186,6 +186,12 @@ export type EffectPrimitive =
    *  the block combat; the new combat makes a pending "continue as if
    *  unblocked" lost [LSJ 19980109, RTR 20020501]. docs/fast-reaction-design.md */
   | { kind: "fastReaction"; press?: boolean }
+  /** "Only usable by a ready unlocked vampire other than the acting minion,
+   *  after a combat between the acting minion you control and a blocking
+   *  minion. Lock this vampire. This vampire enters combat with the blocking
+   *  minion. The first round of this new combat, the blocking minion cannot
+   *  strike. [OBF] As above, with an optional press." (Hidden Lurker) */
+  | { kind: "hiddenLurker"; press?: boolean }
   /** "Lock this Black Hand vampire. He or she enters combat with the acting
    *  vampire. This reacting vampire gets an optional maneuver or press in
    *  that combat." (Follow the Blood) — the ACTING vampire is the acting side
@@ -824,6 +830,13 @@ export type EffectPrimitive =
   | { kind: "grantCancelReaction"; disciplines: string[]; bloodCost: number }
   /** "Gain N pool after action resolution if this action is successful." */
   | { kind: "poolIfSuccess"; amount: number }
+  /** "If the action succeeds, you may discard up to N cards from your hand
+   *  (draw afterward)" (High Aye) — after resolution and all combats
+   *  [LSJ 20060426]. */
+  | { kind: "discardOnSuccess"; count: number }
+  /** "…your hand size is N cards larger" for the remainder of this action
+   *  (High Orun). */
+  | { kind: "handSizeThisAction"; amount: number }
   /** "Once this action, this vampire may burn 1 blood to give an ally or
    *  younger vampire -1 intercept" (Into Thin Air). */
   | { kind: "grantBlockerPenalty" }
@@ -1806,7 +1819,9 @@ export type EffectPrimitive =
    *  NEXT reaction card costs +1" (Unleashing the Bestial Soul superior)
    *  — a play-cost modifier scoped to this action.
    *  docs/play-cost-design.md §2 */
-  | { kind: "playCostMod"; mod: PlayCostMod }
+  | { kind: "playCostMod"; mod: PlayCostMod;
+      /** "…cost THIS Laibon 1 less blood": the modifier names the playing minion. */
+      self?: boolean }
   /** "Equipment and conviction cards cannot grant intercept this action
    *  (any intercept they grant is lost)" (Din of the Damned). Sets the
    *  action's `noEquipmentIntercept`, read where intercept is summed.
@@ -2498,8 +2513,6 @@ export type EffectPrimitive =
   | { kind: "cancelReaction" }
   /** "Protect choir out of turn" (Hanging Fermata) — protect choir out of turn. §4 */
   | { kind: "outOfTurnProtectChoir" }
-  /** "Burn a location on directed action" (Haunt) — burn a location on directed action. §4 */
-  | { kind: "burnLocationOnDirectedAction" }
   /** "Choose and burn a weapon costing more than 2" (Illegal Search and Seizure) — choose and burn a weapon. §4 */
   | { kind: "chooseAndBurnWeaponCostMoreThan2" }
   /** "Prevent voting" (Infamous Warlock) — prevent voting. §4 */
@@ -2614,8 +2627,6 @@ export type EffectPrimitive =
   | { kind: "makeBlackHand" }
   /** "Choose any Methuselah" (Cat Burglary) — choose any Methuselah. §4 */
   | { kind: "chooseAnyMethuselah" }
-  /** "Burn location on directed action" (Haunt) — burn location on directed action. §4 */
-  | { kind: "burnLocationOnDirectedAction" }
   /** "Search library for Gehenna event" (Fortschritt Library) — search for Gehenna event. §4 */
   | { kind: "searchLibraryGehennaEvent" }
   /** "Search your library for a location or equipment that is a location
@@ -4272,6 +4283,8 @@ export type EffectPrimitive =
       maxCost?: number;
       /** "Ⓓ Burn an equipment. Not usable on melee weapons" (Gremlins). */
       notMelee?: boolean;
+      /** "Burn a location that does not require Giovanni to play" (Haunt). */
+      notRequiringClan?: string;
     }
   /** "Choose X ready Blood Brothers you control who belong to the same circle
    *  as this reacting vampire (including this vampire). Each chosen vampire

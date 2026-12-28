@@ -3101,6 +3101,7 @@ function enumeratePermanentTargets(
   // one place a card's cost lives; an unknown card is not assumed free.
   // docs/taking-by-force-design.md §3
   const cheapEnough = (name: string): boolean => {
+    if (e.notRequiringClan !== undefined && registry[name]?.requiresClans?.().includes(e.notRequiringClan)) return false;
     if (e.maxCost === undefined) return true;
     const h = registry[name];
     if (!h) return false;
@@ -3384,8 +3385,14 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // "Put this card on a location you control" — one option per
             // location, fixed at announcement (p. 25). Locations sit at seat
             // level, or on a minion when printed as equipment (Living Manse).
-            const mine = (e: { controller?: SeatId | null }, home: SeatId) =>
-              putTarget.anyLocation === true || (e.controller ?? home) === ctx.seat;
+            // "A location can have only one Haunt".
+            const taken = new Set(
+              !putTarget.onePerBearer ? [] : ctx.state.seats.flatMap((s) => [...s.permanents, ...s.minions.flatMap((x) => x.attached)])
+                .filter((p) => p.card.name === spec.name)
+                .flatMap((p) => p.tags.filter((t) => t.startsWith("onCard:")).map((t) => t.slice(7))),
+            );
+            const mine = (e: { controller?: SeatId | null; card: { id: string } }, home: SeatId) =>
+              !taken.has(e.card.id) && (putTarget.anyLocation === true || (e.controller ?? home) === ctx.seat);
             for (const s of ctx.state.seats) {
               if (s.ousted) continue;
               for (const p of s.permanents) {
@@ -10355,6 +10362,17 @@ function effectsLegal(
         if (queued) return false;
         break;
       }
+      case "hiddenLurker": {
+        // The blocker must still be ready: not on the way to torpor
+        // [LSJ 20100604-1]; not while a combat is queued [RTR 20020501].
+        const blocker = af.blockedBy === null ? undefined : findMinion(ctx.state, af.blockedBy);
+        if (!blocker || !isReady(blocker)) return false;
+        const queued = ctx.state.frames.some((f) =>
+          ((f.kind === "action" || f.kind === "turn") && !!f.pendingFollowupCombat) ||
+          (f.kind === "action" && f.queuedCombats.length > 0));
+        if (queued) return false;
+        break;
+      }
       case "familialBond": {
         // "Only usable on an action directed at another Laibon you control
         // or on a bleed against you." The intercept gate is `modifyIntercept`'s.
@@ -12435,6 +12453,12 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           case "poolIfSuccess":
             ops.poolIfSuccess(play.seat, e.amount);
             break;
+          case "discardOnSuccess":
+            ops.discardOnSuccess({ seat: play.seat, count: e.count, cardName: spec.name, cardId: play.card.id });
+            break;
+          case "handSizeThisAction":
+            ops.addHandSizeBonus({ seat: play.seat, amount: e.amount, scope: "action", cardName: spec.name, cardId: play.card.id });
+            break;
           case "grantBlockerPenalty":
             ops.grantBlockerPenalty(play.minion!, spec.name);
             break;
@@ -12460,7 +12484,7 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
             break;
           }
           case "playCostMod":
-            ops.addPlayCostMod(e.mod);
+            ops.addPlayCostMod(e.self && play.minion ? { ...e.mod, minionId: play.minion } : e.mod);
             break;
           case "barEquipmentIntercept":
             ops.barEquipmentIntercept();
@@ -12557,6 +12581,22 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               press: 0,
               actingCannotStrikeFirstRound: true,
               ...(e.press ? { opposingPress: 1 } : {}),
+            });
+            break;
+          }
+          case "hiddenLurker": {
+            // "This vampire enters combat with the blocking minion": the
+            // entering vampire is the acting side. A pending "continue as if
+            // unblocked" is lost [LSJ 19980109, RTR 20020501].
+            if (!play.minion || af.blockedBy === null) throw new Error(`${spec.name}: no lurker or blocker`);
+            if (!findMinion(ops.state, play.minion)?.locked) ops.emit({ type: "MinionLocked", minion: play.minion });
+            delete af.continueUnblocked;
+            delete af.reopenBlocks;
+            ops.queueFollowupCombat(play.minion, af.blockedBy, {
+              maneuver: 0,
+              press: 0,
+              opposingCannotStrikeFirstRound: true,
+              ...(e.press ? { actingPress: 1 } : {}),
             });
             break;
           }
@@ -13384,9 +13424,6 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
               params: {},
               optional: false,
             });
-            break;
-          }
-          case "burnLocationOnDirectedAction": {
             break;
           }
           case "searchLibraryGehennaEvent": {
@@ -19821,6 +19858,42 @@ export function compileSpec(printed: CardSpec): CardHandler {
       ) => void;
     }
   > = {};
+
+  if (spec.modes.some((mode) => mode.effects.some((e) => e.kind === "discardOnSuccess"))) {
+    // High Aye: pick cards one at a time or stop; the draws come after the
+    // last discard, so a drawn card is never itself discardable.
+    choiceByKey["successDiscard"] = {
+      options: (frame, state) => [
+        ...getSeat(state, frame.seat).hand.map((c) => ({
+          id: `choice:${spec.name}:${frame.cardId}:successDiscard:${c.id}`,
+          kind: "answerChoice" as const,
+          label: `Discard ${c.name}`,
+          params: { card: c.id },
+        })),
+        {
+          id: `choice:${spec.name}:${frame.cardId}:successDiscard:done`,
+          kind: "answerChoice" as const,
+          label: "Discard no more",
+          params: { done: "yes" },
+        },
+      ],
+      apply: (frame, choice, ops) => {
+        const card = choice.params["card"];
+        let taken = Number(frame.params["taken"] ?? "0");
+        const left = Number(frame.params["left"] ?? "0") - 1;
+        if (card) {
+          ops.discardFromHand(frame.seat, card, false);
+          taken += 1;
+          if (left > 0 && getSeat(ops.state, frame.seat).hand.length > 0) {
+            ops.raiseChoice({ seat: frame.seat, cardName: spec.name, cardId: frame.cardId, key: "successDiscard",
+              params: { left: String(left), taken: String(taken) }, optional: false });
+            return;
+          }
+        }
+        for (let i = 0; i < taken; i++) ops.drawReplacement(frame.seat);
+      },
+    };
+  }
 
   if (spec.modes.some((mode) => mode.effects.some((e) => e.kind === "burnHandForStrength"))) {
     choiceByKey[BURN_HAND_PICK] = {

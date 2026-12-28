@@ -24040,14 +24040,17 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Hidden Lurker [100916] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Hidden Lurker [100916] — a ready unlocked vampire other than the acting
+    // one, after the block combat, enters combat with the blocker
+    // [LSJ 19990425: the acting minion's controller only].
     krcgId: 100916,
     name: "Hidden Lurker",
     cardType: "actionModifier",
     bloodCost: 0,
-    usable: [],
+    usable: ["afterResolutionByActor", "afterBlockCombat", "byOtherUnlockedVampire"],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "press", continueOnly: false }] }
+      { level: "basic", discipline: "obf", effects: [{ kind: "hiddenLurker" }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "hiddenLurker", press: true }] },
     ],
   },
   {
@@ -31240,14 +31243,18 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // Haunt [100893] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // Haunt [100893] — [nec] on a location you control, burn it to fail an
+    // action directed at the location (the `haunt` overlay); [NEC] Ⓓ burn a
+    // location that does not require Giovanni [LSJ 20090324].
     krcgId: 100893,
     name: "Haunt",
     cardType: "action",
     bloodCost: 1,
+    permanent: { where: "seat", statics: {}, tags: ["Haunt"] },
     usable: [],
     modes: [
-      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "anyMinion", tags: ["Haunt"] }, { kind: "burnLocationOnDirectedAction" }] }
+      { level: "basic", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnTarget", target: "location", onePerBearer: true, tags: ["Haunt"] }] },
+      { level: "superior", discipline: "nec", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "actionOnPermanent", what: "location", outcome: "burn", own: true, notRequiringClan: "Giovanni" }] },
     ],
   },
   {
@@ -31335,14 +31342,18 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // Hidden Pathways [100917]
+    // Hidden Pathways [100917] — a seat card any minion may burn (Ⓓ); only
+    // the superior play is a +1 stealth action.
     krcgId: 100917,
     name: "Hidden Pathways",
     cardType: "action",
     bloodCost: 1,
+    onePerMethuselah: true,
+    permanent: { where: "seat", statics: { preyDirectedStealth: 1 }, tags: ["Hidden Pathways"], vulnerableTo: {} },
     usable: [],
     modes: [
-      { level: "basic", discipline: "obf", effects: [{ kind: "actionStealth", amount: 2 }] }
+      { level: "basic", discipline: "obf", effects: [{ kind: "putInPlayOnSuccess" }] },
+      { level: "superior", discipline: "obf", effects: [{ kind: "actionStealth", amount: 1 }, { kind: "putInPlayOnSuccess" }] },
     ],
   },
   {
@@ -37143,17 +37154,22 @@ export const cardSpecs: CardSpec[] = [
     ],
   },
   {
-    // High Aye [100924] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // +1 stealth, +2 if undirected; discard up to two after success
+    // [LSJ 20060426]. Burn option icon.
     krcgId: 100924,
     name: "High Aye",
     cardType: "actionModifier",
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresAttachedCount: { name: "Aye", min: 3 },
+    burnOption: true,
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [
+        { kind: "stealthByDirection", directed: 1, undirected: 2 },
+        { kind: "discardOnSuccess", count: 2 },
+      ] }
     ],
   },
   {
@@ -37168,17 +37184,26 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [] }],
   },
   {
-    // High Orun [100927] — fala 45 wierna (300) pełna zgodność bez wydmuszek
+    // For this action: Discipline cards cost this Laibon 1 less blood (the
+    // current action card too [LSJ 20091002]) and hand size +1.
     krcgId: 100927,
     name: "High Orun",
     cardType: "modifierOrReaction",
     requiresSect: ["laibon"],
     requiresVampire: true,
     requiresAttachedCount: { name: "Orun", min: 3 },
+    burnOption: true,
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyIntercept", amount: 1 }] }
+      { level: "basic", discipline: null, role: "modifier", variant: "modifier", effects: [
+        { kind: "playCostMod", mod: { amount: -1, pays: "blood", anyDiscipline: true }, self: true },
+        { kind: "handSizeThisAction", amount: 1 },
+      ] },
+      { level: "basic", discipline: null, role: "reaction", variant: "reaction", effects: [
+        { kind: "playCostMod", mod: { amount: -1, pays: "blood", anyDiscipline: true }, self: true },
+        { kind: "handSizeThisAction", amount: 1 },
+      ] },
     ],
   },
   {
@@ -44382,6 +44407,37 @@ const ensconced: CardHandler = {
     ops.burnPermanent(entry.card.id);
     ops.failAction();
     if (entry.linkedMinion) ops.queueCombat(af.acting, entry.linkedMinion);
+  },
+};
+
+/**
+ * Haunt [100893] — "You can burn this card to have an action directed at the
+ * attached location fail." The location is the card id in the `onCard:<id>`
+ * tag. Not while a block is being attempted or after one succeeded
+ * [ANK 20260316] [LSJ 20041022].
+ */
+const haunt: CardHandler = {
+  ...compileSpec(specByName("Haunt")),
+  abilityOptions(entry, owner, ctx) {
+    const af = ctx.action;
+    if (ctx.seat !== owner.seat || !af || ctx.blockAttempt ||
+        (ctx.window !== "action.announce" && ctx.window !== "action.effects")) return [];
+    if (af.step === "afterResolution" || af.step === "blocked") return [];
+    if (!af.directed || !af.targetPermanent) return [];
+    const location = entry.tags.find((t) => t.startsWith("onCard:"))?.slice(7);
+    if (location === undefined || af.targetPermanent !== location) return [];
+    return [{
+      id: `ability:Haunt:${entry.card.id}:fail`,
+      kind: "useAbility",
+      label: "Haunt: burn to fail the action",
+      source: entry.card.id,
+      params: { do: "fail" },
+    }];
+  },
+  useAbility(entry, _owner, _choice, ops) {
+    if (!ops.action()) return;
+    ops.burnPermanent(entry.card.id);
+    ops.failAction();
   },
 };
 
@@ -59489,6 +59545,7 @@ export function buildHandlerRegistry(): HandlerRegistry {
     ahrimaneProtectorate,
     consecrationRites,
     ensconced,
+    haunt,
     akunanseKholo,
     guruhiKholo,
     ishtarriKholo,

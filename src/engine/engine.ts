@@ -9584,7 +9584,7 @@ export class VtesEngine implements EngineOps {
         }
       }
     }
-    if (riders?.actingCannotStrikeFirstRound || riders?.opposingPress || riders?.opposingManeuverOrPress) {
+    if (riders?.actingCannotStrikeFirstRound || riders?.opposingCannotStrikeFirstRound || riders?.actingPress || riders?.opposingPress || riders?.opposingManeuverOrPress) {
       const cf = this.combatFrame();
       if (cf) {
         if (riders.opposingManeuverOrPress) {
@@ -9592,6 +9592,8 @@ export class VtesEngine implements EngineOps {
         }
         if (riders.actingCannotStrikeFirstRound) cf.cannotStrikeRound = { acting: true, opposing: false };
         if (riders.opposingPress) cf.presses.opposing += riders.opposingPress;
+        if (riders.opposingCannotStrikeFirstRound) cf.cannotStrikeRound = { acting: false, opposing: true };
+        if (riders.actingPress) cf.presses.acting += riders.actingPress;
       }
     }
     if (fromBlock && this.action()?.closeCombatIfBlocked) {
@@ -17866,6 +17868,11 @@ export class VtesEngine implements EngineOps {
       !m.attached.some((p) => p.statics.borrowedCombatDiscipline === discipline);
   }
 
+  discardOnSuccess(args: { seat: SeatId; count: number; cardName: string; cardId: CardInstanceId }): void {
+    const af = this.action();
+    if (af) (af.discardOnSuccess ??= []).push(args);
+  }
+
   ghoulOnSuccess(card: CardInstance, seat: SeatId): void {
     const af = this.action();
     if (!af) return;
@@ -18827,6 +18834,17 @@ export class VtesEngine implements EngineOps {
     }
     this.drawAfterAction(af);
     this.startForcedRepeat(af);
+    // High Orun's extra card goes back as the action ends.
+    this.expireHandSizeBonus(af.handSizeBonus);
+    // High Aye: "if the action succeeds, you may discard up to two cards"
+    // — after resolution and every combat [LSJ 20060426].
+    if (success) {
+      for (const d of af.discardOnSuccess ?? []) {
+        if (getSeat(this.state, d.seat).hand.length === 0) continue;
+        this.raiseChoice({ seat: d.seat, cardName: d.cardName, cardId: d.cardId, key: "successDiscard",
+          params: { left: String(d.count), taken: "0" }, optional: false });
+      }
+    }
     // "…or this card if you don't burn at least 1 pool" (Major Boon) — the
     // bleed was reduced to nothing, or did not succeed at all. Here because
     // every way out of an action passes through this function.
@@ -25023,7 +25041,7 @@ export class VtesEngine implements EngineOps {
   addHandSizeBonus(args: {
     seat: SeatId;
     amount: number;
-    scope: "turn" | "combat";
+    scope: "turn" | "combat" | "action";
     cardName: string;
     cardId: CardInstanceId;
     /** "…until your next DISCARD PHASE" (Fotini) — lifts earlier than the
@@ -25033,9 +25051,11 @@ export class VtesEngine implements EngineOps {
     const frame =
       args.scope === "combat"
         ? this.combatFrame()
-        : ([...this.state.frames].reverse().find((f) => f.kind === "turn") as
-            | TurnFrame
-            | undefined);
+        : args.scope === "action"
+          ? this.action()
+          : ([...this.state.frames].reverse().find((f) => f.kind === "turn") as
+              | TurnFrame
+              | undefined);
     if (!frame) return;
     const grant: HandSizeGrant = {
       seat: args.seat,

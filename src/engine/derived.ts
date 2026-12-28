@@ -777,7 +777,7 @@ export function handSizeOf(state: GameState, seatId: SeatId): number {
   // expiry — the same derivation, for the same reason
   // (docs/temporary-hand-size-design.md §2).
   for (const f of state.frames) {
-    if (f.kind !== "turn" && f.kind !== "combat") continue;
+    if (f.kind !== "turn" && f.kind !== "combat" && f.kind !== "action") continue;
     for (const g of f.handSizeBonus ?? []) {
       if (g.seat === seatId) size += g.amount;
     }
@@ -1661,6 +1661,17 @@ export function currentStealth(state: GameState, actionId: ActionId): number {
         }
       }
       for (const p of acting.attached) stealth += p.statics.stealth ?? 0;
+      // "Your minions get +1 stealth on non-bleeding actions directed at your
+      // prey" (Hidden Pathways).
+      const frame = state.frames.find((f) => f.kind === "action" && f.actionId === actionId);
+      if (frame?.kind === "action" && frame.directed && announced.actionKind !== "bleed" &&
+          frame.target === preyOf(state, acting.controller)) {
+        for (const s of state.seats) {
+          for (const p of s.permanents) {
+            if ((p.controller ?? s.id) === acting.controller) stealth += p.statics.preyDirectedStealth ?? 0;
+          }
+        }
+      }
       // "+1 stealth when bleeding" on the bearer (Taking the Skin: Minion).
       if (announced.actionKind === "bleed") {
         for (const p of acting.attached) stealth += p.statics.bleedStealth ?? 0;
