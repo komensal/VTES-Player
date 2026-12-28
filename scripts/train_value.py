@@ -391,14 +391,30 @@ def generators_of(run_dirs):
 # The network
 # ---------------------------------------------------------------------------
 
-def make_net(torch, nn, vocab_size, embed, pool, hidden, traits=None, heads=2):
+# Where each slot's banked VP sits in the scalars (slot k: SLOT_SCALARS * k + 3), self first, then the table slots.
+VP_SCALAR = [SLOT_SCALARS * k + 3 for k in range(TABLE_SLOTS + 1)]
+
+
+def decode_vp(torch, out, sc, residual):
+    """Own VP and (6 heads) the table slots' VP, in VP. `residual`: the heads give the VP still to come, as
+    softplus (never negative), added to the VP each slot has banked — VP never decrease, and a plain head
+    learned banked VP at a slope of 0.64 instead of 1 (2026-12-28 review)."""
+    if not residual:
+        return out[:, 0] * VP_SCALE, (out[:, 2:6] * VP_SCALE if out.shape[1] == 6 else None)
+    sp = torch.nn.functional.softplus
+    vp = sc[:, VP_SCALAR[0]] + sp(out[:, 0]) * VP_SCALE
+    table = sc[:, VP_SCALAR[1:]] + sp(out[:, 2:6]) * VP_SCALE if out.shape[1] == 6 else None
+    return vp, table
+
+
+def make_net(torch, nn, vocab_size, embed, pool, hidden, traits=None, heads=2, residual=False):
     """`traits` (vocab_size x F, optional): fixed card traits (openspec siec-wartosci-v2, V4). With them a
     card is `emb[c] + T(traits[c])`, `T` bias-free so PAD stays zero, and `emb` starts at zero, so a card
     the data never shows keeps emb = 0 and is represented by its traits alone."""
     class ValueNet(nn.Module):
         def __init__(self):
             super().__init__()
-            self.embed, self.pool, self.hidden, self.heads = embed, pool, list(hidden), heads
+            self.embed, self.pool, self.hidden, self.heads, self.residual = embed, pool, list(hidden), heads, residual
             self.emb = nn.Embedding(vocab_size, embed, padding_idx=0)
             self.trait_map = None
             if traits is not None:
@@ -470,7 +486,8 @@ def export_model(net, vocab, normalisation, training):
         "encoding": ENCODING,
         "createdAt": datetime.now(timezone.utc).isoformat(),
         "vocabulary": vocab,
-        "sizes": {"embed": net.embed, "pool": net.pool, "hidden": net.hidden, **({"heads": net.heads} if net.heads != 2 else {})},
+        "sizes": {"embed": net.embed, "pool": net.pool, "hidden": net.hidden, **({"heads": net.heads} if net.heads != 2 else {}),
+                  **({"residual": True} if net.residual else {})},
         "normalisation": normalisation,
         "weights": weights,
         "training": training,
@@ -482,7 +499,8 @@ def load_model(torch, nn, model):
     if model.get("format") != FORMAT or model.get("encoding") != ENCODING:
         raise SystemExit(f"model format {model.get('format')} / encoding {model.get('encoding')} is not {FORMAT} / {ENCODING}")
     sz = model["sizes"]
-    net = make_net(torch, nn, SPECIALS + len(model["vocabulary"]), sz["embed"], sz["pool"], sz["hidden"], heads=sz.get("heads", 2))
+    net = make_net(torch, nn, SPECIALS + len(model["vocabulary"]), sz["embed"], sz["pool"], sz["hidden"], heads=sz.get("heads", 2),
+                   residual=bool(sz.get("residual", False)))
 
     def get(name, shape):
         a = np.frombuffer(base64.b64decode(model["weights"][name]), dtype="<f4").reshape(shape)
@@ -528,9 +546,12 @@ def predict_positions(torch, net, positions, device="cpu"):
     net.to(device).eval()
     sc, gen, mi = positions_to_batch(torch, positions, device)
     with torch.no_grad():
-        out = net(sc, gen, mi).cpu().numpy()
-    return [{"vp": float(o[0] * VP_SCALE), "oust": float(1.0 / (1.0 + math.exp(-o[1]))),
-             **({"table": [float(x * VP_SCALE) for x in o[2:6]]} if len(o) == 6 else {})} for o in out]
+        raw = net(sc, gen, mi)
+        vp, table = decode_vp(torch, raw, sc, net.residual)
+        out, vp = raw.cpu().numpy(), vp.cpu().numpy()
+        table = table.cpu().numpy() if table is not None else None
+    return [{"vp": float(vp[i]), "oust": float(1.0 / (1.0 + math.exp(-o[1]))),
+             **({"table": [float(x) for x in table[i]]} if table is not None else {})} for i, o in enumerate(out)]
 
 
 # ---------------------------------------------------------------------------
@@ -651,7 +672,8 @@ def train(args):
             raise SystemExit(f"{args.traits} has {traits.shape[0]} rows, the vocabulary of the data needs {SPECIALS + len(vocab)}")
         traits_info = {"version": tf.get("version"), "features": len(tf.get("features", [])), "sha1": hashlib.sha1(traits.tobytes()).hexdigest()[:12]}
         log(f"card traits: {traits.shape[1]} features per card (version {tf.get('version')})")
-    net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden, traits, heads=6 if args.table else 2).to(device)
+    net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden, traits, heads=6 if args.table else 2,
+                   residual=args.residual).to(device)
     net.feat_scale.copy_(torch.from_numpy(feat_scale))
     net.sc_mean.copy_(torch.from_numpy(sc_mean))
     net.sc_std.copy_(torch.from_numpy(sc_std))
@@ -677,11 +699,11 @@ def train(args):
         mi = (mseg.to(device), mgroup.to(device).long(), mcard.to(device).long(), mfeat.to(device).float(), matt.to(device).long())
         return sc, gen, mi, T["y"][b].to(device)
 
-    def table_loss(out, b):
-        """Mean squared VP error over the other slots that hold a seat."""
+    def table_loss(table, b):
+        """Mean squared VP error (in units of VP_SCALE) over the other slots that hold a seat."""
         bd = b.to(dd)
         t, m = T["tbl"][bd].to(device), T["tblm"][bd].to(device)
-        return ((out[:, 2:6] - t / VP_SCALE) ** 2 * m).sum() / m.sum().clamp(min=1.0)
+        return (((table - t) / VP_SCALE) ** 2 * m).sum() / m.sum().clamp(min=1.0)
 
     def evaluate(idx):
         net.eval()
@@ -692,7 +714,7 @@ def train(args):
                 b = torch.from_numpy(idx[i:i + 8192])
                 sc, gen, mi, y = batch_of(b)
                 out = net(sc, gen, mi)
-                vp = out[:, 0] * VP_SCALE
+                vp, table = decode_vp(torch, out, sc, args.residual)
                 err = vp - y[:, 0]
                 se += float((err ** 2).sum()); ae += float(err.abs().sum())
                 correct += int(((out[:, 1] > 0) == (y[:, 1] > 0.5)).sum())
@@ -701,7 +723,7 @@ def train(args):
                 if args.table:
                     bd = b.to(dd)
                     t, m = T["tbl"][bd].to(device), T["tblm"][bd].to(device)
-                    tse += (((out[:, 2:6] * VP_SCALE - t) ** 2) * m).sum(0).cpu().numpy()
+                    tse += (((table - t) ** 2) * m).sum(0).cpu().numpy()
                     tn += m.sum(0).cpu().numpy()
         net.train()
         r = dict(rmse=math.sqrt(se / n), mae=ae / n, oust_acc=correct / n, oust_logloss=ll / n)
@@ -714,7 +736,8 @@ def train(args):
                                   + ([traits_info["sha1"], args.emb_wd] if traits_info else [])
                                   # siec-wartosci-v3, D4: a checkpoint belongs to its targets.
                                   + ["lambda", args.lam, sorted(str(g["sha1"]) for g in generators)]
-                                  + (["table", args.table_weight] if args.table else [])).encode()).hexdigest()
+                                  + (["table", args.table_weight] if args.table else [])
+                                  + (["residual"] if args.residual else [])).encode()).hexdigest()
     history, best, best_state, start_epoch = [], None, None, 0
     if ckpt_path and os.path.exists(ckpt_path) and not args.fresh:
         ck = torch.load(ckpt_path, map_location=device, weights_only=False)
@@ -735,10 +758,11 @@ def train(args):
             b = perm[s * args.batch:(s + 1) * args.batch]
             sc, gen, mi, y = batch_of(b)
             out = net(sc, gen, mi)
+            vp, table = decode_vp(torch, out, sc, args.residual)
             target = T["tgt"][b.to(dd)].to(device) if "tgt" in T else y[:, 0]
-            loss = nn.functional.mse_loss(out[:, 0], target / VP_SCALE) + 0.3 * bce(out[:, 1], y[:, 1])
+            loss = nn.functional.mse_loss(vp / VP_SCALE, target / VP_SCALE) + 0.3 * bce(out[:, 1], y[:, 1])
             if args.table:
-                loss = loss + args.table_weight * table_loss(out, b)
+                loss = loss + args.table_weight * table_loss(table, b)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -864,7 +888,7 @@ def cmd_fixture(args):
     torch.manual_seed(args.seed)
     spec = json.load(open(args.positions, encoding="utf-8"))
     vocab = spec["vocabulary"]
-    net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden, heads=args.heads)
+    net = make_net(torch, nn, SPECIALS + len(vocab), args.embed, args.pool, args.hidden, heads=args.heads, residual=args.residual)
     with torch.no_grad():
         for p in net.parameters():
             p.mul_(2.0)
@@ -967,6 +991,7 @@ def main():
     t.add_argument("--lambda", dest="lam", type=float, default=1.0, help="TD(λ) targets, 0..1 (default 1: the final result; openspec siec-wartosci-v3)")
     t.add_argument("--table", action="store_true", help="also learn the final VP of every other seat (docs/deep-search-design.md, stage C)")
     t.add_argument("--table-weight", type=float, default=0.5, help="weight of the other seats' VP error in the loss (with --table)")
+    t.add_argument("--residual", action="store_true", help="heads give the VP still to come (softplus) on top of each slot's banked VP")
     t.add_argument("--exclude", default=None, help="JSON of games to leave out: {\"<run folder suffix>\": {\"games\": [...]}}")
 
     pr = sub.add_parser("predict")
@@ -983,6 +1008,7 @@ def main():
     f.add_argument("--hidden", type=int, nargs="+", default=[16, 8])
     f.add_argument("--seed", type=int, default=7)
     f.add_argument("--heads", type=int, default=2, choices=[2, 6], help="6: a table model (stage C)")
+    f.add_argument("--residual", action="store_true", help="a residual model (VP still to come on top of banked VP)")
 
     sub.add_parser("selftest-table", help="check table_targets on a hand-built game (tests/ai/value/table-targets.test.ts)")
     sub.add_parser("selftest-td", help="check td_targets on hand-built chains (tests/ai/value/td-targets.test.ts)")

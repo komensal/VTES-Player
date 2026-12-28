@@ -19,6 +19,7 @@ import { preconDeck, supportedPrecons } from "../../src/ui/deckimport.ts";
 import { buildGame, validateDecks, type DeckDef } from "../../src/ui/decks.ts";
 import { effectiveWorkers } from "./selfplay-run.ts";
 import { policyFromName } from "./policies.ts";
+import { dealDifferences, dealStats } from "./sequential.ts";
 import { REPO_ROOT } from "./tables.ts";
 
 export interface BenchSettings {
@@ -234,6 +235,20 @@ export function verdictOf(m: MatchSummary): string {
   return `${m.difference > 0 ? a.name : b.name} is ahead by ${Math.abs(m.difference).toFixed(3)} VP (margin ${m.margin.toFixed(3)})`;
 }
 
+/**
+ * The verdict with the DEAL as the unit (2026-12-28 review): every rotation of a deal plays the same decks and
+ * seeds, so a deal's mean difference cancels which decks and seats the challenger drew. The per-game margin
+ * above treats those five games as independent and is far wider on mixed tables.
+ */
+export function perDealLine(records: readonly GameRecord[], names: readonly [string, string]): string {
+  const ok = records.filter((r) => r.error === null);
+  const { mean, se } = dealStats(dealDifferences(ok));
+  const n = new Set(ok.map((r) => r.deal)).size;
+  const margin = 1.96 * se;
+  const verdict = Math.abs(mean) > margin ? `${mean > 0 ? names[0] : names[1]} is ahead by ${Math.abs(mean).toFixed(3)} VP` : `no difference proven (gap ${mean.toFixed(3)} VP)`;
+  return `per deal (${n} deals): ${verdict}, margin ${margin.toFixed(3)}`;
+}
+
 export function formatBench(r: BenchResult): string {
   const seats = SEAT_NAMES(r.settings.seats);
   const lines = [
@@ -241,6 +256,7 @@ export function formatBench(r: BenchResult): string {
     ...r.settings.precons.map((p) => `  precon ${p}`),
     "",
     formatMatch(r.overall, seats),
+    perDealLine(r.records, r.names),
   ];
   if (r.perPrecon.length > 1) {
     lines.push("", "per precon:");

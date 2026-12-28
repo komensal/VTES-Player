@@ -19,7 +19,7 @@
  */
 
 import type { GameState, SeatId } from "../../engine/state.ts";
-import { ATTACHED, ENCODING_VERSION, ENTITY_WIDTH, FEATS, GROUPS, SCALARS, ZONES, encodePosition, type EncodedPosition } from "./encode.ts";
+import { ATTACHED, ENCODING_VERSION, ENTITY_WIDTH, FEATS, GROUPS, SCALARS, SLOT_SCALARS, ZONES, encodePosition, type EncodedPosition } from "./encode.ts";
 import { CardVocabulary, SPECIALS, type VocabCard } from "./vocabulary.ts";
 
 export const MODEL_FORMAT = "vtes-value-v1";
@@ -52,7 +52,8 @@ export interface ModelFile {
   createdAt: string;
   vocabulary: number[];
   /** `heads`: 2 (own VP, oust logit) when absent; 6 adds the other slots' VP (a table model). */
-  sizes: { embed: number; pool: number; hidden: number[]; heads?: number };
+  /** `residual`: the VP heads give the VP still to come (softplus) on top of each slot's banked VP. */
+  sizes: { embed: number; pool: number; hidden: number[]; heads?: number; residual?: boolean };
   normalisation: { feat: number[][]; scalarMean: number[]; scalarStd: number[]; poolDiv: number; vpScale: number };
   weights: Record<string, string>;
   training: Record<string, unknown>;
@@ -86,6 +87,8 @@ export class ValueModel {
   private readonly headB: Float32Array;
   /** 2, or 6 for a table model. */
   readonly heads: number;
+  /** A residual model (`sizes.residual`): VP = banked VP + softplus(head) x vpScale, so it is never below banked. */
+  readonly residual: boolean;
   private readonly featScale: Float64Array;
   private readonly scMean: Float64Array;
   private readonly scStd: Float64Array;
@@ -120,6 +123,7 @@ export class ValueModel {
     const heads = file.sizes.heads ?? 2;
     if (heads !== 2 && heads !== 6) throw new ModelRefused(`the model has ${heads} outputs; 2 or 6 are known`);
     this.heads = heads;
+    this.residual = file.sizes.residual === true;
     this.headW = decode(need("head_w"), heads * inDim, "head_w");
     this.headB = decode(need("head_b"), heads, "head_b");
     const n = file.normalisation;
@@ -223,14 +227,17 @@ export class ValueModel {
       vp += this.headW[i]! * vec[i]!;
       logit += this.headW[last + i]! * vec[i]!;
     }
-    const out: ValueOutput = { vp: vp * this.vpScale, ousted: 1 / (1 + Math.exp(-logit)) };
+    // Each slot's banked VP is the raw scalar SLOT_SCALARS * slot + 3 (encode.ts slotScalars).
+    const head = (raw: number, slot: number): number =>
+      this.residual ? enc.scalars[SLOT_SCALARS * slot + 3]! + softplus(raw) * this.vpScale : raw * this.vpScale;
+    const out: ValueOutput = { vp: head(vp, 0), ousted: 1 / (1 + Math.exp(-logit)) };
     if (this.heads === 6) {
       const t: [number, number, number, number] = [0, 0, 0, 0];
       for (let h = 0; h < 4; h++) {
         let acc = this.headB[2 + h]!;
         const base = (2 + h) * last;
         for (let i = 0; i < last; i++) acc += this.headW[base + i]! * vec[i]!;
-        t[h] = acc * this.vpScale;
+        t[h] = head(acc, 1 + h);
       }
       out.table = t;
     }
@@ -251,4 +258,9 @@ export function modelHeaderProblem(json: unknown): string | null {
   if (f.encoding !== ENCODING_VERSION) return `the model was trained for encoding version ${String(f.encoding)} and this build encodes with version ${ENCODING_VERSION}`;
   if (!Array.isArray(f.vocabulary) || !f.sizes || !f.weights || !f.normalisation) return "the model file is missing its vocabulary, sizes, weights or normalisation";
   return null;
+}
+
+/** log(1 + e^x), as torch computes it (linear above 20). */
+function softplus(x: number): number {
+  return x > 20 ? x : Math.log1p(Math.exp(x));
 }

@@ -228,3 +228,31 @@ describe("a table model (sizes.heads 6, docs/deep-search-design.md stage C)", ()
     expect(() => ValueModel.parse(bad, cards)).toThrow(/4 outputs/);
   });
 });
+
+describe("a residual model (sizes.residual: VP still to come on top of banked VP, 2026-12-28 review)", () => {
+  const file = read<ModelFile>("residual-model.json");
+  const expected = read<Array<{ vp: number; oust: number; table: number[] }>>("residual-expected.json");
+
+  it("answers own and table VP exactly as the Python network does", () => {
+    const m = ValueModel.parse(file, cards);
+    expect(m.residual).toBe(true);
+    let worst = 0;
+    spec.positions.forEach((p, i) => {
+      const out = m.evaluateEncoded(p);
+      worst = Math.max(worst, Math.abs(out.vp - expected[i]!.vp), ...out.table!.map((v, h) => Math.abs(v - expected[i]!.table[h]!)));
+    });
+    expect(worst).toBeLessThan(1e-4);
+  });
+
+  it("never values a slot below the VP it has banked", () => {
+    const m = ValueModel.parse(file, cards);
+    const withVp = spec.positions.find((p) => p.scalars[3]! > 0) ?? spec.positions[0]!;
+    const out = m.evaluateEncoded(withVp);
+    expect(out.vp).toBeGreaterThanOrEqual(withVp.scalars[3]!);
+    out.table!.forEach((v, h) => expect(v).toBeGreaterThanOrEqual(withVp.scalars[12 * (h + 1) + 3]!));
+    // The banked VP also feeds the network as a (normalised) input, so moving it changes the head too; what is
+    // exact is the residual model's floor, not the slope. The plain model has neither (negative control).
+    const plain = ValueModel.parse(read<ModelFile>("table-model.json"), cards);
+    expect(plain.residual).toBe(false);
+  });
+});
