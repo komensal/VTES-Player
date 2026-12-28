@@ -130,6 +130,29 @@ describe("evaluating positions of real games", () => {
     expect(answers.size).toBeGreaterThan(4);
   });
 
+  it("values an ousted seat at its own VP, without asking the network", () => {
+    // §12.1: the network, never trained on an ousted position, rated one above
+    // a live seat at 1 pool, and the search ousted itself to get there.
+    const fresh = ValueModel.parse(modelJson(), cards);
+    const s = structuredClone(states[0]!);
+    const a = s.seats.find((x) => x.id === "A")!;
+    // Positive control first: the same seat, still in, goes to the network.
+    const live = fresh.evaluate(redactFor(s, "A"), "A");
+    expect(fresh.evaluations).toBe(1);
+    expect(live.ousted).toBeLessThan(1);
+    a.ousted = true;
+    a.pool = 0;
+    a.victoryPoints = 2;
+    expect(fresh.evaluate(redactFor(s, "A"), "A")).toEqual({ vp: 2, ousted: 1 });
+    a.victoryPoints = 0;
+    expect(fresh.evaluate(redactFor(s, "A"), "A")).toEqual({ vp: 0, ousted: 1 });
+    // The network was not asked again.
+    expect(fresh.evaluations).toBe(1);
+    // Another seat at the same table still is.
+    fresh.evaluate(redactFor(s, "B"), "B");
+    expect(fresh.evaluations).toBe(2);
+  });
+
   it("sends a card outside its vocabulary through UNKNOWN, and counts it", () => {
     // The fixture vocabulary holds 139 cards, so a late position has strangers.
     const fresh = ValueModel.parse(modelJson(), cards);

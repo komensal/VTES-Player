@@ -149,6 +149,12 @@ export class ValueModel {
 
   /** The model's answer for the position `masked` (= `redactFor(state, seat)`) as `seat` sees it. */
   evaluate(masked: GameState, seat: SeatId): ValueOutput {
+    // An ousted seat's final VP is already fixed: nothing after the oust can
+    // change it. The network was never trained on such a position and answered
+    // +0.44 VP for one — above a live seat at 1 pool — so the search paid its
+    // last pool to keep a contest and ousted itself (docs/value-search-bot-design.md §12.1).
+    const me = masked.seats.find((s) => s.id === seat);
+    if (me?.ousted) return { vp: me.victoryPoints, ousted: 1 };
     return this.evaluateEncoded(encodePosition(masked, seat, this.vocab));
   }
 
