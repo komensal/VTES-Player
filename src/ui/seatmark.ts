@@ -40,6 +40,19 @@ export function seatAlias(seatId: string): string {
   return BOT_ALIASES[Number(m[1]) - 1] ?? seatId;
 }
 
+/**
+ * Every default bot seat id inside a piece of PLAIN text, as its display
+ * name: "Bot 3-c6" → "Count Dragomir-c6", "Allocate: Bot 2=3" → "Allocate:
+ * Madame Voss=3". Option labels, frame lines and instance ids are built by
+ * the engine from seat ids, so anything that prints one of them goes
+ * through here. Stateless on purpose — `seatAlias` decides by the id
+ * alone — so screens without a game state (saved games) can use it too.
+ * Escape AFTER calling this, never before.
+ */
+export function aliasSeatsIn(text: string): string {
+  return text.replace(/\bBot \d+\b/g, (id) => seatAlias(id));
+}
+
 export function seatEmblem(state: GameState, seatId: string): { color: string; glyph: string } {
   const i = Math.max(0, state.seats.findIndex((s) => s.id === seatId));
   return EMBLEMS[i % EMBLEMS.length]!;

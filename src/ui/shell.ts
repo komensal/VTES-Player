@@ -60,6 +60,7 @@ import {
 } from "./cardsearch.ts";
 import { MAX_LIBRARY, MIN_CRYPT, MIN_LIBRARY, type DeckList } from "./decks.ts";
 import { resolveTrainingDeck } from "./training-deck.ts";
+import { seatAlias } from "./seatmark.ts";
 
 /**
  * The Deck Builder's three tabs, in the order the owner asked for them:
@@ -2920,7 +2921,7 @@ Library:
         <div class="gamehead">
           <span class="gamedate">${esc(playedOn(r.played))}</span>
           <span class="gamewinner">${
-            r.winner ? `${esc(r.winner)} won` : `<span class="dim">a draw</span>`
+            r.winner ? `${esc(seatAlias(r.winner))} won` : `<span class="dim">a draw</span>`
           }</span>
         </div>
         <table class="lbtable gseats">
@@ -2929,7 +2930,7 @@ Library:
               .map(
                 (s) => `<tr class="${s.name === r.winner ? "won" : ""} ${s.bot ? "isbot" : ""}">
                   <td class="gname">
-                    ${esc(s.name)}
+                    ${esc(seatAlias(s.name))}
                     ${s.bot ? `<span class="dim">bot</span>` : ""}
                     ${s.name === r.you ? `<span class="dim">(you)</span>` : ""}
                   </td>

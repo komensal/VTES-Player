@@ -35,6 +35,7 @@ import { chatLines, MAX_CHAT_TEXT } from "./chat.ts";
 import { minionName, narrate, owned } from "./narrate.ts";
 import {
   actionIcon,
+  aliasSeatsIn,
   badgeSeats,
   seatAlias,
   seatEmblem,
@@ -456,7 +457,7 @@ function minionTile(
   const corruption = m.corruption
     ? Object.entries(m.corruption)
         .filter(([, v]) => v > 0)
-        .map(([seat, v]) => `<span class="chip counter">corr ${esc(seat)} ${v}</span>`)
+        .map(([seat, v]) => `<span class="chip counter">corr ${esc(seatAlias(seat))} ${v}</span>`)
         .join("")
     : "";
   return `
@@ -470,7 +471,7 @@ function minionTile(
         ${mark.body}
       </div>
       <div class="mline">
-        <span class="mid">${esc(m.id)}</span>
+        <span class="mid">${esc(aliasSeatsIn(m.id))}</span>
         ${m.locked ? `<span class="badge lock">locked</span>` : ""}
         ${badges}
       </div>
@@ -649,7 +650,7 @@ function seatMat(
           // this follows what it handed over rather than re-deciding it.
           state.openDecklists === true && seat.deckList
             ? `<button class="pile decklist opens" data-decklist="${esc(seat.id)}"
-                       title="${esc(seat.id)}'s deck list — public at this table. Click to look">DECK LIST</button>`
+                       title="${esc(seatAlias(seat.id))}'s deck list — public at this table. Click to look">DECK LIST</button>`
             : ""
         }
         ${
@@ -804,7 +805,7 @@ function termsSummary(rf: Extract<Frame, { kind: "referendum" }>): string {
       .filter(([, n]) => n !== 0)
       .map(
         ([seat, n]) =>
-          `<span class="vterm ${n < 0 ? "loses" : "gains"}">${esc(seat)} ${
+          `<span class="vterm ${n < 0 ? "loses" : "gains"}">${esc(seatAlias(seat))} ${
             n < 0 ? "−" : "+"
           }${Math.abs(n)}</span>`,
       );
@@ -844,7 +845,7 @@ function voteStrip(state: GameState): string {
         const terms = termsSummary(rf);
         return terms ? `<span class="voteterms">${terms}</span>` : "";
       })()}
-      <span class="dim">called by ${esc(rf.caller)}</span>
+      <span class="dim">called by ${esc(seatAlias(rf.caller))}</span>
       <span class="dim">${esc(rf.step)}</span>
       <span class="votetot ${passing ? "passing" : "failing"}">
         <b class="vfor">${totalFor}</b> for
@@ -864,8 +865,8 @@ function voteStrip(state: GameState): string {
             const f = forBy.get(s.id) ?? 0;
             const a = againstBy.get(s.id) ?? 0;
             return `<span class="vseat ${f + a > 0 ? "voted" : ""}"
-                          title="${esc(`${s.id}: ${f} for, ${a} against`)}">
-              ${esc(s.id)}
+                          title="${esc(`${seatAlias(s.id)}: ${f} for, ${a} against`)}">
+              ${esc(seatAlias(s.id))}
               <b class="num vfor">${f}</b>
               <b class="num vagainst">${a}</b>
             </span>`;
@@ -908,7 +909,7 @@ function combatStrip(state: GameState): string {
   };
   const who = (id: string): string => {
     const m = find(id);
-    return m ? esc(m.name) : esc(id);
+    return m ? esc(m.name) : esc(aliasSeatsIn(id));
   };
   const pending = cf.pendingDamage.length
     ? cf.pendingDamage
@@ -1029,12 +1030,12 @@ function stage(state: GameState): string {
 function frameLine(f: Frame): string {
   switch (f.kind) {
     case "turn":
-      return `<b>turn</b> ${esc(f.seat)} · ${esc(f.phase)} · #${f.turnNumber}` +
+      return `<b>turn</b> ${esc(seatAlias(f.seat))} · ${esc(f.phase)} · #${f.turnNumber}` +
         (f.phase === "influence" ? ` · transfers ${f.transfersLeft}` : "") +
         (f.phase === "master" ? ` · MPA ${f.masterActionsLeft}` : "");
     case "action":
-      return `<b>action</b> ${esc(f.actionKind)} ${esc(f.acting)}` +
-        (f.target ? ` → ${esc(f.target)}` : "") +
+      return `<b>action</b> ${esc(f.actionKind)} ${esc(aliasSeatsIn(f.acting))}` +
+        (f.target ? ` → ${esc(aliasSeatsIn(f.target))}` : "") +
         ` · step ${esc(f.step)}` +
         (f.blockCosts.length ? ` · toll ${f.blockCosts.reduce((a, c) => a + c.amount, 0)}` : "") +
         (f.noUnlock ? " · no-unlock" : "");
@@ -1049,7 +1050,7 @@ function frameLine(f: Frame): string {
     case "diablerieOffer":
       return `<b>diablerieOffer</b>`;
     case "choice":
-      return `<b>choice</b> ${esc(f.cardName)} · ${esc(f.key)} · asks ${esc(f.seat)}`;
+      return `<b>choice</b> ${esc(f.cardName)} · ${esc(f.key)} · asks ${esc(seatAlias(f.seat))}`;
     default:
       return `<b>${esc((f as { kind: string }).kind)}</b>`;
   }
@@ -1297,7 +1298,7 @@ export function allocationChoices(dp: DecisionPoint | null): AllocChoice[] {
         // The option's own words for the other half of the choice —
         // "Alice gains", "Lock Lucita, Anson" — which is everything its
         // label says before it starts spelling out the split.
-        label: rest.length === 0 ? "" : o.label.replace(/;?\s*[Aa]llocate.*$/, "").trim(),
+        label: rest.length === 0 ? "" : aliasSeatsIn(o.label.replace(/;?\s*[Aa]llocate.*$/, "").trim()),
         points: 0,
         recipients: [],
         caps: {},
@@ -1336,6 +1337,7 @@ function allocPanel(
   choices: AllocChoice[],
   contextKey: string | null,
   draft: Record<string, number>,
+  nameOf: (id: string) => string = aliasSeatsIn,
 ): string {
   const choice = choices.find((c) => c.key === contextKey) ?? choices[0];
   if (!choice) return "";
@@ -1375,7 +1377,7 @@ function allocPanel(
             .map(
               (who) => `
             <div class="allocrow">
-              <span class="allocwho">${esc(who)}</span>
+              <span class="allocwho">${esc(nameOf(who))}</span>
               <input class="allocnum" type="number" inputmode="numeric"
                      data-who="${esc(who)}" min="0" max="${choice.caps[who] ?? choice.points}"
                      value="${draft[who] ?? 0}" />
@@ -1462,7 +1464,7 @@ function decisionBar(
     return `
       <div class="decision thinking" id="decision">
         <span class="tdots"><i></i><i></i><i></i></span>
-        <b>${esc(dp.seat)}</b> is deciding…
+        <b>${esc(seatAlias(dp.seat))}</b> is deciding…
         <span class="dim">${esc(dp.window)}</span>
       </div>`;
   }
@@ -1476,7 +1478,7 @@ function decisionBar(
     return `
       <div class="decision" id="decision">
         <div class="dhead">
-          <span class="dseat">${esc(dp.seat)}</span>
+          <span class="dseat">${esc(seatAlias(dp.seat))}</span>
           <span class="dwindow">${esc(dp.window)}</span>
           <span class="dim">seq ${dp.seq}</span>
           ${passClockChip(passClockMs)}
@@ -1484,9 +1486,9 @@ function decisionBar(
         <div class="cardgrid picker">
           ${picks
             .map(
-              (o) => `<button class="opt gridcard" data-opt="${esc(o.id)}" title="${esc(o.label)}">
+              (o) => `<button class="opt gridcard" data-opt="${esc(o.id)}" title="${esc(aliasSeatsIn(o.label))}">
                 ${cardImage(o.kind === "answerChoice" ? (o.card ?? "") : "", "small")}
-                <span class="gcname">${esc(o.label)}</span>
+                <span class="gcname">${esc(aliasSeatsIn(o.label))}</span>
               </button>`,
             )
             .join("")}
@@ -1496,7 +1498,7 @@ function decisionBar(
             (o) =>
               `<button class="opt ${o.kind}" data-opt="${esc(o.id)}" title="${esc(
                 o.id,
-              )}">${esc(o.label)}</button>`,
+              )}">${esc(aliasSeatsIn(o.label))}</button>`,
           )
           .join("")}</div>
       </div>`;
@@ -1566,7 +1568,7 @@ function decisionBar(
                     `<button class="opt ${o.kind}${
                       o.kind === "declareBlock" && !o.wouldSucceed ? " wouldfail" : ""
                     }" data-opt="${esc(o.id)}" title="${esc(o.id)}">${esc(
-                      o.label,
+                      aliasSeatsIn(o.label),
                     )}</button>`,
                 )
                 .join("")
@@ -1577,7 +1579,7 @@ function decisionBar(
   return `
     <div class="decision" id="decision">
       <div class="dhead">
-        <span class="dseat">${esc(dp.seat)}</span>
+        <span class="dseat">${esc(seatAlias(dp.seat))}</span>
         <span class="dwindow">${esc(dp.window)}</span>
         <span class="dim">seq ${dp.seq}</span>
         ${passClockChip(passClockMs)}
@@ -1745,7 +1747,7 @@ function handStrip(
         weight, not one sentence, and next to the name it pushed the first
         card along.
       -->
-      <span class="hlabel"><span class="hname">${esc(seat.id)}'s hand</span>
+      <span class="hlabel"><span class="hname">${esc(seatAlias(seat.id))}'s hand</span>
         <span class="dim hhint">${mine ? "drag to sort" : "drag to sort (not your decision)"}</span></span>
       ${hand.map(card).join("")}
       ${hand.length === 0 ? `<span class="dim">empty</span>` : ""}
@@ -1768,7 +1770,7 @@ function ashPanel(state: GameState, seatId: string | null): string {
     <div class="scrim" id="ash-scrim"></div>
     <div class="settings ashheap" id="ashheap" role="dialog" aria-label="Ash heap">
       <header>
-        <h3>${esc(seat.id)}'s ash heap — ${cards.length} card${cards.length === 1 ? "" : "s"}</h3>
+        <h3>${esc(seatAlias(seat.id))}'s ash heap — ${cards.length} card${cards.length === 1 ? "" : "s"}</h3>
         <button id="ash-close" title="Close">✕</button>
       </header>
       <section>
@@ -1807,7 +1809,7 @@ function contestedPanel(state: GameState, seatId: string | null): string {
     <div class="scrim" id="contested-scrim"></div>
     <div class="settings ashheap" id="contestedview" role="dialog" aria-label="Contested cards">
       <header>
-        <h3>${esc(seat.id)}'s contested cards — ${cards.length} card${cards.length === 1 ? "" : "s"}</h3>
+        <h3>${esc(seatAlias(seat.id))}'s contested cards — ${cards.length} card${cards.length === 1 ? "" : "s"}</h3>
         <button id="contested-close" title="Close">✕</button>
       </header>
       <section>
@@ -1926,7 +1928,7 @@ function decklistPanel(state: GameState, seatId: string | null): string {
     <div class="scrim" id="decklist-scrim"></div>
     <div class="settings ashheap" id="decklistview" role="dialog" aria-label="Deck list">
       <header>
-        <h3>${esc(seat.id)}'s deck list — ${list.crypt.length} crypt, ${list.library.length} library</h3>
+        <h3>${esc(seatAlias(seat.id))}'s deck list — ${list.crypt.length} crypt, ${list.library.length} library</h3>
         <button id="decklist-close" title="Close (Esc)">✕</button>
       </header>
       <section>
@@ -2254,6 +2256,16 @@ export function describePlay(
   o: LegalOption,
   state: GameState,
 ): { main: string; detail: string } {
+  // The engine spells seats by id ("at Bot 2", "Bot 3's Lenny"); the
+  // table calls them by name.
+  const d = describePlayRaw(o, state);
+  return { main: aliasSeatsIn(d.main), detail: aliasSeatsIn(d.detail) };
+}
+
+function describePlayRaw(
+  o: LegalOption,
+  state: GameState,
+): { main: string; detail: string } {
   if (o.kind !== "playCard") return { main: o.label, detail: "" };
 
   // A hand-written label is prose already; keep it, minus the card name
@@ -2328,7 +2340,7 @@ function turnStatus(state: GameState): string {
     return `<span class="dim">no turn in progress</span>`;
   }
   return `<span class="tnum">Turn ${tf.turnNumber}</span>
-    <span class="tseat">${esc(tf.seat)}</span>
+    <span class="tseat">${esc(seatAlias(tf.seat))}</span>
     <span class="tphase">${esc(tf.phase)} phase</span>`;
 }
 
@@ -2363,7 +2375,7 @@ function settingsPanel(input: RenderInput): string {
   const seatRow = (id: string): string => `
     <label class="toggle">
       <input type="checkbox" class="autopass-seat" data-seat="${esc(id)}"
-             ${input.autoPass[id] ? "checked" : ""} /> ${esc(id)}${you(id)}
+             ${input.autoPass[id] ? "checked" : ""} /> ${esc(seatAlias(id))}${you(id)}
     </label>`;
   return `
     <div class="scrim" id="settings-scrim"></div>
@@ -2868,7 +2880,9 @@ export function render(input: RenderInput): string {
       // Only ever over a decision this client may actually answer: the
       // same gate the buttons are behind, since the dialog IS a button.
       input.allocOpen && !input.thinking && input.waitingFor === null
-        ? allocPanel(allocationChoices(dp), input.allocContext ?? null, input.allocDraft ?? {})
+        ? allocPanel(allocationChoices(dp), input.allocContext ?? null, input.allocDraft ?? {}, (id) =>
+          aliasSeatsIn(resolveId(state, id)),
+        )
         : ""
     }
     <div id="zoom" class="zoom" hidden style="--cardtext:${input.cardTextPx}px">
@@ -2920,7 +2934,7 @@ function gameOverDialog(input: RenderInput): string {
   const rows = f.standings
     .map(
       (s) => `<tr class="${s.seat === f.winner ? "won" : ""}">
-        <td>${esc(s.seat)}</td>
+        <td>${esc(seatAlias(s.seat))}</td>
         <td>${s.victoryPoints} VP</td>
         <td class="dim">${s.ousted ? "ousted" : ""}</td>
       </tr>`,
@@ -2930,7 +2944,7 @@ function gameOverDialog(input: RenderInput): string {
     <div class="scrim" id="over-scrim"></div>
     <div class="modal overmodal" role="dialog" aria-label="The game is over">
       <div class="modalcard">
-        <h2>${f.winner ? `${esc(f.winner)} wins` : "A draw"}</h2>
+        <h2>${f.winner ? `${esc(seatAlias(f.winner))} wins` : "A draw"}</h2>
         <table class="lbtable">
           <thead><tr><th>Player</th><th>VP</th><th></th></tr></thead>
           <tbody>${rows}</tbody>
@@ -3305,7 +3319,7 @@ function moderationPanel(input: RenderInput): string {
     const kind = you ? "you" : remote ? "player" : "bot";
     return `
       <div class="modrow">
-        <span class="lname">${esc(p?.name ?? id)}</span>
+        <span class="lname">${esc(seatAlias(p?.name ?? id))}</span>
         <span class="dim kind">${kind}</span>
         <label class="toggle ${aiLocked ? "off" : ""}"
                title="${
