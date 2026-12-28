@@ -156,6 +156,27 @@ export interface SearchOptions {
    * then decided; Helium passed where gen-7 played 412 such cards in 7 games. Default 0: off, the plain argmax.
    */
   passMargin?: number;
+  /**
+   * OWN-TURN TREE (stage B, docs/deep-search-design.md §5): simulations per decision in this seat's own turn.
+   * 0 (default): off. Each simulation opens one node; a budget up to the number of options is one-ply.
+   */
+  treeSims?: number;
+  /** The tree's exploration bonus in score units (`VALUE_SCALE` = one VP), divided by 1 + visits. Default 30. */
+  treeC?: number;
+}
+
+/** A node of the own-turn tree: a decision of the searching seat, or a leaf (`dp` null). */
+interface TreeNode {
+  state: GameState;
+  dp: DecisionPoint | null;
+  /** Score units: the network's value here, then the best child's. */
+  value: number;
+  done: boolean;
+  visits: number;
+  kids: Array<{ id: string; node: TreeNode }>;
+  /** Option ids in policy order; `opened` of them have children. */
+  order: string[];
+  opened: number;
 }
 
 /** How far a candidate is played out before it is valued (see `SearchOptions.horizon`). */
@@ -182,6 +203,11 @@ export class SearchAgent implements Agent {
   private readonly horizon: SearchHorizon;
   private readonly rolloutLimit: number;
   private readonly passMargin: number;
+  /** Stage B: simulations per own-turn decision (0 = off, one-ply everywhere) and the exploration bonus (score units). */
+  private readonly treeSims: number;
+  private readonly treeC: number;
+  /** Tree simulations run (each opens one node). */
+  public treeSimulations = 0;
   /** Decisions where the pass margin turned the search's choice into a pass. */
   public passMarginTaken = 0;
   /** Engine decisions played past `settle` by `turn`/`round` playouts, and playouts that hit `rolloutLimit`. */
@@ -218,6 +244,8 @@ export class SearchAgent implements Agent {
     this.horizon = opts.horizon ?? "action";
     this.rolloutLimit = Math.max(1, Math.floor(opts.rolloutLimit ?? ROLLOUT_LIMIT));
     this.passMargin = Math.max(0, opts.passMargin ?? 0);
+    this.treeSims = Math.max(0, Math.floor(opts.treeSims ?? 0));
+    this.treeC = opts.treeC ?? 30;
     this.rng = (opts.seed ?? 1) >>> 0;
     const balanced = new HeuristicAgent({
       seed: opts.seed ?? 1,
@@ -253,6 +281,13 @@ export class SearchAgent implements Agent {
       .map((o) => ({ o, policy: this.policy.score(o, dp, view) }))
       .sort((a, b) => b.policy - a.policy)
       .slice(0, this.maxOptions);
+
+    // Stage B (docs/deep-search-design.md §5): in this seat's own turn, a tree over its own decisions to the end
+    // of the turn. Anywhere else, or when the tree cannot run, the one-ply search below.
+    if (this.treeSims > 0 && this.horizon === "action" && this.samples === 1 && turnOf(masked)?.seat === dp.seat) {
+      const picked = this.treeDecide(dp, masked, scored, fallback);
+      if (picked !== null) return picked;
+    }
 
     // ONCE per decision, not once per option: every candidate must be
     // judged against the same deck, or the comparison measures the
@@ -379,6 +414,134 @@ export class SearchAgent implements Agent {
 
   /** Apply one option to a private clone and value the result. `null` if
    *  the simulation could not be run. */
+  /**
+   * THE OWN-TURN TREE (stage B, docs/deep-search-design.md §5).
+   *
+   * One-ply values a move where its action resolves, so a turn's PLAN — a cheap action that sets up a better
+   * one, a card held for the second action — is invisible to it. This searches the seat's own decisions to the
+   * END OF ITS TURN on one world (its own library determinized, as one-ply does):
+   *
+   *  - a node is a decision of this seat with two or more options; between nodes the table plays on as it does
+   *    inside one-ply's `settle` (other seats answered by `settleChoice`, single-option decisions taken);
+   *  - a leaf is the end of the turn (or of the game), or a node not yet expanded, valued by the network;
+   *  - the world is deterministic (the engine's dice live in the state, the table's replies are policies), so a
+   *    node's value is the BEST of its children (max backup), and a subtree with nothing left to open is done;
+   *  - every root option is tried once first, in the policy's order — with a budget no larger than the root's
+   *    options this IS one-ply, the control. Then each simulation walks down to the most promising open node
+   *    (value plus an exploration bonus `treeC / (1 + visits)`) and opens its next option in policy order.
+   *
+   * The choice is made as one-ply makes it: policy score plus the subtree's value, the policy's own choice
+   * kept unless another strictly beats it. Returns null when the world is not offering this decision.
+   */
+  private treeDecide(dp: DecisionPoint, masked: GameState, scored: Array<{ o: LegalOption; policy: number }>, fallback: string): string | null {
+    const me = dp.seat;
+    const world = this.determinize(masked, me);
+    const first = new VtesEngine(simCopy(world), this.registry);
+    const seen = first.decision();
+    if (!seen || seen.seq !== dp.seq) return null;
+    const start = turnOf(first.state);
+    if (!start) return null;
+    const root: TreeNode = { state: first.state, dp: seen, value: this.evaluate(first.state, me), done: false, visits: 0, kids: [], order: scored.map((x) => x.o.id).filter((id) => seen.options.some((o) => o.id === id)), opened: 0 };
+    const policyOf = new Map(scored.map((x) => [x.o.id, x.policy]));
+    for (let sim = 0; sim < this.treeSims && !root.done; sim++) {
+      this.treeSimulations++;
+      // Walk down: open the next option of the first node that still has one unopened and is worth it.
+      const path: TreeNode[] = [root];
+      let node = root;
+      for (;;) {
+        node.visits++;
+        if (node.opened < node.order.length) {
+          // At the root every option is opened before any is deepened (the one-ply control).
+          if (node === root || node.kids.every((k) => k.node.done) || this.openBeats(node)) break;
+        }
+        const next = this.bestOpenKid(node, node === root ? policyOf : null);
+        if (!next) break;
+        node = next;
+        path.push(node);
+      }
+      if (node.opened < node.order.length) {
+        const id = node.order[node.opened++]!;
+        const child = this.expandTree(node, id, me, start);
+        node.kids.push({ id, node: child });
+      }
+      // Back up: a node is worth its best child; it is done when every option is opened and every child is done.
+      for (let i = path.length - 1; i >= 0; i--) {
+        const n = path[i]!;
+        if (n.kids.length > 0) n.value = Math.max(...n.kids.map((k) => k.node.value));
+        n.done = n.opened >= n.order.length && n.kids.every((k) => k.node.done);
+      }
+    }
+    // One-ply's rule: the policy's choice stands unless another option strictly beats it.
+    let bestId = fallback;
+    const fb = root.kids.find((k) => k.id === fallback);
+    let best = fb ? (policyOf.get(fallback) ?? 0) + this.w.lookahead * (fb.node.value - root.value) : -Infinity;
+    for (const k of root.kids) {
+      if (k.id === fallback) continue;
+      const t = (policyOf.get(k.id) ?? 0) + this.w.lookahead * (k.node.value - root.value);
+      if (t > best) {
+        best = t;
+        bestId = k.id;
+      }
+    }
+    if (!fb && root.kids.length === 0) return null;
+    return bestId;
+  }
+
+  /** Below the root: open a new option here rather than go deeper when no child is clearly better than this node's own value. */
+  private openBeats(node: TreeNode): boolean {
+    const live = node.kids.filter((k) => !k.node.done);
+    if (live.length === 0) return true;
+    const bestLive = Math.max(...live.map((k) => k.node.value + this.treeC / (1 + k.node.visits)));
+    return node.value + this.treeC / (1 + node.kids.length) >= bestLive;
+  }
+
+  /** The child to walk into: the best value plus exploration bonus among children not done (root: plus the policy score). */
+  private bestOpenKid(node: TreeNode, policyOf: Map<string, number> | null): TreeNode | null {
+    let best: TreeNode | null = null;
+    let bestScore = -Infinity;
+    for (const k of node.kids) {
+      if (k.node.done) continue;
+      const sc = k.node.value + (policyOf ? (policyOf.get(k.id) ?? 0) / Math.max(1e-9, this.w.lookahead) : 0) + this.treeC / (1 + k.node.visits);
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = k.node;
+      }
+    }
+    return best;
+  }
+
+  /** Play option `id` at `parent` on a copy and run the table on to this seat's next real decision or the end of the turn. */
+  private expandTree(parent: TreeNode, id: string, me: SeatId, start: { seat: SeatId; turn: number }): TreeNode {
+    const leaf = (state: GameState, value: number): TreeNode => ({ state, dp: null, value, done: true, visits: 1, kids: [], order: [], opened: 0 });
+    try {
+      const sim = new VtesEngine(simCopy(parent.state), this.registry);
+      sim.chooseKnown(parent.dp!, id);
+      for (let i = 0; i < 400; i++) {
+        const dp = sim.decision();
+        if (!dp) return leaf(sim.state, this.evaluate(sim.state, me));
+        const now = turnOf(sim.state);
+        if (!now || now.seat !== start.seat || now.turn !== start.turn) return leaf(sim.state, this.evaluate(sim.state, me));
+        if (dp.seat === me && dp.options.length >= 2) {
+          const m = redactFor(sim.state, me);
+          const view = viewFromMasked(sim.state, m, me);
+          const order = dp.options
+            .map((o) => ({ id: o.id, p: this.policy.score(o, dp, view) }))
+            .sort((a, b) => b.p - a.p)
+            .slice(0, this.maxOptions)
+            .map((x) => x.id);
+          return { state: sim.state, dp, value: this.evaluate(sim.state, me), done: false, visits: 1, kids: [], order, opened: 0 };
+        }
+        let choice: string | null = dp.options.length === 1 ? dp.options[0]!.id : this.settleChoice(sim, dp, me);
+        if (choice === null) choice = (this.opponentPolicy as Agent).decide(dp, dp.options, viewFor(sim.state, dp.seat));
+        sim.choose(dp.options.some((o) => o.id === choice) ? choice : dp.options[0]!.id);
+      }
+      return leaf(sim.state, this.evaluate(sim.state, me));
+    } catch {
+      this.simulationFailures++;
+      return leaf(parent.state, -Infinity);
+    }
+  }
+
   /** Each world's own decision, enumerated once (a world is never changed after it is made). */
   private readonly worldDecisions = new WeakMap<GameState, { dp: DecisionPoint | null; start: ReturnType<typeof turnOf> }>();
 
