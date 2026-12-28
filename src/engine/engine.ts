@@ -21458,6 +21458,30 @@ export class VtesEngine implements EngineOps {
           `legal: ${dp.options.map((o) => o.id).join(", ")}`,
       );
     }
+    this.applyChosen(dp, option);
+  }
+
+  /**
+   * `choose` for a caller that already holds the decision point of a state
+   * IDENTICAL to this one. Value search plays every candidate of one decision
+   * on identical private copies (src/ai/sim-copy.ts), and enumerating the same
+   * options again on every copy was a fifth of a decision's time
+   * (docs/deep-search-design.md §3). Anything not plainly in `dp.options` —
+   * an injected option, a free-text answer — goes the ordinary way.
+   * Never for a state the caller did not copy from the one `dp` came from.
+   */
+  chooseKnown(dp: DecisionPoint, optionId: string): void {
+    const option = dp.options.find((o) => o.id === optionId);
+    if (!option || this.injectedOptions.length > 0) {
+      this.choose(optionId);
+      return;
+    }
+    // What `decision()` does before it enumerates.
+    this.settle();
+    this.applyChosen(dp, option);
+  }
+
+  private applyChosen(dp: DecisionPoint, option: LegalOption): void {
     this.state.commandLog.push({
       seq: this.state.decisionSeq,
       seat: dp.seat,

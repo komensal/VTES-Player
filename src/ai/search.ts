@@ -379,16 +379,29 @@ export class SearchAgent implements Agent {
 
   /** Apply one option to a private clone and value the result. `null` if
    *  the simulation could not be run. */
+  /** Each world's own decision, enumerated once (a world is never changed after it is made). */
+  private readonly worldDecisions = new WeakMap<GameState, { dp: DecisionPoint | null; start: ReturnType<typeof turnOf> }>();
+
   private simulate(masked: GameState, dp: DecisionPoint, o: LegalOption): number | null {
     this.simulationsRun++;
     try {
-      const sim = new VtesEngine(simCopy(masked), this.registry);
-      const seen = sim.decision();
+      // The world's decision is enumerated ONCE and shared by every candidate
+      // played on it (each on its own identical copy): enumerating it again
+      // per candidate was a fifth of a decision (docs/deep-search-design.md §3).
+      let known = this.worldDecisions.get(masked);
+      if (known === undefined) {
+        const first = new VtesEngine(simCopy(masked), this.registry);
+        // The turn read AFTER the decision settled the state, as before.
+        known = { dp: first.decision(), start: turnOf(first.state) };
+        this.worldDecisions.set(masked, known);
+      }
+      const seen = known.dp;
       // The masked state must be offering the same decision, or we would
       // be searching a different game than the one being played.
       if (!seen || seen.seq !== dp.seq || !seen.options.some((x) => x.id === o.id)) return null;
-      const start = turnOf(sim.state);
-      sim.choose(o.id);
+      const sim = new VtesEngine(simCopy(masked), this.registry);
+      const start = known.start;
+      sim.chooseKnown(seen, o.id);
       this.settle(sim, dp.seat);
       if (this.horizon !== "action") this.playOut(sim, dp.seat, start);
       return this.evaluate(sim.state, dp.seat);
