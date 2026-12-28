@@ -84,6 +84,15 @@ cap keeps the best option of every card before filling by policy score), `fixes`
 are now also printed with the DEAL as the unit (`per deal: …`), which on mixed tables is the tighter and
 correct margin.
 
+**Review-fix benches** (200 mixed deals, per-deal margin): `fixes` (ownvotes+vpfloor+cover) against plain value
+search −0.031 VP, margin 0.071 — no difference; `bleedcards` in value search +0.019, margin 0.069 — no
+difference (the heuristic's +0.310 does not carry over: in value search the network already weighs the bleed).
+Neither is switched on.
+
+**gen-9 promoted (2026-12-29 00:05):** value search with gen-9 against the live gen-8, 200 mixed deals:
++0.091 VP per deal, margin 0.072 — proven. `models/value/search.json` and `champion.json` are now gen-9;
+gen-8 is kept as `models/value/search-2026-12-27-gen8.json` (copy it back over `search.json` to revert).
+
 **Order after the review:** benches of `fixes`, `bleedcards` (value search), gen-9 as value search; the fixed
 tree; stage C model as value search; then a policy head distilled from search decisions (replacing the
 heuristic as prior and opponent model) before any round tree. Stage D and E stay last.

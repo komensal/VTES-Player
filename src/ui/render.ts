@@ -2975,6 +2975,15 @@ function gameOverDialog(input: RenderInput): string {
           <button id="over-save" class="primary">Save to my leaderboard</button>
           <button id="over-discard">Don't save</button>
         </div>
+        ${
+          // THE LOG, BEFORE THE TABLE GOES. The modal covers the header's
+          // Download Log, and both answers above leave the table — so a
+          // finished game had no way left to hand its log over with a bug
+          // report (owner report, 2026-12-28). Same file, same handler.
+          input.canRewind
+            ? `<div class="row"><button id="over-download" title="the game's full log as a .json, to attach to a bug report">Download Log</button></div>`
+            : ""
+        }
       </div>
     </div>`;
 }

@@ -60,6 +60,7 @@ function screen(
     localSeat?: string | null;
     ashOpen?: string | null;
     canLeave?: boolean;
+    canRewind?: boolean;
     canChat?: boolean;
     /** This client runs the engine — a private table, or an online host.
      *  A guest gets a shorter Settings menu and no Moderation at all. */
@@ -100,7 +101,7 @@ function screen(
     dp: opts.dpOverride === undefined ? t.decision() : opts.dpOverride,
     eventFilter: "",
     canUndo: false,
-    canRewind: true,
+    canRewind: opts.canRewind ?? true,
     omniscient: opts.omniscient ?? false,
     selectedCard: opts.selectedCard ?? null,
     handOrder: opts.handOrder ?? [],
@@ -628,6 +629,11 @@ describe("the end-of-game prompt", () => {
 
   it("is absent while the game is running", () => {
     expect(screen()).not.toContain('id="over-save"');
+  });
+
+  it("still offers the log for a bug report (owner report 2026-12-28), only where there is history", () => {
+    expect(screen({ finished, canRewind: true })).toContain('id="over-download"');
+    expect(screen({ finished, canRewind: false })).not.toContain('id="over-download"');
   });
 });
 

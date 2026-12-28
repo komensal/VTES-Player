@@ -5821,6 +5821,17 @@ export class VtesEngine implements EngineOps {
             // the same range, only for minions with additional strikes (p. 32).
             cf.strikeRound = "additional";
             cf.strikes = { acting: null, opposing: null };
+            // A weapon maneuver (or Sniper Rifle) commits the INITIAL strike
+            // only: "for additional strikes, any strike can be chosen, even
+            // if a maneuver of a strike card or a weapon has been used"
+            // (rulebook, Choose Strike). Owner report 2026-12-28: after a
+            // .44 Magnum maneuver, Blur's strike offered nothing but the gun,
+            // hiding Hunger of Marduk's steal. The AK-47 rider's commitment
+            // is that additional strike's own restriction ("only usable to
+            // strike with this gun") and stays.
+            for (const s of ["acting", "opposing"] as const) {
+              if (!cf.optionalAdditionalStrike?.[s]) cf.committedStrike[s] = null;
+            }
             // An aim rides ONE strike ("this strike", "one aim each
             // strike"): neither its bonus, its unfired rider nor its
             // per-strike limit reaches the next pair.

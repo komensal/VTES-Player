@@ -525,6 +525,24 @@ describe("Hunger of Marduk", () => {
     expect(offers(g.engine, "strike:stealBlood")).toBe(true);
   });
 
+  it("owner report 2026-12-28: after the gun's maneuver, the initial strike is the gun's, Blur's strike may steal", () => {
+    const g = hunger([], ["Blur"], (s) => {
+      find(s, "V1").attached.push({ card: { id: "gun", name: ".44 Magnum" }, controller: "Alice", owner: "Alice", locked: false, usedThisPhase: false, statics: {}, tags: ["equipment", "weapon", "gun"] });
+    });
+    play(g.engine, g.state, `${HOM}superior:V1`);
+    take(g.engine, "ability:.44 Magnum:gun:maneuver");
+    const first = until(g.engine, (dp) => dp.window === "combat.chooseStrike" && dp.seat === "Alice");
+    expect(combat(g.state)!.range).toBe("long");
+    // The maneuver committed the gun for the INITIAL strike (rulebook, Choose Strike).
+    expect(first.options.map((o) => o.id)).toEqual(["ability:.44 Magnum:gun:strike"]);
+    take(g.engine, "ability:.44 Magnum:gun:strike");
+    take(g.engine, "play:Blur:superior:V1");
+    const next = until(g.engine, (dp) => dp.window === "combat.chooseStrike" && dp.seat === "Alice");
+    // "For additional strikes, any strike can be chosen" — hand and the steal included.
+    expect(next.options.some((o) => o.id === "strike:hand")).toBe(true);
+    expect(offers(g.engine, "strike:stealBlood")).toBe(true);
+  });
+
   it("printed: the strike is for THIS round only", () => {
     const g = hunger([], ["Flash"]);
     play(g.engine, g.state, `${HOM}basic:V1`);

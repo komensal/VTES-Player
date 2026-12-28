@@ -1509,6 +1509,7 @@ export class DebugApp {
         if (problem) alert(problem);
       });
       on("#download", () => downloadSave(history.snapshot()));
+      on("#over-download", () => downloadSave(history.snapshot()));
       on("#load", () => {
         const input = document.createElement("input");
         input.type = "file";
