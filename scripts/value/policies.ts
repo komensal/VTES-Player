@@ -148,6 +148,8 @@ export function policyFromName(name: string): PolicySpec {
       // Stage B (docs/deep-search-design.md §5): `tree=N` simulations per own-turn decision, `treeC=X` its exploration bonus.
       let treeSims = 0;
       let treeC: number | undefined;
+      // `bleedcards`: the policy prices bleed action cards as bleeds (balanced:bleedcards, +0.310 VP on the bench).
+      let bleedCards = false;
       for (const o of opts) {
         const [k, v] = o.split("=");
         if (k === "politics" && v === "policy") defer.add("referendum");
@@ -162,6 +164,7 @@ export function policyFromName(name: string): PolicySpec {
         else if (k === "options" && v !== undefined && Number.isInteger(Number(v)) && Number(v) >= 2) maxOptions = Number(v);
         else if (k === "pass" && v !== undefined && Number.isFinite(Number(v)) && Number(v) > 0) passMargin = Number(v);
         else if (k === "ousted" && v === "net") oustedNet = true;
+        else if (k === "bleedcards" && v === undefined) bleedCards = true;
         else if (k === "tree" && v !== undefined && Number.isInteger(Number(v)) && Number(v) >= 1) treeSims = Number(v);
         else if (k === "treeC" && v !== undefined && Number.isFinite(Number(v)) && Number(v) >= 0) treeC = Number(v);
         else throw new Error(`bad value-search option "${o}"`);
@@ -173,10 +176,11 @@ export function policyFromName(name: string): PolicySpec {
       const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
       // `idle` (§6): in another seat's action that is not aimed at this seat and that it cannot block, pass.
       const forcePass = defer.has("idle") ? idleInAction : undefined;
-      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : []), ...(oustedNet ? ["ousted=net"] : []), ...(treeSims > 0 ? [`tree=${treeSims}`] : []), ...(treeC !== undefined ? [`treeC=${treeC}`] : [])];
+      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : []), ...(oustedNet ? ["ousted=net"] : []), ...(treeSims > 0 ? [`tree=${treeSims}`] : []), ...(treeC !== undefined ? [`treeC=${treeC}`] : []), ...(bleedCards ? ["bleedcards"] : [])];
       const name = tags.length > 0 ? `search(value, ${tags.join(", ")})` : "search(value)";
       // `rules2` (§9) is the second batch on top of the first.
-      const policyWeights = rules2 ? { softRules: 1, softRules2: 1 } : rules ? { softRules: 1 } : null;
+      const baseWeights = rules2 ? { softRules: 1, softRules2: 1 } : rules ? { softRules: 1 } : null;
+      const policyWeights = bleedCards ? { ...(baseWeights ?? {}), bleedActionCards: 1 } : baseWeights;
       const extra = { ...(policyWeights ? { policyWeights } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}), ...(horizon !== "action" ? { horizon } : {}), ...(maxOptions !== null ? { maxOptions } : {}), ...(passMargin > 0 ? { passMargin } : {}), ...(treeSims > 0 ? { treeSims } : {}), ...(treeC !== undefined ? { treeC } : {}) };
       return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...extra, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
     }

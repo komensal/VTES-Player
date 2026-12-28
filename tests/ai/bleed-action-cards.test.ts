@@ -9,6 +9,8 @@ import { VtesEngine } from "../../src/engine/engine.ts";
 import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
 import { policyFromName } from "../../scripts/value/policies.ts";
 import { threeSeatGame } from "../engine/fixtures.ts";
+import path from "node:path";
+import { REPO_ROOT } from "../../scripts/value/tables.ts";
 
 const registry = buildHandlerRegistry();
 
@@ -46,5 +48,7 @@ describe("bleed action cards", () => {
 
   it("the bench offers it by name", () => {
     expect(policyFromName("balanced:bleedcards").name).toBe("Balanced+bleedcards");
+    const model = path.join(REPO_ROOT, "tests", "fixtures", "value", "model.json");
+    expect(policyFromName(`value-search:${model},replies=model,bleedcards`).name).toBe("search(value, replies, bleedcards)");
   });
 });
