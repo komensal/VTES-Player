@@ -90,8 +90,10 @@ export function policyFromName(name: string): PolicySpec {
       // the old Balanced; `rules` the first batch alone (§7); `rules2only` the second alone (§9); `rules2` both,
       // the same as plain `balanced`.
       // `norush` is Balanced as it was before enter-combat actions were priced (docs/ai-rush-design.md §6).
-      const BAL: Record<string, { name: string; extra: { softRules?: number; softRules2?: number; rush?: number } }> = {
+      // `bleedcards`: bleed action cards priced as the bleeds they are (2026-12-28; off by default until benched).
+      const BAL: Record<string, { name: string; extra: { softRules?: number; softRules2?: number; rush?: number; bleedActionCards?: number } }> = {
         "": { name: "Balanced", extra: {} },
+        bleedcards: { name: "Balanced+bleedcards", extra: { bleedActionCards: 1 } },
         norush: { name: "Balanced (no rush pricing)", extra: { rush: 0 } },
         norules: { name: "Balanced (no rules)", extra: { softRules: 0, softRules2: 0 } },
         rules: { name: "Balanced+rules", extra: { softRules: 1, softRules2: 0 } },

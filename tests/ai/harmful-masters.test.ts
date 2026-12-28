@@ -11,6 +11,7 @@ import { buildHandlerRegistry } from "../../src/cards/effects/cards.ts";
 import { threeSeatGame } from "../engine/fixtures.ts";
 
 const registry = buildHandlerRegistry();
+const tgt = (o: unknown): string => (o as { params?: Record<string, string> }).params?.["target"] ?? "";
 
 function masterDecision(card: string) {
   const s = threeSeatGame();
@@ -27,8 +28,8 @@ describe("harmful masters go on a rival", () => {
   for (const card of ["Society of Leopold", "Fame"]) {
     it(`${card}: offered on own and rival vampires, chosen on a rival's, never refused outright`, () => {
       const { engine, dp, plays } = masterDecision(card);
-      const own = plays.filter((o) => (o.params as Record<string, string>)["target"]?.startsWith("V"));
-      const rival = plays.filter((o) => !(o.params as Record<string, string>)["target"]?.startsWith("V"));
+      const own = plays.filter((o) => tgt(o).startsWith("V"));
+      const rival = plays.filter((o) => !tgt(o).startsWith("V"));
       // Built, not assumed: both kinds of target are on offer.
       expect(own.length).toBeGreaterThan(0);
       expect(rival.length).toBeGreaterThan(0);
@@ -46,7 +47,7 @@ describe("harmful masters go on a rival", () => {
     expect(plays.length).toBeGreaterThan(0);
     const agent = new HeuristicAgent({ seed: 7 });
     const view = viewFor(engine.state, dp.seat);
-    const ownScores = plays.filter((o) => (o.params as Record<string, string>)["target"]?.startsWith("V")).map((o) => agent.score(o, dp, view));
+    const ownScores = plays.filter((o) => tgt(o).startsWith("V")).map((o) => agent.score(o, dp, view));
     expect(Math.max(...ownScores)).toBeGreaterThan(agent.score(dp.options.find((o) => o.kind === "pass")!, dp, view));
   });
 });

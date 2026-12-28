@@ -457,6 +457,9 @@ export interface Weights {
    *  owner 2026-12-23 (docs/value-search-bot-design.md §9; docs/strategy-rules-candidates.md): 0 off,
    *  1 on. A separate switch so the first eight can be measured alone. */
   softRules2: number;
+  /** A bleed action card priced as the bleed it is (owner report 2026-12-28; see `bleedActionWorth`). 1 on,
+   *  0 (default until benched) = the old pricing as a plain card play. */
+  bleedActionCards: number;
   /**
    * PRICING A FIGHT (docs/ai-rush-design.md). 1 on, 0 off — and **0 is exactly the old policy**, where an
    * enter-combat action at a rival's minion was refused as a gift (`selfOustGuard`) and every other one
@@ -609,6 +612,8 @@ export const DEFAULT_WEIGHTS: Weights = {
   softRules: 0,
   ruleNudge: 3,
   softRules2: 0,
+  // Off until a bench proves it (the owner's rule for bot changes; bench name `balanced:bleedcards`).
+  bleedActionCards: 0,
   // docs/ai-rush-design.md §6.2. MEASURED, not reasoned: at 14 (a sure torpor of a 5-capacity vampire
   // beating a 1-bleed) the Gangrel precon lost 0.333 ±0.190 VP to Deep Song rushes displacing bleeds, and
   // Wild Hunt gained nothing. At 8 a torpor of a mid-size vampire is worth a little less than a 1-bleed
@@ -1950,6 +1955,22 @@ export class HeuristicAgent implements Agent {
     // spending it.
     const bite = netPool > 0 ? this.poolBite(view, me) : 1;
     let score = w.playCard + cost.pool * w.poolCost * bite - cost.blood * 0.5;
+    // A BLEED ACTION CARD IS A BLEED (owner report, 2026-12-28: Show of Force offered 731 times, chosen 0;
+    // Illegalism 706 / 6). In the minion phase a card played by a minion with a bleed in its summary and
+    // nothing put in play is an action card that bleeds ("Ⓓ Bleed with +1 bleed"): it was priced as a card
+    // play (2 + 3 per point of BONUS) against a plain bleed priced as a bleed (12), so the plain bleed always
+    // won and 58 cards of the pool were dead in the bot's hand. Priced now as the plain bleed of the same
+    // minion at its bleed plus the card's bonus, plus whatever else the card does, plus a little for cycling
+    // a card. Modifiers (+1 bleed during a bleed) are played in other windows and are not touched.
+    const bleedCard = w.bleedActionCards !== 0 ? this.bleedActionWorth(o, dp, view, me) : null;
+    if (bleedCard !== null) {
+      score = bleedCard + cost.pool * w.poolCost * bite - cost.blood * 0.5;
+      score += this.effectValue((o.effects ?? []).filter((e) => e.tag !== "bleed"));
+      score += fight;
+      if (w.softRules !== 0) score += w.softRules * this.playRules(o, dp, view, me);
+      if (w.softRules2 !== 0) score += w.softRules2 * this.playRules2(o, dp, view, me);
+      return score;
+    }
     // What the card actually does. Before this, everything a card did was
     // invisible here and only its price was not — so the policy reliably
     // preferred the cheapest card in hand, which is the opposite of how
@@ -1961,6 +1982,25 @@ export class HeuristicAgent implements Agent {
     if (w.softRules !== 0) score += w.softRules * this.playRules(o, dp, view, me);
     if (w.softRules2 !== 0) score += w.softRules2 * this.playRules2(o, dp, view, me);
     return score;
+  }
+
+  /** A bleed action card's worth as a bleed (see the call), or null when the play is not one. */
+  private bleedActionWorth(o: Extract<LegalOption, { kind: "playCard" }>, dp: DecisionPoint, view: PlayerView, me: SeatId): number | null {
+    if (dp.window !== "turn.minion" || o.minion === null) return null;
+    const effects = o.effects ?? [];
+    if (effects.some((e) => e.tag === "board")) return null;
+    const bleed = effects.find((e) => e.tag === "bleed");
+    if (!bleed) return null;
+    const plain = dp.options.find((x) => x.kind === "takeAction" && x.action === "bleed" && x.minion === o.minion) as
+      | Extract<LegalOption, { kind: "takeAction" }>
+      | undefined;
+    const actor = findMinion(view, o.minion)?.m;
+    const base = plain?.bleed ?? actor?.bleedAmount ?? 1;
+    const amount = Math.max(0, base + (bleed.amount ?? 1));
+    const prey = preyOf(view, me);
+    const target = prey ? seatOf(view, prey) : null;
+    const lethal = target && amount >= target.pool ? 25 : 0;
+    return this.w.bleedPrey + amount * this.w.bleedPerPoint + lethal + 0.5;
   }
 
   /**
