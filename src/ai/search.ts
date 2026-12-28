@@ -31,6 +31,7 @@
  * deck knowledge this projection deliberately does not carry (§6).
  */
 
+import { simCopy } from "./sim-copy.ts";
 import type { Agent, PlayerView } from "../engine/agent.ts";
 import { redactFor, viewFor, viewFromMasked } from "../engine/agent.ts";
 import { VtesEngine } from "../engine/engine.ts";
@@ -340,7 +341,7 @@ export class SearchAgent implements Agent {
     // no deck list (a snapshot deck) used to get `masked` back, and the
     // planner advanced live self-play games by whole turns
     // (openspec siec-wartosci-v2, V0).
-    if (!s?.deckList) return structuredClone(masked);
+    if (!s?.deckList) return simCopy(masked);
     const left = new Map<string, number>();
     for (const name of s.deckList.library) left.set(name, (left.get(name) ?? 0) + 1);
     const spend = (name: string): void => {
@@ -362,7 +363,7 @@ export class SearchAgent implements Agent {
       const j = Math.floor(this.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j]!, pool[i]!];
     }
-    const out = structuredClone(masked);
+    const out = simCopy(masked);
     const mine = out.seats.find((x) => x.id === seat);
     if (!mine) return out;
     mine.library = mine.library.map((c, i) => ({ ...c, name: pool[i] ?? c.name }));
@@ -381,7 +382,7 @@ export class SearchAgent implements Agent {
   private simulate(masked: GameState, dp: DecisionPoint, o: LegalOption): number | null {
     this.simulationsRun++;
     try {
-      const sim = new VtesEngine(structuredClone(masked), this.registry);
+      const sim = new VtesEngine(simCopy(masked), this.registry);
       const seen = sim.decision();
       // The masked state must be offering the same decision, or we would
       // be searching a different game than the one being played.

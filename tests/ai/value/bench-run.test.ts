@@ -161,3 +161,34 @@ describe("blunders per game (task 4.4)", () => {
     expect(JSON.stringify(same.records.map((x) => [x.vp, x.pool, x.winner]))).toBe(JSON.stringify(off.records.map((x) => [x.vp, x.pool, x.winner])));
   }, SLOW);
 });
+
+describe("mixed tables (--mixed, docs/value-search-bot-design.md §12.2)", () => {
+  const precons = promotionSet().precons;
+  const settings = (over: Partial<Parameters<typeof benchSettings>[0]> = {}) =>
+    benchSettings({ precons, challenger: "balanced", baseline: "balanced", deals: 4, seed: 11, ...over });
+  // The whole deck as dealt: library, crypt, hand and the uncontrolled region.
+  const deckNames = (s: GameState): string[] =>
+    s.seats.map((x) => [...x.library, ...x.crypt, ...x.hand, ...x.uncontrolled.map((u) => u.card)].map((c) => c.name).sort().join("|"));
+
+  it("seats five different precons, the same table for the same seed", () => {
+    const opts = matchOptions(settings({ mixedDecks: true }));
+    const a = opts.buildState(11);
+    expect(new Set(deckNames(a)).size).toBe(5);
+    // Every rotation and every worker rebuilds the deal from its seed alone.
+    expect(deckNames(opts.buildState(11))).toEqual(deckNames(a));
+    // A different deal is a different table.
+    expect(deckNames(opts.buildState(12))).not.toEqual(deckNames(a));
+  });
+
+  it("is off by default: a mirror table is one precon at every seat (negative control)", () => {
+    const opts = matchOptions(settings());
+    const names = deckNames(opts.buildState(11));
+    // Same cards at every seat (the seat prefix of the instance ids is not in the names).
+    expect(new Set(names).size).toBe(1);
+  });
+
+  it("is read from the command line", () => {
+    expect(settingsFromArgs(["--promotion", "--mixed"]).mixedDecks).toBe(true);
+    expect(settingsFromArgs(["--promotion"]).mixedDecks).toBeUndefined();
+  });
+});

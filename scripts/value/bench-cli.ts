@@ -6,6 +6,7 @@
  *   npm run bench -- --challenger random --vs balanced --deals 100
  *   npm run bench -- --detect                  (count blunders per policy)
  *   npm run bench -- ... --open-decklists      (table rule: every deck list is public)
+ *   npm run bench -- ... --mixed               (each deal seats different precons, not a mirror)
  *
  * `--challenger` and `--vs` name policies (scripts/value/policies.ts); `--planner <model>` is
  * `--challenger planner:<model>`, `--search value=<model>` is the value-search challenger, and
@@ -76,6 +77,7 @@ export function settingsFromArgs(argv: readonly string[]): BenchSettings {
     maxTurns: num("max-turns", 60),
     detectBlunders: argv.includes("--detect"),
     ...(argv.includes("--open-decklists") ? { openDecklists: true } : {}),
+    ...(argv.includes("--mixed") ? { mixedDecks: true } : {}),
   });
 }
 

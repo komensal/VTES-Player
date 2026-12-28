@@ -42,6 +42,14 @@ export interface BenchSettings {
    * first deals of a fixed bench, and a look that was killed is played again over the same deals.
    */
   firstDeal?: number;
+  /**
+   * Mixed tables (docs/value-search-bot-design.md §12.2): every deal seats `seats` DIFFERENT precons, drawn
+   * from `precons` by the deal's seed, instead of one precon mirrored at every seat. The rotation still moves
+   * the policies over the seats with the decks held still, so each policy plays every deck of the deal. Mirror
+   * tables overweight contests (12 a game) and stall (23% to the turn cap); real tables are mixed.
+   * The per-precon split of the report has no meaning here.
+   */
+  mixedDecks?: boolean;
 }
 
 export const DEFAULT_SHARD_DEALS = 2;
@@ -85,8 +93,38 @@ export function matchOptions(s: BenchSettings): MatchOptions {
     registry: buildHandlerRegistry(),
     detectBlunders: s.detectBlunders,
     // The game seed is `seed + deal`, so the deal (and with it the precon) is read back off the seed.
-    buildState: (seed) => buildGame({ decks: decksOf[(seed - s.seed) % decksOf.length]!, seed, maxTurns: s.maxTurns, ...(s.openDecklists ? { openDecklists: true } : {}) }),
+    buildState: (seed) =>
+      buildGame({
+        decks: s.mixedDecks ? mixedTable(decksOf, seed, seats.length) : decksOf[(seed - s.seed) % decksOf.length]!,
+        seed,
+        maxTurns: s.maxTurns,
+        ...(s.openDecklists ? { openDecklists: true } : {}),
+      }),
   };
+}
+
+/**
+ * The decks of one mixed table: `n` different precons chosen by `seed` (a seeded Fisher–Yates over the precon
+ * indices), seat i getting precon perm[i]'s deck built for seat i. A pure function of the seed, so every worker
+ * and every rotation of a deal sees the same table.
+ */
+export function mixedTable<T>(decksOf: T[][], seed: number, n: number): T[] {
+  if (decksOf.length < n) throw new Error(`mixed tables need at least ${n} precons, got ${decksOf.length}`);
+  let a = seed >>> 0 || 1;
+  const next = (): number => {
+    // mulberry32
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const idx = decksOf.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [idx[i], idx[j]] = [idx[j]!, idx[i]!];
+  }
+  return idx.slice(0, n).map((k, seat) => decksOf[k]![seat]!);
 }
 
 export const benchShardCount = (s: BenchSettings): number => Math.ceil(s.deals / s.shardDeals);
