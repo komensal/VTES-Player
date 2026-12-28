@@ -371,7 +371,15 @@ describe("highlightsFor: whom an option is about", () => {
   it("ignores values that are not minions on the table", () => {
     const { state } = announced();
     const h = highlightsFor({ kind: "answerChoice", params: { pick: "no-such-minion" } }, state);
-    expect(h).toEqual({ actors: [], targets: [] });
+    expect(h).toEqual({ actors: [], targets: [], seats: [] });
+  });
+  it("a Methuselah named in the params lights their whole mat (Redirection's new target), not a minion (owner 2026-12-28)", () => {
+    const { state } = announced();
+    const h = highlightsFor({ kind: "playCard", minion: "M", params: { to: "Carol", mode: "basic" } }, state);
+    expect(h.seats).toEqual(["Carol"]);
+    expect(h.targets).toEqual([]);
+    // Negative space: a minion target is not a seat.
+    expect(highlightsFor({ kind: "playCard", minion: "V1", params: { target: "M" } }, state).seats).toEqual([]);
   });
 });
 

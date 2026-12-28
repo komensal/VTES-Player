@@ -326,8 +326,11 @@ export function actionStepLabel(step: string): string {
 export function highlightsFor(
   option: { kind: string; minion?: unknown; targetMinion?: unknown; params?: unknown },
   state: GameState,
-): { actors: MinionId[]; targets: MinionId[] } {
+): { actors: MinionId[]; targets: MinionId[]; seats: string[] } {
   const known = new Set<string>();
+  const seatIds = new Set(state.seats.map((s) => s.id));
+  // A Methuselah the option is aimed at (Redirection's new target, a bleed's prey): their whole mat lights.
+  const seats: string[] = [];
   for (const seat of state.seats) {
     for (const m of seat.minions) known.add(m.id);
     for (const u of seat.uncontrolled) known.add(u.card.id);
@@ -343,6 +346,7 @@ export function highlightsFor(
       if (typeof v !== "string") continue;
       for (const part of v.split(",")) {
         if (known.has(part) && !actors.includes(part) && !targets.includes(part)) targets.push(part);
+        else if (seatIds.has(part) && !seats.includes(part)) seats.push(part);
       }
     }
   }
@@ -351,5 +355,5 @@ export function highlightsFor(
     const af = state.frames.find((f) => f.kind === "action");
     if (af && af.kind === "action" && !targets.includes(af.acting)) targets.push(af.acting);
   }
-  return { actors, targets };
+  return { actors, targets, seats };
 }

@@ -2062,6 +2062,8 @@ button.keybind.capturing { color: var(--gold); border-color: var(--gold); }
   box-shadow: 0 0 14px 3px rgba(255, 138, 61, .7);
 }
 [data-minion].hl-actor, [data-minion].hl-target { position: relative; z-index: 2; }
+/* ...and the Methuselah it is aimed at, as a whole mat (Redirection's new target). */
+.mat.hl-seat { outline: 3px solid #ff8a3d; outline-offset: -3px; box-shadow: 0 0 18px 4px rgba(255, 138, 61, .55); }
 .logopt span { text-align: left; }
 .logopt b { color: var(--ink); }
 .logmenu-pop { align-items: stretch; text-align: left; }

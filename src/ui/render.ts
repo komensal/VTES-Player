@@ -574,8 +574,8 @@ function seatMat(
           // (p. 15). A one-seat table names nobody.
           seat.ousted || state.seats.filter((s) => !s.ousted).length < 2
             ? ""
-            : `<span class="rel">prey ${esc(preyOf(state, seat.id))} &middot; predator ${esc(
-                predatorOf(state, seat.id),
+            : `<span class="rel">prey ${esc(seatAlias(preyOf(state, seat.id)))} &middot; predator ${esc(
+                seatAlias(predatorOf(state, seat.id)),
               )}</span>`
         }
         ${state.edge === seat.id ? `<span class="badge edge">EDGE</span>` : ""}
@@ -2293,7 +2293,7 @@ function whoPlays(o: Extract<LegalOption, { kind: "playCard" }>, state: GameStat
  */
 function resolveId(state: GameState, value: string): string {
   for (const s of state.seats) {
-    if (s.id === value) return s.id;
+    if (s.id === value) return seatAlias(s.id);
     if (s.minions.some((m) => m.id === value)) return owned(state, value);
     for (const c of s.hand) if (c.id === value) return c.name || "a card in hand";
     for (const p of s.permanents) if (p.card.id === value) return p.card.name;

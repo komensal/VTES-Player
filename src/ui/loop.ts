@@ -586,8 +586,8 @@ export class DebugApp {
     const byId = new Map(dp.options.map((o) => [o.id, o]));
     const minionIds = new Set(state.seats.flatMap((s) => s.minions.map((m) => m.id)));
     const clear = (): void => {
-      for (const el of Array.from(this.root.querySelectorAll(".hl-actor, .hl-target"))) {
-        el.classList.remove("hl-actor", "hl-target");
+      for (const el of Array.from(this.root.querySelectorAll(".hl-actor, .hl-target, .hl-seat"))) {
+        el.classList.remove("hl-actor", "hl-target", "hl-seat");
       }
     };
     const light = (ids: string[], cls: string): void => {
@@ -605,6 +605,9 @@ export class DebugApp {
         const h = highlightsFor(option, state);
         light(h.actors, "hl-actor");
         light(h.targets, "hl-target");
+        for (const el of Array.from(this.root.querySelectorAll<HTMLElement>("section.mat[data-seat]"))) {
+          if (h.seats.includes(el.dataset.seat ?? "")) el.classList.add("hl-seat");
+        }
       });
       btn.addEventListener("mouseleave", clear);
     }
