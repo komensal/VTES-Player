@@ -542,6 +542,9 @@ button.opt.declareBlock.wouldfail { border-color: var(--line); color: var(--dim)
 .badge.torpor { background: #3a2a3a; }
 .badge.awake { background: #2a3a4a; }
 .badge.title { background: var(--gold); color: #201c14; }
+/* A Sabbat path as its glyph (render.ts pathBadge): the icon is a mask, so it takes the gold. */
+.badge.pathicon { display: inline-block; width: 1.5em; height: 1.5em; padding: 0; vertical-align: middle;
+  background: var(--gold); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 .badge.edge { background: var(--gold); color: #201c14; }
 .badge.out { background: var(--accent); }
 

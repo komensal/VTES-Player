@@ -21,7 +21,7 @@ import {
   scope,
 } from "../../src/ui/activecards.ts";
 import type { RenderInput } from "../../src/ui/render.ts";
-import { render } from "../../src/ui/render.ts";
+import { pathBadge, render } from "../../src/ui/render.ts";
 import { runTrace, testRegistry, threeSeatGame } from "../engine/fixtures.ts";
 import { actionIcon, badgeSeats, seatAlias, seatEmblem } from "../../src/ui/seatmark.ts";
 
@@ -413,6 +413,27 @@ describe("seats and actions you can tell apart (owner request, 2026-12-22)", () 
     const html = screen(state);
     expect(html).toContain("actionchip");
     expect(html).toContain(actionIcon("bleed"));
+  });
+
+  it("an action taken WITH a card shows that card's scan, not the action emoji (owner report, 2026-12-28)", () => {
+    const { state } = announced();
+    const ev = [...state.eventLog].reverse().find((e) => e.type === "ActionAnnounced") as { cardName?: string };
+    ev.cardName = "Kine Resources Contested";
+    const chip = screen(state).split(`class="played actionchip"`)[1]!.split("</span>\n      </span>")[0]!;
+    expect(chip).toContain("kineresourcescontested.jpg");
+    expect(chip).not.toContain(actionIcon("bleed"));
+  });
+
+  it("a Sabbat path is drawn as its icon with the name in the tooltip; an unknown path keeps its name", () => {
+    expect(pathBadge("Power and the Inner Voice")).toContain("static.krcg.org/svg/path/power.svg");
+    expect(pathBadge("Power and the Inner Voice")).toContain(`title="Path of Power and the Inner Voice"`);
+    expect(pathBadge("Death and the Soul")).toContain("path/death.svg");
+    expect(pathBadge("Caine")).toContain("path/caine.svg");
+    expect(pathBadge("Cathari")).toContain("path/cathari.svg");
+    // Negative space: no spelled-out name on the badge, and no badge at all without a path.
+    expect(pathBadge("Caine")).not.toContain(">Caine<");
+    expect(pathBadge(null)).toBe("");
+    expect(pathBadge("Night")).toContain(">Night<");
   });
 
   it("credits a strength bonus to the card that gave it, in play and in the log", () => {

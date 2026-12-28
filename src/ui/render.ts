@@ -435,6 +435,20 @@ const ROLE_LABEL: Record<MinionRole, string> = {
   opposing: "FIGHTING",
 };
 
+/**
+ * A Sabbat vampire's PATH as its icon (owner request, 2026-12-28: the spelled-out names were too long for the
+ * mat). KRCG's path glyphs, drawn as a mask so they take the badge colour; the full name stays in the tooltip.
+ * A path with no known glyph keeps its name.
+ */
+const PATH_ICON: Record<string, string> = { caine: "caine", cathari: "cathari", death: "death", power: "power" };
+export function pathBadge(path: string | null): string {
+  if (!path) return "";
+  const key = PATH_ICON[path.toLowerCase().split(/\s+/)[0] ?? ""];
+  const name = `Path of ${path}`;
+  if (!key) return `<span class="badge title">${esc(path)}</span>`;
+  return `<span class="badge pathicon" title="${esc(name)}" aria-label="${esc(name)}" style="--icon: url('https://static.krcg.org/svg/path/${key}.svg')"></span>`;
+}
+
 function minionTile(
   m: MinionState,
   highlight: boolean,
@@ -446,7 +460,7 @@ function minionTile(
     m.inTorpor ? `<span class="badge torpor">torpor</span>` : "",
     m.awake ? `<span class="badge awake">awake</span>` : "",
     m.title ? `<span class="badge title">${esc(titleLabel(m.title))}</span>` : "",
-    vampirePath(m) ? `<span class="badge title">${esc(vampirePath(m)!)}</span>` : "",
+    pathBadge(vampirePath(m)),
   ].join("");
   const counters = m.counters
     ? Object.entries(m.counters)
@@ -948,9 +962,12 @@ function activeCardsStrip(state: GameState): string {
   // hunt has no card, and an action card's own rider (Show of Force's +2)
   // is credited here rather than to nobody.
   const act = activeAction(state);
+  // An action done WITH a card (a political action, Kine Resources Contested) shows that card's scan, as a
+  // card played into it does; the emoji is for an action with no card (owner report, 2026-12-28).
+  const actCard = act?.cardName && imageFor(act.cardName) ? act.cardName : null;
   const actionChip = act
     ? `<span class="played actionchip">
-        <span class="aicon big">${actionIcon(act.kind)}</span>
+        ${actCard ? `<span class="cardslot mini">${cardImage(actCard, "playing-scan")}</span>` : `<span class="aicon big">${actionIcon(act.kind)}</span>`}
         <span class="playinfo">
           <b>${esc(act.cardName ?? act.kind.replace(/([a-z])([A-Z])/g, "$1 $2"))}</b>
           <span class="dim">by ${ownedHtml(state, act.acting)}</span>
