@@ -31472,18 +31472,25 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [{ kind: "seizeWeapon", poolAbove: 2, damageAbove: 3 }] }],
   },
   {
-    // Illegalism [100952] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // "Requires an Anarch. More than one Discipline can be used to play this card. Ⓓ Bleed.
+    //  [cel] Unlock this Anarch if the bleed is successful.
+    //  [chi] This is a +1 stealth action.
+    //  [pre] The bleed is with +1 bleed."
+    // The clauses are ADDITIVE, as Break the Bonds' are: one combined mode holds every clause the actor's
+    // Disciplines allow. The bulk import (fala 50) gave every mode +1 bleed AND +1 stealth as a modifier,
+    // which is no bleed action at all (owner review, 2026-12-28).
     krcgId: 100952,
     name: "Illegalism",
     requiresSect: ["anarch"],
     requiresVampire: true,
+    multiDiscipline: true,
     cardType: "action",
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: "cel", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "chi", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "actionStealth", amount: 1 }] },
-      { level: "basic", discipline: "pre", effects: [{ kind: "modifyBleed", amount: 1, limited: true }, { kind: "actionStealth", amount: 1 }] }
+      { level: "basic", discipline: "cel", effects: [{ kind: "actionBleed", bonus: 0 }, { kind: "unlockOnBleedSuccess" }] },
+      { level: "basic", discipline: "chi", variant: "chi", effects: [{ kind: "actionBleed", bonus: 0 }, { kind: "actionStealth", amount: 1 }] },
+      { level: "basic", discipline: "pre", variant: "pre", effects: [{ kind: "actionBleed", bonus: 1 }] },
     ],
   },
   {
@@ -51731,7 +51738,8 @@ const openWar: CardHandler = {
         kind: "useAbility",
         label: "Open War: move 1 pool onto this card",
         source: entry.card.id,
-        params: { seat: ctx.seat },
+        // `pays` is the pool it costs, read by the AI's self-oust guard: at 1 pool this is the last one.
+        params: { seat: ctx.seat, pays: "1" },
       },
     ];
   },

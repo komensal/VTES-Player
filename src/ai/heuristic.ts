@@ -846,6 +846,13 @@ export class HeuristicAgent implements Agent {
         // cannot price, so it keeps paying the debt instead.
         // docs/boons-design.md §7
         if (o.params["give"] !== undefined) return w.selfOustGuard;
+        // NEVER FUND A RIVAL'S CARD. Pool paid onto a card another Methuselah controls (Open War: "move 1
+        // counter from their pool to this card … burn it and gain 4 pool", paid to its CONTROLLER) is
+        // pool given away (owner review, 2026-12-28: funded by non-controllers).
+        if (o.params["pays"] !== undefined && o.source !== undefined) {
+          const owner = entryController(view, o.source);
+          if (owner !== null && owner !== me) return w.pass - 1;
+        }
         // "The opposing minion cannot use cards requiring Protean or
         // Vicissitude … a werewolf gets -2 strength" (Powder of Rigidity)
         // does nothing to an opponent that is neither, and the card has no
@@ -2473,4 +2480,13 @@ export class HeuristicAgent implements Agent {
 
 function windowIsOurAction(win: WindowId): boolean {
   return win === "action.announce" || win === "action.effects";
+}
+
+/** The controller of the card in play with this instance id, or null if it is not visible. */
+function entryController(view: PlayerView, cardId: string): SeatId | null {
+  for (const s of view.seats) {
+    for (const p of s.permanents) if (p.card.id === cardId) return p.controller ?? s.id;
+    for (const m of s.minions) for (const p of m.attached) if (p.card.id === cardId) return p.controller ?? s.id;
+  }
+  return null;
 }
