@@ -484,6 +484,47 @@ describe("Hunger of Marduk", () => {
     expect(find(g.state, "V1").blood).toBe(5); // 5 - 1 damage - 1 Blur + 2 stolen
   });
 
+  it("ANK 20220207: still offered on Blur's additional strikes after a different first strike", () => {
+    const g = hunger([], ["Blur"]);
+    play(g.engine, g.state, `${HOM}superior:V1`);
+    atWindow(g.engine, "combat.chooseStrike");
+    expect(offers(g.engine, "strike:stealBlood")).toBe(true);
+    take(g.engine, "strike:hand");
+    until(g.engine, (dp) => dp.options.some((o) => o.id.startsWith("play:Blur:superior:V1")));
+    take(g.engine, "play:Blur:superior:V1");
+    until(g.engine, (dp) => dp.window === "combat.chooseStrike" && dp.seat === "Alice");
+    expect(offers(g.engine, "strike:stealBlood")).toBe(true);
+  });
+
+  it("ANK 20220207: in a combat queued by Psyche! [CEL], played before range, offered first and on Blur's strikes", () => {
+    const g = hunger([], ["Psyche!", "Blur"]);
+    take(g.engine, "strike:hand");
+    take(g.engine, "play:Psyche!:superior:V1");
+    until(g.engine, (dp) => dp.window === "combat.beforeRange" && dp.options.some((o) => o.id.startsWith(`${HOM}superior`)));
+    play(g.engine, g.state, `${HOM}superior:V1`);
+    until(g.engine, (dp) => dp.window === "combat.chooseStrike" && dp.seat === "Alice");
+    expect(offers(g.engine, "strike:stealBlood")).toBe(true);
+    take(g.engine, "strike:hand");
+    take(g.engine, "play:Blur:superior:V1");
+    until(g.engine, (dp) => dp.window === "combat.chooseStrike" && dp.seat === "Alice");
+    expect(offers(g.engine, "strike:stealBlood")).toBe(true);
+  });
+
+  it("ANK 20220207: at long range after a .44 Magnum strike, offered on Blur's additional strikes (owner report)", () => {
+    const g = hunger([], ["Blur"], (s) => {
+      find(s, "V1").attached.push({ card: { id: "gun", name: ".44 Magnum" }, controller: "Alice", owner: "Alice", locked: false, usedThisPhase: false, statics: {}, tags: ["equipment", "weapon", "gun"] });
+    });
+    play(g.engine, g.state, `${HOM}superior:V1`);
+    until(g.engine, (dp) => dp.window === "combat.chooseStrike" && dp.seat === "Alice");
+    combat(g.state)!.range = "long";
+    const first = until(g.engine, (dp) => dp.window === "combat.chooseStrike" && dp.seat === "Alice");
+    expect(offers(g.engine, "strike:stealBlood")).toBe(true);
+    take(g.engine, "ability:.44 Magnum:gun");
+    take(g.engine, "play:Blur:superior:V1");
+    const next = until(g.engine, (dp) => dp.window === "combat.chooseStrike" && dp.seat === "Alice");
+    expect(offers(g.engine, "strike:stealBlood")).toBe(true);
+  });
+
   it("printed: the strike is for THIS round only", () => {
     const g = hunger([], ["Flash"]);
     play(g.engine, g.state, `${HOM}basic:V1`);

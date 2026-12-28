@@ -51,6 +51,43 @@ Games already run on the CPU: the engine is TypeScript, and benches and self-pla
 Self-play in stage E is the hard limit: a tree bot is ~100× slower per game than today's, so a night gives
 1–2 thousand games instead of 20 thousand. Stage A says whether that is enough or whether 1–3 come first.
 
+## 5. Status (update in place)
+
+**Stage A — done** (branch `perf/sim-speed`). `simCopy` (JSON round trip with the logs shared) replaced
+`structuredClone` in the search, and `chooseKnown` reuses a world's enumerated decision across candidates. Six
+replayed deals made identical decisions at about 2.3x the speed (11-16 s per deal instead of 25-38 s).
+
+**Stage B — the first version (with the faults below) did not win:** `tree=48` against one-ply, 200 mixed deals, −0.070 VP per deal, margin 0.071 (no difference proven; per game −0.070), about 4x the time. `tree=N` (max backup on one
+determinized world, root options opened in policy order, the final pick by one-ply's rule). The 2026-12-28
+external review found two faults, fixed in v0.17.71: (1) a node was opened at ANY decision of this seat, also
+mid-action, and valued there (minion locked, cost paid, nothing gained), which priced every action with a
+follow-up below ending the phase; nodes now open only where nothing is in flight, and inside an action the seat
+answers as `settle` does; (2) the rule for opening a sibling compared a node's value with its best child's,
+which under max backup are the same number, so it needed O(m^2) visits to open m options; it is now
+progressive widening (open while children < sqrt(visits)). Still open: one world only (the tree can "see" its
+own next draws), no tree reuse across the decisions of one turn, no batching of leaves.
+
+**Stage C — in training.** `--table` (six heads: own VP, oust, the VP of prey, grand-prey, grand-predator,
+predator) and `--residual` (each VP head gives the VP still to come, softplus, on top of the VP the slot has
+banked: VP never decrease, and the plain head learned banked VP at a slope of 0.64, so finishing a 1-pool prey
+looked like a loss of 0.37 VP — review finding). Python/TypeScript parity fixtures for both. First model (`data/value/stage-c2`, gens 5-9, 12 epochs, 28 min on the GPU with the data on the card):
+validation VP error 1.216 (mean predictor 1.588), table slots 1.26-1.32. Common-sense probes (12 games) against
+gen-8: own VP +1 moves it by 0.98 (gen-8 0.67); wrong-way rates fall (own pool at 1: 0% vs 7%; own vampire
+removed 0% vs 4%; hand one card fewer 6% vs 18%; predator pool +6 30% vs 48%); a rival's +1 VP still moves it
+(27%, up to ±0.95). Bench as value search against gen-8: queued. The threat inputs
+(predator's bleed against own pool, rounds to oust) are NOT in the encoding yet: they need `ENCODING_VERSION` 2.
+
+**Review fixes outside the tree** (each behind a switch until a bench proves it, `value-search:…,<switch>`):
+`ownvotes` (the searching seat votes in its own simulated referendums — it abstained, so every political
+action was valued as failing), `vpfloor` (a live seat is worth at least its banked VP), `cover` (the candidate
+cap keeps the best option of every card before filling by policy score), `fixes` = all three. Bench verdicts
+are now also printed with the DEAL as the unit (`per deal: …`), which on mixed tables is the tighter and
+correct margin.
+
+**Order after the review:** benches of `fixes`, `bleedcards` (value search), gen-9 as value search; the fixed
+tree; stage C model as value search; then a policy head distilled from search decisions (replacing the
+heuristic as prior and opponent model) before any round tree. Stage D and E stay last.
+
 ## 4. Not in this plan
 
 Paid or cloud compute (local only). Changing the information boundary. Human game logs as training data (the
