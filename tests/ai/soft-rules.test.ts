@@ -108,8 +108,8 @@ describe("deeper search (§8)", () => {
   }, 300_000);
 
   it("replies=model lets the simulated table block, and the plain search never does", () => {
-    const plain = play({});
-    const model = play({ replies: "model" });
+    const plain = play({}, 600);
+    const model = play({ replies: "model" }, 600);
     expect(plain.agent.modelledBlocks).toBe(0);
     expect(model.agent.modelledBlocks).toBeGreaterThan(0);
   }, 300_000);
