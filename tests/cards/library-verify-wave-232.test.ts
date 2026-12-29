@@ -639,6 +639,24 @@ describe("Immortal Grapple (100959)", () => {
     // Negative control: without the Grapple the chosen 1R strike lands.
     expect(struck(false)).toBe(1);
   });
+  it("TOM 19951217: the .44 Magnum's maneuver, a Pursuit back to close, then a Grapple: the gunman gets NO strike (owner report)", () => {
+    const game = fight({ bob: ["Pursuit", "Immortal Grapple"], m: { disciplines: { cel: "basic", pot: "superior" } } });
+    attach(game.state, "V1", "mag", ".44 Magnum");
+    combat(game.state)!.range = "close";
+    expect(walkTo(game.engine, "ability:.44 Magnum:mag:maneuver")).toBe(true);
+    game.engine.choose("ability:.44 Magnum:mag:maneuver");
+    expect(walkTo(game.engine, "play:Pursuit:basic")).toBe(true);
+    play(game.engine, "play:Pursuit:basic");
+    expect(walkTo(game.engine, "play:Immortal Grapple:superior")).toBe(true);
+    play(game.engine, "play:Immortal Grapple:superior");
+    let offeredHand = false;
+    drive(game.engine, game.state, (dp) => {
+      if (dp?.seat === "Alice" && dp.options.some((o) => o.id === "strike:hand")) offeredHand = true;
+      return undefined;
+    });
+    expect(offeredHand).toBe(false);
+    expect(game.state.eventLog.filter((e) => e.type === "DamageInflicted" && e.source === "V1")).toHaveLength(0);
+  });
   it("ANK 20200525-2: a canceled Grapple still counts as played; a second is barred", () => {
     const { state, engine } = fight({
       alice: ["Immortal Grapple", "Immortal Grapple"], bob: ["Charismatic Aura"],
