@@ -113,6 +113,12 @@ describe("the belief: worlds built from the masked state only (task 6.1)", () =>
     expect(JSON.stringify(masked)).toBe(before);
     expect(a).not.toBe(masked);
     expect(a.frames).not.toBe(masked.frames);
+    // The copy is simCopy (shared old log entries, own arrays): pushing to the world's logs leaves the masked ones alone.
+    const logLen = masked.eventLog.length;
+    a.eventLog.push({ type: "ProbeEvent" } as never);
+    a.seats[0]!.pool -= 1;
+    expect(masked.eventLog.length).toBe(logLen);
+    expect(JSON.stringify(masked)).toBe(before);
   }, 60_000);
 
   it("reads nothing but the masked state: live states that differ only in hidden cards give the same world", () => {

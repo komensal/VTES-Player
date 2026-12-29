@@ -31,6 +31,7 @@
  * vampire during another Methuselah's turn.
  */
 
+import { simCopy } from "../sim-copy.ts";
 import registry from "../../cards/registry.json";
 import { FACE_DOWN } from "../../engine/agent.ts";
 import type { CardInstance, GameState, MinionState, PermanentInPlay, SeatId, SeatState } from "../../engine/state.ts";
@@ -270,7 +271,9 @@ function fillOther(s: SeatState, masked: GameState, rng: Rng): BeliefSource {
  * from its own stream, so one seat's guess does not move another's.
  */
 export function sampleWorld(masked: GameState, seat: SeatId, seed: number): World {
-  const state = structuredClone(masked);
+  // simCopy, not structuredClone: the same private copy (the logs are append-only and only the seats are filled
+  // in below), at a fraction of the cost — the last full clone on the planner's path (deep-search-design §3).
+  const state = simCopy(masked);
   const sources: Record<SeatId, BeliefSource> = {};
   state.seats.forEach((s, i) => {
     const rng = new Rng(hashSeed(seed, 0xbe1, i));
