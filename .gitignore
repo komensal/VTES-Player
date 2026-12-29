@@ -44,3 +44,6 @@ reports/value/live.html
 models/
 reports/
 Generation *.bat
+
+# Private deck data: TWDA copy, the owner's exported decks (docs/value-encoding-v2-design.md §3)
+data/decks/
