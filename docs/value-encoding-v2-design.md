@@ -55,6 +55,21 @@ extended for every new field, negative space first):
 The entity table and the slot layout are unchanged otherwise, so the network shape changes only in the scalar
 width and two entity features.
 
+### 2.1 The replay buffer, and two encodings at once (decided 2026-12-30)
+
+Shards store ENCODED positions (`s` scalars, `e` entities), not game states, so no v1 shard can be re-encoded as
+v2. Consequences, and the plan:
+
+- `encodePosition(state, seat, version = ENCODING_VERSION)` encodes either version; v1 output stays byte for byte
+  what it is today (a parity test pins it on recorded positions).
+- Gen-12 self-play is still DRIVEN by the v1 champion/generator (the planner reads the model's own `encoding`),
+  while the recorder writes BOTH encodings per position (`s`/`e` for v1, `s2`/`e2` for v2). The v1 replay buffer
+  keeps growing, so a v1 generation stays possible, and gen-12 trains on v2 from its own games only.
+- A v2 model therefore starts with ~20k games of data instead of ~200k. If its validation error is worse than
+  gen-11's, gen-13 doubles the v2 data (two runs of v2 shards) before any verdict on the encoding itself.
+- The trainer reads `encoding` from the shard meta and picks `s`/`e` or `s2`/`e2`; mixing versions in one run is
+  refused.
+
 ## 3. The deck mix (self-play)
 
 New `generation0.decks` sources with shares (config, not code):

@@ -24,11 +24,15 @@
  */
 
 import { capacityOf } from "../../engine/derived.ts";
-import type { CardInstance, GameState, MinionState, PermanentInPlay, SeatId, SeatState } from "../../engine/state.ts";
+import { TITLE_VOTES, type CardInstance, type GameState, type MinionState, type PermanentInPlay, type SeatId, type SeatState } from "../../engine/state.ts";
 import { PAD, type CardVocabulary } from "./vocabulary.ts";
 
-/** Bump when the layout or the meaning of any number changes. A model file names the one it was trained for. */
+/** Bump when the layout or the meaning of any number changes. A model file names the one it was trained for.
+ *  This is the version a NEW model is trained for; every version in `ENCODING_VERSIONS` stays readable
+ *  (docs/value-encoding-v2-design.md §2: version 1 is still what every model up to gen-11 reads). */
 export const ENCODING_VERSION = 1;
+export const ENCODING_VERSIONS = [1, 2] as const;
+export type EncodingVersion = (typeof ENCODING_VERSIONS)[number];
 
 export const SLOTS = 5;
 /** Slot order: self, prey, grand-prey, grand-predator, predator. */
@@ -57,6 +61,33 @@ export const ENTITY_WIDTH = 2 + ATTACHED + FEATS;
 export const SLOT_SCALARS = 12;
 export const GLOBAL_SCALARS = 3;
 export const SCALARS = SLOTS * SLOT_SCALARS + GLOBAL_SCALARS;
+
+/** Version 2 (docs/value-encoding-v2-design.md §2): two more per-entity features (stun and corruption counters
+ *  on a minion; the attached count moves to a fixed place), four more per-slot scalars (titled vampires, their
+ *  printed votes, ready vampires that are locked, stunned minions) and the live frame as global scalars. */
+export const FEATS_V2 = 8;
+export const SLOT_SCALARS_V2 = 16;
+export const GLOBAL_SCALARS_V2 = 3 + 17;
+
+/** The sizes a version's network reads. Version 1's are the constants above, unchanged. */
+export interface EncodingLayout {
+  version: EncodingVersion;
+  feats: number;
+  entityWidth: number;
+  slotScalars: number;
+  globalScalars: number;
+  scalars: number;
+}
+export function encodingLayout(version: number): EncodingLayout {
+  if (version === 1) return { version: 1, feats: FEATS, entityWidth: ENTITY_WIDTH, slotScalars: SLOT_SCALARS, globalScalars: GLOBAL_SCALARS, scalars: SCALARS };
+  if (version === 2) {
+    return {
+      version: 2, feats: FEATS_V2, entityWidth: 2 + ATTACHED + FEATS_V2, slotScalars: SLOT_SCALARS_V2,
+      globalScalars: GLOBAL_SCALARS_V2, scalars: SLOTS * SLOT_SCALARS_V2 + GLOBAL_SCALARS_V2,
+    };
+  }
+  throw new Error(`unknown encoding version ${String(version)}`);
+}
 
 /** An encoded position: flat integers/numbers, ready to store and to feed the network. */
 export interface EncodedPosition {
@@ -108,13 +139,19 @@ const clampInt = (n: number, hi: number): number => Math.max(0, Math.min(hi, Mat
 
 class Builder {
   readonly rows: number[][] = [];
-  constructor(readonly vocab: CardVocabulary) {}
+  readonly feats: number;
+  readonly width: number;
+  constructor(readonly vocab: CardVocabulary, readonly version: EncodingVersion = 1) {
+    const l = encodingLayout(version);
+    this.feats = l.feats;
+    this.width = l.entityWidth;
+  }
 
   add(group: number, card: number, att: number[], feats: number[]): void {
     const a = att.slice(0, ATTACHED).sort((x, y) => x - y);
     while (a.length < ATTACHED) a.push(PAD);
-    const f = feats.slice(0, FEATS);
-    while (f.length < FEATS) f.push(0);
+    const f = feats.slice(0, this.feats);
+    while (f.length < this.feats) f.push(0);
     this.rows.push([group, card, ...a, ...f]);
   }
 
@@ -131,7 +168,7 @@ class Builder {
   /** The rows in canonical order, flattened. */
   flat(): number[] {
     this.rows.sort((p, q) => {
-      for (let i = 0; i < ENTITY_WIDTH; i++) if (p[i] !== q[i]) return p[i]! - q[i]!;
+      for (let i = 0; i < this.width; i++) if (p[i] !== q[i]) return p[i]! - q[i]!;
       return 0;
     });
     return this.rows.flat();
@@ -142,8 +179,8 @@ function attachedIndices(vocab: CardVocabulary, attached: readonly PermanentInPl
   return attached.map((p) => vocab.index(p.card.name));
 }
 
-function minionFeats(m: MinionState): number[] {
-  return [
+function minionFeats(m: MinionState, version: EncodingVersion): number[] {
+  const v1 = [
     clampInt(m.blood, 99),
     clampInt(capacityOf(m), 99),
     m.locked ? 1 : 0,
@@ -151,6 +188,15 @@ function minionFeats(m: MinionState): number[] {
     clampInt(m.strength, 20),
     clampInt(m.attached.length, 20),
   ];
+  if (version === 1) return v1;
+  return [...v1, clampInt(m.counters?.["stun"] ?? 0, 20), clampInt(corruptionOn(m), 20)];
+}
+
+/** Every corruption counter on a minion, whoever placed it: on the table they are public. */
+function corruptionOn(m: MinionState): number {
+  let n = 0;
+  for (const v of Object.values(m.corruption ?? {})) n += v;
+  return n;
 }
 
 /** The own seat's remaining library: the deck list minus what the owner can see has left it (as `SearchAgent.determinize` counts). */
@@ -203,7 +249,7 @@ function encodeSeat(b: Builder, slot: number, s: SeatState, isSelf: boolean): vo
   const g = (zone: number): number => slot * ZONES + zone;
   const vocab = b.vocab;
   for (const m of s.minions) {
-    b.add(m.inTorpor ? g(ZONE.torpor) : g(ZONE.ready), vocab.index(m.name), attachedIndices(vocab, m.attached), minionFeats(m));
+    b.add(m.inTorpor ? g(ZONE.torpor) : g(ZONE.ready), vocab.index(m.name), attachedIndices(vocab, m.attached), minionFeats(m, b.version));
   }
   for (const p of s.permanents) {
     b.add(g(ZONE.permanents), vocab.index(p.card.name), [], [p.locked ? 1 : 0, clampInt(p.counters ?? 0, 99), clampInt(p.stored?.length ?? 0, 20)]);
@@ -221,8 +267,8 @@ function encodeSeat(b: Builder, slot: number, s: SeatState, isSelf: boolean): vo
   }
 }
 
-function slotScalars(state: GameState, s: SeatState | null, turn: { seat: SeatId } | null): number[] {
-  if (!s) return new Array<number>(SLOT_SCALARS).fill(0);
+function slotScalars(state: GameState, s: SeatState | null, turn: { seat: SeatId } | null, version: EncodingVersion = 1): number[] {
+  if (!s) return new Array<number>(encodingLayout(version).slotScalars).fill(0);
   let capacity = 0;
   let minions = 0;
   for (const m of s.minions) {
@@ -231,7 +277,7 @@ function slotScalars(state: GameState, s: SeatState | null, turn: { seat: SeatId
   }
   let counters = 0;
   for (const u of s.uncontrolled) counters += u.counters;
-  return [
+  const v1 = [
     1,
     s.ousted ? 1 : 0,
     s.pool,
@@ -245,25 +291,97 @@ function slotScalars(state: GameState, s: SeatState | null, turn: { seat: SeatId
     state.edge === s.id ? 1 : 0,
     turn?.seat === s.id ? 1 : 0,
   ];
+  if (version === 1) return v1;
+  let titled = 0;
+  let titleVotes = 0;
+  let lockedReady = 0;
+  let stunned = 0;
+  for (const m of s.minions) {
+    if (m.title) {
+      titled++;
+      titleVotes += TITLE_VOTES[m.title] ?? 0;
+    }
+    if (!m.inTorpor && m.kind === "vampire" && m.locked) lockedReady++;
+    if ((m.counters?.["stun"] ?? 0) > 0) stunned++;
+  }
+  return [...v1, titled, titleVotes, lockedReady, stunned];
+}
+
+const PHASES = ["unlock", "master", "minion", "influence", "discard"];
+const ACTION_KINDS = ["bleed", "hunt", "leaveTorpor", "diablerize", "rescue", "cardEffect"];
+const ACTION_STEPS = ["announce", "A", "B", "C", "blocked", "afterResolution"];
+const COMBAT_STEPS = ["beforeRange", "range", "beforeStrikes", "chooseStrike", "beforeResolution", "damageResolution",
+  "wouldGoTorpor", "afterStrikeDamage", "grantAdditionalStrikes", "press", "endOfRound"];
+const REF_STEPS = ["terms", "polling", "afterResolution", "afterEffects"];
+/** 1-based place in a list, 0 for absent or unknown (a new engine value never throws). */
+const place = (list: readonly string[], v: unknown): number => list.indexOf(String(v)) + 1;
+
+/**
+ * The live frame, as public facts only (version 2): the turn's phase, the innermost action (kind, step, who acts
+ * and who is targeted as slots, political), combat (round, range, step, who is in it as slots) and referendum
+ * (variant, step, the caller as a slot). Slots are seat-relative, 0 = none, 1..5 = self..predator.
+ */
+function frameScalars(state: GameState, slots: Array<SeatState | null>): number[] {
+  const slotOf = (seat: SeatId | null | undefined): number => {
+    if (!seat) return 0;
+    const i = slots.findIndex((s) => s?.id === seat);
+    return i < 0 ? 0 : i + 1;
+  };
+  const ownerOf = (minion: string | null | undefined): SeatId | null => {
+    if (!minion) return null;
+    for (const s of state.seats) if (s.minions.some((m) => m.id === minion)) return s.id;
+    return null;
+  };
+  let phase = 0;
+  let action: Record<string, unknown> | null = null;
+  let combat: Record<string, unknown> | null = null;
+  let ref: Record<string, unknown> | null = null;
+  for (const f of state.frames as unknown as Array<Record<string, unknown>>) {
+    if (f["kind"] === "turn") phase = place(PHASES, f["phase"]);
+    else if (f["kind"] === "action") action = f;
+    else if (f["kind"] === "combat") combat = f;
+    else if (f["kind"] === "referendum") ref = f;
+  }
+  const edge = slotOf(state.edge ?? null);
+  return [
+    phase,
+    edge,
+    action ? 1 : 0,
+    action ? place(ACTION_KINDS, action["actionKind"]) : 0,
+    action ? place(ACTION_STEPS, action["step"]) : 0,
+    action ? slotOf(action["actingSeat"] as SeatId) : 0,
+    action ? slotOf(action["target"] as SeatId | null) : 0,
+    action?.["political"] === true ? 1 : 0,
+    action?.["directed"] === true ? 1 : 0,
+    combat ? 1 : 0,
+    combat ? clampInt(Number(combat["round"] ?? 0), 20) : 0,
+    combat ? (combat["range"] === "long" ? 2 : 1) : 0,
+    combat ? place(COMBAT_STEPS, combat["step"]) : 0,
+    combat ? slotOf(ownerOf(combat["opposing"] as string)) : 0,
+    ref ? 1 : 0,
+    ref ? place(REF_STEPS, ref["step"]) * (ref["variant"] === "bloodHunt" ? -1 : 1) : 0,
+    ref ? slotOf(ref["caller"] as SeatId) : 0,
+  ];
 }
 
 /**
  * Encode the position `masked` (= `redactFor(state, seat)`) as `seat` sees it.
  * `vocab` turns card names into indices and counts the names it does not know.
  */
-export function encodePosition(masked: GameState, seat: SeatId, vocab: CardVocabulary): EncodedPosition {
+export function encodePosition(masked: GameState, seat: SeatId, vocab: CardVocabulary, version: EncodingVersion = ENCODING_VERSION as EncodingVersion): EncodedPosition {
   const slots = slotSeats(masked, seat);
   const turn = turnFrame(masked);
-  const b = new Builder(vocab);
+  const b = new Builder(vocab, version);
   slots.forEach((s, i) => {
     if (s) encodeSeat(b, i, s, i === 0);
   });
   const scalars: number[] = [];
-  for (const s of slots) scalars.push(...slotScalars(masked, s, turn));
+  for (const s of slots) scalars.push(...slotScalars(masked, s, turn, version));
   scalars.push(
     turn?.turn ?? 0,
     masked.maxTurns != null && turn ? Math.max(0, masked.maxTurns - turn.turn) : 99,
     standing(masked).length,
   );
-  return { version: ENCODING_VERSION, scalars, entities: b.flat() };
+  if (version === 2) scalars.push(...frameScalars(masked, slots));
+  return { version, scalars, entities: b.flat() };
 }

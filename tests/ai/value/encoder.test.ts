@@ -13,7 +13,7 @@
 import { describe, expect, it } from "vitest";
 import { redactFor } from "../../../src/engine/agent.ts";
 import type { GameState, MinionState, SeatId } from "../../../src/engine/state.ts";
-import { ENCODING_VERSION, ENTITY_WIDTH, GROUPS, SCALARS, ZONE, encodePosition, slotSeats, type EncodedPosition } from "../../../src/ai/value/encode.ts";
+import { ENCODING_VERSION, ENTITY_WIDTH, GROUPS, SCALARS, ZONE, encodePosition, encodingLayout, slotSeats, type EncodedPosition } from "../../../src/ai/value/encode.ts";
 import { CardVocabulary, HIDDEN, PAD, SPECIALS, UNKNOWN } from "../../../src/ai/value/vocabulary.ts";
 import { registryCardList, registryVocabulary } from "../../../src/ai/value/registry-vocab.ts";
 import { SEATS5, positions } from "./helpers.ts";
@@ -361,5 +361,72 @@ describe("the positive control", () => {
     const planted = a.seats.some((s) => s.minions.some((m) => m.attached.some((p) => p.card.id === "x-1")));
     if (planted) expect(bytes(real(a, "A"))).not.toBe(bytes(real(b, "A")));
     else expect(bytes(real(a, "A"))).not.toBe(bytes(real(state, "A")));
+  });
+});
+
+// ---- Encoding version 2 (docs/value-encoding-v2-design.md §2) -------------------------------------------------
+describe("encoding version 2", () => {
+  const v2: Encoder = (state, seat) => encodePosition(redactFor(state, seat), seat, vocab, 2);
+  const L2 = encodingLayout(2);
+
+  it("has its own documented shape, and version 1 keeps the old one (and stays the default)", () => {
+    expect(encodingLayout(1)).toMatchObject({ entityWidth: ENTITY_WIDTH, scalars: SCALARS });
+    expect(L2.entityWidth).toBe(ENTITY_WIDTH + 2);
+    expect(L2.scalars).toBe(5 * 16 + 20);
+    for (const state of POSITIONS.slice(0, 4)) {
+      for (const seat of SEATS5) {
+        const e = v2(state, seat);
+        expect(e.version).toBe(2);
+        expect(e.scalars).toHaveLength(L2.scalars);
+        expect(e.entities.length % L2.entityWidth).toBe(0);
+        expect(real(state, seat).version).toBe(1);
+      }
+    }
+    expect(() => encodingLayout(3)).toThrow();
+  });
+
+  it("swapping every hidden card leaves it byte-identical; a peeking v2 encoder is caught", () => {
+    expect(ignoresHiddenCards(v2)).toBe(true);
+    const peeking: Encoder = (state, seat) => encodePosition(state, seat, vocab, 2);
+    expect(ignoresHiddenCards(peeking)).toBe(false);
+  });
+
+  it("notices a visible change, and fails when stubbed to a constant", () => {
+    expect(noticesVisibleChanges(v2)).toBe(true);
+    const fixed = v2(POSITIONS[0]!, SEATS5[0]!);
+    expect(noticesVisibleChanges(() => fixed)).toBe(false);
+  });
+
+  it("reads stun and corruption on a minion, which version 1 cannot see", () => {
+    const state = POSITIONS.find((s) => s.seats[0]!.minions.length > 0)!;
+    const seat = state.seats[0]!.id;
+    const before1 = bytes(real(state, seat));
+    const before2 = bytes(v2(state, seat));
+    const changed = structuredClone(state);
+    const m = changed.seats[0]!.minions[0]!;
+    m.counters = { ...(m.counters ?? {}), stun: 1 };
+    m.corruption = { [seat]: 2 };
+    expect(bytes(real(changed, seat))).toBe(before1); // negative space: v1 is blind to both
+    expect(bytes(v2(changed, seat))).not.toBe(before2);
+  });
+
+  it("reads the live frame: an action in progress moves the global scalars", () => {
+    const quiet = POSITIONS.find((s) => !s.frames.some((f) => f.kind === "action") && s.seats[1]!.minions.length > 0)!;
+    const seat = quiet.seats[0]!.id;
+    const G = 5 * 16 + 3; // the frame block starts after the three version-1 globals
+    expect(v2(quiet, seat).scalars[G + 2]).toBe(0); // no action
+    // Build the fixture rather than hoping a recorded position has one: the prey's minion bleeds us.
+    const acting = structuredClone(quiet);
+    const actor = acting.seats[1]!.minions[0]!;
+    acting.frames.push({ kind: "action", actionKind: "bleed", step: "B", acting: actor.id, actingSeat: acting.seats[1]!.id,
+      target: seat, directed: true } as never);
+    const g = v2(acting, seat).scalars;
+    expect(g[G + 2]).toBe(1); // an action
+    expect(g[G + 3]).toBe(1); // bleed
+    expect(g[G + 4]).toBe(3); // step B
+    expect(g[G + 5]).toBe(2); // acted by the prey (slot 2)
+    expect(g[G + 6]).toBe(1); // aimed at us (slot 1)
+    expect(g[G + 8]).toBe(1); // directed
+    expect(bytes(real(acting, seat))).toBe(bytes(real(quiet, seat))); // version 1 does not see frames
   });
 });
