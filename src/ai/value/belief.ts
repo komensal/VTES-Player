@@ -35,7 +35,7 @@ import registry from "../../cards/registry.json";
 import { FACE_DOWN } from "../../engine/agent.ts";
 import type { CardInstance, GameState, MinionState, PermanentInPlay, SeatId, SeatState } from "../../engine/state.ts";
 import { hashSeed, Rng } from "./rng.ts";
-import { isHouseDeck } from "../../cards/house-decks.ts";
+import { isBotExcludedDeck } from "../../cards/house-decks.ts";
 
 /** How sharply a reference list's weight grows with its overlap with what is face up. */
 export const BELIEF_BETA = 1;
@@ -63,7 +63,7 @@ let refCache: ReferenceDeck[] | null = null;
 export function referenceDecks(): ReferenceDeck[] {
   if (refCache) return refCache;
   const reg = registry as unknown as RegistryShape;
-  refCache = reg.precons.filter((p) => !isHouseDeck(p.set)).map((p) => {
+  refCache = reg.precons.filter((p) => !isBotExcludedDeck(p.set)).map((p) => {
     const library = new Map<string, number>();
     const crypt = new Set<string>();
     for (const { id, copies } of p.cards) {

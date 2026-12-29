@@ -109,6 +109,12 @@ export interface PreconDeck {
   name: string;
   /** Card ids and how many copies the printed deck holds. */
   cards: Array<{ id: number; copies: number }>;
+  /** A generated deck's own play-style line and bot style (TWDA archetypes, scripts/decks/twda_archetypes.py);
+   *  hand-listed decks take theirs from PRECON_STYLE and config/deck-playstyles.json. */
+  styleLine?: string;
+  playstyle?: string;
+  /** TWDA archetypes: how often and when the archetype won. */
+  twda?: { wins: number; from: string; to: string; style: string };
 }
 
 export interface CardRegistry {

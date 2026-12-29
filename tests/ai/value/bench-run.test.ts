@@ -20,7 +20,7 @@ import type { Agent, PlayerView } from "../../../src/engine/agent.ts";
 import type { DecisionPoint, LegalOption } from "../../../src/engine/options.ts";
 import type { GameState } from "../../../src/engine/state.ts";
 import { guardedOptions } from "../../../src/ai/safety.ts";
-import { isHouseDeck, supportedPrecons } from "../../../src/ui/deckimport.ts";
+import { isBotExcludedDeck, supportedPrecons } from "../../../src/ui/deckimport.ts";
 
 const THREE = ["Fifth Edition|Hecata", "Fifth Edition (Anarch)|Brujah", "Fifth Edition|Toreador"];
 const SLOW = 300_000;
@@ -30,8 +30,8 @@ describe("the promotion precon set (task 4.3)", () => {
   const styles = (JSON.parse(readFileSync(path.join(REPO_ROOT, "config", "deck-playstyles.json"), "utf-8")) as { styles: Record<string, string> }).styles;
 
   it("is every playable precon, the pool self-play deals from (since generation 7)", () => {
-    // The self-play pool leaves the house decks out (src/cards/house-decks.ts), and so does the exam.
-    const playable = supportedPrecons().filter((p) => p.playable && !isHouseDeck(p.set)).map((p) => `${p.set}|${p.name}`);
+    // The self-play pool leaves the house decks and the TWDA archetypes out (src/cards/house-decks.ts), and so does the exam.
+    const playable = supportedPrecons().filter((p) => p.playable && !isBotExcludedDeck(p.set)).map((p) => `${p.set}|${p.name}`);
     expect([...cfg.precons].sort()).toEqual([...playable].sort());
     expect(new DeckPool(loadMixConfig().generation0).of("precons").map((d) => d.key).sort()).toEqual([...playable].sort());
     expect(new Set(cfg.precons).size).toBe(cfg.precons.length);

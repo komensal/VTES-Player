@@ -206,10 +206,14 @@ describe("the deck config", () => {
   it("covers EVERY shipped precon", () => {
     // The test that keeps the table honest when a precon is added: it
     // walks the registry's precons, not its cards.
-    const missing = (registry as { precons: Array<{ set: string; name: string }> }).precons
-      .map((p) => `${p.set}|${p.name}`)
-      .filter((key) => !(key in styles));
+    // A generated deck (TWDA archetypes) carries its own `playstyle`, which must be a real style.
+    const precons = (registry as { precons: Array<{ set: string; name: string; playstyle?: string }> }).precons;
+    const missing = precons
+      .filter((p) => !(`${p.set}|${p.name}` in styles) && !isPlaystyle(p.playstyle))
+      .map((p) => `${p.set}|${p.name}`);
     expect(missing).toEqual([]);
+    expect(precons.filter((p) => p.playstyle !== undefined).length).toBeGreaterThan(100); // the archetypes are there
+    expect(deckPlaystyle({ kind: "precon", ...precons.find((p) => p.playstyle === "politician")! } as never)).toBe("politician");
   });
 
   it("names only real styles", () => {

@@ -8,4 +8,11 @@
  */
 export const HOUSE_DECKS_SET = "🐺 House Decks";
 
+/** The recurring-TWDA-winner decks (config/twda-archetype-decks.json, owner request 2026-12-29), one category per clan.
+ *  Kept out of the bots' pools for the same reason: self-play already draws TWDA decks through its own source. */
+export const TWDA_ARCHETYPE_SET_PREFIX = "📜 TWDA Archetypes · ";
+
 export const isHouseDeck = (set: string): boolean => set === HOUSE_DECKS_SET;
+
+/** True for every deck category kept out of what the bots measure or learn from (house decks, TWDA archetypes). */
+export const isBotExcludedDeck = (set: string): boolean => isHouseDeck(set) || set.startsWith(TWDA_ARCHETYPE_SET_PREFIX);

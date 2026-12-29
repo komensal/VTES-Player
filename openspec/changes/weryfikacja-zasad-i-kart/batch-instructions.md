@@ -109,11 +109,12 @@ most expensive way to tick it. Fill the batch.
   Entries under "## Waiting for a decision" are never touched.
 - **Then the PRIORITY LIST — the cards the owner plays** (owner
   2026-12-07). Run `node CH/priority/next.cjs`: it prints the open cards of
-  the owner's Brujah deck (T1) and of the built-in preconstructed decks
-  (T2), first T1 then T2, each with its tasks.md item and its open ruling
+  the recurring TWDA winners listed in the game (T0, owner 2026-12-29:
+  `config/twda-archetype-decks.json`, most wins first), the owner's Brujah
+  deck (T1) and the built-in preconstructed decks (T2), in that order, each with its tasks.md item and its open ruling
   items (section 7, ids like `7037.100052`). Fill the batch from the TOP
   of that list: take the first card, add other listed cards that share
-  its mechanic (stay in T1 while T1 has any), up to the batch size. A
+  its mechanic (stay in the lowest tier while it has any), up to the batch size. A
   card counts as ONE unit with its open rulings: verify and tick the card
   item AND each listed ruling item (`- [ ] 7037.100052|…`) together.
   Only when the script prints `open priority cards: 0` do you move on to

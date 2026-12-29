@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Priority queue for weryfikacja-zasad-i-kart batches (batch-instructions.md §2).
 // Owner decision 2026-12-07: cards the owner actually plays go first —
+//   tier 0: (owner 2026-12-29) the recurring TWDA winners listed in the game (config/twda-archetype-decks.json),
+//           archetype by archetype, most wins first
 //   tier 1: the owner's Brujah deck (priority/brujah-deck.txt, a Lackey list)
 //   tier 2: every card in the built-in preconstructed decks (registry.json precons)
 // It reads tasks.md LIVE, so it always prints what is still open.
@@ -49,6 +51,8 @@ const lookup = (raw) => {
 const order = []; // [tier, id]
 const seen = new Set();
 const add = (tier, id) => { if (id && !seen.has(String(id))) { seen.add(String(id)); order.push([tier, String(id)]); } };
+const arche = JSON.parse(fs.readFileSync(path.join(ROOT, "config/twda-archetype-decks.json"), "utf8"));
+for (const d of [...arche].sort((a, b) => b.twda.wins - a.twda.wins)) for (const c of d.cards) add(0, c.id);
 const deck = fs.readFileSync(path.join(__dirname, "brujah-deck.txt"), "utf8").split(/\r?\n/);
 const unmatched = [];
 for (const l of deck) {
@@ -77,8 +81,9 @@ for (const [tier, id] of order) {
 }
 
 const arg = process.argv[2];
+const t0 = rows.filter((r) => r.tier === 0).length;
 const t1 = rows.filter((r) => r.tier === 1).length;
-console.log(`open priority cards: ${rows.length} (tier 1 Brujah deck: ${t1}, tier 2 precons: ${rows.length - t1}); open rulings: ${rows.reduce((a, r) => a + r.openR.length, 0)}`);
+console.log(`open priority cards: ${rows.length} (tier 0 TWDA archetypes: ${t0}, tier 1 Brujah deck: ${t1}, tier 2 precons: ${rows.length - t0 - t1}); open rulings: ${rows.reduce((a, r) => a + r.openR.length, 0)}`);
 if (unmatched.length) console.log(`deck names not found: ${unmatched.join(", ")}`);
 if (arg === "--summary") process.exit(0);
 for (const r of arg === "--all" ? rows : rows.slice(0, 40))

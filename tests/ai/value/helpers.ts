@@ -10,13 +10,13 @@ import type { GameState, SeatId } from "../../../src/engine/state.ts";
 import { HeuristicAgent } from "../../../src/ai/heuristic.ts";
 import { SafeAgent } from "../../../src/ai/safe-agent.ts";
 import { buildHandlerRegistry } from "../../../src/cards/effects/cards.ts";
-import { isHouseDeck, preconDeck, supportedPrecons } from "../../../src/ui/deckimport.ts";
+import { isBotExcludedDeck, preconDeck, supportedPrecons } from "../../../src/ui/deckimport.ts";
 import { buildGame, type DeckList } from "../../../src/ui/decks.ts";
 
 export const registry = buildHandlerRegistry();
 export const SEATS5: SeatId[] = ["A", "B", "C", "D", "E"];
 // House decks are left out (src/cards/house-decks.ts): the pinned fixture tables must not move when one is added.
-export const playable = supportedPrecons().filter((p) => p.playable && !isHouseDeck(p.set));
+export const playable = supportedPrecons().filter((p) => p.playable && !isBotExcludedDeck(p.set));
 
 /** Five different precons for a table, picked by `n`. */
 export function decksFor(n: number, seats: SeatId[] = SEATS5): DeckList[] {

@@ -26,7 +26,7 @@ import type { CardDef, CardRegistry, CryptCardDef, PreconDeck } from "../cards/t
 import { importCryptCard } from "./cardinfo.ts";
 import type { DeckList } from "./decks.ts";
 import { cryptGroupProblem, MAX_LIBRARY, MIN_CRYPT, MIN_LIBRARY } from "./decks.ts";
-export { HOUSE_DECKS_SET, isHouseDeck } from "../cards/house-decks.ts";
+export { HOUSE_DECKS_SET, isBotExcludedDeck, isHouseDeck } from "../cards/house-decks.ts";
 
 const reg = registry as unknown as CardRegistry;
 
@@ -621,5 +621,5 @@ const PRECON_STYLE: Record<string, string> = {
 
 /** The play-style line for a precon, or null if there is none written. */
 export function preconStyle(name: string): string | null {
-  return PRECON_STYLE[name] ?? null;
+  return PRECON_STYLE[name] ?? reg.precons.find((p) => p.name === name && p.styleLine)?.styleLine ?? null;
 }

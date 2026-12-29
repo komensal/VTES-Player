@@ -28,6 +28,8 @@ import { SeatBot, seatBotOf } from "../ai/seat-bot.ts";
 import { NO_ENGINES, isPlainBot, type SeatEngines } from "../ai/seat-engines.ts";
 import { PLAYSTYLES, isPlaystyle, type Playstyle } from "../ai/playstyles.ts";
 import deckPlaystyles from "../../config/deck-playstyles.json" with { type: "json" };
+import registry from "../cards/registry.json";
+import type { CardRegistry } from "../cards/types.ts";
 import type { DeckSource } from "./newgame.ts";
 import { learnedModelSource, plannerHost } from "./planner-engine.ts";
 import { SearchAgent } from "../ai/search.ts";
@@ -48,7 +50,9 @@ const STYLES = (deckPlaystyles as { styles: Record<string, string> }).styles;
  */
 export function deckPlaystyle(deck: DeckSource | null | undefined): Playstyle | null {
   if (!deck || deck.kind !== "precon") return null;
-  const found = STYLES[`${deck.set}|${deck.name}`];
+  // A generated deck (TWDA archetypes) carries its own style; the hand-listed ones are in config/deck-playstyles.json.
+  const found = STYLES[`${deck.set}|${deck.name}`] ??
+    (registry as unknown as CardRegistry).precons.find((p) => p.set === deck.set && p.name === deck.name)?.playstyle;
   return isPlaystyle(found) ? found : null;
 }
 

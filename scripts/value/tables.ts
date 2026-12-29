@@ -16,7 +16,7 @@ import type { Agent } from "../../src/engine/agent.ts";
 import type { SeatId } from "../../src/engine/state.ts";
 import { makeBot, isTableKind, PLANNER_KIND } from "../../src/ai/value/table-agents.ts";
 import { Rng, hashSeed } from "../../src/ai/value/rng.ts";
-import { isHouseDeck, preconDeck, supportedPrecons } from "../../src/ui/deckimport.ts";
+import { isBotExcludedDeck, preconDeck, supportedPrecons } from "../../src/ui/deckimport.ts";
 import type { DeckDef, GameSetup } from "../../src/ui/decks.ts";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -74,7 +74,7 @@ export class DeckPool {
 
   constructor(mix: TableMix, root = REPO_ROOT) {
     // House decks are left out (src/cards/house-decks.ts): a run's tables must not change when one is added.
-    for (const p of supportedPrecons().filter((x) => x.playable && !isHouseDeck(x.set))) {
+    for (const p of supportedPrecons().filter((x) => x.playable && !isBotExcludedDeck(x.set))) {
       this.add({ key: `${p.set}|${p.name}`, source: "precons", build: (seat) => preconDeck(p.set, p.name, seat)! });
     }
     for (const file of mix.snapshotFiles) {

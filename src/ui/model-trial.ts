@@ -43,7 +43,7 @@ import { mergeUsage, type LlmUsageSnapshot } from "../ai/llm-usage.ts";
 import { SafeAgent, drainSafetyNotices } from "../ai/safe-agent.ts";
 import { buildGame, type GameSetup } from "./decks.ts";
 import type { SavedGame } from "./history.ts";
-import { isHouseDeck, preconDeck, supportedPrecons } from "./deckimport.ts";
+import { isBotExcludedDeck, preconDeck, supportedPrecons } from "./deckimport.ts";
 import { seatSeed } from "./settings.ts";
 import { TRAINING_MAX_TURNS, TRAINING_REGISTRY, TRAINING_SEATS } from "./training-games.ts";
 import { reliabilityProblems } from "./model-trial-report.ts";
@@ -73,7 +73,7 @@ let preconPool: Array<{ set: string; name: string }> | null = null;
  * is measured on the decks the game ships, not on tuned tournament lists).
  */
 export function trialPrecons(): Array<{ set: string; name: string }> {
-  preconPool ??= supportedPrecons().filter((p) => p.playable && !p.set.startsWith("🏆") && !isHouseDeck(p.set)).map((p) => ({ set: p.set, name: p.name }))
+  preconPool ??= supportedPrecons().filter((p) => p.playable && !p.set.startsWith("🏆") && !isBotExcludedDeck(p.set)).map((p) => ({ set: p.set, name: p.name }))
     .sort((a, b) => (a.set === b.set ? a.name.localeCompare(b.name) : a.set.localeCompare(b.set)));
   return preconPool;
 }

@@ -23,7 +23,7 @@ import path from "node:path";
 import { formatReport, runBlunderReport } from "../src/ai/blunder-report.ts";
 import { HEURISTIC_KINDS, kindProblem, type BotProfiles } from "../src/ai/bot-kinds.ts";
 import { buildHandlerRegistry } from "../src/cards/effects/cards.ts";
-import { isHouseDeck, preconDeck, supportedPrecons } from "../src/ui/deckimport.ts";
+import { isBotExcludedDeck, preconDeck, supportedPrecons } from "../src/ui/deckimport.ts";
 import { buildGame, validateDecks, type DeckDef } from "../src/ui/decks.ts";
 import { formatLogReport, reportOnLog } from "../src/ui/log-report.ts";
 import { parseProfileFile } from "../src/ui/profile-file.ts";
@@ -80,7 +80,7 @@ async function massReport(): Promise<void> {
   let decksFor: (deal: number, seats: string[]) => DeckDef[];
   let decksLabel: string;
   if (wantDecks === "precons") {
-    const playable = supportedPrecons().filter((p) => p.playable && !isHouseDeck(p.set));
+    const playable = supportedPrecons().filter((p) => p.playable && !isBotExcludedDeck(p.set));
     decksFor = (deal, ids) =>
       ids.map((seat, i) => {
         const p = playable[(deal * ids.length + i) % playable.length]!;
