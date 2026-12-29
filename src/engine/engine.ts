@@ -12209,7 +12209,17 @@ export class VtesEngine implements EngineOps {
   /** "Strikes that are not hand strikes cannot be used this round (BY
    *  EITHER COMBATANT)" (Immortal Grapple). */
   restrictToHandStrikes(): void {
-    this.requireCombat().handStrikesOnly = true;
+    const cf = this.requireCombat();
+    cf.handStrikesOnly = true;
+    // A strike ALREADY chosen with a strike card's maneuver (Aid from Bats in the range step) is a commitment
+    // like the gun's: "If a minion is committed to a strike other than a hand strike (e.g. used a maneuver
+    // from a gun), then he gets no strike" [TOM 19951217]. Owner report 2026-12-29: the 1R strike landed.
+    for (const side of ["acting", "opposing"] as const) {
+      const st = cf.strikes[side];
+      if (!st || st.declined || st.source === "hand" || st.handStrike) continue;
+      cf.strikes[side] = { ...HAND_STRIKE, damage: 0, declined: true };
+      this.emit({ type: "StrikeChosen", minion: cf[side], strike: "none (Immortal Grapple bars it)" });
+    }
   }
 
   /** "If another round of combat occurs, that round is at close range

@@ -238,6 +238,13 @@ describe("the hand-over", () => {
     }
   });
 
+  it("the curtain calls a default bot-named seat by the alias the table uses (owner report 2026-12-29)", () => {
+    const html = handOverScreen("Bot 4", undefined);
+    expect(html).toContain("Sister Vesper");
+    expect(html).not.toContain(">Bot 4<");
+    expect(html).toContain('data-seat="Bot 4"'); // the id the reveal sends is unchanged
+  });
+
   it("the curtain names the seat and draws nothing of the table", () => {
     const html = handOverScreen("Bea", { avatar: null, bot: false });
     expect(html).toContain("Pass the screen to <strong>Bea</strong>");

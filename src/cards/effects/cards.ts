@@ -32,6 +32,14 @@ import cardRegistry from "../registry.json";
 import type { CardRegistry } from "../types.ts";
 
 /** The Discipline codes a library card prints as requirements. */
+/** "More than one Discipline can be used to play this card" — the printed multi-Discipline marker. */
+function multiDisciplineText(name: string): boolean {
+  const found = Object.values((cardRegistry as unknown as CardRegistry).entries)
+    .map((e) => e.card)
+    .find((c) => c.kind === "library" && c.name === name);
+  return found?.kind === "library" && /More than one Discipline can be used/i.test(found.cardText ?? "");
+}
+
 function printedDisciplines(name: string): string[] {
   const found = Object.values((cardRegistry as unknown as CardRegistry).entries)
     .map((e) => e.card)
@@ -53954,6 +53962,9 @@ const platinumProtocol: CardHandler = {
     const opts: LegalOption[] = [];
     for (const m of seat.minions) {
       if (m.kind !== "vampire" || !canAct(m) || bleedSpent(m) || cannotAttemptBleed(ctx.state, m) || m.sect !== "anarch") continue;
+      // A multi-Discipline card still needs ONE of its printed Disciplines [LSJ 20011204-3] — the bespoke twin of
+      // the check `modesFor` makes for spec cards (2026-12-28).
+      if (!(["obf", "pre", "pro"] as const).some((d) => disciplinesOf(m)[d] !== undefined)) continue;
       // Tainted Vitae's announcement tax (docs/hunt-success-design.md §3).
       if (m.blood < bleedAnnounceTax(m, prey.id)) continue;
       opts.push({
@@ -54314,8 +54325,17 @@ function disciplinesUsedBy(
   variant: string | undefined,
 ): string[] {
   const spec = cardSpecs.find((s) => s.name === cardName);
-  if (!spec || spec.modes.length === 0) return [];
   const has = (d: string): boolean => disciplinesOf(actor)[d] !== undefined;
+  if (!spec) {
+    // A BESPOKE card has no spec to read modes from, so read what it prints (owner report 2026-12-29: The
+    // Platinum Protocol played with obf, pre and pro counted NO Disciplines, and Dabbler never offered). A
+    // multi-Discipline card used every printed Discipline the vampire has; any other card used one.
+    const printed = printedDisciplines(cardName).filter(has);
+    if (printed.length === 0) return [];
+    if (multiDisciplineText(cardName)) return printed;
+    return [printed.find((d) => !already.has(d)) ?? printed[0]!];
+  }
+  if (spec.modes.length === 0) return [];
   const contribute = (req: (typeof spec.modes)[number]["discipline"]): string[] => {
     if (req === null) return [];
     if (typeof req === "string") return [req];

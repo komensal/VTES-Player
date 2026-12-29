@@ -620,6 +620,25 @@ describe("Immortal Grapple (100959)", () => {
     expect(committedWeapon(true)).toHaveLength(0);
     expect(committedWeapon(false)).toHaveLength(1);
   });
+  it("TOM 19951217: a strike card already chosen with its maneuver (Aid from Bats) is no strike after a Grapple (owner report)", () => {
+    const struck = (withGrapple: boolean) => {
+      const game = fight({ alice: withGrapple ? ["Immortal Grapple"] : [], v1: { disciplines: { pot: "basic" }, strength: 0 } });
+      const cf = combat(game.state)!;
+      cf.range = "close";
+      // As the range step leaves it when Aid from Bats is played for its maneuver: the strike is chosen.
+      cf.strikes.opposing = { source: "card", name: "Aid from Bats", handBonus: 0, damage: 1, ranged: true,
+        combatEnds: false, unlockSelf: false, dodge: false, aggravated: false, stealBlood: 0 } as never;
+      if (withGrapple) {
+        expect(walkTo(game.engine, "play:Immortal Grapple:basic")).toBe(true);
+        play(game.engine, "play:Immortal Grapple:basic");
+      }
+      drive(game.engine, game.state);
+      return game.state.eventLog.filter((e) => e.type === "DamageInflicted" && e.minion === "V1" && e.source === "M").length;
+    };
+    expect(struck(true)).toBe(0);
+    // Negative control: without the Grapple the chosen 1R strike lands.
+    expect(struck(false)).toBe(1);
+  });
   it("ANK 20200525-2: a canceled Grapple still counts as played; a second is barred", () => {
     const { state, engine } = fight({
       alice: ["Immortal Grapple", "Immortal Grapple"], bob: ["Charismatic Aura"],

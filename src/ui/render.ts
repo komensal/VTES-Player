@@ -972,7 +972,7 @@ function activeCardsStrip(state: GameState): string {
           <b>${esc(act.cardName ?? act.kind.replace(/([a-z])([A-Z])/g, "$1 $2"))}</b>
           <span class="dim">by ${ownedHtml(state, act.acting)}</span>
           ${act.target ? `<span class="dim">→ ${badgeSeats(state, esc(act.target))}</span>` : ""}
-          ${act.effects.map((e) => `<span class="ceffect">${esc(e)}</span>`).join("")}
+          ${act.effects.map((e) => `<span class="ceffect">${esc(aliasSeatsIn(e))}</span>`).join("")}
         </span>
       </span>`
     : "";
@@ -993,7 +993,7 @@ function activeCardsStrip(state: GameState): string {
             <span class="playinfo">
               <b>${esc(c.name)}</b>${level}${c.kind === "ability" ? `<span class="pmode">ability</span>` : ""}
               <span class="dim">${c.cancelled ? "cancelled · " : ""}by ${by}</span>${aimed}
-              ${c.effects.map((e) => `<span class="ceffect">${esc(e)}</span>`).join("")}
+              ${c.effects.map((e) => `<span class="ceffect">${esc(aliasSeatsIn(e))}</span>`).join("")}
             </span>
           </span>`;
         })
@@ -1004,7 +1004,7 @@ function activeCardsStrip(state: GameState): string {
   const effects = activeEffects(state);
   const effectRow = effects.length
     ? `<span class="effects">${effects
-        .map((t) => `<span class="effect">${esc(t)}</span>`)
+        .map((t) => `<span class="effect">${esc(aliasSeatsIn(t))}</span>`)
         .join("")}</span>`
     : "";
   // Over, but still on screen until the next action or the next turn.
@@ -1145,7 +1145,7 @@ function logHtml(
   state.eventLog.forEach((ev, i) => {
     if (ev.type === "TurnBegan") {
       // Heading: always shown, so the grouping survives every filter.
-      entries.push({ turn: `Turn ${ev.turnNumber} · ${ev.seat}`, html: "" });
+      entries.push({ turn: `Turn ${ev.turnNumber} · ${seatAlias(ev.seat)}`, html: "" });
     } else {
       const line = narrate(ev, state);
       if (line && levels[levelOf(line.weight)]) {

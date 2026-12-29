@@ -10,13 +10,16 @@
  */
 
 import type { SeatFace } from "./render.ts";
+import { aliasSeatsIn } from "./seatmark.ts";
 
 const esc = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** The curtain for `seat`. The button's id is `handover-reveal`. */
 export function handOverScreen(seat: string, face: SeatFace | undefined): string {
-  const shown = face?.label ?? seat;
+  // The table's name for the seat: "Bot 4" is drawn as its alias everywhere else, so here too (owner report
+  // 2026-12-29: the curtain said "Bot 4" over a table that called the seat "Sister Vesper").
+  const shown = aliasSeatsIn(face?.label ?? seat);
   const initial = esc((shown.trim()[0] ?? "?").toUpperCase());
   const picture = face?.avatar
     ? `<span class="seatface"><img src="${esc(face.avatar)}" alt="" /></span>`

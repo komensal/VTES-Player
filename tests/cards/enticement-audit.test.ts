@@ -8,7 +8,7 @@ function game(edge: string | null = "Alice") {
   state.edge = edge;
   const alice = state.seats[0]!;
   Object.assign(alice.minions[0]!, { disciplines: { ser: "superior" }, blood: 5 });
-  alice.minions.push(makeMinion("V2", "Alice", { disciplines: { dom: "basic" }, blood: 4, sect: "anarch" }));
+  alice.minions.push(makeMinion("V2", "Alice", { disciplines: { dom: "basic", pro: "basic" }, blood: 4, sect: "anarch" }));
   alice.minions.push(makeAlly("ally", "Alice", 3));
   alice.hand.push({ id: "ent", name: "Enticement" }, { id: "govern", name: "Govern the Unaligned" }, { id: "protocol", name: "The Platinum Protocol" });
   alice.minions[1]!.attached.push({ card: { id: "codex", name: "Codex of the Edenic Groundskeepers" }, controller: "Alice", locked: false, usedThisPhase: false, tags: ["equipment"], statics: {} });

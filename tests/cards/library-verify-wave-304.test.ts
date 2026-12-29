@@ -1031,7 +1031,7 @@ describe("The Platinum Protocol (102232)", () => {
     expect(seatOf(state, "Bob").pool).toBe(9); // plain 1-bleed, pro only
   });
 
-  it("printed: [obf] alone is +1 stealth with NO bleed bonus and NO corruption; bare Anarch is a plain bleed", () => {
+  it("printed: [obf] alone is +1 stealth with NO bleed bonus and NO corruption; a bare Anarch cannot play it", () => {
     const obfOnly = platGame({ obf: "basic" });
     drive(obfOnly.engine, obfOnly.state, [["Alice", "play:The Platinum Protocol"]], () => {
       const af = afOf(obfOnly.state);
@@ -1043,11 +1043,10 @@ describe("The Platinum Protocol (102232)", () => {
     expect(seatOf(obfOnly.state, "Bob").pool).toBe(9);
     expect(find(obfOnly.state, "M").corruption?.["Alice"] ?? 0).toBe(0);
 
+    // A multi-Discipline card still requires one of its printed Disciplines [LSJ 20011204-3] (2026-12-29;
+    // this used to be offered as a plain bleed).
     const bare = platGame({});
-    drive(bare.engine, bare.state, [["Alice", "play:The Platinum Protocol"]]);
-    expect(seatOf(bare.state, "Bob").pool).toBe(9); // plain bleed for 1
-    expect(find(bare.state, "M").corruption?.["Alice"] ?? 0).toBe(0);
-    expect(find(bare.state, "V1").blood).toBe(3);
+    expect(ids(bare.engine).some((i) => i.startsWith("play:The Platinum Protocol"))).toBe(false);
   });
 
   it("printed: requires an Anarch, ready — Camarilla and torpor Anarchs are not offered it", () => {

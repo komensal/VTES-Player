@@ -354,6 +354,28 @@ describe("Dabbler (100485)", () => {
     expect(v1.attached[0]!.usedThisTurn).toBe(true);
   });
 
+  it("triggers on ONE multi-Discipline card that used three (The Platinum Protocol with obf, pre and pro; owner report)", () => {
+    const state = threeSeatGame();
+    const alice = state.seats[0]!;
+    const v1 = alice.minions[0]!;
+    v1.blood = 4;
+    v1.sect = "anarch";
+    v1.disciplines = { obf: "superior", pre: "superior", pro: "superior" };
+    v1.attached.push(archetype("Dabbler", "d1"));
+    alice.hand.push({ id: "pp1", name: "The Platinum Protocol" });
+    const engine = new VtesEngine(state, testRegistry);
+    engine.choose(engine.decision()!.options.find((o) => o.id.startsWith("play:The Platinum Protocol"))!.id);
+    let offered = false;
+    for (let i = 0; i < 80; i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      if (dp.options.some((o) => o.id.startsWith("choice:Dabbler"))) { offered = true; break; }
+      const pick = dp.options.find((o) => o.id.startsWith("choice:The Platinum Protocol")) ?? dp.options.find((o) => o.kind === "pass") ?? dp.options[0]!;
+      engine.choose(pick.id);
+    }
+    expect(offered).toBe(true);
+  });
+
   it("does not trigger on two Disciplines", () => {
     const state = threeSeatGame();
     const alice = state.seats[0]!;
