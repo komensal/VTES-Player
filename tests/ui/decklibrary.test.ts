@@ -40,7 +40,7 @@ const store = new MemoryStorage();
 // Imported AFTER the shim is in place: the module reads `localStorage`
 // lazily inside each function, but a future refactor that cached it at
 // import time would otherwise fail here for a confusing reason.
-const { deleteDeck, findDeckLoosely, loadDecks, replaceDeck, saveDeck } = await import(
+const { decksExport, deleteDeck, findDeckLoosely, loadDecks, replaceDeck, saveDeck } = await import(
   "../../src/ui/decklibrary.ts"
 );
 
@@ -133,5 +133,20 @@ describe("saving over a deck", () => {
     saveDeck("Malkavian", deck("a"));
     store.limit = 1;
     expect(replaceDeck("Malkavian", "Malkavian", deck("b"))).toBeTruthy();
+  });
+});
+
+describe("Export all decks (owner request 2026-12-29)", () => {
+  it("puts every saved deck, as stored, into one file", () => {
+    saveDeck("bru", deck("12x Villein"));
+    saveDeck("setyci", deck("3x Blur"));
+    const out = decksExport(undefined, new Date("2026-12-29T20:00:00Z"));
+    expect(out.kind).toBe("vtes-deck-export");
+    expect(out.exported).toBe("2026-12-29T20:00:00.000Z");
+    expect(out.decks.map((d) => d.name).sort()).toEqual(["bru", "setyci"]);
+    expect(out.decks.find((d) => d.name === "bru")!.source).toEqual(deck("12x Villein"));
+  });
+  it("an empty library exports an empty list, not an error", () => {
+    expect(decksExport().decks).toEqual([]);
   });
 });

@@ -102,6 +102,7 @@ import { codeFromLink, isRoomCode, joinLink, newRoomCode, normaliseRoomCode } fr
 import type { PreconSummary } from "./deckimport.ts";
 import { preconDeck, preconStyle, supportedPrecons, supportedSets } from "./deckimport.ts";
 import {
+  decksExport,
   deckSummary,
   deleteDeck,
   findDeck,
@@ -961,7 +962,8 @@ export class Shell {
                     <button class="deckdelete danger" data-deck="${esc(d.name)}">Delete</button>
                   </div>`;
                 })
-                .join("")}</div>`
+                .join("")}</div>
+              <p><button id="decks-export" title="Download every saved deck as one file">Export all decks</button></p>`
         }
         ${this.deckImporter()}
         ${this.deckError ? `<p class="err">${esc(this.deckError)}</p>` : ""}
@@ -3148,6 +3150,16 @@ Library:
       if (!confirm("Delete every recorded result? This cannot be undone.")) return;
       clearResults();
       this.paint();
+    });
+
+    this.on("#decks-export", () => {
+      const blob = new Blob([JSON.stringify(decksExport(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vtes-decks-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
     // The deck library on the Profile screen.
