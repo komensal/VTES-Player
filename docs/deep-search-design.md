@@ -93,6 +93,11 @@ Neither is switched on.
 +0.091 VP per deal, margin 0.072 — proven. `models/value/search.json` and `champion.json` are now gen-9;
 gen-8 is kept as `models/value/search-2026-12-27-gen8.json` (copy it back over `search.json` to revert).
 
+**More verdicts (2026-12-29):** stage-C residual table model in value search against gen-8: −0.069 VP,
+margin 0.075 — no difference, not promoted (its better probes did not turn into play). Bleed-card pricing on
+the plain heuristic: `balanced:bleedcards` against Balanced, 400 deals, +0.328 VP, margin 0.049 — proven,
+`bleedActionCards` now 1 by default (perf/sim-speed, v0.17.74).
+
 **Order after the review:** benches of `fixes`, `bleedcards` (value search), gen-9 as value search; the fixed
 tree; stage C model as value search; then a policy head distilled from search decisions (replacing the
 heuristic as prior and opponent model) before any round tree. Stage D and E stay last.

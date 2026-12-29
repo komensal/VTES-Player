@@ -156,7 +156,11 @@ describe("the hand-over", () => {
   });
 
   it("never shows one human's hand to the next, at any decision of a game", async () => {
-    const t = hotseatTransport(hotseatTable(), { passTimeoutMs: 60_000 });
+    const table = hotseatTable();
+    // Seed 5: a deal where a shared-screen human gets a REAL off-turn choice (a block). Since lone
+    // Passes go by in the background (2026-12-29), the default deal (7) gives them none off-turn.
+    table.seed = 5;
+    const t = hotseatTransport(table, { passTimeoutMs: 60_000 });
     let handOvers = 0;
     let offTurnHandOvers = 0;
     let decisions = 0;
@@ -197,6 +201,25 @@ describe("the hand-over", () => {
     expect(decisions).toBeGreaterThan(50);
     expect(handOvers).toBeGreaterThan(4);
     expect(offTurnHandOvers).toBeGreaterThan(0);
+  });
+
+  it("passes a shared-screen human's lone Pass in the background, never behind a curtain (owner 2026-12-29)", async () => {
+    const t = hotseatTransport(hotseatTable());
+    let curtains = 0;
+    for (let step = 0; step < 3000; step++) {
+      const dp = t.decision();
+      if (!dp) break;
+      // Nobody is ever asked a Pass-only question: the transport answered it.
+      expect(dp.options.length === 1 && dp.options[0]!.kind === "pass").toBe(false);
+      if (t.handOverTo() !== null) {
+        curtains++;
+        expect(dp.options.some((o) => o.kind !== "pass")).toBe(true);
+        t.revealHandOver();
+      }
+      await t.choose(nextMove(dp));
+    }
+    // Still a hot-seat game: a real choice is still handed over.
+    expect(curtains).toBeGreaterThan(2);
   });
 
   it("a solo table never asks for a hand-over (negative control)", async () => {

@@ -576,6 +576,9 @@ export class LocalTransport implements GameTransport {
     this.hotseat = seats && seats.length > 0 ? new Set(seats) : null;
     if (this.hotseat !== null) this.localSeat = null;
     this.screenHolder = null;
+    // A shared-screen human sitting on a lone Pass is now answered by the
+    // transport (`isLonePass`), so step forward as turning auto-pass on does.
+    this.stepAutomatic();
     this.syncPassClock();
     this.emit();
   }
@@ -600,6 +603,9 @@ export class LocalTransport implements GameTransport {
     if (this.hotseat == null || this.isThinking) return null;
     const dp = this.engine.decision();
     if (!dp || !this.hotseat.has(dp.seat) || this.agents[dp.seat]) return null;
+    // A decision auto-pass answers itself is answered IN THE BACKGROUND: no
+    // curtain, the screen stays with whoever holds it (owner 2026-12-29).
+    if (this.isLonePass(dp)) return null;
     return dp.seat === this.screenHolder ? null : dp.seat;
   }
 
@@ -1306,7 +1312,12 @@ export class LocalTransport implements GameTransport {
    *  and Pass is the whole option list. */
   private isLonePass(dp: DecisionPoint): boolean {
     return (
-      (this.autoPass[dp.seat] ?? false) &&
+      // ON A HOT-SEAT TABLE a shared-screen human with nothing but Pass is
+      // passed in the background, whatever the auto-pass box says: handing
+      // the screen over only to press the one button flicked the table
+      // between players all game (owner request 2026-12-29). The per-seat
+      // default stays off everywhere else (docs/pass-timeout-design.md §0).
+      ((this.autoPass[dp.seat] ?? false) || (this.hotseat?.has(dp.seat) ?? false)) &&
       dp.options.length === 1 &&
       dp.options[0]!.kind === "pass"
     );

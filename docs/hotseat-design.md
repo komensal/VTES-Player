@@ -20,8 +20,12 @@ hand on the way to their own.
   that seat is sent (`stateFor`). Bots still see only `redactFor` /
   `viewFor` for their own seat; nothing here touches the agent path.
 - **Never auto-skip a player** (CLAUDE.md, `pass-timeout-design.md` §0).
-  The hand-over adds no automatic answers. Per-seat auto-pass keeps its
-  rule (only a LONE pass, off by default, per seat). The pass clock keeps
+  Per-seat auto-pass keeps its rule (only a LONE pass, off by default,
+  per seat) — **except for the shared-screen humans** (owner request
+  2026-12-29): a hot-seat seat whose whole option list is Pass is passed
+  in the background, with no curtain, because handing the screen over
+  only to press that one button flicked the table between players all
+  game. A decision with anything besides Pass still gets the curtain. The pass clock keeps
   its four conditions and gains a fifth: **it does not run while the
   screen is waiting to be handed over** — a player cannot be timed out on
   a decision they have not been shown.
