@@ -155,6 +155,16 @@ describe("Anarch Revolt (100055) — rulings", () => {
     expect(unlockPhase(state, "Carol")["Carol"]).toBe(2);
   });
 
+  it("two copies at 1 pool burn the last pool and oust; the pool never goes below 0 (self-play gen-11)", () => {
+    const state = threeSeatGame();
+    state.seats[0]!.permanents.push(inPlay("ar1"), inPlay("ar2"));
+    const carol = state.seats.find((s) => s.id === "Carol")!;
+    carol.pool = 1;
+    expect(unlockPhase(state, "Carol")["Carol"]).toBe(1);
+    expect(carol.pool).toBe(0);
+    expect(state.seats.every((s) => s.pool >= 0)).toBe(true);
+  });
+
   it("LSJ 19980225: a single copy still costs exactly 1 (negative)", () => {
     const state = threeSeatGame();
     state.seats[0]!.permanents.push(inPlay("ar1"));

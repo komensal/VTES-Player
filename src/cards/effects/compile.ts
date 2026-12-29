@@ -22300,7 +22300,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
       unlockingSeat: SeatId,
       ops: EngineOps,
     ): void => {
-      const amount = drainAmount(d, entry, owner, unlockingSeat, ops.state);
+      // Never more than the seat still has: two drains in one phase (two Anarch Revolts) at 1 pool burn it to 0,
+      // and the oust that follows comes after both have fired — the second one used to take the pool to -1
+      // (self-play gen-11, 2026-12-29).
+      const amount = Math.min(drainAmount(d, entry, owner, unlockingSeat, ops.state), getSeat(ops.state, unlockingSeat).pool);
       if (amount > 0) ops.emit({ type: "PoolBurned", seat: unlockingSeat, amount });
     };
     const shouldSelfBurn = (

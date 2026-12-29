@@ -155,7 +155,12 @@ export default defineConfig(({ command, mode }) => ({
   // GitHub Pages serves from /<repo>/ — adjust base when the repo name is set.
   base: "./",
   // The Arena preview is proxied through a generated e2b.app hostname.
-  server: { host: "0.0.0.0", allowedHosts: true },
+  // `npm run play` (Play VTES.bat) runs in mode "play": no file watching and no hot reload, so a change made to the
+  // source while the owner plays never reloads the page and ends the game (owner 2026-12-29). Changes show after
+  // the next start. `npm run dev` keeps hot reload.
+  server: mode === "play"
+    ? { host: "0.0.0.0", allowedHosts: true, watch: null, hmr: false }
+    : { host: "0.0.0.0", allowedHosts: true },
   plugins: [
     gameLogPlugin(), mlTrainingPlugin(), ollamaBridge(),
     // The provider key is read ONLY for the dev server, from `.env.local`
