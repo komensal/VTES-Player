@@ -139,11 +139,24 @@ export function traitTable(): TraitTable {
  * vocabulary index, the specials (PAD, HIDDEN, UNKNOWN) and any id the registry
  * does not know as zero rows.
  */
-export function traitsForVocabulary(ids: readonly number[]): { version: number; features: string[]; rows: number[][] } {
+export function traitsForVocabulary(
+  ids: readonly number[],
+  extra: readonly TraitBlock[] = [],
+): { version: number; features: string[]; rows: number[][] } {
   const t = traitTable();
-  const zero = new Array<number>(t.features.length).fill(0);
+  const blocks: Array<{ features: string[]; byId: Map<number, number[]> }> = [t, ...extra];
+  const features = blocks.flatMap((b) => b.features);
+  const zero = new Array<number>(features.length).fill(0);
   const rows: number[][] = [];
   for (let i = 0; i < SPECIALS; i++) rows.push([...zero]);
-  for (const id of ids) rows.push([...(t.byId.get(id) ?? zero)]);
-  return { version: t.version, features: t.features, rows };
+  for (const id of ids) rows.push(blocks.flatMap((b) => b.byId.get(id) ?? new Array<number>(b.features.length).fill(0)));
+  // Version 2 = the v1 traits followed by extra blocks (docs/value-encoding-v2-design.md §1).
+  return { version: extra.length > 0 ? 2 : t.version, features, rows };
+}
+
+/** A block of extra fixed features per card (engine effects, text embedding), appended after the v1 traits. */
+export interface TraitBlock {
+  prefix: string;
+  features: string[];
+  byId: Map<number, number[]>;
 }

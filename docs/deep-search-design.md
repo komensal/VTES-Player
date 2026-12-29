@@ -105,6 +105,8 @@ learned seat (`learnedAgent`, src/ui/botagent.ts) now runs `treeSims: 48`; Node 
 **tree=96 against tree=48** (200 deals): +0.029 VP, margin 0.074 — no difference; 48 stays. Generation 10
 (gen-9 as generator, the gen-9 recipe) started 2026-12-29 ~08:00.
 
+**Gen-10 (2026-12-29): not promoted.** 277,090 self-play games, validation VP error 1.205 (gen-9 1.217); the sequential promotion bench ran all five looks (1,000 deals): +0.005 VP, SE 0.016 — a dead heat. The v1 encoding on the precon mix has reached its ceiling; next is encoding v2 with card-content vectors and the TWDA/owner deck mix (`docs/value-encoding-v2-design.md`). Live play stays on gen-9.
+
 **Order after the review:** benches of `fixes`, `bleedcards` (value search), gen-9 as value search; the fixed
 tree; stage C model as value search; then a policy head distilled from search decisions (replacing the
 heuristic as prior and opponent model) before any round tree. Stage D and E stay last.

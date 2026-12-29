@@ -22,7 +22,8 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { traitsForVocabulary } from "../../src/ai/value/card-traits.ts";
+import { traitsForVocabulary, type TraitBlock } from "../../src/ai/value/card-traits.ts";
+import { engineTraitBlock, textTraitBlock } from "./extra-traits.ts";
 import { ENCODING_VERSION } from "../../src/ai/value/encode.ts";
 import { registryCardList } from "../../src/ai/value/registry-vocab.ts";
 import { DEFAULT_DISK, GB, freeBytes, gb, type DiskPolicy } from "./disk.ts";
@@ -101,6 +102,8 @@ export interface GenerationOptions {
   league?: boolean;
   /** Train with the fixed card traits (siec-wartosci-v2, V4). Default true. */
   traits?: boolean;
+  /** Append the traits v2 blocks: engine effects and the text embedding (docs/value-encoding-v2-design.md §1). */
+  traitsV2?: boolean;
   /** The sequential promotion bench (siec-wartosci-v3, D2): look size and maximum, in deals (default 200 and 1,000). */
   lookDeals?: number;
   maxDeals?: number;
@@ -635,7 +638,15 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
     if (o.traits !== false && existsSync(runJson)) {
       const vocab = (JSON.parse(readFileSync(runJson, "utf-8")) as { settings: { vocabulary: number[] } }).settings.vocabulary;
       traitsFile = path.join(p.genDir, "card-traits.json");
-      writeJson(traitsFile, { format: "vtes-card-traits-v1", ...traitsForVocabulary(vocab) });
+      // Traits v2 (docs/value-encoding-v2-design.md §1): the engine block always, the text block when its file is here.
+      const extra: TraitBlock[] = [];
+      if (o.traitsV2) {
+        extra.push(engineTraitBlock());
+        const text = textTraitBlock(path.join(root, "data", "value", "card-text-embed-v1.json"));
+        if (text) extra.push(text);
+        else console.log("traits v2: no card-text-embed-v1.json, training without the text block");
+      }
+      writeJson(traitsFile, { format: extra.length > 0 ? "vtes-card-traits-v2" : "vtes-card-traits-v1", ...traitsForVocabulary(vocab, extra) });
     }
     const exclude = excludedGamesFile(root);
     const outcome = await steps.train({

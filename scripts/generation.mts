@@ -21,6 +21,7 @@
  *   --replay-window N  train on the previous N generations' self-play too (default: all of them)
  *   --no-replay        train on this generation's own self-play only
  *   --no-traits        train without the fixed card traits
+ *   --traits-v2        add the engine-effect and card-text blocks to the traits (docs/value-encoding-v2-design.md)
  *   --look-deals N     the promotion bench is sequential: looks of N deals (default 200)
  *   --max-deals N      ... up to N deals (default 1000; a whole multiple of --look-deals, at most 5 looks)
  *   --lambda L         TD(λ) training targets, 0..1 (default 0.7; 1 = the final result)
@@ -89,6 +90,7 @@ async function main(): Promise<number> {
     ...(flag("replay-window") !== null ? { replayWindow: num("replay-window", 0) } : {}),
     ...(argv.includes("--no-replay") ? { noReplay: true } : {}),
     ...(argv.includes("--no-traits") ? { traits: false } : {}),
+    ...(argv.includes("--traits-v2") ? { traitsV2: true } : {}),
     ...(flag("look-deals") !== null ? { lookDeals: num("look-deals", 200) } : {}),
     ...(flag("max-deals") !== null ? { maxDeals: num("max-deals", 1000) } : {}),
     ...(flag("lambda") !== null ? { lambda: num("lambda", 1) } : {}),
