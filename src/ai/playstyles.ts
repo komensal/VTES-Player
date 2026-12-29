@@ -83,7 +83,9 @@ export function isPlaystyle(value: unknown): value is Playstyle {
  */
 export const PLAYSTYLES: Record<Playstyle, Partial<Weights>> = {
   /** The tuned defaults with both soft-rule batches on (§9.1: +0.075 VP over the defaults, 2000 deals). */
-  balanced: { softRules: 1, softRules2: 1 },
+  // + bleed action cards priced as bleeds (2026-12-29): `balanced:bleedcards` against Balanced, 400 mixed
+  // deals, +0.328 VP per deal (margin 0.049). Only the playstyle: DEFAULT_WEIGHTS stay as recorded.
+  balanced: { softRules: 1, softRules2: 1, bleedActionCards: 1 },
 
   /**
    * AGGRESSIVE: pressure over safety.
