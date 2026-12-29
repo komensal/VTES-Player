@@ -114,6 +114,11 @@ function curseOfNitocris(spec: CardSpec): CardHandler {
     applyChoice(frame, choice, ops) {
       const to = choice.params["to"];
       if (!to || to === frame.seat) return;
+      // The card may have left play since the choice was raised: the Edge passed in the same resolution that
+      // ousted its controller, whose cards then left the game (self-play pilot 2026-12-29). Nothing to move.
+      const inPlay = ops.state.seats.some((s) => s.permanents.some((p) => p.card.id === frame.cardId) ||
+        s.minions.some((m) => m.attached.some((p) => p.card.id === frame.cardId)));
+      if (!inPlay) return;
       ops.emit({ type: "ControlChanged", target: "permanent", id: frame.cardId, from: frame.seat, to });
     },
   };

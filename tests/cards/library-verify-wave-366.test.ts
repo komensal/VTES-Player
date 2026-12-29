@@ -296,6 +296,18 @@ describe("Call the Great Beast (100280)", () => {
     expect(e2.decision()!.options.some((o) => o.id.endsWith(":ctgbDiscipline:obf"))).toBe(false);
   });
 
+  it("capacity 11 only from an attached card (10 + Abombwe-like bonus): still the vampire, not a card on the burned Baali (pilot 2026-12-29)", () => {
+    const { state, engine } = makeC({ capacity: 10 });
+    find(state, "V1")!.attached.push({ card: { id: "cap", name: "Abombwe" }, locked: false, usedThisPhase: false, statics: { capacityBonus: 1 }, tags: [] });
+    playC(engine, state);
+    expect(find(state, "V1")).toBeUndefined();
+    expect(find(state, "ctgb")?.kind).toBe("vampire");
+    // Negative control: a plain 10 puts the card on the Baali with 10 counters, and nothing burns.
+    const plain = makeC({ capacity: 10 });
+    playC(plain.engine, plain.state);
+    expect(find(plain.state, "V1")).toBeDefined();
+    expect(entryOf(plain.state, "ctgb")?.counters).toBe(10);
+  });
   it("the vampire is infernal and may enter combat with a minion as a Ⓓ action", () => {
     const { state, engine } = makeC({ capacity: 11 });
     playC(engine, state);

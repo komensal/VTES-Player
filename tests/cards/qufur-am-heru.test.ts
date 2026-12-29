@@ -56,6 +56,8 @@ describe("Qufur am-Heru", () => {
     expect(optionIds(engine)).not.toContain(OFFER);
     walkToAliceInfluence(engine, state);
     expect(optionIds(engine)).toContain(OFFER);
+    // Offered ONCE (the influence decision used to add this window's handler options twice; self-play pilot 2026-12-29).
+    expect(optionIds(engine).filter((id) => id === OFFER)).toHaveLength(1);
     // Bob is never offered Alice's Qufur.
     expect(engine.decision()?.seat).toBe("Alice");
     engine.choose(OFFER);

@@ -186,3 +186,19 @@ describe("The Mithraeum, London", () => {
     expect(find(u.state, "mr").blood).toBe(3);
   });
 });
+
+describe("Curse of Nitocris — the card left play before its Edge choice resolved (self-play pilot 2026-12-29)", () => {
+  it("moves nothing and does not throw; a card still in play does move (control)", async () => {
+    const { threeSeatGame: game, testRegistry: reg } = await import("../engine/fixtures.ts");
+    const h = reg["Curse of Nitocris"]!;
+    const state = game();
+    const emitted: unknown[] = [];
+    const ops = { state, emit: (e: unknown) => emitted.push(e) } as never;
+    const frame = { seat: "Alice", cardName: "Curse of Nitocris", cardId: "gone", key: "curse", params: {} } as never;
+    h.applyChoice!(frame, { id: "x", kind: "answerChoice", label: "", params: { to: "Bob" } } as never, ops);
+    expect(emitted).toHaveLength(0);
+    state.seats[0]!.permanents.push({ card: { id: "here", name: "Curse of Nitocris" }, locked: false, usedThisPhase: false, statics: {}, tags: [] } as never);
+    h.applyChoice!({ ...(frame as object), cardId: "here" } as never, { id: "x", kind: "answerChoice", label: "", params: { to: "Bob" } } as never, ops);
+    expect(emitted).toHaveLength(1);
+  });
+});

@@ -19801,7 +19801,9 @@ export class VtesEngine implements EngineOps {
         });
       }
     }
-    options.push(...this.handlerOptions(tf.seat, "turn.influence"));
+    // The handler options of this window are added ONCE, by the decision that calls this (turnDecision): adding them
+    // here too offered every one twice — Qufur am-Heru's ash-heap return was the first to show it (self-play pilot
+    // 2026-12-29, "duplicate option ids").
     return options;
   }
 

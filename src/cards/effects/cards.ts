@@ -45586,6 +45586,8 @@ function beastToken(): { capacity: number; clan: null; sect: "independent"; bloo
 function raiseBeastDisciplines(ops: EngineOps, seat: SeatId, cardId: CardInstanceId, left: number): void {
   ops.raiseChoice({ seat, cardName: CTGB, cardId, key: CTGB_DISC, params: { left: String(left) }, optional: false });
 }
+/** Whether this action's success creates the vampire, fixed before the Baali burns. */
+const beastDue = new WeakMap<object, boolean>();
 const callTheGreatBeast: CardHandler = {
   ...callBeastCompiled,
   options(card, ctx) {
@@ -45602,10 +45604,15 @@ const callTheGreatBeast: CardHandler = {
   },
   beforeVampireTokenEnteredPlay(af, ops) {
     const actor = findMinion(ops.state, af.acting);
-    if (actor && capacityOf(actor) > 10) ops.burnMinion(actor.id);
+    const due = !!actor && capacityOf(actor) > 10;
+    // Decided ONCE, before the burn: burning the Baali files its attached cards, and a capacity that came from one
+    // of them (Abombwe…) is gone when the token is asked for — the card then went on to attach to the burned
+    // Baali and the engine threw (self-play pilot 2026-12-29, "unknown minion").
+    beastDue.set(af, due);
+    if (due) ops.burnMinion(actor!.id);
     return true;
   },
-  becomesVampireOnSuccess: (_mode, actor) => (actor && capacityOf(actor) > 10 ? beastToken() : null),
+  becomesVampireOnSuccess: (_mode, actor, af) => ((af && beastDue.has(af) ? beastDue.get(af) : !!actor && capacityOf(actor) > 10) ? beastToken() : null),
   putsInPlayOnSuccess: (_mode, params, actor) => ({
     counters: Number(params?.["x"] ?? "0"),
     ...(actor ? { attachedTo: actor } : {}),

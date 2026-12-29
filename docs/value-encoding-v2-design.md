@@ -87,6 +87,14 @@ folder records the file SHAs so a run is reproducible on this machine.
 6. promotion bench against gen-9 value search, mixed decks **including the held-out TWDA decks**; live only
    if it wins beyond the margin (24h-window rule), backup kept.
 
+**Split into two generations (decided 2026-12-29).** Traits v2 and the deck mix need no encoding change (the
+traits fold into `emb` at export; the model file and the TypeScript model are unchanged), so generation 11 runs
+them on encoding v1: `npx tsx scripts/generation.mts --generation 11 --games 20000 --league --traits-v2 --mix
+config/value-mix-v2.json`. Encoding v2 (§2: corruption and stun counters, votes and titles per slot, the live
+frame) follows as generation 12. Measuring the two apart also tells which one paid. Note that the minion
+entity already carries blood, capacity, locked, bleed, strength and attached count, and the slot scalars
+already carry the edge and whose turn it is, so §2's list is what is still missing.
+
 ## 5. Risks
 
 - Old TWDA lists were built for cards that later changed (errata, e.g. Ashur Tablets). The engine plays the
