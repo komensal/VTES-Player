@@ -569,6 +569,20 @@ def gather(torch, off, cols, b):
     return seg, [c[pos] for c in cols]
 
 
+def replace_with_retry(src, dst, tries=20, wait=0.5):
+    """os.replace, retried: on Windows a scanner or indexer can hold the target for a moment, and gen-10's training
+    died at epoch 4 on 'Access is denied' while swapping in the checkpoint (2026-12-29)."""
+    import time
+    for i in range(tries):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(wait)
+
+
 def train(args):
     import torch
     from torch import nn
@@ -785,7 +799,7 @@ def train(args):
             os.makedirs(args.checkpoint, exist_ok=True)
             tmp = ckpt_path + ".tmp"
             torch.save(dict(sig=sig, net=net.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), history=history, best=best, best_state=best_state, epoch=epoch + 1), tmp)
-            os.replace(tmp, ckpt_path)
+            replace_with_retry(tmp, ckpt_path)
         write_json_atomic(args.status, dict(status, phase="training", epoch=epoch + 1, epochs=args.epochs, loss=rec["train_loss"], valRmse=v["rmse"],
                                             baselineRmse=base_rmse, history=history, samples=len(train_idx)))
 

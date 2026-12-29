@@ -102,6 +102,9 @@ the plain heuristic: `balanced:bleedcards` against Balanced, 400 deals, +0.328 V
 400 mixed deals: +0.089 VP per deal, margin 0.050 — proven (the 200-deal run had +0.061, margin 0.067). The
 learned seat (`learnedAgent`, src/ui/botagent.ts) now runs `treeSims: 48`; Node timing median 61 ms, max 0.3 s.
 
+**tree=96 against tree=48** (200 deals): +0.029 VP, margin 0.074 — no difference; 48 stays. Generation 10
+(gen-9 as generator, the gen-9 recipe) started 2026-12-29 ~08:00.
+
 **Order after the review:** benches of `fixes`, `bleedcards` (value search), gen-9 as value search; the fixed
 tree; stage C model as value search; then a policy head distilled from search decisions (replacing the
 heuristic as prior and opponent model) before any round tree. Stage D and E stay last.
