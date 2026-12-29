@@ -98,6 +98,10 @@ margin 0.075 — no difference, not promoted (its better probes did not turn int
 the plain heuristic: `balanced:bleedcards` against Balanced, 400 deals, +0.328 VP, margin 0.049 — proven,
 `bleedActionCards` now 1 by default (perf/sim-speed, v0.17.74).
 
+**Stage B switched on (2026-12-29 05:10):** the fixed tree (`tree=48`) against plain value search with gen-9,
+400 mixed deals: +0.089 VP per deal, margin 0.050 — proven (the 200-deal run had +0.061, margin 0.067). The
+learned seat (`learnedAgent`, src/ui/botagent.ts) now runs `treeSims: 48`; Node timing median 61 ms, max 0.3 s.
+
 **Order after the review:** benches of `fixes`, `bleedcards` (value search), gen-9 as value search; the fixed
 tree; stage C model as value search; then a policy head distilled from search decisions (replacing the
 heuristic as prior and opponent model) before any round tree. Stage D and E stay last.

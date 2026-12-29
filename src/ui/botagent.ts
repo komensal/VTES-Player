@@ -178,7 +178,10 @@ export function learnedAgent(seat: string): Agent | null {
   learnedModel = loaded;
   learnedRegistry ??= buildHandlerRegistry();
   // `replies: "model"`: the simulated table blocks and strikes too (§8); +0.088 VP over the plain search (§9.1).
-  return new SearchAgent({ registry: learnedRegistry, seed: seatSeed(seat), valueModel: loaded.model, replies: "model" });
+  // `treeSims: 48`: in its own turn, a tree over its own decisions to the end of the turn (docs/deep-search-design.md
+  // §5) — +0.089 VP per deal over the plain search (400 mixed deals, margin 0.050; 2026-12-29). Measured cost in Node:
+  // median 61 ms, at most 0.3 s a decision. Revert = drop the option.
+  return new SearchAgent({ registry: learnedRegistry, seed: seatSeed(seat), valueModel: loaded.model, replies: "model", treeSims: 48 });
 }
 
 /**

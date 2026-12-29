@@ -153,7 +153,8 @@ describe("status while a model decides (7.12a)", () => {
       return Promise.resolve({ ok: true, value: { id: ids[0] }, model: "m", latencyMs: 1, attempts: [] });
     };
     t.setAgent("Bob", botAgentFor("Bob", { engines: { strategist: "none", tactician: "muse" }, llmTransport: (...a) => p.transport(...a), cardTexts: async () => ({}) }));
-    await until(() => said.length >= 25, "25 decisions");
+    // 12, not 25: since Balanced prices bleed cards (2026-12-29) the plain seats oust Bob after 16 decisions.
+    await until(() => said.length >= 12, "12 decisions");
     const windows = new Set(said.map((s) => s.window));
     expect(windows.size).toBeGreaterThan(2);
     // The very same sentence at every window, whether it is a bleed, a reaction or anything else.
