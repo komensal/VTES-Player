@@ -8,6 +8,7 @@
  * reaches into the deck builder, which the AI layer must not (principle 1).
  */
 
+import { generatedDecks, loadLogDecks, loadOwnerDecks, loadTwda } from "./deck-sources.ts";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,8 +24,15 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
 export interface TableMix {
   maxTurns: number;
   bots: Record<string, number>;
-  decks: { precons: number; snapshots: number };
+  /** Draw weight per deck source. `twda`, `owner`, `logs` and `random` are the v2 sources
+   *  (docs/value-encoding-v2-design.md §3); a mix without them draws exactly as before. */
+  decks: { precons: number; snapshots: number; twda?: number; owner?: number; logs?: number; random?: number };
   snapshotFiles: string[];
+  /** Files of the v2 sources, relative to the repo root. */
+  twdaFile?: string;
+  ownerDeckDir?: string;
+  logDir?: string;
+  randomDecks?: number;
   exploration: number;
 }
 
@@ -49,10 +57,16 @@ export function loadMixConfig(file = path.join(REPO_ROOT, "config", "value-mix.j
 /** A deck a table can seat, by a stable key. */
 export interface PoolDeck {
   key: string;
-  source: "precons" | "snapshots";
+  source: DeckSourceName;
+  /** Draw weight inside its source (1 unless the source balances its decks, as TWDA does). */
+  weight?: number;
   /** The deck for seat `seat`. */
   build(seat: SeatId): DeckDef;
 }
+
+export type DeckSourceName = "precons" | "snapshots" | "twda" | "owner" | "logs" | "random";
+/** Source order is fixed, so adding a source with weight 0 or absent never changes an older mix's draws. */
+const SOURCE_ORDER: DeckSourceName[] = ["precons", "snapshots", "twda", "owner", "logs", "random"];
 
 export class DeckPool {
   readonly decks: PoolDeck[] = [];
@@ -67,6 +81,11 @@ export class DeckPool {
       const cfg = JSON.parse(readFileSync(path.join(root, file), "utf-8")) as { decks: DeckDef[] };
       for (const d of cfg.decks) this.add({ key: `${path.basename(file)}|${d.seat}`, source: "snapshots", build: (seat) => ({ ...structuredClone(d), seat }) as DeckDef });
     }
+    const w = mix.decks;
+    if ((w.twda ?? 0) > 0) for (const d of loadTwda(path.join(root, mix.twdaFile ?? "data/decks/twda.json")).decks) this.add({ ...d, source: "twda" });
+    if ((w.owner ?? 0) > 0) for (const d of loadOwnerDecks(path.join(root, mix.ownerDeckDir ?? "data/decks"))) this.add({ ...d, source: "owner" });
+    if ((w.logs ?? 0) > 0) for (const d of loadLogDecks(path.join(root, mix.logDir ?? "logs"))) this.add({ ...d, source: "logs" });
+    if ((w.random ?? 0) > 0) for (const d of generatedDecks(mix.randomDecks ?? 500)) this.add({ ...d, source: "random" });
   }
 
   private add(d: PoolDeck): void {
@@ -104,12 +123,14 @@ export const SEAT_IDS: SeatId[] = ["A", "B", "C", "D", "E"];
 /** Pick `n` distinct decks, each slot from a source drawn by weight. */
 function pickDecks(rng: Rng, pool: DeckPool, mix: TableMix, n: number): string[] {
   const chosen: string[] = [];
-  const sources: Array<PoolDeck["source"]> = ["precons", "snapshots"];
+  // Only the sources this mix names with a weight above 0, in the fixed order: an older mix draws as it always did.
+  const sources = SOURCE_ORDER.filter((s, i) => i < 2 || ((mix.decks[s] ?? 0) > 0 && pool.of(s).length > 0));
   while (chosen.length < n) {
-    const source = sources[rng.weighted(sources.map((s) => mix.decks[s]))]!;
+    const source = sources[rng.weighted(sources.map((s) => mix.decks[s] ?? 0))]!;
     const candidates = pool.of(source).filter((d) => !chosen.includes(d.key));
     if (candidates.length === 0) continue;
-    chosen.push(rng.pick(candidates).key);
+    // A source that balances its decks (TWDA) draws by weight; the others uniformly, as before.
+    chosen.push((candidates.some((d) => d.weight !== undefined && d.weight !== 1) ? candidates[rng.weighted(candidates.map((d) => d.weight ?? 1))]! : rng.pick(candidates)).key);
   }
   return chosen;
 }

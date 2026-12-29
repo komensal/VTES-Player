@@ -17,6 +17,7 @@
  *   --budget-gb N    data budget of the run (default 4)
  *   --planner-model F  champion model file: a later-generation run (default share from config/value-mix.json)
  *   --planner-share X  share of champion-planner tables (default 0.7 with --planner-model)
+ *   --mix FILE       table mix file (default config/value-mix.json; config/value-mix-v2.json adds TWDA, owner, log and generated decks)
  */
 
 import path from "node:path";
@@ -38,7 +39,7 @@ function str(name: string, fallback: string): string {
 }
 
 async function main(): Promise<void> {
-  const mixConfig = loadMixConfig();
+  const mixConfig = loadMixConfig(process.argv.includes("--mix") ? path.resolve(REPO_ROOT, str("mix", "config/value-mix.json")) : undefined);
   const settings = newSettings({
     runSeed: num("seed", 1),
     games: num("games", 1000),

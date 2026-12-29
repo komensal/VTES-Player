@@ -1,0 +1,62 @@
+{
+  "_comment": [
+    "Value encoding v2 mix (docs/value-encoding-v2-design.md §3): as config/value-mix.json, plus four deck sources.",
+    "twda: tournament winners from data/decks/twda.json (only fully supported decks; a fixed 10% hold-out is never dealt), balanced by (crypt disciplines, library profile) and weighted toward recent years.",
+    "owner: 'Export all decks' files in data/decks; logs: decks in logs/*.log SETUP lines; random: generated one-clan decks."
+  ],
+  "seats": 5,
+  "bytesPerGameEstimate": 6500,
+  "generation0": {
+    "maxTurns": 120,
+    "bots": {
+      "balanced": 1,
+      "bruiser": 1,
+      "stalker": 1,
+      "turtle": 1,
+      "politician": 1,
+      "builder": 1,
+      "intent": 2
+    },
+    "decks": {
+      "precons": 0.18,
+      "snapshots": 0.02,
+      "twda": 0.4,
+      "owner": 0.1,
+      "logs": 0.1,
+      "random": 0.2
+    },
+    "snapshotFiles": [
+      "config/playtest-decks.json",
+      "config/playtest-decks-politics.json"
+    ],
+    "exploration": 0.05,
+    "twdaFile": "data/decks/twda.json",
+    "ownerDeckDir": "data/decks",
+    "logDir": "logs",
+    "randomDecks": 500
+  },
+  "later": {
+    "championPlanner": 0.7,
+    "generation0": 0.3
+  },
+  "league": {
+    "share": 0.8,
+    "oldModels": [
+      "models/value/gen-3.json",
+      "models/value/gen-4.json",
+      "models/value/gen-5.json"
+    ],
+    "bots": {
+      "search": 8,
+      "planner": 4,
+      "search-old": 4,
+      "balanced": 0.6,
+      "bruiser": 0.6,
+      "stalker": 0.6,
+      "turtle": 0.6,
+      "politician": 0.6,
+      "builder": 0.6,
+      "intent": 0.4
+    }
+  }
+}

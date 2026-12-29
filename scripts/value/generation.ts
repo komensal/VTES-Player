@@ -102,6 +102,8 @@ export interface GenerationOptions {
   league?: boolean;
   /** Train with the fixed card traits (siec-wartosci-v2, V4). Default true. */
   traits?: boolean;
+  /** Table mix file (default config/value-mix.json); config/value-mix-v2.json adds the v2 deck sources. */
+  mixFile?: string;
   /** Append the traits v2 blocks: engine effects and the text embedding (docs/value-encoding-v2-design.md §1). */
   traitsV2?: boolean;
   /** The sequential promotion bench (siec-wartosci-v3, D2): look size and maximum, in deals (default 200 and 1,000). */
@@ -448,7 +450,7 @@ function runFileName(file: string): string {
 export const DEFAULT_LAMBDA = 0.7;
 
 function freeze(o: GenerationOptions, p: Paths, plannerFile: string | null): FrozenOptions {
-  const mix = loadMixConfig();
+  const mix = loadMixConfig(o.mixFile ? path.resolve(o.root ?? REPO_ROOT, o.mixFile) : undefined);
   const champion = o.generation >= 2 ? currentChampion(p) : null;
   const looks = { lookDeals: o.lookDeals ?? DEFAULT_LOOKS.lookDeals, maxDeals: o.maxDeals ?? DEFAULT_LOOKS.maxDeals };
   return {
@@ -578,7 +580,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
 
   // ----------------------------------------------------------------- self-play
   if (state.step === "selfplay") {
-    const mix = loadMixConfig();
+    const mix = loadMixConfig(o.mixFile ? path.resolve(root, o.mixFile) : undefined);
     const bad = preflight(opts.games, mix.bytesPerGameEstimate, (o.freeBytesFn ?? freeBytes)(root), disk);
     const resumed = existsSync(p.selfplay);
     if (bad && !resumed) return stopWith(bad, "Not enough disk space for this generation, so nothing was started.");
