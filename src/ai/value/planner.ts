@@ -44,6 +44,7 @@
  * and a Web Worker in the browser (`planner-host.ts`, `planner-worker.ts`).
  */
 
+import { simCopy } from "../sim-copy.ts";
 import { redactFor, viewFor, viewFromMasked, type Agent } from "../../engine/agent.ts";
 import { VtesEngine } from "../../engine/engine.ts";
 import type { HandlerRegistry } from "../../engine/handlers.ts";
@@ -415,7 +416,7 @@ function planReactive(masked: GameState, seat: SeatId, options: PlannerOptions):
         w = sampleWorld(masked, seat, ws).state;
         worlds.set(k, w);
       }
-      const sim = playWorld(structuredClone(w), seat, candidates[c]!.intent, options, "reactive", ts, SIM_DECISION_LIMIT);
+      const sim = playWorld(simCopy(w), seat, candidates[c]!.intent, options, "reactive", ts, SIM_DECISION_LIMIT);
       work += sim.decisions;
       opponentCards += sim.opponent.cardsPlayed;
       results[c]![k] = options.model.evaluate(redactFor(sim.state, seat), seat).vp;

@@ -60,8 +60,8 @@ describe("the styles themselves", () => {
     ]);
   });
 
-  it("leaves BALANCED as the tuned defaults plus the soft rules (§9.1), and nothing else", () => {
-    expect(PLAYSTYLES.balanced).toEqual({ softRules: 1, softRules2: 1 });
+  it("leaves BALANCED as the tuned defaults plus the soft rules (§9.1) and bleed-card pricing (2026-12-29), and nothing else", () => {
+    expect(PLAYSTYLES.balanced).toEqual({ softRules: 1, softRules2: 1, bleedActionCards: 1 });
   });
 
   it("only ever overrides weights that exist", () => {

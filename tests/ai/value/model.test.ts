@@ -130,6 +130,29 @@ describe("evaluating positions of real games", () => {
     expect(answers.size).toBeGreaterThan(4);
   });
 
+  it("values an ousted seat at its own VP, without asking the network", () => {
+    // §12.1: the network, never trained on an ousted position, rated one above
+    // a live seat at 1 pool, and the search ousted itself to get there.
+    const fresh = ValueModel.parse(modelJson(), cards);
+    const s = structuredClone(states[0]!);
+    const a = s.seats.find((x) => x.id === "A")!;
+    // Positive control first: the same seat, still in, goes to the network.
+    const live = fresh.evaluate(redactFor(s, "A"), "A");
+    expect(fresh.evaluations).toBe(1);
+    expect(live.ousted).toBeLessThan(1);
+    a.ousted = true;
+    a.pool = 0;
+    a.victoryPoints = 2;
+    expect(fresh.evaluate(redactFor(s, "A"), "A")).toEqual({ vp: 2, ousted: 1 });
+    a.victoryPoints = 0;
+    expect(fresh.evaluate(redactFor(s, "A"), "A")).toEqual({ vp: 0, ousted: 1 });
+    // The network was not asked again.
+    expect(fresh.evaluations).toBe(1);
+    // Another seat at the same table still is.
+    fresh.evaluate(redactFor(s, "B"), "B");
+    expect(fresh.evaluations).toBe(2);
+  });
+
   it("sends a card outside its vocabulary through UNKNOWN, and counts it", () => {
     // The fixture vocabulary holds 139 cards, so a late position has strangers.
     const fresh = ValueModel.parse(modelJson(), cards);
@@ -157,3 +180,79 @@ function modelWith(file: ModelFile, n: number): Record<string, string> {
 }
 
 afterAll(() => undefined);
+
+describe("ousted=net, the bench control for §12.1", () => {
+  it("asks the network about an ousted seat only when told to, on its own instance", async () => {
+    const { policyFromName } = await import("../../../scripts/value/policies.ts");
+    const file = path.join(REPO_ROOT, "tests", "fixtures", "value", "model.json");
+    expect(policyFromName(`value-search:${file},ousted=net`).name).toContain("ousted=net");
+    expect(policyFromName(`value-search:${file}`).name).not.toContain("ousted=net");
+    const m = ValueModel.parse(modelJson(), cards);
+    const s = structuredClone(gamePositions(17, [300])[0]!);
+    const a = s.seats.find((x) => x.id === "A")!;
+    a.ousted = true;
+    a.victoryPoints = 1;
+    expect(m.evaluate(redactFor(s, "A"), "A")).toEqual({ vp: 1, ousted: 1 });
+    m.oustedFromNetwork = true;
+    expect(m.evaluate(redactFor(s, "A"), "A").ousted).toBeLessThan(1);
+  });
+});
+
+describe("a table model (sizes.heads 6, docs/deep-search-design.md stage C)", () => {
+  const tableFile = read<ModelFile>("table-model.json");
+  const tableExpected = read<Array<{ vp: number; oust: number; table: number[] }>>("table-expected.json");
+
+  it("answers every slot exactly as the Python network does", () => {
+    const m = ValueModel.parse(tableFile, cards);
+    expect(m.heads).toBe(6);
+    let worst = 0;
+    spec.positions.forEach((p, i) => {
+      const out = m.evaluateEncoded(p);
+      expect(out.table).toHaveLength(4);
+      worst = Math.max(worst, Math.abs(out.vp - tableExpected[i]!.vp), ...out.table!.map((v, h) => Math.abs(v - tableExpected[i]!.table[h]!)));
+    });
+    expect(worst).toBeLessThan(1e-4);
+    // The four slots are four different answers, not one copied.
+    expect(new Set(tableExpected[0]!.table.map((v) => v.toFixed(4))).size).toBe(4);
+  });
+
+  it("an old two-output model gives no table (negative control)", () => {
+    const m = ValueModel.parse(read<ModelFile>("model.json"), cards);
+    expect(m.heads).toBe(2);
+    expect(m.evaluateEncoded(spec.positions[0]!).table).toBeUndefined();
+  });
+
+  it("refuses a model with an unknown number of outputs", () => {
+    const bad = structuredClone(tableFile);
+    bad.sizes.heads = 4;
+    expect(() => ValueModel.parse(bad, cards)).toThrow(/4 outputs/);
+  });
+});
+
+describe("a residual model (sizes.residual: VP still to come on top of banked VP, 2026-12-28 review)", () => {
+  const file = read<ModelFile>("residual-model.json");
+  const expected = read<Array<{ vp: number; oust: number; table: number[] }>>("residual-expected.json");
+
+  it("answers own and table VP exactly as the Python network does", () => {
+    const m = ValueModel.parse(file, cards);
+    expect(m.residual).toBe(true);
+    let worst = 0;
+    spec.positions.forEach((p, i) => {
+      const out = m.evaluateEncoded(p);
+      worst = Math.max(worst, Math.abs(out.vp - expected[i]!.vp), ...out.table!.map((v, h) => Math.abs(v - expected[i]!.table[h]!)));
+    });
+    expect(worst).toBeLessThan(1e-4);
+  });
+
+  it("never values a slot below the VP it has banked", () => {
+    const m = ValueModel.parse(file, cards);
+    const withVp = spec.positions.find((p) => p.scalars[3]! > 0) ?? spec.positions[0]!;
+    const out = m.evaluateEncoded(withVp);
+    expect(out.vp).toBeGreaterThanOrEqual(withVp.scalars[3]!);
+    out.table!.forEach((v, h) => expect(v).toBeGreaterThanOrEqual(withVp.scalars[12 * (h + 1) + 3]!));
+    // The banked VP also feeds the network as a (normalised) input, so moving it changes the head too; what is
+    // exact is the residual model's floor, not the slope. The plain model has neither (negative control).
+    const plain = ValueModel.parse(read<ModelFile>("table-model.json"), cards);
+    expect(plain.residual).toBe(false);
+  });
+});

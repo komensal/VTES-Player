@@ -44,6 +44,12 @@ describe("the effect summary", () => {
     expect(fx).toEqual([{ tag: "bleed", amount: 3 }]);
   });
 
+  it("reads a referendum's allocated points as its pool drain (Kine Resources Contested: 4, not 1)", () => {
+    const krc = cardSpecs.find((c) => c.name === "Kine Resources Contested")!;
+    const fx = summariseEffects(krc.modes[0]!.effects as never);
+    expect(fx.find((e) => e.tag === "poolDrain")?.amount).toBe(4);
+  });
+
   it("keeps a reduction negative, because taking bleed away is the point", () => {
     const fx = summariseEffects([{ kind: "modifyBleed", amount: -2, limited: false }] as never);
     expect(fx).toEqual([{ tag: "bleed", amount: -2 }]);

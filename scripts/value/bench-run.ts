@@ -19,6 +19,7 @@ import { preconDeck, supportedPrecons } from "../../src/ui/deckimport.ts";
 import { buildGame, validateDecks, type DeckDef } from "../../src/ui/decks.ts";
 import { effectiveWorkers } from "./selfplay-run.ts";
 import { policyFromName } from "./policies.ts";
+import { dealDifferences, dealStats } from "./sequential.ts";
 import { REPO_ROOT } from "./tables.ts";
 
 export interface BenchSettings {
@@ -42,6 +43,14 @@ export interface BenchSettings {
    * first deals of a fixed bench, and a look that was killed is played again over the same deals.
    */
   firstDeal?: number;
+  /**
+   * Mixed tables (docs/value-search-bot-design.md §12.2): every deal seats `seats` DIFFERENT precons, drawn
+   * from `precons` by the deal's seed, instead of one precon mirrored at every seat. The rotation still moves
+   * the policies over the seats with the decks held still, so each policy plays every deck of the deal. Mirror
+   * tables overweight contests (12 a game) and stall (23% to the turn cap); real tables are mixed.
+   * The per-precon split of the report has no meaning here.
+   */
+  mixedDecks?: boolean;
 }
 
 export const DEFAULT_SHARD_DEALS = 2;
@@ -85,8 +94,38 @@ export function matchOptions(s: BenchSettings): MatchOptions {
     registry: buildHandlerRegistry(),
     detectBlunders: s.detectBlunders,
     // The game seed is `seed + deal`, so the deal (and with it the precon) is read back off the seed.
-    buildState: (seed) => buildGame({ decks: decksOf[(seed - s.seed) % decksOf.length]!, seed, maxTurns: s.maxTurns, ...(s.openDecklists ? { openDecklists: true } : {}) }),
+    buildState: (seed) =>
+      buildGame({
+        decks: s.mixedDecks ? mixedTable(decksOf, seed, seats.length) : decksOf[(seed - s.seed) % decksOf.length]!,
+        seed,
+        maxTurns: s.maxTurns,
+        ...(s.openDecklists ? { openDecklists: true } : {}),
+      }),
   };
+}
+
+/**
+ * The decks of one mixed table: `n` different precons chosen by `seed` (a seeded Fisher–Yates over the precon
+ * indices), seat i getting precon perm[i]'s deck built for seat i. A pure function of the seed, so every worker
+ * and every rotation of a deal sees the same table.
+ */
+export function mixedTable<T>(decksOf: T[][], seed: number, n: number): T[] {
+  if (decksOf.length < n) throw new Error(`mixed tables need at least ${n} precons, got ${decksOf.length}`);
+  let a = seed >>> 0 || 1;
+  const next = (): number => {
+    // mulberry32
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const idx = decksOf.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [idx[i], idx[j]] = [idx[j]!, idx[i]!];
+  }
+  return idx.slice(0, n).map((k, seat) => decksOf[k]![seat]!);
 }
 
 export const benchShardCount = (s: BenchSettings): number => Math.ceil(s.deals / s.shardDeals);
@@ -196,6 +235,20 @@ export function verdictOf(m: MatchSummary): string {
   return `${m.difference > 0 ? a.name : b.name} is ahead by ${Math.abs(m.difference).toFixed(3)} VP (margin ${m.margin.toFixed(3)})`;
 }
 
+/**
+ * The verdict with the DEAL as the unit (2026-12-28 review): every rotation of a deal plays the same decks and
+ * seeds, so a deal's mean difference cancels which decks and seats the challenger drew. The per-game margin
+ * above treats those five games as independent and is far wider on mixed tables.
+ */
+export function perDealLine(records: readonly GameRecord[], names: readonly [string, string]): string {
+  const ok = records.filter((r) => r.error === null);
+  const { mean, se } = dealStats(dealDifferences(ok));
+  const n = new Set(ok.map((r) => r.deal)).size;
+  const margin = 1.96 * se;
+  const verdict = Math.abs(mean) > margin ? `${mean > 0 ? names[0] : names[1]} is ahead by ${Math.abs(mean).toFixed(3)} VP` : `no difference proven (gap ${mean.toFixed(3)} VP)`;
+  return `per deal (${n} deals): ${verdict}, margin ${margin.toFixed(3)}`;
+}
+
 export function formatBench(r: BenchResult): string {
   const seats = SEAT_NAMES(r.settings.seats);
   const lines = [
@@ -203,6 +256,7 @@ export function formatBench(r: BenchResult): string {
     ...r.settings.precons.map((p) => `  precon ${p}`),
     "",
     formatMatch(r.overall, seats),
+    perDealLine(r.records, r.names),
   ];
   if (r.perPrecon.length > 1) {
     lines.push("", "per precon:");

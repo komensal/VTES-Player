@@ -19,7 +19,7 @@
  */
 
 import type { GameState, SeatId } from "../../engine/state.ts";
-import { ATTACHED, ENCODING_VERSION, ENTITY_WIDTH, FEATS, GROUPS, SCALARS, ZONES, encodePosition, type EncodedPosition } from "./encode.ts";
+import { ATTACHED, ENCODING_VERSION, ENTITY_WIDTH, FEATS, GROUPS, SCALARS, SLOT_SCALARS, ZONES, encodePosition, type EncodedPosition } from "./encode.ts";
 import { CardVocabulary, SPECIALS, type VocabCard } from "./vocabulary.ts";
 
 export const MODEL_FORMAT = "vtes-value-v1";
@@ -38,6 +38,12 @@ export interface ValueOutput {
   vp: number;
   /** Probability that the seat ends ousted. */
   ousted: number;
+  /**
+   * A table model only (`sizes.heads` 6, docs/deep-search-design.md stage C): the expected final VP of the
+   * seat in each other slot — prey, grand-prey, grand-predator, predator (encode.ts SLOT_NAMES[1..4]).
+   * An empty slot's number means nothing; read it with `slotSeats`.
+   */
+  table?: [number, number, number, number];
 }
 
 export interface ModelFile {
@@ -45,7 +51,9 @@ export interface ModelFile {
   encoding: number;
   createdAt: string;
   vocabulary: number[];
-  sizes: { embed: number; pool: number; hidden: number[] };
+  /** `heads`: 2 (own VP, oust logit) when absent; 6 adds the other slots' VP (a table model). */
+  /** `residual`: the VP heads give the VP still to come (softplus) on top of each slot's banked VP. */
+  sizes: { embed: number; pool: number; hidden: number[]; heads?: number; residual?: boolean };
   normalisation: { feat: number[][]; scalarMean: number[]; scalarStd: number[]; poolDiv: number; vpScale: number };
   weights: Record<string, string>;
   training: Record<string, unknown>;
@@ -65,6 +73,8 @@ export class ValueModel {
   readonly vocab: CardVocabulary;
   /** Positions evaluated, for the counters the report reads. */
   evaluations = 0;
+  /** Diagnostic only (bench `ousted=net`): ask the network about an ousted seat, as before §12.1. */
+  oustedFromNetwork = false;
 
   private readonly D: number;
   private readonly P: number;
@@ -75,6 +85,10 @@ export class ValueModel {
   private readonly layers: Array<{ w: Float32Array; b: Float32Array; inDim: number; outDim: number }>;
   private readonly headW: Float32Array;
   private readonly headB: Float32Array;
+  /** 2, or 6 for a table model. */
+  readonly heads: number;
+  /** A residual model (`sizes.residual`): VP = banked VP + softplus(head) x vpScale, so it is never below banked. */
+  readonly residual: boolean;
   private readonly featScale: Float64Array;
   private readonly scMean: Float64Array;
   private readonly scStd: Float64Array;
@@ -106,8 +120,12 @@ export class ValueModel {
       this.layers.push({ w: decode(need(`w${i + 1}`), outDim * inDim, `w${i + 1}`), b: decode(need(`b${i + 1}`), outDim, `b${i + 1}`), inDim, outDim });
       inDim = outDim;
     });
-    this.headW = decode(need("head_w"), 2 * inDim, "head_w");
-    this.headB = decode(need("head_b"), 2, "head_b");
+    const heads = file.sizes.heads ?? 2;
+    if (heads !== 2 && heads !== 6) throw new ModelRefused(`the model has ${heads} outputs; 2 or 6 are known`);
+    this.heads = heads;
+    this.residual = file.sizes.residual === true;
+    this.headW = decode(need("head_w"), heads * inDim, "head_w");
+    this.headB = decode(need("head_b"), heads, "head_b");
     const n = file.normalisation;
     if (n.feat.length !== ZONES || n.feat.some((r) => r.length !== FEATS)) throw new ModelRefused("the feature scales do not have the shape zones x features");
     if (n.scalarMean.length !== SCALARS || n.scalarStd.length !== SCALARS) throw new ModelRefused(`the scalar normalisation is not ${SCALARS} numbers long`);
@@ -149,6 +167,12 @@ export class ValueModel {
 
   /** The model's answer for the position `masked` (= `redactFor(state, seat)`) as `seat` sees it. */
   evaluate(masked: GameState, seat: SeatId): ValueOutput {
+    // An ousted seat's final VP is already fixed: nothing after the oust can
+    // change it. The network was never trained on such a position and answered
+    // +0.44 VP for one — above a live seat at 1 pool — so the search paid its
+    // last pool to keep a contest and ousted itself (docs/value-search-bot-design.md §12.1).
+    const me = masked.seats.find((s) => s.id === seat);
+    if (me?.ousted && !this.oustedFromNetwork) return { vp: me.victoryPoints, ousted: 1 };
     return this.evaluateEncoded(encodePosition(masked, seat, this.vocab));
   }
 
@@ -203,7 +227,21 @@ export class ValueModel {
       vp += this.headW[i]! * vec[i]!;
       logit += this.headW[last + i]! * vec[i]!;
     }
-    return { vp: vp * this.vpScale, ousted: 1 / (1 + Math.exp(-logit)) };
+    // Each slot's banked VP is the raw scalar SLOT_SCALARS * slot + 3 (encode.ts slotScalars).
+    const head = (raw: number, slot: number): number =>
+      this.residual ? enc.scalars[SLOT_SCALARS * slot + 3]! + softplus(raw) * this.vpScale : raw * this.vpScale;
+    const out: ValueOutput = { vp: head(vp, 0), ousted: 1 / (1 + Math.exp(-logit)) };
+    if (this.heads === 6) {
+      const t: [number, number, number, number] = [0, 0, 0, 0];
+      for (let h = 0; h < 4; h++) {
+        let acc = this.headB[2 + h]!;
+        const base = (2 + h) * last;
+        for (let i = 0; i < last; i++) acc += this.headW[base + i]! * vec[i]!;
+        t[h] = head(acc, 1 + h);
+      }
+      out.table = t;
+    }
+    return out;
   }
 }
 
@@ -220,4 +258,9 @@ export function modelHeaderProblem(json: unknown): string | null {
   if (f.encoding !== ENCODING_VERSION) return `the model was trained for encoding version ${String(f.encoding)} and this build encodes with version ${ENCODING_VERSION}`;
   if (!Array.isArray(f.vocabulary) || !f.sizes || !f.weights || !f.normalisation) return "the model file is missing its vocabulary, sizes, weights or normalisation";
   return null;
+}
+
+/** log(1 + e^x), as torch computes it (linear above 20). */
+function softplus(x: number): number {
+  return x > 20 ? x : Math.log1p(Math.exp(x));
 }

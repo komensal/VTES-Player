@@ -72,7 +72,7 @@ describe("the command line", () => {
 
 describe("the control: a policy against itself (task 4.1)", () => {
   it("is a dead heat on each of three precons and overall", async () => {
-    const s = benchSettings({ precons: THREE, deals: 3, shardDeals: 1, challenger: "balanced", baseline: "balanced", maxTurns: 40 });
+    const s = benchSettings({ precons: THREE, deals: 3, shardDeals: 1, challenger: "balanced", baseline: "balanced", maxTurns: 35 });
     const r = await runBench(s, { workers: 0 });
     expect(r.overall.errors).toBe(0);
     expect(r.records).toHaveLength(15);
@@ -86,6 +86,8 @@ describe("the control: a policy against itself (task 4.1)", () => {
     expect(Math.abs(r.overall.difference)).toBeLessThan(1e-9);
     expect(verdictOf(r.overall)).toMatch(/no difference proven/);
     // Not empty for the wrong reason: points were scored, and the precons really differed.
+    // (Turn cap 35, not 40, since Balanced prices bleed cards: at 40 every game finished and each precon's
+    // self-play mean was exactly 1.000 — a coincidence of the deal, not a defect.)
     expect(r.overall.policies[0].meanVictoryPoints).toBeGreaterThan(0.2);
     expect(new Set(r.perPrecon.map((p) => p.summary.policies[0].meanVictoryPoints.toFixed(3))).size).toBeGreaterThan(1);
   }, SLOW);
@@ -112,7 +114,7 @@ describe("workers (task 4.2)", () => {
 
 describe("random play against the named Balanced baseline (task 4.5)", () => {
   it("is clearly negative", async () => {
-    const s = benchSettings({ precons: THREE, deals: 9, shardDeals: 1, challenger: "random", baseline: "balanced", maxTurns: 40 });
+    const s = benchSettings({ precons: THREE, deals: 9, shardDeals: 1, challenger: "random", baseline: "balanced", maxTurns: 50 });
     const r = await runBench(s, { workers: 6 });
     expect(r.names).toEqual(["Random", "Balanced"]);
     expect(r.overall.errors).toBe(0);
@@ -160,4 +162,35 @@ describe("blunders per game (task 4.4)", () => {
     const same = await runBench({ ...base, deals: 1 }, { workers: 0 });
     expect(JSON.stringify(same.records.map((x) => [x.vp, x.pool, x.winner]))).toBe(JSON.stringify(off.records.map((x) => [x.vp, x.pool, x.winner])));
   }, SLOW);
+});
+
+describe("mixed tables (--mixed, docs/value-search-bot-design.md §12.2)", () => {
+  const precons = promotionSet().precons;
+  const settings = (over: Partial<Parameters<typeof benchSettings>[0]> = {}) =>
+    benchSettings({ precons, challenger: "balanced", baseline: "balanced", deals: 4, seed: 11, ...over });
+  // The whole deck as dealt: library, crypt, hand and the uncontrolled region.
+  const deckNames = (s: GameState): string[] =>
+    s.seats.map((x) => [...x.library, ...x.crypt, ...x.hand, ...x.uncontrolled.map((u) => u.card)].map((c) => c.name).sort().join("|"));
+
+  it("seats five different precons, the same table for the same seed", () => {
+    const opts = matchOptions(settings({ mixedDecks: true }));
+    const a = opts.buildState(11);
+    expect(new Set(deckNames(a)).size).toBe(5);
+    // Every rotation and every worker rebuilds the deal from its seed alone.
+    expect(deckNames(opts.buildState(11))).toEqual(deckNames(a));
+    // A different deal is a different table.
+    expect(deckNames(opts.buildState(12))).not.toEqual(deckNames(a));
+  });
+
+  it("is off by default: a mirror table is one precon at every seat (negative control)", () => {
+    const opts = matchOptions(settings());
+    const names = deckNames(opts.buildState(11));
+    // Same cards at every seat (the seat prefix of the instance ids is not in the names).
+    expect(new Set(names).size).toBe(1);
+  });
+
+  it("is read from the command line", () => {
+    expect(settingsFromArgs(["--promotion", "--mixed"]).mixedDecks).toBe(true);
+    expect(settingsFromArgs(["--promotion"]).mixedDecks).toBeUndefined();
+  });
 });

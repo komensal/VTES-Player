@@ -31,6 +31,7 @@
  * deck knowledge this projection deliberately does not carry (§6).
  */
 
+import { simCopy } from "./sim-copy.ts";
 import type { Agent, PlayerView } from "../engine/agent.ts";
 import { redactFor, viewFor, viewFromMasked } from "../engine/agent.ts";
 import { VtesEngine } from "../engine/engine.ts";
@@ -155,6 +156,35 @@ export interface SearchOptions {
    * then decided; Helium passed where gen-7 played 412 such cards in 7 games. Default 0: off, the plain argmax.
    */
   passMargin?: number;
+  /**
+   * OWN-TURN TREE (stage B, docs/deep-search-design.md §5): simulations per decision in this seat's own turn.
+   * 0 (default): off. Each simulation opens one node; a budget up to the number of options is one-ply.
+   */
+  treeSims?: number;
+  /** The tree's exploration bonus in score units (`VALUE_SCALE` = one VP), divided by 1 + visits. Default 30. */
+  treeC?: number;
+  /** In `settle`, this seat casts its own votes with its policy, as the modelled table does (owner review,
+   *  2026-12-28: the searching seat abstained in its own referendums, so a political action always failed). */
+  ownVotes?: boolean;
+  /** A live seat is never valued below the victory points it has banked: VP never decrease (2026-12-28). */
+  vpFloor?: boolean;
+  /** The candidate cap keeps the best option of every card and built-in action before filling up by policy
+   *  score, so a card the policy rates low is still simulated (2026-12-28). */
+  coverCards?: boolean;
+}
+
+/** A node of the own-turn tree: a decision of the searching seat, or a leaf (`dp` null). */
+interface TreeNode {
+  state: GameState;
+  dp: DecisionPoint | null;
+  /** Score units: the network's value here, then the best child's. */
+  value: number;
+  done: boolean;
+  visits: number;
+  kids: Array<{ id: string; node: TreeNode }>;
+  /** Option ids in policy order; `opened` of them have children. */
+  order: string[];
+  opened: number;
 }
 
 /** How far a candidate is played out before it is valued (see `SearchOptions.horizon`). */
@@ -181,6 +211,14 @@ export class SearchAgent implements Agent {
   private readonly horizon: SearchHorizon;
   private readonly rolloutLimit: number;
   private readonly passMargin: number;
+  /** Stage B: simulations per own-turn decision (0 = off, one-ply everywhere) and the exploration bonus (score units). */
+  private readonly treeSims: number;
+  private readonly treeC: number;
+  private readonly ownVotes: boolean;
+  private readonly vpFloor: boolean;
+  private readonly coverCards: boolean;
+  /** Tree simulations run (each opens one node). */
+  public treeSimulations = 0;
   /** Decisions where the pass margin turned the search's choice into a pass. */
   public passMarginTaken = 0;
   /** Engine decisions played past `settle` by `turn`/`round` playouts, and playouts that hit `rolloutLimit`. */
@@ -217,6 +255,11 @@ export class SearchAgent implements Agent {
     this.horizon = opts.horizon ?? "action";
     this.rolloutLimit = Math.max(1, Math.floor(opts.rolloutLimit ?? ROLLOUT_LIMIT));
     this.passMargin = Math.max(0, opts.passMargin ?? 0);
+    this.treeSims = Math.max(0, Math.floor(opts.treeSims ?? 0));
+    this.treeC = opts.treeC ?? 30;
+    this.ownVotes = opts.ownVotes ?? false;
+    this.vpFloor = opts.vpFloor ?? false;
+    this.coverCards = opts.coverCards ?? false;
     this.rng = (opts.seed ?? 1) >>> 0;
     const balanced = new HeuristicAgent({
       seed: opts.seed ?? 1,
@@ -250,8 +293,15 @@ export class SearchAgent implements Agent {
     // ORDERS the candidates so a cap keeps the ones worth looking at.
     const scored = options
       .map((o) => ({ o, policy: this.policy.score(o, dp, view) }))
-      .sort((a, b) => b.policy - a.policy)
-      .slice(0, this.maxOptions);
+      .sort((a, b) => b.policy - a.policy);
+    const shortlist = this.coverCards ? coverShortlist(scored, this.maxOptions) : scored.slice(0, this.maxOptions);
+
+    // Stage B (docs/deep-search-design.md §5): in this seat's own turn, a tree over its own decisions to the end
+    // of the turn. Anywhere else, or when the tree cannot run, the one-ply search below.
+    if (this.treeSims > 0 && this.horizon === "action" && this.samples === 1 && turnOf(masked)?.seat === dp.seat) {
+      const picked = this.treeDecide(dp, masked, shortlist, fallback);
+      if (picked !== null) return picked;
+    }
 
     // ONCE per decision, not once per option: every candidate must be
     // judged against the same deck, or the comparison measures the
@@ -286,10 +336,10 @@ export class SearchAgent implements Agent {
     // on. Its own test caught exactly that.
     const totals = new Map<string, number>();
     let bestId = fallback;
-    const seed = scored.find((x) => x.o.id === fallback);
+    const seed = shortlist.find((x) => x.o.id === fallback);
     let best = seed ? total(seed.o, seed.policy) : -Infinity;
     if (seed) totals.set(seed.o.id, best);
-    for (const { o, policy } of scored) {
+    for (const { o, policy } of shortlist) {
       if (o.id === fallback) continue;
       const t = total(o, policy);
       totals.set(o.id, t);
@@ -340,7 +390,7 @@ export class SearchAgent implements Agent {
     // no deck list (a snapshot deck) used to get `masked` back, and the
     // planner advanced live self-play games by whole turns
     // (openspec siec-wartosci-v2, V0).
-    if (!s?.deckList) return structuredClone(masked);
+    if (!s?.deckList) return simCopy(masked);
     const left = new Map<string, number>();
     for (const name of s.deckList.library) left.set(name, (left.get(name) ?? 0) + 1);
     const spend = (name: string): void => {
@@ -362,7 +412,7 @@ export class SearchAgent implements Agent {
       const j = Math.floor(this.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j]!, pool[i]!];
     }
-    const out = structuredClone(masked);
+    const out = simCopy(masked);
     const mine = out.seats.find((x) => x.id === seat);
     if (!mine) return out;
     mine.library = mine.library.map((c, i) => ({ ...c, name: pool[i] ?? c.name }));
@@ -378,16 +428,162 @@ export class SearchAgent implements Agent {
 
   /** Apply one option to a private clone and value the result. `null` if
    *  the simulation could not be run. */
+  /**
+   * THE OWN-TURN TREE (stage B, docs/deep-search-design.md §5).
+   *
+   * One-ply values a move where its action resolves, so a turn's PLAN — a cheap action that sets up a better
+   * one, a card held for the second action — is invisible to it. This searches the seat's own decisions to the
+   * END OF ITS TURN on one world (its own library determinized, as one-ply does):
+   *
+   *  - a node is a decision of this seat with two or more options; between nodes the table plays on as it does
+   *    inside one-ply's `settle` (other seats answered by `settleChoice`, single-option decisions taken);
+   *  - a leaf is the end of the turn (or of the game), or a node not yet expanded, valued by the network;
+   *  - the world is deterministic (the engine's dice live in the state, the table's replies are policies), so a
+   *    node's value is the BEST of its children (max backup), and a subtree with nothing left to open is done;
+   *  - every root option is tried once first, in the policy's order — with a budget no larger than the root's
+   *    options this IS one-ply, the control. Then each simulation walks down to the most promising open node
+   *    (value plus an exploration bonus `treeC / (1 + visits)`) and opens its next option in policy order.
+   *
+   * The choice is made as one-ply makes it: policy score plus the subtree's value, the policy's own choice
+   * kept unless another strictly beats it. Returns null when the world is not offering this decision.
+   */
+  private treeDecide(dp: DecisionPoint, masked: GameState, scored: Array<{ o: LegalOption; policy: number }>, fallback: string): string | null {
+    const me = dp.seat;
+    const world = this.determinize(masked, me);
+    const first = new VtesEngine(simCopy(world), this.registry);
+    const seen = first.decision();
+    if (!seen || seen.seq !== dp.seq) return null;
+    const start = turnOf(first.state);
+    if (!start) return null;
+    const root: TreeNode = { state: first.state, dp: seen, value: this.evaluate(first.state, me), done: false, visits: 0, kids: [], order: scored.map((x) => x.o.id).filter((id) => seen.options.some((o) => o.id === id)), opened: 0 };
+    const policyOf = new Map(scored.map((x) => [x.o.id, x.policy]));
+    for (let sim = 0; sim < this.treeSims && !root.done; sim++) {
+      this.treeSimulations++;
+      // Walk down: open the next option of the first node that still has one unopened and is worth it.
+      const path: TreeNode[] = [root];
+      let node = root;
+      for (;;) {
+        node.visits++;
+        if (node.opened < node.order.length) {
+          // At the root every option is opened before any is deepened (the one-ply control).
+          if (node === root || node.kids.every((k) => k.node.done) || this.openBeats(node)) break;
+        }
+        const next = this.bestOpenKid(node, node === root ? policyOf : null);
+        if (!next) break;
+        node = next;
+        path.push(node);
+      }
+      if (node.opened < node.order.length) {
+        const id = node.order[node.opened++]!;
+        const child = this.expandTree(node, id, me, start);
+        node.kids.push({ id, node: child });
+      }
+      // Back up: a node is worth its best child; it is done when every option is opened and every child is done.
+      for (let i = path.length - 1; i >= 0; i--) {
+        const n = path[i]!;
+        if (n.kids.length > 0) n.value = Math.max(...n.kids.map((k) => k.node.value));
+        n.done = n.opened >= n.order.length && n.kids.every((k) => k.node.done);
+      }
+    }
+    // One-ply's rule: the policy's choice stands unless another option strictly beats it.
+    let bestId = fallback;
+    const fb = root.kids.find((k) => k.id === fallback);
+    let best = fb ? (policyOf.get(fallback) ?? 0) + this.w.lookahead * (fb.node.value - root.value) : -Infinity;
+    for (const k of root.kids) {
+      if (k.id === fallback) continue;
+      const t = (policyOf.get(k.id) ?? 0) + this.w.lookahead * (k.node.value - root.value);
+      if (t > best) {
+        best = t;
+        bestId = k.id;
+      }
+    }
+    if (!fb && root.kids.length === 0) return null;
+    return bestId;
+  }
+
+  /**
+   * Below the root: open a new option here when the node has fewer children than the square root of its visits
+   * (progressive widening). The first rule compared the node's value with its best child's, but a node's value IS
+   * its best child's under max backup, so it reduced to "visits of the best child >= number of children" and a
+   * node needed O(m^2) visits to open m options (2026-12-28 review).
+   */
+  private openBeats(node: TreeNode): boolean {
+    if (node.kids.every((k) => k.node.done)) return true;
+    return node.kids.length < Math.ceil(Math.sqrt(node.visits));
+  }
+
+  /** The child to walk into: the best value plus exploration bonus among children not done (root: plus the policy score). */
+  private bestOpenKid(node: TreeNode, policyOf: Map<string, number> | null): TreeNode | null {
+    let best: TreeNode | null = null;
+    let bestScore = -Infinity;
+    for (const k of node.kids) {
+      if (k.node.done) continue;
+      const sc = k.node.value + (policyOf ? (policyOf.get(k.id) ?? 0) / Math.max(1e-9, this.w.lookahead) : 0) + this.treeC / (1 + k.node.visits);
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = k.node;
+      }
+    }
+    return best;
+  }
+
+  /** Play option `id` at `parent` on a copy and run the table on to this seat's next real decision or the end of the turn. */
+  private expandTree(parent: TreeNode, id: string, me: SeatId, start: { seat: SeatId; turn: number }): TreeNode {
+    const leaf = (state: GameState, value: number): TreeNode => ({ state, dp: null, value, done: true, visits: 1, kids: [], order: [], opened: 0 });
+    try {
+      const sim = new VtesEngine(simCopy(parent.state), this.registry);
+      sim.chooseKnown(parent.dp!, id);
+      for (let i = 0; i < 400; i++) {
+        const dp = sim.decision();
+        if (!dp) return leaf(sim.state, this.evaluate(sim.state, me));
+        const now = turnOf(sim.state);
+        if (!now || now.seat !== start.seat || now.turn !== start.turn) return leaf(sim.state, this.evaluate(sim.state, me));
+        // A node only where nothing is in flight: valuing a half-resolved action (minion locked, cost paid,
+        // nothing gained yet) priced every action with a follow-up below ending the phase (2026-12-28 review).
+        // Inside an action this seat answers as one-ply's `settle` does; the live game asks it again there.
+        if (dp.seat === me && dp.options.length >= 2 && !inFlight(sim.state)) {
+          const m = redactFor(sim.state, me);
+          const view = viewFromMasked(sim.state, m, me);
+          const order0 = dp.options
+            .map((o) => ({ o, id: o.id, p: this.policy.score(o, dp, view) }))
+            .sort((a, b) => b.p - a.p);
+          const kept = this.coverCards ? coverShortlist(order0.map((x) => ({ o: x.o, policy: x.p })), this.maxOptions).map((x) => x.o.id) : order0.slice(0, this.maxOptions).map((x) => x.id);
+          return { state: sim.state, dp, value: this.evaluate(sim.state, me), done: false, visits: 1, kids: [], order: kept, opened: 0 };
+        }
+        let choice: string | null = dp.options.length === 1 ? dp.options[0]!.id : this.settleChoice(sim, dp, me);
+        if (choice === null) choice = ((dp.seat === me ? this.policy : this.opponentPolicy) as Agent).decide(dp, dp.options, viewFor(sim.state, dp.seat));
+        sim.choose(dp.options.some((o) => o.id === choice) ? choice : dp.options[0]!.id);
+      }
+      return leaf(sim.state, this.evaluate(sim.state, me));
+    } catch {
+      this.simulationFailures++;
+      return leaf(parent.state, -Infinity);
+    }
+  }
+
+  /** Each world's own decision, enumerated once (a world is never changed after it is made). */
+  private readonly worldDecisions = new WeakMap<GameState, { dp: DecisionPoint | null; start: ReturnType<typeof turnOf> }>();
+
   private simulate(masked: GameState, dp: DecisionPoint, o: LegalOption): number | null {
     this.simulationsRun++;
     try {
-      const sim = new VtesEngine(structuredClone(masked), this.registry);
-      const seen = sim.decision();
+      // The world's decision is enumerated ONCE and shared by every candidate
+      // played on it (each on its own identical copy): enumerating it again
+      // per candidate was a fifth of a decision (docs/deep-search-design.md §3).
+      let known = this.worldDecisions.get(masked);
+      if (known === undefined) {
+        const first = new VtesEngine(simCopy(masked), this.registry);
+        // The turn read AFTER the decision settled the state, as before.
+        known = { dp: first.decision(), start: turnOf(first.state) };
+        this.worldDecisions.set(masked, known);
+      }
+      const seen = known.dp;
       // The masked state must be offering the same decision, or we would
       // be searching a different game than the one being played.
       if (!seen || seen.seq !== dp.seq || !seen.options.some((x) => x.id === o.id)) return null;
-      const start = turnOf(sim.state);
-      sim.choose(o.id);
+      const sim = new VtesEngine(simCopy(masked), this.registry);
+      const start = known.start;
+      sim.chooseKnown(seen, o.id);
       this.settle(sim, dp.seat);
       if (this.horizon !== "action") this.playOut(sim, dp.seat, start);
       return this.evaluate(sim.state, dp.seat);
@@ -431,14 +627,7 @@ export class SearchAgent implements Agent {
       // lookahead contributing nothing to a vote (§1). It is the same
       // argument as the rest of this comment: almost nothing in VTES pays
       // off at the moment it is chosen.
-      const busy = sim.state.frames.some(
-        (f) =>
-          f.kind === "action" ||
-          f.kind === "combat" ||
-          f.kind === "cardPlay" ||
-          f.kind === "referendum",
-      );
-      if (!busy) return;
+      if (!inFlight(sim.state)) return;
       const choice = this.settleChoice(sim, dp, me);
       if (choice === null) return;
       sim.choose(choice);
@@ -531,16 +720,18 @@ export class SearchAgent implements Agent {
         return agent.decide(dp, dp.options, viewFor(sim.state, dp.seat));
       }
     }
-    if (dp.seat !== me && dp.window === "referendum.polling") {
+    if ((dp.seat !== me || this.ownVotes) && dp.window === "referendum.polling") {
       const votes = dp.options.filter((o) => o.kind === "castVote");
       if (votes.length > 0) {
         const view = viewFor(sim.state, dp.seat);
+        // This seat votes with its own policy (`ownVotes`), every other seat with the plain Balanced one.
+        const voter = dp.seat === me ? this.policy : this.opponentPolicy;
         // Seeded with PASSING, so a vote has to beat declining to be
         // cast — the same shape as the search's own fallback seeding.
         let bestId: string | null = pass?.id ?? null;
-        let best = pass ? this.opponentPolicy.score(pass, dp, view) : -Infinity;
+        let best = pass ? voter.score(pass, dp, view) : -Infinity;
         for (const o of votes) {
-          const s = this.opponentPolicy.score(o, dp, view);
+          const s = voter.score(o, dp, view);
           if (s > best) {
             best = s;
             bestId = o.id;
@@ -559,7 +750,12 @@ export class SearchAgent implements Agent {
   private evaluate(state: GameState, me: SeatId): number {
     // The learned value: of the position as `me` sees it (re-masked, so nothing a
     // simulation filled in for another seat can reach the model), on the policy's scale.
-    if (this.valueModel) return VALUE_SCALE * this.valueModel.evaluate(redactFor(state, me), me).vp;
+    if (this.valueModel) {
+      const vp = this.valueModel.evaluate(redactFor(state, me), me).vp;
+      if (!this.vpFloor) return VALUE_SCALE * vp;
+      const seat = state.seats.find((s) => s.id === me);
+      return VALUE_SCALE * (seat && !seat.ousted ? Math.max(vp, seat.victoryPoints) : vp);
+    }
     const w = this.w;
     const mine = state.seats.find((s) => s.id === me);
     if (!mine) return w.ousted;
@@ -588,4 +784,40 @@ export class SearchAgent implements Agent {
 function turnOf(state: GameState): { seat: SeatId; turn: number } | null {
   for (const f of state.frames) if (f.kind === "turn") return { seat: f.seat, turn: f.turnNumber };
   return null;
+}
+
+/**
+ * The candidate cap with COVERAGE (`coverCards`): first the best-scored option of every card (play, ability,
+ * entry action, by card name) and of every built-in action kind, in policy order, then the rest by policy score.
+ * `scored` must be sorted best first; the result is too. Under the cap this is the plain slice.
+ */
+export function coverShortlist<T extends { o: LegalOption; policy: number }>(scored: T[], max: number): T[] {
+  if (scored.length <= max) return scored;
+  const familyOf = (o: LegalOption): string => {
+    const named = (o as { name?: string }).name;
+    if (o.kind === "playCard" && named) return `play:${named}`;
+    if (o.kind === "useAbility" || o.kind === "useEntryAction") return `${o.kind}:${o.id.split(":")[1] ?? o.id}`;
+    if (o.kind === "takeAction") return `act:${(o as { action?: string }).action ?? o.id.split(":")[0]}`;
+    return o.kind;
+  };
+  const keep = new Set<T>();
+  const seen = new Set<string>();
+  for (const x of scored) {
+    if (keep.size >= max) break;
+    const f = familyOf(x.o);
+    if (seen.has(f)) continue;
+    seen.add(f);
+    keep.add(x);
+  }
+  for (const x of scored) {
+    if (keep.size >= max) break;
+    keep.add(x);
+  }
+  return scored.filter((x) => keep.has(x));
+}
+
+/** An action, combat, card play or referendum is still resolving: its consequence has not happened yet. A
+ *  referendum counts, so a vote is valued at the tally, not at the cast (docs/ai-vote-search-horizon-design.md). */
+function inFlight(state: GameState): boolean {
+  return state.frames.some((f) => f.kind === "action" || f.kind === "combat" || f.kind === "cardPlay" || f.kind === "referendum");
 }

@@ -54,6 +54,18 @@ export function registerPolicyKind(prefix: string, factory: PolicyFactory): void
 const registry = buildHandlerRegistry();
 
 const models = new Map<string, ValueModel>();
+/** The same file as a SEPARATE instance that asks the network about ousted seats (bench `ousted=net`, §12.1). */
+function oustedNetModel(file: string): ValueModel {
+  const key = `${file}#ousted=net`;
+  let m = models.get(key);
+  if (!m) {
+    m = loadModelFile(file);
+    m.oustedFromNetwork = true;
+    models.set(key, m);
+  }
+  return m;
+}
+
 /** A model file, read once per process. */
 export function modelOf(file: string): ValueModel {
   let m = models.get(file);
@@ -78,10 +90,15 @@ export function policyFromName(name: string): PolicySpec {
       // the old Balanced; `rules` the first batch alone (§7); `rules2only` the second alone (§9); `rules2` both,
       // the same as plain `balanced`.
       // `norush` is Balanced as it was before enter-combat actions were priced (docs/ai-rush-design.md §6).
-      const BAL: Record<string, { name: string; extra: { softRules?: number; softRules2?: number; rush?: number } }> = {
+      // `bleedcards`: bleed action cards priced as the bleeds they are — part of plain `balanced` since 2026-12-29
+      // (+0.328 VP, 400 deals); `norules` is the tuned defaults, so it has it off.
+      const BAL: Record<string, { name: string; extra: { softRules?: number; softRules2?: number; rush?: number; bleedActionCards?: number } }> = {
         "": { name: "Balanced", extra: {} },
+        bleedcards: { name: "Balanced+bleedcards", extra: { bleedActionCards: 1 } },
+        // `nobleedcards`: Balanced as it was before 2026-12-29 (bleed cards priced as plain actions).
+        nobleedcards: { name: "Balanced (no bleed-card pricing)", extra: { bleedActionCards: 0 } },
         norush: { name: "Balanced (no rush pricing)", extra: { rush: 0 } },
-        norules: { name: "Balanced (no rules)", extra: { softRules: 0, softRules2: 0 } },
+        norules: { name: "Balanced (no rules)", extra: { softRules: 0, softRules2: 0, bleedActionCards: 0 } },
         rules: { name: "Balanced+rules", extra: { softRules: 1, softRules2: 0 } },
         rules2: { name: "Balanced+rules+rules2", extra: { softRules: 1, softRules2: 1 } },
         rules2only: { name: "Balanced+rules2", extra: { softRules: 0, softRules2: 1 } },
@@ -129,6 +146,16 @@ export function policyFromName(name: string): PolicySpec {
       let maxOptions: number | null = null;
       // §11: `pass=N` passes unless the best candidate beats pass by more than N score units (100 = one VP).
       let passMargin = 0;
+      // §12.1: `ousted=net` is the search as it was before the fix — the network is asked about an ousted seat.
+      let oustedNet = false;
+      // Stage B (docs/deep-search-design.md §5): `tree=N` simulations per own-turn decision, `treeC=X` its exploration bonus.
+      let treeSims = 0;
+      let treeC: number | undefined;
+      let ownVotes = false;
+      let vpFloor = false;
+      let coverCards = false;
+      // `bleedcards`: the policy prices bleed action cards as bleeds (balanced:bleedcards, +0.310 VP on the bench).
+      let bleedCards = false;
       for (const o of opts) {
         const [k, v] = o.split("=");
         if (k === "politics" && v === "policy") defer.add("referendum");
@@ -142,20 +169,30 @@ export function policyFromName(name: string): PolicySpec {
         else if (k === "horizon" && (v === "action" || v === "turn" || v === "round")) horizon = v;
         else if (k === "options" && v !== undefined && Number.isInteger(Number(v)) && Number(v) >= 2) maxOptions = Number(v);
         else if (k === "pass" && v !== undefined && Number.isFinite(Number(v)) && Number(v) > 0) passMargin = Number(v);
+        else if (k === "ousted" && v === "net") oustedNet = true;
+        else if (k === "bleedcards" && v === undefined) bleedCards = true;
+        // 2026-12-28 review fixes: `ownvotes`, `vpfloor`, `cover`, or `fixes` for all three.
+        else if (k === "ownvotes" && v === undefined) ownVotes = true;
+        else if (k === "vpfloor" && v === undefined) vpFloor = true;
+        else if (k === "cover" && v === undefined) coverCards = true;
+        else if (k === "fixes" && v === undefined) { ownVotes = true; vpFloor = true; coverCards = true; }
+        else if (k === "tree" && v !== undefined && Number.isInteger(Number(v)) && Number(v) >= 1) treeSims = Number(v);
+        else if (k === "treeC" && v !== undefined && Number.isFinite(Number(v)) && Number(v) >= 0) treeC = Number(v);
         else throw new Error(`bad value-search option "${o}"`);
       }
-      const model = modelOf(file!);
+      const model = oustedNet ? oustedNetModel(file!) : modelOf(file!);
       const policyWindow = defer.has("referendum") || defer.has("discard")
         ? (dp: { window: string }) => (defer.has("referendum") && dp.window.startsWith("referendum.")) || (defer.has("discard") && dp.window === "turn.discard")
         : undefined;
       const keepPolicyChoice = defer.has("political") ? (o: LegalOption) => o.kind === "playCard" && politicalActions().has(o.name) : undefined;
       // `idle` (§6): in another seat's action that is not aimed at this seat and that it cannot block, pass.
       const forcePass = defer.has("idle") ? idleInAction : undefined;
-      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : [])];
+      const tags = [...(defer.size > 0 ? [`${[...defer].sort().join("+")} by policy`] : []), ...(rules ? ["rules"] : []), ...(rules2 ? ["rules2"] : []), ...(samples > 1 ? [`samples=${samples}`] : []), ...(replies === "model" ? ["replies"] : []), ...(horizon !== "action" ? [`horizon=${horizon}`] : []), ...(maxOptions !== null ? [`options=${maxOptions}`] : []), ...(passMargin > 0 ? [`pass=${passMargin}`] : []), ...(oustedNet ? ["ousted=net"] : []), ...(treeSims > 0 ? [`tree=${treeSims}`] : []), ...(treeC !== undefined ? [`treeC=${treeC}`] : []), ...(bleedCards ? ["bleedcards"] : []), ...(ownVotes ? ["ownvotes"] : []), ...(vpFloor ? ["vpfloor"] : []), ...(coverCards ? ["cover"] : [])];
       const name = tags.length > 0 ? `search(value, ${tags.join(", ")})` : "search(value)";
       // `rules2` (§9) is the second batch on top of the first.
-      const policyWeights = rules2 ? { softRules: 1, softRules2: 1 } : rules ? { softRules: 1 } : null;
-      const extra = { ...(policyWeights ? { policyWeights } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}), ...(horizon !== "action" ? { horizon } : {}), ...(maxOptions !== null ? { maxOptions } : {}), ...(passMargin > 0 ? { passMargin } : {}) };
+      const baseWeights = rules2 ? { softRules: 1, softRules2: 1 } : rules ? { softRules: 1 } : null;
+      const policyWeights = bleedCards ? { ...(baseWeights ?? {}), bleedActionCards: 1 } : baseWeights;
+      const extra = { ...(policyWeights ? { policyWeights } : {}), ...(samples > 1 ? { samples } : {}), ...(replies === "model" ? { replies } : {}), ...(horizon !== "action" ? { horizon } : {}), ...(maxOptions !== null ? { maxOptions } : {}), ...(passMargin > 0 ? { passMargin } : {}), ...(treeSims > 0 ? { treeSims } : {}), ...(treeC !== undefined ? { treeC } : {}), ...(ownVotes ? { ownVotes } : {}), ...(vpFloor ? { vpFloor } : {}), ...(coverCards ? { coverCards } : {}) };
       return { name, make: (s) => new SafeAgent(new SearchAgent({ registry, seed: s, weights, valueModel: model, ...extra, ...(policyWindow ? { policyWindow } : {}), ...(keepPolicyChoice ? { keepPolicyChoice } : {}), ...(forcePass ? { forcePass } : {}) })) };
     }
     case "planner": {

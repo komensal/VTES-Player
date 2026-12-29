@@ -1887,7 +1887,13 @@ function combinedMode(spec: CardSpec, m: MinionState): CardMode {
 /** The mode list to enumerate for this actor: one synthetic combined mode
  *  for a `multiDiscipline` card, the printed modes otherwise. */
 function modesFor(spec: CardSpec, m: MinionState): CardMode[] {
-  return spec.multiDiscipline ? [combinedMode(spec, m)] : spec.modes;
+  if (!spec.multiDiscipline) return spec.modes;
+  // "When played, a multi-Disciplines card counts as requiring the Discipline(s) being used"
+  // [LSJ 20011204-3]: at least one printed Discipline must be used. Without one, the combined mode
+  // held only the unconditional clause and the card was playable by any Anarch (Break the Bonds).
+  const printed = spec.modes.filter((x) => x.discipline !== null);
+  if (printed.length > 0 && !printed.some((x) => canPlayMode(m, x, spec))) return [];
+  return [combinedMode(spec, m)];
 }
 
 function modeOf(spec: CardSpec, mode: string | null, variant: string | undefined): CardMode {

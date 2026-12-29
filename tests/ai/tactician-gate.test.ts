@@ -102,10 +102,10 @@ describe("the empty-intent control", () => {
 
 describe("the gate on real positions", () => {
   // Seed 3, 293 commands in: Bob may play Forced Vigilance out of turn, with a
-  // vampire that is already unlocked. Seed 13, 317: Alice's own Aire of
+  // vampire that is already unlocked. Seed 13, 194: Alice's own Aire of
   // Elation in her own bleed (the test makes it inert).
   const OUT_OF_TURN = { seed: 3, at: 293 };
-  const IN_TURN = { seed: 13, at: 317 };
+  const IN_TURN = { seed: 13, at: 194 };
 
   // The heuristic passes in this position on its own (the card's price is more
   // than it is worth to it), so the weight that rewards playing a card is
@@ -163,7 +163,7 @@ describe("the gate on real positions", () => {
     expect(strategist(quiet.t, quiet)).toBe("pass");
     expect(requests).toBe(0);
     // A position where a card matters does ask.
-    const busy = at({ seed: 4, at: 620 });
+    const busy = at({ seed: 4, at: 747 });
     strategist(busy.t, busy);
     expect(requests).toBe(1);
   });
@@ -219,9 +219,9 @@ describe("the gate on real positions", () => {
   });
 
   it("never throws away a card the one-ply comparison cannot weigh (stealth and its kind)", () => {
-    // Seed 4, 620: Seduction (a vampire cannot block this action), in an
+    // Seed 4, 747: Seduction (a vampire cannot block this action), in an
     // action nobody would have blocked: the all-pass settle cannot see it.
-    const p = at({ seed: 4, at: 620 });
+    const p = at({ seed: 4, at: 747 });
     const seduction = plays(p.dp).find((c) => c.name === "Seduction")!;
     expect(seduction).toBeDefined();
     expect(judgePlay(p.masked, p.dp, seduction, registry)).not.toBe("nothing");
