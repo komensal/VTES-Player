@@ -5664,6 +5664,11 @@ export interface CombatFrame {
    *  get an optional additional strike"). While set, the striker may decline
    *  it, striking with no damage, in the additional sub-round. */
   optionalAdditionalStrike?: { acting: boolean; opposing: boolean };
+  /** An optional limited additional strike from a card in play (Torque, AK-47) not used yet: it holds NO limited
+   *  slot until the additional sub-round starts, so a card with a limited additional strike played first takes
+   *  its place ("a minion cannot USE more than one source…", rulebook "Limited"; owner report 2026-12-30:
+   *  Torque could not play Dust Up [cel]). */
+  optionalLimitedPending?: { acting: boolean; opposing: boolean };
   /** Has the post-first-pair additional-strike grant window been completed
    *  for this round? Additional strikes may only be GAINED after the first
    *  pair resolves (p. 32), not before it. */

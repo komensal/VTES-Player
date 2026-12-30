@@ -4368,6 +4368,7 @@ export class VtesEngine implements EngineOps {
       committed: { ...cf.committedStrike },
       additional: { ...cf.additionalStrikes },
       optional: cf.optionalAdditionalStrike ? { ...cf.optionalAdditionalStrike } : undefined,
+      pending: cf.optionalLimitedPending ? { ...cf.optionalLimitedPending } : undefined,
       strikeRound: cf.strikeRound,
       handOnly: cf.handStrikesOnly,
       cannot: cf.cannotStrikeRound,
@@ -4388,6 +4389,8 @@ export class VtesEngine implements EngineOps {
       cf.additionalStrikes = saved.additional;
       if (saved.optional) cf.optionalAdditionalStrike = saved.optional;
       else delete cf.optionalAdditionalStrike;
+      if (saved.pending) cf.optionalLimitedPending = saved.pending;
+      else delete cf.optionalLimitedPending;
       cf.strikeRound = saved.strikeRound;
       if (saved.handOnly === undefined) delete (cf as { handStrikesOnly?: boolean }).handStrikesOnly;
       else cf.handStrikesOnly = saved.handOnly;
@@ -6093,7 +6096,10 @@ export class VtesEngine implements EngineOps {
               // Note: addlCount may be 0 for perBloodX cards (Lightning
               // Reflexes superior) — the actual count was already added
               // during strike resolution. Only `addlLimited` matters here.
-              if (h.addlLimited) cf.usedLimitedAddl[side] = true;
+              if (h.addlLimited) {
+                this.yieldOptionalLimited(cf, side);
+                cf.usedLimitedAddl[side] = true;
+              }
             }
             if (cf.additionalStrikes.acting > 0 || cf.additionalStrikes.opposing > 0) {
             // "Resolve the pending additional strikes BEFORE gaining any
@@ -6104,6 +6110,13 @@ export class VtesEngine implements EngineOps {
             // the same range, only for minions with additional strikes (p. 32).
             cf.strikeRound = "additional";
             cf.strikes = { acting: null, opposing: null };
+            // An optional limited strike nobody replaced is now the source this minion uses.
+            for (const s of ["acting", "opposing"] as const) {
+              if (cf.optionalLimitedPending?.[s]) {
+                cf.optionalLimitedPending[s] = false;
+                cf.usedLimitedAddl[s] = true;
+              }
+            }
             // A weapon maneuver (or Sniper Rifle) commits the INITIAL strike
             // only: "for additional strikes, any strike can be chosen, even
             // if a maneuver of a strike card or a weapon has been used"
@@ -6290,6 +6303,7 @@ export class VtesEngine implements EngineOps {
             };
             cf.maneuverNextRound = { acting: 0, opposing: 0 };
             cf.usedLimitedAddl = { acting: false, opposing: false };
+            delete cf.optionalLimitedPending;
             cf.additionalStrikesGranted = false; // new round, new grant window
             this.grantMandatoryAdditionalStrikes(cf);
             cf.presses = { acting: 0, opposing: 0 }; // per-round credits
@@ -10266,7 +10280,9 @@ export class VtesEngine implements EngineOps {
           const to = g.toFoe ? other : side;
           const amount = g.amount ?? 1;
           if (g.gain === "additionalStrike") {
-            for (let i = 0; i < amount; i++) this.grantOptionalAdditionalStrikeTo(cf[to]);
+            // A standing grant (Torque: "gets 1 optional additional strike (limited) each combat") is not in use
+            // until struck with, so it waits without holding the limited slot.
+            for (let i = 0; i < amount; i++) this.grantOptionalAdditionalStrikeTo(cf[to], true);
             continue;
           }
           if (g.firstRoundOnly || g.gain === "maneuverOrPress") {
@@ -12247,6 +12263,7 @@ export class VtesEngine implements EngineOps {
     // JUST TO BENEFIT FROM ANOTHER EFFECT", which the option enumerator
     // enforces; this is the same bar for a grant from a card in play.
     if (cf.noAdditionalStrikes?.[side]) return;
+    if (limited) this.yieldOptionalLimited(cf, side);
     cf.additionalStrikes[side] += count;
     if (limited) cf.usedLimitedAddl[side] = true;
   }
@@ -12484,12 +12501,30 @@ export class VtesEngine implements EngineOps {
   /** "…they get an optional additional strike (limited)" (AK-47, Caseless
    *  Rounds). The grant is the ordinary limited one; the flag lets the
    *  striker decline it in the additional sub-round. */
-  grantOptionalAdditionalStrikeTo(minion: MinionId): boolean {
-    if (!this.grantAdditionalStrikeTo(minion, 1, true)) return false;
+  grantOptionalAdditionalStrikeTo(minion: MinionId, standing = false): boolean {
+    if (!standing) {
+      // Granted by a strike being made (AK-47, Caseless Rounds): that source is in use now and takes the slot.
+      if (!this.grantAdditionalStrikeTo(minion, 1, true)) return false;
+      const c = this.requireCombat();
+      c.optionalAdditionalStrike = { ...(c.optionalAdditionalStrike ?? { acting: false, opposing: false }), [this.sideOf(c, minion)]: true };
+      return true;
+    }
     const cf = this.requireCombat();
     const side = this.sideOf(cf, minion);
+    if (cf.noAdditionalStrikes?.[side] || cf.usedLimitedAddl[side] || cf.optionalLimitedPending?.[side]) return false;
+    // Granted, but the limited slot stays free until it is used (`optionalLimitedPending`).
+    cf.additionalStrikes[side] += 1;
     cf.optionalAdditionalStrike = { ...(cf.optionalAdditionalStrike ?? { acting: false, opposing: false }), [side]: true };
+    cf.optionalLimitedPending = { ...(cf.optionalLimitedPending ?? { acting: false, opposing: false }), [side]: true };
     return true;
+  }
+
+  /** A limited source is being used: an optional limited strike not used yet gives way to it (it was optional). */
+  private yieldOptionalLimited(cf: CombatFrame, side: "acting" | "opposing"): void {
+    if (!cf.optionalLimitedPending?.[side]) return;
+    cf.optionalLimitedPending[side] = false;
+    cf.additionalStrikes[side] = Math.max(0, cf.additionalStrikes[side] - 1);
+    if (cf.optionalAdditionalStrike) cf.optionalAdditionalStrike[side] = false;
   }
 
   /** Abomination's additional strike is mandatory [PIB 20121028]. Grant it
@@ -12520,6 +12555,7 @@ export class VtesEngine implements EngineOps {
     // JUST TO BENEFIT FROM ANOTHER EFFECT", which the option enumerator
     // enforces; this is the same bar for a grant from a card in play.
     if (cf.noAdditionalStrikes?.[side] || (limited && cf.usedLimitedAddl[side])) return false;
+    if (limited) this.yieldOptionalLimited(cf, side);
     cf.additionalStrikes[side] += count;
     if (limited) cf.usedLimitedAddl[side] = true;
     return true;
