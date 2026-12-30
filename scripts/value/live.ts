@@ -162,12 +162,20 @@ ${rows.join("\n")}
 `;
 }
 
-/** Write the page atomically (a reader never sees half a file). */
-export function writeLive(file: string, s: LiveStatus): void {
-  mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.tmp`;
-  writeFileSync(tmp, renderLive(s));
-  renameSync(tmp, file);
+/** Write the page atomically (a reader never sees half a file). Best effort: on Windows the rename fails with
+ *  EPERM while a browser or a scanner holds the page open, and that once killed a whole generation run after
+ *  16 shards (gen-11, 2026-12-30). A progress page must never take a run down: a failed write is skipped, and
+ *  the next progress tick writes the page again. */
+export function writeLive(file: string, s: LiveStatus): boolean {
+  try {
+    mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = `${file}.tmp`;
+    writeFileSync(tmp, renderLive(s));
+    renameSync(tmp, file);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Read the status back out of a page this module wrote (null when there is none). */

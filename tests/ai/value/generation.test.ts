@@ -15,7 +15,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { GameRecord, MatchSummary } from "../../../src/ai/bench.ts";
 import { registryCardList } from "../../../src/ai/value/registry-vocab.ts";
 import { currentGenerator, DEFAULT_LAMBDA, excludedGamesFile, replayFolders, runGeneration, runVocabulary, pathsOf, type GenerationOptions, type GenerationState, type Steps, type TrainArgs } from "../../../scripts/value/generation.ts";
-import { benchWords, markFailed, readLive, renderLive, type LiveStatus } from "../../../scripts/value/live.ts";
+import { benchWords, markFailed, readLive, renderLive, writeLive, type LiveStatus } from "../../../scripts/value/live.ts";
 import type { BenchResult, BenchSettings } from "../../../scripts/value/bench-run.ts";
 import type { RunSummary } from "../../../scripts/value/selfplay-run.ts";
 import { REPO_ROOT } from "../../../scripts/value/tables.ts";
@@ -447,6 +447,19 @@ describe("the live progress page (7.6)", () => {
     expect(html).toContain("3.50 games a second");
     expect(html).toContain("7.5 hours");
     expect(html).toContain("0.40 GB written");
+  });
+
+  it("a page that cannot be replaced (held open on Windows) is skipped, never thrown (gen-11 died of it, 2026-12-30)", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "vtes-live-"));
+    const s: LiveStatus = { generation: 3, step: "selfplay", message: "x", startedAt: "a", updatedAt: "b", benches: [] };
+    const ok = path.join(dir, "live.html");
+    expect(writeLive(ok, s)).toBe(true); // control: an ordinary write works and says so
+    expect(readLive(ok)).toMatchObject({ step: "selfplay" });
+    const blocked = path.join(dir, "blocked.html");
+    mkdirSync(path.join(blocked, "inside"), { recursive: true }); // a non-empty directory where the page goes: the rename fails
+    expect(() => writeLive(blocked, s)).not.toThrow();
+    expect(writeLive(blocked, s)).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
   });
 
   it("shows training loss so far, and the newest model's bench against random and against Balanced in plain words", () => {
