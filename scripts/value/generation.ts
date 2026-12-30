@@ -117,6 +117,8 @@ export interface GenerationOptions {
   dualEncoding?: boolean;
   /** The encoding the new model is trained for (default 1); 2 records both and trains on runs that recorded 2. */
   encoding?: 1 | 2;
+  /** Self-play also writes every planner decision (docs/policy-head-design.md §5 stage 1). */
+  recordPlans?: boolean;
   disk?: DiskPolicy;
   freeBytesFn?: (dir: string) => number;
   signal?: { stop: boolean };
@@ -159,6 +161,7 @@ interface FrozenOptions {
   /** docs/value-encoding-v2-design.md §2.1; absent in states written before it (encoding 1, one encoding recorded). */
   dualEncoding?: boolean;
   encoding?: 1 | 2;
+  recordPlans?: boolean;
   /** The league mix (§13); absent: the planner/generation 0 mix as before. */
   league?: { share: number; oldModels: string[] };
 }
@@ -481,6 +484,7 @@ function freeze(o: GenerationOptions, p: Paths, plannerFile: string | null): Fro
     lambda: o.lambda ?? DEFAULT_LAMBDA,
     ...(o.dualEncoding === true || o.encoding === 2 ? { dualEncoding: true } : {}),
     ...(o.encoding === 2 ? { encoding: 2 as const } : {}),
+    ...(o.recordPlans === true ? { recordPlans: true } : {}),
     ...(o.league ? { league: leagueOf(mix, plannerFile !== null || o.generation >= 2) } : {}),
   };
 }
@@ -616,6 +620,7 @@ export async function runGeneration(o: GenerationOptions): Promise<GenerationRes
       ...(state.generator && opts.plannerModel ? { generator: { generation: state.generator.generation, sha1: state.generator.sha1, file: opts.plannerModel } } : {}),
       ...(opts.league ? { league: opts.league } : {}),
       ...(opts.dualEncoding === true ? { alsoEncoding2: true } : {}),
+      ...(opts.recordPlans === true ? { recordPlans: true } : {}),
     });
     const summary = await steps.selfplay({
       dir: p.selfplay,

@@ -19,7 +19,7 @@ import { buildGame } from "../../src/ui/decks.ts";
 import type { HandlerRegistry } from "../../src/engine/handlers.ts";
 import type { Agent } from "../../src/engine/agent.ts";
 import { ENCODING_VERSION } from "../../src/ai/value/encode.ts";
-import { playValueGame, type ValueSample } from "../../src/ai/value/selfplay-game.ts";
+import { playValueGame, type PlanSample, type ValueSample } from "../../src/ai/value/selfplay-game.ts";
 import type { EncodedPosition } from "../../src/ai/value/encode.ts";
 import { ExploringAgent } from "../../src/ai/value/table-agents.ts";
 import type { CardVocabulary } from "../../src/ai/value/vocabulary.ts";
@@ -35,6 +35,8 @@ export interface RunSettings {
   encoding: number;
   /** Every line also carries `s2`/`e2`, the same position in encoding version 2 (docs/value-encoding-v2-design.md §2.1). */
   alsoEncoding2?: boolean;
+  /** Every planner decision goes to `plans-NNNNNN.jsonl.gz` beside the shard (docs/policy-head-design.md §5). */
+  recordPlans?: boolean;
   runSeed: number;
   /** How many games the run asks for. May grow on a resume; nothing else may change. */
   games: number;
@@ -84,6 +86,8 @@ export interface ShardMeta {
   unknownCards: number;
   /** Size of the shard file. */
   bytes: number;
+  /** Planner decisions recorded (runs with `recordPlans`). */
+  plans?: number;
 }
 
 export interface GameErrorRecord {
@@ -97,6 +101,8 @@ export interface GameErrorRecord {
 
 export interface ShardResult {
   data: Buffer;
+  /** The gzipped plan lines, in runs that record them. */
+  plans?: Buffer;
   meta: ShardMeta;
   errors: GameErrorRecord[];
 }
@@ -129,6 +135,16 @@ export function sampleLine(s: ValueSample): string {
   });
 }
 
+/** One plan line (docs/policy-head-design.md §2): `o` offered classes, `v` their values (null: unrated),
+ *  `sv` survivors of the first halving stage, `c` the chosen class. */
+export function planLine(p: PlanSample): string {
+  return JSON.stringify({
+    g: p.game, t: p.turn, p: p.seatIndex, o: p.offered, v: p.values, sv: p.survivors.map((x) => (x ? 1 : 0)), c: p.chosen,
+    s: p.enc.scalars, e: p.enc.entities,
+    ...(p.enc2 ? { s2: p.enc2.scalars, e2: p.enc2.entities } : {}),
+  });
+}
+
 export function shardGames(settings: Pick<RunSettings, "games" | "shardSize">, shard: number): { first: number; count: number } {
   const first = shard * settings.shardSize;
   return { first, count: Math.max(0, Math.min(settings.shardSize, settings.games - first)) };
@@ -141,6 +157,7 @@ export function shardCount(settings: Pick<RunSettings, "games" | "shardSize">): 
 export function playShard(settings: RunSettings, shard: number, env: ShardEnv): ShardResult {
   const { first, count } = shardGames(settings, shard);
   const lines: string[] = [];
+  const planLines: string[] = [];
   const errors: GameErrorRecord[] = [];
   const meta: ShardMeta = {
     shard, firstGame: first, games: count, samples: 0, unfinished: 0, errors: 0, turns: 0, decisions: 0,
@@ -159,6 +176,7 @@ export function playShard(settings: RunSettings, shard: number, env: ShardEnv): 
       registry: env.registry,
       vocab: env.vocab,
       collector: { turnKeep: settings.turnKeep, quietKeep: settings.quietKeep, ...(env.estimate ? { estimate: env.estimate } : {}), ...(settings.alsoEncoding2 ? { alsoV2: true } : {}) },
+      ...(settings.recordPlans ? { plans: { alsoV2: settings.alsoEncoding2 === true } } : {}),
     });
     bump(meta.mixes, recipe.mix);
     recipe.decks.forEach((d) => bump(meta.decks, d));
@@ -178,12 +196,15 @@ export function playShard(settings: RunSettings, shard: number, env: ShardEnv): 
     meta.decisions += played.decisions;
     if (played.unfinished) meta.unfinished++;
     for (const s of played.samples) lines.push(sampleLine(s));
+    for (const p of played.plans) planLines.push(planLine(p));
     meta.samples += played.samples.length;
   }
   meta.unknownCards = env.vocab.unknownCount;
   const data = gzipSync(Buffer.from(lines.length ? lines.join("\n") + "\n" : "", "utf-8"), { level: 6 });
   meta.bytes = data.length;
-  return { data, meta, errors };
+  if (!settings.recordPlans) return { data, meta, errors };
+  meta.plans = planLines.length;
+  return { data, meta, errors, plans: gzipSync(Buffer.from(planLines.length ? planLines.join("\n") + "\n" : "", "utf-8"), { level: 6 }) };
 }
 
 /** The settings a fresh run starts with. */
@@ -202,6 +223,7 @@ export function newSettings(opts: {
   generator?: { generation: number | null; sha1: string; file: string };
   league?: { share: number; oldModels: string[] };
   alsoEncoding2?: boolean;
+  recordPlans?: boolean;
 }): RunSettings {
   const mixConfig = structuredClone(opts.mixConfig);
   if (opts.maxTurns !== undefined) mixConfig.generation0.maxTurns = opts.maxTurns;
@@ -220,6 +242,7 @@ export function newSettings(opts: {
     vocabulary: opts.vocabulary,
     ...(opts.generator !== undefined ? { generator: opts.generator } : {}),
     ...(opts.alsoEncoding2 === true ? { alsoEncoding2: true } : {}),
+    ...(opts.recordPlans === true ? { recordPlans: true } : {}),
     ...(opts.league !== undefined ? { league: opts.league } : {}),
   };
 }

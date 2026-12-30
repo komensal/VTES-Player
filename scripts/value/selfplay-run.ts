@@ -46,6 +46,8 @@ export function writeShard(dir: string, shard: number, r: ShardResult): void {
   mkdirSync(path.join(dir, "errors"), { recursive: true });
   for (const e of r.errors) writeAtomic(path.join(dir, "errors", `game-${String(e.index).padStart(8, "0")}.json`), JSON.stringify(e, null, 1));
   writeAtomic(path.join(dir, `${shardName(shard)}.jsonl.gz`), r.data);
+  // Plan lines are a file of their own, so a value trainer never reads them (docs/policy-head-design.md §5).
+  if (r.plans) writeAtomic(path.join(dir, `${shardName(shard).replace("shard-", "plans-")}.jsonl.gz`), r.plans);
   writeAtomic(path.join(dir, `${shardName(shard)}.meta.json`), JSON.stringify(r.meta));
 }
 
@@ -188,7 +190,7 @@ export interface RunOptions {
   log?: (line: string) => void;
 }
 
-const SAME_RUN_KEYS: Array<keyof RunSettings> = ["format", "encoding", "alsoEncoding2", "runSeed", "shardSize", "turnKeep", "quietKeep", "plannerShare", "plannerModel", "mixConfig", "vocabulary", "generator"];
+const SAME_RUN_KEYS: Array<keyof RunSettings> = ["format", "encoding", "alsoEncoding2", "recordPlans", "runSeed", "shardSize", "turnKeep", "quietKeep", "plannerShare", "plannerModel", "mixConfig", "vocabulary", "generator"];
 
 /** A run directory is the same run when everything but the game count agrees. */
 export function sameRun(a: RunSettings, b: RunSettings): string | null {
