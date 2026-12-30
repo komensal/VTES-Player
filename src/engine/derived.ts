@@ -246,6 +246,9 @@ function underTreaty(m: MinionState, d: Record<string, DisciplineLevel>): Record
 }
 
 function ownDisciplines(m: MinionState, withBorrowed = true): Record<string, DisciplineLevel> {
+  // A vampire treated as a mortal ally cannot use Disciplines, granted
+  // levels included; "as if it had" permissions still count [LSJ 20070301].
+  if (m.asAlly) return { ...m.disciplines, ...(m.asIfDisciplinesThisAction ?? {}) };
   // Equipment the minion may not use right now gives nothing [RTR 20010710].
   const barred = m.barredEquipment;
   const attached = barred ? m.attached.filter((p) => !barred.includes(p.card.id)) : m.attached;

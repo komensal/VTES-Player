@@ -884,7 +884,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.846 100846 Gramle (Action)
 - [x] 3.847 100847 Gran Madre di Dio, Italy (Equipment)
 - [x] 3.848 100848 Grand Temple of Set (Master)
-- [ ] 3.849 100849 The Grandest Trick (Action Modifier)
+- [x] 3.849 100849 The Grandest Trick (Action Modifier)
 - [x] 3.850 100850 Grasp of the Python (Combat)
 - [x] 3.851 100851 Grasp the Ghostly (Action)
 - [x] 3.852 100852 Graverobbing (Action)
@@ -4848,9 +4848,9 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7643.100844|Goth Band — verify ruling against engine: "Your Goth Band cannot move a counter from a card you control. [RTR 19980707]" ([RTR 19980707])
 - [x] 7644.100845|Govern the Unaligned — verify ruling against engine: "'[DOM] You do not reveal the target vampire. [LSJ 20010108]'" ([DOM], [LSJ 20010108])
 - [ ] 7645.100847|Gran Madre di Dio, Italy — verify ruling against engine: "Is a unique equipment while not in play. [RTR 20111202] [LSJ 20020726]" ([RTR 20111202], [LSJ 20020726])
-- [ ] 7646.100849|The Grandest Trick — verify ruling against engine: "The vampire as an ally has no "starting life" trait so {102087|Vagabond Mystic} cannot give him life. [LSJ 20011214-1]" ([LSJ 20011214-1])
-- [ ] 7647.100849|The Grandest Trick — verify ruling against engine: "If the vampire has an ability to play Discipline-requiring cards "as if" he has that Discipline ({200616|Ian Forestal},"
-- [ ] 7648.100849|The Grandest Trick — verify ruling against engine: "'{101084|Left for Dead} can be used on the vampire. [LSJ 20100527]'" ([LSJ 20100527])
+- [x] 7646.100849|The Grandest Trick — verify ruling against engine: "The vampire as an ally has no "starting life" trait so {102087|Vagabond Mystic} cannot give him life. [LSJ 20011214-1]" ([LSJ 20011214-1])
+- [x] 7647.100849|The Grandest Trick — verify ruling against engine: "If the vampire has an ability to play Discipline-requiring cards "as if" he has that Discipline ({200616|Ian Forestal},"
+- [x] 7648.100849|The Grandest Trick — verify ruling against engine: "'{101084|Left for Dead} can be used on the vampire. [LSJ 20100527]'" ([LSJ 20100527])
 - [x] 7649.100851|Grasp the Ghostly — verify ruling against engine: "If the equipment is burned before it runs out of pathos counters, it goes to its owner's ash heap and is not removed from"
 - [x] 7650.100853|Great Symposium — verify ruling against engine: "Search the crypt for only one Kiasyd, not any number. [ANK 20210304]" ([ANK 20210304])
 - [x] 7651.100853|Great Symposium — verify ruling against engine: "The search can fail, you still get to distribute 3 blood. [LSJ 20100306]" ([LSJ 20100306])

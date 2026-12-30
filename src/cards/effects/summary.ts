@@ -87,6 +87,8 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   otherMinionPaysBlood: "stealth",
   blockCost: "stealth",
   blockRestriction: "stealth",
+  // Vampires cannot block an action once it is taken as a mortal ally.
+  actorTreatedAsAlly: "stealth",
   modifyBlockerIntercept: "stealth",
   modifyAllIntercept: "intercept",
   modifyFilteredIntercept: "intercept",

@@ -268,6 +268,14 @@ function entersCombat(a: {
 /** Whether a rush target still is what the card named: "a locked minion"
  *  (Ambush), or "a vampire with 3 or fewer blood or a locked minion"
  *  (Harass). Re-read at resolution [LSJ 20070411] [LSJ 20090514]. */
+/** The Grandest Trick's change of kind, undone (docs/grandest-trick-design.md). */
+function endAsAlly(m: MinionState): void {
+  if (!m.asAlly) return;
+  m.disciplines = m.asAlly.disciplines;
+  m.kind = "vampire";
+  delete m.asAlly;
+}
+
 function rushTargetStillQualifies(af: ActionFrame, target: MinionState | null | undefined): boolean {
   if (af.rushRequiresLockedTarget && target?.locked !== true) return false;
   if (af.rushMaxBloodUnlessLocked !== undefined && target?.locked !== true &&
@@ -2506,6 +2514,22 @@ export class VtesEngine implements EngineOps {
         });
         break;
       }
+      case "TreatedAsAlly": {
+        const m = findMinion(this.state, ev.minion);
+        if (!m || m.kind !== "vampire") break;
+        m.asAlly = { actionId: ev.actionId, disciplines: m.disciplines };
+        // Flight is not a Discipline.
+        m.disciplines = m.disciplines["flight"] ? { flight: m.disciplines["flight"] } : {};
+        m.kind = "ally";
+        const af = this.state.frames.find((f) => f.kind === "action" && f.actionId === ev.actionId);
+        if (af?.kind === "action" && af.acting === m.id) af.actingIsVampire = false;
+        break;
+      }
+      case "AsAllyEnded": {
+        const m = findMinion(this.state, ev.minion);
+        if (m) endAsAlly(m);
+        break;
+      }
       case "MinionBurned": {
         this.forgetChosen(ev.minion);
         // "A burned vampire is put in their owner's ash heap" (p. 34).
@@ -2515,6 +2539,8 @@ export class VtesEngine implements EngineOps {
         // filters that do not consult the registry must be able to tell
         // (docs/ledger-closeout.md §9).
         const burnt = this.state.seats.flatMap((s) => s.minions).find((m) => m.id === ev.minion);
+        // Burned while treated as an ally: the card is still a vampire card.
+        if (burnt?.asAlly) endAsAlly(burnt);
         if (burnt && burnt.kind === "vampire") {
           const owner = burnt.owner ?? burnt.controller;
           // The vampire as it stood, for Summon History (a copy, without
@@ -3738,6 +3764,13 @@ export class VtesEngine implements EngineOps {
           if (this.offerHeavensGate(m)) return true;
           if (this.stealAllyInsteadOfBurn(m)) return true;
           this.burnMinion(m.id);
+          return true;
+        }
+        // "…treated as a mortal ally for the duration of the action": a
+        // rush's combat outlives the action frame, so both must be gone.
+        if (m.asAlly && !this.state.frames.some((f) =>
+              f.kind === "combat" || (f.kind === "action" && f.actionId === m.asAlly!.actionId))) {
+          this.emit({ type: "AsAllyEnded", minion: m.id });
           return true;
         }
         for (const p of m.attached) {
@@ -12953,6 +12986,7 @@ export class VtesEngine implements EngineOps {
       // is not attached to the acting minion when the action resolves
       // unblocked" [RTR 19960221].
       ...(m.attached.some((p) => p.card.id === entry.card.id) ? { equipmentSource: entry.card.id } : {}),
+      grantSource: entry.card.id,
       acting: m.id,
       actingSeat: seat,
       target,

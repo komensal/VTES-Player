@@ -73,6 +73,7 @@ const EFFECTS = [
   "UncontrolledBloodAdded", "UncontrolledBloodRemoved", "UncontrolledChosen", "EquipmentMoved",
   "DisciplineGained", "VampireTransformed", "ClanChanged", "AllyEnteredPlay",
   "VampireTokenEnteredPlay", "MinionBurned", "MinionRemovedFromGame", "RetainerLifeBurned",
+  "TreatedAsAlly", "AsAllyEnded",
   "RetainerLifeGained", "ReferendumCalled", "TermsChosen", "VoteCast", "EdgeBurned",
   "ReferendumResolved", "MovedToUncontrolled", "ControlChanged", "DiablerieCommitted",
   "BloodHuntCalled", "ActingMinionChanged", "CardStoredOnMinion", "ChosenMinionSet",

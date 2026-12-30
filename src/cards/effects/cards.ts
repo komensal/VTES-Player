@@ -31041,14 +31041,22 @@ export const cardSpecs: CardSpec[] = [
     modes: [{ level: "basic", discipline: null, effects: [{ kind: "lockClanBurnCryptTop", clan: "Ravnos", title: "prince", pool: 2 }] }],
   },
   {
-    // The Grandest Trick [100849] — fala 50 wierna (300) pełna zgodność bez wydmuszek
+    // The Grandest Trick [100849]: "Only usable when an action is announced.
+    // Vampires cannot block this minion. This acting vampire is treated as a
+    // mortal ally for the duration of the action… Only usable on an action
+    // that doesn't cost blood or require a vampire, clan or Discipline."
+    // docs/grandest-trick-design.md
     krcgId: 100849,
     name: "The Grandest Trick",
     cardType: "actionModifier",
     bloodCost: 2,
-    usable: [],
+    // The Kiasyd requirement is the printed clan icon (`withPrintedClan`).
+    usable: ["onlyAsAnnounced", "actionOpenToAlly"],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "modifyStealth", amount: 1 }] }
+      { level: "basic", discipline: null, effects: [
+        { kind: "blockRestriction", who: "vampires" },
+        { kind: "actorTreatedAsAlly" },
+      ] },
     ],
   },
   {

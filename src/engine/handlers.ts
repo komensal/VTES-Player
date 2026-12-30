@@ -2144,6 +2144,9 @@ export interface CardHandler {
    *  Blood Doll). Read by "after a successful action requiring Hecata or
    *  [obl]" (Cappadocian Crypt). docs/blood-locations-design.md §5 */
   requiresClans?(): string[];
+  /** Could this ACTION card be taken by `probe`, the mortal-ally version of
+   *  a vampire (The Grandest Trick)? docs/grandest-trick-design.md */
+  openToAlly?(probe: MinionState, mode: DisciplineLevel | null, variant?: string): boolean;
   /** Requirement kinds the minion meets only by impersonation (Vidal). */
   impersonatedKinds?(m: MinionState): string[];
   /** Path requirement printed on the library card, if any. */

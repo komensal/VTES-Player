@@ -158,6 +158,62 @@ function insubordinationFoe(
   return undefined;
 }
 
+/**
+ * "Only usable on an action that doesn't cost blood or require a vampire,
+ * clan or Discipline" (The Grandest Trick): could the acting vampire take
+ * this action as a mortal ally? docs/grandest-trick-design.md
+ */
+function actionOpenToAlly(ctx: PlayContext, af: ActionFrame): boolean {
+  const actor = findMinion(ctx.state, af.acting);
+  if (!actor || actor.kind !== "vampire" || af.political === true) return false;
+  const probe: MinionState = {
+    ...asAllyReads({ ...actor, asAlly: { actionId: af.actionId, disciplines: actor.disciplines } }),
+    kind: "ally",
+    disciplines: {},
+    locked: false,
+  };
+  if (af.card) {
+    const def = ctx.registry[af.card.instance.name];
+    const mode = af.card.mode;
+    const variant = af.card.params["variant"];
+    if (!def || def.bloodCost > 0 || def.huntAction) return false;
+    if (def.openToAlly) return def.openToAlly(probe, mode, variant);
+    return (def.requiresClans?.().length ?? 0) === 0 && (def.requiresDisciplines?.(mode, variant).length ?? 0) === 0;
+  }
+  const sourceId = af.grantSource;
+  if (!sourceId) return af.actionKind === "bleed" || (af.equipMove?.length ?? 0) > 0;
+  // An action granted by a card in play: ask the card again with the ally
+  // version of the actor in the actor's place.
+  if ((af.grantedCost?.blood ?? 0) > 0 || (af.grantRequires?.clans.length ?? 0) > 0) return false;
+  if (af.actionKind === "hunt") return false;
+  for (const seat of ctx.state.seats) {
+    const hosts: Array<{ list: PermanentInPlay[]; minion: MinionId | null }> = [
+      { list: seat.permanents, minion: null },
+      ...seat.minions.map((m) => ({ list: m.attached, minion: m.id })),
+    ];
+    for (const host of hosts) {
+      const entry = host.list.find((p) => p.card.id === sourceId);
+      if (!entry) continue;
+      const at = ctx.state.seats.find((s) => s.minions.includes(actor))!;
+      const i = at.minions.indexOf(actor);
+      at.minions[i] = probe;
+      try {
+        // The announcement already recorded this use of the card.
+        const unused: PermanentInPlay = { ...entry };
+        delete unused.grantedActionUses;
+        delete unused.performedActions;
+        const offers = ctx.registry[entry.card.name]?.actionOptions?.(
+          unused, { seat: seat.id, minion: host.minion }, { ...ctx, seat: af.actingSeat, window: "turn.minion" },
+        ) ?? [];
+        return offers.some((o) => "minion" in o && o.minion === actor.id);
+      } finally {
+        at.minions[i] = actor;
+      }
+    }
+  }
+  return false;
+}
+
 function rulesHold(
   rules: UsabilityRule[] | undefined,
   ctx: PlayContext,
@@ -165,6 +221,9 @@ function rulesHold(
 ): boolean {
   for (const rule of rules ?? []) {
     switch (rule) {
+      case "actionOpenToAlly":
+        if (!actionOpenToAlly(ctx, af)) return false;
+        break;
       case "onlyDuringBleed":
         if (af.actionKind !== "bleed") return false;
         break;
@@ -505,7 +564,8 @@ export function cannotHaveRangedWeapon(
  *  Red List, never Infernal. */
 export function impersonatedKinds(m: MinionState, spec: CardSpec): string[] {
   const mode = m.attached.find((e) => e.card.id === m.id)?.statics.impersonatesRequirements;
-  if (!mode || m.kind !== "vampire") return [];
+  // Still hers while she is treated as an ally [LSJ 20070301].
+  if (!mode || (m.kind !== "vampire" && !m.asAlly)) return [];
   if (meetsOwnRequirements(m, spec)) return [];
   const allowed = mode === "once"
     ? ["clan", "sect", "blackhand", "seraph", "redlist"]
@@ -546,7 +606,14 @@ export function meetsRequirements(m: MinionState, spec: CardSpec, strict = false
   return !kinds.some((k) => used.includes(k));
 }
 
-function meetsOwnRequirements(m: MinionState, spec: CardSpec): boolean {
+/** A vampire treated as a mortal ally has no clan, sect, title or capacity
+ *  to meet a requirement with (docs/grandest-trick-design.md). */
+function asAllyReads(m: MinionState): MinionState {
+  return m.asAlly ? { ...m, clan: null, sect: null, title: null, capacity: 0 } : m;
+}
+
+function meetsOwnRequirements(minion: MinionState, spec: CardSpec): boolean {
+  const m = asAllyReads(minion);
   const playsAsTitle = m.attached.some((p) => p.statics.playsAsTitle?.some((t) => spec.requiresTitle?.includes(t)));
   if (spec.requiresTitle && (m.title === null || !spec.requiresTitle.includes(m.title)) &&
       !playsAsTitle && !(m.title === "imperator" && spec.name === "Blood Hunt")) {
@@ -12525,6 +12592,9 @@ function compileModifierOrReaction(spec: CardSpec): CardHandler {
           case "grantBlockerPenalty":
             ops.grantBlockerPenalty(play.minion!, spec.name);
             break;
+          case "actorTreatedAsAlly":
+            ops.emit({ type: "TreatedAsAlly", minion: af.acting, actionId: af.actionId });
+            break;
           case "blockRestriction": {
             if (e.who === "chosen") {
               const to = play.params["target"];
@@ -19900,6 +19970,10 @@ export function compileSpec(printed: CardSpec): CardHandler {
   // Cappadocian Crypt; docs/blood-locations-design.md §5).
   handler.requiresClans = () => spec.requiresClan ?? [];
   handler.requiresPaths = () => spec.requiresPath ?? [];
+  handler.openToAlly = (probe, mode, variant) =>
+    spec.cardType !== "politicalAction" && !spec.bloodCost && !spec.bloodCostPerOwnCopy &&
+    !spec.bloodCostPerPlayedThisCombat && meetsRequirements(probe, spec, false) &&
+    (handler.requiresDisciplines?.(mode, variant).length ?? 0) === 0;
   // The burn option icon (p. 17): discardable when NO minion this seat
   // controls meets the card's requirements or is a legal target for it —
   // the spec's own `requires*` fields and its attach filter, read over
@@ -28849,7 +28923,8 @@ function addAllyAbilities(spec: CardSpec, handler: CardHandler): void {
       ctx.window === "combat.grantAdditionalStrikes";
     if (heal && ctx.seat === owner.seat && !me.locked && !inDamageResolutionStep) {
       for (const t of getSeat(ctx.state, owner.seat).minions) {
-        if (t.kind !== "ally" || !isReady(t) || !canGainBlood(t)) continue;
+        // A vampire treated as an ally has no starting life [LSJ 20011214-1].
+        if (t.kind !== "ally" || t.asAlly || !isReady(t) || !canGainBlood(t)) continue;
         out.push({
           id: `ability:${spec.name}:${entry.card.id}:heal:${t.id}`,
           kind: "useAbility",

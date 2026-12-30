@@ -383,6 +383,11 @@ export interface MinionState {
   blood: number;
   /** Vampire capacity; for allies, the printed starting life (reference —
    *  not a cap). */
+  /** A vampire "treated as a mortal ally for the duration of the action"
+   *  (The Grandest Trick): `kind` reads "ally" and `disciplines` is emptied
+   *  until the action is over; the originals wait here.
+   *  docs/grandest-trick-design.md */
+  asAlly?: { actionId: string; disciplines: Record<string, DisciplineLevel> };
   /** An ally that plays cards "as a vampire with a capacity of N". */
   playsAsCapacity?: number;
   capacity: number;
@@ -3678,6 +3683,8 @@ export type GameEvent =
    *  ready region"). docs/created-vampire-design.md §3 */
   | { type: "PermanentDetached"; cardId: CardInstanceId }
   | { type: "MinionBurned"; minion: MinionId }
+  | { type: "TreatedAsAlly"; minion: MinionId; actionId: ActionId }
+  | { type: "AsAllyEnded"; minion: MinionId }
   /** "Remove a vampire from the game" (Golconda: Inner Peace) — p. 16
    *  names this as a distinct fate from burning, and a card keyed on
    *  "burned" must not fire for it.
@@ -4363,6 +4370,8 @@ export interface ActionFrame {
    *  nothing in the pool reads a granted sect, capacity or title.
    *  docs/granted-action-requirements-design.md §3 */
   grantRequires?: { clans: string[] };
+  /** The card in play that granted this action, if one did. */
+  grantSource?: CardInstanceId;
   /** The equipment card that PROVIDED this action while attached to the actor;
    *  if it is no longer attached at resolution the action fizzles [RTR 19960221]. */
   equipmentSource?: CardInstanceId;

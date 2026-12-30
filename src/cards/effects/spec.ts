@@ -843,6 +843,9 @@ export type EffectPrimitive =
   /** "If the bleed is successful, burn 2 of your corruption from a minion of
    *  the target to unlock this vampire" (Revelation of the Serpent). */
   | { kind: "unlockViaCorruption" }
+  /** "This acting vampire is treated as a mortal ally for the duration of
+   *  the action" (The Grandest Trick). docs/grandest-trick-design.md */
+  | { kind: "actorTreatedAsAlly" }
   /** "X cannot block this action" (p. 26): allies/vampires/titled outright,
    *  or a `chosen` vampire (Seduction — `chosenScope` limits the pick). */
   | {
@@ -4828,6 +4831,9 @@ export type UsabilityRule =
   /** The bleed's final target must be the acting Methuselah's prey. */
   | "bleedTargetIsPrey"
   | "onlyAsAnnounced"
+  /** "Only usable on an action that doesn't cost blood or require a vampire,
+   *  clan or Discipline" (The Grandest Trick). */
+  | "actionOpenToAlly"
   /** "Only usable by a locked vampire" on an ACTION card (Force of Will). */
   | "onlyByLockedActor"
   /** "Only usable by a ready vampire NOT INVOLVED in the combat" (Touch of
