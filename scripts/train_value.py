@@ -1050,6 +1050,7 @@ def main():
     f.add_argument("--hidden", type=int, nargs="+", default=[16, 8])
     f.add_argument("--seed", type=int, default=7)
     f.add_argument("--heads", type=int, default=2, choices=[2, 6], help="6: a table model (stage C)")
+    f.add_argument("--encoding", type=int, default=1, choices=[1, 2], help="the encoding of the positions file")
     f.add_argument("--residual", action="store_true", help="a residual model (VP still to come on top of banked VP)")
 
     sub.add_parser("selftest-table", help="check table_targets on a hand-built game (tests/ai/value/table-targets.test.ts)")
@@ -1076,6 +1077,7 @@ def main():
     elif args.cmd == "predict":
         cmd_predict(args)
     elif args.cmd == "make-fixture":
+        set_encoding(args.encoding)
         cmd_fixture(args)
     elif args.cmd == "selftest-traits":
         cmd_selftest_traits(args)

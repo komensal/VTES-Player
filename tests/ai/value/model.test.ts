@@ -231,6 +231,43 @@ describe("a table model (sizes.heads 6, docs/deep-search-design.md stage C)", ()
   });
 });
 
+describe("an encoding-2 model agrees with Python (docs/value-encoding-v2-design.md §2)", () => {
+  const file = read<ModelFile>("v2-model.json");
+  const spec2 = read<{ vocabulary: number[]; positions: EncodedPosition[] }>("positions-v2.json");
+  const expected2 = read<Array<{ vp: number; oust: number }>>("v2-expected.json");
+  const drift = (m: ValueModel): number => {
+    let worst = 0;
+    spec2.positions.forEach((p, i) => {
+      const out = m.evaluateEncoded(p);
+      worst = Math.max(worst, Math.abs(out.vp - expected2[i]!.vp), Math.abs(out.ousted - expected2[i]!.oust));
+    });
+    return worst;
+  };
+
+  it("answers within 1e-4 on every fixture position, and reads the version-2 layout", () => {
+    const m = ValueModel.parse(file, cards);
+    expect(m.layout.version).toBe(2);
+    expect(spec2.positions.length).toBe(36);
+    expect(spec2.positions[0]!.scalars.length).toBe(m.layout.scalars);
+    expect(drift(m)).toBeLessThan(1e-4);
+    // The answers differ from position to position: the agreement is not about a constant.
+    expect(new Set(expected2.map((e) => e.vp.toFixed(3))).size).toBeGreaterThan(20);
+  });
+
+  it("FAILS when one weight is changed, and refuses a version-1 position", () => {
+    // Every element of each array moves (one element can sit on a hidden unit that no fixture position
+    // switches on, which changes nothing).
+    for (const name of ["head_b", "zone_b", "head_w", "w1", "emb"]) {
+      const bytes = Buffer.from(file.weights[name]!, "base64");
+      const view = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+      for (let k = 0; k < view.length; k++) view[k] = view[k]! + 0.5;
+      const changed = { ...file, weights: { ...file.weights, [name]: Buffer.from(bytes).toString("base64") } };
+      expect(drift(ValueModel.parse(changed, cards)), name).toBeGreaterThan(1e-4);
+    }
+    expect(() => ValueModel.parse(file, cards).evaluateEncoded(spec.positions[0]!)).toThrow();
+  });
+});
+
 describe("a residual model (sizes.residual: VP still to come on top of banked VP, 2026-12-28 review)", () => {
   const file = read<ModelFile>("residual-model.json");
   const expected = read<Array<{ vp: number; oust: number; table: number[] }>>("residual-expected.json");
