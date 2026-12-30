@@ -24555,6 +24555,13 @@ function addCryptAbilities(
           out.push({ key: "draw", label: `draw ${ga.amount ?? 1} cards`, params: {} });
           break;
         }
+        case "lookAtPreyHand": {
+          const prey = preyOf(state, seat);
+          if (prey !== null && prey !== seat) {
+            out.push({ key: "lookHand", label: `look at ${prey}'s hand`, params: { prey } });
+          }
+          break;
+        }
         case "storeBlood": {
           const own = actor.attached.find((p) => p.card.name === spec.name);
           if (own && (own.counters ?? 0) < (ga.cap ?? Infinity) && actor.blood >= (ga.amount ?? 1)) {
@@ -25280,6 +25287,11 @@ function addCryptAbilities(
         case "feedUncontrolled": {
           const target = getSeat(ops.state, seat).uncontrolled.find((u) => u.card.id === p["card"]);
           if (target) ops.emit({ type: "UncontrolledBloodAdded", seat, minion: target.card.id, amount: ga.amount ?? 1 });
+          return;
+        }
+        case "lookAtPreyHand": {
+          const hand = getSeat(ops.state, p["prey"] as SeatId).hand;
+          if (hand.length > 0) ops.emit({ type: "CardsRevealed", to: seat, cards: hand.map((c) => c.id) });
           return;
         }
         case "drawCards": {
@@ -26981,6 +26993,137 @@ function addCryptAbilities(
       if (!owner.minion) return;
       ops.emit({ type: "MinionLocked", minion: owner.minion });
       ops.setCombatRange("close");
+    };
+  }
+
+  if (perm?.bloodForOneVote) {
+    const priorOne = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorOne?.(entry, owner, ctx) ?? [])];
+      const rf = ctx.referendum;
+      if (ctx.window !== "referendum.polling" || !rf || owner.minion === null) return out;
+      const m = findMinion(ctx.state, owner.minion);
+      // Votes can be used only while ready (p. 28); locked is fine
+      // [ANK 20220705].
+      if (!m || !isReady(m) || m.blood < 1 || ctx.seat !== (entry.controller ?? owner.seat)) return out;
+      if (!referendumOpenToPlay(rf) || rf.voteSalesUsed?.includes(entry.card.id)) return out;
+      out.push({ id: `ability:${spec.name}:${entry.card.id}:oneVote`, kind: "useAbility",
+        label: `${spec.name}: burn 1 blood for +1 vote`, source: entry.card.id, params: { act: "oneVote" } });
+      return out;
+    };
+    const priorOneUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "oneVote") {
+        if (!priorOneUse) throw new Error(`${spec.name} has no ability`);
+        priorOneUse(entry, owner, choice, ops);
+        return;
+      }
+      if (owner.minion === null) return;
+      ops.emit({ type: "BloodBurned", minion: owner.minion, amount: 1 });
+      const rf = ops.state.frames.find((f) => f.kind === "referendum");
+      if (rf?.kind === "referendum") (rf.voteSalesUsed ??= []).push(entry.card.id);
+      ops.grantVotes({ minion: owner.minion }, 1);
+    };
+  }
+
+  const preyToll = perm?.preyBurnsOnPoliticalPass;
+  if (preyToll !== undefined) {
+    const prior = handler.onReferendumPassed?.bind(handler);
+    handler.onReferendumPassed = (entry, owner, info, ops) => {
+      prior?.(entry, owner, info, ops);
+      const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+      if (!bearer || !isReady(bearer) || getSeat(ops.state, bearer.controller).ousted) return;
+      // Effects and ousts have settled, so this is the CURRENT prey.
+      const prey = preyOf(ops.state, bearer.controller);
+      if (prey !== null && prey !== bearer.controller) {
+        ops.emit({ type: "PoolBurned", seat: prey, amount: preyToll });
+      }
+    };
+  }
+
+  if (perm?.redirectByMasterDiscard) {
+    const priorRed = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorRed?.(entry, owner, ctx) ?? [])];
+      const af = ctx.action;
+      const controller = entry.controller ?? owner.seat;
+      // Before resolution and never during a block attempt [LSJ 19980105,
+      // p. 27 B.2]; only once blocks are declined [LSJ 20000507] (state A
+      // after this seat's decline, or the post-blocks window C).
+      if (!af || af.actionKind !== "bleed" || (af.step !== "A" && af.step !== "C") || ctx.blockAttempt ||
+          ctx.window !== "action.effects" || owner.minion === null) return out;
+      if (ctx.seat !== controller || af.target !== controller || !af.declinedBlocks.includes(controller)) return out;
+      const m = findMinion(ctx.state, owner.minion);
+      if (!m || !isReady(m) || m.locked || entry.usedThisTurn) return out;
+      const bleeder = findMinion(ctx.state, af.acting);
+      for (const card of getSeat(ctx.state, controller).hand) {
+        if (!ctx.registry[card.name]?.isMasterCard) continue;
+        for (const s of ctx.state.seats) {
+          // "Any other Methuselah" — never one the bleed could not have
+          // been aimed at [PIB 20130711].
+          if (s.ousted || s.id === controller || s.id === af.actingSeat) continue;
+          if (bleeder && bleedBarred(bleeder, s.id)) continue;
+          out.push({ id: `ability:${spec.name}:${entry.card.id}:redirect:${s.id}:${card.id}`,
+            kind: "useAbility", label: `${spec.name}: discard ${card.name}, redirect the bleed to ${s.id}`,
+            source: entry.card.id, params: { act: "redirect", to: s.id, discard: card.id } });
+        }
+      }
+      return out;
+    };
+    const priorRedUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "redirect") {
+        if (!priorRedUse) throw new Error(`${spec.name} has no ability`);
+        priorRedUse(entry, owner, choice, ops);
+        return;
+      }
+      const af = ops.action();
+      const controller = entry.controller ?? owner.seat;
+      if (!af) return;
+      entry.usedThisTurn = true;
+      ops.discardFromHand(controller, choice.params["discard"]!, true);
+      ops.emit({ type: "TargetChanged", actionId: af.actionId, from: controller, to: choice.params["to"]! });
+    };
+  }
+
+  const masterHand = perm?.masterActionHandSize;
+  if (masterHand !== undefined) {
+    const priorMh = handler.abilityOptions?.bind(handler);
+    handler.abilityOptions = (entry, owner, ctx) => {
+      const out: LegalOption[] = [...(priorMh?.(entry, owner, ctx) ?? [])];
+      const controller = entry.controller ?? owner.seat;
+      const tf = ctx.state.frames[0];
+      if (ctx.window !== "turn.master" || ctx.seat !== controller || ctx.turnSeat !== controller ||
+          tf?.kind !== "turn" || tf.masterActionsLeft <= 0 || owner.minion === null) return out;
+      const m = findMinion(ctx.state, owner.minion);
+      if (!m || !isReady(m)) return out;
+      out.push({ id: `ability:${spec.name}:${entry.card.id}:handSize`, kind: "useAbility",
+        label: `${spec.name}: use a master phase action for +${masterHand} hand size this turn`,
+        source: entry.card.id, params: { act: "handSize" } });
+      return out;
+    };
+    const priorMhUse = handler.useAbility?.bind(handler);
+    handler.useAbility = (entry, owner, choice, ops) => {
+      if (choice.params["act"] !== "handSize") {
+        if (!priorMhUse) throw new Error(`${spec.name} has no ability`);
+        priorMhUse(entry, owner, choice, ops);
+        return;
+      }
+      ops.spendMasterAction();
+      // Not latched: once per master phase action [LSJ 20020814].
+      ops.addHandSizeBonus({ seat: entry.controller ?? owner.seat, amount: masterHand, scope: "turn",
+        cardName: spec.name, cardId: entry.card.id });
+    };
+  }
+
+  if (perm?.masterActionWhenUnlocked) {
+    const prior = handler.onMasterPhase?.bind(handler);
+    handler.onMasterPhase = (entry, owner, turnSeat, ops) => {
+      prior?.(entry, owner, turnSeat, ops);
+      const bearer = owner.minion ? findMinion(ops.state, owner.minion) : null;
+      if (bearer && bearer.controller === turnSeat && !bearer.locked) {
+        ops.gainMasterActions(turnSeat, 1, "now");
+      }
     };
   }
 

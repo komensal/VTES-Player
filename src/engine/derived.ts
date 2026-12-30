@@ -2691,7 +2691,14 @@ export function playCostFor(
 ): { blood: number; pool: number } {
   let blood = card.bloodCost + (minion?.cardSurcharge?.[card.name] ?? 0);
   let pool = card.poolCost;
-  const mods = activePlayCostMods(state, minion, af, cf, target, payerSeat).filter((m) => playCostModApplies(m, card));
+  // A dual-type card (Combat/Action Modifier, Combat/Reaction) counts as
+  // the type it is PLAYED as, not both [PIB 20150924-2]: in combat it is a
+  // combat card, outside it the other one.
+  const other = (t: PlayCostCardType) => t === "actionModifier" || t === "reaction";
+  const played = card.types.includes("combat") && card.types.some(other)
+    ? { ...card, types: card.types.filter((t) => (cf ? !other(t) : t !== "combat" && t !== "strike")) }
+    : card;
+  const mods = activePlayCostMods(state, minion, af, cf, target, payerSeat).filter((m) => playCostModApplies(m, played));
   // Multiplication and division first, then addition and subtraction.
   for (const mod of mods) if (mod.halve) blood = Math.floor(blood / 2);
   for (const mod of mods) {

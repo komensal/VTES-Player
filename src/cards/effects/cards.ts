@@ -41475,7 +41475,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(201779, "Yurena, The Boor (G6)", {}), // fala 33 wierna (500) vanilla
     flatCrypt(201780, "Zbigniew, Hunter of Mekhet (G6)", {}), // fala 33 wierna (500) vanilla
 
-  flatCrypt(200011, "Adana de Sforza (G4)", { bleed: 2 }), // fala 47 wierna (300) domknięcie 2
+  flatCrypt(200011, "Adana de Sforza (G4)", { bleed: 2, playCostMod: { amount: -1, pays: "blood", cardTypes: ["combat"], minions: "bearer" } }),
   flatCrypt(200013, "Adhiambo (G4)", {}), // fala 47 wierna (300) domknięcie 4
   flatCrypt(200014, "Adonai (G2)", { bleed: 1, conditional: [{strength: 1, inCombatWith: {kind: "vampire", clan: "Tremere"}}] }), // fala 47 wierna (300) domknięcie 5
   flatCrypt(200015, "Adri, The Seeker (G6)", { conditional: [{intercept: 1, actingMinion: {kind: "vampire", clan: "Ministry"}}] }), // fala 47 wierna (300) domknięcie 6
@@ -41498,7 +41498,7 @@ export const cryptSpecs: CardSpec[] = [
           preventFromTagEachRound: { blood: 1, tag: "werewolf" },
         }),
         cryptPerm(200033, "Akram (G2)", { afterCombatAct: { blood: 1, do: "rematch" } }),
-        cryptPerm(200034, "Aksinya Daclau (G4)", {}), // fala 46 wierna (300) cryptPerm
+        cryptPerm(200034, "Aksinya Daclau (G4)", { redirectByMasterDiscard: true }),
     flatCrypt(200035, "Al-Ashrad, Amr of Alamut (G2)", { bleed: 1 }), // fala 46 wierna (300) dobrane
     cryptPerm(200036, "Al-Ashrad, Amr of Alamut (G2 ADV)", {}), // fala 46 wierna (300) cryptPerm Gehenna
     cryptPerm(200037, "Al-Muntaquim, The Avenger (G4)", {}), // fala 46 wierna (300) cryptPerm Gehenna
@@ -41702,7 +41702,7 @@ export const cryptSpecs: CardSpec[] = [
       flatCrypt(200297, "Count Zaroff (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     cryptPerm(200302, "Cristos Mantigo (G3)", { searchToHand: { cardTypes: ["equipment"], stealth: 1, discardDown: true } }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200304, "Crusher (G1)", { strength: 1 }), // fala 46 wierna (300) statics
-    flatCrypt(200305, "Cybele (G4)", { bleed: 2 }), // fala 46 wierna (300) statics
+    cryptPerm(200305, "Cybele (G4)", { masterActionWhenUnlocked: true, bleedGrant: { who: { scope: "bearer" }, cost: { blood: 1 }, bonus: 2 } }),
     flatCrypt(200306, "Cynthia Ingold (G2)", { conditional: [{strength: 1, inCombatWith: {kind: "vampire", sect: "camarilla"}}] }), // fala 46 wierna (300) statics
     cryptPerm(200307, "Cyscek (G4)", { statics: { stealth: 1 } }), // fala 46 wierna (300) cryptPerm Gehenna
       flatCrypt(200308, "Daliah (G4)", { combatStartGain: 1 }),
@@ -41768,7 +41768,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200399, "Echo (G4)", { strength: 1 }), // fala 46 wierna (300) statics
       cryptPerm(200400, "Eddie Gaines (G3)", { skipUnlockAfterHunt: true }),
       flatCrypt(200401, "Edith Blount (G3)", { combatGrants: [{ gain: "maneuver", readyNamed: "Enid Blount" }, { gain: "press", readyNamed: "Enid Blount" }] }),
-    flatCrypt(200402, "Edward Neally (G3)", { stealth: 1 }), // fala 46 wierna (300) statics
+    cryptPerm(200402, "Edward Neally (G3)", { masterActionHandSize: 1, grantedAction: { do: "lookAtPreyHand", stealth: 1, bloodCost: 1, directed: true } }),
       cryptPerm(200403, "Edward Vignes (G3)", { requiresReady: true }), // fala 46 wierna (300) cryptPerm
       flatCrypt(200404, "Effie Lowery (G4)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       cryptPerm(200405, "Egothha (G2)", { unlockForced: [{ kind: "preyMill" }] }),
@@ -42009,7 +42009,7 @@ export const cryptSpecs: CardSpec[] = [
     flatCrypt(200720, "Josef von Bauren (G4)", { bleed: 1, stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
     flatCrypt(200721, "Joseph Cambridge (G4)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200722, "Joseph DiGiaccomo (G5)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
-    cryptPerm(200724, "Joseph O'Grady (G3)", { statics: { strength: 1 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
+    cryptPerm(200724, "Joseph O'Grady (G3)", { statics: { strength: 1 }, bloodForOneVote: true }),
       flatCrypt(200725, "Josette (G6)", {}), // wierna fala 31 (500): przejrzane // wierna fala 30 (500): przejrzane // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
       flatCrypt(200726, "Joshua Tarnopolski (G3)", { conditional: [{strength: 2, inCombatWith: {kind: "vampire", sect: "sabbat"}}] }), // fala 47 wierna (300) vanilla
     flatCrypt(200727, "Jost Werner (G2)", { stealth: 1 }), // wierna fala 30 (500) // fala 28 wierna (500+) // fala 27 wierna (500) // fala 26 wierna (500)
@@ -42136,7 +42136,7 @@ export const cryptSpecs: CardSpec[] = [
     cryptPerm(200885, "Luna Giovanni (G5)", {}), // fala 47 wierna (300) cryptPerm
     cryptPerm(200888, "Lupo Giovanni (G6)", { phaseActs: [{ window: "unlock", do: { kind: "moveBlood", from: "bank", to: { clans: ["Giovanni"] } } }] }),
     cryptPerm(200889, "Luther (G2)", { statics: { conditional: [{bleed: 1, actionKinds: ["bleed"], targetReady: {exists: true, minion: {kind: "vampire", clans: ["Pander"]}}}] } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
-    flatCrypt(200890, "Lutz von Hohenzollern (G4)", { bleed: 2 }), // wierna fala 31 (500) // fala 28 wierna (500+)
+    cryptPerm(200890, "Lutz von Hohenzollern (G4)", { statics: { bleed: 2 }, preyBurnsOnPoliticalPass: 1 }),
     cryptPerm(200891, "Lydia, Grand Praetor (G6)", { boosts: [{ blood: 1, gain: "stealth", amount: 1 }] }),
     flatCrypt(200892, "Lydia Van Cuelen (G1)", { bleed: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+)
     flatCrypt(200893, "Lynn Thompson (G5)", {}), // fala 47 wierna (300) vanilla

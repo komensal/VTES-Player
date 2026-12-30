@@ -25,12 +25,14 @@
  */
 
 import type { Agent } from "../../engine/agent.ts";
-import { forcedChoice, redactFor, viewFromMasked } from "../../engine/agent.ts";
+import { forcedChoice, redactFor, viewFor, viewFromMasked } from "../../engine/agent.ts";
 import { VtesEngine } from "../../engine/engine.ts";
 import type { HandlerRegistry } from "../../engine/handlers.ts";
 import type { CommandLogEntry, GameState, SeatId } from "../../engine/state.ts";
 import { encodePosition, type EncodedPosition } from "./encode.ts";
 import { Rng, hashSeed } from "./rng.ts";
+import { candidateClasses, generateCandidates } from "./candidates.ts";
+import type { PlanResponse } from "./planner-strategist.ts";
 import type { CardVocabulary } from "./vocabulary.ts";
 
 export type SampleKind = "turn" | "quiet";
@@ -69,6 +71,35 @@ export interface CollectorOptions {
   estimate?: (enc: EncodedPosition, enc2?: EncodedPosition) => number;
   /** Also encode every kept position in version 2 (`enc2`); `enc` stays the version-1 one. */
   alsoV2?: boolean;
+}
+
+/**
+ * One planner decision, the policy head's training sample (docs/policy-head-design.md §2, stage 1): the position
+ * the plan was made from, the candidate classes it offered, each rated candidate's value and the class adopted.
+ */
+export interface PlanSample {
+  game: number;
+  turn: number;
+  seat: SeatId;
+  seatIndex: number;
+  enc: EncodedPosition;
+  enc2?: EncodedPosition;
+  /** The class of every candidate the generator offered, in its order. */
+  offered: number[];
+  /** Per offered candidate: its rated value, or null (cut by the budget, or no simulation finished). */
+  values: Array<number | null>;
+  /** Per offered candidate: still in the running after the first halving stage (reactive plans). */
+  survivors: boolean[];
+  chosen: number;
+}
+
+/** The planner's latest answer held by `agent` or by an agent it wraps (`inner`), or null. */
+function lastPlanOf(agent: Agent): PlanResponse | null {
+  for (let a: unknown = agent, depth = 0; a && depth < 6; a = (a as { inner?: unknown }).inner, depth++) {
+    const plan = (a as { lastPlan?: { result: PlanResponse } | null }).lastPlan;
+    if (plan) return plan.result;
+  }
+  return null;
 }
 
 export const DEFAULT_TURN_KEEP = 25;
@@ -196,6 +227,8 @@ export interface PlayedGame {
   commands: CommandLogEntry[];
   /** Every seat's VP when the game stopped (the noise-floor probe reads it; scripts/value/noise.ts). */
   finalVp: Record<SeatId, number>;
+  /** The planner decisions, when `plans` was asked for and the game did not fail. */
+  plans: PlanSample[];
 }
 
 export interface PlayOptions {
@@ -210,6 +243,8 @@ export interface PlayOptions {
   maxDecisions?: number;
   /** Called with the live state before every decision, after the collector (tests plant faults here). */
   tap?: (state: GameState) => void;
+  /** Record every planner decision (docs/policy-head-design.md §5 stage 1); `alsoV2` encodes version 2 too. */
+  plans?: { alsoV2?: boolean };
 }
 
 /** Cheap engine invariants, checked at every turn boundary; a message when one is broken. */
@@ -230,6 +265,8 @@ export function playValueGame(opts: PlayOptions): PlayedGame {
   let decisions = 0;
   let error: string | undefined;
   let lastTurn: number | null = null;
+  const plans: PlanSample[] = [];
+  const seenPlan = new Map<SeatId, PlanResponse>();
   try {
     for (;;) {
       const dp = engine.decision();
@@ -256,6 +293,14 @@ export function playValueGame(opts: PlayOptions): PlayedGame {
       if (choice === null) {
         const masked = redactFor(engine.state, dp.seat);
         choice = agent.decide(dp, dp.options, viewFromMasked(engine.state, masked, dp.seat), masked);
+        if (opts.plans) {
+          // A plan made during this decision was made from this `masked` (self-play plans synchronously).
+          const plan = lastPlanOf(agent);
+          if (plan && plan !== seenPlan.get(dp.seat)) {
+            seenPlan.set(dp.seat, plan);
+            if (plan.ok) plans.push(planSample(opts, masked, dp.seat, turnOf(engine.state) ?? 0, plan));
+          }
+        }
       }
       if (!dp.options.some((o) => o.id === choice)) throw new Error(`agent for ${dp.seat} chose "${choice}", which was not offered`);
       engine.choose(choice);
@@ -276,7 +321,27 @@ export function playValueGame(opts: PlayOptions): PlayedGame {
     commands: [...state.commandLog],
     finalVp: Object.fromEntries(state.seats.map((x) => [x.id, x.victoryPoints])),
     samples: error === undefined ? collector.finish(opts.index, state, unfinished) : [],
+    plans: error === undefined ? plans : [],
   };
   if (error !== undefined) out.error = error;
   return out;
+}
+
+/** The policy sample of one adopted plan. The offered list is rebuilt from the same view (the generator is pure),
+ *  so candidates the budget cut are still in the mask. */
+function planSample(opts: PlayOptions, masked: GameState, seat: SeatId, turn: number, plan: PlanResponse & { ok: true }): PlanSample {
+  const labels = generateCandidates(viewFor(masked, seat)).map((c) => c.label);
+  const offered = candidateClasses(labels);
+  const byLabel = new Map(plan.candidates.map((c) => [c.label, c]));
+  const chosen = labels.indexOf(plan.chosen);
+  if (chosen < 0) throw new Error(`the plan chose "${plan.chosen}", which the generator does not offer from the same view`);
+  return {
+    game: opts.index, turn, seat, seatIndex: masked.seats.findIndex((x) => x.id === seat),
+    enc: encodePosition(masked, seat, opts.vocab, 1),
+    ...(opts.plans?.alsoV2 ? { enc2: encodePosition(masked, seat, opts.vocab, 2) } : {}),
+    offered,
+    values: labels.map((l) => byLabel.get(l)?.value ?? null),
+    survivors: labels.map((l) => byLabel.get(l)?.survivor ?? true),
+    chosen: offered[chosen]!,
+  };
 }

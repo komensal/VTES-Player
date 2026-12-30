@@ -2660,7 +2660,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6032.201634 Abraham Mellon (G6) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6033.200009 Abu Nuwasi (G4) (Ishtarri) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6034.200010 Accorri Giovanni (G5) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6035.200011 Adana de Sforza (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6035.200011 Adana de Sforza (G4) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6036.200012 Adelaide Davis (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6037.201635 Adelino Da Silva (G6) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6038.200013 Adhiambo (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2685,7 +2685,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6057.200031 Aisling Sturbridge (G2) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6058.200032 Aiyana, The Wolfcatcher (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6059.200033 Akram (G2) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6060.200034 Aksinya Daclau (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6060.200034 Aksinya Daclau (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6061.200035 Al-Ashrad, Amr of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6062.200036 Al-Ashrad, Amr of Alamut (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6063.200037 Al-Muntaquim, The Avenger (G4) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -2963,7 +2963,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6335.200301 Cristofero Giovanni (G2) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6336.200302 Cristos Mantigo (G3) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6337.200304 Crusher (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6338.200305 Cybele (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6338.200305 Cybele (G4) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6339.200306 Cynthia Ingold (G2) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6340.200307 Cyscek (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6341.200308 Daliah (G4) (Tzimisce) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3063,7 +3063,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6435.200399 Echo (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6436.200400 Eddie Gaines (G3) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6437.200401 Edith Blount (G3) (Toreador) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6438.200402 Edward Neally (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6438.200402 Edward Neally (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6439.200403 Edward Vignes (G3) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6440.200404 Effie Lowery (G4) (Ahrimane) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6441.200405 Egothha (G2) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3353,7 +3353,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6725.200683 Jayne Jonestown (G4) (Brujah antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6726.200684 Jazz Wentworth (G1) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6727.200685 Jean Lisle (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6728.200686 Jefferson Foster (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6728.200686 Jefferson Foster (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6729.200687 Jeffrey Mullins (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6730.200688 Jenna Cross (G4) (Caitiff) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6731.200691 Jephta Hester (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3388,7 +3388,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6760.200721 Joseph Cambridge (G4) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6761.200722 Joseph DiGiaccomo (G5) (Ventrue) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6762.200723 Joseph Fischer (G5) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6763.200724 Joseph O'Grady (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6763.200724 Joseph O'Grady (G3) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6764.200725 Josette (G6) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6765.200726 Joshua Tarnopolski (G3) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6766.200727 Jost Werner (G2) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3559,7 +3559,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6931.200887 Lupo (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6932.200888 Lupo Giovanni (G6) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6933.200889 Luther (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6934.200890 Lutz von Hohenzollern (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6934.200890 Lutz von Hohenzollern (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6935.200891 Lydia, Grand Praetor (G6) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6936.200892 Lydia Van Cuelen (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6937.200893 Lynn Thompson (G5) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3720,7 +3720,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7092.201043 Neferu (G4) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7093.201044 Nehemiah (G4) (True Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7094.201045 Nehsi (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7095.201046 Neighbor John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7095.201046 Neighbor John (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7096.201047 Nepata (G2) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7097.201048 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7098.201049 Nergal (G5) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4086,7 +4086,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7458.201400 Ublo-Satha (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7459.201401 Uchenna (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7460.201402 Ugadja (G4) (Guruhi) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7461.201403 Ulrike Rothbart (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7461.201403 Ulrike Rothbart (G4) (Ventrue antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7462.201404 Ulugh Beg, The Watcher (G1) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7463.201405 Uma Hatch (G1) (Brujah) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7464.201406 Umdava (G4) (Akunanse) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -5877,7 +5877,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8672.102328|Hedonism — verify ruling against engine: "'[for]/[pre] The new combat is still part of the action (eg. {100908|Heidelberg Castle, Germany} cannot be used between" ([for], [pre])
 - [x] 8673.102329|Hunting the Quarry — verify ruling against engine: "'[cel]/[tha] effects that are played when a combat "would end" (eg. {101950|Telepathic Tracking}) cannot be play afterwards." ([cel], [tha])
 - [x] 8674.102330|Kiss of Cathari — verify ruling against engine: "'[PRE] If the strike is dodged, the opposing minion is not stunned. [LSJ 20070124]'" ([PRE], [LSJ 20070124])
-- [ ] 8675.200011|Adana de Sforza — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])
+- [x] 8675.200011|Adana de Sforza — verify ruling against engine: "Card with multiple types (eg. Combat/Action Modifier) are considered of the type they are played as, not both. [PIB 20150924-2]" ([PIB 20150924-2])
 - [ ] 8676.200017|Aeron — verify ruling against engine: "The damage inflicted by his ability is environmental. [RTR 19970630] [LSJ 20070328]" ([RTR 19970630], [LSJ 20070328])
 - [ ] 8677.200017|Aeron — verify ruling against engine: "His ability to get a press can only be used during the press step. [PIB 20150121]" ([PIB 20150121])
 - [ ] 8678.200019|Agaitas, The Scholar of Antiquities — verify ruling against engine: "Additional draws are not subject to his ability (eg. {100980|Infernal Pursuit}, {100113|Aura Reading}, {101080|Learjet})."
@@ -5887,7 +5887,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8682.200019|Agaitas, The Scholar of Antiquities — verify ruling against engine: "His ability only applies when the card is played. Any delay in the replacement prevents it (eg. {101192|The Meddling of"
 - [ ] 8683.200033|Akram — verify ruling against engine: "If his ability is used to start a new combat, effects that end combat and then do something else after combat (include"
 - [ ] 8684.200033|Akram — verify ruling against engine: "His ability cannot be used to start a new combat if there is already a pending combat queued. [RTR 20020501]" ([RTR 20020501])
-- [ ] 8685.200034|Aksinya Daclau — verify ruling against engine: "Her ability can only be used after blocks are declined. [LSJ 20000507]" ([LSJ 20000507])
+- [x] 8685.200034|Aksinya Daclau — verify ruling against engine: "Her ability can only be used after blocks are declined. [LSJ 20000507]" ([LSJ 20000507])
 - [ ] 8686.200044|Alejandro Aguirre — verify ruling against engine: "If a card transforms the damage he inflicts to aggravated (eg. {102040|True Faith}), this includes the damage from his"
 - [ ] 8687.200049|Alexandra — verify ruling against engine: "Can use her unlock ability at any point during the turn, including during a political action. [TOM 19960214]" ([TOM 19960214])
 - [ ] 8688.200063|Alvaro, The Scion of Angelica — verify ruling against engine: "He gains blood if he casts no vote, even if he has lost his title or is in torpor. [LSJ 20010326]" ([LSJ 20010326])
@@ -5968,7 +5968,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 8763.200386|Dragos — verify ruling against engine: "A "burn blood" effect on a combat card (eg. {100344|Chiropteran Marauder}) is not a card cost, but an effect cost, and"
 - [ ] 8764.200389|Drozodny — verify ruling against engine: "When using his ability, the card to retrieve must be announced when declaring the action. [LSJ 20010627]" ([LSJ 20010627])
 - [ ] 8765.200401|Edith Blount — verify ruling against engine: "Edith may burn a blood to give {200423|Enid Blount} stealth multiple times each action. [LSJ 20040617]" ([LSJ 20040617])
-- [ ] 8766.200402|Edward Neally — verify ruling against engine: "Hand size can be increased more than once per turn (in case of multiple master phase actions). [LSJ 20020814]" ([LSJ 20020814])
+- [x] 8766.200402|Edward Neally — verify ruling against engine: "Hand size can be increased more than once per turn (in case of multiple master phase actions). [LSJ 20020814]" ([LSJ 20020814])
 - [ ] 8767.200417|Ellison Humboldt — verify ruling against engine: "Can use his ability only once per referendum. [ANK 20180307-2] [RBK wording-templates]" ([ANK 20180307-2], [RBK wording-templates])
 - [ ] 8768.200423|Enid Blount — verify ruling against engine: "'{200401|Edith Blount} may burn a blood to give Enid stealth multiple times each action. [LSJ 20040617]'" ([LSJ 20040617])
 - [ ] 8769.200424|Enkidu, The Noah — verify ruling against engine: "He cannot attempt an action to equip nor strike to steal an equipment. [LSJ 20050315] [LSJ 20010210]" ([LSJ 20050315], [LSJ 20010210])
@@ -6072,8 +6072,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 8867.200871|Lucian, the Perfect — verify ruling against engine: "Strikes that target cards on him, are not affected (eg. {101941|Target Retainer}, {100290|Canine Horde}). [LSJ 20090528-2]" ([LSJ 20090528-2])
 - [x] 8868.200871|Lucian, the Perfect — verify ruling against engine: "When using a card that locks you into a strike (eg {100001|.44 Magnum} s maneuver) you cannot chose not to strike [LSJ"
 - [ ] 8869.200885|Luna Giovanni — verify ruling against engine: "Her ability does not apply to the political action card played for a current action (it is in limbo). [LSJ 20070927]" ([LSJ 20070927])
-- [ ] 8870.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [ANK 20220808]" ([ANK 20220808])
-- [ ] 8871.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK"
+- [x] 8870.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is applied after the referendum effects are applied, including any oust and pool gained from it. [ANK 20220808]" ([ANK 20220808])
+- [x] 8871.200890|Lutz von Hohenzollern — verify ruling against engine: "His ability is not applied if his controller is ousted by the referendum effects (reversal of previous rulings). [ANK"
 - [ ] 8872.200913|Marciana Giovanni, Investigator — verify ruling against engine: "The beneficiary of her ability can choose to burn a blood for intercept for the duration of the action. [LSJ 20100604-2]" ([LSJ 20100604-2])
 - [ ] 8873.200913|Marciana Giovanni, Investigator — verify ruling against engine: "Her ability to give intercept can be used when she is in torpor. [LSJ 20010813-2]" ([LSJ 20010813-2])
 - [ ] 8874.200916|Marcus Vitel — verify ruling against engine: "'[MERGED] Is Sabbat. If the base version was the one in play, it changes sect as it is merged. If it had an anarch token," ([MERGED])

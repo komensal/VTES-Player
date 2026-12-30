@@ -81,3 +81,29 @@ export function generateCandidates(view: PlayerView): Candidate[] {
   }
   return out.slice(0, MAX_CANDIDATES);
 }
+
+/** The policy head's 13 candidate classes (docs/policy-head-design.md §1), in the generator's order. */
+export const CANDIDATE_CLASSES = 13;
+const CLASS_OF_PLAIN: Record<string, number> = { empty: 0, build: 1, pressure: 2, defend: 3, race: 4 };
+const CLASS_OF_RESERVE: Record<string, number> = { defend: 9, build: 10, pressure: 11, race: 12 };
+
+/**
+ * The class of every label of one generated list (`generateCandidates(...).map((c) => c.label)`). A
+ * `build+inf:` label is class 7 or 8 by its position among the `build+inf:` labels. Throws on a label this
+ * generator does not make, so a new kind of candidate cannot be filed silently under an old class.
+ */
+export function candidateClasses(labels: readonly string[]): number[] {
+  let inf = 0;
+  return labels.map((label) => {
+    if (label in CLASS_OF_PLAIN) return CLASS_OF_PLAIN[label]!;
+    if (/^pressure>/.test(label)) return 5;
+    if (/^race>/.test(label)) return 6;
+    if (label.startsWith("build+inf:")) {
+      if (inf > 1) throw new Error(`a third build+inf candidate: ${label}`);
+      return 7 + inf++;
+    }
+    const m = /^(defend|build|pressure|race)\+reserve:/.exec(label);
+    if (m) return CLASS_OF_RESERVE[m[1]!]!;
+    throw new Error(`no policy class for the candidate "${label}"`);
+  });
+}

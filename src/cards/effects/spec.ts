@@ -7042,6 +7042,25 @@ export interface CardSpec {
     /** "Once during each political action … burn X blood to gain X
      *  votes" (Lyndhurst Estate). */
     bloodForVotes?: boolean;
+    /** "During a referendum, <bearer> may burn 1 blood to gain 1 vote"
+     *  (Joseph O'Grady) — once per referendum, usable while locked (G00040
+     *  ANK 20220705). Any referendum, a blood hunt included. */
+    bloodForOneVote?: boolean;
+    /** "If <bearer> is ready, your prey burns N pool after the referendum of
+     *  a political action passes" (Lutz von Hohenzollern) — after the
+     *  effects, not if the controller was ousted by them [ANK 20220808]. */
+    preyBurnsOnPoliticalPass?: number;
+    /** "Once each turn during a bleed against you, if <bearer> is ready and
+     *  unlocked, you may discard a master card from your hand to redirect the
+     *  bleed to any other Methuselah" (Aksinya Daclau) — only after blocks
+     *  are declined [LSJ 20000507]. */
+    redirectByMasterDiscard?: boolean;
+    /** "If <bearer> is ready, you can use a master phase action to increase
+     *  your hand size by N for the remainder of the turn" (Edward Neally). */
+    masterActionHandSize?: number;
+    /** "If <bearer> is unlocked at the start of your master phase, you get
+     *  +1 master phase action" (Cybele). */
+    masterActionWhenUnlocked?: boolean;
     grantedAction?: {
       anySeat?: boolean;
       cryptDiscipline?: string;
@@ -7109,6 +7128,9 @@ export interface CardSpec {
         /** "…can look at the top three cards of any Methuselah's library
          *  and burn up to one". */
         | "peekLibraryBurn"
+        /** "…can look at your prey's hand as a +1 stealth Ⓓ action"
+         *  (Edward Neally). */
+        | "lookAtPreyHand"
         /** "…can inflict N unpreventable damage on a mortal (ally or
          *  retainer) to gain blood". */
         | "harmMortal"
