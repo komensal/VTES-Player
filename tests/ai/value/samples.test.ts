@@ -13,7 +13,7 @@ import type { GameState } from "../../../src/engine/state.ts";
 import { VtesEngine } from "../../../src/engine/engine.ts";
 import { redactFor, viewFor } from "../../../src/engine/agent.ts";
 import { guardedOptions } from "../../../src/ai/safety.ts";
-import { ENTITY_WIDTH, SCALARS } from "../../../src/ai/value/encode.ts";
+import { ENTITY_WIDTH, SCALARS, encodingLayout } from "../../../src/ai/value/encode.ts";
 import { registryVocabulary } from "../../../src/ai/value/registry-vocab.ts";
 import { Rng } from "../../../src/ai/value/rng.ts";
 import { SampleCollector, isQuiet, playValueGame } from "../../../src/ai/value/selfplay-game.ts";
@@ -259,5 +259,31 @@ describe("seat, observation order and the generator's estimate (siec-wartosci-v3
     // The seat and the counter are not in the encoding the network reads.
     expect(line.s).toEqual(g.samples[0]!.enc.scalars);
     expect(line.e).toEqual(g.samples[0]!.enc.entities);
+  });
+});
+
+describe("recording both encodings (docs/value-encoding-v2-design.md §2.1)", () => {
+  const playBoth = (alsoV2: boolean) => playValueGame({
+    index: 0, seed: 11, state: table(11, { maxTurns: 30 }), agents: agentsFor(11), registry, vocab,
+    collector: alsoV2 ? { alsoV2: true } : {},
+  });
+
+  it("keeps the same samples and the same version-1 encoding, and adds version 2 beside it", () => {
+    const one = playBoth(false);
+    const both = playBoth(true);
+    expect(both.samples.length).toBeGreaterThan(0);
+    expect(JSON.stringify(both.samples.map((s) => s.enc))).toBe(JSON.stringify(one.samples.map((s) => s.enc)));
+    for (const s of one.samples) expect(s.enc2).toBeUndefined(); // negative space: off by default
+    const L2 = encodingLayout(2);
+    for (const s of both.samples) {
+      expect(s.enc.version).toBe(1);
+      expect(s.enc2!.version).toBe(2);
+      expect(s.enc2!.scalars).toHaveLength(L2.scalars);
+      expect(s.enc2!.entities.length % L2.entityWidth).toBe(0);
+    }
+    const line = JSON.parse(sampleLine(both.samples[0]!)) as Record<string, unknown>;
+    expect(line["s2"]).toEqual(both.samples[0]!.enc2!.scalars);
+    expect(line["e2"]).toEqual(both.samples[0]!.enc2!.entities);
+    expect("s2" in (JSON.parse(sampleLine(one.samples[0]!)) as object)).toBe(false);
   });
 });

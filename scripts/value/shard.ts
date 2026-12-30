@@ -31,7 +31,10 @@ export const SELFPLAY_FORMAT = "vtes-selfplay-v1";
 /** Everything that decides a run's games. Two runs with equal settings (but the game count) are the same run. */
 export interface RunSettings {
   format: typeof SELFPLAY_FORMAT;
+  /** The encoding of every line's `s`/`e` (version 1). */
   encoding: number;
+  /** Every line also carries `s2`/`e2`, the same position in encoding version 2 (docs/value-encoding-v2-design.md §2.1). */
+  alsoEncoding2?: boolean;
   runSeed: number;
   /** How many games the run asks for. May grow on a resume; nothing else may change. */
   games: number;
@@ -107,7 +110,7 @@ export interface ShardEnv {
   /** Builders of the league's other kinds (§13). */
   league?: Record<string, (seed: number) => Agent>;
   /** The generator's VP estimate of a kept sample (siec-wartosci-v3, D3); absent without a generator. */
-  estimate?: (enc: EncodedPosition) => number;
+  estimate?: (enc: EncodedPosition, enc2?: EncodedPosition) => number;
   /** Test hook: replaces the agents of a game. */
   agentsFor?: (recipe: TableRecipe) => Record<string, Agent> | null;
 }
@@ -121,6 +124,8 @@ export function sampleLine(s: ValueSample): string {
     g: s.game, t: s.turn, k: s.kind === "turn" ? "b" : "q", y: [s.vp, s.ousted ? 1 : 0], u: s.unfinished ? 1 : 0,
     p: s.seatIndex, seq: s.seq, ...(s.estimate !== undefined && Number.isFinite(s.estimate) ? { v: s.estimate } : {}),
     s: s.enc.scalars, e: s.enc.entities,
+    // Version 2 of the same position, in runs that record both (docs/value-encoding-v2-design.md §2.1).
+    ...(s.enc2 ? { s2: s.enc2.scalars, e2: s.enc2.entities } : {}),
   });
 }
 
@@ -153,7 +158,7 @@ export function playShard(settings: RunSettings, shard: number, env: ShardEnv): 
       agents,
       registry: env.registry,
       vocab: env.vocab,
-      collector: { turnKeep: settings.turnKeep, quietKeep: settings.quietKeep, ...(env.estimate ? { estimate: env.estimate } : {}) },
+      collector: { turnKeep: settings.turnKeep, quietKeep: settings.quietKeep, ...(env.estimate ? { estimate: env.estimate } : {}), ...(settings.alsoEncoding2 ? { alsoV2: true } : {}) },
     });
     bump(meta.mixes, recipe.mix);
     recipe.decks.forEach((d) => bump(meta.decks, d));
@@ -196,6 +201,7 @@ export function newSettings(opts: {
   maxTurns?: number;
   generator?: { generation: number | null; sha1: string; file: string };
   league?: { share: number; oldModels: string[] };
+  alsoEncoding2?: boolean;
 }): RunSettings {
   const mixConfig = structuredClone(opts.mixConfig);
   if (opts.maxTurns !== undefined) mixConfig.generation0.maxTurns = opts.maxTurns;
@@ -213,6 +219,7 @@ export function newSettings(opts: {
     mixConfig,
     vocabulary: opts.vocabulary,
     ...(opts.generator !== undefined ? { generator: opts.generator } : {}),
+    ...(opts.alsoEncoding2 === true ? { alsoEncoding2: true } : {}),
     ...(opts.league !== undefined ? { league: opts.league } : {}),
   };
 }

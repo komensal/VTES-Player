@@ -43,6 +43,8 @@ export interface ValueSample {
   /** The seat the position is seen from. Not stored in a shard (the encoding is seat-relative). */
   seat: SeatId;
   enc: EncodedPosition;
+  /** The same position in encoding version 2, when the run records both (docs/value-encoding-v2-design.md §2.1). */
+  enc2?: EncodedPosition;
   /** The seat's final VP. */
   vp: number;
   /** The seat ended ousted. */
@@ -64,7 +66,9 @@ export interface CollectorOptions {
    * The generator's VP estimate of an encoded position (siec-wartosci-v3, D3). Called in `finish`, once per KEPT
    * sample, not for every candidate the reservoir takes.
    */
-  estimate?: (enc: EncodedPosition) => number;
+  estimate?: (enc: EncodedPosition, enc2?: EncodedPosition) => number;
+  /** Also encode every kept position in version 2 (`enc2`); `enc` stays the version-1 one. */
+  alsoV2?: boolean;
 }
 
 export const DEFAULT_TURN_KEEP = 25;
@@ -85,6 +89,7 @@ interface Pending {
   turn: number;
   seat: SeatId;
   enc: EncodedPosition;
+  enc2?: EncodedPosition;
   seq: number;
 }
 
@@ -99,7 +104,8 @@ export class SampleCollector {
   private lastTurn: number | null = null;
   /** Observations so far: the `seq` of a sample taken now. */
   private observed = 0;
-  private readonly estimate: ((enc: EncodedPosition) => number) | undefined;
+  private readonly estimate: ((enc: EncodedPosition, enc2?: EncodedPosition) => number) | undefined;
+  private readonly alsoV2: boolean;
 
   constructor(
     private readonly vocab: CardVocabulary,
@@ -110,6 +116,14 @@ export class SampleCollector {
     this.turnKeep = opts.turnKeep ?? DEFAULT_TURN_KEEP;
     this.quietKeep = opts.quietKeep ?? DEFAULT_QUIET_KEEP;
     this.estimate = opts.estimate;
+    this.alsoV2 = opts.alsoV2 === true;
+  }
+
+  /** The kept position as `seat` sees it: version 1, and version 2 too when the run records both. */
+  private encode(state: GameState, seat: SeatId): { enc: EncodedPosition; enc2?: EncodedPosition } {
+    const masked = redactFor(state, seat);
+    const enc = encodePosition(masked, seat, this.vocab, 1);
+    return this.alsoV2 ? { enc, enc2: encodePosition(masked, seat, this.vocab, 2) } : { enc };
   }
 
   /** Candidates offered so far, for the tests. */
@@ -140,7 +154,7 @@ export class SampleCollector {
           kind: "turn",
           turn,
           seat: s.id,
-          enc: encodePosition(redactFor(state, s.id), s.id, this.vocab),
+          ...this.encode(state, s.id),
           seq,
         }));
       }
@@ -149,7 +163,7 @@ export class SampleCollector {
       this.quietSeen++;
       this.take(this.quiets, this.quietKeep, this.quietSeen, () => {
         const s = this.rng.pick(standing);
-        return { kind: "quiet", turn, seat: s.id, enc: encodePosition(redactFor(state, s.id), s.id, this.vocab), seq };
+        return { kind: "quiet", turn, seat: s.id, ...this.encode(state, s.id), seq };
       });
     }
   }
@@ -160,7 +174,8 @@ export class SampleCollector {
     const label = (p: Pending): ValueSample => {
       const s = final.seats.find((x) => x.id === p.seat)!;
       const out: ValueSample = { game, kind: p.kind, turn: p.turn, seat: p.seat, enc: p.enc, vp: s.victoryPoints, ousted: s.ousted, unfinished, seatIndex: seatOrder.get(p.seat)!, seq: p.seq };
-      if (this.estimate) out.estimate = this.estimate(p.enc);
+      if (p.enc2) out.enc2 = p.enc2;
+      if (this.estimate) out.estimate = this.estimate(p.enc, p.enc2);
       return out;
     };
     const order = (a: Pending, b: Pending): number => a.turn - b.turn || seatOrder.get(a.seat)! - seatOrder.get(b.seat)!;

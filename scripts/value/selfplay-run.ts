@@ -103,7 +103,12 @@ export function makeEnv(settings: RunSettings): ShardEnv {
     if (ids.length !== settings.vocabulary.length || ids.some((id, i) => id !== settings.vocabulary[i])) {
       throw new Error(`the generator ${settings.generator.file} indexes a different card vocabulary than the run, so its estimates would read other cards`);
     }
-    env.estimate = (enc) => generator.evaluateEncoded(enc).vp;
+    // The generator reads the version it was trained for; a version-2 generator needs the run to record version 2.
+    env.estimate = (enc, enc2) => {
+      if (generator.layout.version === 1) return generator.evaluateEncoded(enc).vp;
+      if (!enc2) throw new Error("a version-2 generator needs a run that records version 2 (alsoEncoding2)");
+      return generator.evaluateEncoded(enc2).vp;
+    };
   }
   return env;
 }
@@ -183,7 +188,7 @@ export interface RunOptions {
   log?: (line: string) => void;
 }
 
-const SAME_RUN_KEYS: Array<keyof RunSettings> = ["format", "encoding", "runSeed", "shardSize", "turnKeep", "quietKeep", "plannerShare", "plannerModel", "mixConfig", "vocabulary", "generator"];
+const SAME_RUN_KEYS: Array<keyof RunSettings> = ["format", "encoding", "alsoEncoding2", "runSeed", "shardSize", "turnKeep", "quietKeep", "plannerShare", "plannerModel", "mixConfig", "vocabulary", "generator"];
 
 /** A run directory is the same run when everything but the game count agrees. */
 export function sameRun(a: RunSettings, b: RunSettings): string | null {
