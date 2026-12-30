@@ -157,6 +157,22 @@ describe("Bloodform (100219)", () => {
     expect(engine.decision()?.window).toBe("combat.grantAdditionalStrikes");
     expect(ids(engine)).toContain("play:Blur:superior:V1:blur");
     expect(state.eventLog.some((e) => e.type === "StrikeChosen" && e.minion === "V1")).toBe(false);
+
+    // LSJ 19970814-2: the useless additional strikes are gained but cannot
+    // produce a strike. They must be spent without reopening chooseStrike
+    // forever (the additional-strike sub-round loop that stalled self-play).
+    runTrace(engine, [["Alice", "play:Blur:superior:V1:blur"]]);
+    for (let i = 0; i < 120 && state.frames.some((f) => f.kind === "combat"); i++) {
+      const dp = engine.decision();
+      if (!dp) break;
+      if (dp.window === "combat.chooseStrike") {
+        expect(dp.options.some((o) => o.id === "strike:hand")).toBe(false);
+      }
+      const options = dp.options.map((o) => o.id);
+      engine.choose(options.find((id) => id === "pass") ?? options[0]!);
+    }
+    expect(state.frames.some((f) => f.kind === "combat")).toBe(false);
+    expect(state.eventLog.filter((e) => e.type === "StrikeChosen" && e.minion === "V1")).toHaveLength(0);
   });
 
   it("TOM 19960521: the optional press expires with this round", () => {

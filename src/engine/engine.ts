@@ -11587,11 +11587,19 @@ export class VtesEngine implements EngineOps {
       cf.step = "damageResolution";
       return;
     }
-    // An additional sub-round consumes one additional strike from each
-    // minion that struck (p. 32).
+    // An additional sub-round consumes one additional strike from each side
+    // that had one (p. 32). A minion who cannot declare a strike still has
+    // its useless additional strikes spent by the sub-round (LSJ 19970814-2:
+    // they can be gained even if it cannot strike): allStrikersChosen lets
+    // the sub-round resolve with that side's strike null, so without this
+    // decrement damageResolution reopens chooseStrike forever.
     if (cf.strikeRound === "additional") {
-      if (sa) cf.additionalStrikes.acting = Math.max(0, cf.additionalStrikes.acting - 1);
-      if (so) cf.additionalStrikes.opposing = Math.max(0, cf.additionalStrikes.opposing - 1);
+      if (sa || cf.additionalStrikes.acting > 0) {
+        cf.additionalStrikes.acting = Math.max(0, cf.additionalStrikes.acting - 1);
+      }
+      if (so || cf.additionalStrikes.opposing > 0) {
+        cf.additionalStrikes.opposing = Math.max(0, cf.additionalStrikes.opposing - 1);
+      }
       // A forced strike belongs to the additional strike it came with, so
       // it is spent alongside it: a second extra strike from another
       // source is a free choice again (Wind Dance superior).
