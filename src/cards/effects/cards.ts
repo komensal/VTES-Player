@@ -2564,11 +2564,13 @@ export const cardSpecs: CardSpec[] = [
     permanent: {
       where: "seat",
       statics: {
+        // "…cost <clan> 1 fewer blood": the PAYING minion's clan, not a
+        // clan the discounted card requires.
         playCostMod: {
           amount: -1,
           pays: "blood",
           requiresDiscipline: [discipline],
-          requiresClan: [clan],
+          payerClan: clan,
         },
       },
       tags: [],
@@ -37792,7 +37794,11 @@ export const cardSpecs: CardSpec[] = [
     bloodCost: 0,
     usable: [],
     modes: [
-      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }] }
+      // "Assamite" and "Follower of Set" are Banu Haqim and Ministry here.
+      { level: "basic", discipline: null, effects: [{ kind: "actionStealth", amount: 1 }, { kind: "laibonAllure", unlockClans: [
+        "Akunanse", "Guruhi", "Ishtarri", "Osebo", "Banu Haqim", "Ministry", "Ravnos",
+        "Lasombra", "Tzimisce", "Harbinger of Skulls", "Salubri antitribu",
+      ] }] }
     ],
   },
   {
@@ -42121,7 +42127,9 @@ export const cryptSpecs: CardSpec[] = [
       grantedAction: { do: "lookDiscardHand", stealth: 1, directed: true } }),
     cryptPerm(200826, "Leandro (G2)", { statics: { bleed: 2 } }), // fala 47 wierna (300) cryptPerm Gehenna/statics
     flatCrypt(200828, "Legba (G6)", { callerBansVoters: { clans: ["Ministry"], otherMethuselahsOnly: true } }),
-    flatCrypt(200829, "Leila Monroe (G4)", { stealth: 1 }), // wierna fala 31 (500) // fala 28 wierna (500+) // fala 27 wierna (500)
+    // "…can change the sect of an Anarch with no blood to Sabbat as a +1
+    // stealth Ⓓ action." (The stealth is the action's, not Leila's.)
+    cryptPerm(200829, "Leila Monroe (G4)", { grantedAction: { do: "convertSect", targetSect: "anarch", toSect: "sabbat", stealth: 1, directed: true } }),
     flatCrypt(200830, "Lena Rowe (G2)", {}), // fala 47 wierna (300) vanilla
     flatCrypt(200831, "Leo Washington (G4)", { combatGrants: [{ gain: "maneuver", toFoe: true, firstRoundOnly: true, foe: { older: true } }] }),
     flatCrypt(200832, "Leon (G2)", { blockerInterceptMods: [{ amount: -1, clans: ["Gangrel antitribu"] }] }),

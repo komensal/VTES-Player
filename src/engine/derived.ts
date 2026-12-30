@@ -2592,6 +2592,8 @@ export function activePlayCostMods(
         // can never come from one, and neither can a target-scoped one.
         if (mod.minions === "bearer" || mod.onTarget) continue;
         if (mod.controllerOnly && payerSeat !== undefined && payerSeat !== (p.controller ?? seat.id)) continue;
+        // "…cost Lasombra 1 fewer blood" (the Path masters).
+        if (mod.payerClan !== undefined && minion?.clan !== mod.payerClan) continue;
         mods.push(mod);
       }
     }

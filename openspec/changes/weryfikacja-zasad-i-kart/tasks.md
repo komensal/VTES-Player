@@ -1283,7 +1283,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1245 101245 Mouthpiece (Action Modifier)
 - [ ] 3.1246 101246 Movement of the Mind (Combat)
 - [ ] 3.1247 101247 Movement of the Slow Body (Action)
-- [ ] 3.1248 101248 Mozambique Allure (Action)
+- [x] 3.1248 101248 Mozambique Allure (Action)
 - [x] 3.1249 101249 Mr. Winthrop (Retainer)
 - [ ] 3.1250 101250 Muddled Vampire Hunter (Ally)
 - [x] 3.1251 101251 Mummify (Combat)
@@ -1400,7 +1400,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 3.1362 101362 The Path of Harmony (Master)
 - [x] 3.1363 101363 The Path of Lilith (Master)
 - [ ] 3.1364 101364 The Path of Metamorphosis (Master)
-- [ ] 3.1365 101365 The Path of Night (Master)
+- [x] 3.1365 101365 The Path of Night (Master)
 - [ ] 3.1366 101366 The Path of Paradox (Master)
 - [x] 3.1367 101367 The Path of Retribution (Master)
 - [ ] 3.1368 101368 The Path of Service (Master)
@@ -1778,7 +1778,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 3.1740 101740 Shadow of the Beast (Action)
 - [ ] 3.1741 101741 Shadow of the Wolf (Combat)
 - [x] 3.1742 101742 Shadow Parasite (Combat)
-- [ ] 3.1743 101743 Shadow Play (Action Modifier)
+- [x] 3.1743 101743 Shadow Play (Action Modifier)
 - [x] 3.1744 101744 Shadow Step (Combat)
 - [x] 3.1745 101745 Shadow Strike (Combat)
 - [ ] 3.1746 101746 Shadow Twin (Action)
@@ -2819,7 +2819,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6191.200162 Bajazet al-Nasir (G2) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6192.200163 Bakr (G5) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6193.200164 Baldesar Rossellini (G4) (Giovanni) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6194.200165 Banjoko (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6194.200165 Banjoko (G3) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6195.200166 Barbaro Lucchese (G3) (Baali) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6196.200167 Baron, The (G2) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6197.200168 Baron Dieudonne (G4) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3095,7 +3095,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 6467.200431 Erichtho (G3) (Tremere) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6468.200433 Erinyi (G2) (Gargoyle) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6469.200434 Erlik (G3) (Harbinger of Skulls) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6470.200435 Ermenegildo, The Rake (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6470.200435 Ermenegildo, The Rake (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6471.200436 Esau (G3) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6472.200437 Esoara (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6473.200438 Ethan Locke (G2) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3497,7 +3497,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 6869.200826 Leandro (G2) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6870.200827 Lectora (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6871.200828 Legba (G6) (Ministry) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 6872.200829 Leila Monroe (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 6872.200829 Leila Monroe (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6873.201622 Len Konopka (G3) (Nosferatu antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 6874.200830 Lena Rowe (G2) (Pander) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 6875.200831 Leo Washington (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3686,7 +3686,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [ ] 7058.201010 Morel (G4) (Malkavian) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7059.201011 Morlock (G4) (Samedi) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7060.201012 Morrow the Sage (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7061.201013 Mosfair (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7061.201013 Mosfair (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7062.201014 Mouse (G3) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7063.201015 Mowgli (G4) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7064.201016 Mr. Noir (G4) (Salubri) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -3758,7 +3758,7 @@ For each card: read printed text + rulings (from VEKN.net rulebooks and usenet.k
 - [x] 7130.201079 Omaya (G2) (Gangrel antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7131.201080 Omer (G6) (Banu Haqim) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [x] 7132.201081 Omme Enberbenight (G4) (Kiasyd) — verify printed ability vs handler; add scenario test or confirm no handler needed
-- [ ] 7133.201082 Onaedo (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
+- [x] 7133.201082 Onaedo (G4) (Lasombra) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7134.201083 Ondine "Boudicca" Sinclair (G5) (Toreador antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7135.201084 Orlando Oriundus (G4) (Tremere antitribu) — verify printed ability vs handler; add scenario test or confirm no handler needed
 - [ ] 7136.201646 Oskar Anasov (G6) (Nosferatu) — verify printed ability vs handler; add scenario test or confirm no handler needed
@@ -4343,8 +4343,8 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7138.100174|Blade Clot — verify ruling against engine: "Multiple clot counters can be placed on the same vampires if he his hit multiple times. When rescued by an older vampire,"
 - [x] 7139.100174|Blade Clot — verify ruling against engine: "The controller of a vampire with a clot counter in torpor chooses whether they stay there or burn. Allies cannot go to"
 - [ ] 7140.100176|Blade of Enoch — verify ruling against engine: "Can be equipped by a vampire with capacity less than 6, although he cannot use it to strike and does not gain immunity"
-- [ ] 7141.100177|Blanket of Night — verify ruling against engine: "'[OBT] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([OBT], [LSJ 19990425])
-- [ ] 7142.100177|Blanket of Night — verify ruling against engine: "'[OBT] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBT], [ANK 20200515])
+- [x] 7141.100177|Blanket of Night — verify ruling against engine: "'[OBT] Can only be played by the controller of the acting minion. [LSJ 19990425]'" ([OBT], [LSJ 19990425])
+- [x] 7142.100177|Blanket of Night — verify ruling against engine: "'[OBT] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([OBT], [ANK 20200515])
 - [ ] 7143.100180|Blessed Blade — verify ruling against engine: "A minion who maneuvers with a weapon (eg. {100175|Blade of Bellona}) may still use Blessed Blade to strike with that weapon"
 - [x] 7144.100181|Blessed Resilience — verify ruling against engine: "Only a controlled vampire can be burned from play. Uncontrolled and contested vampires do not qualify. [ANK 20210813]" ([ANK 20210813])
 - [x] 7145.100182|Blessing of Chaos — verify ruling against engine: "The prohibition to play certain cards applies from the moment the vampire attempts to block until the end of the action,"
@@ -4878,7 +4878,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [x] 7673.100871|Gurchon Hall — verify ruling against engine: "You need two ready vampires to gain blood. [PIB 20130221]" ([PIB 20130221])
 - [x] 7674.100872|Guru — verify ruling against engine: "The blood is gained after the referendum effects are applied. [LSJ 20090115-2]" ([LSJ 20090115-2])
 - [x] 7675.100876|Hackerspace — verify ruling against engine: "A counter is added when {200076|Anarch Convert} enters play, before using his ability. If he uses his ability to make"
-- [ ] 7676.100882|Hand of Conrad — verify ruling against engine: "The minion cannot use the discipline provided if some effect prevents him to use the equipment (eg. {100585|Drawing Out"
+- [x] 7676.100882|Hand of Conrad — verify ruling against engine: "The minion cannot use the discipline provided if some effect prevents him to use the equipment (eg. {100585|Drawing Out"
 - [x] 7677.100886|Harass — verify ruling against engine: "If the action is not blocked and the target has now more then 3 blood and is unlocked, the action "fizzles" (cost, if"
 - [ ] 7678.100887|Hard Case — verify ruling against engine: "The block needs to be successful, so the blocking minion is locked. [ANK 20190708]" ([ANK 20190708])
 - [x] 7679.100892|Hatchling — verify ruling against engine: "The created vampire is not unique. [LSJ 20100221]" ([LSJ 20100221])
@@ -5176,7 +5176,7 @@ This section covers **every ruling in `docs/rules-reference/vtes-rulings/rulings
 - [ ] 7971.101245|Mouthpiece — verify ruling against engine: "'[DOM] Can be played by a locked vampire. [LSJ 19980210]'" ([DOM], [LSJ 19980210])
 - [ ] 7972.101245|Mouthpiece — verify ruling against engine: "'[DOM] Multiple copies can be played by different minions on the same action. [ANK 20200515]'" ([DOM], [ANK 20200515])
 - [ ] 7973.101245|Mouthpiece — verify ruling against engine: "'[DOM] Cannot be used to let the target play a [dom] action card. [LSJ 20100527]'" ([DOM], [dom], [LSJ 20100527])
-- [ ] 7974.101248|Mozambique Allure — verify ruling against engine: "Cannot be played if the vampire is Laibon and your crypt is empty. [LSJ 20070411-2] [RTR 20000501]" ([LSJ 20070411-2], [RTR 20000501])
+- [x] 7974.101248|Mozambique Allure — verify ruling against engine: "Cannot be played if the vampire is Laibon and your crypt is empty. [LSJ 20070411-2] [RTR 20000501]" ([LSJ 20070411-2], [RTR 20000501])
 - [ ] 7975.101251|Mummify — verify ruling against engine: "The unlock effect takes place before the end of combat. The rest of the effect takes place after the end of combat. [RTR"
 - [ ] 7976.101251|Mummify — verify ruling against engine: "If combat continues or a new combat begins, the vampire unlocks but does not go to torpor. [RTR 20020501] [LSJ 20020505]" ([RTR 20020501], [LSJ 20020505])
 - [x] 7977.101254|Murder of Crows — verify ruling against engine: "Are neither mortal nor monster. [ANK 20200203-2] [LSJ 20060515]" ([ANK 20200203-2], [LSJ 20060515])

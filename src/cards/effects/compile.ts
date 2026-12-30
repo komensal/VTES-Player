@@ -4799,6 +4799,19 @@ function compileActionCard(spec: CardSpec): CardHandler {
             // Clotho's Gift [obf]: draw 1, as many as there are [G00160].
             ops.drawFromCrypt(af.actingSeat);
             break;
+          case "laibonAllure": {
+            const who = findMinion(ops.state, af.acting);
+            if (!who || who.kind !== "vampire") break;
+            if (who.sect === "laibon") {
+              ops.drawFromCrypt(af.actingSeat);
+              break;
+            }
+            ops.emit({ type: "MinionSectChanged", minion: who.id, sect: "laibon" });
+            if (who.clan !== null && e.unlockClans.includes(who.clan) && who.locked && !af.noUnlock) {
+              ops.emit({ type: "MinionUnlocked", minion: who.id });
+            }
+            break;
+          }
           case "cryptToUncontrolled":
             // "Move the top card from your crypt to your uncontrolled
             // region" (Kindred Intelligence) — the action twin of the
@@ -24697,6 +24710,18 @@ function addCryptAbilities(
           }
           break;
         }
+        case "convertSect": {
+          // No "ready" is printed: a torpid Anarch with no blood counts.
+          for (const s of state.seats) {
+            if (s.ousted) continue;
+            for (const m of s.minions) {
+              if (!grantedTargetFits(ga, actor, m) || m.blood > 0 || untargetableBy(m, seat, actor)) continue;
+              out.push({ key: `convert:${m.id}`, label: `make ${m.name} (${s.id}) ${ga.toSect}`,
+                params: { target: m.id }, targetMinion: m.id });
+            }
+          }
+          break;
+        }
         case "lookDiscardHand": {
           for (const s of state.seats) {
             if (s.ousted || s.id === seat || s.hand.length === 0) continue;
@@ -25473,6 +25498,14 @@ function addCryptAbilities(
         case "grantTitle": {
           const m = p["target"] ? findMinion(ops.state, p["target"]) : null;
           if (m && m.title === null && m.controller === seat && ga.title) ops.putTitle(m.id, ga.title);
+          return;
+        }
+        case "convertSect": {
+          const m = p["target"] ? findMinion(ops.state, p["target"]) : null;
+          // Both halves of "an Anarch with no blood" are re-read here.
+          if (m && m.kind === "vampire" && m.sect === ga.targetSect && m.blood === 0 && ga.toSect) {
+            ops.emit({ type: "MinionSectChanged", minion: m.id, sect: ga.toSect });
+          }
           return;
         }
         case "lookDiscardHand": {

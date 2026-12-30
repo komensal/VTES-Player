@@ -155,6 +155,7 @@ export const EFFECT_TAGS: Record<EffectPrimitive["kind"], PlayEffectTag | null> 
   burnLocation: "deny",
   cryptToUncontrolled: null,
   actionDrawCrypt: "search",
+  laibonAllure: "unlock",
   lockAllMatching: "deny",
   distributePerVoteMargin: "poolGain",
   actionStealPool: "poolDrain",

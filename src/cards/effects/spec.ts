@@ -4018,6 +4018,10 @@ export type EffectPrimitive =
    *  the uncontrolled region, and unlike `cryptToUncontrolled` it is legal
    *  from an empty crypt — draw what you can [LSJ 20060620, G00160]. */
   | { kind: "actionDrawCrypt" }
+  /** "If this vampire is Laibon, draw 1 card from your crypt. Otherwise,
+   *  this vampire becomes Laibon, and they unlock if they are <clans>"
+   *  (Mozambique Allure). The branch is read at resolution. */
+  | { kind: "laibonAllure"; unlockClans: string[] }
   /** "Move N blood from EACH ready vampire you control to your pool"
    *  (Tribute to the Master). *"Can be played with no ready vampire"*
    *  [ANK 20210717] — deliberately NOT gated, the mirror of the ruling
@@ -7124,6 +7128,9 @@ export interface CardSpec {
         | "addBlood"
         /** "…can lock a vampire as a Ⓓ action" (Amisa, Yitzak). */
         | "lockMinion"
+        /** "…can change the sect of an Anarch with no blood to Sabbat"
+         *  (Leila Monroe): `targetSect` is who, `toSect` what they become. */
+        | "convertSect"
         /** "…can give [another] non-titled vampire you control the title of
          *  <title> as an action" (Tobias Smith). */
         | "grantTitle"
@@ -7256,6 +7263,8 @@ export interface CardSpec {
       /** `burnPermanent` (location): only from a Methuselah who controls
        *  more locations than the actor's controller (Vritra). */
       moreLocationsThanYou?: boolean;
+      /** `convertSect`: the sect the target changes to. */
+      toSect?: Sect;
       /** `lockMinion` etc.: "a titled vampire" (Thomas Arturo). */
       targetTitled?: boolean;
       /** `unlockMinion`: "a ready non-Camarilla vampire". */

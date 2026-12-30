@@ -127,7 +127,8 @@ describe("the Path masters", () => {
       );
       expect(clans.size).toBeGreaterThan(5); // the check is not vacuous
       expect(clans.has(clan)).toBe(true);
-      expect(testRegistry[name]?.permanentStatics?.playCostMod?.requiresClan).toEqual([clan]);
+      expect(testRegistry[name]?.permanentStatics?.playCostMod?.payerClan).toBe(clan);
+      expect(testRegistry[name]?.requiresClans?.()).toEqual([clan]);
     });
   }
 
