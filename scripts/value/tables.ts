@@ -30,6 +30,9 @@ export interface TableMix {
   snapshotFiles: string[];
   /** Files of the v2 sources, relative to the repo root. */
   twdaFile?: string;
+  /** TWDA deck id -> its archetype's win count (scripts/decks/twda_archetypes.py); a deck of a proven
+   *  archetype is drawn 1 + ln(wins) times as often. Absent: no boost (mixes written before it). */
+  twdaArchetypeFile?: string;
   ownerDeckDir?: string;
   logDir?: string;
   randomDecks?: number;
@@ -82,7 +85,7 @@ export class DeckPool {
       for (const d of cfg.decks) this.add({ key: `${path.basename(file)}|${d.seat}`, source: "snapshots", build: (seat) => ({ ...structuredClone(d), seat }) as DeckDef });
     }
     const w = mix.decks;
-    if ((w.twda ?? 0) > 0) for (const d of loadTwda(path.join(root, mix.twdaFile ?? "data/decks/twda.json")).decks) this.add({ ...d, source: "twda" });
+    if ((w.twda ?? 0) > 0) for (const d of loadTwda(path.join(root, mix.twdaFile ?? "data/decks/twda.json"), mix.twdaArchetypeFile ? path.join(root, mix.twdaArchetypeFile) : undefined).decks) this.add({ ...d, source: "twda" });
     if ((w.owner ?? 0) > 0) for (const d of loadOwnerDecks(path.join(root, mix.ownerDeckDir ?? "data/decks"))) this.add({ ...d, source: "owner" });
     if ((w.logs ?? 0) > 0) for (const d of loadLogDecks(path.join(root, mix.logDir ?? "logs"))) this.add({ ...d, source: "logs" });
     if ((w.random ?? 0) > 0) for (const d of generatedDecks(mix.randomDecks ?? 500)) this.add({ ...d, source: "random" });

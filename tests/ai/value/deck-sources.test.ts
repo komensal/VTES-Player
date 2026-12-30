@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { clusterOf, generatedDeck, isHoldout, loadLogDecks, loadOwnerDecks, loadTwda } from "../../../scripts/value/deck-sources.ts";
+import { archetypeBoost, clusterOf, generatedDeck, isHoldout, loadLogDecks, loadOwnerDecks, loadTwda } from "../../../scripts/value/deck-sources.ts";
 import { DeckPool, loadMixConfig, makeTable } from "../../../scripts/value/tables.ts";
 import { buildGame } from "../../../src/ui/decks.ts";
 import registry from "../../../src/cards/registry.json";
@@ -59,6 +59,27 @@ describe("v2 deck sources", () => {
       const w = (x: string) => [...t.decks, ...t.holdout].find((d) => d.key === `twda|${x}`)!.weight;
       expect(w("deck-1")).toBeGreaterThan(w("deck-0")); // 2024 over 2001, same cluster and size
       expect(t.decks[0]!.build("A").crypt).toHaveLength(12);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("TWDA: a deck of a proven archetype is drawn 1 + ln(wins) times as often; no archetype file, no boost", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "twda-"));
+    try {
+      const f = twdaFile(dir, Array.from({ length: 40 }, (_, i) => deck(`deck-${i}`, "2024")));
+      const arch = path.join(dir, "members.json");
+      const plain = loadTwda(f);
+      const one = plain.decks[0]!.key.slice(5);
+      const other = plain.decks[1]!.key.slice(5);
+      writeFileSync(arch, JSON.stringify({ [one]: 12, [other]: 1 }));
+      const boosted = loadTwda(f, arch);
+      const w = (t: typeof plain, x: string) => t.decks.find((d) => d.key === `twda|${x}`)!.weight;
+      expect(w(boosted, one) / w(plain, one)).toBeCloseTo(1 + Math.log(12), 9);
+      // A one-win "archetype" and a deck in none are not boosted.
+      expect(w(boosted, other)).toBe(w(plain, other));
+      expect(w(boosted, plain.decks[2]!.key.slice(5))).toBe(w(plain, plain.decks[2]!.key.slice(5)));
+      expect(archetypeBoost(undefined)).toBe(1);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

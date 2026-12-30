@@ -105,9 +105,15 @@ export function yearWeight(year: number): number {
   return year >= 2020 ? 3 : year >= 2010 ? 1.5 : 1;
 }
 
-export function loadTwda(file: string): TwdaInfo {
+/** How much more often a deck of an archetype that won `wins` times is drawn (1: not in an archetype). */
+export function archetypeBoost(wins: number | undefined): number {
+  return wins && wins > 1 ? 1 + Math.log(wins) : 1;
+}
+
+export function loadTwda(file: string, archetypeFile?: string): TwdaInfo {
   const out: TwdaInfo = { decks: [], holdout: [], cluster: new Map() };
   if (!existsSync(file)) return out;
+  const wins: Record<string, number> = archetypeFile && existsSync(archetypeFile) ? JSON.parse(readFileSync(archetypeFile, "utf-8")) : {};
   const raw = JSON.parse(readFileSync(file, "utf-8")) as Record<string, TwdaDeck> | TwdaDeck[];
   const all = (Array.isArray(raw) ? raw : Object.values(raw)).sort((a, b) => (a.id < b.id ? -1 : 1));
   const rows: Array<{ deck: TwdaDeck; cluster: string; base: number }> = [];
@@ -128,7 +134,7 @@ export function loadTwda(file: string): TwdaInfo {
     const cards = r.deck.cards;
     const deck: SourceDeck = {
       key,
-      weight: r.base / Math.sqrt(size.get(r.cluster)!),
+      weight: (r.base / Math.sqrt(size.get(r.cluster)!)) * archetypeBoost(wins[r.deck.id]),
       build: (seat) => {
         const crypt: number[] = [];
         const library: string[] = [];

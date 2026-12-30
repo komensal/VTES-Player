@@ -117,4 +117,8 @@ for g in big:
                 "cards": [{"id": c["id"], "copies": c["count"]} for c in rep["cards"] if c["id"] in entries],
                 "twda": {"wins": len(xs), "from": years[0], "to": years[-1], "style": style}})
 (ROOT / "config/twda-archetype-decks.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+# Every TWDA deck of an archetype -> that archetype's win count: the self-play mix weights proven decks
+# higher (scripts/value/deck-sources.ts loadTwda, archetypeFile).
+members = {decks[i][0]["id"]: len(g) for g in big for i in g}
+(ROOT / "config/twda-archetype-members.json").write_text(json.dumps(dict(sorted(members.items())), indent=0), encoding="utf-8")
 print(f"{len(out)} archetypes written; {unplayable} have no fully supported version")
